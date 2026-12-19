@@ -40,18 +40,24 @@ jobs:
               if not m: raise RuntimeError('Expected public source statement unavailable: '+url)
               return m.group(),text[max(0,m.start()-100):m.end()+100]
           sources=[
-              ('market-fee','https://www.grizzequip.com/commission-guide/',r'\$5,001\s*[–—-]\s*\$25,000\s*10%',10,'Provider advertises a tiered 10% brokerage fee.'),
-              ('market-alternative','https://surplusrecord.com/sell/sell-your-machinery/',r'No commissions!\s*No brokering fees!',None,'Competing listing provider advertises no commission or brokerage fees; other fees not ruled out.')]
+              ('payment-settlement','https://docs.stripe.com/payments/ach-direct-debit.md',r'4 business days from payment creation',4,'Official Stripe documentation states standard ACH settlement timing.'),
+              ('delivery-restriction','https://pe.usps.com/text/dmm300/143.htm',r'The USPS does not guarantee the delivery of USPS Marketing Mail within a specified time\.',None,'USPS describes Marketing Mail as not guaranteed by a specified delivery time.')]
           with tempfile.TemporaryDirectory() as temp:
               state=Path(temp)/'state.json'
+              retained=[]
               for i,(cid,url,pattern,val,stmt) in enumerate(sources):
-                  quote,passage=retrieve(url,pattern)
-                  cycle={'id':'hosted-public-'+str(i+1),'retrieved_at':datetime.now(timezone.utc).isoformat(),'claims':[{'id':cid,'url':url,'quote':quote,'retrieved_text':passage,'statement':stmt,'value':val,'scope':'source_statement','uses':[sources[0][0]] if i else []}]}
+                  try: quote,passage=retrieve(url,pattern)
+                  except Exception as exc:
+                      print(f'SOURCE UNAVAILABLE {url}: {type(exc).__name__}: {exc}',flush=True)
+                      continue
+                  cycle={'id':'hosted-public-'+str(i+1),'retrieved_at':datetime.now(timezone.utc).isoformat(),'claims':[{'id':cid,'url':url,'quote':quote,'retrieved_text':passage,'statement':stmt,'value':val,'scope':'source_statement','uses':retained[-1:]}]}
                   inp=Path(temp)/'cycle.json';inp.write_text(json.dumps(cycle))
                   subprocess.run([sys.executable,'experiments/glass_ball/baseline.py',str(state),str(inp)],check=True)
                   saved=json.loads(state.read_text())
                   assert cid in saved['claims'], 'fresh live evidence not retained'
-                  assert len(saved['cycles'])==i+1
-              assert saved['claims']['market-alternative']['uses']==['market-fee']
+                  retained.append(cid)
+                  assert len(saved['cycles'])==len(retained)
+              assert len(retained)==2, f'Only {len(retained)} live source cycles retained'
+              assert saved['claims'][retained[1]]['uses']==[retained[0]]
               print('PASS: two live public-source fetches, separate V4 process invocations, persisted prior evidence and competitor comparison. Narrow smoke only; no LLM or deployment.')
           PY
