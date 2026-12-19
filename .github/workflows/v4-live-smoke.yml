@@ -1,0 +1,57 @@
+name: V4 isolated live research smoke
+on:
+  push:
+    branches: [codex/isolated-glass-ball-baseline]
+    paths:
+      - '.github/workflows/v4-live-smoke.yml'
+permissions:
+  contents: read
+jobs:
+  public-source-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Two live source cycles through existing V4 ledger
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, re, subprocess, sys, tempfile
+          from html.parser import HTMLParser
+          from pathlib import Path
+          from datetime import datetime, timezone
+          from urllib.request import Request, urlopen
+          class Visible(HTMLParser):
+              def __init__(self):
+                  super().__init__(); self.parts=[]; self.skip=0
+              def handle_starttag(self, tag, attrs):
+                  if tag in ('script','style'): self.skip+=1
+              def handle_endtag(self, tag):
+                  if tag in ('script','style') and self.skip: self.skip-=1
+              def handle_data(self, data):
+                  if not self.skip: self.parts.append(data)
+          def retrieve(url, pattern):
+              req=Request(url, headers={'User-Agent':'V4 isolated research verification (one request)'})
+              with urlopen(req, timeout=25) as response:
+                  raw=response.read(2_000_000).decode('utf-8',errors='replace')
+              p=Visible();p.feed(raw)
+              text=' '.join(' '.join(p.parts).split())
+              m=re.search(pattern,text,re.I)
+              if not m: raise RuntimeError('Expected public source statement unavailable: '+url)
+              return m.group(),text[max(0,m.start()-100):m.end()+100]
+          sources=[
+              ('market-fee','https://www.grizzequip.com/commission-guide/',r'\$5,001\s*[–—-]\s*\$25,000\s*10%',10,'Provider advertises a tiered 10% brokerage fee.'),
+              ('market-alternative','https://surplusrecord.com/sell/sell-your-machinery/',r'No commissions!\s*No brokering fees!',None,'Competing listing provider advertises no commission or brokerage fees; other fees not ruled out.')]
+          with tempfile.TemporaryDirectory() as temp:
+              state=Path(temp)/'state.json'
+              for i,(cid,url,pattern,val,stmt) in enumerate(sources):
+                  quote,passage=retrieve(url,pattern)
+                  cycle={'id':'hosted-public-'+str(i+1),'retrieved_at':datetime.now(timezone.utc).isoformat(),'claims':[{'id':cid,'url':url,'quote':quote,'retrieved_text':passage,'statement':stmt,'value':val,'scope':'source_statement','uses':[sources[0][0]] if i else []}]}
+                  inp=Path(temp)/'cycle.json';inp.write_text(json.dumps(cycle))
+                  subprocess.run([sys.executable,'experiments/glass_ball/baseline.py',str(state),str(inp)],check=True)
+                  saved=json.loads(state.read_text())
+                  assert cid in saved['claims'], 'fresh live evidence not retained'
+                  assert len(saved['cycles'])==i+1
+              assert saved['claims']['market-alternative']['uses']==['market-fee']
+              print('PASS: two live public-source fetches, separate V4 process invocations, persisted prior evidence and competitor comparison. Narrow smoke only; no LLM or deployment.')
+          PY
