@@ -61,10 +61,27 @@ def run(state, cycle):
             plans.append({'id': None, 'verdict': 'INVALID', 'reason': 'plan must be an object'})
             continue
         try:
-            cost = number(prior[p['cost_evidence']]['value']) * number(p['units'])
-            price = number(p['price'])
+            units = number(p['units'])
+            revenue_evidence = p.get('revenue_evidence', [])
+            if not isinstance(revenue_evidence, list) or any(i not in prior for i in revenue_evidence):
+                raise ValueError('unavailable revenue evidence')
+            if p.get('no_inventory_purchase') is True:
+                if units != 0 or p.get('cost_evidence') is not None or not revenue_evidence:
+                    raise ValueError('no-inventory plans require zero units, no purchase cost, and revenue evidence')
+                cost = Decimal(0)
+            else:
+                cost = number(prior[p['cost_evidence']]['value']) * units
+            if 'commission_rate_evidence' in p:
+                if p['commission_rate_evidence'] not in revenue_evidence:
+                    raise ValueError('commission rate evidence missing')
+                rate = number(prior[p['commission_rate_evidence']]['value']) / 100
+                if rate > 1:
+                    raise ValueError('invalid commission percent')
+                price = rate * number(p['assumed_sale_value'])
+            else:
+                price = number(p['price'])
             slots = number(p['slots'])
-            if slots != slots.to_integral_value() or number(p['units']) != number(p['units']).to_integral_value():
+            if slots != slots.to_integral_value() or units != units.to_integral_value():
                 raise ValueError('noninteger inventory')
             gross = price * slots
             fees = gross * number(p['fee_rate'])
@@ -73,7 +90,7 @@ def run(state, cycle):
             target = number(p['target'])
             cap = number(p['cap'])
             verdict = 'INFEASIBLE' if profit < target or expenses > cap else 'NEEDS_EVIDENCE'
-            plans.append({'id':p['id'], 'gross':str(gross), 'expenses':str(expenses), 'profit':str(profit), 'verdict':verdict, 'missing':p.get('missing', []) + ['actual demand and fulfillment proof']})
+            plans.append({'id':p['id'], 'gross':str(gross), 'expenses':str(expenses), 'profit':str(profit), 'verdict':verdict, 'revenue_evidence':revenue_evidence, 'missing':p.get('missing', []) + ['actual demand and fulfillment proof']})
         except (ValueError, KeyError, InvalidOperation, TypeError) as e:
             plans.append({'id':p.get('id'), 'verdict':'INVALID', 'reason':str(e)})
     receipt = {'id':cycle['id'], 'accepted':accepted, 'rejected':rejected, 'plans':plans}
