@@ -4,6 +4,8 @@ on:
     branches: [codex/isolated-glass-ball-baseline]
     paths:
       - '.github/workflows/v4-phi4-smoke.yml'
+      - 'experiments/glass_ball/runtime.py'
+      - 'experiments/glass_ball/baseline.py'
 permissions:
   contents: read
 jobs:
