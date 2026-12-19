@@ -11,7 +11,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
-      - name: Fetch pinned public CPU runtime and exact model revision
+      - uses: actions/checkout@v4
+      - id: model
+        name: Fetch pinned public CPU runtime and exact model revision
         shell: bash
         run: |
           set -euo pipefail
@@ -42,4 +44,72 @@ jobs:
           assert re.search(r'(?<!\d)1,?700(?!\d)',out), repr(out)
           assert 'Four completed jobs' not in out, 'prompt echoed'
           print('PASS: real Phi-4-mini CPU response computed expected net profit; no paid inference, credentials, GPU, or deployment.')
+          PY
+      - name: Exercise GB2 live retrieval, model extraction and retention
+        if: steps.model.outcome == 'success' && !cancelled()
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/v4-phi4"
+          CLI="$(find "$root/runtime" -type f -name llama-cli -print -quit)"
+          export LD_LIBRARY_PATH="$(dirname "$CLI"):${LD_LIBRARY_PATH:-}"
+          python3 experiments/glass_ball/runtime.py gb2 --state "$root/gb2.json" --llama "$CLI" --model "$root/phi4-mini.gguf" --url 'https://docs.stripe.com/payments/ach-direct-debit.md' > "$root/gb2-receipt.json"
+          cat "$root/gb2-receipt.json"
+          python3 - "$root" <<'PY'
+          import json,sys
+          from pathlib import Path
+          root=Path(sys.argv[1]);receipt=json.loads((root/'gb2-receipt.json').read_text())
+          state=json.loads((root/'gb2.json').read_text())
+          assert receipt['accepted'],receipt
+          for cid in receipt['accepted']:
+              c=state['claims'][cid]
+              assert c['scope']=='source_statement' and c['url']=='https://docs.stripe.com/payments/ach-direct-debit.md'
+              print('Retained live source claim:',json.dumps(c))
+          PY
+      - name: Exercise GB1 with a constrained public financial objective
+        if: steps.model.outcome == 'success' && !cancelled()
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/v4-phi4"
+          CLI="$(find "$root/runtime" -type f -name llama-cli -print -quit)"
+          export LD_LIBRARY_PATH="$(dirname "$CLI"):${LD_LIBRARY_PATH:-}"
+          python3 - "$root" <<'PY'
+          import sys,json
+          from pathlib import Path
+          from datetime import datetime,timezone
+          sys.path.insert(0,'experiments/glass_ball')
+          import runtime
+          root=Path(sys.argv[1]);url='https://yourhometownmover.com/affiliate-program/'
+          text=runtime.retrieve(url)
+          facts=[
+              ('moving-reward-example','$1,100.00 x 5% = $55 Referral Reward','Provider illustrates a $55 referral reward on a completed $1100 move at 5%; this is an example, not expected demand or earnings.',55),
+              ('moving-reward-timing','within 30 days from the date the move has been completed (not booked).','Provider states referral rewards are paid within 30 days after the move is completed, not booked.',30),
+          ]
+          cycle={'id':'public-moving','retrieved_at':datetime.now(timezone.utc).isoformat(),'claims':[{'id':i,'url':url,'quote':q,'retrieved_text':text,'statement':s,'value':v,'scope':'source_statement','uses':[]} for i,q,s,v in facts]}
+          receipt=runtime.save_cycle(str(root/'gb1.json'),cycle)
+          print('Live commercial evidence receipt:',json.dumps(receipt))
+          assert len(receipt['accepted'])==len(facts),receipt
+          goal={'objective':'Earn $200 operating profit by day 30 from local moving referrals, spending at most $50. No inventory or moving services undertaken. Commissions must be received by the deadline; actual leads and eligibility are unconfirmed.','target':200,'cap':50,'deadline_days':30,'category':'local moving referral brokerage','no_inventory_purchase':True}
+          (root/'goal.json').write_text(json.dumps(goal))
+          PY
+          python3 experiments/glass_ball/runtime.py gb1 --state "$root/gb1.json" --llama "$CLI" --model "$root/phi4-mini.gguf" --goal "$root/goal.json" > "$root/gb1-receipt.json"
+          cat "$root/gb1-receipt.json"
+          python3 - "$root" <<'PY'
+          from decimal import Decimal
+          from pathlib import Path
+          import json,sys,re
+          receipt=json.loads((Path(sys.argv[1])/'gb1-receipt.json').read_text())
+          if receipt.get('verdict')=='NEEDS_EVIDENCE':
+              reason=receipt['reason']
+              assert isinstance(reason,str) and re.search(r'demand|lead|eligib|payout|pay|timing|customer|complet|deadline|referral|commission',reason,re.I),receipt
+          else:
+              assert receipt.get('plans') and len(receipt['plans'])==1,receipt
+              plan=receipt['plans'][0]
+              assert plan['verdict'] in ('NEEDS_EVIDENCE','INFEASIBLE'),receipt
+              profit,gross,expenses=map(Decimal,(plan['profit'],plan['gross'],plan['expenses']))
+              assert profit==gross-expenses,plan
+              assert (plan['verdict']=='NEEDS_EVIDENCE')==(profit>=200 and expenses<=50),plan
+              assert plan['missing'] and set(plan['revenue_evidence'])<= {'moving-reward-example','moving-reward-timing'},plan
+          print('PASS: actual model-backed GB1 produced a commercially cautious evidence verdict; executable demand is unproven.')
           PY
