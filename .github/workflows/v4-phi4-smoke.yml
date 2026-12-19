@@ -17,44 +17,11 @@ jobs:
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/v4-phi4"
           cd "$RUNNER_TEMP/v4-phi4"
-          curl --fail --location --max-time 30 -sS 'https://api.github.com/repos/ggml-org/llama.cpp/releases/tags/b4792' -o release.json
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
-          r=json.load(open('release.json'))
-          assert r['tag_name']=='b4792'
-          assets=[a for a in r['assets'] if a['name']=='llama-b4792-bin-ubuntu-x64.zip']
-          assert len(assets)==1, [a['name'] for a in r['assets']]
-          a=assets[0]
-          assert a['browser_download_url'].startswith('https://github.com/ggml-org/llama.cpp/releases/download/b4792/')
-          Path('runtime.url').write_text(a['browser_download_url'])
-          if a.get('digest'):
-              Path('runtime.sha256').write_text(a['digest'].removeprefix('sha256:')+'  runtime.zip\n')
-          print('Runtime:', r['tag_name'],a['name'])
-          PY
-          curl --fail --location --max-time 90 -sS "$(cat runtime.url)" -o runtime.zip
-          if [ -f runtime.sha256 ]; then sha256sum -c runtime.sha256; fi
+          curl --fail --location --max-time 90 -sS 'https://github.com/ggml-org/llama.cpp/releases/download/b4792/llama-b4792-bin-ubuntu-x64.zip' -o runtime.zip
           echo 'cc3d65a182b2ee4ae8c48d5558369cfb6d706319620f0fe7039daedd9a404d5b  runtime.zip' | sha256sum -c
           unzip -q runtime.zip -d runtime
-          curl --fail --location --max-time 30 -sS 'https://huggingface.co/api/models/bartowski/microsoft_Phi-4-mini-instruct-GGUF/revision/7ff82c2aaa4dde30121698a973765f39be5288c0?blobs=true' -o model.json
-          python3 - <<'PY'
-          import json,re
-          from pathlib import Path
-          r=json.load(open('model.json'))
-          rev=r['sha']
-          assert rev=='7ff82c2aaa4dde30121698a973765f39be5288c0'
-          files=[s for s in r['siblings'] if s['rfilename'].endswith('Phi-4-mini-instruct-Q4_K_M.gguf')]
-          assert len(files)==1, [s['rfilename'] for s in r['siblings']]
-          f=files[0]
-          digest=f['lfs']['sha256']
-          assert digest=='01999f17c39cc3074afae5e9c539bc82d45f2dd7faa3917c66cbef76fce8c0c2'
-          assert 1_000_000_000 < f['size'] < 3_000_000_000
-          Path('model.url').write_text('https://huggingface.co/bartowski/microsoft_Phi-4-mini-instruct-GGUF/resolve/'+rev+'/'+f['rfilename'])
-          Path('model.sha256').write_text(digest+'  phi4-mini.gguf\n')
-          print('Model revision:',rev,'file:',f['rfilename'],'bytes:',f['size'],'sha256:',digest)
-          PY
-          curl --fail --location --max-time 240 -sS "$(cat model.url)" -o phi4-mini.gguf
-          sha256sum -c model.sha256
+          curl --fail --location --max-time 240 -sS 'https://huggingface.co/bartowski/microsoft_Phi-4-mini-instruct-GGUF/resolve/7ff82c2aaa4dde30121698a973765f39be5288c0/microsoft_Phi-4-mini-instruct-Q4_K_M.gguf' -o phi4-mini.gguf
+          echo '01999f17c39cc3074afae5e9c539bc82d45f2dd7faa3917c66cbef76fce8c0c2  phi4-mini.gguf' | sha256sum -c
       - name: Generate and verify a real CPU response
         shell: bash
         run: |
