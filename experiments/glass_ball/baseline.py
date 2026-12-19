@@ -23,7 +23,14 @@ def run(state, cycle):
     prior = state['claims']
     accepted, rejected = [], []
     for c in cycle['claims']:
+        if not isinstance(c, dict):
+            rejected.append({'id': None, 'reason': 'claim must be an object'})
+            continue
         try:
+            if any(not isinstance(c.get(k), str) for k in ('id', 'url', 'quote', 'retrieved_text', 'statement', 'scope')):
+                raise ValueError('missing or malformed claim text field')
+            if not isinstance(c.get('uses', []), list) or any(not isinstance(i, str) for i in c.get('uses', [])):
+                raise ValueError('malformed prior evidence references')
             u = urlsplit(c['url'])
             if u.scheme != 'https' or not u.hostname or not c['quote'].strip():
                 raise ValueError('missing source')
@@ -50,6 +57,9 @@ def run(state, cycle):
             rejected.append({'id': c.get('id'), 'reason': str(e)})
     plans = []
     for p in cycle.get('plans', []):
+        if not isinstance(p, dict):
+            plans.append({'id': None, 'verdict': 'INVALID', 'reason': 'plan must be an object'})
+            continue
         try:
             cost = number(prior[p['cost_evidence']]['value']) * number(p['units'])
             price = number(p['price'])
@@ -83,3 +93,4 @@ def main():
 
 if __name__ == '__main__':
     main()
+
