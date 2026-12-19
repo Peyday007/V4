@@ -34,20 +34,20 @@ jobs:
           PY
           curl --fail --location --max-time 90 -sS "$(cat runtime.url)" -o runtime.zip
           if [ -f runtime.sha256 ]; then sha256sum -c runtime.sha256; fi
-          sha256sum runtime.zip
+          echo 'cc3d65a182b2ee4ae8c48d5558369cfb6d706319620f0fe7039daedd9a404d5b  runtime.zip' | sha256sum -c
           unzip -q runtime.zip -d runtime
-          curl --fail --location --max-time 30 -sS 'https://huggingface.co/api/models/bartowski/microsoft_Phi-4-mini-instruct-GGUF?blobs=true' -o model.json
+          curl --fail --location --max-time 30 -sS 'https://huggingface.co/api/models/bartowski/microsoft_Phi-4-mini-instruct-GGUF/revision/7ff82c2aaa4dde30121698a973765f39be5288c0?blobs=true' -o model.json
           python3 - <<'PY'
           import json,re
           from pathlib import Path
           r=json.load(open('model.json'))
           rev=r['sha']
-          assert re.fullmatch('[0-9a-f]{40}',rev)
+          assert rev=='7ff82c2aaa4dde30121698a973765f39be5288c0'
           files=[s for s in r['siblings'] if s['rfilename'].endswith('Phi-4-mini-instruct-Q4_K_M.gguf')]
           assert len(files)==1, [s['rfilename'] for s in r['siblings']]
           f=files[0]
           digest=f['lfs']['sha256']
-          assert re.fullmatch('[0-9a-f]{64}',digest)
+          assert digest=='01999f17c39cc3074afae5e9c539bc82d45f2dd7faa3917c66cbef76fce8c0c2'
           assert 1_000_000_000 < f['size'] < 3_000_000_000
           Path('model.url').write_text('https://huggingface.co/bartowski/microsoft_Phi-4-mini-instruct-GGUF/resolve/'+rev+'/'+f['rfilename'])
           Path('model.sha256').write_text(digest+'  phi4-mini.gguf\n')
@@ -65,7 +65,7 @@ jobs:
           export LD_LIBRARY_PATH="$(dirname "$CLI"):${LD_LIBRARY_PATH:-}"
           "$CLI" --version
           prompt='<|system|>Follow arithmetic instructions.<|end|><|user|>Four completed jobs each earned $500. Total expenses were $300. Return only the integer net profit, no currency symbol.<|end|><|assistant|>'
-          timeout 100 "$CLI" -m phi4-mini.gguf -p "$prompt" -n 24 --temp 0 -t 4 -c 1024 -ngl 0 --no-display-prompt --no-conversation < /dev/null > response.txt 2> inference.log || { cat inference.log; cat response.txt; exit 1; }
+          timeout 100 "$CLI" -m phi4-mini.gguf -p "$prompt" -n 96 --temp 0 -t 4 -c 1024 -ngl 0 --no-display-prompt --no-conversation < /dev/null > response.txt 2> inference.log || { cat inference.log; cat response.txt; exit 1; }
           cat response.txt
           tail -n 20 inference.log
           python3 - <<'PY'
