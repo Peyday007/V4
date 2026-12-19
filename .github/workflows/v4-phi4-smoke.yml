@@ -1,0 +1,78 @@
+name: V4 isolated CPU inference smoke
+on:
+  push:
+    branches: [codex/isolated-glass-ball-baseline]
+    paths:
+      - '.github/workflows/v4-phi4-smoke.yml'
+permissions:
+  contents: read
+jobs:
+  phi4-mini:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Fetch pinned public CPU runtime and exact model revision
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/v4-phi4"
+          cd "$RUNNER_TEMP/v4-phi4"
+          curl --fail --location --max-time 30 -sS 'https://api.github.com/repos/ggml-org/llama.cpp/releases/tags/b4792' -o release.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          r=json.load(open('release.json'))
+          assert r['tag_name']=='b4792'
+          assets=[a for a in r['assets'] if a['name']=='llama-b4792-bin-ubuntu-x64.zip']
+          assert len(assets)==1, [a['name'] for a in r['assets']]
+          a=assets[0]
+          assert a['browser_download_url'].startswith('https://github.com/ggml-org/llama.cpp/releases/download/b4792/')
+          Path('runtime.url').write_text(a['browser_download_url'])
+          if a.get('digest'):
+              Path('runtime.sha256').write_text(a['digest'].removeprefix('sha256:')+'  runtime.zip\n')
+          print('Runtime:', r['tag_name'],a['name'])
+          PY
+          curl --fail --location --max-time 90 -sS "$(cat runtime.url)" -o runtime.zip
+          if [ -f runtime.sha256 ]; then sha256sum -c runtime.sha256; fi
+          sha256sum runtime.zip
+          unzip -q runtime.zip -d runtime
+          curl --fail --location --max-time 30 -sS 'https://huggingface.co/api/models/bartowski/microsoft_Phi-4-mini-instruct-GGUF?blobs=true' -o model.json
+          python3 - <<'PY'
+          import json,re
+          from pathlib import Path
+          r=json.load(open('model.json'))
+          rev=r['sha']
+          assert re.fullmatch('[0-9a-f]{40}',rev)
+          files=[s for s in r['siblings'] if s['rfilename'].endswith('Phi-4-mini-instruct-Q4_K_M.gguf')]
+          assert len(files)==1, [s['rfilename'] for s in r['siblings']]
+          f=files[0]
+          digest=f['lfs']['sha256']
+          assert re.fullmatch('[0-9a-f]{64}',digest)
+          assert 1_000_000_000 < f['size'] < 3_000_000_000
+          Path('model.url').write_text('https://huggingface.co/bartowski/microsoft_Phi-4-mini-instruct-GGUF/resolve/'+rev+'/'+f['rfilename'])
+          Path('model.sha256').write_text(digest+'  phi4-mini.gguf\n')
+          print('Model revision:',rev,'file:',f['rfilename'],'bytes:',f['size'],'sha256:',digest)
+          PY
+          curl --fail --location --max-time 240 -sS "$(cat model.url)" -o phi4-mini.gguf
+          sha256sum -c model.sha256
+      - name: Generate and verify a real CPU response
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/v4-phi4"
+          CLI="$(find runtime -type f -name llama-cli -print -quit)"
+          test -x "$CLI"
+          export LD_LIBRARY_PATH="$(dirname "$CLI"):${LD_LIBRARY_PATH:-}"
+          "$CLI" --version
+          prompt='<|system|>Follow arithmetic instructions.<|end|><|user|>Four completed jobs each earned $500. Total expenses were $300. Return only the integer net profit, no currency symbol.<|end|><|assistant|>'
+          timeout 100 "$CLI" -m phi4-mini.gguf -p "$prompt" -n 24 --temp 0 -t 4 -c 1024 -ngl 0 --no-display-prompt --no-conversation < /dev/null > response.txt 2> inference.log || { cat inference.log; cat response.txt; exit 1; }
+          cat response.txt
+          tail -n 20 inference.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          out=Path('response.txt').read_text().strip()
+          assert re.search(r'(?<!\d)1,?700(?!\d)',out), repr(out)
+          assert 'Four completed jobs' not in out, 'prompt echoed'
+          print('PASS: real Phi-4-mini CPU response computed expected net profit; no paid inference, credentials, GPU, or deployment.')
+          PY
