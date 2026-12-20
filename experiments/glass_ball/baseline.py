@@ -120,6 +120,10 @@ def run(state, cycle):
         except (ValueError, KeyError, InvalidOperation, TypeError) as e:
             plans.append({'id':p.get('id'), 'verdict':'INVALID', 'reason':str(e)})
     receipt = {'id':cycle['id'], 'accepted':accepted, 'rejected':rejected, 'plans':plans}
+    if cycle.get('research_question'):
+        receipt['research_question']=cycle['research_question']
+        receipt['prior_context_ids']=cycle.get('prior_context_ids',[])
+        if cycle.get('next_question'):receipt['next_question']=cycle['next_question']
     state['cycles'].append(receipt)
     return receipt
 
