@@ -168,7 +168,7 @@ jobs:
           CLI="$(find "$root/runtime" -type f -name llama-cli -print -quit)"
           export LD_LIBRARY_PATH="$(dirname "$CLI"):${LD_LIBRARY_PATH:-}"
           cp "$root/gb2.json" "$root/previous-state.json"
-          python3 experiments/glass_ball/runtime.py gb2 --state "$root/gb2.json" --llama "$CLI" --model "$root/phi4-mini.gguf" --url 'https://pe.usps.com/text/dmm300/143.htm' --question 'What delivery-time constraints should an independent marketing-mail coordinator account for in a cash and fulfillment deadline?' > "$root/expansion-receipt.json"
+          python3 experiments/glass_ball/runtime.py gb2 --state "$root/gb2.json" --llama "$CLI" --model "$root/phi4-mini.gguf" --url 'https://pe.usps.com/text/dmm300/143.htm' --question 'What delivery guarantees constrain cash timing in prepaid marketing-mail distribution?' > "$root/expansion-receipt.json"
           cat "$root/expansion-receipt.json"
           python3 - "$root" <<'PY'
           import json,sys
@@ -186,6 +186,8 @@ jobs:
           print('Retained next research question:',receipt['next_question'])
           for k in receipt['accepted']:
               assert after['claims'][k]['url']=='https://pe.usps.com/text/dmm300/143.htm'
+              review=after['claims'][k].get('semantic_review',{})
+              assert review.get('method')=='separate_model_invocation_same_model' and review.get('implication') and review.get('condition'), 'no separate semantic money-relationship review'
               print('New retained commercial claim:',json.dumps(after['claims'][k]))
           assert any('guarantee' in after['claims'][k]['quote'].casefold() and 'delivery' in after['claims'][k]['quote'].casefold() for k in receipt['accepted']), 'retained source fact did not establish delivery guarantee constraint'
           print('PASS: second independent runner retained previous evidence and added new model-extracted commercial knowledge.')
