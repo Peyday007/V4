@@ -8,9 +8,21 @@ on:
       - 'experiments/glass_ball/baseline.py'
       - 'experiments/glass_ball/discover.py'
       - 'experiments/glass_ball/planning.py'
+      - 'experiments/glass_ball/test_structural.py'
+      - 'experiments/glass_ball/test_planning.py'
+      - 'experiments/glass_ball/test_money.py'
 permissions:
   contents: read
 jobs:
+  gb1-structural:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify GB1 supplies structural intelligence without generating plans or model calls
+        run: |
+          cd experiments/glass_ball
+          python3 -m unittest test_structural test_planning -v
   phi4-mini:
     outputs:
       gb2_ready: ${{ steps.gb2_source.outcome == 'success' && steps.public_state.outcome == 'success' }}
@@ -18,6 +30,10 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+      - name: Verify GB2 rejects non-money facts, unsupported claims and bad followups before inference
+        run: |
+          cd experiments/glass_ball
+          python3 -m unittest test_money -v
       - id: model
         name: Fetch pinned public CPU runtime and exact model revision
         shell: bash
@@ -60,17 +76,18 @@ jobs:
           root="$RUNNER_TEMP/v4-phi4"
           CLI="$(find "$root/runtime" -type f -name llama-cli -print -quit)"
           export LD_LIBRARY_PATH="$(dirname "$CLI"):${LD_LIBRARY_PATH:-}"
-          python3 experiments/glass_ball/runtime.py gb2 --state "$root/gb2.json" --llama "$CLI" --model "$root/phi4-mini.gguf" --url 'https://docs.stripe.com/payments/ach-direct-debit.md' > "$root/gb2-receipt.json"
+          python3 experiments/glass_ball/runtime.py gb2 --state "$root/gb2.json" --llama "$CLI" --model "$root/phi4-mini.gguf" --url 'https://docs.stripe.com/payments/ach-direct-debit.md' --question 'What timing constraint affects when merchants receive usable cash from ACH Direct Debit?' > "$root/gb2-receipt.json"
           cat "$root/gb2-receipt.json"
           python3 - "$root" <<'PY'
           import json,sys
           from pathlib import Path
           root=Path(sys.argv[1]);receipt=json.loads((root/'gb2-receipt.json').read_text())
           state=json.loads((root/'gb2.json').read_text())
-          assert receipt['accepted'],receipt
+          assert receipt['money_knowledge_ids'] and receipt['money_knowledge_ids']==receipt['accepted'],receipt
           for cid in receipt['accepted']:
               c=state['claims'][cid]
               assert c['scope']=='source_statement' and c['url']=='https://docs.stripe.com/payments/ach-direct-debit.md'
+              assert c['intelligence_status']=='money_knowledge' and c['money_dimension'] and c['semantic_review']['supported'] is True and c['semantic_review']['relevant'] is True
               print('Retained live source claim:',json.dumps(c))
           PY
       - name: Verify GB1 prohibits provider affiliate reward plans before inference
@@ -92,7 +109,7 @@ jobs:
               args=SimpleNamespace(goal=str(goal),state=str(state),llama='/not-invoked',model='/not-invoked',legacy_index=None)
               assert runtime.gb1(args)['verdict']=='OUT_OF_SCOPE'
               goal.write_text(json.dumps({'objective':'Earn $200 through independent local brokerage','target':200,'cap':50,'deadline_days':30,'category':'independent brokerage','no_inventory_purchase':True}))
-              assert runtime.gb1(args)['verdict']=='NEEDS_EVIDENCE'
+              assert runtime.gb1(args)['verdict']=='MISSING_OBJECTIVE_INPUTS'
               args.url=claim['url']
               try: runtime.gb2(args)
               except ValueError as e: assert 'outside commercial scope' in str(e)
@@ -103,35 +120,6 @@ jobs:
               assert claim['id'] in ledger['claims']
               assert not baseline.excluded_affiliate('independent brokerage fee charged directly to customer')
           print('PASS: affiliate proposal/source rejected before inference; historical evidence retained, legitimate independent brokerage not banned. This is scope regression, not operational GB1 acceptance.')
-          PY
-      - name: Exercise actual GB1 mechanism map from financial objective alone
-        if: steps.model.outcome == 'success' && !cancelled()
-        shell: bash
-        run: |
-          set -euo pipefail
-          root="$RUNNER_TEMP/v4-phi4"
-          CLI="$(find "$root/runtime" -type f -name llama-cli -print -quit)"
-          export LD_LIBRARY_PATH="$(dirname "$CLI"):${LD_LIBRARY_PATH:-}"
-          cp "$root/gb2.json" "$root/planning-state.json"
-          cat > "$root/goal.json" <<'JSON'
-          {"objective":"Collect $1000 in net operating cash within 30 days through independent small-scale commercial mechanisms.","target":1000,"target_kind":"net_cash","cap":300,"preproof_cap":50,"starting_cash":300,"deadline_days":30}
-          JSON
-          python3 experiments/glass_ball/runtime.py gb1 --state "$root/planning-state.json" --llama "$CLI" --model "$root/phi4-mini.gguf" --goal "$root/goal.json" > "$root/planning-map.json"
-          cat "$root/planning-map.json"
-          python3 - "$root/planning-map.json" <<'PY'
-          import json,sys
-          from decimal import Decimal
-          r=json.load(open(sys.argv[1]))
-          m=r['planning_map']; rows=m['candidates']
-          assert len(rows)>=2 and len({x['mechanism'].casefold() for x in rows})==len(rows),m
-          assert m['target_kind']=='net_cash' and Decimal(m['cap'])==300 and m['deadline_days']==30,m
-          for x in rows:
-              assert set(x['scenarios'])=={'base','stress','upside'} and x['actions'] and x['missing'],x
-              assert x['verdict'] in ('NEEDS_EVIDENCE','INFEASIBLE_IN_TESTED_SCENARIOS'),x
-              assert x['evidence_status'] in ('RETAINED_CONTEXT_ONLY','UNSUPPORTED_HYPOTHESIS'),x
-          assert set(m['directions'])=={'fastest_conditional','robustness','lowest_working_cash'},m
-          assert any(x['scenarios']['base']['meets_target'] or x['scenarios']['upside']['meets_target'] for x in rows), 'no commercially plausible conditional route to the modest objective'
-          print('PASS: actual GB1 model mapped distinct independent commercial mechanisms; conditional cash timing, capacity and assumptions evaluated by code, no proven demand.')
           PY
       - id: public_state
         name: Save verified public research state for independent runner
@@ -183,7 +171,7 @@ jobs:
           after=json.loads((p/'gb2.json').read_text())
           receipt=json.loads((p/'expansion-receipt.json').read_text())
           assert before['claims'] and all(after['claims'].get(k)==v for k,v in before['claims'].items()), 'prior evidence lost'
-          assert receipt['accepted'] and set(after['claims'])-set(before['claims']), 'no new evidence'
+          assert receipt['accepted'] and receipt['money_knowledge_ids']==receipt['accepted'] and set(after['claims'])-set(before['claims']), 'no new money intelligence'
           assert len(after['cycles'])>len(before['cycles']), 'no new cycle'
           assert receipt.get('research_question') and receipt.get('next_question'), 'no retained research direction'
           assert receipt.get('prior_context_ids') and set(receipt['prior_context_ids'])<=set(before['claims']), 'prior knowledge was not used'
@@ -195,6 +183,7 @@ jobs:
           print('Actual discovered source:',json.dumps(discovery))
           for k in receipt['accepted']:
               assert after['claims'][k]['url']==discovery['selected_url']
+              assert after['claims'][k]['intelligence_status']=='money_knowledge' and after['claims'][k]['money_dimension']
               review=after['claims'][k].get('semantic_review',{})
               assert review.get('method')=='separate_model_invocation_same_model' and review.get('implication') and review.get('condition'), 'no separate semantic money-relationship review'
               print('New retained commercial claim:',json.dumps(after['claims'][k]))
@@ -221,6 +210,7 @@ jobs:
           assert not receipt['rejected'],receipt
           for k in receipt['accepted']:
               assert after['claims'][k]['url']==discovery['query_url']
+              assert after['claims'][k]['intelligence_status']=='market_observation' and k not in receipt.get('money_knowledge_ids',[])
               print('Discovered-source retained claim:',json.dumps(after['claims'][k]))
           print('PASS: dynamic public catalog discovery retained verified structured evidence; not buyer intent or revenue proof.')
           PY

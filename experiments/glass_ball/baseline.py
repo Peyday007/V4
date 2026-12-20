@@ -16,6 +16,82 @@ def excluded_affiliate(*parts):
     text=' '.join(str(p or '') for p in parts)
     return bool(re.search(r'\baffiliate(?:s)?\b|\breferral[-_/ ]+(?:program|reward|bonus|commission)\b|\bcompany[-_/ ]+referral\b|\bcommission on (?:your |a |the )?referral',text,re.I))
 
+# New GB2 knowledge is a source-backed relationship about money. This
+# deliberately separates raw facts/market observations from money intelligence.
+_MONEY_DIMENSIONS = (
+    ('cash_conversion', r'\b(?:settle\w*|payout\w*|payment confirmation|cleared funds|cash[- ]?flow|cash conversion|collection time|payment term\w*|payment delay\w*)\b'),
+    ('pricing_margin', r'\b(?:pric\w*|margin\w*|profit\w*|markup\w*|unit economics|gross revenue|sales revenue|discount\w*)\b'),
+    ('transaction_cost', r'\b(?:fee\w*|transaction cost\w*|processing cost\w*|commission\w*|expense\w*)\b'),
+    ('working_capital', r'\b(?:working capital|prepay\w*|deposit\w*|upfront|inventory|receivables|credit term\w*|capital requirement\w*)\b'),
+    ('customer_acquisition', r'\b(?:customer acquisition|conversion rate\w*|purchase rate\w*|paid order\w*|buyer demand|lead conversion|acquisition cost\w*|repeat purchas\w*)\b'),
+    ('distribution_intermediation', r'\b(?:distribut\w*|broker\w*|intermediat\w*|subcontract\w*|reseller\w*|wholesal\w*|marketplace\w*|fulfill\w*|fulfil\w*)\b'),
+    ('payment_risk', r'\b(?:chargeback\w*|refund\w*|payment fail\w*|fraud\w*|dispute\w*|default risk\w*)\b'),
+    ('payment_access', r'\b(?:payment\w*|bank account\w*|direct debit|ach|checkout|credit card\w*|debit card\w*|invoice\w*)\b'),
+)
+_RELATION = re.compile(r'\b(?:allow\w*|accept\w*|enabl\w*|require\w*|deliver\w*|provid\w*|reduc\w*|increas\w*|decreas\w*|charg\w*|costs?|pay(?:s|ing)?|receive\w*|collect\w*|settle\w*|earn\w*|retain\w*|deduct\w*|limit\w*|depend\w*|prevent\w*|cover\w*|protect\w*|higher|lower|faster|slower|instant|per|before|after|within|eligible|minimum|maximum)\b', re.I)
+_LEAD_OR_TRIVIA = re.compile(r'\b(?:contact list|contact information|phone number|email address|company directory|company founded|founded in|headquarters|available contracts?|building permits?|permit records?|weight limits?|dimensions|page navigation|pricing information|payment information|can be found|learn more|see documentation)\b',re.I)
+def money_dimensions(text):
+    return [name for name,pattern in _MONEY_DIMENSIONS if re.search(pattern,str(text or ''),re.I)]
+
+def money_dimension(claim):
+    quote,statement=claim.get('quote',''),claim.get('statement','')
+    if not isinstance(quote,str) or not isinstance(statement,str):
+        raise ValueError('money relationship requires text')
+    if excluded_affiliate(claim.get('url'),quote,statement) or _LEAD_OR_TRIVIA.search(statement):
+        raise ValueError('outside money intelligence: referral, lead, or metadata')
+    if len(quote.split())<5 or not _RELATION.search(quote) or not _RELATION.search(statement):
+        raise ValueError('money intelligence requires a substantive source-supported relationship')
+    # Payment vocabulary and simple ability to accept payments are insufficient:
+    # require a specific financial condition/effect, not generic provider docs.
+    dimensions=[d for d in money_dimensions(quote) if d in money_dimensions(statement) and d!='payment_access']
+    if not dimensions and 'payment_access' in money_dimensions(quote) and 'payment_access' in money_dimensions(statement):
+        restriction=r'\b(?:only|cannot|not available|limit\w*|minimum|maximum|must|requires?|subject to)\b'
+        if re.search(restriction,quote,re.I) and re.search(restriction,statement,re.I):dimensions=['payment_access']
+    if not dimensions:
+        raise ValueError('source quote and relationship do not establish the same substantive monetary dimension')
+    effect=r'(?:[\d%$]|\b(?:higher|lower|faster|slower|instant|more|less|only|cannot|not available|limits?|minimum|maximum|must|requires?|subject to|varies|depend\w*|before|after|within|until|reduces?|increases?|decreases?|per|free|no fees?|without|prepay\w*|upfront|refundable|nonrefundable)\b)'
+    if not re.search(effect,quote,re.I) or not re.search(effect,statement,re.I):
+        raise ValueError('money knowledge must establish a concrete economic effect or binding condition')
+    # Numeric claims in the subject statement cannot introduce new quantities.
+    # Exact normalization permits comma grouping and insignificant trailing zeroes.
+    def mentioned_numbers(text):
+        return {Decimal(x.replace(',','')).normalize() for x in re.findall(r'(?<![\w.])\d[\d,]*(?:\.\d+)?(?!\d)',text)}
+    if not mentioned_numbers(statement)<=mentioned_numbers(quote):
+        raise ValueError('statement introduces an unquoted number')
+    return dimensions[0]
+
+def validate_money_claim(claim):
+    dimension=money_dimension(claim)
+    review=claim.get('semantic_review')
+    if not isinstance(review,dict) or review.get('method')!='separate_model_invocation_same_model' or review.get('supported') is not True or review.get('relevant') is not True:
+        raise ValueError('separate supported commercial review required before money admission')
+    for k in ('implication','condition','reason'):
+        if not isinstance(review.get(k),str) or len(review[k].split())<3:
+            raise ValueError('commercial review requires relationship, condition and reason')
+    if excluded_affiliate(review['implication'], review['condition']) or _LEAD_OR_TRIVIA.search(review['implication']):
+        raise ValueError('review outside money scope')
+    if dimension not in money_dimensions(review['implication']) and dimension not in money_dimensions(review['condition']):
+        raise ValueError('economic implication or condition must address the established money dimension')
+    if review.get('condition_status')!='not_independently_verified' or review.get('implication_status')!='analysis_not_source_evidence':
+        raise ValueError('condition and reviewer interpretation must not be represented as source evidence')
+    return dimension
+
+def money_followup(question, claim, previous=None):
+    """Accept only worth-pursuing economic questions; don't turn a fact into a company lead."""
+    if not isinstance(question,str) or len(question.split())<5 or not question.strip().endswith('?'):
+        return False
+    if question.casefold().strip()==str(previous or '').casefold().strip() or excluded_affiliate(question) or _LEAD_OR_TRIVIA.search(question):
+        return False
+    if re.search(r'\b(?:(?:revenue|profit|earnings|income|sales) (?:of|for) (?:the )?(?:banks?|payment providers?|providers?)|(?:bank|provider) (?:revenue|profits?|income|earnings))\b',question,re.I):
+        return False
+    if not money_dimensions(question):
+        return False
+    # Merchant transaction economics, rather than broad speculation on the
+    # provider's own revenue, must remain the subject of the follow-up.
+    if not re.search(r'\b(?:customer\w*|buyer\w*|seller\w*|merchant\w*|supplier\w*|operator\w*|broker\w*|transaction\w*|cash|margin\w*|payment\w*|acquisition|conversion|fulfill\w*|fulfil\w*|pricing|distribution|working capital|inventory)\b',question,re.I):
+        return False
+    return bool(set(money_dimensions(question)) & set(money_dimensions(claim.get('statement'))+money_dimensions(claim.get('quote'))))
+
 def number(x):
     v = Decimal(str(x))
     if not v.is_finite() or v < 0:
@@ -53,7 +129,12 @@ def run(state, cycle):
                 import re
                 if not re.search(r'(?<![0-9.])' + re.escape(value) + r'(?![0-9.])', compact):
                     raise ValueError('numeric value not in quoted evidence')
+            dimension = validate_money_claim(c) if cycle.get('research_kind')=='money' else None
             record = {k:v for k,v in c.items() if k != 'retrieved_text'}
+            # Untagged/raw data is preserved but never represented as admitted money knowledge.
+            record['intelligence_status']='money_knowledge' if dimension else ('market_observation' if c['id'].startswith('permit-') else 'source_observation')
+            if dimension:record['money_dimension']=dimension
+
             record['cycle'] = cycle['id']
             record['retrieved_at'] = cycle['retrieved_at']
             prior[c['id']] = record
@@ -120,6 +201,9 @@ def run(state, cycle):
         except (ValueError, KeyError, InvalidOperation, TypeError) as e:
             plans.append({'id':p.get('id'), 'verdict':'INVALID', 'reason':str(e)})
     receipt = {'id':cycle['id'], 'accepted':accepted, 'rejected':rejected, 'plans':plans}
+    if cycle.get('research_kind')=='money':
+        receipt['research_kind']='money'
+        receipt['money_knowledge_ids']=[i for i in accepted if prior[i].get('intelligence_status')=='money_knowledge']
     if cycle.get('research_question'):
         receipt['research_question']=cycle['research_question']
         receipt['prior_context_ids']=cycle.get('prior_context_ids',[])

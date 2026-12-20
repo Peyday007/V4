@@ -490,3 +490,74 @@ def map_mechanisms(goal, raw, claims, excluded):
             "commercial_directions":{"fastest_supported":None,"robustness_supported":None,"lowest_working_cash_supported":None},
             "conditional_rank_note":"All directions are mathematical hypotheses; flagged unsupported optimistic conversion or mechanism/offer mismatch is excluded from rank. No retained source ID establishes acquired/paid buyer evidence.",
             "limitations":"Independent alternatives, not additive revenue. Every numeric mechanism input and payment sequence is an assumption until validated; source IDs provide context only. Customer-funded costs require cleared full payment before commitment to supplier; otherwise use the non-prepay path. No verified probability, buyer, contract or guaranteed profit. Stress/upside are sensitivity directions, not forecasts."}
+
+# GB1 supplies the planning structure to Brain. It never selects an opportunity,
+# writes a business plan, invents market parameters, or approves commercial demand.
+STRUCTURAL_INPUTS = {
+    "price": "Offer-specific price or actual paid amount",
+    "cost_per_sale": "Supplier/fulfillment quote for this exact offer",
+    "setup_cost": "Itemized setup and acquisition costs",
+    "fee_rate": "Applicable transaction fee terms",
+    "reply_rate": "Measured eligible-prospect reply rate with denominator",
+    "close_rate": "Measured paid-order rate among replies with denominator",
+    "setup_days": "Time to establish prerequisites",
+    "sales_days": "Measured or explicitly hypothetical contact-to-sale duration",
+    "collection_days": "Sale-to-cleared-cash terms, including holds",
+    "contacts_per_day": "Reachable eligible prospect volume and acquisition throughput",
+    "market_sales": "Reachable paid demand ceiling, not total market size",
+    "capacity_per_day": "Verified supplier and owner fulfillment throughput",
+    "customer_prepay": "Cleared cash precedes supplier commitment",
+    "inventory_required": "Whether inventory ownership is required",
+}
+
+def structural_guidance(goal, proposals, claims, excluded):
+    """An objective-derived planning contract plus audit of Brain's supplied terms."""
+    if excluded(goal["objective"],goal.get("category")) or FORBIDDEN.search(goal["objective"]+" "+goal.get("category","")):
+        return {"verdict":"OUT_OF_SCOPE","reason":"Requested mechanism outside owner commercial scope."}
+    missing_goal=[k for k in ("starting_cash","preproof_cap","target_kind") if goal.get(k) is None]
+    L=contract({k:v for k,v in goal.items() if k not in missing_goal})
+    result={"role":"GB1_STRUCTURAL_PLANNING_INTELLIGENCE",
+        "objective_contract":{"target":str(L["target"]),"target_kind":goal.get("target_kind"),"spending_cap":str(L["cap"]),"deadline_days":L["deadline"],
+            "starting_cash":str(L["cash"]) if not L["default_cash"] else None,
+            "preproof_cap":str(L["preproof"]) if not L["default_preproof"] else None},
+        "missing_objective_inputs":missing_goal,
+        "required_inputs":STRUCTURAL_INPUTS,
+        "structural_constraints":[
+            {"id":"unit_economics","condition":"net unit cash = price * (1 - fee_rate) - cost_per_sale; positive for net-cash objectives"},
+            {"id":"target","condition":"net-cash target requires ceil((target + setup_cost) / net_unit_cash) settled sales; collections target requires ceil(target / price)"},
+            {"id":"acquisition","condition":"required paid conversion >= required settled sales / reachable eligible prospects before deadline; never substitute replies for paid orders"},
+            {"id":"capacity","condition":"settled sales bounded by eligible prospects, fulfillment capacity, reachable demand and spending cap"},
+            {"id":"timing","condition":"setup + contact-to-sale + sale-to-cleared-cash must fit deadline; count cleared receipts only"},
+            {"id":"liquidity","condition":"setup and prepayment obligations must fit preproof cap and accessible cash; supplier commitments must have cleared funds or authorized working cash"},
+            {"id":"provenance","condition":"each commercially material number needs matching evidence or explicit hypothesis; a source fact does not prove paid demand"},
+            {"id":"readiness","condition":"unverified permissions, dependencies, price, paid demand, capacity or settlement cannot authorize execution"}],
+        "proposals":[],"verdict":"MISSING_OBJECTIVE_INPUTS" if missing_goal else "STRUCTURAL_GUIDANCE_READY",
+        "execution_authorized":False,"commercially_supported":False,
+        "next_actor":"Brain supplies its own candidate terms; GB1 computes required thresholds and identifies exact structural failures."}
+    if proposals is None:return result
+    if not isinstance(proposals,list):raise ValueError("Brain proposals must be a list")
+    if missing_goal:return result
+    evidence={k:v for k,v in claims.items() if not excluded(v.get("url"),v.get("quote"),v.get("statement"))}
+    for index,raw in enumerate(proposals):
+        one={"index":index,"commercially_supported":False,"execution_authorized":False}
+        try:
+            if not isinstance(raw,dict):raise ValueError("proposal not an object")
+            missing=[k for k in (*FIELDS,*STRUCTURAL_INPUTS) if k not in raw or raw[k] is None]
+            if missing:
+                one.update(verdict="MISSING_INPUTS",missing=missing);result["proposals"].append(one);continue
+            p=candidate(raw,evidence,excluded)
+            base=read(p,L)
+            review=commercial_review(p,L,base)
+            conversion=review["conversion_requirements"]
+            conversion["rate_provenance"]="BRAIN_SUPPLIED_ASSUMPTION_NOT_OBSERVED"
+            one.update(verdict="CONDITIONAL_ARITHMETIC_PASS" if base["meets_target"] and not review["flags"] else "STRUCTURAL_CORRECTION_REQUIRED",
+                supplied_terms={k:str(p[k]) if isinstance(p[k],D) else p[k] for k in (*FIELDS,*STRUCTURAL_INPUTS)},
+                conditional_cash=base,required_thresholds=backward_requirements(p,L,base),
+                conversion_requirements=conversion,flags=review["flags"],
+                evidence_required={k:STRUCTURAL_INPUTS[k] for k in STRUCTURAL_INPUTS},
+                evidence_status="UNVERIFIED_BRAIN_INPUTS; retained source IDs are context only")
+        except (ValueError,KeyError,InvalidOperation,TypeError,OverflowError) as exc:
+            one.update(verdict="INVALID",reason=str(exc))
+        result["proposals"].append(one)
+    result["verdict"]="STRUCTURAL_AUDIT_COMPLETE"
+    return result
