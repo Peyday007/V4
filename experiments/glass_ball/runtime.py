@@ -237,7 +237,7 @@ def gb1(args):
             'conditional_changes':(x.get('decision_exploration',{}).get('closest_target_reaching') or {}).get('changes',[])})
     revision_prompt=('Revise the failed mechanisms using their ACTUAL feedback. Produce three distinct independent service-intermediation hypotheses, not named companies. Never claim market evidence. Do not rely on a majority of cold contacts replying or a majority of replies paying absent verified data. Preserve realistic deal structure and budget, distinguish contact-to-sale days from sale-to-cleared-cash days. Improve real execution logic; do not simply raise price while assuming unchanged demand. Return compact JSON {"mechanisms":[{"m":mechanism,"b":buyer,"o":offer,"a":acquisition,"f":fulfillment,"n":[price,cost_per_sale,setup_cost,fee_rate,reply_rate,close_rate,setup_days,sales_days,collection_days,contacts_per_day,market_sales,capacity_per_day],"p":customer_prepay_boolean,"e":context_ids_or_empty}]}. All rates are fractions, numbers are hypotheses, no inventory. If no meaningful candidate, leave array empty; no fake success.')
     try:
-        second_out=ask(args,revision_prompt,{'goal':goal,'scope':ctx.get('prefer',[]),'actual_failure':feedback,'rejected':m.get('rejected',[])},max_tokens=550)
+        second_out=ask(args,revision_prompt,{'goal':goal,'scope':ctx.get('prefer',[]),'actual_failure':feedback,'rejected':m.get('rejected',[])},max_tokens=950)
         second=evaluate(second_out,first['id'])
         second['initial_attempt']={'id':first['id'],'verdict':m['verdict'],'candidates':[{'mechanism':x['mechanism'],'base_net_cash':x['scenarios']['base']['net_cash'],'flags':[z['code'] for z in x.get('commercial_review',{}).get('flags',[])]} for x in m['candidates']]}
         return second
