@@ -103,18 +103,16 @@ jobs:
           from pathlib import Path
           import json,sys,re
           receipt=json.loads((Path(sys.argv[1])/'gb1-receipt.json').read_text())
-          if receipt.get('verdict')=='NEEDS_EVIDENCE':
-              reason=receipt['reason']
-              assert isinstance(reason,str) and re.search(r'demand|lead|eligib|payout|pay|timing|customer|complet|deadline|referral|commission',reason,re.I),receipt
-          else:
-              assert receipt.get('plans') and len(receipt['plans'])==1,receipt
-              plan=receipt['plans'][0]
-              assert plan['verdict'] in ('NEEDS_EVIDENCE','INFEASIBLE'),receipt
-              profit,gross,expenses=map(Decimal,(plan['profit'],plan['gross'],plan['expenses']))
-              assert profit==gross-expenses,plan
-              assert (plan['verdict']=='NEEDS_EVIDENCE')==(profit>=200 and expenses<=50),plan
-              assert plan['missing'] and set(plan['revenue_evidence'])<= {'moving-reward-example','moving-reward-timing'},plan
-          print('PASS: actual model-backed GB1 produced a commercially cautious evidence verdict; executable demand is unproven.')
+          assert receipt.get('plans') and len(receipt['plans'])==1,receipt
+          plan=receipt['plans'][0]
+          assert plan['verdict']=='NEEDS_EVIDENCE',receipt
+          profit,gross,expenses=map(Decimal,(plan['profit'],plan['gross'],plan['expenses']))
+          assert profit==gross-expenses and profit>=200 and expenses<=50,plan
+          assert plan['required_sales']>=4 and Decimal(plan['unit_revenue'])==55,plan
+          assert plan['deadline_days']==30 and plan['price_evidence']=='moving-reward-example',plan
+          assert plan['actions'] and min(a['day'] for a in plan['actions'])==0 and max(a['day'] for a in plan['actions'])<=30,plan
+          assert plan['missing'] and set(plan['revenue_evidence'])<= {'moving-reward-example','moving-reward-timing'},plan
+          print('PASS: model-backed GB1 generated an actionable conditional plan with independently verified unit economics, financial cap and deadline; actual demand remains unproven.')
           PY
 
       - name: Save verified public research state for independent runner
