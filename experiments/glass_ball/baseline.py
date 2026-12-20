@@ -125,6 +125,7 @@ def run(state, cycle):
         receipt['prior_context_ids']=cycle.get('prior_context_ids',[])
         if cycle.get('next_question'):receipt['next_question']=cycle['next_question']
         if 'verification_rejections' in cycle:receipt['verification_rejections']=cycle['verification_rejections']
+        if cycle.get('discovery_receipt'):receipt['discovery_receipt']=cycle['discovery_receipt']
     if 'mechanism_goal' in cycle:
         from planning import map_mechanisms
         receipt['planning_map']=map_mechanisms(cycle['mechanism_goal'],cycle.get('mechanisms'),prior,excluded_affiliate)
