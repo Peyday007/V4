@@ -3,13 +3,18 @@ The existing research agent supplies freshly retrieved evidence and proposed pla
 Source matching is a mechanical provenance check, not independent truth verification.
 Usage: python baseline.py STATE.json CYCLE.json
 """
-import json, os, sys, tempfile
+import json, os, re, sys, tempfile
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 from urllib.parse import urlsplit
 
 def norm(s):
     return ' '.join(str(s).split()).casefold()
+
+def excluded_affiliate(*parts):
+    """Owner excludes provider affiliate/referral-reward programs, not independent brokerage."""
+    text=' '.join(str(p or '') for p in parts)
+    return bool(re.search(r'\baffiliate(?:s)?\b|\breferral[-_/ ]+(?:program|reward|bonus|commission)\b|\bcompany[-_/ ]+referral\b|\bcommission on (?:your |a |the )?referral',text,re.I))
 
 def number(x):
     v = Decimal(str(x))
@@ -65,6 +70,8 @@ def run(state, cycle):
             revenue_evidence = p.get('revenue_evidence', [])
             if not isinstance(revenue_evidence, list) or any(i not in prior for i in revenue_evidence):
                 raise ValueError('unavailable revenue evidence')
+            if any(excluded_affiliate(prior[i].get('url'),prior[i].get('quote'),prior[i].get('statement')) for i in revenue_evidence):
+                raise ValueError('provider affiliate/referral reward evidence is outside commercial planning scope')
             if p.get('no_inventory_purchase') is True:
                 if units != 0 or p.get('cost_evidence') is not None or not revenue_evidence:
                     raise ValueError('no-inventory plans require zero units, no purchase cost, and revenue evidence')
