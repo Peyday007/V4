@@ -124,6 +124,12 @@ def run(state, cycle):
         receipt['research_question']=cycle['research_question']
         receipt['prior_context_ids']=cycle.get('prior_context_ids',[])
         if cycle.get('next_question'):receipt['next_question']=cycle['next_question']
+    if 'mechanism_goal' in cycle:
+        from planning import map_mechanisms
+        receipt['planning_map']=map_mechanisms(cycle['mechanism_goal'],cycle.get('mechanisms'),prior,excluded_affiliate)
+        if len(receipt['planning_map']['candidates'])<2:
+            receipt['planning_map']['verdict']='NEEDS_EVIDENCE'
+            receipt['planning_map']['incomplete']='Fewer than two distinct valid mechanism candidates; no comparison proven.'
     state['cycles'].append(receipt)
     return receipt
 
