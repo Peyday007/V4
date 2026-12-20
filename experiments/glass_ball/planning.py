@@ -296,6 +296,72 @@ def _price_choices(q, L):
     return sorted(out)
 
 
+def conversion_requirements(p, L, reading):
+    """Required paid conversion at this exact offer, without inventing market rates."""
+    required = reading["required_settled_sales"]
+    available_contacts = reading["available_selling_days"] * p["contacts_per_day"]
+    assumed = p["reply_rate"] * p["close_rate"]
+    lower = None if required is None or not available_contacts else D(required) / available_contacts
+    # Even universal conversion cannot fix unavailable capacity, insufficient
+    # money or settlement timing. This is an arithmetic ceiling, not a forecast.
+    full = read(dict(p,reply_rate=ONE,close_rate=ONE),L)
+    zero = read(dict(p,reply_rate=ZERO),L)
+    return {
+        "rate_provenance":"MODEL_ASSUMPTION_NOT_OBSERVED",
+        "assumed_paid_sales_per_contact":str(assumed),
+        "minimum_required_settled_sales":required,
+        "maximum_modelled_contacts_before_deadline":available_contacts,
+        "required_paid_sales_per_contact_lower_bound":None if lower is None else str(lower),
+        "required_conversion_fraction":None if lower is None else {"numerator":required,"denominator":available_contacts},
+        "possible_even_at_full_conversion":full["meets_target"],
+        "zero_conversion_sensitivity":{
+            "paid_sales_per_contact":"0", "settled_sales":zero["settled_sales"], "net_cash":zero["net_cash"],
+            "collected_cash":zero["collected_cash"],
+            "note":"No customer demand proven; no-sales arithmetic if modelled setup is paid. Not an expected outcome or observed expenditure."
+        },
+        "assumption_range_tested":{
+            "lower":"0","upper":str(assumed),"upper_is_model_assumption":True,
+            "upper_net_cash":reading["net_cash"],"upper_collected_cash":reading["collected_cash"],
+            "not_market_range_or_probability":True
+        },
+        "validation_gate":{
+            "offer":p["offer"],"buyer":p["buyer"],"acquisition":p["acquisition"],
+            "price":str(p["price"]),"collection_days_max":p["collection_days"],
+            "measure":"Track unique eligible contacted buyers, qualified replies, paid orders and actual cleared payments for the same offer, price and acquisition channel; retain denominators and dates.",
+            "criterion":("Even converting every prospect cannot meet this contract; change the binding financial, timing or capacity terms first."
+                         if not full["meets_target"] else
+                         "Validate enough reachable eligible contacts, verified supplier capacity and actual price/collection terms for the required settled sales; measure paid conversion against the stated mathematical lower bound. A reply, lead or unsigned interest is not a paid sale."),
+        },
+    }
+
+
+def commercial_review(p,L,base):
+    """Keep conditional arithmetic but prevent unsupported rates or semantic mismatches
+    from being promoted as commercially defensible directions.
+    Evidence IDs are source context, never a matched buyer's observed conversion cohort.
+    """
+    flags=[]
+    # Majority-of-prospects and majority-of-replies claims are explicit
+    # high-dependency flags, not claimed universal market conversion benchmarks.
+    if p["reply_rate"] > D("0.5"):
+        flags.append({"code":"UNVERIFIED_MAJORITY_REPLY","assumption":str(p["reply_rate"]),
+                      "reason":"Assumes a majority of contacted prospects reply; no observed matching cohort provided."})
+    if p["close_rate"] > D("0.5"):
+        flags.append({"code":"UNVERIFIED_MAJORITY_CLOSE","assumption":str(p["close_rate"]),
+                      "reason":"Assumes a majority of qualified replies pay; no observed matching cohort provided."})
+    if re.search(r'\b(?:logistics|transport|freight|moving)\b',p["mechanism"],re.I) and re.search(r'\b(?:logo design|graphic design|branding design)\b',p["offer"],re.I):
+        flags.append({"code":"MECHANISM_OFFER_MISMATCH","reason":"A logistics/transport label does not establish a logistics transaction when the stated offer is design. Correct the mechanism and specify who pays whom and for what."})
+    return {
+        "status":"UNSUPPORTED_FLAGGED_HYPOTHESIS" if flags else "UNSUPPORTED_HYPOTHESIS",
+        "commercially_supported":False,
+        "conditional_rank_eligible":not flags,
+        "flags":flags,
+        "evidence_status":"No matched acquisition cohort, paid demand, price or settlement evidence supplied; retained source statements are not proof.",
+        "conversion_requirements":conversion_requirements(p,L,base),
+        "limitation":"Majority dependency flags are screening rules only. Absence of a flag does not establish commercial plausibility; the conditional rank is arithmetic only."
+    }
+
+
 def decision_exploration(p, L, original):
     """Bounded deterministic decision sweep; no model and no invented external conditions.
 
@@ -348,6 +414,9 @@ def decision_exploration(p, L, original):
                 "fixed_unverified_conditions":{k:_serialize(p[k]) for k in CONDITION_KEYS},
                 "next_actions":[c["evidence_gate"] for c in changes],
                 "conditional_requirements":backward_requirements(q,L,r),
+                "conversion_requirements":conversion_requirements(q,L,r),
+                "conversion_transfer_status":"INVALIDATED_BY_PRICE_CHANGE_REQUIRES_NEW_MATCHED_COHORT" if q["price"] != p["price"] else "UNVERIFIED_ORIGINAL_ASSUMPTION",
+                "price_conversion_note":"A changed selling price does not preserve observed buyer response; the original modeled conversion is reused only to expose a mathematical dependency. Revalidate paid conversion at the changed price." if q["price"] != p["price"] else "Buyer response remains unverified.",
                 "actions":actions(q,L,r),
                 "evidence_gate":"Verify all changed decision terms and unchanged buyer response, capacity, costs and permissions together; no execution or promotion based on arithmetic alone."}
     reaching = [x for x in results if x[1]["meets_target"]]
@@ -388,32 +457,36 @@ def map_mechanisms(goal, raw, claims, excluded):
                 "evidence_status":"RETAINED_CONTEXT_ONLY" if p["evidence_ids"] else "UNSUPPORTED_HYPOTHESIS",
                 "numeric_assumptions":{k:str(v) if isinstance(v,D) else v for k,v in p.items() if k not in FIELDS and k not in ("evidence_ids",)},
                 "verdict":"NEEDS_EVIDENCE" if base["meets_target"] or scenarios["upside"]["meets_target"] else "INFEASIBLE_IN_TESTED_SCENARIOS",
-                "scenarios":scenarios, "decision_exploration":decision_exploration(p,L,base), "missing":unmet, "actions":actions(p,L,base),
+                "scenarios":scenarios, "decision_exploration":decision_exploration(p,L,base), "commercial_review":commercial_review(p,L,base), "missing":unmet, "actions":actions(p,L,base),
             })
         except (ValueError, KeyError, InvalidOperation, TypeError, OverflowError) as e:
             rejected.append({"index":i,"reason":str(e)})
     def speed(x):
         b=x["scenarios"]["base"]
-        return (not b["meets_target"], b["first_target_day"] if b["first_target_day"] is not None else L["deadline"]+1,
+        return (not x["commercial_review"]["conditional_rank_eligible"], not b["meets_target"], b["first_target_day"] if b["first_target_day"] is not None else L["deadline"]+1,
                 not x["scenarios"]["stress"]["meets_target"], x["evidence_status"]!="RETAINED_CONTEXT_ONLY",
                 D(b["peak_working_cash"]), -D(b["collected_cash"]), x["id"])
     candidates.sort(key=speed)
-    possible=[x for x in candidates if x["scenarios"]["base"]["meets_target"]]
+    possible=[x for x in candidates if x["commercial_review"]["conditional_rank_eligible"] and x["scenarios"]["base"]["meets_target"]]
     robustness=sorted(possible,key=lambda x:(not x["scenarios"]["stress"]["meets_target"],-D(x["scenarios"]["stress"]["net_cash"]),speed(x)))
     lowcap=sorted(possible,key=lambda x:(D(x["scenarios"]["base"]["peak_working_cash"]),speed(x)))
     directions={"fastest_conditional":possible[0]["id"] if possible else None,
                 "robustness":robustness[0]["id"] if robustness else None,
                 "lowest_working_cash":lowcap[0]["id"] if lowcap else None}
-    counterfactual = [x for x in candidates if x["decision_exploration"]["closest_target_reaching"] is not None]
+    rankable = [x for x in candidates if x["commercial_review"]["conditional_rank_eligible"]]
+    counterfactual = [x for x in rankable if x["decision_exploration"]["closest_target_reaching"] is not None]
     def near(x):
         r=x["decision_exploration"]["closest_target_reaching"]
         return (len(r["changes"]),r["reading"]["first_target_day"],D(r["reading"]["peak_working_cash"]),x["id"])
     conditional = {"status":"MATHEMATICAL_ONLY_NOT_MARKET_SUPPORTED",
                    "closest_target_reaching_mechanism":min(counterfactual,key=near)["id"] if counterfactual else None,
-                   "highest_tested_outcome_mechanism":min(candidates,key=lambda x:(-_metric(x["decision_exploration"]["highest_tested_outcome"]["reading"],L),x["id"]))["id"] if candidates else None,
+                   "highest_tested_outcome_mechanism":min(rankable,key=lambda x:(-_metric(x["decision_exploration"]["highest_tested_outcome"]["reading"],L),x["id"]))["id"] if rankable else None,
                    "limitation":"Separate from original feasibility verdict and supported planning directions; obtain evidence before changing any term."}
     return {"verdict":"NEEDS_EVIDENCE" if not candidates or any(x["verdict"]=="NEEDS_EVIDENCE" for x in candidates) else "INFEASIBLE_IN_TESTED_SCENARIOS",
             "target":str(L["target"]),"target_kind":L["mode"],"cap":str(L["cap"]),"deadline_days":L["deadline"],
             "preproof_cap":str(L["preproof"]),"starting_cash":str(L["cash"]),"directions":directions,
             "candidates":candidates,"rejected":rejected,"conditional_reconstruction":conditional,
+            "commercial_verdict":"NO_COMMERCIALLY_SUPPORTED_PLAN",
+            "commercial_directions":{"fastest_supported":None,"robustness_supported":None,"lowest_working_cash_supported":None},
+            "conditional_rank_note":"All directions are mathematical hypotheses; flagged unsupported optimistic conversion or mechanism/offer mismatch is excluded from rank. No retained source ID establishes acquired/paid buyer evidence.",
             "limitations":"Independent alternatives, not additive revenue. Every numeric mechanism input and payment sequence is an assumption until validated; source IDs provide context only. Customer-funded costs require cleared full payment before commitment to supplier; otherwise use the non-prepay path. No verified probability, buyer, contract or guaranteed profit. Stress/upside are sensitivity directions, not forecasts."}
