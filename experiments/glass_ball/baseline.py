@@ -107,6 +107,8 @@ def run(state, cycle):
                 if not any(a['day']==0 for a in actions):
                     raise ValueError('first evidence action must start on day zero')
                 result.update({'required_sales':int(slots),'unit_revenue':str(price),'deadline_days':deadline,'actions':sorted(actions,key=lambda a:a['day']),'assumptions':{'fee_rate':str(number(p['fee_rate'])),'other_cost':str(number(p['other_cost']))},'price_evidence':p.get('price_evidence'),'commission_rate_evidence':p.get('commission_rate_evidence')})
+            if p.get('planning_mode') in ('model_proposed','conditional_source_calculation_after_model_evidence_gap'):
+                result['planning_mode']=p['planning_mode']
             plans.append(result)
         except (ValueError, KeyError, InvalidOperation, TypeError) as e:
             plans.append({'id':p.get('id'), 'verdict':'INVALID', 'reason':str(e)})
