@@ -58,7 +58,7 @@ def source_excerpt(text, limit=2400, question=None):
 
 def ask(args, instruction, input_data, *, claim_array=False, single_object_array=False, max_tokens=320):
     prompt='<|system|>'+instruction+'<|end|><|user|>'+json.dumps(input_data,ensure_ascii=False)+'<|end|><|assistant|>'
-    p=subprocess.run([args.llama,'-m',args.model,'-p',prompt,'-n',str(max_tokens),'--temp','0','-t','4','-c','4096','-ngl','0','--no-display-prompt','--no-conversation'],stdin=subprocess.DEVNULL,capture_output=True,text=True,timeout=180,check=True)
+    p=subprocess.run([args.llama,'-m',args.model,'-p',prompt,'-n',str(max_tokens),'--temp','0','-t',str(getattr(args,'threads',4)),'-c','4096','-ngl','0','--no-display-prompt','--no-conversation'],stdin=subprocess.DEVNULL,capture_output=True,text=True,timeout=getattr(args,'inference_timeout',180),check=True)
     return parse_output(p.stdout,claim_array=claim_array,single_object_array=single_object_array)
 
 def state_at(path):
@@ -163,19 +163,24 @@ def gb1(args):
     if not claims:return {'verdict':'NEEDS_EVIDENCE','reason':'No retained evidence in permitted commercial scope'}
     instruction=('Map three DISTINCT service intermediation mechanisms: independent customer-paid matchmaking, subcontractor coordination, and logistics/service brokerage. Adapt each to the cash objective and owner context. These are mechanism families, not named companies. No named companies, offers found online, affiliate programs, federal contracts, broken websites, domain flipping, lending, banking, or inventory purchase. '
                  'Reason about commercial mechanisms: who pays, what independent transaction is sold, acquisition, supplier/fulfilment, pricing, conversion, capacity and cash timing. '
-                 'Use retained facts as context only; no current demand or price inferred from one provider. Return JSON object with mechanisms array. Each candidate has mechanism,buyer,offer,acquisition,fulfillment (brief text, no named company or URL), '
+                 'Use retained facts as context only; no current demand or price inferred from one provider. Return JSON object with mechanisms array. Each candidate has mechanism,buyer,offer,acquisition,fulfillment (max 5 words each, no named company or URL), '
                  'price (positive currency amount, not zero),cost_per_sale,setup_cost (all cash cost incl acquisition),fee_rate,reply_rate,close_rate (numeric fractions between 0 and 1; e.g. 5% is 0.05, not 5; fee_rate must be below 1),setup_days,sales_days (days from first contact to sale, NOT the goal horizon),collection_days (days from sale to cleared cash, NOT the goal horizon),contacts_per_day,market_sales,capacity_per_day (integers),inventory_required (false),customer_prepay (true only if full cash clears before supplier cost),evidence_ids (valid context IDs or []). '
-                 'All numbers are hypotheses not facts. Setup_cost cannot exceed preproof_cap before paid demand. The value sold is a service or independent coordination fee, not manufactured goods. Show plausible time to collected cash within deadline only if supportable. Use distinct deal structures, not cosmetic variations. Use compact JSON. Do not solve arithmetic; deterministic evaluation does it.')
+                 'All numbers are hypotheses not facts. Compact form: each candidate may instead use keys m,b,o,a,f,n,p,e for mechanism,buyer,offer,acquisition,fulfillment,numeric values,customer_prepay,evidence_ids. n is exactly 12 numbers in the preceding field order (price,cost_per_sale,setup_cost,fee_rate,reply_rate,close_rate,setup_days,sales_days,collection_days,contacts_per_day,market_sales,capacity_per_day). Inventory is prohibited. Setup_cost cannot exceed preproof_cap before paid demand. The value sold is a service or independent coordination fee, not manufactured goods. Show plausible time to collected cash within deadline only if supportable. Use distinct deal structures, not cosmetic variations. Use compact JSON. Do not solve arithmetic; deterministic evaluation does it.')
     ctx=state.get('operating_context',{}).get('commercial_filter') or {'prefer':['independent brokerage','matchmaking','logistics coordination','subcontracting','near-term collected cash'],'exclude':['company referral programs','unlicensed or inaccessible regulated financial services','capital-intensive lending','federal procurement','domain flipping','broken-site leads','inventory purchase'],'rule':'Match current objective, existing resources, direct access, fulfillment, and time to settled cash.'}
     leads=historical_leads(args,category+' brokerage matchmaking subcontracting logistics settlement payment acquisition fulfillment pricing capacity',require_mechanism=True)[:2]
     out=ask(args,instruction,{'goal':goal,'commercial_context':{'prefer':ctx.get('prefer',[]),'exclude':ctx.get('exclude',[]),'rule':str(ctx.get('rule',''))[:260]},
                 'historical_leads_recheck_required':[{'id':r['id'],'relationship':str(r['relationship'])[:240]} for r in leads],
-                'retained_context':[{'id':c['id'],'statement':str(c.get('statement',''))[:220]} for c in claims]},max_tokens=1200)
+                'retained_context':[{'id':c['id'],'statement':str(c.get('statement',''))[:220]} for c in claims]},max_tokens=950)
     mechanisms=out.get('mechanisms')
     if not isinstance(mechanisms,list) or not mechanisms:raise ValueError('model did not propose distinct mechanism hypotheses')
     # Model may only cite the supplied context; it may not cite arbitrary prior records.
     shown={c['id'] for c in claims}
-    for p in mechanisms:
+    names=('price','cost_per_sale','setup_cost','fee_rate','reply_rate','close_rate','setup_days','sales_days','collection_days','contacts_per_day','market_sales','capacity_per_day')
+    for i,p in enumerate(mechanisms):
+        if isinstance(p,dict) and 'n' in p:
+            if not isinstance(p['n'],list) or len(p['n'])!=len(names):continue
+            p={**{long:p.get(short) for short,long in zip(('m','b','o','a','f'),('mechanism','buyer','offer','acquisition','fulfillment'))},**dict(zip(names,p['n'])),'inventory_required':False,'customer_prepay':p.get('p',False),'evidence_ids':p.get('e',[])}
+            mechanisms[i]=p
         if isinstance(p,dict) and isinstance(p.get('evidence_ids'),list) and any(i not in shown for i in p['evidence_ids'] if isinstance(i,str)):
             p['evidence_ids']=['unavailable-proposal-context-id']
     now=datetime.now(timezone.utc).isoformat()
@@ -186,7 +191,8 @@ def gb1(args):
     return receipt
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('mode',choices=['gb1','gb2']);p.add_argument('--state',required=True);p.add_argument('--llama',required=True);p.add_argument('--model',required=True);p.add_argument('--url');p.add_argument('--goal');p.add_argument('--legacy-index');p.add_argument('--question');p.add_argument('--deepen',action='store_true');a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('mode',choices=['gb1','gb2']);p.add_argument('--state',required=True);p.add_argument('--llama',required=True);p.add_argument('--model',required=True);p.add_argument('--url');p.add_argument('--goal');p.add_argument('--legacy-index');p.add_argument('--question');p.add_argument('--deepen',action='store_true');p.add_argument('--threads',type=int,default=4);p.add_argument('--inference-timeout',type=int,default=180);a=p.parse_args()
+    if not 1<=a.threads<=8 or not 1<=a.inference_timeout<=900:p.error('bounded local inference configuration required')
     if a.mode=='gb2' and not a.url:p.error('--url required')
     if a.mode=='gb1' and not a.goal:p.error('--goal required')
     print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))
