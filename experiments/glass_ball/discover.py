@@ -1,4 +1,5 @@
-import datetime as dt, json, re, urllib.parse, urllib.request
+import argparse, datetime as dt, hashlib, json, re, urllib.parse, urllib.request
+from pathlib import Path
 catalog = "https://services2.arcgis.com/qvkbeam7Wirps6zC/arcgis/rest/services"
 def get(url, **params):
     assert url.startswith(catalog), "non-city source blocked"
@@ -42,4 +43,26 @@ for row in rows:
     issued = row["issued_date"]
     date = dt.datetime.fromtimestamp(issued/1000,dt.timezone.utc).date() if isinstance(issued,(int,float)) else dt.date.fromisoformat(issued[:10])
     assert cutoff <= date <= today, "stale permit"
-print(json.dumps({"catalog": catalog, "catalog_entries": len(services), "discovered_source": layer, "query_url": query_url, "data_last_edit_ms": meta.get("editingInfo", {}).get("lastEditDate"), "query": where, "samples": rows, "retrieved_utc": dt.datetime.now(dt.timezone.utc).isoformat(), "limitations": "Permits are market activity signals, not open contracts or guaranteed buyer intent. Cost is an estimate, not obtainable revenue."}, sort_keys=True))
+result = {"catalog": catalog, "catalog_entries": len(services), "discovered_source": layer, "query_url": query_url, "data_last_edit_ms": meta.get("editingInfo", {}).get("lastEditDate"), "query": where, "samples": rows, "retrieved_utc": dt.datetime.now(dt.timezone.utc).isoformat(), "limitations": "Permits are market activity signals, not open contracts or guaranteed buyer intent. Cost is an estimate, not obtainable revenue."}
+parser=argparse.ArgumentParser()
+parser.add_argument('--state')
+args=parser.parse_args()
+if args.state:
+    # Typed public source records: copy exact fields in canonical JSON instead
+    # of paying an LLM to transcribe numbers and JSON punctuation.
+    import runtime
+    now=result['retrieved_utc']
+    passage=json.dumps(rows,sort_keys=True,ensure_ascii=False)
+    prior=runtime.state_at(args.state)['claims']
+    claims=[]
+    for row in rows:
+        quote=json.dumps(row,sort_keys=True,ensure_ascii=False)
+        cid='permit-'+hashlib.sha256((layer+'\n'+quote).encode()).hexdigest()[:16]
+        if cid in prior: continue
+        cost=row['amt_estimated_contractor_cost']
+        claims.append({'id':cid,'url':query_url,'quote':quote,'retrieved_text':passage,
+            'statement':f"Detroit public permit record reports {row['permit_type']} for {row['proposed_use_type']} with estimated contractor cost ${cost}; market activity only, not an available contract or buyer intent.",
+            'value':cost,'scope':'source_statement','uses':[]})
+    result['receipt']=runtime.save_cycle(args.state,{'id':'catalog-'+now,'retrieved_at':now,'claims':claims})
+    result['already_retained']=len(rows)-len(claims)
+print(json.dumps(result,sort_keys=True))
