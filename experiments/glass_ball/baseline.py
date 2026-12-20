@@ -335,6 +335,8 @@ def run(state, cycle):
         receipt['money_knowledge_ids']=[i for i in accepted if prior[i].get('intelligence_status')=='money_knowledge']
     if cycle.get('research_question'):
         receipt['research_question']=cycle['research_question']
+        if cycle.get('research_mode'):receipt['research_mode']=cycle['research_mode']
+        if cycle.get('discovery_question'):receipt['discovery_question']=cycle['discovery_question']
         receipt['prior_context_ids']=cycle.get('prior_context_ids',[])
         if cycle.get('next_question'):
             receipt['next_question']=cycle['next_question']

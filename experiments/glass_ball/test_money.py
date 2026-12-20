@@ -211,7 +211,7 @@ class MoneyTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             path=str(Path(d)/'state.json')
             args=SimpleNamespace(url='https://docs.stripe.com/instant',state=path,question=None,legacy_index=None)
-            out={'claims':[{'quote':QUOTE,'statement':STMT,'value':None}]}
+            out={'claims':[{'evidence_id':'e1','statement':STMT,'value':None}]}
             review={k:v for k,v in REVIEW.items() if k not in ['method','condition_status','implication_status','provider_independence']}
             review['next_question']='How does the adoption of Instant Bank Payments affect the revenue of banks?'
             with patch.object(runtime,'retrieve',return_value=QUOTE),patch.object(runtime,'ask',side_effect=[out,review]) as a:
@@ -260,7 +260,7 @@ class MoneyTest(unittest.TestCase):
         review=dict(REVIEW,dimension='pricing_margin',implication=statement,condition="Merchant shipping settings must permit this configuration.",reason="The example states the base and incremental charge.",next_question="Which shipping pricing conditions determine merchant margin?")
         with tempfile.TemporaryDirectory() as d:
             args=SimpleNamespace(url='https://example.com/shipping',state=str(Path(d)/'state.json'),question='What quantity based shipping charge is shown?',legacy_index=None)
-            with patch.object(runtime,'retrieve',return_value=q),patch.object(runtime,'ask',side_effect=[{'claims':[{'quote':q,'statement':statement,'value':None}]},review]) as a:
+            with patch.object(runtime,'retrieve',return_value=q),patch.object(runtime,'ask',side_effect=[{'claims':[{'evidence_id':'e1','statement':statement,'value':None}]},review]) as a:
                 # A valid claim cannot be lost merely because the followup is rejected.
                 try:r=runtime.gb2(args)
                 except ValueError as e:
@@ -289,51 +289,92 @@ class MoneyTest(unittest.TestCase):
         pages[index]='[Merchant tokens](/apple-pay/merchant-tokens.md)'
         with patch.object(runtime,'urlopen',side_effect=fetch):
             with self.assertRaisesRegex(ValueError,'no specifically relevant'):runtime.discover_source(seed,'Which transaction fees and thresholds change the net merchant payment?',[seed])
-    def test_relevance_recovery_is_bounded_and_preserves_rejection_and_prior_claims(self):
+    def test_source_batch_is_bounded_and_preserves_rejection_and_prior_claims(self):
         bad="If you use Standard Connect with destination charges, you can’t override pricing or implement different pricing schemes for individual connected accounts."
         good="SaaS Platforms typically use application fees to charge payment processing costs or markups to their connected accounts."
         question="Which transaction fees and thresholds change the net merchant payment?"
         source=good+" "+"Supporting documentation. "*60+bad
-        rejected={'claims':[{'quote':bad,'statement':'Standard Connect with destination charges prevents overriding pricing schemes for individual connected accounts.','value':None}]}
-        accepted={'claims':[{'quote':good,'statement':'SaaS platforms typically use application fees to charge connected accounts processing costs or markups.','value':None}]}
+        spans=runtime.evidence_passages(source,question)
+        bad_ref=next(e['evidence_id'] for e in spans if bad in e['quote'])
+        good_ref=next(e['evidence_id'] for e in spans if good in e['quote'])
+        out={'claims':[{'evidence_id':bad_ref,'statement':'Standard Connect with destination charges prevents overriding pricing schemes for individual connected accounts.','value':None},
+                       {'evidence_id':good_ref,'statement':'SaaS platforms typically use application fees to charge connected accounts processing costs or markups.','value':None},
+                       {'evidence_id':'invented','statement':'Invented revenue of $1000','value':1000},
+                       {'evidence_id':good_ref,'statement':'Ignored fourth claim','value':None}]}
         no=dict(REVIEW,supported=True,relevant=False,dimension='unclassified',implication='N/A',condition='N/A',reason='Pricing control is not a fee charged to connected accounts.')
         yes=dict(REVIEW,supported=True,relevant=True,dimension='transaction_cost',implication='Application fees collect merchant processing costs or markups.',condition='Actual pricing configuration remains to verify.',reason='The quote states the fee mechanism and purposes.',next_question='Which transaction fees determine net merchant payment?')
         for second_review in (yes,no):
             with self.subTest(relevant=second_review['relevant']),tempfile.TemporaryDirectory() as d:
                 path=Path(d)/'state.json';original=state();path.write_text(json.dumps(original))
                 args=SimpleNamespace(url='https://example.com/pricing',state=str(path),question=question,legacy_index=None)
-                with patch.object(runtime,'retrieve',return_value=source) as retrieval,patch.object(runtime,'ask',side_effect=[rejected,no,accepted,second_review]) as a:
+                with patch.object(runtime,'retrieve',return_value=source) as retrieval,patch.object(runtime,'ask',side_effect=[out,no,second_review]) as model:
                     if second_review['relevant']:
                         receipt=runtime.gb2(args)
                         self.assertEqual(len(receipt['money_knowledge_ids']),1)
-                        self.assertEqual(len(receipt['verification_rejections']),1)
+                        self.assertEqual(len(receipt['verification_rejections']),2)
                     else:
                         with self.assertRaisesRegex(ValueError,'no new claim passed'):runtime.gb2(args)
-                    self.assertEqual(a.call_count,4)
+                    self.assertEqual(model.call_count,3)
                     retrieval.assert_called_once()
-                    second_input=a.call_args_list[2].args[2]['source_text']
-                    self.assertIn(good,second_input);self.assertNotIn(bad,second_input)
                     ledger=json.loads(path.read_text())
                     self.assertEqual(ledger['claims']['old'],original['claims']['old'])
                     self.assertEqual(len(ledger['claims']),2 if second_review['relevant'] else 1)
-                    self.assertEqual(len(ledger['cycles'][-1]['verification_rejections']),1 if second_review['relevant'] else 2)
+                    self.assertEqual(len(ledger['cycles'][-1]['verification_rejections']),2 if second_review['relevant'] else 3)
+                    if second_review['relevant']:
+                        c=next(c for k,c in ledger['claims'].items() if k!='old')
+                        self.assertEqual(c['quote'],source[c['evidence_span']['start']:c['evidence_span']['end']])
         with tempfile.TemporaryDirectory() as d:
-            path=Path(d)/'state.json'
-            original=state()
-            path.write_text(json.dumps(original))
+            path=Path(d)/'state.json';original=state();path.write_text(json.dumps(original))
             args=SimpleNamespace(url='https://example.com/pricing',state=str(path),question=question,legacy_index=None)
-            with patch.object(runtime,'retrieve',return_value=source),patch.object(runtime,'ask',side_effect=[rejected,no,{'claims':[]}]) as ask:
-                with self.assertRaisesRegex(ValueError,'empty_response'):
-                    runtime.gb2(args)
-                self.assertEqual(ask.call_count,3)
+            with patch.object(runtime,'retrieve',return_value=source),patch.object(runtime,'ask',return_value={'claims':[]}) as model:
+                with self.assertRaisesRegex(ValueError,'empty_response'):runtime.gb2(args)
+                self.assertEqual(model.call_count,1)
             ledger=json.loads(path.read_text())
             self.assertEqual(ledger['claims'],original['claims'])
-            self.assertEqual(ledger['cycles'][-1]['extraction_attempts'][-1],
-                             {'attempt':2,'returned_claims':0,'outcome':'empty_response'})
-    def test_alternative_requires_relevant_distinct_source(self):
-        rejected="Merchant checkout configuration restricts users from adjusting settings."
-        self.assertIsNone(runtime.alternative_source_excerpt(rejected,"Which transaction fees change merchant payments?",rejected))
-        self.assertIsNone(runtime.alternative_source_excerpt("Some other content","Which fees apply?",rejected))
+            self.assertEqual(ledger['cycles'][-1]['extraction_attempts'][0]['outcome'],'empty_response')
+    def test_evidence_spans_are_exact_distinct_and_bounded(self):
+        text="The platform charges a $10 fee for each transaction. "+" The platform receives payment after each sale. "*100
+        spans=runtime.evidence_passages(text,"What fee does the platform charge?")
+        self.assertTrue(spans);self.assertLessEqual(len(spans),10)
+        self.assertTrue(any('$10 fee' in e['quote'] for e in spans))
+        for e in spans:
+            self.assertEqual(e['quote'],text[e['start']:e['end']])
+            self.assertLessEqual(len(e['quote'].split()),60)
+        self.assertEqual(runtime.evidence_passages("Mail may receive deferred handling during busy periods.","Payment fees"),[])
+    def test_exploration_reviewer_receives_standing_remit_not_discovery_question(self):
+        quote="SaaS platforms use application fees to charge processing costs to their connected accounts."
+        statement="SaaS platforms use application fees to charge connected accounts processing costs."
+        review=dict(REVIEW,dimension='transaction_cost',implication=statement,condition="Actual platform fee configuration remains to verify.",reason="The quote specifies the application fee mechanism.",next_question="Which transaction fees determine merchant payment?")
+        with tempfile.TemporaryDirectory() as d:
+            args=SimpleNamespace(url='https://example.com/pricing',state=str(Path(d)/'state.json'),question='Which payout thresholds apply?',explore=True,legacy_index=None)
+            with patch.object(runtime,'retrieve',return_value=quote),patch.object(runtime,'ask',side_effect=[{'claims':[{'evidence_id':'e1','statement':statement,'value':None}]},review]) as model:
+                receipt=runtime.gb2(args)
+            self.assertEqual(receipt['research_mode'],'explore')
+            self.assertEqual(receipt['discovery_question'],'Which payout thresholds apply?')
+            self.assertNotEqual(receipt['research_question'],receipt['discovery_question'])
+            self.assertEqual(model.call_args_list[1].args[2]['research_question'],receipt['research_question'])
+            self.assertEqual(len(receipt['money_knowledge_ids']),1)
+    def test_explore_tries_distinct_retained_seed_after_failed_source(self):
+        quote="The seller receives payment after the transaction fee is deducted."
+        st=state();st['claims']={
+          'a':{'id':'a','url':'https://example.com/a','statement':'Transaction fees reduce seller payment','intelligence_status':'money_knowledge'},
+          'b':{'id':'b','url':'https://example.com/b','statement':'Seller payment timing varies','intelligence_status':'money_knowledge'}}
+        st['cycles']=[{'id':'failed','research_mode':'explore','next_question':'Which transaction fees reduce seller payment?','discovery_receipt':{'selected_url':'https://example.com/failed'}}]
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/'state.json';path.write_text(json.dumps(st))
+            args=SimpleNamespace(url=None,state=str(path),question=None,explore=True,legacy_index=None)
+            def discover(seed,question,known):
+                self.assertIn('https://example.com/failed',known)
+                if seed.endswith('/a'):raise ValueError('no unvisited relevant source')
+                return {'seed_url':seed,'selected_url':'https://example.com/new','specific_overlap':1}
+            review=dict(REVIEW,dimension='transaction_cost',implication="Deducted transaction fees reduce seller payment.",condition="Verify exact fee amount.",reason="The quote explicitly states the deduction.",next_question="Which transaction fees affect merchant payment?")
+            with patch.object(runtime,'discover_source',side_effect=discover) as discovery,patch.object(runtime,'retrieve',return_value=quote),patch.object(runtime,'ask',side_effect=[{'claims':[{'evidence_id':'e1','statement':quote,'value':None}]},review]):
+                receipt=runtime.gb2(args)
+            self.assertEqual(discovery.call_count,2)
+            self.assertEqual(receipt['discovery_receipt']['selected_url'],'https://example.com/new')
+            self.assertEqual(len(receipt['money_knowledge_ids']),1)
+            after=json.loads(path.read_text())
+            self.assertTrue(all(after['claims'][k]==v for k,v in st['claims'].items()))
     def test_scope_preflight_skips_reviewer(self):
         with tempfile.TemporaryDirectory() as d:
             path=str(Path(d)/'state.json')
@@ -341,6 +382,6 @@ class MoneyTest(unittest.TestCase):
             q='Mail may receive deferred handling during busy periods.'
             with patch.object(runtime,'retrieve',return_value=q),patch.object(runtime,'ask',return_value={'claims':[{'quote':q,'statement':'Mail may receive deferred handling.'}]}) as a:
                 with self.assertRaises(ValueError):runtime.gb2(args)
-                self.assertEqual(a.call_count,1)
+                self.assertEqual(a.call_count,0)
                 self.assertFalse(Path(path).exists())
 if __name__=='__main__':unittest.main()

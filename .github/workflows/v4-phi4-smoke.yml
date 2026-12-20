@@ -115,24 +115,42 @@ jobs:
           if [[ "${TARGET_CONTINUITY}" == "true" ]]; then
             cp "$root/prior/fresh/stripe-connected-payment-risk.json" "$root/evidence/before.json"
             cp "$root/evidence/before.json" "$root/evidence/continuation.json"
-            export RESEARCH_QUESTION="How does a platform receive transaction fees?"
-            python3 experiments/glass_ball/runtime.py gb2 --state "$root/evidence/continuation.json" --local-chat-url http://127.0.0.1:8788/v1/chat/completions --model "$MODEL" --inference-timeout 300 --question "$RESEARCH_QUESTION" > "$root/evidence/continuation-receipt.json"
-            cat "$root/evidence/continuation-receipt.json"
-            python3 - "$root/evidence" <<'PY'
-          import json,os,sys
+            successes=0
+            for n in 1 2 3; do
+              cp "$root/evidence/continuation.json" "$root/evidence/before-$n.json"
+              if python3 experiments/glass_ball/runtime.py gb2 --state "$root/evidence/continuation.json" --local-chat-url http://127.0.0.1:8788/v1/chat/completions --model "$MODEL" --inference-timeout 300 --explore > "$root/evidence/continuation-$n.json" 2> "$root/evidence/continuation-$n.stderr"; then
+                cat "$root/evidence/continuation-$n.json"
+                python3 - "$root/evidence" "$n" <<'PY'
+          import json,sys
           from pathlib import Path
-          p=Path(sys.argv[1])
-          before=json.loads((p/'before.json').read_text());after=json.loads((p/'continuation.json').read_text())
-          receipt=json.loads((p/'continuation-receipt.json').read_text())
-          assert before['claims'] and all(after['claims'].get(k)==v for k,v in before['claims'].items()),'prior evidence changed'
-          assert receipt['money_knowledge_ids'] and set(after['claims'])-set(before['claims']),'no new money knowledge'
-          assert receipt.get('discovery_receipt',{}).get('specific_overlap',0)>0,'unrelated discovery'
-          assert receipt['research_question']==os.environ['RESEARCH_QUESTION'],'directed question not used'
-          assert receipt['discovery_receipt']['selected_url'] not in {c['url'] for c in before['claims'].values()},'source not new'
-          for k in receipt['money_knowledge_ids']:
-              print('New verified commercial relationship:',json.dumps(after['claims'][k]))
-          print('PASS: exact prior state restored, directed research retained new evidence. This does not establish autonomous continuation or full model qualification.')
+          p=Path(sys.argv[1]);n=sys.argv[2]
+          before=json.loads((p/f'before-{n}.json').read_text());after=json.loads((p/'continuation.json').read_text())
+          receipt=json.loads((p/f'continuation-{n}.json').read_text())
+          assert all(after['claims'].get(k)==v for k,v in before['claims'].items()),'prior evidence changed'
+          assert receipt['research_mode']=='explore' and receipt.get('discovery_question'),'not autonomous exploration'
+          ids=receipt['money_knowledge_ids'];assert ids and set(ids)==set(after['claims'])-set(before['claims']),'no new money knowledge'
+          discovery=receipt['discovery_receipt'];assert discovery.get('specific_overlap',0)>0,'unrelated discovery'
+          assert discovery['selected_url'] not in {c['url'] for c in before['claims'].values()},'source repeated'
+          for k in ids:
+              c=after['claims'][k];assert c.get('evidence_span') and c['semantic_review']['supported'] is True and c['semantic_review']['relevant'] is True
+              assert c['url']==discovery['selected_url']
+              print('New retained commercial relationship:',json.dumps(c))
           PY
+                successes=$((successes+1))
+              else
+                cat "$root/evidence/continuation-$n.stderr"
+                python3 - "$root/evidence" "$n" <<'PY'
+          import json,sys
+          from pathlib import Path
+          p=Path(sys.argv[1]);n=sys.argv[2]
+          before=json.loads((p/f'before-{n}.json').read_text());after=json.loads((p/'continuation.json').read_text())
+          assert all(after['claims'].get(k)==v for k,v in before['claims'].items()),'failed cycle lost prior knowledge'
+          PY
+              fi
+              if [[ "$successes" -ge 2 ]]; then break; fi
+            done
+            [[ "$successes" -ge 2 ]] || { echo "FAIL: fewer than two independent successful autonomous research cycles ($successes)"; exit 1; }
+            echo "PASS: two autonomous cycles retained new commercial evidence, prior knowledge preserved. Model/provider independence and full operating qualification remain unproven."
             exit 0
           fi
           rc=0
