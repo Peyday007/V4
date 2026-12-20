@@ -138,7 +138,7 @@ jobs:
           CLI="$(find "$root/runtime" -type f -name llama-cli -print -quit)"
           export LD_LIBRARY_PATH="$(dirname "$CLI"):${LD_LIBRARY_PATH:-}"
           cp "$root/gb2.json" "$root/previous-state.json"
-          python3 experiments/glass_ball/runtime.py gb2 --state "$root/gb2.json" --llama "$CLI" --model "$root/phi4-mini.gguf" --url 'https://pe.usps.com/text/dmm300/143.htm' > "$root/expansion-receipt.json"
+          python3 experiments/glass_ball/runtime.py gb2 --state "$root/gb2.json" --llama "$CLI" --model "$root/phi4-mini.gguf" --url 'https://pe.usps.com/text/dmm300/143.htm' --question 'What delivery-time constraints should an independent marketing-mail coordinator account for in a cash and fulfillment deadline?' > "$root/expansion-receipt.json"
           cat "$root/expansion-receipt.json"
           python3 - "$root" <<'PY'
           import json,sys
@@ -150,6 +150,10 @@ jobs:
           assert before['claims'] and all(after['claims'].get(k)==v for k,v in before['claims'].items()), 'prior evidence lost'
           assert receipt['accepted'] and set(after['claims'])-set(before['claims']), 'no new evidence'
           assert len(after['cycles'])>len(before['cycles']), 'no new cycle'
+          assert receipt.get('research_question') and receipt.get('next_question'), 'no retained research direction'
+          assert receipt.get('prior_context_ids') and set(receipt['prior_context_ids'])<=set(before['claims']), 'prior knowledge was not used'
+          assert after['cycles'][-1]['next_question']==receipt['next_question'], 'follow-up not persisted'
+          print('Retained next research question:',receipt['next_question'])
           for k in receipt['accepted']:
               assert after['claims'][k]['url']=='https://pe.usps.com/text/dmm300/143.htm'
               print('New retained commercial claim:',json.dumps(after['claims'][k]))
