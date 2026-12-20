@@ -12,6 +12,8 @@ permissions:
   contents: read
 jobs:
   phi4-mini:
+    outputs:
+      gb2_ready: ${{ steps.gb2_source.outcome == 'success' && steps.public_state.outcome == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -49,7 +51,8 @@ jobs:
           assert 'Four completed jobs' not in out, 'prompt echoed'
           print('PASS: real Phi-4-mini CPU response computed expected net profit; no paid inference, credentials, GPU, or deployment.')
           PY
-      - name: Exercise GB2 live retrieval, model extraction and retention
+      - id: gb2_source
+        name: Exercise GB2 live retrieval, model extraction and retention
         if: steps.model.outcome == 'success' && !cancelled()
         shell: bash
         run: |
@@ -130,7 +133,8 @@ jobs:
           assert any(x['scenarios']['base']['meets_target'] or x['scenarios']['upside']['meets_target'] for x in rows), 'no commercially plausible conditional route to the modest objective'
           print('PASS: actual GB1 model mapped distinct independent commercial mechanisms; conditional cash timing, capacity and assumptions evaluated by code, no proven demand.')
           PY
-      - name: Save verified public research state for independent runner
+      - id: public_state
+        name: Save verified public research state for independent runner
         if: steps.model.outcome == 'success' && !cancelled()
         uses: actions/upload-artifact@v4
         with:
@@ -140,6 +144,7 @@ jobs:
           retention-days: 1
   continuity:
     needs: phi4-mini
+    if: always() && needs.phi4-mini.outputs.gb2_ready == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
