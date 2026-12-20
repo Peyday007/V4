@@ -34,6 +34,11 @@ class MoneyTest(unittest.TestCase):
                 st=state();r=baseline.run(st,cycle(claim(q,s)))
                 self.assertFalse(r['money_knowledge_ids'])
                 self.assertEqual(list(st['claims']),['old'])
+    def test_question_specific_timing_field_excludes_conflicting_confirmation(self):
+        source="ACH Direct Debit is a delayed notification payment method that can take up to 4 business days to receive acknowledgement of success or failure. Payment confirmation timing: Delayed Settlement timing: Up to 4 business days (T+4) Pricing: https://example.org/fees"
+        self.assertEqual(runtime.source_excerpt(source,question="What is the settlement timing limit for ACH Direct Debit payments?"),"Settlement timing: Up to 4 business days (T+4)")
+        wrong=claim("ACH Direct Debit is a delayed notification payment method that can take up to 4 business days to receive acknowledgement of success or failure.","ACH Direct Debit has a delayed settlement timing of up to 4 business days.")
+        with self.assertRaises(ValueError):baseline.money_dimension(wrong)
     def test_exact_timing_label_and_value_is_relationship(self):
         c=claim('Settlement timing: Up to 4 business days (T+4).','Settlement takes up to 4 business days.')
         self.assertEqual(baseline.money_dimension(c),'cash_conversion')

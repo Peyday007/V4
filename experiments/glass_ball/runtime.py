@@ -68,6 +68,22 @@ def source_excerpt(text, limit=2400, question=None):
     terms=re.compile(r'\b(?:fee|fees|cost|costs|payment|payments|settlement|settle|business days|payout|commission|referral|price|pricing|eligib\w*|revenue|delivery)\b',re.I)
     windows=[text[i:i+limit] for i in range(0,len(text),limit//2)]
     if question:
+        # Prefer an exact requested economic field and its value over a broad
+        # window that may contain a different timing variable (e.g. confirmation
+        # versus settlement). Only use a label explicitly named by the question.
+        qwords=re.findall(r'[A-Za-z]+',question)
+        for count in (4,3,2):
+            for i in range(len(qwords)-count+1):
+                label=' '.join(qwords[i:i+count])
+                if not terms.search(label):continue
+                match=re.search(r'\b'+re.escape(label)+r'\s*:\s*',text,re.I)
+                if not match:continue
+                tail=text[match.end():match.end()+160]
+                stop=re.search(r'\s+(?:[A-Z][A-Za-z -]{1,45}:|##|\|)',tail)
+                value=tail[:stop.start()] if stop else tail
+                passage=(text[match.start():match.end()]+value).strip()
+                if 5<=len(passage.split())<=25 and re.search(r'\d',value):
+                    return passage
         def stem(w):return w[:-1] if len(w)>5 and w.endswith('s') else w
         q={stem(w) for w in re.findall(r'\w+',question.casefold()) if len(w)>4 and w not in {'should','could','would','which','about','their','account','independent','commercial','question'}}
         def rank(w):
