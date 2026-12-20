@@ -54,6 +54,28 @@
       "uses": [],
       "cycle": "catalog-2026-12-20T03:08:50.719572+00:00",
       "retrieved_at": "2026-12-20T03:08:50.719572+00:00"
+    },
+    "source-7791b492ff9174d4": {
+      "id": "source-7791b492ff9174d4",
+      "url": "https://yourhometownmover.com/affiliate-program/",
+      "quote": "Our affiliate program allows you to earn a commission on your referral\u2019s completed move.",
+      "statement": "The source states that there is an affiliate program that allows earning a commission on completed moves referred by the user.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "cycle": "model-2026-12-20T05:58:15.289969+00:00",
+      "retrieved_at": "2026-12-20T05:58:15.289986+00:00"
+    },
+    "source-666a725e86902a41": {
+      "id": "source-666a725e86902a41",
+      "url": "https://yourhometownmover.com/affiliate-program/",
+      "quote": "Affiliate Program Terms You can view our full affiliate program terms and conditions here.",
+      "statement": "The source provides a link to view the full terms and conditions of the affiliate program.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "cycle": "model-2026-12-20T05:58:15.289969+00:00",
+      "retrieved_at": "2026-12-20T05:58:15.289986+00:00"
     }
   },
   "cycles": [
@@ -96,6 +118,15 @@
     {
       "id": "catalog-2026-12-20T05:57:08.266858+00:00",
       "accepted": [],
+      "rejected": [],
+      "plans": []
+    },
+    {
+      "id": "model-2026-12-20T05:58:15.289969+00:00",
+      "accepted": [
+        "source-7791b492ff9174d4",
+        "source-666a725e86902a41"
+      ],
       "rejected": [],
       "plans": []
     }
