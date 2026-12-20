@@ -6,6 +6,7 @@ on:
       - '.github/workflows/v4-phi4-smoke.yml'
       - 'experiments/glass_ball/runtime.py'
       - 'experiments/glass_ball/baseline.py'
+      - 'experiments/glass_ball/discover.py'
 permissions:
   contents: read
 jobs:
@@ -170,6 +171,33 @@ jobs:
               assert after['claims'][k]['url']=='https://yourhometownmover.com/affiliate-program/'
               print('New retained commercial claim:',json.dumps(after['claims'][k]))
           print('PASS: second independent runner retained previous evidence and added new model-extracted commercial knowledge.')
+          PY
+      - name: Discover a live source and expand through the existing GB2 model
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/v4-phi4"
+          CLI="$(find "$root/runtime" -type f -name llama-cli -print -quit)"
+          export LD_LIBRARY_PATH="$(dirname "$CLI"):${LD_LIBRARY_PATH:-}"
+          python3 experiments/glass_ball/discover.py > "$root/discovery.json"
+          url="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["query_url"])' "$root/discovery.json")"
+          cp "$root/gb2.json" "$root/pre-discovery.json"
+          python3 experiments/glass_ball/runtime.py gb2 --state "$root/gb2.json" --llama "$CLI" --model "$root/phi4-mini.gguf" --url "$url" > "$root/discovery-receipt.json"
+          cat "$root/discovery-receipt.json"
+          python3 - "$root" <<'PY'
+          import json,sys
+          from pathlib import Path
+          p=Path(sys.argv[1])
+          before=json.loads((p/'pre-discovery.json').read_text())
+          after=json.loads((p/'gb2.json').read_text())
+          receipt=json.loads((p/'discovery-receipt.json').read_text())
+          discovery=json.loads((p/'discovery.json').read_text())
+          assert all(after['claims'].get(k)==v for k,v in before['claims'].items()), 'prior evidence lost'
+          assert receipt['accepted'] and set(after['claims'])-set(before['claims']), 'no discovery expansion'
+          for k in receipt['accepted']:
+              assert after['claims'][k]['url']==discovery['query_url']
+              print('Discovered-source retained claim:',json.dumps(after['claims'][k]))
+          print('PASS: dynamic public catalog discovery fed actual GB2 model and retained new source evidence; not buyer intent or revenue proof.')
           PY
       - uses: actions/upload-artifact@v4
         with:
