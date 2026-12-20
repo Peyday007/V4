@@ -71,7 +71,13 @@ def run(state, cycle):
                 cost = Decimal(0)
             else:
                 cost = number(prior[p['cost_evidence']]['value']) * units
-            if 'commission_rate_evidence' in p:
+            if p.get('price_evidence') and 'commission_rate_evidence' in p:
+                raise ValueError('ambiguous price evidence')
+            if p.get('price_evidence'):
+                if p['price_evidence'] not in revenue_evidence:
+                    raise ValueError('price evidence missing')
+                price = number(prior[p['price_evidence']]['value'])
+            elif 'commission_rate_evidence' in p:
                 if p['commission_rate_evidence'] not in revenue_evidence:
                     raise ValueError('commission rate evidence missing')
                 rate = number(prior[p['commission_rate_evidence']]['value']) / 100
@@ -90,7 +96,18 @@ def run(state, cycle):
             target = number(p['target'])
             cap = number(p['cap'])
             verdict = 'INFEASIBLE' if profit < target or expenses > cap else 'NEEDS_EVIDENCE'
-            plans.append({'id':p['id'], 'gross':str(gross), 'expenses':str(expenses), 'profit':str(profit), 'verdict':verdict, 'revenue_evidence':revenue_evidence, 'missing':p.get('missing', []) + ['actual demand and fulfillment proof']})
+            result={'id':p['id'], 'gross':str(gross), 'expenses':str(expenses), 'profit':str(profit), 'verdict':verdict, 'revenue_evidence':revenue_evidence, 'missing':p.get('missing', []) + ['actual demand and fulfillment proof']}
+            if 'deadline_days' in p:
+                deadline=p['deadline_days']
+                actions=p.get('actions')
+                if type(deadline) is not int or deadline<1 or not isinstance(actions,list) or len(actions)<2:
+                    raise ValueError('deadline and executable actions required')
+                if any(not isinstance(a,dict) or type(a.get('day')) is not int or not 0<=a['day']<=deadline or not isinstance(a.get('action'),str) or len(a['action'].split())<3 for a in actions):
+                    raise ValueError('actions must be concrete and within deadline')
+                if not any(a['day']==0 for a in actions):
+                    raise ValueError('first evidence action must start on day zero')
+                result.update({'required_sales':int(slots),'unit_revenue':str(price),'deadline_days':deadline,'actions':sorted(actions,key=lambda a:a['day']),'assumptions':{'fee_rate':str(number(p['fee_rate'])),'other_cost':str(number(p['other_cost']))},'price_evidence':p.get('price_evidence'),'commission_rate_evidence':p.get('commission_rate_evidence')})
+            plans.append(result)
         except (ValueError, KeyError, InvalidOperation, TypeError) as e:
             plans.append({'id':p.get('id'), 'verdict':'INVALID', 'reason':str(e)})
     receipt = {'id':cycle['id'], 'accepted':accepted, 'rejected':rejected, 'plans':plans}

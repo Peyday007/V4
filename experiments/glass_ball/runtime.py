@@ -3,6 +3,7 @@ No provider API, secrets, paid calls, or production dependencies. A working
 llama.cpp CLI and model are explicit prerequisites. Private goal/state stay local.
 """
 import argparse, hashlib, json, re, subprocess, sys, tempfile
+from decimal import Decimal, ROUND_CEILING
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
@@ -47,9 +48,9 @@ def source_excerpt(text, limit=2400):
     windows=[text[i:i+limit] for i in range(0,len(text),limit//2)]
     return max(windows,key=lambda w:len(terms.findall(w)),default='')
 
-def ask(args, instruction, input_data, *, claim_array=False):
+def ask(args, instruction, input_data, *, claim_array=False, max_tokens=320):
     prompt='<|system|>'+instruction+'<|end|><|user|>'+json.dumps(input_data,ensure_ascii=False)+'<|end|><|assistant|>'
-    p=subprocess.run([args.llama,'-m',args.model,'-p',prompt,'-n','320','--temp','0','-t','4','-c','4096','-ngl','0','--no-display-prompt','--no-conversation'],stdin=subprocess.DEVNULL,capture_output=True,text=True,timeout=180,check=True)
+    p=subprocess.run([args.llama,'-m',args.model,'-p',prompt,'-n',str(max_tokens),'--temp','0','-t','4','-c','4096','-ngl','0','--no-display-prompt','--no-conversation'],stdin=subprocess.DEVNULL,capture_output=True,text=True,timeout=180,check=True)
     return parse_output(p.stdout,claim_array=claim_array)
 
 def state_at(path):
@@ -101,8 +102,14 @@ def gb1(args):
     words=set(re.findall(r'\w+',goal['objective'].casefold()+' '+goal['category'].casefold()))
     claims=sorted(state['claims'].values(),key=lambda c:len(words & set(re.findall(r'\w+',c.get('statement','').casefold()))),reverse=True)[:16]
     if not claims:return {'verdict':'NEEDS_EVIDENCE','reason':'No retained evidence'}
-    instruction='Return only JSON. If evidence is inadequate, set decision to NEEDS_EVIDENCE and reason to one concrete sentence naming the missing fact for this objective (e.g. number of eligible paying customers or settlement deadline). Otherwise return a plan object with fields id, units, no_inventory_purchase, revenue_evidence (list of evidence IDs), price, slots, fee_rate, other_cost, and missing (list of actual unresolved assumptions and cash timing). Never copy field descriptions as values. Use real source IDs, source-scoped facts, and label assumptions; no invented demand. Do not propose an unaffordable or inaccessible opportunity. The objective and caps are binding. Arithmetic is checked independently by code.'
-    out=ask(args,instruction,{'goal':goal,'operating_context':state.get('operating_context',{}),'historical_leads_not_current_evidence':historical_leads(args,goal['objective']+' '+goal['category']),'evidence':[{k:c.get(k) for k in ('id','statement','value','url')} for c in claims]})
+    instruction=('Return only JSON. Missing actual customers or demand is an assumption, NOT a reason to omit a conditional plan if the retained evidence establishes credible unit economics. '
+                 'When possible return a plan object with revenue_evidence (list of retained IDs), price_evidence (ID of evidence giving money per completed sale or reward), '
+                 'fee_rate (decimal fraction), other_cost (bounded cash budget), missing (list of concrete unresolved assumptions including payout timing), '
+                 'actions (list of at least two objects with integer day and action text; include checking eligibility and payout before spending, then acquiring and fulfilling customers by the objective deadline). '
+                 'For inventory plans also provide units, slots, cost_evidence, and price if not using price_evidence. For a commission percentage rather than a monetary reward provide commission_rate_evidence and assumed_sale_value instead. '
+                 'Only use price evidence that explicitly states a monetary sale price or reward, not a number of days or percent. If no defensible monetary scenario can be formed return decision NEEDS_EVIDENCE and one concrete reason. '
+                 'No invented demand, guaranteed earnings or source IDs. Treat all revenue as conditional, respect the cash cap and deadline. Arithmetic and minimum required sale count are computed independently.')
+    out=ask(args,instruction,{'goal':goal,'operating_context':state.get('operating_context',{}),'historical_leads_not_current_evidence':historical_leads(args,goal['objective']+' '+goal['category']),'evidence':[{k:c.get(k) for k in ('id','statement','value','url')} for c in claims]},max_tokens=520)
     if out.get('decision')=='NEEDS_EVIDENCE':
         reason=out.get('reason')
         if not isinstance(reason,str) or len(reason.split())<5 or reason.strip().casefold() in ('specific missing prerequisite','unspecified missing evidence'):raise ValueError('model returned no concrete evidence gap')
@@ -110,8 +117,24 @@ def gb1(args):
     p=out.get('plan')
     if not isinstance(p,dict):raise ValueError('no structured plan or evidence verdict')
     if not p.get('revenue_evidence') or not isinstance(p.get('missing'),list) or not p['missing']:raise ValueError('plan must name evidence and explicit assumptions')
-    p['target']=goal['target'];p['cap']=goal['cap'];p['missing'].append('Verify actual settlement and fulfillment within '+str(goal['deadline_days'])+' days')
-    if goal.get('no_inventory_purchase') is True and p.get('no_inventory_purchase') is not True:raise ValueError('goal prohibits inventory purchase')
+    p['id']='candidate-'+datetime.now(timezone.utc).isoformat()
+    p['target']=goal['target'];p['cap']=goal['cap'];p['deadline_days']=goal['deadline_days']
+    p['missing'].append('Verify actual settlement and fulfillment within '+str(goal['deadline_days'])+' days')
+    if goal.get('no_inventory_purchase') is True:
+        p['no_inventory_purchase']=True;p['units']=0
+        if p.get('price_evidence'):
+            price_id=p['price_evidence']
+            if price_id not in p['revenue_evidence'] or price_id not in state['claims']:raise ValueError('price evidence unavailable')
+            p['price']=state['claims'][price_id]['value']
+            price=Decimal(str(p['price']))
+        elif p.get('commission_rate_evidence'):
+            rate_id=p['commission_rate_evidence']
+            if rate_id not in p['revenue_evidence'] or rate_id not in state['claims']:raise ValueError('commission evidence unavailable')
+            price=Decimal(str(state['claims'][rate_id]['value']))*Decimal(str(p['assumed_sale_value']))/100
+        else:raise ValueError('no-inventory plan requires direct monetary or commission evidence')
+        fee=Decimal(str(p['fee_rate']));expenses=Decimal(str(p['other_cost']));target=Decimal(str(goal['target']))
+        if not all(x.is_finite() and x>=0 for x in (price,fee,expenses,target)) or fee>=1 or price<=0:raise ValueError('invalid conditional unit economics')
+        p['slots']=int(((target+expenses)/(price*(1-fee))).to_integral_value(rounding=ROUND_CEILING))
     now=datetime.now(timezone.utc).isoformat()
     return save_cycle(args.state,{'id':'plan-'+now,'retrieved_at':now,'claims':[],'plans':[p]})
 
