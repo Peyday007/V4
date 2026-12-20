@@ -127,6 +127,7 @@ jobs:
               assert x['verdict'] in ('NEEDS_EVIDENCE','INFEASIBLE_IN_TESTED_SCENARIOS'),x
               assert x['evidence_status'] in ('RETAINED_CONTEXT_ONLY','UNSUPPORTED_HYPOTHESIS'),x
           assert set(m['directions'])=={'fastest_conditional','robustness','lowest_working_cash'},m
+          assert any(x['scenarios']['base']['meets_target'] or x['scenarios']['upside']['meets_target'] for x in rows), 'no commercially plausible conditional route to the modest objective'
           print('PASS: actual GB1 model mapped distinct independent commercial mechanisms; conditional cash timing, capacity and assumptions evaluated by code, no proven demand.')
           PY
       - name: Save verified public research state for independent runner
@@ -186,6 +187,7 @@ jobs:
           for k in receipt['accepted']:
               assert after['claims'][k]['url']=='https://pe.usps.com/text/dmm300/143.htm'
               print('New retained commercial claim:',json.dumps(after['claims'][k]))
+          assert any('guarantee' in after['claims'][k]['quote'].casefold() and 'delivery' in after['claims'][k]['quote'].casefold() for k in receipt['accepted']), 'retained source fact did not establish delivery guarantee constraint'
           print('PASS: second independent runner retained previous evidence and added new model-extracted commercial knowledge.')
           PY
       - name: Discover live structured source and retain verified market evidence
