@@ -30,7 +30,7 @@ jobs:
           p=Path('experiments/glass_ball/public-research-state.json')
           state=json.loads(p.read_text()) if p.exists() else {'claims':{}}
           seen={c['url'] for c in state['claims'].values()}
-          seeds=['https://yourhometownmover.com/affiliate-program/','https://docs.stripe.com/payments/ach-direct-debit.md']
+          seeds=['https://docs.stripe.com/payments/ach-direct-debit.md','https://pe.usps.com/text/dmm300/143.htm']
           next_url=next((u for u in seeds if u not in seen),'')
           with open(os.environ['GITHUB_OUTPUT'],'a') as f: f.write('url='+next_url+'\n')
           print('Selected commercial source:',next_url or 'all proven seeds already retained')
