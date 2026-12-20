@@ -19,16 +19,16 @@ def excluded_affiliate(*parts):
 # New GB2 knowledge is a source-backed relationship about money. This
 # deliberately separates raw facts/market observations from money intelligence.
 _MONEY_DIMENSIONS = (
-    ('cash_conversion', r'\b(?:settle\w*|payout\w*|payment confirmation|cleared funds|cash[- ]?flow|cash conversion|collection time|payment term\w*|payment delay\w*)\b'),
+    ('cash_conversion', r'\b(?:settle\w*|payout\w*|payment confirmation|payment\w*[^.!?]{0,80}\binstant confirmation|instant confirmation[^.!?]{0,80}\bpayment\w*|cleared funds|cash[- ]?flow|cash conversion|collection time|payment term\w*|payment delay\w*)\b'),
     ('pricing_margin', r'\b(?:pric\w*|margin\w*|profit\w*|markup\w*|unit economics|gross revenue|sales revenue|discount\w*)\b'),
     ('transaction_cost', r'\b(?:fee\w*|transaction cost\w*|processing cost\w*|commission\w*|expense\w*)\b'),
     ('working_capital', r'\b(?:working capital|prepay\w*|deposit\w*|upfront|inventory|receivables|credit term\w*|capital requirement\w*)\b'),
     ('customer_acquisition', r'\b(?:customer acquisition|conversion rate\w*|purchase rate\w*|paid order\w*|buyer demand|lead conversion|acquisition cost\w*|repeat purchas\w*)\b'),
     ('distribution_intermediation', r'\b(?:distribut\w*|broker\w*|intermediat\w*|subcontract\w*|reseller\w*|wholesal\w*|marketplace\w*|fulfill\w*|fulfil\w*)\b'),
     ('payment_risk', r'\b(?:chargeback\w*|refund\w*|payment fail\w*|fraud\w*|dispute\w*|default risk\w*)\b'),
-    ('payment_access', r'\b(?:payment\w*|bank account\w*|direct debit|ach|checkout|credit card\w*|debit card\w*|invoice\w*)\b'),
+    ('payment_access', r'\b(?:payment\w*|payout\w*|bank account\w*|direct debit|ach|checkout|credit card\w*|debit card\w*|invoice\w*)\b'),
 )
-_RELATION = re.compile(r'\b(?:up to|allow\w*|accept\w*|enabl\w*|require\w*|deliver\w*|provid\w*|reduc\w*|increas\w*|decreas\w*|charg\w*|costs?|pay(?:s|ing)?|receive\w*|collect\w*|settle\w*|earn\w*|retain\w*|deduct\w*|limit\w*|depend\w*|prevent\w*|cover\w*|protect\w*|higher|lower|faster|slower|instant|per|before|after|within|eligible|minimum|maximum)\b', re.I)
+_RELATION = re.compile(r'\b(?:up to|trigger\w*|reach\w*|allow\w*|accept\w*|enabl\w*|require\w*|deliver\w*|provid\w*|reduc\w*|increas\w*|decreas\w*|charg\w*|costs?|pay(?:s|ing)?|receive\w*|collect\w*|settle\w*|earn\w*|retain\w*|deduct\w*|limit\w*|depend\w*|prevent\w*|cover\w*|protect\w*|higher|lower|faster|slower|instant|per|before|after|within|eligible|minimum|maximum)\b', re.I)
 _LEAD_OR_TRIVIA = re.compile(r'\b(?:contact list|contact information|phone number|email address|company directory|company founded|founded in|headquarters|available contracts?|building permits?|permit records?|weight limits?|dimensions|page navigation|pricing information|payment information|can be found|learn more|see documentation)\b',re.I)
 def money_dimensions(text):
     return [name for name,pattern in _MONEY_DIMENSIONS if re.search(pattern,str(text or ''),re.I)]
@@ -45,7 +45,7 @@ def money_dimension(claim):
     # require a specific financial condition/effect, not generic provider docs.
     dimensions=[d for d in money_dimensions(quote) if d in money_dimensions(statement) and d!='payment_access']
     if not dimensions and 'payment_access' in money_dimensions(quote) and 'payment_access' in money_dimensions(statement):
-        restriction=r'\b(?:only|cannot|not available|limit\w*|minimum|maximum|must|requires?|subject to)\b'
+        restriction=r'\b(?:only|cannot|not available|limit\w*|minimum|maximum|threshold\w*|must|requires?|subject to)\b'
         if re.search(restriction,quote,re.I) and re.search(restriction,statement,re.I):dimensions=['payment_access']
     if not dimensions:
         raise ValueError('source quote and relationship do not establish the same substantive monetary dimension')

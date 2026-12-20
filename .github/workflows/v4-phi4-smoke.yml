@@ -24,7 +24,7 @@ jobs:
         run: |
           cd experiments/glass_ball
           python3 -m unittest test_structural test_planning -v
-  qwen35-9b-candidate:
+  gemma-e4b-candidate:
     outputs:
       gb2_ready: ${{ steps.gb2_source.outputs.seed_ready == 'true' && steps.public_state.outcome == 'success' }}
     runs-on: ubuntu-latest
@@ -36,7 +36,7 @@ jobs:
           cd experiments/glass_ball
           python3 -m unittest test_money -v
       - id: model
-        name: Fetch checksum-pinned Qwen3.5-9B candidate and compatible CPU runtime
+        name: Fetch checksum-pinned Gemma 4 E4B candidate and compatible CPU runtime
         shell: bash
         run: |
           set -euo pipefail
@@ -44,8 +44,8 @@ jobs:
           curl --fail --location --retry 2 --retry-delay 15 --max-time 120 -sS 'https://github.com/ggml-org/llama.cpp/releases/download/b13548/llama-b13548-bin-ubuntu-x64.tar.gz' -o runtime.tar.gz
           echo 'ea0c732567beda2c65be51c31c452db904b911b94f651e3f4c03e265969bb727  runtime.tar.gz' | sha256sum -c
           tar -xzf runtime.tar.gz -C runtime
-          curl --fail --location --retry 2 --retry-delay 15 --max-time 420 -sS 'https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/3885219b6810b007914f3a7950a8d1b469d598a5/Qwen3.5-9B-Q4_K_M.gguf' -o qwen35-9b.gguf
-          echo '03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8  qwen35-9b.gguf' | sha256sum -c
+          curl --fail --location --retry 2 --retry-delay 15 --max-time 420 -sS 'https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF/resolve/bfc15c382204943c3a8fff0c750b94ae2364d7a3/gemma-4-E4B-it-Q4_K_M.gguf' -o gemma-e4b.gguf
+          echo '85a896a047553e842f25297ee5b031d64ff30147d9c4af17b1e4b394cd1fab87  gemma-e4b.gguf' | sha256sum -c
       - id: gb2_source
         name: Qualify candidate on three live money relationships and false-claim rejection
         if: steps.model.outcome == 'success' && !cancelled()
@@ -55,7 +55,7 @@ jobs:
           root="$RUNNER_TEMP/v4-phi4"
           server="$(find "$root/runtime" -type f -name llama-server -print -quit)"
           export LD_LIBRARY_PATH="$(dirname "$server"):${LD_LIBRARY_PATH:-}"
-          "$server" --model "$root/qwen35-9b.gguf" --host 127.0.0.1 --port 8788 --alias Qwen3.5-9B-Q4_K_M --parallel 1 --ctx-size 4096 --batch-size 256 --ubatch-size 128 --threads 4 --n-gpu-layers 0 --reasoning off > "$root/model-server.log" 2>&1 &
+          "$server" --model "$root/gemma-e4b.gguf" --host 127.0.0.1 --port 8788 --alias Gemma-4-E4B-it-Q4_K_M --parallel 1 --ctx-size 4096 --batch-size 256 --ubatch-size 128 --threads 4 --n-gpu-layers 0 --reasoning off > "$root/model-server.log" 2>&1 &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true' EXIT
           for i in $(seq 1 80); do
@@ -65,7 +65,7 @@ jobs:
           done
           curl -fsS --max-time 3 http://127.0.0.1:8788/health
           rc=0
-          python3 experiments/glass_ball/qualify_model.py --state "$root/gb2.json" --model Qwen3.5-9B-Q4_K_M --local-chat-url http://127.0.0.1:8788/v1/chat/completions --result "$root/model-qualification.json" || rc=$?
+          python3 experiments/glass_ball/qualify_model.py --state "$root/gb2.json" --model Gemma-4-E4B-it-Q4_K_M --local-chat-url http://127.0.0.1:8788/v1/chat/completions --result "$root/model-qualification.json" || rc=$?
           if test -f "$root/model-qualification.json"; then
             python3 - "$root/model-qualification.json" >> "$GITHUB_OUTPUT" <<'PY'
           import json,sys
@@ -114,14 +114,14 @@ jobs:
           if-no-files-found: error
           retention-days: 1
   continuity:
-    needs: qwen35-9b-candidate
-    if: always() && needs.qwen35-9b-candidate.outputs.gb2_ready == 'true'
+    needs: gemma-e4b-candidate
+    if: always() && needs.gemma-e4b-candidate.outputs.gb2_ready == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - id: model
-        name: Fetch checksum-pinned Qwen3.5-9B candidate and compatible CPU runtime
+        name: Fetch checksum-pinned Gemma 4 E4B candidate and compatible CPU runtime
         shell: bash
         run: |
           set -euo pipefail
@@ -129,8 +129,8 @@ jobs:
           curl --fail --location --retry 2 --retry-delay 15 --max-time 120 -sS 'https://github.com/ggml-org/llama.cpp/releases/download/b13548/llama-b13548-bin-ubuntu-x64.tar.gz' -o runtime.tar.gz
           echo 'ea0c732567beda2c65be51c31c452db904b911b94f651e3f4c03e265969bb727  runtime.tar.gz' | sha256sum -c
           tar -xzf runtime.tar.gz -C runtime
-          curl --fail --location --retry 2 --retry-delay 15 --max-time 420 -sS 'https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/3885219b6810b007914f3a7950a8d1b469d598a5/Qwen3.5-9B-Q4_K_M.gguf' -o qwen35-9b.gguf
-          echo '03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8  qwen35-9b.gguf' | sha256sum -c
+          curl --fail --location --retry 2 --retry-delay 15 --max-time 420 -sS 'https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF/resolve/bfc15c382204943c3a8fff0c750b94ae2364d7a3/gemma-4-E4B-it-Q4_K_M.gguf' -o gemma-e4b.gguf
+          echo '85a896a047553e842f25297ee5b031d64ff30147d9c4af17b1e4b394cd1fab87  gemma-e4b.gguf' | sha256sum -c
       - uses: actions/download-artifact@v4
         with:
           name: v4-public-research-state
@@ -142,7 +142,7 @@ jobs:
           root="$RUNNER_TEMP/v4-phi4"
           server="$(find "$root/runtime" -type f -name llama-server -print -quit)"
           export LD_LIBRARY_PATH="$(dirname "$server"):${LD_LIBRARY_PATH:-}"
-          "$server" --model "$root/qwen35-9b.gguf" --host 127.0.0.1 --port 8788 --alias Qwen3.5-9B-Q4_K_M --parallel 1 --ctx-size 4096 --batch-size 256 --ubatch-size 128 --threads 4 --n-gpu-layers 0 --reasoning off > "$root/model-server.log" 2>&1 &
+          "$server" --model "$root/gemma-e4b.gguf" --host 127.0.0.1 --port 8788 --alias Gemma-4-E4B-it-Q4_K_M --parallel 1 --ctx-size 4096 --batch-size 256 --ubatch-size 128 --threads 4 --n-gpu-layers 0 --reasoning off > "$root/model-server.log" 2>&1 &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true' EXIT
           for i in $(seq 1 80); do
@@ -152,7 +152,7 @@ jobs:
           done
           curl -fsS --max-time 3 http://127.0.0.1:8788/health
           cp "$root/gb2.json" "$root/previous-state.json"
-          python3 experiments/glass_ball/runtime.py gb2 --state "$root/gb2.json" --local-chat-url http://127.0.0.1:8788/v1/chat/completions --model Qwen3.5-9B-Q4_K_M --inference-timeout 300 --question 'What instant bank payment mechanism changes payment confirmation timing compared with ACH?' > "$root/expansion-receipt.json"
+          python3 experiments/glass_ball/runtime.py gb2 --state "$root/gb2.json" --local-chat-url http://127.0.0.1:8788/v1/chat/completions --model Gemma-4-E4B-it-Q4_K_M --inference-timeout 300 --question 'What instant bank payment mechanism changes payment confirmation timing compared with ACH?' > "$root/expansion-receipt.json"
           cat "$root/expansion-receipt.json"
           python3 - "$root" <<'PY'
           import json,sys

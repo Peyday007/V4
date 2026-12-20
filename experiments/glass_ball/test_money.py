@@ -54,6 +54,18 @@ class MoneyTest(unittest.TestCase):
         self.assertEqual(runtime.source_excerpt(source,question="What is the settlement timing limit for ACH Direct Debit payments?"),"Settlement timing: Up to 4 business days (T+4)")
         wrong=claim("ACH Direct Debit is a delayed notification payment method that can take up to 4 business days to receive acknowledgement of success or failure.","ACH Direct Debit has a delayed settlement timing of up to 4 business days.")
         with self.assertRaises(ValueError):baseline.money_dimension(wrong)
+    def test_payout_threshold_paraphrase_preserves_exact_condition(self):
+        c=claim("Once your revenue reaches a minimum of 500 US dollars for the month, you'll receive an electronic payment","Electronic payout is triggered when monthly revenue reaches a 500 USD threshold.")
+        self.assertEqual(baseline.money_dimension(c),'payment_access')
+        with self.assertRaises(ValueError):baseline.money_dimension(dict(c,statement="Electronic payout is triggered when monthly revenue reaches a 600 USD threshold."))
+    def test_confirmation_paraphrase_requires_payment_context(self):
+        c=claim("Unlike ACH Direct Debit, Instant Bank Payments deliver instant confirmation, faster settlement, protection from common ACH failures, and accelerated checkout.","Instant Bank Payments provide instant confirmation compared to ACH Direct Debit.")
+        self.assertEqual(baseline.money_dimension(c),'cash_conversion')
+        with self.assertRaises(ValueError):baseline.money_dimension(claim("Email notifications deliver instant confirmation after subscribing.","Email notifications provide instant confirmation."))
+    def test_comparative_source_excerpt_prefers_complete_relation(self):
+        source="Instant Bank Payments lets your customers pay with a US bank account using Link. Unlike ACH Direct Debit, Instant Bank Payments deliver instant confirmation, faster settlement, protection from common ACH failures, and accelerated checkout. ## Payment method properties - Payment confirmation Instant."
+        result=runtime.source_excerpt(source,question="What instant bank payment mechanism changes payment confirmation timing compared with ACH?")
+        self.assertTrue(result.startswith("Unlike ACH Direct Debit, Instant Bank Payments deliver instant confirmation"))
     def test_exact_timing_label_and_value_is_relationship(self):
         c=claim('Settlement timing: Up to 4 business days (T+4).','Settlement takes up to 4 business days.')
         self.assertEqual(baseline.money_dimension(c),'cash_conversion')
