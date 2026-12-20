@@ -69,52 +69,37 @@ jobs:
               assert c['scope']=='source_statement' and c['url']=='https://docs.stripe.com/payments/ach-direct-debit.md'
               print('Retained live source claim:',json.dumps(c))
           PY
-      - name: Exercise GB1 with a constrained public financial objective
+      - name: Verify GB1 prohibits provider affiliate reward plans before inference
         if: steps.model.outcome == 'success' && !cancelled()
         shell: bash
         run: |
           set -euo pipefail
-          root="$RUNNER_TEMP/v4-phi4"
-          CLI="$(find "$root/runtime" -type f -name llama-cli -print -quit)"
-          export LD_LIBRARY_PATH="$(dirname "$CLI"):${LD_LIBRARY_PATH:-}"
-          python3 - "$root" <<'PY'
-          import sys,json
+          python3 - <<'PY'
+          import sys,json,tempfile
           from pathlib import Path
-          from datetime import datetime,timezone
+          from types import SimpleNamespace
           sys.path.insert(0,'experiments/glass_ball')
-          import runtime
-          root=Path(sys.argv[1]);url='https://yourhometownmover.com/affiliate-program/'
-          text=runtime.retrieve(url)
-          facts=[
-              ('moving-reward-example','$1,100.00 x 5% = $55 Referral Reward','Provider illustrates a $55 referral reward on a completed $1100 move at 5%; this is an example, not expected demand or earnings.',55),
-              ('moving-reward-timing','within 30 days from the date the move has been completed (not booked).','Provider states referral rewards are paid within 30 days after the move is completed, not booked.',30),
-          ]
-          cycle={'id':'public-moving','retrieved_at':datetime.now(timezone.utc).isoformat(),'claims':[{'id':i,'url':url,'quote':q,'retrieved_text':text,'statement':s,'value':v,'scope':'source_statement','uses':[]} for i,q,s,v in facts]}
-          receipt=runtime.save_cycle(str(root/'gb1.json'),cycle)
-          print('Live commercial evidence receipt:',json.dumps(receipt))
-          assert len(receipt['accepted'])==len(facts),receipt
-          goal={'objective':'Earn $200 operating profit by day 30 from local moving referrals, spending at most $50. No inventory or moving services undertaken. Commissions must be received by the deadline; actual leads and eligibility are unconfirmed.','target':200,'cap':50,'deadline_days':30,'category':'local moving referral brokerage','no_inventory_purchase':True}
-          (root/'goal.json').write_text(json.dumps(goal))
+          import runtime,baseline
+          with tempfile.TemporaryDirectory() as d:
+              path=Path(d);goal=path/'goal.json';state=path/'state.json'
+              goal.write_text(json.dumps({'objective':'Earn $200 from a company affiliate program','target':200,'cap':50,'deadline_days':30,'category':'affiliate referral reward','no_inventory_purchase':True}))
+              claim={'id':'historical-affiliate-test','url':'https://yourhometownmover.com/affiliate-program/','quote':'$55 Referral Reward','statement':'Provider referral reward example','value':55}
+              state.write_text(json.dumps({'claims':{claim['id']:claim},'cycles':[]}))
+              args=SimpleNamespace(goal=str(goal),state=str(state),llama='/not-invoked',model='/not-invoked',legacy_index=None)
+              assert runtime.gb1(args)['verdict']=='OUT_OF_SCOPE'
+              goal.write_text(json.dumps({'objective':'Earn $200 through independent local brokerage','target':200,'cap':50,'deadline_days':30,'category':'independent brokerage','no_inventory_purchase':True}))
+              assert runtime.gb1(args)['verdict']=='NEEDS_EVIDENCE'
+              args.url=claim['url']
+              try: runtime.gb2(args)
+              except ValueError as e: assert 'outside commercial scope' in str(e)
+              else: raise AssertionError('affiliate source accepted')
+              ledger={'claims':{claim['id']:claim},'cycles':[]}
+              receipt=baseline.run(ledger,{'id':'scope-test','retrieved_at':'test','claims':[],'plans':[{'id':'bad','units':0,'revenue_evidence':[claim['id']],'no_inventory_purchase':True,'price':55,'slots':5,'fee_rate':0,'other_cost':50,'cap':50,'target':200}]})
+              assert receipt['plans'][0]['verdict']=='INVALID'
+              assert claim['id'] in ledger['claims']
+              assert not baseline.excluded_affiliate('independent brokerage fee charged directly to customer')
+          print('PASS: affiliate proposal/source rejected before inference; historical evidence retained, legitimate independent brokerage not banned. This is scope regression, not operational GB1 acceptance.')
           PY
-          python3 experiments/glass_ball/runtime.py gb1 --state "$root/gb1.json" --llama "$CLI" --model "$root/phi4-mini.gguf" --goal "$root/goal.json" > "$root/gb1-receipt.json"
-          cat "$root/gb1-receipt.json"
-          python3 - "$root" <<'PY'
-          from decimal import Decimal
-          from pathlib import Path
-          import json,sys,re
-          receipt=json.loads((Path(sys.argv[1])/'gb1-receipt.json').read_text())
-          assert receipt.get('plans') and len(receipt['plans'])==1,receipt
-          plan=receipt['plans'][0]
-          assert plan['verdict']=='NEEDS_EVIDENCE',receipt
-          profit,gross,expenses=map(Decimal,(plan['profit'],plan['gross'],plan['expenses']))
-          assert profit==gross-expenses and profit>=200 and expenses<=50,plan
-          assert plan['required_sales']>=4 and Decimal(plan['unit_revenue'])==55,plan
-          assert plan['deadline_days']==30 and plan['price_evidence']=='moving-reward-example',plan
-          assert plan['actions'] and min(a['day'] for a in plan['actions'])==0 and max(a['day'] for a in plan['actions'])<=30,plan
-          assert plan['missing'] and set(plan['revenue_evidence'])<= {'moving-reward-example','moving-reward-timing'},plan
-          print('PASS: model-backed GB1 generated an actionable conditional plan with independently verified unit economics, financial cap and deadline; actual demand remains unproven.')
-          PY
-
       - name: Save verified public research state for independent runner
         if: steps.model.outcome == 'success' && !cancelled()
         uses: actions/upload-artifact@v4
@@ -153,7 +138,7 @@ jobs:
           CLI="$(find "$root/runtime" -type f -name llama-cli -print -quit)"
           export LD_LIBRARY_PATH="$(dirname "$CLI"):${LD_LIBRARY_PATH:-}"
           cp "$root/gb2.json" "$root/previous-state.json"
-          python3 experiments/glass_ball/runtime.py gb2 --state "$root/gb2.json" --llama "$CLI" --model "$root/phi4-mini.gguf" --url 'https://yourhometownmover.com/affiliate-program/' > "$root/expansion-receipt.json"
+          python3 experiments/glass_ball/runtime.py gb2 --state "$root/gb2.json" --llama "$CLI" --model "$root/phi4-mini.gguf" --url 'https://pe.usps.com/text/dmm300/143.htm' > "$root/expansion-receipt.json"
           cat "$root/expansion-receipt.json"
           python3 - "$root" <<'PY'
           import json,sys
@@ -166,7 +151,7 @@ jobs:
           assert receipt['accepted'] and set(after['claims'])-set(before['claims']), 'no new evidence'
           assert len(after['cycles'])>len(before['cycles']), 'no new cycle'
           for k in receipt['accepted']:
-              assert after['claims'][k]['url']=='https://yourhometownmover.com/affiliate-program/'
+              assert after['claims'][k]['url']=='https://pe.usps.com/text/dmm300/143.htm'
               print('New retained commercial claim:',json.dumps(after['claims'][k]))
           print('PASS: second independent runner retained previous evidence and added new model-extracted commercial knowledge.')
           PY
