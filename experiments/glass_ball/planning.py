@@ -77,8 +77,9 @@ def candidate(raw, evidence, excluded):
         p[k] = num(raw[k], k)
     for k in ("setup_days", "sales_days", "collection_days", "contacts_per_day", "market_sales", "capacity_per_day"):
         p[k] = integer(raw[k], k)
-    if p["price"] <= 0 or any(p[k] > ONE for k in ("fee_rate", "reply_rate", "close_rate")) or p["fee_rate"] == ONE:
-        raise ValueError("invalid price/rate")
+    if p["price"] <= 0:raise ValueError("price must be greater than zero")
+    for k in ("fee_rate","reply_rate","close_rate"):
+        if p[k] > ONE or (k=="fee_rate" and p[k]==ONE):raise ValueError(k+" must be a fractional rate in [0,1] (fee_rate below 1); received "+str(p[k]))
     if any(p[k] > 3660 for k in ("setup_days", "sales_days", "collection_days")):
         raise ValueError("timing outside model bounds")
     if type(raw.get("customer_prepay", False)) is not bool:
