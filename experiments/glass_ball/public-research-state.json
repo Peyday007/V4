@@ -76,6 +76,17 @@
       "uses": [],
       "cycle": "model-2026-12-20T05:58:15.289969+00:00",
       "retrieved_at": "2026-12-20T05:58:15.289986+00:00"
+    },
+    "source-36f4991ef52c6b89": {
+      "id": "source-36f4991ef52c6b89",
+      "url": "https://docs.stripe.com/payments/ach-direct-debit.md",
+      "quote": "ACH Direct Debit lets you accept payments from customers with a US bank account.",
+      "statement": "Stripe allows accepting payments from US bank accounts using ACH Direct Debit.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "cycle": "model-2026-12-20T06:07:03.018198+00:00",
+      "retrieved_at": "2026-12-20T06:07:03.018215+00:00"
     }
   },
   "cycles": [
@@ -134,6 +145,19 @@
       "id": "catalog-2026-12-20T06:05:59.499993+00:00",
       "accepted": [],
       "rejected": [],
+      "plans": []
+    },
+    {
+      "id": "model-2026-12-20T06:07:03.018198+00:00",
+      "accepted": [
+        "source-36f4991ef52c6b89"
+      ],
+      "rejected": [
+        {
+          "id": "source-635deb395cb2abaf",
+          "reason": "quote not present in retrieved passage"
+        }
+      ],
       "plans": []
     }
   ]
