@@ -65,6 +65,9 @@ def candidate(raw, evidence, excluded):
             raise ValueError("missing or malformed " + key)
         text[key] = value.strip()
     combined = " ".join(text.values())
+    # The ordinary small-capital route has no verified financial-services permission.
+    if re.search(r'\b(?:peer[- ]to[- ]peer lending|direct deposit services|loan origination|money transmission)\b',combined,re.I):
+        raise ValueError('regulated financial-service mechanism lacks verified authorization')
     if excluded(combined) or FORBIDDEN.search(combined):
         raise ValueError("outside independent commercial scope")
     if raw.get("inventory_required", False) is not False:
