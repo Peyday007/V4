@@ -7,6 +7,7 @@ on:
       - 'experiments/glass_ball/runtime.py'
       - 'experiments/glass_ball/baseline.py'
       - 'experiments/glass_ball/discover.py'
+      - 'experiments/glass_ball/planning.py'
 permissions:
   contents: read
 jobs:
@@ -99,6 +100,34 @@ jobs:
               assert claim['id'] in ledger['claims']
               assert not baseline.excluded_affiliate('independent brokerage fee charged directly to customer')
           print('PASS: affiliate proposal/source rejected before inference; historical evidence retained, legitimate independent brokerage not banned. This is scope regression, not operational GB1 acceptance.')
+          PY
+      - name: Exercise actual GB1 mechanism map from financial objective alone
+        if: steps.model.outcome == 'success' && !cancelled()
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/v4-phi4"
+          CLI="$(find "$root/runtime" -type f -name llama-cli -print -quit)"
+          export LD_LIBRARY_PATH="$(dirname "$CLI"):${LD_LIBRARY_PATH:-}"
+          cp "$root/gb2.json" "$root/planning-state.json"
+          cat > "$root/goal.json" <<'JSON'
+          {"objective":"Collect $1000 in net operating cash within 30 days through independent small-scale commercial mechanisms.","target":1000,"target_kind":"net_cash","cap":300,"preproof_cap":50,"starting_cash":300,"deadline_days":30}
+          JSON
+          python3 experiments/glass_ball/runtime.py gb1 --state "$root/planning-state.json" --llama "$CLI" --model "$root/phi4-mini.gguf" --goal "$root/goal.json" > "$root/planning-map.json"
+          cat "$root/planning-map.json"
+          python3 - "$root/planning-map.json" <<'PY'
+          import json,sys
+          from decimal import Decimal
+          r=json.load(open(sys.argv[1]))
+          m=r['planning_map']; rows=m['candidates']
+          assert len(rows)>=2 and len({x['mechanism'].casefold() for x in rows})==len(rows),m
+          assert m['target_kind']=='net_cash' and Decimal(m['cap'])==300 and m['deadline_days']==30,m
+          for x in rows:
+              assert set(x['scenarios'])=={'base','stress','upside'} and x['actions'] and x['missing'],x
+              assert x['verdict'] in ('NEEDS_EVIDENCE','INFEASIBLE_IN_TESTED_SCENARIOS'),x
+              assert x['evidence_status'] in ('RETAINED_CONTEXT_ONLY','UNSUPPORTED_HYPOTHESIS'),x
+          assert set(m['directions'])=={'fastest_conditional','robustness','lowest_working_cash'},m
+          print('PASS: actual GB1 model mapped distinct independent commercial mechanisms; conditional cash timing, capacity and assumptions evaluated by code, no proven demand.')
           PY
       - name: Save verified public research state for independent runner
         if: steps.model.outcome == 'success' && !cancelled()
