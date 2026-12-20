@@ -113,8 +113,37 @@ def gb1(args):
     if out.get('decision')=='NEEDS_EVIDENCE':
         reason=out.get('reason')
         if not isinstance(reason,str) or len(reason.split())<5 or reason.strip().casefold() in ('specific missing prerequisite','unspecified missing evidence'):raise ValueError('model returned no concrete evidence gap')
-        return {'verdict':'NEEDS_EVIDENCE','reason':reason}
-    p=out.get('plan')
+        # A missing-customer verdict cannot veto a conditional scenario backed
+        # by an explicit monetary reward. Never infer a price from a duration.
+        # Only the narrow no-inventory, quoted reward path is recovered here.
+        candidates=[]
+        if goal.get('no_inventory_purchase') is True:
+            for claim in claims:
+                quote=claim.get('quote','')
+                statement=claim.get('statement','')
+                if not isinstance(quote,str) or not re.search(r'\b(?:referral reward|commission|per (?:sale|referral|completed|booking))\b',quote,re.I):continue
+                if not (words & set(re.findall(r'\w+',statement.casefold()))):continue
+                try:
+                    value=Decimal(str(claim['value']))
+                    amounts=[Decimal(x.replace(',','')) for x in re.findall(r'\$\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]+)?)',quote)]
+                    if value.is_finite() and value>0 and value in amounts:candidates.append(claim)
+                except (ValueError,TypeError,ArithmeticError,KeyError):continue
+        if len(candidates)!=1:return {'verdict':'NEEDS_EVIDENCE','reason':reason}
+        claim=candidates[0]
+        deadline=goal['deadline_days']
+        if type(deadline) is not int or deadline<1:raise ValueError('invalid deadline')
+        related=[c['id'] for c in claims if c['url']==claim['url']]
+        label=goal['category']
+        p={'revenue_evidence':related,'price_evidence':claim['id'],'fee_rate':0,'other_cost':goal['cap'],
+           'missing':[reason,'Quoted reward is a conditional example, not a guaranteed rate; verify eligibility, actual reward, fees and collection timing before spending.'],
+           'actions':[{'day':0,'action':f"Verify {label} provider enrollment, reward terms and settlement date; stop unless collected cash by day {deadline} is plausible."},
+                      {'day':0,'action':f"Calculate required completed transactions, then contact eligible prospects for {label} with no upfront spending; confirm demand and provider capacity."},
+                      {'day':min(1,deadline),'action':"Proceed only if enough qualified customers and confirmed fulfillment plus payout fit the deadline; otherwise stop or revise the objective."},
+                      {'day':deadline,'action':"Reconcile collected commissions and actual costs; unpaid commissions do not count toward the target."}]}
+        p['planning_mode']='conditional_source_calculation_after_model_evidence_gap'
+    else:
+        p=out.get('plan')
+        if isinstance(p,dict):p['planning_mode']='model_proposed'
     if not isinstance(p,dict):raise ValueError('no structured plan or evidence verdict')
     if not p.get('revenue_evidence') or not isinstance(p.get('missing'),list) or not p['missing']:raise ValueError('plan must name evidence and explicit assumptions')
     p['id']='candidate-'+datetime.now(timezone.utc).isoformat()
