@@ -33,6 +33,43 @@ _LEAD_OR_TRIVIA = re.compile(r'\b(?:contact list|contact information|phone numbe
 def money_dimensions(text):
     return [name for name,pattern in _MONEY_DIMENSIONS if re.search(pattern,str(text or ''),re.I)]
 
+# A conditional money transfer may be stated using a comparison, not the word
+# "minimum" (e.g. "when revenue reaches $X"). Match the economic variable,
+# comparison operator and currency amount in the same conditional phrase; an
+# arbitrary number elsewhere in a payment description is not such a condition.
+_PAYMENT_RESTRICTION = re.compile(r'\b(?:only|cannot|not available|limit\w*|minimum|maximum|threshold\w*|must|requires?|subject to)\b',re.I)
+_FINANCIAL_THRESHOLD = re.compile(
+    r'\b(?P<linker>when(?:ever)?|once|if|after|until|unless|provided that|as soon as)\b[^.;!?]{0,40}?'
+    r'\b(?P<variable>revenue|earnings|receipts|balance|sales|proceeds|funds)\b\s+'
+    r'(?P<comparison>reach(?:es|ed)?|exceed(?:s|ed)?|hit(?:s)?|equal(?:s|ed)?|total(?:s|ed)?|is at least|are at least|is over|are over|is above|are above)'
+    r'(?:\s+(?:a|the|minimum|of|at|least|over|above)){0,5}\s+'
+    r'(?P<prefix>US\$|\$|€|£|(?:USD|EUR|GBP)\s+)?(?P<amount>\d[\d,]*(?:\.\d+)?)'
+    r'(?P<suffix>\s*(?:US\s+dollars?|dollars?|USD|euros?|EUR|pounds?|GBP))?\b', re.I)
+
+def financial_thresholds(text):
+    """Match the threshold's variable, currency, comparison and conditional polarity."""
+    currencies = {'us$':'usd','usd':'usd','us dollar':'usd','us dollars':'usd',
+                  '$':'dollar','dollar':'dollar','dollars':'dollar',
+                  '€':'eur','eur':'eur','euro':'eur','euros':'eur',
+                  '£':'gbp','gbp':'gbp','pound':'gbp','pounds':'gbp'}
+    thresholds = set()
+    for m in _FINANCIAL_THRESHOLD.finditer(text):
+        prefix, suffix = (currencies.get(norm(m.group(k) or '')) for k in ('prefix','suffix'))
+        if not (prefix or suffix) or (prefix and suffix and prefix != suffix):
+            continue
+        comparison = norm(m.group('comparison'))
+        if comparison.startswith(('reach','hit')) or comparison.endswith('at least'):
+            comparison = 'at_least'
+        elif comparison.startswith('exceed') or comparison.endswith(('over','above')):
+            comparison = 'greater_than'
+        else:
+            comparison = 'exact'
+        linker = norm(m.group('linker'))
+        polarity = linker if linker in ('until','unless') else 'positive'
+        thresholds.add((norm(m.group('variable')), prefix or suffix, comparison, polarity,
+                        Decimal(m.group('amount').replace(',','')).normalize()))
+    return thresholds
+
 def money_dimension(claim):
     quote,statement=claim.get('quote',''),claim.get('statement','')
     if not isinstance(quote,str) or not isinstance(statement,str):
@@ -45,8 +82,9 @@ def money_dimension(claim):
     # require a specific financial condition/effect, not generic provider docs.
     dimensions=[d for d in money_dimensions(quote) if d in money_dimensions(statement) and d!='payment_access']
     if not dimensions and 'payment_access' in money_dimensions(quote) and 'payment_access' in money_dimensions(statement):
-        restriction=r'\b(?:only|cannot|not available|limit\w*|minimum|maximum|threshold\w*|must|requires?|subject to)\b'
-        if re.search(restriction,quote,re.I) and re.search(restriction,statement,re.I):dimensions=['payment_access']
+        explicit_restriction = _PAYMENT_RESTRICTION.search(quote) and _PAYMENT_RESTRICTION.search(statement)
+        shared_threshold = financial_thresholds(quote) & financial_thresholds(statement)
+        if explicit_restriction or shared_threshold:dimensions=['payment_access']
     if not dimensions:
         raise ValueError('source quote and relationship do not establish the same substantive monetary dimension')
     effect=r'(?:[\d%$]|\b(?:higher|lower|faster|slower|instant|more|less|only|cannot|not available|limits?|minimum|maximum|must|requires?|subject to|varies|depend\w*|before|after|within|until|reduces?|increases?|decreases?|per|free|no fees?|without|prepay\w*|upfront|refundable|nonrefundable)\b)'

@@ -58,6 +58,29 @@ class MoneyTest(unittest.TestCase):
         c=claim("Once your revenue reaches a minimum of 500 US dollars for the month, you'll receive an electronic payment","Electronic payout is triggered when monthly revenue reaches a 500 USD threshold.")
         self.assertEqual(baseline.money_dimension(c),'payment_access')
         with self.assertRaises(ValueError):baseline.money_dimension(dict(c,statement="Electronic payout is triggered when monthly revenue reaches a 600 USD threshold."))
+    def test_gemma_conditional_payout_threshold_without_keyword(self):
+        # Actual integrated Gemma source/statement, with an explicit mock review:
+        # this is a gate regression, not a new live model qualification.
+        quote="Once your revenue reaches a minimum of 500 US dollars for the month, you'll receive an electronic payment from {% data variables.product.company_short %} at the end of the following month."
+        statement="Electronic payment is received at the end of the following month when revenue reaches 500 US dollars."
+        c=claim(quote,statement)
+        c['semantic_review'].update(implication="Electronic payment is received after the revenue threshold.",condition="Verify the merchant's monthly electronic payment eligibility.",reason="The exact evidence ties receipt to monthly revenue and next-month timing.")
+        self.assertEqual(baseline.money_dimension(c),'payment_access')
+        self.assertEqual(baseline.run(state(),cycle(c))['money_knowledge_ids'],['source-new'])
+        c['semantic_review']['supported']=False
+        self.assertFalse(baseline.run(state(),cycle(c))['money_knowledge_ids'])
+        with self.assertRaises(ValueError):baseline.money_dimension(dict(c,statement=statement.replace('500','600')))
+        for wrong in (statement.replace("US dollars","euros"),statement.replace("when","unless"),
+                      statement.replace("revenue","balance"),statement.replace("reaches","exceeds")):
+            with self.subTest(statement=wrong),self.assertRaises(ValueError):
+                baseline.money_dimension(dict(c,statement=wrong))
+    def test_conditional_payment_requires_shared_threshold_not_unrelated_numbers(self):
+        quote="Once revenue reaches $500, the operator receives a payment. The setup fee is $25."
+        good=claim(quote,"Electronic payment is received when revenue reaches $500.")
+        self.assertEqual(baseline.money_dimension(good),'payment_access')
+        with self.assertRaises(ValueError):baseline.money_dimension(dict(good,statement="Electronic payment is received when revenue reaches $25."))
+        with self.assertRaises(ValueError):baseline.money_dimension(claim("Payment information for an example with revenue of $500 is available.","Electronic payment is received when revenue reaches $500."))
+        with self.assertRaises(ValueError):baseline.money_dimension(claim("Customers receive a payment notification after ordering five items.","Electronic payment is received when revenue reaches $500."))
     def test_confirmation_paraphrase_requires_payment_context(self):
         c=claim("Unlike ACH Direct Debit, Instant Bank Payments deliver instant confirmation, faster settlement, protection from common ACH failures, and accelerated checkout.","Instant Bank Payments provide instant confirmation compared to ACH Direct Debit.")
         self.assertEqual(baseline.money_dimension(c),'cash_conversion')

@@ -1,4 +1,4 @@
-name: V4 structural and GB2 CPU candidate qualification
+name: V4 structural and GB2 parallel CPU qualification
 on:
   push:
     branches: [codex/isolated-glass-ball-baseline]
@@ -12,6 +12,7 @@ on:
       - 'experiments/glass_ball/test_planning.py'
       - 'experiments/glass_ball/test_money.py'
       - 'experiments/glass_ball/qualify_model.py'
+      - 'experiments/glass_ball/surge*'
 permissions:
   contents: read
 jobs:
@@ -24,57 +25,27 @@ jobs:
         run: |
           cd experiments/glass_ball
           python3 -m unittest test_structural test_planning -v
-  gemma-e4b-candidate:
-    outputs:
-      gb2_ready: ${{ steps.gb2_source.outputs.seed_ready == 'true' && steps.public_state.outcome == 'success' }}
+  gb2-candidates:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - model: Qwen3.5-9B-Q4_K_M
+            url: https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/3885219b6810b007914f3a7950a8d1b469d598a5/Qwen3.5-9B-Q4_K_M.gguf
+            sha: 03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8
+          - model: Qwen3.5-4B-Q4_K_M
+            url: https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q4_K_M.gguf
+            sha: 00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4
     steps:
       - uses: actions/checkout@v4
-      - name: Verify GB2 hard locks and local transport before model inference
+      - name: Verify GB2 hard locks before inference
         run: |
           cd experiments/glass_ball
           python3 -m unittest test_money -v
-      - id: model
-        name: Fetch checksum-pinned Gemma 4 E4B candidate and compatible CPU runtime
-        shell: bash
-        run: |
-          set -euo pipefail
-          root="$RUNNER_TEMP/v4-phi4"; mkdir -p "$root/runtime"; cd "$root"
-          curl --fail --location --retry 2 --retry-delay 15 --max-time 120 -sS 'https://github.com/ggml-org/llama.cpp/releases/download/b13548/llama-b13548-bin-ubuntu-x64.tar.gz' -o runtime.tar.gz
-          echo 'ea0c732567beda2c65be51c31c452db904b911b94f651e3f4c03e265969bb727  runtime.tar.gz' | sha256sum -c
-          tar -xzf runtime.tar.gz -C runtime
-          curl --fail --location --retry 2 --retry-delay 15 --max-time 420 -sS 'https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF/resolve/bfc15c382204943c3a8fff0c750b94ae2364d7a3/gemma-4-E4B-it-Q4_K_M.gguf' -o gemma-e4b.gguf
-          echo '85a896a047553e842f25297ee5b031d64ff30147d9c4af17b1e4b394cd1fab87  gemma-e4b.gguf' | sha256sum -c
-      - id: gb2_source
-        name: Qualify candidate on three live money relationships and false-claim rejection
-        if: steps.model.outcome == 'success' && !cancelled()
-        shell: bash
-        run: |
-          set -euo pipefail
-          root="$RUNNER_TEMP/v4-phi4"
-          server="$(find "$root/runtime" -type f -name llama-server -print -quit)"
-          export LD_LIBRARY_PATH="$(dirname "$server"):${LD_LIBRARY_PATH:-}"
-          "$server" --model "$root/gemma-e4b.gguf" --host 127.0.0.1 --port 8788 --alias Gemma-4-E4B-it-Q4_K_M --parallel 1 --ctx-size 4096 --batch-size 256 --ubatch-size 128 --threads 4 --n-gpu-layers 0 --reasoning off > "$root/model-server.log" 2>&1 &
-          pid=$!
-          trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true' EXIT
-          for i in $(seq 1 80); do
-            kill -0 "$pid" || { tail -50 "$root/model-server.log"; exit 1; }
-            if curl -fsS --max-time 2 http://127.0.0.1:8788/health >/dev/null 2>&1; then break; fi
-            sleep 1
-          done
-          curl -fsS --max-time 3 http://127.0.0.1:8788/health
-          rc=0
-          python3 experiments/glass_ball/qualify_model.py --state "$root/gb2.json" --model Gemma-4-E4B-it-Q4_K_M --local-chat-url http://127.0.0.1:8788/v1/chat/completions --result "$root/model-qualification.json" || rc=$?
-          if test -f "$root/model-qualification.json"; then
-            python3 - "$root/model-qualification.json" >> "$GITHUB_OUTPUT" <<'PY'
-          import json,sys
-          r=json.load(open(sys.argv[1]));print('seed_ready='+str(r['seed_ready']).lower())
-          PY
-          fi
-          exit "$rc"
       - name: Verify GB1 prohibits provider affiliate reward plans before inference
-        if: steps.model.outcome == 'success' && !cancelled()
         shell: bash
         run: |
           set -euo pipefail
@@ -104,60 +75,48 @@ jobs:
               assert not baseline.excluded_affiliate('independent brokerage fee charged directly to customer')
           print('PASS: affiliate proposal/source rejected before inference; historical evidence retained, legitimate independent brokerage not banned. This is scope regression, not operational GB1 acceptance.')
           PY
-      - id: public_state
-        name: Save verified public research state for independent runner
-        if: steps.gb2_source.outputs.seed_ready == 'true' && !cancelled()
-        uses: actions/upload-artifact@v4
-        with:
-          name: v4-public-research-state
-          path: ${{ runner.temp }}/v4-phi4/gb2.json
-          if-no-files-found: error
-          retention-days: 1
-  continuity:
-    needs: gemma-e4b-candidate
-    if: always() && needs.gemma-e4b-candidate.outputs.gb2_ready == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-      - id: model
-        name: Fetch checksum-pinned Gemma 4 E4B candidate and compatible CPU runtime
-        shell: bash
+      - name: Fetch one checksum-pinned CPU candidate
+        env:
+          MODEL_URL: ${{ matrix.url }}
+          MODEL_SHA: ${{ matrix.sha }}
         run: |
           set -euo pipefail
           root="$RUNNER_TEMP/v4-phi4"; mkdir -p "$root/runtime"; cd "$root"
           curl --fail --location --retry 2 --retry-delay 15 --max-time 120 -sS 'https://github.com/ggml-org/llama.cpp/releases/download/b13548/llama-b13548-bin-ubuntu-x64.tar.gz' -o runtime.tar.gz
           echo 'ea0c732567beda2c65be51c31c452db904b911b94f651e3f4c03e265969bb727  runtime.tar.gz' | sha256sum -c
           tar -xzf runtime.tar.gz -C runtime
-          curl --fail --location --retry 2 --retry-delay 15 --max-time 420 -sS 'https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF/resolve/bfc15c382204943c3a8fff0c750b94ae2364d7a3/gemma-4-E4B-it-Q4_K_M.gguf' -o gemma-e4b.gguf
-          echo '85a896a047553e842f25297ee5b031d64ff30147d9c4af17b1e4b394cd1fab87  gemma-e4b.gguf' | sha256sum -c
-      - uses: actions/download-artifact@v4
-        with:
-          name: v4-public-research-state
-          path: ${{ runner.temp }}/v4-phi4
-      - name: Independently expand retained public knowledge
-        shell: bash
+          curl --fail --location --retry 2 --retry-delay 15 --max-time 420 -sS "$MODEL_URL" -o candidate.gguf
+          echo "$MODEL_SHA  candidate.gguf" | sha256sum -c
+      - name: Run identical development and fresh-source qualification in parallel
+        env:
+          MODEL: ${{ matrix.model }}
         run: |
           set -euo pipefail
           root="$RUNNER_TEMP/v4-phi4"
           server="$(find "$root/runtime" -type f -name llama-server -print -quit)"
           export LD_LIBRARY_PATH="$(dirname "$server"):${LD_LIBRARY_PATH:-}"
-          "$server" --model "$root/gemma-e4b.gguf" --host 127.0.0.1 --port 8788 --alias Gemma-4-E4B-it-Q4_K_M --parallel 1 --ctx-size 4096 --batch-size 256 --ubatch-size 128 --threads 4 --n-gpu-layers 0 --reasoning off > "$root/model-server.log" 2>&1 &
+          mkdir -p "$root/evidence"
+          "$server" --model "$root/candidate.gguf" --host 127.0.0.1 --port 8788 --alias "$MODEL" --parallel 2 --ctx-size 8192 --batch-size 256 --ubatch-size 128 --threads 4 --n-gpu-layers 0 --reasoning off > "$root/evidence/model-server.log" 2>&1 &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true' EXIT
-          for i in $(seq 1 80); do
-            kill -0 "$pid" || { tail -50 "$root/model-server.log"; exit 1; }
+          for i in $(seq 1 90); do
+            kill -0 "$pid" || { tail -50 "$root/evidence/model-server.log"; exit 1; }
             if curl -fsS --max-time 2 http://127.0.0.1:8788/health >/dev/null 2>&1; then break; fi
             sleep 1
           done
           curl -fsS --max-time 3 http://127.0.0.1:8788/health
-          cp "$root/gb2.json" "$root/previous-state.json"
-          python3 experiments/glass_ball/runtime.py gb2 --state "$root/gb2.json" --local-chat-url http://127.0.0.1:8788/v1/chat/completions --model Gemma-4-E4B-it-Q4_K_M --inference-timeout 300 --question 'What instant bank payment mechanism changes payment confirmation timing compared with ACH?' > "$root/expansion-receipt.json"
-          cat "$root/expansion-receipt.json"
-          python3 - "$root" <<'PY'
+          rc=0
+          python3 -u experiments/glass_ball/surge_qualification.py --directory "$root/evidence/dev" --model "$MODEL" --local-chat-url http://127.0.0.1:8788/v1/chat/completions --cases experiments/glass_ball/surge-dev.json --workers 2 || rc=1
+          python3 -u experiments/glass_ball/surge_qualification.py --directory "$root/evidence/fresh" --model "$MODEL" --local-chat-url http://127.0.0.1:8788/v1/chat/completions --cases experiments/glass_ball/surge-holdouts.json --workers 2 || rc=1
+          if test -s "$root/evidence/dev/dev-settlement.json"; then
+          cp "$root/evidence/dev/dev-settlement.json" "$root/evidence/gb2.json"
+          cp "$root/evidence/gb2.json" "$root/evidence/previous-state.json"
+          python3 experiments/glass_ball/runtime.py gb2 --state "$root/evidence/gb2.json" --local-chat-url http://127.0.0.1:8788/v1/chat/completions --model "$MODEL" --inference-timeout 300 --question 'What instant bank payment mechanism changes payment confirmation timing compared with ACH?' > "$root/evidence/expansion-receipt.json" || rc=1
+          cat "$root/evidence/expansion-receipt.json"
+          python3 - "$root" <<'PY' || rc=1
           import json,sys
           from pathlib import Path
-          p=Path(sys.argv[1])
+          p=Path(sys.argv[1]) / "evidence"
           before=json.loads((p/'previous-state.json').read_text())
           after=json.loads((p/'gb2.json').read_text())
           receipt=json.loads((p/'expansion-receipt.json').read_text())
@@ -179,19 +138,14 @@ jobs:
               assert review.get('method')=='separate_model_invocation_same_model' and review.get('implication') and review.get('condition'), 'no separate semantic money-relationship review'
               print('New retained commercial claim:',json.dumps(after['claims'][k]))
           assert any(('confirmation' in after['claims'][k]['quote'].casefold() or 'confirm' in after['claims'][k]['quote'].casefold()) and ('instant' in after['claims'][k]['quote'].casefold() or 'immediate' in after['claims'][k]['quote'].casefold()) for k in receipt['accepted']), 'retained source fact did not establish the payment confirmation relationship'
-          print('PASS: second independent runner retained previous evidence and added new model-extracted commercial knowledge.')
+          print('PASS: directed regression retained previous evidence and added new model-extracted commercial knowledge.')
           PY
-      - name: Discover live structured source and retain verified market evidence
-        shell: bash
-        run: |
-          set -euo pipefail
-          root="$RUNNER_TEMP/v4-phi4"
-          cp "$root/gb2.json" "$root/pre-discovery.json"
-          python3 experiments/glass_ball/discover.py --state "$root/gb2.json" > "$root/discovery.json"
-          python3 - "$root" <<'PY'
+          cp "$root/evidence/gb2.json" "$root/evidence/pre-discovery.json"
+          python3 experiments/glass_ball/discover.py --state "$root/evidence/gb2.json" > "$root/evidence/discovery.json" || rc=1
+          python3 - "$root" <<'PY' || rc=1
           import json,sys
           from pathlib import Path
-          p=Path(sys.argv[1])
+          p=Path(sys.argv[1]) / "evidence"
           before=json.loads((p/'pre-discovery.json').read_text())
           after=json.loads((p/'gb2.json').read_text())
           discovery=json.loads((p/'discovery.json').read_text())
@@ -205,9 +159,15 @@ jobs:
               print('Discovered-source retained claim:',json.dumps(after['claims'][k]))
           print('PASS: dynamic public catalog discovery retained verified structured evidence; not buyer intent or revenue proof.')
           PY
-      - uses: actions/upload-artifact@v4
+          else
+            rc=1
+          fi
+          exit "$rc"
+      - name: Preserve all qualification evidence including failures
+        if: always()
+        uses: actions/upload-artifact@v4
         with:
-          name: v4-expanded-public-research-state
-          path: ${{ runner.temp }}/v4-phi4/gb2.json
-          if-no-files-found: error
+          name: v4-surge-${{ matrix.model }}
+          path: ${{ runner.temp }}/v4-phi4/evidence/
+          if-no-files-found: warn
           retention-days: 1

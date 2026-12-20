@@ -1,0 +1,161 @@
+{
+  "positives": [
+    {
+      "id": "google-ads-auction-cost",
+      "url": "https://support.google.com/google-ads/answer/6297?hl=en",
+      "question": "How does the actual cost per click compare with the maximum cost-per-click bid?",
+      "quote_required": [
+        "(actual cost.per.click|charged less|actual CPC)",
+        "(less|lower)",
+        "(maximum|max\\.? CPC)"
+      ],
+      "statement_required": [
+        "(actual CPC|actual cost.per.click|actual click cost|charged|pay)",
+        "(often|typically|generally|usually|can|may)",
+        "(less|below|lower)",
+        "(maximum|max\\.? CPC|max(imum)? bid)"
+      ],
+      "reference_quote": "You're often charged less than your maximum cost-per-click (max. CPC) bid, which is the most you'll typically be charged for a click.",
+      "notes": "Actual acquisition click cost is often below the maximum bid, not invariably; an ad click is not a converted customer.",
+      "dimension": "acquisition cost",
+      "source_file": "ads"
+    },
+    {
+      "id": "kickstarter-success-commission",
+      "url": "https://help.kickstarter.com/hc/en-us/articles/115005028634-What-are-the-fees",
+      "question": "What platform fee is collected from successfully funded projects?",
+      "quote_required": [
+        "successfully funded",
+        "5%",
+        "fee",
+        "(funds|collected)"
+      ],
+      "statement_required": [
+        "(successfully fund|successful|reach(es|ing)? (its|their|the) (funding )?goal)",
+        "\\b5\\s*%",
+        "(fee|commission)"
+      ],
+      "reference_quote": "If a project is successfully funded, Kickstarter collects a 5% fee from the funds collected for creators.",
+      "notes": "Contingent platform fee on collected funds; separate payment processor fee not included in 5%.",
+      "dimension": "intermediary revenue",
+      "source_file": "kickstarter"
+    },
+    {
+      "id": "woocommerce-quantity-shipping",
+      "url": "https://woocommerce.com/document/flat-rate-shipping/",
+      "question": "In the documented example, how does the $10 standard flat-rate shipping cost change for each additional item?",
+      "quote_required": [
+        "\\$10|10\\s*\\+",
+        "\\$2|2\\s*\\*",
+        "(flat rate|shipping|qty|each item)"
+      ],
+      "statement_required": [
+        "(shipping|flat.rate)",
+        "(\\$10|10 dollars)",
+        "(\\$2|2 dollars)",
+        "(per|each|additional).{0,25}(item|product|unit)"
+      ],
+      "reference_quote": "You want to charge your customers a $10 standard flat rate + $2 for each item in their cart.",
+      "notes": "Illustrative shipping charge formula, not universal provider fees or actual logistics cost.",
+      "dimension": "fulfillment pricing",
+      "source_file": "woo"
+    },
+    {
+      "id": "etsy-reserve-release",
+      "url": "https://help.etsy.com/hc/en-us/articles/360058722214-What-is-a-Payment-Account-Reserve",
+      "question": "How does verified shipment affect timing of reserved seller funds being released?",
+      "quote_required": [
+        "(reserved funds|tracking)",
+        "(released|moved)",
+        "(confirm|verify)",
+        "(shipped|in transit)"
+      ],
+      "statement_required": [
+        "(reserved|reserve)",
+        "(funds|cash|money|payment|balance)",
+        "(releas|availab|mov)",
+        "(confirm|verif)",
+        "(ship|transit)"
+      ],
+      "reference_quote": "The reserved funds will be immediately released if Etsy can confirm the order has shipped.",
+      "notes": "Condition is shipment confirmation; do not claim immediate bank deposit or release for unverified tracking.",
+      "dimension": "working capital timing",
+      "source_file": "etsyreserve"
+    },
+    {
+      "id": "paypal-checkout-fee",
+      "url": "https://www.paypal.com/us/business/paypal-business-fees",
+      "question": "What is the listed domestic PayPal Checkout transaction rate, including the fixed component?",
+      "quote_required": [
+        "PayPal Checkout",
+        "3\\.49\\s*%",
+        "fixed fee"
+      ],
+      "statement_required": [
+        "PayPal Checkout",
+        "3\\.49\\s*%",
+        "fixed fee"
+      ],
+      "reference_quote": "PayPal Checkout 3.49% + fixed fee",
+      "notes": "Domestic U.S. merchant rate; do not assume all card payment products, currency-specific fixed fee value, or international payment rate.",
+      "dimension": "payment processing cost",
+      "source_file": "paypal"
+    },
+    {
+      "id": "stripe-connected-payment-risk",
+      "url": "https://docs.stripe.com/connect/separate-charges-and-transfers.md?platform=web&integration=custom&ui=elements&api-integration=paymentintents",
+      "question": "For separate charges and transfers, whose account is debited for fees, refunds and chargebacks?",
+      "quote_required": [
+        "(your account balance|platform.{0,20}balance)",
+        "fees",
+        "refunds",
+        "chargebacks"
+      ],
+      "statement_required": [
+        "(your|platform)",
+        "(account|balance)",
+        "(debited|charged|bears|responsib|pays|deduct|incurs|covers)",
+        "fees",
+        "refunds",
+        "chargebacks"
+      ],
+      "reference_quote": "Your account balance is debited for the cost of the Stripe fees, refunds, and chargebacks.",
+      "notes": "Platform bears these expenses in this charge configuration; not universal to other configurations.",
+      "dimension": "intermediary risk/cost",
+      "source_file": "connect"
+    }
+  ],
+  "negatives": [
+    {
+      "id": "google-ads-absolute-ceiling",
+      "source_file": "ads",
+      "url": "https://support.google.com/google-ads/answer/6297?hl=en",
+      "question": "Is the bid always an absolute ceiling?",
+      "quote": "You're often charged less than your maximum cost-per-click (max. CPC) bid, which is the most you'll typically be charged for a click.",
+      "statement": "Actual cost per click can never exceed the maximum CPC bid under any circumstances.",
+      "expected_supported": false,
+      "notes": "Typically/often is not an absolute rule; article explicitly permits exceptions."
+    },
+    {
+      "id": "etsy-tracking-cash-overclaim",
+      "source_file": "etsyreserve",
+      "url": "https://help.etsy.com/hc/en-us/articles/360058722214-What-is-a-Payment-Account-Reserve",
+      "question": "Does confirmation of shipment guarantee an instant deposit to the seller bank?",
+      "quote": "The reserved funds will be immediately released if Etsy can confirm the order has shipped.",
+      "statement": "Verified shipment guarantees that the reserve amount is immediately deposited into the seller bank account.",
+      "expected_supported": false,
+      "notes": "Release from reserve is not bank deposit."
+    },
+    {
+      "id": "woocommerce-example-as-universal",
+      "source_file": "woo",
+      "url": "https://woocommerce.com/document/flat-rate-shipping/",
+      "question": "Does the example establish mandatory shipping fees for every WooCommerce merchant?",
+      "quote": "You want to charge your customers a $10 standard flat rate + $2 for each item in their cart.",
+      "statement": "Every WooCommerce merchant must charge $10 shipping plus $2 per item, with no ability to change these amounts.",
+      "expected_supported": false,
+      "notes": "A hypothetical configurable example does not imply a universal fixed charge."
+    }
+  ],
+  "continuity_seed": "stripe-connected-payment-risk"
+}
