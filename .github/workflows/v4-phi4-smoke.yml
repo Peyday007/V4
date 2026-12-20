@@ -173,7 +173,7 @@ jobs:
           CLI="$(find "$root/runtime" -type f -name llama-cli -print -quit)"
           export LD_LIBRARY_PATH="$(dirname "$CLI"):${LD_LIBRARY_PATH:-}"
           cp "$root/gb2.json" "$root/previous-state.json"
-          python3 experiments/glass_ball/runtime.py gb2 --state "$root/gb2.json" --llama "$CLI" --model "$root/phi4-mini.gguf" --url 'https://pe.usps.com/text/dmm300/143.htm' --question 'What delivery guarantees constrain cash timing in prepaid marketing-mail distribution?' > "$root/expansion-receipt.json"
+          python3 experiments/glass_ball/runtime.py gb2 --state "$root/gb2.json" --llama "$CLI" --model "$root/phi4-mini.gguf" --question 'What instant bank payment mechanism changes payment confirmation timing compared with ACH?' > "$root/expansion-receipt.json"
           cat "$root/expansion-receipt.json"
           python3 - "$root" <<'PY'
           import json,sys
@@ -189,12 +189,16 @@ jobs:
           assert receipt.get('prior_context_ids') and set(receipt['prior_context_ids'])<=set(before['claims']), 'prior knowledge was not used'
           assert after['cycles'][-1]['next_question']==receipt['next_question'], 'follow-up not persisted'
           print('Retained next research question:',receipt['next_question'])
+          discovery=receipt.get('discovery_receipt',{})
+          assert discovery.get('selected_url') and discovery.get('seed_url') in {x['url'] for x in before['claims'].values()},'not discovered from retained source'
+          assert discovery['selected_url'] not in {x['url'] for x in before['claims'].values()},'source was not new'
+          print('Actual discovered source:',json.dumps(discovery))
           for k in receipt['accepted']:
-              assert after['claims'][k]['url']=='https://pe.usps.com/text/dmm300/143.htm'
+              assert after['claims'][k]['url']==discovery['selected_url']
               review=after['claims'][k].get('semantic_review',{})
               assert review.get('method')=='separate_model_invocation_same_model' and review.get('implication') and review.get('condition'), 'no separate semantic money-relationship review'
               print('New retained commercial claim:',json.dumps(after['claims'][k]))
-          assert any('guarantee' in after['claims'][k]['quote'].casefold() and 'delivery' in after['claims'][k]['quote'].casefold() for k in receipt['accepted']), 'retained source fact did not establish delivery guarantee constraint'
+          assert any(('confirmation' in after['claims'][k]['quote'].casefold() or 'confirm' in after['claims'][k]['quote'].casefold()) and ('instant' in after['claims'][k]['quote'].casefold() or 'immediate' in after['claims'][k]['quote'].casefold()) for k in receipt['accepted']), 'retained source fact did not establish the payment confirmation relationship'
           print('PASS: second independent runner retained previous evidence and added new model-extracted commercial knowledge.')
           PY
       - name: Discover live structured source and retain verified market evidence
