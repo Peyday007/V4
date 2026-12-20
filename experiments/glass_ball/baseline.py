@@ -132,6 +132,7 @@ def run(state, cycle):
         if len(receipt['planning_map']['candidates'])<2:
             receipt['planning_map']['verdict']='NEEDS_EVIDENCE'
             receipt['planning_map']['incomplete']='Fewer than two distinct valid mechanism candidates; no comparison proven.'
+    if cycle.get('revision_of'):receipt['revision_of']=cycle['revision_of']
     state['cycles'].append(receipt)
     return receipt
 
