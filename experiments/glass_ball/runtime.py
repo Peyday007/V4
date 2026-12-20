@@ -33,21 +33,51 @@ def retrieve(url):
 def discover_source(seed, question, known):
     origin=urlsplit(seed)
     if origin.scheme!='https' or not origin.hostname:raise ValueError('HTTPS discovery seed required')
-    with urlopen(Request(seed,headers={'User-Agent':'V4 public source verification'}),timeout=25) as res:
-        if urlsplit(res.geturl()).hostname!=origin.hostname:raise ValueError('unexpected discovery redirect')
-        raw=res.read(500000).decode('utf8','replace')
-    links=re.findall(r'\[([^\]]{1,150})\]\(([^)\s]+)\)',raw)
-    links += [(label,href) for href,label in re.findall(r'<a\b[^>]*href=[\"\']([^\"\']+)[\"\'][^>]*>([^<]{1,150})</a>',raw,re.I)]
-    def words(t):return {w[:-1] if len(w)>5 and w.endswith('s') else w for w in topic_words(t)}
-    target=words(question);seen={urldefrag(u)[0] for u in known};choices={}
-    for label,href in links:
-        url=urldefrag(urljoin(seed,href))[0];u=urlsplit(url)
-        if u.scheme!='https' or u.hostname!=origin.hostname or url in seen or url==urldefrag(seed)[0] or excluded_affiliate(url,label) or '/api/' in u.path:continue
-        score=len(target & words(label+' '+u.path))
-        if score:choices[url]=max(choices.get(url,(0,'')),(score,label))
-    if not choices:raise ValueError('no relevant new source linked from prior knowledge; abstain before inference')
-    url,(score,label)=max(choices.items(),key=lambda x:(x[1][0],len(x[1][1]),x[0]))
-    return {'seed_url':seed,'selected_url':url,'anchor':label,'eligible_link_count':len(choices),'question_overlap':score,'method':'source-linked public discovery'}
+    def fetch(url,limit):
+        with urlopen(Request(url,headers={'User-Agent':'V4 public source verification'}),timeout=25) as res:
+            if urlsplit(res.geturl()).hostname!=origin.hostname:raise ValueError('unexpected discovery redirect')
+            return res.read(limit).decode('utf8','replace')
+    def words(t):
+        return {w[:-1] if len(w)>3 and w.endswith('s') else w for w in topic_words(t)}
+    generic={'merchant','seller','customer','transaction','payment','account','change','usable','platform','net','money','collect'}
+    target=words(question);specific=target-generic
+    def document(url):
+        u=urlsplit(url)
+        return (u.hostname,u.path.rstrip('/').removesuffix('.md'))
+    seen={document(u) for u in known}|{document(seed)}
+    seed_section=origin.path.strip('/').split('/')[0]
+    def rank(raw,base,index=False):
+        # In an official documentation index, descriptions explain the link.
+        links=[]
+        if index:
+            links=[(label+' '+description,href) for label,href,description in re.findall(r'\[([^\]]{1,150})\]\(([^)\s]+)\)([^\n]{0,250})',raw)]
+        else:
+            links=re.findall(r'\[([^\]]{1,150})\]\(([^)\s]+)\)',raw)
+            links += [(label,href) for href,label in re.findall(r'<a\b[^>]*href=[\"\']([^\"\']+)[\"\'][^>]*>([^<]{1,150})</a>',raw,re.I)]
+        choices={}
+        for label,href in links:
+            url=urldefrag(urljoin(base,href))[0];u=urlsplit(url)
+            if u.scheme!='https' or u.hostname!=origin.hostname or document(url) in seen or excluded_affiliate(url,label) or '/api/' in u.path:continue
+            matched=target & words(label+' '+u.path)
+            # Generic overlaps alone are not evidence of source relevance.
+            concrete=matched & specific
+            if not concrete:continue
+            same_section=u.path.strip('/').split('/')[0]==seed_section
+            score=(len(concrete),int(same_section),len(matched))
+            choices[url]=max(choices.get(url,((0,0,0),'')),(score,label))
+        return choices
+    choices=rank(fetch(seed,500000),seed)
+    method='source-linked public discovery'
+    if not choices:
+        # Reuse the publisher's own public documentation index if its current
+        # page has no relevant link. This is bounded, same-origin, no paid search.
+        index_url=urljoin(seed,'/llms.txt')
+        try:choices=rank(fetch(index_url,500000),index_url,index=True)
+        except (OSError,ValueError):choices={}
+        method='publisher documentation index discovery'
+    if not choices:raise ValueError('no specifically relevant new source; abstain before inference')
+    url,(score,label)=max(choices.items(),key=lambda x:(x[1][0],x[0]))
+    return {'seed_url':seed,'selected_url':url,'anchor':label,'eligible_link_count':len(choices),'question_overlap':score[2],'specific_overlap':score[0],'method':method}
 
 def parse_output(raw, *, claim_array=False, single_object_array=False):
     raw=re.sub(r'\s*\[end of text\]\s*$','',raw.strip())

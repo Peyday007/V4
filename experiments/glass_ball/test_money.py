@@ -269,6 +269,26 @@ class MoneyTest(unittest.TestCase):
                 ledger=json.loads(Path(args.state).read_text())
                 self.assertEqual(next(iter(ledger['claims'].values()))['money_dimension'],'pricing_margin')
 
+    def test_discovery_excludes_generic_overlap_and_uses_publisher_index(self):
+        from io import BytesIO
+        seed='https://example.com/connect/transfers.md?variant=x'
+        index='https://example.com/llms.txt'
+        class Response(BytesIO):
+            def __init__(self,url,body):
+                super().__init__(body.encode());self.url=url
+            def geturl(self):return self.url
+        pages={seed:'[Merchant tokens](/apple-pay/merchant-tokens.md) [Fees](/connect/transfers.md?variant=y)',
+               index:'- [Platform pricing](/connect/pricing.md): Set transaction fees for merchants.\n- [Merchant tokens](/apple-pay/merchant-tokens.md): Merchant token details.'}
+        def fetch(req,**kwargs):
+            return Response(req.full_url,pages[req.full_url])
+        with patch.object(runtime,'urlopen',side_effect=fetch) as request:
+            d=runtime.discover_source(seed,'Which transaction fees and thresholds change the net merchant payment?',[seed])
+            self.assertEqual(d['selected_url'],'https://example.com/connect/pricing.md')
+            self.assertEqual(d['method'],'publisher documentation index discovery')
+            self.assertEqual(request.call_count,2)
+        pages[index]='[Merchant tokens](/apple-pay/merchant-tokens.md)'
+        with patch.object(runtime,'urlopen',side_effect=fetch):
+            with self.assertRaisesRegex(ValueError,'no specifically relevant'):runtime.discover_source(seed,'Which transaction fees and thresholds change the net merchant payment?',[seed])
     def test_scope_preflight_skips_reviewer(self):
         with tempfile.TemporaryDirectory() as d:
             path=str(Path(d)/'state.json')

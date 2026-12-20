@@ -15,6 +15,7 @@ on:
       - 'experiments/glass_ball/surge*'
 permissions:
   contents: read
+  actions: read
 jobs:
   gb1-structural:
     runs-on: ubuntu-latest
@@ -84,9 +85,18 @@ jobs:
           tar -xzf runtime.tar.gz -C runtime
           curl --fail --location --retry 2 --retry-delay 15 --max-time 420 -sS "$MODEL_URL" -o candidate.gguf
           echo "$MODEL_SHA  candidate.gguf" | sha256sum -c
+      - name: Restore prior actual public evidence for targeted continuity repair
+        if: contains(github.event.head_commit.message, '[continuity-repair]')
+        uses: actions/download-artifact@v4
+        with:
+          name: v4-surge-Gemma-4-E4B-it-Q4_K_M
+          run-id: 50673974769
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/v4-phi4/prior
       - name: Run identical development and fresh-source qualification in parallel
         env:
           MODEL: ${{ matrix.model }}
+          TARGET_CONTINUITY: ${{ contains(github.event.head_commit.message, '[continuity-repair]') }}
         run: |
           set -euo pipefail
           root="$RUNNER_TEMP/v4-phi4"
@@ -102,6 +112,28 @@ jobs:
             sleep 1
           done
           curl -fsS --max-time 3 http://127.0.0.1:8788/health
+          if [[ "${TARGET_CONTINUITY}" == "true" ]]; then
+            cp "$root/prior/fresh/stripe-connected-payment-risk.json" "$root/evidence/before.json"
+            cp "$root/evidence/before.json" "$root/evidence/continuation.json"
+            python3 experiments/glass_ball/runtime.py gb2 --state "$root/evidence/continuation.json" --local-chat-url http://127.0.0.1:8788/v1/chat/completions --model "$MODEL" --inference-timeout 300 --deepen > "$root/evidence/continuation-receipt.json"
+            cat "$root/evidence/continuation-receipt.json"
+            python3 - "$root/evidence" <<'PY'
+          import json,sys
+          from pathlib import Path
+          p=Path(sys.argv[1])
+          before=json.loads((p/'before.json').read_text());after=json.loads((p/'continuation.json').read_text())
+          receipt=json.loads((p/'continuation-receipt.json').read_text())
+          assert before['claims'] and all(after['claims'].get(k)==v for k,v in before['claims'].items()),'prior evidence changed'
+          assert receipt['money_knowledge_ids'] and set(after['claims'])-set(before['claims']),'no new money knowledge'
+          assert receipt.get('discovery_receipt',{}).get('specific_overlap',0)>0,'unrelated discovery'
+          assert receipt['research_question']==before['cycles'][-1]['next_question'],'retained question not used'
+          assert receipt['discovery_receipt']['selected_url'] not in {c['url'] for c in before['claims'].values()},'source not new'
+          for k in receipt['money_knowledge_ids']:
+              print('New verified commercial relationship:',json.dumps(after['claims'][k]))
+          print('PASS: exact prior state restored, targeted continuation retained new evidence. This is not full model qualification.')
+          PY
+            exit 0
+          fi
           rc=0
           python3 -u experiments/glass_ball/surge_qualification.py --directory "$root/evidence/dev" --model "$MODEL" --local-chat-url http://127.0.0.1:8788/v1/chat/completions --cases experiments/glass_ball/surge-dev.json --workers 2 || rc=1
           python3 -u experiments/glass_ball/surge_qualification.py --directory "$root/evidence/fresh" --model "$MODEL" --local-chat-url http://127.0.0.1:8788/v1/chat/completions --cases experiments/glass_ball/surge-holdouts.json --workers 2 || rc=1
