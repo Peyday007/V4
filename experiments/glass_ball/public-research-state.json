@@ -1,0 +1,73 @@
+{
+  "claims": {
+    "permit-5ee4c367b59faf64": {
+      "id": "permit-5ee4c367b59faf64",
+      "url": "https://services2.arcgis.com/qvkbeam7Wirps6zC/arcgis/rest/services/bseed_building_permits/FeatureServer/0/query?f=json&where=issued_date+%3E%3D+DATE+%272026-11-20%27+AND+issued_date+%3C%3D+DATE+%272026-12-20%27+AND+amt_estimated_contractor_cost+BETWEEN+1000+AND+100000&outFields=issued_date%2Cpermit_type%2Cproposed_use_type%2Camt_estimated_contractor_cost&orderByFields=issued_date+DESC&resultRecordCount=5&returnGeometry=false",
+      "quote": "{\"amt_estimated_contractor_cost\": 2500, \"issued_date\": \"2026-12-18\", \"permit_type\": \"Alteration\", \"proposed_use_type\": null}",
+      "statement": "Detroit public permit record reports Alteration for None with estimated contractor cost $2500; market activity only, not an available contract or buyer intent.",
+      "value": 2500,
+      "scope": "source_statement",
+      "uses": [],
+      "cycle": "catalog-2026-12-20T03:08:50.719572+00:00",
+      "retrieved_at": "2026-12-20T03:08:50.719572+00:00"
+    },
+    "permit-98157c1cb524b160": {
+      "id": "permit-98157c1cb524b160",
+      "url": "https://services2.arcgis.com/qvkbeam7Wirps6zC/arcgis/rest/services/bseed_building_permits/FeatureServer/0/query?f=json&where=issued_date+%3E%3D+DATE+%272026-11-20%27+AND+issued_date+%3C%3D+DATE+%272026-12-20%27+AND+amt_estimated_contractor_cost+BETWEEN+1000+AND+100000&outFields=issued_date%2Cpermit_type%2Cproposed_use_type%2Camt_estimated_contractor_cost&orderByFields=issued_date+DESC&resultRecordCount=5&returnGeometry=false",
+      "quote": "{\"amt_estimated_contractor_cost\": 11955, \"issued_date\": \"2026-12-18\", \"permit_type\": \"Alteration\", \"proposed_use_type\": null}",
+      "statement": "Detroit public permit record reports Alteration for None with estimated contractor cost $11955; market activity only, not an available contract or buyer intent.",
+      "value": 11955,
+      "scope": "source_statement",
+      "uses": [],
+      "cycle": "catalog-2026-12-20T03:08:50.719572+00:00",
+      "retrieved_at": "2026-12-20T03:08:50.719572+00:00"
+    },
+    "permit-d63bde8546345b7b": {
+      "id": "permit-d63bde8546345b7b",
+      "url": "https://services2.arcgis.com/qvkbeam7Wirps6zC/arcgis/rest/services/bseed_building_permits/FeatureServer/0/query?f=json&where=issued_date+%3E%3D+DATE+%272026-11-20%27+AND+issued_date+%3C%3D+DATE+%272026-12-20%27+AND+amt_estimated_contractor_cost+BETWEEN+1000+AND+100000&outFields=issued_date%2Cpermit_type%2Cproposed_use_type%2Camt_estimated_contractor_cost&orderByFields=issued_date+DESC&resultRecordCount=5&returnGeometry=false",
+      "quote": "{\"amt_estimated_contractor_cost\": 20000, \"issued_date\": \"2026-12-18\", \"permit_type\": \"Alter Revision\", \"proposed_use_type\": \"One Family\"}",
+      "statement": "Detroit public permit record reports Alter Revision for One Family with estimated contractor cost $20000; market activity only, not an available contract or buyer intent.",
+      "value": 20000,
+      "scope": "source_statement",
+      "uses": [],
+      "cycle": "catalog-2026-12-20T03:08:50.719572+00:00",
+      "retrieved_at": "2026-12-20T03:08:50.719572+00:00"
+    },
+    "permit-5a54189df13ddd3f": {
+      "id": "permit-5a54189df13ddd3f",
+      "url": "https://services2.arcgis.com/qvkbeam7Wirps6zC/arcgis/rest/services/bseed_building_permits/FeatureServer/0/query?f=json&where=issued_date+%3E%3D+DATE+%272026-11-20%27+AND+issued_date+%3C%3D+DATE+%272026-12-20%27+AND+amt_estimated_contractor_cost+BETWEEN+1000+AND+100000&outFields=issued_date%2Cpermit_type%2Cproposed_use_type%2Camt_estimated_contractor_cost&orderByFields=issued_date+DESC&resultRecordCount=5&returnGeometry=false",
+      "quote": "{\"amt_estimated_contractor_cost\": 25561, \"issued_date\": \"2026-12-18\", \"permit_type\": \"Alteration\", \"proposed_use_type\": null}",
+      "statement": "Detroit public permit record reports Alteration for None with estimated contractor cost $25561; market activity only, not an available contract or buyer intent.",
+      "value": 25561,
+      "scope": "source_statement",
+      "uses": [],
+      "cycle": "catalog-2026-12-20T03:08:50.719572+00:00",
+      "retrieved_at": "2026-12-20T03:08:50.719572+00:00"
+    },
+    "permit-8db75c3eaeda8913": {
+      "id": "permit-8db75c3eaeda8913",
+      "url": "https://services2.arcgis.com/qvkbeam7Wirps6zC/arcgis/rest/services/bseed_building_permits/FeatureServer/0/query?f=json&where=issued_date+%3E%3D+DATE+%272026-11-20%27+AND+issued_date+%3C%3D+DATE+%272026-12-20%27+AND+amt_estimated_contractor_cost+BETWEEN+1000+AND+100000&outFields=issued_date%2Cpermit_type%2Cproposed_use_type%2Camt_estimated_contractor_cost&orderByFields=issued_date+DESC&resultRecordCount=5&returnGeometry=false",
+      "quote": "{\"amt_estimated_contractor_cost\": 96000, \"issued_date\": \"2026-12-17\", \"permit_type\": \"Alteration\", \"proposed_use_type\": \"One Family\"}",
+      "statement": "Detroit public permit record reports Alteration for One Family with estimated contractor cost $96000; market activity only, not an available contract or buyer intent.",
+      "value": 96000,
+      "scope": "source_statement",
+      "uses": [],
+      "cycle": "catalog-2026-12-20T03:08:50.719572+00:00",
+      "retrieved_at": "2026-12-20T03:08:50.719572+00:00"
+    }
+  },
+  "cycles": [
+    {
+      "id": "catalog-2026-12-20T03:08:50.719572+00:00",
+      "accepted": [
+        "permit-5ee4c367b59faf64",
+        "permit-98157c1cb524b160",
+        "permit-d63bde8546345b7b",
+        "permit-5a54189df13ddd3f",
+        "permit-8db75c3eaeda8913"
+      ],
+      "rejected": [],
+      "plans": []
+    }
+  ]
+}
