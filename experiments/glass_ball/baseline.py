@@ -28,7 +28,7 @@ _MONEY_DIMENSIONS = (
     ('payment_risk', r'\b(?:chargeback\w*|refund\w*|payment fail\w*|fraud\w*|dispute\w*|default risk\w*)\b'),
     ('payment_access', r'\b(?:payment\w*|bank account\w*|direct debit|ach|checkout|credit card\w*|debit card\w*|invoice\w*)\b'),
 )
-_RELATION = re.compile(r'\b(?:allow\w*|accept\w*|enabl\w*|require\w*|deliver\w*|provid\w*|reduc\w*|increas\w*|decreas\w*|charg\w*|costs?|pay(?:s|ing)?|receive\w*|collect\w*|settle\w*|earn\w*|retain\w*|deduct\w*|limit\w*|depend\w*|prevent\w*|cover\w*|protect\w*|higher|lower|faster|slower|instant|per|before|after|within|eligible|minimum|maximum)\b', re.I)
+_RELATION = re.compile(r'\b(?:up to|allow\w*|accept\w*|enabl\w*|require\w*|deliver\w*|provid\w*|reduc\w*|increas\w*|decreas\w*|charg\w*|costs?|pay(?:s|ing)?|receive\w*|collect\w*|settle\w*|earn\w*|retain\w*|deduct\w*|limit\w*|depend\w*|prevent\w*|cover\w*|protect\w*|higher|lower|faster|slower|instant|per|before|after|within|eligible|minimum|maximum)\b', re.I)
 _LEAD_OR_TRIVIA = re.compile(r'\b(?:contact list|contact information|phone number|email address|company directory|company founded|founded in|headquarters|available contracts?|building permits?|permit records?|weight limits?|dimensions|page navigation|pricing information|payment information|can be found|learn more|see documentation)\b',re.I)
 def money_dimensions(text):
     return [name for name,pattern in _MONEY_DIMENSIONS if re.search(pattern,str(text or ''),re.I)]

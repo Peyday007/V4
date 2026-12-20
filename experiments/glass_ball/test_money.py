@@ -34,6 +34,10 @@ class MoneyTest(unittest.TestCase):
                 st=state();r=baseline.run(st,cycle(claim(q,s)))
                 self.assertFalse(r['money_knowledge_ids'])
                 self.assertEqual(list(st['claims']),['old'])
+    def test_exact_timing_label_and_value_is_relationship(self):
+        c=claim('Settlement timing: Up to 4 business days (T+4).','Settlement takes up to 4 business days.')
+        self.assertEqual(baseline.money_dimension(c),'cash_conversion')
+        with self.assertRaises(ValueError):baseline.money_dimension(claim('Up to 4 business days.','Settlement takes up to 4 business days.'))
     def test_reject_unquoted_statement_amount(self):
         c=claim(QUOTE,"Instant Bank Payments provide faster payment confirmation in 7 days.")
         r=baseline.run(state(),cycle(c))
