@@ -1,4 +1,5 @@
 """Focused deterministic GB1 fixtures only; no market claim or hosted model proof."""
+import json
 import unittest
 from decimal import Decimal as D
 from baseline import run, excluded_affiliate
@@ -46,6 +47,53 @@ class PlanningTest(unittest.TestCase):
         self.assertEqual(receipt['planning_map'],state['cycles'][-1]['planning_map'])
         self.assertEqual(state['claims'],EVIDENCE)
         self.assertEqual(map_mechanisms(dict(g,objective='Company affiliate program'),[A],EVIDENCE,excluded_affiliate)['verdict'],'OUT_OF_SCOPE')
+
+
+    def test_failed_native_proposal_explores_decisions_without_promoting(self):
+        # Numeric terms copied from the actual failed public model receipt.
+        # The resulting alternatives are mathematical only, not market evidence.
+        proposal=dict(A,mechanism='Subcontractor coordination',buyer='Manufacturing companies',offer='Coordination services for subcontractors',
+                      acquisition='Contracting and onboarding subcontractors',fulfillment='Managing subcontractor schedules and tasks',
+                      price=200,cost_per_sale=40,setup_cost=75,fee_rate=.15,reply_rate=.4,close_rate=.25,
+                      setup_days=7,sales_days=12,collection_days=18,contacts_per_day=3,market_sales=8,capacity_per_day=2,
+                      customer_prepay=True,evidence_ids=[])
+        goal=dict(objective='Earn $1000 net cash',target=1000,cap=300,deadline_days=30,preproof_cap=50,starting_cash=300)
+        r=map_mechanisms(goal,[proposal],{},excluded_affiliate)
+        self.assertEqual(r['verdict'],'INFEASIBLE_IN_TESTED_SCENARIOS')
+        self.assertIsNone(r['directions']['fastest_conditional'])
+        c=r['candidates'][0]; self.assertEqual(c['scenarios']['base']['net_cash'],'0')
+        d=c['decision_exploration']; b=d['original_backward_requirements']
+        self.assertEqual(b['minimum_setup_budget_reduction'],'25')
+        self.assertEqual(b['minimum_collection_days_reduction_for_any_sale'],7)
+        self.assertEqual(b['minimum_settled_sales_at_original_price'],9)
+        self.assertEqual(b['max_sales_under_total_cap_at_original_terms'],3)
+        self.assertEqual(b['total_expense_excess_at_original_terms'],'405.00')
+        self.assertEqual(b['market_sale_shortfall_at_original_price'],1)
+        route=d['closest_target_reaching']; self.assertIsNotNone(route)
+        self.assertEqual(route['status'],'MATHEMATICAL_ONLY_NOT_MARKET_SUPPORTED')
+        self.assertEqual(set(x['variable'] for x in route['changes']),{'setup_cost','collection_days','price'})
+        self.assertEqual(route['decision_values']['price'],'635.30')
+        self.assertEqual(route['decision_values']['setup_cost'],'0')
+        self.assertEqual(route['decision_values']['collection_days'],3)
+        self.assertEqual(route['fixed_unverified_conditions']['reply_rate'],'0.4')
+        self.assertEqual(route['fixed_unverified_conditions']['close_rate'],'0.25')
+        self.assertEqual(route['fixed_unverified_conditions']['market_sales'],8)
+        self.assertEqual(route['fixed_unverified_conditions']['cost_per_sale'],'40')
+        self.assertGreaterEqual(D(route['reading']['net_cash']),1000)
+        self.assertLessEqual(D(route['reading']['committed_spend']),300)
+        self.assertLessEqual(route['reading']['first_target_day'],30)
+        self.assertEqual(r['conditional_reconstruction']['closest_target_reaching_mechanism'],c['id'])
+        self.assertEqual(d['evaluations'],45)
+        self.assertEqual(r,map_mechanisms(goal,[proposal],{},excluded_affiliate))
+        json.dumps(r)  # Must persist through the actual receipt.
+
+    def test_no_invented_buyer_capacity_and_no_impossible_route(self):
+        impossible=dict(A,market_sales=0)
+        r=map_mechanisms(GOAL,[impossible],EVIDENCE,excluded_affiliate)
+        self.assertEqual(r['verdict'],'INFEASIBLE_IN_TESTED_SCENARIOS')
+        self.assertIsNone(r['candidates'][0]['decision_exploration']['closest_target_reaching'])
+        self.assertIsNone(r['conditional_reconstruction']['closest_target_reaching_mechanism'])
+        self.assertEqual(r['candidates'][0]['decision_exploration']['highest_tested_outcome']['reading']['settled_sales'],0)
 
 if __name__=='__main__':
     unittest.main()

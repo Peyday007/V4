@@ -214,6 +214,152 @@ def actions(p, L, b):
     ]
 
 
+# The model's proposal is a starting point, not the whole decision space.
+# Keep external conditions fixed: a change in a quote, price or collection term
+# is not evidence that the world will support it.
+DECISION_KEYS = ("setup_cost", "contacts_per_day", "collection_days", "customer_prepay", "price")
+DECISION_GATES = {
+    "setup_cost": "Obtain a revised scope and actual operating cost before assuming reduced setup expense.",
+    "contacts_per_day": "Demonstrate prospect availability, throughput and acquisition expense at the revised effort.",
+    "collection_days": "Negotiate the specified terms and verify actual processor/bank clearance within that time.",
+    "customer_prepay": "Verify full customer payment clears before any supplier commitment; otherwise retain original payment ordering.",
+    "price": "Validate actual buyer willingness to pay at this price and re-estimate conversion and acquisition cost.",
+}
+CONDITION_KEYS = ("cost_per_sale", "fee_rate", "reply_rate", "close_rate", "setup_days", "sales_days", "market_sales", "capacity_per_day")
+
+
+def _serialize(value):
+    return str(value) if isinstance(value, D) else value
+
+
+def _metric(reading, L):
+    return D(reading["collected_cash"] if L["mode"] == "collected_cash" else reading["net_cash"])
+
+
+def backward_requirements(p, L, reading):
+    """Exact arithmetic of what the original proposal would need, not a market forecast."""
+    n = reading["required_settled_sales"]
+    budget = min(L["preproof"], L["cap"], L["cash"])
+    direct = p["cost_per_sale"] + p["price"] * p["fee_rate"]
+    selling_days = reading["available_selling_days"]
+    cap_sales = None if not direct else max(0, floor((L["cap"] - p["setup_cost"]) / direct))
+    latest_collection_any = L["deadline"] - p["setup_days"] - p["sales_days"]
+    contacts = reading["required_contacts_at_assumed_conversion"]
+    days_needed = (ceil(D(contacts) / p["contacts_per_day"]) if contacts is not None and p["contacts_per_day"] else None)
+    if n is not None and days_needed is not None and p["capacity_per_day"]:
+        days_needed = max(days_needed, ceil(D(n) / p["capacity_per_day"]))
+    elif not p["capacity_per_day"]:
+        days_needed = None
+    total_expense_for_n = p["setup_cost"] + direct*n if n is not None else None
+    return {
+        "setup_budget_max": str(budget),
+        "minimum_setup_budget_reduction": str(max(ZERO, p["setup_cost"] - budget)),
+        "minimum_settled_sales_at_original_price": n,
+        "max_sales_under_total_cap_at_original_terms": cap_sales,
+        "market_sale_shortfall_at_original_price": None if n is None else max(0, n - p["market_sales"]),
+        "total_expense_for_required_sales_at_original_terms": None if total_expense_for_n is None else str(total_expense_for_n),
+        "total_expense_excess_at_original_terms": None if total_expense_for_n is None else str(max(ZERO, total_expense_for_n - L["cap"])),
+        "latest_collection_days_for_any_sale": latest_collection_any if latest_collection_any >= 0 else None,
+        "minimum_collection_days_reduction_for_any_sale": None if latest_collection_any < 0 else max(0, p["collection_days"] - latest_collection_any),
+        "available_selling_days_at_original_terms": selling_days,
+        "required_contacts_at_original_conversion": contacts,
+        "required_contacts_per_selling_day_at_original_timing": reading["required_contacts_per_selling_day"],
+        "minimum_selling_days_at_original_effort_and_capacity": days_needed,
+        "latest_collection_days_for_required_sales_at_original_effort": None if days_needed is None or days_needed > latest_collection_any + 1 else latest_collection_any + 1 - days_needed,
+        "binding": list(reading["binding"]),
+        "conditions_unverified": ["actual paid conversion", "reachable buyers", "supplier capacity and cost", "fees", "time to close and fulfill"],
+    }
+
+
+def _price_choices(q, L):
+    """Reverse-solve threshold prices for bounded sale counts under frozen conditions."""
+    rate = q["reply_rate"] * q["close_rate"]
+    days = max(0, L["deadline"] - q["setup_days"] - q["sales_days"] - q["collection_days"] + 1)
+    potential = min(floor(D(days) * q["contacts_per_day"] * rate), q["market_sales"], days * q["capacity_per_day"])
+    if q["cost_per_sale"]:
+        potential = min(potential, max(0, floor((L["cap"] - q["setup_cost"]) / q["cost_per_sale"])))
+    if not potential:
+        return [q["price"]]
+    # Largest mechanically reachable volume plus several smaller routes.  No
+    # extra volume, response rate or margin is invented to make the target fit.
+    counts = sorted({n for n in (1, 2, 3, 4, potential//2, potential) if 1 <= n <= potential})
+    out = {q["price"]}
+    for n in counts:
+        minimum = (L["target"] / n if L["mode"] == "collected_cash" else
+                   (L["target"] + q["setup_cost"] + n*q["cost_per_sale"]) / (n*(ONE-q["fee_rate"])))
+        minimum = minimum.quantize(D("0.01"), rounding=ROUND_CEILING)
+        # The cap is contractual. Don't relax it or treat collection as authority
+        # to commit unlimited expense. Infeasible threshold prices remain visible
+        # through backward_requirements rather than being promoted to a route.
+        if ZERO < minimum <= D("1000000000000") and q["setup_cost"] + n*(q["cost_per_sale"] + minimum*q["fee_rate"]) <= L["cap"]:
+            out.add(minimum)
+    return sorted(out)
+
+
+def decision_exploration(p, L, original):
+    """Bounded deterministic decision sweep; no model and no invented external conditions.
+
+    We deliberately keep the original scenario/verdict separate. Proposed
+    revisions are purely mathematical requirements and cannot make the original
+    candidate pass acceptance; every changed decision needs external evidence.
+    """
+    from itertools import product
+    budget = min(L["preproof"], L["cap"], L["cash"])
+    budget_choices = sorted({x for x in (p["setup_cost"], min(p["setup_cost"], budget), ZERO) if x <= budget})
+    latest = L["deadline"] - p["setup_days"] - p["sales_days"]
+    timing = sorted({x for x in (p["collection_days"], min(p["collection_days"], 7), min(p["collection_days"], 3), 0) if x <= latest})
+    # A small deterministic effort sweep, not a manipulated reply/close rate.
+    contacts = sorted({p["contacts_per_day"], min(1000000000000, p["contacts_per_day"]*2), min(1000000000000, p["contacts_per_day"]*4)})
+    prepay = [p["customer_prepay"]] if p["customer_prepay"] else [False, True]
+    configs = []
+    for setup, effort, lag, advance in product(budget_choices, contacts, timing, prepay):
+        q = dict(p, setup_cost=setup, contacts_per_day=effort, collection_days=lag, customer_prepay=advance)
+        for price in _price_choices(q,L):
+            q2 = dict(q, price=price)
+            if any(q2[k] != p[k] for k in DECISION_KEYS):
+                configs.append(q2)
+    # Bound forward work by deadline as well as candidate count. Evenly select
+    # the sorted search grid when a large goal needs a smaller work budget.
+    # All values originate from fixed conditions and deterministic choices.
+    def closeness(q):
+        changes = sum(q[k] != p[k] for k in DECISION_KEYS)
+        magnitude = sum(abs(D(q[k]) - D(p[k])) / max(ONE, abs(D(p[k]))) for k in DECISION_KEYS if k != "customer_prepay")
+        return changes, magnitude, tuple(str(q[k]) for k in DECISION_KEYS)
+    configs.sort(key=closeness)
+    budget_reads = min(384, max(12, 24000//(L["deadline"]+1)))
+    if len(configs) > budget_reads:
+        indexes = [i*(len(configs)-1)//(budget_reads-1) for i in range(budget_reads)]
+        tested = [configs[i] for i in indexes]
+    else:
+        tested = configs
+    results = [(p, original)] + [(q, read(q,L)) for q in tested]
+    def closest_target(x):
+        q,r = x
+        return (*closeness(q)[:2], r["first_target_day"], D(r["peak_working_cash"]), closeness(q)[2])
+    def best_value(x):
+        q,r = x
+        return (-_metric(r,L), *closeness(q))
+    def descriptor(x):
+        q,r = x
+        changes = [{"variable":k,"original":_serialize(p[k]),"required":_serialize(q[k]),"status":"UNVERIFIED_DECISION_REQUIREMENT","evidence_gate":DECISION_GATES[k]} for k in DECISION_KEYS if p[k] != q[k]]
+        return {"status":"MATHEMATICAL_ONLY_NOT_MARKET_SUPPORTED",
+                "reading":r,"changes":changes,
+                "decision_values":{k:_serialize(q[k]) for k in DECISION_KEYS},
+                "fixed_unverified_conditions":{k:_serialize(p[k]) for k in CONDITION_KEYS},
+                "next_actions":[c["evidence_gate"] for c in changes],
+                "conditional_requirements":backward_requirements(q,L,r),
+                "actions":actions(q,L,r),
+                "evidence_gate":"Verify all changed decision terms and unchanged buyer response, capacity, costs and permissions together; no execution or promotion based on arithmetic alone."}
+    reaching = [x for x in results if x[1]["meets_target"]]
+    nearest = min(reaching,key=closest_target) if reaching else None
+    return {"status":"MATHEMATICAL_ONLY_NOT_MARKET_SUPPORTED",
+            "original_reading_preserved":True,"original_backward_requirements":backward_requirements(p,L,original),
+            "grid_size":len(configs)+1,"evaluations":len(results),"bounded_partial_grid":len(tested)<len(configs),
+            "closest_target_reaching":None if nearest is None else descriptor(nearest),
+            "highest_tested_outcome":descriptor(min(results,key=best_value)),
+            "limitations":"Not a forecast or supported plan. Controllable offer, terms and effort are proposed only; fulfillment, conversion and market conditions remain fixed unknowns. No cap or timing constraint was relaxed."}
+
+
 def map_mechanisms(goal, raw, claims, excluded):
     L = contract(goal)
     if excluded(goal["objective"],goal.get("category")) or FORBIDDEN.search(goal["objective"]+" "+goal.get("category","")):
@@ -242,7 +388,7 @@ def map_mechanisms(goal, raw, claims, excluded):
                 "evidence_status":"RETAINED_CONTEXT_ONLY" if p["evidence_ids"] else "UNSUPPORTED_HYPOTHESIS",
                 "numeric_assumptions":{k:str(v) if isinstance(v,D) else v for k,v in p.items() if k not in FIELDS and k not in ("evidence_ids",)},
                 "verdict":"NEEDS_EVIDENCE" if base["meets_target"] or scenarios["upside"]["meets_target"] else "INFEASIBLE_IN_TESTED_SCENARIOS",
-                "scenarios":scenarios, "missing":unmet, "actions":actions(p,L,base),
+                "scenarios":scenarios, "decision_exploration":decision_exploration(p,L,base), "missing":unmet, "actions":actions(p,L,base),
             })
         except (ValueError, KeyError, InvalidOperation, TypeError, OverflowError) as e:
             rejected.append({"index":i,"reason":str(e)})
@@ -258,8 +404,16 @@ def map_mechanisms(goal, raw, claims, excluded):
     directions={"fastest_conditional":possible[0]["id"] if possible else None,
                 "robustness":robustness[0]["id"] if robustness else None,
                 "lowest_working_cash":lowcap[0]["id"] if lowcap else None}
+    counterfactual = [x for x in candidates if x["decision_exploration"]["closest_target_reaching"] is not None]
+    def near(x):
+        r=x["decision_exploration"]["closest_target_reaching"]
+        return (len(r["changes"]),r["reading"]["first_target_day"],D(r["reading"]["peak_working_cash"]),x["id"])
+    conditional = {"status":"MATHEMATICAL_ONLY_NOT_MARKET_SUPPORTED",
+                   "closest_target_reaching_mechanism":min(counterfactual,key=near)["id"] if counterfactual else None,
+                   "highest_tested_outcome_mechanism":min(candidates,key=lambda x:(-_metric(x["decision_exploration"]["highest_tested_outcome"]["reading"],L),x["id"]))["id"] if candidates else None,
+                   "limitation":"Separate from original feasibility verdict and supported planning directions; obtain evidence before changing any term."}
     return {"verdict":"NEEDS_EVIDENCE" if not candidates or any(x["verdict"]=="NEEDS_EVIDENCE" for x in candidates) else "INFEASIBLE_IN_TESTED_SCENARIOS",
             "target":str(L["target"]),"target_kind":L["mode"],"cap":str(L["cap"]),"deadline_days":L["deadline"],
             "preproof_cap":str(L["preproof"]),"starting_cash":str(L["cash"]),"directions":directions,
-            "candidates":candidates,"rejected":rejected,
+            "candidates":candidates,"rejected":rejected,"conditional_reconstruction":conditional,
             "limitations":"Independent alternatives, not additive revenue. Every numeric mechanism input and payment sequence is an assumption until validated; source IDs provide context only. Customer-funded costs require cleared full payment before commitment to supplier; otherwise use the non-prepay path. No verified probability, buyer, contract or guaranteed profit. Stress/upside are sensitivity directions, not forecasts."}
