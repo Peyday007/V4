@@ -289,6 +289,38 @@ class MoneyTest(unittest.TestCase):
         pages[index]='[Merchant tokens](/apple-pay/merchant-tokens.md)'
         with patch.object(runtime,'urlopen',side_effect=fetch):
             with self.assertRaisesRegex(ValueError,'no specifically relevant'):runtime.discover_source(seed,'Which transaction fees and thresholds change the net merchant payment?',[seed])
+    def test_relevance_recovery_is_bounded_and_preserves_rejection_and_prior_claims(self):
+        bad="If you use Standard Connect with destination charges, you can’t override pricing or implement different pricing schemes for individual connected accounts."
+        good="SaaS Platforms typically use application fees to charge payment processing costs or markups to their connected accounts."
+        question="Which transaction fees and thresholds change the net merchant payment?"
+        source=good+" "+"Supporting documentation. "*60+bad
+        rejected={'claims':[{'quote':bad,'statement':'Standard Connect with destination charges prevents overriding pricing schemes for individual connected accounts.','value':None}]}
+        accepted={'claims':[{'quote':good,'statement':'SaaS platforms typically use application fees to charge connected accounts processing costs or markups.','value':None}]}
+        no=dict(REVIEW,supported=True,relevant=False,dimension='unclassified',implication='N/A',condition='N/A',reason='Pricing control is not a fee charged to connected accounts.')
+        yes=dict(REVIEW,supported=True,relevant=True,dimension='transaction_cost',implication='Application fees collect merchant processing costs or markups.',condition='Actual pricing configuration remains to verify.',reason='The quote states the fee mechanism and purposes.',next_question='Which transaction fees determine net merchant payment?')
+        for second_review in (yes,no):
+            with self.subTest(relevant=second_review['relevant']),tempfile.TemporaryDirectory() as d:
+                path=Path(d)/'state.json';original=state();path.write_text(json.dumps(original))
+                args=SimpleNamespace(url='https://example.com/pricing',state=str(path),question=question,legacy_index=None)
+                with patch.object(runtime,'retrieve',return_value=source) as retrieval,patch.object(runtime,'ask',side_effect=[rejected,no,accepted,second_review]) as a:
+                    if second_review['relevant']:
+                        receipt=runtime.gb2(args)
+                        self.assertEqual(len(receipt['money_knowledge_ids']),1)
+                        self.assertEqual(len(receipt['verification_rejections']),1)
+                    else:
+                        with self.assertRaisesRegex(ValueError,'no new claim passed'):runtime.gb2(args)
+                    self.assertEqual(a.call_count,4)
+                    retrieval.assert_called_once()
+                    second_input=a.call_args_list[2].args[2]['source_text']
+                    self.assertIn(good,second_input);self.assertNotIn(bad,second_input)
+                    ledger=json.loads(path.read_text())
+                    self.assertEqual(ledger['claims']['old'],original['claims']['old'])
+                    self.assertEqual(len(ledger['claims']),2 if second_review['relevant'] else 1)
+                    self.assertEqual(len(ledger['cycles'][-1]['verification_rejections']),1 if second_review['relevant'] else 2)
+    def test_alternative_requires_relevant_distinct_source(self):
+        rejected="Merchant checkout configuration restricts users from adjusting settings."
+        self.assertIsNone(runtime.alternative_source_excerpt(rejected,"Which transaction fees change merchant payments?",rejected))
+        self.assertIsNone(runtime.alternative_source_excerpt("Some other content","Which fees apply?",rejected))
     def test_scope_preflight_skips_reviewer(self):
         with tempfile.TemporaryDirectory() as d:
             path=str(Path(d)/'state.json')
