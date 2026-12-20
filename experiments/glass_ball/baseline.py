@@ -339,6 +339,7 @@ def run(state, cycle):
         if cycle.get('next_question'):
             receipt['next_question']=cycle['next_question']
             if cycle.get('next_question_origin'):receipt['next_question_origin']=cycle['next_question_origin']
+        if 'extraction_attempts' in cycle:receipt['extraction_attempts']=cycle['extraction_attempts']
         if 'verification_rejections' in cycle:receipt['verification_rejections']=cycle['verification_rejections']
         if cycle.get('discovery_receipt'):receipt['discovery_receipt']=cycle['discovery_receipt']
     if 'mechanism_goal' in cycle:

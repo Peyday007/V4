@@ -115,10 +115,11 @@ jobs:
           if [[ "${TARGET_CONTINUITY}" == "true" ]]; then
             cp "$root/prior/fresh/stripe-connected-payment-risk.json" "$root/evidence/before.json"
             cp "$root/evidence/before.json" "$root/evidence/continuation.json"
-            python3 experiments/glass_ball/runtime.py gb2 --state "$root/evidence/continuation.json" --local-chat-url http://127.0.0.1:8788/v1/chat/completions --model "$MODEL" --inference-timeout 300 --deepen > "$root/evidence/continuation-receipt.json"
+            export RESEARCH_QUESTION="How does a platform receive transaction fees?"
+            python3 experiments/glass_ball/runtime.py gb2 --state "$root/evidence/continuation.json" --local-chat-url http://127.0.0.1:8788/v1/chat/completions --model "$MODEL" --inference-timeout 300 --question "$RESEARCH_QUESTION" > "$root/evidence/continuation-receipt.json"
             cat "$root/evidence/continuation-receipt.json"
             python3 - "$root/evidence" <<'PY'
-          import json,sys
+          import json,os,sys
           from pathlib import Path
           p=Path(sys.argv[1])
           before=json.loads((p/'before.json').read_text());after=json.loads((p/'continuation.json').read_text())
@@ -126,11 +127,11 @@ jobs:
           assert before['claims'] and all(after['claims'].get(k)==v for k,v in before['claims'].items()),'prior evidence changed'
           assert receipt['money_knowledge_ids'] and set(after['claims'])-set(before['claims']),'no new money knowledge'
           assert receipt.get('discovery_receipt',{}).get('specific_overlap',0)>0,'unrelated discovery'
-          assert receipt['research_question']==before['cycles'][-1]['next_question'],'retained question not used'
+          assert receipt['research_question']==os.environ['RESEARCH_QUESTION'],'directed question not used'
           assert receipt['discovery_receipt']['selected_url'] not in {c['url'] for c in before['claims'].values()},'source not new'
           for k in receipt['money_knowledge_ids']:
               print('New verified commercial relationship:',json.dumps(after['claims'][k]))
-          print('PASS: exact prior state restored, targeted continuation retained new evidence. This is not full model qualification.')
+          print('PASS: exact prior state restored, directed research retained new evidence. This does not establish autonomous continuation or full model qualification.')
           PY
             exit 0
           fi

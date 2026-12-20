@@ -317,6 +317,19 @@ class MoneyTest(unittest.TestCase):
                     self.assertEqual(ledger['claims']['old'],original['claims']['old'])
                     self.assertEqual(len(ledger['claims']),2 if second_review['relevant'] else 1)
                     self.assertEqual(len(ledger['cycles'][-1]['verification_rejections']),1 if second_review['relevant'] else 2)
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/'state.json'
+            original=state()
+            path.write_text(json.dumps(original))
+            args=SimpleNamespace(url='https://example.com/pricing',state=str(path),question=question,legacy_index=None)
+            with patch.object(runtime,'retrieve',return_value=source),patch.object(runtime,'ask',side_effect=[rejected,no,{'claims':[]}]) as ask:
+                with self.assertRaisesRegex(ValueError,'empty_response'):
+                    runtime.gb2(args)
+                self.assertEqual(ask.call_count,3)
+            ledger=json.loads(path.read_text())
+            self.assertEqual(ledger['claims'],original['claims'])
+            self.assertEqual(ledger['cycles'][-1]['extraction_attempts'][-1],
+                             {'attempt':2,'returned_claims':0,'outcome':'empty_response'})
     def test_alternative_requires_relevant_distinct_source(self):
         rejected="Merchant checkout configuration restricts users from adjusting settings."
         self.assertIsNone(runtime.alternative_source_excerpt(rejected,"Which transaction fees change merchant payments?",rejected))
