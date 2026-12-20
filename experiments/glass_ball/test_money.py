@@ -14,6 +14,21 @@ def cycle(c,kind='money'):
 def state():
     return {"claims":{"old":{"id":"old","statement":"previous evidence"}},"cycles":[]}
 class MoneyTest(unittest.TestCase):
+    def test_local_chat_transport_rejects_external_and_wrong_model(self):
+        args=SimpleNamespace(local_chat_url='https://example.com/v1/chat/completions',model='candidate')
+        with patch.object(runtime,'urlopen') as call:
+            with self.assertRaises(ValueError):runtime.ask(args,'system',{})
+            call.assert_not_called()
+        args.local_chat_url='http://127.0.0.1:8788/v1/chat/completions'
+        from io import BytesIO
+        class Response(BytesIO):
+            def geturl(self):return args.local_chat_url
+        with patch.object(runtime,'urlopen',return_value=Response(b'{"model":"unexpected","choices":[]}')):
+            with self.assertRaises(ValueError):runtime.ask(args,'system',{})
+        with patch.object(runtime,'urlopen',return_value=Response(b'{"model":"candidate","choices":[{"finish_reason":"length","message":{"content":"{}"}}]}')):
+            with self.assertRaises(ValueError):runtime.ask(args,'system',{})
+        with patch.object(runtime,'urlopen',return_value=Response(b'{"model":"candidate","choices":[{"finish_reason":"stop","message":{"content":"{\\"supported\\":true}"}}]}')):
+            self.assertIs(runtime.ask(args,'system',{})['supported'],True)
     def test_admit_and_preserve(self):
         st=state(); prior=copy.deepcopy(st['claims'])
         r=baseline.run(st,cycle(claim()))
