@@ -200,24 +200,50 @@ def gb1(args):
     out=ask(args,instruction,{'goal':goal,'commercial_context':{'prefer':ctx.get('prefer',[]),'exclude':ctx.get('exclude',[]),'rule':str(ctx.get('rule',''))[:260]},
                 'historical_leads_recheck_required':[{'id':r['id'],'relationship':str(r['relationship'])[:240]} for r in leads],
                 'retained_context':[{'id':c['id'],'statement':str(c.get('statement',''))[:220]} for c in claims]},max_tokens=950)
-    mechanisms=out.get('mechanisms')
-    if not isinstance(mechanisms,list) or not mechanisms:raise ValueError('model did not propose distinct mechanism hypotheses')
-    # Model may only cite the supplied context; it may not cite arbitrary prior records.
+    # First model pass is evaluated unchanged; any second pass is a targeted
+    # correction from a concrete economic or relevance failure, never blind retry.
     shown={c['id'] for c in claims}
     names=('price','cost_per_sale','setup_cost','fee_rate','reply_rate','close_rate','setup_days','sales_days','collection_days','contacts_per_day','market_sales','capacity_per_day')
-    for i,p in enumerate(mechanisms):
-        if isinstance(p,dict) and 'n' in p:
-            if not isinstance(p['n'],list) or len(p['n'])!=len(names):continue
-            p={**{long:p.get(short) for short,long in zip(('m','b','o','a','f'),('mechanism','buyer','offer','acquisition','fulfillment'))},**dict(zip(names,p['n'])),'inventory_required':False,'customer_prepay':p.get('p',False),'evidence_ids':p.get('e',[])}
-            mechanisms[i]=p
-        if isinstance(p,dict) and isinstance(p.get('evidence_ids'),list) and any(i not in shown for i in p['evidence_ids'] if isinstance(i,str)):
-            p['evidence_ids']=['unavailable-proposal-context-id']
-    now=datetime.now(timezone.utc).isoformat()
-    receipt=save_cycle(args.state,{'id':'mechanisms-'+now,'retrieved_at':now,'claims':[], 'mechanism_goal':goal,'mechanisms':mechanisms})
-    if len(receipt['planning_map']['candidates'])<2:
-        receipt['planning_map']['verdict']='NEEDS_EVIDENCE'
-        receipt['planning_map']['incomplete']='Fewer than two distinct valid mechanism candidates; no comparison proven.'
-    return receipt
+    def evaluate(out, revision_of=None):
+        mechanisms=out.get('mechanisms')
+        if not isinstance(mechanisms,list) or not mechanisms:raise ValueError('model did not propose distinct mechanism hypotheses')
+        for i,p in enumerate(mechanisms):
+            if isinstance(p,dict) and 'n' in p:
+                if not isinstance(p['n'],list) or len(p['n'])!=len(names):continue
+                p={**{long:p.get(short) for short,long in zip(('m','b','o','a','f'),('mechanism','buyer','offer','acquisition','fulfillment'))},**dict(zip(names,p['n'])),'inventory_required':False,'customer_prepay':p.get('p',False),'evidence_ids':p.get('e',[])}
+                mechanisms[i]=p
+            if isinstance(p,dict) and isinstance(p.get('evidence_ids'),list) and any(i not in shown for i in p['evidence_ids'] if isinstance(i,str)):
+                p['evidence_ids']=['unavailable-proposal-context-id']
+        now=datetime.now(timezone.utc).isoformat()
+        cycle={'id':'mechanisms-'+now,'retrieved_at':now,'claims':[], 'mechanism_goal':goal,'mechanisms':mechanisms}
+        if revision_of:cycle['revision_of']=revision_of
+        receipt=save_cycle(args.state,cycle)
+        if len(receipt['planning_map']['candidates'])<2:
+            receipt['planning_map']['verdict']='NEEDS_EVIDENCE'
+            receipt['planning_map']['incomplete']='Fewer than two distinct valid mechanism candidates; no comparison proven.'
+        return receipt
+    first=evaluate(out)
+    m=first['planning_map']
+    usable=[x for x in m['candidates'] if x.get('commercial_review',{}).get('conditional_rank_eligible') and (x['scenarios']['base']['meets_target'] or x['scenarios']['upside']['meets_target'])]
+    if usable and len(m['candidates'])>=2:return first
+    # Short structured feedback; exact numbers are the model's own first pass,
+    # not hand-authored replacement assumptions.
+    feedback=[]
+    for x in m['candidates'][:3]:
+        b=x['scenarios']['base']
+        feedback.append({'mechanism':x['mechanism'],'offer':x['offer'],'numbers':x['numeric_assumptions'],
+            'net_cash':b['net_cash'],'required_paid_sales':b['required_settled_sales'],'required_contacts':b['required_contacts_at_assumed_conversion'],
+            'binding':b['binding'],'flags':[z['code'] for z in x.get('commercial_review',{}).get('flags',[])],
+            'conditional_changes':(x.get('decision_exploration',{}).get('closest_target_reaching') or {}).get('changes',[])})
+    revision_prompt=('Revise the failed mechanisms using their ACTUAL feedback. Produce three distinct independent service-intermediation hypotheses, not named companies. Never claim market evidence. Do not rely on a majority of cold contacts replying or a majority of replies paying absent verified data. Preserve realistic deal structure and budget, distinguish contact-to-sale days from sale-to-cleared-cash days. Improve real execution logic; do not simply raise price while assuming unchanged demand. Return compact JSON {"mechanisms":[{"m":mechanism,"b":buyer,"o":offer,"a":acquisition,"f":fulfillment,"n":[price,cost_per_sale,setup_cost,fee_rate,reply_rate,close_rate,setup_days,sales_days,collection_days,contacts_per_day,market_sales,capacity_per_day],"p":customer_prepay_boolean,"e":context_ids_or_empty}]}. All rates are fractions, numbers are hypotheses, no inventory. If no meaningful candidate, leave array empty; no fake success.')
+    try:
+        second_out=ask(args,revision_prompt,{'goal':goal,'scope':ctx.get('prefer',[]),'actual_failure':feedback,'rejected':m.get('rejected',[])},max_tokens=550)
+        second=evaluate(second_out,first['id'])
+        second['initial_attempt']={'id':first['id'],'verdict':m['verdict'],'candidates':[{'mechanism':x['mechanism'],'base_net_cash':x['scenarios']['base']['net_cash'],'flags':[z['code'] for z in x.get('commercial_review',{}).get('flags',[])]} for x in m['candidates']]}
+        return second
+    except (ValueError,TypeError,KeyError,subprocess.SubprocessError) as ex:
+        first['revision_failure']=str(ex)[:250]
+        return first
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('mode',choices=['gb1','gb2']);p.add_argument('--state',required=True);p.add_argument('--llama',required=True);p.add_argument('--model',required=True);p.add_argument('--url');p.add_argument('--goal');p.add_argument('--legacy-index');p.add_argument('--question');p.add_argument('--discover-from');p.add_argument('--deepen',action='store_true');p.add_argument('--threads',type=int,default=4);p.add_argument('--inference-timeout',type=int,default=180);a=p.parse_args()
