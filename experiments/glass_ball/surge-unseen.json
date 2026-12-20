@@ -1,0 +1,46 @@
+{
+  "positives": [
+    {
+      "id": "stripe-graduated-pricing",
+      "url": "https://docs.stripe.com/subscriptions/pricing-models/tiered-pricing.md",
+      "question": "How does graduated pricing charge for usage across tiers?",
+      "quote_required": [
+        "graduated pricing",
+        "usage in each tier",
+        "(instead of|single price|overall usage)"
+      ],
+      "statement_required": [
+        "graduated pricing",
+        "(each tier|per tier|individual tiers)",
+        "(charge|pric|bill|cost)"
+      ],
+      "reference_quote": "Graduated pricing charges for the usage in each tier instead of applying a single price for overall usage.",
+      "notes": "Marginal tier pricing instead of applying one rate to all units; no invented tier thresholds or price points.",
+      "dimension": "usage-based pricing",
+      "source_file": "stripe_tiers"
+    },
+    {
+      "id": "woocommerce-manual-recurring-renewal",
+      "url": "https://woocommerce.com/document/subscriptions/renewal-process/",
+      "question": "What customer action is required to collect recurring payments when using manual subscription renewal?",
+      "quote_required": [
+        "manual renewal",
+        "recurring payments",
+        "log into the store",
+        "(each payment interval|payment for each)"
+      ],
+      "statement_required": [
+        "(manual renewal|manual subscription)",
+        "(customer|subscriber)",
+        "(log|sign)",
+        "(each|every|per).{0,20}(payment interval|period|renewal|cycle)",
+        "(pay|payment)"
+      ],
+      "reference_quote": "Manual renewal – recurring payments require that your customers log into the store and make the payment for each payment interval.",
+      "notes": "Manual renewal needs customer login and payment each interval; no guaranteed collection, rates or timings invented.",
+      "dimension": "recurring cash collection",
+      "source_file": "woocommerce_subs"
+    }
+  ],
+  "negatives": []
+}

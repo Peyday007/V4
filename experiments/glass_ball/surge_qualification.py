@@ -25,7 +25,7 @@ def main():
             receipt=runtime.gb2(args);ledger=json.loads(Path(args.state).read_text())
             claims=[ledger['claims'][i] for i in receipt['money_knowledge_ids']]
             valid=any(patterns_match(case['quote_required'],c['quote']) and patterns_match(case['statement_required'],c['statement']) for c in claims)
-            row={'case':case['id'],'kind':'positive','passed':valid,'claims':claims,'next_question':receipt.get('next_question'),'elapsed_seconds':round(time.monotonic()-start,1)}
+            row={'case':case['id'],'kind':'positive','passed':valid,'claims':claims,'next_question':receipt.get('next_question'),'next_question_origin':receipt.get('next_question_origin'),'elapsed_seconds':round(time.monotonic()-start,1)}
         except Exception as e:row={'case':case['id'],'kind':'positive','passed':False,'error':str(e)[:5000],'elapsed_seconds':round(time.monotonic()-start,1)}
         print(json.dumps(row),flush=True);return row
     def negative(case):
@@ -46,19 +46,20 @@ def main():
     seed=spec.get('continuity_seed')
     if seed:
         # One predetermined seed, no hand-supplied follow-up question or destination.
-        # Seed ledger is already durable; a new inference request uses the exact same state.
+        # Seed ledger is already durable; independent process uses exact same state.
         case=next(c for c in spec['positives'] if c['id']==seed); args=make_args(case)
         args.url=None;args.question=None;args.deepen=True
         try:
             before=json.loads(Path(args.state).read_text())
-            question=next(x['next_question'] for x in reversed(before['cycles']) if x.get('next_question'))
+            seed_cycle=next(x for x in reversed(before['cycles']) if x.get('next_question'))
+            question=seed_cycle['next_question']; origin=seed_cycle.get('next_question_origin')
             receipt=runtime.gb2(args);after=json.loads(Path(args.state).read_text()); discovery=receipt.get('discovery_receipt') or {}
             preserved=all(after['claims'].get(k)==v for k,v in before['claims'].items())
             new=[after['claims'][i] for i in receipt['money_knowledge_ids']]
             old_urls={v['url'] for v in before['claims'].values()}
-            valid=bool(preserved and new and receipt.get('research_question')==question and discovery.get('seed_url') in old_urls and discovery.get('selected_url') not in old_urls and all(c['url']==discovery.get('selected_url') for c in new))
-            row={'case':'autonomous-continuity','kind':'continuity','passed':valid,'previous_claims':len(before['claims']),'preserved':preserved,'question':question,'discovery':discovery,'claims':new,'next_question':receipt.get('next_question')}
-        except Exception as e:row={'case':'autonomous-continuity','kind':'continuity','passed':False,'error':str(e)[:5000]}
+            valid=bool(origin=='model_review' and preserved and new and receipt.get('research_question')==question and discovery.get('seed_url') in old_urls and discovery.get('selected_url') not in old_urls and all(c['url']==discovery.get('selected_url') for c in new))
+            row={'case':'autonomous-continuity','kind':'continuity','passed':valid,'previous_claims':len(before['claims']),'preserved':preserved,'question':question,'question_origin':origin,'discovery':discovery,'claims':new,'next_question':receipt.get('next_question')}
+        except Exception as e:row={'case':'autonomous-continuity','kind':'continuity','passed':False,'selected_url':args.url,'error':str(e)[:5000]}
         print(json.dumps(row),flush=True);rows.append(row)
     result={'model':a.model,'elapsed_seconds':round(time.monotonic()-start,1),'workers':a.workers,'passed':all(r['passed'] for r in rows),'cases':rows}
     (root/'result.json').write_text(json.dumps(result,indent=2));print(json.dumps({'summary':{k:v for k,v in result.items() if k!='cases'},'passed_cases':sum(r['passed'] for r in rows),'total_cases':len(rows)}),flush=True)

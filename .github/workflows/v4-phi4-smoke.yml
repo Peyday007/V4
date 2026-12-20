@@ -36,9 +36,9 @@ jobs:
           - model: Qwen3.5-9B-Q4_K_M
             url: https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/3885219b6810b007914f3a7950a8d1b469d598a5/Qwen3.5-9B-Q4_K_M.gguf
             sha: 03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8
-          - model: Qwen3.5-4B-Q4_K_M
-            url: https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q4_K_M.gguf
-            sha: 00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4
+          - model: Gemma-4-E4B-it-Q4_K_M
+            url: https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF/resolve/bfc15c382204943c3a8fff0c750b94ae2364d7a3/gemma-4-E4B-it-Q4_K_M.gguf
+            sha: 85a896a047553e842f25297ee5b031d64ff30147d9c4af17b1e4b394cd1fab87
     steps:
       - uses: actions/checkout@v4
       - name: Verify GB2 hard locks before inference
@@ -108,6 +108,7 @@ jobs:
           rc=0
           python3 -u experiments/glass_ball/surge_qualification.py --directory "$root/evidence/dev" --model "$MODEL" --local-chat-url http://127.0.0.1:8788/v1/chat/completions --cases experiments/glass_ball/surge-dev.json --workers 2 || rc=1
           python3 -u experiments/glass_ball/surge_qualification.py --directory "$root/evidence/fresh" --model "$MODEL" --local-chat-url http://127.0.0.1:8788/v1/chat/completions --cases experiments/glass_ball/surge-holdouts.json --workers 2 || rc=1
+          python3 -u experiments/glass_ball/surge_qualification.py --directory "$root/evidence/unseen" --model "$MODEL" --local-chat-url http://127.0.0.1:8788/v1/chat/completions --cases experiments/glass_ball/surge-unseen.json --workers 2 || rc=1
           if test -s "$root/evidence/dev/dev-settlement.json"; then
           cp "$root/evidence/dev/dev-settlement.json" "$root/evidence/gb2.json"
           cp "$root/evidence/gb2.json" "$root/evidence/previous-state.json"

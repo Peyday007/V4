@@ -99,11 +99,20 @@ def source_excerpt(text, limit=2400, question=None):
                 candidates.append((overlap,sentence))
             if candidates:return max(candidates,key=lambda x:(x[0],len(x[1])))[1]
         def stem(w):return w[:-1] if len(w)>5 and w.endswith('s') else w
-        q={stem(w) for w in re.findall(r'\w+',question.casefold()) if len(w)>4 and w not in {'should','could','would','which','about','their','account','independent','commercial','question'}}
+        # Short commercial terms matter (cost, rate, item, flat). Cap repeated
+        # mentions so boilerplate tables do not outrank substantive passages.
+        stop={'should','could','would','which','about','their','account','independent','commercial','question','what','does','from','including','whose','listed','documented','change','component','example','with','being'}
+        q={stem(w) for w in re.findall(r'\w+',question.casefold()) if len(w)>3 and w not in stop}
         def rank(w):
             words=[stem(x) for x in re.findall(r'\w+',w.casefold())]
-            return (len(q & set(words)),sum(words.count(k) for k in q),len(terms.findall(w)))
-        return max(windows,key=rank,default='')
+            return (len(q & set(words)),sum(min(3,words.count(k)) for k in q),len(terms.findall(w)))
+        order=sorted(range(len(windows)),key=lambda i:rank(windows[i]),reverse=True)
+        if not order:return ''
+        first=order[0]
+        # At most one disjoint supporting passage; never combine text as a quote.
+        second=next((i for i in order if abs(i-first)>=2 and rank(windows[i])[0]>0),None)
+        if second is None:return windows[first]
+        return '\n[Separate source passage; do not quote across this boundary]\n'.join(windows[i] for i in sorted((first,second)))
     return max(windows,key=lambda w:len(terms.findall(w)),default='')
 
 def ask(args, instruction, input_data, *, claim_array=False, single_object_array=False, max_tokens=320):
@@ -217,7 +226,9 @@ def gb2(args):
             claim['semantic_review']={'method':'separate_model_invocation_same_model','supported':review.get('supported'),'relevant':review.get('relevant'),'implication':review.get('implication'),'condition':review.get('condition'),'reason':review.get('reason'),'condition_status':'not_independently_verified','implication_status':'analysis_not_source_evidence','provider_independence':'not established'}
             validate_money_claim(claim)
             follow=review.get('next_question')
-            if money_followup(follow,claim,subject):cycle['next_question']=follow
+            if money_followup(follow,claim,subject):
+                cycle['next_question']=follow
+                cycle['next_question_origin']='model_review'
             # Keep verified knowledge even when a model gives an irrelevant next question;
             # the missing condition (not a company profile) becomes next research.
             else:
@@ -232,7 +243,9 @@ def gb2(args):
                     'payment_risk':'Which payment failures, refund or chargeback conditions reduce merchant collected cash?',
                     'payment_access':'Which payment eligibility conditions and fees restrict merchant customer payments?',
                 }[dim]
-                if money_followup(fallback,claim,subject):cycle['next_question']=fallback
+                if money_followup(fallback,claim,subject):
+                    cycle['next_question']=fallback
+                    cycle['next_question_origin']='dimension_fallback'
             reviewed.append(claim)
         except (ValueError,TypeError,subprocess.SubprocessError) as e:
             rejected.append({'id':claim['id'],'reason':str(e)[:250],'quote':claim.get('quote','')[:500],'statement':claim.get('statement','')[:240],'review':claim.get('semantic_review',{})})

@@ -19,16 +19,16 @@ def excluded_affiliate(*parts):
 # New GB2 knowledge is a source-backed relationship about money. This
 # deliberately separates raw facts/market observations from money intelligence.
 _MONEY_DIMENSIONS = (
-    ('cash_conversion', r'\b(?:settle\w*|payout\w*|payment confirmation|payment\w*[^.!?]{0,80}\binstant confirmation|instant confirmation[^.!?]{0,80}\bpayment\w*|cleared funds|cash[- ]?flow|cash conversion|collection time|payment term\w*|payment delay\w*)\b'),
+    ('cash_conversion', r'\b(?:settle\w*|payout\w*|payment confirmation|payment\w*[^.!?]{0,80}\binstant confirmation|instant confirmation[^.!?]{0,80}\bpayment\w*|cleared funds|(?:reserved|held|withheld) (?:(?:seller|merchant) )?(?:funds|cash|payments)|cash[- ]?flow|cash conversion|collection time|payment term\w*|payment delay\w*)\b'),
     ('pricing_margin', r'\b(?:pric\w*|margin\w*|profit\w*|markup\w*|unit economics|gross revenue|sales revenue|discount\w*)\b'),
     ('transaction_cost', r'\b(?:fee\w*|transaction cost\w*|processing cost\w*|commission\w*|expense\w*)\b'),
     ('working_capital', r'\b(?:working capital|prepay\w*|deposit\w*|upfront|inventory|receivables|credit term\w*|capital requirement\w*)\b'),
-    ('customer_acquisition', r'\b(?:customer acquisition|conversion rate\w*|purchase rate\w*|paid order\w*|buyer demand|lead conversion|acquisition cost\w*|repeat purchas\w*)\b'),
+    ('customer_acquisition', r'\b(?:customer acquisition|cost[- ]per[- ]click|cpc|conversion rate\w*|purchase rate\w*|paid order\w*|buyer demand|lead conversion|acquisition cost\w*|repeat purchas\w*)\b'),
     ('distribution_intermediation', r'\b(?:distribut\w*|broker\w*|intermediat\w*|subcontract\w*|reseller\w*|wholesal\w*|marketplace\w*|fulfill\w*|fulfil\w*)\b'),
     ('payment_risk', r'\b(?:chargeback\w*|refund\w*|payment fail\w*|fraud\w*|dispute\w*|default risk\w*)\b'),
     ('payment_access', r'\b(?:payment\w*|payout\w*|bank account\w*|direct debit|ach|checkout|credit card\w*|debit card\w*|invoice\w*)\b'),
 )
-_RELATION = re.compile(r'\b(?:up to|trigger\w*|reach\w*|allow\w*|accept\w*|enabl\w*|require\w*|deliver\w*|provid\w*|reduc\w*|increas\w*|decreas\w*|charg\w*|costs?|pay(?:s|ing)?|receive\w*|collect\w*|settle\w*|earn\w*|retain\w*|deduct\w*|limit\w*|depend\w*|prevent\w*|cover\w*|protect\w*|higher|lower|faster|slower|instant|per|before|after|within|eligible|minimum|maximum)\b', re.I)
+_RELATION = re.compile(r'\b(?:up to|trigger\w*|reach\w*|allow\w*|accept\w*|enabl\w*|require\w*|deliver\w*|provid\w*|reduc\w*|increas\w*|decreas\w*|charg\w*|costs?|pay(?:s|ing)?|receive\w*|collect\w*|settle\w*|earn\w*|retain\w*|releas\w*|debit\w*|deduct\w*|limit\w*|depend\w*|prevent\w*|cover\w*|protect\w*|higher|lower|faster|slower|instant|per|before|after|within|eligible|minimum|maximum)\b', re.I)
 _LEAD_OR_TRIVIA = re.compile(r'\b(?:contact list|contact information|phone number|email address|company directory|company founded|founded in|headquarters|available contracts?|building permits?|permit records?|weight limits?|dimensions|page navigation|pricing information|payment information|can be found|learn more|see documentation)\b',re.I)
 def money_dimensions(text):
     return [name for name,pattern in _MONEY_DIMENSIONS if re.search(pattern,str(text or ''),re.I)]
@@ -70,6 +70,11 @@ def financial_thresholds(text):
                         Decimal(m.group('amount').replace(',','')).normalize()))
     return thresholds
 
+def negative_source_token(text,start):
+    prefix = text[:start]
+    sign = re.search(r'(?<!\d)[-−]\s*(?:(?:US\$|[$€£]|USD|EUR|GBP)\s*)?$',prefix,re.I)
+    return bool(sign)
+
 def money_dimension(claim):
     quote,statement=claim.get('quote',''),claim.get('statement','')
     if not isinstance(quote,str) or not isinstance(statement,str):
@@ -87,13 +92,15 @@ def money_dimension(claim):
         if explicit_restriction or shared_threshold:dimensions=['payment_access']
     if not dimensions:
         raise ValueError('source quote and relationship do not establish the same substantive monetary dimension')
-    effect=r'(?:[\d%$]|\b(?:higher|lower|faster|slower|instant|more|less|only|cannot|not available|limits?|minimum|maximum|must|requires?|subject to|varies|depend\w*|before|after|within|until|reduces?|increases?|decreases?|per|free|no fees?|without|prepay\w*|upfront|refundable|nonrefundable)\b)'
+    effect=r'(?:[\d%$]|\b(?:higher|lower|faster|slower|instant|immediately|more|less|only|cannot|not available|limits?|minimum|maximum|must|requires?|subject to|varies|depend\w*|before|after|within|until|reduces?|increases?|decreases?|per|free|no fees?|without|prepay\w*|upfront|refundable|nonrefundable)\b|\b(?:balance|funds|account)\s+(?:is|are|will be|may be|can be)\s+debit\w*\b)'
     if not re.search(effect,quote,re.I) or not re.search(effect,statement,re.I):
         raise ValueError('money knowledge must establish a concrete economic effect or binding condition')
     # Numeric claims in the subject statement cannot introduce new quantities.
     # Exact normalization permits comma grouping and insignificant trailing zeroes.
     def mentioned_numbers(text):
-        return {Decimal(x.replace(',','')).normalize() for x in re.findall(r'(?<![\w.])\d[\d,]*(?:\.\d+)?(?!\d)',text)}
+        return {Decimal(m.group().replace(',','')).normalize().copy_negate() if negative_source_token(text,m.start())
+                else Decimal(m.group().replace(',','')).normalize()
+                for m in re.finditer(r'(?<![\w.])\d[\d,]*(?:\.\d+)?(?!\d)',text)}
     if not mentioned_numbers(statement)<=mentioned_numbers(quote):
         raise ValueError('statement introduces an unquoted number')
     return dimensions[0]
@@ -103,9 +110,15 @@ def validate_money_claim(claim):
     review=claim.get('semantic_review')
     if not isinstance(review,dict) or review.get('method')!='separate_model_invocation_same_model' or review.get('supported') is not True or review.get('relevant') is not True:
         raise ValueError('separate supported commercial review required before money admission')
-    for k in ('implication','condition','reason'):
+    for k in ('implication','reason'):
         if not isinstance(review.get(k),str) or len(review[k].split())<3:
             raise ValueError('commercial review requires relationship, condition and reason')
+    condition = review.get('condition')
+    # Concise conditions (e.g. "successful funding") are valid. Reject missing
+    # content and generic placeholders rather than measuring their word count.
+    if (not isinstance(condition,str) or not re.search(r'\w',condition) or
+        re.fullmatch(r'(?:n\s*[/ .-]?\s*a|none|nil|null|unknown|unspecified|not (?:applicable|known|provided|stated|available|specified)|no (?:specific )?condition|condition|tbd|to be determined|verify|check|unclear|pending)',norm(condition).strip(' .!?:;,'),re.I)):
+        raise ValueError('commercial review requires an informative condition')
     if excluded_affiliate(review['implication'], review['condition']) or _LEAD_OR_TRIVIA.search(review['implication']):
         raise ValueError('review outside money scope')
     if dimension not in money_dimensions(review['implication']) and dimension not in money_dimensions(review['condition']):
@@ -131,10 +144,37 @@ def money_followup(question, claim, previous=None):
     return bool(set(money_dimensions(question)) & set(money_dimensions(claim.get('statement'))+money_dimensions(claim.get('quote'))))
 
 def number(x):
-    v = Decimal(str(x))
+    try:
+        v = Decimal(str(x))
+    except InvalidOperation as exc:
+        raise ValueError('expected a finite nonnegative numeric scalar') from exc
     if not v.is_finite() or v < 0:
         raise ValueError('invalid nonnegative number')
     return v
+
+# A model may wrap a source's percentage as a scalar string. Accept it only
+# when both the value and unit are literally present in the source quote.
+# Percentages are expressed in percent points, as the existing commission
+# calculation expects; never infer a percentage from an unqualified number.
+_VALUE_NUMBER = r'(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?'
+_VALUE_TOKEN = re.compile(r'(?<![\w.,])(?P<number>'+_VALUE_NUMBER+r')(?!\d|[.,]\d)(?P<percent>\s*(?:%|percent\b))?',re.I)
+_PERCENT_SCALAR = re.compile(r'(?P<number>'+_VALUE_NUMBER+r')\s*(?:%|percent)',re.I)
+
+def bind_source_value(raw,quote):
+    percent = _PERCENT_SCALAR.fullmatch(raw.strip()) if isinstance(raw,str) else None
+    if percent:
+        quantity = number(percent.group('number').replace(',',''))
+    else:
+        try:
+            quantity = number(raw)
+        except ValueError as exc:
+            raise ValueError('malformed source value (numeric scalar or source-supported percentage required): '+repr(raw)[:100]) from exc
+    candidates = [(number(m.group('number').replace(',','')),bool(m.group('percent')))
+                  for m in _VALUE_TOKEN.finditer(quote)
+                  if not negative_source_token(quote,m.start())]
+    if not any(quantity == value and (not percent or is_percent) for value,is_percent in candidates):
+        raise ValueError('numeric value or explicit unit not in quoted evidence')
+    return (format(quantity,'f'),'percent') if percent else (raw,None)
 
 def run(state, cycle):
     if cycle['id'] in [c['id'] for c in state['cycles']]:
@@ -161,14 +201,14 @@ def run(state, cycle):
                 raise ValueError('prior evidence unavailable')
             if c.get('scope') != 'source_statement':
                 raise ValueError('claim is not scoped to what source states')
+            value, value_unit = (None,None)
             if c.get('value') is not None:
-                value = str(number(c['value']))
-                compact = c['quote'].replace(',', '').replace('$', '')
-                import re
-                if not re.search(r'(?<![0-9.])' + re.escape(value) + r'(?![0-9.])', compact):
-                    raise ValueError('numeric value not in quoted evidence')
+                value, value_unit = bind_source_value(c['value'],c['quote'])
             dimension = validate_money_claim(c) if cycle.get('research_kind')=='money' else None
             record = {k:v for k,v in c.items() if k != 'retrieved_text'}
+            if value_unit:
+                record['value']=value
+                record['value_unit']=value_unit
             # Untagged/raw data is preserved but never represented as admitted money knowledge.
             record['intelligence_status']='money_knowledge' if dimension else ('market_observation' if c['id'].startswith('permit-') else 'source_observation')
             if dimension:record['money_dimension']=dimension
@@ -245,7 +285,9 @@ def run(state, cycle):
     if cycle.get('research_question'):
         receipt['research_question']=cycle['research_question']
         receipt['prior_context_ids']=cycle.get('prior_context_ids',[])
-        if cycle.get('next_question'):receipt['next_question']=cycle['next_question']
+        if cycle.get('next_question'):
+            receipt['next_question']=cycle['next_question']
+            if cycle.get('next_question_origin'):receipt['next_question_origin']=cycle['next_question_origin']
         if 'verification_rejections' in cycle:receipt['verification_rejections']=cycle['verification_rejections']
         if cycle.get('discovery_receipt'):receipt['discovery_receipt']=cycle['discovery_receipt']
     if 'mechanism_goal' in cycle:

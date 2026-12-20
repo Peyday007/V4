@@ -89,6 +89,15 @@ class MoneyTest(unittest.TestCase):
         source="Instant Bank Payments lets your customers pay with a US bank account using Link. Unlike ACH Direct Debit, Instant Bank Payments deliver instant confirmation, faster settlement, protection from common ACH failures, and accelerated checkout. ## Payment method properties - Payment confirmation Instant."
         result=runtime.source_excerpt(source,question="What instant bank payment mechanism changes payment confirmation timing compared with ACH?")
         self.assertTrue(result.startswith("Unlike ACH Direct Debit, Instant Bank Payments deliver instant confirmation"))
+    def test_source_excerpt_includes_short_economic_terms_with_disjoint_support(self):
+        target="Domestic Checkout transaction rate is 3.49% plus fixed fee."
+        secondary="Checkout fixed fee depends on currency."
+        source=("irrelevant documentation " * 120 + target + " irrelevant text " * 200 + secondary + " unrelated " * 150)
+        result=runtime.source_excerpt(source,question="What is the domestic Checkout transaction rate including fixed fee?")
+        self.assertIn(target,result)
+        self.assertIn(secondary,result)
+        self.assertIn("[Separate source passage",result)
+        self.assertLessEqual(len(result),4900)
     def test_exact_timing_label_and_value_is_relationship(self):
         c=claim('Settlement timing: Up to 4 business days (T+4).','Settlement takes up to 4 business days.')
         self.assertEqual(baseline.money_dimension(c),'cash_conversion')
@@ -121,6 +130,83 @@ class MoneyTest(unittest.TestCase):
         c=claim()
         self.assertFalse(baseline.money_followup('How does the adoption of Instant Bank Payments affect the revenue of banks?',c))
         self.assertTrue(baseline.money_followup('What settlement conditions change how soon the merchant receives usable cash?',c))
+    def test_source_percent_scalar_preserves_literal_units(self):
+        q="The platform collects a 5% fee on successfully funded projects."
+        c=claim(q,"The platform collects a 5% fee on successfully funded projects.")
+        c['semantic_review'].update(implication="A platform fee reduces net funding.",condition="Check the fee collection eligibility condition.",reason="The quote specifies a fee on successful funding.")
+        c['value']="5%"
+        st=state()
+        self.assertEqual(baseline.run(st,cycle(c))['money_knowledge_ids'],['source-new'])
+        self.assertEqual(st['claims']['source-new']['value'],'5')
+        self.assertEqual(st['claims']['source-new']['value_unit'],'percent')
+        for value in ("6%","5% + 2%","incorrect",{"value":5},-5):
+            with self.subTest(value=value):
+                self.assertFalse(baseline.run(state(),cycle(dict(c,value=value)))['money_knowledge_ids'])
+        self.assertEqual(baseline.bind_source_value("5.00","The fee is 5%."),("5.00",None))
+        self.assertEqual(baseline.bind_source_value(5,"The fee is 5.00%."),(5,None))
+        with self.assertRaises(ValueError):baseline.bind_source_value("5%","There is a fee of 5 dollars.")
+        with self.assertRaisesRegex(ValueError,"malformed source value"):baseline.bind_source_value("no scalar",q)
+
+    def test_actual_fresh_money_gate_relationships(self):
+        pairs=[
+          ("You're often charged less than your maximum cost-per-click (max. CPC) bid, which is the most you'll typically be charged for a click.",
+           "Actual CPC is often less than max. CPC bid, which is the most charged for a click.","customer_acquisition",
+           "Actual cost-per-click controls advertising acquisition cost."),
+          ("The reserved funds will be immediately released if Etsy can confirm the order has shipped.",
+           "Verified shipment (order has shipped) immediately releases reserved funds.","cash_conversion",
+           "Release of reserved funds determines usable cash."),
+          ("Your account balance is debited for the cost of the Stripe fees, refunds, and chargebacks.",
+           "The platform's account balance is debited for the cost of Stripe fees, refunds, and chargebacks.","transaction_cost",
+           "Transaction fees and associated costs decrease net balance."),
+        ]
+        for q,s,dimension,implication in pairs:
+            with self.subTest(dimension=dimension):
+                c=claim(q,s)
+                c['semantic_review'].update(implication=implication,condition="Verify the merchant eligibility criteria.",reason="The quote establishes the stated financial relation.")
+                self.assertEqual(baseline.money_dimension(c),dimension)
+                self.assertEqual(baseline.run(state(),cycle(c))['money_knowledge_ids'],['source-new'])
+                c['semantic_review']['supported']=False
+                self.assertFalse(baseline.run(state(),cycle(c))['money_knowledge_ids'])
+        # New vocabulary is economically scoped; generic release, debit-card,
+        # and click information remains outside the money relationship gate.
+        invalid=[
+            ("You can learn more about cost-per-click (CPC) in the documentation.","Cost-per-click information can be found in documentation."),
+            ("The software update will be immediately released if tests pass.","Verified tests immediately release the software update."),
+            ("You can accept debit cards for payments using an account.","Debit cards can be accepted for payments."),
+            ("The account statement includes chargeback and refund descriptions.","Chargeback and refund descriptions are available."),
+        ]
+        for q,s in invalid:
+            with self.subTest(statement=s),self.assertRaises(ValueError):baseline.money_dimension(claim(q,s))
+    def test_reserve_release_review_merchant_qualifier(self):
+        c=claim("The reserved funds will be immediately released if Etsy can confirm the order has shipped.",
+                "Verified shipment (order has shipped) immediately releases reserved funds.")
+        c['semantic_review'].update(implication="Verified shipment releases reserved seller funds.",condition="verified shipment",reason="The source conditions immediate release on shipment confirmation.")
+        self.assertEqual(baseline.run(state(),cycle(c))['money_knowledge_ids'],['source-new'])
+        self.assertIn('cash_conversion',baseline.money_dimensions("held merchant funds"))
+        self.assertNotIn('cash_conversion',baseline.money_dimensions("released seller documents"))
+    def test_signed_source_cannot_bind_positive_magnitude(self):
+        for quote in ("The fee is -5%.","The fee is −5%.","The fee is -$5.",
+                      "The fee is − $5.","The fee is $-5."):
+            with self.subTest(quote=quote),self.assertRaises(ValueError):
+                baseline.bind_source_value(5,quote)
+        for quote in ("The fee is -5%.","The fee is −5%."):
+            with self.subTest(quote=quote),self.assertRaises(ValueError):
+                baseline.bind_source_value("5%",quote)
+        self.assertEqual(baseline.bind_source_value("5%","The fee ranges from 1-5%."),("5","percent"))
+        with self.assertRaises(ValueError):
+            baseline.money_dimension(claim("The fee changed by -5% for eligible customers.","The fee changed by 5% for eligible customers."))
+    def test_specific_short_condition_and_placeholder_rejection(self):
+        c=claim("The platform collects a 5% fee on successfully funded projects.",
+                "The platform collects a 5% fee on successfully funded projects.")
+        c['semantic_review'].update(implication="A platform fee reduces funding.",condition="successful funding",reason="The quote ties the fee to successful funding.")
+        self.assertEqual(baseline.run(state(),cycle(c))['money_knowledge_ids'],['source-new'])
+        for placeholder in (None,""," ","N/A",".","none","NOT APPLICABLE","unknown","to be determined","Condition","No specific condition","not stated","verify"):
+            c['semantic_review']['condition']=placeholder
+            with self.subTest(condition=placeholder):
+                self.assertFalse(baseline.run(state(),cycle(c))['money_knowledge_ids'])
+        c['semantic_review']['condition']="successful funding"
+        c['semantic_review']['supported']=False
+        self.assertFalse(baseline.run(state(),cycle(c))['money_knowledge_ids'])
     def test_runtime_review_seed_and_followup_fallback(self):
         with tempfile.TemporaryDirectory() as d:
             path=str(Path(d)/'state.json')
@@ -133,6 +219,8 @@ class MoneyTest(unittest.TestCase):
                 self.assertEqual(a.call_count,2)
                 self.assertEqual(len(r['money_knowledge_ids']),1)
                 self.assertIn('merchant',r['next_question'])
+                self.assertEqual(r['next_question_origin'],'dimension_fallback')
+                self.assertEqual(json.loads(Path(path).read_text())['cycles'][-1]['next_question_origin'],'dimension_fallback')
                 self.assertEqual(json.loads(Path(path).read_text())['claims'][r['accepted'][0]]['intelligence_status'],'money_knowledge')
     def test_scope_preflight_skips_reviewer(self):
         with tempfile.TemporaryDirectory() as d:
