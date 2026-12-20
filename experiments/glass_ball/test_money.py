@@ -222,6 +222,53 @@ class MoneyTest(unittest.TestCase):
                 self.assertEqual(r['next_question_origin'],'dimension_fallback')
                 self.assertEqual(json.loads(Path(path).read_text())['cycles'][-1]['next_question_origin'],'dimension_fallback')
                 self.assertEqual(json.loads(Path(path).read_text())['claims'][r['accepted'][0]]['intelligence_status'],'money_knowledge')
+    def test_lexical_miss_reaches_semantic_reviewer_without_weakening_source_checks(self):
+        # Actual prior model extractions (no invented claim text); mocked second
+        # review isolates software from model competence. Live reviewer still required.
+        cases=[
+          ("Example: Quantity Based Flat Rate – You want to charge your customers a $10 standard flat rate + $2 for each item in their cart. In the cost field write this formula: 10 + ( 2 * [qty] )",
+           "The shipping cost includes a $10 standard flat rate plus $2 per item in the cart.","pricing_margin"),
+          ("The `quantity` is multiplied by the amount for each tier and the totals for each tier are summed together.",
+           "Graduated pricing calculates total cost by multiplying quantity by each tier amount and summing the totals.","pricing_margin"),
+          ("Manual renewal – recurring payments require that your customers log into the store and make the payment for each payment interval.",
+           "Manual renewal requires customers to log in and pay for each interval.","cash_conversion"),
+        ]
+        for q,s,dim in cases:
+            with self.subTest(statement=s):
+                c=claim(q,s)
+                # This claim previously failed before review.
+                self.assertEqual(baseline.candidate_dimension(c),'unclassified')
+                self.assertFalse(baseline.run(state(),cycle(c))['money_knowledge_ids'])
+                c['semantic_review'].update(dimension=dim,implication=s,
+                   condition="Verify applicable merchant configuration.",reason="The source states the commercial mechanism and its condition.")
+                self.assertEqual(baseline.run(state(),cycle(c))['money_knowledge_ids'],['source-new'])
+                c['semantic_review']['supported']=False
+                self.assertFalse(baseline.run(state(),cycle(c))['money_knowledge_ids'])
+                c['semantic_review']['supported']=True
+                self.assertFalse(baseline.run(state(),cycle(dict(c,retrieved_text="not the source")))['money_knowledge_ids'])
+                self.assertFalse(baseline.run(state(),cycle(dict(c,statement=s+" and 9999 additional dollars")))['money_knowledge_ids'])
+                c['semantic_review']['dimension']='invented_category'
+                self.assertFalse(baseline.run(state(),cycle(c))['money_knowledge_ids'])
+    def test_wrong_settlement_rejected_even_if_semantic_reviewer_claims_support(self):
+        c=claim("ACH Direct Debit is a delayed notification payment method that can take up to 4 business days to receive acknowledgement of success or failure.",
+                "ACH Direct Debit has a delayed settlement timing of up to 4 business days.")
+        c['semantic_review']['dimension']='cash_conversion'
+        self.assertFalse(baseline.run(state(),cycle(c))['money_knowledge_ids'])
+    def test_runtime_passes_unclassified_to_reviewer_not_rejecting_before_use(self):
+        q="You want to charge your customers a $10 standard flat rate + $2 for each item in their cart."
+        statement="The shipping cost includes a $10 standard flat rate plus $2 per item in the cart."
+        review=dict(REVIEW,dimension='pricing_margin',implication=statement,condition="Merchant shipping settings must permit this configuration.",reason="The example states the base and incremental charge.",next_question="Which shipping pricing conditions determine merchant margin?")
+        with tempfile.TemporaryDirectory() as d:
+            args=SimpleNamespace(url='https://example.com/shipping',state=str(Path(d)/'state.json'),question='What quantity based shipping charge is shown?',legacy_index=None)
+            with patch.object(runtime,'retrieve',return_value=q),patch.object(runtime,'ask',side_effect=[{'claims':[{'quote':q,'statement':statement,'value':None}]},review]) as a:
+                # A valid claim cannot be lost merely because the followup is rejected.
+                try:r=runtime.gb2(args)
+                except ValueError as e:
+                    self.assertIn('money claim retained but no usable',str(e))
+                self.assertEqual(a.call_count,2)
+                ledger=json.loads(Path(args.state).read_text())
+                self.assertEqual(next(iter(ledger['claims'].values()))['money_dimension'],'pricing_margin')
+
     def test_scope_preflight_skips_reviewer(self):
         with tempfile.TemporaryDirectory() as d:
             path=str(Path(d)/'state.json')

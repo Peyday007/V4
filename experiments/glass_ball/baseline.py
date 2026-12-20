@@ -105,8 +105,47 @@ def money_dimension(claim):
         raise ValueError('statement introduces an unquoted number')
     return dimensions[0]
 
+def money_preflight(claim):
+    """Reject only observable scope and evidence defects before semantic review.
+    Taxonomy is a hint, not a test of whether equivalent English is true.
+    """
+    quote,statement=claim.get('quote',''),claim.get('statement','')
+    if not isinstance(quote,str) or not isinstance(statement,str) or not statement.strip():
+        raise ValueError('money relationship requires text')
+    if excluded_affiliate(claim.get('url'),quote,statement) or _LEAD_OR_TRIVIA.search(statement):
+        raise ValueError('outside money intelligence: referral, lead, or metadata')
+    if len(quote.split())<5:
+        raise ValueError('money relationship requires a complete source passage')
+    if not (money_dimensions(quote) or money_dimensions(statement) or re.search(r'[$€£]\s*\d|\d\s*(?:%|USD|EUR|GBP)\b',quote+' '+statement,re.I)):
+        raise ValueError('no money mechanism in quote or statement')
+    # Preserve concrete, independently testable contradictions.
+    if re.search(r'\bsettle\w*\b',statement,re.I) and not re.search(r'\bsettle\w*\b',quote,re.I) and re.search(r'\backnowledg\w*|\bnotification\b',quote,re.I):
+        raise ValueError('acknowledgement or notification cannot establish settlement')
+    stated=financial_thresholds(statement)
+    if stated and not stated<=financial_thresholds(quote):
+        raise ValueError('statement changes or invents a financial threshold')
+    if re.search(r'\w+\s*:\s*\{',quote) and re.search(r'\}',quote):
+        raise ValueError('configuration object is not a source-stated commercial relationship')
+    # Numeric claims in the subject statement cannot introduce new quantities.
+    # Exact normalization permits comma grouping and insignificant trailing zeroes.
+    def mentioned_numbers(text):
+        return {Decimal(m.group().replace(',','')).normalize().copy_negate() if negative_source_token(text,m.start())
+                else Decimal(m.group().replace(',','')).normalize()
+                for m in re.finditer(r'(?<![\w.])\d[\d,]*(?:\.\d+)?(?!\d)',text)}
+    if not mentioned_numbers(statement)<=mentioned_numbers(quote):
+        raise ValueError('statement introduces an unquoted number')
+    return True
+
+def candidate_dimension(claim):
+    money_preflight(claim)
+    try:
+        return money_dimension(claim)
+    except ValueError:
+        # Missing or divergent keywords must not short-circuit semantic review.
+        return 'unclassified'
+
 def validate_money_claim(claim):
-    dimension=money_dimension(claim)
+    dimension=candidate_dimension(claim)
     review=claim.get('semantic_review')
     if not isinstance(review,dict) or review.get('method')!='separate_model_invocation_same_model' or review.get('supported') is not True or review.get('relevant') is not True:
         raise ValueError('separate supported commercial review required before money admission')
@@ -121,8 +160,16 @@ def validate_money_claim(claim):
         raise ValueError('commercial review requires an informative condition')
     if excluded_affiliate(review['implication'], review['condition']) or _LEAD_OR_TRIVIA.search(review['implication']):
         raise ValueError('review outside money scope')
-    if dimension not in money_dimensions(review['implication']) and dimension not in money_dimensions(review['condition']):
-        raise ValueError('economic implication or condition must address the established money dimension')
+    # A separate semantic adjudication supplies the actual category. Legacy
+    # receipts without a category remain valid only under the original strict
+    # classifier; a failed heuristic never grants acceptance on its own.
+    reviewed_dimension=review.get('dimension')
+    if reviewed_dimension is not None:
+        if reviewed_dimension not in {name for name,_ in _MONEY_DIMENSIONS}:
+            raise ValueError('review must identify a supported commercial dimension')
+        dimension=reviewed_dimension
+    elif dimension=='unclassified' or (dimension not in money_dimensions(review['implication']) and dimension not in money_dimensions(review['condition'])):
+        raise ValueError('uncategorized claim requires a supported semantic dimension')
     if review.get('condition_status')!='not_independently_verified' or review.get('implication_status')!='analysis_not_source_evidence':
         raise ValueError('condition and reviewer interpretation must not be represented as source evidence')
     return dimension
@@ -141,7 +188,11 @@ def money_followup(question, claim, previous=None):
     # provider's own revenue, must remain the subject of the follow-up.
     if not re.search(r'\b(?:customer\w*|buyer\w*|seller\w*|merchant\w*|supplier\w*|operator\w*|broker\w*|transaction\w*|cash|margin\w*|payment\w*|acquisition|conversion|fulfill\w*|fulfil\w*|pricing|distribution|working capital|inventory)\b',question,re.I):
         return False
-    return bool(set(money_dimensions(question)) & set(money_dimensions(claim.get('statement'))+money_dimensions(claim.get('quote'))))
+    dimensions=set(money_dimensions(claim.get('statement'))+money_dimensions(claim.get('quote')))
+    reviewed=claim.get('semantic_review') or {}
+    if reviewed.get('supported') is True and reviewed.get('relevant') is True and reviewed.get('dimension') in {n for n,_ in _MONEY_DIMENSIONS}:
+        dimensions.add(reviewed['dimension'])
+    return bool(set(money_dimensions(question)) & dimensions)
 
 def number(x):
     try:

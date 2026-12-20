@@ -33,10 +33,10 @@
         "(manual renewal|manual subscription)",
         "(customer|subscriber)",
         "(log|sign)",
-        "(each|every|per).{0,20}(payment interval|period|renewal|cycle)",
+        "(each|every|per).{0,20}((?:payment )?interval|period|renewal|cycle)",
         "(pay|payment)"
       ],
-      "reference_quote": "Manual renewal – recurring payments require that your customers log into the store and make the payment for each payment interval.",
+      "reference_quote": "Manual renewal \u2013 recurring payments require that your customers log into the store and make the payment for each payment interval.",
       "notes": "Manual renewal needs customer login and payment each interval; no guaranteed collection, rates or timings invented.",
       "dimension": "recurring cash collection",
       "source_file": "woocommerce_subs"

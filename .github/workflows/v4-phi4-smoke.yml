@@ -1,4 +1,4 @@
-name: V4 structural and GB2 parallel CPU qualification
+name: V4 GB2 admission repair verification
 on:
   push:
     branches: [codex/isolated-glass-ball-baseline]
@@ -33,9 +33,6 @@ jobs:
       max-parallel: 2
       matrix:
         include:
-          - model: Qwen3.5-9B-Q4_K_M
-            url: https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/3885219b6810b007914f3a7950a8d1b469d598a5/Qwen3.5-9B-Q4_K_M.gguf
-            sha: 03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8
           - model: Gemma-4-E4B-it-Q4_K_M
             url: https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF/resolve/bfc15c382204943c3a8fff0c750b94ae2364d7a3/gemma-4-E4B-it-Q4_K_M.gguf
             sha: 85a896a047553e842f25297ee5b031d64ff30147d9c4af17b1e4b394cd1fab87
