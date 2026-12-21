@@ -469,6 +469,70 @@
         "specific_overlap": 4,
         "method": "source-linked public discovery"
       }
+    },
+    {
+      "id": "model-2026-12-21T23:50:36.316775+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "research_question": "What are the specific implications of deactivating automatic payments on the cash flow timing for subscription renewals?",
+      "research_mode": "explore",
+      "discovery_question": "What are the specific implications of deactivating automatic payments on the cash flow timing for subscription renewals?",
+      "prior_context_ids": [
+        "source-37fc50185646a517",
+        "source-9a535279ac9dc50f",
+        "source-26e6746bf04371cc"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 1,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-c43a7a3bc7cbfdba",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "WooCommerce Subscriptions offers two methods for accepting recurring payments: Automatic payments Manual payments To understand the difference between the two methods, please read Subscription Renewal Process before continuing. If you need additional information about enabling a payment gateway for subscriptions read Enabling Payment Gateways for Subscriptions .",
+          "statement": "WooCommerce Subscriptions offers two methods for accepting recurring payments: Automatic payments Manual payments To understand the difference between the two methods, please read Subscription Renewal Process before continuing. If you need ",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": true,
+            "relevant": false,
+            "dimension": null,
+            "implication": null,
+            "condition": null,
+            "reason": "The statement is an exact quote from the source. However, the research question asks about the implications of deactivating automatic payments on cash flow timing, which is not addressed by the quote. The quote only lists the two methods.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://woocommerce.com/document/subscriptions/store-manager-guide/",
+        "selected_url": "https://woocommerce.com/document/subscriptions/payment-gateways/",
+        "anchor": " payment gateway that allows automatic renewals",
+        "eligible_link_count": 24,
+        "question_overlap": 4,
+        "specific_overlap": 3,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "operating-2026-12-21T23:50:55.508238+00:00",
+      "research_kind": "money",
+      "research_mode": "operating",
+      "accepted": [],
+      "rejected": [],
+      "money_knowledge_ids": [],
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 470, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 469, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 360, in gb2\n    raise ValueError('no commercial evidence passages; abstain before inference')\nValueError: no commercial evidence passages; abstain before inference\n",
+      "attempted_url": "https://www.fedex.com/en-us/shipping/packaging/what-is-dimensional-weight.html"
     }
   ]
 }
