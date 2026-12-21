@@ -75,6 +75,19 @@ def discover_source(seed, question, known):
         try:choices=rank(fetch(index_url,500000),index_url,index=True)
         except (OSError,ValueError):choices={}
         method='publisher documentation index discovery'
+    if origin.hostname=='docs.github.com':
+        # Rank the publisher's public page list locally. No research question
+        # or retained claim text is sent in a search request.
+        list_url=urljoin(seed,'/api/pagelist/en/free-pro-team@latest')
+        try:
+            paths=fetch(list_url,500000).splitlines()
+            entries='\n'.join(f'[{path.rsplit("/",1)[-1]}]({path})'
+                              for path in paths if re.fullmatch(r'/en/[a-z0-9/@._-]+',path))
+            for url,match in rank(entries,list_url,index=True).items():
+                choices[url]=max(choices.get(url,match),match)
+            if choices:method='publisher documentation catalog discovery'
+        except (OSError,ValueError):
+            pass
     if not choices:raise ValueError('no specifically relevant new source; abstain before inference')
     url,(score,label)=max(choices.items(),key=lambda x:(x[1][0],x[0]))
     return {'seed_url':seed,'selected_url':url,'anchor':label,'eligible_link_count':len(choices),'question_overlap':score[2],'specific_overlap':score[0],'method':method}
