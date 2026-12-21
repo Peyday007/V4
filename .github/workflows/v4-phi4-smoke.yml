@@ -158,7 +158,10 @@ jobs:
                   assert all(after['claims'].get(k)==v for k,v in previous['claims'].items()),'retained evidence changed'
                   if run.returncode:
                       attempts.append({'seed':seed,'attempt':n+1,'passed':False,'error':run.stderr[-3000:]})
-                      print(json.dumps(attempts[-1]),flush=True);continue
+                      print(json.dumps(attempts[-1]),flush=True)
+                      if 'no unvisited relevant source in bounded retained' in run.stderr and after==previous:
+                          break
+                      continue
                   receipt=json.loads(run.stdout);new=set(after['claims'])-set(previous['claims'])
                   assert new and set(receipt['money_knowledge_ids'])==new,'no new money knowledge'
                   assert receipt['research_mode']=='explore' and receipt['research_question']==receipt.get('discovery_question')
