@@ -255,7 +255,8 @@ def gb2(args):
     state=state_at(args.state)
     question=getattr(args,'question',None)
     explore=getattr(args,'explore',False)
-    if getattr(args,'deepen',False) or explore and not question and not args.url:
+    deepen=getattr(args,'deepen',False)
+    if deepen or explore and not question and not args.url:
         last=next((x for x in reversed(state['cycles']) if x.get('next_question')),None)
         question=last.get('next_question') if last else None
         # A generic category fallback is not a source-specific discovery question.
@@ -300,7 +301,7 @@ def gb2(args):
         if explore and discovery:
             save_cycle(args.state,{'id':'model-'+datetime.now(timezone.utc).isoformat(),'retrieved_at':datetime.now(timezone.utc).isoformat(),'claims':[],'research_kind':'money','research_mode':'explore','research_question':question,'discovery_question':question,'discovery_receipt':discovery,'extraction_attempts':[{'attempt':0,'returned_claims':0,'outcome':'source_access_failed','error':str(exc)[:240]}]})
         raise
-    subject=('What transferable commercial relationships explain how buyers, sellers, or independent operators earn, price, collect, transfer, or retain money?' if explore else
+    subject=('What transferable commercial relationships explain how buyers, sellers, or independent operators earn, price, collect, transfer, or retain money?' if explore and not deepen else
              question or 'What reusable commercial mechanism determines how money is collected, priced, earned, or transferred?')
     evidence=evidence_passages(text,question)
     if not evidence:

@@ -394,6 +394,26 @@ class MoneyTest(unittest.TestCase):
             self.assertNotEqual(receipt['research_question'],receipt['discovery_question'])
             self.assertEqual(model.call_args_list[1].args[2]['research_question'],receipt['research_question'])
             self.assertEqual(len(receipt['money_knowledge_ids']),1)
+    def test_deepening_rejects_unrelated_exploration_claim(self):
+        quote = "SaaS platforms use application fees to charge processing costs to their connected accounts."
+        question = "Which payout thresholds apply?"
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "state.json"
+            original = state()
+            original["cycles"] = [{"id": "prior", "next_question": question}]
+            path.write_text(json.dumps(original))
+            args = SimpleNamespace(url="https://example.com/pricing", state=str(path),
+                                   question=None, explore=True, deepen=True, legacy_index=None)
+            extraction = {"claims": [{"evidence_id": "e1", "statement": quote}]}
+            review = dict(REVIEW, supported=True, relevant=False)
+            with patch.object(runtime, "retrieve", return_value=quote), patch.object(
+                runtime, "ask", side_effect=[extraction, review]
+            ) as model:
+                with self.assertRaisesRegex(ValueError, "no new claim passed"):
+                    runtime.gb2(args)
+            self.assertEqual(model.call_args_list[1].args[2]["research_question"], question)
+            self.assertEqual(json.loads(path.read_text())["claims"], original["claims"])
+
     def test_explore_tries_distinct_retained_seed_after_failed_source(self):
         quote="The seller receives payment after the transaction fee is deducted."
         st=state();st['claims']={
