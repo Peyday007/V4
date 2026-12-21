@@ -437,7 +437,7 @@ def gb2(args):
                 if money_followup(fallback,claim,subject):
                     cycle['next_question']=fallback;cycle['next_question_origin']='dimension_fallback'
             reviewed.append(claim)
-        except (ValueError,TypeError,subprocess.SubprocessError) as exc:
+        except (ValueError,TypeError,OSError,subprocess.SubprocessError) as exc:
             rejections.append({'id':claim['id'],'reason':str(exc)[:250],'quote':claim['quote'][:500],'statement':str(claim.get('statement',''))[:240],'review':claim.get('semantic_review',{})})
     cycle['claims']=reviewed;cycle['verification_rejections']=rejections;cycle['research_kind']='money'
     if reviewed:cycle['extraction_attempts'][0]['outcome']='passed_review'

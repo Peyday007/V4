@@ -298,6 +298,10 @@ def run(state, cycle):
             record['intelligence_status']='money_knowledge' if dimension else ('market_observation' if c['id'].startswith('permit-') else 'source_observation')
             if dimension:
                 record['money_dimension']=dimension
+                # Model paraphrases and reviewer interpretations are analysis,
+                # not authoritative evidence (even without an explicit number).
+                record['statement']=c['quote']
+                record['statement_authority']='exact_source_quote_only'
                 if has_numeric_text(c['quote']) or has_numeric_text(c['statement']) or c.get('value') is not None:
                     # Only the literal source passage is authoritative. A
                     # typed, independently checked commercial variable is

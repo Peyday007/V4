@@ -54,6 +54,18 @@ class MoneyTest(unittest.TestCase):
         self.assertEqual(st['claims']['source-new'],original)
         self.assertEqual(st['claims']['repost']['url'],repost['url'])
 
+    def test_wrong_qualitative_paraphrase_cannot_become_authoritative(self):
+        quote='Reserved seller funds are not released before shipment confirmation.'
+        wrong='Reserved seller funds are released before shipment confirmation.'
+        c=claim(quote,wrong)
+        c['semantic_review'].update(dimension='cash_conversion',reason='A deliberately incorrect verifier verdict.',implication=wrong,condition='Verify shipment confirmation.')
+        st=state();receipt=baseline.run(st,cycle(c))
+        if receipt['money_knowledge_ids']:
+            stored=st['claims']['source-new']
+            self.assertEqual(stored['statement'],quote)
+            self.assertEqual(stored['statement_authority'],'exact_source_quote_only')
+            self.assertEqual(stored['semantic_review']['implication_status'],'analysis_not_source_evidence')
+
     def test_reject_trivia_and_leads(self):
         cases=[
           ("Payment fees can be found in our company directory.","Find payment fees in the company directory."),
@@ -452,6 +464,23 @@ class MoneyTest(unittest.TestCase):
         pending='When a renewal is due, WooCommerce Subscriptions creates a renewal order. For a manual renewal that requires payment, the order awaits payment from the customer.'
         source='No action is required by the customer to renew the subscription. '+related+' '+pending+' '+direct
         self.assertIn(direct,runtime.evidence_passages(source,question)[0]['quote'])
+
+    def test_reviewer_transport_failure_cannot_erase_successful_claims(self):
+        a='Operators charge a fee for processing each customer payment.'
+        b='The operator collects payment from the customer before delivering the service.'
+        text=a+' '+b
+        spans=[{'evidence_id':'e1','quote':a,'start':0,'end':len(a)},{'evidence_id':'e2','quote':b,'start':len(a)+1,'end':len(text)}]
+        out={'claims':[{'evidence_id':'e1','statement':a,'value':None},{'evidence_id':'e2','statement':b,'value':None}]}
+        yes=dict(REVIEW,dimension='transaction_cost',implication='Processing fees charge for payment collection.',reason='The source explicitly establishes the payment fee.',condition='Verify applicable fee terms.',next_question='Which processing fee conditions determine net merchant cash?')
+        for reviews,expected in (([yes,TimeoutError('local reviewer timed out')],a),([TimeoutError('local reviewer timed out'),yes],b)):
+            with self.subTest(expected=expected),tempfile.TemporaryDirectory() as d:
+                args=SimpleNamespace(url='https://example.com/payment',state=str(Path(d)/'state.json'),question=None,legacy_index=None,explore=True)
+                with patch.object(runtime,'retrieve',return_value=text),patch.object(runtime,'evidence_passages',return_value=spans),patch.object(runtime,'ask',side_effect=[out]+reviews):
+                    receipt=runtime.gb2(args)
+                st=json.loads(Path(args.state).read_text())
+                self.assertEqual(len(receipt['money_knowledge_ids']),1)
+                self.assertEqual(st['claims'][receipt['money_knowledge_ids'][0]]['quote'],expected)
+                self.assertIn('timed out',receipt['verification_rejections'][0]['reason'])
 
     def test_source_batch_is_bounded_and_preserves_rejection_and_prior_claims(self):
         bad="If you use Standard Connect with destination charges, you can’t override pricing or implement different pricing schemes for individual connected accounts."
