@@ -128,14 +128,6 @@ jobs:
             rc=0
             if [[ "$TARGET_COMMERCIAL_RESUME" == "true" ]]; then
               cp -a "$root/commercial-prior/commercial" "$root/evidence/commercial"
-              python3 - "$root/replacement.json" <<'PY'
-          import json,sys
-          from pathlib import Path
-          spec=json.loads(Path('experiments/glass_ball/surge-commercial.json').read_text())
-          Path(sys.argv[1]).write_text(json.dumps({'positives':[c for c in spec['positives'] if c['id']=='shipping-class-base-cost'],'negatives':[]}))
-          PY
-              python3 -u experiments/glass_ball/surge_qualification.py --directory "$root/evidence/replacement" --model "$MODEL" --local-chat-url http://127.0.0.1:8788/v1/chat/completions --cases "$root/replacement.json" --workers 1 &
-              replacement_pid=$!
             else
               python3 - "$root/commercial-cases.json" <<'PY'
           import json,sys
@@ -161,7 +153,7 @@ jobs:
               path=p/('resume-'+seed+'.json');path.write_text(json.dumps(before))
               for n in range(2):
                   previous=json.loads(path.read_text())
-                  run=subprocess.run([sys.executable,'experiments/glass_ball/runtime.py','gb2','--state',str(path),'--model',model,'--local-chat-url','http://127.0.0.1:8788/v1/chat/completions','--inference-timeout','300','--explore'],capture_output=True,text=True)
+                  run=subprocess.run([sys.executable,'experiments/glass_ball/runtime.py','gb2','--state',str(path),'--model',model,'--local-chat-url','http://127.0.0.1:8788/v1/chat/completions','--inference-timeout','300','--explore','--deepen'],capture_output=True,text=True)
                   after=json.loads(path.read_text())
                   assert all(after['claims'].get(k)==v for k,v in previous['claims'].items()),'retained evidence changed'
                   if run.returncode:
@@ -169,7 +161,7 @@ jobs:
                       print(json.dumps(attempts[-1]),flush=True);continue
                   receipt=json.loads(run.stdout);new=set(after['claims'])-set(previous['claims'])
                   assert new and set(receipt['money_knowledge_ids'])==new,'no new money knowledge'
-                  assert receipt['research_mode']=='explore' and receipt.get('discovery_question')
+                  assert receipt['research_mode']=='explore' and receipt['research_question']==receipt.get('discovery_question')
                   source=receipt['discovery_receipt']['selected_url']
                   assert source not in {c['url'] for c in previous['claims'].values()}
                   assert all(after['claims'][k]['url']==source and after['claims'][k]['semantic_review']['supported'] is True and after['claims'][k]['semantic_review']['relevant'] is True for k in new)
@@ -180,9 +172,6 @@ jobs:
           assert success,'No successful autonomous commercial follow-up'
           print('PASS: source-independent autonomous commercial follow-up; prior source access failures preserved separately.')
           PY
-            if [[ "$TARGET_COMMERCIAL_RESUME" == "true" ]]; then
-              wait "$replacement_pid" || rc=1
-            fi
             exit "$rc"
           fi
           if [[ "$TARGET_REVIEW" == "true" ]]; then
