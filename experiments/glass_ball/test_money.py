@@ -205,6 +205,24 @@ class MoneyTest(unittest.TestCase):
             saved=next(iter(json.loads(Path(args.state).read_text())['claims'].values()))
             self.assertEqual(saved['statement'],q)
             self.assertFalse(saved['numeric_input_ready'])
+    def test_word_number_ambiguity_uses_source_not_model_quantity(self):
+        q="You're often charged less than your maximum cost-per-click (max. CPC) bid, which is the most you'll typically be charged for a click."
+        model_statement="The actual cost-per-click is often less than the maximum cost-per-click (max. CPC) bid, which is the most one will typically be charged for a click."
+        review=dict(REVIEW,dimension='customer_acquisition',implication='Actual CPC is often below the maximum bid.',condition='Actual auction pricing conditions remain to verify.',reason='The source directly compares actual and maximum CPC.',next_question='What determines the actual cost per click in an advertising auction?')
+        for proposed in (model_statement, "The cost per click is five dollars."):
+            with self.subTest(proposed=proposed),tempfile.TemporaryDirectory() as d:
+                args=SimpleNamespace(url='https://example.org/cpc',state=str(Path(d)/'state.json'),question='How does actual cost per click compare with maximum CPC?',legacy_index=None)
+                with patch.object(runtime,'retrieve',return_value=q),patch.object(runtime,'evidence_passages',return_value=[{'evidence_id':'e1','quote':q,'start':0,'end':len(q)}]),patch.object(runtime,'ask',side_effect=[{'claims':[{'evidence_id':'e1','statement':proposed,'value':None}]},review]) as model:
+                    runtime.gb2(args)
+                self.assertEqual(model.call_args_list[1].args[2]['statement'],q)
+                saved=next(iter(json.loads(Path(args.state).read_text())['claims'].values()))
+                self.assertEqual(saved['statement'],q)
+                self.assertIsNone(saved['value'])
+                self.assertNotIn('five dollars',saved['statement'])
+        # Direct admission still rejects a model's invented word-number.
+        with self.assertRaisesRegex(ValueError,'numeric statement lacks numeric source evidence'):
+            baseline.money_preflight(claim(q,'The cost per click is five dollars.'))
+
     def test_actual_fresh_money_gate_relationships(self):
         pairs=[
           ("You're often charged less than your maximum cost-per-click (max. CPC) bid, which is the most you'll typically be charged for a click.",

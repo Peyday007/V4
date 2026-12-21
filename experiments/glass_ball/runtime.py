@@ -377,7 +377,17 @@ def gb2(args):
         claim={'id':cid,'url':args.url,'quote':quote,'retrieved_text':text,'statement':c.get('statement'),'value':c.get('value'),
                'scope':'source_statement','uses':[],'evidence_span':{'start':e['start'],'end':e['end']}}
         try:
-            candidate_dimension(claim)
+            try:
+                candidate_dimension(claim)
+            except ValueError as exc:
+                # A word-number (including pronoun "one") in a model paraphrase
+                # can be ambiguous. Never admit the paraphrase or numeric value.
+                # Independently review the already-retrieved literal passage instead.
+                if str(exc)!='numeric statement lacks numeric source evidence' or claim['value'] is not None:
+                    raise
+                rejections.append({'id':cid,'reason':'discarded unsupported or ambiguous word-number paraphrase; reviewing literal source only','statement':claim['statement'][:240]})
+                claim['statement']=quote
+                candidate_dimension(claim)
             if cid in state['claims']:raise ValueError('already retained evidence')
             if has_numeric_text(quote) or has_numeric_text(claim['statement']):
                 # Review the literal numeric passage, not a model-invented
@@ -445,3 +455,4 @@ def main():
     if a.mode=='gb1' and not a.goal:p.error('--goal required')
     print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))
 if __name__=='__main__':main()
+
