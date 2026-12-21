@@ -87,6 +87,190 @@
       "uses": [],
       "cycle": "model-2026-12-20T06:07:03.018198+00:00",
       "retrieved_at": "2026-12-20T06:07:03.018215+00:00"
+    },
+    "source-7c05d68a8af07fd2": {
+      "id": "source-7c05d68a8af07fd2",
+      "url": "https://raw.githubusercontent.com/github/docs/292ac84fc82ac869687fbfd2be5f193c25a7d3b4/content/apps/github-marketplace/selling-your-app-on-github-marketplace/pricing-plans-for-github-marketplace-apps.md",
+      "quote": "* Flat rate pricing plans charge a set fee on a monthly and yearly basis. * Per-unit pricing plans charge a set fee on either a monthly or yearly basis for each user in an organization.",
+      "statement": "* Flat rate pricing plans charge a set fee on a monthly and yearly basis. * Per-unit pricing plans charge a set fee on either a monthly or yearly basis for each user in an organization.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 3291,
+        "end": 3476
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "Per-unit pricing plans charge a set fee on either a monthly or yearly basis for each user in an organization.",
+        "condition": "Per-unit pricing plans",
+        "reason": "The quote explicitly states: \"Per-unit pricing plans charge a set fee on either a monthly or yearly basis for each user in an organization.\" This exactly matches the statement.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-21T22:00:54.656773+00:00",
+      "retrieved_at": "2026-12-21T22:00:54.656792+00:00"
+    },
+    "source-76a4320ae0beff58": {
+      "id": "source-76a4320ae0beff58",
+      "url": "https://help.shopify.com/en/manual/fulfillment/setup/shipping-profiles/combined-shipping-rates",
+      "quote": "The two rates from each product are then combined to provide the shipping rate that the customer selects at checkout. Naming your shipping rates Shipping rates with the same name are added together and displayed to your customer at checkout, even those in different shipping profiles.",
+      "statement": "The two rates from each product are then combined to provide the shipping rate that the customer selects at checkout. Naming your shipping rates Shipping rates with the same name are added together and displayed to your customer at checkout, even those in different shipping profiles.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 1963,
+        "end": 2247
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "distribution_intermediation",
+        "implication": "Shipping rates with the same name across different shipping profiles are added together and displayed to the customer at checkout.",
+        "condition": "Shipping rates must have the same name across different shipping profiles.",
+        "reason": "The statement is an exact repetition of the quote, describing how shipping rates are combined and displayed at checkout based on naming conventions and product rates.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "distribution_intermediation",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-21T22:01:58.182910+00:00",
+      "retrieved_at": "2026-12-21T22:01:58.182927+00:00"
+    },
+    "source-26e6746bf04371cc": {
+      "id": "source-26e6746bf04371cc",
+      "url": "https://help.shopify.com/en/manual/fulfillment/setup/shipping-profiles/combined-shipping-rates",
+      "quote": "Calculating shipping rates from different shipping profiles If you create multiple shipping profiles or have multiple locations within profiles, then some orders might contain products from different profiles or locations. When this happens, the separate shipping rates for each product are combined and a single shipping rate is displayed to your customer at checkout.",
+      "statement": "Calculating shipping rates from different shipping profiles If you create multiple shipping profiles or have multiple locations within profiles, then some orders might contain products from different profiles or locations. When this happens, the separate shipping rates for each product are combined and a single shipping rate is displayed to your customer at checkout.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 0,
+        "end": 369
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "distribution_intermediation",
+        "implication": "Separate shipping rates for each product from different profiles or locations are combined to display a single shipping rate to the customer at checkout.",
+        "condition": "Orders must contain products from different shipping profiles or locations.",
+        "reason": "The quote states that when orders contain products from different profiles or locations, the separate shipping rates for each product are combined and a single shipping rate is displayed to the customer at checkout. The statement accurately reflects this mechanism.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "distribution_intermediation",
+      "statement_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-21T22:01:58.182910+00:00",
+      "retrieved_at": "2026-12-21T22:01:58.182927+00:00"
+    },
+    "source-d522625017685505": {
+      "id": "source-d522625017685505",
+      "url": "https://help.shopify.com/en/manual/fulfillment/setup/shipping-profiles/combined-shipping-rates",
+      "quote": "Naming your shipping rates Shipping rates with the same name are added together and displayed to your customer at checkout, even those in different shipping profiles. If all of your rates have different names, then the cheapest options are added together and displayed to your customer at checkout with the name Shipping .",
+      "statement": "Naming your shipping rates Shipping rates with the same name are added together and displayed to your customer at checkout, even those in different shipping profiles. If all of your rates have different names, then the cheapest options are added together and displayed to your customer at checkout with the name Shipping .",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 2081,
+        "end": 2403
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "distribution_intermediation",
+        "implication": "If all shipping rates have different names, the cheapest options are summed and displayed to the customer at checkout under the name Shipping.",
+        "condition": "All shipping rates must have different names.",
+        "reason": "The quote states: \"If all of your rates have different names, then the cheapest options are added together and displayed to your customer at checkout with the name Shipping.\" This exactly matches the statement.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "distribution_intermediation",
+      "statement_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-21T22:01:58.182910+00:00",
+      "retrieved_at": "2026-12-21T22:01:58.182927+00:00"
+    },
+    "source-9a535279ac9dc50f": {
+      "id": "source-9a535279ac9dc50f",
+      "url": "https://woocommerce.com/document/subscriptions/renewal-process/",
+      "quote": "Subscriptions offers two methods for handling renewals: Automatic renewal \u2013 recurring payments process without customer intervention. Manual renewal \u2013 recurring payments require that your customers log into the store and make the payment for each payment interval.",
+      "statement": "Subscriptions offers two methods for handling renewals: Automatic renewal \u2013 recurring payments process without customer intervention. Manual renewal \u2013 recurring payments require that your customers log into the store and make the payment for each payment interval.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 697,
+        "end": 961
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "payment_access",
+        "implication": "Manual renewal requires customers to log into the store and make the payment for each payment interval.",
+        "condition": "Manual renewal method",
+        "reason": "The quote directly states the two methods for handling renewals, including the requirement for manual renewal.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "payment_access",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-21T22:00:42.294032+00:00",
+      "retrieved_at": "2026-12-21T22:00:42.294062+00:00"
+    },
+    "source-37fc50185646a517": {
+      "id": "source-37fc50185646a517",
+      "url": "https://woocommerce.com/document/subscriptions/store-manager-guide/",
+      "quote": "By default, manual renewals are only used for payment gateways that cannot process automatic payments. If you do not want new customers to be automatically charged for a subscription renewal payment, even when the payment gateway used to purchase the subscription can process automatic payments, you can deactivate automatic payments.",
+      "statement": "By default, manual renewals are only used for payment gateways that cannot process automatic payments. If you do not want new customers to be automatically charged for a subscription renewal payment, even when the payment gateway used to purchase the subscription can process automatic payments, you can deactivate automatic payments.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 11748,
+        "end": 12082
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "working_capital",
+        "implication": "Deactivating automatic payments prevents new customers from being automatically charged for subscription renewal payments.",
+        "condition": "Deactivation of automatic payments, even when the payment gateway can process automatic payments.",
+        "reason": "The quote states that if you do not want new customers to be automatically charged, you can deactivate automatic payments, even if the payment gateway can process automatic payments. The statement claims this is possible for new customers, which aligns with the quote's condition for deactivation.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "working_capital",
+      "statement_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-21T23:48:19.123931+00:00",
+      "retrieved_at": "2026-12-21T23:48:19.123955+00:00"
     }
   },
   "cycles": [
@@ -159,6 +343,132 @@
         }
       ],
       "plans": []
+    },
+    {
+      "id": "model-2026-12-21T22:00:54.656773+00:00",
+      "accepted": [
+        "source-7c05d68a8af07fd2"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-7c05d68a8af07fd2"
+      ],
+      "repeat_evidence_ids": [],
+      "research_question": "What fee does a per-unit pricing plan charge for each user in an organization?",
+      "research_mode": "directed",
+      "prior_context_ids": [],
+      "next_question": "What pricing method determines the merchant gross margin?",
+      "next_question_origin": "dimension_fallback",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 1,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "model-2026-12-21T22:01:58.182910+00:00",
+      "accepted": [
+        "source-76a4320ae0beff58",
+        "source-26e6746bf04371cc",
+        "source-d522625017685505"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-76a4320ae0beff58",
+        "source-26e6746bf04371cc",
+        "source-d522625017685505"
+      ],
+      "repeat_evidence_ids": [],
+      "research_question": "How are shipping rates with different names across shipping profiles combined into the amount the customer sees at checkout?",
+      "research_mode": "directed",
+      "prior_context_ids": [],
+      "next_question": "How does a broker collect distribution fees?",
+      "next_question_origin": "dimension_fallback",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "model-2026-12-21T22:00:42.294032+00:00",
+      "accepted": [
+        "source-9a535279ac9dc50f"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-9a535279ac9dc50f"
+      ],
+      "repeat_evidence_ids": [],
+      "research_question": "What customer action is required to collect recurring payments when using manual subscription renewal?",
+      "research_mode": "directed",
+      "prior_context_ids": [],
+      "next_question": "What payment eligibility conditions restrict merchant payments?",
+      "next_question_origin": "dimension_fallback",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 1,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "model-2026-12-21T23:48:19.123931+00:00",
+      "accepted": [
+        "source-37fc50185646a517"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-37fc50185646a517"
+      ],
+      "repeat_evidence_ids": [],
+      "research_question": "What conditions or limits change this commercial relationship: Subscriptions offers two methods for handling renewals: Automatic renewal \u2013 recurring payments process without customer intervention. Manual renewal \u2013 recurring payments require that your customers log into the store and make the payment for each payment interval?",
+      "research_mode": "explore",
+      "discovery_question": "What conditions or limits change this commercial relationship: Subscriptions offers two methods for handling renewals: Automatic renewal \u2013 recurring payments process without customer intervention. Manual renewal \u2013 recurring payments require that your customers log into the store and make the payment for each payment interval?",
+      "prior_context_ids": [
+        "source-9a535279ac9dc50f",
+        "source-26e6746bf04371cc",
+        "source-76a4320ae0beff58"
+      ],
+      "next_question": "What are the specific implications of deactivating automatic payments on the cash flow timing for subscription renewals?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 1,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [],
+      "discovery_receipt": {
+        "seed_url": "https://woocommerce.com/document/subscriptions/renewal-process/",
+        "selected_url": "https://woocommerce.com/document/subscriptions/store-manager-guide/",
+        "anchor": "through the checkout process or pay via an early renewal modal",
+        "eligible_link_count": 28,
+        "question_overlap": 4,
+        "specific_overlap": 4,
+        "method": "source-linked public discovery"
+      }
     }
   ]
 }
