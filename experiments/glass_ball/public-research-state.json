@@ -701,6 +701,80 @@
           }
         }
       ]
+    },
+    {
+      "id": "model-2026-12-21T23:56:43.193884+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "research_question": "What conditions or limits change this commercial relationship: But as the gap in ad rank between two advertisers\u2019 ads grows, the higher-ranking ad will be more likely to win but also may pay a higher cost-per-click for the benefit of the increased certainty of winning. This same pricing dynamic applies for each ad position down the search results page?",
+      "research_mode": "explore",
+      "discovery_question": "What conditions or limits change this commercial relationship: But as the gap in ad rank between two advertisers\u2019 ads grows, the higher-ranking ad will be more likely to win but also may pay a higher cost-per-click for the benefit of the increased certainty of winning. This same pricing dynamic applies for each ad position down the search results page?",
+      "prior_context_ids": [
+        "source-8dbd075ba8bfbacc",
+        "source-930577376f26370c",
+        "source-7c05d68a8af07fd2"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 2,
+          "returned_claims": 1,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-5003a95f4add4869",
+          "reason": "no money mechanism in quote or statement",
+          "quote": "Your ad's position on the page is determined by your Ad Rank \u2013 a combination of your bid, auction-time ad quality (including expected clickthrough rate, ad relevance, and landing page experience), the Ad Rank thresholds , the context of the person\u2019s search (location, device, time",
+          "statement": "Ad position is determined by Ad Rank, which combines bid, auction-time ad quality, Ad Rank thresholds, and context of the person\u2019s search (location, device, time)."
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://support.google.com/google-ads/answer/6297?hl=en",
+        "selected_url": "https://support.google.com/google-ads/answer/1722087",
+        "anchor": "ads above search results",
+        "eligible_link_count": 12,
+        "question_overlap": 2,
+        "specific_overlap": 2,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-21T23:56:54.640441+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "research_question": "Who bears payment fees, refunds and chargebacks when splitting payments?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-9a535279ac9dc50f",
+        "source-37fc50185646a517",
+        "source-26e6746bf04371cc"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 4,
+          "returned_claims": 1,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-5e89edca60ebe4c6",
+          "reason": "no money mechanism in quote or statement",
+          "quote": "# Create separate charges and transfers Create charges on your platform account and transfer funds to multiple connected accounts.",
+          "statement": "Charges are created on the platform account and funds are transferred to multiple connected accounts when creating separate charges and transfers."
+        }
+      ]
     }
   ]
 }
