@@ -1,0 +1,37 @@
+{
+  "positives": [
+    {
+      "id": "etsy-marketplace-fee-base",
+      "url": "https://www.etsy.com/legal/fees/",
+      "question": "What amounts are included in the base for Etsy\u2019s marketplace transaction fee?",
+      "quote_required": [
+        "6[.]5%",
+        "shipping",
+        "gift wrapping"
+      ],
+      "statement_required": [
+        "6[.]5%",
+        "shipping",
+        "gift wrapping",
+        "(listing|price)"
+      ]
+    },
+    {
+      "id": "github-accrued-storage-cost",
+      "url": "https://docs.github.com/en/billing/concepts/product-billing/github-actions",
+      "question": "Does deleting GitHub Actions artifacts reduce storage usage already accrued for billing?",
+      "quote_required": [
+        "Deleting artifacts",
+        "does not reduce",
+        "accrued storage usage"
+      ],
+      "statement_required": [
+        "delet",
+        "(does not|do not|doesn.t|without)",
+        "accrued",
+        "(storag|bill)"
+      ]
+    }
+  ],
+  "negatives": []
+}

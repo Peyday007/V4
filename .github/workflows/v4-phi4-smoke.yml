@@ -97,6 +97,7 @@ jobs:
         env:
           MODEL: ${{ matrix.model }}
           TARGET_CONTINUITY: ${{ contains(github.event.head_commit.message, '[continuity-repair]') }}
+          TARGET_COMMERCIAL: ${{ contains(github.event.head_commit.message, '[commercial-holdouts]') }}
           TARGET_REVIEW: ${{ contains(github.event.head_commit.message, '[review-repair]') }}
         run: |
           set -euo pipefail
@@ -113,6 +114,10 @@ jobs:
             sleep 1
           done
           curl -fsS --max-time 3 http://127.0.0.1:8788/health
+          if [[ "$TARGET_COMMERCIAL" == "true" ]]; then
+            python3 -u experiments/glass_ball/surge_qualification.py --directory "$root/evidence/commercial" --model "$MODEL" --local-chat-url http://127.0.0.1:8788/v1/chat/completions --cases experiments/glass_ball/surge-commercial.json --workers 2
+            exit 0
+          fi
           if [[ "$TARGET_REVIEW" == "true" ]]; then
             python3 - "$root/reviewer-controls.json" <<'PY'
           import json,sys
