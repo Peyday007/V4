@@ -105,6 +105,27 @@ def money_dimension(claim):
         raise ValueError('statement introduces an unquoted number')
     return dimensions[0]
 
+# Exact numeric evidence is not a model-authored scalar. Check explicitly
+# stated units before review; keep the original source wording for numeric
+# claims, so even swapping two same-unit values cannot enter as a verified fact.
+_NUM_WORD = re.compile(r'\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|half|double|triple)\b',re.I)
+def has_numeric_text(text):
+    return bool(re.search(r'\d',text) or _NUM_WORD.search(text))
+_TYPED_QUANTITY=re.compile(r'(?<![\w.])(?:(?P<currency>USD|EUR|GBP|[$€£])\s*)?(?P<quantity>\d[\d,]*(?:\.\d+)?)(?!\d|[.,]\d)\s*(?P<unit>%|percent\b|USD\b|EUR\b|GBP\b|dollars?\b|euros?\b|pounds?\b|business days?\b|calendar days?\b|days?\b|hours?\b|minutes?\b|seconds?\b|weeks?\b|months?\b|years?\b)?',re.I)
+def typed_quantities(text):
+    units={'$':'dollar_symbol','dollar':'dollar_word','€':'eur','euro':'eur','£':'pound_symbol','pound':'pound_word','%':'percent'}
+    def unit_name(u):
+        u=u.casefold().rstrip('s') if not u.casefold() in {'usd','eur','gbp','%'} else u.casefold()
+        return units.get(u,u)
+    out=set()
+    for m in _TYPED_QUANTITY.finditer(text):
+        raw=m.group('currency') or m.group('unit')
+        if not raw:continue
+        amount=Decimal(m.group('quantity').replace(',','')).normalize()
+        if negative_source_token(text,m.start('quantity')):amount=-amount
+        out.add((amount,unit_name(raw)))
+    return out
+
 def money_preflight(claim):
     """Reject only observable scope and evidence defects before semantic review.
     Taxonomy is a hint, not a test of whether equivalent English is true.
@@ -143,6 +164,10 @@ def money_preflight(claim):
                 for m in re.finditer(r'(?<![\w.])\d[\d,]*(?:\.\d+)?(?!\d)',text)}
     if not mentioned_numbers(statement)<=mentioned_numbers(quote):
         raise ValueError('statement introduces an unquoted number')
+    if has_numeric_text(statement) and not has_numeric_text(quote):
+        raise ValueError('numeric statement lacks numeric source evidence')
+    if not typed_quantities(statement)<=typed_quantities(quote):
+        raise ValueError('statement introduces or changes a numeric unit')
     return True
 
 def candidate_dimension(claim):
@@ -271,7 +296,17 @@ def run(state, cycle):
                 record['value_unit']=value_unit
             # Untagged/raw data is preserved but never represented as admitted money knowledge.
             record['intelligence_status']='money_knowledge' if dimension else ('market_observation' if c['id'].startswith('permit-') else 'source_observation')
-            if dimension:record['money_dimension']=dimension
+            if dimension:
+                record['money_dimension']=dimension
+                if has_numeric_text(c['quote']) or has_numeric_text(c['statement']) or c.get('value') is not None:
+                    # Only the literal source passage is authoritative. A
+                    # typed, independently checked commercial variable is
+                    # required before using these numbers in calculation.
+                    record['statement']=c['quote']
+                    record['value']=None
+                    record.pop('value_unit',None)
+                    record['numeric_authority']='exact_source_quote_only'
+                    record['numeric_input_ready']=False
 
             record['cycle'] = cycle['id']
             record['retrieved_at'] = cycle['retrieved_at']

@@ -137,8 +137,10 @@ class MoneyTest(unittest.TestCase):
         c['value']="5%"
         st=state()
         self.assertEqual(baseline.run(st,cycle(c))['money_knowledge_ids'],['source-new'])
-        self.assertEqual(st['claims']['source-new']['value'],'5')
-        self.assertEqual(st['claims']['source-new']['value_unit'],'percent')
+        self.assertIsNone(st['claims']['source-new']['value'])
+        self.assertNotIn('value_unit',st['claims']['source-new'])
+        self.assertEqual(st['claims']['source-new']['numeric_authority'],'exact_source_quote_only')
+        self.assertFalse(st['claims']['source-new']['numeric_input_ready'])
         for value in ("6%","5% + 2%","incorrect",{"value":5},-5):
             with self.subTest(value=value):
                 self.assertFalse(baseline.run(state(),cycle(dict(c,value=value)))['money_knowledge_ids'])
@@ -147,6 +149,43 @@ class MoneyTest(unittest.TestCase):
         with self.assertRaises(ValueError):baseline.bind_source_value("5%","There is a fee of 5 dollars.")
         with self.assertRaisesRegex(ValueError,"malformed source value"):baseline.bind_source_value("no scalar",q)
 
+    def test_numeric_unit_swap_and_ambiguous_binding_fail_closed(self):
+        for q,s in [
+            ("The platform charges a 5% fee on every transaction.","The platform charges a $5 fee on every transaction."),
+            ("The buyer pays a fee of 5 USD per shipment.","The buyer pays a fee of 5 EUR per shipment."),
+            ("The seller receives payment within 4 business days.","The seller receives payment within 4 hours."),
+            ("The platform charges $5 per transaction.","The platform charges 5 USD per transaction."),
+        ]:
+            with self.subTest(statement=s):
+                c=claim(q,s)
+                with self.assertRaisesRegex(ValueError,'numeric unit'):baseline.money_preflight(c)
+        q="The platform charges a $5 fee and pays the seller $20 per transaction."
+        wrong="The platform charges a $20 fee and pays the seller $5 per transaction."
+        c=claim(q,wrong);c['semantic_review'].update(dimension='transaction_cost',implication=wrong,condition='Verify transaction eligibility.',reason='A deliberately incorrect reviewer verdict.')
+        st=state()
+        # A wrong same-unit association is never published as a fact or scalar.
+        r=baseline.run(st,cycle(c))
+        self.assertEqual(r['money_knowledge_ids'],['source-new'])
+        stored=st['claims']['source-new']
+        self.assertEqual(stored['statement'],q)
+        self.assertNotEqual(stored['statement'],wrong)
+        self.assertIsNone(stored['value'])
+        self.assertFalse(stored['numeric_input_ready'])
+        self.assertEqual(stored['numeric_authority'],'exact_source_quote_only')
+        self.assertEqual(stored['semantic_review']['implication_status'],'analysis_not_source_evidence')
+    def test_runtime_reviews_source_owned_numeric_statement(self):
+        q="The platform charges a $5 fee and pays the seller $20 per transaction."
+        bad="The platform charges a $20 fee and pays the seller $5 per transaction."
+        review=dict(REVIEW,dimension='transaction_cost',implication=q,condition='Verify transaction eligibility.',reason='The source specifies the fee and payout.',next_question='Which transaction fees determine seller payment?')
+        with tempfile.TemporaryDirectory() as d:
+            args=SimpleNamespace(url='https://example.com/fees',state=str(Path(d)/'state.json'),question='Which transaction fees determine merchant payment?',legacy_index=None)
+            with patch.object(runtime,'retrieve',return_value=q),patch.object(runtime,'ask',side_effect=[{'claims':[{'evidence_id':'e1','statement':bad,'value':None}]},review]) as model:
+                try:runtime.gb2(args)
+                except ValueError as e:self.assertIn('retained but no usable',str(e))
+            self.assertEqual(model.call_args_list[1].args[2]['statement'],q)
+            saved=next(iter(json.loads(Path(args.state).read_text())['claims'].values()))
+            self.assertEqual(saved['statement'],q)
+            self.assertFalse(saved['numeric_input_ready'])
     def test_actual_fresh_money_gate_relationships(self):
         pairs=[
           ("You're often charged less than your maximum cost-per-click (max. CPC) bid, which is the most you'll typically be charged for a click.",

@@ -10,7 +10,7 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 from urllib.parse import urlsplit, urljoin, urldefrag
 
-from baseline import excluded_affiliate, money_dimension,candidate_dimension, money_followup, validate_money_claim, run as validate_cycle
+from baseline import excluded_affiliate, money_dimension,candidate_dimension, money_followup, validate_money_claim, has_numeric_text, run as validate_cycle
 BASELINE=Path(__file__).with_name('baseline.py')
 
 class Text(HTMLParser):
@@ -379,6 +379,10 @@ def gb2(args):
         try:
             candidate_dimension(claim)
             if cid in state['claims']:raise ValueError('already retained evidence')
+            if has_numeric_text(quote) or has_numeric_text(claim['statement']):
+                # Review the literal numeric passage, not a model-invented
+                # association between otherwise valid amounts and events.
+                claim['statement']=quote
             claims.append(claim)
         except ValueError as exc:rejections.append({'id':cid,'reason':str(exc),'quote':quote[:500],'statement':str(c.get('statement',''))[:240]})
     # One bad candidate never blocks other independent candidates.
