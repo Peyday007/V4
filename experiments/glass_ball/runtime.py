@@ -156,12 +156,14 @@ def evidence_passages(text, question=None, limit=10):
     target=words(question or '')-stop
     term=re.compile(r'\b(?:fee\w*|cost\w*|pric\w*|charg\w*|payment\w*|payout\w*|settle\w*|revenue|commission\w*|margin\w*|profit\w*|refund\w*|fund\w*|inventory|cash|rate\w*)\b|[$€£%]',re.I)
     spans={}
+    code_blocks=[m.span() for m in re.finditer(r"```.*?(?:```|\Z)",text,re.S)]
     def add(lo,hi,priority=0):
         q=text[lo:hi].strip()
         if not 5<=len(q.split())<=60 or not term.search(q):return
         lo=text.find(q,lo,hi)
         if lo<0:return
         hi=lo+len(q)
+        if any(lo<end and begin<hi for begin,end in code_blocks):return
         overlap=len(target&words(q))
         score=(priority,overlap,min(6,len(term.findall(q))))
         spans[(lo,hi)]=(score,q)
@@ -172,6 +174,7 @@ def evidence_passages(text, question=None, limit=10):
             pos=text.find(part)
             if pos>=0:add(pos,pos+len(part),1)
     cuts=[0]+[m.start() for m in re.finditer(r'(?<=[.!?])\s+|\s+(?=#{1,6}\s|[-*]\s)',text)]+[len(text)]
+    cuts=sorted(set(cuts)|{boundary for block in code_blocks for boundary in block})
     for i,(lo,hi) in enumerate(zip(cuts,cuts[1:])):
         tokens=list(re.finditer(r'\S+',text[lo:hi]))
         if len(tokens)<=60:
