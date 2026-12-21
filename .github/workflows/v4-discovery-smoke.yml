@@ -1,4 +1,4 @@
-name: V4 isolated recurring public discovery
+name: V4 isolated recurring public commercial research
 on:
   push:
     branches: [codex/isolated-glass-ball-baseline]
@@ -8,6 +8,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: v4-isolated-public-research
   cancel-in-progress: false
@@ -16,88 +17,133 @@ jobs:
     if: github.ref == 'refs/heads/codex/isolated-glass-ball-baseline'
     permissions:
       contents: write
+      actions: read
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 22
     steps:
       - uses: actions/checkout@v4
-      - id: next
-        name: Select next unresearched commercial source from verified public seed set
-        shell: bash
+      - id: bootstrap
+        name: Check for retained commercial knowledge
         run: |
           python3 - <<'PY'
           import json,os
           from pathlib import Path
           p=Path('experiments/glass_ball/public-research-state.json')
-          state=json.loads(p.read_text()) if p.exists() else {'claims':{}}
-          seen={c['url'] for c in state['claims'].values()}
-          seeds=['https://docs.stripe.com/payments/ach-direct-debit.md','https://pe.usps.com/text/dmm300/143.htm']
-          next_url=next((u for u in seeds if u not in seen),'')
-          with open(os.environ['GITHUB_OUTPUT'],'a') as f: f.write('url='+next_url+'\n')
-          print('Selected commercial source:',next_url or 'all proven seeds already retained')
+          state=json.loads(p.read_text())
+          needed=not any(c.get('intelligence_status')=='money_knowledge' for c in state['claims'].values())
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f: f.write('needed='+str(needed).lower()+'\n')
           PY
-      - name: Verify live source and append to durable isolated public ledger
-        shell: bash
+      - name: Reuse prior actual public source evidence, once
+        if: steps.bootstrap.outputs.needed == 'true'
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: v4-surge-Gemma-4-E4B-it-Q4_K_M
+          run-id: 50909153186
+          github-token: ${{ github.token }}
+          path: .gb2-bootstrap
+      - name: Fetch the same checksum-pinned Gemma CPU runtime used in acceptance
         run: |
           set -euo pipefail
-          cd experiments/glass_ball
-          state=public-research-state.json
-          if test -f "$state"; then cp "$state" "$RUNNER_TEMP/prior.json"; else echo '{"claims":{},"cycles":[]}' > "$RUNNER_TEMP/prior.json"; fi
-          python3 discover.py --state "$state" > "$RUNNER_TEMP/discovery.json"
-          python3 - "$state" "$RUNNER_TEMP/prior.json" "$RUNNER_TEMP/discovery.json" <<'PY'
-          import json,sys
-          after,before,discovery=[json.load(open(p)) for p in sys.argv[1:]]
-          assert all(after['claims'].get(k)==v for k,v in before['claims'].items()), 'prior claims lost'
-          assert len(after['cycles'])==len(before['cycles'])+1, 'cycle not recorded'
-          receipt=discovery['receipt']
-          assert not receipt['rejected'],receipt
-          assert len(receipt['accepted'])+discovery['already_retained']==len(discovery['samples']), 'unaccounted sample'
-          print(json.dumps({'prior_claims':len(before['claims']),'new_claims':len(receipt['accepted']),'total_claims':len(after['claims']),'cycles':len(after['cycles']),'source':discovery['discovered_source'],'limitations':discovery['limitations']}))
-          PY
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- "$state"
-          git commit -m 'Record isolated public research cycle'
-          git pull --rebase origin codex/isolated-glass-ball-baseline
-          git push origin HEAD:refs/heads/codex/isolated-glass-ball-baseline
-      - id: model
-        name: Fetch pinned public CPU runtime and exact model revision
-        if: steps.next.outputs.url != ''
-        shell: bash
+          root="$RUNNER_TEMP/v4-operating"; mkdir -p "$root/runtime"; cd "$root"
+          curl --fail --location --retry 2 --retry-delay 15 --max-time 120 -sS 'https://github.com/ggml-org/llama.cpp/releases/download/b13548/llama-b13548-bin-ubuntu-x64.tar.gz' -o runtime.tar.gz
+          echo 'ea0c732567beda2c65be51c31c452db904b911b94f651e3f4c03e265969bb727  runtime.tar.gz' | sha256sum -c
+          tar -xzf runtime.tar.gz -C runtime
+          curl --fail --location --retry 2 --retry-delay 15 --max-time 420 -sS 'https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF/resolve/bfc15c382204943c3a8fff0c750b94ae2364d7a3/gemma-4-E4B-it-Q4_K_M.gguf' -o candidate.gguf
+          echo '85a896a047553e842f25297ee5b031d64ff30147d9c4af17b1e4b394cd1fab87  candidate.gguf' | sha256sum -c
+      - name: Run one real commercial research cycle from durable public memory
+        id: research
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/v4-phi4"
-          cd "$RUNNER_TEMP/v4-phi4"
-          curl --fail --location --max-time 90 -sS 'https://github.com/ggml-org/llama.cpp/releases/download/b4792/llama-b4792-bin-ubuntu-x64.zip' -o runtime.zip
-          echo 'cc3d65a182b2ee4ae8c48d5558369cfb6d706319620f0fe7039daedd9a404d5b  runtime.zip' | sha256sum -c
-          unzip -q runtime.zip -d runtime
-          curl --fail --location --max-time 240 -sS 'https://huggingface.co/bartowski/microsoft_Phi-4-mini-instruct-GGUF/resolve/7ff82c2aaa4dde30121698a973765f39be5288c0/microsoft_Phi-4-mini-instruct-Q4_K_M.gguf' -o phi4-mini.gguf
-          echo '01999f17c39cc3074afae5e9c539bc82d45f2dd7faa3917c66cbef76fce8c0c2  phi4-mini.gguf' | sha256sum -c
-      - name: Research one new commercial source using actual model
-        if: steps.next.outputs.url != '' && steps.model.outcome == 'success'
-        env:
-          SOURCE: ${{ steps.next.outputs.url }}
-        shell: bash
+          root="$RUNNER_TEMP/v4-operating"
+          server="$(find "$root/runtime" -type f -name llama-server -print -quit)"
+          test -x "$server"
+          export LD_LIBRARY_PATH="$(dirname "$server"):${LD_LIBRARY_PATH:-}"
+          "$server" --model "$root/candidate.gguf" --host 127.0.0.1 --port 8788 --alias Gemma-4-E4B-it-Q4_K_M --parallel 1 --ctx-size 8192 --batch-size 256 --ubatch-size 128 --threads 4 --n-gpu-layers 0 --reasoning off > "$root/model-server.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 90); do
+            kill -0 "$pid" || { tail -50 "$root/model-server.log"; exit 1; }
+            if curl -fsS --max-time 2 http://127.0.0.1:8788/health >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          curl -fsS --max-time 3 http://127.0.0.1:8788/health
+          python3 - <<'PY'
+          import json,subprocess,sys
+          from pathlib import Path
+          from datetime import datetime,timezone
+          path=Path('experiments/glass_ball/public-research-state.json')
+          before=json.loads(path.read_text())
+          state=json.loads(path.read_text())
+          def read(): return json.loads(path.read_text())
+          def money(s): return {k for k,v in s['claims'].items() if v.get('intelligence_status')=='money_knowledge'}
+          # Only public-source qualification ledgers from the exact passing run;
+          # never import private memory, goals, secrets, or user-specific context.
+          if not money(state):
+              for f in sorted(Path('.gb2-bootstrap/review-fields').glob('*.json')):
+                  if f.name=='result.json': continue
+                  data=json.loads(f.read_text())
+                  claims=data.get('claims',{})
+                  if not claims or any(c.get('intelligence_status')!='money_knowledge' or c.get('statement_authority')!='exact_source_quote_only' for c in claims.values()): continue
+                  if any(k in state['claims'] and state['claims'][k]!=v for k,v in claims.items()): continue
+                  state['claims'].update(claims)
+                  existing={c['id'] for c in state['cycles']}
+                  state['cycles'].extend(c for c in data['cycles'] if c['id'] not in existing)
+              path.write_text(json.dumps(state,indent=2)+'\n')
+          initial=money(read())
+          common=[sys.executable,'experiments/glass_ball/runtime.py','gb2','--state',str(path),'--local-chat-url','http://127.0.0.1:8788/v1/chat/completions','--model','Gemma-4-E4B-it-Q4_K_M','--inference-timeout','300']
+          def run(args):
+              start=len(read()['cycles'])
+              try:
+                  result=subprocess.run(common+args,capture_output=True,text=True,timeout=480)
+              except subprocess.TimeoutExpired:
+                  result=subprocess.CompletedProcess(common+args,124,'','bounded research process timed out')
+              print(result.stdout)
+              if result.returncode:
+                  print(result.stderr[-3500:],file=sys.stderr)
+                  # Preserve failures that occurred before runtime wrote a receipt.
+                  s=read()
+                  if len(s['cycles'])==start:
+                      receipt={'id':'operating-'+datetime.now(timezone.utc).isoformat(),'research_kind':'money','research_mode':'operating','accepted':[],'rejected':[],'money_knowledge_ids':[],
+                               'failure':result.stderr[-1000:],'attempted_url':args[args.index('--url')+1] if '--url' in args else None}
+                      s['cycles'].append(receipt);path.write_text(json.dumps(s,indent=2)+'\n')
+              return bool(money(read())-initial)
+          succeeded=False
+          if initial:
+              succeeded=run(['--explore','--deepen'])
+          # Bounded, diverse starting points only when no usable novel follow-up.
+          # The next run resumes the retained knowledge rather than repeating fixtures.
+          if not succeeded:
+              s=read()
+              seen={c.get('url') for c in s['claims'].values()}|{c.get('attempted_url') for c in s['cycles']}
+              seeds=[
+                  ('https://help.shopify.com/en/manual/fulfillment/setup/shipping-profiles/combined-shipping-rates','What shipping charges arise when items come from different fulfillment locations?'),
+                  ('https://woocommerce.com/document/subscriptions/renewal-process/','What determines whether a recurring charge is collected automatically?'),
+                  ('https://www.fedex.com/en-us/shipping/packaging/what-is-dimensional-weight.html','What determines the billable weight and shipping charge?'),
+                  ('https://support.google.com/google-ads/answer/6297?hl=en','What determines the actual charge per advertising click?'),
+                  ('https://docs.stripe.com/connect/separate-charges-and-transfers.md','Who bears payment fees, refunds and chargebacks when splitting payments?'),
+              ]
+              for url,question in seeds:
+                  if url not in seen:
+                      succeeded=run(['--url',url,'--question',question])
+                      break
+          after=read()
+          assert all(after['claims'].get(k)==v for k,v in before['claims'].items()),'prior evidence lost'
+          assert after['cycles'][:len(before['cycles'])]==before['cycles'],'prior cycle history changed'
+          new=money(after)-initial
+          print(json.dumps({'operation':'public-only commercial research','prior_money_claims':len(initial),'new_money_claims':len(new),'new_claim_ids':sorted(new),'cycles':len(after['cycles']),'independent_provider_verification':False,'brain_delivery_verified':False}))
+          if not succeeded or not new: sys.exit(1)
+          PY
+      - name: Persist actual public research and failure receipts
+        if: always()
         run: |
           set -euo pipefail
-          root="$RUNNER_TEMP/v4-phi4"
-          CLI="$(find "$root/runtime" -type f -name llama-cli -print -quit)"
-          export LD_LIBRARY_PATH="$(dirname "$CLI"):${LD_LIBRARY_PATH:-}"
-          cd experiments/glass_ball
-          state=public-research-state.json
-          cp "$state" "$RUNNER_TEMP/prior-commercial.json"
-          status=0
-          python3 runtime.py gb2 --state "$state" --llama "$CLI" --model "$root/phi4-mini.gguf" --url "$SOURCE" > "$root/model-receipt.json" || status=$?
-          if [ -s "$root/model-receipt.json" ]; then cat "$root/model-receipt.json"; fi
-          python3 - "$state" "$RUNNER_TEMP/prior-commercial.json" <<'PY'
-          import json,sys
-          after,before=[json.load(open(p)) for p in sys.argv[1:]]
-          assert all(after['claims'].get(k)==v for k,v in before['claims'].items()), 'prior claims lost'
-          print('Commercial source new claims:',len(after['claims'])-len(before['claims']))
-          PY
+          state=experiments/glass_ball/public-research-state.json
           if ! git diff --quiet -- "$state"; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
             git add -- "$state"
-            git commit -m 'Record isolated public commercial model research cycle'
+            git commit -m 'Persist V4 public commercial research cycle'
             git pull --rebase origin codex/isolated-glass-ball-baseline
             git push origin HEAD:refs/heads/codex/isolated-glass-ball-baseline
           fi
-          exit "$status"
