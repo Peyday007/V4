@@ -97,6 +97,7 @@ jobs:
         env:
           MODEL: ${{ matrix.model }}
           TARGET_CONTINUITY: ${{ contains(github.event.head_commit.message, '[continuity-repair]') }}
+          TARGET_REVIEW: ${{ contains(github.event.head_commit.message, '[review-repair]') }}
         run: |
           set -euo pipefail
           root="$RUNNER_TEMP/v4-phi4"
@@ -112,6 +113,21 @@ jobs:
             sleep 1
           done
           curl -fsS --max-time 3 http://127.0.0.1:8788/health
+          if [[ "$TARGET_REVIEW" == "true" ]]; then
+            python3 - "$root/reviewer-controls.json" <<'PY'
+          import json,sys
+          from pathlib import Path
+          fixtures=Path('experiments/glass_ball')
+          dev=json.loads((fixtures/'surge-dev.json').read_text())
+          fresh=json.loads((fixtures/'surge-holdouts.json').read_text())
+          Path(sys.argv[1]).write_text(json.dumps({
+              'positives': [case for case in dev['positives'] if case['id']=='dev-settlement'],
+              'negatives': dev['negatives']+fresh['negatives'],
+          }))
+          PY
+            python3 -u experiments/glass_ball/surge_qualification.py --directory "$root/evidence/reviewer" --model "$MODEL" --local-chat-url http://127.0.0.1:8788/v1/chat/completions --cases "$root/reviewer-controls.json" --workers 2
+            exit 0
+          fi
           if [[ "${TARGET_CONTINUITY}" == "true" ]]; then
             cp "$root/prior/fresh/stripe-connected-payment-risk.json" "$root/evidence/before.json"
             cp "$root/evidence/before.json" "$root/evidence/continuation.json"
