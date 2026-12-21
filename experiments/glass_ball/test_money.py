@@ -430,6 +430,29 @@ class MoneyTest(unittest.TestCase):
         pages[index]='[Merchant tokens](/apple-pay/merchant-tokens.md)'
         with patch.object(runtime,'urlopen',side_effect=fetch):
             with self.assertRaisesRegex(ValueError,'no specifically relevant'):runtime.discover_source(seed,'Which transaction fees and thresholds change the net merchant payment?',[seed])
+    def test_publisher_name_cannot_establish_discovery_relevance(self):
+        from io import BytesIO
+        seed='https://docs.stripe.com/connect/separate-charges-and-transfers.md'
+        question='What are the specific fee structures for Stripe fees, refunds, and chargebacks when splitting payments?'
+        index='https://docs.stripe.com/llms.txt'
+        pages={seed:'[Stripe Elements](/payments/elements.md)',index:'[Dispute fees and refunds](/connect/disputes.md): Chargebacks and refunds affect fees.'}
+        class Response(BytesIO):
+            def __init__(self,url,body):
+                super().__init__(body.encode());self.url=url
+            def geturl(self):return self.url
+        with patch.object(runtime,'urlopen',side_effect=lambda req,**kw:Response(req.full_url,pages[req.full_url])):
+            result=runtime.discover_source(seed,question,[seed])
+        self.assertEqual(result['selected_url'],'https://docs.stripe.com/connect/disputes.md')
+        self.assertEqual(result['method'],'publisher documentation index discovery')
+
+    def test_obligation_question_prefers_explicit_actor_action(self):
+        question='What customer action is required to collect recurring payments when using manual subscription renewal?'
+        direct='Manual renewal – recurring payments require that your customers log into the store and make the payment for each payment interval.'
+        related='When a subscription accepts manual renewal payments, the customer can choose a different payment method for each renewal payment.'
+        pending='When a renewal is due, WooCommerce Subscriptions creates a renewal order. For a manual renewal that requires payment, the order awaits payment from the customer.'
+        source='No action is required by the customer to renew the subscription. '+related+' '+pending+' '+direct
+        self.assertIn(direct,runtime.evidence_passages(source,question)[0]['quote'])
+
     def test_source_batch_is_bounded_and_preserves_rejection_and_prior_claims(self):
         bad="If you use Standard Connect with destination charges, you can’t override pricing or implement different pricing schemes for individual connected accounts."
         good="SaaS Platforms typically use application fees to charge payment processing costs or markups to their connected accounts."
