@@ -108,6 +108,7 @@ jobs:
           TARGET_CONTINUITY: ${{ contains(github.event.head_commit.message, '[continuity-repair]') }}
           TARGET_COMMERCIAL_RESUME: ${{ contains(github.event.head_commit.message, '[commercial-resume]') }}
           TARGET_COMMERCIAL: ${{ contains(github.event.head_commit.message, '[commercial-holdouts]') }}
+          TARGET_REVIEW_FIELDS: ${{ contains(github.event.head_commit.message, '[review-fields]') }}
           TARGET_REVIEW: ${{ contains(github.event.head_commit.message, '[review-repair]') }}
         run: |
           set -euo pipefail
@@ -176,6 +177,22 @@ jobs:
           print('PASS: source-independent autonomous commercial follow-up; prior source access failures preserved separately.')
           PY
             exit "$rc"
+          fi
+          if [[ "$TARGET_REVIEW_FIELDS" == "true" ]]; then
+            python3 - "$root/review-fields.json" <<'PY'
+          import json,sys
+          from pathlib import Path
+          fixtures=Path('experiments/glass_ball')
+          cases=[]
+          for name in ('dev','unseen','logistics'):
+              cases.extend(json.loads((fixtures/f'surge-{name}.json').read_text())['positives'])
+          ids={'dev-pricing','woocommerce-manual-recurring-renewal','shopify-unnamed-match-shipping-rates'}
+          selected=[case for case in cases if case['id'] in ids]
+          assert {case['id'] for case in selected}==ids
+          Path(sys.argv[1]).write_text(json.dumps({'positives':selected,'negatives':[]}))
+          PY
+            python3 -u experiments/glass_ball/surge_qualification.py --directory "$root/evidence/review-fields" --model "$MODEL" --local-chat-url http://127.0.0.1:8788/v1/chat/completions --cases "$root/review-fields.json" --workers 2
+            exit 0
           fi
           if [[ "$TARGET_REVIEW" == "true" ]]; then
             python3 - "$root/reviewer-controls.json" <<'PY'

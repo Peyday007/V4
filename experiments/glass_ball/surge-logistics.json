@@ -1,0 +1,22 @@
+{
+  "positives": [
+    {
+      "id": "shopify-unnamed-match-shipping-rates",
+      "url": "https://help.shopify.com/en/manual/fulfillment/setup/shipping-profiles/combined-shipping-rates",
+      "question": "How are shipping rates with different names across shipping profiles combined into the amount the customer sees at checkout?",
+      "quote_required": [
+        "different names",
+        "cheapest options",
+        "added together",
+        "checkout"
+      ],
+      "statement_required": [
+        "(different names|no matching|names differ)",
+        "(cheapest|lowest)",
+        "(add|sum|combin)",
+        "checkout"
+      ]
+    }
+  ],
+  "negatives": []
+}
