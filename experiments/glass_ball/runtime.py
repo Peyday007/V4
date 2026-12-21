@@ -64,6 +64,7 @@ def discover_source(seed, question, known):
         if origin.hostname=='docs.github.com' and parts and re.fullmatch(r'[a-z]{2}(?:-[a-z]{2})?',parts[0]):parts=parts[1:]
         return parts[0] if parts else ''
     seed_section=section(origin.path)
+    product_billing=re.fullmatch(r'/en/billing/concepts/product-billing/github-([a-z-]+)',origin.path) if origin.hostname=='docs.github.com' else None
     def rank(raw,base,index=False):
         # In an official documentation index, descriptions explain the link.
         links=[]
@@ -76,6 +77,11 @@ def discover_source(seed, question, known):
         for label,href in links:
             url=urldefrag(urljoin(base,href))[0];u=urlsplit(url)
             if u.scheme!='https' or u.hostname!=origin.hostname or document(url) in seen or excluded_affiliate(url,label) or '/api/' in u.path:continue
+            if product_billing and not (
+                u.path.startswith('/en/'+product_billing[1]+'/')
+                or u.path.startswith('/en/billing/') and product_billing[1] in words(u.path)
+            ):
+                continue
             matched=target & words(label+' '+u.path)
             # Generic overlaps alone are not evidence of source relevance.
             concrete=matched & specific

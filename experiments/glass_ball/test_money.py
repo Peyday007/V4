@@ -322,7 +322,7 @@ class MoneyTest(unittest.TestCase):
             self.assertEqual(runtime.retrieve('https://example.com/billing.md'),good)
     def test_github_catalog_prefers_real_section_not_language_prefix(self):
         from io import BytesIO
-        seed='https://docs.github.com/en/billing/concepts/product-billing/github-actions'
+        seed='https://docs.github.com/en/billing/concepts/product-billing'
         catalog='https://docs.github.com/api/pagelist/en/free-pro-team@latest'
         target='/en/billing/how-tos/set-up-budgets'
         wrong='/en/copilot/how-tos/administer-copilot/manage-mcp-usage/restrict-based-on-registry'
