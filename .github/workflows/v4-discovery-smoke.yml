@@ -123,9 +123,10 @@ jobs:
                   ('https://support.google.com/google-ads/answer/6297?hl=en','What determines the actual charge per advertising click?'),
                   ('https://docs.stripe.com/connect/separate-charges-and-transfers.md','Who bears payment fees, refunds and chargebacks when splitting payments?'),
               ]
-              for url,question in seeds:
-                  if url not in seen:
-                      succeeded=run(['--url',url,'--question',question])
+              unvisited=[(url,question) for url,question in seeds if url not in seen]
+              for url,question in unvisited[:2]:
+                  succeeded=run(['--url',url,'--question',question])
+                  if succeeded:
                       break
           after=read()
           assert all(after['claims'].get(k)==v for k,v in before['claims'].items()),'prior evidence lost'
