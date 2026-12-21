@@ -415,6 +415,30 @@ class MoneyTest(unittest.TestCase):
             self.assertEqual(len(receipt['money_knowledge_ids']),1)
             after=json.loads(path.read_text())
             self.assertTrue(all(after['claims'][k]==v for k,v in st['claims'].items()))
+    def test_explore_anchors_generic_fallback_and_preserves_access_failure(self):
+        from urllib.error import HTTPError
+        st=state();st['claims']={'old':{'id':'old','url':'https://example.com/billing','statement':'Storage charges accrue every hour based on actual usage.','intelligence_status':'money_knowledge'}}
+        st['cycles']=[{'id':'prior','next_question':'What working capital does the merchant require?','next_question_origin':'dimension_fallback','money_knowledge_ids':['old']}]
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/'state.json';path.write_text(json.dumps(st))
+            def args():return SimpleNamespace(url=None,state=str(path),question=None,explore=True,legacy_index=None)
+            def discover(seed,question,known):
+                self.assertIn('Storage charges accrue every hour',question)
+                self.assertNotIn('working capital',question)
+                selected='https://example.com/blocked' if 'https://example.com/blocked' not in known else 'https://example.com/alternate'
+                return {'seed_url':seed,'selected_url':selected,'specific_overlap':1}
+            with patch.object(runtime,'discover_source',side_effect=discover),patch.object(runtime,'retrieve',side_effect=HTTPError('https://example.com/blocked',403,'Forbidden',None,None)),patch.object(runtime,'ask') as model:
+                with self.assertRaises(HTTPError):runtime.gb2(args())
+                model.assert_not_called()
+            after=json.loads(path.read_text());self.assertEqual(after['claims'],st['claims'])
+            self.assertEqual(after['cycles'][-1]['extraction_attempts'][0]['outcome'],'source_access_failed')
+            self.assertEqual(after['cycles'][-1]['discovery_receipt']['selected_url'],'https://example.com/blocked')
+            with patch.object(runtime,'discover_source',side_effect=discover),patch.object(runtime,'retrieve',return_value='An unrelated statement about unmeasured package colors.'),patch.object(runtime,'ask') as model:
+                with self.assertRaises(ValueError):runtime.gb2(args())
+                model.assert_not_called()
+            after=json.loads(path.read_text())
+            self.assertEqual(after['cycles'][-1]['discovery_receipt']['selected_url'],'https://example.com/alternate')
+            self.assertEqual(after['claims'],st['claims'])
     def test_scope_preflight_skips_reviewer(self):
         with tempfile.TemporaryDirectory() as d:
             path=str(Path(d)/'state.json')

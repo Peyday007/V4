@@ -14,24 +14,19 @@
       ]
     },
     {
-      "id": "freight-detention-payment-window",
-      "url": "https://uberfreight.zendesk.com/hc/en-us/articles/360042493834-Payment-and-accessorials-FAQ",
-      "question": "For an on-time Uber Freight carrier, when does paid detention start and end, and what is its maximum compensated duration?",
+      "id": "shipping-class-base-cost",
+      "url": "https://woocommerce.com/document/product-shipping-classes/",
+      "question": "How do WooCommerce flat-rate base costs and shipping class costs combine for a classified product?",
       "quote_required": [
-        "detention payment",
-        "2 hours after",
-        "7 hours after",
-        "5 hours of paid detention",
-        "carrier must be on time"
+        "class cost adds to",
+        "base Cost"
       ],
       "statement_required": [
-        "detention",
-        "(?:2\\s*hours?\\s*after|two hours?\\s*after)",
-        "(?:7\\s*hours?\\s*after|seven hours?\\s*after)",
-        "(?:5\\s*hours?|five hours?)",
-        "(?:on[- ]time|arrives? on time|on schedule)"
+        "class cost",
+        "(?:adds? to|added to|sum|plus|combined with)",
+        "base (?:cost|rate)"
       ],
-      "notes": "The carrier must be on time; the window is eligibility rather than guaranteed reimbursement or any universal rate."
+      "notes": "Commercial shipping price configuration, not a universal mandatory fee."
     },
     {
       "id": "fedex-shipment-charge-basis",
@@ -53,7 +48,6 @@
     }
   ],
   "negatives": [],
-  "continuity_seed": "freight-detention-payment-window",
   "prior_source_access_failures": [
     {
       "id": "etsy-marketplace-fee-base",
@@ -62,6 +56,14 @@
       "stage": "retrieve",
       "error": "HTTP 403 Forbidden",
       "disposition": "Source unavailable in prior runner; retained as source-level failure; replacement workloads are independently verified source paths, not model pass."
+    },
+    {
+      "id": "freight-detention-payment-window",
+      "url": "https://uberfreight.zendesk.com/hc/en-us/articles/360042493834-Payment-and-accessorials-FAQ",
+      "workflow_run": 50755647901,
+      "stage": "retrieve",
+      "error": "HTTP 403 Forbidden",
+      "disposition": "Hosted access blocked; retained as source failure, not model result."
     }
   ]
 }
