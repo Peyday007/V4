@@ -309,6 +309,31 @@ class MoneyTest(unittest.TestCase):
                 ledger=json.loads(Path(args.state).read_text())
                 self.assertEqual(next(iter(ledger['claims'].values()))['money_dimension'],'pricing_margin')
 
+    def test_retrieval_uses_content_not_documentation_navigation(self):
+        from io import BytesIO
+        bad="Supported surfaces for policies Copilot allowlist reference Metrics data Copilot billing Models and pricing Billing cycle Seat assignment License changes Azure billing Request-based billing (legacy) What changed with billing (legacy) Copilot requests (legacy) Billing overview (legacy) Monitor premium requests (legacy) Model multipliers for annual plans"
+        good="Storage charges accrue every hour based on actual usage."
+        raw='<html><nav>'+bad+'</nav><main><div role="navigation">'+bad+'</div><article><p>'+good+'</p></article><aside>'+bad+'</aside></main><footer>'+bad+'</footer></html>'
+        with patch.object(runtime,'urlopen',return_value=BytesIO(raw.encode())):
+            text=runtime.retrieve('https://example.com/billing')
+        self.assertEqual(text,good)
+        self.assertNotIn('Copilot',text)
+        with patch.object(runtime,'urlopen',return_value=BytesIO(good.encode())):
+            self.assertEqual(runtime.retrieve('https://example.com/billing.md'),good)
+    def test_github_catalog_prefers_real_section_not_language_prefix(self):
+        from io import BytesIO
+        seed='https://docs.github.com/en/billing/concepts/product-billing/github-actions'
+        catalog='https://docs.github.com/api/pagelist/en/free-pro-team@latest'
+        target='/en/billing/how-tos/set-up-budgets'
+        wrong='/en/copilot/how-tos/administer-copilot/manage-mcp-usage/restrict-based-on-registry'
+        class Response(BytesIO):
+            def __init__(self,url,body):
+                super().__init__(body.encode());self.url=url
+            def geturl(self):return self.url
+        pages={seed:'[Usage-based budgets]('+target+')','https://docs.github.com/llms.txt':'',catalog:wrong+'\\n'+target}
+        with patch.object(runtime,'urlopen',side_effect=lambda req,**kw:Response(req.full_url,pages[req.full_url])):
+            d=runtime.discover_source(seed,'What limits change storage charges based on usage and budgets?',[seed])
+        self.assertEqual(d['selected_url'],'https://docs.github.com'+target)
     def test_discovery_excludes_generic_overlap_and_uses_publisher_index(self):
         from io import BytesIO
         seed='https://example.com/connect/transfers.md?variant=x'

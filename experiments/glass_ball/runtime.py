@@ -14,13 +14,27 @@ from baseline import excluded_affiliate, money_dimension,candidate_dimension, mo
 BASELINE=Path(__file__).with_name('baseline.py')
 
 class Text(HTMLParser):
-    def __init__(self): super().__init__(); self.parts=[]; self.skip=0
+    # Capture article/main content, not navigation, header, footer or
+    # sidebar labels. Plain-text/Markdown sources retain their exact text.
+    VOID={'area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr'}
+    def __init__(self):
+        super().__init__(); self.parts=[]; self.main=[]; self.article=[]; self.stack=[]
     def handle_starttag(self,tag,attrs):
-        if tag in ('script','style'): self.skip+=1
+        if tag in self.VOID:return
+        attrs=dict(attrs)
+        skip=tag in {'script','style','nav','aside','header','footer','template','noscript'} or attrs.get('role') in {'navigation','complementary','banner','contentinfo','search'}
+        self.stack.append((tag,skip))
     def handle_endtag(self,tag):
-        if tag in ('script','style') and self.skip: self.skip-=1
+        for i in range(len(self.stack)-1,-1,-1):
+            if self.stack[i][0]==tag:
+                del self.stack[i:];break
     def handle_data(self,data):
-        if not self.skip: self.parts.append(data)
+        if any(skip for _,skip in self.stack):return
+        self.parts.append(data)
+        if any(tag=='main' for tag,_ in self.stack):self.main.append(data)
+        if any(tag=='article' for tag,_ in self.stack):self.article.append(data)
+    def text(self):
+        return ' '.join(' '.join(self.article or self.main or self.parts).split())[:18000]
 
 def retrieve(url):
     u=urlsplit(url)
@@ -28,7 +42,7 @@ def retrieve(url):
     with urlopen(Request(url,headers={'User-Agent':'V4 public source verification'}),timeout=25) as res:
         raw=res.read(1_000_000).decode('utf-8',errors='replace')
     p=Text();p.feed(raw)
-    return ' '.join(' '.join(p.parts).split())[:18000]
+    return p.text()
 
 def discover_source(seed, question, known):
     origin=urlsplit(seed)
@@ -45,7 +59,11 @@ def discover_source(seed, question, known):
         u=urlsplit(url)
         return (u.hostname,u.path.rstrip('/').removesuffix('.md'))
     seen={document(u) for u in known}|{document(seed)}
-    seed_section=origin.path.strip('/').split('/')[0]
+    def section(path):
+        parts=path.strip('/').split('/')
+        if origin.hostname=='docs.github.com' and parts and re.fullmatch(r'[a-z]{2}(?:-[a-z]{2})?',parts[0]):parts=parts[1:]
+        return parts[0] if parts else ''
+    seed_section=section(origin.path)
     def rank(raw,base,index=False):
         # In an official documentation index, descriptions explain the link.
         links=[]
@@ -62,7 +80,7 @@ def discover_source(seed, question, known):
             # Generic overlaps alone are not evidence of source relevance.
             concrete=matched & specific
             if not concrete:continue
-            same_section=u.path.strip('/').split('/')[0]==seed_section
+            same_section=section(u.path)==seed_section
             score=(len(concrete),int(same_section),len(matched))
             choices[url]=max(choices.get(url,((0,0,0),'')),(score,label))
         return choices
@@ -89,7 +107,7 @@ def discover_source(seed, question, known):
         except (OSError,ValueError):
             pass
     if not choices:raise ValueError('no specifically relevant new source; abstain before inference')
-    url,(score,label)=max(choices.items(),key=lambda x:(x[1][0],x[0]))
+    url,(score,label)=max(choices.items(),key=lambda x:((x[1][0][1],x[1][0][0],x[1][0][2]) if origin.hostname=='docs.github.com' else x[1][0],x[0]))
     return {'seed_url':seed,'selected_url':url,'anchor':label,'eligible_link_count':len(choices),'question_overlap':score[2],'specific_overlap':score[0],'method':method}
 
 def parse_output(raw, *, claim_array=False, single_object_array=False):
