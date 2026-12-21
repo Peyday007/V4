@@ -545,6 +545,17 @@ def structural_guidance(goal, proposals, claims, excluded):
             missing=[k for k in (*FIELDS,*STRUCTURAL_INPUTS) if k not in raw or raw[k] is None]
             if missing:
                 one.update(verdict="MISSING_INPUTS",missing=missing);result["proposals"].append(one);continue
+            # An extra financial or operational term must not disappear from
+            # the audit. A conditional batch commitment, tax, deposit, or
+            # other obligation can otherwise produce a falsely passing ledger.
+            # GB1 cannot assume its effect: Brain must normalize the term into
+            # supported inputs when economically equivalent or obtain a model
+            # that explicitly covers it. Other proposals remain independent.
+            unknown=sorted(set(raw)-set((*FIELDS,*STRUCTURAL_INPUTS,"evidence_ids","id")))
+            if unknown:
+                one.update(verdict="UNMODELED_TERMS",unmodeled_terms=unknown,
+                           reason="Proposal includes terms outside this cash model; normalize only when economically equivalent, otherwise require explicit structural support before relying on the audit.")
+                result["proposals"].append(one);continue
             p=candidate(raw,evidence,excluded)
             base=read(p,L)
             review=commercial_review(p,L,base)

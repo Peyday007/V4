@@ -10,6 +10,7 @@ on:
       - 'experiments/glass_ball/planning.py'
       - 'experiments/glass_ball/test_structural.py'
       - 'experiments/glass_ball/test_planning.py'
+      - 'experiments/glass_ball/test_acceptance.py'
       - 'experiments/glass_ball/test_money.py'
       - 'experiments/glass_ball/qualify_model.py'
       - 'experiments/glass_ball/surge*'
@@ -25,7 +26,7 @@ jobs:
       - name: Verify GB1 supplies structural intelligence without generating plans or model calls
         run: |
           cd experiments/glass_ball
-          python3 -m unittest test_structural test_planning -v
+          python3 -m unittest test_structural test_planning test_acceptance -v
   gb2-candidates:
     runs-on: ubuntu-latest
     timeout-minutes: 30

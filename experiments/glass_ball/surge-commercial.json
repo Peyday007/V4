@@ -1,37 +1,67 @@
 {
   "positives": [
     {
-      "id": "etsy-marketplace-fee-base",
-      "url": "https://www.etsy.com/legal/fees/",
-      "question": "What amounts are included in the base for Etsy\u2019s marketplace transaction fee?",
-      "quote_required": [
-        "6[.]5%",
-        "shipping",
-        "gift wrapping"
-      ],
-      "statement_required": [
-        "6[.]5%",
-        "shipping",
-        "gift wrapping",
-        "(listing|price)"
-      ]
-    },
-    {
       "id": "github-accrued-storage-cost",
       "url": "https://docs.github.com/en/billing/concepts/product-billing/github-actions",
       "question": "Does deleting GitHub Actions artifacts reduce storage usage already accrued for billing?",
       "quote_required": [
-        "Deleting artifacts",
-        "does not reduce",
-        "accrued storage usage"
+        "(delet|when you delete)",
+        "(?:does not remove charges already recorded|storage already accrued[^.]{0,160}remains|does not reduce accrued storage usage)"
       ],
       "statement_required": [
         "delet",
-        "(does not|do not|doesn.t|without)",
-        "accrued",
-        "(storag|bill)"
+        "(?:does not remove charges already recorded|storage already accrued[^.]{0,160}remains|does not reduce accrued storage usage|(?:does not|do not|doesn.t|cannot) (?:remove|reduce|erase|affect|change)[^.]{0,65}(?:accrued|already recorded))"
       ]
+    },
+    {
+      "id": "freight-detention-payment-window",
+      "url": "https://uberfreight.zendesk.com/hc/en-us/articles/360042493834-Payment-and-accessorials-FAQ",
+      "question": "For an on-time Uber Freight carrier, when does paid detention start and end, and what is its maximum compensated duration?",
+      "quote_required": [
+        "detention payment",
+        "2 hours after",
+        "7 hours after",
+        "5 hours of paid detention",
+        "carrier must be on time"
+      ],
+      "statement_required": [
+        "detention",
+        "(?:2\\s*hours?\\s*after|two hours?\\s*after)",
+        "(?:7\\s*hours?\\s*after|seven hours?\\s*after)",
+        "(?:5\\s*hours?|five hours?)",
+        "(?:on[- ]time|arrives? on time|on schedule)"
+      ],
+      "notes": "The carrier must be on time; the window is eligibility rather than guaranteed reimbursement or any universal rate."
+    },
+    {
+      "id": "fedex-shipment-charge-basis",
+      "url": "https://page.message.fedex.com/weight_calculator",
+      "question": "How is the shipment charge determined when dimensional weight and actual package weight differ?",
+      "quote_required": [
+        "charge is based on",
+        "dimensional weight",
+        "actual weight",
+        "whichever is greater"
+      ],
+      "statement_required": [
+        "(?:charge|cost|rated|pricing|price)",
+        "dimensional weight",
+        "actual weight",
+        "(?:greater|higher|larger|maximum)"
+      ],
+      "notes": "Transferable shipping margin risk: volumetric weight can set the billable basis even for light freight. No rates inferred."
     }
   ],
-  "negatives": []
+  "negatives": [],
+  "continuity_seed": "freight-detention-payment-window",
+  "prior_source_access_failures": [
+    {
+      "id": "etsy-marketplace-fee-base",
+      "url": "https://www.etsy.com/legal/fees/",
+      "workflow_run": 50754818240,
+      "stage": "retrieve",
+      "error": "HTTP 403 Forbidden",
+      "disposition": "Source unavailable in prior runner; retained as source-level failure; replacement workloads are independently verified source paths, not model pass."
+    }
+  ]
 }

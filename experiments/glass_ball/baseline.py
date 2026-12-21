@@ -116,7 +116,16 @@ def money_preflight(claim):
         raise ValueError('outside money intelligence: referral, lead, or metadata')
     if len(quote.split())<5:
         raise ValueError('money relationship requires a complete source passage')
-    if not (money_dimensions(quote) or money_dimensions(statement) or re.search(r'[$€£]\s*\d|\d\s*(?:%|USD|EUR|GBP)\b',quote+' '+statement,re.I)):
+    # Operating charges and accrued billing are money mechanisms even where
+    # neither passage contains an amount, fee, margin, invoice or payment term.
+    # This permits review, not admission: the reviewer must still demonstrate
+    # the source-backed relationship and classify the economic dimension.
+    operating_billing = (
+        r'\b(?:billing (?:cycle|period|model|rates?|amount|total)|your bill|'
+        r'(?:accrued|hourly|daily|weekly|monthly|annual|recurring|future|additional) (?:costs?|charges?)|'
+        r'(?:costs?|charges?) (?:accru\w*|accumulat\w*|already recorded|(?:is |are |will be )?based on))\b'
+    )
+    if not (money_dimensions(quote) or money_dimensions(statement) or re.search(r'[$€£]\s*\d|\d\s*(?:%|USD|EUR|GBP)\b',quote+' '+statement,re.I) or re.search(operating_billing,quote+' '+statement,re.I)):
         raise ValueError('no money mechanism in quote or statement')
     # Preserve concrete, independently testable contradictions.
     if re.search(r'\bsettle\w*\b',statement,re.I) and not re.search(r'\bsettle\w*\b',quote,re.I) and re.search(r'\backnowledg\w*|\bnotification\b',quote,re.I):

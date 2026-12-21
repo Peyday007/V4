@@ -249,6 +249,46 @@ class MoneyTest(unittest.TestCase):
                 self.assertFalse(baseline.run(state(),cycle(dict(c,statement=s+" and 9999 additional dollars")))['money_knowledge_ids'])
                 c['semantic_review']['dimension']='invented_category'
                 self.assertFalse(baseline.run(state(),cycle(c))['money_knowledge_ids'])
+    def test_actual_accrued_operating_billing_reaches_review_without_weakening_admission(self):
+        # Exact claims rejected before semantic review in live workflow 50754818240.
+        cases=[
+            ("11-30: Accruing 0 GB-Hours (no storage) Your bill: Shows 2,400 GB-Hours total (10 days × 240 GB-Hours/day) Deleting artifacts reduces your current storage and prevents future charges, but does not remove charges already recorded for the time the storage existed.",
+             "Deleting artifacts prevents future storage charges, but does not remove charges already recorded for the time the storage existed."),
+            ("Accrued storage: The cumulative total of storage used throughout the billing cycle (determines your bill) When you delete artifacts: Current storage decreases immediately Future hourly charges stop accumulating Storage already accrued during the current billing cycle remains in your total and will appear on your",
+             "When artifacts are deleted, current storage decreases immediately, but storage already accrued during the current billing cycle remains in the total."),
+            ("How storage billing works GitHub Actions storage billing operates on an hourly accrual model : Continuous billing: Storage charges accrue every hour based on your actual usage throughout the month Monthly total: Your bill reflects the total storage used throughout the month, measured in GB-Hours",
+             "Storage charges accrue every hour based on actual usage throughout the month, and the bill reflects the total storage used throughout the month, measured in GB-Hours."),
+        ]
+        for q,s in cases:
+            with self.subTest(statement=s):
+                c=claim(q,s)
+                c['url']='https://docs.github.com/en/billing/concepts/product-billing/github-actions'
+                self.assertEqual(baseline.candidate_dimension(c),'unclassified')
+                self.assertFalse(baseline.run(state(),cycle(c))['money_knowledge_ids'])
+                c['semantic_review'].update(dimension='transaction_cost',implication=s,
+                    condition='Verify the applicable storage usage and billing period.',
+                    reason='The source states the billing relationship and timing.')
+                self.assertEqual(baseline.run(state(),cycle(c))['money_knowledge_ids'],['source-new'])
+                c['semantic_review']['supported']=False
+                self.assertFalse(baseline.run(state(),cycle(c))['money_knowledge_ids'])
+                c['semantic_review']['supported']=True
+                self.assertFalse(baseline.run(state(),cycle(dict(c,retrieved_text='unrelated text')))['money_knowledge_ids'])
+                self.assertFalse(baseline.run(state(),cycle(dict(c,statement=s+' at $9999')))['money_knowledge_ids'])
+        for q,s in [('Your billing cycle details can be found in documentation.','Billing cycle information can be found in documentation.'),
+                    ('A courier may charge a battery before departure.','A courier may charge a battery.')]:
+            with self.subTest(s=s),self.assertRaises(ValueError):
+                baseline.money_preflight(claim(q,s))
+    def test_shipping_charge_basis_is_a_review_eligible_relationship(self):
+        q='For each shipment, your charge is based on the dimensional weight or actual weight of the package — whichever is greater.'
+        statement='The shipment charge is based on whichever is greater: dimensional weight or actual weight.'
+        c=claim(q,statement)
+        self.assertEqual(baseline.candidate_dimension(c),'unclassified')
+        c['semantic_review'].update(dimension='transaction_cost',implication=statement,
+            condition='Verify the applicable package service.',
+            reason='The source states the comparison determining the charge.')
+        self.assertEqual(baseline.run(state(),cycle(c))['money_knowledge_ids'],['source-new'])
+        c['semantic_review']['supported']=False
+        self.assertFalse(baseline.run(state(),cycle(c))['money_knowledge_ids'])
     def test_wrong_settlement_rejected_even_if_semantic_reviewer_claims_support(self):
         c=claim("ACH Direct Debit is a delayed notification payment method that can take up to 4 business days to receive acknowledgement of success or failure.",
                 "ACH Direct Debit has a delayed settlement timing of up to 4 business days.")
