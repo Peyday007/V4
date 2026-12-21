@@ -35,6 +35,25 @@ class MoneyTest(unittest.TestCase):
         self.assertEqual(r['money_knowledge_ids'],['source-new'])
         self.assertEqual(st['claims']['source-new']['money_dimension'],'cash_conversion')
         self.assertEqual(st['claims']['old'],prior['old'])
+    def test_reposted_relationship_does_not_count_as_new_knowledge(self):
+        st=state()
+        first=claim()
+        self.assertEqual(baseline.run(st,cycle(first))['money_knowledge_ids'],['source-new'])
+        original=copy.deepcopy(st['claims']['source-new'])
+        repost=claim(id='repost')
+        repost['url']='https://example.org/reposted-payment-docs'
+        distinct=claim("Merchants must pay a processing fee before receiving payouts.",
+                       "Merchants must pay a processing fee before receiving payouts.",id='distinct')
+        distinct['semantic_review']['dimension']='transaction_cost'
+        second=cycle(repost);second['id']='second';second['claims'].append(distinct)
+        receipt=baseline.run(st,second)
+        self.assertEqual(receipt['money_knowledge_ids'],['distinct'])
+        self.assertEqual(receipt['repeat_evidence_ids'],['repost'])
+        self.assertEqual(st['claims']['repost']['repeats_money_knowledge_id'],'source-new')
+        self.assertEqual(st['claims']['repost']['intelligence_status'],'repeat_evidence')
+        self.assertEqual(st['claims']['source-new'],original)
+        self.assertEqual(st['claims']['repost']['url'],repost['url'])
+
     def test_reject_trivia_and_leads(self):
         cases=[
           ("Payment fees can be found in our company directory.","Find payment fees in the company directory."),
@@ -533,3 +552,4 @@ class MoneyTest(unittest.TestCase):
                 self.assertEqual(a.call_count,0)
                 self.assertFalse(Path(path).exists())
 if __name__=='__main__':unittest.main()
+

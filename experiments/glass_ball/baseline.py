@@ -308,6 +308,18 @@ def run(state, cycle):
                     record['numeric_authority']='exact_source_quote_only'
                     record['numeric_input_ready']=False
 
+            # A verbatim repost is evidence, not an additional economic
+            # relationship or independent corroboration. Preserve provenance
+            # and the original accepted claim; never count the repeat as learning.
+            if dimension:
+                key = tuple(' '.join(record[k].split()) for k in ('quote','statement'))
+                original = next((i for i,v in prior.items()
+                    if v.get('intelligence_status')=='money_knowledge'
+                    and all(isinstance(v.get(k),str) for k in ('quote','statement'))
+                    and tuple(' '.join(v[k].split()) for k in ('quote','statement'))==key),None)
+                if original is not None:
+                    record['intelligence_status']='repeat_evidence'
+                    record['repeats_money_knowledge_id']=original
             record['cycle'] = cycle['id']
             record['retrieved_at'] = cycle['retrieved_at']
             prior[c['id']] = record
@@ -377,6 +389,7 @@ def run(state, cycle):
     if cycle.get('research_kind')=='money':
         receipt['research_kind']='money'
         receipt['money_knowledge_ids']=[i for i in accepted if prior[i].get('intelligence_status')=='money_knowledge']
+        receipt['repeat_evidence_ids']=[i for i in accepted if prior[i].get('intelligence_status')=='repeat_evidence']
     if cycle.get('research_question'):
         receipt['research_question']=cycle['research_question']
         if cycle.get('research_mode'):receipt['research_mode']=cycle['research_mode']
@@ -411,4 +424,5 @@ def main():
 
 if __name__ == '__main__':
     main()
+
 
