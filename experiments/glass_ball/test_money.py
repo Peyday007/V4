@@ -714,5 +714,40 @@ class MoneyTest(unittest.TestCase):
             self.assertTrue(all(c['failure']=='source unavailable' for c in after['cycles']))
             self.assertTrue(all(not c['money_knowledge_ids'] for c in after['cycles']))
 
+    def test_operating_prioritizes_unvisited_public_publisher(self):
+        st={'claims':{},'cycles':[]}
+        for i in range(4):
+            st['claims'][str(i)]={'id':str(i),'url':f'https://shop.example.com/{i}',
+                'intelligence_status':'money_knowledge','statement':'Transaction fees reduce seller payment.'}
+        st['cycles']=[{'id':'last','next_question_origin':'model_review','next_question':'What changes fee timing?','money_knowledge_ids':['0']}]
+        sources=[{'url':'https://freight.example.com/charges','question':'When does a carrier collect waiting charges?'}]
+        opts=runtime.operating_candidates(st,sources)
+        self.assertEqual(opts[0],['--url','https://freight.example.com/charges','--question','When does a carrier collect waiting charges?'])
+        st['cycles'].append({'id':'attempt','source_url':sources[0]['url']})
+        self.assertNotIn(opts[0],runtime.operating_candidates(st,sources))
+
+    def test_operating_prefers_underrepresented_retained_publisher(self):
+        st={'claims':{},'cycles':[]}
+        for url in ['https://shop.example.com/a','https://shop.example.com/b','https://freight.example.com/a']:
+            st['claims'][url]={'id':url,'url':url,'intelligence_status':'money_knowledge','statement':'Transaction fees reduce seller payment.'}
+        opts=runtime.operating_candidates(st)
+        self.assertEqual(opts[0][opts[0].index('--discover-from')+1],'https://freight.example.com/a')
+
+    def test_overlapping_source_passage_is_retained_without_claiming_novelty(self):
+        shared='Reference Transactions allow you to automatically receive subsequent payments of your PayPal customers without them having to approve the transaction.'
+        first=claim('PayPal Reference Transactions for Subscriptions. '+shared,shared,'first')
+        second=claim(shared+' Reference Transactions are required to charge a customer with a Billing Agreement.',shared,'second')
+        for c in (first,second):
+            c['semantic_review'].update(dimension='cash_conversion',implication=shared,
+                condition='PayPal Reference Transactions enabled.',reason='Source states automated subsequent collections.')
+        st=state()
+        self.assertEqual(baseline.run(st,cycle(first))['money_knowledge_ids'],['first'])
+        second_cycle=cycle(second);second_cycle['id']='second-cycle'
+        receipt=baseline.run(st,second_cycle)
+        self.assertEqual(receipt['money_knowledge_ids'],[])
+        self.assertEqual(receipt['repeat_evidence_ids'],['second'])
+        self.assertEqual(st['claims']['second']['repeats_money_knowledge_id'],'first')
+        self.assertEqual(st['claims']['second']['quote'],second['quote'])
+
 if __name__=='__main__':unittest.main()
 

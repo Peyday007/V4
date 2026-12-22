@@ -1,4 +1,22 @@
 {
-  "purpose": "continue retained public commercial research",
-  "nonce": "2026-12-22T01:54:24Z"
+  "purpose": "broaden commercial mechanisms across independent publishers",
+  "nonce": "2026-12-22T01:54:24Z",
+  "sources": [
+    {
+      "url": "https://www.freight360.net/what-are-accessorial-charges-in-truckload-transportation/",
+      "question": "When do freight brokers incur or invoice accessorial charges beyond the linehaul rate, and what conditions trigger those charges?"
+    },
+    {
+      "url": "https://help.getjobber.com/en/articles/progress-invoicing/",
+      "question": "How do milestone payment schedules affect when an independent service operator can collect customer cash?"
+    },
+    {
+      "url": "https://www.ups.com/us/en/supplychain/freight/chargeable-and-volumetric-weight-calculator",
+      "question": "What shipment characteristics determine the actual chargeable freight weight and transport cost?"
+    },
+    {
+      "url": "https://quickbooks.intuit.com/global/resources/invoicing/how-to-pay-an-invoice/",
+      "question": "How do invoice due-date terms change the interval between invoicing and cash collection?"
+    }
+  ]
 }

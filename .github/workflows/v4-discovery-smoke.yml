@@ -105,7 +105,7 @@ jobs:
           python3 experiments/glass_ball/runtime.py gb2 --operate \
             --state experiments/glass_ball/public-research-state.json \
             --local-chat-url http://127.0.0.1:8788/v1/chat/completions \
-            --model Gemma-4-E4B-it-Q4_K_M --inference-timeout 300
+            --model Gemma-4-E4B-it-Q4_K_M --inference-timeout 300 --sources-file experiments/glass_ball/research-tick.json
       - name: Persist actual public research and failure receipts
         if: always()
         run: |

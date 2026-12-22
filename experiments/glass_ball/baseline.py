@@ -6,6 +6,7 @@ Usage: python baseline.py STATE.json CYCLE.json
 import json, os, re, sys, tempfile
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
+from difflib import SequenceMatcher
 from urllib.parse import urlsplit
 
 def norm(s):
@@ -321,6 +322,21 @@ def run(state, cycle):
                     if v.get('intelligence_status')=='money_knowledge'
                     and all(isinstance(v.get(k),str) for k in ('quote','statement'))
                     and tuple(' '.join(v[k].split()) for k in ('quote','statement'))==key),None)
+                # Overlapping excerpts from the same document cannot establish a
+                # distinct relationship just by appending surrounding words.
+                # Retain the exact passage as evidence; never delete it or
+                # assert semantic equivalence beyond the observed overlap.
+                if original is None:
+                    words=norm(record['quote']).split()
+                    for i,v in prior.items():
+                        if v.get('intelligence_status')!='money_knowledge' or v.get('url')!=record['url'] or not isinstance(v.get('quote'),str):
+                            continue
+                        earlier=norm(v['quote']).split()
+                        shared=SequenceMatcher(None,words,earlier,autojunk=False).find_longest_match().size
+                        if shared>=12 and shared>=.7*min(len(words),len(earlier)):
+                            original=i
+                            record['novelty_basis']='overlap_not_proven_distinct'
+                            break
                 if original is not None:
                     record['intelligence_status']='repeat_evidence'
                     record['repeats_money_knowledge_id']=original

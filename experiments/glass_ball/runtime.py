@@ -481,7 +481,7 @@ INITIAL_SOURCES = (
     ('https://docs.stripe.com/connect/separate-charges-and-transfers.md','Who bears payment fees, refunds and chargebacks when splitting payments?'),
 )
 
-def operating_candidates(state):
+def operating_candidates(state, sources=()):
     """Least-recently-attempted retained source, with a source-specific question.
     Bound work per tick, not the size of the persistent frontier.
     """
@@ -492,12 +492,22 @@ def operating_candidates(state):
         if urlsplit(url).scheme!='https' or not urlsplit(url).hostname:continue
         roots[url]=c['statement']
     last={}
+    host_last={}
+    host_counts={}
+    for c in state['claims'].values():
+        if c.get('intelligence_status')=='money_knowledge' and c.get('url'):
+            host=urlsplit(c['url']).hostname
+            host_counts[host]=host_counts.get(host,0)+1
     seen=set(roots)
     for i,c in enumerate(state['cycles']):
         seed=c.get('seed_url') or c.get('discovery_receipt',{}).get('seed_url')
-        if seed:last[seed]=i
+        if seed:
+            last[seed]=i
+            host_last[urlsplit(seed).hostname]=i
         for url in (c.get('source_url'),c.get('attempted_url'),c.get('discovery_receipt',{}).get('selected_url')):
-            if url:seen.add(url)
+            if url:
+                seen.add(url)
+                host_last[urlsplit(url).hostname]=i
     candidates=[]
     recent=state['cycles'][-1] if state['cycles'] else {}
     # Deepen a newly learned specific question exactly once before rotating.
@@ -505,23 +515,37 @@ def operating_candidates(state):
         root=next((state['claims'].get(i,{}).get('url') for i in recent.get('money_knowledge_ids',[]) if state['claims'].get(i,{}).get('url') in roots),None)
         if root:
             candidates.append(['--explore','--deepen','--discover-from',root,'--question',recent['next_question']])
-    for url in sorted(roots,key=lambda u:last.get(u,-1)):
+    for url in sorted(roots,key=lambda u:(host_last.get(urlsplit(u).hostname,-1),host_counts.get(urlsplit(u).hostname,0),last.get(u,-1))):
         if any('--discover-from' in c and c[c.index('--discover-from')+1]==url for c in candidates):continue
         question='What conditions or limits change this commercial relationship: '+roots[url].rstrip('.?')+'?'
         candidates.append(['--explore','--discover-from',url,'--question',question])
+    # Existing coordinator supplies public, primary-source discovery leads from
+    # authorized search; the runtime independently retrieves and verifies them.
+    # They get priority over another successful incumbent-publisher cycle.
+    fresh=[]
+    for row in sources:
+        if not isinstance(row,dict):continue
+        url,question=row.get('url'),row.get('question')
+        if not isinstance(url,str) or not isinstance(question,str) or not question.strip() or url in seen:continue
+        u=urlsplit(url)
+        if u.scheme!='https' or not u.hostname or u.username or u.password or excluded_affiliate(url,question):continue
+        fresh.append((host_counts.get(u.hostname,0),url,question))
+    if fresh:
+        _,url,question=min(fresh,key=lambda row:row[0])
+        return [['--url',url,'--question',question]]+candidates[:2]
     initial=[['--url',url,'--question',question] for url,question in INITIAL_SOURCES if url not in seen]
     # Two independent retained roots and one unused bootstrap source, or a
     # third retained root if the initial entry points have been exhausted.
     return candidates[:2]+(initial[:1] or candidates[2:3]) if candidates else initial[:3]
 
-def operate(path, attempt):
+def operate(path, attempt, sources=()):
     """The actual operating journey: bounded attempts, durable failures,
     preserve accepted evidence, and measure new knowledge, never a green proxy.
     """
     before=state_at(path)
     def money(s):return {k for k,v in s['claims'].items() if v.get('intelligence_status')=='money_knowledge'}
     initial=money(before)
-    for options in operating_candidates(before):
+    for options in operating_candidates(before,sources):
         start=len(state_at(path)['cycles'])
         try:attempt(options)
         except (OSError,ValueError,subprocess.SubprocessError) as exc:
@@ -549,12 +573,13 @@ def operating_cli(args):
         result=subprocess.run(common+options,capture_output=True,text=True,timeout=380)
         print(result.stdout,file=sys.stderr)
         if result.returncode:raise ValueError(result.stderr[-3500:])
-    result=operate(args.state,attempt)
+    sources=json.loads(Path(args.sources_file).read_text()).get('sources',[]) if args.sources_file else []
+    result=operate(args.state,attempt,sources)
     print(json.dumps(result))
     if result['status']!='learned':sys.exit(1)
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('mode',choices=['gb1','gb2']);p.add_argument('--state');p.add_argument('--llama');p.add_argument('--local-chat-url');p.add_argument('--model');p.add_argument('--url');p.add_argument('--goal');p.add_argument('--proposals');p.add_argument('--legacy-index');p.add_argument('--question');p.add_argument('--discover-from');p.add_argument('--deepen',action='store_true');p.add_argument('--explore',action='store_true');p.add_argument('--operate',action='store_true');p.add_argument('--threads',type=int,default=4);p.add_argument('--inference-timeout',type=int,default=180);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('mode',choices=['gb1','gb2']);p.add_argument('--state');p.add_argument('--llama');p.add_argument('--local-chat-url');p.add_argument('--model');p.add_argument('--url');p.add_argument('--goal');p.add_argument('--proposals');p.add_argument('--legacy-index');p.add_argument('--question');p.add_argument('--discover-from');p.add_argument('--deepen',action='store_true');p.add_argument('--explore',action='store_true');p.add_argument('--operate',action='store_true');p.add_argument('--sources-file');p.add_argument('--threads',type=int,default=4);p.add_argument('--inference-timeout',type=int,default=180);a=p.parse_args()
     if not 1<=a.threads<=8 or not 1<=a.inference_timeout<=900:p.error('bounded local inference configuration required')
     if a.mode=='gb2' and not (a.state and a.model and (a.llama or a.local_chat_url)):p.error('GB2 requires --state, --model and one local inference transport')
     if a.mode=='gb2' and not a.url and not (a.question or a.deepen or a.explore or a.operate):p.error('provide --url for a source test or --question/--deepen for discovery')
