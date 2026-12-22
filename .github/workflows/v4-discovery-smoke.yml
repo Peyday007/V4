@@ -6,6 +6,7 @@ on:
       - '.github/workflows/v4-discovery-smoke.yml'
       - 'experiments/glass_ball/research-tick.json'
       - 'experiments/glass_ball/runtime.py'
+      - 'experiments/glass_ball/intake.py'
       - 'experiments/glass_ball/baseline.py'
       - 'experiments/glass_ball/planning.py'
       - 'experiments/glass_ball/test_*.py'
@@ -51,6 +52,23 @@ jobs:
           run-id: 50909153186
           github-token: ${{ github.token }}
           path: .gb2-bootstrap
+      - name: Stage up to 20 public documents without model inference
+        continue-on-error: true
+        run: |
+          python3 experiments/glass_ball/intake.py \
+            --sources experiments/glass_ball/research-tick.json \
+            --state experiments/glass_ball/public-research-state.json \
+            --cache "$RUNNER_TEMP/v4-source-intake" --catalog
+      - name: Preserve intake receipt and public government catalog (not claims)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v4-source-intake
+          path: |
+            ${{ runner.temp }}/v4-source-intake/intake-receipt.json
+            ${{ runner.temp }}/v4-source-intake/census-catalog.json
+          retention-days: 7
+          if-no-files-found: ignore
       - name: Fetch the same checksum-pinned Gemma CPU runtime used in acceptance
         run: |
           set -euo pipefail
@@ -64,6 +82,7 @@ jobs:
         id: research
         run: |
           set -euo pipefail
+          export GB2_SOURCE_CACHE="$RUNNER_TEMP/v4-source-intake"
           root="$RUNNER_TEMP/v4-operating"
           server="$(find "$root/runtime" -type f -name llama-server -print -quit)"
           test -x "$server"
@@ -142,3 +161,4 @@ jobs:
             git pull --rebase origin codex/isolated-glass-ball-baseline
             git push origin HEAD:refs/heads/codex/isolated-glass-ball-baseline
           fi
+

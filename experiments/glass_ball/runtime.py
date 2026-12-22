@@ -36,13 +36,22 @@ class Text(HTMLParser):
     def text(self):
         return ' '.join(' '.join(self.article or self.main or self.parts).split())[:18000]
 
-def retrieve(url):
+def retrieve_live(url, timeout=25):
     u=urlsplit(url)
     if u.scheme!='https' or not u.hostname: raise ValueError('HTTPS source required')
-    with urlopen(Request(url,headers={'User-Agent':'V4 public source verification'}),timeout=25) as res:
+    with urlopen(Request(url,headers={'User-Agent':'V4 public source verification'}),timeout=timeout) as res:
         raw=res.read(1_000_000).decode('utf-8',errors='replace')
     p=Text();p.feed(raw)
     return p.text()
+
+def retrieve(url):
+    # A run-local prefetch is only a verified transport cache, never a claim.
+    cache=os.environ.get('GB2_SOURCE_CACHE')
+    if cache:
+        from intake import read_cached
+        text=read_cached(cache,url)
+        if text is not None:return text
+    return retrieve_live(url)
 
 def discover_source(seed, question, known):
     origin=urlsplit(seed)
@@ -742,4 +751,5 @@ def main():
     if a.mode=='gb2' and a.operate:return operating_cli(a)
     print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))
 if __name__=='__main__':main()
+
 
