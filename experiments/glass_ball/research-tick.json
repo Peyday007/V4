@@ -1,6 +1,6 @@
 {
   "purpose": "Build linked source-backed commercial models; prioritize missing economic facets within a proven business model, retain general references separately.",
-  "nonce": "commercial-depth-2026-12-22",
+  "nonce": "commercial-candidate-evidence-2026-12-22",
   "sources": [
     {
       "mechanism": "brokerage_spread",
@@ -149,6 +149,42 @@
       "mechanism": "service_unit_economics",
       "url": "https://www.score.org/oh/greater-cincinnati-and-dayton/articles/pricing-your-service-score-701/",
       "question": "How do subcontractor labor costs and overhead affect the required customer price and break-even point for an independent service business?"
+    },
+    {
+      "mechanism": "fulfillment_capacity",
+      "url": "https://www.usps.com/business/every-door-direct-mail.htm",
+      "question": "What per-piece postage and route volume constraints apply to a pooled local advertising mail drop?",
+      "business_model": "general_business_economics"
+    },
+    {
+      "mechanism": "service_unit_economics",
+      "url": "https://www.eventbrite.com/organizer/pricing/",
+      "question": "What per-ticket and per-order charges reduce net receipts when an organizer absorbs paid ticket fees?",
+      "business_model": "general_business_economics"
+    },
+    {
+      "mechanism": "cash_timing",
+      "url": "https://docs.stripe.com/payouts",
+      "question": "When can a new operator expect its first card payment payout to complete and which conditions can delay it?",
+      "business_model": "general_business_economics"
+    },
+    {
+      "mechanism": "risk_and_obligations",
+      "url": "https://www.ftc.gov/business-guidance/resources/advertising-faqs-guide-small-business",
+      "question": "What evidence must a small advertiser have before making a claim about customer results?",
+      "business_model": "general_business_economics"
+    },
+    {
+      "mechanism": "risk_and_obligations",
+      "url": "https://www.irs.gov/businesses/small-businesses-self-employed/independent-contractor-self-employed-or-employee",
+      "question": "How does the right to control work affect employment tax obligations for a service operator engaging workers?",
+      "business_model": "independent_service_delivery"
+    },
+    {
+      "mechanism": "market_demand",
+      "url": "https://www.sba.gov/business-guide/plan-your-business/market-research-competitive-analysis",
+      "question": "Which evidence distinguishes reachable buyer demand from generic market size for a small local service operator?",
+      "business_model": "independent_service_delivery"
     }
   ]
 }
