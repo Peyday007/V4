@@ -677,6 +677,100 @@
       "numeric_input_ready": false,
       "cycle": "model-2026-12-22T01:56:00.771588+00:00",
       "retrieved_at": "2026-12-22T01:56:00.771618+00:00"
+    },
+    "source-2d94f9664758e02e": {
+      "id": "source-2d94f9664758e02e",
+      "url": "https://woocommerce.com/document/managing-woocommerce-com-subscriptions/auto-renewal-cancellation-refunds/",
+      "quote": "By default, WooCommerce.com subscriptions are set to auto-renew . When auto-renew is enabled: Your payment method on file is charged automatically on the renewal date.",
+      "statement": "By default, WooCommerce.com subscriptions are set to auto-renew . When auto-renew is enabled: Your payment method on file is charged automatically on the renewal date.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 211,
+        "end": 378
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "payment_access",
+        "implication": "The payment method on file is automatically charged on the renewal date when auto-renew is enabled.",
+        "condition": "Auto-renew is enabled for WooCommerce.com subscriptions.",
+        "reason": "The quote states that by default, WooCommerce.com subscriptions are set to auto-renew, and when auto-renew is enabled, the payment method on file is charged automatically on the renewal date. The statement accurately reflects this mechanism.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "payment_access",
+      "statement_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-22T02:44:59.243384+00:00",
+      "retrieved_at": "2026-12-22T02:44:59.243413+00:00"
+    },
+    "source-4e0daa6c284a5d57": {
+      "id": "source-4e0daa6c284a5d57",
+      "url": "https://woocommerce.com/document/managing-woocommerce-com-subscriptions/auto-renewal-cancellation-refunds/",
+      "quote": "If your renewal payment fails, we don\u2019t give up right away. Our system automatically retries your payment several times over approximately 38 days, giving you time to update your payment method.",
+      "statement": "If your renewal payment fails, we don\u2019t give up right away. Our system automatically retries your payment several times over approximately 38 days, giving you time to update your payment method.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 2221,
+        "end": 2415
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "payment_access",
+        "implication": "The system automatically retries the renewal payment several times over approximately 38 days if the initial payment fails.",
+        "condition": "Renewal payment failure",
+        "reason": "The statement is an exact match to the quote.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "payment_access",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-22T02:44:59.243384+00:00",
+      "retrieved_at": "2026-12-22T02:44:59.243413+00:00"
+    },
+    "source-3aca9af91b8228f4": {
+      "id": "source-3aca9af91b8228f4",
+      "url": "https://woocommerce.com/document/managing-woocommerce-com-subscriptions/auto-renewal-cancellation-refunds/",
+      "quote": "Our system automatically retries your payment several times over approximately 38 days, giving you time to update your payment method. To stop renewal payment retries, find the subscription under Expired subscriptions on My Subscriptions , then follow the cancellation steps .",
+      "statement": "Our system automatically retries your payment several times over approximately 38 days, giving you time to update your payment method. To stop renewal payment retries, find the subscription under Expired subscriptions on My Subscriptions , then follow the cancellation steps .",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 2281,
+        "end": 2557
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "payment_access",
+        "implication": "The system automatically retries payments several times over approximately 38 days to allow the user to update their payment method.",
+        "condition": "The user must find the subscription under Expired subscriptions on My Subscriptions and follow the cancellation steps to stop renewal payment retries.",
+        "reason": "The statement is an exact quote from the source.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "payment_access",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-22T02:44:59.243384+00:00",
+      "retrieved_at": "2026-12-22T02:44:59.243413+00:00"
     }
   },
   "cycles": [
@@ -1456,6 +1550,66 @@
         "question_overlap": 2,
         "specific_overlap": 1,
         "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "operating-2026-12-22T02:44:22.190273+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.freight360.net/what-are-accessorial-charges-in-truckload-transportation/",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 589, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 588, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 359, in gb2\n    raise ValueError('no commercial evidence passages; abstain before inference')\nValueError: no commercial evidence passages; abstain before inference\n",
+      "research_question": "When do freight brokers incur or invoice accessorial charges beyond the linehaul rate, and what conditions trigger those charges?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-22T02:44:59.243384+00:00",
+      "accepted": [
+        "source-2d94f9664758e02e",
+        "source-4e0daa6c284a5d57",
+        "source-3aca9af91b8228f4"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-2d94f9664758e02e",
+        "source-4e0daa6c284a5d57",
+        "source-3aca9af91b8228f4"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://woocommerce.com/document/managing-woocommerce-com-subscriptions/auto-renewal-cancellation-refunds/",
+      "research_question": "What are the specific terms or conditions that govern the renewal process for these future payments?",
+      "research_mode": "deepen",
+      "discovery_question": "What are the specific terms or conditions that govern the renewal process for these future payments?",
+      "prior_context_ids": [
+        "source-37fc50185646a517",
+        "source-0e455961f4a002fc",
+        "source-9a535279ac9dc50f"
+      ],
+      "next_question": "What payment eligibility conditions restrict merchant payments?",
+      "next_question_origin": "dimension_fallback",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [],
+      "discovery_receipt": {
+        "seed_url": "https://woocommerce.com/document/subscriptions/subscription-product-vs-subscription/",
+        "selected_url": "https://woocommerce.com/document/managing-woocommerce-com-subscriptions/auto-renewal-cancellation-refunds/",
+        "anchor": "Renewals, cancellation and refunds : auto-renewal and what happens when a subscription expires.",
+        "eligible_link_count": 3,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "publisher documentation index discovery"
       }
     }
   ]
