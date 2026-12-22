@@ -1,6 +1,6 @@
 {
   "purpose": "Build linked source-backed commercial models; prioritize missing economic facets within a proven business model, retain general references separately.",
-  "nonce": "candidate-readiness-2026-12-22-morning",
+  "nonce": "candidate-decision-evidence-2026-12-22",
   "sources": [
     {
       "mechanism": "brokerage_spread",
@@ -245,6 +245,30 @@
       "mechanism": "risk_and_obligations",
       "url": "https://pe.usps.com/text/dmm300/143.htm",
       "question": "Does USPS guarantee a delivery timeframe for EDDM Retail marketing mail, and which mail fees apply?"
+    },
+    {
+      "business_model": "independent_service_delivery",
+      "mechanism": "cash_timing",
+      "url": "https://www.movinghelp.com/customersupport/faq",
+      "question": "How does prepayment and the customer-controlled payment release after satisfactory moving labor work affect cash collection and service-provider payment?"
+    },
+    {
+      "business_model": "independent_service_delivery",
+      "mechanism": "service_unit_economics",
+      "url": "https://www.thumbtack.com/fl/miami/affordable-moving",
+      "question": "What hourly moving-service price estimates are stated, and what conditions change them before a local independent service buyer receives a quote?"
+    },
+    {
+      "business_model": "general_business_economics",
+      "mechanism": "cash_timing",
+      "url": "https://www.eventbrite.com/help/en-us/articles/207077/como-configurar-los-detalles-de-pago/",
+      "question": "How long after an event ends does default payout processing begin for a paid event organizer?"
+    },
+    {
+      "business_model": "general_business_economics",
+      "mechanism": "fulfillment_capacity",
+      "url": "https://www.printplace.com/products/every-door-direct-mail",
+      "question": "What printing and mailing options, quantities and specifications determine the production cost quote for a small pooled direct-mail advertising batch?"
     }
   ]
 }
