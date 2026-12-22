@@ -2830,6 +2830,131 @@
       "numeric_input_ready": false,
       "cycle": "model-2026-12-22T22:29:11.316352+00:00",
       "retrieved_at": "2026-12-22T22:29:11.316372+00:00"
+    },
+    "source-897f3579d32ed7bf": {
+      "id": "source-897f3579d32ed7bf",
+      "url": "https://www.uhaul.com/Tips/moving-help-vs-hireahelper-best-moving-labor-marketplace-41565/",
+      "quote": "Key Takeaways Moving Help and HireAHelper are online marketplaces that help customers find and book moving labor for an upfront price. Both marketplace Service Providers set their own hourly rates.",
+      "statement": "Key Takeaways Moving Help and HireAHelper are online marketplaces that help customers find and book moving labor for an upfront price. Both marketplace Service Providers set their own hourly rates.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 330,
+        "end": 527
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "Customers can book moving labor for an upfront price, and Service Providers set their own hourly rates.",
+        "condition": "Service Providers set their own hourly rates on the online marketplaces.",
+        "reason": "The quote states that Moving Help and HireAHelper are online marketplaces that help customers find and book moving labor for an upfront price, and that both marketplace Service Providers set their own hourly rates. This directly supports the statement.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-22T22:44:18.548493+00:00",
+      "retrieved_at": "2026-12-22T22:44:18.548513+00:00"
+    },
+    "source-3fac6e40c5c068b4": {
+      "id": "source-3fac6e40c5c068b4",
+      "url": "https://www.uhaul.com/Tips/moving-help-vs-hireahelper-best-moving-labor-marketplace-41565/",
+      "quote": "Both marketplace Service Providers set their own hourly rates. Moving Help is the largest moving labor Marketplace in North America.",
+      "statement": "Both marketplace Service Providers set their own hourly rates. Moving Help is the largest moving labor Marketplace in North America.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 465,
+        "end": 597
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "distribution_intermediation",
+        "implication": "Marketplace Service Providers determine their own hourly rates.",
+        "condition": "Marketplace Service Providers",
+        "reason": "The quote states that 'Both marketplace Service Providers set their own hourly rates' and 'Moving Help is the largest moving labor Marketplace in North America.' The statement accurately reflects both parts of the quote.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "distribution_intermediation",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-22T22:44:18.548493+00:00",
+      "retrieved_at": "2026-12-22T22:44:18.548513+00:00"
+    },
+    "source-cb814284b7101c9a": {
+      "id": "source-cb814284b7101c9a",
+      "url": "https://www.uhaul.com/Tips/moving-help-vs-hireahelper-best-moving-labor-marketplace-41565/",
+      "quote": "Pricing varies because each Marketplace Service Provider sets its own hourly rates. Final pricing depends on location, moving date, number of helpers, hours booked, and requested services.",
+      "statement": "Pricing varies because each Marketplace Service Provider sets its own hourly rates. Final pricing depends on location, moving date, number of helpers, hours booked, and requested services.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 2048,
+        "end": 2236
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "The hourly rate set by each Marketplace Service Provider determines the pricing variation.",
+        "condition": "Pricing depends on location, moving date, number of helpers, hours booked, and requested services.",
+        "reason": "The quote states that pricing varies because each Marketplace Service Provider sets its own hourly rates, and final pricing depends on location, moving date, number of helpers, hours booked, and requested services. The statement mirrors this exactly.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-22T22:44:18.548493+00:00",
+      "retrieved_at": "2026-12-22T22:44:18.548513+00:00"
+    },
+    "source-043bf859827b486f": {
+      "id": "source-043bf859827b486f",
+      "url": "https://www.movinghelper.com/Support/FAQ",
+      "quote": "Direct Deposit: If a card number of any kind was entered as a direct deposit account number, your payment will fail. You will then be paid directly by Moving Help via check, after a $30.00 per job processing fee has been applied.",
+      "statement": "Direct Deposit: If a card number of any kind was entered as a direct deposit account number, your payment will fail. You will then be paid directly by Moving Help via check, after a $30.00 per job processing fee has been applied.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 15851,
+        "end": 16080
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "A $30.00 per job processing fee is applied when payment is made via check after a direct deposit failure.",
+        "condition": "Payment fails because a card number was entered as a direct deposit account number.",
+        "reason": "The statement is an exact quote from the source. The fee is a processing fee applied to the payment received via check after a direct deposit failure.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-22T22:45:40.670467+00:00",
+      "retrieved_at": "2026-12-22T22:45:40.670484+00:00"
     }
   },
   "cycles": [
@@ -6421,6 +6546,192 @@
         "specific_overlap": 2,
         "method": "source-linked public discovery"
       }
+    },
+    {
+      "id": "model-2026-12-22T22:43:39.926357+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.movinghelp.com/",
+      "research_question": "What completed move volume and buyer booking evidence demonstrates actual demand for labor-only moving services, and why does it not prove demand for a new local seller?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-b860a920ba214746",
+        "source-86697701daade0a7",
+        "source-3338bbe3b9d31387"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-acc248eae516b7fb",
+          "reason": "no money mechanism in quote or statement",
+          "quote": "Compare rates, browse reviews, and select hourly services to find the perfect match. Customize & Book Lock in your rate by booking your labor-only movers.",
+          "statement": "Customers can customize and book labor-only movers to lock in their rate by selecting hourly services."
+        },
+        {
+          "id": "source-8c6a0b0a75a76acf",
+          "reason": "no money mechanism in quote or statement",
+          "quote": "Customize & Book Lock in your rate by booking your labor-only movers. Select the service(s), number of helpers, and hours needed to customize your order.",
+          "statement": "Customers can customize and book labor-only movers by selecting the service(s), number of helpers, and hours needed."
+        },
+        {
+          "id": "source-90c54a6c7f10660a",
+          "reason": "no money mechanism in quote or statement",
+          "quote": "Compare Rates & Browse Reviews Find your moving dream team. Compare rates, browse reviews, and select hourly services to find the perfect match.",
+          "statement": "Customers can compare rates, browse reviews, and select hourly services to find a perfect match for labor-only movers."
+        }
+      ]
+    },
+    {
+      "id": "model-2026-12-22T22:44:18.548493+00:00",
+      "accepted": [
+        "source-897f3579d32ed7bf",
+        "source-3fac6e40c5c068b4",
+        "source-cb814284b7101c9a"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-897f3579d32ed7bf",
+        "source-3fac6e40c5c068b4",
+        "source-cb814284b7101c9a"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.uhaul.com/Tips/moving-help-vs-hireahelper-best-moving-labor-marketplace-41565/",
+      "research_question": "How do customers discover, compare and book independent moving labor providers, and who determines the hourly rate?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-f7558f453940388b",
+        "source-747a80a2193d7dc5",
+        "source-7a156f7f3d9d3cc5"
+      ],
+      "next_question": "What specific factor, beyond the Service Provider setting their own hourly rate, influences the independent operator's actual margin, cost, cash timing, or risk when booking through the online marketplace?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "model-2026-12-22T22:45:40.670467+00:00",
+      "accepted": [
+        "source-043bf859827b486f"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-043bf859827b486f"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.movinghelper.com/Support/FAQ",
+      "research_question": "What marketplace fee is deducted from customer-paid labor revenue and which labor, travel and other cost obligations remain with the independent provider?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-86697701daade0a7",
+        "source-747a80a2193d7dc5",
+        "source-3338bbe3b9d31387"
+      ],
+      "next_question": "What specific labor, travel, and other cost obligations remain with the independent provider, given the $30.00 per job processing fee is applied when payment fails via direct deposit and is paid by check?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 1,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "operating-2026-12-22T22:46:58.887885+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://printspotexpress.com/faq",
+      "failure": "^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 187, in urlopen\n    return opener.open(url, data, timeout)\n           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 487, in open\n    response = self._open(req, data)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 504, in _open\n    result = self._call_chain(self.handle_open, protocol, protocol +\n                              '_open', req)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 464, in _call_chain\n    result = func(*args)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 1369, in https_open\n    return self.do_open(http.client.HTTPSConnection, req,\n           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                        context=self._context)\n                        ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 1324, in do_open\n    raise URLError(err)\nurllib.error.URLError: <urlopen error [Errno 101] Network is unreachable>\n",
+      "research_question": "What advertiser fill condition triggers production and what design, printing and mailing tasks must the shared postcard operator fulfill?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "operating-2026-12-22T22:46:59.317444+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://mspark.com/blog/case-study-regional-chain-adds-mail-to-its-grocery-marketing-strategy-to-reach-more-shoppers/",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 776, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 775, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 389, in gb2\n    raise ValueError('no commercial evidence passages; abstain before inference')\nValueError: no commercial evidence passages; abstain before inference\n",
+      "research_question": "What commercial outcome does this operator-reported shared-mail campaign claim, and what limitations prevent it from proving a new advertiser will buy?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-22T22:47:15.427553+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.communityspotlight.net/faq",
+      "research_question": "How does the advertiser reservation process qualify business category and artwork before accepting orders and preparing proof?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-cda39c0a572d4dbb",
+        "source-71eb19371f3df5ef",
+        "source-9630f117ca2a68f4"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 3,
+          "returned_claims": 1,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-6e27b475e120f4ac",
+          "reason": "review must identify a supported commercial dimension",
+          "quote": "No payment is required to submit a reservation request. We will review your category and confirm availability first.",
+          "statement": "No payment is required to submit a reservation request; the advertiser's category will be reviewed and availability confirmed before acceptance.",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": true,
+            "relevant": true,
+            "dimension": "unclassified",
+            "implication": "No payment is required to submit a reservation request, and category/availability is confirmed before acceptance.",
+            "condition": "The reservation request must be submitted.",
+            "reason": "The quote states, \"No payment is required to submit a reservation request. We will review your category and confirm availability first.\" The statement claims, \"No payment is required to submit a reservation request; the advertiser's category will be reviewed and availability confirmed before acceptance.\" The quote supports the lack of payment and the review of category/availability before confirmation, which aligns with the process described in the statement.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ]
     }
   ],
   "commercial_model_maps": {
@@ -6572,6 +6883,30 @@
             "How does the right to control work affect employment tax obligations for a service operator engaging workers?",
             "Which activity and location conditions require a service operator to verify licensing before taking paid work?"
           ]
+        },
+        "acquisition": {
+          "claim_ids": [
+            "source-897f3579d32ed7bf",
+            "source-3fac6e40c5c068b4",
+            "source-cb814284b7101c9a"
+          ],
+          "sources": [
+            "https://www.uhaul.com/Tips/moving-help-vs-hireahelper-best-moving-labor-marketplace-41565/"
+          ],
+          "questions": [
+            "How do customers discover, compare and book independent moving labor providers, and who determines the hourly rate?"
+          ]
+        },
+        "service_unit_economics": {
+          "claim_ids": [
+            "source-043bf859827b486f"
+          ],
+          "sources": [
+            "https://www.movinghelper.com/Support/FAQ"
+          ],
+          "questions": [
+            "What marketplace fee is deducted from customer-paid labor revenue and which labor, travel and other cost obligations remain with the independent provider?"
+          ]
         }
       },
       "evidence_ids": [
@@ -6587,22 +6922,21 @@
         "source-86697701daade0a7",
         "source-7a156f7f3d9d3cc5",
         "source-33c56eba632c58bc",
-        "source-876817cea39d8c60"
+        "source-876817cea39d8c60",
+        "source-897f3579d32ed7bf",
+        "source-3fac6e40c5c068b4",
+        "source-cb814284b7101c9a",
+        "source-043bf859827b486f"
       ],
       "missing_facets": [
-        "acquisition",
-        "market_demand",
-        "service_unit_economics"
+        "market_demand"
       ],
       "numeric_inputs_verified": false,
       "status": "RESEARCH_INCOMPLETE",
-      "publisher_count": 6,
+      "publisher_count": 8,
       "unresolved_questions": [
-        "Which direct labor, materials and overhead costs must an independent service operator cover to earn a profit on a job?",
-        "How do subcontractor labor costs and overhead affect the required customer price and break-even point for an independent service business?",
         "Which evidence distinguishes reachable buyer demand from generic market size for a small local service operator?",
-        "What hourly moving-service price estimates are stated, and what conditions change them before a local independent service buyer receives a quote?",
-        "What observed annual wage benchmark for hand laborers and material movers informs labor cost estimates without substituting for contractor quotes?"
+        "What completed move volume and buyer booking evidence demonstrates actual demand for labor-only moving services, and why does it not prove demand for a new local seller?"
       ]
     },
     "general_business_economics": {
@@ -6748,7 +7082,11 @@
       "status": "RESEARCH_INCOMPLETE",
       "publisher_count": 3,
       "unresolved_questions": [
-        "What printing and mailing options, quantities and specifications determine the production cost quote for a small pooled direct-mail advertising batch?"
+        "What printing and mailing options, quantities and specifications determine the production cost quote for a small pooled direct-mail advertising batch?",
+        "When does an advertiser pay for a shared postcard slot and what happens to funds if the card fails to fill by the deadline?",
+        "What advertiser fill condition triggers production and what design, printing and mailing tasks must the shared postcard operator fulfill?",
+        "What commercial outcome does this operator-reported shared-mail campaign claim, and what limitations prevent it from proving a new advertiser will buy?",
+        "How does the advertiser reservation process qualify business category and artwork before accepting orders and preparing proof?"
       ]
     },
     "prepaid_event_access": {
@@ -6784,7 +7122,8 @@
         "When does Eventbrite send a new organizer\u2019s first payout and how much later may a US bank post it?",
         "When does a new event organizer receive the first payout relative to the event end, and what eligibility applies to earlier payouts?",
         "How long after an event ends does default payout processing begin for a paid event organizer?",
-        "What obligations to communicate cancellations, rescheduling or other material changes affect prepaid event organizers?"
+        "What obligations to communicate cancellations, rescheduling or other material changes affect prepaid event organizers?",
+        "How do event organizers attract potential paying attendees through marketplace search and recommendations and measure actual ticket sale sources?"
       ]
     }
   }
