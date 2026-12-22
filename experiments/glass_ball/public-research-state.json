@@ -1155,6 +1155,258 @@
       "numeric_authority": "exact_source_quote_only",
       "cycle": "model-2026-12-22T05:42:27.958938+00:00",
       "retrieved_at": "2026-12-22T05:42:27.958967+00:00"
+    },
+    "source-51557f03b2c9e643": {
+      "id": "source-51557f03b2c9e643",
+      "url": "https://gosonar.com/freight-market-blog/how-do-freight-brokers-get-paid",
+      "quote": "gross revenue \u2013 Gross revenue is what a freight broker charges customers, which are normally called shippers. The gross margin is the difference between what a freight broker charges a customer (GR minus the cost of purchased transportation, or the amount a freight broker pays a carrier to move the load).",
+      "statement": "gross revenue \u2013 Gross revenue is what a freight broker charges customers, which are normally called shippers. The gross margin is the difference between what a freight broker charges a customer (GR minus the cost of purchased transportation, or the amount a freight broker pays a carrier to move the load).",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 480,
+        "end": 786
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "Gross margin equals the revenue charged to the customer minus the cost paid to the carrier.",
+        "condition": "The relationship applies to the gross margin calculation for a freight broker.",
+        "reason": "The quote explicitly defines gross margin as the difference between what a freight broker charges a customer (gross revenue) and the cost of purchased transportation (the amount a freight broker pays a carrier to move the load). This exactly matches the statement.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-22T06:12:23.103749+00:00",
+      "retrieved_at": "2026-12-22T06:12:23.103780+00:00"
+    },
+    "source-6998bd340110d6e7": {
+      "id": "source-6998bd340110d6e7",
+      "url": "https://gosonar.com/freight-market-blog/how-do-freight-brokers-get-paid",
+      "quote": "Gross Margin = price charged to shipper \u2013 price paid to a carrier The difference between the customer price and cost of purchased transportation measures the true profitability of each transaction. This is an important distinction for a freight brokerage in much the same way it is an important distinction for an individual freight broker\u2019s commission.",
+      "statement": "Gross Margin = price charged to shipper \u2013 price paid to a carrier The difference between the customer price and cost of purchased transportation measures the true profitability of each transaction. This is an important distinction for a freight brokerage in much the same way it is an important distinction for an individual freight broker\u2019s commission.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 787,
+        "end": 1140
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "Gross Margin is calculated as the price charged to the shipper minus the price paid to the carrier.",
+        "condition": "The relationship applies to the profitability of each transaction for a freight brokerage.",
+        "reason": "The quote explicitly states: \"Gross Margin = price charged to shipper \u2013 price paid to a carrier\". This exactly matches the statement.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-22T06:12:23.103749+00:00",
+      "retrieved_at": "2026-12-22T06:12:23.103780+00:00"
+    },
+    "source-e17ec90b3e8409c2": {
+      "id": "source-e17ec90b3e8409c2",
+      "url": "https://truckstop.com/blog/freight-broker-outlook-1h26/",
+      "quote": "Volumes, rates, and revenue are up year over year, demand and capacity both point tighter, and most brokers expect a stronger second half. The catches are margin, squeezed by the spot-contract spread, and cash, squeezed by the gap between paying carriers and collecting from shippers.",
+      "statement": "Volumes, rates, and revenue are up year over year, demand and capacity both point tighter, and most brokers expect a stronger second half. The catches are margin, squeezed by the spot-contract spread, and cash, squeezed by the gap between paying carriers and collecting from shippers.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 7462,
+        "end": 7746
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "working_capital",
+        "implication": "The gap between paying carriers and collecting from shippers squeezes cash, creating a working capital constraint for freight brokers.",
+        "condition": "The constraint is caused by the gap between paying carriers and collecting from shippers.",
+        "reason": "The quote directly supports the statement, detailing that cash is squeezed by the gap between paying carriers and collecting from shippers, which relates to working capital constraints.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "working_capital",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-22T06:13:23.520971+00:00",
+      "retrieved_at": "2026-12-22T06:13:23.521002+00:00"
+    },
+    "source-60289e42ff9dfca4": {
+      "id": "source-60289e42ff9dfca4",
+      "url": "https://truckstop.com/blog/freight-broker-outlook-1h26/",
+      "quote": "And the cash to pay carriers fast is sitting in invoices that shippers will not settle for another three or four weeks. That is the freight market a lot of brokers are working right now.",
+      "statement": "And the cash to pay carriers fast is sitting in invoices that shippers will not settle for another three or four weeks. That is the freight market a lot of brokers are working right now.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 332,
+        "end": 518
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "working_capital",
+        "implication": "Freight brokers face a working capital constraint because cash needed to pay carriers quickly is tied up in shipper invoices that will not be settled for three or four weeks.",
+        "condition": "Shipper invoices not settled for three or four weeks",
+        "reason": "The quote directly supports the statement, describing the cash flow situation where funds needed to pay carriers quickly are tied up in shipper invoices that will not be settled for three or four weeks, which is the working capital constraint for freight brokers.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "working_capital",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-22T06:13:23.520971+00:00",
+      "retrieved_at": "2026-12-22T06:13:23.521002+00:00"
+    },
+    "source-24874b59a110e4a1": {
+      "id": "source-24874b59a110e4a1",
+      "url": "https://truckstop.com/blog/freight-broker-outlook-1h26/",
+      "quote": "More than half of brokers, 56%, said carriers at least sometimes ask about payment terms or QuickPay before taking a load. In a tight capacity market, a broker who can pay fast has an easier time covering freight.",
+      "statement": "More than half of brokers, 56%, said carriers at least sometimes ask about payment terms or QuickPay before taking a load. In a tight capacity market, a broker who can pay fast has an easier time covering freight.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 4601,
+        "end": 4814
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "working_capital",
+        "implication": "A broker who can pay fast has an easier time covering freight in a tight capacity market.",
+        "condition": "In a tight capacity market",
+        "reason": "The statement is an exact match to the quote. The quote states that 56% of brokers said carriers sometimes ask about payment terms or QuickPay, and that in a tight capacity market, a broker who can pay fast has an easier time covering freight.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "working_capital",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-22T06:13:23.520971+00:00",
+      "retrieved_at": "2026-12-22T06:13:23.521002+00:00"
+    },
+    "source-646c48f8e73138fd": {
+      "id": "source-646c48f8e73138fd",
+      "url": "https://mailchimp.com/resources/basic-ecommerce-metrics/",
+      "quote": "CAC = Total Marketing and Sales Spend \u00f7 Customers Acquired For instance, if you spent $6,000 on marketing in a month and gained 100 new customers, your CAC would be $60. Once you know that number, you can compare it against your average order value and customer lifetime value to see whether your acquisition spending is sustainable.",
+      "statement": "CAC = Total Marketing and Sales Spend \u00f7 Customers Acquired For instance, if you spent $6,000 on marketing in a month and gained 100 new customers, your CAC would be $60. Once you know that number, you can compare it against your average order value and customer lifetime value to see whether your acquisition spending is sustainable.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 10712,
+        "end": 11045
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "customer_acquisition",
+        "implication": "CAC is calculated as Total Marketing and Sales Spend divided by Customers Acquired.",
+        "condition": "Comparison against average order value and customer lifetime value is required to determine sustainability.",
+        "reason": "The statement is an exact restatement of the formula and example provided in the quote, including the context for determining sustainability.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "customer_acquisition",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-22T06:14:26.879736+00:00",
+      "retrieved_at": "2026-12-22T06:14:26.879767+00:00"
+    },
+    "source-747a80a2193d7dc5": {
+      "id": "source-747a80a2193d7dc5",
+      "url": "https://extension.psu.edu/are-you-pricing-your-custom-services-correctly",
+      "quote": "Fixed expenses, also called ownership expenses, will include insurance, depreciation, and other expenses that don't change as a result of the amount of work performed. From your annual fixed and variable expenses, you can calculate your total cost on either an hourly or per-acre basis (or another basis if desired).",
+      "statement": "Fixed expenses, also called ownership expenses, will include insurance, depreciation, and other expenses that don't change as a result of the amount of work performed. From your annual fixed and variable expenses, you can calculate your total cost on either an hourly or per-acre basis (or another basis if desired).",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 1164,
+        "end": 1480
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "Fixed expenses (ownership expenses) are costs that do not change based on the volume of work performed.",
+        "condition": "The expenses must be fixed, such as insurance and depreciation.",
+        "reason": "The quote states that fixed expenses (ownership expenses) include insurance, depreciation, and other expenses that don't change as a result of the amount of work performed. The statement mirrors this exact definition.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-22T06:15:06.090609+00:00",
+      "retrieved_at": "2026-12-22T06:15:06.090641+00:00"
+    },
+    "source-5d57743c4f9c87e9": {
+      "id": "source-5d57743c4f9c87e9",
+      "url": "https://extension.psu.edu/are-you-pricing-your-custom-services-correctly",
+      "quote": "Variable and fixed expenses make up your total cost. Variable expenses, or operating expenses, are those expenses you incur as a result of performing your harvesting activities.",
+      "statement": "Variable and fixed expenses make up your total cost. Variable expenses, or operating expenses, are those expenses you incur as a result of performing your harvesting activities.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 911,
+        "end": 1088
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "Variable expenses (operating expenses) are incurred when performing harvesting activities, contributing to total cost.",
+        "condition": "The expenses must be variable or operating expenses.",
+        "reason": "The statement claims that variable expenses, or operating expenses, are incurred as a result of performing harvesting activities. The quote states, \"Variable expenses, or operating expenses, are those expenses you incur as a result of performing your harvesting activities.\" This is an exact match.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-22T06:15:06.090609+00:00",
+      "retrieved_at": "2026-12-22T06:15:06.090641+00:00"
     }
   },
   "cycles": [
@@ -2833,6 +3085,201 @@
       "research_question": "What conditions or limits change this commercial relationship: For example, you can charge $24.99 USD shipping for orders from $0 USD to $100 USD, $9.99 USD shipping for orders from $100.01 USD to $200 USD, and offer free shipping for orders over $200.01 USD. Review the following table that displays example price-based rates: Example of price-based shipping rates Order value Shipping rate price $0 USD?",
       "research_mode": "operating",
       "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-22T06:12:23.103749+00:00",
+      "accepted": [
+        "source-51557f03b2c9e643",
+        "source-6998bd340110d6e7"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-51557f03b2c9e643",
+        "source-6998bd340110d6e7"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://gosonar.com/freight-market-blog/how-do-freight-brokers-get-paid",
+      "research_question": "How does an independent freight brokerage earn gross margin from the difference between what a shipper pays and what a carrier charges?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-0e455961f4a002fc",
+        "source-26e6746bf04371cc",
+        "source-619332d7faf83d5f"
+      ],
+      "next_question": "What factors influence the gross revenue charged to shippers by the freight broker?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-4e8a05b98e468dc1",
+          "reason": "commercial review requires an informative condition",
+          "quote": "SONAR Staff July 29, 2020 Unlike many sales jobs, freight brokers are normally paid based on the gross margin of loads, rather than the gross revenue number. The reason for this is that gross revenue is not the key metric for a brokerage in any industry.",
+          "statement": "SONAR Staff July 29, 2020 Unlike many sales jobs, freight brokers are normally paid based on the gross margin of loads, rather than the gross revenue number. The reason for this is that gross revenue is not the key metric for a brokerage in",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": true,
+            "relevant": true,
+            "dimension": "pricing_margin",
+            "implication": "Freight brokers are paid based on the gross margin of loads, not the gross revenue number.",
+            "condition": "N/A",
+            "reason": "The statement is an exact quote from the source.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ]
+    },
+    {
+      "id": "model-2026-12-22T06:13:23.520971+00:00",
+      "accepted": [
+        "source-e17ec90b3e8409c2",
+        "source-60289e42ff9dfca4",
+        "source-24874b59a110e4a1"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-e17ec90b3e8409c2",
+        "source-60289e42ff9dfca4",
+        "source-24874b59a110e4a1"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://truckstop.com/blog/freight-broker-outlook-1h26/",
+      "research_question": "How does paying carriers before collecting shipper invoices create a working capital constraint for freight brokers, and what collection intervals does the survey report?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-6998bd340110d6e7",
+        "source-26e6746bf04371cc",
+        "source-619332d7faf83d5f"
+      ],
+      "next_question": "What working capital does the merchant require?",
+      "next_question_origin": "dimension_fallback",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "operating-2026-12-22T06:14:04.546654+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://extension.umaine.edu/publications/3000e/",
+      "failure": " source verification'}),timeout=25) as res:\n         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 187, in urlopen\n    return opener.open(url, data, timeout)\n           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 493, in open\n    response = meth(req, response)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 602, in http_response\n    response = self.parent.error(\n        'http', request, response, code, msg, hdrs)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 531, in error\n    return self._call_chain(*args)\n           ~~~~~~~~~~~~~~~~^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 464, in _call_chain\n    result = func(*args)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 611, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 503: Service Temporarily Unavailable\n",
+      "research_question": "Which direct labor, materials and overhead costs must an independent service operator cover to earn a profit on a job?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "operating-2026-12-22T06:14:04.770713+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.score.org/az/greater-phoenix/articles/how-test-and-confirm-idea-success-lean-mindset-method/",
+      "failure": "User-Agent':'V4 public source verification'}),timeout=25) as res:\n         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 187, in urlopen\n    return opener.open(url, data, timeout)\n           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 493, in open\n    response = meth(req, response)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 602, in http_response\n    response = self.parent.error(\n        'http', request, response, code, msg, hdrs)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 531, in error\n    return self._call_chain(*args)\n           ~~~~~~~~~~~~~~~~^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 464, in _call_chain\n    result = func(*args)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 611, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n",
+      "research_question": "How can a small business test willingness to buy through pre-sales before committing money to building an offer?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-22T06:14:26.879736+00:00",
+      "accepted": [
+        "source-646c48f8e73138fd"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-646c48f8e73138fd"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://mailchimp.com/resources/basic-ecommerce-metrics/",
+      "research_question": "How do total marketing and sales costs relative to actual acquired customers determine whether acquisition spending is sustainable?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-0e455961f4a002fc",
+        "source-26e6746bf04371cc",
+        "source-37fc50185646a517"
+      ],
+      "next_question": "What determines the customer acquisition cost?",
+      "next_question_origin": "dimension_fallback",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 2,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-c60bc473336d8b2c",
+          "reason": "no money mechanism in quote or statement",
+          "quote": "If it keeps climbing without a corresponding increase in revenue growth, that's a signal something in your sales funnel needs attention \u2014 whether it's ad targeting, landing page performance, or the offer itself. When CAC is low relative to what customers spend over time, your business strategy is working.",
+          "statement": "A business strategy is working when CAC is low relative to what customers spend over time."
+        }
+      ]
+    },
+    {
+      "id": "model-2026-12-22T06:15:06.090609+00:00",
+      "accepted": [
+        "source-747a80a2193d7dc5",
+        "source-5d57743c4f9c87e9"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-747a80a2193d7dc5",
+        "source-5d57743c4f9c87e9"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://extension.psu.edu/are-you-pricing-your-custom-services-correctly",
+      "research_question": "How do service operating expenses and fixed ownership costs change the price required to cover fulfillment costs?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-c4d2b5ac72e3c3d1",
+        "source-5171739f062d4151",
+        "source-6998bd340110d6e7"
+      ],
+      "next_question": "Which transaction fees reduce the merchant\u2019s collected cash?",
+      "next_question_origin": "dimension_fallback",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "reason": "unknown or duplicate evidence reference",
+          "evidence_id": "e3"
+        }
+      ]
     }
   ]
 }
