@@ -1749,6 +1749,259 @@
       "numeric_authority": "exact_source_quote_only",
       "cycle": "model-2026-12-22T06:55:03.660744+00:00",
       "retrieved_at": "2026-12-22T06:55:03.660777+00:00"
+    },
+    "source-4b6f15d572698a62": {
+      "id": "source-4b6f15d572698a62",
+      "url": "https://www.bdc.ca/en/articles-tools/money-finance/manage-finances/5-key-indicators-monitor",
+      "quote": "How to calculate it: AVERAGE DAYS INVENTORY + AVERAGE DAYS RECEIVABLE \u2013 AVERAGE DAYS PAYABLE Although not a financial indicator, Blackwood also strongly advises businesses to use a cash flow forecast . This projection allows you to determine ebbs and flows in your cash flow through the year so that you can anticipate and plan for any shortfalls.",
+      "statement": "How to calculate it: AVERAGE DAYS INVENTORY + AVERAGE DAYS RECEIVABLE \u2013 AVERAGE DAYS PAYABLE Although not a financial indicator, Blackwood also strongly advises businesses to use a cash flow forecast . This projection allows you to determine ebbs and flows in your cash flow through the year so that you can anticipate and plan for any shortfalls.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 10362,
+        "end": 10709
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "working_capital",
+        "implication": "The cash conversion cycle is determined by the sum of average days inventory and average days receivable minus average days payable.",
+        "condition": "None specified in the quote for the calculation itself.",
+        "reason": "The quote explicitly states the calculation for the cash conversion cycle as: AVERAGE DAYS INVENTORY + AVERAGE DAYS RECEIVABLE \u2013 AVERAGE DAYS PAYABLE. The statement matches this exact formula.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "working_capital",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-22T07:38:59.698398+00:00",
+      "retrieved_at": "2026-12-22T07:38:59.698417+00:00"
+    },
+    "source-3a39aef8bee44088": {
+      "id": "source-3a39aef8bee44088",
+      "url": "https://kbscpa.com/contractors-calculate-working-capital-needs-price-jobs/",
+      "quote": "Working capital should influence every bid. Jobs with longer payment cycles or higher upfront costs need enough margin to cover the cost of carrying that work.",
+      "statement": "Working capital should influence every bid. Jobs with longer payment cycles or higher upfront costs need enough margin to cover the cost of carrying that work.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 359,
+        "end": 518
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "Higher upfront costs or longer payment cycles require sufficient margin to cover the cost of carrying the work.",
+        "condition": "The need for sufficient margin is determined by the length of the payment cycle or the level of upfront costs.",
+        "reason": "The quote states that 'Jobs with longer payment cycles or higher upfront costs need enough margin to cover the cost of carrying that work,' which exactly matches the statement.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-22T07:40:09.064514+00:00",
+      "retrieved_at": "2026-12-22T07:40:09.064536+00:00"
+    },
+    "source-c6d67a9c8fa8b0a8": {
+      "id": "source-c6d67a9c8fa8b0a8",
+      "url": "https://kbscpa.com/contractors-calculate-working-capital-needs-price-jobs/",
+      "quote": "Projects with longer collection periods or heavier early spending may require a greater margin to offset the additional cash burden. Working with predictable collections and lower capital requirements may allow for more competitive pricing.",
+      "statement": "Projects with longer collection periods or heavier early spending may require a greater margin to offset the additional cash burden. Working with predictable collections and lower capital requirements may allow for more competitive pricing.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 4342,
+        "end": 4582
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "Longer collection periods or heavier early spending require a greater margin to offset the additional cash burden.",
+        "condition": "Projects with longer collection periods or heavier early spending",
+        "reason": "The quote directly states that projects with longer collection periods or heavier early spending may require a greater margin to offset the additional cash burden, matching the statement exactly.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-22T07:40:09.064514+00:00",
+      "retrieved_at": "2026-12-22T07:40:09.064536+00:00"
+    },
+    "source-139ba83ea0e70561": {
+      "id": "source-139ba83ea0e70561",
+      "url": "https://kbscpa.com/contractors-calculate-working-capital-needs-price-jobs/",
+      "quote": "Contractors can evaluate each project based on its expected payment timing, upfront costs, supplier terms, and capital requirements. Projects with longer collection periods or heavier early spending may require a greater margin to offset the additional cash burden.",
+      "statement": "Contractors can evaluate each project based on its expected payment timing, upfront costs, supplier terms, and capital requirements. Projects with longer collection periods or heavier early spending may require a greater margin to offset the additional cash burden.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 4209,
+        "end": 4474
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "Projects with longer collection periods or heavier early spending require a greater margin to offset the additional cash burden.",
+        "condition": "Project evaluation based on expected payment timing, upfront costs, supplier terms, and capital requirements.",
+        "reason": "The quote states that projects with longer collection periods or heavier early spending may require a greater margin to offset the additional cash burden, which exactly matches the statement.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "repeat_evidence",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "novelty_basis": "overlap_not_proven_distinct",
+      "repeats_money_knowledge_id": "source-c6d67a9c8fa8b0a8",
+      "cycle": "model-2026-12-22T07:40:09.064514+00:00",
+      "retrieved_at": "2026-12-22T07:40:09.064536+00:00"
+    },
+    "source-9ea3cea7ba6c5698": {
+      "id": "source-9ea3cea7ba6c5698",
+      "url": "https://mailchimp.com/marketing-glossary/conversion-rates/",
+      "quote": "Key Takeaways Conversion rate is the percentage of user actions taken after total clicks and is calculated as clicks/actions. A higher conversion rate means a more successful online marketing campaign and lower marketing costs per customer.",
+      "statement": "Key Takeaways Conversion rate is the percentage of user actions taken after total clicks and is calculated as clicks/actions. A higher conversion rate means a more successful online marketing campaign and lower marketing costs per customer.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 12670,
+        "end": 12910
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "customer_acquisition",
+        "implication": "A higher conversion rate leads to lower marketing costs per customer.",
+        "condition": "The relationship is based on the definition of conversion rate (clicks/actions).",
+        "reason": "The quote states that a higher conversion rate means a more successful online marketing campaign and lower marketing costs per customer. The statement accurately reflects this relationship.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "customer_acquisition",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-22T07:41:39.593345+00:00",
+      "retrieved_at": "2026-12-22T07:41:39.593369+00:00"
+    },
+    "source-a2984a5ee50d68d9": {
+      "id": "source-a2984a5ee50d68d9",
+      "url": "https://mailchimp.com/marketing-glossary/conversion-rates/",
+      "quote": "A higher conversion rate means a more successful online marketing campaign and lower marketing costs per customer. A good conversion rate varies widely by industry, with an average range of 2%-5%.",
+      "statement": "A higher conversion rate means a more successful online marketing campaign and lower marketing costs per customer. A good conversion rate varies widely by industry, with an average range of 2%-5%.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 12796,
+        "end": 12992
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "customer_acquisition",
+        "implication": "A higher conversion rate leads to lower marketing costs per customer.",
+        "condition": "Varies widely by industry, with an average range of 2%-5%.",
+        "reason": "The statement is an exact match to the quote.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "repeat_evidence",
+      "money_dimension": "customer_acquisition",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "novelty_basis": "overlap_not_proven_distinct",
+      "repeats_money_knowledge_id": "source-9ea3cea7ba6c5698",
+      "cycle": "model-2026-12-22T07:41:39.593345+00:00",
+      "retrieved_at": "2026-12-22T07:41:39.593369+00:00"
+    },
+    "source-4cc608d906494ac3": {
+      "id": "source-4cc608d906494ac3",
+      "url": "https://mailchimp.com/marketing-glossary/conversion-rates/",
+      "quote": "A higher conversion rate means spending less on your marketing efforts while earning more customers. So, it's a good idea to know what a conversion rate is, how to calculate it, and ways to increase it.",
+      "statement": "A higher conversion rate means spending less on your marketing efforts while earning more customers. So, it's a good idea to know what a conversion rate is, how to calculate it, and ways to increase it.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 641,
+        "end": 843
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "customer_acquisition",
+        "implication": "A higher conversion rate leads to lower marketing spending per customer and higher customer acquisition.",
+        "condition": "No specific eligibility, cost, or limit is provided in the quote to verify the relationship beyond the general statement.",
+        "reason": "The quote states that a higher conversion rate means spending less on marketing efforts while earning more customers. This directly matches the statement's claim.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "customer_acquisition",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-22T07:41:39.593345+00:00",
+      "retrieved_at": "2026-12-22T07:41:39.593369+00:00"
+    },
+    "source-892914ad6886620b": {
+      "id": "source-892914ad6886620b",
+      "url": "https://www.dat.com/blog/tag/shipper",
+      "quote": "Read More \u00bb Repricing in real time: The RFP playbook for volatile freight markets Rates are swinging, fuel costs are unpredictable, and demand is shifting week to week. None of that is new to anyone who prices freight for a living.",
+      "statement": "Read More \u00bb Repricing in real time: The RFP playbook for volatile freight markets Rates are swinging, fuel costs are unpredictable, and demand is shifting week to week. None of that is new to anyone who prices freight for a living.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 957,
+        "end": 1188
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "Unpredictable fuel costs and shifting demand necessitate real-time repricing of freight rates.",
+        "condition": "The context is pricing freight in volatile freight markets.",
+        "reason": "The quote mentions that rates are swinging, fuel costs are unpredictable, and demand is shifting week to week when pricing freight, which supports the statement that shippers must consider real-time repricing due to unpredictable fuel costs and shifting demand.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-22T07:42:57.451319+00:00",
+      "retrieved_at": "2026-12-22T07:42:57.451340+00:00"
     }
   },
   "cycles": [
@@ -3949,6 +4202,171 @@
         }
       ],
       "verification_rejections": []
+    },
+    {
+      "id": "model-2026-12-22T07:38:59.698398+00:00",
+      "accepted": [
+        "source-4b6f15d572698a62"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-4b6f15d572698a62"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.bdc.ca/en/articles-tools/money-finance/manage-finances/5-key-indicators-monitor",
+      "research_question": "How do inventory days, customer receivable days and supplier payable days determine the cash conversion cycle?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-bb7149cd90ca4043",
+        "source-646c48f8e73138fd",
+        "source-73e6257852a8e31c"
+      ],
+      "next_question": "What are the typical industry benchmarks for optimal inventory days, customer receivable days, and supplier payable days?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 1,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "model-2026-12-22T07:40:09.064514+00:00",
+      "accepted": [
+        "source-3a39aef8bee44088",
+        "source-c6d67a9c8fa8b0a8",
+        "source-139ba83ea0e70561"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-3a39aef8bee44088",
+        "source-c6d67a9c8fa8b0a8"
+      ],
+      "repeat_evidence_ids": [
+        "source-139ba83ea0e70561"
+      ],
+      "source_url": "https://kbscpa.com/contractors-calculate-working-capital-needs-price-jobs/",
+      "research_question": "How do upfront materials, payroll and customer collection delays determine the capital and margin needed to fund a subcontracted job?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-3338bbe3b9d31387",
+        "source-747a80a2193d7dc5",
+        "source-5d57743c4f9c87e9"
+      ],
+      "next_question": "What specific thresholds for payment cycles or upfront costs necessitate a particular level of margin?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "model-2026-12-22T07:41:39.593345+00:00",
+      "accepted": [
+        "source-9ea3cea7ba6c5698",
+        "source-a2984a5ee50d68d9",
+        "source-4cc608d906494ac3"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-9ea3cea7ba6c5698",
+        "source-4cc608d906494ac3"
+      ],
+      "repeat_evidence_ids": [
+        "source-a2984a5ee50d68d9"
+      ],
+      "source_url": "https://mailchimp.com/marketing-glossary/conversion-rates/",
+      "research_question": "How do total marketing and sales costs relative to actual acquired customers determine whether acquisition spending is sustainable?",
+      "research_mode": "deepen",
+      "discovery_question": "How do total marketing and sales costs relative to actual acquired customers determine whether acquisition spending is sustainable?",
+      "prior_context_ids": [
+        "source-646c48f8e73138fd",
+        "source-73e6257852a8e31c",
+        "source-4b6f15d572698a62"
+      ],
+      "next_question": "What is the relationship between conversion rate and the total marketing spend required to achieve a target number of acquired customers?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [],
+      "discovery_receipt": {
+        "seed_url": "https://mailchimp.com/resources/basic-ecommerce-metrics/",
+        "selected_url": "https://mailchimp.com/marketing-glossary/conversion-rates/",
+        "anchor": "measure your sales conversion rate",
+        "eligible_link_count": 20,
+        "question_overlap": 2,
+        "specific_overlap": 2,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-22T07:42:57.451319+00:00",
+      "accepted": [
+        "source-892914ad6886620b"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-892914ad6886620b"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.dat.com/blog/tag/shipper",
+      "research_question": "What factors besides price make a shipper choose a transport provider, and what operating requirements constrain the buyer decision?",
+      "research_mode": "deepen",
+      "discovery_question": "What factors besides price make a shipper choose a transport provider, and what operating requirements constrain the buyer decision?",
+      "prior_context_ids": [
+        "source-6998bd340110d6e7",
+        "source-e79fc1f380c86f82",
+        "source-e4f8cef2c9365068"
+      ],
+      "next_question": "What specific change in fuel cost volatility or demand shift would alter the independent operator's actual margin, cost, cash timing, or risk, based on the need for real-time repricing?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 9,
+          "returned_claims": 2,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-88988934987c8fc9",
+          "reason": "no money mechanism in quote or statement",
+          "quote": "What\u2019s different is how fast this market moves when conditions change. Read More \u00bb Repricing in real time: The RFP playbook for volatile freight markets Rates are swinging, fuel costs are unpredictable, and demand is shifting week to week.",
+          "statement": "Shippers must consider how fast the freight market moves when conditions change, as rates are swinging and demand is shifting week to week."
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://www.dat.com/blog/how-shippers-use-freight-insights-to-analyze-and-segment-carriers",
+        "selected_url": "https://www.dat.com/blog/tag/shipper",
+        "anchor": "Shipper",
+        "eligible_link_count": 1,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "source-linked public discovery"
+      }
     }
   ],
   "commercial_model_maps": {
@@ -3989,10 +4407,12 @@
         "market_demand": {
           "claim_ids": [
             "source-e79fc1f380c86f82",
-            "source-2a5396ac3371863f"
+            "source-2a5396ac3371863f",
+            "source-892914ad6886620b"
           ],
           "sources": [
-            "https://www.dat.com/blog/how-shippers-use-freight-insights-to-analyze-and-segment-carriers"
+            "https://www.dat.com/blog/how-shippers-use-freight-insights-to-analyze-and-segment-carriers",
+            "https://www.dat.com/blog/tag/shipper"
           ],
           "questions": [
             "What factors besides price make a shipper choose a transport provider, and what operating requirements constrain the buyer decision?"
@@ -4025,7 +4445,8 @@
         "source-a9fb0472b823c6d9",
         "source-e4f8cef2c9365068",
         "source-a21bb150a95a19fb",
-        "source-eb7919b5312a7255"
+        "source-eb7919b5312a7255",
+        "source-892914ad6886620b"
       ],
       "missing_facets": [
         "acquisition",
@@ -4044,13 +4465,17 @@
       "facets": {
         "cash_timing": {
           "claim_ids": [
-            "source-3338bbe3b9d31387"
+            "source-3338bbe3b9d31387",
+            "source-3a39aef8bee44088",
+            "source-c6d67a9c8fa8b0a8"
           ],
           "sources": [
-            "https://help.getjobber.com/en/articles/progress-invoicing/"
+            "https://help.getjobber.com/en/articles/progress-invoicing/",
+            "https://kbscpa.com/contractors-calculate-working-capital-needs-price-jobs/"
           ],
           "questions": [
-            "How do milestone payment schedules affect when an independent service operator can collect customer cash?"
+            "How do milestone payment schedules affect when an independent service operator can collect customer cash?",
+            "How do upfront materials, payroll and customer collection delays determine the capital and margin needed to fund a subcontracted job?"
           ]
         },
         "fulfillment_capacity": {
@@ -4069,7 +4494,9 @@
       "evidence_ids": [
         "source-3338bbe3b9d31387",
         "source-747a80a2193d7dc5",
-        "source-5d57743c4f9c87e9"
+        "source-5d57743c4f9c87e9",
+        "source-3a39aef8bee44088",
+        "source-c6d67a9c8fa8b0a8"
       ],
       "missing_facets": [
         "acquisition",
@@ -4079,7 +4506,7 @@
       ],
       "numeric_inputs_verified": false,
       "status": "RESEARCH_INCOMPLETE",
-      "publisher_count": 2,
+      "publisher_count": 3,
       "unresolved_questions": [
         "Which direct labor, materials and overhead costs must an independent service operator cover to earn a profit on a job?",
         "How do subcontractor labor costs and overhead affect the required customer price and break-even point for an independent service business?"
@@ -4089,10 +4516,13 @@
       "facets": {
         "acquisition": {
           "claim_ids": [
-            "source-646c48f8e73138fd"
+            "source-646c48f8e73138fd",
+            "source-9ea3cea7ba6c5698",
+            "source-4cc608d906494ac3"
           ],
           "sources": [
-            "https://mailchimp.com/resources/basic-ecommerce-metrics/"
+            "https://mailchimp.com/resources/basic-ecommerce-metrics/",
+            "https://mailchimp.com/marketing-glossary/conversion-rates/"
           ],
           "questions": [
             "How do total marketing and sales costs relative to actual acquired customers determine whether acquisition spending is sustainable?"
@@ -4112,13 +4542,16 @@
         },
         "cash_timing": {
           "claim_ids": [
-            "source-bb7149cd90ca4043"
+            "source-bb7149cd90ca4043",
+            "source-4b6f15d572698a62"
           ],
           "sources": [
-            "https://www.bdc.ca/en/articles-tools/money-finance/manage-finances/5-tips-manage-cash-flow"
+            "https://www.bdc.ca/en/articles-tools/money-finance/manage-finances/5-tips-manage-cash-flow",
+            "https://www.bdc.ca/en/articles-tools/money-finance/manage-finances/5-key-indicators-monitor"
           ],
           "questions": [
-            "How do customer collection terms relative to supplier payment terms change how much business cash is tied up?"
+            "How do customer collection terms relative to supplier payment terms change how much business cash is tied up?",
+            "How do inventory days, customer receivable days and supplier payable days determine the cash conversion cycle?"
           ]
         }
       },
@@ -4126,7 +4559,10 @@
         "source-646c48f8e73138fd",
         "source-25f7eef5d2b5776c",
         "source-73e6257852a8e31c",
-        "source-bb7149cd90ca4043"
+        "source-bb7149cd90ca4043",
+        "source-4b6f15d572698a62",
+        "source-9ea3cea7ba6c5698",
+        "source-4cc608d906494ac3"
       ],
       "missing_facets": [],
       "numeric_inputs_verified": false,
