@@ -2638,6 +2638,103 @@
       "numeric_input_ready": false,
       "cycle": "model-2026-12-22T15:28:41.306857+00:00",
       "retrieved_at": "2026-12-22T15:28:41.306874+00:00"
+    },
+    "source-33c56eba632c58bc": {
+      "id": "source-33c56eba632c58bc",
+      "url": "https://www.movinghelp.com/customersupport/faq",
+      "quote": "Answer Your Payment Code is a 6-digit code used to release your prepaid funds to your Service Provider. You're in control \u2014 make sure you're satisfied with the work before giving your Service Provider your Payment Code.",
+      "statement": "Answer Your Payment Code is a 6-digit code used to release your prepaid funds to your Service Provider. You're in control \u2014 make sure you're satisfied with the work before giving your Service Provider your Payment Code.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 9513,
+        "end": 9732
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "cash_conversion",
+        "implication": "Prepaid funds are released to the Service Provider upon the customer providing the Payment Code after satisfaction with the work.",
+        "condition": "Customer satisfaction with the moving labor work before providing the Payment Code.",
+        "reason": "The statement is an exact quote from the source.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "cash_conversion",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-22T18:45:11.800257+00:00",
+      "retrieved_at": "2026-12-22T18:45:11.800275+00:00"
+    },
+    "source-44ec809452686c23": {
+      "id": "source-44ec809452686c23",
+      "url": "https://www.movinghelp.com/customersupport/faq",
+      "quote": "Payment What is a Payment Code? Answer Your Payment Code is a 6-digit code used to release your prepaid funds to your Service Provider.",
+      "statement": "Payment What is a Payment Code? Answer Your Payment Code is a 6-digit code used to release your prepaid funds to your Service Provider.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 9481,
+        "end": 9616
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "cash_conversion",
+        "implication": "The 6-digit Payment Code is used to release prepaid funds to the Service Provider.",
+        "condition": "The funds are prepaid and the release is contingent on the Payment Code.",
+        "reason": "The statement is an exact quote from the source.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "repeat_evidence",
+      "money_dimension": "cash_conversion",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "novelty_basis": "overlap_not_proven_distinct",
+      "repeats_money_knowledge_id": "source-33c56eba632c58bc",
+      "cycle": "model-2026-12-22T18:45:11.800257+00:00",
+      "retrieved_at": "2026-12-22T18:45:11.800275+00:00"
+    },
+    "source-876817cea39d8c60": {
+      "id": "source-876817cea39d8c60",
+      "url": "https://www.movinghelp.com/customersupport/faq",
+      "quote": "Service Providers will be motivated to find a solution since they don\u2019t get paid until you give them your unique Payment Code. Can I be refunded after releasing my Payment Code?",
+      "statement": "Service Providers will be motivated to find a solution since they don\u2019t get paid until you give them your unique Payment Code. Can I be refunded after releasing my Payment Code?",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 15772,
+        "end": 15949
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "payment_access",
+        "implication": "Service Providers are motivated to find a solution because payment is contingent upon the customer providing the unique Payment Code.",
+        "condition": "The payment is contingent upon the customer giving the unique Payment Code to the Service Provider.",
+        "reason": "The quote states that Service Providers are motivated to find a solution because they don't get paid until the customer gives them their unique Payment Code. The statement accurately reflects this causal relationship.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "payment_access",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-22T18:45:11.800257+00:00",
+      "retrieved_at": "2026-12-22T18:45:11.800275+00:00"
     }
   },
   "cycles": [
@@ -5846,6 +5943,177 @@
         "specific_overlap": 2,
         "method": "source-linked public discovery"
       }
+    },
+    {
+      "id": "operating-2026-12-22T18:44:09.103433+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.thumbtack.com/fl/miami/affordable-moving",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 753, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 752, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 389, in gb2\n    raise ValueError('no commercial evidence passages; abstain before inference')\nValueError: no commercial evidence passages; abstain before inference\n",
+      "research_question": "What hourly moving-service price estimates are stated, and what conditions change them before a local independent service buyer receives a quote?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-22T18:44:36.148198+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.printplace.com/products/every-door-direct-mail",
+      "research_question": "What printing and mailing options, quantities and specifications determine the production cost quote for a small pooled direct-mail advertising batch?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-4b6f15d572698a62",
+        "source-25f7eef5d2b5776c",
+        "source-73e6257852a8e31c"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 1,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-2d8957f68f6d6b70",
+          "reason": "no money mechanism in quote or statement",
+          "quote": "EDDM\u00ae Postcard Printing and Mailing at a Low Cost | PrintPlace Popular Products Postcards Flyers Booklets Brochures Business Cards Stickers Door Hangers Full Color Envelopes Every Door Direct Mail Offering Envelopes Rack Cards Labels Retractable Banners Tickets Bookmarks Notepads Greeting Cards Mailer Boxes Posters T-shirts",
+          "statement": "PrintPlace offers EDDM\u00ae Postcard Printing and Mailing for various products including Postcards, Flyers, Booklets, and Brochures."
+        }
+      ]
+    },
+    {
+      "id": "model-2026-12-22T18:45:11.800257+00:00",
+      "accepted": [
+        "source-33c56eba632c58bc",
+        "source-44ec809452686c23",
+        "source-876817cea39d8c60"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-33c56eba632c58bc",
+        "source-876817cea39d8c60"
+      ],
+      "repeat_evidence_ids": [
+        "source-44ec809452686c23"
+      ],
+      "source_url": "https://www.movinghelp.com/customersupport/faq",
+      "research_question": "How does prepayment and the customer-controlled payment release after satisfactory moving labor work affect cash collection and service-provider payment?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-c6d67a9c8fa8b0a8",
+        "source-3338bbe3b9d31387",
+        "source-747a80a2193d7dc5"
+      ],
+      "next_question": "What specific conditions must be met for the customer-controlled payment release to occur after satisfactory moving labor work?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "operating-2026-12-22T18:45:53.861407+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.eventbrite.com/help/en-us/articles/207077/como-configurar-los-detalles-de-pago/",
+      "failure": "   result = self._call_chain(*args)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 464, in _call_chain\n    result = func(*args)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 718, in http_error_302\n    return self.parent.open(new, timeout=req.timeout)\n           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 493, in open\n    response = meth(req, response)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 602, in http_response\n    response = self.parent.error(\n        'http', request, response, code, msg, hdrs)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 531, in error\n    return self._call_chain(*args)\n           ~~~~~~~~~~~~~~~~^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 464, in _call_chain\n    result = func(*args)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 611, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n",
+      "research_question": "How long after an event ends does default payout processing begin for a paid event organizer?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-22T18:46:17.133098+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.usps.com/business/advertise-with-mail.htm",
+      "research_question": "What per-piece postage and route volume constraints apply to a pooled local advertising mail drop?",
+      "research_mode": "deepen",
+      "discovery_question": "What per-piece postage and route volume constraints apply to a pooled local advertising mail drop?",
+      "prior_context_ids": [
+        "source-cda39c0a572d4dbb",
+        "source-4cc608d906494ac3",
+        "source-646c48f8e73138fd"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 7,
+          "returned_claims": 1,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-fd13d6ed907bb77f",
+          "reason": "no money mechanism in quote or statement",
+          "quote": "Save money on marketing campaigns. USPS \u00ae offers a variety of mail service classes and postage rates based on mailpiece format and content and mailing volume and delivery options.",
+          "statement": "Postage rates are based on mailpiece format and content, mailing volume, and delivery options for USPS mail service classes."
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://www.usps.com/business/every-door-direct-mail.htm",
+        "selected_url": "https://www.usps.com/business/advertise-with-mail.htm",
+        "anchor": "Advertising with Mail",
+        "eligible_link_count": 26,
+        "question_overlap": 2,
+        "specific_overlap": 2,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-22T18:46:17.525803+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://squareup.com/us/en/online-store",
+      "research_question": "What processing cost applies per online payment link transaction for a new US Square customer?",
+      "research_mode": "deepen",
+      "discovery_question": "What processing cost applies per online payment link transaction for a new US Square customer?",
+      "prior_context_ids": [],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "returned_claims": 0,
+          "outcome": "no_eligible_passages"
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://squareup.com/us/en/payment-links",
+        "selected_url": "https://squareup.com/us/en/online-store",
+        "anchor": "Square Online  + [Subscriptions](https://squareup.com/us/en/payments/subscriptions)",
+        "eligible_link_count": 31,
+        "question_overlap": 3,
+        "specific_overlap": 2,
+        "method": "publisher documentation index discovery"
+      }
     }
   ],
   "commercial_model_maps": {
@@ -5954,17 +6222,21 @@
             "source-c6d67a9c8fa8b0a8",
             "source-ef2517084842456b",
             "source-86697701daade0a7",
-            "source-7a156f7f3d9d3cc5"
+            "source-7a156f7f3d9d3cc5",
+            "source-33c56eba632c58bc",
+            "source-876817cea39d8c60"
           ],
           "sources": [
             "https://help.getjobber.com/en/articles/progress-invoicing/",
             "https://kbscpa.com/contractors-calculate-working-capital-needs-price-jobs/",
-            "https://help.getjobber.com/en/articles/deposits-on-quotes/"
+            "https://help.getjobber.com/en/articles/deposits-on-quotes/",
+            "https://www.movinghelp.com/customersupport/faq"
           ],
           "questions": [
             "How do milestone payment schedules affect when an independent service operator can collect customer cash?",
             "How do upfront materials, payroll and customer collection delays determine the capital and margin needed to fund a subcontracted job?",
-            "How does a quote deposit collected before a job starts affect the remaining invoice balance and reduce payment risk?"
+            "How does a quote deposit collected before a job starts affect the remaining invoice balance and reduce payment risk?",
+            "How does prepayment and the customer-controlled payment release after satisfactory moving labor work affect cash collection and service-provider payment?"
           ]
         },
         "fulfillment_capacity": {
@@ -6006,7 +6278,9 @@
         "source-b860a920ba214746",
         "source-ef2517084842456b",
         "source-86697701daade0a7",
-        "source-7a156f7f3d9d3cc5"
+        "source-7a156f7f3d9d3cc5",
+        "source-33c56eba632c58bc",
+        "source-876817cea39d8c60"
       ],
       "missing_facets": [
         "acquisition",
@@ -6015,11 +6289,12 @@
       ],
       "numeric_inputs_verified": false,
       "status": "RESEARCH_INCOMPLETE",
-      "publisher_count": 5,
+      "publisher_count": 6,
       "unresolved_questions": [
         "Which direct labor, materials and overhead costs must an independent service operator cover to earn a profit on a job?",
         "How do subcontractor labor costs and overhead affect the required customer price and break-even point for an independent service business?",
-        "Which evidence distinguishes reachable buyer demand from generic market size for a small local service operator?"
+        "Which evidence distinguishes reachable buyer demand from generic market size for a small local service operator?",
+        "What hourly moving-service price estimates are stated, and what conditions change them before a local independent service buyer receives a quote?"
       ]
     },
     "general_business_economics": {
