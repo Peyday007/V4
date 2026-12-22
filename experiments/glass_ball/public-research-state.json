@@ -2955,6 +2955,102 @@
       "numeric_authority": "exact_source_quote_only",
       "cycle": "model-2026-12-22T22:45:40.670467+00:00",
       "retrieved_at": "2026-12-22T22:45:40.670484+00:00"
+    },
+    "source-6ff782b79110d173": {
+      "id": "source-6ff782b79110d173",
+      "url": "https://mspark.com/case-studies/automotive-luxury-car/",
+      "quote": "3 Quantify Performance Expectations and Activate Measured net sales generated during the promotional period. Results $10,000 Net Sales Generated $4.56 Earned for Every $1 Spent Get Inspiration From Our Design Gallery We offer integrated marketing solutions to fit any need and budget.",
+      "statement": "3 Quantify Performance Expectations and Activate Measured net sales generated during the promotional period. Results $10,000 Net Sales Generated $4.56 Earned for Every $1 Spent Get Inspiration From Our Design Gallery We offer integrated marketing solutions to fit any need and budget.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 455,
+        "end": 739
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "For every $1 spent, the publisher reports $4.56 in net sales generated during the promotional period.",
+        "condition": "The results are based on the shared-mail advertiser case study mentioned in the context of the quote.",
+        "reason": "The statement is identical to the quote. The quote states a return of $4.56 earned for every $1 spent in terms of net sales generated during the promotional period.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-22T22:51:25.074408+00:00",
+      "retrieved_at": "2026-12-22T22:51:25.074434+00:00"
+    },
+    "source-2e58efbe3bf5d3f7": {
+      "id": "source-2e58efbe3bf5d3f7",
+      "url": "https://postcardadvantage.com/advertise",
+      "quote": "INSURED BOTH WAYS LABEL AND RETURN FREE You never pay to ship, and you never sell at a price you didn't agree to Once you accept the quote, I email a prepaid, insured shipping label. When the postcards arrive I go through them and pay you within two business days.",
+      "statement": "INSURED BOTH WAYS LABEL AND RETURN FREE You never pay to ship, and you never sell at a price you didn't agree to Once you accept the quote, I email a prepaid, insured shipping label. When the postcards arrive I go through them and pay you within two business days.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 3740,
+        "end": 4004
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "distribution_intermediation",
+        "implication": "The advertiser receives payment within two business days after the postcards arrive.",
+        "condition": "Acceptance of the quote and arrival of the postcards.",
+        "reason": "The statement is an exact quote from the source.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "distribution_intermediation",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-22T22:52:08.297376+00:00",
+      "retrieved_at": "2026-12-22T22:52:08.297401+00:00"
+    },
+    "source-c3c30d766a0e7516": {
+      "id": "source-c3c30d766a0e7516",
+      "url": "https://www.eventbrite.com/features/event-discovery/",
+      "quote": "Michelle Harris, Uncorked Wine Festivals 21% of our ticket sales are driven by Eventbrite\u2019s Marketplace. And we saw a 52% jump in average daily ticket sales in four days running an Eventbrite Ads Campaign.",
+      "statement": "Michelle Harris, Uncorked Wine Festivals 21% of our ticket sales are driven by Eventbrite\u2019s Marketplace. And we saw a 52% jump in average daily ticket sales in four days running an Eventbrite Ads Campaign.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 250,
+        "end": 455
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "customer_acquisition",
+        "implication": "Eventbrite's Marketplace drives 21% of ticket sales for Uncorked Wine Festivals, and an Eventbrite Ads Campaign resulted in a 52% jump in average daily ticket sales.",
+        "condition": "The 21% is the share of ticket sales driven by Eventbrite's Marketplace; the 52% jump is observed in average daily ticket sales during the four days the Eventbrite Ads Campaign was run.",
+        "reason": "The statement exactly matches the quote regarding the percentage of ticket sales driven by Eventbrite's Marketplace and the 52% jump in average daily ticket sales from running an Eventbrite Ads Campaign.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "customer_acquisition",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-22T22:52:49.437075+00:00",
+      "retrieved_at": "2026-12-22T22:52:49.437098+00:00"
     }
   },
   "cycles": [
@@ -6732,6 +6828,152 @@
           }
         }
       ]
+    },
+    {
+      "id": "operating-2026-12-22T22:51:12.588815+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.uhaul.com/Tips/moving-help-reviews-41990/",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 776, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 775, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 389, in gb2\n    raise ValueError('no commercial evidence passages; abstain before inference')\nValueError: no commercial evidence passages; abstain before inference\n",
+      "research_question": "How many completed marketplace transactions does the provider report as of August 2026, and what qualifies a customer's review as a completed transaction?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "operating-2026-12-22T22:51:13.094812+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.thinkfvr.com/postcards",
+      "failure": "ser-Agent':'V4 public source verification'}),timeout=timeout) as res:\n         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 187, in urlopen\n    return opener.open(url, data, timeout)\n           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 493, in open\n    response = meth(req, response)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 602, in http_response\n    response = self.parent.error(\n        'http', request, response, code, msg, hdrs)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 531, in error\n    return self._call_chain(*args)\n           ~~~~~~~~~~~~~~~~^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 464, in _call_chain\n    result = func(*args)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 611, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 402: \n",
+      "research_question": "How many advertiser businesses can share a 9x12 mailer, and what deadline precedes printing and delivery?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-22T22:51:25.074408+00:00",
+      "accepted": [
+        "source-6ff782b79110d173"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-6ff782b79110d173"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://mspark.com/case-studies/automotive-luxury-car/",
+      "research_question": "What net sales and advertising expenditure return does this publisher report in its shared-mail advertiser case study?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-cda39c0a572d4dbb",
+        "source-71eb19371f3df5ef",
+        "source-9630f117ca2a68f4"
+      ],
+      "next_question": "What specific value is needed to determine the actual margin change for the independent operator, buyer, seller, or intermediary, given the reported $4.56 net sales generated for every $1 spent?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 1,
+          "returned_claims": 1,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "model-2026-12-22T22:52:08.297376+00:00",
+      "accepted": [
+        "source-2e58efbe3bf5d3f7"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-2e58efbe3bf5d3f7"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://postcardadvantage.com/advertise",
+      "research_question": "When does an advertiser pay for a shared postcard slot and what happens to funds if the card fails to fill by the deadline?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-6ff782b79110d173",
+        "source-cda39c0a572d4dbb",
+        "source-71eb19371f3df5ef"
+      ],
+      "next_question": "How does a broker collect distribution fees?",
+      "next_question_origin": "dimension_fallback",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 1,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "model-2026-12-22T22:52:49.437075+00:00",
+      "accepted": [
+        "source-c3c30d766a0e7516"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-c3c30d766a0e7516"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.eventbrite.com/features/event-discovery/",
+      "research_question": "How do event organizers attract potential paying attendees through marketplace search and recommendations and measure actual ticket sale sources?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-31ad52812b35de8f",
+        "source-fa140009e5749144"
+      ],
+      "next_question": "What determines the customer acquisition cost?",
+      "next_question_origin": "dimension_fallback",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 4,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "reason": "unknown or duplicate evidence reference",
+          "evidence_id": "e1"
+        },
+        {
+          "id": "source-dc7cf2dba516144b",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "Drunk Theatre Eventbrite automatically promotes my events to local buyers \u2014 and 15% of our ticket sales come from that exposure. Michelle Harris, Uncorked Wine Festivals 21% of our ticket sales are driven by Eventbrite\u2019s Marketplace.",
+          "statement": "Drunk Theatre Eventbrite automatically promotes my events to local buyers \u2014 and 15% of our ticket sales come from that exposure. Michelle Harris, Uncorked Wine Festivals 21% of our ticket sales are driven by Eventbrite\u2019s Marketplace.",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": false,
+            "relevant": true,
+            "dimension": "customer_acquisition",
+            "implication": "N/A",
+            "condition": "N/A",
+            "reason": "The statement combines two distinct quotes: one from Drunk Theatre regarding 15% of ticket sales from automatic promotion, and another from Michelle Harris/Uncorked Wine Festivals regarding 21% of ticket sales driven by Eventbrite's Marketplace. The statement presents both as a single claim, which is not supported by a single quote.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ]
     }
   ],
   "commercial_model_maps": {
@@ -6936,7 +7178,8 @@
       "publisher_count": 8,
       "unresolved_questions": [
         "Which evidence distinguishes reachable buyer demand from generic market size for a small local service operator?",
-        "What completed move volume and buyer booking evidence demonstrates actual demand for labor-only moving services, and why does it not prove demand for a new local seller?"
+        "What completed move volume and buyer booking evidence demonstrates actual demand for labor-only moving services, and why does it not prove demand for a new local seller?",
+        "How many completed marketplace transactions does the provider report as of August 2026, and what qualifies a customer's review as a completed transaction?"
       ]
     },
     "general_business_economics": {
@@ -7062,6 +7305,28 @@
           "questions": [
             "Does USPS guarantee a delivery timeframe for EDDM Retail marketing mail, and which mail fees apply?"
           ]
+        },
+        "market_demand": {
+          "claim_ids": [
+            "source-6ff782b79110d173"
+          ],
+          "sources": [
+            "https://mspark.com/case-studies/automotive-luxury-car/"
+          ],
+          "questions": [
+            "What net sales and advertising expenditure return does this publisher report in its shared-mail advertiser case study?"
+          ]
+        },
+        "cash_timing": {
+          "claim_ids": [
+            "source-2e58efbe3bf5d3f7"
+          ],
+          "sources": [
+            "https://postcardadvantage.com/advertise"
+          ],
+          "questions": [
+            "When does an advertiser pay for a shared postcard slot and what happens to funds if the card fails to fill by the deadline?"
+          ]
         }
       },
       "evidence_ids": [
@@ -7070,23 +7335,22 @@
         "source-9630f117ca2a68f4",
         "source-eb5abbb0c757fc5b",
         "source-5b5d87f9bd15aea4",
-        "source-d38e4c6778f422ff"
+        "source-d38e4c6778f422ff",
+        "source-6ff782b79110d173",
+        "source-2e58efbe3bf5d3f7"
       ],
       "missing_facets": [
         "acquisition",
-        "cash_timing",
-        "fulfillment_capacity",
-        "market_demand"
+        "fulfillment_capacity"
       ],
       "numeric_inputs_verified": false,
       "status": "RESEARCH_INCOMPLETE",
-      "publisher_count": 3,
+      "publisher_count": 5,
       "unresolved_questions": [
         "What printing and mailing options, quantities and specifications determine the production cost quote for a small pooled direct-mail advertising batch?",
-        "When does an advertiser pay for a shared postcard slot and what happens to funds if the card fails to fill by the deadline?",
         "What advertiser fill condition triggers production and what design, printing and mailing tasks must the shared postcard operator fulfill?",
-        "What commercial outcome does this operator-reported shared-mail campaign claim, and what limitations prevent it from proving a new advertiser will buy?",
-        "How does the advertiser reservation process qualify business category and artwork before accepting orders and preparing proof?"
+        "How does the advertiser reservation process qualify business category and artwork before accepting orders and preparing proof?",
+        "How many advertiser businesses can share a 9x12 mailer, and what deadline precedes printing and delivery?"
       ]
     },
     "prepaid_event_access": {
@@ -7102,14 +7366,25 @@
           "questions": [
             "What per-ticket and per-order charges reduce net receipts when an organizer absorbs paid ticket fees?"
           ]
+        },
+        "acquisition": {
+          "claim_ids": [
+            "source-c3c30d766a0e7516"
+          ],
+          "sources": [
+            "https://www.eventbrite.com/features/event-discovery/"
+          ],
+          "questions": [
+            "How do event organizers attract potential paying attendees through marketplace search and recommendations and measure actual ticket sale sources?"
+          ]
         }
       },
       "evidence_ids": [
         "source-31ad52812b35de8f",
-        "source-fa140009e5749144"
+        "source-fa140009e5749144",
+        "source-c3c30d766a0e7516"
       ],
       "missing_facets": [
-        "acquisition",
         "cash_timing",
         "fulfillment_capacity",
         "market_demand",
@@ -7122,8 +7397,7 @@
         "When does Eventbrite send a new organizer\u2019s first payout and how much later may a US bank post it?",
         "When does a new event organizer receive the first payout relative to the event end, and what eligibility applies to earlier payouts?",
         "How long after an event ends does default payout processing begin for a paid event organizer?",
-        "What obligations to communicate cancellations, rescheduling or other material changes affect prepaid event organizers?",
-        "How do event organizers attract potential paying attendees through marketplace search and recommendations and measure actual ticket sale sources?"
+        "What obligations to communicate cancellations, rescheduling or other material changes affect prepaid event organizers?"
       ]
     }
   }
