@@ -803,6 +803,101 @@
       "numeric_authority": "exact_source_quote_only",
       "cycle": "model-2026-12-22T04:12:30.052241+00:00",
       "retrieved_at": "2026-12-22T04:12:30.052272+00:00"
+    },
+    "source-eef46623acb74a71": {
+      "id": "source-eef46623acb74a71",
+      "url": "https://help.shopify.com/en/manual/fulfillment/setup/shipping-options/whats-changing-with-shipping",
+      "quote": "Combining rates at checkout When a cart matches more than one rate, your customers are charged the rates added together. When a cart matches more than one rate within a shipping option, your customers are charged the price of the highest rate.",
+      "statement": "Combining rates at checkout When a cart matches more than one rate, your customers are charged the rates added together. When a cart matches more than one rate within a shipping option, your customers are charged the price of the highest rate.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 3083,
+        "end": 3326
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "Customers are charged the sum of multiple rates when a cart matches more than one rate, or the highest rate when matching multiple rates within a shipping option.",
+        "condition": "Cart matches more than one rate or multiple rates within a shipping option",
+        "reason": "The statement is an exact quote from the source.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-22T04:32:31.360721+00:00",
+      "retrieved_at": "2026-12-22T04:32:31.360751+00:00"
+    },
+    "source-4c50905c10986c5d": {
+      "id": "source-4c50905c10986c5d",
+      "url": "https://help.shopify.com/en/manual/fulfillment/setup/shipping-options/whats-changing-with-shipping",
+      "quote": "When a cart matches more than one rate within a shipping option, your customers are charged the price of the highest rate. When a cart matches more than one shipping option, your customers are charged the prices of the options added together.",
+      "statement": "When a cart matches more than one rate within a shipping option, your customers are charged the price of the highest rate. When a cart matches more than one shipping option, your customers are charged the prices of the options added together.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 3204,
+        "end": 3446
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "Customers are charged the highest rate when multiple rates match within a shipping option, and the sum of prices when multiple shipping options are added.",
+        "condition": "Cart matching multiple rates within a shipping option or multiple shipping options",
+        "reason": "The statement exactly matches the quote regarding how prices are charged when a cart matches multiple rates within a shipping option (highest rate) and when a cart matches multiple shipping options (prices added together).",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-22T04:32:31.360721+00:00",
+      "retrieved_at": "2026-12-22T04:32:31.360751+00:00"
+    },
+    "source-5171739f062d4151": {
+      "id": "source-5171739f062d4151",
+      "url": "https://woocommerce.com/document/managing-woocommerce-com-subscriptions/activate-and-manage-your-subscriptions/",
+      "quote": "To move ownership and billing, use Transfer a subscription . Refund options for the original purchase remain associated with the original paid order and account.",
+      "statement": "To move ownership and billing, use Transfer a subscription . Refund options for the original purchase remain associated with the original paid order and account.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 1864,
+        "end": 2025
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "Ownership and billing can be moved via 'Transfer a subscription', and refund options are tied to the original paid order and account.",
+        "condition": "Use of 'Transfer a subscription' function for moving ownership and billing.",
+        "reason": "The quote states that to move ownership and billing, one must use 'Transfer a subscription', and that refund options remain associated with the original paid order and account. The statement accurately reflects both parts of this mechanism.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-22T04:33:23.560626+00:00",
+      "retrieved_at": "2026-12-22T04:33:23.560657+00:00"
     }
   },
   "cycles": [
@@ -1701,6 +1796,187 @@
         }
       ],
       "verification_rejections": []
+    },
+    {
+      "id": "operating-2026-12-22T04:31:34.738287+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://quickbooks.intuit.com/global/resources/invoicing/how-to-pay-an-invoice/",
+      "failure": "\n  File \"/usr/lib/python3.14/urllib/request.py\", line 1325, in do_open\n    r = h.getresponse()\n  File \"/usr/lib/python3.14/http/client.py\", line 1459, in getresponse\n    response.begin()\n    ~~~~~~~~~~~~~~^^\n  File \"/usr/lib/python3.14/http/client.py\", line 336, in begin\n    version, status, reason = self._read_status()\n                              ~~~~~~~~~~~~~~~~~^^\n  File \"/usr/lib/python3.14/http/client.py\", line 297, in _read_status\n    line = str(self.fp.readline(_MAXLINE + 1), \"iso-8859-1\")\n               ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/socket.py\", line 725, in readinto\n    return self._sock.recv_into(b)\n           ~~~~~~~~~~~~~~~~~~~~^^^\n  File \"/usr/lib/python3.14/ssl.py\", line 1304, in recv_into\n    return self.read(nbytes, buffer)\n           ~~~~~~~~~^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/ssl.py\", line 1138, in read\n    return self._sslobj.read(len, buffer)\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\nTimeoutError: The read operation timed out\n",
+      "research_question": "How do invoice due-date terms change the interval between invoicing and cash collection?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-22T04:31:48.445559+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://support.google.com/google-ads/topic/3119141?hl=en&amp;ref_topic=10287125,3181080,3126923,",
+      "research_question": "What transferable commercial relationships explain how buyers, sellers, or independent operators earn, price, collect, transfer, or retain money?",
+      "research_mode": "explore",
+      "discovery_question": "What conditions or limits change this commercial relationship: But as the gap in ad rank between two advertisers\u2019 ads grows, the higher-ranking ad will be more likely to win but also may pay a higher cost-per-click for the benefit of the increased certainty of winning. This same pricing dynamic applies for each ad position down the search results page?",
+      "prior_context_ids": [
+        "source-8dbd075ba8bfbacc",
+        "source-930577376f26370c",
+        "source-0e455961f4a002fc"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 2,
+          "returned_claims": 1,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-9ffb454d496354a0",
+          "reason": "no money mechanism in quote or statement",
+          "quote": "missing data and discrepancies Issues with clicks and clickthrough rate Description of Methodology Differences between Google Ads and third-party data About data freshness Third-party measurement on YouTube Active View Description of Methodology Experiments A/B Types Fundamentals of A/B Fundamentals of lift Lift types",
+          "statement": "No specific transferable commercial relationships regarding money movement are detailed in the provided passage."
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://support.google.com/google-ads/answer/6297?hl=en",
+        "selected_url": "https://support.google.com/google-ads/topic/3119141?hl=en&amp;ref_topic=10287125,3181080,3126923,",
+        "anchor": "Measure results",
+        "eligible_link_count": 10,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-22T04:31:48.917974+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://raw.githubusercontent.com/apps/github-marketplace/github-marketplace-overview/applying-for-publisher-verification-for-your-organization",
+      "research_question": "What conditions or limits change this commercial relationship: * Flat rate pricing plans charge a set fee on a monthly and yearly basis. * Per-unit pricing plans charge a set fee on either a monthly or yearly basis for each user in an organization?",
+      "research_mode": "explore",
+      "discovery_question": "What conditions or limits change this commercial relationship: * Flat rate pricing plans charge a set fee on a monthly and yearly basis. * Per-unit pricing plans charge a set fee on either a monthly or yearly basis for each user in an organization?",
+      "prior_context_ids": [],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "returned_claims": 0,
+          "outcome": "source_access_failed",
+          "error": "HTTP Error 404: Not Found"
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://raw.githubusercontent.com/github/docs/292ac84fc82ac869687fbfd2be5f193c25a7d3b4/content/apps/github-marketplace/selling-your-app-on-github-marketplace/pricing-plans-for-github-marketplace-apps.md",
+        "selected_url": "https://raw.githubusercontent.com/apps/github-marketplace/github-marketplace-overview/applying-for-publisher-verification-for-your-organization",
+        "anchor": "AUTOTITLE",
+        "eligible_link_count": 1,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-22T04:32:31.360721+00:00",
+      "accepted": [
+        "source-eef46623acb74a71",
+        "source-4c50905c10986c5d"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-eef46623acb74a71",
+        "source-4c50905c10986c5d"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://help.shopify.com/en/manual/fulfillment/setup/shipping-options/whats-changing-with-shipping",
+      "research_question": "What transferable commercial relationships explain how buyers, sellers, or independent operators earn, price, collect, transfer, or retain money?",
+      "research_mode": "explore",
+      "discovery_question": "What conditions or limits change this commercial relationship: Naming your shipping rates Shipping rates with the same name are added together and displayed to your customer at checkout, even those in different shipping profiles. If all of your rates have different names, then the cheapest options are added together and displayed to your customer at checkout with the name Shipping ?",
+      "prior_context_ids": [
+        "source-d522625017685505",
+        "source-76a4320ae0beff58",
+        "source-26e6746bf04371cc"
+      ],
+      "next_question": "What pricing method determines the merchant gross margin?",
+      "next_question_origin": "dimension_fallback",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-cc7de58cce9e62fd",
+          "reason": "no money mechanism in quote or statement",
+          "quote": "What your customer pays depends on the rate types that apply: Weight-based, carrier-calculated, and app-calculated rates are calculated for each shipment and then added together, the same as before the upgrade, so a split order can cost your customer more than the same items shipped together. Flat rates and order amount rates are charged one time for a shipping option.",
+          "statement": "Weight-based, carrier-calculated, and app-calculated rates are added together for each shipment, while flat and order amount rates are charged one time per shipping option."
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://help.shopify.com/en/manual/fulfillment/setup/shipping-profiles/combined-shipping-rates",
+        "selected_url": "https://help.shopify.com/en/manual/fulfillment/setup/shipping-options/whats-changing-with-shipping",
+        "anchor": "upgrading to shipping options by market",
+        "eligible_link_count": 2,
+        "question_overlap": 2,
+        "specific_overlap": 2,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-22T04:33:23.560626+00:00",
+      "accepted": [
+        "source-5171739f062d4151"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-5171739f062d4151"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://woocommerce.com/document/managing-woocommerce-com-subscriptions/activate-and-manage-your-subscriptions/",
+      "research_question": "What transferable commercial relationships explain how buyers, sellers, or independent operators earn, price, collect, transfer, or retain money?",
+      "research_mode": "explore",
+      "discovery_question": "What conditions or limits change this commercial relationship: Our system automatically retries your payment several times over approximately 38 days, giving you time to update your payment method. To stop renewal payment retries, find the subscription under Expired subscriptions on My Subscriptions , then follow the cancellation steps ?",
+      "prior_context_ids": [
+        "source-3aca9af91b8228f4",
+        "source-4e0daa6c284a5d57",
+        "source-2d94f9664758e02e"
+      ],
+      "next_question": "How does a platform receive transaction fees?",
+      "next_question_origin": "dimension_fallback",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 5,
+          "returned_claims": 1,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [],
+      "discovery_receipt": {
+        "seed_url": "https://woocommerce.com/document/managing-woocommerce-com-subscriptions/auto-renewal-cancellation-refunds/",
+        "selected_url": "https://woocommerce.com/document/managing-woocommerce-com-subscriptions/activate-and-manage-your-subscriptions/",
+        "anchor": "Activate and manage your subscriptions",
+        "eligible_link_count": 8,
+        "question_overlap": 2,
+        "specific_overlap": 2,
+        "method": "source-linked public discovery"
+      }
     }
   ]
 }
