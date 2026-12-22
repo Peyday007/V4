@@ -146,7 +146,7 @@ def money_preflight(claim):
         r'(?:accrued|hourly|daily|weekly|monthly|annual|recurring|future|additional) (?:costs?|charges?)|'
         r'(?:costs?|charges?) (?:accru\w*|accumulat\w*|already recorded|(?:is |are |will be )?based on))\b'
     )
-    if not (money_dimensions(quote) or money_dimensions(statement) or re.search(r'[$€£]\s*\d|\d\s*(?:%|USD|EUR|GBP)\b',quote+' '+statement,re.I) or re.search(operating_billing,quote+' '+statement,re.I)):
+    if not (money_dimensions(quote) or money_dimensions(statement) or re.search(r'[$€£]\s*\d|\d\s*(?:%|(?:USD|EUR|GBP)\b)',quote+' '+statement,re.I) or re.search(operating_billing,quote+' '+statement,re.I)):
         raise ValueError('no money mechanism in quote or statement')
     # Preserve concrete, independently testable contradictions.
     if re.search(r'\bsettle\w*\b',statement,re.I) and not re.search(r'\bsettle\w*\b',quote,re.I) and re.search(r'\backnowledg\w*|\bnotification\b',quote,re.I):
@@ -394,6 +394,8 @@ def run(state, cycle):
         receipt['research_kind']='money'
         receipt['money_knowledge_ids']=[i for i in accepted if prior[i].get('intelligence_status')=='money_knowledge']
         receipt['repeat_evidence_ids']=[i for i in accepted if prior[i].get('intelligence_status')=='repeat_evidence']
+        for field in ('source_url','seed_url','failure'):
+            if cycle.get(field):receipt[field]=cycle[field]
     if cycle.get('research_question'):
         receipt['research_question']=cycle['research_question']
         if cycle.get('research_mode'):receipt['research_mode']=cycle['research_mode']

@@ -5,6 +5,10 @@ on:
     paths:
       - '.github/workflows/v4-discovery-smoke.yml'
       - 'experiments/glass_ball/research-tick.json'
+      - 'experiments/glass_ball/runtime.py'
+      - 'experiments/glass_ball/baseline.py'
+      - 'experiments/glass_ball/planning.py'
+      - 'experiments/glass_ball/test_*.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,6 +26,11 @@ jobs:
     timeout-minutes: 22
     steps:
       - uses: actions/checkout@v4
+      - name: Run existing and inherited operating regression tests
+        working-directory: experiments/glass_ball
+        run: |
+          python3 -m unittest discover -q > "$RUNNER_TEMP/v4-regressions.log" 2>&1 || { cat "$RUNNER_TEMP/v4-regressions.log"; exit 1; }
+          grep -E '^Ran [0-9]+ tests|^OK$' "$RUNNER_TEMP/v4-regressions.log"
       - id: bootstrap
         name: Check for retained commercial knowledge
         run: |
@@ -69,9 +78,8 @@ jobs:
           done
           curl -fsS --max-time 3 http://127.0.0.1:8788/health
           python3 - <<'PY'
-          import json,subprocess,sys
+          import json
           from pathlib import Path
-          from datetime import datetime,timezone
           path=Path('experiments/glass_ball/public-research-state.json')
           before=json.loads(path.read_text())
           state=json.loads(path.read_text())
@@ -90,52 +98,14 @@ jobs:
                   existing={c['id'] for c in state['cycles']}
                   state['cycles'].extend(c for c in data['cycles'] if c['id'] not in existing)
               path.write_text(json.dumps(state,indent=2)+'\n')
-          initial=money(read())
-          common=[sys.executable,'experiments/glass_ball/runtime.py','gb2','--state',str(path),'--local-chat-url','http://127.0.0.1:8788/v1/chat/completions','--model','Gemma-4-E4B-it-Q4_K_M','--inference-timeout','300']
-          def run(args):
-              start=len(read()['cycles'])
-              try:
-                  result=subprocess.run(common+args,capture_output=True,text=True,timeout=480)
-              except subprocess.TimeoutExpired:
-                  result=subprocess.CompletedProcess(common+args,124,'','bounded research process timed out')
-              print(result.stdout)
-              if result.returncode:
-                  print(result.stderr[-3500:],file=sys.stderr)
-                  # Preserve failures that occurred before runtime wrote a receipt.
-                  s=read()
-                  if len(s['cycles'])==start:
-                      receipt={'id':'operating-'+datetime.now(timezone.utc).isoformat(),'research_kind':'money','research_mode':'operating','accepted':[],'rejected':[],'money_knowledge_ids':[],
-                               'failure':result.stderr[-1000:],'attempted_url':args[args.index('--url')+1] if '--url' in args else None}
-                      s['cycles'].append(receipt);path.write_text(json.dumps(s,indent=2)+'\n')
-              return bool(money(read())-initial)
-          succeeded=False
-          if initial:
-              succeeded=run(['--explore','--deepen'])
-          # Bounded, diverse starting points only when no usable novel follow-up.
-          # The next run resumes the retained knowledge rather than repeating fixtures.
-          if not succeeded:
-              s=read()
-              seen={c.get('url') for c in s['claims'].values()}|{c.get('attempted_url') for c in s['cycles']}
-              seeds=[
-                  ('https://help.shopify.com/en/manual/fulfillment/setup/shipping-profiles/combined-shipping-rates','What shipping charges arise when items come from different fulfillment locations?'),
-                  ('https://woocommerce.com/document/subscriptions/renewal-process/','What determines whether a recurring charge is collected automatically?'),
-                  ('https://help.shopify.com/en/manual/fulfillment/setup/shipping-rates/flat-shipping-rates','How can order value change the shipping charge a customer pays at checkout?'),
-                  ('https://www.fedex.com/en-us/shipping/packaging/what-is-dimensional-weight.html','What determines the billable weight and shipping charge?'),
-                  ('https://support.google.com/google-ads/answer/6297?hl=en','What determines the actual charge per advertising click?'),
-                  ('https://docs.stripe.com/connect/separate-charges-and-transfers.md','Who bears payment fees, refunds and chargebacks when splitting payments?'),
-              ]
-              unvisited=[(url,question) for url,question in seeds if url not in seen]
-              for url,question in unvisited[:2]:
-                  succeeded=run(['--url',url,'--question',question])
-                  if succeeded:
-                      break
           after=read()
-          assert all(after['claims'].get(k)==v for k,v in before['claims'].items()),'prior evidence lost'
-          assert after['cycles'][:len(before['cycles'])]==before['cycles'],'prior cycle history changed'
-          new=money(after)-initial
-          print(json.dumps({'operation':'public-only commercial research','prior_money_claims':len(initial),'new_money_claims':len(new),'new_claim_ids':sorted(new),'cycles':len(after['cycles']),'independent_provider_verification':False,'brain_delivery_verified':False}))
-          if not succeeded or not new: sys.exit(1)
+          assert all(after['claims'].get(k)==v for k,v in before['claims'].items()),'prior evidence lost during bootstrap'
+          assert after['cycles'][:len(before['cycles'])]==before['cycles'],'prior cycle history changed during bootstrap'
           PY
+          python3 experiments/glass_ball/runtime.py gb2 --operate \
+            --state experiments/glass_ball/public-research-state.json \
+            --local-chat-url http://127.0.0.1:8788/v1/chat/completions \
+            --model Gemma-4-E4B-it-Q4_K_M --inference-timeout 300
       - name: Persist actual public research and failure receipts
         if: always()
         run: |

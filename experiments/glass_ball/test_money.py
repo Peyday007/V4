@@ -621,5 +621,98 @@ class MoneyTest(unittest.TestCase):
                 with self.assertRaises(ValueError):runtime.gb2(args)
                 self.assertEqual(a.call_count,0)
                 self.assertFalse(Path(path).exists())
+    def test_percentage_acquisition_evidence_reaches_review_without_new_numbers(self):
+        # Actual rejection in operating run 50939025961. A percentage does not
+        # need a trailing word character to be valid source evidence.
+        quote="Advertisers that show a business logo and name with their Search ads see an average of 8% more conversions at a similar cost per conversion."
+        statement="Advertisers showing a business logo and name see an average of 8% more conversions at a similar cost per conversion."
+        c=claim(quote,statement)
+        self.assertEqual(baseline.candidate_dimension(c),'unclassified')
+        self.assertFalse(baseline.run(state(),cycle(c))['money_knowledge_ids'])
+        c['semantic_review'].update(dimension='customer_acquisition',implication=statement,
+            condition="Advertisers showing their logo and business name.",
+            reason="The source states the observed conversion comparison.")
+        self.assertEqual(baseline.run(state(),cycle(c))['money_knowledge_ids'],['source-new'])
+        self.assertFalse(baseline.run(state(),cycle(dict(c,statement=statement.replace('8%','18%'))))['money_knowledge_ids'])
+        self.assertFalse(baseline.run(state(),cycle(dict(c,statement=statement.replace('8%','8 days'))))['money_knowledge_ids'])
+
+    def test_operating_root_rotation_survives_first_three_exhausted(self):
+        # Previously all future attempts were confined to the same top three
+        # retained sources, then a fixed seed list. Test a fourth retained root.
+        st={'claims':{},'cycles':[]}
+        for i in range(4):
+            url=f'https://example.com/root-{i}'
+            st['claims'][str(i)]={'id':str(i),'url':url,'intelligence_status':'money_knowledge',
+                'statement':f'Seller payment fees depend on service {i}.'}
+        for i in range(3):
+            st['cycles'].append({'id':f'failed-{i}','research_mode':'operating',
+                'seed_url':f'https://example.com/root-{i}','accepted':[]})
+        roots=runtime.operating_candidates(st)
+        self.assertEqual(roots[0][roots[0].index('--discover-from')+1],'https://example.com/root-3')
+        self.assertIn('service 3',roots[0][roots[0].index('--question')+1])
+
+    def test_operating_bad_source_does_not_block_next_root_or_erase_state(self):
+        quote='The seller receives payment after the transaction fee is deducted.'
+        st={'claims':{},'cycles':[]}
+        for i in range(2):
+            url=f'https://example.com/root-{i}'
+            st['claims'][str(i)]={'id':str(i),'url':url,'intelligence_status':'money_knowledge',
+                'statement':f'Seller payment fees depend on service {i}.'}
+        review=dict(REVIEW,dimension='transaction_cost',implication=quote,
+            condition='Verify the exact fee amount.',reason='The source states the deduction.',
+            next_question='Which transaction fees affect merchant payment?')
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/'state.json';path.write_text(json.dumps(st))
+            def attempt(options):
+                seed=options[options.index('--discover-from')+1]
+                question=options[options.index('--question')+1]
+                return runtime.gb2(SimpleNamespace(state=str(path),url=None,question=question,
+                    discover_from=seed,explore=True,legacy_index=None))
+            def discovery(seed,question,known):
+                if seed.endswith('root-0'):raise ValueError('no unvisited relevant source')
+                return {'seed_url':seed,'selected_url':'https://example.com/new','specific_overlap':1}
+            with patch.object(runtime,'discover_source',side_effect=discovery),patch.object(runtime,'retrieve',return_value=quote),patch.object(runtime,'ask',side_effect=[{'claims':[{'evidence_id':'e1','statement':quote,'value':None}]},review]):
+                result=runtime.operate(str(path),attempt)
+            after=json.loads(path.read_text())
+            self.assertEqual(result['new_money_claims'],1)
+            self.assertEqual(result['status'],'learned')
+            self.assertEqual(after['cycles'][0]['seed_url'],'https://example.com/root-0')
+            self.assertTrue(all(after['claims'][k]==v for k,v in st['claims'].items()))
+            self.assertEqual(after['claims'][result['new_claim_ids'][0]]['quote'],quote)
+            self.assertFalse(result['brain_delivery_verified'])
+
+    def test_extraction_failure_retains_selected_source_for_next_tick(self):
+        st=state()
+        st['claims']['old'].update(url='https://example.com/retained',intelligence_status='money_knowledge',
+            statement='The seller receives payment after processing fees are deducted.')
+        selected='https://example.com/selected'
+        quote='The seller receives payment after the transaction fee is deducted.'
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/'state.json';path.write_text(json.dumps(st))
+            args=SimpleNamespace(state=str(path),url=None,question='What seller payment fees are deducted?',
+                explore=True,discover_from='https://example.com/retained',legacy_index=None)
+            with patch.object(runtime,'discover_source',return_value={'seed_url':args.discover_from,'selected_url':selected}),patch.object(runtime,'retrieve',return_value=quote),patch.object(runtime,'ask',side_effect=ValueError('local model output truncated')):
+                with self.assertRaisesRegex(ValueError,'truncated'):runtime.gb2(args)
+            after=json.loads(path.read_text())
+            self.assertEqual(after['claims'],st['claims'])
+            self.assertEqual(after['cycles'][-1]['source_url'],selected)
+            self.assertEqual(after['cycles'][-1]['discovery_receipt']['selected_url'],selected)
+            self.assertFalse(after['cycles'][-1]['money_knowledge_ids'])
+
+    def test_operating_no_growth_is_not_claimed_as_success(self):
+        st={'claims':{'old':{'id':'old','url':'https://example.com/root','intelligence_status':'money_knowledge',
+            'statement':'The seller receives payment after processing fees are deducted.'}},'cycles':[]}
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/'state.json';path.write_text(json.dumps(st))
+            def attempt(options):raise ValueError('source unavailable')
+            result=runtime.operate(str(path),attempt)
+            after=json.loads(path.read_text())
+            self.assertEqual(result['status'],'no_new_knowledge')
+            self.assertEqual(result['new_money_claims'],0)
+            self.assertEqual(after['claims'],st['claims'])
+            self.assertTrue(after['cycles'])
+            self.assertTrue(all(c['failure']=='source unavailable' for c in after['cycles']))
+            self.assertTrue(all(not c['money_knowledge_ids'] for c in after['cycles']))
+
 if __name__=='__main__':unittest.main()
 
