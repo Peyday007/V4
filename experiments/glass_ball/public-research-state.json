@@ -1562,6 +1562,193 @@
       "numeric_input_ready": false,
       "cycle": "model-2026-12-22T06:31:03.551901+00:00",
       "retrieved_at": "2026-12-22T06:31:03.551929+00:00"
+    },
+    "source-e4f8cef2c9365068": {
+      "id": "source-e4f8cef2c9365068",
+      "url": "https://www.atsinc.com/blog/how-freight-brokerages-make-money-explained",
+      "quote": "The broker negotiates and communicates with both parties, manages paperwork, tracks the shipment, and ensures on-time delivery. Freight brokerage revenue is generated through what\u2019s known as a margin spread \u2014 the difference between what the shipper pays the broker and what the broker pays the carrier.",
+      "statement": "The broker negotiates and communicates with both parties, manages paperwork, tracks the shipment, and ensures on-time delivery. Freight brokerage revenue is generated through what\u2019s known as a margin spread \u2014 the difference between what the shipper pays the broker and what the broker pays the carrier.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 2254,
+        "end": 2556
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "distribution_intermediation",
+        "implication": "Freight brokerage revenue is the difference between the shipper's payment to the broker and the broker's payment to the carrier.",
+        "condition": "No specific conditions on the margin spread are provided in the quote.",
+        "reason": "The quote explicitly states that \"Freight brokerage revenue is generated through what\u2019s known as a margin spread \u2014 the difference between what the shipper pays the broker and what the broker pays the carrier.\" This exactly matches the statement.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "distribution_intermediation",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-22T06:52:46.357725+00:00",
+      "retrieved_at": "2026-12-22T06:52:46.357757+00:00"
+    },
+    "source-a21bb150a95a19fb": {
+      "id": "source-a21bb150a95a19fb",
+      "url": "https://www.atsinc.com/blog/how-freight-brokerages-make-money-explained",
+      "quote": "A freight brokerage earns revenue by coordinating freight shipments at a rate that covers carrier costs while leaving a small margin for the broker\u2019s services. That margin is what the brokerage earns, and it's not a standardized percentage.",
+      "statement": "A freight brokerage earns revenue by coordinating freight shipments at a rate that covers carrier costs while leaving a small margin for the broker\u2019s services. That margin is what the brokerage earns, and it's not a standardized percentage.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 495,
+        "end": 735
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "The brokerage's margin is the revenue earned after covering carrier costs.",
+        "condition": "The margin is not a standardized percentage.",
+        "reason": "The quote states that a freight brokerage earns revenue by coordinating freight shipments at a rate that covers carrier costs while leaving a small margin for the broker\u2019s services, and that this margin is not a standardized percentage. The statement mirrors this description exactly.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-22T06:52:46.357725+00:00",
+      "retrieved_at": "2026-12-22T06:52:46.357757+00:00"
+    },
+    "source-25f7eef5d2b5776c": {
+      "id": "source-25f7eef5d2b5776c",
+      "url": "https://extension.psu.edu/product-pricing-what-do-i-charge",
+      "quote": "You should also run sensitivity analyses on your cost of production. This will show you what your break-even price would need to be if there are changes either in the price of your inputs or to the amount you are able to produce.",
+      "statement": "You should also run sensitivity analyses on your cost of production. This will show you what your break-even price would need to be if there are changes either in the price of your inputs or to the amount you are able to produce.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 2101,
+        "end": 2330
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "Sensitivity analyses on cost of production show the required break-even price under changes in input prices or production volume.",
+        "condition": "Sensitivity analyses on cost of production",
+        "reason": "The quote states that running sensitivity analyses on the cost of production will show what the break-even price would need to be if there are changes in input prices or the amount produced. The statement accurately reflects this mechanism described in the quote.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-22T06:53:38.867918+00:00",
+      "retrieved_at": "2026-12-22T06:53:38.867954+00:00"
+    },
+    "source-73e6257852a8e31c": {
+      "id": "source-73e6257852a8e31c",
+      "url": "https://extension.psu.edu/product-pricing-what-do-i-charge",
+      "quote": "The break-even price is calculated by simply dividing total costs (variable and fixed) by quantity produced. You should also run sensitivity analyses on your cost of production.",
+      "statement": "The break-even price is calculated by simply dividing total costs (variable and fixed) by quantity produced. You should also run sensitivity analyses on your cost of production.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 1992,
+        "end": 2169
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "Break-even price equals total costs (variable and fixed) divided by quantity produced.",
+        "condition": "Sensitivity analyses should be run on the cost of production.",
+        "reason": "The quote states that the break-even price is calculated by dividing total costs (variable and fixed) by quantity produced, and advises running sensitivity analyses on the cost of production. The statement accurately reflects both parts of this advice.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-22T06:53:38.867918+00:00",
+      "retrieved_at": "2026-12-22T06:53:38.867954+00:00"
+    },
+    "source-eb7919b5312a7255": {
+      "id": "source-eb7919b5312a7255",
+      "url": "https://www.dat.com/blog/whats-underneath-your-freight-rate-data",
+      "quote": "You can collect the records of what buyers and sellers actually agreed to on real loads. On spot freight that\u2019s the rate confirmation, the document that exists the moment a broker and a carrier settle on a price, with settlement reconciling it afterward.",
+      "statement": "You can collect the records of what buyers and sellers actually agreed to on real loads. On spot freight that\u2019s the rate confirmation, the document that exists the moment a broker and a carrier settle on a price, with settlement reconciling it afterward.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 749,
+        "end": 1003
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "The rate confirmation establishes the carrier price for spot freight, which is then reconciled by settlement.",
+        "condition": "Spot freight transaction",
+        "reason": "The quote states that for spot freight, the rate confirmation is the document that exists the moment a broker and a carrier settle on a price, which establishes the price, and settlement reconciles it afterward. The statement accurately reflects this relationship.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-22T06:54:30.623753+00:00",
+      "retrieved_at": "2026-12-22T06:54:30.623785+00:00"
+    },
+    "source-bb7149cd90ca4043": {
+      "id": "source-bb7149cd90ca4043",
+      "url": "https://www.bdc.ca/en/articles-tools/money-finance/manage-finances/5-tips-manage-cash-flow",
+      "quote": "To be more specific, don\u2019t extend your customers\u2019 terms above and beyond what your vendors are offering you.\u201d For example, if your vendors are expecting payment within 30 days while you are asking your clients to pay within 90 days , your cash flow will be negatively affected. To improve your cash flow, adjust your terms to 30 days .",
+      "statement": "To be more specific, don\u2019t extend your customers\u2019 terms above and beyond what your vendors are offering you.\u201d For example, if your vendors are expecting payment within 30 days while you are asking your clients to pay within 90 days , your cash flow will be negatively affected. To improve your cash flow, adjust your terms to 30 days .",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 6281,
+        "end": 6616
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "cash_conversion",
+        "implication": "Extending customer payment terms beyond vendor payment terms negatively affects cash flow.",
+        "condition": "Customer payment terms should not be extended beyond vendor payment terms.",
+        "reason": "The statement is an exact quote from the source. The quote describes how extending customer payment terms beyond vendor payment terms negatively affects cash flow, which relates to cash conversion.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "cash_conversion",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-22T06:55:03.660744+00:00",
+      "retrieved_at": "2026-12-22T06:55:03.660777+00:00"
     }
   },
   "cycles": [
@@ -3599,6 +3786,169 @@
       "research_question": "How do flat-fee and sale-price-based broker compensation differ in incentives for the intermediary and customer?",
       "research_mode": "operating",
       "prior_context_ids": []
+    },
+    {
+      "id": "operating-2026-12-22T06:52:14.936848+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://legacy.sba.gov/business-guide/plan-your-business/calculate-your-startup-costs/break-even-point/calculate",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 744, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 743, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 380, in gb2\n    raise ValueError('no commercial evidence passages; abstain before inference')\nValueError: no commercial evidence passages; abstain before inference\n",
+      "research_question": "How do fixed costs and contribution per paid sale determine the sales required to recover costs?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-22T06:52:46.357725+00:00",
+      "accepted": [
+        "source-e4f8cef2c9365068",
+        "source-a21bb150a95a19fb"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-e4f8cef2c9365068",
+        "source-a21bb150a95a19fb"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.atsinc.com/blog/how-freight-brokerages-make-money-explained",
+      "research_question": "How do carrier costs, shipment complexity, and available capacity affect the economic spread earned by a freight brokerage?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-6998bd340110d6e7",
+        "source-e17ec90b3e8409c2",
+        "source-2a5396ac3371863f"
+      ],
+      "next_question": "What specific change in the shipper's payment or the carrier's payment would alter the independent operator's margin spread, given the mechanism described?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-1fd0a5ba3abadcc8",
+          "reason": "numeric value or explicit unit not in quoted evidence"
+        }
+      ]
+    },
+    {
+      "id": "model-2026-12-22T06:53:38.867918+00:00",
+      "accepted": [
+        "source-25f7eef5d2b5776c",
+        "source-73e6257852a8e31c"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-25f7eef5d2b5776c",
+        "source-73e6257852a8e31c"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://extension.psu.edu/product-pricing-what-do-i-charge",
+      "research_question": "How do changes in input costs and production volume change the break-even price of a service or product?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-646c48f8e73138fd"
+      ],
+      "next_question": "What specific change in the price of inputs or the amount produced would alter the break-even price, and what is the resulting change in the independent operator's margin, cost, cash timing, or risk, based on the retained passage?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 2,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "operating-2026-12-22T06:54:11.031403+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.score.org/pa/greater-philadelphia/articles/ask-score-how-can-i-make-my-great-business-idea-a-reality/",
+      "failure": "User-Agent':'V4 public source verification'}),timeout=25) as res:\n         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 187, in urlopen\n    return opener.open(url, data, timeout)\n           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 493, in open\n    response = meth(req, response)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 602, in http_response\n    response = self.parent.error(\n        'http', request, response, code, msg, hdrs)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 531, in error\n    return self._call_chain(*args)\n           ~~~~~~~~~~~~~~~~^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 464, in _call_chain\n    result = func(*args)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 611, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n",
+      "research_question": "What distinguishes a tested commercial opportunity with a demonstrated customer need and profitable growth from an unvalidated idea?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-22T06:54:30.623753+00:00",
+      "accepted": [
+        "source-eb7919b5312a7255"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-eb7919b5312a7255"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.dat.com/blog/whats-underneath-your-freight-rate-data",
+      "research_question": "Which transaction event establishes the carrier price and how does it differ from reconciled settlement for the broker?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-6998bd340110d6e7",
+        "source-a21bb150a95a19fb",
+        "source-51557f03b2c9e643"
+      ],
+      "next_question": "What are the specific differences in the financial implications between the rate confirmation and the final reconciled settlement for the broker?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 1,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "model-2026-12-22T06:55:03.660744+00:00",
+      "accepted": [
+        "source-bb7149cd90ca4043"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-bb7149cd90ca4043"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.bdc.ca/en/articles-tools/money-finance/manage-finances/5-tips-manage-cash-flow",
+      "research_question": "How do customer collection terms relative to supplier payment terms change how much business cash is tied up?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-646c48f8e73138fd",
+        "source-25f7eef5d2b5776c",
+        "source-73e6257852a8e31c"
+      ],
+      "next_question": "What specific amount or condition is needed to quantify the negative effect on cash flow when customer terms exceed vendor terms?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 1,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
     }
   ],
   "commercial_model_maps": {
@@ -3607,13 +3957,20 @@
         "brokerage_spread": {
           "claim_ids": [
             "source-51557f03b2c9e643",
-            "source-6998bd340110d6e7"
+            "source-6998bd340110d6e7",
+            "source-e4f8cef2c9365068",
+            "source-a21bb150a95a19fb",
+            "source-eb7919b5312a7255"
           ],
           "sources": [
-            "https://gosonar.com/freight-market-blog/how-do-freight-brokers-get-paid"
+            "https://gosonar.com/freight-market-blog/how-do-freight-brokers-get-paid",
+            "https://www.atsinc.com/blog/how-freight-brokerages-make-money-explained",
+            "https://www.dat.com/blog/whats-underneath-your-freight-rate-data"
           ],
           "questions": [
-            "How does an independent freight brokerage earn gross margin from the difference between what a shipper pays and what a carrier charges?"
+            "How does an independent freight brokerage earn gross margin from the difference between what a shipper pays and what a carrier charges?",
+            "How do carrier costs, shipment complexity, and available capacity affect the economic spread earned by a freight brokerage?",
+            "Which transaction event establishes the carrier price and how does it differ from reconciled settlement for the broker?"
           ]
         },
         "cash_timing": {
@@ -3665,7 +4022,10 @@
         "source-2a5396ac3371863f",
         "source-4030acf8225b0686",
         "source-d0c5c8695d0d818a",
-        "source-a9fb0472b823c6d9"
+        "source-a9fb0472b823c6d9",
+        "source-e4f8cef2c9365068",
+        "source-a21bb150a95a19fb",
+        "source-eb7919b5312a7255"
       ],
       "missing_facets": [
         "acquisition",
@@ -3673,7 +4033,7 @@
       ],
       "numeric_inputs_verified": false,
       "status": "RESEARCH_INCOMPLETE",
-      "publisher_count": 3,
+      "publisher_count": 4,
       "unresolved_questions": [
         "Under this co-brokerage agreement, who pays the delivering carrier when the upstream broker does not collect payment on time?",
         "When do freight brokers incur or invoice accessorial charges beyond the linehaul rate, and what conditions trigger those charges?",
@@ -3737,15 +4097,41 @@
           "questions": [
             "How do total marketing and sales costs relative to actual acquired customers determine whether acquisition spending is sustainable?"
           ]
+        },
+        "service_unit_economics": {
+          "claim_ids": [
+            "source-25f7eef5d2b5776c",
+            "source-73e6257852a8e31c"
+          ],
+          "sources": [
+            "https://extension.psu.edu/product-pricing-what-do-i-charge"
+          ],
+          "questions": [
+            "How do changes in input costs and production volume change the break-even price of a service or product?"
+          ]
+        },
+        "cash_timing": {
+          "claim_ids": [
+            "source-bb7149cd90ca4043"
+          ],
+          "sources": [
+            "https://www.bdc.ca/en/articles-tools/money-finance/manage-finances/5-tips-manage-cash-flow"
+          ],
+          "questions": [
+            "How do customer collection terms relative to supplier payment terms change how much business cash is tied up?"
+          ]
         }
       },
       "evidence_ids": [
-        "source-646c48f8e73138fd"
+        "source-646c48f8e73138fd",
+        "source-25f7eef5d2b5776c",
+        "source-73e6257852a8e31c",
+        "source-bb7149cd90ca4043"
       ],
       "missing_facets": [],
       "numeric_inputs_verified": false,
       "status": "GENERAL_REFERENCE_ONLY",
-      "publisher_count": 1,
+      "publisher_count": 3,
       "unresolved_questions": []
     },
     "franchise_brokerage": {
