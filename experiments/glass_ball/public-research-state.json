@@ -996,6 +996,69 @@
       "repeats_money_knowledge_id": "source-5807758f8d258e69",
       "cycle": "model-2026-12-22T05:01:42.169674+00:00",
       "retrieved_at": "2026-12-22T05:01:42.169702+00:00"
+    },
+    "source-7de1c47640abdd16": {
+      "id": "source-7de1c47640abdd16",
+      "url": "https://woocommerce.com/document/managing-woocommerce-com-subscriptions/transfer-a-subscription/",
+      "quote": "What are WooCommerce.com subscriptions? Activate and manage your subscriptions Share a subscription Auto-renewals, cancellation, refunds Adding collaborators to your WooCommerce.com account Do you still have questions and need assistance?",
+      "statement": "What are WooCommerce.com subscriptions? Activate and manage your subscriptions Share a subscription Auto-renewals, cancellation, refunds Adding collaborators to your WooCommerce.com account Do you still have questions and need assistance?",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 4820,
+        "end": 5058
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "cash_conversion",
+        "implication": "The platform supports mechanisms for recurring revenue collection (auto-renewals) and managing revenue adjustments (cancellation, refunds) for WooCommerce.com subscriptions.",
+        "condition": "The relationship applies to WooCommerce.com subscriptions.",
+        "reason": "The quote lists features available for WooCommerce.com subscriptions, including auto-renewals, cancellation, and refunds. The statement accurately reflects these listed management options.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "cash_conversion",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-22T05:07:40.915086+00:00",
+      "retrieved_at": "2026-12-22T05:07:40.915112+00:00"
+    },
+    "source-bf0e07e2f7597752": {
+      "id": "source-bf0e07e2f7597752",
+      "url": "https://www.pirateship.com/usps/priority-mail-weight-based",
+      "quote": "So you get the deepest discounts available for free, with no risks or commitments. Packages exceeding 1 cubic foot are charged the dimensional weight (Length x Width x Height / 139) if greater than the actual weight.",
+      "statement": "So you get the deepest discounts available for free, with no risks or commitments. Packages exceeding 1 cubic foot are charged the dimensional weight (Length x Width x Height / 139) if greater than the actual weight.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 2289,
+        "end": 2505
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "Packages exceeding 1 cubic foot are charged the dimensional weight (Length x Width x Height / 139) if greater than the actual weight, which affects the final price paid.",
+        "condition": "Packages exceeding 1 cubic foot and where dimensional weight is greater than actual weight.",
+        "reason": "The statement is an exact quote from the source. It describes a pricing mechanism (dimensional weight calculation) and a promotional offer (deepest discounts available for free, with no risks or commitments).",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-22T05:08:44.502757+00:00",
+      "retrieved_at": "2026-12-22T05:08:44.502782+00:00"
     }
   },
   "cycles": [
@@ -2314,6 +2377,145 @@
       "research_question": "What conditions or limits change this commercial relationship: * Flat rate pricing plans charge a set fee on a monthly and yearly basis. * Per-unit pricing plans charge a set fee on either a monthly or yearly basis for each user in an organization?",
       "research_mode": "operating",
       "prior_context_ids": []
+    },
+    {
+      "id": "operating-2026-12-22T05:07:28.574562+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://help.shopify.com/en/manual/fulfillment/setup/shipping-options/whats-changing-with-shipping",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 606, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 605, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 352, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n",
+      "research_question": "What conditions or limits change this commercial relationship: When a cart matches more than one rate within a shipping option, your customers are charged the price of the highest rate. When a cart matches more than one shipping option, your customers are charged the prices of the options added together?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "operating-2026-12-22T05:07:28.809443+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://help.shopify.com/en/manual/fulfillment/setup/shipping-rates/flat-shipping-rates",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 606, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 605, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 352, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n",
+      "research_question": "What conditions or limits change this commercial relationship: For example, you can charge $24.99 USD shipping for orders from $0 USD to $100 USD, $9.99 USD shipping for orders from $100.01 USD to $200 USD, and offer free shipping for orders over $200.01 USD. Review the following table that displays example price-based rates: Example of price-based shipping rates Order value Shipping rate price $0 USD?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "operating-2026-12-22T05:07:29.032684+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://help.shopify.com/en/manual/fulfillment/setup/shipping-profiles/combined-shipping-rates",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 606, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 605, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 352, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n",
+      "research_question": "What conditions or limits change this commercial relationship: Naming your shipping rates Shipping rates with the same name are added together and displayed to your customer at checkout, even those in different shipping profiles. If all of your rates have different names, then the cheapest options are added together and displayed to your customer at checkout with the name Shipping ?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-22T05:07:40.915086+00:00",
+      "accepted": [
+        "source-7de1c47640abdd16"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-7de1c47640abdd16"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://woocommerce.com/document/managing-woocommerce-com-subscriptions/transfer-a-subscription/",
+      "research_question": "What transferable commercial relationships explain how buyers, sellers, or independent operators earn, price, collect, transfer, or retain money?",
+      "research_mode": "explore",
+      "discovery_question": "What conditions or limits change this commercial relationship: To move ownership and billing, use Transfer a subscription . Refund options for the original purchase remain associated with the original paid order and account?",
+      "prior_context_ids": [
+        "source-5171739f062d4151",
+        "source-0e455961f4a002fc",
+        "source-26e6746bf04371cc"
+      ],
+      "next_question": "What settlement conditions change how soon the merchant receives usable cash?",
+      "next_question_origin": "dimension_fallback",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 1,
+          "returned_claims": 1,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [],
+      "discovery_receipt": {
+        "seed_url": "https://woocommerce.com/document/managing-woocommerce-com-subscriptions/activate-and-manage-your-subscriptions/",
+        "selected_url": "https://woocommerce.com/document/managing-woocommerce-com-subscriptions/transfer-a-subscription/",
+        "anchor": "Transfer a subscription",
+        "eligible_link_count": 9,
+        "question_overlap": 2,
+        "specific_overlap": 2,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-22T05:08:44.502757+00:00",
+      "accepted": [
+        "source-bf0e07e2f7597752"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-bf0e07e2f7597752"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.pirateship.com/usps/priority-mail-weight-based",
+      "research_question": "What transferable commercial relationships explain how buyers, sellers, or independent operators earn, price, collect, transfer, or retain money?",
+      "research_mode": "explore",
+      "discovery_question": "What conditions or limits change this commercial relationship: Round up fractional results to the next tier (so for example, a package that is 0.24 cubic feet will be in the 0.3 tier). Note that Priority Mail Cubic packages cannot be larger than 0.5, half of a cubic foot, but larger packages can be sent with weight-based Priority Mail?",
+      "prior_context_ids": [
+        "source-d3aee475fc7e2b52",
+        "source-8dbd075ba8bfbacc",
+        "source-c4d2b5ac72e3c3d1"
+      ],
+      "next_question": "What pricing method determines the merchant gross margin?",
+      "next_question_origin": "dimension_fallback",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-4fb39aebd61d6f92",
+          "reason": "outside money intelligence: referral, lead, or metadata",
+          "quote": "So for an example of a package that measures 13\" x 13\" x 13\", you would multiply the three dimensions to get 2197, and then divide that by 166 to get 13.23, which is the dimensional weight. So if your package's actual weight was less than 13.23 pounds, you would get charged the 14 pound Priority Mail rate.",
+          "statement": "If actual weight is less than 13.23 pounds, the 14 pound Priority Mail rate is charged, based on a calculation of dimensions divided by 166."
+        },
+        {
+          "id": "source-8e5155eede47d2e0",
+          "reason": "no money mechanism in quote or statement",
+          "quote": "It's based off the dimensions, which is why this is known as the \"dimensional weight\" or \"DIM weight\". If your package's dimensional weight is \"heavier\" than the actual weight, you will be charged as if your package were that heavier weight.",
+          "statement": "If a package's dimensional weight is heavier than its actual weight, the package will be charged as if it were that heavier weight."
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://www.pirateship.com/usps/priority-mail-cubic",
+        "selected_url": "https://www.pirateship.com/usps/priority-mail-weight-based",
+        "anchor": "weight-based Priority Mail",
+        "eligible_link_count": 9,
+        "question_overlap": 4,
+        "specific_overlap": 4,
+        "method": "source-linked public discovery"
+      }
     }
   ]
 }
