@@ -583,6 +583,100 @@
       "statement_authority": "exact_source_quote_only",
       "cycle": "model-2026-12-22T01:21:01.650831+00:00",
       "retrieved_at": "2026-12-22T01:21:01.650859+00:00"
+    },
+    "source-0e455961f4a002fc": {
+      "id": "source-0e455961f4a002fc",
+      "url": "https://woocommerce.com/document/subscriptions/subscription-product-vs-subscription/",
+      "quote": "This records the purchase of a subscription product in an order and adds the terms for future payments to a new subscription . As mentioned earlier, a subscription is an agreement between a store and its customers for future transactions (managing the renewal process).",
+      "statement": "This records the purchase of a subscription product in an order and adds the terms for future payments to a new subscription . As mentioned earlier, a subscription is an agreement between a store and its customers for future transactions (managing the renewal process).",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 1578,
+        "end": 1847
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "cash_conversion",
+        "implication": "The agreement establishes future payment obligations for the store and customer.",
+        "condition": "The agreement must be for a subscription product purchase.",
+        "reason": "The quote states that a subscription is an agreement between a store and its customers for future transactions (managing the renewal process). The statement is a direct restatement of this definition.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "cash_conversion",
+      "statement_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-22T01:56:00.771588+00:00",
+      "retrieved_at": "2026-12-22T01:56:00.771618+00:00"
+    },
+    "source-619332d7faf83d5f": {
+      "id": "source-619332d7faf83d5f",
+      "url": "https://woocommerce.com/document/subscriptions/subscription-product-vs-subscription/",
+      "quote": "This only applies when billing date alignment is configured. Subscriptions: A subscription\u2019s billing schedule includes: Billing interval and period: This defines how often renewal payments occur for the subscription, like every 2 weeks.",
+      "statement": "This only applies when billing date alignment is configured. Subscriptions: A subscription\u2019s billing schedule includes: Billing interval and period: This defines how often renewal payments occur for the subscription, like every 2 weeks.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 7076,
+        "end": 7312
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "cash_conversion",
+        "implication": "The billing interval and period defines how often renewal payments occur for the subscription.",
+        "condition": "Billing date alignment must be configured.",
+        "reason": "The statement is an exact quote from the source. It describes a configuration detail (billing interval and period) for subscriptions, which relates to how money is collected, but it does not specify a monetary relationship, cost, or earning mechanism.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "cash_conversion",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-22T01:56:00.771588+00:00",
+      "retrieved_at": "2026-12-22T01:56:00.771618+00:00"
+    },
+    "source-18fddfe943c0ae01": {
+      "id": "source-18fddfe943c0ae01",
+      "url": "https://woocommerce.com/document/subscriptions/subscription-product-vs-subscription/",
+      "quote": "To do this, the store manager can: Go to WooCommerce > Subscriptions > Add Subscription screen Add a subscriber/customer information to the subscription Set the billing schedule to renewal each month Add a fee to the subscription for $100 (but do not add product line",
+      "statement": "To do this, the store manager can: Go to WooCommerce > Subscriptions > Add Subscription screen Add a subscriber/customer information to the subscription Set the billing schedule to renewal each month Add a fee to the subscription for $100 (but do not add product line",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 5445,
+        "end": 5712
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "A fixed fee of $100 can be added to a subscription without adding a product line.",
+        "condition": "The fee is added to the subscription via the WooCommerce > Subscriptions > Add Subscription screen, with a billing schedule set to renewal each month.",
+        "reason": "The statement and the quote are identical. The quote describes a mechanism to add a fixed fee of $100 to a subscription without adding a product line.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-22T01:56:00.771588+00:00",
+      "retrieved_at": "2026-12-22T01:56:00.771618+00:00"
     }
   },
   "cycles": [
@@ -1279,6 +1373,88 @@
         "eligible_link_count": 26,
         "question_overlap": 4,
         "specific_overlap": 3,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-22T01:55:28.152356+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://woocommerce.com/documentation/woocommerce/taxes/",
+      "research_question": "What is the specific success rate or monetary impact of the Failed Recurring Payment Retry System in recovering revenue from temporarily declined payments?",
+      "research_mode": "deepen",
+      "discovery_question": "What is the specific success rate or monetary impact of the Failed Recurring Payment Retry System in recovering revenue from temporarily declined payments?",
+      "prior_context_ids": [
+        "source-5fd4f64dbceb84fe",
+        "source-9b263e02f46ae6a3",
+        "source-26e6746bf04371cc"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 0,
+          "outcome": "empty_response"
+        }
+      ],
+      "verification_rejections": [],
+      "discovery_receipt": {
+        "seed_url": "https://woocommerce.com/documentation/products/extensions/woocommerce-subscriptions/store-manager-guide/subscriptions-payment-methods-guides/",
+        "selected_url": "https://woocommerce.com/documentation/woocommerce/taxes/",
+        "anchor": "Taxes : rates and tax settings. Automated tax is the WooCommerce Tax service, below.",
+        "eligible_link_count": 5,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "publisher documentation index discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-22T01:56:00.771588+00:00",
+      "accepted": [
+        "source-0e455961f4a002fc",
+        "source-619332d7faf83d5f",
+        "source-18fddfe943c0ae01"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-0e455961f4a002fc",
+        "source-619332d7faf83d5f",
+        "source-18fddfe943c0ae01"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://woocommerce.com/document/subscriptions/subscription-product-vs-subscription/",
+      "research_question": "What transferable commercial relationships explain how buyers, sellers, or independent operators earn, price, collect, transfer, or retain money?",
+      "research_mode": "explore",
+      "discovery_question": "What conditions or limits change this commercial relationship: By default, manual renewals are only used for payment gateways that cannot process automatic payments. If you do not want new customers to be automatically charged for a subscription renewal payment, even when the payment gateway used to purchase the subscription can process automatic payments, you can deactivate automatic payments?",
+      "prior_context_ids": [
+        "source-37fc50185646a517",
+        "source-9a535279ac9dc50f",
+        "source-9b263e02f46ae6a3"
+      ],
+      "next_question": "What are the specific terms or conditions that govern the renewal process for these future payments?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [],
+      "discovery_receipt": {
+        "seed_url": "https://woocommerce.com/document/subscriptions/store-manager-guide/",
+        "selected_url": "https://woocommerce.com/document/subscriptions/subscription-product-vs-subscription/",
+        "anchor": "agreement between the store and the customer for future ",
+        "eligible_link_count": 21,
+        "question_overlap": 2,
+        "specific_overlap": 1,
         "method": "source-linked public discovery"
       }
     }
