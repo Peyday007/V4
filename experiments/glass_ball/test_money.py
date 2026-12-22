@@ -800,6 +800,25 @@ class MoneyTest(unittest.TestCase):
         self.assertEqual(runtime.operating_candidates(st,src)[0][1],src[3]['url'])
         self.assertEqual(maps['independent_service_delivery']['evidence_ids'],['c4'])
 
+    def test_new_cash_mechanisms_can_be_retained_without_code_changes_or_goals(self):
+        rows=[
+            {'url':'https://mail.example.com/rate','business_model':'pooled_local_advertising','mechanism':'service_unit_economics','question':'What does a shared mailing cost?'},
+            {'url':'https://events.example.com/fee','business_model':'prepaid_event_access','mechanism':'service_unit_economics','question':'What does a paid event ticket cost?'},
+            {'url':'https://generic.example.com/fee','business_model':'general_business_economics','mechanism':'service_unit_economics','question':'What payment fee applies to merchants?'},
+            {'url':'https://bad.example.com/fee','business_model':'???','mechanism':'service_unit_economics','question':'What payment fee applies to merchants?'}]
+        st={'claims':{},'cycles':[]}
+        for i,row in enumerate(rows):
+            cid='e'+str(i)
+            st['claims'][cid]={'id':cid,'url':row['url'],'intelligence_status':'money_knowledge','semantic_review':{'supported':True,'relevant':True}}
+            st['cycles'].append({'source_url':row['url'],'research_question':row['question'],'money_knowledge_ids':[cid]})
+        maps=runtime.commercial_model_maps(st,rows)
+        self.assertEqual(maps['pooled_local_advertising']['evidence_ids'],['e0'])
+        self.assertEqual(maps['prepaid_event_access']['evidence_ids'],['e1'])
+        self.assertEqual(maps['general_business_economics']['status'],'GENERAL_REFERENCE_ONLY')
+        self.assertNotIn('???',maps)
+        self.assertIn('market_demand',maps['pooled_local_advertising']['missing_facets'])
+        self.assertFalse(maps['pooled_local_advertising']['numeric_inputs_verified'])
+
     def test_mechanism_frontier_rotates_and_never_falls_back_to_platform_trivia(self):
         st={'claims':{'platform':{'id':'platform','url':'https://platform.example.com/settings',
             'intelligence_status':'money_knowledge','statement':'Transfer the subscription.'}},'cycles':[]}
@@ -981,4 +1000,5 @@ class MoneyTest(unittest.TestCase):
             self.assertEqual(after['cycles'][-1]['discovery_receipt']['selected_url'],'https://example.com/new')
 
 if __name__=='__main__':unittest.main()
+
 

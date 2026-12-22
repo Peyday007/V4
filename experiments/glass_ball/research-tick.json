@@ -1,6 +1,6 @@
 {
   "purpose": "Build linked source-backed commercial models; prioritize missing economic facets within a proven business model, retain general references separately.",
-  "nonce": "candidate-decision-evidence-2026-12-22",
+  "nonce": "goal-free-candidate-identity-fix-2026-12-22",
   "sources": [
     {
       "mechanism": "brokerage_spread",
@@ -151,16 +151,16 @@
       "question": "How do subcontractor labor costs and overhead affect the required customer price and break-even point for an independent service business?"
     },
     {
-      "mechanism": "fulfillment_capacity",
+      "mechanism": "service_unit_economics",
       "url": "https://www.usps.com/business/every-door-direct-mail.htm",
       "question": "What per-piece postage and route volume constraints apply to a pooled local advertising mail drop?",
-      "business_model": "general_business_economics"
+      "business_model": "pooled_local_advertising"
     },
     {
       "mechanism": "service_unit_economics",
       "url": "https://www.eventbrite.com/organizer/pricing/",
       "question": "What per-ticket and per-order charges reduce net receipts when an organizer absorbs paid ticket fees?",
-      "business_model": "general_business_economics"
+      "business_model": "prepaid_event_access"
     },
     {
       "mechanism": "cash_timing",
@@ -189,8 +189,8 @@
     {
       "mechanism": "cash_timing",
       "url": "https://support.eventbrite.com/hc/en-us/articles/34865675721618-Get-started-with-event-payouts",
-      "question": "When does Eventbrite send a new organizer’s first payout and how much later may a US bank post it?",
-      "business_model": "general_business_economics"
+      "question": "When does Eventbrite send a new organizer\u2019s first payout and how much later may a US bank post it?",
+      "business_model": "prepaid_event_access"
     },
     {
       "mechanism": "service_unit_economics",
@@ -235,13 +235,13 @@
       "question": "How does a customer deposit collected on an estimate count toward the final invoice when the job is billed?"
     },
     {
-      "business_model": "general_business_economics",
+      "business_model": "prepaid_event_access",
       "mechanism": "cash_timing",
       "url": "https://www.eventbrite.com/help/en-us/articles/640593/when-do-i-get-paid/",
       "question": "When does a new event organizer receive the first payout relative to the event end, and what eligibility applies to earlier payouts?"
     },
     {
-      "business_model": "general_business_economics",
+      "business_model": "pooled_local_advertising",
       "mechanism": "risk_and_obligations",
       "url": "https://pe.usps.com/text/dmm300/143.htm",
       "question": "Does USPS guarantee a delivery timeframe for EDDM Retail marketing mail, and which mail fees apply?"
@@ -259,16 +259,34 @@
       "question": "What hourly moving-service price estimates are stated, and what conditions change them before a local independent service buyer receives a quote?"
     },
     {
-      "business_model": "general_business_economics",
+      "business_model": "prepaid_event_access",
       "mechanism": "cash_timing",
       "url": "https://www.eventbrite.com/help/en-us/articles/207077/como-configurar-los-detalles-de-pago/",
       "question": "How long after an event ends does default payout processing begin for a paid event organizer?"
     },
     {
-      "business_model": "general_business_economics",
+      "business_model": "pooled_local_advertising",
       "mechanism": "fulfillment_capacity",
       "url": "https://www.printplace.com/products/every-door-direct-mail",
       "question": "What printing and mailing options, quantities and specifications determine the production cost quote for a small pooled direct-mail advertising batch?"
+    },
+    {
+      "business_model": "pooled_local_advertising",
+      "mechanism": "service_unit_economics",
+      "url": "https://hometowngems.com/",
+      "question": "What published advertising prices and ad-space limits distinguish paid shared-mailing placements from one-off printing costs?"
+    },
+    {
+      "business_model": "independent_service_delivery",
+      "mechanism": "service_unit_economics",
+      "url": "https://www.bls.gov/ooh/Transportation-and-Material-Moving/Hand-laborers-and-material-movers.htm",
+      "question": "What observed annual wage benchmark for hand laborers and material movers informs labor cost estimates without substituting for contractor quotes?"
+    },
+    {
+      "business_model": "prepaid_event_access",
+      "mechanism": "risk_and_obligations",
+      "url": "https://eventbrite.com/blog/event-listing-best-practices/",
+      "question": "What obligations to communicate cancellations, rescheduling or other material changes affect prepaid event organizers?"
     }
   ]
 }

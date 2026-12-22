@@ -348,7 +348,7 @@ def gb2(args):
     if source_catalog:
         catalog=json.loads(Path(source_catalog).read_text()).get('sources',[])
         root=args.url or getattr(args,'discover_from',None)
-        scope=next((r for r in catalog if isinstance(r,dict) and r.get('url')==root and isinstance(r.get('business_model'),str) and r['business_model'] in MODEL_FACETS),None)
+        scope=next((r for r in catalog if isinstance(r,dict) and r.get('url')==root and valid_model_name(r.get('business_model'))),None)
         if scope:
             scoped_model=scope['business_model']
             ids=set(commercial_model_maps(state,catalog).get(scoped_model,{}).get('evidence_ids',[]))
@@ -537,14 +537,37 @@ MODEL_FACETS={
     'franchise_brokerage':{'brokerage_spread','cash_timing','acquisition','market_demand','risk_and_obligations'},
 }
 
+def valid_model_name(value):
+    # New cash structures are declared in the existing public-source queue.
+    # A name never establishes evidence or commercial readiness.
+    return isinstance(value,str) and re.fullmatch(r'[a-z][a-z0-9_]{2,63}',value) is not None
+
+def model_requirements(rows):
+    requirements={name:set(facets) for name,facets in MODEL_FACETS.items()}
+    for row in rows:
+        name=row['business_model']
+        if name in requirements:continue
+        # The existing six-facet commercial structure applies to a newly
+        # declared model too. Brokerage still has a margin/cost obligation.
+        requirements[name]={'service_unit_economics','cash_timing','acquisition',
+                            'market_demand','fulfillment_capacity','risk_and_obligations'}
+    for name,required in requirements.items():
+        if name in MODEL_FACETS:continue
+        observed={r['mechanism'] for r in rows if r['business_model']==name}
+        if 'brokerage_spread' in observed and 'service_unit_economics' not in observed:
+            required.remove('service_unit_economics')
+            required.add('brokerage_spread')
+    return requirements
+
 def commercial_model_maps(state,sources):
     rows={r['url']:r for r in sources if isinstance(r,dict) and isinstance(r.get('url'),str)
-          and isinstance(r.get('business_model'),str) and r['business_model'] in MODEL_FACETS
+          and valid_model_name(r.get('business_model'))
           and isinstance(r.get('mechanism'),str) and r['mechanism'] in MECHANISMS
           and isinstance(r.get('question'),str) and r['question'].endswith('?') and not excluded_affiliate(r['url'],r['question'])}
+    requirements=model_requirements(list(rows.values()))
     maps={name:{'facets':{},'evidence_ids':[],'missing_facets':sorted(required),
                 'numeric_inputs_verified':False,'status':'RESEARCH_INCOMPLETE'}
-          for name,required in MODEL_FACETS.items() if any(r['business_model']==name for r in rows.values())}
+          for name,required in requirements.items() if any(r['business_model']==name for r in rows.values())}
     for cycle in state['cycles']:
         discovery=cycle.get('discovery_receipt',{})
         src=cycle.get('source_url')
@@ -565,10 +588,10 @@ def commercial_model_maps(state,sources):
         if src not in facet['sources']:facet['sources'].append(src)
         if row['question'] not in facet['questions']:facet['questions'].append(row['question'])
     for name,m in maps.items():
-        m['missing_facets']=sorted(MODEL_FACETS[name]-set(m['facets']))
+        m['missing_facets']=sorted(requirements[name]-set(m['facets']))
         m['publisher_count']=len({urlsplit(u).hostname for f in m['facets'].values() for u in f['sources']})
         m['unresolved_questions']=[r['question'] for r in rows.values() if r['business_model']==name and r['mechanism'] in m['missing_facets']]
-        if not MODEL_FACETS[name]:m['status']='GENERAL_REFERENCE_ONLY'
+        if not requirements[name]:m['status']='GENERAL_REFERENCE_ONLY'
         elif not m['missing_facets']:m['status']='FACETS_PRESENT_NOT_COMMERCIALLY_VALIDATED'
     return maps
 
@@ -751,5 +774,6 @@ def main():
     if a.mode=='gb2' and a.operate:return operating_cli(a)
     print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))
 if __name__=='__main__':main()
+
 
 
