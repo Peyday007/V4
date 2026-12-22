@@ -332,18 +332,21 @@ def run(state, cycle):
                     if v.get('intelligence_status')=='money_knowledge'
                     and all(isinstance(v.get(k),str) for k in ('quote','statement'))
                     and tuple(' '.join(v[k].split()) for k in ('quote','statement'))==key),None)
-                # Overlapping excerpts from the same document cannot establish a
+                # Overlapping excerpts from the same publisher cannot establish a
                 # distinct relationship just by appending surrounding words.
                 # Retain the exact passage as evidence; never delete it or
                 # assert semantic equivalence beyond the observed overlap.
                 if original is None:
                     words=norm(record['quote']).split()
                     for i,v in prior.items():
-                        if v.get('intelligence_status')!='money_knowledge' or v.get('url')!=record['url'] or not isinstance(v.get('quote'),str):
+                        if v.get('intelligence_status')!='money_knowledge' or not isinstance(v.get('url'),str) or not isinstance(v.get('quote'),str):
+                            continue
+                        same_document=v['url']==record['url']
+                        if urlsplit(v['url']).hostname!=urlsplit(record['url']).hostname:
                             continue
                         earlier=norm(v['quote']).split()
                         shared=SequenceMatcher(None,words,earlier,autojunk=False).find_longest_match().size
-                        if shared>=12 and shared>=.7*min(len(words),len(earlier)):
+                        if (same_document and shared>=12 and shared>=.7*min(len(words),len(earlier))) or (shared>=20 and shared>=.45*min(len(words),len(earlier))):
                             original=i
                             record['novelty_basis']='overlap_not_proven_distinct'
                             break
