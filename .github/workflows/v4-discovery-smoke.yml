@@ -52,6 +52,21 @@ jobs:
           run-id: 50909153186
           github-token: ${{ github.token }}
           path: .gb2-bootstrap
+      - name: Restore cached Census catalog metadata
+        id: census-cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/v4-source-intake/census-catalog.json
+          key: v4-public-census-catalog-v1
+      - name: Seed Census catalog from the verified intake artifact
+        if: steps.census-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: v4-source-intake
+          run-id: 51016730524
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/v4-source-intake
       - name: Stage up to 20 public documents without model inference
         continue-on-error: true
         run: |

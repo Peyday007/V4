@@ -1,13 +1,27 @@
 import json
 import os
 import tempfile
+from pathlib import Path
 import unittest
 from unittest.mock import patch
-from intake import collect, read_cached, cache_for, MAX_DOCUMENTS
+from intake import CATALOG, collect, index_census, read_cached, cache_for, MAX_DOCUMENTS
 import runtime
 
 
 class Intake(unittest.TestCase):
+    def test_restored_catalog_preserves_snapshot_without_network(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / 'census-catalog.json'
+            snapshot = dict(catalog_sha256='a' * 64, retrieved_at='2026-12-22T09:00:00Z',
+                            catalog_entries=2, commercial_entries=1,
+                            datasets=[dict(source=CATALOG, status='catalog_metadata_only')])
+            path.write_text(json.dumps(snapshot))
+            with patch('intake.urlopen', side_effect=AssertionError('unexpected catalog request')):
+                receipt = index_census(root)
+            self.assertIs(receipt['cache_hit'], True)
+            self.assertEqual(receipt['retrieved_at'], snapshot['retrieved_at'])
+            self.assertEqual(json.loads(path.read_text()), snapshot)
+
     def test_bound_dedupe_failure_isolation_and_reuse(self):
         rows=[{'url':f'https://example.org/{i}'} for i in range(30)]
         rows.insert(0,rows[0]); rows.insert(0,{'url':'http://bad.example/'})

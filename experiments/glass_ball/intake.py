@@ -100,6 +100,16 @@ def index_census(root):
     """Index official public datasets without bulk downloading their tables."""
     root = Path(root)
     path = root / 'census-catalog.json'
+    try:
+        value = json.loads(path.read_text())
+        if (len(value['catalog_sha256']) == 64 and value['retrieved_at']
+                and value['catalog_entries'] >= value['commercial_entries'] > 0
+                and len(value['datasets']) == value['commercial_entries']
+                and all(row.get('source') == CATALOG and row.get('status') == 'catalog_metadata_only'
+                        for row in value['datasets'])):
+            return {k: v for k, v in value.items() if k != 'datasets'} | {'cache_hit': True}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        pass
     with urlopen(Request(CATALOG, headers={'User-Agent': 'V4 public research intake'}), timeout=20) as response:
         raw = response.read(MAX_CATALOG_BYTES + 1)
     if len(raw) > MAX_CATALOG_BYTES:
@@ -130,7 +140,7 @@ def index_census(root):
              'catalog_entries': len(data.get('dataset', [])),
              'commercial_entries': len(matches), 'datasets': matches}
     atomic_json(path, value)
-    return {k: v for k, v in value.items() if k != 'datasets'}
+    return {k: v for k, v in value.items() if k != 'datasets'} | {'cache_hit': False}
 
 
 def main():
