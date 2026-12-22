@@ -60,7 +60,7 @@ jobs:
           tar -xzf runtime.tar.gz -C runtime
           curl --fail --location --retry 2 --retry-delay 15 --max-time 420 -sS 'https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF/resolve/bfc15c382204943c3a8fff0c750b94ae2364d7a3/gemma-4-E4B-it-Q4_K_M.gguf' -o candidate.gguf
           echo '85a896a047553e842f25297ee5b031d64ff30147d9c4af17b1e4b394cd1fab87  candidate.gguf' | sha256sum -c
-      - name: Run one real commercial research cycle from durable public memory
+      - name: Run bounded consecutive commercial research rounds from durable public memory
         id: research
         run: |
           set -euo pipefail
@@ -102,10 +102,33 @@ jobs:
           assert all(after['claims'].get(k)==v for k,v in before['claims'].items()),'prior evidence lost during bootstrap'
           assert after['cycles'][:len(before['cycles'])]==before['cycles'],'prior cycle history changed during bootstrap'
           PY
-          python3 experiments/glass_ball/runtime.py gb2 --operate \
-            --state experiments/glass_ball/public-research-state.json \
-            --local-chat-url http://127.0.0.1:8788/v1/chat/completions \
-            --model Gemma-4-E4B-it-Q4_K_M --inference-timeout 300 --sources-file experiments/glass_ball/research-tick.json
+          # Reuse the live server; each invocation reloads the durable state.
+          # Leave time under the existing job limit for the always-run persistence step.
+          deadline=$((SECONDS+480))
+          learned=0
+          for round in 1 2 3; do
+            remaining=$((deadline-SECONDS))
+            if (( remaining < 30 )); then break; fi
+            kill -0 "$pid"
+            receipt="$root/round-$round.json"
+            rc=0
+            timeout --kill-after=5s "${remaining}s" python3 experiments/glass_ball/runtime.py gb2 --operate \
+              --state experiments/glass_ball/public-research-state.json \
+              --local-chat-url http://127.0.0.1:8788/v1/chat/completions \
+              --model Gemma-4-E4B-it-Q4_K_M --inference-timeout 300 --sources-file experiments/glass_ball/research-tick.json > "$receipt" || rc=$?
+            cat "$receipt"
+            # Only an actual completed operating receipt may count toward success.
+            if (( rc == 0 )) && python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); assert r["status"]=="learned" and r["new_money_claims"]>0' "$receipt"; then
+              learned=$((learned+1))
+            elif (( rc == 1 )) && python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); assert r["status"]=="no_new_knowledge" and r["new_money_claims"]==0' "$receipt"; then
+              echo "Round $round: no new knowledge; rotate to the next frontier."
+            else
+              echo "Round $round incomplete or invalid (exit $rc); stopping, preserving durable receipts."
+              exit 1
+            fi
+          done
+          echo "Completed learning rounds: $learned"
+          (( learned > 0 ))
       - name: Persist actual public research and failure receipts
         if: always()
         run: |
