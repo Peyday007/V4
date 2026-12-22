@@ -1,6 +1,6 @@
 {
   "purpose": "Build linked source-backed commercial models; prioritize missing economic facets within a proven business model, retain general references separately.",
-  "nonce": "candidate-payout-bounds-2026-12-22",
+  "nonce": "candidate-readiness-2026-12-22-morning",
   "sources": [
     {
       "mechanism": "brokerage_spread",
@@ -189,7 +189,7 @@
     {
       "mechanism": "cash_timing",
       "url": "https://support.eventbrite.com/hc/en-us/articles/34865675721618-Get-started-with-event-payouts",
-      "question": "When does Eventbrite send a new organizer\u2019s first payout and how much later may a US bank post it?",
+      "question": "When does Eventbrite send a new organizer’s first payout and how much later may a US bank post it?",
       "business_model": "general_business_economics"
     },
     {
@@ -221,6 +221,30 @@
       "url": "https://www.sba.gov/business-guide/launch-your-business/apply-licenses-permits",
       "question": "Which activity and location conditions require a service operator to verify licensing before taking paid work?",
       "business_model": "independent_service_delivery"
+    },
+    {
+      "business_model": "independent_service_delivery",
+      "mechanism": "cash_timing",
+      "url": "https://help.getjobber.com/en/articles/deposits-on-quotes/",
+      "question": "How does a quote deposit collected before a job starts affect the remaining invoice balance and reduce payment risk?"
+    },
+    {
+      "business_model": "independent_service_delivery",
+      "mechanism": "cash_timing",
+      "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/bank-deposits/request-customer-deposit-estimate-quickbooks/L81Kln0bN_US_en_US",
+      "question": "How does a customer deposit collected on an estimate count toward the final invoice when the job is billed?"
+    },
+    {
+      "business_model": "general_business_economics",
+      "mechanism": "cash_timing",
+      "url": "https://www.eventbrite.com/help/en-us/articles/640593/when-do-i-get-paid/",
+      "question": "When does a new event organizer receive the first payout relative to the event end, and what eligibility applies to earlier payouts?"
+    },
+    {
+      "business_model": "general_business_economics",
+      "mechanism": "risk_and_obligations",
+      "url": "https://pe.usps.com/text/dmm300/143.htm",
+      "question": "Does USPS guarantee a delivery timeframe for EDDM Retail marketing mail, and which mail fees apply?"
     }
   ]
 }
