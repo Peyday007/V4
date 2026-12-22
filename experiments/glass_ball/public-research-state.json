@@ -3051,6 +3051,69 @@
       "numeric_authority": "exact_source_quote_only",
       "cycle": "model-2026-12-22T22:52:49.437075+00:00",
       "retrieved_at": "2026-12-22T22:52:49.437098+00:00"
+    },
+    "source-88d03788005cd0db": {
+      "id": "source-88d03788005cd0db",
+      "url": "https://thelocalcard.co/",
+      "quote": "Check Availability Huge 9\" x 12\" postcard 2,500 households mailed monthly From $299 per spot, all-inclusive 16 or fewer businesses 1 business per category How It Works Our 3 step process simplifies direct mail advertising. 1 Check Availability Select the area where you'd like to advertise, type of business, and ad size to see if your spot is available.",
+      "statement": "Check Availability Huge 9\" x 12\" postcard 2,500 households mailed monthly From $299 per spot, all-inclusive 16 or fewer businesses 1 business per category How It Works Our 3 step process simplifies direct mail advertising. 1 Check Availability Select the area where you'd like to advertise, type of business, and ad size to see if your spot is available.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 275,
+        "end": 629
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "distribution_intermediation",
+        "implication": "The cost to reserve a spot for the Huge 9\" x 12\" postcard mailed to 2,500 households monthly starts from $299 per spot, which is all-inclusive for 16 or fewer businesses, with a limit of 1 business per category.",
+        "condition": "The spot must be for the Huge 9\" x 12\" postcard mailed to 2,500 households monthly, and the advertiser must select the area, type of business, and ad size during the 'Check Availability' step.",
+        "reason": "The statement is an exact quote from the source, describing the process to check availability by location, type of business, and ad size for a specific direct mail offering.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "distribution_intermediation",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-22T23:00:47.787464+00:00",
+      "retrieved_at": "2026-12-22T23:00:47.787482+00:00"
+    },
+    "source-ea5cceec7a91cd5e": {
+      "id": "source-ea5cceec7a91cd5e",
+      "url": "https://www.eventbrite.com/organizer/contact-sales/?hsCtaAttrib=205952027728",
+      "quote": "Running events at scale? Talk to Sales Contact Sales For high-volume ticketing and multi-event programs, our Sales Team provides custom pricing and tailored onboarding.",
+      "statement": "Running events at scale? Talk to Sales Contact Sales For high-volume ticketing and multi-event programs, our Sales Team provides custom pricing and tailored onboarding.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 0,
+        "end": 168
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "distribution_intermediation",
+        "implication": "Custom pricing and tailored onboarding are provided by the Sales Team for high-volume ticketing and multi-event programs.",
+        "condition": "High-volume ticketing and multi-event programs",
+        "reason": "The quote states that the Sales Team provides custom pricing and tailored onboarding for high-volume ticketing and multi-event programs. The statement accurately reflects this.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "distribution_intermediation",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-22T23:01:42.535533+00:00",
+      "retrieved_at": "2026-12-22T23:01:42.535551+00:00"
     }
   },
   "cycles": [
@@ -6974,6 +7037,143 @@
           }
         }
       ]
+    },
+    {
+      "id": "operating-2026-12-22T23:00:23.630076+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.uhaul.com/Tips/how-to-leave-a-moving-help-review-42010/",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 776, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 775, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 389, in gb2\n    raise ValueError('no commercial evidence passages; abstain before inference')\nValueError: no commercial evidence passages; abstain before inference\n",
+      "research_question": "What volume of completed marketplace jobs and providers is reported, and how does a completed customer transaction differ from a review?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "operating-2026-12-22T23:00:24.036275+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://postcardadvantage.com/how-it-works",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 776, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 775, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 389, in gb2\n    raise ValueError('no commercial evidence passages; abstain before inference')\nValueError: no commercial evidence passages; abstain before inference\n",
+      "research_question": "What occupancy condition triggers printing of a shared mailer, and what steps must the operator fulfill before mailing?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-22T23:00:47.787464+00:00",
+      "accepted": [
+        "source-88d03788005cd0db"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-88d03788005cd0db"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://thelocalcard.co/",
+      "research_question": "How does a local advertiser identify available paid advertising space by location, business category and ad size, then reserve it?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-eb5abbb0c757fc5b",
+        "source-5b5d87f9bd15aea4",
+        "source-2e58efbe3bf5d3f7"
+      ],
+      "next_question": "How does a broker collect distribution fees?",
+      "next_question_origin": "dimension_fallback",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 1,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "model-2026-12-22T23:01:42.535533+00:00",
+      "accepted": [
+        "source-ea5cceec7a91cd5e"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-ea5cceec7a91cd5e"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.eventbrite.com/organizer/contact-sales/?hsCtaAttrib=205952027728",
+      "research_question": "What platform-reported event participation scale is stated, and what evidence is absent about actual paid demand for a new small organizer?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-31ad52812b35de8f",
+        "source-fa140009e5749144",
+        "source-c3c30d766a0e7516"
+      ],
+      "next_question": "What specific detail regarding the custom pricing or tailored onboarding would change the independent operator's actual margin, cost, cash timing, or risk, grounded in the exact retained passage?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 1,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "model-2026-12-22T23:02:24.093264+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.eventbrite.com/features/refunds/",
+      "research_question": "How are attendee payments returned when an organizer refunds a ticket or cancels an event, and what happens to recorded sales?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-c3c30d766a0e7516",
+        "source-ea5cceec7a91cd5e",
+        "source-31ad52812b35de8f"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 3,
+          "returned_claims": 1,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-93add87d72229bb1",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "Eventbrite automatically promotes my events to local buyers \u2014 and 15% of our ticket sales come from that exposure. Michelle Harris, Uncorked Wine Festivals 21% of our ticket sales are driven by Eventbrite\u2019s Marketplace.",
+          "statement": "Eventbrite automatically promotes my events to local buyers \u2014 and 15% of our ticket sales come from that exposure. Michelle Harris, Uncorked Wine Festivals 21% of our ticket sales are driven by Eventbrite\u2019s Marketplace.",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": false,
+            "relevant": true,
+            "dimension": "customer_acquisition",
+            "implication": "N/A",
+            "condition": "N/A",
+            "reason": "The statement combines two distinct claims from the quote: one about Eventbrite's promotion and 15% of sales, and another about Michelle Harris's 21% sales driven by the Marketplace. The statement presents both as a single, combined claim, which is not supported by the quote as a single event or relationship.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ]
     }
   ],
   "commercial_model_maps": {
@@ -7179,7 +7379,8 @@
       "unresolved_questions": [
         "Which evidence distinguishes reachable buyer demand from generic market size for a small local service operator?",
         "What completed move volume and buyer booking evidence demonstrates actual demand for labor-only moving services, and why does it not prove demand for a new local seller?",
-        "How many completed marketplace transactions does the provider report as of August 2026, and what qualifies a customer's review as a completed transaction?"
+        "How many completed marketplace transactions does the provider report as of August 2026, and what qualifies a customer's review as a completed transaction?",
+        "What volume of completed marketplace jobs and providers is reported, and how does a completed customer transaction differ from a review?"
       ]
     },
     "general_business_economics": {
@@ -7327,6 +7528,17 @@
           "questions": [
             "When does an advertiser pay for a shared postcard slot and what happens to funds if the card fails to fill by the deadline?"
           ]
+        },
+        "acquisition": {
+          "claim_ids": [
+            "source-88d03788005cd0db"
+          ],
+          "sources": [
+            "https://thelocalcard.co/"
+          ],
+          "questions": [
+            "How does a local advertiser identify available paid advertising space by location, business category and ad size, then reserve it?"
+          ]
         }
       },
       "evidence_ids": [
@@ -7337,20 +7549,20 @@
         "source-5b5d87f9bd15aea4",
         "source-d38e4c6778f422ff",
         "source-6ff782b79110d173",
-        "source-2e58efbe3bf5d3f7"
+        "source-2e58efbe3bf5d3f7",
+        "source-88d03788005cd0db"
       ],
       "missing_facets": [
-        "acquisition",
         "fulfillment_capacity"
       ],
       "numeric_inputs_verified": false,
       "status": "RESEARCH_INCOMPLETE",
-      "publisher_count": 5,
+      "publisher_count": 6,
       "unresolved_questions": [
         "What printing and mailing options, quantities and specifications determine the production cost quote for a small pooled direct-mail advertising batch?",
         "What advertiser fill condition triggers production and what design, printing and mailing tasks must the shared postcard operator fulfill?",
-        "How does the advertiser reservation process qualify business category and artwork before accepting orders and preparing proof?",
-        "How many advertiser businesses can share a 9x12 mailer, and what deadline precedes printing and delivery?"
+        "How many advertiser businesses can share a 9x12 mailer, and what deadline precedes printing and delivery?",
+        "What occupancy condition triggers printing of a shared mailer, and what steps must the operator fulfill before mailing?"
       ]
     },
     "prepaid_event_access": {
@@ -7377,17 +7589,28 @@
           "questions": [
             "How do event organizers attract potential paying attendees through marketplace search and recommendations and measure actual ticket sale sources?"
           ]
+        },
+        "market_demand": {
+          "claim_ids": [
+            "source-ea5cceec7a91cd5e"
+          ],
+          "sources": [
+            "https://www.eventbrite.com/organizer/contact-sales/?hsCtaAttrib=205952027728"
+          ],
+          "questions": [
+            "What platform-reported event participation scale is stated, and what evidence is absent about actual paid demand for a new small organizer?"
+          ]
         }
       },
       "evidence_ids": [
         "source-31ad52812b35de8f",
         "source-fa140009e5749144",
-        "source-c3c30d766a0e7516"
+        "source-c3c30d766a0e7516",
+        "source-ea5cceec7a91cd5e"
       ],
       "missing_facets": [
         "cash_timing",
         "fulfillment_capacity",
-        "market_demand",
         "risk_and_obligations"
       ],
       "numeric_inputs_verified": false,
@@ -7397,7 +7620,9 @@
         "When does Eventbrite send a new organizer\u2019s first payout and how much later may a US bank post it?",
         "When does a new event organizer receive the first payout relative to the event end, and what eligibility applies to earlier payouts?",
         "How long after an event ends does default payout processing begin for a paid event organizer?",
-        "What obligations to communicate cancellations, rescheduling or other material changes affect prepaid event organizers?"
+        "What obligations to communicate cancellations, rescheduling or other material changes affect prepaid event organizers?",
+        "How do payout timing and eligibility affect the cash available to cover venue and vendor commitments before an event?",
+        "How are attendee payments returned when an organizer refunds a ticket or cancels an event, and what happens to recorded sales?"
       ]
     }
   }
