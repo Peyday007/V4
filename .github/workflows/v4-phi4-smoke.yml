@@ -102,6 +102,14 @@ jobs:
           run-id: 50982836754
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/v4-phi4/exact-prior
+      - name: Restore the prior PayPal source-access qualification
+        if: contains(github.event.head_commit.message, '[paypal-source-replay]')
+        uses: actions/download-artifact@v4
+        with:
+          name: v4-surge-Gemma-4-E4B-it-Q4_K_M
+          run-id: 51002064156
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/v4-phi4/paypal-prior
       - name: Restore actual successful commercial ledgers for recovery
         if: contains(github.event.head_commit.message, '[commercial-resume]')
         uses: actions/download-artifact@v4
@@ -114,6 +122,7 @@ jobs:
         env:
           MODEL: ${{ matrix.model }}
           TARGET_EXACT_CONTINUITY: ${{ contains(github.event.head_commit.message, '[exact-continuity-replay]') }}
+          TARGET_PAYPAL: ${{ contains(github.event.head_commit.message, '[paypal-source-replay]') }}
           TARGET_CONTINUITY: ${{ contains(github.event.head_commit.message, '[continuity-repair]') }}
           TARGET_COMMERCIAL_RESUME: ${{ contains(github.event.head_commit.message, '[commercial-resume]') }}
           TARGET_COMMERCIAL: ${{ contains(github.event.head_commit.message, '[commercial-holdouts]') }}
@@ -134,6 +143,27 @@ jobs:
             sleep 1
           done
           curl -fsS --max-time 3 http://127.0.0.1:8788/health
+          if [[ "$TARGET_PAYPAL" == "true" ]]; then
+            python3 - "$root" <<'PY'
+          import json,sys
+          from pathlib import Path
+          root=Path(sys.argv[1])
+          prior=root/'paypal-prior'
+          results=json.loads((prior/'fresh/result.json').read_text())
+          failed=[case for case in results['cases'] if not case['passed']]
+          assert len(failed)==1 and failed[0]['case']=='paypal-checkout-fee',failed
+          assert failed[0]['error']=='HTTP Error 403: Forbidden',failed
+          for group in ('dev','unseen'):
+              previous=json.loads((prior/group/'result.json').read_text())
+              assert previous['passed'] and all(case['passed'] for case in previous['cases']),group
+          spec=json.loads(Path('experiments/glass_ball/surge-holdouts.json').read_text())
+          cases=[case for case in spec['positives'] if case['id']==failed[0]['case']]
+          assert len(cases)==1
+          (root/'evidence'/'paypal-source-cases.json').write_text(json.dumps({'positives':cases,'negatives':[]}))
+          PY
+            python3 -u experiments/glass_ball/surge_qualification.py --directory "$root/evidence/paypal-source" --model "$MODEL" --local-chat-url http://127.0.0.1:8788/v1/chat/completions --cases "$root/evidence/paypal-source-cases.json" --workers 1
+            exit 0
+          fi
           if [[ "$TARGET_EXACT_CONTINUITY" == "true" ]]; then
             python3 -u - "$root" <<'PY'
           import json,sys
