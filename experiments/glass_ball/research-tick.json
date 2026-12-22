@@ -1,7 +1,77 @@
 {
-  "purpose": "broaden commercial mechanisms across independent publishers",
-  "nonce": "2026-12-22T04:57:16Z",
+  "purpose": "Mechanism-first commercial research: income, customer demand, acquisition economics, working capital, fulfillment and risks; platform details are supporting evidence only.",
+  "nonce": "mechanism-first-2026-12-22",
   "sources": [
+    {
+      "mechanism": "brokerage_spread",
+      "url": "https://gosonar.com/freight-market-blog/how-do-freight-brokers-get-paid",
+      "question": "How does an independent freight brokerage earn gross margin from the difference between what a shipper pays and what a carrier charges?"
+    },
+    {
+      "mechanism": "cash_timing",
+      "url": "https://truckstop.com/blog/freight-broker-outlook-1h26/",
+      "question": "How does paying carriers before collecting shipper invoices create a working capital constraint for freight brokers, and what collection intervals does the survey report?"
+    },
+    {
+      "mechanism": "service_unit_economics",
+      "url": "https://extension.umaine.edu/publications/3000e/",
+      "question": "Which direct labor, materials and overhead costs must an independent service operator cover to earn a profit on a job?"
+    },
+    {
+      "mechanism": "market_demand",
+      "url": "https://www.score.org/az/greater-phoenix/articles/how-test-and-confirm-idea-success-lean-mindset-method/",
+      "question": "How can a small business test willingness to buy through pre-sales before committing money to building an offer?"
+    },
+    {
+      "mechanism": "acquisition",
+      "url": "https://mailchimp.com/resources/basic-ecommerce-metrics/",
+      "question": "How do total marketing and sales costs relative to actual acquired customers determine whether acquisition spending is sustainable?"
+    },
+    {
+      "mechanism": "fulfillment_capacity",
+      "url": "https://extension.psu.edu/are-you-pricing-your-custom-services-correctly",
+      "question": "How do service operating expenses and fixed ownership costs change the price required to cover fulfillment costs?"
+    },
+    {
+      "mechanism": "risk_and_obligations",
+      "url": "https://www.logisticsplus.com/about-us/company-profile/terms-conditions/terms-conditions-for-co-brokerage-services/",
+      "question": "Under this co-brokerage agreement, who pays the delivering carrier when the upstream broker does not collect payment on time?"
+    },
+    {
+      "mechanism": "cash_timing",
+      "url": "https://www.bdc.ca/en/articles-tools/money-finance/manage-finances/5-tips-manage-cash-flow",
+      "question": "How do customer collection terms relative to supplier payment terms change how much business cash is tied up?"
+    },
+    {
+      "mechanism": "service_unit_economics",
+      "url": "https://legacy.sba.gov/business-guide/plan-your-business/calculate-your-startup-costs/break-even-point/calculate",
+      "question": "How do fixed costs and contribution per paid sale determine the sales required to recover costs?"
+    },
+    {
+      "mechanism": "brokerage_spread",
+      "url": "https://www.atsinc.com/blog/how-freight-brokerages-make-money-explained",
+      "question": "How do carrier costs, shipment complexity, and available capacity affect the economic spread earned by a freight brokerage?"
+    },
+    {
+      "mechanism": "cash_timing",
+      "url": "https://www.bdc.ca/en/articles-tools/money-finance/manage-finances/5-key-indicators-monitor",
+      "question": "How do inventory days, customer receivable days and supplier payable days determine the cash conversion cycle?"
+    },
+    {
+      "mechanism": "market_demand",
+      "url": "https://www.score.org/pa/greater-philadelphia/articles/ask-score-how-can-i-make-my-great-business-idea-a-reality/",
+      "question": "What distinguishes a tested commercial opportunity with a demonstrated customer need and profitable growth from an unvalidated idea?"
+    },
+    {
+      "mechanism": "risk_and_obligations",
+      "url": "https://search.ftc.gov/business-guidance/blog/2023/05/franchise-fundamentals-researching-franchise-opportunities",
+      "question": "How do flat-fee and sale-price-based broker compensation differ in incentives for the intermediary and customer?"
+    },
+    {
+      "mechanism": "service_unit_economics",
+      "url": "https://extension.psu.edu/product-pricing-what-do-i-charge",
+      "question": "How do changes in input costs and production volume change the break-even price of a service or product?"
+    },
     {
       "url": "https://www.freight360.net/what-are-accessorial-charges-in-truckload-transportation/",
       "question": "When do freight brokers incur or invoice accessorial charges beyond the linehaul rate, and what conditions trigger those charges?"

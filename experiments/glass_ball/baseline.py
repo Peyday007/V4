@@ -223,6 +223,8 @@ def money_followup(question, claim, previous=None):
         return False
     if re.search(r'\b(?:(?:revenue|profit|earnings|income|sales) (?:of|for) (?:the )?(?:banks?|payment providers?|providers?)|(?:bank|provider) (?:revenue|profits?|income|earnings))\b',question,re.I):
         return False
+    if re.search(r'\b(?:banks?|payment providers?)\s+(?:earn|collect|receive|generate)\w*\s+(?:revenue|profit|earnings|income)\b',question,re.I):
+        return False
     if not money_dimensions(question):
         return False
     # Merchant transaction economics, rather than broad speculation on the

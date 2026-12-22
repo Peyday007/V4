@@ -233,7 +233,7 @@ class MoneyTest(unittest.TestCase):
         for proposed in (model_statement, "The cost per click is five dollars."):
             with self.subTest(proposed=proposed),tempfile.TemporaryDirectory() as d:
                 args=SimpleNamespace(url='https://example.org/cpc',state=str(Path(d)/'state.json'),question='How does actual cost per click compare with maximum CPC?',legacy_index=None)
-                with patch.object(runtime,'retrieve',return_value=q),patch.object(runtime,'evidence_passages',return_value=[{'evidence_id':'e1','quote':q,'start':0,'end':len(q)}]),patch.object(runtime,'ask',side_effect=[{'claims':[{'evidence_id':'e1','statement':proposed,'value':None}]},review]) as model:
+                with patch.object(runtime,'retrieve',return_value=q),patch.object(runtime,'evidence_passages',return_value=[{'evidence_id':'e1','quote':q,'start':0,'end':len(q)}]),patch.object(runtime,'ask',side_effect=[{'claims':[{'evidence_id':'e1','statement':proposed,'value':None}]},review,{'next_question':'What determines the merchant customer acquisition cost per paid customer?'}]) as model:
                     runtime.gb2(args)
                 self.assertEqual(model.call_args_list[1].args[2]['statement'],q)
                 saved=next(iter(json.loads(Path(args.state).read_text())['claims'].values()))
@@ -304,6 +304,22 @@ class MoneyTest(unittest.TestCase):
         c['semantic_review']['condition']="successful funding"
         c['semantic_review']['supported']=False
         self.assertFalse(baseline.run(state(),cycle(c))['money_knowledge_ids'])
+    def test_directed_research_recovers_invalid_followup_without_repeating_extraction(self):
+        quote='Your account balance is debited for the cost of the Stripe fees, refunds, and chargebacks. This charge type helps marketplaces split payments between multiple parties.'
+        question='Who bears payment fees, refunds and chargebacks when splitting payments?'
+        next_question='What fee and chargeback conditions change the marketplace operator cash liability when splitting payments?'
+        with tempfile.TemporaryDirectory() as d:
+            args=SimpleNamespace(url='https://docs.stripe.com/connect/separate-charges-and-transfers.md',state=str(Path(d)/'state.json'),question=question,legacy_index=None)
+            review=dict(REVIEW,dimension='transaction_cost',implication=quote,condition='When splitting payments.',reason='The source states actual fees and liabilities.',next_question='How does a payment provider earn revenue?')
+            out={'claims':[{'evidence_id':'e1','statement':quote,'value':None}]}
+            with patch.object(runtime,'retrieve',return_value=quote),patch.object(runtime,'ask',side_effect=[out,review,{'next_question':next_question}]) as a:
+                receipt=runtime.gb2(args)
+            self.assertEqual(a.call_count,3)
+            self.assertEqual(receipt['next_question'],next_question)
+            self.assertEqual(receipt['next_question_origin'],'model_review')
+            self.assertEqual(len(receipt['money_knowledge_ids']),1)
+            self.assertEqual(json.loads(Path(args.state).read_text())['cycles'][-1]['next_question'],next_question)
+
     def test_runtime_review_seed_and_followup_fallback(self):
         with tempfile.TemporaryDirectory() as d:
             path=str(Path(d)/'state.json')
@@ -722,6 +738,29 @@ class MoneyTest(unittest.TestCase):
             self.assertTrue(after['cycles'])
             self.assertTrue(all(c['failure']=='source unavailable' for c in after['cycles']))
             self.assertTrue(all(not c['money_knowledge_ids'] for c in after['cycles']))
+
+    def test_mechanism_frontier_rotates_and_never_falls_back_to_platform_trivia(self):
+        st={'claims':{'platform':{'id':'platform','url':'https://platform.example.com/settings',
+            'intelligence_status':'money_knowledge','statement':'Transfer the subscription.'}},'cycles':[]}
+        sources=[
+            {'url':'https://a.example.com/spread','question':'How does the broker earn its gross margin?','mechanism':'brokerage_spread'},
+            {'url':'https://b.example.com/spread','question':'What costs reduce freight broker gross margin?','mechanism':'brokerage_spread'},
+            {'url':'https://c.example.com/cash','question':'When does a merchant collect customer cash relative to supplier payment?','mechanism':'cash_timing'},
+            {'url':'https://platform.example.com/another','question':'How do you open billing settings?'},
+            {'url':'https://bad.example.com/','question':'What affects gross margin of a seller?','mechanism':[]},
+            {'url':'https://[invalid','question':'What affects gross margin of a seller?','mechanism':'brokerage_spread'},
+        ]
+        opts=runtime.operating_candidates(st,sources)
+        self.assertEqual([x[1] for x in opts],[sources[0]['url'],sources[2]['url']])
+        st['claims']['broker']={'id':'broker','url':sources[0]['url'],'statement':'Broker margin is the difference between customer and carrier prices.','intelligence_status':'money_knowledge'}
+        st['cycles']=[{'id':'0','source_url':sources[0]['url'],'research_question':sources[0]['question'],'money_knowledge_ids':['broker']},
+                      {'id':'1','source_url':sources[2]['url'],'research_question':sources[2]['question'],'money_knowledge_ids':[]}]
+        self.assertEqual(runtime.operating_candidates(st,sources)[0][1],sources[1]['url'])
+        st['cycles'].append({'id':'2','source_url':sources[1]['url'],'money_knowledge_ids':[]})
+        opts=runtime.operating_candidates(st,sources)
+        self.assertTrue(opts)
+        self.assertTrue(all('--deepen' in x and x[x.index('--discover-from')+1]==sources[0]['url'] and x[-1]==sources[0]['question'] for x in opts))
+        self.assertEqual(runtime.operating_candidates({'claims':st['claims'],'cycles':st['cycles']},[dict(sources[0],mechanism='invalid')]),[])
 
     def test_operating_prioritizes_unvisited_public_publisher(self):
         st={'claims':{},'cycles':[]}
