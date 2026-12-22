@@ -9,6 +9,36 @@ import runtime
 def patterns_match(patterns,text):
     return all(re.search(p,text,re.I) for p in patterns)
 
+def continuity_followup(args):
+    # A rejected source is not a failed research capability. Preserve the
+    # original accepted question and try up to three distinct discovered sources.
+    original=runtime.state_at(args.state)
+    seed_cycle=next(x for x in reversed(original['cycles']) if x.get('next_question'))
+    question=seed_cycle['next_question'];origin=seed_cycle.get('next_question_origin')
+    seed=seed_cycle.get('source_url')
+    if not seed or origin!='model_review':raise ValueError('no model-generated original research question')
+    attempts=[]
+    for _ in range(3):
+        before=runtime.state_at(args.state)
+        args.url=None;args.question=question;args.discover_from=seed;args.deepen=True
+        try:
+            receipt=runtime.gb2(args)
+        except (OSError,ValueError,RuntimeError) as exc:
+            after=runtime.state_at(args.state)
+            if any(after['claims'].get(k)!=v for k,v in before['claims'].items()) or after['cycles'][:len(before['cycles'])]!=before['cycles']:
+                raise ValueError('continuity lost prior evidence') from exc
+            attempts.append({'source':args.url,'error':str(exc)[:1200]})
+            if not args.url or len(after['cycles'])==len(before['cycles']):break
+            continue
+        after=runtime.state_at(args.state);discovery=receipt.get('discovery_receipt') or {}
+        preserved=all(after['claims'].get(k)==v for k,v in before['claims'].items()) and after['cycles'][:len(before['cycles'])]==before['cycles']
+        new=[after['claims'][i] for i in receipt['money_knowledge_ids'] if i not in before['claims']]
+        old_urls={v['url'] for v in before['claims'].values()}
+        old_urls.update(c['source_url'] for c in before['cycles'] if c.get('source_url'))
+        valid=bool(preserved and new and receipt.get('research_question')==question and discovery.get('seed_url')==seed and discovery.get('selected_url') not in old_urls and all(c['url']==discovery.get('selected_url') for c in new))
+        return {'case':'autonomous-continuity','kind':'continuity','passed':valid,'previous_claims':len(original['claims']),'preserved':preserved,'question':question,'question_origin':origin,'discovery':discovery,'claims':new,'next_question':receipt.get('next_question'),'earlier_attempts':attempts}
+    return {'case':'autonomous-continuity','kind':'continuity','passed':False,'question':question,'question_origin':origin,'earlier_attempts':attempts}
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument('--directory',required=True);p.add_argument('--model',required=True);p.add_argument('--local-chat-url',required=True)
@@ -49,16 +79,7 @@ def main():
         # Seed ledger is already durable; independent process uses exact same state.
         case=next(c for c in spec['positives'] if c['id']==seed); args=make_args(case)
         args.url=None;args.question=None;args.deepen=True
-        try:
-            before=json.loads(Path(args.state).read_text())
-            seed_cycle=next(x for x in reversed(before['cycles']) if x.get('next_question'))
-            question=seed_cycle['next_question']; origin=seed_cycle.get('next_question_origin')
-            receipt=runtime.gb2(args);after=json.loads(Path(args.state).read_text()); discovery=receipt.get('discovery_receipt') or {}
-            preserved=all(after['claims'].get(k)==v for k,v in before['claims'].items())
-            new=[after['claims'][i] for i in receipt['money_knowledge_ids']]
-            old_urls={v['url'] for v in before['claims'].values()}
-            valid=bool(origin=='model_review' and preserved and new and receipt.get('research_question')==question and discovery.get('seed_url') in old_urls and discovery.get('selected_url') not in old_urls and all(c['url']==discovery.get('selected_url') for c in new))
-            row={'case':'autonomous-continuity','kind':'continuity','passed':valid,'previous_claims':len(before['claims']),'preserved':preserved,'question':question,'question_origin':origin,'discovery':discovery,'claims':new,'next_question':receipt.get('next_question')}
+        try:row=continuity_followup(args)
         except Exception as e:row={'case':'autonomous-continuity','kind':'continuity','passed':False,'selected_url':args.url,'error':str(e)[:5000]}
         print(json.dumps(row),flush=True);rows.append(row)
     result={'model':a.model,'elapsed_seconds':round(time.monotonic()-start,1),'workers':a.workers,'passed':all(r['passed'] for r in rows),'cases':rows}

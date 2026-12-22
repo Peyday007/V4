@@ -2,7 +2,7 @@
 No provider API, secrets, paid calls, or production dependencies. A working
 llama.cpp CLI and model are explicit prerequisites. Private goal/state stay local.
 """
-import argparse, hashlib, json, re, subprocess, sys, tempfile
+import argparse, hashlib, json, os, re, subprocess, sys, tempfile
 from decimal import Decimal, ROUND_CEILING
 from datetime import datetime, timezone
 from html.parser import HTMLParser
@@ -332,6 +332,18 @@ def gb2(args):
     # Prior observations/permits are not reusable commercial mechanism knowledge.
     # Historical unclassified records remain available as discovery leads only.
     ranked=sorted((c for c in state['claims'].values() if c.get('intelligence_status') in (None,'money_knowledge') and not excluded_affiliate(c.get('url'),c.get('quote'),c.get('statement'))),key=lambda c:(len(terms & set(re.findall(r'\w+',c.get('statement','').casefold()))),c.get('intelligence_status')=='money_knowledge'),reverse=True) if question else []
+    # Reuse actual evidence from the same business model, not a loosely
+    # matching payment-platform fact from another commercial domain.
+    scoped_model=None
+    source_catalog=getattr(args,'sources_file',None)
+    if source_catalog:
+        catalog=json.loads(Path(source_catalog).read_text()).get('sources',[])
+        root=args.url or getattr(args,'discover_from',None)
+        scope=next((r for r in catalog if isinstance(r,dict) and r.get('url')==root and isinstance(r.get('business_model'),str) and r['business_model'] in MODEL_FACETS),None)
+        if scope:
+            scoped_model=scope['business_model']
+            ids=set(commercial_model_maps(state,catalog).get(scoped_model,{}).get('evidence_ids',[]))
+            ranked=[c for c in ranked if c['id'] in ids]
     prior=ranked[:3]
     if question and not prior and not args.url:raise ValueError('question-driven continuation requires retained eligible source or explicit initial source')
     discovery=None
@@ -377,7 +389,7 @@ def gb2(args):
     try:
         out=ask(args,instruction,{'research_question':subject,'discovery_question':question if explore else None,'source_url':args.url,
             'evidence_passages':[{'evidence_id':e['evidence_id'],'text':e['quote']} for e in evidence],
-            'commercial_context':state.get('operating_context',{}).get('commercial_filter',{}),
+            'commercial_context':dict(state.get('operating_context',{}).get('commercial_filter',{}),**({'business_model':scoped_model,'objective':'Connect the source relationship to the buyer, seller, actual cash, costs, capacity and commercial constraints; do not infer missing evidence.'} if scoped_model else {})),
             'prior_knowledge':[{'id':c['id'],'statement':str(c.get('statement',''))[:200],'status':c.get('intelligence_status','historical_lead_recheck_required')} for c in prior],
             'historical_leads_not_current_evidence':[{'id':r['id'],'relationship':str(r['relationship'])[:240]} for r in historical_leads(args,question or text[:5000])[:3]]},claim_array=True,max_tokens=420)
         items=out.get('claims',[])
@@ -507,6 +519,50 @@ MECHANISMS = {'brokerage_spread','cash_timing','service_unit_economics',
               'acquisition','fulfillment_capacity','risk_and_obligations',
               'repeat_revenue','market_demand'}
 
+# Economic facets are evidence links, not a fabricated business plan or
+# proof of demand. Keep general reference material separate from real models.
+MODEL_FACETS={
+    'freight_brokerage':{'brokerage_spread','cash_timing','acquisition','market_demand','fulfillment_capacity','risk_and_obligations'},
+    'independent_service_delivery':{'service_unit_economics','cash_timing','acquisition','market_demand','fulfillment_capacity','risk_and_obligations'},
+    'general_business_economics':set(),
+    'franchise_brokerage':{'brokerage_spread','cash_timing','acquisition','market_demand','risk_and_obligations'},
+}
+
+def commercial_model_maps(state,sources):
+    rows={r['url']:r for r in sources if isinstance(r,dict) and isinstance(r.get('url'),str)
+          and isinstance(r.get('business_model'),str) and r['business_model'] in MODEL_FACETS
+          and isinstance(r.get('mechanism'),str) and r['mechanism'] in MECHANISMS
+          and isinstance(r.get('question'),str) and r['question'].endswith('?') and not excluded_affiliate(r['url'],r['question'])}
+    maps={name:{'facets':{},'evidence_ids':[],'missing_facets':sorted(required),
+                'numeric_inputs_verified':False,'status':'RESEARCH_INCOMPLETE'}
+          for name,required in MODEL_FACETS.items() if any(r['business_model']==name for r in rows.values())}
+    for cycle in state['cycles']:
+        discovery=cycle.get('discovery_receipt',{})
+        src=cycle.get('source_url')
+        row=rows.get(cycle.get('seed_url') or discovery.get('seed_url') or src)
+        if not row or cycle.get('research_question')!=row.get('question'):continue
+        ids=[]
+        for cid in cycle.get('money_knowledge_ids',[]):
+            claim=state['claims'].get(cid,{})
+            review=claim.get('semantic_review',{})
+            if claim.get('url')==src and claim.get('intelligence_status')=='money_knowledge' and review.get('supported') is True and review.get('relevant') is True:
+                ids.append(cid)
+        if not ids:continue
+        m=maps[row['business_model']]
+        facet=m['facets'].setdefault(row['mechanism'],{'claim_ids':[],'sources':[],'questions':[]})
+        for cid in ids:
+            if cid not in facet['claim_ids']:facet['claim_ids'].append(cid)
+            if cid not in m['evidence_ids']:m['evidence_ids'].append(cid)
+        if src not in facet['sources']:facet['sources'].append(src)
+        if row['question'] not in facet['questions']:facet['questions'].append(row['question'])
+    for name,m in maps.items():
+        m['missing_facets']=sorted(MODEL_FACETS[name]-set(m['facets']))
+        m['publisher_count']=len({urlsplit(u).hostname for f in m['facets'].values() for u in f['sources']})
+        m['unresolved_questions']=[r['question'] for r in rows.values() if r['business_model']==name and r['mechanism'] in m['missing_facets']]
+        if not MODEL_FACETS[name]:m['status']='GENERAL_REFERENCE_ONLY'
+        elif not m['missing_facets']:m['status']='FACETS_PRESENT_NOT_COMMERCIALLY_VALIDATED'
+    return maps
+
 def mechanism_candidates(state, sources):
     rows={}
     for row in sources:
@@ -531,7 +587,14 @@ def mechanism_candidates(state, sources):
                 counts[rows[root]['mechanism']]+=1
                 exhausted.discard(root)
             elif seed:exhausted.add(root)
-    fresh=sorted((r for u,r in rows.items() if u not in seen),key=lambda r:counts[r['mechanism']])
+    maps=commercial_model_maps(state,sources)
+    def priority(r):
+        m=maps.get(r.get('business_model'),{})
+        missing=r['mechanism'] in m.get('missing_facets',[])
+        if m and missing:return (0,-len(m['facets']),counts[r['mechanism']])
+        if m:return (1,0,counts[r['mechanism']])
+        return (2,0,counts[r['mechanism']])
+    fresh=sorted((r for u,r in rows.items() if u not in seen),key=priority)
     chosen=[];mechanisms=set();hosts=set()
     for row in fresh:
         host=urlsplit(row['url']).hostname
@@ -643,7 +706,16 @@ def operate(path, attempt, sources=()):
     if not all(after['claims'].get(k)==v for k,v in before['claims'].items()):raise RuntimeError('prior evidence lost')
     if after['cycles'][:len(before['cycles'])]!=before['cycles']:raise RuntimeError('prior cycle history changed')
     new=money(after)-initial
-    return {'operation':'public-only commercial research','status':'learned' if new else 'no_new_knowledge',
+    maps=commercial_model_maps(after,sources)
+    if maps:
+        # Persist a derived evidence map in the existing ledger atomically.
+        # Claims and chronological receipts remain byte-for-byte unchanged.
+        after['commercial_model_maps']=maps
+        fd,tmp=tempfile.mkstemp(dir=str(Path(path).resolve().parent))
+        with os.fdopen(fd,'w') as f:
+            json.dump(after,f,indent=2);f.flush();os.fsync(f.fileno())
+        os.replace(tmp,path)
+    return {'commercial_model_maps':maps,'operation':'public-only commercial research','status':'learned' if new else 'no_new_knowledge',
         'prior_money_claims':len(initial),'new_money_claims':len(new),'new_claim_ids':sorted(new),
         'cycles':len(after['cycles']),'independent_provider_verification':False,'brain_delivery_verified':False}
 
@@ -651,6 +723,7 @@ def operating_cli(args):
     common=[sys.executable,str(Path(__file__)),'gb2','--state',args.state,'--model',args.model,
             '--inference-timeout',str(args.inference_timeout)]
     common+=['--local-chat-url',args.local_chat_url] if args.local_chat_url else ['--llama',args.llama]
+    if args.sources_file:common+=['--sources-file',args.sources_file]
     def attempt(options):
         result=subprocess.run(common+options,capture_output=True,text=True,timeout=380)
         print(result.stdout,file=sys.stderr)

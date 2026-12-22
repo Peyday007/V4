@@ -1,84 +1,102 @@
 {
-  "purpose": "Mechanism-first commercial research: income, customer demand, acquisition economics, working capital, fulfillment and risks; platform details are supporting evidence only.",
-  "nonce": "mechanism-first-2026-12-22",
+  "purpose": "Build linked source-backed commercial models; prioritize missing economic facets within a proven business model, retain general references separately.",
+  "nonce": "commercial-depth-2026-12-22",
   "sources": [
     {
       "mechanism": "brokerage_spread",
       "url": "https://gosonar.com/freight-market-blog/how-do-freight-brokers-get-paid",
-      "question": "How does an independent freight brokerage earn gross margin from the difference between what a shipper pays and what a carrier charges?"
+      "question": "How does an independent freight brokerage earn gross margin from the difference between what a shipper pays and what a carrier charges?",
+      "business_model": "freight_brokerage"
     },
     {
       "mechanism": "cash_timing",
       "url": "https://truckstop.com/blog/freight-broker-outlook-1h26/",
-      "question": "How does paying carriers before collecting shipper invoices create a working capital constraint for freight brokers, and what collection intervals does the survey report?"
+      "question": "How does paying carriers before collecting shipper invoices create a working capital constraint for freight brokers, and what collection intervals does the survey report?",
+      "business_model": "freight_brokerage"
     },
     {
       "mechanism": "service_unit_economics",
       "url": "https://extension.umaine.edu/publications/3000e/",
-      "question": "Which direct labor, materials and overhead costs must an independent service operator cover to earn a profit on a job?"
+      "question": "Which direct labor, materials and overhead costs must an independent service operator cover to earn a profit on a job?",
+      "business_model": "independent_service_delivery"
     },
     {
       "mechanism": "market_demand",
       "url": "https://www.score.org/az/greater-phoenix/articles/how-test-and-confirm-idea-success-lean-mindset-method/",
-      "question": "How can a small business test willingness to buy through pre-sales before committing money to building an offer?"
+      "question": "How can a small business test willingness to buy through pre-sales before committing money to building an offer?",
+      "business_model": "general_business_economics"
     },
     {
       "mechanism": "acquisition",
       "url": "https://mailchimp.com/resources/basic-ecommerce-metrics/",
-      "question": "How do total marketing and sales costs relative to actual acquired customers determine whether acquisition spending is sustainable?"
+      "question": "How do total marketing and sales costs relative to actual acquired customers determine whether acquisition spending is sustainable?",
+      "business_model": "general_business_economics"
     },
     {
       "mechanism": "fulfillment_capacity",
       "url": "https://extension.psu.edu/are-you-pricing-your-custom-services-correctly",
-      "question": "How do service operating expenses and fixed ownership costs change the price required to cover fulfillment costs?"
+      "question": "How do service operating expenses and fixed ownership costs change the price required to cover fulfillment costs?",
+      "business_model": "independent_service_delivery"
     },
     {
       "mechanism": "risk_and_obligations",
       "url": "https://www.logisticsplus.com/about-us/company-profile/terms-conditions/terms-conditions-for-co-brokerage-services/",
-      "question": "Under this co-brokerage agreement, who pays the delivering carrier when the upstream broker does not collect payment on time?"
+      "question": "Under this co-brokerage agreement, who pays the delivering carrier when the upstream broker does not collect payment on time?",
+      "business_model": "freight_brokerage"
     },
     {
       "mechanism": "cash_timing",
       "url": "https://www.bdc.ca/en/articles-tools/money-finance/manage-finances/5-tips-manage-cash-flow",
-      "question": "How do customer collection terms relative to supplier payment terms change how much business cash is tied up?"
+      "question": "How do customer collection terms relative to supplier payment terms change how much business cash is tied up?",
+      "business_model": "general_business_economics"
     },
     {
       "mechanism": "service_unit_economics",
       "url": "https://legacy.sba.gov/business-guide/plan-your-business/calculate-your-startup-costs/break-even-point/calculate",
-      "question": "How do fixed costs and contribution per paid sale determine the sales required to recover costs?"
+      "question": "How do fixed costs and contribution per paid sale determine the sales required to recover costs?",
+      "business_model": "general_business_economics"
     },
     {
       "mechanism": "brokerage_spread",
       "url": "https://www.atsinc.com/blog/how-freight-brokerages-make-money-explained",
-      "question": "How do carrier costs, shipment complexity, and available capacity affect the economic spread earned by a freight brokerage?"
+      "question": "How do carrier costs, shipment complexity, and available capacity affect the economic spread earned by a freight brokerage?",
+      "business_model": "freight_brokerage"
     },
     {
       "mechanism": "cash_timing",
       "url": "https://www.bdc.ca/en/articles-tools/money-finance/manage-finances/5-key-indicators-monitor",
-      "question": "How do inventory days, customer receivable days and supplier payable days determine the cash conversion cycle?"
+      "question": "How do inventory days, customer receivable days and supplier payable days determine the cash conversion cycle?",
+      "business_model": "general_business_economics"
     },
     {
       "mechanism": "market_demand",
       "url": "https://www.score.org/pa/greater-philadelphia/articles/ask-score-how-can-i-make-my-great-business-idea-a-reality/",
-      "question": "What distinguishes a tested commercial opportunity with a demonstrated customer need and profitable growth from an unvalidated idea?"
+      "question": "What distinguishes a tested commercial opportunity with a demonstrated customer need and profitable growth from an unvalidated idea?",
+      "business_model": "general_business_economics"
     },
     {
       "mechanism": "risk_and_obligations",
       "url": "https://search.ftc.gov/business-guidance/blog/2023/05/franchise-fundamentals-researching-franchise-opportunities",
-      "question": "How do flat-fee and sale-price-based broker compensation differ in incentives for the intermediary and customer?"
+      "question": "How do flat-fee and sale-price-based broker compensation differ in incentives for the intermediary and customer?",
+      "business_model": "franchise_brokerage"
     },
     {
       "mechanism": "service_unit_economics",
       "url": "https://extension.psu.edu/product-pricing-what-do-i-charge",
-      "question": "How do changes in input costs and production volume change the break-even price of a service or product?"
+      "question": "How do changes in input costs and production volume change the break-even price of a service or product?",
+      "business_model": "general_business_economics"
     },
     {
       "url": "https://www.freight360.net/what-are-accessorial-charges-in-truckload-transportation/",
-      "question": "When do freight brokers incur or invoice accessorial charges beyond the linehaul rate, and what conditions trigger those charges?"
+      "question": "When do freight brokers incur or invoice accessorial charges beyond the linehaul rate, and what conditions trigger those charges?",
+      "business_model": "freight_brokerage",
+      "mechanism": "risk_and_obligations"
     },
     {
       "url": "https://help.getjobber.com/en/articles/progress-invoicing/",
-      "question": "How do milestone payment schedules affect when an independent service operator can collect customer cash?"
+      "question": "How do milestone payment schedules affect when an independent service operator can collect customer cash?",
+      "business_model": "independent_service_delivery",
+      "mechanism": "cash_timing"
     },
     {
       "url": "https://www.ups.com/us/en/supplychain/freight/chargeable-and-volumetric-weight-calculator",
@@ -95,6 +113,42 @@
     {
       "url": "https://www.usps.com/ship/priority-mail.htm",
       "question": "What packaging condition determines whether a shipper can pay the Priority Mail Flat Rate price?"
+    },
+    {
+      "business_model": "freight_brokerage",
+      "mechanism": "market_demand",
+      "url": "https://www.dat.com/blog/how-shippers-use-freight-insights-to-analyze-and-segment-carriers",
+      "question": "What factors besides price make a shipper choose a transport provider, and what operating requirements constrain the buyer decision?"
+    },
+    {
+      "business_model": "freight_brokerage",
+      "mechanism": "acquisition",
+      "url": "https://news.tianet.org/the-hidden-revenue-source-most-brokers-ignore/",
+      "question": "How does increasing the freight volume from existing paying shipper accounts change the broker revenue opportunity versus acquiring new customers?"
+    },
+    {
+      "business_model": "freight_brokerage",
+      "mechanism": "fulfillment_capacity",
+      "url": "https://www.dat.com/blog/the-missing-link-in-freight-pricing-introducing-shipper-spot-rates-in-dat-iq",
+      "question": "How does changing carrier capacity and spot rate volatility affect a freight broker ability to quote competitively and preserve margin?"
+    },
+    {
+      "business_model": "freight_brokerage",
+      "mechanism": "brokerage_spread",
+      "url": "https://www.dat.com/blog/whats-underneath-your-freight-rate-data",
+      "question": "Which transaction event establishes the carrier price and how does it differ from reconciled settlement for the broker?"
+    },
+    {
+      "business_model": "independent_service_delivery",
+      "mechanism": "cash_timing",
+      "url": "https://kbscpa.com/contractors-calculate-working-capital-needs-price-jobs/",
+      "question": "How do upfront materials, payroll and customer collection delays determine the capital and margin needed to fund a subcontracted job?"
+    },
+    {
+      "business_model": "independent_service_delivery",
+      "mechanism": "service_unit_economics",
+      "url": "https://www.score.org/oh/greater-cincinnati-and-dayton/articles/pricing-your-service-score-701/",
+      "question": "How do subcontractor labor costs and overhead affect the required customer price and break-even point for an independent service business?"
     }
   ]
 }

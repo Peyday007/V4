@@ -739,6 +739,67 @@ class MoneyTest(unittest.TestCase):
             self.assertTrue(all(c['failure']=='source unavailable' for c in after['cycles']))
             self.assertTrue(all(not c['money_knowledge_ids'] for c in after['cycles']))
 
+    def test_continuity_rotates_rejected_source_without_changing_question(self):
+        import surge_qualification
+        seed='https://example.org/seed';question='Which transaction fees reduce seller collected cash?'
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/'state.json'
+            original={'claims':{'old':{'url':seed,'statement':'prior evidence'}},'cycles':[{'id':'seed','source_url':seed,'next_question':question,'next_question_origin':'model_review'}]}
+            path.write_text(json.dumps(original))
+            args=SimpleNamespace(state=str(path),url=None,question=None,discover_from=None,deepen=True)
+            attempted=[]
+            def run(a):
+                self.assertIsNone(a.url);self.assertEqual(a.question,question);self.assertEqual(a.discover_from,seed)
+                st=json.loads(path.read_text());a.url='https://example.org/'+str(len(attempted));attempted.append(a.url)
+                st['cycles'].append({'id':a.url,'source_url':a.url})
+                if len(attempted)==1:
+                    path.write_text(json.dumps(st));raise ValueError('unrelated source correctly rejected')
+                st['claims']['new']={'url':a.url,'statement':'new evidence'}
+                path.write_text(json.dumps(st))
+                return {'money_knowledge_ids':['new'],'research_question':question,'discovery_receipt':{'seed_url':seed,'selected_url':a.url}}
+            with patch.object(runtime,'gb2',side_effect=run):
+                result=surge_qualification.continuity_followup(args)
+            self.assertTrue(result['passed']);self.assertEqual(len(attempted),2)
+            self.assertEqual(json.loads(path.read_text())['claims']['old'],original['claims']['old'])
+            self.assertEqual(result['earlier_attempts'][0]['source'],attempted[0])
+
+    def test_operating_model_map_is_durable_and_preserves_evidence(self):
+        row={'url':'https://a.example.com/spread','business_model':'freight_brokerage','mechanism':'brokerage_spread','question':'How does freight brokerage earn money?'}
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/'state.json';original=state();path.write_text(json.dumps(original))
+            def attempt(options):
+                q='Broker gross margin is the difference between customer price and carrier cost.'
+                c=claim(q,q,'new');c['url']=row['url'];c['semantic_review'].update(dimension='pricing_margin',implication=q,reason='Source states margin difference.',condition='Verify carrier cost.')
+                receipt=cycle(c);receipt.update(source_url=row['url'],research_question=row['question'])
+                return runtime.save_cycle(str(path),receipt)
+            result=runtime.operate(str(path),attempt,[row]);after=json.loads(path.read_text())
+            self.assertEqual(result['new_money_claims'],1)
+            self.assertEqual(after['claims']['old'],original['claims']['old'])
+            self.assertEqual(after['commercial_model_maps']['freight_brokerage']['evidence_ids'],['new'])
+            self.assertIn('cash_timing',after['commercial_model_maps']['freight_brokerage']['missing_facets'])
+
+    def test_commercial_map_connects_only_same_model_and_prioritizes_missing_facet(self):
+        src=[
+            {'url':'https://a.example.com/spread','business_model':'freight_brokerage','mechanism':'brokerage_spread','question':'How does freight brokerage earn money?'},
+            {'url':'https://b.example.com/cash','business_model':'freight_brokerage','mechanism':'cash_timing','question':'When do freight brokers collect customer cash?'},
+            {'url':'https://c.example.com/spread','business_model':'freight_brokerage','mechanism':'brokerage_spread','question':'What changes the broker gross margin?'},
+            {'url':'https://d.example.com/risk','business_model':'freight_brokerage','mechanism':'risk_and_obligations','question':'Who bears the unpaid freight invoice risk?'},
+            {'url':'https://service.example.com/cash','business_model':'independent_service_delivery','mechanism':'cash_timing','question':'When does a service operator collect customer cash?'}]
+        st={'claims':{},'cycles':[]}
+        for i in (0,1,4):
+            row=src[i];cid='c'+str(i)
+            st['claims'][cid]={'id':cid,'url':row['url'],'intelligence_status':'money_knowledge','statement':'A commercial source quote.','semantic_review':{'supported':True,'relevant':True}}
+            st['cycles'].append({'id':str(i),'source_url':row['url'],'research_question':row['question'],'money_knowledge_ids':[cid]})
+        maps=runtime.commercial_model_maps(st,src)
+        freight=maps['freight_brokerage']
+        self.assertEqual(freight['facets']['brokerage_spread']['claim_ids'],['c0'])
+        self.assertEqual(freight['facets']['cash_timing']['claim_ids'],['c1'])
+        self.assertNotIn('c4',freight['evidence_ids'])
+        self.assertIn('risk_and_obligations',freight['missing_facets'])
+        self.assertFalse(freight['numeric_inputs_verified'])
+        self.assertEqual(runtime.operating_candidates(st,src)[0][1],src[3]['url'])
+        self.assertEqual(maps['independent_service_delivery']['evidence_ids'],['c4'])
+
     def test_mechanism_frontier_rotates_and_never_falls_back_to_platform_trivia(self):
         st={'claims':{'platform':{'id':'platform','url':'https://platform.example.com/settings',
             'intelligence_status':'money_knowledge','statement':'Transfer the subscription.'}},'cycles':[]}
