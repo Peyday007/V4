@@ -1,6 +1,6 @@
 {
   "purpose": "Build linked source-backed commercial models; prioritize missing economic facets within a proven business model, retain general references separately.",
-  "nonce": "goal-free-candidate-identity-fix-2026-12-22",
+  "nonce": "candidate-gap-follow-through-2026-12-22",
   "sources": [
     {
       "mechanism": "brokerage_spread",
@@ -335,6 +335,24 @@
       "mechanism": "acquisition",
       "url": "https://www.eventbrite.com/features/event-discovery/",
       "question": "How do event organizers attract potential paying attendees through marketplace search and recommendations and measure actual ticket sale sources?"
+    },
+    {
+      "business_model": "independent_service_delivery",
+      "mechanism": "market_demand",
+      "url": "https://www.uhaul.com/Tips/moving-help-reviews-41990/",
+      "question": "How many completed marketplace transactions does the provider report as of August 2026, and what qualifies a customer's review as a completed transaction?"
+    },
+    {
+      "business_model": "pooled_local_advertising",
+      "mechanism": "market_demand",
+      "url": "https://mspark.com/case-studies/automotive-luxury-car/",
+      "question": "What net sales and advertising expenditure return does this publisher report in its shared-mail advertiser case study?"
+    },
+    {
+      "business_model": "pooled_local_advertising",
+      "mechanism": "fulfillment_capacity",
+      "url": "https://www.thinkfvr.com/postcards",
+      "question": "How many advertiser businesses can share a 9x12 mailer, and what deadline precedes printing and delivery?"
     }
   ]
 }
