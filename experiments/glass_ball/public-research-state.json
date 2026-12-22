@@ -333,6 +333,100 @@
       "numeric_input_ready": false,
       "cycle": "model-2026-12-21T23:54:06.030589+00:00",
       "retrieved_at": "2026-12-21T23:54:06.030624+00:00"
+    },
+    "source-1acba329a5ab72d7": {
+      "id": "source-1acba329a5ab72d7",
+      "url": "https://help.shopify.com/en/manual/fulfillment/setup/shipping-rates/flat-shipping-rates",
+      "quote": "You can charge a fixed amount, offer free shipping, or vary the price based on order value or weight. For example, you can charge $10 USD for all orders, $5 USD for orders over $50 USD, or offer free shipping for orders over $100 USD.",
+      "statement": "You can charge a fixed amount, offer free shipping, or vary the price based on order value or weight. For example, you can charge $10 USD for all orders, $5 USD for orders over $50 USD, or offer free shipping for orders over $100 USD.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 2859,
+        "end": 3093
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "distribution_intermediation",
+        "implication": "Shipping charge can be fixed, free, or vary based on order value or weight.",
+        "condition": "The specific charge or free shipping threshold (e.g., $10 USD fixed, $5 USD over $50 USD, or free over $100 USD) determines the shipping charge.",
+        "reason": "The quote directly supports the statement, detailing options to charge a fixed amount, offer free shipping, or vary the price based on order value or weight, with specific examples provided.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "distribution_intermediation",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-22T00:53:15.012787+00:00",
+      "retrieved_at": "2026-12-22T00:53:15.012818+00:00"
+    },
+    "source-492dde865ad53fb2": {
+      "id": "source-492dde865ad53fb2",
+      "url": "https://help.shopify.com/en/manual/fulfillment/setup/shipping-rates/flat-shipping-rates",
+      "quote": "Click Save . Set up order amount-based rates Order amount-based shipping rates, also known as price-based rates, let you charge different shipping prices based on the total value of the order.",
+      "statement": "Click Save . Set up order amount-based rates Order amount-based shipping rates, also known as price-based rates, let you charge different shipping prices based on the total value of the order.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 4724,
+        "end": 4916
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "The shipping charge a customer pays can be different based on the total value of the order.",
+        "condition": "The customer must utilize order amount-based shipping rates.",
+        "reason": "The quote explicitly states that order amount-based shipping rates allow charging different shipping prices based on the total value of the order. This directly matches the statement.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-22T00:53:15.012787+00:00",
+      "retrieved_at": "2026-12-22T00:53:15.012818+00:00"
+    },
+    "source-c4d2b5ac72e3c3d1": {
+      "id": "source-c4d2b5ac72e3c3d1",
+      "url": "https://help.shopify.com/en/manual/fulfillment/setup/shipping-rates/flat-shipping-rates",
+      "quote": "For example, you can charge $24.99 USD shipping for orders from $0 USD to $100 USD, $9.99 USD shipping for orders from $100.01 USD to $200 USD, and offer free shipping for orders over $200.01 USD. Review the following table that displays example price-based rates: Example of price-based shipping rates Order value Shipping rate price $0 USD",
+      "statement": "For example, you can charge $24.99 USD shipping for orders from $0 USD to $100 USD, $9.99 USD shipping for orders from $100.01 USD to $200 USD, and offer free shipping for orders over $200.01 USD. Review the following table that displays example price-based rates: Example of price-based shipping rates Order value Shipping rate price $0 USD",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 4917,
+        "end": 5258
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "Shipping charge is $24.99 USD for orders between $0 USD and $100 USD, $9.99 USD for orders between $100.01 USD and $200 USD, and $0 USD for orders over $200.01 USD.",
+        "condition": "Order value must fall within the specified price brackets.",
+        "reason": "The statement is an exact repetition of the quote, detailing how shipping charges change based on order value thresholds ($24.99 for $0-$100, $9.99 for $100.01-$200, and free shipping over $200.01).",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-22T00:53:15.012787+00:00",
+      "retrieved_at": "2026-12-22T00:53:15.012818+00:00"
     }
   },
   "cycles": [
@@ -775,6 +869,95 @@
           "statement": "Charges are created on the platform account and funds are transferred to multiple connected accounts when creating separate charges and transfers."
         }
       ]
+    },
+    {
+      "id": "model-2026-12-22T00:52:34.211705+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "research_question": "What conditions or limits change this commercial relationship: But as the gap in ad rank between two advertisers\u2019 ads grows, the higher-ranking ad will be more likely to win but also may pay a higher cost-per-click for the benefit of the increased certainty of winning. This same pricing dynamic applies for each ad position down the search results page?",
+      "research_mode": "explore",
+      "discovery_question": "What conditions or limits change this commercial relationship: But as the gap in ad rank between two advertisers\u2019 ads grows, the higher-ranking ad will be more likely to win but also may pay a higher cost-per-click for the benefit of the increased certainty of winning. This same pricing dynamic applies for each ad position down the search results page?",
+      "prior_context_ids": [
+        "source-8dbd075ba8bfbacc",
+        "source-930577376f26370c",
+        "source-7c05d68a8af07fd2"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-5ed7264c244e6d47",
+          "reason": "no money mechanism in quote or statement",
+          "quote": "For in-depth information, check our detailed guide on how to Use as many asset types as possible . Include your business logo and business name : Advertisers that show a business logo and name with their Search ads see an average of 8% more conversions at a similar cost per conversion.",
+          "statement": "Advertisers showing a business logo and name see an average of 8% more conversions at a similar cost per conversion."
+        },
+        {
+          "id": "source-8b557c07783d2482",
+          "reason": "no money mechanism in quote or statement",
+          "quote": "Include at least 2 responsive search ads (RSA) with \u201cGood\u201d or \u201cExcellent\u201d Ad Strength per ad group : Advertisers who improve Ad Strength for their responsive search ads from \u201dPoor\u201d to \u201dExcellent\u201d find 15% more clicks & conversions on average.",
+          "statement": "Advertisers improving Ad Strength for responsive search ads from \u201dPoor\u201d to \u201dExcellent\u201d find 15% more clicks & conversions on average."
+        },
+        {
+          "id": "source-8a2810bf13443d58",
+          "reason": "no money mechanism in quote or statement",
+          "quote": "Case Studies By including its best performing keywords in its responsive search ads, Canadian airline Swoop increased revenue by 71% and conversions by 61% Online travel agency MyFlightSearch focused on creating responsive search ads with \"Good\" and \"Excellent\" Ad Strength, helping the brand increase conversions by 14%, and improving its cost per booking by 15%.",
+          "statement": "MyFlightSearch improved its cost per booking by 15% by creating responsive search ads with \"Good\" and \"Excellent\" Ad Strength."
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://support.google.com/google-ads/answer/6297?hl=en",
+        "selected_url": "https://support.google.com/google-ads/topic/6167075?hl=en&amp;ref_topic=10287125,3181080,3126923,",
+        "anchor": "Create effective Search ads",
+        "eligible_link_count": 11,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-22T00:53:15.012787+00:00",
+      "accepted": [
+        "source-1acba329a5ab72d7",
+        "source-492dde865ad53fb2",
+        "source-c4d2b5ac72e3c3d1"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-1acba329a5ab72d7",
+        "source-492dde865ad53fb2",
+        "source-c4d2b5ac72e3c3d1"
+      ],
+      "repeat_evidence_ids": [],
+      "research_question": "How can order value change the shipping charge a customer pays at checkout?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-26e6746bf04371cc",
+        "source-76a4320ae0beff58",
+        "source-d522625017685505"
+      ],
+      "next_question": "How does a broker collect distribution fees?",
+      "next_question_origin": "dimension_fallback",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
     }
   ]
 }
