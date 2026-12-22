@@ -2322,6 +2322,164 @@
       "numeric_authority": "exact_source_quote_only",
       "cycle": "model-2026-12-22T10:03:55.710140+00:00",
       "retrieved_at": "2026-12-22T10:03:55.710159+00:00"
+    },
+    "source-e2bcd49f7c29eecc": {
+      "id": "source-e2bcd49f7c29eecc",
+      "url": "https://squareup.com/us/en/payment-links",
+      "quote": "Figures quoted above are based on 2022 Square Payment Links data. *The 3.3% + 30\u00a2 processing fee applies for new Square customers.",
+      "statement": "Figures quoted above are based on 2022 Square Payment Links data. *The 3.3% + 30\u00a2 processing fee applies for new Square customers.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 7294,
+        "end": 7424
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "The processing fee for a new Square customer is 3.3% + 30\u00a2 per transaction.",
+        "condition": "New Square customers using Square Payment Links in 2022.",
+        "reason": "The quote directly states that the 3.3% + 30\u00a2 processing fee applies for new Square customers, matching the statement exactly.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-22T10:53:13.944631+00:00",
+      "retrieved_at": "2026-12-22T10:53:13.944675+00:00"
+    },
+    "source-cb0c6f202b1af125": {
+      "id": "source-cb0c6f202b1af125",
+      "url": "https://squareup.com/us/en/payment-links",
+      "quote": "*The 3.3% + 30\u00a2 processing fee applies for new Square customers. A processing rate of 6% + 30\u00a2 applies for Afterpay transactions.",
+      "statement": "*The 3.3% + 30\u00a2 processing fee applies for new Square customers. A processing rate of 6% + 30\u00a2 applies for Afterpay transactions.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 7360,
+        "end": 7489
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "New US Square customers are subject to a 3.3% + 30\u00a2 processing fee per transaction.",
+        "condition": "New Square customers in the US",
+        "reason": "The quote directly states that \"The 3.3% + 30\u00a2 processing fee applies for new Square customers. A processing rate of 6% + 30\u00a2 applies for Afterpay transactions.\" This matches the statement exactly.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-22T10:53:13.944631+00:00",
+      "retrieved_at": "2026-12-22T10:53:13.944675+00:00"
+    },
+    "source-0f3723a7ace2fc6f": {
+      "id": "source-0f3723a7ace2fc6f",
+      "url": "https://squareup.com/us/en/payment-links",
+      "quote": "You\u2019ll only pay Square standard eCommerce processing fee of 3.3% + 30\u00a2 per transaction and you can accept a variety of payment methods, including Apple Pay, Google Pay, Square Pay and card payment. You can even accept installment payments with Afterpay at 6% + 30\u00a2 per transaction.",
+      "statement": "You\u2019ll only pay Square standard eCommerce processing fee of 3.3% + 30\u00a2 per transaction and you can accept a variety of payment methods, including Apple Pay, Google Pay, Square Pay and card payment. You can even accept installment payments with Afterpay at 6% + 30\u00a2 per transaction.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 5480,
+        "end": 5761
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "The standard eCommerce processing fee is 3.3% + 30\u00a2 per transaction, and the Afterpay installment payment fee is 6% + 30\u00a2 per transaction.",
+        "condition": "New US Square customer",
+        "reason": "The statement exactly matches the quote regarding the standard eCommerce processing fee (3.3% + 30\u00a2 per transaction) and the Afterpay installment payment fee (6% + 30\u00a2 per transaction), and mentions the accepted payment methods. The scope is per transaction for a new US Square customer, as implied by the context of the quote.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-22T10:53:13.944631+00:00",
+      "retrieved_at": "2026-12-22T10:53:13.944675+00:00"
+    },
+    "source-b860a920ba214746": {
+      "id": "source-b860a920ba214746",
+      "url": "https://www.sba.gov/business-guide/launch-your-business/apply-licenses-permits",
+      "quote": "Costs that can vary significantly by location include standard salaries, minimum wage laws , property values, rental rates, business insurance rates, utilities, and government licenses and fees. Local zoning ordinances + If you buy, rent, build, or plan to work out of a physical property for your business, make sure it conforms to local zoning requirements.",
+      "statement": "Costs that can vary significantly by location include standard salaries, minimum wage laws , property values, rental rates, business insurance rates, utilities, and government licenses and fees. Local zoning ordinances + If you buy, rent, build, or plan to work out of a physical property for your business, make sure it conforms to local zoning requirements.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 1651,
+        "end": 2010
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "Government licenses and fees are a cost that varies significantly by location.",
+        "condition": "No specific eligibility, cost or limit is stated beyond the general mention of government licenses and fees.",
+        "reason": "The quote states that 'government licenses and fees' are among the costs that can vary significantly by location. The statement claims this exact relationship.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-22T10:55:01.574213+00:00",
+      "retrieved_at": "2026-12-22T10:55:01.574229+00:00"
+    },
+    "source-7406412e25f568a7": {
+      "id": "source-7406412e25f568a7",
+      "url": "https://squareup.com/us/en/payments/instant-transfers",
+      "quote": "Standard transfers Automatically transfer funds daily to your external bank account for free. The money will be available as soon as the next business day \u2014 no fee.",
+      "statement": "Standard transfers Automatically transfer funds daily to your external bank account for free. The money will be available as soon as the next business day \u2014 no fee.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 314,
+        "end": 478
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "Standard transfers incur no fee and funds are available the next business day.",
+        "condition": "Standard transfers",
+        "reason": "The quote states that standard transfers automatically transfer funds daily to the external bank account for free, and the money will be available on the next business day. The statement matches this exactly.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-22T10:55:35.789276+00:00",
+      "retrieved_at": "2026-12-22T10:55:35.789297+00:00"
     }
   },
   "cycles": [
@@ -5142,6 +5300,179 @@
         "specific_overlap": 4,
         "method": "publisher documentation index discovery"
       }
+    },
+    {
+      "id": "operating-2026-12-22T10:52:42.390363+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.ftc.gov/business-guidance/advertising-marketing",
+      "failure": "':'V4 public source verification'}),timeout=timeout) as res:\n         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 187, in urlopen\n    return opener.open(url, data, timeout)\n           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 493, in open\n    response = meth(req, response)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 602, in http_response\n    response = self.parent.error(\n        'http', request, response, code, msg, hdrs)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 531, in error\n    return self._call_chain(*args)\n           ~~~~~~~~~~~~~~~~^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 464, in _call_chain\n    result = func(*args)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 611, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 404: Not Found\n",
+      "research_question": "What evidence is required to substantiate an objective advertising claim made to US consumers?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-22T10:53:13.944631+00:00",
+      "accepted": [
+        "source-e2bcd49f7c29eecc",
+        "source-cb0c6f202b1af125",
+        "source-0f3723a7ace2fc6f"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-e2bcd49f7c29eecc",
+        "source-cb0c6f202b1af125",
+        "source-0f3723a7ace2fc6f"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://squareup.com/us/en/payment-links",
+      "research_question": "What processing cost applies per online payment link transaction for a new US Square customer?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-fa140009e5749144",
+        "source-646c48f8e73138fd",
+        "source-9ea3cea7ba6c5698"
+      ],
+      "next_question": "What processing cost applies per online payment link transaction for an existing US Square customer?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "model-2026-12-22T10:54:30.960334+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.irs.gov/businesses/small-businesses-self-employed/independent-contractor-defined",
+      "research_question": "When does control over how work is done make employment tax obligations relevant for a service operator?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-e415a18b0e8cd078",
+        "source-3338bbe3b9d31387",
+        "source-747a80a2193d7dc5"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 3,
+          "returned_claims": 1,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-265ac782c196ccdd",
+          "reason": "review must identify a supported commercial dimension",
+          "quote": "Generally, the person for whom the services are performed must report payments to independent contractors on Form 1099-NEC, Nonemployee Compensation , in box 1. You are not an independent contractor if you perform services that can be controlled by an employer (what will be done and how it will be done).",
+          "statement": "Generally, the person for whom the services are performed must report payments to independent contractors on Form 1099-NEC, Nonemployee Compensation , in box 1. You are not an independent contractor if you perform services that can be contr",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": true,
+            "relevant": true,
+            "dimension": "unclassified",
+            "implication": "The person for whom the services are performed must report payments to independent contractors on Form 1099-NEC, Nonemployee Compensation, in box 1.",
+            "condition": "The services performed must not be controllable by an employer (what will be done and how it will be done).",
+            "reason": "The statement is an exact quote from the source.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ]
+    },
+    {
+      "id": "operating-2026-12-22T10:54:48.853981+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://support.eventbrite.com/hc/en-us/articles/34865675721618-Get-started-with-event-payouts",
+      "failure": "':'V4 public source verification'}),timeout=timeout) as res:\n         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 187, in urlopen\n    return opener.open(url, data, timeout)\n           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 493, in open\n    response = meth(req, response)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 602, in http_response\n    response = self.parent.error(\n        'http', request, response, code, msg, hdrs)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 531, in error\n    return self._call_chain(*args)\n           ~~~~~~~~~~~~~~~~^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 464, in _call_chain\n    result = func(*args)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 611, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n",
+      "research_question": "When does Eventbrite send a new organizer\u2019s first payout and how much later may a US bank post it?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-22T10:55:01.574213+00:00",
+      "accepted": [
+        "source-b860a920ba214746"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-b860a920ba214746"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.sba.gov/business-guide/launch-your-business/apply-licenses-permits",
+      "research_question": "Which activity and location conditions require a service operator to verify licensing before taking paid work?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-3338bbe3b9d31387",
+        "source-c6d67a9c8fa8b0a8",
+        "source-747a80a2193d7dc5"
+      ],
+      "next_question": "What specific types of government licenses and fees are required for a service operator to take paid work in different locations?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 1,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "model-2026-12-22T10:55:35.789276+00:00",
+      "accepted": [
+        "source-7406412e25f568a7"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-7406412e25f568a7"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://squareup.com/us/en/payments/instant-transfers",
+      "research_question": "When can standard transfers reach an external bank and what eligibility limits apply to faster transfers?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-646c48f8e73138fd",
+        "source-bb7149cd90ca4043",
+        "source-4b6f15d572698a62"
+      ],
+      "next_question": "Which transaction fees reduce the merchant\u2019s collected cash?",
+      "next_question_origin": "dimension_fallback",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 1,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
     }
   ],
   "commercial_model_maps": {
@@ -5273,13 +5604,16 @@
         "risk_and_obligations": {
           "claim_ids": [
             "source-f7558f453940388b",
-            "source-e415a18b0e8cd078"
+            "source-e415a18b0e8cd078",
+            "source-b860a920ba214746"
           ],
           "sources": [
-            "https://www.irs.gov/businesses/small-businesses-self-employed/independent-contractor-self-employed-or-employee"
+            "https://www.irs.gov/businesses/small-businesses-self-employed/independent-contractor-self-employed-or-employee",
+            "https://www.sba.gov/business-guide/launch-your-business/apply-licenses-permits"
           ],
           "questions": [
-            "How does the right to control work affect employment tax obligations for a service operator engaging workers?"
+            "How does the right to control work affect employment tax obligations for a service operator engaging workers?",
+            "Which activity and location conditions require a service operator to verify licensing before taking paid work?"
           ]
         }
       },
@@ -5290,7 +5624,8 @@
         "source-3a39aef8bee44088",
         "source-c6d67a9c8fa8b0a8",
         "source-f7558f453940388b",
-        "source-e415a18b0e8cd078"
+        "source-e415a18b0e8cd078",
+        "source-b860a920ba214746"
       ],
       "missing_facets": [
         "acquisition",
@@ -5299,7 +5634,7 @@
       ],
       "numeric_inputs_verified": false,
       "status": "RESEARCH_INCOMPLETE",
-      "publisher_count": 4,
+      "publisher_count": 5,
       "unresolved_questions": [
         "Which direct labor, materials and overhead costs must an independent service operator cover to earn a profit on a job?",
         "How do subcontractor labor costs and overhead affect the required customer price and break-even point for an independent service business?",
@@ -5327,15 +5662,20 @@
             "source-25f7eef5d2b5776c",
             "source-73e6257852a8e31c",
             "source-31ad52812b35de8f",
-            "source-fa140009e5749144"
+            "source-fa140009e5749144",
+            "source-e2bcd49f7c29eecc",
+            "source-cb0c6f202b1af125",
+            "source-0f3723a7ace2fc6f"
           ],
           "sources": [
             "https://extension.psu.edu/product-pricing-what-do-i-charge",
-            "https://www.eventbrite.com/organizer/pricing/"
+            "https://www.eventbrite.com/organizer/pricing/",
+            "https://squareup.com/us/en/payment-links"
           ],
           "questions": [
             "How do changes in input costs and production volume change the break-even price of a service or product?",
-            "What per-ticket and per-order charges reduce net receipts when an organizer absorbs paid ticket fees?"
+            "What per-ticket and per-order charges reduce net receipts when an organizer absorbs paid ticket fees?",
+            "What processing cost applies per online payment link transaction for a new US Square customer?"
           ]
         },
         "cash_timing": {
@@ -5343,17 +5683,20 @@
             "source-bb7149cd90ca4043",
             "source-4b6f15d572698a62",
             "source-93f0cd006013363d",
-            "source-72bca779bad89f34"
+            "source-72bca779bad89f34",
+            "source-7406412e25f568a7"
           ],
           "sources": [
             "https://www.bdc.ca/en/articles-tools/money-finance/manage-finances/5-tips-manage-cash-flow",
             "https://www.bdc.ca/en/articles-tools/money-finance/manage-finances/5-key-indicators-monitor",
-            "https://docs.stripe.com/payouts"
+            "https://docs.stripe.com/payouts",
+            "https://squareup.com/us/en/payments/instant-transfers"
           ],
           "questions": [
             "How do customer collection terms relative to supplier payment terms change how much business cash is tied up?",
             "How do inventory days, customer receivable days and supplier payable days determine the cash conversion cycle?",
-            "When can a new operator expect its first card payment payout to complete and which conditions can delay it?"
+            "When can a new operator expect its first card payment payout to complete and which conditions can delay it?",
+            "When can standard transfers reach an external bank and what eligibility limits apply to faster transfers?"
           ]
         },
         "fulfillment_capacity": {
@@ -5380,12 +5723,16 @@
         "source-fa140009e5749144",
         "source-cda39c0a572d4dbb",
         "source-93f0cd006013363d",
-        "source-72bca779bad89f34"
+        "source-72bca779bad89f34",
+        "source-e2bcd49f7c29eecc",
+        "source-cb0c6f202b1af125",
+        "source-0f3723a7ace2fc6f",
+        "source-7406412e25f568a7"
       ],
       "missing_facets": [],
       "numeric_inputs_verified": false,
       "status": "GENERAL_REFERENCE_ONLY",
-      "publisher_count": 6,
+      "publisher_count": 7,
       "unresolved_questions": []
     },
     "franchise_brokerage": {
