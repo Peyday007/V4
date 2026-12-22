@@ -66,6 +66,15 @@ class MoneyTest(unittest.TestCase):
             self.assertEqual(stored['statement_authority'],'exact_source_quote_only')
             self.assertEqual(stored['semantic_review']['implication_status'],'analysis_not_source_evidence')
 
+    def test_actual_navigation_excerpt_is_not_money_knowledge(self):
+        quote='What are WooCommerce.com subscriptions? Activate and manage your subscriptions Share a subscription Auto-renewals, cancellation, refunds Adding collaborators to your WooCommerce.com account Do you still have questions and need assistance?'
+        c=claim(quote,quote,'navigation')
+        c['url']='https://woocommerce.com/document/managing-woocommerce-com-subscriptions/transfer-a-subscription/'
+        c['semantic_review'].update(dimension='cash_conversion',
+            implication='The platform supports mechanisms for recurring revenue collection and managing revenue adjustments.',
+            condition='Use WooCommerce subscriptions.',reason='The quote lists subscription topics.')
+        self.assertEqual(baseline.run(state(),cycle(c))['money_knowledge_ids'],[])
+
     def test_reject_trivia_and_leads(self):
         cases=[
           ("Payment fees can be found in our company directory.","Find payment fees in the company directory."),

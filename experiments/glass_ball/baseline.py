@@ -138,6 +138,10 @@ def money_preflight(claim):
         raise ValueError('outside money intelligence: referral, lead, or metadata')
     if len(quote.split())<5:
         raise ValueError('money relationship requires a complete source passage')
+    # A help-navigation menu can contain commercial vocabulary without
+    # asserting any commercial relationship. Reject the observed menu shape.
+    if re.search(r'\b(?:do you (?:still )?have questions|need assistance)\b',quote,re.I) and not _RELATION.search(quote):
+        raise ValueError('navigation menu does not establish a money relationship')
     # Operating charges and accrued billing are money mechanisms even where
     # neither passage contains an amount, fee, margin, invoice or payment term.
     # This permits review, not admission: the reviewer must still demonstrate

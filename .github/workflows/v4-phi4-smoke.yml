@@ -322,7 +322,15 @@ jobs:
           after=json.loads((p/'gb2.json').read_text())
           receipt=json.loads((p/'expansion-receipt.json').read_text())
           assert before['claims'] and all(after['claims'].get(k)==v for k,v in before['claims'].items()), 'prior evidence lost'
-          assert receipt['accepted'] and receipt['money_knowledge_ids']==receipt['accepted'] and set(after['claims'])-set(before['claims']), 'no new money intelligence'
+          new=set(receipt['money_knowledge_ids'])
+          repeats=set(receipt.get('repeat_evidence_ids',[]))
+          assert new and new<=set(after['claims'])-set(before['claims']), 'no new money intelligence'
+          assert not new&repeats and new|repeats==set(receipt['accepted']), 'accepted evidence not fully classified'
+          assert repeats<=set(after['claims'])-set(before['claims']), 'repeat receipt does not identify new evidence'
+          for k in repeats:
+              assert after['claims'][k]['intelligence_status']=='repeat_evidence'
+              assert after['claims'][k]['repeats_money_knowledge_id'] in after['claims']
+              assert after['claims'][after['claims'][k]['repeats_money_knowledge_id']]['intelligence_status']=='money_knowledge'
           assert len(after['cycles'])>len(before['cycles']), 'no new cycle'
           assert receipt.get('research_question') and receipt.get('next_question'), 'no retained research direction'
           assert receipt.get('prior_context_ids') and set(receipt['prior_context_ids'])<=set(before['claims']), 'prior knowledge was not used'
@@ -332,13 +340,14 @@ jobs:
           assert discovery.get('selected_url') and discovery.get('seed_url') in {x['url'] for x in before['claims'].values()},'not discovered from retained source'
           assert discovery['selected_url'] not in {x['url'] for x in before['claims'].values()},'source was not new'
           print('Actual discovered source:',json.dumps(discovery))
-          for k in receipt['accepted']:
+          assert all(after['claims'][k]['url']==discovery['selected_url'] for k in receipt['accepted']), 'accepted evidence source mismatch'
+          for k in receipt['money_knowledge_ids']:
               assert after['claims'][k]['url']==discovery['selected_url']
               assert after['claims'][k]['intelligence_status']=='money_knowledge' and after['claims'][k]['money_dimension']
               review=after['claims'][k].get('semantic_review',{})
               assert review.get('method')=='separate_model_invocation_same_model' and review.get('implication') and review.get('condition'), 'no separate semantic money-relationship review'
               print('New retained commercial claim:',json.dumps(after['claims'][k]))
-          assert any(('confirmation' in after['claims'][k]['quote'].casefold() or 'confirm' in after['claims'][k]['quote'].casefold()) and ('instant' in after['claims'][k]['quote'].casefold() or 'immediate' in after['claims'][k]['quote'].casefold()) for k in receipt['accepted']), 'retained source fact did not establish the payment confirmation relationship'
+          assert any(('confirmation' in after['claims'][k]['quote'].casefold() or 'confirm' in after['claims'][k]['quote'].casefold()) and ('instant' in after['claims'][k]['quote'].casefold() or 'immediate' in after['claims'][k]['quote'].casefold()) for k in receipt['money_knowledge_ids']), 'retained source fact did not establish the payment confirmation relationship'
           print('PASS: directed regression retained previous evidence and added new model-extracted commercial knowledge.')
           PY
           cp "$root/evidence/gb2.json" "$root/evidence/pre-discovery.json"
