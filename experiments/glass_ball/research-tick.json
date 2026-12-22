@@ -1,6 +1,6 @@
 {
   "purpose": "Build linked source-backed commercial models; prioritize missing economic facets within a proven business model, retain general references separately.",
-  "nonce": "candidate-gap-follow-through-2026-12-22",
+  "nonce": "overnight-candidate-gap-continuation-2026-12-22",
   "sources": [
     {
       "mechanism": "brokerage_spread",
@@ -353,6 +353,42 @@
       "mechanism": "fulfillment_capacity",
       "url": "https://www.thinkfvr.com/postcards",
       "question": "How many advertiser businesses can share a 9x12 mailer, and what deadline precedes printing and delivery?"
+    },
+    {
+      "business_model": "independent_service_delivery",
+      "mechanism": "market_demand",
+      "url": "https://www.uhaul.com/Tips/how-to-leave-a-moving-help-review-42010/",
+      "question": "What volume of completed marketplace jobs and providers is reported, and how does a completed customer transaction differ from a review?"
+    },
+    {
+      "business_model": "pooled_local_advertising",
+      "mechanism": "acquisition",
+      "url": "https://thelocalcard.co/",
+      "question": "How does a local advertiser identify available paid advertising space by location, business category and ad size, then reserve it?"
+    },
+    {
+      "business_model": "pooled_local_advertising",
+      "mechanism": "fulfillment_capacity",
+      "url": "https://postcardadvantage.com/how-it-works",
+      "question": "What occupancy condition triggers printing of a shared mailer, and what steps must the operator fulfill before mailing?"
+    },
+    {
+      "business_model": "prepaid_event_access",
+      "mechanism": "cash_timing",
+      "url": "https://www.eventbrite.com/features/instant-payouts/",
+      "question": "How do payout timing and eligibility affect the cash available to cover venue and vendor commitments before an event?"
+    },
+    {
+      "business_model": "prepaid_event_access",
+      "mechanism": "risk_and_obligations",
+      "url": "https://www.eventbrite.com/features/refunds/",
+      "question": "How are attendee payments returned when an organizer refunds a ticket or cancels an event, and what happens to recorded sales?"
+    },
+    {
+      "business_model": "prepaid_event_access",
+      "mechanism": "market_demand",
+      "url": "https://www.eventbrite.com/organizer/contact-sales/?hsCtaAttrib=205952027728",
+      "question": "What platform-reported event participation scale is stated, and what evidence is absent about actual paid demand for a new small organizer?"
     }
   ]
 }
