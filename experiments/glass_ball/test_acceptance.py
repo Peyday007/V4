@@ -110,5 +110,28 @@ class RepresentativeWorkload(unittest.TestCase):
         self.assertNotIn("conditional_cash",c)
         self.assertEqual(d["verdict"],"CONDITIONAL_ARITHMETIC_PASS")
 
+    def test_rapid_cash_capacity_authority_grid(self):
+        """1,728 cheap representative combinations test the actual GB1 audit."""
+        import itertools
+        import planning,baseline
+        for mode,cap,cash,delay,prepay,fee,cost,conversion,market in itertools.product(
+            ('net_cash','collected_cash'),(0,50,300),(0,300),(0,1,31),(False,True),
+            (0,.2),(0,100,300),(0,.25),(0,5)):
+            g=dict(GOAL,target_kind=mode,cap=cap,preproof_cap=min(50,cap),starting_cash=cash)
+            p=dict(BROKER,collection_days=delay,customer_prepay=prepay,fee_rate=fee,
+                cost_per_sale=cost,close_rate=conversion,market_sales=market)
+            with self.subTest(mode=mode,cap=cap,cash=cash,delay=delay,prepay=prepay,fee=fee,cost=cost,conversion=conversion,market=market):
+                z=planning.structural_guidance(g,[p],{},baseline.excluded_affiliate)['proposals'][0]
+                a=z['conditional_cash']
+                self.assertEqual(D(a['net_cash']),D(a['collected_cash'])-D(a['total_spend']))
+                self.assertLessEqual(D(a['committed_spend']),cap)
+                self.assertLessEqual(D(a['peak_working_cash']),cash)
+                self.assertLessEqual(a['settled_sales'],a['booked_sales'])
+                self.assertLessEqual(a['booked_sales'],market)
+                self.assertEqual(D(a['collected_cash']),D(p['price'])*a['settled_sales'])
+                self.assertEqual(a['meets_target'],D(a['net_cash'] if mode=='net_cash' else a['collected_cash'])>=g['target'])
+                self.assertFalse(z['execution_authorized'])
+                self.assertFalse(z['commercially_supported'])
+
 if __name__=="__main__":
     unittest.main()

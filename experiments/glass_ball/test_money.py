@@ -749,5 +749,87 @@ class MoneyTest(unittest.TestCase):
         self.assertEqual(st['claims']['second']['repeats_money_knowledge_id'],'first')
         self.assertEqual(st['claims']['second']['quote'],second['quote'])
 
+    def test_rapid_fresh_sources_get_multiple_attempts_before_incumbent(self):
+        st={'claims':{'old':{'id':'old','url':'https://old.example.com/fees',
+            'intelligence_status':'money_knowledge','statement':'Seller payment fees depend on service.'}},'cycles':[]}
+        sources=[{'url':f'https://new-{i}.example.com/fees','question':'What transaction fees reduce seller payments?'} for i in range(3)]
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/'state.json';path.write_text(json.dumps(st))
+            attempted=[]
+            def attempt(options):
+                url=options[options.index('--url')+1] if '--url' in options else options[options.index('--discover-from')+1]
+                attempted.append(url)
+                if url==sources[0]['url']:raise ValueError('inaccessible source')
+                q='The merchant pays a processing fee before collecting seller payments.' if url==sources[1]['url'] else 'The seller receives a payment only after the transaction fee is deducted.'
+                c=claim(q,q,id='fresh-'+str(len(attempted)))
+                c['url']=url;c['semantic_review'].update(dimension='transaction_cost',implication=q,
+                    condition='Verify the applicable processing fee.',reason='Source states the fee relationship.')
+                receipt=cycle(c);receipt['id']='fixture-'+str(len(attempted));receipt['source_url']=url
+                return runtime.save_cycle(str(path),receipt)
+            result=runtime.operate(str(path),attempt,sources)
+            self.assertEqual(attempted[:2],[sources[0]['url'],sources[1]['url']])
+            self.assertNotIn('https://old.example.com/fees',attempted)
+            self.assertGreaterEqual(result['new_money_claims'],1)
+            self.assertEqual(json.loads(path.read_text())['claims']['old'],st['claims']['old'])
+
+    def test_rapid_multiple_fresh_successes_share_operating_tick(self):
+        sources=[{'url':f'https://new-{i}.example.com/fees','question':'What transaction fees apply?'} for i in range(2)]
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/'state.json';path.write_text(json.dumps({'claims':{},'cycles':[]}))
+            def attempt(options):
+                url=options[options.index('--url')+1]
+                q=('The merchant pays a processing fee before collection.' if url==sources[0]['url'] else 'The seller receives payment after deduction of transaction fees.')
+                c=claim(q,q,id=url);c['url']=url;c['semantic_review'].update(dimension='transaction_cost',implication=q,condition='Verify fee terms.',reason='The source states the fee relationship.')
+                receipt=cycle(c);receipt['id']=url;receipt['source_url']=url
+                return runtime.save_cycle(str(path),receipt)
+            result=runtime.operate(str(path),attempt,sources)
+            self.assertEqual(result['new_money_claims'],2)
+
+    def test_forged_review_and_evidence_span_fail_closed(self):
+        q='The merchant receives payment after the processing fee is deducted.'
+        c=claim(q,q);c['semantic_review'].update(dimension='transaction_cost',
+            implication=q,condition='Verify the applicable fee.',reason='The source states the deduction.')
+        for span in ({'start':1,'end':len(q)}, {'start':0,'end':len(q)+1}, {'start':True,'end':len(q)}, {'start':0,'end':-1}):
+            with self.subTest(span=span):
+                self.assertFalse(baseline.run(state(),cycle(dict(c,evidence_span=span)))['money_knowledge_ids'])
+        forged=copy.deepcopy(c);forged['semantic_review']['provider_independence']='verified'
+        self.assertFalse(baseline.run(state(),cycle(forged))['money_knowledge_ids'])
+        st=state();r=baseline.run(st,cycle(dict(c,evidence_span={'start':0,'end':len(q)},numeric_input_ready=True,numeric_authority='independent')))
+        self.assertEqual(r['money_knowledge_ids'],['source-new'])
+        self.assertFalse(st['claims']['source-new'].get('numeric_input_ready',False))
+        self.assertNotEqual(st['claims']['source-new'].get('numeric_authority'),'independent')
+
+    def test_multiple_currencies_does_not_answer_split_payment_fee_question(self):
+        from io import BytesIO
+        seed='https://docs.stripe.com/connect/separate-charges-and-transfers.md'
+        index='https://docs.stripe.com/llms.txt'
+        question='What are the specific fee structures for Stripe fees, refunds, and chargebacks when splitting payments between multiple parties?'
+        pages={seed:'[working with multiple currencies](/connect/currencies.md)',
+            index:'[Understand how charges work in a Connect integration](/connect/charges.md): Learn about types of charges used in Connect integrations.\n[Add funds to your Stripe balance](/get-started/account/add-funds.md): Cover increased refunds and chargebacks by adding funds to your balance.'}
+        class Response(BytesIO):
+            def __init__(self,url,body):
+                super().__init__(body.encode());self.url=url
+            def geturl(self):return self.url
+        with patch.object(runtime,'urlopen',side_effect=lambda req,**kw:Response(req.full_url,pages[req.full_url])):
+            result=runtime.discover_source(seed,question,[seed])
+        self.assertEqual(result['selected_url'],'https://docs.stripe.com/connect/charges.md')
+        self.assertEqual(result['method'],'publisher documentation index discovery')
+
+    def test_directed_discovery_skips_prior_rejected_source(self):
+        st={'claims':{'old':{'id':'old','url':'https://example.com/fees','statement':'The seller pays a fee per transaction.','intelligence_status':'money_knowledge'}},
+            'cycles':[{'id':'previous','next_question':'What processing fees affect merchant collections?','next_question_origin':'model_review','money_knowledge_ids':['old']},
+            {'id':'rejected','source_url':'https://example.com/irrelevant','research_mode':'deepen','money_knowledge_ids':[]}]}
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/'state.json';path.write_text(json.dumps(st))
+            args=SimpleNamespace(state=str(path),question=None,url=None,deepen=True,legacy_index=None)
+            def discover(seed,question,known):
+                self.assertIn('https://example.com/irrelevant',known)
+                return {'seed_url':seed,'selected_url':'https://example.com/new'}
+            with patch.object(runtime,'discover_source',side_effect=discover),patch.object(runtime,'retrieve',side_effect=OSError('not reachable')):
+                with self.assertRaises(OSError):runtime.gb2(args)
+            after=json.loads(path.read_text())
+            self.assertEqual(after['claims'],st['claims'])
+            self.assertEqual(after['cycles'][-1]['discovery_receipt']['selected_url'],'https://example.com/new')
+
 if __name__=='__main__':unittest.main()
 

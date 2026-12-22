@@ -184,6 +184,8 @@ def validate_money_claim(claim):
     review=claim.get('semantic_review')
     if not isinstance(review,dict) or review.get('method')!='separate_model_invocation_same_model' or review.get('supported') is not True or review.get('relevant') is not True:
         raise ValueError('separate supported commercial review required before money admission')
+    if review.get('provider_independence','not established')!='not established':
+        raise ValueError('same-model review cannot establish provider independence')
     for k in ('implication','reason'):
         if not isinstance(review.get(k),str) or len(review[k].split())<3:
             raise ValueError('commercial review requires relationship, condition and reason')
@@ -281,6 +283,10 @@ def run(state, cycle):
                 raise ValueError('missing source')
             if norm(c['quote']) not in norm(c['retrieved_text']):
                 raise ValueError('quote not present in retrieved passage')
+            if 'evidence_span' in c:
+                span=c['evidence_span']
+                if not isinstance(span,dict) or type(span.get('start')) is not int or type(span.get('end')) is not int or not 0<=span['start']<span['end']<=len(c['retrieved_text']) or c['retrieved_text'][span['start']:span['end']]!=c['quote']:
+                    raise ValueError('evidence span does not exactly match retrieved source')
             if not c['statement'].strip() or c['id'] in prior:
                 raise ValueError('missing statement or duplicate id')
             if any(i not in prior for i in c.get('uses', [])):
@@ -303,6 +309,10 @@ def run(state, cycle):
                 # not authoritative evidence (even without an explicit number).
                 record['statement']=c['quote']
                 record['statement_authority']='exact_source_quote_only'
+                record['numeric_input_ready']=False
+                record.pop('numeric_authority',None)
+                record.pop('value_unit',None)
+                record['semantic_review']=dict(record['semantic_review'],provider_independence='not established')
                 if has_numeric_text(c['quote']) or has_numeric_text(c['statement']) or c.get('value') is not None:
                     # Only the literal source passage is authoritative. A
                     # typed, independently checked commercial variable is

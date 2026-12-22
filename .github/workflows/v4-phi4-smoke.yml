@@ -94,6 +94,14 @@ jobs:
           run-id: 50673974769
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/v4-phi4/prior
+      - name: Restore exact failed held-out continuity evidence
+        if: contains(github.event.head_commit.message, '[exact-continuity-replay]')
+        uses: actions/download-artifact@v4
+        with:
+          name: v4-surge-Gemma-4-E4B-it-Q4_K_M
+          run-id: 50956584034
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/v4-phi4/exact-prior
       - name: Restore actual successful commercial ledgers for recovery
         if: contains(github.event.head_commit.message, '[commercial-resume]')
         uses: actions/download-artifact@v4
@@ -105,6 +113,7 @@ jobs:
       - name: Run identical development and fresh-source qualification in parallel
         env:
           MODEL: ${{ matrix.model }}
+          TARGET_EXACT_CONTINUITY: ${{ contains(github.event.head_commit.message, '[exact-continuity-replay]') }}
           TARGET_CONTINUITY: ${{ contains(github.event.head_commit.message, '[continuity-repair]') }}
           TARGET_COMMERCIAL_RESUME: ${{ contains(github.event.head_commit.message, '[commercial-resume]') }}
           TARGET_COMMERCIAL: ${{ contains(github.event.head_commit.message, '[commercial-holdouts]') }}
@@ -125,6 +134,52 @@ jobs:
             sleep 1
           done
           curl -fsS --max-time 3 http://127.0.0.1:8788/health
+          if [[ "$TARGET_EXACT_CONTINUITY" == "true" ]]; then
+            python3 -u - "$root" "$MODEL" <<'PY'
+          import json,subprocess,sys
+          from pathlib import Path
+          root=Path(sys.argv[1]);model=sys.argv[2]
+          prior=root/'exact-prior'/'fresh'
+          results=json.loads((prior/'result.json').read_text())
+          failed=[c['case'] for c in results['cases'] if not c['passed']]
+          assert failed==['autonomous-continuity'],failed
+          original=json.loads((prior/'stripe-connected-payment-risk.json').read_text())
+          before=original['claims']
+          seed=next(c for c in reversed(original['cycles']) if c.get('next_question'))
+          question=seed['next_question']
+          assert seed.get('next_question_origin')=='model_review'
+          path=root/'evidence'/'exact-continuity-state.json'
+          path.write_text(json.dumps(original))
+          attempts=[]
+          for n in range(1,4):
+              previous=json.loads(path.read_text())
+              try:
+                  run=subprocess.run([sys.executable,'experiments/glass_ball/runtime.py','gb2','--state',str(path),'--model',model,'--local-chat-url','http://127.0.0.1:8788/v1/chat/completions','--inference-timeout','300','--deepen'],capture_output=True,text=True,timeout=380)
+                  error=run.stderr[-5000:]
+              except subprocess.TimeoutExpired:
+                  run=None;error='bounded replay timed out'
+              after=json.loads(path.read_text())
+              assert all(after['claims'].get(k)==v for k,v in previous['claims'].items())
+              assert after['cycles'][:len(previous['cycles'])]==previous['cycles']
+              row={'attempt':n,'passed':False,'error':error}
+              if run and run.returncode==0:
+                  receipt=json.loads(run.stdout)
+                  ids=receipt['money_knowledge_ids'];discovery=receipt['discovery_receipt']
+                  assert receipt['research_question']==question and receipt['research_mode']=='deepen'
+                  assert ids and set(ids).isdisjoint(before)
+                  assert discovery['seed_url'] in {c['url'] for c in before.values()}
+                  assert discovery['selected_url'] not in {c['url'] for c in previous['claims'].values()}
+                  assert all(after['claims'][k]['semantic_review']['supported'] is True and after['claims'][k]['semantic_review']['relevant'] is True and after['claims'][k]['url']==discovery['selected_url'] for k in ids)
+                  row={'attempt':n,'passed':True,'receipt':receipt,'claims':[after['claims'][k] for k in ids]}
+              attempts.append(row)
+              print(json.dumps(row),flush=True)
+              if row['passed']:break
+          (root/'evidence'/'exact-continuity-result.json').write_text(json.dumps({'previous_passed_cases':len(results['cases'])-len(failed),'question':question,'attempts':attempts},indent=2))
+          assert attempts[-1]['passed'],'Original held-out continuity remains unproven'
+          print('PASS: original failed question resolved on a new source, previous evidence preserved.')
+          PY
+            exit 0
+          fi
           if [[ "$TARGET_COMMERCIAL" == "true" || "$TARGET_COMMERCIAL_RESUME" == "true" ]]; then
             rc=0
             if [[ "$TARGET_COMMERCIAL_RESUME" == "true" ]]; then
