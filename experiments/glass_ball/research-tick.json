@@ -1,6 +1,6 @@
 {
   "purpose": "Build linked source-backed commercial models; prioritize missing economic facets within a proven business model, retain general references separately.",
-  "nonce": "commercial-candidate-evidence-2026-12-22",
+  "nonce": "candidate-payout-bounds-2026-12-22",
   "sources": [
     {
       "mechanism": "brokerage_spread",
@@ -184,6 +184,42 @@
       "mechanism": "market_demand",
       "url": "https://www.sba.gov/business-guide/plan-your-business/market-research-competitive-analysis",
       "question": "Which evidence distinguishes reachable buyer demand from generic market size for a small local service operator?",
+      "business_model": "independent_service_delivery"
+    },
+    {
+      "mechanism": "cash_timing",
+      "url": "https://support.eventbrite.com/hc/en-us/articles/34865675721618-Get-started-with-event-payouts",
+      "question": "When does Eventbrite send a new organizer\u2019s first payout and how much later may a US bank post it?",
+      "business_model": "general_business_economics"
+    },
+    {
+      "mechanism": "service_unit_economics",
+      "url": "https://squareup.com/us/en/payment-links",
+      "question": "What processing cost applies per online payment link transaction for a new US Square customer?",
+      "business_model": "general_business_economics"
+    },
+    {
+      "mechanism": "cash_timing",
+      "url": "https://squareup.com/us/en/payments/instant-transfers",
+      "question": "When can standard transfers reach an external bank and what eligibility limits apply to faster transfers?",
+      "business_model": "general_business_economics"
+    },
+    {
+      "mechanism": "risk_and_obligations",
+      "url": "https://www.ftc.gov/business-guidance/advertising-marketing",
+      "question": "What evidence is required to substantiate an objective advertising claim made to US consumers?",
+      "business_model": "general_business_economics"
+    },
+    {
+      "mechanism": "risk_and_obligations",
+      "url": "https://www.irs.gov/businesses/small-businesses-self-employed/independent-contractor-defined",
+      "question": "When does control over how work is done make employment tax obligations relevant for a service operator?",
+      "business_model": "independent_service_delivery"
+    },
+    {
+      "mechanism": "risk_and_obligations",
+      "url": "https://www.sba.gov/business-guide/launch-your-business/apply-licenses-permits",
+      "question": "Which activity and location conditions require a service operator to verify licensing before taking paid work?",
       "business_model": "independent_service_delivery"
     }
   ]
