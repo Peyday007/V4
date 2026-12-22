@@ -2480,6 +2480,164 @@
       "numeric_input_ready": false,
       "cycle": "model-2026-12-22T10:55:35.789276+00:00",
       "retrieved_at": "2026-12-22T10:55:35.789297+00:00"
+    },
+    "source-71eb19371f3df5ef": {
+      "id": "source-71eb19371f3df5ef",
+      "url": "https://pe.usps.com/text/dmm300/143.htm",
+      "quote": "Flats mailed under EDDM-Retail are not eligible for Nonprofit prices. 1.2 Fees and Services There are no annual presort or mailing fees to mail pieces as EDDM-Retail.",
+      "statement": "Flats mailed under EDDM-Retail are not eligible for Nonprofit prices. 1.2 Fees and Services There are no annual presort or mailing fees to mail pieces as EDDM-Retail.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 458,
+        "end": 624
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "Flats mailed under EDDM-Retail are not eligible for Nonprofit prices, and there are no annual presort or mailing fees.",
+        "condition": "Mail pieces must be flats mailed under EDDM-Retail.",
+        "reason": "The statement exactly matches the quote regarding the ineligibility for Nonprofit prices and the absence of annual presort or mailing fees for EDDM-Retail flats.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-22T15:27:07.146743+00:00",
+      "retrieved_at": "2026-12-22T15:27:07.146760+00:00"
+    },
+    "source-9630f117ca2a68f4": {
+      "id": "source-9630f117ca2a68f4",
+      "url": "https://pe.usps.com/text/dmm300/143.htm",
+      "quote": "1.2 Fees and Services There are no annual presort or mailing fees to mail pieces as EDDM-Retail. Ancillary service endorsements are not allowed on pieces mailed as EDDM-Retail flats.",
+      "statement": "1.2 Fees and Services There are no annual presort or mailing fees to mail pieces as EDDM-Retail. Ancillary service endorsements are not allowed on pieces mailed as EDDM-Retail flats.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 528,
+        "end": 710
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "There are no annual presort or mailing fees to mail pieces as EDDM-Retail.",
+        "condition": "Mailing pieces as EDDM-Retail flats.",
+        "reason": "The statement is an exact quote from the source regarding fees and service limitations for EDDM-Retail.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-22T15:27:07.146743+00:00",
+      "retrieved_at": "2026-12-22T15:27:07.146760+00:00"
+    },
+    "source-ef2517084842456b": {
+      "id": "source-ef2517084842456b",
+      "url": "https://help.getjobber.com/en/articles/deposits-on-quotes/",
+      "quote": "Deposits on quotes 13 min read Updated December 21, 2026 Overview Deposits help you lock in work and reduce payment risk before a job starts.",
+      "statement": "Deposits on quotes 13 min read Updated December 21, 2026 Overview Deposits help you lock in work and reduce payment risk before a job starts.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 0,
+        "end": 141
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "payment_risk",
+        "implication": "Deposits on quotes reduce payment risk before a job starts.",
+        "condition": "Deposits on quotes",
+        "reason": "The statement is an exact match to the quote. The quote states that deposits help reduce payment risk before a job starts.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "payment_risk",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-22T15:28:41.306857+00:00",
+      "retrieved_at": "2026-12-22T15:28:41.306874+00:00"
+    },
+    "source-86697701daade0a7": {
+      "id": "source-86697701daade0a7",
+      "url": "https://help.getjobber.com/en/articles/deposits-on-quotes/",
+      "quote": "You add a deposit to a quote, your client pays it online through client hub or you record a payment you received offline, and the deposit stays with the job and is applied to the invoice when you bill, so you can see what\u2019s been paid and what\u2019s still owed.",
+      "statement": "You add a deposit to a quote, your client pays it online through client hub or you record a payment you received offline, and the deposit stays with the job and is applied to the invoice when you bill, so you can see what\u2019s been paid and what\u2019s still owed.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 142,
+        "end": 398
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "working_capital",
+        "implication": "A deposit applied to the invoice reduces the remaining balance owed by the client.",
+        "condition": "The deposit must be added to a quote and paid by the client online through client hub or recorded offline.",
+        "reason": "The quote states that a deposit 'stays with the job and is applied to the invoice when you bill, so you can see what\u2019s been paid and what\u2019s still owed.' The statement accurately reflects this mechanism.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "working_capital",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-22T15:28:41.306857+00:00",
+      "retrieved_at": "2026-12-22T15:28:41.306874+00:00"
+    },
+    "source-7a156f7f3d9d3cc5": {
+      "id": "source-7a156f7f3d9d3cc5",
+      "url": "https://help.getjobber.com/en/articles/deposits-on-quotes/",
+      "quote": "Payments made through client hub automatically update the quote status and account balance. Learn more about how clients pay deposits through client hub .",
+      "statement": "Payments made through client hub automatically update the quote status and account balance. Learn more about how clients pay deposits through client hub .",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 3705,
+        "end": 3859
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "payment_risk",
+        "implication": "Payments made through client hub automatically update the quote status and account balance, which reduces payment risk by tracking payments against the invoice.",
+        "condition": "Payment must be made through client hub.",
+        "reason": "The statement claims that payments made through client hub automatically update the quote status and account balance. The quote supports this exact claim.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "payment_risk",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-22T15:28:41.306857+00:00",
+      "retrieved_at": "2026-12-22T15:28:41.306874+00:00"
     }
   },
   "cycles": [
@@ -5473,6 +5631,221 @@
         }
       ],
       "verification_rejections": []
+    },
+    {
+      "id": "model-2026-12-22T15:27:07.146743+00:00",
+      "accepted": [
+        "source-71eb19371f3df5ef",
+        "source-9630f117ca2a68f4"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-71eb19371f3df5ef",
+        "source-9630f117ca2a68f4"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://pe.usps.com/text/dmm300/143.htm",
+      "research_question": "Does USPS guarantee a delivery timeframe for EDDM Retail marketing mail, and which mail fees apply?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-cda39c0a572d4dbb",
+        "source-646c48f8e73138fd",
+        "source-4b6f15d572698a62"
+      ],
+      "next_question": "What specific factor would alter the actual margin, cost, cash timing, or risk for the independent operator, buyer, seller, or intermediary, given that there are no annual presort or mailing fees for flats mailed under EDDM-Retail?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 6,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-0b9bdf797ba754c4",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "Every Door Direct Mail-Retail (EDDM-Retail) 143 Prices and Eligibility Overview 1.0 Prices, and Fees 2.0 Basic Eligibility Standards for EDDM-Retail Flats 3.0 Content Standards for EDDM-Retail Flats 1.0 Prices and Fees 1.1 Price For price, see Notice 123\u2014Price List .",
+          "statement": "Every Door Direct Mail-Retail (EDDM-Retail) 143 Prices and Eligibility Overview 1.0 Prices, and Fees 2.0 Basic Eligibility Standards for EDDM-Retail Flats 3.0 Content Standards for EDDM-Retail Flats 1.0 Prices and Fees 1.1 Price For price, ",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": false,
+            "relevant": true,
+            "dimension": "transaction_cost",
+            "implication": "N/A",
+            "condition": "Specific delivery timeframe guarantee is not mentioned in the quote.",
+            "reason": "The statement is an exact quote of the provided text, but the quote only references a price list (Notice 123\u2014Price List) and does not mention any delivery timeframe guarantee for EDDM-Retail marketing mail.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ]
+    },
+    {
+      "id": "model-2026-12-22T15:28:41.306857+00:00",
+      "accepted": [
+        "source-ef2517084842456b",
+        "source-86697701daade0a7",
+        "source-7a156f7f3d9d3cc5"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-ef2517084842456b",
+        "source-86697701daade0a7",
+        "source-7a156f7f3d9d3cc5"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://help.getjobber.com/en/articles/deposits-on-quotes/",
+      "research_question": "How does a quote deposit collected before a job starts affect the remaining invoice balance and reduce payment risk?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-3338bbe3b9d31387",
+        "source-747a80a2193d7dc5",
+        "source-c6d67a9c8fa8b0a8"
+      ],
+      "next_question": "Does collecting a quote deposit before a job starts reduce the overall payment risk for the merchant?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "operating-2026-12-22T15:29:41.941388+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/bank-deposits/request-customer-deposit-estimate-quickbooks/L81Kln0bN_US_en_US",
+      "failure": "\n  File \"/usr/lib/python3.14/urllib/request.py\", line 1325, in do_open\n    r = h.getresponse()\n  File \"/usr/lib/python3.14/http/client.py\", line 1459, in getresponse\n    response.begin()\n    ~~~~~~~~~~~~~~^^\n  File \"/usr/lib/python3.14/http/client.py\", line 336, in begin\n    version, status, reason = self._read_status()\n                              ~~~~~~~~~~~~~~~~~^^\n  File \"/usr/lib/python3.14/http/client.py\", line 297, in _read_status\n    line = str(self.fp.readline(_MAXLINE + 1), \"iso-8859-1\")\n               ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/socket.py\", line 725, in readinto\n    return self._sock.recv_into(b)\n           ~~~~~~~~~~~~~~~~~~~~^^^\n  File \"/usr/lib/python3.14/ssl.py\", line 1304, in recv_into\n    return self.read(nbytes, buffer)\n           ~~~~~~~~~^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/ssl.py\", line 1138, in read\n    return self._sslobj.read(len, buffer)\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\nTimeoutError: The read operation timed out\n",
+      "research_question": "How does a customer deposit collected on an estimate count toward the final invoice when the job is billed?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "operating-2026-12-22T15:29:42.312196+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.eventbrite.com/help/en-us/articles/640593/when-do-i-get-paid/",
+      "failure": "   result = self._call_chain(*args)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 464, in _call_chain\n    result = func(*args)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 718, in http_error_302\n    return self.parent.open(new, timeout=req.timeout)\n           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 493, in open\n    response = meth(req, response)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 602, in http_response\n    response = self.parent.error(\n        'http', request, response, code, msg, hdrs)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 531, in error\n    return self._call_chain(*args)\n           ~~~~~~~~~~~~~~~~^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 464, in _call_chain\n    result = func(*args)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 611, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n",
+      "research_question": "When does a new event organizer receive the first payout relative to the event end, and what eligibility applies to earlier payouts?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-22T15:30:04.719665+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://extension.psu.edu/insects-pests-and-diseases/pollinators/pollination-services",
+      "research_question": "How do service operating expenses and fixed ownership costs change the price required to cover fulfillment costs?",
+      "research_mode": "deepen",
+      "discovery_question": "How do service operating expenses and fixed ownership costs change the price required to cover fulfillment costs?",
+      "prior_context_ids": [
+        "source-747a80a2193d7dc5",
+        "source-5d57743c4f9c87e9",
+        "source-3a39aef8bee44088"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 6,
+          "returned_claims": 1,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-91b0b5c5206b1fdb",
+          "reason": "no money mechanism in quote or statement",
+          "quote": "Pollination Services and Crop Benefits We rely on animal pollinators for food security and food diversity. Pollinator numbers are declining, which is likely to impact the production and the cost of many crops.",
+          "statement": "Declining pollinator numbers are likely to impact the production and the cost of many crops."
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://extension.psu.edu/are-you-pricing-your-custom-services-correctly",
+        "selected_url": "https://extension.psu.edu/insects-pests-and-diseases/pollinators/pollination-services",
+        "anchor": "Pollination Services",
+        "eligible_link_count": 15,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-22T15:30:24.590716+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.dat.com/blog/category/freight-rates",
+      "research_question": "How does changing carrier capacity and spot rate volatility affect a freight broker ability to quote competitively and preserve margin?",
+      "research_mode": "deepen",
+      "discovery_question": "How does changing carrier capacity and spot rate volatility affect a freight broker ability to quote competitively and preserve margin?",
+      "prior_context_ids": [
+        "source-eb7919b5312a7255",
+        "source-6998bd340110d6e7",
+        "source-a21bb150a95a19fb"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 8,
+          "returned_claims": 1,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-181a6322f9949d9a",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "For example, in the transportation industry, some models attempt to Read More \u00bb 4 keys to forecasting accurate, reliable freight rates In pricing, there\u2019s a \u201czone of indifference,\u201d which is the range of price points where the buyer will not change Read More \u00bb How",
+          "statement": "For example, in the transportation industry, some models attempt to Read More \u00bb 4 keys to forecasting accurate, reliable freight rates In pricing, there\u2019s a \u201czone of indifference,\u201d which is the range of price points where the buyer will not",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": true,
+            "relevant": false,
+            "dimension": "pricing_margin",
+            "implication": "N/A",
+            "condition": "N/A",
+            "reason": "The statement is an exact quote from the source. The quote discusses a 'zone of indifference' in pricing, which relates to pricing strategy, but does not specify how changing carrier capacity or spot rate volatility affects a freight broker's ability to quote competitively or preserve margin.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://www.dat.com/blog/the-missing-link-in-freight-pricing-introducing-shipper-spot-rates-in-dat-iq",
+        "selected_url": "https://www.dat.com/blog/category/freight-rates",
+        "anchor": "Freight Rates",
+        "eligible_link_count": 6,
+        "question_overlap": 2,
+        "specific_overlap": 2,
+        "method": "source-linked public discovery"
+      }
     }
   ],
   "commercial_model_maps": {
@@ -5578,15 +5951,20 @@
           "claim_ids": [
             "source-3338bbe3b9d31387",
             "source-3a39aef8bee44088",
-            "source-c6d67a9c8fa8b0a8"
+            "source-c6d67a9c8fa8b0a8",
+            "source-ef2517084842456b",
+            "source-86697701daade0a7",
+            "source-7a156f7f3d9d3cc5"
           ],
           "sources": [
             "https://help.getjobber.com/en/articles/progress-invoicing/",
-            "https://kbscpa.com/contractors-calculate-working-capital-needs-price-jobs/"
+            "https://kbscpa.com/contractors-calculate-working-capital-needs-price-jobs/",
+            "https://help.getjobber.com/en/articles/deposits-on-quotes/"
           ],
           "questions": [
             "How do milestone payment schedules affect when an independent service operator can collect customer cash?",
-            "How do upfront materials, payroll and customer collection delays determine the capital and margin needed to fund a subcontracted job?"
+            "How do upfront materials, payroll and customer collection delays determine the capital and margin needed to fund a subcontracted job?",
+            "How does a quote deposit collected before a job starts affect the remaining invoice balance and reduce payment risk?"
           ]
         },
         "fulfillment_capacity": {
@@ -5625,7 +6003,10 @@
         "source-c6d67a9c8fa8b0a8",
         "source-f7558f453940388b",
         "source-e415a18b0e8cd078",
-        "source-b860a920ba214746"
+        "source-b860a920ba214746",
+        "source-ef2517084842456b",
+        "source-86697701daade0a7",
+        "source-7a156f7f3d9d3cc5"
       ],
       "missing_facets": [
         "acquisition",
@@ -5709,6 +6090,18 @@
           "questions": [
             "What per-piece postage and route volume constraints apply to a pooled local advertising mail drop?"
           ]
+        },
+        "risk_and_obligations": {
+          "claim_ids": [
+            "source-71eb19371f3df5ef",
+            "source-9630f117ca2a68f4"
+          ],
+          "sources": [
+            "https://pe.usps.com/text/dmm300/143.htm"
+          ],
+          "questions": [
+            "Does USPS guarantee a delivery timeframe for EDDM Retail marketing mail, and which mail fees apply?"
+          ]
         }
       },
       "evidence_ids": [
@@ -5727,12 +6120,14 @@
         "source-e2bcd49f7c29eecc",
         "source-cb0c6f202b1af125",
         "source-0f3723a7ace2fc6f",
-        "source-7406412e25f568a7"
+        "source-7406412e25f568a7",
+        "source-71eb19371f3df5ef",
+        "source-9630f117ca2a68f4"
       ],
       "missing_facets": [],
       "numeric_inputs_verified": false,
       "status": "GENERAL_REFERENCE_ONLY",
-      "publisher_count": 7,
+      "publisher_count": 8,
       "unresolved_questions": []
     },
     "franchise_brokerage": {
