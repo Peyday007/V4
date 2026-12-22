@@ -2002,6 +2002,262 @@
       "numeric_input_ready": false,
       "cycle": "model-2026-12-22T07:42:57.451319+00:00",
       "retrieved_at": "2026-12-22T07:42:57.451340+00:00"
+    },
+    "source-f7558f453940388b": {
+      "id": "source-f7558f453940388b",
+      "url": "https://www.irs.gov/businesses/small-businesses-self-employed/independent-contractor-self-employed-or-employee",
+      "quote": "Additionally, you must also pay the matching employer portion of Social Security and Medicare taxes as well as pay unemployment tax on wages paid to an employee. Generally, you do not have to withhold or pay any taxes on payments to independent contractors.",
+      "statement": "Additionally, you must also pay the matching employer portion of Social Security and Medicare taxes as well as pay unemployment tax on wages paid to an employee. Generally, you do not have to withhold or pay any taxes on payments to independent contractors.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 273,
+        "end": 530
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "payment_access",
+        "implication": "The service operator is generally not required to withhold or pay taxes on payments made to independent contractors, but must pay employer portions of Social Security, Medicare, and unemployment taxes on employee wages.",
+        "condition": "The obligation to pay matching employer portion of Social Security and Medicare taxes and unemployment tax applies to wages paid to an employee.",
+        "reason": "The quote states that generally, you do not have to withhold or pay any taxes on payments to independent contractors. It also states that you must pay the matching employer portion of Social Security and Medicare taxes as well as pay unemployment tax on wages paid to an employee. The statement accurately reflects these two distinct points from the quote.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "payment_access",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-22T09:01:20.153001+00:00",
+      "retrieved_at": "2026-12-22T09:01:20.153022+00:00"
+    },
+    "source-e415a18b0e8cd078": {
+      "id": "source-e415a18b0e8cd078",
+      "url": "https://www.irs.gov/businesses/small-businesses-self-employed/independent-contractor-self-employed-or-employee",
+      "quote": "Voluntary Classification Settlement Program The Voluntary Classification Settlement Program (VCSP) is an optional program that provides taxpayers with an opportunity to reclassify their workers as employees for future tax periods for employment tax purposes with partial relief from federal employment taxes for eligible taxpayers that agree to prospectively treat their workers (or a class or group of workers) as employees.",
+      "statement": "Voluntary Classification Settlement Program The Voluntary Classification Settlement Program (VCSP) is an optional program that provides taxpayers with an opportunity to reclassify their workers as employees for future tax periods for employment tax purposes with partial relief from federal employment taxes for eligible taxpayers that agree to prospectively treat their workers (or a class or group of workers) as employees.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 6975,
+        "end": 7400
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "Eligible taxpayers who agree to prospectively treat their workers as employees through the VCSP receive partial relief from federal employment taxes.",
+        "condition": "Taxpayers must be eligible for the Voluntary Classification Settlement Program and agree to prospectively treat their workers (or a class or group of workers) as employees.",
+        "reason": "The quote states that the VCSP provides an opportunity to reclassify workers as employees for future tax periods for employment tax purposes with partial relief from federal employment taxes for eligible taxpayers that agree to prospectively treat their workers (or a class or group of workers) as employees. The statement accurately reflects this mechanism.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-22T09:01:20.153001+00:00",
+      "retrieved_at": "2026-12-22T09:01:20.153022+00:00"
+    },
+    "source-31ad52812b35de8f": {
+      "id": "source-31ad52812b35de8f",
+      "url": "https://www.eventbrite.com/organizer/pricing/",
+      "quote": "Get started for free Find out more about how fees work No fees for free events Publish unlimited free events at no cost. 3.7% + $1.79 service fee per ticket Applies to paid tickets only.",
+      "statement": "Get started for free Find out more about how fees work No fees for free events Publish unlimited free events at no cost. 3.7% + $1.79 service fee per ticket Applies to paid tickets only.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 2307,
+        "end": 2493
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "A 3.7% + $1.79 service fee is charged per ticket for paid tickets, reducing net receipts.",
+        "condition": "Applies to paid tickets only.",
+        "reason": "The statement is an exact quote from the source. The fee structure (3.7% + $1.79 service fee per ticket) directly addresses the per-ticket charge that reduces net receipts when paid ticket fees are involved.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-22T09:02:50.369789+00:00",
+      "retrieved_at": "2026-12-22T09:02:50.369804+00:00"
+    },
+    "source-fa140009e5749144": {
+      "id": "source-fa140009e5749144",
+      "url": "https://www.eventbrite.com/organizer/pricing/",
+      "quote": "3.7% + $1.79 service fee per ticket Applies to paid tickets only. 2.9% payment processing fee per order Secure payment handling for every purchase.",
+      "statement": "3.7% + $1.79 service fee per ticket Applies to paid tickets only. 2.9% payment processing fee per order Secure payment handling for every purchase.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 2428,
+        "end": 2575
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "The total transaction cost per ticket is 3.7% + $1.79, and the payment processing fee per order is 2.9%.",
+        "condition": "The 3.7% + $1.79 service fee applies to paid tickets only. The 2.9% payment processing fee applies to every purchase.",
+        "reason": "The statement exactly matches the quote, detailing the 3.7% + $1.79 service fee per ticket for paid tickets and the 2.9% payment processing fee per order.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-22T09:02:50.369789+00:00",
+      "retrieved_at": "2026-12-22T09:02:50.369804+00:00"
+    },
+    "source-cda39c0a572d4dbb": {
+      "id": "source-cda39c0a572d4dbb",
+      "url": "https://www.usps.com/business/every-door-direct-mail.htm",
+      "quote": "- USPS Marketing Mail Flats up to 3.3 oz EDDM flyers, postcards, and other flats are considered USPS Marketing Mail \u00ae products. EDDM Retail \u00ae USPS Marketing Flats currently $0.26 per piece EDDM BMEU USPS Marketing Mail Flats currently as low as $0.259 per piece Access YouTube Player Watch the Advertise with EDDM Video",
+      "statement": "- USPS Marketing Mail Flats up to 3.3 oz EDDM flyers, postcards, and other flats are considered USPS Marketing Mail \u00ae products. EDDM Retail \u00ae USPS Marketing Flats currently $0.26 per piece EDDM BMEU USPS Marketing Mail Flats currently as low as $0.259 per piece Access YouTube Player Watch the Advertise with EDDM Video",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 1809,
+        "end": 2128
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "EDDM Retail USPS Marketing Flats cost $0.26 per piece, and EDDM BMEU USPS Marketing Mail Flats cost as low as $0.259 per piece.",
+        "condition": "Items must be USPS Marketing Mail Flats up to 3.3 oz.",
+        "reason": "The statement is an exact quote from the source, detailing the per-piece costs for different types of USPS Marketing Mail Flats (EDDM Retail and EDDM BMEU) for items up to 3.3 oz.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-22T09:04:10.916904+00:00",
+      "retrieved_at": "2026-12-22T09:04:10.916923+00:00"
+    },
+    "source-93f0cd006013363d": {
+      "id": "source-93f0cd006013363d",
+      "url": "https://docs.stripe.com/payouts",
+      "quote": "Where the table lists a default settlement timing, Stripe moves your account to it automatically when your account qualifies, so you don\u2019t need to change anything. Your first payout is scheduled separately: after your first live payment, it typically completes within 7\u201314 days, depending on your industry, country, and risk level.",
+      "statement": "Where the table lists a default settlement timing, Stripe moves your account to it automatically when your account qualifies, so you don\u2019t need to change anything. Your first payout is scheduled separately: after your first live payment, it typically completes within 7\u201314 days, depending on your industry, country, and risk level.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 13263,
+        "end": 13594
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "cash_conversion",
+        "implication": "The first payout typically completes within 7\u201314 days after the first live payment.",
+        "condition": "The completion time depends on the operator's industry, country, and risk level.",
+        "reason": "The statement is an exact quote from the source.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "cash_conversion",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-22T09:05:22.634010+00:00",
+      "retrieved_at": "2026-12-22T09:05:22.634029+00:00"
+    },
+    "source-72bca779bad89f34": {
+      "id": "source-72bca779bad89f34",
+      "url": "https://docs.stripe.com/payouts",
+      "quote": "Ask about this page Copy for LLM View as Markdown Set up agent Stripe sends funds from your available balance to your bank account as payouts: First payout: After you successfully receive your first live payment, Stripe typically schedules your initial payout to complete within 7\u201314 days, depending on your industry, country of operation, and risk level.",
+      "statement": "Ask about this page Copy for LLM View as Markdown Set up agent Stripe sends funds from your available balance to your bank account as payouts: First payout: After you successfully receive your first live payment, Stripe typically schedules your initial payout to complete within 7\u201314 days, depending on your industry, country of operation, and risk level.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 98,
+        "end": 453
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "cash_conversion",
+        "implication": "Stripe schedules the initial payout to complete within 7\u201314 days after the first live payment is received.",
+        "condition": "Payout timing depends on the operator's industry, country of operation, and risk level.",
+        "reason": "The statement is an exact quote from the source regarding the first payout timing.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "cash_conversion",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-22T09:05:22.634010+00:00",
+      "retrieved_at": "2026-12-22T09:05:22.634029+00:00"
+    },
+    "source-09b38e3ab9801c1d": {
+      "id": "source-09b38e3ab9801c1d",
+      "url": "https://docs.stripe.com/payouts",
+      "quote": "Your first payout is scheduled separately: after your first live payment, it typically completes within 7\u201314 days, depending on your industry, country, and risk level. Note In some cases, risk criteria might prevent your account from changing to the default settlement timing.",
+      "statement": "Your first payout is scheduled separately: after your first live payment, it typically completes within 7\u201314 days, depending on your industry, country, and risk level. Note In some cases, risk criteria might prevent your account from changing to the default settlement timing.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 13427,
+        "end": 13703
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "cash_conversion",
+        "implication": "The first payout typically completes within 7\u201314 days after the first live payment, subject to industry, country, and risk level.",
+        "condition": "The payout timing is subject to industry, country, and risk level, and risk criteria might prevent the account from changing to the default settlement timing.",
+        "reason": "The quote directly states that the first payout is scheduled separately, typically completing within 7\u201314 days after the first live payment, depending on industry, country, and risk level. It also notes that risk criteria might prevent the account from changing to the default settlement timing. This matches the statement exactly.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "repeat_evidence",
+      "money_dimension": "cash_conversion",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "novelty_basis": "overlap_not_proven_distinct",
+      "repeats_money_knowledge_id": "source-93f0cd006013363d",
+      "cycle": "model-2026-12-22T09:05:22.634010+00:00",
+      "retrieved_at": "2026-12-22T09:05:22.634029+00:00"
     }
   },
   "cycles": [
@@ -4367,6 +4623,202 @@
         "specific_overlap": 1,
         "method": "source-linked public discovery"
       }
+    },
+    {
+      "id": "model-2026-12-22T09:01:20.153001+00:00",
+      "accepted": [
+        "source-f7558f453940388b",
+        "source-e415a18b0e8cd078"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-f7558f453940388b",
+        "source-e415a18b0e8cd078"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.irs.gov/businesses/small-businesses-self-employed/independent-contractor-self-employed-or-employee",
+      "research_question": "How does the right to control work affect employment tax obligations for a service operator engaging workers?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-c6d67a9c8fa8b0a8",
+        "source-3338bbe3b9d31387",
+        "source-747a80a2193d7dc5"
+      ],
+      "next_question": "What are the specific conditions under which a service operator must withhold or pay taxes on payments to independent contractors?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 9,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-1dc1e39565f7d253",
+          "reason": "no money mechanism in quote or statement",
+          "quote": "See Internal Revenue Code section 3509 for more information. Relief provisions If you have a reasonable basis for not treating a worker as an employee, then you may be relieved from having to pay employment taxes for that worker.",
+          "statement": "If a taxpayer has a reasonable basis for not treating a worker as an employee, they may be relieved from having to pay employment taxes for that worker."
+        }
+      ]
+    },
+    {
+      "id": "model-2026-12-22T09:02:29.529852+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.sba.gov/business-guide/plan-your-business/market-research-competitive-analysis",
+      "research_question": "Which evidence distinguishes reachable buyer demand from generic market size for a small local service operator?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-e415a18b0e8cd078",
+        "source-3338bbe3b9d31387",
+        "source-747a80a2193d7dc5"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 1,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-3b2b55e20d6a1b32",
+          "reason": "no money mechanism in quote or statement",
+          "quote": "This is key to defining a competitive edge that creates sustainable revenue. Your competitive analysis should identify your competition by product line or service and market segment.",
+          "statement": "Competitive analysis should identify competition by product line or service and market segment to define a competitive edge that creates sustainable revenue."
+        }
+      ]
+    },
+    {
+      "id": "model-2026-12-22T09:02:50.369789+00:00",
+      "accepted": [
+        "source-31ad52812b35de8f",
+        "source-fa140009e5749144"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-31ad52812b35de8f",
+        "source-fa140009e5749144"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.eventbrite.com/organizer/pricing/",
+      "research_question": "What per-ticket and per-order charges reduce net receipts when an organizer absorbs paid ticket fees?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-646c48f8e73138fd",
+        "source-bb7149cd90ca4043",
+        "source-9ea3cea7ba6c5698"
+      ],
+      "next_question": "What specific change in the percentage or fixed fee would alter the independent operator's actual margin, cost, cash timing, or risk, given the current 3.7% + $1.79 service fee per ticket for paid tickets?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 2,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "operating-2026-12-22T09:03:43.147864+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.ftc.gov/business-guidance/resources/advertising-faqs-guide-small-business",
+      "failure": "':'V4 public source verification'}),timeout=timeout) as res:\n         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 187, in urlopen\n    return opener.open(url, data, timeout)\n           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 493, in open\n    response = meth(req, response)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 602, in http_response\n    response = self.parent.error(\n        'http', request, response, code, msg, hdrs)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 531, in error\n    return self._call_chain(*args)\n           ~~~~~~~~~~~~~~~~^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 464, in _call_chain\n    result = func(*args)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 611, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 404: Not Found\n",
+      "research_question": "What evidence must a small advertiser have before making a claim about customer results?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-22T09:04:10.916904+00:00",
+      "accepted": [
+        "source-cda39c0a572d4dbb"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-cda39c0a572d4dbb"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.usps.com/business/every-door-direct-mail.htm",
+      "research_question": "What per-piece postage and route volume constraints apply to a pooled local advertising mail drop?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-4cc608d906494ac3",
+        "source-646c48f8e73138fd",
+        "source-bb7149cd90ca4043"
+      ],
+      "next_question": "Which transaction fees reduce the merchant\u2019s collected cash?",
+      "next_question_origin": "dimension_fallback",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 2,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "reason": "unknown or duplicate evidence reference",
+          "evidence_id": "e2"
+        }
+      ]
+    },
+    {
+      "id": "model-2026-12-22T09:05:22.634010+00:00",
+      "accepted": [
+        "source-93f0cd006013363d",
+        "source-72bca779bad89f34",
+        "source-09b38e3ab9801c1d"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-93f0cd006013363d",
+        "source-72bca779bad89f34"
+      ],
+      "repeat_evidence_ids": [
+        "source-09b38e3ab9801c1d"
+      ],
+      "source_url": "https://docs.stripe.com/payouts",
+      "research_question": "When can a new operator expect its first card payment payout to complete and which conditions can delay it?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-646c48f8e73138fd",
+        "source-4b6f15d572698a62",
+        "source-4cc608d906494ac3"
+      ],
+      "next_question": "What specific industry, country, or risk level would alter the 7\u201314 day timeframe for the first card payment payout?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
     }
   ],
   "commercial_model_maps": {
@@ -4489,6 +4941,18 @@
           "questions": [
             "How do service operating expenses and fixed ownership costs change the price required to cover fulfillment costs?"
           ]
+        },
+        "risk_and_obligations": {
+          "claim_ids": [
+            "source-f7558f453940388b",
+            "source-e415a18b0e8cd078"
+          ],
+          "sources": [
+            "https://www.irs.gov/businesses/small-businesses-self-employed/independent-contractor-self-employed-or-employee"
+          ],
+          "questions": [
+            "How does the right to control work affect employment tax obligations for a service operator engaging workers?"
+          ]
         }
       },
       "evidence_ids": [
@@ -4496,20 +4960,22 @@
         "source-747a80a2193d7dc5",
         "source-5d57743c4f9c87e9",
         "source-3a39aef8bee44088",
-        "source-c6d67a9c8fa8b0a8"
+        "source-c6d67a9c8fa8b0a8",
+        "source-f7558f453940388b",
+        "source-e415a18b0e8cd078"
       ],
       "missing_facets": [
         "acquisition",
         "market_demand",
-        "risk_and_obligations",
         "service_unit_economics"
       ],
       "numeric_inputs_verified": false,
       "status": "RESEARCH_INCOMPLETE",
-      "publisher_count": 3,
+      "publisher_count": 4,
       "unresolved_questions": [
         "Which direct labor, materials and overhead costs must an independent service operator cover to earn a profit on a job?",
-        "How do subcontractor labor costs and overhead affect the required customer price and break-even point for an independent service business?"
+        "How do subcontractor labor costs and overhead affect the required customer price and break-even point for an independent service business?",
+        "Which evidence distinguishes reachable buyer demand from generic market size for a small local service operator?"
       ]
     },
     "general_business_economics": {
@@ -4531,27 +4997,46 @@
         "service_unit_economics": {
           "claim_ids": [
             "source-25f7eef5d2b5776c",
-            "source-73e6257852a8e31c"
+            "source-73e6257852a8e31c",
+            "source-31ad52812b35de8f",
+            "source-fa140009e5749144"
           ],
           "sources": [
-            "https://extension.psu.edu/product-pricing-what-do-i-charge"
+            "https://extension.psu.edu/product-pricing-what-do-i-charge",
+            "https://www.eventbrite.com/organizer/pricing/"
           ],
           "questions": [
-            "How do changes in input costs and production volume change the break-even price of a service or product?"
+            "How do changes in input costs and production volume change the break-even price of a service or product?",
+            "What per-ticket and per-order charges reduce net receipts when an organizer absorbs paid ticket fees?"
           ]
         },
         "cash_timing": {
           "claim_ids": [
             "source-bb7149cd90ca4043",
-            "source-4b6f15d572698a62"
+            "source-4b6f15d572698a62",
+            "source-93f0cd006013363d",
+            "source-72bca779bad89f34"
           ],
           "sources": [
             "https://www.bdc.ca/en/articles-tools/money-finance/manage-finances/5-tips-manage-cash-flow",
-            "https://www.bdc.ca/en/articles-tools/money-finance/manage-finances/5-key-indicators-monitor"
+            "https://www.bdc.ca/en/articles-tools/money-finance/manage-finances/5-key-indicators-monitor",
+            "https://docs.stripe.com/payouts"
           ],
           "questions": [
             "How do customer collection terms relative to supplier payment terms change how much business cash is tied up?",
-            "How do inventory days, customer receivable days and supplier payable days determine the cash conversion cycle?"
+            "How do inventory days, customer receivable days and supplier payable days determine the cash conversion cycle?",
+            "When can a new operator expect its first card payment payout to complete and which conditions can delay it?"
+          ]
+        },
+        "fulfillment_capacity": {
+          "claim_ids": [
+            "source-cda39c0a572d4dbb"
+          ],
+          "sources": [
+            "https://www.usps.com/business/every-door-direct-mail.htm"
+          ],
+          "questions": [
+            "What per-piece postage and route volume constraints apply to a pooled local advertising mail drop?"
           ]
         }
       },
@@ -4562,12 +5047,17 @@
         "source-bb7149cd90ca4043",
         "source-4b6f15d572698a62",
         "source-9ea3cea7ba6c5698",
-        "source-4cc608d906494ac3"
+        "source-4cc608d906494ac3",
+        "source-31ad52812b35de8f",
+        "source-fa140009e5749144",
+        "source-cda39c0a572d4dbb",
+        "source-93f0cd006013363d",
+        "source-72bca779bad89f34"
       ],
       "missing_facets": [],
       "numeric_inputs_verified": false,
       "status": "GENERAL_REFERENCE_ONLY",
-      "publisher_count": 3,
+      "publisher_count": 6,
       "unresolved_questions": []
     },
     "franchise_brokerage": {
