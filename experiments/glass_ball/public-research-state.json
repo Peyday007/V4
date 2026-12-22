@@ -1407,6 +1407,161 @@
       "numeric_input_ready": false,
       "cycle": "model-2026-12-22T06:15:06.090609+00:00",
       "retrieved_at": "2026-12-22T06:15:06.090641+00:00"
+    },
+    "source-e79fc1f380c86f82": {
+      "id": "source-e79fc1f380c86f82",
+      "url": "https://www.dat.com/blog/how-shippers-use-freight-insights-to-analyze-and-segment-carriers",
+      "quote": "Carriers price each lane differently, and shippers consider more than price when selecting carriers. The size, technological capabilities, lane preferences, on-time service, safety records, insurance coverages and other characteristics of carriers all make a difference.",
+      "statement": "Carriers price each lane differently, and shippers consider more than price when selecting carriers. The size, technological capabilities, lane preferences, on-time service, safety records, insurance coverages and other characteristics of carriers all make a difference.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 543,
+        "end": 813
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "distribution_intermediation",
+        "implication": "Shippers consider carrier characteristics like size, technology, service levels, and safety when choosing a transport provider.",
+        "condition": "The selection is made by shippers when choosing transport providers.",
+        "reason": "The quote states that shippers consider more than price when selecting carriers, and lists 'The size, technological capabilities, lane preferences, on-time service, safety records, insurance coverages and other characteristics of carriers all make a difference.' The statement accurately lists these factors.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "distribution_intermediation",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-22T06:28:17.347865+00:00",
+      "retrieved_at": "2026-12-22T06:28:17.347888+00:00"
+    },
+    "source-2a5396ac3371863f": {
+      "id": "source-2a5396ac3371863f",
+      "url": "https://www.dat.com/blog/how-shippers-use-freight-insights-to-analyze-and-segment-carriers",
+      "quote": "When awarding freight contracts, contract prices are binding but the shipper\u2019s volume commitments are not. This means carriers can reject load tenders if they do not have capacity when a shipper needs it.",
+      "statement": "When awarding freight contracts, contract prices are binding but the shipper\u2019s volume commitments are not. This means carriers can reject load tenders if they do not have capacity when a shipper needs it.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 1612,
+        "end": 1816
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "distribution_intermediation",
+        "implication": "Carriers can reject load tenders if they lack capacity, even when contract prices are binding and shipper volume commitments are not binding.",
+        "condition": "The ability of carriers to reject load tenders is contingent on them not having capacity when a shipper needs it.",
+        "reason": "The quote states that \"contract prices are binding but the shipper\u2019s volume commitments are not. This means carriers can reject load tenders if they do not have capacity when a shipper needs it.\" This exactly matches the statement's claim regarding binding contract prices, non-binding volume commitments, and the resulting ability of carriers to reject load tenders based on capacity.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "distribution_intermediation",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-22T06:28:17.347865+00:00",
+      "retrieved_at": "2026-12-22T06:28:17.347888+00:00"
+    },
+    "source-4030acf8225b0686": {
+      "id": "source-4030acf8225b0686",
+      "url": "https://www.dat.com/blog/the-missing-link-in-freight-pricing-introducing-shipper-spot-rates-in-dat-iq",
+      "quote": "Use cases Understanding the practical applications of shipper spot rate analytics helps illustrate its value across different freight management scenarios. Broker workflow applications Lane-level margin analysis: Brokers can now analyze profitability across specific lanes by comparing buy rates (what they pay carriers) against sell rates (what the market pays shippers) and their own pricing.",
+      "statement": "Use cases Understanding the practical applications of shipper spot rate analytics helps illustrate its value across different freight management scenarios. Broker workflow applications Lane-level margin analysis: Brokers can now analyze profitability across specific lanes by comparing buy rates (what they pay carriers) against sell rates (what the market pays shippers) and their own pricing.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 8424,
+        "end": 8818
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "Brokers can analyze profitability by comparing buy rates paid to carriers against sell rates paid by the market to shippers.",
+        "condition": "Lane-level margin analysis",
+        "reason": "The quote states brokers can analyze profitability by comparing buy rates (what they pay carriers) against sell rates (what the market pays shippers) and their own pricing. The statement claims brokers can analyze profitability by comparing buy rates paid to carriers against sell rates paid by the market to shippers. This is a direct match of the comparison elements mentioned in the quote.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-22T06:31:03.551901+00:00",
+      "retrieved_at": "2026-12-22T06:31:03.551929+00:00"
+    },
+    "source-d0c5c8695d0d818a": {
+      "id": "source-d0c5c8695d0d818a",
+      "url": "https://www.dat.com/blog/the-missing-link-in-freight-pricing-introducing-shipper-spot-rates-in-dat-iq",
+      "quote": "The shipper spot rate eliminates much of this guesswork by providing real market data for pricing decisions. This data-driven approach to freight quotes improves win rates while protecting margins.",
+      "statement": "The shipper spot rate eliminates much of this guesswork by providing real market data for pricing decisions. This data-driven approach to freight quotes improves win rates while protecting margins.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 4580,
+        "end": 4777
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "The shipper spot rate improves win rates and protects margins by providing real market data for pricing decisions.",
+        "condition": "Use of shipper spot rate data for pricing decisions.",
+        "reason": "The quote states that the shipper spot rate eliminates guesswork by providing real market data for pricing decisions, and this data-driven approach to freight quotes improves win rates while protecting margins. The statement accurately reflects this causal relationship and the mechanism described in the quote.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-22T06:31:03.551901+00:00",
+      "retrieved_at": "2026-12-22T06:31:03.551929+00:00"
+    },
+    "source-a9fb0472b823c6d9": {
+      "id": "source-a9fb0472b823c6d9",
+      "url": "https://www.dat.com/blog/the-missing-link-in-freight-pricing-introducing-shipper-spot-rates-in-dat-iq",
+      "quote": "This data-driven approach to freight quotes improves win rates while protecting margins. Brokers can enter sales conversations with confidence, knowing their pricing reflects actual market conditions rather than assumptions.",
+      "statement": "This data-driven approach to freight quotes improves win rates while protecting margins. Brokers can enter sales conversations with confidence, knowing their pricing reflects actual market conditions rather than assumptions.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 4689,
+        "end": 4913
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "A data-driven approach to freight quotes improves win rates and protects margins by reflecting actual market conditions.",
+        "condition": "The data-driven approach must be used for freight quotes.",
+        "reason": "The quote states that a data-driven approach to freight quotes improves win rates while protecting margins, and that pricing reflects actual market conditions. The statement mirrors this claim exactly.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-22T06:31:03.551901+00:00",
+      "retrieved_at": "2026-12-22T06:31:03.551929+00:00"
     }
   },
   "cycles": [
@@ -3280,6 +3435,335 @@
           "evidence_id": "e3"
         }
       ]
+    },
+    {
+      "id": "operating-2026-12-22T06:27:18.794575+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.logisticsplus.com/about-us/company-profile/terms-conditions/terms-conditions-for-co-brokerage-services/",
+      "failure": "User-Agent':'V4 public source verification'}),timeout=25) as res:\n         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 187, in urlopen\n    return opener.open(url, data, timeout)\n           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 493, in open\n    response = meth(req, response)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 602, in http_response\n    response = self.parent.error(\n        'http', request, response, code, msg, hdrs)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 531, in error\n    return self._call_chain(*args)\n           ~~~~~~~~~~~~~~~~^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 464, in _call_chain\n    result = func(*args)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 611, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n",
+      "research_question": "Under this co-brokerage agreement, who pays the delivering carrier when the upstream broker does not collect payment on time?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-22T06:28:17.347865+00:00",
+      "accepted": [
+        "source-e79fc1f380c86f82",
+        "source-2a5396ac3371863f"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-e79fc1f380c86f82",
+        "source-2a5396ac3371863f"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.dat.com/blog/how-shippers-use-freight-insights-to-analyze-and-segment-carriers",
+      "research_question": "What factors besides price make a shipper choose a transport provider, and what operating requirements constrain the buyer decision?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-6998bd340110d6e7",
+        "source-51557f03b2c9e643",
+        "source-e17ec90b3e8409c2"
+      ],
+      "next_question": "What specific operational requirements or constraints on the buyer side influence the choice of transport provider besides the binding contract price?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-7a38e8209f8c949b",
+          "reason": "no money mechanism in quote or statement",
+          "quote": "When assessing the performance of incumbent carriers, shippers can use trusted data sources and freight intelligence to compare rates of carriers that service the lane with market rates. Cost performance can be contextualized by bringing carrier service levels and historical tender rejections into the analysis.",
+          "statement": "Shippers can contextualize cost performance by bringing carrier service levels and historical tender rejections into the analysis when assessing incumbent carriers."
+        }
+      ]
+    },
+    {
+      "id": "model-2026-12-22T06:29:51.197833+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://news.tianet.org/the-hidden-revenue-source-most-brokers-ignore/",
+      "research_question": "How does increasing the freight volume from existing paying shipper accounts change the broker revenue opportunity versus acquiring new customers?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-51557f03b2c9e643",
+        "source-6998bd340110d6e7",
+        "source-e17ec90b3e8409c2"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 1,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-2da8ad4f28b32f7a",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "If you answered \u201cno\u201d to any of these questions, improving account management will likely generate more revenue than adding new customers. Why Existing Customers Are Low-Hanging Fruit The advantages of focusing on current customers versus prospects are significant: Established relationships matter.",
+          "statement": "Improving account management with existing customers will likely generate more revenue than adding new customers if the broker does not know the customer\u2019s total freight spend.",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": false,
+            "relevant": true,
+            "dimension": null,
+            "implication": null,
+            "condition": null,
+            "reason": "The quote states that improving account management will likely generate more revenue than adding new customers if the answer to certain unstated questions is 'no'. The statement introduces a specific condition ('if the broker does not know the customer\u2019s total freight spend') which is not present in the quote.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ]
+    },
+    {
+      "id": "model-2026-12-22T06:31:03.551901+00:00",
+      "accepted": [
+        "source-4030acf8225b0686",
+        "source-d0c5c8695d0d818a",
+        "source-a9fb0472b823c6d9"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-4030acf8225b0686",
+        "source-d0c5c8695d0d818a",
+        "source-a9fb0472b823c6d9"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.dat.com/blog/the-missing-link-in-freight-pricing-introducing-shipper-spot-rates-in-dat-iq",
+      "research_question": "How does changing carrier capacity and spot rate volatility affect a freight broker ability to quote competitively and preserve margin?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-6998bd340110d6e7",
+        "source-51557f03b2c9e643",
+        "source-e17ec90b3e8409c2"
+      ],
+      "next_question": "What specific data inputs drive the data-driven approach to freight quotes, and how do changes in carrier capacity or spot rate volatility affect the resulting margin protection?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "operating-2026-12-22T06:31:59.861004+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.score.org/oh/greater-cincinnati-and-dayton/articles/pricing-your-service-score-701/",
+      "failure": "User-Agent':'V4 public source verification'}),timeout=25) as res:\n         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 187, in urlopen\n    return opener.open(url, data, timeout)\n           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 493, in open\n    response = meth(req, response)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 602, in http_response\n    response = self.parent.error(\n        'http', request, response, code, msg, hdrs)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 531, in error\n    return self._call_chain(*args)\n           ~~~~~~~~~~~~~~~~^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 464, in _call_chain\n    result = func(*args)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 611, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n",
+      "research_question": "How do subcontractor labor costs and overhead affect the required customer price and break-even point for an independent service business?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "operating-2026-12-22T06:32:00.106452+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://search.ftc.gov/business-guidance/blog/2023/05/franchise-fundamentals-researching-franchise-opportunities",
+      "failure": "^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 187, in urlopen\n    return opener.open(url, data, timeout)\n           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 487, in open\n    response = self._open(req, data)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 504, in _open\n    result = self._call_chain(self.handle_open, protocol, protocol +\n                              '_open', req)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 464, in _call_chain\n    result = func(*args)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 1369, in https_open\n    return self.do_open(http.client.HTTPSConnection, req,\n           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                        context=self._context)\n                        ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 1324, in do_open\n    raise URLError(err)\nurllib.error.URLError: <urlopen error [Errno -2] Name or service not known>\n",
+      "research_question": "How do flat-fee and sale-price-based broker compensation differ in incentives for the intermediary and customer?",
+      "research_mode": "operating",
+      "prior_context_ids": []
     }
-  ]
+  ],
+  "commercial_model_maps": {
+    "freight_brokerage": {
+      "facets": {
+        "brokerage_spread": {
+          "claim_ids": [
+            "source-51557f03b2c9e643",
+            "source-6998bd340110d6e7"
+          ],
+          "sources": [
+            "https://gosonar.com/freight-market-blog/how-do-freight-brokers-get-paid"
+          ],
+          "questions": [
+            "How does an independent freight brokerage earn gross margin from the difference between what a shipper pays and what a carrier charges?"
+          ]
+        },
+        "cash_timing": {
+          "claim_ids": [
+            "source-e17ec90b3e8409c2",
+            "source-60289e42ff9dfca4",
+            "source-24874b59a110e4a1"
+          ],
+          "sources": [
+            "https://truckstop.com/blog/freight-broker-outlook-1h26/"
+          ],
+          "questions": [
+            "How does paying carriers before collecting shipper invoices create a working capital constraint for freight brokers, and what collection intervals does the survey report?"
+          ]
+        },
+        "market_demand": {
+          "claim_ids": [
+            "source-e79fc1f380c86f82",
+            "source-2a5396ac3371863f"
+          ],
+          "sources": [
+            "https://www.dat.com/blog/how-shippers-use-freight-insights-to-analyze-and-segment-carriers"
+          ],
+          "questions": [
+            "What factors besides price make a shipper choose a transport provider, and what operating requirements constrain the buyer decision?"
+          ]
+        },
+        "fulfillment_capacity": {
+          "claim_ids": [
+            "source-4030acf8225b0686",
+            "source-d0c5c8695d0d818a",
+            "source-a9fb0472b823c6d9"
+          ],
+          "sources": [
+            "https://www.dat.com/blog/the-missing-link-in-freight-pricing-introducing-shipper-spot-rates-in-dat-iq"
+          ],
+          "questions": [
+            "How does changing carrier capacity and spot rate volatility affect a freight broker ability to quote competitively and preserve margin?"
+          ]
+        }
+      },
+      "evidence_ids": [
+        "source-51557f03b2c9e643",
+        "source-6998bd340110d6e7",
+        "source-e17ec90b3e8409c2",
+        "source-60289e42ff9dfca4",
+        "source-24874b59a110e4a1",
+        "source-e79fc1f380c86f82",
+        "source-2a5396ac3371863f",
+        "source-4030acf8225b0686",
+        "source-d0c5c8695d0d818a",
+        "source-a9fb0472b823c6d9"
+      ],
+      "missing_facets": [
+        "acquisition",
+        "risk_and_obligations"
+      ],
+      "numeric_inputs_verified": false,
+      "status": "RESEARCH_INCOMPLETE",
+      "publisher_count": 3,
+      "unresolved_questions": [
+        "Under this co-brokerage agreement, who pays the delivering carrier when the upstream broker does not collect payment on time?",
+        "When do freight brokers incur or invoice accessorial charges beyond the linehaul rate, and what conditions trigger those charges?",
+        "How does increasing the freight volume from existing paying shipper accounts change the broker revenue opportunity versus acquiring new customers?"
+      ]
+    },
+    "independent_service_delivery": {
+      "facets": {
+        "cash_timing": {
+          "claim_ids": [
+            "source-3338bbe3b9d31387"
+          ],
+          "sources": [
+            "https://help.getjobber.com/en/articles/progress-invoicing/"
+          ],
+          "questions": [
+            "How do milestone payment schedules affect when an independent service operator can collect customer cash?"
+          ]
+        },
+        "fulfillment_capacity": {
+          "claim_ids": [
+            "source-747a80a2193d7dc5",
+            "source-5d57743c4f9c87e9"
+          ],
+          "sources": [
+            "https://extension.psu.edu/are-you-pricing-your-custom-services-correctly"
+          ],
+          "questions": [
+            "How do service operating expenses and fixed ownership costs change the price required to cover fulfillment costs?"
+          ]
+        }
+      },
+      "evidence_ids": [
+        "source-3338bbe3b9d31387",
+        "source-747a80a2193d7dc5",
+        "source-5d57743c4f9c87e9"
+      ],
+      "missing_facets": [
+        "acquisition",
+        "market_demand",
+        "risk_and_obligations",
+        "service_unit_economics"
+      ],
+      "numeric_inputs_verified": false,
+      "status": "RESEARCH_INCOMPLETE",
+      "publisher_count": 2,
+      "unresolved_questions": [
+        "Which direct labor, materials and overhead costs must an independent service operator cover to earn a profit on a job?",
+        "How do subcontractor labor costs and overhead affect the required customer price and break-even point for an independent service business?"
+      ]
+    },
+    "general_business_economics": {
+      "facets": {
+        "acquisition": {
+          "claim_ids": [
+            "source-646c48f8e73138fd"
+          ],
+          "sources": [
+            "https://mailchimp.com/resources/basic-ecommerce-metrics/"
+          ],
+          "questions": [
+            "How do total marketing and sales costs relative to actual acquired customers determine whether acquisition spending is sustainable?"
+          ]
+        }
+      },
+      "evidence_ids": [
+        "source-646c48f8e73138fd"
+      ],
+      "missing_facets": [],
+      "numeric_inputs_verified": false,
+      "status": "GENERAL_REFERENCE_ONLY",
+      "publisher_count": 1,
+      "unresolved_questions": []
+    },
+    "franchise_brokerage": {
+      "facets": {},
+      "evidence_ids": [],
+      "missing_facets": [
+        "acquisition",
+        "brokerage_spread",
+        "cash_timing",
+        "market_demand",
+        "risk_and_obligations"
+      ],
+      "numeric_inputs_verified": false,
+      "status": "RESEARCH_INCOMPLETE",
+      "publisher_count": 0,
+      "unresolved_questions": [
+        "How do flat-fee and sale-price-based broker compensation differ in incentives for the intermediary and customer?"
+      ]
+    }
+  }
 }
