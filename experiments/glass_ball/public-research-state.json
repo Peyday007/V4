@@ -898,6 +898,104 @@
       "numeric_input_ready": false,
       "cycle": "model-2026-12-22T04:33:23.560626+00:00",
       "retrieved_at": "2026-12-22T04:33:23.560657+00:00"
+    },
+    "source-d3aee475fc7e2b52": {
+      "id": "source-d3aee475fc7e2b52",
+      "url": "https://www.pirateship.com/usps/priority-mail-cubic",
+      "quote": "Round up fractional results to the next tier (so for example, a package that is 0.24 cubic feet will be in the 0.3 tier). Note that Priority Mail Cubic packages cannot be larger than 0.5, half of a cubic foot, but larger packages can be sent with weight-based Priority Mail.",
+      "statement": "Round up fractional results to the next tier (so for example, a package that is 0.24 cubic feet will be in the 0.3 tier). Note that Priority Mail Cubic packages cannot be larger than 0.5, half of a cubic foot, but larger packages can be sent with weight-based Priority Mail.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 3942,
+        "end": 4216
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "distribution_intermediation",
+        "implication": "The pricing tier for Priority Mail Cubic packages is determined by rounding up fractional cubic feet to the next tier, with a maximum size limit of 0.5 cubic feet for Cubic packages, while larger packages can use weight-based Priority Mail.",
+        "condition": "Package must be eligible for Priority Mail Cubic or weight-based Priority Mail.",
+        "reason": "The statement is an exact quote from the source.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "distribution_intermediation",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-22T04:58:56.088958+00:00",
+      "retrieved_at": "2026-12-22T04:58:56.088983+00:00"
+    },
+    "source-5807758f8d258e69": {
+      "id": "source-5807758f8d258e69",
+      "url": "https://help.getjobber.com/en/topics/work/",
+      "quote": "so you can keep accu\u2026 9 min read Payment schedules and progress invoicing Payment schedules break a job into multiple progress invoices, from a simple deposit to a schedule of payments tied to project milestones, s\u2026 11 min read Set invoice payment terms Payment terms",
+      "statement": "so you can keep accu\u2026 9 min read Payment schedules and progress invoicing Payment schedules break a job into multiple progress invoices, from a simple deposit to a schedule of payments tied to project milestones, s\u2026 11 min read Set invoice payment terms Payment terms",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 9106,
+        "end": 9373
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "distribution_intermediation",
+        "implication": "Payment schedules allow for multiple progress invoices, from a simple deposit to a schedule of payments tied to project milestones, which affects how money is collected.",
+        "condition": "The relationship applies when setting invoice payment terms and using payment schedules for a job.",
+        "reason": "The statement is an exact repetition of the quote, which describes how payment schedules break a job into multiple progress invoices tied to project milestones and how payment terms can be set. This relates to how money is collected.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "distribution_intermediation",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-22T05:01:42.169674+00:00",
+      "retrieved_at": "2026-12-22T05:01:42.169702+00:00"
+    },
+    "source-ec7eea7816091d8b": {
+      "id": "source-ec7eea7816091d8b",
+      "url": "https://help.getjobber.com/en/topics/work/",
+      "quote": "payments tied to project milestones, s\u2026 11 min read Set invoice payment terms Payment terms determine when an invoice is due.",
+      "statement": "payments tied to project milestones, s\u2026 11 min read Set invoice payment terms Payment terms determine when an invoice is due.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 9282,
+        "end": 9407
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "Payment terms determine when an invoice is due, affecting the timing of cash flow realization for the seller.",
+        "condition": "The relationship applies to invoice payment terms set for payments tied to project milestones.",
+        "reason": "The quote mentions 'payments tied to project milestones' and 'Set invoice payment terms Payment terms determine when an invoice is due.' The statement is an exact repetition of the quote, covering the same actor (implied parties involved in invoicing/payments), action (setting/determining payment terms), and scope (invoice payment terms).",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "repeat_evidence",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "novelty_basis": "overlap_not_proven_distinct",
+      "repeats_money_knowledge_id": "source-5807758f8d258e69",
+      "cycle": "model-2026-12-22T05:01:42.169674+00:00",
+      "retrieved_at": "2026-12-22T05:01:42.169702+00:00"
     }
   },
   "cycles": [
@@ -1977,6 +2075,245 @@
         "specific_overlap": 2,
         "method": "source-linked public discovery"
       }
+    },
+    {
+      "id": "model-2026-12-22T04:58:56.088958+00:00",
+      "accepted": [
+        "source-d3aee475fc7e2b52"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-d3aee475fc7e2b52"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.pirateship.com/usps/priority-mail-cubic",
+      "research_question": "When can a merchant price postage using package dimensions instead of weight, and what package limits apply?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-1acba329a5ab72d7",
+        "source-c4d2b5ac72e3c3d1",
+        "source-eef46623acb74a71"
+      ],
+      "next_question": "How does a broker collect distribution fees?",
+      "next_question_origin": "dimension_fallback",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-d7ac84e4636dece9",
+          "reason": "outside money intelligence: referral, lead, or metadata",
+          "quote": "With Pirate Ship you can access even deeper discounts than Commercial Pricing for Priority Mail Cubic with no minimum volume requirements. The pricing for Priority Mail Cubic is based on the outer dimensions of your package, rather than the weight.",
+          "statement": "Pricing for Priority Mail Cubic is based on the outer dimensions of your package, rather than the weight."
+        },
+        {
+          "id": "source-59cdcbca98265bc5",
+          "reason": "outside money intelligence: referral, lead, or metadata",
+          "quote": "There are 5 different tiers of pricing that your package could be in depending upon its size, and any box that's under half of a cubic foot in volume can qualify, as long as none of the dimensions go over the 22\" maximum.",
+          "statement": "Any box that's under half of a cubic foot in volume can qualify for Cubic pricing, as long as none of the dimensions go over the 22\" maximum."
+        }
+      ]
+    },
+    {
+      "id": "model-2026-12-22T05:00:07.868072+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.usps.com/ship/priority-mail.htm",
+      "research_question": "What packaging condition determines whether a shipper can pay the Priority Mail Flat Rate price?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-d3aee475fc7e2b52",
+        "source-1acba329a5ab72d7",
+        "source-c4d2b5ac72e3c3d1"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 1,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-fb34f83b5a12891e",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "(Businesses can also request return labels for their customers.) View Price Files Calculate a Price See Insurance & Extra Services Weight, Size, & Shape Requirements Use USPS Priority Mail Flat Rate packaging and pay one price: Pay the same price for mailpieces weighing up to 70 lbs going anywhere in the U.S.",
+          "statement": "(Businesses can also request return labels for their customers.) View Price Files Calculate a Price See Insurance & Extra Services Weight, Size, & Shape Requirements Use USPS Priority Mail Flat Rate packaging and pay one price: Pay the same",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": false,
+            "relevant": true,
+            "dimension": "pricing_margin",
+            "implication": "The flat rate price applies to mailpieces weighing up to 70 lbs going anywhere in the U.S. when using USPS Priority Mail Flat Rate packaging.",
+            "condition": "The quote does not specify a packaging condition that *determines* eligibility; it only states the requirement is using USPS Priority Mail Flat Rate packaging.",
+            "reason": "The statement is a concatenation of several distinct pieces of information from the quote. The first part, \"(Businesses can also request return labels for their customers.)\", is a separate feature mentioned in the quote but is not related to the pricing condition. The second part, \"Use USPS Priority Mail Flat Rate packaging and pay one price: Pay the same price for mailpieces weighing up to 70 lbs going anywhere in the U.S.\", describes the pricing structure, but it does not specify a *packaging condition* that *determines* eligibility for the flat rate price; it states the condition *is* using USPS Priority Mail Flat Rate packaging.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ]
+    },
+    {
+      "id": "model-2026-12-22T05:01:42.169674+00:00",
+      "accepted": [
+        "source-5807758f8d258e69",
+        "source-ec7eea7816091d8b"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-5807758f8d258e69"
+      ],
+      "repeat_evidence_ids": [
+        "source-ec7eea7816091d8b"
+      ],
+      "source_url": "https://help.getjobber.com/en/topics/work/",
+      "research_question": "What transferable commercial relationships explain how buyers, sellers, or independent operators earn, price, collect, transfer, or retain money?",
+      "research_mode": "explore",
+      "discovery_question": "What conditions or limits change this commercial relationship: Payment schedules and progress invoicing 11 min read Updated December 2, 2026 Overview Payment schedules break a job into multiple progress invoices, from a simple deposit to a schedule of payments tied to project milestones, so you get paid incrementally as work is completed?",
+      "prior_context_ids": [
+        "source-3338bbe3b9d31387",
+        "source-26e6746bf04371cc",
+        "source-0e455961f4a002fc"
+      ],
+      "next_question": "What are the specific terms or milestones that trigger the progress invoices in a payment schedule?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-d04f7b612eec1167",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "in pas\u2026 6 min read Invoice basics Invoices are how you request payment for the work you've completed, with the products and services you provided, the total amount due, payme\u2026 32 min read Invoices list page and key metrics The invoices list shows all of",
+          "statement": "in pas\u2026 6 min read Invoice basics Invoices are how you request payment for the work you've completed, with the products and services you provided, the total amount due, payme\u2026 32 min read Invoices list page and key metrics The invoices list",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": false,
+            "relevant": false,
+            "dimension": "unclassified",
+            "implication": "N/A",
+            "condition": "N/A",
+            "reason": "The statement is an exact repetition of the quote, which describes what invoices are (a request for payment for work/services and the total amount due) but does not quantify any specific monetary relationship, cost, or earning mechanism.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://help.getjobber.com/en/articles/progress-invoicing/",
+        "selected_url": "https://help.getjobber.com/en/topics/work/",
+        "anchor": "Invoices, Payments, and Deposits",
+        "eligible_link_count": 50,
+        "question_overlap": 4,
+        "specific_overlap": 3,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-22T05:03:17.027309+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://help.getjobber.com/en/articles/set-invoice-payment-terms/",
+      "research_question": "What are the specific terms or milestones that trigger the progress invoices in a payment schedule?",
+      "research_mode": "deepen",
+      "discovery_question": "What are the specific terms or milestones that trigger the progress invoices in a payment schedule?",
+      "prior_context_ids": [
+        "source-5807758f8d258e69",
+        "source-3338bbe3b9d31387",
+        "source-37fc50185646a517"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 1,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "reason": "unknown or duplicate evidence reference",
+          "evidence_id": "source-5807758f8d258e69"
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://help.getjobber.com/en/topics/work/",
+        "selected_url": "https://help.getjobber.com/en/articles/set-invoice-payment-terms/",
+        "anchor": "Set invoice payment terms",
+        "eligible_link_count": 37,
+        "question_overlap": 3,
+        "specific_overlap": 2,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-22T05:03:18.058661+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://support.google.com/google-ads/topic/15847196?hl=en&amp;ref_topic=10287124,3181080,3126923,",
+      "research_question": "What transferable commercial relationships explain how buyers, sellers, or independent operators earn, price, collect, transfer, or retain money?",
+      "research_mode": "explore",
+      "discovery_question": "What conditions or limits change this commercial relationship: But as the gap in ad rank between two advertisers\u2019 ads grows, the higher-ranking ad will be more likely to win but also may pay a higher cost-per-click for the benefit of the increased certainty of winning. This same pricing dynamic applies for each ad position down the search results page?",
+      "prior_context_ids": [],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "returned_claims": 0,
+          "outcome": "no_eligible_passages"
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://support.google.com/google-ads/answer/6297?hl=en",
+        "selected_url": "https://support.google.com/google-ads/topic/15847196?hl=en&amp;ref_topic=10287124,3181080,3126923,",
+        "anchor": "AI Max for Search campaigns",
+        "eligible_link_count": 9,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "operating-2026-12-22T05:03:18.383811+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://raw.githubusercontent.com/github/docs/292ac84fc82ac869687fbfd2be5f193c25a7d3b4/content/apps/github-marketplace/selling-your-app-on-github-marketplace/pricing-plans-for-github-marketplace-apps.md",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 606, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 605, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 352, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n",
+      "research_question": "What conditions or limits change this commercial relationship: * Flat rate pricing plans charge a set fee on a monthly and yearly basis. * Per-unit pricing plans charge a set fee on either a monthly or yearly basis for each user in an organization?",
+      "research_mode": "operating",
+      "prior_context_ids": []
     }
   ]
 }
