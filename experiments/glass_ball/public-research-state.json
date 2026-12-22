@@ -771,6 +771,38 @@
       "numeric_input_ready": false,
       "cycle": "model-2026-12-22T02:44:59.243384+00:00",
       "retrieved_at": "2026-12-22T02:44:59.243413+00:00"
+    },
+    "source-3338bbe3b9d31387": {
+      "id": "source-3338bbe3b9d31387",
+      "url": "https://help.getjobber.com/en/articles/progress-invoicing/",
+      "quote": "Payment schedules and progress invoicing 11 min read Updated December 2, 2026 Overview Payment schedules break a job into multiple progress invoices, from a simple deposit to a schedule of payments tied to project milestones, so you get paid incrementally as work is completed.",
+      "statement": "Payment schedules and progress invoicing 11 min read Updated December 2, 2026 Overview Payment schedules break a job into multiple progress invoices, from a simple deposit to a schedule of payments tied to project milestones, so you get paid incrementally as work is completed.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 0,
+        "end": 277
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "cash_conversion",
+        "implication": "Payment is received incrementally as work is completed according to project milestones.",
+        "condition": "Payment schedules are tied to project milestones.",
+        "reason": "The statement is an exact repetition of the quote, describing how payment schedules break a job into multiple progress invoices tied to project milestones, allowing incremental payment as work is completed. This directly addresses how payment timing is structured.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "cash_conversion",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-22T04:12:30.052241+00:00",
+      "retrieved_at": "2026-12-22T04:12:30.052272+00:00"
     }
   },
   "cycles": [
@@ -1611,6 +1643,64 @@
         "specific_overlap": 1,
         "method": "publisher documentation index discovery"
       }
+    },
+    {
+      "id": "model-2026-12-22T04:12:30.052241+00:00",
+      "accepted": [
+        "source-3338bbe3b9d31387"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-3338bbe3b9d31387"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://help.getjobber.com/en/articles/progress-invoicing/",
+      "research_question": "How do milestone payment schedules affect when an independent service operator can collect customer cash?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-37fc50185646a517",
+        "source-9b263e02f46ae6a3",
+        "source-5fd4f64dbceb84fe"
+      ],
+      "next_question": "What are the specific terms or conditions under which milestone payments are triggered?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 1,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "model-2026-12-22T04:12:52.833182+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.ups.com/us/en/supplychain/freight/chargeable-and-volumetric-weight-calculator",
+      "research_question": "What shipment characteristics determine the actual chargeable freight weight and transport cost?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-930577376f26370c",
+        "source-76a4320ae0beff58",
+        "source-26e6746bf04371cc"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 1,
+          "returned_claims": 0,
+          "outcome": "empty_response"
+        }
+      ],
+      "verification_rejections": []
     }
   ]
 }
