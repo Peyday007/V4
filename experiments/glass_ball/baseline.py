@@ -352,7 +352,18 @@ def run(state, cycle):
                             continue
                         earlier=norm(v['quote']).split()
                         shared=SequenceMatcher(None,words,earlier,autojunk=False).find_longest_match().size
-                        if (same_document and shared>=12 and shared>=.7*min(len(words),len(earlier))) or (shared>=20 and shared>=.45*min(len(words),len(earlier))):
+                        shared_assertion = False
+                        if same_document and shared >= 12:
+                            sentences = re.split(r'(?<=[.!?]) +', norm(record['quote']))
+                            earlier_sentences = set(re.split(r'(?<=[.!?]) +', norm(v['quote'])))
+                            commercial_sentences = [
+                                sentence for sentence in sentences
+                                if money_dimensions(sentence) and _RELATION.search(sentence)
+                            ]
+                            shared_assertion = bool(commercial_sentences) and all(
+                                sentence in earlier_sentences for sentence in commercial_sentences
+                            )
+                        if shared_assertion or (same_document and shared>=12 and shared>=.7*min(len(words),len(earlier))) or (shared>=20 and shared>=.45*min(len(words),len(earlier))):
                             original=i
                             record['novelty_basis']='overlap_not_proven_distinct'
                             break
