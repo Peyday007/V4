@@ -2258,6 +2258,70 @@
       "repeats_money_knowledge_id": "source-93f0cd006013363d",
       "cycle": "model-2026-12-22T09:05:22.634010+00:00",
       "retrieved_at": "2026-12-22T09:05:22.634029+00:00"
+    },
+    "source-a291f4fb1abe26d2": {
+      "id": "source-a291f4fb1abe26d2",
+      "url": "https://gosonar.com/freight-market-blog/why-so-many-freight-brokers-are-struggling-to-stay-afloat",
+      "quote": "The Scenario Most Brokers Are Living In: Consider a representative mid-market, non-asset brokerage operating in today\u2019s loose freight environment: Average revenue per load: $1,912 Gross margin: 9.91% Gross margin per load: ~$189 Annual revenue: $30 million Annual load volume: ~15,700 loads Shippers pay in 40",
+      "statement": "The Scenario Most Brokers Are Living In: Consider a representative mid-market, non-asset brokerage operating in today\u2019s loose freight environment: Average revenue per load: $1,912 Gross margin: 9.91% Gross margin per load: ~$189 Annual revenue: $30 million Annual load volume: ~15,700 loads Shippers pay in 40",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 841,
+        "end": 1150
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "The brokerage earns a gross margin of 9.91% per load, equating to approximately $189 per load.",
+        "condition": "Representative mid-market, non-asset brokerage operating in today\u2019s loose freight environment.",
+        "reason": "The statement is an exact repetition of the quote. The quote provides the gross margin percentage (9.91%) and the gross margin per load (~$189) for a representative mid-market, non-asset brokerage, which directly addresses how they earn margin from the difference between what they charge and what they pay (implied by the gross margin calculation).",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-22T10:03:55.710140+00:00",
+      "retrieved_at": "2026-12-22T10:03:55.710159+00:00"
+    },
+    "source-5b9b88b85bf51658": {
+      "id": "source-5b9b88b85bf51658",
+      "url": "https://gosonar.com/freight-market-blog/why-so-many-freight-brokers-are-struggling-to-stay-afloat",
+      "quote": "The Real Break-Even Threshold: In this scenario, the math is unforgiving. To cover: ~$150 per load in payroll ~$55 per load in tech and overhead ~$4 per load in financing costs A brokerage needs roughly $210\u2013215 in gross margin per load just to break even.",
+      "statement": "The Real Break-Even Threshold: In this scenario, the math is unforgiving. To cover: ~$150 per load in payroll ~$55 per load in tech and overhead ~$4 per load in financing costs A brokerage needs roughly $210\u2013215 in gross margin per load just to break even.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 3287,
+        "end": 3543
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "A brokerage needs approximately $210\u2013$215 in gross margin per load to cover payroll (~$150), tech/overhead (~$55), and financing costs (~$4).",
+        "condition": "The calculation is based on the specified costs: ~$150 per load in payroll, ~$55 per load in tech and overhead, and ~$4 per load in financing costs.",
+        "reason": "The statement is an exact quote from the source. It describes the gross margin needed to break even for a brokerage, which relates to pricing margin.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-22T10:03:55.710140+00:00",
+      "retrieved_at": "2026-12-22T10:03:55.710159+00:00"
     }
   },
   "cycles": [
@@ -4819,6 +4883,265 @@
         }
       ],
       "verification_rejections": []
+    },
+    {
+      "id": "model-2026-12-22T09:59:45.095348+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.irs.gov/forms-pubs/about-form-ss-8",
+      "research_question": "How does the right to control work affect employment tax obligations for a service operator engaging workers?",
+      "research_mode": "deepen",
+      "discovery_question": "How does the right to control work affect employment tax obligations for a service operator engaging workers?",
+      "prior_context_ids": [],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "returned_claims": 0,
+          "outcome": "no_eligible_passages"
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://www.irs.gov/businesses/small-businesses-self-employed/independent-contractor-self-employed-or-employee",
+        "selected_url": "https://www.irs.gov/forms-pubs/about-form-ss-8",
+        "anchor": "Form SS-8, Determination of Worker Status for Purposes of Federal Employment Taxes and Income Tax Withholding",
+        "eligible_link_count": 10,
+        "question_overlap": 2,
+        "specific_overlap": 2,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-22T10:01:05.174692+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://extension.psu.edu/trees-lawns-and-landscaping/trees-and-shrubs/production",
+      "research_question": "How do changes in input costs and production volume change the break-even price of a service or product?",
+      "research_mode": "deepen",
+      "discovery_question": "How do changes in input costs and production volume change the break-even price of a service or product?",
+      "prior_context_ids": [
+        "source-25f7eef5d2b5776c",
+        "source-73e6257852a8e31c",
+        "source-4b6f15d572698a62"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 7,
+          "returned_claims": 7,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-239f0e7397818b05",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "- 25 of 29 View 10 25 50 100 Sort by: Date Posted Position Product Name SKU Price Date Posted Start Date Set Ascending Direction Workshops $75.00 Pruning for Professionals When 04/01/2027 Length 6 hours Learn pruning theory and techniques for shrubs and small trees through a morning classroom session and an afternoon hands-on field experience.",
+          "statement": "- 25 of 29 View 10 25 50 100 Sort by: Date Posted Position Product Name SKU Price Date Posted Start Date Set Ascending Direction Workshops $75.00 Pruning for Professionals When 04/01/2027 Length 6 hours Learn pruning theory and techniques f",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": true,
+            "relevant": false,
+            "dimension": null,
+            "implication": null,
+            "condition": null,
+            "reason": "The statement is an exact quote from the source. It shows a fixed price of $75.00 for a specific workshop, but it does not provide any information on input costs or production volume, so the relationship to the research question cannot be established.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        },
+        {
+          "id": "source-98ee401865a0a208",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "Workshops $275.00 Arborist Short Course When 02/18/2027 Length 7-8 hours for 4 days The Arborist Short Course is a four-day workshop designed to increase working tree knowledge and prepare participants for the ISA Certified Arborist exam.",
+          "statement": "Workshops $275.00 Arborist Short Course When 02/18/2027 Length 7-8 hours for 4 days The Arborist Short Course is a four-day workshop designed to increase working tree knowledge and prepare participants for the ISA Certified Arborist exam.",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": false,
+            "relevant": false,
+            "dimension": "unclassified",
+            "implication": "N/A",
+            "condition": "N/A",
+            "reason": "The statement is an exact repetition of the quote. The quote provides a fixed price for a specific workshop, but it does not describe how changes in input costs or production volume affect the break-even price.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        },
+        {
+          "id": "source-149a3577a0dd7e9e",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "This article addresses the disinfection of equipment. Webinars $40.00 Tree Tenders Training When 01/06/2027 Length 1 hour per week for 7 weeks Become a Tree Tender and help increase the tree canopy in your community!",
+          "statement": "This article addresses the disinfection of equipment. Webinars $40.00 Tree Tenders Training When 01/06/2027 Length 1 hour per week for 7 weeks Become a Tree Tender and help increase the tree canopy in your community!",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": true,
+            "relevant": false,
+            "dimension": "unclassified",
+            "implication": "N/A",
+            "condition": "N/A",
+            "reason": "The statement is an exact repetition of the quote. The quote mentions a webinar price of $40.00, but this is a fixed price for a training, not a break-even price related to input costs or production volume.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://extension.psu.edu/product-pricing-what-do-i-charge",
+        "selected_url": "https://extension.psu.edu/trees-lawns-and-landscaping/trees-and-shrubs/production",
+        "anchor": "Production",
+        "eligible_link_count": 43,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-22T10:02:12.536990+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://mailchimp.com/resources/retail-marketing/",
+      "research_question": "How do total marketing and sales costs relative to actual acquired customers determine whether acquisition spending is sustainable?",
+      "research_mode": "deepen",
+      "discovery_question": "How do total marketing and sales costs relative to actual acquired customers determine whether acquisition spending is sustainable?",
+      "prior_context_ids": [],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "returned_claims": 0,
+          "outcome": "no_eligible_passages"
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://mailchimp.com/resources/basic-ecommerce-metrics/",
+        "selected_url": "https://mailchimp.com/resources/retail-marketing/",
+        "anchor": "Retail Marketing",
+        "eligible_link_count": 19,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "operating-2026-12-22T10:02:13.039673+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://www.dat.com/blog/how-shippers-use-freight-insights-to-analyze-and-segment-carriers",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 753, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 752, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 373, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n",
+      "research_question": "What factors besides price make a shipper choose a transport provider, and what operating requirements constrain the buyer decision?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-22T10:02:55.333661+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.eventbrite.com/organizer/features/sell-tickets/",
+      "research_question": "What per-ticket and per-order charges reduce net receipts when an organizer absorbs paid ticket fees?",
+      "research_mode": "deepen",
+      "discovery_question": "What per-ticket and per-order charges reduce net receipts when an organizer absorbs paid ticket fees?",
+      "prior_context_ids": [
+        "source-31ad52812b35de8f",
+        "source-fa140009e5749144",
+        "source-646c48f8e73138fd"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 2,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "reason": "unknown or duplicate evidence reference",
+          "evidence_id": "source-31ad52812b35de8f"
+        },
+        {
+          "reason": "unknown or duplicate evidence reference",
+          "evidence_id": "source-fa140009e5749144"
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://www.eventbrite.com/organizer/pricing/",
+        "selected_url": "https://www.eventbrite.com/organizer/features/sell-tickets/",
+        "anchor": "Sell Tickets Online",
+        "eligible_link_count": 38,
+        "question_overlap": 2,
+        "specific_overlap": 2,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-22T10:03:55.710140+00:00",
+      "accepted": [
+        "source-a291f4fb1abe26d2",
+        "source-5b9b88b85bf51658"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-a291f4fb1abe26d2",
+        "source-5b9b88b85bf51658"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://gosonar.com/freight-market-blog/why-so-many-freight-brokers-are-struggling-to-stay-afloat",
+      "research_question": "How does an independent freight brokerage earn gross margin from the difference between what a shipper pays and what a carrier charges?",
+      "research_mode": "deepen",
+      "discovery_question": "How does an independent freight brokerage earn gross margin from the difference between what a shipper pays and what a carrier charges?",
+      "prior_context_ids": [
+        "source-6998bd340110d6e7",
+        "source-e4f8cef2c9365068",
+        "source-51557f03b2c9e643"
+      ],
+      "next_question": "What is the typical gross margin achieved by a brokerage above the break-even threshold?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-d92510935bac9c28",
+          "reason": "malformed source value (numeric scalar or source-supported percentage required): -16"
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://gosonar.com/freight-market-blog/how-do-freight-brokers-get-paid",
+        "selected_url": "https://gosonar.com/freight-market-blog/why-so-many-freight-brokers-are-struggling-to-stay-afloat",
+        "anchor": "Why so many freight brokers are struggling to stay afloat ",
+        "eligible_link_count": 24,
+        "question_overlap": 4,
+        "specific_overlap": 4,
+        "method": "publisher documentation index discovery"
+      }
     }
   ],
   "commercial_model_maps": {
@@ -4830,12 +5153,15 @@
             "source-6998bd340110d6e7",
             "source-e4f8cef2c9365068",
             "source-a21bb150a95a19fb",
-            "source-eb7919b5312a7255"
+            "source-eb7919b5312a7255",
+            "source-a291f4fb1abe26d2",
+            "source-5b9b88b85bf51658"
           ],
           "sources": [
             "https://gosonar.com/freight-market-blog/how-do-freight-brokers-get-paid",
             "https://www.atsinc.com/blog/how-freight-brokerages-make-money-explained",
-            "https://www.dat.com/blog/whats-underneath-your-freight-rate-data"
+            "https://www.dat.com/blog/whats-underneath-your-freight-rate-data",
+            "https://gosonar.com/freight-market-blog/why-so-many-freight-brokers-are-struggling-to-stay-afloat"
           ],
           "questions": [
             "How does an independent freight brokerage earn gross margin from the difference between what a shipper pays and what a carrier charges?",
@@ -4898,7 +5224,9 @@
         "source-e4f8cef2c9365068",
         "source-a21bb150a95a19fb",
         "source-eb7919b5312a7255",
-        "source-892914ad6886620b"
+        "source-892914ad6886620b",
+        "source-a291f4fb1abe26d2",
+        "source-5b9b88b85bf51658"
       ],
       "missing_facets": [
         "acquisition",
