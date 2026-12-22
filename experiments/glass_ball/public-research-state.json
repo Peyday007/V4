@@ -1059,6 +1059,102 @@
       "numeric_authority": "exact_source_quote_only",
       "cycle": "model-2026-12-22T05:08:44.502757+00:00",
       "retrieved_at": "2026-12-22T05:08:44.502782+00:00"
+    },
+    "source-1e27b81d02553802": {
+      "id": "source-1e27b81d02553802",
+      "url": "https://help.getjobber.com/en/articles/book-a-demo-promo-terms-conditions/",
+      "quote": "The Promotion is limited to the first 100 Eligible Participants who (i) book and attend a completed live demo with a Jobber Account Executive during the Promotion Period and (ii) meet the eligibility criteria below. Eligible Participants may receive one (1) digital gift card valued at $300 USD (or CAD equivalent for eligible Canadian participants).",
+      "statement": "The Promotion is limited to the first 100 Eligible Participants who (i) book and attend a completed live demo with a Jobber Account Executive during the Promotion Period and (ii) meet the eligibility criteria below. Eligible Participants may receive one (1) digital gift card valued at $300 USD (or CAD equivalent for eligible Canadian participants).",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 241,
+        "end": 591
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "customer_acquisition",
+        "implication": "Eligible Participants may receive a digital gift card valued at $300 USD (or CAD equivalent).",
+        "condition": "Limited to the first 100 Eligible Participants who book and attend a completed live demo with a Jobber Account Executive during the Promotion Period and meet the eligibility criteria below.",
+        "reason": "The statement is an exact quote from the source.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "customer_acquisition",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-22T05:41:04.514009+00:00",
+      "retrieved_at": "2026-12-22T05:41:04.514035+00:00"
+    },
+    "source-04e03be198e293c7": {
+      "id": "source-04e03be198e293c7",
+      "url": "https://support.google.com/google-ads/topic/12301558?hl=en&amp;ref_topic=10287125,3181080,3126923,",
+      "quote": "As a result, advertisers who improve their responsive search ads' Ad Strength (from \"Poor\" to \"Excellent\") can observe 12% more conversions on average (Source: Google Internal Data, 02/28/2023 to 03/01/2023). AI-powered Search ads helps you show the most relevant ad for every user search at the right price.",
+      "statement": "As a result, advertisers who improve their responsive search ads' Ad Strength (from \"Poor\" to \"Excellent\") can observe 12% more conversions on average (Source: Google Internal Data, 02/28/2023 to 03/01/2023). AI-powered Search ads helps you show the most relevant ad for every user search at the right price.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 371,
+        "end": 679
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "customer_acquisition",
+        "implication": "Improving Ad Strength from \"Poor\" to \"Excellent\" results in an average of 12% more conversions for advertisers.",
+        "condition": "Advertisers using responsive search ads, observed between 02/28/2023 and 03/01/2023.",
+        "reason": "The statement claims a 12% increase in conversions for advertisers improving Ad Strength, which is supported by the quote. The quote also mentions AI-powered Search ads showing ads at the right price, which relates to pricing, but the core measurable claim is the conversion increase. The dimension is best classified as customer_acquisition as conversions relate to acquiring customers.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "customer_acquisition",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-22T05:42:27.958938+00:00",
+      "retrieved_at": "2026-12-22T05:42:27.958967+00:00"
+    },
+    "source-29eb2a9cfa4714cf": {
+      "id": "source-29eb2a9cfa4714cf",
+      "url": "https://support.google.com/google-ads/topic/12301558?hl=en&amp;ref_topic=10287125,3181080,3126923,",
+      "quote": "By entering multiple headlines and descriptions in a responsive search ad, Google Ads can learn which combinations perform best across all of the traffic provided by broad match. Case study By embracing AI-powered Search ads, tails.com was able to increase signups with their generic campaigns by 182% and clicks by 258%.",
+      "statement": "By entering multiple headlines and descriptions in a responsive search ad, Google Ads can learn which combinations perform best across all of the traffic provided by broad match. Case study By embracing AI-powered Search ads, tails.com was able to increase signups with their generic campaigns by 182% and clicks by 258%.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 1927,
+        "end": 2248
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "customer_acquisition",
+        "implication": "Using AI-powered Search ads allowed tails.com to increase signups by 182% and clicks by 258% in their generic campaigns.",
+        "condition": "The relationship applies to tails.com's generic campaigns utilizing AI-powered Search ads.",
+        "reason": "The statement is a direct quote from the source. It describes an advertising performance improvement (increased signups and clicks) due to using AI-powered Search ads, which relates to customer acquisition, but it does not specify a transferable commercial relationship like pricing, cost, or revenue share.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "customer_acquisition",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-22T05:42:27.958938+00:00",
+      "retrieved_at": "2026-12-22T05:42:27.958967+00:00"
     }
   },
   "cycles": [
@@ -2516,6 +2612,227 @@
         "specific_overlap": 4,
         "method": "source-linked public discovery"
       }
+    },
+    {
+      "id": "model-2026-12-22T05:39:55.935877+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://help.getjobber.com/en/articles/schedule-overview-new-schedule/",
+      "research_question": "What transferable commercial relationships explain how buyers, sellers, or independent operators earn, price, collect, transfer, or retain money?",
+      "research_mode": "explore",
+      "discovery_question": "What conditions or limits change this commercial relationship: Payment schedules and progress invoicing 11 min read Updated December 2, 2026 Overview Payment schedules break a job into multiple progress invoices, from a simple deposit to a schedule of payments tied to project milestones, so you get paid incrementally as work is completed?",
+      "prior_context_ids": [
+        "source-3338bbe3b9d31387",
+        "source-5807758f8d258e69",
+        "source-26e6746bf04371cc"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 6,
+          "returned_claims": 1,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-b1386b550666c15e",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "\u201cFind a Time\u201d is available on the month, week, and day views of the schedule. Availability Plan availability: Grow and Plus View our current plans and pricing .",
+          "statement": "Availability Plan availability is offered on the Grow and Plus plans, with current pricing available for viewing.",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": false,
+            "relevant": true,
+            "dimension": "pricing_margin",
+            "implication": "N/A",
+            "condition": "Specific plan names (Grow and Plus) are not confirmed by the quote.",
+            "reason": "The quote states that 'Availability Plan availability' is available on the month, week, and day views of the schedule, and directs the user to 'View our current plans and pricing.' The statement claims that Availability Plan availability is offered on the Grow and Plus plans, with current pricing available for viewing. The quote does not explicitly state that the plans are 'Grow and Plus'.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://help.getjobber.com/en/articles/progress-invoicing/",
+        "selected_url": "https://help.getjobber.com/en/articles/schedule-overview-new-schedule/",
+        "anchor": "Schedule overview | New Schedule",
+        "eligible_link_count": 48,
+        "question_overlap": 2,
+        "specific_overlap": 2,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-22T05:41:04.514009+00:00",
+      "accepted": [
+        "source-1e27b81d02553802"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-1e27b81d02553802"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://help.getjobber.com/en/articles/book-a-demo-promo-terms-conditions/",
+      "research_question": "What transferable commercial relationships explain how buyers, sellers, or independent operators earn, price, collect, transfer, or retain money?",
+      "research_mode": "explore",
+      "discovery_question": "What conditions or limits change this commercial relationship: so you can keep accu\u2026 9 min read Payment schedules and progress invoicing Payment schedules break a job into multiple progress invoices, from a simple deposit to a schedule of payments tied to project milestones, s\u2026 11 min read Set invoice payment terms Payment terms?",
+      "prior_context_ids": [
+        "source-5807758f8d258e69",
+        "source-3338bbe3b9d31387",
+        "source-26e6746bf04371cc"
+      ],
+      "next_question": "What determines the customer acquisition cost?",
+      "next_question_origin": "dimension_fallback",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 4,
+          "returned_claims": 2,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-ee953f09f1c2cb69",
+          "reason": "review must identify a supported commercial dimension",
+          "quote": "Eligibility Requirements To qualify, a service provider must: Be a registered and operating business incorporated and conducting business in the United States or Canada (excluding Quebec). Have annual revenue of at least $500,000.",
+          "statement": "Eligibility Requirements To qualify, a service provider must: Be a registered and operating business incorporated and conducting business in the United States or Canada (excluding Quebec). Have annual revenue of at least $500,000.",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": true,
+            "relevant": true,
+            "dimension": "unclassified",
+            "implication": "Service providers meeting the specified criteria are eligible to participate in the program/service.",
+            "condition": "Must be a registered and operating business incorporated and conducting business in the United States or Canada (excluding Quebec) with annual revenue of at least $500,000.",
+            "reason": "The statement is an exact match to the quote regarding the eligibility requirements for a service provider.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://help.getjobber.com/en/topics/work/",
+        "selected_url": "https://help.getjobber.com/en/articles/book-a-demo-promo-terms-conditions/",
+        "anchor": "Book-a-demo promo terms and conditions",
+        "eligible_link_count": 38,
+        "question_overlap": 2,
+        "specific_overlap": 2,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-22T05:42:27.958938+00:00",
+      "accepted": [
+        "source-04e03be198e293c7",
+        "source-29eb2a9cfa4714cf"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-04e03be198e293c7",
+        "source-29eb2a9cfa4714cf"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://support.google.com/google-ads/topic/12301558?hl=en&amp;ref_topic=10287125,3181080,3126923,",
+      "research_question": "What transferable commercial relationships explain how buyers, sellers, or independent operators earn, price, collect, transfer, or retain money?",
+      "research_mode": "explore",
+      "discovery_question": "What conditions or limits change this commercial relationship: But as the gap in ad rank between two advertisers\u2019 ads grows, the higher-ranking ad will be more likely to win but also may pay a higher cost-per-click for the benefit of the increased certainty of winning. This same pricing dynamic applies for each ad position down the search results page?",
+      "prior_context_ids": [
+        "source-8dbd075ba8bfbacc",
+        "source-930577376f26370c",
+        "source-d3aee475fc7e2b52"
+      ],
+      "next_question": "What determines the customer acquisition cost?",
+      "next_question_origin": "dimension_fallback",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 9,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-ddd0fa4f3c075db0",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "Case study By embracing AI-powered Search ads, tails.com was able to increase signups with their generic campaigns by 182% and clicks by 258%. Check out how an automation-first approach using Search ads with a combination of broad match, Smart Bidding, and responsive search ads has helped the brand stay relevant and connect with new customers in Germany.",
+          "statement": "Case study By embracing AI-powered Search ads, tails.com was able to increase signups with their generic campaigns by 182% and clicks by 258%. Check out how an automation-first approach using Search ads with a combination of broad match, Sm",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": true,
+            "relevant": false,
+            "dimension": "customer_acquisition",
+            "implication": "N/A",
+            "condition": "N/A",
+            "reason": "The statement is an exact quote from the source. The quote describes marketing performance metrics (signups and clicks) resulting from using AI-powered Search ads, which relates to customer acquisition, but does not describe a transferable commercial relationship regarding how money is earned, priced, collected, transferred, or retained by buyers, sellers, or independent operators in a financial sense.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://support.google.com/google-ads/answer/6297?hl=en",
+        "selected_url": "https://support.google.com/google-ads/topic/12301558?hl=en&amp;ref_topic=10287125,3181080,3126923,",
+        "anchor": "Improve with AI-powered Search",
+        "eligible_link_count": 8,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "operating-2026-12-22T05:43:34.814949+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://raw.githubusercontent.com/github/docs/292ac84fc82ac869687fbfd2be5f193c25a7d3b4/content/apps/github-marketplace/selling-your-app-on-github-marketplace/pricing-plans-for-github-marketplace-apps.md",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 606, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 605, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 352, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n",
+      "research_question": "What conditions or limits change this commercial relationship: * Flat rate pricing plans charge a set fee on a monthly and yearly basis. * Per-unit pricing plans charge a set fee on either a monthly or yearly basis for each user in an organization?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "operating-2026-12-22T05:43:35.020822+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://help.shopify.com/en/manual/fulfillment/setup/shipping-options/whats-changing-with-shipping",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 606, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 605, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 352, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n",
+      "research_question": "What conditions or limits change this commercial relationship: When a cart matches more than one rate within a shipping option, your customers are charged the price of the highest rate. When a cart matches more than one shipping option, your customers are charged the prices of the options added together?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "operating-2026-12-22T05:43:35.223914+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://help.shopify.com/en/manual/fulfillment/setup/shipping-rates/flat-shipping-rates",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 606, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 605, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 352, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n",
+      "research_question": "What conditions or limits change this commercial relationship: For example, you can charge $24.99 USD shipping for orders from $0 USD to $100 USD, $9.99 USD shipping for orders from $100.01 USD to $200 USD, and offer free shipping for orders over $200.01 USD. Review the following table that displays example price-based rates: Example of price-based shipping rates Order value Shipping rate price $0 USD?",
+      "research_mode": "operating",
+      "prior_context_ids": []
     }
   ]
 }
