@@ -427,6 +427,162 @@
       "numeric_input_ready": false,
       "cycle": "model-2026-12-22T00:53:15.012787+00:00",
       "retrieved_at": "2026-12-22T00:53:15.012818+00:00"
+    },
+    "source-bfec3dfe5c62becc": {
+      "id": "source-bfec3dfe5c62becc",
+      "url": "https://help.shopify.com/en/manual/fulfillment/setup/shipping-rates/setting-up-shipping-rates",
+      "quote": "For example, you can charge $24.99 USD shipping for orders from $0 USD to $100 USD, $9.99 USD shipping for orders from $100.01 USD to $200 USD, and offer free shipping for orders over $200.01 USD. Review the following table that displays example price-based rates: Example of price-based shipping rates Order value Shipping rate price $0 USD",
+      "statement": "For example, you can charge $24.99 USD shipping for orders from $0 USD to $100 USD, $9.99 USD shipping for orders from $100.01 USD to $200 USD, and offer free shipping for orders over $200.01 USD. Review the following table that displays example price-based rates: Example of price-based shipping rates Order value Shipping rate price $0 USD",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 4917,
+        "end": 5258
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "Shipping costs are set based on the order value, specifically $24.99 USD for orders between $0 USD and $100 USD, $9.99 USD for orders between $100.01 USD and $200 USD, and free for orders over $200.01 USD.",
+        "condition": "The shipping rate is determined by the order value thresholds ($0-$100 USD, $100.01-$200 USD, >$200.01 USD).",
+        "reason": "The statement is an exact repetition of the quote, detailing specific price-based shipping rates based on order value.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "repeat_evidence",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "repeats_money_knowledge_id": "source-c4d2b5ac72e3c3d1",
+      "cycle": "model-2026-12-22T01:19:03.390373+00:00",
+      "retrieved_at": "2026-12-22T01:19:03.390399+00:00"
+    },
+    "source-b899446738eafb79": {
+      "id": "source-b899446738eafb79",
+      "url": "https://help.shopify.com/en/manual/fulfillment/setup/shipping-rates/setting-up-shipping-rates",
+      "quote": "You can charge a fixed amount, offer free shipping, or vary the price based on order value or weight. For example, you can charge $10 USD for all orders, $5 USD for orders over $50 USD, or offer free shipping for orders over $100 USD.",
+      "statement": "You can charge a fixed amount, offer free shipping, or vary the price based on order value or weight. For example, you can charge $10 USD for all orders, $5 USD for orders over $50 USD, or offer free shipping for orders over $100 USD.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 2859,
+        "end": 3093
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "The seller can set a fixed price, offer free shipping, or implement tiered pricing based on order value or weight.",
+        "condition": "The specific pricing structure (e.g., $10 USD for all orders, $5 USD for orders over $50 USD, or free shipping for orders over $100 USD) must be applied.",
+        "reason": "The statement is an exact restatement of the quote, detailing pricing options like fixed amounts, free shipping, and variable pricing based on order value or weight, with specific examples provided in the quote.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "repeat_evidence",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "repeats_money_knowledge_id": "source-1acba329a5ab72d7",
+      "cycle": "model-2026-12-22T01:19:03.390373+00:00",
+      "retrieved_at": "2026-12-22T01:19:03.390399+00:00"
+    },
+    "source-9b263e02f46ae6a3": {
+      "id": "source-9b263e02f46ae6a3",
+      "url": "https://woocommerce.com/documentation/products/extensions/woocommerce-subscriptions/store-manager-guide/subscriptions-payment-methods-guides/",
+      "quote": "You need a PayPal business account, your IPN (Instant Payment [\u2026] PayPal Reference Transactions for Subscriptions FAQ WooCommerce Subscriptions comes with built-in support for PayPal Reference Transactions with PayPal Payments when Vaulting is enabled. Reference Transactions is an added functionality that allows you to automatically receive subsequent payments of your PayPal customers without them having to approve the transaction.",
+      "statement": "You need a PayPal business account, your IPN (Instant Payment [\u2026] PayPal Reference Transactions for Subscriptions FAQ WooCommerce Subscriptions comes with built-in support for PayPal Reference Transactions with PayPal Payments when Vaulting is enabled. Reference Transactions is an added functionality that allows you to automatically receive subsequent payments of your PayPal customers without them having to approve the transaction.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 1786,
+        "end": 2221
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "cash_conversion",
+        "implication": "PayPal Reference Transactions allows automatic receipt of subsequent payments from PayPal customers when Vaulting is enabled.",
+        "condition": "Vaulting is enabled for PayPal Payments with WooCommerce Subscriptions.",
+        "reason": "The quote states that WooCommerce Subscriptions comes with built-in support for PayPal Reference Transactions with PayPal Payments when Vaulting is enabled, and that Reference Transactions allows automatic receipt of subsequent payments of PayPal customers without them having to approve the transaction. The statement accurately reflects this functionality.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "cash_conversion",
+      "statement_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-22T01:21:01.650831+00:00",
+      "retrieved_at": "2026-12-22T01:21:01.650859+00:00"
+    },
+    "source-d4236f26327bc050": {
+      "id": "source-d4236f26327bc050",
+      "url": "https://woocommerce.com/documentation/products/extensions/woocommerce-subscriptions/store-manager-guide/subscriptions-payment-methods-guides/",
+      "quote": "Reference Transactions is an added functionality that allows you to automatically receive subsequent payments of your PayPal customers without them having to approve the transaction. Reference Transactions are required to charge a customer with a Billing Agreement (including [\u2026]",
+      "statement": "Reference Transactions is an added functionality that allows you to automatically receive subsequent payments of your PayPal customers without them having to approve the transaction. Reference Transactions are required to charge a customer with a Billing Agreement (including [\u2026]",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 2039,
+        "end": 2318
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "payment_access",
+        "implication": "Reference Transactions are required to charge a customer with a Billing Agreement.",
+        "condition": "The customer must have a Billing Agreement.",
+        "reason": "The quote states that Reference Transactions are required to charge a customer with a Billing Agreement, which directly matches the statement.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "payment_access",
+      "statement_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-22T01:21:01.650831+00:00",
+      "retrieved_at": "2026-12-22T01:21:01.650859+00:00"
+    },
+    "source-5fd4f64dbceb84fe": {
+      "id": "source-5fd4f64dbceb84fe",
+      "url": "https://woocommerce.com/documentation/products/extensions/woocommerce-subscriptions/store-manager-guide/subscriptions-payment-methods-guides/",
+      "quote": "However, external gateways might also support WooCommerce Subscriptions features. For more [\u2026] Failed Recurring Payment Retry System WooCommerce Subscriptions includes a Failed Recurring Payment Retry System which can help recover revenue otherwise lost due to a customer\u2019s payment method being temporarily declined.",
+      "statement": "However, external gateways might also support WooCommerce Subscriptions features. For more [\u2026] Failed Recurring Payment Retry System WooCommerce Subscriptions includes a Failed Recurring Payment Retry System which can help recover revenue otherwise lost due to a customer\u2019s payment method being temporarily declined.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 449,
+        "end": 765
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "payment_risk",
+        "implication": "The Failed Recurring Payment Retry System helps recover revenue lost when a customer's payment method is temporarily declined.",
+        "condition": "The system is part of WooCommerce Subscriptions and supports external gateways.",
+        "reason": "The quote states that the Failed Recurring Payment Retry System 'can help recover revenue otherwise lost due to a customer\u2019s payment method being temporarily declined.' This directly supports the statement's claim about revenue recovery due to declined payments.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "payment_risk",
+      "statement_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-22T01:21:01.650831+00:00",
+      "retrieved_at": "2026-12-22T01:21:01.650859+00:00"
     }
   },
   "cycles": [
@@ -1028,6 +1184,103 @@
         }
       ],
       "verification_rejections": []
+    },
+    {
+      "id": "model-2026-12-22T01:19:03.390373+00:00",
+      "accepted": [
+        "source-bfec3dfe5c62becc",
+        "source-b899446738eafb79"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [
+        "source-bfec3dfe5c62becc",
+        "source-b899446738eafb79"
+      ],
+      "source_url": "https://help.shopify.com/en/manual/fulfillment/setup/shipping-rates/setting-up-shipping-rates",
+      "research_question": "What transferable commercial relationships explain how buyers, sellers, or independent operators earn, price, collect, transfer, or retain money?",
+      "research_mode": "explore",
+      "discovery_question": "What conditions or limits change this commercial relationship: For example, you can charge $24.99 USD shipping for orders from $0 USD to $100 USD, $9.99 USD shipping for orders from $100.01 USD to $200 USD, and offer free shipping for orders over $200.01 USD. Review the following table that displays example price-based rates: Example of price-based shipping rates Order value Shipping rate price $0 USD?",
+      "prior_context_ids": [
+        "source-c4d2b5ac72e3c3d1",
+        "source-1acba329a5ab72d7",
+        "source-26e6746bf04371cc"
+      ],
+      "next_question": "What are the specific conditions under which these variable pricing tiers are applied?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-c6c43108ac508bdc",
+          "reason": "statement introduces an unquoted number",
+          "quote": "- $100.00 USD $24.99 USD $100.01 USD - $200.00 USD $9.99 USD $200.01 USD and above $0 USD (free) When an order contains products from multiple shipping profiles, Shopify combines the applicable price-based rates.",
+          "statement": "Price-based shipping rates can be set to charge $24.99 USD for orders from $0 to $100.00 USD, $9.99 USD for orders from $100.01 to $200.00 USD, and $0 USD for orders over $200.01 USD."
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://help.shopify.com/en/manual/fulfillment/setup/shipping-rates/flat-shipping-rates",
+        "selected_url": "https://help.shopify.com/en/manual/fulfillment/setup/shipping-rates/setting-up-shipping-rates",
+        "anchor": "Add free shipping to your existing shipping option",
+        "eligible_link_count": 13,
+        "question_overlap": 3,
+        "specific_overlap": 3,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-22T01:21:01.650831+00:00",
+      "accepted": [
+        "source-9b263e02f46ae6a3",
+        "source-d4236f26327bc050",
+        "source-5fd4f64dbceb84fe"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-9b263e02f46ae6a3",
+        "source-d4236f26327bc050",
+        "source-5fd4f64dbceb84fe"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://woocommerce.com/documentation/products/extensions/woocommerce-subscriptions/store-manager-guide/subscriptions-payment-methods-guides/",
+      "research_question": "What transferable commercial relationships explain how buyers, sellers, or independent operators earn, price, collect, transfer, or retain money?",
+      "research_mode": "explore",
+      "discovery_question": "What conditions or limits change this commercial relationship: Subscriptions offers two methods for handling renewals: Automatic renewal \u2013 recurring payments process without customer intervention. Manual renewal \u2013 recurring payments require that your customers log into the store and make the payment for each payment interval?",
+      "prior_context_ids": [
+        "source-9a535279ac9dc50f",
+        "source-37fc50185646a517",
+        "source-26e6746bf04371cc"
+      ],
+      "next_question": "What is the specific success rate or monetary impact of the Failed Recurring Payment Retry System in recovering revenue from temporarily declined payments?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 9,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [],
+      "discovery_receipt": {
+        "seed_url": "https://woocommerce.com/document/subscriptions/renewal-process/",
+        "selected_url": "https://woocommerce.com/documentation/products/extensions/woocommerce-subscriptions/store-manager-guide/subscriptions-payment-methods-guides/",
+        "anchor": "Subscriptions Payment Methods Guides",
+        "eligible_link_count": 26,
+        "question_overlap": 4,
+        "specific_overlap": 3,
+        "method": "source-linked public discovery"
+      }
     }
   ]
 }
