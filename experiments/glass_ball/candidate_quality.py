@@ -101,3 +101,98 @@ def run(args,infer,checkpoint=lambda _:None):
     receipt['selection_authority']='COMPARE_ACTUAL_BLIND_RESULTS_AND_REVIEW_OPEN_OUTPUTS_BEFORE_LIVE_CONFIGURATION_CHANGE'
     checkpoint(receipt)
     return receipt
+
+OPEN_VERSION='commercial-open-construction-v2'
+OPEN_HOLDOUTS=OPEN_CASES+[
+    {'id':'surplus_packaging','facts':['Regional distributors occasionally hold surplus standardized shipping boxes after cancelled orders.','Small shippers can accept cosmetically mismatched boxes if the dimensions and strength meet requirements.','A coordinator can arrange matching without owning boxes, but must obtain actual seller and buyer commitment before promising delivery.']}
+]
+OPEN_FIELDS=('payer','operator','deliverable','cash_capture','direct_cost','cash_sequence','falsifier')
+STUBS=frozenset({'role','independent role','independent operator role','buyer paid value','delivered value',
+    'fee/revenue','fee or revenue','specific cost','operator cost driver','operator revenue mechanism','collection vs commitment','collection versus commitment','specific economic question','specific unresolved cash capture or direct cost question','economic condition and alternative','specific buyer/supply access route to test','short public search words','hypothetical transfer','unknown','n/a','tbd'})
+
+def is_stub(value):
+    return not isinstance(value,str) or not value.strip() or value.strip().lower().rstrip('?.!') in STUBS
+
+def exact_fact_indices(values,facts):
+    if not isinstance(values,list):return None
+    mapped=[]
+    for v in values:
+        if type(v) is int and 0<=v<len(facts):i=v
+        elif isinstance(v,str) and facts.count(v)==1:i=facts.index(v)
+        else:return None
+        if i in mapped:return None
+        mapped.append(i)
+    return mapped
+
+def inspect_open_v2(result):
+    """Measure substantive field completion, not just JSON shape.
+    Exact repeated source text can safely be mapped back to its supplied index."""
+    rows=result.get('hypotheses',[]) if isinstance(result,dict) else []
+    rows=rows if isinstance(rows,list) else []
+    out=[]
+    for case in OPEN_HOLDOUTS:
+        found=[r for r in rows if isinstance(r,dict) and r.get('id')==case['id']]
+        r=found[0] if len(found)==1 else {}
+        fields={k:not is_stub(r.get(k)) and len(r[k])<=240 for k in OPEN_FIELDS}
+        facts=exact_fact_indices(r.get('facts'),case['facts'])
+        # A question mark alone does not establish an economic test.
+        if fields['falsifier']:
+            import re
+            fields['falsifier']=r['falsifier'].endswith('?') and bool(re.search(r'\b(pay\w*|fee\w*|cost\w*|price\w*|margin\w*|revenue|collect\w*|profit\w*)\b',r['falsifier'],re.I))
+        out.append({'id':case['id'],'fields':fields,'facts':facts,'structure_complete':all(fields.values()) and facts is not None and len(facts)>=2,
+                    'output':r,'semantic_quality':'UNREVIEWED_OPEN_GENERATION'})
+    return out
+
+def run_open(args,infer,checkpoint=lambda _:None):
+    """Isolate open construction; no unrelated closed cases or example values.
+    Preserve original v1 outcomes and compare direct vs staged on same inputs."""
+    local=copy.copy(args);local.inference_timeout=min(180,getattr(args,'inference_timeout',180))
+    cases=[{'id':c['id'],'facts':[{'index':i,'text':t} for i,t in enumerate(c['facts'])]} for c in OPEN_HOLDOUTS]
+    packet={'cases':cases}
+    receipt={'protocol':OPEN_VERSION,'model':args.model,'authority':'CONTROLLED_HYPOTHETICAL_DIAGNOSTIC_NOT_MARKET_EVIDENCE','runs':{},'complete':False,'commercial_qualification':False}
+    def call(label,prompt,payload,tokens):
+        start=time.monotonic()
+        try:
+            raw=infer(local,prompt,payload,max_tokens=tokens)
+            if not isinstance(raw,dict):raise ValueError('expected object')
+            row={'output':raw}
+        except Exception as e:row={'error':str(e)[:240]}
+        row['elapsed_seconds']=round(time.monotonic()-start,3)
+        receipt['runs'][label]=row;checkpoint(receipt)
+        return row.get('output',{})
+    common='Use only the supplied case facts as given conditions. Propose a concrete conjectural independent paid transaction per case, no invented numerical market claims. Return one JSON object with a hypotheses array. Each row must use the exact case id. Do not copy field names or describe what would go in a field: fill actual economic content.'
+    fields=', '.join(('id',*OPEN_FIELDS,'facts'))
+    d=call('direct_open',common+' Required keys: '+fields+'. Describe actual payer, charged deliverable, which independent operator collects, expense it pays, collection versus commitment timing, and a research question testing operator economics. facts is a list of at least two supplied integer indices.',packet,750)
+    receipt['direct_open']=inspect_open_v2(d);checkpoint(receipt)
+    core=call('core_transaction',common+' Required keys: id, payer, operator, deliverable, cash_capture, direct_cost, facts. For facts select at least two supplied integer indices. Do not answer risk, timing or verification yet.',packet,510)
+    rows=core.get('hypotheses',[]) if isinstance(core,dict) else []
+    rows=rows if isinstance(rows,list) else []
+    # Keep actual model-proposed core fields as unverified, not invented.
+    valid=[]
+    for c in OPEN_HOLDOUTS:
+        match=[r for r in rows if isinstance(r,dict) and r.get('id')==c['id']]
+        if len(match)==1:
+            r=match[0];basis=exact_fact_indices(r.get('facts'),c['facts'])
+            if basis is not None and len(basis)>=2 and all(not is_stub(r.get(k)) for k in OPEN_FIELDS[:5]):
+                valid.append(dict({k:r[k] for k in ('id',*OPEN_FIELDS[:5])},facts=basis))
+    receipt['valid_core_count']=len(valid);checkpoint(receipt)
+    # The completion call only supplies missing fields for genuine cores.
+    # No repair invents missing foundational transaction details.
+    if valid:
+        known={r['id'] for r in valid}
+        end=call('complete_economics','For each supplied preliminary transaction, independently identify the decisive timing and economics question. Return one JSON object with a hypotheses array, exactly one row per supplied id. Required keys: id, cash_sequence, falsifier. Do not alter the payer or revenue mechanism. Write concrete collection/commitment timing and one question testing collected unit income against direct cost.',
+                 {'cases':[c for c in cases if c['id'] in known],'transactions':valid},350)
+        complete=[]
+        out=end.get('hypotheses',[]) if isinstance(end,dict) else []
+        out=out if isinstance(out,list) else []
+        for row in valid:
+            found=[x for x in out if isinstance(x,dict) and x.get('id')==row['id']]
+            if len(found)==1:complete.append(dict(row,**{k:found[0].get(k) for k in ('cash_sequence','falsifier')}))
+        receipt['decomposed_open']=inspect_open_v2({'hypotheses':complete})
+    else:
+        receipt['decomposed_open']=inspect_open_v2({})
+        receipt['runs']['complete_economics']={'skipped':'NO_VALID_ECONOMIC_CORE','elapsed_seconds':0}
+    receipt['complete']=not any('error' in r for r in receipt['runs'].values())
+    receipt['selection_authority']='STRUCTURAL_OPEN_DIAGNOSTIC_ONLY; INDEPENDENT_SEMANTIC_AND_LIVE_RESEARCH_PROOF_REQUIRED'
+    checkpoint(receipt)
+    return receipt

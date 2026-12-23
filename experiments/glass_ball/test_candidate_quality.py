@@ -36,6 +36,44 @@ class CandidateQualityTest(unittest.TestCase):
         self.assertEqual(receipt['direct_closed']['total'],0)
         self.assertEqual(len(receipt['runs']),3)
         self.assertTrue(all('error' in r for r in snapshots[-1]['runs'].values()))
+    def test_live_placeholder_outputs_rejected_and_exact_facts_resolved(self):
+        c=q.OPEN_HOLDOUTS[0]
+        actual={'id':c['id'],'payer':'Food producers','operator':'Independent coordinator','deliverable':'Flexible delivery window','cash_capture':'Fee/revenue','direct_cost':'Specific cost','cash_sequence':'Collection vs commitment','falsifier':'Specific economic question?','facts':c['facts'][:2]}
+        r=q.inspect_open_v2({'hypotheses':[actual]})[0]
+        self.assertFalse(r['structure_complete'])
+        self.assertEqual(r['facts'],[0,1])
+        for x in ('cash_capture','direct_cost','cash_sequence','falsifier'):self.assertFalse(r['fields'][x])
+        self.assertIsNone(q.exact_fact_indices([0,'invented source'],c['facts']))
+        self.assertIsNone(q.exact_fact_indices([0,True],c['facts']))
+        self.assertIsNone(q.exact_fact_indices([0,c['facts'][0]],c['facts']))
+
+    def test_open_benchmark_compares_only_genuine_cores_and_retains_receipts(self):
+        c=q.OPEN_HOLDOUTS[0];core={'id':c['id'],'payer':'Small food producers','operator':'Independent dispatcher',
+          'deliverable':'Confirmed refrigerated backhaul slot','cash_capture':'Per confirmed delivery coordination fee','direct_cost':'Dispatcher time and carrier payment','facts':[0,1]}
+        complete=dict(core,cash_sequence='Collect cleared buyer fee before carrier commitment',falsifier='Will producer fees cover dispatch and carrier costs?')
+        calls=[]
+        def infer(args,prompt,data,**kw):
+            calls.append(data)
+            self.assertNotIn('fee/revenue',prompt)
+            return [{'hypotheses':[complete]},{'hypotheses':[core]},{'hypotheses':[{'id':c['id'],'cash_sequence':complete['cash_sequence'],'falsifier':complete['falsifier']}]}][len(calls)-1]
+        receipt=q.run_open(SimpleNamespace(model='test'),infer)
+        self.assertTrue(receipt['direct_open'][0]['structure_complete'])
+        self.assertTrue(receipt['decomposed_open'][0]['structure_complete'])
+        self.assertEqual(receipt['valid_core_count'],1)
+        self.assertEqual(calls[-1]['transactions'],[core])
+        self.assertFalse(receipt['commercial_qualification'])
+        self.assertEqual(len(calls),3)
+
+    def test_open_benchmark_does_not_repair_missing_core_with_invented_values(self):
+        calls=[]
+        def infer(*a,**kw):
+            calls.append(a)
+            return {'hypotheses':[]}
+        receipt=q.run_open(SimpleNamespace(model='test'),infer)
+        self.assertEqual(len(calls),2)
+        self.assertEqual(receipt['runs']['complete_economics']['skipped'],'NO_VALID_ECONOMIC_CORE')
+        self.assertFalse(any(x['structure_complete'] for x in receipt['decomposed_open']))
+
     def test_once_only_preserves_real_ledger_and_does_not_qualify(self):
         with tempfile.TemporaryDirectory() as d:
             state=Path(d)/'state.json';before={'claims':{'actual':{'quote':'retained'}},'cycles':[{'id':'old'}]}

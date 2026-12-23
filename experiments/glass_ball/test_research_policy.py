@@ -295,6 +295,20 @@ class ResearchPolicyTest(unittest.TestCase):
         spans=runtime.evidence_passages((wrong+' ')*65+right,'What is service pricing?',limit=1,topic_groups=groups)
         self.assertIn(right,spans[0]['quote'])
 
+    def test_candidate_rejection_reports_actual_proposal_and_reason(self):
+        st,rows=fixture()
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/'s.json';path.write_text(json.dumps(st));args=SimpleNamespace(state=str(path))
+            stub=dict(self.proposal(),cash_capture='fee/revenue')
+            with patch.object(runtime,'ask',return_value={'hypotheses':[stub]}) as ask:
+                runtime.generate_hypotheses(args,rows)
+                self.assertEqual(ask.call_count,1)
+            after=runtime.state_at(path)
+            self.assertEqual(after['research_hypotheses'],{})
+            self.assertEqual(after['discovery_batches'][0]['schema_rejections'][0]['reason'],'missing_or_placeholder_economics')
+            self.assertEqual(after['discovery_batches'][0]['schema_rejections'][0]['proposal'],stub)
+            self.assertEqual(after['claims'],st['claims'])
+
     def test_hypothesis_requires_explicit_operator_cash_capture_and_falsifier(self):
         st,rows=fixture()
         with tempfile.TemporaryDirectory() as d:
