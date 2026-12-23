@@ -4549,6 +4549,101 @@
       "numeric_authority": "exact_source_quote_only",
       "cycle": "model-2026-12-23T04:28:45.305823+00:00",
       "retrieved_at": "2026-12-23T04:28:45.305843+00:00"
+    },
+    "source-99d41dcc5599f27c": {
+      "id": "source-99d41dcc5599f27c",
+      "url": "https://help.tickettailor.com/en/articles/6136386-why-did-ticket-tailor-invoice-me-for-payg-fees-when-i-m-using-stripe",
+      "quote": "\ud83d\udca1 You can check how each ticket has been charged on your chargeable usage report . In most cases, fees are collected at the point of sale.",
+      "statement": "\ud83d\udca1 You can check how each ticket has been charged on your chargeable usage report . In most cases, fees are collected at the point of sale.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 281,
+        "end": 419
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "Fees are collected at the point of sale in most cases for ticket sales using Stripe.",
+        "condition": "Use of Stripe as the payment processor for ticket sales.",
+        "reason": "The statement claims fees are collected at the point of sale in most cases for ticket sales using Stripe. The quote states, \"In most cases, fees are collected at the point of sale,\" which directly supports this claim regarding the timing of fee collection.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-23T04:35:39.824277+00:00",
+      "retrieved_at": "2026-12-23T04:35:39.824296+00:00"
+    },
+    "source-8f5263a9901cc4cc": {
+      "id": "source-8f5263a9901cc4cc",
+      "url": "https://www.taskrabbit.com/locations/venice-beach/help-moving",
+      "quote": "Frequently asked questions about moving in Venice Beach How much do movers cost per hour in Venice Beach? Moving prices start at $40 per hour in Venice Beach.",
+      "statement": "Frequently asked questions about moving in Venice Beach How much do movers cost per hour in Venice Beach? Moving prices start at $40 per hour in Venice Beach.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 2503,
+        "end": 2661
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "Moving prices start at $40 per hour in Venice Beach.",
+        "condition": "Location: Venice Beach",
+        "reason": "The quote states, \"Moving prices start at $40 per hour in Venice Beach,\" which directly matches the statement. The scope is limited to Venice Beach.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T04:36:33.525044+00:00",
+      "retrieved_at": "2026-12-23T04:36:33.525061+00:00"
+    },
+    "source-229739b64a9dcc38": {
+      "id": "source-229739b64a9dcc38",
+      "url": "https://www.taskrabbit.com/locations/venice-beach/help-moving",
+      "quote": "Moving prices start at $40 per hour in Venice Beach. However, if you need more than one person to help it will cost more per mover.",
+      "statement": "Moving prices start at $40 per hour in Venice Beach. However, if you need more than one person to help it will cost more per mover.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 2609,
+        "end": 2740
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "If more than one person is needed to help, the cost per mover increases from the starting price of $40 per hour in Venice Beach.",
+        "condition": "Need for more than one person to help",
+        "reason": "The quote states, \"Moving prices start at $40 per hour in Venice Beach. However, if you need more than one person to help it will cost more per mover,\" which matches the statement. The condition is explicitly stated.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T04:36:33.525044+00:00",
+      "retrieved_at": "2026-12-23T04:36:33.525061+00:00"
     }
   },
   "cycles": [
@@ -10742,6 +10837,479 @@
         "specific_overlap": 2,
         "method": "source-linked public discovery"
       }
+    },
+    {
+      "id": "model-2026-12-23T04:32:07.615888+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://help.getjobber.com/en/articles/quote-and-invoice-import-columns/",
+      "research_question": "How does a quote deposit collected before a job starts affect the remaining invoice balance and reduce payment risk?",
+      "research_mode": "deepen",
+      "discovery_question": "How does a quote deposit collected before a job starts affect the remaining invoice balance and reduce payment risk?",
+      "prior_context_ids": [
+        "source-ef2517084842456b",
+        "source-86697701daade0a7",
+        "source-3338bbe3b9d31387"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 1,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-d201a78509ece24e",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "Quote Discount Type (Unit/Percentage), Quote Discount Amount (Unit/Percentage) Unit and 25 for a $25 discount, or Percentage and 10 for 10% off. Quote Deposit Type (Unit/Percentage), Quote Deposit Amount (Unit/Percentage) Unit and 25 for a $25 required deposit, or Percentage and 10 for 10%.",
+          "statement": "Quote Discount Type (Unit/Percentage), Quote Discount Amount (Unit/Percentage) Unit and 25 for a $25 discount, or Percentage and 10 for 10% off. Quote Deposit Type (Unit/Percentage), Quote Deposit Amount (Unit/Percentage) Unit and 25 for a ",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": false,
+            "relevant": false,
+            "dimension": "pricing_margin",
+            "implication": "N/A",
+            "condition": "N/A",
+            "reason": "The statement is an exact repetition of the quote, describing the available options for Quote Discount and Quote Deposit types and amounts. It does not address how a quote deposit collected before a job starts affects the remaining invoice balance or reduces payment risk.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://help.getjobber.com/en/articles/deposits-on-quotes/",
+        "selected_url": "https://help.getjobber.com/en/articles/quote-and-invoice-import-columns/",
+        "anchor": "Quote and invoice import columns",
+        "eligible_link_count": 37,
+        "question_overlap": 2,
+        "specific_overlap": 2,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T04:32:50.844904+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.movinghelp.com/move/services-offered/piano-moving/",
+      "research_question": "How does prepayment and the customer-controlled payment release after satisfactory moving labor work affect cash collection and service-provider payment?",
+      "research_mode": "deepen",
+      "discovery_question": "How does prepayment and the customer-controlled payment release after satisfactory moving labor work affect cash collection and service-provider payment?",
+      "prior_context_ids": [
+        "source-33c56eba632c58bc",
+        "source-c6d67a9c8fa8b0a8",
+        "source-897f3579d32ed7bf"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 1,
+          "returned_claims": 1,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "reason": "unknown or duplicate evidence reference",
+          "evidence_id": "source-33c56eba632c58bc"
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://www.movinghelp.com/customersupport/faq",
+        "selected_url": "https://www.movinghelp.com/move/services-offered/piano-moving/",
+        "anchor": "Piano Moving",
+        "eligible_link_count": 23,
+        "question_overlap": 2,
+        "specific_overlap": 2,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "operating-2026-12-23T04:35:18.883445+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://postcardadvantage.com/advertise",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 894, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 893, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 393, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n",
+      "research_question": "When does an advertiser pay for a shared postcard slot and what happens to funds if the card fails to fill by the deadline?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-23T04:35:39.824277+00:00",
+      "accepted": [
+        "source-99d41dcc5599f27c"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-99d41dcc5599f27c"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://help.tickettailor.com/en/articles/6136386-why-did-ticket-tailor-invoice-me-for-payg-fees-when-i-m-using-stripe",
+      "research_question": "When does the first Stripe payout normally occur after a successful ticket payment, and how do subsequent payout schedules differ?",
+      "research_mode": "deepen",
+      "discovery_question": "When does the first Stripe payout normally occur after a successful ticket payment, and how do subsequent payout schedules differ?",
+      "prior_context_ids": [
+        "source-ce077b8dbbd82bbd",
+        "source-98354ee19bab9222",
+        "source-c3c30d766a0e7516"
+      ],
+      "next_question": "What is the standard payout schedule after a successful ticket payment, and how do subsequent payout schedules differ?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 1,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [],
+      "discovery_receipt": {
+        "seed_url": "https://help.tickettailor.com/en/articles/6133468-when-will-i-get-my-stripe-payout",
+        "selected_url": "https://help.tickettailor.com/en/articles/6136386-why-did-ticket-tailor-invoice-me-for-payg-fees-when-i-m-using-stripe",
+        "anchor": "Why did I get a charge on my card for PAYG fees when I&#x27;m using Stripe?",
+        "eligible_link_count": 4,
+        "question_overlap": 3,
+        "specific_overlap": 3,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T04:36:33.525044+00:00",
+      "accepted": [
+        "source-8f5263a9901cc4cc",
+        "source-229739b64a9dcc38"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-8f5263a9901cc4cc",
+        "source-229739b64a9dcc38"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.taskrabbit.com/locations/venice-beach/help-moving",
+      "research_question": "What published price or billing basis applies to booked moving labor, and which location, scope or fee conditions limit its use as a price benchmark?",
+      "research_mode": "deepen",
+      "discovery_question": "What published price or billing basis applies to booked moving labor, and which location, scope or fee conditions limit its use as a price benchmark?",
+      "prior_context_ids": [
+        "source-747a80a2193d7dc5",
+        "source-b860a920ba214746",
+        "source-86697701daade0a7"
+      ],
+      "next_question": "What is the specific cost increase or pricing structure when more than one person is required for moving services in Venice Beach?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-d1a541f2c1d01166",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "I have years of experience handling furniture, appliances, marketplace pickups, small moves & specialty items \ud83d\udcaa Additional Movers available on demand. I provide blankets, straps, wrap, dollies & professional moving equipment \ud83d\udce6 Flexible flat-rate or hourly pricing available.",
+          "statement": "Flexible flat-rate or hourly pricing is available for moving services.",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": false,
+            "relevant": false,
+            "dimension": "unclassified",
+            "implication": null,
+            "condition": "Missing specific price basis or limiting conditions.",
+            "reason": "The quote mentions \"Flexible flat-rate or hourly pricing available,\" which supports the statement. However, the quote does not specify the price basis or any location/scope/fee conditions that limit its use as a price benchmark, only that the options are available.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://www.taskrabbit.com/services/moving/help-moving",
+        "selected_url": "https://www.taskrabbit.com/locations/venice-beach/help-moving",
+        "anchor": "Venice Beach",
+        "eligible_link_count": 159,
+        "question_overlap": 2,
+        "specific_overlap": 2,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "operating-2026-12-23T04:37:40.270465+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://mizenermarketing.com/golocalpostcards",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 894, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 893, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 393, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n",
+      "research_question": "When is payment required to reserve a shared mailing ad space?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-23T04:38:07.007931+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.bdc.ca/en/articles-tools/entrepreneur-toolkit/templates-business-guides/glossary/statement-of-changes-in-financial-position",
+      "research_question": "How do customer collection terms relative to supplier payment terms change how much business cash is tied up?",
+      "research_mode": "deepen",
+      "discovery_question": "How do customer collection terms relative to supplier payment terms change how much business cash is tied up?",
+      "prior_context_ids": [
+        "source-dee0eabdf0250891",
+        "source-bb7149cd90ca4043",
+        "source-93f0cd006013363d"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 1,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-6b930004e615c271",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "Taxes payable have also increased by $200. Delaying payments to supplier payables would improve cash flow.",
+          "statement": "Taxes payable have also increased by $200. Delaying payments to supplier payables would improve cash flow.",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": false,
+            "relevant": true,
+            "dimension": "cash_conversion",
+            "implication": "Delaying payments to supplier payables improves cash flow.",
+            "condition": "No specific terms or limits on the delay are provided to define the scope of the cash flow improvement.",
+            "reason": "The statement claims that delaying payments to supplier payables would improve cash flow, which is supported by the quote. However, the quote also mentions an increase in 'Taxes payable by $200', which is a separate financial item and not directly linked to the cash flow improvement from delaying supplier payments in the provided text. The statement conflates two separate points from the quote.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://www.bdc.ca/en/articles-tools/money-finance/manage-finances/5-tips-manage-cash-flow",
+        "selected_url": "https://www.bdc.ca/en/articles-tools/entrepreneur-toolkit/templates-business-guides/glossary/statement-of-changes-in-financial-position",
+        "anchor": "cash flow statement",
+        "eligible_link_count": 18,
+        "question_overlap": 2,
+        "specific_overlap": 1,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T04:38:54.039596+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.bdc.ca/en/i-am/supplier",
+      "research_question": "How do inventory days, customer receivable days and supplier payable days determine the cash conversion cycle?",
+      "research_mode": "deepen",
+      "discovery_question": "How do inventory days, customer receivable days and supplier payable days determine the cash conversion cycle?",
+      "prior_context_ids": [
+        "source-4b6f15d572698a62",
+        "source-7c384be2c9d22e46",
+        "source-e2cd4efdb5b6639a"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 8,
+          "returned_claims": 0,
+          "outcome": "empty_response"
+        }
+      ],
+      "verification_rejections": [],
+      "discovery_receipt": {
+        "seed_url": "https://www.bdc.ca/en/articles-tools/money-finance/manage-finances/5-key-indicators-monitor",
+        "selected_url": "https://www.bdc.ca/en/i-am/supplier",
+        "anchor": "\r\n                        Suppliers\r\n                    ",
+        "eligible_link_count": 4,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T04:39:20.470521+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://docs.stripe.com/payments/analytics/optimization.md",
+      "research_question": "When can a new operator expect its first card payment payout to complete and which conditions can delay it?",
+      "research_mode": "deepen",
+      "discovery_question": "When can a new operator expect its first card payment payout to complete and which conditions can delay it?",
+      "prior_context_ids": [
+        "source-93f0cd006013363d",
+        "source-646c48f8e73138fd",
+        "source-72bca779bad89f34"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 1,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-c48b9c5feed23d02",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "The likelihood that the network token leads to payment success is significantly higher when the underlying card information was previously updated. Updates include changes to the card expiration date or the primary account number (PAN).",
+          "statement": "The likelihood that the network token leads to payment success is significantly higher when the underlying card information was previously updated, including changes to the card expiration date or the primary account number (PAN).",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": true,
+            "relevant": false,
+            "dimension": null,
+            "implication": null,
+            "condition": null,
+            "reason": "The statement is an exact match to the quote.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://docs.stripe.com/payouts",
+        "selected_url": "https://docs.stripe.com/payments/analytics/optimization.md",
+        "anchor": "Network tokens : Improve payment success using network-issued credentials that substitute for card numbers and remain current when underlying card details change.",
+        "eligible_link_count": 60,
+        "question_overlap": 3,
+        "specific_overlap": 2,
+        "method": "publisher documentation index discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T04:39:57.827969+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://squareup.com/townsquare/use-deposits-to-manage-your-cash-flow",
+      "research_question": "When can standard transfers reach an external bank and what eligibility limits apply to faster transfers?",
+      "research_mode": "deepen",
+      "discovery_question": "When can standard transfers reach an external bank and what eligibility limits apply to faster transfers?",
+      "prior_context_ids": [
+        "source-7406412e25f568a7",
+        "source-646c48f8e73138fd",
+        "source-bb7149cd90ca4043"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 1,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-c37993c2559c7d6b",
+          "reason": "no money mechanism in quote or statement",
+          "quote": "Same-day transfers : Schedule a same-day money transfer at the close of each business day so you get cash in the bank as quickly as possible.",
+          "statement": "Schedule a same-day money transfer at the close of each business day to get cash in the bank as quickly as possible."
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://squareup.com/us/en/payments/instant-transfers",
+        "selected_url": "https://squareup.com/townsquare/use-deposits-to-manage-your-cash-flow",
+        "anchor": "How to use transfers to manage your cash flow",
+        "eligible_link_count": 12,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T04:40:20.867125+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://help.tickettailor.com/en/articles/950956-how-to-use-stripe-for-payment-processing",
+      "research_question": "When does the first Stripe payout normally occur after a successful ticket payment, and how do subsequent payout schedules differ?",
+      "research_mode": "deepen",
+      "discovery_question": "When does the first Stripe payout normally occur after a successful ticket payment, and how do subsequent payout schedules differ?",
+      "prior_context_ids": [
+        "source-ce077b8dbbd82bbd",
+        "source-98354ee19bab9222",
+        "source-c3c30d766a0e7516"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 1,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-6c058edb80903dd6",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "\u200b Stripe is our recommended payment processing partner. Money made from ticket sales will be paid directly into your Stripe account and you can easily transfer funds from your Stripe account into your personal bank account.",
+          "statement": "Money made from ticket sales will be paid directly into your Stripe account and you can easily transfer funds from your Stripe account into your personal bank account.",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": true,
+            "relevant": false,
+            "dimension": "unclassified",
+            "implication": "Money from ticket sales is paid into the Stripe account and can be transferred to a personal bank account.",
+            "condition": "Missing specific payout schedule details.",
+            "reason": "The quote states that money from ticket sales will be paid into the Stripe account and can be transferred to a personal bank account. The statement is an exact restatement of this process. However, the research question asks about the *timing* of the first and subsequent payouts, which is not addressed by the quote.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://help.tickettailor.com/en/articles/6133468-when-will-i-get-my-stripe-payout",
+        "selected_url": "https://help.tickettailor.com/en/articles/950956-how-to-use-stripe-for-payment-processing",
+        "anchor": "Stripe",
+        "eligible_link_count": 3,
+        "question_overlap": 2,
+        "specific_overlap": 1,
+        "method": "source-linked public discovery"
+      }
     }
   ],
   "commercial_model_maps": {
@@ -10937,7 +11505,9 @@
             "source-c7d04f232df40181",
             "source-c60ba97575171b01",
             "source-d98702301325501f",
-            "source-dadbf3b82adf6868"
+            "source-dadbf3b82adf6868",
+            "source-8f5263a9901cc4cc",
+            "source-229739b64a9dcc38"
           ],
           "sources": [
             "https://www.movinghelper.com/Support/FAQ",
@@ -10950,7 +11520,8 @@
             "https://www.taskrabbit.com/locations/washington-heights/help-moving",
             "https://www.taskrabbit.com/locations/washington-dc/help-moving",
             "https://www.taskrabbit.com/locations/walnut-creek/help-moving",
-            "https://www.taskrabbit.com/locations/waco/help-moving"
+            "https://www.taskrabbit.com/locations/waco/help-moving",
+            "https://www.taskrabbit.com/locations/venice-beach/help-moving"
           ],
           "questions": [
             "What marketplace fee is deducted from customer-paid labor revenue and which labor, travel and other cost obligations remain with the independent provider?",
@@ -10991,7 +11562,9 @@
         "source-c7d04f232df40181",
         "source-c60ba97575171b01",
         "source-d98702301325501f",
-        "source-dadbf3b82adf6868"
+        "source-dadbf3b82adf6868",
+        "source-8f5263a9901cc4cc",
+        "source-229739b64a9dcc38"
       ],
       "missing_facets": [
         "market_demand"
@@ -11274,10 +11847,12 @@
         },
         "cash_timing": {
           "claim_ids": [
-            "source-98354ee19bab9222"
+            "source-98354ee19bab9222",
+            "source-99d41dcc5599f27c"
           ],
           "sources": [
-            "https://help.tickettailor.com/en/articles/6133468-when-will-i-get-my-stripe-payout"
+            "https://help.tickettailor.com/en/articles/6133468-when-will-i-get-my-stripe-payout",
+            "https://help.tickettailor.com/en/articles/6136386-why-did-ticket-tailor-invoice-me-for-payg-fees-when-i-m-using-stripe"
           ],
           "questions": [
             "When does the first Stripe payout normally occur after a successful ticket payment, and how do subsequent payout schedules differ?"
@@ -11290,7 +11865,8 @@
         "source-c3c30d766a0e7516",
         "source-ce077b8dbbd82bbd",
         "source-d75385142e8bf0e7",
-        "source-98354ee19bab9222"
+        "source-98354ee19bab9222",
+        "source-99d41dcc5599f27c"
       ],
       "missing_facets": [
         "fulfillment_capacity",
@@ -11332,6 +11908,22 @@
         "When is the venue host's booking payment deposited after the paid reservation ends?",
         "Which charges and included services does an all-inclusive venue host commit to fulfilling for a paid booking?"
       ]
+    }
+  },
+  "candidate_reviews": {
+    "pooled_local_advertising": {
+      "fingerprint": "8eac2d43d5e9d499243ac0f6eae88d4c46314abf170bc46ef572ccabf587a008",
+      "reviewed_at": "2026-12-23T04:35:18.439818+00:00",
+      "model": "Gemma-4-E4B-it-Q4_K_M",
+      "review": {
+        "decision": "REVIEW_FAILED",
+        "critical_unknowns": [
+          "local model output truncated"
+        ]
+      },
+      "ready_to_compare": false,
+      "numeric_authority": "exact_source_quotes_only",
+      "independent_provider_verification": false
     }
   }
 }

@@ -2,13 +2,14 @@
   "status": "NOT_PROVEN",
   "green_light": false,
   "qualified_candidate_count": 0,
+  "same_model_reviewed_comparable_candidates": [],
   "qualification_evidence": "NO_VERIFIED_CANDIDATE_QUALIFICATION_RECEIPTS",
   "goal_fit": "NOT_PROVEN",
   "green_light_eta_hours": null,
   "eta_reason": "No observed qualified-candidate completion rate or demonstrated objective fit.",
-  "last_research_cycle": "model-2026-12-23T04:28:45.305823+00:00",
-  "research_cycles": 180,
-  "retained_money_findings": 131,
+  "last_research_cycle": "model-2026-12-23T04:40:20.867125+00:00",
+  "research_cycles": 191,
+  "retained_money_findings": 134,
   "mechanisms": {
     "freight_brokerage": {
       "coverage_status": "RESEARCH_INCOMPLETE",
@@ -78,7 +79,9 @@
         "source-c7d04f232df40181",
         "source-c60ba97575171b01",
         "source-d98702301325501f",
-        "source-dadbf3b82adf6868"
+        "source-dadbf3b82adf6868",
+        "source-8f5263a9901cc4cc",
+        "source-229739b64a9dcc38"
       ],
       "excluded_evidence_ids": []
     },
@@ -133,7 +136,8 @@
         "source-c3c30d766a0e7516",
         "source-ce077b8dbbd82bbd",
         "source-d75385142e8bf0e7",
-        "source-98354ee19bab9222"
+        "source-98354ee19bab9222",
+        "source-99d41dcc5599f27c"
       ],
       "excluded_evidence_ids": [
         "source-ea5cceec7a91cd5e",
@@ -156,6 +160,11 @@
       "excluded_evidence_ids": []
     }
   },
-  "ledger_sha256": "64f8a725b118112f9e703914757acefbe4ab2aaafbff933d01b9c74c3cb85b31",
+  "candidate_review_unknowns": {
+    "pooled_local_advertising": [
+      "local model output truncated"
+    ]
+  },
+  "ledger_sha256": "8d57530c690bd3bfd61f6d01ce3b0101b691c03849a1f2cb2e48fcee4f7ea6f3",
   "source_catalog_sha256": "e29724b1ff568f7170d90fb8522da9cec1383ca2d85f105c6e185a5e3feab025"
 }
