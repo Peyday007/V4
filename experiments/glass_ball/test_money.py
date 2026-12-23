@@ -327,7 +327,7 @@ class MoneyTest(unittest.TestCase):
             args=SimpleNamespace(url='https://docs.stripe.com/connect/separate-charges-and-transfers.md',state=str(Path(d)/'state.json'),question=question,legacy_index=None)
             review=dict(REVIEW,dimension='transaction_cost',implication=quote,condition='When splitting payments.',reason='The source states actual fees and liabilities.',next_question='How does a payment provider earn revenue?')
             out={'claims':[{'evidence_id':'e1','statement':quote,'value':None}]}
-            with patch.object(runtime,'retrieve',return_value=quote),patch.object(runtime,'ask',side_effect=[out,review,{'next_question':next_question}]) as a:
+            with patch.object(runtime,'retrieve',return_value=quote),patch.object(runtime,'ask',side_effect=[out,review,{'next_question':question,'alternate_question':next_question}]) as a:
                 receipt=runtime.gb2(args)
             self.assertEqual(a.call_count,3)
             repair_input=a.call_args.args[2]
