@@ -7,16 +7,13 @@
   "goal_fit": "NOT_PROVEN",
   "green_light_eta_hours": null,
   "eta_reason": "No observed qualified-candidate completion rate or demonstrated objective fit.",
-  "last_research_cycle": "model-2026-12-23T07:51:11.989424+00:00",
-  "research_cycles": 219,
-  "retained_money_findings": 152,
+  "last_research_cycle": "model-2026-12-23T08:22:35.285323+00:00",
+  "research_cycles": 239,
+  "retained_money_findings": 170,
   "mechanisms": {
     "freight_brokerage": {
-      "coverage_status": "RESEARCH_INCOMPLETE",
-      "missing_facets": [
-        "acquisition",
-        "risk_and_obligations"
-      ],
+      "coverage_status": "FACETS_PRESENT_NOT_COMMERCIALLY_VALIDATED",
+      "missing_facets": [],
       "evidence_ids": [
         "source-51557f03b2c9e643",
         "source-6998bd340110d6e7",
@@ -37,15 +34,15 @@
         "source-332848371429aad9",
         "source-fbee4709442f365f",
         "source-1f3f54f8953f731a",
-        "source-4deb86f7136864b3"
+        "source-4deb86f7136864b3",
+        "source-a6e5948ef06aa595",
+        "source-0859bc403055b1d7",
+        "source-20a4d5c99efebb2e"
       ],
       "excluded_evidence_ids": [],
       "lifecycle": {
-        "stage": "EVIDENCE_ASSEMBLY",
-        "next_facets": [
-          "acquisition",
-          "risk_and_obligations"
-        ]
+        "stage": "COMMERCIAL_REVIEW_RECOVERY",
+        "next_facets": []
       }
     },
     "independent_service_delivery": {
@@ -132,7 +129,10 @@
         "source-91bcb4bfadf8f791",
         "source-e3a5f720e76c1042",
         "source-6d7208b9a3f304d4",
-        "source-2e9d5b3edecd8b21"
+        "source-2e9d5b3edecd8b21",
+        "source-e8ab2ee1484be5b9",
+        "source-7edce194357c925c",
+        "source-332ec7931268d495"
       ],
       "excluded_evidence_ids": [
         "source-2e58efbe3bf5d3f7",
@@ -226,11 +226,299 @@
         "source-ee3feb8f08086e4c",
         "source-c17d59f2cd8bd709"
       ],
+      "excluded_evidence_ids": [
+        "source-88fe98328cb59065"
+      ],
+      "lifecycle": {
+        "stage": "EVIDENCE_ASSEMBLY",
+        "next_facets": [
+          "acquisition",
+          "fulfillment_capacity",
+          "market_demand",
+          "risk_and_obligations"
+        ]
+      }
+    },
+    "pet_care_booking": {
+      "coverage_status": "RESEARCH_INCOMPLETE",
+      "missing_facets": [
+        "acquisition",
+        "cash_timing",
+        "fulfillment_capacity",
+        "market_demand",
+        "risk_and_obligations",
+        "service_unit_economics"
+      ],
+      "evidence_ids": [],
+      "excluded_evidence_ids": [],
+      "lifecycle": {
+        "stage": "CASH_MECHANISM_DISCOVERY",
+        "next_facets": [
+          "service_unit_economics"
+        ]
+      }
+    },
+    "paid_tutoring_sessions": {
+      "coverage_status": "RESEARCH_INCOMPLETE",
+      "missing_facets": [
+        "acquisition",
+        "cash_timing",
+        "fulfillment_capacity",
+        "market_demand",
+        "risk_and_obligations"
+      ],
+      "evidence_ids": [
+        "source-30454885a7cb7b6c"
+      ],
       "excluded_evidence_ids": [],
       "lifecycle": {
         "stage": "EVIDENCE_ASSEMBLY",
         "next_facets": [
           "acquisition",
+          "cash_timing",
+          "fulfillment_capacity",
+          "market_demand",
+          "risk_and_obligations"
+        ]
+      }
+    },
+    "laundry_pickup_fulfillment": {
+      "coverage_status": "RESEARCH_INCOMPLETE",
+      "missing_facets": [
+        "acquisition",
+        "cash_timing",
+        "fulfillment_capacity",
+        "market_demand",
+        "risk_and_obligations"
+      ],
+      "evidence_ids": [
+        "source-b78867c2652bff12",
+        "source-97a6f33534c4fe9e"
+      ],
+      "excluded_evidence_ids": [],
+      "lifecycle": {
+        "stage": "EVIDENCE_ASSEMBLY",
+        "next_facets": [
+          "acquisition",
+          "cash_timing",
+          "fulfillment_capacity",
+          "market_demand",
+          "risk_and_obligations"
+        ]
+      }
+    },
+    "furniture_assembly_services": {
+      "coverage_status": "RESEARCH_INCOMPLETE",
+      "missing_facets": [
+        "acquisition",
+        "cash_timing",
+        "fulfillment_capacity",
+        "market_demand",
+        "risk_and_obligations"
+      ],
+      "evidence_ids": [
+        "source-bcbc9cfdf3e4eceb",
+        "source-bd4c9e216d7aa201",
+        "source-f85ccb9a92dedde4"
+      ],
+      "excluded_evidence_ids": [],
+      "lifecycle": {
+        "stage": "EVIDENCE_ASSEMBLY",
+        "next_facets": [
+          "acquisition",
+          "cash_timing",
+          "fulfillment_capacity",
+          "market_demand",
+          "risk_and_obligations"
+        ]
+      }
+    },
+    "digital_download_sales": {
+      "coverage_status": "RESEARCH_INCOMPLETE",
+      "missing_facets": [
+        "acquisition",
+        "cash_timing",
+        "fulfillment_capacity",
+        "market_demand",
+        "risk_and_obligations"
+      ],
+      "evidence_ids": [
+        "source-f2a32b8133807053"
+      ],
+      "excluded_evidence_ids": [],
+      "lifecycle": {
+        "stage": "EVIDENCE_ASSEMBLY",
+        "next_facets": [
+          "acquisition",
+          "cash_timing",
+          "fulfillment_capacity",
+          "market_demand",
+          "risk_and_obligations"
+        ]
+      }
+    },
+    "print_on_demand_merchandise": {
+      "coverage_status": "RESEARCH_INCOMPLETE",
+      "missing_facets": [
+        "acquisition",
+        "cash_timing",
+        "fulfillment_capacity",
+        "market_demand",
+        "risk_and_obligations",
+        "service_unit_economics"
+      ],
+      "evidence_ids": [],
+      "excluded_evidence_ids": [],
+      "lifecycle": {
+        "stage": "CASH_MECHANISM_DISCOVERY",
+        "next_facets": [
+          "service_unit_economics"
+        ]
+      }
+    },
+    "owned_inventory_resale": {
+      "coverage_status": "RESEARCH_INCOMPLETE",
+      "missing_facets": [
+        "acquisition",
+        "cash_timing",
+        "fulfillment_capacity",
+        "market_demand",
+        "risk_and_obligations",
+        "service_unit_economics"
+      ],
+      "evidence_ids": [],
+      "excluded_evidence_ids": [],
+      "lifecycle": {
+        "stage": "CASH_MECHANISM_DISCOVERY",
+        "next_facets": [
+          "service_unit_economics"
+        ]
+      }
+    },
+    "last_mile_delivery_services": {
+      "coverage_status": "RESEARCH_INCOMPLETE",
+      "missing_facets": [
+        "acquisition",
+        "cash_timing",
+        "fulfillment_capacity",
+        "market_demand",
+        "risk_and_obligations"
+      ],
+      "evidence_ids": [
+        "source-fff701d7466c7b5e"
+      ],
+      "excluded_evidence_ids": [],
+      "lifecycle": {
+        "stage": "EVIDENCE_ASSEMBLY",
+        "next_facets": [
+          "acquisition",
+          "cash_timing",
+          "fulfillment_capacity",
+          "market_demand",
+          "risk_and_obligations"
+        ]
+      }
+    },
+    "recurring_residential_cleaning": {
+      "coverage_status": "RESEARCH_INCOMPLETE",
+      "missing_facets": [
+        "acquisition",
+        "cash_timing",
+        "fulfillment_capacity",
+        "market_demand",
+        "risk_and_obligations",
+        "service_unit_economics"
+      ],
+      "evidence_ids": [],
+      "excluded_evidence_ids": [],
+      "lifecycle": {
+        "stage": "CASH_MECHANISM_DISCOVERY",
+        "next_facets": [
+          "service_unit_economics"
+        ]
+      }
+    },
+    "junk_removal_coordination": {
+      "coverage_status": "RESEARCH_INCOMPLETE",
+      "missing_facets": [
+        "acquisition",
+        "cash_timing",
+        "fulfillment_capacity",
+        "market_demand",
+        "risk_and_obligations"
+      ],
+      "evidence_ids": [
+        "source-33abcf4a8dfb6cf4"
+      ],
+      "excluded_evidence_ids": [],
+      "lifecycle": {
+        "stage": "EVIDENCE_ASSEMBLY",
+        "next_facets": [
+          "acquisition",
+          "cash_timing",
+          "fulfillment_capacity",
+          "market_demand",
+          "risk_and_obligations"
+        ]
+      }
+    },
+    "recurring_storage_space_rental": {
+      "coverage_status": "RESEARCH_INCOMPLETE",
+      "missing_facets": [
+        "acquisition",
+        "cash_timing",
+        "fulfillment_capacity",
+        "market_demand",
+        "risk_and_obligations",
+        "service_unit_economics"
+      ],
+      "evidence_ids": [],
+      "excluded_evidence_ids": [],
+      "lifecycle": {
+        "stage": "CASH_MECHANISM_DISCOVERY",
+        "next_facets": [
+          "service_unit_economics"
+        ]
+      }
+    },
+    "wholesale_product_distribution": {
+      "coverage_status": "RESEARCH_INCOMPLETE",
+      "missing_facets": [
+        "acquisition",
+        "cash_timing",
+        "fulfillment_capacity",
+        "market_demand",
+        "risk_and_obligations",
+        "service_unit_economics"
+      ],
+      "evidence_ids": [],
+      "excluded_evidence_ids": [],
+      "lifecycle": {
+        "stage": "CASH_MECHANISM_DISCOVERY",
+        "next_facets": [
+          "service_unit_economics"
+        ]
+      }
+    },
+    "royalty_based_book_publishing": {
+      "coverage_status": "RESEARCH_INCOMPLETE",
+      "missing_facets": [
+        "acquisition",
+        "cash_timing",
+        "fulfillment_capacity",
+        "market_demand",
+        "risk_and_obligations"
+      ],
+      "evidence_ids": [
+        "source-6e15f4d5c80b2569",
+        "source-031510064ba1c488"
+      ],
+      "excluded_evidence_ids": [],
+      "lifecycle": {
+        "stage": "EVIDENCE_ASSEMBLY",
+        "next_facets": [
+          "acquisition",
+          "cash_timing",
           "fulfillment_capacity",
           "market_demand",
           "risk_and_obligations"
@@ -250,7 +538,10 @@
         ],
         "all_in_fulfillment_cost": [
           "source-91bcb4bfadf8f791",
-          "source-e3a5f720e76c1042"
+          "source-e3a5f720e76c1042",
+          "source-e8ab2ee1484be5b9",
+          "source-7edce194357c925c",
+          "source-332ec7931268d495"
         ],
         "print_batch_cost": [
           "source-6d7208b9a3f304d4"
@@ -315,8 +606,11 @@
     ],
     "independent_service_delivery": [
       "candidate review shape/evidence mismatch"
+    ],
+    "freight_brokerage": [
+      "candidate review shape/evidence mismatch"
     ]
   },
-  "ledger_sha256": "879b1eb321bc0fefc7af64bbae727565338d1f600095df2e248bc7b4f94eea00",
-  "source_catalog_sha256": "d87074309250a226fdfa935b773f4d7f385d66a62da9efb64b3b7fec93245878"
+  "ledger_sha256": "d3b5646ce4a7df423524c10ab61bd1dee616e046a24f2585ae546d86c64a9b26",
+  "source_catalog_sha256": "75e4d62e65b84b54a473da0ff2c299427207d1546f96a3d899f0a2a7ff5f4f9d"
 }

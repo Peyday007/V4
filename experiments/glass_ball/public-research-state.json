@@ -5215,6 +5215,680 @@
       "numeric_authority": "exact_source_quote_only",
       "cycle": "model-2026-12-23T07:51:11.989424+00:00",
       "retrieved_at": "2026-12-23T07:51:11.989444+00:00"
+    },
+    "source-a6e5948ef06aa595": {
+      "id": "source-a6e5948ef06aa595",
+      "url": "https://truckstop.com/blog/freight-broker-credit-score/",
+      "quote": "What is Ansonia, and why does it matter for brokers? Ansonia is a credit bureau focused on transportation, and its score is the one most carriers and factoring companies use to judge a broker\u2019s payment reliability.",
+      "statement": "What is Ansonia, and why does it matter for brokers? Ansonia is a credit bureau focused on transportation, and its score is the one most carriers and factoring companies use to judge a broker\u2019s payment reliability.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 8416,
+        "end": 8630
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "payment_risk",
+        "implication": "Ansonia's score is used by carriers and factoring companies to judge a broker\u2019s payment reliability.",
+        "condition": "The score is used by carriers and factoring companies to judge a broker\u2019s payment reliability.",
+        "reason": "The quote states that Ansonia's score is used by carriers and factoring companies to judge a broker\u2019s payment reliability. This directly supports the claim that the score matters to carriers and factoring companies regarding payment reliability.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "payment_risk",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T07:58:41.148567+00:00",
+      "retrieved_at": "2026-12-23T07:58:41.148589+00:00"
+    },
+    "source-88c2c8f1beec8d5e": {
+      "id": "source-88c2c8f1beec8d5e",
+      "url": "https://truckstop.com/blog/freight-broker-credit-score/",
+      "quote": "Ansonia is a credit bureau focused on transportation, and its score is the one most carriers and factoring companies use to judge a broker\u2019s payment reliability. It rates brokers on a 0 to 100 scale and reports average days to pay.",
+      "statement": "Ansonia is a credit bureau focused on transportation, and its score is the one most carriers and factoring companies use to judge a broker\u2019s payment reliability. It rates brokers on a 0 to 100 scale and reports average days to pay.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 8469,
+        "end": 8700
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "payment_risk",
+        "implication": "Ansonia's score, which reports average days to pay, is used by carriers and factoring companies to judge a broker\u2019s payment reliability.",
+        "condition": "Ansonia reports average days to pay, and this score is used by carriers and factoring companies to judge a broker\u2019s payment reliability.",
+        "reason": "The quote states that Ansonia's score is used by carriers and factoring companies to judge a broker\u2019s payment reliability, and it reports average days to pay. This supports the claim, adding the specific metric of average days to pay.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "repeat_evidence",
+      "money_dimension": "payment_risk",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "novelty_basis": "overlap_not_proven_distinct",
+      "repeats_money_knowledge_id": "source-a6e5948ef06aa595",
+      "cycle": "model-2026-12-23T07:58:41.148567+00:00",
+      "retrieved_at": "2026-12-23T07:58:41.148589+00:00"
+    },
+    "source-0859bc403055b1d7": {
+      "id": "source-0859bc403055b1d7",
+      "url": "https://truckstop.com/blog/freight-broker-credit-score/",
+      "quote": "A lower broker bond premium, because surety providers price the bond partly on your credit. Carriers see your credit score and average days-to-pay on the Truckstop Load Board when they look at your posted loads, so the number is already working for or against you before a carrier ever picks up the phone.",
+      "statement": "A lower broker bond premium, because surety providers price the bond partly on your credit. Carriers see your credit score and average days-to-pay on the Truckstop Load Board when they look at your posted loads, so the number is already working for or against you before a carrier ever picks up the phone.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 2491,
+        "end": 2796
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "distribution_intermediation",
+        "implication": "Carriers' view of a broker\u2019s credit score and average days-to-pay on the Truckstop Load Board affects whether a carrier picks up a load.",
+        "condition": "Carriers view the broker\u2019s credit score and average days-to-pay on the Truckstop Load Board.",
+        "reason": "The quote states that carriers see the broker\u2019s credit score and average days-to-pay on the Truckstop Load Board, which affects whether a carrier picks up a load. This directly supports the claim that the record affects carrier willingness to haul loads.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "distribution_intermediation",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-23T07:58:41.148567+00:00",
+      "retrieved_at": "2026-12-23T07:58:41.148589+00:00"
+    },
+    "source-20a4d5c99efebb2e": {
+      "id": "source-20a4d5c99efebb2e",
+      "url": "https://truckstop.com/press-releases/pricing-prospecting-onboarding-invoicing-one-platform/",
+      "quote": "27, 2026 \u2013 Truckstop.com, an all-in-one freight platform for carriers and brokers to manage load matching, compliance and payments, today announced updates to its Rate Insights Advanced, Shipper Hub, Carrier Hub and TMS products. A broker can find a shipper, check the lane rate and send the quote within the Truckstop network.",
+      "statement": "27, 2026 \u2013 Truckstop.com, an all-in-one freight platform for carriers and brokers to manage load matching, compliance and payments, today announced updates to its Rate Insights Advanced, Shipper Hub, Carrier Hub and TMS products. A broker can find a shipper, check the lane rate and send the quote within the Truckstop network.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 119,
+        "end": 446
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "distribution_intermediation",
+        "implication": "A broker can find a shipper, check the lane rate, and send the quote within the Truckstop network.",
+        "condition": "Use of the Truckstop network and its associated products (Rate Insights Advanced, Shipper Hub, Carrier Hub, and TMS).",
+        "reason": "The quote states that a broker can find a shipper, check the lane rate, and send the quote within the Truckstop network, which exactly matches the statement. The scope is the Truckstop network.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "distribution_intermediation",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T08:01:37.484611+00:00",
+      "retrieved_at": "2026-12-23T08:01:37.484627+00:00"
+    },
+    "source-2d4787c0afb08879": {
+      "id": "source-2d4787c0afb08879",
+      "url": "https://truckstop.com/press-releases/pricing-prospecting-onboarding-invoicing-one-platform/",
+      "quote": "A broker can find a shipper, check the lane rate and send the quote within the Truckstop network. A carrier can save a load from the Load Board and invoice it from the same login.",
+      "statement": "A broker can find a shipper, check the lane rate and send the quote within the Truckstop network. A carrier can save a load from the Load Board and invoice it from the same login.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 349,
+        "end": 528
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "distribution_intermediation",
+        "implication": "A broker can find a shipper, check the lane rate, and send the quote within the Truckstop network.",
+        "condition": "Use of the Truckstop network.",
+        "reason": "The quote states, \"A broker can find a shipper, check the lane rate and send the quote within the Truckstop network.\" This exactly matches the statement. The scope is the Truckstop network.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "repeat_evidence",
+      "money_dimension": "distribution_intermediation",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "novelty_basis": "overlap_not_proven_distinct",
+      "repeats_money_knowledge_id": "source-20a4d5c99efebb2e",
+      "cycle": "model-2026-12-23T08:01:37.484611+00:00",
+      "retrieved_at": "2026-12-23T08:01:37.484627+00:00"
+    },
+    "source-88fe98328cb59065": {
+      "id": "source-88fe98328cb59065",
+      "url": "https://support.sharegrid.com/en/articles/12110526-how-to-rent-equipment-on-sharegrid",
+      "quote": "Using the platform messaging system, inquire about availability, pickup location, and any other questions related to the rental period. Ensure transparency by confirming terms such as pickup timing, rental duration, and pricing to avoid misunderstandings.",
+      "statement": "Using the platform messaging system, inquire about availability, pickup location, and any other questions related to the rental period. Ensure transparency by confirming terms such as pickup timing, rental duration, and pricing to avoid misunderstandings.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 1665,
+        "end": 1920
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "distribution_intermediation",
+        "implication": "The platform messaging system facilitates inquiries regarding equipment availability and rental terms.",
+        "condition": "Use of the platform messaging system",
+        "reason": "The quote states that users can use the platform messaging system to inquire about availability, pickup location, and other questions related to the rental period. The statement accurately reflects this action.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "distribution_intermediation",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-23T08:06:25.100907+00:00",
+      "retrieved_at": "2026-12-23T08:06:25.100931+00:00"
+    },
+    "source-30454885a7cb7b6c": {
+      "id": "source-30454885a7cb7b6c",
+      "url": "https://support.wyzant.com/tutors/tutor-payments/what-is-the-fee-structure-for-tutors-listed-on-wyzant/",
+      "quote": "by [email protected] All tutors will retain 75% of their posted hourly rate for lessons with students, minus any applicable taxes, and Wyzant will retain a 25% Platform Fee. Tutors who are approved to list their services at Wyzant must agree to the Independent Tutor Agreement (ITA), which includes specific information about Wyzant\u2019s Payment Policies and the Platform Fee.",
+      "statement": "by [email protected] All tutors will retain 75% of their posted hourly rate for lessons with students, minus any applicable taxes, and Wyzant will retain a 25% Platform Fee. Tutors who are approved to list their services at Wyzant must agree to the Independent Tutor Agreement (ITA), which includes specific information about Wyzant\u2019s Payment Policies and the Platform Fee.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 0,
+        "end": 373
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "Tutors retain 75% of their posted hourly rate after Wyzant retains a 25% Platform Fee, before taxes.",
+        "condition": "Tutors must agree to the Independent Tutor Agreement (ITA).",
+        "reason": "The statement exactly matches the quote regarding the retention percentages and the condition of agreeing to the Independent Tutor Agreement (ITA).",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T08:10:12.031716+00:00",
+      "retrieved_at": "2026-12-23T08:10:12.031734+00:00"
+    },
+    "source-b78867c2652bff12": {
+      "id": "source-b78867c2652bff12",
+      "url": "https://poplin.co/laundry-pros-testimonials",
+      "quote": "Your earnings for Express (same-day or overnight) service start at $1.50/LB of laundry completed plus tips. \u200d The average earned per order is about $40.",
+      "statement": "Your earnings for Express (same-day or overnight) service start at $1.50/LB of laundry completed plus tips. \u200d The average earned per order is about $40.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 2338,
+        "end": 2490
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "Provider earnings for Express service start at $1.50/LB of laundry completed plus tips, with an average earning per order of about $40.",
+        "condition": "Express (same-day or overnight) service",
+        "reason": "The quote states earnings for Express service start at $1.50/LB of laundry completed plus tips, and the average earned per order is about $40. The statement matches this exactly.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T08:11:14.571693+00:00",
+      "retrieved_at": "2026-12-23T08:11:14.571713+00:00"
+    },
+    "source-97a6f33534c4fe9e": {
+      "id": "source-97a6f33534c4fe9e",
+      "url": "https://poplin.co/laundry-pros-testimonials",
+      "quote": "Your earnings for Standard (next-day) service start at $.75/LB of laundry completed plus tips. Your earnings for Express (same-day or overnight) service start at $1.50/LB of laundry completed plus tips.",
+      "statement": "Your earnings for Standard (next-day) service start at $.75/LB of laundry completed plus tips. Your earnings for Express (same-day or overnight) service start at $1.50/LB of laundry completed plus tips.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 2243,
+        "end": 2445
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "Provider earnings for Standard service start at $.75/LB of laundry completed plus tips, and for Express service start at $1.50/LB of laundry completed plus tips.",
+        "condition": "Standard (next-day) or Express (same-day or overnight) service",
+        "reason": "The quote states earnings for Standard service start at $.75/LB of laundry completed plus tips, and for Express service start at $1.50/LB of laundry completed plus tips. The statement matches this exactly.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T08:11:14.571693+00:00",
+      "retrieved_at": "2026-12-23T08:11:14.571713+00:00"
+    },
+    "source-bcbc9cfdf3e4eceb": {
+      "id": "source-bcbc9cfdf3e4eceb",
+      "url": "https://www.taskrabbit.com/blog/ikea-furniture-assembly-cost/",
+      "quote": "City Average Invoice Total New York City $157 LA & OC $154 SF Bay Area $154 Chicago $170 Washington DC $169 Seattle $156 Miami $198 Boston $151 Austin $155 Denver $166 What Impacts Your Total IKEA Assembly Cost on Taskrabbit? Although every eligible IKEA item has a fixed assembly price, several factors affect your total booking cost.",
+      "statement": "City Average Invoice Total New York City $157 LA & OC $154 SF Bay Area $154 Chicago $170 Washington DC $169 Seattle $156 Miami $198 Boston $151 Austin $155 Denver $166 What Impacts Your Total IKEA Assembly Cost on Taskrabbit? Although every eligible IKEA item has a fixed assembly price, several factors affect your total booking cost.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 3370,
+        "end": 3705
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "The average invoice total for IKEA assembly varies by city (e.g., New York City is $157, Miami is $198).",
+        "condition": "The cost applies to eligible IKEA items assembled through Taskrabbit.",
+        "reason": "The quote provides city-specific average invoice totals for IKEA assembly costs, which aligns with the claim's stated values. The claim uses the exact data points from the quote.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T08:12:58.258371+00:00",
+      "retrieved_at": "2026-12-23T08:12:58.258389+00:00"
+    },
+    "source-bd4c9e216d7aa201": {
+      "id": "source-bd4c9e216d7aa201",
+      "url": "https://www.taskrabbit.com/blog/ikea-furniture-assembly-cost/",
+      "quote": "On average, customers spend $164 per IKEA assembly booking through Taskrabbit in the United States. Your total cost may be higher or lower depending on the furniture included in your booking.",
+      "statement": "On average, customers spend $164 per IKEA assembly booking through Taskrabbit in the United States. Your total cost may be higher or lower depending on the furniture included in your booking.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 540,
+        "end": 731
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "The average cost for an IKEA assembly booking in the United States is $164.",
+        "condition": "The cost is for an IKEA assembly booking through Taskrabbit.",
+        "reason": "The quote states the average customer spend is $164 per IKEA assembly booking in the US, which matches the claim. The claim also mentions the total cost can vary based on furniture, which is supported by the quote.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T08:12:58.258371+00:00",
+      "retrieved_at": "2026-12-23T08:12:58.258389+00:00"
+    },
+    "source-f85ccb9a92dedde4": {
+      "id": "source-f85ccb9a92dedde4",
+      "url": "https://www.taskrabbit.com/blog/ikea-furniture-assembly-cost/",
+      "quote": "Each item has a predetermined assembly price, so you\u2019ll see the total cost before confirming your booking. There\u2019s a $52 minimum per booking, but if you have multiple items, their flat rates combine toward that minimum.",
+      "statement": "Each item has a predetermined assembly price, so you\u2019ll see the total cost before confirming your booking. There\u2019s a $52 minimum per booking, but if you have multiple items, their flat rates combine toward that minimum.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 982,
+        "end": 1201
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "The total cost for an IKEA assembly booking is determined by predetermined flat rates per item, subject to a $52 minimum.",
+        "condition": "The pricing applies to eligible IKEA items booked through Taskrabbit.",
+        "reason": "The quote states that each item has a predetermined assembly price and mentions a $52 minimum per booking, which matches the claim. The claim accurately reflects the structure of the pricing.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T08:12:58.258371+00:00",
+      "retrieved_at": "2026-12-23T08:12:58.258389+00:00"
+    },
+    "source-f2a32b8133807053": {
+      "id": "source-f2a32b8133807053",
+      "url": "https://gumroad.com/pricing",
+      "quote": "Discover Blog Pricing Features About Log in Start selling Discover Blog Pricing Features About Log in Start selling 10% + $0.50 Per transaction for all sales through your profile or direct links to your customers. 30% Per transaction when new customers find and buy from you through our discover marketplace.",
+      "statement": "Discover Blog Pricing Features About Log in Start selling Discover Blog Pricing Features About Log in Start selling 10% + $0.50 Per transaction for all sales through your profile or direct links to your customers. 30% Per transaction when new customers find and buy from you through our discover marketplace.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 0,
+        "end": 308
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "Sales through a profile or direct links incur a fee of 10% + $0.50 per transaction, while sales through the discover marketplace incur a fee of 30% per transaction.",
+        "condition": "Sales are either through the seller's profile/direct links or through the discover marketplace, and the buyer must be a new customer for the 30% fee to apply.",
+        "reason": "The quote explicitly states the pricing structure: 10% + $0.50 per transaction for sales through a profile or direct links, and 30% per transaction when new customers buy through the discover marketplace. This matches the statement exactly.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T08:15:00.647537+00:00",
+      "retrieved_at": "2026-12-23T08:15:00.647555+00:00"
+    },
+    "source-fff701d7466c7b5e": {
+      "id": "source-fff701d7466c7b5e",
+      "url": "https://help.doordash.com/en-us/consumers/article/how-do-dasher-earnings-work",
+      "quote": "Here\u2019s a detailed look at how Dasher earnings work: Base Pay Base pay is DoorDash\u2019s base contribution for each offer made to Dashers. This ranges from $2-10+ when a Dasher chooses to earn per offer, depending on the estimated time, distance, and desirability of the offer.",
+      "statement": "Here\u2019s a detailed look at how Dasher earnings work: Base Pay Base pay is DoorDash\u2019s base contribution for each offer made to Dashers. This ranges from $2-10+ when a Dasher chooses to earn per offer, depending on the estimated time, distance, and desirability of the offer.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 25,
+        "end": 297
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "distribution_intermediation",
+        "implication": "DoorDash's base contribution for each offer ranges from $2-10+ when a Dasher chooses to earn per offer.",
+        "condition": "Dasher chooses to earn per offer",
+        "reason": "The quote states that Base Pay ranges from $2-10+ for each offer made to Dashers, depending on estimated time, distance, and desirability. The statement is an exact repetition of this information.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "distribution_intermediation",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T08:17:16.984129+00:00",
+      "retrieved_at": "2026-12-23T08:17:16.984149+00:00"
+    },
+    "source-aeaab9c770329cbf": {
+      "id": "source-aeaab9c770329cbf",
+      "url": "https://help.doordash.com/en-us/consumers/article/how-do-dasher-earnings-work",
+      "quote": "This ranges from $2-10+ when a Dasher chooses to earn per offer, depending on the estimated time, distance, and desirability of the offer. Offers that include deliveries or tasks that require Dashers to travel a longer distance, that are expected to take more time, and that are less popular with Dashers will have a higher base pay.",
+      "statement": "This ranges from $2-10+ when a Dasher chooses to earn per offer, depending on the estimated time, distance, and desirability of the offer. Offers that include deliveries or tasks that require Dashers to travel a longer distance, that are expected to take more time, and that are less popular with Dashers will have a higher base pay.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 159,
+        "end": 492
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "distribution_intermediation",
+        "implication": "Base pay is higher for offers requiring longer distance, more time, and being less popular.",
+        "condition": "Offers include deliveries or tasks that require Dashers to travel a longer distance, are expected to take more time, and are less popular with Dashers",
+        "reason": "The quote states that offers requiring longer distance, more time, and being less popular will have a higher base pay, and the statement is an exact repetition of this condition.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "repeat_evidence",
+      "money_dimension": "distribution_intermediation",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "novelty_basis": "overlap_not_proven_distinct",
+      "repeats_money_knowledge_id": "source-fff701d7466c7b5e",
+      "cycle": "model-2026-12-23T08:17:16.984129+00:00",
+      "retrieved_at": "2026-12-23T08:17:16.984149+00:00"
+    },
+    "source-33abcf4a8dfb6cf4": {
+      "id": "source-33abcf4a8dfb6cf4",
+      "url": "https://www.1800gotjunk.com/en-us/how-our-pricing-works",
+      "quote": "We price by single item When you have only one item to remove, we price the item individually based on size. (For example, a dresser would cost more than a microwave.) If you have more than 1 item, we price by truck volume .",
+      "statement": "We price by single item When you have only one item to remove, we price the item individually based on size. (For example, a dresser would cost more than a microwave.) If you have more than 1 item, we price by truck volume .",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 1907,
+        "end": 2131
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "The operator prices by single item based on size for one item, and by truck volume for more than one item.",
+        "condition": "The pricing structure depends on whether the customer has one item or more than one item.",
+        "reason": "The quote directly states the pricing structure: single item pricing based on size for one item, and truck volume pricing for more than one item. This matches the statement exactly.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T08:18:58.513263+00:00",
+      "retrieved_at": "2026-12-23T08:18:58.513282+00:00"
+    },
+    "source-6e15f4d5c80b2569": {
+      "id": "source-6e15f4d5c80b2569",
+      "url": "https://kdp.amazon.com/en_US/help/topic/G201834330?sitesearch_query=calculator&sitesearch_type=SITE",
+      "quote": "Learn how printing costs are calculated . (Royalty rate x list price) \u2013 printing costs = royalty For example, your list price is $15.",
+      "statement": "Learn how printing costs are calculated . (Royalty rate x list price) \u2013 printing costs = royalty For example, your list price is $15.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 10083,
+        "end": 10216
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "Royalty is calculated as (Royalty rate multiplied by list price) minus printing costs.",
+        "condition": "List price is $15.",
+        "reason": "The quote states: \"(Royalty rate x list price) \u2013 printing costs = royalty\". The statement claims: \"(Royalty rate x list price) \u2013 printing costs = royalty\". The quote also provides an example: \"For example, your list price is $15.\". The statement includes this example. The calculation described matches the quote exactly.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T08:20:21.453716+00:00",
+      "retrieved_at": "2026-12-23T08:20:21.453733+00:00"
+    },
+    "source-031510064ba1c488": {
+      "id": "source-031510064ba1c488",
+      "url": "https://kdp.amazon.com/en_US/help/topic/G201834330?sitesearch_query=calculator&sitesearch_type=SITE",
+      "quote": "The royalty rate for your title depends on the list price (A full breakdown of the rates per list price and marketplace can be found on the table below). We then subtract printing costs, which depend on trim size, page count, ink type, and the Amazon marketplace your paperback was ordered from.",
+      "statement": "The royalty rate for your title depends on the list price (A full breakdown of the rates per list price and marketplace can be found on the table below). We then subtract printing costs, which depend on trim size, page count, ink type, and the Amazon marketplace your paperback was ordered from.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 9787,
+        "end": 10082
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "Royalty is determined by subtracting printing costs from the royalty rate applied to the list price.",
+        "condition": "Printing costs depend on trim size, page count, ink type, and the Amazon marketplace.",
+        "reason": "The quote states: \"The royalty rate for your title depends on the list price... We then subtract printing costs, which depend on trim size, page count, ink type, and the Amazon marketplace your paperback was ordered from.\" The statement claims: \"Royalty is determined by subtracting printing costs, which depend on trim size, page count, ink type, and marketplace, from the royalty rate applied to the list price.\" This accurately reflects the relationship described in the quote.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-23T08:20:21.453716+00:00",
+      "retrieved_at": "2026-12-23T08:20:21.453733+00:00"
+    },
+    "source-e8ab2ee1484be5b9": {
+      "id": "source-e8ab2ee1484be5b9",
+      "url": "https://9x12method.com/9x12-postcard-printing/",
+      "quote": "A 9x12 postcard printed and mailed to 5,000 homes is $2,999 All Inclusive, postage included, which works out to about 60 cents a home. Print Only is $1,309 for 5,000, plus about $1,300 in USPS postage that you pay and prep yourself.",
+      "statement": "A 9x12 postcard printed and mailed to 5,000 homes is $2,999 All Inclusive, postage included, which works out to about 60 cents a home. Print Only is $1,309 for 5,000, plus about $1,300 in USPS postage that you pay and prep yourself.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 12229,
+        "end": 12461
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "For a 9x12 postcard run of 5,000 homes, the All Inclusive price is $2,999, while the Print Only price is $1,309 plus approximately $1,300 in separate USPS postage.",
+        "condition": "9x12 postcard run size for 5,000 homes",
+        "reason": "The quote explicitly states the price for a 9x12 postcard printed and mailed to 5,000 homes is $2,999 All Inclusive, postage included, and Print Only is $1,309 for 5,000, plus about $1,300 in USPS postage. The statement matches this exactly.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T08:22:35.285323+00:00",
+      "retrieved_at": "2026-12-23T08:22:35.285342+00:00"
+    },
+    "source-7edce194357c925c": {
+      "id": "source-7edce194357c925c",
+      "url": "https://9x12method.com/9x12-postcard-printing/",
+      "quote": "Homes All Inclusive postage included Per home Print Only you pay postage 250 $489 $1.96 $409 500 $629 $1.26 $459 750 $769 $1.03 $499 1,000 Best value $779 78\u00a2 $509 1,500 $1,299 87\u00a2 $789 2,000 $1,569 78\u00a2 $849 2,500 Best value $1,649 66\u00a2 $859 3,000",
+      "statement": "Homes All Inclusive postage included Per home Print Only you pay postage 250 $489 $1.96 $409 500 $629 $1.26 $459 750 $769 $1.03 $499 1,000 Best value $779 78\u00a2 $509 1,500 $1,299 87\u00a2 $789 2,000 $1,569 78\u00a2 $849 2,500 Best value $1,649 66\u00a2 $859 3,000",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 611,
+        "end": 857
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "The cost per home for a 9x12 postcard varies based on the quantity ordered, with the All Inclusive option being more expensive than the Print Only option for the same quantity.",
+        "condition": "Quantity of postcard runs from 250 to 3,000 homes",
+        "reason": "The quote is a table showing prices for different quantities (250 to 3,000 homes) for both 'All Inclusive postage included' and 'Print Only you pay postage'. The statement is a direct transcription of this table, which supports the comparison of prices for different quantities.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T08:22:35.285323+00:00",
+      "retrieved_at": "2026-12-23T08:22:35.285342+00:00"
+    },
+    "source-332ec7931268d495": {
+      "id": "source-332ec7931268d495",
+      "url": "https://9x12method.com/9x12-postcard-printing/",
+      "quote": "Print Only is $1,309 for 5,000, plus about $1,300 in USPS postage that you pay and prep yourself. Runs from 250 to 20,000 homes are available too, and 1,000, 2,500, 5,000, 10,000 are the best value per home.",
+      "statement": "Print Only is $1,309 for 5,000, plus about $1,300 in USPS postage that you pay and prep yourself. Runs from 250 to 20,000 homes are available too, and 1,000, 2,500, 5,000, 10,000 are the best value per home.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 12364,
+        "end": 12571
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "For Print Only, the cost for 5,000 homes is $1,309 plus approximately $1,300 in USPS postage, and the best value per home is achieved at runs of 1,000, 2,500, 5,000, or 10,000 homes.",
+        "condition": "Print Only option for postcard runs between 250 and 20,000 homes",
+        "reason": "The quote states that Print Only is $1,309 for 5,000, plus about $1,300 in USPS postage, and that runs from 250 to 20,000 homes are available, with 1,000, 2,500, 5,000, 10,000 being the best value per home. The statement accurately reflects this information.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T08:22:35.285323+00:00",
+      "retrieved_at": "2026-12-23T08:22:35.285342+00:00"
     }
   },
   "cycles": [
@@ -12783,6 +13457,534 @@
           }
         }
       ]
+    },
+    {
+      "id": "operating-2026-12-23T07:57:39.677377+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.uhaul.com/MovingHelp/",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1124, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1123, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 417, in gb2\n    raise ValueError('no commercial evidence passages; abstain before inference')\nValueError: no commercial evidence passages; abstain before inference\n",
+      "research_question": "What booking length and staffing constraints does the moving labor marketplace state, including typical duration per move or number of helpers?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-23T07:58:41.148567+00:00",
+      "accepted": [
+        "source-a6e5948ef06aa595",
+        "source-88c2c8f1beec8d5e",
+        "source-0859bc403055b1d7"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-a6e5948ef06aa595",
+        "source-0859bc403055b1d7"
+      ],
+      "repeat_evidence_ids": [
+        "source-88c2c8f1beec8d5e"
+      ],
+      "source_url": "https://truckstop.com/blog/freight-broker-credit-score/",
+      "research_question": "How does a broker's record of payments to carriers affect carrier willingness to haul loads or factor invoices?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-eb7919b5312a7255",
+        "source-51557f03b2c9e643",
+        "source-6998bd340110d6e7"
+      ],
+      "next_question": "What specific change in the broker's record of payments would alter the carrier's or factoring company's assessment of payment reliability, and what is the missing detail needed to quantify that change?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "model-2026-12-23T08:01:37.484611+00:00",
+      "accepted": [
+        "source-20a4d5c99efebb2e",
+        "source-2d4787c0afb08879"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-20a4d5c99efebb2e"
+      ],
+      "repeat_evidence_ids": [
+        "source-2d4787c0afb08879"
+      ],
+      "source_url": "https://truckstop.com/press-releases/pricing-prospecting-onboarding-invoicing-one-platform/",
+      "research_question": "What steps does a freight broker take to identify a shipper, quote a lane rate and solicit a paying load?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-4030acf8225b0686",
+        "source-eb7919b5312a7255",
+        "source-1f3f54f8953f731a"
+      ],
+      "next_question": "What are the specific features of Rate Insights Advanced that allow a broker to accurately check the lane rate?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 10,
+          "returned_claims": 2,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "operating-2026-12-23T08:02:37.917155+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://help.thredup.com/en_us/can-you-explain-how-i-get-paid-out-HJoArZeon",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1124, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1123, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 417, in gb2\n    raise ValueError('no commercial evidence passages; abstain before inference')\nValueError: no commercial evidence passages; abstain before inference\n",
+      "research_question": "What sale and return conditions affect whether and when a consignment seller receives a payout?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-23T08:06:25.100907+00:00",
+      "accepted": [
+        "source-88fe98328cb59065"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-88fe98328cb59065"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://support.sharegrid.com/en/articles/12110526-how-to-rent-equipment-on-sharegrid",
+      "research_question": "How do paying equipment renters find, request and book specific available equipment with its owner?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-c17d59f2cd8bd709",
+        "source-ffe821cabc3c038a",
+        "source-d415ce0e0932be50"
+      ],
+      "next_question": "What specific detail regarding the terms (pickup timing, rental duration, or pricing) needs to be confirmed to fully evaluate the risk or cost for the independent operator, buyer, seller, or intermediary?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 4,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-de85b7a96d6791e1",
+          "reason": "outside money intelligence: referral, lead, or metadata",
+          "quote": "Complete Your Booking Enter your payment information. Click ' Send Request.' 7.",
+          "statement": "After entering payment information, renters must click 'Send Request' to complete the booking."
+        },
+        {
+          "id": "source-8318f0ea49040bda",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "Ensure transparency by confirming terms such as pickup timing, rental duration, and pricing to avoid misunderstandings. Note: All communications occur through ShareGrid's messaging system.",
+          "statement": "Renters must confirm terms like pickup timing, rental duration, and pricing through ShareGrid's messaging system.",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": false,
+            "relevant": true,
+            "dimension": "unclassified",
+            "implication": "N/A",
+            "condition": "N/A",
+            "reason": "The quote states that users should confirm terms like pickup timing, rental duration, and pricing to avoid misunderstandings, and that all communications occur through ShareGrid's messaging system. The statement claims that renters *must* confirm these terms through the messaging system. The quote suggests this as a best practice ('Ensure transparency by confirming...') rather than stating it as a mandatory requirement ('must').",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ]
+    },
+    {
+      "id": "operating-2026-12-23T08:08:03.834794+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://support.rover.com/hc/en-us/articles/205385304-What-are-the-service-fees",
+      "failure": "':'V4 public source verification'}),timeout=timeout) as res:\n         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 187, in urlopen\n    return opener.open(url, data, timeout)\n           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 493, in open\n    response = meth(req, response)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 602, in http_response\n    response = self.parent.error(\n        'http', request, response, code, msg, hdrs)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 531, in error\n    return self._call_chain(*args)\n           ~~~~~~~~~~~~~~~~^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 464, in _call_chain\n    result = func(*args)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 611, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n",
+      "research_question": "What share of a paid pet care booking does a provider retain after the platform fee, before their own labor and other expenses?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-23T08:10:12.031716+00:00",
+      "accepted": [
+        "source-30454885a7cb7b6c"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-30454885a7cb7b6c"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://support.wyzant.com/tutors/tutor-payments/what-is-the-fee-structure-for-tutors-listed-on-wyzant/",
+      "research_question": "What share of a tutor's hourly lesson price remains after the marketplace fee, before taxes and lesson delivery costs?",
+      "research_mode": "directed",
+      "prior_context_ids": [],
+      "next_question": "Which transaction fees reduce the merchant\u2019s collected cash?",
+      "next_question_origin": "dimension_fallback",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 6,
+          "returned_claims": 1,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "model-2026-12-23T08:11:14.571693+00:00",
+      "accepted": [
+        "source-b78867c2652bff12",
+        "source-97a6f33534c4fe9e"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-b78867c2652bff12",
+        "source-97a6f33534c4fe9e"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://poplin.co/laundry-pros-testimonials",
+      "research_question": "What provider earnings per completed laundry pound or order are reported, and what equipment and delivery cost remains with the operator?",
+      "research_mode": "directed",
+      "prior_context_ids": [],
+      "next_question": "What specific equipment and delivery cost remains with the operator, and how does this affect the operator's actual margin, cost, cash timing, or risk, grounded in the exact retained passage?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 7,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-14f683422c831c12",
+          "reason": "no money mechanism in quote or statement",
+          "quote": "Pay is calculated based on the weight of finished laundry. Your earnings for Standard (next-day) service start at $.75/LB of laundry completed plus tips.",
+          "statement": "Earnings are calculated based on the weight of finished laundry, with Standard service starting at $.75/LB of laundry completed plus tips."
+        }
+      ]
+    },
+    {
+      "id": "model-2026-12-23T08:12:58.258371+00:00",
+      "accepted": [
+        "source-bcbc9cfdf3e4eceb",
+        "source-bd4c9e216d7aa201",
+        "source-f85ccb9a92dedde4"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-bcbc9cfdf3e4eceb",
+        "source-bd4c9e216d7aa201",
+        "source-f85ccb9a92dedde4"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.taskrabbit.com/blog/ikea-furniture-assembly-cost/",
+      "research_question": "What paid furniture assembly job invoice benchmarks and price calculation are reported, without treating gross price as net earnings?",
+      "research_mode": "directed",
+      "prior_context_ids": [],
+      "next_question": "What specific factor, besides the city, influences the total booking cost for an IKEA assembly job on Taskrabbit, and how does that factor affect the independent operator's actual margin, cost, cash timing, or risk, based on the retained passage?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "model-2026-12-23T08:15:00.647537+00:00",
+      "accepted": [
+        "source-f2a32b8133807053"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-f2a32b8133807053"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://gumroad.com/pricing",
+      "research_question": "What sales transaction fees reduce receipts from direct digital product sales versus marketplace-discovered sales?",
+      "research_mode": "directed",
+      "prior_context_ids": [],
+      "next_question": "What specific change in the transaction fee structure would alter the independent operator's actual margin when the buyer is a new customer purchasing through the discover marketplace?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 7,
+          "returned_claims": 1,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "operating-2026-12-23T08:15:53.339718+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://help.printful.com/hc/en-us/articles/50261163157905-How-much-does-Printful-cost",
+      "failure": "':'V4 public source verification'}),timeout=timeout) as res:\n         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 187, in urlopen\n    return opener.open(url, data, timeout)\n           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 493, in open\n    response = meth(req, response)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 602, in http_response\n    response = self.parent.error(\n        'http', request, response, code, msg, hdrs)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 531, in error\n    return self._call_chain(*args)\n           ~~~~~~~~~~~~~~~~^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 464, in _call_chain\n    result = func(*args)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 611, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n",
+      "research_question": "Who pays the print-on-demand merchant, who pays for fulfillment, and which variable costs are charged on each order?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "operating-2026-12-23T08:16:48.721338+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.ebay.com/sellercenter/selling/start-selling-on-ebay/seller-fees",
+      "failure": " line 1123, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 502, in gb2\n    batched=review_batch(args,subject,[c for c in claims if c['id'] in check['accepted']])\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 334, in review_batch\n    entries=[{'claim_id':c['id'],'money_dimension':candidate_dimension(c),'quote':c['quote'],'statement':c['statement']} for c in claims]\n                                                   ~~~~~~~~~~~~~~~~~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/baseline.py\", line 181, in candidate_dimension\n    money_preflight(claim)\n    ~~~~~~~~~~~~~~~^^^^^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/baseline.py\", line 140, in money_preflight\n    raise ValueError('outside money intelligence: referral, lead, or metadata')\nValueError: outside money intelligence: referral, lead, or metadata\n",
+      "research_question": "What percentage and per-order fees are deducted from an owned used-goods resale before item purchase, shipping and returns costs?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-23T08:17:16.984129+00:00",
+      "accepted": [
+        "source-fff701d7466c7b5e",
+        "source-aeaab9c770329cbf"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-fff701d7466c7b5e"
+      ],
+      "repeat_evidence_ids": [
+        "source-aeaab9c770329cbf"
+      ],
+      "source_url": "https://help.doordash.com/en-us/consumers/article/how-do-dasher-earnings-work",
+      "research_question": "What base payment per completed delivery offer is reported, and how do time and distance change the gross receipt before vehicle cost?",
+      "research_mode": "directed",
+      "prior_context_ids": [],
+      "next_question": "How does a broker collect distribution fees?",
+      "next_question_origin": "dimension_fallback",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 4,
+          "returned_claims": 2,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "operating-2026-12-23T08:18:25.199815+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.thumbtack.com/p/house-cleaning-prices-miami",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1124, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1123, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 417, in gb2\n    raise ValueError('no commercial evidence passages; abstain before inference')\nValueError: no commercial evidence passages; abstain before inference\n",
+      "research_question": "What customer cleaning price benchmark and factors such as frequency and home size affect the quoted price before labor and supplies?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-23T08:18:58.513263+00:00",
+      "accepted": [
+        "source-33abcf4a8dfb6cf4"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-33abcf4a8dfb6cf4"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.1800gotjunk.com/en-us/how-our-pricing-works",
+      "research_question": "How does a junk removal operator charge for truck volume or a single item, before disposal and labor costs?",
+      "research_mode": "directed",
+      "prior_context_ids": [],
+      "next_question": "What are the specific size-based pricing tiers for individual items?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 10,
+          "returned_claims": 2,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "reason": "unknown or duplicate evidence reference",
+          "evidence_id": "e3"
+        }
+      ]
+    },
+    {
+      "id": "operating-2026-12-23T08:19:19.363705+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://help.neighbor.com/en_us/host-processing-fee-Hy5fDRLC_",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1124, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1123, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 417, in gb2\n    raise ValueError('no commercial evidence passages; abstain before inference')\nValueError: no commercial evidence passages; abstain before inference\n",
+      "research_question": "What processing fees reduce a storage host's recurring rental payment, before the cost of providing storage space?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "operating-2026-12-23T08:19:19.831114+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.faire.com/brands/pricing",
+      "failure": "':'V4 public source verification'}),timeout=timeout) as res:\n         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 187, in urlopen\n    return opener.open(url, data, timeout)\n           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 493, in open\n    response = meth(req, response)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 602, in http_response\n    response = self.parent.error(\n        'http', request, response, code, msg, hdrs)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 531, in error\n    return self._call_chain(*args)\n           ~~~~~~~~~~~~~~~~^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 464, in _call_chain\n    result = func(*args)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 611, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n",
+      "research_question": "What commission and payment-processing terms reduce proceeds from a wholesale product order before inventory and fulfillment expenses?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-23T08:20:21.453716+00:00",
+      "accepted": [
+        "source-6e15f4d5c80b2569",
+        "source-031510064ba1c488"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-6e15f4d5c80b2569",
+        "source-031510064ba1c488"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://kdp.amazon.com/en_US/help/topic/G201834330?sitesearch_query=calculator&sitesearch_type=SITE",
+      "research_question": "How are royalties from purchased print-on-demand paperbacks calculated after printing costs?",
+      "research_mode": "directed",
+      "prior_context_ids": [],
+      "next_question": "What pricing method determines the merchant gross margin?",
+      "next_question_origin": "dimension_fallback",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-9d2573299bb0896c",
+          "reason": "statement introduces an unquoted number",
+          "quote": "Your book is a 333-page regular trim size paperback with black ink sold on the US marketplace: (0.60 x $15) - $5.00 = $4.00 If you enable Expanded Distribution , the royalty is 40% of the book's list price effective in the distribution channel at the time of purchase minus printing costs .",
+          "statement": "For a 333-page paperback with black ink on the US marketplace, the royalty is (0.60 x $15) minus $5.00, resulting in $4.00 if Expanded Distribution is enabled."
+        }
+      ]
+    },
+    {
+      "id": "operating-2026-12-23T08:21:31.298939+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://support.sharegrid.com/en/articles/12110526-how-to-rent-equipment-on-sharegrid",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1124, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1123, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 401, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n",
+      "research_question": "How do paying equipment renters find, request and book specific available equipment with its owner?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-23T08:22:35.285323+00:00",
+      "accepted": [
+        "source-e8ab2ee1484be5b9",
+        "source-7edce194357c925c",
+        "source-332ec7931268d495"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-e8ab2ee1484be5b9",
+        "source-7edce194357c925c",
+        "source-332ec7931268d495"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://9x12method.com/9x12-postcard-printing/",
+      "research_question": "What print only versus all inclusive price differences and postage inclusions apply for the same postcard run size?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-88d03788005cd0db",
+        "source-e3a5f720e76c1042",
+        "source-a629e8a0efd23be2"
+      ],
+      "next_question": "Which transaction fees reduce the merchant\u2019s collected cash?",
+      "next_question_origin": "dimension_fallback",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
     }
   ],
   "commercial_model_maps": {
@@ -12856,6 +14058,29 @@
           "questions": [
             "How does changing carrier capacity and spot rate volatility affect a freight broker ability to quote competitively and preserve margin?"
           ]
+        },
+        "risk_and_obligations": {
+          "claim_ids": [
+            "source-a6e5948ef06aa595",
+            "source-0859bc403055b1d7"
+          ],
+          "sources": [
+            "https://truckstop.com/blog/freight-broker-credit-score/"
+          ],
+          "questions": [
+            "How does a broker's record of payments to carriers affect carrier willingness to haul loads or factor invoices?"
+          ]
+        },
+        "acquisition": {
+          "claim_ids": [
+            "source-20a4d5c99efebb2e"
+          ],
+          "sources": [
+            "https://truckstop.com/press-releases/pricing-prospecting-onboarding-invoicing-one-platform/"
+          ],
+          "questions": [
+            "What steps does a freight broker take to identify a shipper, quote a lane rate and solicit a paying load?"
+          ]
         }
       },
       "evidence_ids": [
@@ -12878,21 +14103,17 @@
         "source-332848371429aad9",
         "source-fbee4709442f365f",
         "source-1f3f54f8953f731a",
-        "source-4deb86f7136864b3"
+        "source-4deb86f7136864b3",
+        "source-a6e5948ef06aa595",
+        "source-0859bc403055b1d7",
+        "source-20a4d5c99efebb2e"
       ],
-      "missing_facets": [
-        "acquisition",
-        "risk_and_obligations"
-      ],
+      "missing_facets": [],
       "numeric_inputs_verified": false,
-      "status": "RESEARCH_INCOMPLETE",
+      "status": "FACETS_PRESENT_NOT_COMMERCIALLY_VALIDATED",
       "excluded_evidence_ids": [],
       "publisher_count": 4,
-      "unresolved_questions": [
-        "Under this co-brokerage agreement, who pays the delivering carrier when the upstream broker does not collect payment on time?",
-        "When do freight brokers incur or invoice accessorial charges beyond the linehaul rate, and what conditions trigger those charges?",
-        "How does increasing the freight volume from existing paying shipper accounts change the broker revenue opportunity versus acquiring new customers?"
-      ]
+      "unresolved_questions": []
     },
     "independent_service_delivery": {
       "facets": {
@@ -13027,7 +14248,8 @@
       "excluded_evidence_ids": [],
       "publisher_count": 6,
       "unresolved_questions": [
-        "What schedule, service-area or availability constraints does the Moving Help provider platform specify for independent moving labor crews?"
+        "What schedule, service-area or availability constraints does the Moving Help provider platform specify for independent moving labor crews?",
+        "What booking length and staffing constraints does the moving labor marketplace state, including typical duration per move or number of helpers?"
       ]
     },
     "general_business_economics": {
@@ -13193,7 +14415,10 @@
             "source-91bcb4bfadf8f791",
             "source-e3a5f720e76c1042",
             "source-6d7208b9a3f304d4",
-            "source-2e9d5b3edecd8b21"
+            "source-2e9d5b3edecd8b21",
+            "source-e8ab2ee1484be5b9",
+            "source-7edce194357c925c",
+            "source-332ec7931268d495"
           ],
           "sources": [
             "https://www.usps.com/business/every-door-direct-mail.htm",
@@ -13201,14 +14426,16 @@
             "https://hometowngems.com/community-postcard-vs-doing-it-yourself/",
             "https://www.eddm2go.com/pricing/eddm-postcards-9x12",
             "https://www.eddm2go.com/eddm-print-only/postcards/9x12",
-            "https://www.worldscheapestprinting.com/eddm-printing/9x12-postcard"
+            "https://www.worldscheapestprinting.com/eddm-printing/9x12-postcard",
+            "https://9x12method.com/9x12-postcard-printing/"
           ],
           "questions": [
             "What per-piece postage and route volume constraints apply to a pooled local advertising mail drop?",
             "What published advertising prices and ad-space limits distinguish paid shared-mailing placements from one-off printing costs?",
             "What listed full service and print only prices apply to the same 9 by 12 postcard quantity, including or excluding postage?",
             "What print-only quantity prices are listed and what shipping and postage charges are excluded?",
-            "What listed price applies to the specified quantity and 16pt material of 9 by 12 printed postcards?"
+            "What listed price applies to the specified quantity and 16pt material of 9 by 12 printed postcards?",
+            "What print only versus all inclusive price differences and postage inclusions apply for the same postcard run size?"
           ]
         },
         "risk_and_obligations": {
@@ -13296,7 +14523,10 @@
         "source-91bcb4bfadf8f791",
         "source-e3a5f720e76c1042",
         "source-6d7208b9a3f304d4",
-        "source-2e9d5b3edecd8b21"
+        "source-2e9d5b3edecd8b21",
+        "source-e8ab2ee1484be5b9",
+        "source-7edce194357c925c",
+        "source-332ec7931268d495"
       ],
       "missing_facets": [],
       "numeric_inputs_verified": false,
@@ -13316,7 +14546,10 @@
         ],
         "all_in_fulfillment_cost": [
           "source-91bcb4bfadf8f791",
-          "source-e3a5f720e76c1042"
+          "source-e3a5f720e76c1042",
+          "source-e8ab2ee1484be5b9",
+          "source-7edce194357c925c",
+          "source-332ec7931268d495"
         ],
         "print_batch_cost": [
           "source-6d7208b9a3f304d4"
@@ -13325,7 +14558,7 @@
           "source-2e9d5b3edecd8b21"
         ]
       },
-      "publisher_count": 9,
+      "publisher_count": 10,
       "unresolved_questions": [],
       "refinement_missing": [
         "paid_slot_count",
@@ -13494,7 +14727,8 @@
       "publisher_count": 2,
       "unresolved_questions": [
         "What liability for loss and unsold item return obligations apply to the consignment operator?",
-        "What accepted item limits and consignment sales period constrain the operator's inventory capacity?"
+        "What accepted item limits and consignment sales period constrain the operator's inventory capacity?",
+        "What sale and return conditions affect whether and when a consignment seller receives a payout?"
       ]
     },
     "equipment_rental_intermediation": {
@@ -13538,11 +14772,346 @@
       ],
       "numeric_inputs_verified": false,
       "status": "RESEARCH_INCOMPLETE",
-      "excluded_evidence_ids": [],
+      "excluded_evidence_ids": [
+        "source-88fe98328cb59065"
+      ],
       "publisher_count": 1,
       "unresolved_questions": [
-        "When must the equipment rental owner obtain insurance evidence before handing over the rented equipment?"
+        "When must the equipment rental owner obtain insurance evidence before handing over the rented equipment?",
+        "How do paying equipment renters find, request and book specific available equipment with its owner?"
       ]
+    },
+    "pet_care_booking": {
+      "facets": {},
+      "evidence_ids": [],
+      "missing_facets": [
+        "acquisition",
+        "cash_timing",
+        "fulfillment_capacity",
+        "market_demand",
+        "risk_and_obligations",
+        "service_unit_economics"
+      ],
+      "numeric_inputs_verified": false,
+      "status": "RESEARCH_INCOMPLETE",
+      "excluded_evidence_ids": [],
+      "publisher_count": 0,
+      "unresolved_questions": [
+        "What share of a paid pet care booking does a provider retain after the platform fee, before their own labor and other expenses?"
+      ]
+    },
+    "paid_tutoring_sessions": {
+      "facets": {
+        "service_unit_economics": {
+          "claim_ids": [
+            "source-30454885a7cb7b6c"
+          ],
+          "sources": [
+            "https://support.wyzant.com/tutors/tutor-payments/what-is-the-fee-structure-for-tutors-listed-on-wyzant/"
+          ],
+          "questions": [
+            "What share of a tutor's hourly lesson price remains after the marketplace fee, before taxes and lesson delivery costs?"
+          ]
+        }
+      },
+      "evidence_ids": [
+        "source-30454885a7cb7b6c"
+      ],
+      "missing_facets": [
+        "acquisition",
+        "cash_timing",
+        "fulfillment_capacity",
+        "market_demand",
+        "risk_and_obligations"
+      ],
+      "numeric_inputs_verified": false,
+      "status": "RESEARCH_INCOMPLETE",
+      "excluded_evidence_ids": [],
+      "publisher_count": 1,
+      "unresolved_questions": []
+    },
+    "laundry_pickup_fulfillment": {
+      "facets": {
+        "service_unit_economics": {
+          "claim_ids": [
+            "source-b78867c2652bff12",
+            "source-97a6f33534c4fe9e"
+          ],
+          "sources": [
+            "https://poplin.co/laundry-pros-testimonials"
+          ],
+          "questions": [
+            "What provider earnings per completed laundry pound or order are reported, and what equipment and delivery cost remains with the operator?"
+          ]
+        }
+      },
+      "evidence_ids": [
+        "source-b78867c2652bff12",
+        "source-97a6f33534c4fe9e"
+      ],
+      "missing_facets": [
+        "acquisition",
+        "cash_timing",
+        "fulfillment_capacity",
+        "market_demand",
+        "risk_and_obligations"
+      ],
+      "numeric_inputs_verified": false,
+      "status": "RESEARCH_INCOMPLETE",
+      "excluded_evidence_ids": [],
+      "publisher_count": 1,
+      "unresolved_questions": []
+    },
+    "furniture_assembly_services": {
+      "facets": {
+        "service_unit_economics": {
+          "claim_ids": [
+            "source-bcbc9cfdf3e4eceb",
+            "source-bd4c9e216d7aa201",
+            "source-f85ccb9a92dedde4"
+          ],
+          "sources": [
+            "https://www.taskrabbit.com/blog/ikea-furniture-assembly-cost/"
+          ],
+          "questions": [
+            "What paid furniture assembly job invoice benchmarks and price calculation are reported, without treating gross price as net earnings?"
+          ]
+        }
+      },
+      "evidence_ids": [
+        "source-bcbc9cfdf3e4eceb",
+        "source-bd4c9e216d7aa201",
+        "source-f85ccb9a92dedde4"
+      ],
+      "missing_facets": [
+        "acquisition",
+        "cash_timing",
+        "fulfillment_capacity",
+        "market_demand",
+        "risk_and_obligations"
+      ],
+      "numeric_inputs_verified": false,
+      "status": "RESEARCH_INCOMPLETE",
+      "excluded_evidence_ids": [],
+      "publisher_count": 1,
+      "unresolved_questions": []
+    },
+    "digital_download_sales": {
+      "facets": {
+        "service_unit_economics": {
+          "claim_ids": [
+            "source-f2a32b8133807053"
+          ],
+          "sources": [
+            "https://gumroad.com/pricing"
+          ],
+          "questions": [
+            "What sales transaction fees reduce receipts from direct digital product sales versus marketplace-discovered sales?"
+          ]
+        }
+      },
+      "evidence_ids": [
+        "source-f2a32b8133807053"
+      ],
+      "missing_facets": [
+        "acquisition",
+        "cash_timing",
+        "fulfillment_capacity",
+        "market_demand",
+        "risk_and_obligations"
+      ],
+      "numeric_inputs_verified": false,
+      "status": "RESEARCH_INCOMPLETE",
+      "excluded_evidence_ids": [],
+      "publisher_count": 1,
+      "unresolved_questions": []
+    },
+    "print_on_demand_merchandise": {
+      "facets": {},
+      "evidence_ids": [],
+      "missing_facets": [
+        "acquisition",
+        "cash_timing",
+        "fulfillment_capacity",
+        "market_demand",
+        "risk_and_obligations",
+        "service_unit_economics"
+      ],
+      "numeric_inputs_verified": false,
+      "status": "RESEARCH_INCOMPLETE",
+      "excluded_evidence_ids": [],
+      "publisher_count": 0,
+      "unresolved_questions": [
+        "Who pays the print-on-demand merchant, who pays for fulfillment, and which variable costs are charged on each order?"
+      ]
+    },
+    "owned_inventory_resale": {
+      "facets": {},
+      "evidence_ids": [],
+      "missing_facets": [
+        "acquisition",
+        "cash_timing",
+        "fulfillment_capacity",
+        "market_demand",
+        "risk_and_obligations",
+        "service_unit_economics"
+      ],
+      "numeric_inputs_verified": false,
+      "status": "RESEARCH_INCOMPLETE",
+      "excluded_evidence_ids": [],
+      "publisher_count": 0,
+      "unresolved_questions": [
+        "What percentage and per-order fees are deducted from an owned used-goods resale before item purchase, shipping and returns costs?"
+      ]
+    },
+    "last_mile_delivery_services": {
+      "facets": {
+        "service_unit_economics": {
+          "claim_ids": [
+            "source-fff701d7466c7b5e"
+          ],
+          "sources": [
+            "https://help.doordash.com/en-us/consumers/article/how-do-dasher-earnings-work"
+          ],
+          "questions": [
+            "What base payment per completed delivery offer is reported, and how do time and distance change the gross receipt before vehicle cost?"
+          ]
+        }
+      },
+      "evidence_ids": [
+        "source-fff701d7466c7b5e"
+      ],
+      "missing_facets": [
+        "acquisition",
+        "cash_timing",
+        "fulfillment_capacity",
+        "market_demand",
+        "risk_and_obligations"
+      ],
+      "numeric_inputs_verified": false,
+      "status": "RESEARCH_INCOMPLETE",
+      "excluded_evidence_ids": [],
+      "publisher_count": 1,
+      "unresolved_questions": []
+    },
+    "recurring_residential_cleaning": {
+      "facets": {},
+      "evidence_ids": [],
+      "missing_facets": [
+        "acquisition",
+        "cash_timing",
+        "fulfillment_capacity",
+        "market_demand",
+        "risk_and_obligations",
+        "service_unit_economics"
+      ],
+      "numeric_inputs_verified": false,
+      "status": "RESEARCH_INCOMPLETE",
+      "excluded_evidence_ids": [],
+      "publisher_count": 0,
+      "unresolved_questions": [
+        "What customer cleaning price benchmark and factors such as frequency and home size affect the quoted price before labor and supplies?"
+      ]
+    },
+    "junk_removal_coordination": {
+      "facets": {
+        "service_unit_economics": {
+          "claim_ids": [
+            "source-33abcf4a8dfb6cf4"
+          ],
+          "sources": [
+            "https://www.1800gotjunk.com/en-us/how-our-pricing-works"
+          ],
+          "questions": [
+            "How does a junk removal operator charge for truck volume or a single item, before disposal and labor costs?"
+          ]
+        }
+      },
+      "evidence_ids": [
+        "source-33abcf4a8dfb6cf4"
+      ],
+      "missing_facets": [
+        "acquisition",
+        "cash_timing",
+        "fulfillment_capacity",
+        "market_demand",
+        "risk_and_obligations"
+      ],
+      "numeric_inputs_verified": false,
+      "status": "RESEARCH_INCOMPLETE",
+      "excluded_evidence_ids": [],
+      "publisher_count": 1,
+      "unresolved_questions": []
+    },
+    "recurring_storage_space_rental": {
+      "facets": {},
+      "evidence_ids": [],
+      "missing_facets": [
+        "acquisition",
+        "cash_timing",
+        "fulfillment_capacity",
+        "market_demand",
+        "risk_and_obligations",
+        "service_unit_economics"
+      ],
+      "numeric_inputs_verified": false,
+      "status": "RESEARCH_INCOMPLETE",
+      "excluded_evidence_ids": [],
+      "publisher_count": 0,
+      "unresolved_questions": [
+        "What processing fees reduce a storage host's recurring rental payment, before the cost of providing storage space?"
+      ]
+    },
+    "wholesale_product_distribution": {
+      "facets": {},
+      "evidence_ids": [],
+      "missing_facets": [
+        "acquisition",
+        "cash_timing",
+        "fulfillment_capacity",
+        "market_demand",
+        "risk_and_obligations",
+        "service_unit_economics"
+      ],
+      "numeric_inputs_verified": false,
+      "status": "RESEARCH_INCOMPLETE",
+      "excluded_evidence_ids": [],
+      "publisher_count": 0,
+      "unresolved_questions": [
+        "What commission and payment-processing terms reduce proceeds from a wholesale product order before inventory and fulfillment expenses?"
+      ]
+    },
+    "royalty_based_book_publishing": {
+      "facets": {
+        "service_unit_economics": {
+          "claim_ids": [
+            "source-6e15f4d5c80b2569",
+            "source-031510064ba1c488"
+          ],
+          "sources": [
+            "https://kdp.amazon.com/en_US/help/topic/G201834330?sitesearch_query=calculator&sitesearch_type=SITE"
+          ],
+          "questions": [
+            "How are royalties from purchased print-on-demand paperbacks calculated after printing costs?"
+          ]
+        }
+      },
+      "evidence_ids": [
+        "source-6e15f4d5c80b2569",
+        "source-031510064ba1c488"
+      ],
+      "missing_facets": [
+        "acquisition",
+        "cash_timing",
+        "fulfillment_capacity",
+        "market_demand",
+        "risk_and_obligations"
+      ],
+      "numeric_inputs_verified": false,
+      "status": "RESEARCH_INCOMPLETE",
+      "excluded_evidence_ids": [],
+      "publisher_count": 1,
+      "unresolved_questions": []
     }
   },
   "candidate_reviews": {
@@ -13636,6 +15205,22 @@
       "review_protocol": "indexed_facets_v2",
       "attempts": 2,
       "reviewed_at": "2026-12-23T07:29:03.413661+00:00",
+      "model": "Gemma-4-E4B-it-Q4_K_M",
+      "review": {
+        "decision": "REVIEW_FAILED",
+        "critical_unknowns": [
+          "candidate review shape/evidence mismatch"
+        ]
+      },
+      "ready_to_compare": false,
+      "numeric_authority": "exact_source_quotes_only",
+      "independent_provider_verification": false
+    },
+    "freight_brokerage": {
+      "fingerprint": "9e3f66468d2807aea337237692a24d3380b34b6fa4aa645940995392d3458836",
+      "review_protocol": "indexed_facets_v2",
+      "attempts": 2,
+      "reviewed_at": "2026-12-23T08:09:45.802891+00:00",
       "model": "Gemma-4-E4B-it-Q4_K_M",
       "review": {
         "decision": "REVIEW_FAILED",
