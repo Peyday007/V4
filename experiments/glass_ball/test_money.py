@@ -836,16 +836,22 @@ class MoneyTest(unittest.TestCase):
 
     def test_indexed_candidate_review_maps_only_exact_facet_indices(self):
         packet={'mechanism':'example','missing_facets':[],'evidence':{'cash_timing':[{'id':'cash'}],'service_unit_economics':[{'id':'cost'}]}}
-        row=lambda i,c:{'facet_index':i,'supported':True,'evidence_ids':[c],'reason':'Actual source condition'}
-        raw={'decision':'READY_TO_COMPARE','critical_unknowns':[],'facet_reviews':[row(1,'cost'),row(0,'cash')]}
+        row=lambda i,j:{'facet_index':i,'supported':True,'source_indices':[j],'reason':'Actual source condition'}
+        raw={'facet_reviews':[row(1,0),row(0,0)]}
         with patch.object(runtime,'ask',return_value=raw):
             result=runtime.review_candidate(SimpleNamespace(),packet)
             self.assertTrue(runtime.validate_candidate_review(packet,result))
-        for rows in [ [row(0,'cash'),row(0,'cash')],[row(0,'cash'),row(2,'cost')]]:
-            with patch.object(runtime,'ask',return_value=dict(raw,facet_reviews=rows)):
+            self.assertEqual(result['facets']['cash_timing']['evidence_ids'],['cash'])
+            self.assertEqual(result['facets']['service_unit_economics']['evidence_ids'],['cost'])
+        for rows in [[row(0,0),row(0,0)],[row(0,0),row(2,0)],[row(1,1),row(0,0)],[row(1,True),row(0,0)]]:
+            with patch.object(runtime,'ask',return_value={'facet_reviews':rows}):
                 with self.assertRaises(ValueError):runtime.review_candidate(SimpleNamespace(),packet)
-        with patch.object(runtime,'ask',return_value=dict(raw,facet_reviews=[row(1,'cash'),row(0,'cost')])):
-            self.assertFalse(runtime.validate_candidate_review(packet,runtime.review_candidate(SimpleNamespace(),packet)))
+        missing={'facet_index':1,'supported':False,'source_indices':[],'reason':'Direct operator costs missing'}
+        with patch.object(runtime,'ask',return_value={'facet_reviews':[row(0,0),missing]}):
+            result=runtime.review_candidate(SimpleNamespace(),packet)
+            self.assertEqual(result['decision'],'NEEDS_EVIDENCE')
+            self.assertEqual(result['critical_unknowns'],['service_unit_economics: Direct operator costs missing'])
+            self.assertFalse(runtime.validate_candidate_review(packet,result))
 
     def test_candidate_review_requires_exact_facet_evidence_and_no_critical_unknown(self):
         packet={'missing_facets':[],'evidence':{'cash_timing':[{'id':'cash'}],'service_unit_economics':[{'id':'cost'}]}}
@@ -860,13 +866,18 @@ class MoneyTest(unittest.TestCase):
         wrong=copy.deepcopy(valid);wrong['facets']['cash_timing']['supported']=False
         self.assertFalse(runtime.validate_candidate_review(packet,wrong))
 
+    @staticmethod
+    def facet_quote(facet):
+        return {'market_demand':'More than 100 paid tickets were sold at this event.',
+                'fulfillment_capacity':'Event capacity caps the number of tickets that can be sold.'}.get(facet,'Example source quote for testing.')
+
     def test_answer_gate_never_promotes_complete_facets_or_record_counts(self):
         st={'claims':{},'cycles':[]}
         rows=[]
         for i,facet in enumerate(sorted(runtime.MODEL_FACETS['independent_service_delivery'])):
             url='https://example.com/'+facet;question='What affects this commercial relationship?'
             rows.append({'url':url,'question':question,'mechanism':facet,'business_model':'independent_service_delivery'})
-            st['claims'][str(i)]={'id':str(i),'url':url,'quote':'An example source quote.','intelligence_status':'money_knowledge','semantic_review':{'supported':True,'relevant':True}}
+            st['claims'][str(i)]={'id':str(i),'url':url,'quote':self.facet_quote(facet),'intelligence_status':'money_knowledge','semantic_review':{'supported':True,'relevant':True,'dimension':facet}}
             st['cycles'].append({'id':str(i),'source_url':url,'research_question':question,'money_knowledge_ids':[str(i)]})
         receipt=runtime.status_receipt(st,rows)
         self.assertEqual(receipt['mechanisms']['independent_service_delivery']['missing_facets'],[])
@@ -956,8 +967,8 @@ class MoneyTest(unittest.TestCase):
         anchor=next(r for r in rows if r['mechanism']=='service_unit_economics')
         self.assertEqual(runtime.operating_candidates(st,rows)[0][1],anchor['url'])
         for i,row in enumerate(rows):
-            cid=str(i);st['claims'][cid]={'id':cid,'url':row['url'],'quote':'Example source quote for testing.',
-                'intelligence_status':'money_knowledge','semantic_review':{'supported':True,'relevant':True}}
+            cid=str(i);st['claims'][cid]={'id':cid,'url':row['url'],'quote':self.facet_quote(row['mechanism']),
+                'intelligence_status':'money_knowledge','semantic_review':{'supported':True,'relevant':True,'dimension':row['mechanism']}}
             st['cycles'].append({'source_url':row['url'],'research_question':row['question'],'money_knowledge_ids':[cid]})
         m=runtime.commercial_model_maps(st,rows)[model]
         self.assertEqual(runtime.candidate_lifecycle(st,model,m)['stage'],'COMMERCIAL_REVIEW_DUE')
@@ -1338,6 +1349,100 @@ class MoneyTest(unittest.TestCase):
         q=runtime.research_frontier(st,rows+[alternative])
         self.assertEqual(len(q['parked']),59)
         self.assertEqual(len(q['scout_reserve']),41)
+
+    def test_decision_gate_rejects_actual_mislabeled_freight_evidence(self):
+        # Historical retained source statements from the Dec 23 operating ledger.
+        wrong=[
+            ('market_demand','Carriers price each lane differently, and shippers consider more than price when selecting carriers.','distribution_intermediation'),
+            ('fulfillment_capacity','The shipper spot rate eliminates much of this guesswork by providing real market data for pricing decisions.','pricing_margin')]
+        st={'claims':{},'cycles':[]};rows=[]
+        for i,(facet,quote,dimension) in enumerate(wrong):
+            r={'business_model':'freight_brokerage','mechanism':facet,'url':f'https://example.com/{i}',
+               'question':'What operating evidence establishes this facet?'}
+            rows.append(r);cid=str(i)
+            st['claims'][cid]={'id':cid,'url':r['url'],'quote':quote,'statement':quote,
+                'intelligence_status':'money_knowledge','semantic_review':{'supported':True,'relevant':True,'dimension':dimension}}
+            st['cycles'].append({'source_url':r['url'],'research_question':r['question'],'money_knowledge_ids':[cid]})
+        before=copy.deepcopy(st)
+        m=runtime.commercial_model_maps(st,rows)['freight_brokerage']
+        self.assertEqual(set(m['excluded_evidence_ids']),{'0','1'})
+        self.assertTrue({'market_demand','fulfillment_capacity'}<=set(m['missing_facets']))
+        self.assertEqual(st,before)
+        # Even a mislabeled positive model verdict cannot replace literal evidence.
+        for r in rows:
+            c=next(c for c in st['claims'].values() if c['url']==r['url'])
+            c['semantic_review']['dimension']=r['mechanism']
+            self.assertFalse(runtime.candidate_facet_matches(r,c))
+
+    def test_targeted_dimension_is_filtered_before_model_budget(self):
+        demand='Our broker completed 2,500 loads during the prior year.'
+        noise=' '.join(f'Freight brokers charge a rate of ${100+i} per shipment.' for i in range(70))
+        actual=runtime.evidence_passages(noise+' '+demand,'What freight loads did brokers complete?',limit=1,required_dimension='market_demand')
+        self.assertIn(demand,actual[0]['quote'])
+        self.assertEqual(runtime.evidence_passages(noise,'What freight loads did brokers complete?',required_dimension='market_demand'),[])
+        self.assertIn('fulfillment_capacity',baseline.money_dimensions('We accept a maximum 10 items per appointment.'))
+        self.assertNotIn('market_demand',baseline.money_dimensions('The marketplace reports 1,056,000 active users.'))
+        self.assertNotIn('fulfillment_capacity',baseline.money_dimensions('Changing carrier capacity affects spot rates and broker margins.'))
+
+    def test_research_completion_beats_hypothetical_fit_and_stalled_candidates(self):
+        rows=[];st={'claims':{},'cycles':[]}
+        for name,facets in [('near',['service_unit_economics','cash_timing','acquisition','market_demand','risk_and_obligations']),
+                            ('speculative',['service_unit_economics']),('stalled',['service_unit_economics'])]:
+            for facet in facets:
+                url=f'https://{name}.example.com/{facet}';q='What payment relationship explains this commercial gate?'
+                r={'business_model':name,'mechanism':facet,'url':url,'question':q};rows.append(r)
+                cid=f'{name}-{facet}'
+                st['claims'][cid]={'id':cid,'url':url,'quote':self.facet_quote(facet),'intelligence_status':'money_knowledge',
+                                   'semantic_review':{'supported':True,'relevant':True,'dimension':facet}}
+                st['cycles'].append({'source_url':url,'research_question':q,'money_knowledge_ids':[cid]})
+            if name!='stalled':
+                row={'business_model':name,'mechanism':'fulfillment_capacity','url':f'https://{name}-new.example.com/limits',
+                     'question':'What capacity limit constrains paid orders?'}
+                if name=='speculative':
+                    row['intake_assessment']={f:{'direction':'favorable','reason':'Unverified curator assumption'} for f in runtime.FIT_FACTORS}
+                rows.append(row)
+        f=runtime.research_frontier(st,rows)
+        self.assertEqual(f['active'][0],'near')
+        self.assertNotIn('stalled',f['active'])
+        self.assertIn('stalled',f['needs_leads'])
+        self.assertEqual(f['next_decisions'][0]['business_model'],'near')
+        self.assertTrue(any(r['business_model']=='stalled' and r['facet']=='market_demand' for r in f['lead_requests']))
+
+    def test_structured_round_replans_after_actual_facet_advancement(self):
+        st={'claims':{},'cycles':[]}
+        rows=[]
+        for facet in ['service_unit_economics','cash_timing','acquisition','market_demand','risk_and_obligations']:
+            r={'business_model':'near','mechanism':facet,'url':f'https://old.example.com/{facet}',
+               'question':'What is the observed commercial relationship?'}
+            rows.append(r);cid='old-'+facet
+            st['claims'][cid]={'id':cid,'url':r['url'],'quote':self.facet_quote(facet),'intelligence_status':'money_knowledge',
+                               'semantic_review':{'supported':True,'relevant':True,'dimension':facet}}
+            st['cycles'].append({'source_url':r['url'],'research_question':r['question'],'money_knowledge_ids':[cid]})
+        rows.extend({'business_model':'near','mechanism':'fulfillment_capacity','url':f'https://{h}.example.com/limit',
+                     'question':'What capacity limits how many orders are accepted?'} for h in ('a','b'))
+        self.assertEqual(len(runtime.research_frontier(st,rows)['next_options']),2)
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/'state.json';path.write_text(json.dumps(st));calls=[]
+            def attempt(options):
+                url=options[1];calls.append(url);state=runtime.state_at(str(path))
+                cid='new-capacity'
+                state['claims'][cid]={'id':cid,'url':url,'quote':self.facet_quote('fulfillment_capacity'),
+                    'intelligence_status':'money_knowledge','semantic_review':{'supported':True,'relevant':True,'dimension':'fulfillment_capacity'}}
+                state['cycles'].append({'source_url':url,'research_question':options[3],'money_knowledge_ids':[cid]})
+                path.write_text(json.dumps(state))
+            receipt=runtime.operate(str(path),attempt,rows)
+            self.assertEqual(calls,['https://a.example.com/limit'])
+            self.assertEqual(len(receipt['research_decisions']),1)
+            self.assertEqual(runtime.status_receipt(runtime.state_at(str(path)),rows)['mechanisms']['near']['lifecycle']['stage'],'COMMERCIAL_REVIEW_DUE')
+
+    def test_candidate_review_recovery_uses_a_distinct_compact_contract(self):
+        packet={'mechanism':'example','missing_facets':[],'evidence':{'cash_timing':[{'id':'cash'}]}}
+        with patch.object(runtime,'ask',return_value={'results':[[0,False,[],'Settlement terms still missing']]}) as ask:
+            review=runtime.review_candidate(SimpleNamespace(),packet,recovery=True)
+            self.assertIn('result is [facet_index',ask.call_args.args[1])
+            self.assertEqual(review['decision'],'NEEDS_EVIDENCE')
+            self.assertEqual(review['critical_unknowns'],['cash_timing: Settlement terms still missing'])
+
 
 if __name__=='__main__':unittest.main()
 

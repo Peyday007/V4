@@ -1310,16 +1310,18 @@
       "business_model": "independent_service_delivery",
       "mechanism": "fulfillment_capacity",
       "url": "https://www.uhaul.com/Tips/how-moving-help-selects-and-ranks-service-providers/",
-      "question": "How do independent labor-only moving service providers set their own availability and geographic coverage zones?",
+      "question": "What explicit limits on bookings, crew size or job duration constrain independent moving-service provider throughput?",
       "required_source_terms": [
         [
-          "availability"
+          "bookings",
+          "jobs",
+          "moves"
         ],
         [
-          "coverage zones"
-        ],
-        [
-          "rates"
+          "limit",
+          "maximum",
+          "capacity",
+          "per day"
         ]
       ],
       "intake_assessment": {
@@ -1333,13 +1335,17 @@
       "business_model": "consignment_resale_intermediation",
       "mechanism": "market_demand",
       "url": "https://investor.therealreal.com/financials/quarterly-results/default.aspx",
-      "question": "What historical active buyer count does a luxury resale marketplace report for fourth quarter 2025?",
+      "question": "What actual completed purchases, paid orders or units sold does the luxury resale marketplace report for fourth quarter 2025?",
       "required_source_terms": [
         [
-          "active buyers"
+          "purchases",
+          "orders",
+          "units"
         ],
         [
-          "1,056,000"
+          "completed",
+          "paid",
+          "sold"
         ]
       ]
     },
