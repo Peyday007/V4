@@ -85,6 +85,7 @@
     {
       "id": "paypal-checkout-fee",
       "url": "https://www.paypal.com/us/business/accept-payments/checkout",
+      "alternate_url": "https://www.paypal.com/us/business/paypal-business-fees",
       "question": "What is the listed domestic PayPal Checkout transaction rate, including the fixed component?",
       "quote_required": [
         "PayPal Checkout",

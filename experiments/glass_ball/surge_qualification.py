@@ -39,6 +39,17 @@ def continuity_followup(args):
         return {'case':'autonomous-continuity','kind':'continuity','passed':valid,'previous_claims':len(original['claims']),'preserved':preserved,'question':question,'question_origin':origin,'discovery':discovery,'claims':new,'next_question':receipt.get('next_question'),'earlier_attempts':attempts}
     return {'case':'autonomous-continuity','kind':'continuity','passed':False,'question':question,'question_origin':origin,'earlier_attempts':attempts}
 
+def run_positive_source(args, alternate_url, research):
+    try:
+        return research(args)
+    except OSError as error:
+        if not alternate_url or getattr(error, 'code', None) != 403:
+            raise
+        print(f'Qualification source returned 403: {args.url}; trying {alternate_url}', flush=True)
+        args.url = alternate_url
+        return research(args)
+
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument('--directory',required=True);p.add_argument('--model',required=True);p.add_argument('--local-chat-url',required=True)
@@ -52,7 +63,7 @@ def main():
     def positive(case):
         start=time.monotonic();args=make_args(case)
         try:
-            receipt=runtime.gb2(args);ledger=json.loads(Path(args.state).read_text())
+            receipt=run_positive_source(args,case.get('alternate_url'),runtime.gb2);ledger=json.loads(Path(args.state).read_text())
             claims=[ledger['claims'][i] for i in receipt['money_knowledge_ids']]
             valid=any(patterns_match(case['quote_required'],c['quote']) and patterns_match(case['statement_required'],c['statement']) for c in claims)
             row={'case':case['id'],'kind':'positive','passed':valid,'claims':claims,'next_question':receipt.get('next_question'),'next_question_origin':receipt.get('next_question_origin'),'elapsed_seconds':round(time.monotonic()-start,1)}
