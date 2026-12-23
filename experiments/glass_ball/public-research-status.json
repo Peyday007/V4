@@ -1,15 +1,740 @@
 {
   "status": "NOT_PROVEN",
   "green_light": false,
+  "research_frontier": {
+    "completed_rounds": 17,
+    "priority_authority": "RESEARCH_ALLOCATION_NOT_COMMERCIAL_QUALIFICATION",
+    "focus_limit": 5,
+    "probe_period_rounds": 3,
+    "focus_candidates": [
+      "consignment_resale_intermediation",
+      "laundry_pickup_fulfillment",
+      "royalty_based_book_publishing",
+      "equipment_rental_intermediation",
+      "last_mile_delivery_services"
+    ],
+    "candidates": {
+      "freight_brokerage": {
+        "state": "AWAITING_SOURCE_OR_REVIEW",
+        "priority_components": [
+          1,
+          2,
+          6,
+          4
+        ],
+        "priority_screen_current": true,
+        "priority_assessment": {
+          "unit_economics": {
+            "assessment": "FAVORABLE",
+            "evidence_ids": [
+              "source-51557f03b2c9e643",
+              "source-6998bd340110d6e7"
+            ],
+            "reason": "Profitability is derived from the difference between the price charged to the shipper and the price paid to the carrier."
+          },
+          "cash_and_capital": {
+            "assessment": "UNFAVORABLE",
+            "evidence_ids": [
+              "source-e17ec90b3e8409c2",
+              "source-60289e42ff9dfca4"
+            ],
+            "reason": "There is a noted gap between paying carriers and collecting from shippers, which can squeeze cash flow."
+          },
+          "demand_and_acquisition": {
+            "assessment": "FAVORABLE",
+            "evidence_ids": [
+              "source-20a4d5c99efebb2e",
+              "source-e79fc1f380c86f82",
+              "source-2a5396ac3371863f"
+            ],
+            "reason": "Platforms exist to connect brokers with shippers and carriers, and shippers consider multiple factors beyond just price when selecting partners."
+          },
+          "operating_burden": {
+            "assessment": "MIXED",
+            "evidence_ids": [
+              "source-4030acf8225b0686",
+              "source-d0c5c8695d0d818a",
+              "source-a6e5948ef06aa595",
+              "source-0859bc403055b1d7"
+            ],
+            "reason": "While data tools help with margin analysis, the mechanism is subject to credit risk judged by industry bureaus and payment reliability."
+          }
+        },
+        "cash_anchor_verified": true,
+        "actionable_source_count": 0,
+        "evidence_ids": [
+          "source-51557f03b2c9e643",
+          "source-6998bd340110d6e7",
+          "source-e17ec90b3e8409c2",
+          "source-60289e42ff9dfca4",
+          "source-24874b59a110e4a1",
+          "source-e79fc1f380c86f82",
+          "source-2a5396ac3371863f",
+          "source-4030acf8225b0686",
+          "source-d0c5c8695d0d818a",
+          "source-a9fb0472b823c6d9",
+          "source-e4f8cef2c9365068",
+          "source-a21bb150a95a19fb",
+          "source-eb7919b5312a7255",
+          "source-892914ad6886620b",
+          "source-a291f4fb1abe26d2",
+          "source-5b9b88b85bf51658",
+          "source-332848371429aad9",
+          "source-fbee4709442f365f",
+          "source-1f3f54f8953f731a",
+          "source-4deb86f7136864b3",
+          "source-a6e5948ef06aa595",
+          "source-0859bc403055b1d7",
+          "source-20a4d5c99efebb2e"
+        ],
+        "last_attempt_cycle": 221,
+        "lifecycle": "COMMERCIAL_REVIEW_RECOVERY"
+      },
+      "independent_service_delivery": {
+        "state": "AWAITING_SOURCE_OR_REVIEW",
+        "priority_components": [
+          0,
+          2,
+          6,
+          6
+        ],
+        "priority_screen_current": false,
+        "priority_assessment": null,
+        "cash_anchor_verified": true,
+        "actionable_source_count": 0,
+        "evidence_ids": [
+          "source-f7558f453940388b",
+          "source-e415a18b0e8cd078",
+          "source-b860a920ba214746",
+          "source-33c56eba632c58bc",
+          "source-876817cea39d8c60",
+          "source-897f3579d32ed7bf",
+          "source-3fac6e40c5c068b4",
+          "source-cb814284b7101c9a",
+          "source-043bf859827b486f",
+          "source-d3879172084885d3",
+          "source-f11aa6ad3f5823a0",
+          "source-00e6fd11bdbe2d53",
+          "source-6786cd4438af3acf",
+          "source-5e0b587b95f96e30",
+          "source-1a377fc9e1f82209",
+          "source-57c1cf30891bc817",
+          "source-6373a65205c1229c",
+          "source-1773d07e8b2a39d1",
+          "source-d873bb71bf5fbe8b",
+          "source-835c08769e37abab",
+          "source-fe8dd66ed81c462a",
+          "source-c7d04f232df40181",
+          "source-c60ba97575171b01",
+          "source-d98702301325501f",
+          "source-dadbf3b82adf6868",
+          "source-8f5263a9901cc4cc",
+          "source-229739b64a9dcc38",
+          "source-141f4e85189a0cf4",
+          "source-e40a95cf3e6a51c4",
+          "source-89181506ea25bb88"
+        ],
+        "last_attempt_cycle": 272,
+        "lifecycle": "COMMERCIAL_REVIEW_RECOVERY"
+      },
+      "general_business_economics": {
+        "state": "REFERENCE_ONLY",
+        "priority_components": [
+          0,
+          2,
+          4,
+          8
+        ],
+        "priority_screen_current": false,
+        "priority_assessment": null,
+        "cash_anchor_verified": true,
+        "actionable_source_count": 0,
+        "evidence_ids": [
+          "source-3338bbe3b9d31387",
+          "source-646c48f8e73138fd",
+          "source-747a80a2193d7dc5",
+          "source-5d57743c4f9c87e9",
+          "source-25f7eef5d2b5776c",
+          "source-73e6257852a8e31c",
+          "source-bb7149cd90ca4043",
+          "source-4b6f15d572698a62",
+          "source-3a39aef8bee44088",
+          "source-c6d67a9c8fa8b0a8",
+          "source-9ea3cea7ba6c5698",
+          "source-4cc608d906494ac3",
+          "source-93f0cd006013363d",
+          "source-72bca779bad89f34",
+          "source-e2bcd49f7c29eecc",
+          "source-cb0c6f202b1af125",
+          "source-0f3723a7ace2fc6f",
+          "source-7406412e25f568a7",
+          "source-ef2517084842456b",
+          "source-86697701daade0a7",
+          "source-7a156f7f3d9d3cc5",
+          "source-dee0eabdf0250891",
+          "source-7c384be2c9d22e46",
+          "source-e2cd4efdb5b6639a",
+          "source-1f51b1ee65b580ea",
+          "source-34d27086b024bdaa",
+          "source-abc6af0e764d03f2",
+          "source-aeeab0573d47b8bb"
+        ],
+        "last_attempt_cycle": 214,
+        "lifecycle": "REFERENCE_ONLY"
+      },
+      "franchise_brokerage": {
+        "state": "AWAITING_SOURCE_OR_REVIEW",
+        "priority_components": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "priority_screen_current": false,
+        "priority_assessment": null,
+        "cash_anchor_verified": false,
+        "actionable_source_count": 0,
+        "evidence_ids": [],
+        "last_attempt_cycle": 65,
+        "lifecycle": "CASH_MECHANISM_DISCOVERY"
+      },
+      "pooled_local_advertising": {
+        "state": "REFINEMENT_ONLY",
+        "priority_components": [
+          0,
+          2,
+          6,
+          10
+        ],
+        "priority_screen_current": false,
+        "priority_assessment": null,
+        "cash_anchor_verified": true,
+        "actionable_source_count": 0,
+        "evidence_ids": [
+          "source-cda39c0a572d4dbb",
+          "source-71eb19371f3df5ef",
+          "source-9630f117ca2a68f4",
+          "source-eb5abbb0c757fc5b",
+          "source-5b5d87f9bd15aea4",
+          "source-d38e4c6778f422ff",
+          "source-6ff782b79110d173",
+          "source-88d03788005cd0db",
+          "source-921d2f201c4e6ee5",
+          "source-cbba1ae3d38b640a",
+          "source-00525dbdef57c463",
+          "source-a629e8a0efd23be2",
+          "source-aec75894ea845845",
+          "source-1e102d2d3a539900",
+          "source-a7af9c3db09284a3",
+          "source-14a4333c85014094",
+          "source-91bcb4bfadf8f791",
+          "source-e3a5f720e76c1042",
+          "source-6d7208b9a3f304d4",
+          "source-2e9d5b3edecd8b21",
+          "source-e8ab2ee1484be5b9",
+          "source-7edce194357c925c",
+          "source-332ec7931268d495"
+        ],
+        "last_attempt_cycle": -1,
+        "lifecycle": "ESTABLISHED_ECONOMIC_REFINEMENT"
+      },
+      "prepaid_event_access": {
+        "state": "AWAITING_SOURCE_OR_REVIEW",
+        "priority_components": [
+          0,
+          2,
+          6,
+          3
+        ],
+        "priority_screen_current": true,
+        "priority_assessment": {
+          "unit_economics": {
+            "assessment": "UNFAVORABLE",
+            "evidence_ids": [
+              "source-31ad52812b35de8f",
+              "source-fa140009e5749144"
+            ],
+            "reason": "There are explicit fees (3.7% + $1.79 service fee and 2.9% payment processing fee) applied to paid tickets."
+          },
+          "cash_and_capital": {
+            "assessment": "MIXED",
+            "evidence_ids": [
+              "source-98354ee19bab9222",
+              "source-99d41dcc5599f27c"
+            ],
+            "reason": "Fees are collected at the point of sale, but payouts are delayed, typically 7\u201314 days after the first successful payment."
+          },
+          "demand_and_acquisition": {
+            "assessment": "FAVORABLE",
+            "evidence_ids": [
+              "source-c3c30d766a0e7516",
+              "source-fdf412fe7f37263f"
+            ],
+            "reason": "Evidence shows significant sales driven by the platform's marketplace and advertising campaigns, including a 52% jump in sales."
+          },
+          "operating_burden": {
+            "assessment": "MIXED",
+            "evidence_ids": [
+              "source-ce077b8dbbd82bbd",
+              "source-d75385142e8bf0e7",
+              "source-0bd8ddbd7a9bfc52"
+            ],
+            "reason": "There is a burden related to refund procedures, but capacity can be capped, which is a defined operational constraint."
+          }
+        },
+        "cash_anchor_verified": true,
+        "actionable_source_count": 0,
+        "evidence_ids": [
+          "source-31ad52812b35de8f",
+          "source-fa140009e5749144",
+          "source-c3c30d766a0e7516",
+          "source-ce077b8dbbd82bbd",
+          "source-d75385142e8bf0e7",
+          "source-98354ee19bab9222",
+          "source-99d41dcc5599f27c",
+          "source-0bd8ddbd7a9bfc52",
+          "source-fdf412fe7f37263f"
+        ],
+        "last_attempt_cycle": 217,
+        "lifecycle": "COMMERCIAL_REVIEW_RECOVERY"
+      },
+      "venue_rental_coordination": {
+        "state": "AWAITING_SOURCE_OR_REVIEW",
+        "priority_components": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "priority_screen_current": false,
+        "priority_assessment": null,
+        "cash_anchor_verified": false,
+        "actionable_source_count": 0,
+        "evidence_ids": [],
+        "last_attempt_cycle": 143,
+        "lifecycle": "CASH_MECHANISM_DISCOVERY"
+      },
+      "consignment_resale_intermediation": {
+        "state": "WHITE_FOCUS",
+        "priority_components": [
+          0,
+          1,
+          3,
+          2
+        ],
+        "priority_screen_current": false,
+        "priority_assessment": null,
+        "cash_anchor_verified": true,
+        "actionable_source_count": 1,
+        "evidence_ids": [
+          "source-d4a01d5d3930e1c9",
+          "source-86954edf349b9f82",
+          "source-caf2c49ecc3901e2",
+          "source-e7c909f4f98265cd",
+          "source-9d88226f29ae783a",
+          "source-12853b80715f001f"
+        ],
+        "last_attempt_cycle": 268,
+        "lifecycle": "EVIDENCE_ASSEMBLY",
+        "rank": 1
+      },
+      "equipment_rental_intermediation": {
+        "state": "WHITE_FOCUS",
+        "priority_components": [
+          0,
+          1,
+          2,
+          1
+        ],
+        "priority_screen_current": false,
+        "priority_assessment": null,
+        "cash_anchor_verified": true,
+        "actionable_source_count": 1,
+        "evidence_ids": [
+          "source-ffe821cabc3c038a",
+          "source-d415ce0e0932be50",
+          "source-ee3feb8f08086e4c",
+          "source-c17d59f2cd8bd709"
+        ],
+        "last_attempt_cycle": 271,
+        "lifecycle": "EVIDENCE_ASSEMBLY",
+        "rank": 4
+      },
+      "pet_care_booking": {
+        "state": "AWAITING_SOURCE_OR_REVIEW",
+        "priority_components": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "priority_screen_current": false,
+        "priority_assessment": null,
+        "cash_anchor_verified": false,
+        "actionable_source_count": 0,
+        "evidence_ids": [],
+        "last_attempt_cycle": 224,
+        "lifecycle": "CASH_MECHANISM_DISCOVERY"
+      },
+      "paid_tutoring_sessions": {
+        "state": "WHITE_RESERVE",
+        "priority_components": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "priority_screen_current": false,
+        "priority_assessment": null,
+        "cash_anchor_verified": true,
+        "actionable_source_count": 1,
+        "evidence_ids": [
+          "source-30454885a7cb7b6c"
+        ],
+        "last_attempt_cycle": 258,
+        "lifecycle": "EVIDENCE_ASSEMBLY",
+        "rank": 8
+      },
+      "laundry_pickup_fulfillment": {
+        "state": "WHITE_FOCUS",
+        "priority_components": [
+          0,
+          1,
+          3,
+          1
+        ],
+        "priority_screen_current": true,
+        "priority_assessment": {
+          "unit_economics": {
+            "assessment": "FAVORABLE",
+            "evidence_ids": [
+              "source-b78867c2652bff12",
+              "source-97a6f33534c4fe9e"
+            ],
+            "reason": "Earnings start at $1.50/LB for Express and $0.75/LB for Standard, with an average order earning around $40."
+          },
+          "cash_and_capital": {
+            "assessment": "MIXED",
+            "evidence_ids": [
+              "source-e8c36149667cd2ff"
+            ],
+            "reason": "Customer pays upfront based on local pricing, but the mechanism describes the service provider's earnings, not the capital flow for investment."
+          },
+          "demand_and_acquisition": {
+            "assessment": "UNKNOWN",
+            "evidence_ids": [],
+            "reason": "No explicit evidence regarding market demand or acquisition rates is provided."
+          },
+          "operating_burden": {
+            "assessment": "UNFAVORABLE",
+            "evidence_ids": [
+              "source-3d54a3f90a006e2c",
+              "source-45614018d091c54a"
+            ],
+            "reason": "The service provider is responsible for the Platform Service Fee, and orders cannot be canceled once processing begins, leading to financial obligation."
+          }
+        },
+        "cash_anchor_verified": true,
+        "actionable_source_count": 1,
+        "evidence_ids": [
+          "source-b78867c2652bff12",
+          "source-97a6f33534c4fe9e",
+          "source-e8c36149667cd2ff",
+          "source-3d54a3f90a006e2c",
+          "source-45614018d091c54a",
+          "source-cf2b3b4e5e1fea4c"
+        ],
+        "last_attempt_cycle": 269,
+        "lifecycle": "EVIDENCE_ASSEMBLY",
+        "rank": 2
+      },
+      "furniture_assembly_services": {
+        "state": "WHITE_RESERVE",
+        "priority_components": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "priority_screen_current": false,
+        "priority_assessment": null,
+        "cash_anchor_verified": true,
+        "actionable_source_count": 1,
+        "evidence_ids": [
+          "source-bcbc9cfdf3e4eceb",
+          "source-bd4c9e216d7aa201",
+          "source-f85ccb9a92dedde4"
+        ],
+        "last_attempt_cycle": 250,
+        "lifecycle": "EVIDENCE_ASSEMBLY",
+        "rank": 7
+      },
+      "digital_download_sales": {
+        "state": "WHITE_RESERVE",
+        "priority_components": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "priority_screen_current": true,
+        "priority_assessment": {
+          "unit_economics": {
+            "assessment": "MIXED",
+            "evidence_ids": [
+              "source-f2a32b8133807053"
+            ],
+            "reason": "Pricing involves a 10% + $0.50 per transaction for direct sales, but a higher 30% per transaction for sales through the discover marketplace."
+          },
+          "cash_and_capital": {
+            "assessment": "UNKNOWN",
+            "evidence_ids": [],
+            "reason": "No evidence provided regarding cash timing."
+          },
+          "demand_and_acquisition": {
+            "assessment": "UNKNOWN",
+            "evidence_ids": [],
+            "reason": "No evidence provided regarding acquisition or market demand."
+          },
+          "operating_burden": {
+            "assessment": "UNKNOWN",
+            "evidence_ids": [],
+            "reason": "No evidence provided regarding fulfillment capacity or risk/obligations."
+          }
+        },
+        "cash_anchor_verified": true,
+        "actionable_source_count": 1,
+        "evidence_ids": [
+          "source-f2a32b8133807053"
+        ],
+        "last_attempt_cycle": 264,
+        "lifecycle": "EVIDENCE_ASSEMBLY",
+        "rank": 9
+      },
+      "print_on_demand_merchandise": {
+        "state": "AWAITING_SOURCE_OR_REVIEW",
+        "priority_components": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "priority_screen_current": false,
+        "priority_assessment": null,
+        "cash_anchor_verified": false,
+        "actionable_source_count": 0,
+        "evidence_ids": [],
+        "last_attempt_cycle": 229,
+        "lifecycle": "CASH_MECHANISM_DISCOVERY"
+      },
+      "owned_inventory_resale": {
+        "state": "AWAITING_SOURCE_OR_REVIEW",
+        "priority_components": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "priority_screen_current": false,
+        "priority_assessment": null,
+        "cash_anchor_verified": false,
+        "actionable_source_count": 0,
+        "evidence_ids": [],
+        "last_attempt_cycle": 230,
+        "lifecycle": "CASH_MECHANISM_DISCOVERY"
+      },
+      "last_mile_delivery_services": {
+        "state": "WHITE_FOCUS",
+        "priority_components": [
+          0,
+          0,
+          2,
+          1
+        ],
+        "priority_screen_current": true,
+        "priority_assessment": {
+          "unit_economics": {
+            "assessment": "MIXED",
+            "evidence_ids": [
+              "source-fff701d7466c7b5e"
+            ],
+            "reason": "Base pay ranges from $2-10+ per offer, suggesting variable cost structure, but no full cost/price viability is detailed."
+          },
+          "cash_and_capital": {
+            "assessment": "UNKNOWN",
+            "evidence_ids": [],
+            "reason": "No evidence provided regarding cash timing or capital exposure."
+          },
+          "demand_and_acquisition": {
+            "assessment": "MIXED",
+            "evidence_ids": [
+              "source-603c2567779f4462"
+            ],
+            "reason": "Evidence shows a subscription benefit (DashPass) which indicates potential demand/acquisition mechanism, but no overall market demand is quantified."
+          },
+          "operating_burden": {
+            "assessment": "UNKNOWN",
+            "evidence_ids": [],
+            "reason": "No evidence provided regarding fulfillment capacity or specific operational risks/obligations."
+          }
+        },
+        "cash_anchor_verified": true,
+        "actionable_source_count": 1,
+        "evidence_ids": [
+          "source-fff701d7466c7b5e",
+          "source-603c2567779f4462"
+        ],
+        "last_attempt_cycle": 265,
+        "lifecycle": "EVIDENCE_ASSEMBLY",
+        "rank": 5
+      },
+      "recurring_residential_cleaning": {
+        "state": "AWAITING_SOURCE_OR_REVIEW",
+        "priority_components": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "priority_screen_current": false,
+        "priority_assessment": null,
+        "cash_anchor_verified": false,
+        "actionable_source_count": 0,
+        "evidence_ids": [],
+        "last_attempt_cycle": 232,
+        "lifecycle": "CASH_MECHANISM_DISCOVERY"
+      },
+      "junk_removal_coordination": {
+        "state": "WHITE_RESERVE",
+        "priority_components": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "priority_screen_current": true,
+        "priority_assessment": {
+          "unit_economics": {
+            "assessment": "MIXED",
+            "evidence_ids": [
+              "source-33abcf4a8dfb6cf4"
+            ],
+            "reason": "Pricing is item-based for single items, but volume-based for multiple items, suggesting variable cost structures."
+          },
+          "cash_and_capital": {
+            "assessment": "UNKNOWN",
+            "evidence_ids": [],
+            "reason": "No evidence provided regarding cash timing."
+          },
+          "demand_and_acquisition": {
+            "assessment": "UNKNOWN",
+            "evidence_ids": [],
+            "reason": "No evidence provided regarding acquisition or market demand."
+          },
+          "operating_burden": {
+            "assessment": "UNKNOWN",
+            "evidence_ids": [],
+            "reason": "No evidence provided regarding fulfillment capacity or risk/obligations."
+          }
+        },
+        "cash_anchor_verified": true,
+        "actionable_source_count": 1,
+        "evidence_ids": [
+          "source-33abcf4a8dfb6cf4"
+        ],
+        "last_attempt_cycle": 247,
+        "lifecycle": "EVIDENCE_ASSEMBLY",
+        "rank": 6
+      },
+      "recurring_storage_space_rental": {
+        "state": "AWAITING_SOURCE_OR_REVIEW",
+        "priority_components": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "priority_screen_current": false,
+        "priority_assessment": null,
+        "cash_anchor_verified": false,
+        "actionable_source_count": 0,
+        "evidence_ids": [],
+        "last_attempt_cycle": 234,
+        "lifecycle": "CASH_MECHANISM_DISCOVERY"
+      },
+      "wholesale_product_distribution": {
+        "state": "AWAITING_SOURCE_OR_REVIEW",
+        "priority_components": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "priority_screen_current": false,
+        "priority_assessment": null,
+        "cash_anchor_verified": false,
+        "actionable_source_count": 0,
+        "evidence_ids": [],
+        "last_attempt_cycle": 235,
+        "lifecycle": "CASH_MECHANISM_DISCOVERY"
+      },
+      "royalty_based_book_publishing": {
+        "state": "WHITE_FOCUS",
+        "priority_components": [
+          0,
+          1,
+          2,
+          1
+        ],
+        "priority_screen_current": false,
+        "priority_assessment": null,
+        "cash_anchor_verified": true,
+        "actionable_source_count": 1,
+        "evidence_ids": [
+          "source-6e15f4d5c80b2569",
+          "source-031510064ba1c488",
+          "source-4e0e5d4901d93ad3"
+        ],
+        "last_attempt_cycle": 270,
+        "lifecycle": "EVIDENCE_ASSEMBLY",
+        "rank": 3
+      }
+    },
+    "selected": [
+      {
+        "model": "last_mile_delivery_services",
+        "lane": "FOCUS",
+        "root": "https://help.doordash.com/en-us/legal/article/cx-terms-and-conditions"
+      },
+      {
+        "model": "consignment_resale_intermediation",
+        "lane": "FOCUS",
+        "root": "https://www.consignmentbrooklyn.com/pages/important-information-before-your-appointment"
+      }
+    ],
+    "last_allocation": [
+      {
+        "model": "equipment_rental_intermediation",
+        "lane": "FOCUS",
+        "root": "https://support.sharegrid.com/en/articles/733957-understanding-sharegrid-fees"
+      },
+      {
+        "model": "independent_service_delivery",
+        "lane": "FOCUS",
+        "root": "https://www.taskrabbit.com/services/moving/help-moving"
+      }
+    ],
+    "archived_lead_count": 4
+  },
   "qualified_candidate_count": 0,
   "same_model_reviewed_comparable_candidates": [],
   "qualification_evidence": "NO_VERIFIED_CANDIDATE_QUALIFICATION_RECEIPTS",
   "goal_fit": "NOT_PROVEN",
   "green_light_eta_hours": null,
   "eta_reason": "No observed qualified-candidate completion rate or demonstrated objective fit.",
-  "last_research_cycle": "model-2026-12-23T08:22:35.285323+00:00",
-  "research_cycles": 239,
-  "retained_money_findings": 170,
+  "last_research_cycle": "model-2026-12-23T09:23:37.868340+00:00",
+  "research_cycles": 273,
+  "retained_money_findings": 179,
   "mechanisms": {
     "freight_brokerage": {
       "coverage_status": "FACETS_PRESENT_NOT_COMMERCIALLY_VALIDATED",
@@ -46,10 +771,8 @@
       }
     },
     "independent_service_delivery": {
-      "coverage_status": "RESEARCH_INCOMPLETE",
-      "missing_facets": [
-        "fulfillment_capacity"
-      ],
+      "coverage_status": "FACETS_PRESENT_NOT_COMMERCIALLY_VALIDATED",
+      "missing_facets": [],
       "evidence_ids": [
         "source-f7558f453940388b",
         "source-e415a18b0e8cd078",
@@ -78,14 +801,14 @@
         "source-dadbf3b82adf6868",
         "source-8f5263a9901cc4cc",
         "source-229739b64a9dcc38",
-        "source-141f4e85189a0cf4"
+        "source-141f4e85189a0cf4",
+        "source-e40a95cf3e6a51c4",
+        "source-89181506ea25bb88"
       ],
       "excluded_evidence_ids": [],
       "lifecycle": {
-        "stage": "EVIDENCE_ASSEMBLY",
-        "next_facets": [
-          "fulfillment_capacity"
-        ]
+        "stage": "COMMERCIAL_REVIEW_RECOVERY",
+        "next_facets": []
       }
     },
     "franchise_brokerage": {
@@ -189,7 +912,6 @@
     "consignment_resale_intermediation": {
       "coverage_status": "RESEARCH_INCOMPLETE",
       "missing_facets": [
-        "acquisition",
         "fulfillment_capacity",
         "market_demand",
         "risk_and_obligations"
@@ -199,13 +921,13 @@
         "source-86954edf349b9f82",
         "source-caf2c49ecc3901e2",
         "source-e7c909f4f98265cd",
-        "source-9d88226f29ae783a"
+        "source-9d88226f29ae783a",
+        "source-12853b80715f001f"
       ],
       "excluded_evidence_ids": [],
       "lifecycle": {
         "stage": "EVIDENCE_ASSEMBLY",
         "next_facets": [
-          "acquisition",
           "fulfillment_capacity",
           "market_demand",
           "risk_and_obligations"
@@ -286,22 +1008,22 @@
       "coverage_status": "RESEARCH_INCOMPLETE",
       "missing_facets": [
         "acquisition",
-        "cash_timing",
-        "fulfillment_capacity",
         "market_demand",
         "risk_and_obligations"
       ],
       "evidence_ids": [
         "source-b78867c2652bff12",
-        "source-97a6f33534c4fe9e"
+        "source-97a6f33534c4fe9e",
+        "source-e8c36149667cd2ff",
+        "source-3d54a3f90a006e2c",
+        "source-45614018d091c54a",
+        "source-cf2b3b4e5e1fea4c"
       ],
       "excluded_evidence_ids": [],
       "lifecycle": {
         "stage": "EVIDENCE_ASSEMBLY",
         "next_facets": [
           "acquisition",
-          "cash_timing",
-          "fulfillment_capacity",
           "market_demand",
           "risk_and_obligations"
         ]
@@ -398,20 +1120,19 @@
     "last_mile_delivery_services": {
       "coverage_status": "RESEARCH_INCOMPLETE",
       "missing_facets": [
-        "acquisition",
         "cash_timing",
         "fulfillment_capacity",
         "market_demand",
         "risk_and_obligations"
       ],
       "evidence_ids": [
-        "source-fff701d7466c7b5e"
+        "source-fff701d7466c7b5e",
+        "source-603c2567779f4462"
       ],
       "excluded_evidence_ids": [],
       "lifecycle": {
         "stage": "EVIDENCE_ASSEMBLY",
         "next_facets": [
-          "acquisition",
           "cash_timing",
           "fulfillment_capacity",
           "market_demand",
@@ -504,21 +1225,20 @@
       "coverage_status": "RESEARCH_INCOMPLETE",
       "missing_facets": [
         "acquisition",
-        "cash_timing",
         "fulfillment_capacity",
         "market_demand",
         "risk_and_obligations"
       ],
       "evidence_ids": [
         "source-6e15f4d5c80b2569",
-        "source-031510064ba1c488"
+        "source-031510064ba1c488",
+        "source-4e0e5d4901d93ad3"
       ],
       "excluded_evidence_ids": [],
       "lifecycle": {
         "stage": "EVIDENCE_ASSEMBLY",
         "next_facets": [
           "acquisition",
-          "cash_timing",
           "fulfillment_capacity",
           "market_demand",
           "risk_and_obligations"
@@ -611,6 +1331,6 @@
       "candidate review shape/evidence mismatch"
     ]
   },
-  "ledger_sha256": "d3b5646ce4a7df423524c10ab61bd1dee616e046a24f2585ae546d86c64a9b26",
+  "ledger_sha256": "1779afb4a653ef77c8fdb37e3573d17b872496709f4eb0c5da6fa0fbfebc6d12",
   "source_catalog_sha256": "75e4d62e65b84b54a473da0ff2c299427207d1546f96a3d899f0a2a7ff5f4f9d"
 }
