@@ -14,6 +14,21 @@ def cycle(c,kind='money'):
 def state():
     return {"claims":{"old":{"id":"old","statement":"previous evidence"}},"cycles":[]}
 class MoneyTest(unittest.TestCase):
+    def test_batch_review_preserves_each_id_and_rejection(self):
+        args=SimpleNamespace(batch_review=True)
+        claims=[claim(id='a'),claim(id='b')]
+        fields=dict(supported=True,relevant=True,dimension='cash_conversion',reason='source supports relationship',condition='specified payment mode',implication='payment confirmation is faster',next_question='What payment conditions affect settlement?')
+        good=dict(fields,claim_id='a');bad=dict(fields,claim_id='b',supported=False)
+        with patch.object(runtime,'ask',return_value={'reviews':[bad,good]}) as model:
+            actual=runtime.review_batch(args,'What changes payment timing?',claims)
+            self.assertTrue(actual['a']['supported']);self.assertFalse(actual['b']['supported'])
+            model.assert_called_once()
+        for rows in ([good,good],[good], [good,dict(bad,claim_id='c')], [good,dict(bad,supported='false')]):
+            with patch.object(runtime,'ask',return_value={'reviews':rows}):
+                self.assertEqual(runtime.review_batch(args,'What changes payment timing?',claims),{})
+        with patch.object(runtime,'ask',side_effect=ValueError('truncated')):
+            self.assertEqual(runtime.review_batch(args,'What changes payment timing?',claims),{})
+
     def test_local_chat_transport_rejects_external_and_wrong_model(self):
         args=SimpleNamespace(local_chat_url='https://example.com/v1/chat/completions',model='candidate')
         with patch.object(runtime,'urlopen') as call:

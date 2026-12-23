@@ -24,12 +24,13 @@ jobs:
       contents: write
       actions: read
     runs-on: ubuntu-latest
-    timeout-minutes: 22
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
       - name: Run existing and inherited operating regression tests
         working-directory: experiments/glass_ball
         run: |
+          echo "GB2_JOB_START=$(date +%s)" >> "$GITHUB_ENV"
           python3 -m unittest discover -q > "$RUNNER_TEMP/v4-regressions.log" 2>&1 || { cat "$RUNNER_TEMP/v4-regressions.log"; exit 1; }
           grep -E '^Ran [0-9]+ tests|^OK$' "$RUNNER_TEMP/v4-regressions.log"
       - id: bootstrap
@@ -138,9 +139,13 @@ jobs:
           PY
           # Reuse the live server; each invocation reloads the durable state.
           # Leave time under the existing job limit for the always-run persistence step.
-          deadline=$((SECONDS+480))
+          elapsed=$(($(date +%s)-GB2_JOB_START))
+          budget=$((3000-elapsed))
+          if (( budget > 2400 )); then budget=2400; fi
+          deadline=$((SECONDS+budget))
           learned=0
-          for round in 1 2 3; do
+          no_gain=0
+          for round in $(seq 1 24); do
             remaining=$((deadline-SECONDS))
             if (( remaining < 30 )); then break; fi
             kill -0 "$pid"
@@ -149,13 +154,16 @@ jobs:
             timeout --kill-after=5s "${remaining}s" python3 experiments/glass_ball/runtime.py gb2 --operate \
               --state experiments/glass_ball/public-research-state.json \
               --local-chat-url http://127.0.0.1:8788/v1/chat/completions \
-              --model Gemma-4-E4B-it-Q4_K_M --inference-timeout 300 --sources-file experiments/glass_ball/research-tick.json > "$receipt" || rc=$?
+              --model Gemma-4-E4B-it-Q4_K_M --inference-timeout 300 --batch-review --sources-file experiments/glass_ball/research-tick.json > "$receipt" || rc=$?
             cat "$receipt"
             # Only an actual completed operating receipt may count toward success.
             if (( rc == 0 )) && python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); assert r["status"]=="learned" and r["new_money_claims"]>0' "$receipt"; then
               learned=$((learned+1))
+              no_gain=0
             elif (( rc == 1 )) && python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); assert r["status"]=="no_new_knowledge" and r["new_money_claims"]==0' "$receipt"; then
+              no_gain=$((no_gain+1))
               echo "Round $round: no new knowledge; rotate to the next frontier."
+              if (( no_gain >= 3 )); then echo "Three dry rounds; yield for fresh source leads."; break; fi
             else
               echo "Round $round incomplete or invalid (exit $rc); stopping, preserving durable receipts."
               exit 1

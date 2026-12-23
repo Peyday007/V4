@@ -1,6 +1,6 @@
 {
   "purpose": "Build linked source-backed commercial models; prioritize missing economic facets within a proven business model, retain general references separately.",
-  "nonce": "overnight-four-gap-targeted-2026-12-22",
+  "nonce": "throughput-bounded-batch-review-2026-12-22",
   "sources": [
     {
       "mechanism": "brokerage_spread",
@@ -443,6 +443,36 @@
       "mechanism": "fulfillment_capacity",
       "url": "https://help.tickettailor.com/en/articles/1549434-how-do-i-change-the-quantity-of-tickets",
       "question": "How does the organizer's ticket quantity limit cap the number of ticket sales for each ticket type?"
+    },
+    {
+      "business_model": "independent_service_delivery",
+      "mechanism": "market_demand",
+      "url": "https://www.hireahelper.com/advice/what-are-small-load-moving-companies/",
+      "question": "What historical count of booked moving jobs does the national marketplace report?"
+    },
+    {
+      "business_model": "prepaid_event_access",
+      "mechanism": "fulfillment_capacity",
+      "url": "https://help.tickettailor.com/en/articles/12638633-what-does-the-event-capacity-tracker-show",
+      "question": "How do the total tickets already sold and available capacity determine whether more ticket sales can be accepted?"
+    },
+    {
+      "business_model": "venue_rental_coordination",
+      "mechanism": "service_unit_economics",
+      "url": "https://support.peerspace.com/en/articles/10119442-what-is-the-peerspace-service-fee",
+      "question": "What booking charges determine the venue host's payout after the host-paid marketplace commission?"
+    },
+    {
+      "business_model": "venue_rental_coordination",
+      "mechanism": "cash_timing",
+      "url": "https://support.peerspace.com/en/articles/10119435-how-do-i-get-paid-for-a-booking",
+      "question": "When is the venue host's booking payment deposited after the paid reservation ends?"
+    },
+    {
+      "business_model": "venue_rental_coordination",
+      "mechanism": "fulfillment_capacity",
+      "url": "https://support.peerspace.com/en/articles/17771812-all-inclusive-venues-host-guide",
+      "question": "Which charges and included services does an all-inclusive venue host commit to fulfilling for a paid booking?"
     }
   ]
 }
