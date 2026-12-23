@@ -1,6 +1,6 @@
 {
   "purpose": "Build linked source-backed commercial models; prioritize missing economic facets within a proven business model, retain general references separately.",
-  "nonce": "throughput-bounded-batch-review-2026-12-22",
+  "nonce": "candidate-evidence-scope-correction-2026-12-22",
   "sources": [
     {
       "mechanism": "brokerage_spread",
@@ -310,7 +310,20 @@
       "business_model": "pooled_local_advertising",
       "mechanism": "cash_timing",
       "url": "https://postcardadvantage.com/advertise",
-      "question": "When does an advertiser pay for a shared postcard slot and what happens to funds if the card fails to fill by the deadline?"
+      "question": "When does an advertiser pay for a shared postcard slot and what happens to funds if the card fails to fill by the deadline?",
+      "required_source_terms": [
+        [
+          "advertiser",
+          "ad spot",
+          "ad slot",
+          "ad space",
+          "ad placement"
+        ],
+        [
+          "pay",
+          "refund"
+        ]
+      ]
     },
     {
       "business_model": "pooled_local_advertising",
@@ -388,7 +401,22 @@
       "business_model": "prepaid_event_access",
       "mechanism": "market_demand",
       "url": "https://www.eventbrite.com/organizer/contact-sales/?hsCtaAttrib=205952027728",
-      "question": "What platform-reported event participation scale is stated, and what evidence is absent about actual paid demand for a new small organizer?"
+      "question": "What platform-reported event participation scale is stated, and what evidence is absent about actual paid demand for a new small organizer?",
+      "required_source_terms": [
+        [
+          "ticket sales",
+          "tickets sold",
+          "paid tickets",
+          "paid events"
+        ],
+        [
+          "million",
+          "thousand",
+          "%",
+          "sold",
+          "booked"
+        ]
+      ]
     },
     {
       "url": "https://www.taskrabbit.com/services/moving/help-moving",
@@ -454,7 +482,23 @@
       "business_model": "prepaid_event_access",
       "mechanism": "fulfillment_capacity",
       "url": "https://help.tickettailor.com/en/articles/12638633-what-does-the-event-capacity-tracker-show",
-      "question": "How do the total tickets already sold and available capacity determine whether more ticket sales can be accepted?"
+      "question": "How do the total tickets already sold and available capacity determine whether more ticket sales can be accepted?",
+      "required_source_terms": [
+        [
+          "tickets sold",
+          "ticket sales",
+          "tickets have been sold",
+          "sold tickets"
+        ],
+        [
+          "available",
+          "remaining capacity",
+          "maximum",
+          "limit",
+          "cannot",
+          "won't be possible"
+        ]
+      ]
     },
     {
       "business_model": "venue_rental_coordination",
@@ -473,6 +517,23 @@
       "mechanism": "fulfillment_capacity",
       "url": "https://support.peerspace.com/en/articles/17771812-all-inclusive-venues-host-guide",
       "question": "Which charges and included services does an all-inclusive venue host commit to fulfilling for a paid booking?"
+    },
+    {
+      "business_model": "pooled_local_advertising",
+      "mechanism": "cash_timing",
+      "url": "https://mizenermarketing.com/golocalpostcards",
+      "question": "When is payment required to reserve a shared mailing ad space?",
+      "required_source_terms": [
+        [
+          "ad space",
+          "space",
+          "category"
+        ],
+        [
+          "payment",
+          "pay"
+        ]
+      ]
     }
   ]
 }

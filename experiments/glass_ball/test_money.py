@@ -815,6 +815,38 @@ class MoneyTest(unittest.TestCase):
         self.assertEqual(runtime.operating_candidates(st,src)[0][1],src[3]['url'])
         self.assertEqual(maps['independent_service_delivery']['evidence_ids'],['c4'])
 
+    def test_answer_gate_never_promotes_complete_facets_or_record_counts(self):
+        st={'claims':{},'cycles':[]}
+        rows=[]
+        for i,facet in enumerate(sorted(runtime.MODEL_FACETS['independent_service_delivery'])):
+            url='https://example.com/'+facet;question='What affects this commercial relationship?'
+            rows.append({'url':url,'question':question,'mechanism':facet,'business_model':'independent_service_delivery'})
+            st['claims'][str(i)]={'id':str(i),'url':url,'quote':'An example source quote.','intelligence_status':'money_knowledge','semantic_review':{'supported':True,'relevant':True}}
+            st['cycles'].append({'id':str(i),'source_url':url,'research_question':question,'money_knowledge_ids':[str(i)]})
+        receipt=runtime.status_receipt(st,rows)
+        self.assertEqual(receipt['mechanisms']['independent_service_delivery']['missing_facets'],[])
+        self.assertFalse(receipt['green_light'])
+        self.assertEqual(receipt['qualified_candidate_count'],0)
+        self.assertIsNone(receipt['green_light_eta_hours'])
+        self.assertEqual(receipt['goal_fit'],'NOT_PROVEN')
+        self.assertEqual(receipt['retained_money_findings'],6)
+
+    def test_candidate_scope_preserves_but_does_not_count_wrong_commercial_evidence(self):
+        row={'url':'https://example.com/advertise','business_model':'pooled_local_advertising','mechanism':'cash_timing',
+             'question':'When does an advertiser pay for a shared postcard slot?',
+             'required_source_terms':[['advertiser','ad spot','ad slot','ad placement'],['pay','refund']]}
+        quotes={'bad':"Once you accept the quote, I email a prepaid, insured shipping label. When the postcards arrive I go through them and pay you within two business days.",
+                'good':"An advertiser pays in full to reserve an ad slot before printing."}
+        st={'cycles':[],'claims':{}}
+        for cid,quote in quotes.items():
+            st['claims'][cid]={'id':cid,'url':row['url'],'quote':quote,'intelligence_status':'money_knowledge','semantic_review':{'supported':True,'relevant':True}}
+            st['cycles'].append({'source_url':row['url'],'research_question':row['question'],'money_knowledge_ids':[cid]})
+        before=copy.deepcopy(st)
+        result=runtime.commercial_model_maps(st,[row])['pooled_local_advertising']
+        self.assertEqual(result['facets']['cash_timing']['claim_ids'],['good'])
+        self.assertEqual(result['excluded_evidence_ids'],['bad'])
+        self.assertEqual(st,before)
+
     def test_new_cash_mechanisms_can_be_retained_without_code_changes_or_goals(self):
         rows=[
             {'url':'https://mail.example.com/rate','business_model':'pooled_local_advertising','mechanism':'service_unit_economics','question':'What does a shared mailing cost?'},

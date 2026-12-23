@@ -582,6 +582,16 @@ def model_requirements(rows):
             required.add('brokerage_spread')
     return requirements
 
+def source_scope_matches(row,claim):
+    # Optional question-specific literal evidence requirements. They constrain
+    # candidate coverage, not retention of historical source claims.
+    groups=row.get('required_source_terms',[])
+    if not isinstance(groups,list):return False
+    quote=str(claim.get('quote','')).casefold()
+    return all(isinstance(group,list) and group and
+               all(isinstance(term,str) and term.strip() for term in group) and
+               any(term.casefold() in quote for term in group) for group in groups)
+
 def commercial_model_maps(state,sources):
     rows={r['url']:r for r in sources if isinstance(r,dict) and isinstance(r.get('url'),str)
           and valid_model_name(r.get('business_model'))
@@ -589,7 +599,7 @@ def commercial_model_maps(state,sources):
           and isinstance(r.get('question'),str) and r['question'].endswith('?') and not excluded_affiliate(r['url'],r['question'])}
     requirements=model_requirements(list(rows.values()))
     maps={name:{'facets':{},'evidence_ids':[],'missing_facets':sorted(required),
-                'numeric_inputs_verified':False,'status':'RESEARCH_INCOMPLETE'}
+                'numeric_inputs_verified':False,'status':'RESEARCH_INCOMPLETE','excluded_evidence_ids':[]}
           for name,required in requirements.items() if any(r['business_model']==name for r in rows.values())}
     for cycle in state['cycles']:
         discovery=cycle.get('discovery_receipt',{})
@@ -601,7 +611,10 @@ def commercial_model_maps(state,sources):
             claim=state['claims'].get(cid,{})
             review=claim.get('semantic_review',{})
             if claim.get('url')==src and claim.get('intelligence_status')=='money_knowledge' and review.get('supported') is True and review.get('relevant') is True:
-                ids.append(cid)
+                if source_scope_matches(row,claim):ids.append(cid)
+                else:
+                    excluded=maps[row['business_model']]['excluded_evidence_ids']
+                    if cid not in excluded:excluded.append(cid)
         if not ids:continue
         m=maps[row['business_model']]
         facet=m['facets'].setdefault(row['mechanism'],{'claim_ids':[],'sources':[],'questions':[]})
@@ -617,6 +630,23 @@ def commercial_model_maps(state,sources):
         if not requirements[name]:m['status']='GENERAL_REFERENCE_ONLY'
         elif not m['missing_facets']:m['status']='FACETS_PRESENT_NOT_COMMERCIALLY_VALIDATED'
     return maps
+
+def status_receipt(state,sources):
+    """Read-only answer gate. Evidence coverage is not a qualification record."""
+    maps=commercial_model_maps(state,sources)
+    models={name:{'coverage_status':m['status'],'missing_facets':m['missing_facets'],
+                 'evidence_ids':m['evidence_ids'],'excluded_evidence_ids':m['excluded_evidence_ids']}
+            for name,m in maps.items() if m['status']!='GENERAL_REFERENCE_ONLY'}
+    last=next((c.get('id') for c in reversed(state['cycles']) if c.get('id')),None)
+    # There is no commercial-qualification receipt in this ledger format.
+    # Never promote an evidence map or model-generated verdict into that proof.
+    return {'status':'NOT_PROVEN','green_light':False,
+            'qualified_candidate_count':0,'qualification_evidence':'NO_VERIFIED_CANDIDATE_QUALIFICATION_RECEIPTS',
+            'goal_fit':'NOT_PROVEN','green_light_eta_hours':None,
+            'eta_reason':'No observed qualified-candidate completion rate or demonstrated objective fit.',
+            'last_research_cycle':last,'research_cycles':len(state['cycles']),
+            'retained_money_findings':sum(c.get('intelligence_status')=='money_knowledge' for c in state['claims'].values()),
+            'mechanisms':models}
 
 def mechanism_candidates(state, sources):
     rows={}
@@ -790,8 +820,18 @@ def operating_cli(args):
     if result['status']!='learned':sys.exit(1)
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('mode',choices=['gb1','gb2']);p.add_argument('--state');p.add_argument('--llama');p.add_argument('--local-chat-url');p.add_argument('--model');p.add_argument('--url');p.add_argument('--goal');p.add_argument('--proposals');p.add_argument('--legacy-index');p.add_argument('--question');p.add_argument('--discover-from');p.add_argument('--deepen',action='store_true');p.add_argument('--explore',action='store_true');p.add_argument('--operate',action='store_true');p.add_argument('--batch-review',action='store_true');p.add_argument('--sources-file');p.add_argument('--threads',type=int,default=4);p.add_argument('--inference-timeout',type=int,default=180);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('mode',choices=['gb1','gb2']);p.add_argument('--state');p.add_argument('--llama');p.add_argument('--local-chat-url');p.add_argument('--model');p.add_argument('--url');p.add_argument('--goal');p.add_argument('--proposals');p.add_argument('--legacy-index');p.add_argument('--question');p.add_argument('--discover-from');p.add_argument('--deepen',action='store_true');p.add_argument('--explore',action='store_true');p.add_argument('--operate',action='store_true');p.add_argument('--status',action='store_true');p.add_argument('--assert-green',action='store_true');p.add_argument('--batch-review',action='store_true');p.add_argument('--sources-file');p.add_argument('--threads',type=int,default=4);p.add_argument('--inference-timeout',type=int,default=180);a=p.parse_args()
     if not 1<=a.threads<=8 or not 1<=a.inference_timeout<=900:p.error('bounded local inference configuration required')
+    if a.status:
+        if a.mode!='gb2' or not a.state or not a.sources_file:p.error('--status requires gb2 --state and --sources-file')
+        if not Path(a.state).is_file() or not Path(a.sources_file).is_file():p.error('status requires actual retained ledger and source catalog')
+        receipt=status_receipt(state_at(a.state),json.loads(Path(a.sources_file).read_text())['sources'])
+        receipt['ledger_sha256']=hashlib.sha256(Path(a.state).read_bytes()).hexdigest()
+        receipt['source_catalog_sha256']=hashlib.sha256(Path(a.sources_file).read_bytes()).hexdigest()
+        print(json.dumps(receipt,indent=2))
+        if a.assert_green and not receipt['green_light']:sys.exit(1)
+        return
+    if a.assert_green:p.error('--assert-green requires --status')
     if a.mode=='gb2' and not (a.state and a.model and (a.llama or a.local_chat_url)):p.error('GB2 requires --state, --model and one local inference transport')
     if a.mode=='gb2' and not a.url and not (a.question or a.deepen or a.explore or a.operate):p.error('provide --url for a source test or --question/--deepen for discovery')
     if a.mode=='gb1' and not a.goal:p.error('--goal required')

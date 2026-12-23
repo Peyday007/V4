@@ -176,10 +176,14 @@ jobs:
         run: |
           set -euo pipefail
           state=experiments/glass_ball/public-research-state.json
-          if ! git diff --quiet -- "$state"; then
+          status=experiments/glass_ball/public-research-status.json
+          python3 experiments/glass_ball/runtime.py gb2 --status --state "$state" --sources-file experiments/glass_ball/research-tick.json > "$status.tmp"
+          mv "$status.tmp" "$status"
+          cat "$status"
+          if ! git diff --quiet -- "$state" "$status" || ! git ls-files --error-unmatch "$status" >/dev/null 2>&1; then
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git add -- "$state"
+            git add -- "$state" "$status"
             git commit -m 'Persist V4 public commercial research cycle'
             git pull --rebase origin codex/isolated-glass-ball-baseline
             git push origin HEAD:refs/heads/codex/isolated-glass-ball-baseline
