@@ -445,7 +445,7 @@ def run(state, cycle):
         receipt['research_kind']='money'
         receipt['money_knowledge_ids']=[i for i in accepted if prior[i].get('intelligence_status')=='money_knowledge']
         receipt['repeat_evidence_ids']=[i for i in accepted if prior[i].get('intelligence_status')=='repeat_evidence']
-        for field in ('source_url','seed_url','failure'):
+        for field in ('source_url','seed_url','failure','research_lane'):
             if cycle.get(field):receipt[field]=cycle[field]
     if cycle.get('research_question'):
         receipt['research_question']=cycle['research_question']
@@ -458,6 +458,7 @@ def run(state, cycle):
         if 'extraction_attempts' in cycle:receipt['extraction_attempts']=cycle['extraction_attempts']
         if 'verification_rejections' in cycle:receipt['verification_rejections']=cycle['verification_rejections']
         if cycle.get('discovery_receipt'):receipt['discovery_receipt']=cycle['discovery_receipt']
+        if cycle.get('frontier_source'):receipt['frontier_source']=cycle['frontier_source']
     if 'mechanism_goal' in cycle:
         from planning import map_mechanisms
         receipt['planning_map']=map_mechanisms(cycle['mechanism_goal'],cycle.get('mechanisms'),prior,excluded_affiliate)
@@ -481,5 +482,6 @@ def main():
 
 if __name__ == '__main__':
     main()
+
 
 

@@ -163,7 +163,10 @@ jobs:
             elif (( rc == 1 )) && python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); assert r["status"]=="no_new_knowledge" and r["new_money_claims"]==0' "$receipt"; then
               no_gain=$((no_gain+1))
               echo "Round $round: no new knowledge; rotate to the next frontier."
-              if (( no_gain >= 3 )); then echo "Three dry rounds; yield for fresh source leads."; break; fi
+              if (( no_gain >= 3 )) && python3 -c 'import json,sys; assert json.load(open(sys.argv[1])).get("next_research_work") in (0,None)' "$receipt"; then
+                echo "Three dry rounds and no remaining actionable frontier; yield."
+                break
+              fi
             else
               echo "Round $round incomplete or invalid (exit $rc); stopping, preserving durable receipts."
               exit 1
@@ -201,4 +204,5 @@ jobs:
             git pull --rebase origin codex/isolated-glass-ball-baseline
             git push origin HEAD:refs/heads/codex/isolated-glass-ball-baseline
           fi
+
 
