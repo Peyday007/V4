@@ -815,6 +815,19 @@ class MoneyTest(unittest.TestCase):
         self.assertEqual(runtime.operating_candidates(st,src)[0][1],src[3]['url'])
         self.assertEqual(maps['independent_service_delivery']['evidence_ids'],['c4'])
 
+    def test_candidate_review_requires_exact_facet_evidence_and_no_critical_unknown(self):
+        packet={'missing_facets':[],'evidence':{'cash_timing':[{'id':'cash'}],'service_unit_economics':[{'id':'cost'}]}}
+        valid={'decision':'READY_TO_COMPARE','critical_unknowns':[],'facets':{
+            'cash_timing':{'supported':True,'evidence_ids':['cash'],'reason':'Actual payment timing'},
+            'service_unit_economics':{'supported':True,'evidence_ids':['cost'],'reason':'Actual cost structure'}}}
+        self.assertTrue(runtime.validate_candidate_review(packet,valid))
+        self.assertFalse(runtime.validate_candidate_review(dict(packet,missing_facets=['market_demand']),valid))
+        self.assertFalse(runtime.validate_candidate_review(packet,dict(valid,critical_unknowns=['supplier cost unknown'])))
+        wrong=copy.deepcopy(valid);wrong['facets']['cash_timing']['evidence_ids']=['cost']
+        self.assertFalse(runtime.validate_candidate_review(packet,wrong))
+        wrong=copy.deepcopy(valid);wrong['facets']['cash_timing']['supported']=False
+        self.assertFalse(runtime.validate_candidate_review(packet,wrong))
+
     def test_answer_gate_never_promotes_complete_facets_or_record_counts(self):
         st={'claims':{},'cycles':[]}
         rows=[]
