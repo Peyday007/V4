@@ -7,9 +7,9 @@
   "goal_fit": "NOT_PROVEN",
   "green_light_eta_hours": null,
   "eta_reason": "No observed qualified-candidate completion rate or demonstrated objective fit.",
-  "last_research_cycle": "operating-2026-12-23T06:57:49.840113+00:00",
-  "research_cycles": 211,
-  "retained_money_findings": 147,
+  "last_research_cycle": "model-2026-12-23T07:30:29.257403+00:00",
+  "research_cycles": 216,
+  "retained_money_findings": 150,
   "mechanisms": {
     "freight_brokerage": {
       "coverage_status": "RESEARCH_INCOMPLETE",
@@ -49,10 +49,8 @@
       }
     },
     "independent_service_delivery": {
-      "coverage_status": "RESEARCH_INCOMPLETE",
-      "missing_facets": [
-        "market_demand"
-      ],
+      "coverage_status": "FACETS_PRESENT_NOT_COMMERCIALLY_VALIDATED",
+      "missing_facets": [],
       "evidence_ids": [
         "source-3338bbe3b9d31387",
         "source-747a80a2193d7dc5",
@@ -88,14 +86,13 @@
         "source-d98702301325501f",
         "source-dadbf3b82adf6868",
         "source-8f5263a9901cc4cc",
-        "source-229739b64a9dcc38"
+        "source-229739b64a9dcc38",
+        "source-141f4e85189a0cf4"
       ],
       "excluded_evidence_ids": [],
       "lifecycle": {
-        "stage": "EVIDENCE_ASSEMBLY",
-        "next_facets": [
-          "market_demand"
-        ]
+        "stage": "COMMERCIAL_REVIEW_RECOVERY",
+        "next_facets": []
       }
     },
     "franchise_brokerage": {
@@ -137,12 +134,14 @@
         "source-a7af9c3db09284a3",
         "source-14a4333c85014094",
         "source-91bcb4bfadf8f791",
-        "source-e3a5f720e76c1042"
+        "source-e3a5f720e76c1042",
+        "source-6d7208b9a3f304d4"
       ],
       "excluded_evidence_ids": [
         "source-2e58efbe3bf5d3f7",
         "source-5996c9043a195b11",
-        "source-36d0face36b35ff8"
+        "source-36d0face36b35ff8",
+        "source-26a3b44942ffd9c1"
       ],
       "lifecycle": {
         "stage": "ESTABLISHED_ECONOMIC_REFINEMENT",
@@ -170,8 +169,18 @@
         "source-9fba13528b867408"
       ],
       "lifecycle": {
-        "stage": "COMMERCIAL_REVIEW_RECOVERY",
-        "next_facets": []
+        "stage": "TARGETED_EVIDENCE_CORRECTION",
+        "next_facets": [
+          "market_demand"
+        ],
+        "critical_unknowns": [
+          "identifiable payer role",
+          "value exchange",
+          "collection path",
+          "unit economics including price and costs",
+          "acquisition and credible demand",
+          "fulfillment and obligations"
+        ]
       }
     },
     "venue_rental_coordination": {
@@ -258,10 +267,12 @@
         "all_in_fulfillment_cost": [
           "source-91bcb4bfadf8f791",
           "source-e3a5f720e76c1042"
+        ],
+        "print_batch_cost": [
+          "source-6d7208b9a3f304d4"
         ]
       },
       "refinement_missing": [
-        "print_batch_cost",
         "material_cost",
         "paid_slot_count",
         "other_costs"
@@ -271,7 +282,6 @@
         "input_collection": {
           "status": "PARTIAL",
           "missing_variables": [
-            "print_batch_cost",
             "material_cost",
             "paid_slot_count",
             "other_costs"
@@ -316,9 +326,17 @@
   },
   "candidate_review_unknowns": {
     "prepaid_event_access": [
+      "identifiable payer role",
+      "value exchange",
+      "collection path",
+      "unit economics including price and costs",
+      "acquisition and credible demand",
+      "fulfillment and obligations"
+    ],
+    "independent_service_delivery": [
       "candidate review shape/evidence mismatch"
     ]
   },
-  "ledger_sha256": "1d4204e446dd24d246e355da2b39083c3900f5312460ba76de1544c95186d67c",
-  "source_catalog_sha256": "8031938ef8617ccc8dd23b2e7b68aefc3a29069939fbebe9f8e4c2801d6d56aa"
+  "ledger_sha256": "19d9c8713e9be69aad7dc6ef7c9c635f8eeb6cef536f8ba714d5abedd9241a89",
+  "source_catalog_sha256": "87eaeea096236b4a51ca912a8b54cb823f59c93b2901b655bf8b7aeb8b58ed7b"
 }

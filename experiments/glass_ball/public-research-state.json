@@ -5055,6 +5055,102 @@
       "numeric_authority": "exact_source_quote_only",
       "cycle": "model-2026-12-23T06:55:04.575701+00:00",
       "retrieved_at": "2026-12-23T06:55:04.575722+00:00"
+    },
+    "source-141f4e85189a0cf4": {
+      "id": "source-141f4e85189a0cf4",
+      "url": "https://www.taskrabbit.com/services/home-set-up/help-moving",
+      "quote": "Same-day help may be available when you need assistance on short notice. Book Moving Help Trustpilot 10+ million total jobs completed by trusted, background checked Taskers 2+ million moving tasks completed Moving is Easier With an Extra Set of Hands Get flexible help where you need it while staying in control of the help you choose, timing, and moving plans.",
+      "statement": "Same-day help may be available when you need assistance on short notice. Book Moving Help Trustpilot 10+ million total jobs completed by trusted, background checked Taskers 2+ million moving tasks completed Moving is Easier With an Extra Set of Hands Get flexible help where you need it while staying in control of the help you choose, timing, and moving plans.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 193,
+        "end": 554
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "market_demand",
+        "implication": "The operator reports 2+ million moving tasks completed.",
+        "condition": "No specific time frame or operator is specified for the 2+ million tasks completed.",
+        "reason": "The statement is an exact copy of the quote. The quote mentions '2+ million moving tasks completed' which matches the scope of the statement.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "market_demand",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T07:22:51.014388+00:00",
+      "retrieved_at": "2026-12-23T07:22:51.014409+00:00"
+    },
+    "source-6d7208b9a3f304d4": {
+      "id": "source-6d7208b9a3f304d4",
+      "url": "https://www.eddm2go.com/eddm-print-only/postcards/9x12",
+      "quote": "Quantity Price Per piece Order 1,000 printed $438.05 $0.44 Order 1,000 2,500 printed $687.91 $0.28 Order 2,500 5,000 printed $925.98 $0.19 Order 5,000 10,000 printed $1,355.80 $0.14 Order 10,000 About the 9 \u00d7 12 postcard Our biggest postcard: 108 square inches of printed face, about 85% more than a 6.5 \u00d7 9, on thick 16pt card or 100 lb gloss.",
+      "statement": "Quantity Price Per piece Order 1,000 printed $438.05 $0.44 Order 1,000 2,500 printed $687.91 $0.28 Order 2,500 5,000 printed $925.98 $0.19 Order 5,000 10,000 printed $1,355.80 $0.14 Order 10,000 About the 9 \u00d7 12 postcard Our biggest postcard: 108 square inches of printed face, about 85% more than a 6.5 \u00d7 9, on thick 16pt card or 100 lb gloss.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 853,
+        "end": 1197
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "The price per piece for the 9x12 postcard is $438.05 for an order of 1,000, $687.91 for 2,500, $925.98 for 5,000, and $1,355.80 for 10,000.",
+        "condition": "The price applies to the 9x12 postcard.",
+        "reason": "The quote lists specific quantity prices per piece for different order sizes (1,000, 2,500, 5,000, 10,000) for the 9x12 postcard, which matches the claim. The claim also includes descriptive text about the postcard, which is present in the quote. The claim does not specify any excluded shipping or postage charges, only lists the quantity prices.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T07:30:29.257403+00:00",
+      "retrieved_at": "2026-12-23T07:30:29.257424+00:00"
+    },
+    "source-26a3b44942ffd9c1": {
+      "id": "source-26a3b44942ffd9c1",
+      "url": "https://www.eddm2go.com/eddm-print-only/postcards/9x12",
+      "quote": "Shipping is added at checkout, and there is no sales tax outside Texas (Texas orders pay 8.25%). You pay USPS postage when you drop off the mailing.",
+      "statement": "Shipping is added at checkout, and there is no sales tax outside Texas (Texas orders pay 8.25%). You pay USPS postage when you drop off the mailing.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 658,
+        "end": 806
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "Shipping is added at checkout, and USPS postage must be paid separately by the customer.",
+        "condition": "The shipping and postage charges are separate from the base price and are added at checkout or paid upon mailing.",
+        "reason": "The quote states, \"Shipping is added at checkout, and there is no sales tax outside Texas (Texas orders pay 8.25%). You pay USPS postage when you drop off the mailing.\" The statement accurately reflects this information. The research question asks what shipping and postage charges are *excluded*, and the quote clarifies that shipping is added at checkout and USPS postage is paid separately, implying they are not included in the base price.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T07:30:29.257403+00:00",
+      "retrieved_at": "2026-12-23T07:30:29.257424+00:00"
     }
   },
   "cycles": [
@@ -12330,6 +12426,182 @@
       "research_question": "What listed batch printing prices vary with quantity for the same 9 by 12 postcard specification?",
       "research_mode": "operating",
       "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-23T07:22:51.014388+00:00",
+      "accepted": [
+        "source-141f4e85189a0cf4"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-141f4e85189a0cf4"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.taskrabbit.com/services/home-set-up/help-moving",
+      "research_question": "What aggregate historical number of completed moving tasks does the operator report?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-cb814284b7101c9a",
+        "source-043bf859827b486f",
+        "source-3338bbe3b9d31387"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "selection": "exact_scope_match",
+          "evidence_count": 10,
+          "returned_claims": 1,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "operating-2026-12-23T07:23:05.774273+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://ritzresale.com/consignment-agreement/",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1124, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1123, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 417, in gb2\n    raise ValueError('no commercial evidence passages; abstain before inference')\nValueError: no commercial evidence passages; abstain before inference\n",
+      "research_question": "What liability for loss and unsold item return obligations apply to the consignment operator?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-23T07:26:03.548860+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://frontandcompany.com/pages/consignment-contract",
+      "research_question": "What accepted item limits and consignment sales period constrain the operator's inventory capacity?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-caf2c49ecc3901e2",
+        "source-e7c909f4f98265cd",
+        "source-d4a01d5d3930e1c9"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-fdb6266efb45b34d",
+          "reason": "activity or capacity must remain exact source-scoped evidence, not a monetary scalar",
+          "quote": "\u00b7 Items will be sold for a minimum period of 60 days and may be retained for up to 6 months. \u00b7 Items are typically listed at full price for the first 30 days and then marked down by 20% for the following 30 days.",
+          "statement": "\u00b7 Items will be sold for a minimum period of 60 days and may be retained for up to 6 months. \u00b7 Items are typically listed at full price for the first 30 days and then marked down by 20% for the following 30 days.",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": true,
+            "relevant": true,
+            "dimension": "fulfillment_capacity",
+            "implication": "Items must be retained for up to 6 months, with a minimum sales period of 60 days, and pricing changes occur after 30 days.",
+            "condition": "Items are subject to a minimum sales period of 60 days and a maximum retention period of 6 months.",
+            "reason": "The quote states items will be sold for a minimum period of 60 days and may be retained for up to 6 months, and details pricing changes (full price for 30 days, 20% markdown for next 30 days). The statement exactly matches this. The research question asks about accepted item limits and consignment sales period constraining inventory capacity. The quote provides the sales period constraints.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        },
+        {
+          "id": "source-682a7db78556b6ed",
+          "reason": "activity or capacity must remain exact source-scoped evidence, not a monetary scalar",
+          "quote": "Your items will be on the sales floor for at least 60 days . If they don\u2019t sell after 30 days, they will be discounted by 20% to help them find a new home.",
+          "statement": "Your items will be on the sales floor for at least 60 days . If they don\u2019t sell after 30 days, they will be discounted by 20% to help them find a new home.",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": true,
+            "relevant": true,
+            "dimension": "fulfillment_capacity",
+            "implication": "Items must remain on the sales floor for at least 60 days, with a 20% discount applied if not sold after 30 days.",
+            "condition": "Items must remain on the sales floor for at least 60 days, with a 20% discount applied if not sold after 30 days.",
+            "reason": "The quote states items will be on the sales floor for at least 60 days and will be discounted by 20% if they don't sell after 30 days. The statement exactly matches this. The research question asks about accepted item limits and consignment sales period constraining inventory capacity. The quote provides the sales period constraints.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        },
+        {
+          "id": "source-300f8504d640b1c8",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "Proceeds and Payout Terms \u00b7 You receive 40% of the selling price by cheque or 50% if choose store credit (applied at checkout). \u00b7 Your account proceeds must be claimed within 6 months of the sale date of your items.",
+          "statement": "Proceeds and Payout Terms \u00b7 You receive 40% of the selling price by cheque or 50% if choose store credit (applied at checkout). \u00b7 Your account proceeds must be claimed within 6 months of the sale date of your items.",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": true,
+            "relevant": false,
+            "dimension": "payment_risk",
+            "implication": "The operator receives 40% of the selling price by cheque or 50% if store credit is chosen, and proceeds must be claimed within 6 months of the sale date.",
+            "condition": "Proceeds must be claimed within 6 months of the sale date of the items.",
+            "reason": "The quote details payout terms (40% by cheque or 50% store credit) and a 6-month claim period for proceeds. The statement exactly matches this. The research question asks about accepted item limits and consignment sales period constraining inventory capacity. This quote relates to payment terms and not directly to inventory capacity constraints (sales period/limits).",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ]
+    },
+    {
+      "id": "operating-2026-12-23T07:30:04.903443+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://eventbrite.com/blog/press/newsroom/britehouse-announces-new-executive-creative-director/",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1124, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1123, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 401, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n",
+      "research_question": "What paid ticket count did the marketplace distribute in 2024, as an aggregate historic demand benchmark?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-23T07:30:29.257403+00:00",
+      "accepted": [
+        "source-6d7208b9a3f304d4",
+        "source-26a3b44942ffd9c1"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-6d7208b9a3f304d4",
+        "source-26a3b44942ffd9c1"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.eddm2go.com/eddm-print-only/postcards/9x12",
+      "research_question": "What print-only quantity prices are listed and what shipping and postage charges are excluded?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-91bcb4bfadf8f791",
+        "source-e3a5f720e76c1042",
+        "source-71eb19371f3df5ef"
+      ],
+      "next_question": "What pricing method determines the merchant gross margin?",
+      "next_question_origin": "dimension_fallback",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 10,
+          "returned_claims": 2,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
     }
   ],
   "commercial_model_maps": {
@@ -12547,6 +12819,17 @@
             "What marketplace fee is deducted from customer-paid labor revenue and which labor, travel and other cost obligations remain with the independent provider?",
             "What published price or billing basis applies to booked moving labor, and which location, scope or fee conditions limit its use as a price benchmark?"
           ]
+        },
+        "market_demand": {
+          "claim_ids": [
+            "source-141f4e85189a0cf4"
+          ],
+          "sources": [
+            "https://www.taskrabbit.com/services/home-set-up/help-moving"
+          ],
+          "questions": [
+            "What aggregate historical number of completed moving tasks does the operator report?"
+          ]
         }
       },
       "evidence_ids": [
@@ -12584,28 +12867,15 @@
         "source-d98702301325501f",
         "source-dadbf3b82adf6868",
         "source-8f5263a9901cc4cc",
-        "source-229739b64a9dcc38"
+        "source-229739b64a9dcc38",
+        "source-141f4e85189a0cf4"
       ],
-      "missing_facets": [
-        "market_demand"
-      ],
+      "missing_facets": [],
       "numeric_inputs_verified": false,
-      "status": "RESEARCH_INCOMPLETE",
+      "status": "FACETS_PRESENT_NOT_COMMERCIALLY_VALIDATED",
       "excluded_evidence_ids": [],
       "publisher_count": 9,
-      "unresolved_questions": [
-        "Which evidence distinguishes reachable buyer demand from generic market size for a small local service operator?",
-        "What completed move volume and buyer booking evidence demonstrates actual demand for labor-only moving services, and why does it not prove demand for a new local seller?",
-        "How many completed marketplace transactions does the provider report as of August 2026, and what qualifies a customer's review as a completed transaction?",
-        "What volume of completed marketplace jobs and providers is reported, and how does a completed customer transaction differ from a review?",
-        "How many moves have been booked through this marketplace across its stated service categories?",
-        "How many completed moving jobs does this marketplace report since its founding?",
-        "What historical count of booked moving jobs does the national marketplace report?",
-        "What historical count of moving jobs has been booked through the marketplace, without implying current local buyer demand?",
-        "What historical total of booked moving jobs does the publisher report, without implying local paid demand?",
-        "What cumulative historical count of booked moving jobs does the platform report?",
-        "How many historical moves does the marketplace report completing, without implying local demand?"
-      ]
+      "unresolved_questions": []
     },
     "general_business_economics": {
       "facets": {
@@ -12728,18 +12998,21 @@
             "source-a7af9c3db09284a3",
             "source-14a4333c85014094",
             "source-91bcb4bfadf8f791",
-            "source-e3a5f720e76c1042"
+            "source-e3a5f720e76c1042",
+            "source-6d7208b9a3f304d4"
           ],
           "sources": [
             "https://www.usps.com/business/every-door-direct-mail.htm",
             "https://hometowngems.com/",
             "https://hometowngems.com/community-postcard-vs-doing-it-yourself/",
-            "https://www.eddm2go.com/pricing/eddm-postcards-9x12"
+            "https://www.eddm2go.com/pricing/eddm-postcards-9x12",
+            "https://www.eddm2go.com/eddm-print-only/postcards/9x12"
           ],
           "questions": [
             "What per-piece postage and route volume constraints apply to a pooled local advertising mail drop?",
             "What published advertising prices and ad-space limits distinguish paid shared-mailing placements from one-off printing costs?",
-            "What listed full service and print only prices apply to the same 9 by 12 postcard quantity, including or excluding postage?"
+            "What listed full service and print only prices apply to the same 9 by 12 postcard quantity, including or excluding postage?",
+            "What print-only quantity prices are listed and what shipping and postage charges are excluded?"
           ]
         },
         "risk_and_obligations": {
@@ -12825,7 +13098,8 @@
         "source-a7af9c3db09284a3",
         "source-14a4333c85014094",
         "source-91bcb4bfadf8f791",
-        "source-e3a5f720e76c1042"
+        "source-e3a5f720e76c1042",
+        "source-6d7208b9a3f304d4"
       ],
       "missing_facets": [],
       "numeric_inputs_verified": false,
@@ -12833,7 +13107,8 @@
       "excluded_evidence_ids": [
         "source-2e58efbe3bf5d3f7",
         "source-5996c9043a195b11",
-        "source-36d0face36b35ff8"
+        "source-36d0face36b35ff8",
+        "source-26a3b44942ffd9c1"
       ],
       "refinement_evidence": {
         "advertiser_price_tiers": [
@@ -12845,12 +13120,14 @@
         "all_in_fulfillment_cost": [
           "source-91bcb4bfadf8f791",
           "source-e3a5f720e76c1042"
+        ],
+        "print_batch_cost": [
+          "source-6d7208b9a3f304d4"
         ]
       },
       "publisher_count": 8,
       "unresolved_questions": [],
       "refinement_missing": [
-        "print_batch_cost",
         "material_cost",
         "paid_slot_count",
         "other_costs"
@@ -13019,7 +13296,10 @@
       "status": "RESEARCH_INCOMPLETE",
       "excluded_evidence_ids": [],
       "publisher_count": 2,
-      "unresolved_questions": []
+      "unresolved_questions": [
+        "What liability for loss and unsold item return obligations apply to the consignment operator?",
+        "What accepted item limits and consignment sales period constrain the operator's inventory capacity?"
+      ]
     },
     "equipment_rental_intermediation": {
       "facets": {
@@ -13141,8 +13421,75 @@
     },
     "prepaid_event_access": {
       "fingerprint": "39ad82f929cbae865c6b81ae95ed1b62c9169773da7db1a0a4828d1821bd931a",
+      "review_protocol": "indexed_facets_v2",
+      "attempts": 1,
+      "reviewed_at": "2026-12-23T07:30:04.064605+00:00",
+      "model": "Gemma-4-E4B-it-Q4_K_M",
+      "review": {
+        "decision": "NEEDS_EVIDENCE",
+        "critical_unknowns": [
+          "identifiable payer role",
+          "value exchange",
+          "collection path",
+          "unit economics including price and costs",
+          "acquisition and credible demand",
+          "fulfillment and obligations"
+        ],
+        "facets": {
+          "service_unit_economics": {
+            "supported": true,
+            "evidence_ids": [
+              "source-31ad52812b35de8f",
+              "source-fa140009e5749144"
+            ],
+            "reason": "Fees and processing costs are detailed."
+          },
+          "acquisition": {
+            "supported": true,
+            "evidence_ids": [
+              "source-c3c30d766a0e7516"
+            ],
+            "reason": "Marketing success metrics are provided."
+          },
+          "risk_and_obligations": {
+            "supported": true,
+            "evidence_ids": [
+              "source-ce077b8dbbd82bbd",
+              "source-d75385142e8bf0e7"
+            ],
+            "reason": "Refund and cancellation procedures are described."
+          },
+          "cash_timing": {
+            "supported": true,
+            "evidence_ids": [
+              "source-98354ee19bab9222",
+              "source-99d41dcc5599f27c"
+            ],
+            "reason": "Payout timing and fee collection are noted."
+          },
+          "fulfillment_capacity": {
+            "supported": true,
+            "evidence_ids": [
+              "source-0bd8ddbd7a9bfc52"
+            ],
+            "reason": "Capacity limits for ticket sales are defined."
+          },
+          "market_demand": {
+            "supported": false,
+            "evidence_ids": [],
+            "reason": "General platform usage, not specific demand."
+          }
+        }
+      },
+      "ready_to_compare": false,
+      "numeric_authority": "exact_source_quotes_only",
+      "independent_provider_verification": false
+    },
+    "independent_service_delivery": {
+      "fingerprint": "a94fadeae772aa6c16cf5931e22d607421a31ad11629c8beea150f9a76138838",
+      "review_protocol": "indexed_facets_v2",
       "attempts": 2,
-      "reviewed_at": "2026-12-23T06:57:23.961996+00:00",
+      "reviewed_at": "2026-12-23T07:29:03.413661+00:00",
       "model": "Gemma-4-E4B-it-Q4_K_M",
       "review": {
         "decision": "REVIEW_FAILED",
