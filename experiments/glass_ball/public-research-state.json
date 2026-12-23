@@ -6428,6 +6428,38 @@
       "numeric_authority": "exact_source_quote_only",
       "cycle": "model-2026-12-23T10:08:33.626264+00:00",
       "retrieved_at": "2026-12-23T10:08:33.626283+00:00"
+    },
+    "source-8d417296af69b0e4": {
+      "id": "source-8d417296af69b0e4",
+      "url": "https://poplin.co/laundry-for-business",
+      "quote": "No mixing Your laundry is tagged and always kept together separate from other orders. No worries In the rare instance of loss or damage, the Poplin Protection Plan covers you up to $1,000 per order.",
+      "statement": "No mixing Your laundry is tagged and always kept together separate from other orders. No worries In the rare instance of loss or damage, the Poplin Protection Plan covers you up to $1,000 per order.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 1072,
+        "end": 1270
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "payment_risk",
+        "implication": "The Poplin Protection Plan covers loss or damage up to $1,000 per order.",
+        "condition": "Loss or damage must occur in a rare instance covered by the Poplin Protection Plan.",
+        "reason": "The statement is an exact quote from the source. The quote describes a protection plan covering loss or damage up to $1,000 per order, which relates to liability/insurance.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "payment_risk",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T11:01:22.177316+00:00",
+      "retrieved_at": "2026-12-23T11:01:22.177337+00:00"
     }
   },
   "cycles": [
@@ -17372,6 +17404,589 @@
         "specific_overlap": 2,
         "method": "source-linked public discovery"
       }
+    },
+    {
+      "id": "operating-2026-12-23T11:00:55.274575+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://support.sharegrid.com/en/articles/3282176-sharegrid-owner-guarantee",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1462, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1461, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 417, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n",
+      "research_lane": "FOCUS",
+      "research_question": "What evidence about equipment rental intermediation establishes completed paid orders, bookings or sales demand?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "operating-2026-12-23T11:00:55.889691+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://help.doordash.com/en-us/legal/article/cx-terms-and-conditions",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1462, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1461, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 417, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n",
+      "research_lane": "FOCUS",
+      "research_question": "What evidence about last mile delivery services establishes completed paid orders, bookings or sales demand?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-23T11:00:56.847926+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://poplin.co/laundry-help/common-challenges",
+      "research_question": "What evidence about laundry pickup fulfillment establishes completed paid orders, bookings or sales demand?",
+      "research_mode": "deepen",
+      "discovery_question": "What evidence about laundry pickup fulfillment establishes completed paid orders, bookings or sales demand?",
+      "prior_context_ids": [],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "returned_claims": 0,
+          "outcome": "no_eligible_passages"
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://poplin.co/laundry-service",
+        "selected_url": "https://poplin.co/laundry-help/common-challenges",
+        "anchor": "Common Challenges : Solutions to common laundry problems.",
+        "eligible_link_count": 4,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "publisher documentation index discovery"
+      }
+    },
+    {
+      "id": "operating-2026-12-23T11:00:58.861139+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://www.taskrabbit.com/blog/ikea-furniture-assembly-cost/",
+      "failure": "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n              encode_chunked=req.has_header('Transfer-encoding'))\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/http/client.py\", line 1367, in request\n    self._send_request(method, url, body, headers, encode_chunked)\n    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/http/client.py\", line 1378, in _send_request\n    self.putrequest(method, url, **skips)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/http/client.py\", line 1212, in putrequest\n    self._validate_path(url)\n    ~~~~~~~~~~~~~~~~~~~^^^^^\n  File \"/usr/lib/python3.14/http/client.py\", line 1312, in _validate_path\n    raise InvalidURL(f\"URL can't contain control characters. {url!r} \"\n                     f\"(found at least {match.group()!r})\")\nhttp.client.InvalidURL: URL can't contain control characters. '/blog/ikea-furniture-assembly-cost/{{ data.url }}' (found at least ' ')\n",
+      "research_lane": "PROBE",
+      "research_question": "What evidence about furniture assembly services establishes operator obligations, refunds, insurance and liability?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-23T11:00:59.742687+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://kdp.amazon.com/en_US/help/topic/GZ2V6D5HSNUFTQZY",
+      "research_question": "What evidence about royalty based book publishing establishes fulfillment capacity, supplier requirements and service limits?",
+      "research_mode": "deepen",
+      "discovery_question": "What evidence about royalty based book publishing establishes fulfillment capacity, supplier requirements and service limits?",
+      "prior_context_ids": [],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "returned_claims": 0,
+          "outcome": "no_eligible_passages"
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://kdp.amazon.com/en_US/help/topic/GRVZMSZ2THRTR5V9",
+        "selected_url": "https://kdp.amazon.com/en_US/help/topic/GZ2V6D5HSNUFTQZY",
+        "anchor": "Link Your Books on the KDP Bookshelf",
+        "eligible_link_count": 56,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "operating-2026-12-23T11:01:00.520599+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://help.doordash.com/en-us/consumers/article/how-do-dasher-earnings-work",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1462, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1461, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 417, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n",
+      "research_lane": "FOCUS",
+      "research_question": "What evidence about last mile delivery services establishes operator obligations, refunds, insurance and liability?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-23T11:01:22.177316+00:00",
+      "accepted": [
+        "source-8d417296af69b0e4"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-8d417296af69b0e4"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://poplin.co/laundry-for-business",
+      "research_question": "What evidence about laundry pickup fulfillment establishes operator obligations, refunds, insurance and liability?",
+      "research_mode": "deepen",
+      "discovery_question": "What evidence about laundry pickup fulfillment establishes operator obligations, refunds, insurance and liability?",
+      "prior_context_ids": [
+        "source-e8c36149667cd2ff",
+        "source-b78867c2652bff12",
+        "source-97a6f33534c4fe9e"
+      ],
+      "next_question": "Which chargeback conditions reduce merchant collected cash?",
+      "next_question_origin": "dimension_fallback",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 6,
+          "returned_claims": 1,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [],
+      "discovery_receipt": {
+        "seed_url": "https://poplin.co/laundry-pros-testimonials",
+        "selected_url": "https://poplin.co/laundry-for-business",
+        "anchor": "Laundry for Business : Business laundry offering details.",
+        "eligible_link_count": 2,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "publisher documentation index discovery"
+      },
+      "frontier_source": {
+        "business_model": "laundry_pickup_fulfillment",
+        "mechanism": "risk_and_obligations",
+        "question": "What evidence about laundry pickup fulfillment establishes operator obligations, refunds, insurance and liability?",
+        "url": "https://poplin.co/laundry-for-business"
+      }
+    },
+    {
+      "id": "model-2026-12-23T11:01:52.696688+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://kdp.amazon.com/en_US/help/topic/G202187870",
+      "research_question": "What evidence about royalty based book publishing establishes completed paid orders, bookings or sales demand?",
+      "research_mode": "deepen",
+      "discovery_question": "What evidence about royalty based book publishing establishes completed paid orders, bookings or sales demand?",
+      "prior_context_ids": [],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "returned_claims": 0,
+          "outcome": "no_eligible_passages"
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://kdp.amazon.com/en_US/help/topic/G201834330?sitesearch_query=calculator&sitesearch_type=SITE",
+        "selected_url": "https://kdp.amazon.com/en_US/help/topic/G202187870",
+        "anchor": "6 \u2013 Promoting Your Book & Getting Paid",
+        "eligible_link_count": 64,
+        "question_overlap": 2,
+        "specific_overlap": 2,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T11:03:14.130502+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://poplin.co/how-it-works",
+      "research_question": "What evidence about laundry pickup fulfillment establishes buyer acquisition channels, conversion and acquisition costs?",
+      "research_mode": "deepen",
+      "discovery_question": "What evidence about laundry pickup fulfillment establishes buyer acquisition channels, conversion and acquisition costs?",
+      "prior_context_ids": [
+        "source-e8c36149667cd2ff",
+        "source-b78867c2652bff12",
+        "source-8d417296af69b0e4"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 10,
+          "returned_claims": 2,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-1153930818c5f428",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "When it arrives, it's more than just laundry\u2014it's a sigh of relief. Estimate your cost Starting at $1/pound Use this 2-step tool to estimate the cost of an order in your area.",
+          "statement": "When it arrives, it's more than just laundry\u2014it's a sigh of relief. Estimate your cost Starting at $1/pound Use this 2-step tool to estimate the cost of an order in your area.",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": true,
+            "relevant": false,
+            "dimension": "transaction_cost",
+            "implication": "The estimated cost of an order starts at $1/pound.",
+            "condition": "Missing specific details on buyer acquisition channels, conversion rates, or acquisition costs.",
+            "reason": "The statement is an exact quote from the source. The quote mentions an estimated cost starting at $1/pound for an order, which relates to transaction cost, but the quote does not establish buyer acquisition channels, conversion, or acquisition costs.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        },
+        {
+          "id": "source-3c90b669bbf2f0d6",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "Starting at $1.60 per pound Use this 2-step tool to estimate the cost of an order in your area. 1 2 Let's check your area for Laundry Pros CREATE ACCOUNT CHECK ANOTHER ZIP CODE Please input a valid 5-digit zip code Sorry, we're not in your area yet.",
+          "statement": "Starting at $1.60 per pound Use this 2-step tool to estimate the cost of an order in your area. 1 2 Let's check your area for Laundry Pros CREATE ACCOUNT CHECK ANOTHER ZIP CODE Please input a valid 5-digit zip code Sorry, we're not in your ",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": true,
+            "relevant": false,
+            "dimension": "transaction_cost",
+            "implication": "The starting cost for the service is $1.60 per pound.",
+            "condition": "The cost is subject to availability in the user's area, which is not confirmed in the quote.",
+            "reason": "The statement is an exact quote from the source. The quote mentions a starting price of $1.60 per pound, which relates to the cost of service, but it does not establish any evidence about buyer acquisition channels, conversion, or acquisition costs.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://poplin.co/laundry-for-business",
+        "selected_url": "https://poplin.co/how-it-works",
+        "anchor": "How It Works : The pickup \u2192 wash & fold \u2192 delivery flow, step by step.",
+        "eligible_link_count": 1,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "publisher documentation index discovery"
+      },
+      "frontier_source": {
+        "business_model": "laundry_pickup_fulfillment",
+        "mechanism": "acquisition",
+        "question": "What evidence about laundry pickup fulfillment establishes buyer acquisition channels, conversion and acquisition costs?",
+        "url": "https://poplin.co/how-it-works"
+      }
+    },
+    {
+      "id": "operating-2026-12-23T11:04:52.320040+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://gumroad.com/pricing",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1462, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1461, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 417, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n",
+      "research_lane": "PROBE",
+      "research_question": "What evidence about digital download sales establishes operator obligations, refunds, insurance and liability?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-23T11:04:52.830206+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://poplin.co/sitemap-index.xml",
+      "research_question": "What evidence about laundry pickup fulfillment establishes fulfillment capacity, supplier requirements and service limits?",
+      "research_mode": "deepen",
+      "discovery_question": "What evidence about laundry pickup fulfillment establishes fulfillment capacity, supplier requirements and service limits?",
+      "prior_context_ids": [],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "returned_claims": 0,
+          "outcome": "no_eligible_passages"
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://poplin.co/laundry-for-business",
+        "selected_url": "https://poplin.co/sitemap-index.xml",
+        "anchor": "Sitemap : Full machine-readable list of all pages, including every city, state, and service-area page.",
+        "eligible_link_count": 1,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "publisher documentation index discovery"
+      }
+    },
+    {
+      "id": "operating-2026-12-23T11:04:53.277863+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://help.doordash.com/en-us/legal/article/cx-terms-and-conditions",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1462, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1461, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 417, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n",
+      "research_lane": "FOCUS",
+      "research_question": "What evidence about last mile delivery services establishes operator obligations, refunds, insurance and liability?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-23T11:04:53.879872+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://poplin.co/get-started",
+      "research_question": "What evidence about laundry pickup fulfillment establishes completed paid orders, bookings or sales demand?",
+      "research_mode": "deepen",
+      "discovery_question": "What evidence about laundry pickup fulfillment establishes completed paid orders, bookings or sales demand?",
+      "prior_context_ids": [],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "returned_claims": 0,
+          "outcome": "no_eligible_passages"
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://poplin.co/laundry-for-business",
+        "selected_url": "https://poplin.co/get-started",
+        "anchor": "Get Started : Place a first order.",
+        "eligible_link_count": 1,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "publisher documentation index discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T11:04:54.508720+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://kdp.amazon.com/en_US/help/topic/G201499400",
+      "research_question": "What evidence about royalty based book publishing establishes completed paid orders, bookings or sales demand?",
+      "research_mode": "deepen",
+      "discovery_question": "What evidence about royalty based book publishing establishes completed paid orders, bookings or sales demand?",
+      "prior_context_ids": [],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "returned_claims": 0,
+          "outcome": "no_eligible_passages"
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://kdp.amazon.com/en_US/help/topic/GRVZMSZ2THRTR5V9",
+        "selected_url": "https://kdp.amazon.com/en_US/help/topic/G201499400",
+        "anchor": "Pre-order pricing and sales reports",
+        "eligible_link_count": 62,
+        "question_overlap": 2,
+        "specific_overlap": 2,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T11:05:14.477216+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://kdp.amazon.com/en_US/help/topic/GW7J4WEKBVU25YEC",
+      "research_question": "What evidence about royalty based book publishing establishes operator obligations, refunds, insurance and liability?",
+      "research_mode": "deepen",
+      "discovery_question": "What evidence about royalty based book publishing establishes operator obligations, refunds, insurance and liability?",
+      "prior_context_ids": [
+        "source-031510064ba1c488",
+        "source-4e0e5d4901d93ad3",
+        "source-6e15f4d5c80b2569"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 10,
+          "returned_claims": 1,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-18e6a92f75928be2",
+          "reason": "review must identify a supported commercial dimension",
+          "quote": "Troubleshoot Payment Issues Legal & Content Guidelines Kindle Direct Publishing Terms and Conditions Digital Book Pricing Page Print Book Pricing Page eBook List Price Requirements Program Policies Content Guidelines Metadata Guidelines for Books Intellectual Property Rights Frequently Asked Questions Reporting Possible Violations of Our Guidelines",
+          "statement": "Kindle Direct Publishing Terms and Conditions outline Legal & Content Guidelines, Intellectual Property Rights, and Reporting Possible Violations of Our Guidelines.",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": true,
+            "relevant": true,
+            "dimension": "unclassified",
+            "implication": "The Kindle Direct Publishing Terms and Conditions outline Legal & Content Guidelines, Intellectual Property Rights, and Reporting Possible Violations of Our Guidelines.",
+            "condition": "Kindle Direct Publishing Terms and Conditions",
+            "reason": "The quote lists 'Troubleshoot Payment Issues Legal & Content Guidelines Kindle Direct Publishing Terms and Conditions Digital Book Pricing Page Print Book Pricing Page eBook List Price Requirements Program Policies Content Guidelines Metadata Guidelines for Books Intellectual Property Rights Frequently Asked Questions Reporting Possible Violations of Our Guidelines'. The statement claims 'Kindle Direct Publishing Terms and Conditions outline Legal & Content Guidelines, Intellectual Property Rights, and Reporting Possible Violations of Our Guidelines.' All elements are present in the quote.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://kdp.amazon.com/en_US/help/topic/G201834330?sitesearch_query=calculator&sitesearch_type=SITE",
+        "selected_url": "https://kdp.amazon.com/en_US/help/topic/GW7J4WEKBVU25YEC",
+        "anchor": "Books Titles & Editions",
+        "eligible_link_count": 50,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "source-linked public discovery"
+      },
+      "frontier_source": {
+        "business_model": "royalty_based_book_publishing",
+        "mechanism": "risk_and_obligations",
+        "question": "What evidence about royalty based book publishing establishes operator obligations, refunds, insurance and liability?",
+        "url": "https://kdp.amazon.com/en_US/help/topic/GW7J4WEKBVU25YEC"
+      }
+    },
+    {
+      "id": "operating-2026-12-23T11:05:44.318351+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://support.wyzant.com/tutors/tutor-payments/what-is-the-fee-structure-for-tutors-listed-on-wyzant/",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1462, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1461, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 417, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n",
+      "research_lane": "FOCUS",
+      "research_question": "What evidence about paid tutoring sessions establishes completed paid orders, bookings or sales demand?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-23T11:06:03.373839+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://kdp.amazon.com/en_US/help/topic/GVZLDWER4C5AV3AH",
+      "research_question": "What evidence about royalty based book publishing establishes operator obligations, refunds, insurance and liability?",
+      "research_mode": "deepen",
+      "discovery_question": "What evidence about royalty based book publishing establishes operator obligations, refunds, insurance and liability?",
+      "prior_context_ids": [
+        "source-031510064ba1c488",
+        "source-4e0e5d4901d93ad3",
+        "source-6e15f4d5c80b2569"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 10,
+          "returned_claims": 1,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-50b5dbdef07ebb80",
+          "reason": "commercial review requires an informative condition",
+          "quote": "Troubleshoot Payment Issues Legal & Content Guidelines Kindle Direct Publishing Terms and Conditions Digital Book Pricing Page Print Book Pricing Page eBook List Price Requirements Program Policies Content Guidelines Metadata Guidelines for Books Intellectual Property Rights Frequently Asked Questions Reporting Possible Violations of Our Guidelines",
+          "statement": "KDP Terms and Conditions and Content Guidelines outline Intellectual Property Rights and Reporting Possible Violations of Our Guidelines.",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": true,
+            "relevant": true,
+            "dimension": "unclassified",
+            "implication": "The KDP Terms and Conditions and Content Guidelines outline Intellectual Property Rights and Reporting Possible Violations of Our Guidelines.",
+            "condition": "N/A",
+            "reason": "The quote lists 'Kindle Direct Publishing Terms and Conditions', 'Content Guidelines', 'Intellectual Property Rights', and 'Reporting Possible Violations of Our Guidelines' among other items. The statement claims these outline Intellectual Property Rights and Reporting Possible Violations of Our Guidelines, which is directly supported by the quote's listing of these specific items.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://kdp.amazon.com/en_US/help/topic/GRVZMSZ2THRTR5V9",
+        "selected_url": "https://kdp.amazon.com/en_US/help/topic/GVZLDWER4C5AV3AH",
+        "anchor": "Can I offer discounts to books in my series?",
+        "eligible_link_count": 48,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "source-linked public discovery"
+      },
+      "frontier_source": {
+        "business_model": "royalty_based_book_publishing",
+        "mechanism": "risk_and_obligations",
+        "question": "What evidence about royalty based book publishing establishes operator obligations, refunds, insurance and liability?",
+        "url": "https://kdp.amazon.com/en_US/help/topic/GVZLDWER4C5AV3AH"
+      }
+    },
+    {
+      "id": "operating-2026-12-23T11:06:27.491672+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://www.1800gotjunk.com/en-us/how-our-pricing-works",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1462, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1461, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 417, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n",
+      "research_lane": "FOCUS",
+      "research_question": "What evidence about junk removal coordination establishes completed paid orders, bookings or sales demand?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "operating-2026-12-23T11:06:28.823378+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://support.wyzant.com/tutors/tutor-payments/what-is-the-fee-structure-for-tutors-listed-on-wyzant/",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1462, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1461, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 417, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n",
+      "research_lane": "FOCUS",
+      "research_question": "What evidence about paid tutoring sessions establishes operator obligations, refunds, insurance and liability?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "operating-2026-12-23T11:06:29.327959+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://www.1800gotjunk.com/en-us/how-our-pricing-works",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1462, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1461, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 417, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n",
+      "research_lane": "FOCUS",
+      "research_question": "What evidence about junk removal coordination establishes operator obligations, refunds, insurance and liability?",
+      "research_mode": "operating",
+      "prior_context_ids": []
     }
   ],
   "commercial_model_maps": {
@@ -18265,18 +18880,29 @@
           "questions": [
             "What evidence about laundry pickup fulfillment establishes payment collection timing, deposits and working capital?"
           ]
+        },
+        "risk_and_obligations": {
+          "claim_ids": [
+            "source-8d417296af69b0e4"
+          ],
+          "sources": [
+            "https://poplin.co/laundry-for-business"
+          ],
+          "questions": [
+            "What evidence about laundry pickup fulfillment establishes operator obligations, refunds, insurance and liability?"
+          ]
         }
       },
       "evidence_ids": [
         "source-b78867c2652bff12",
         "source-97a6f33534c4fe9e",
-        "source-e8c36149667cd2ff"
+        "source-e8c36149667cd2ff",
+        "source-8d417296af69b0e4"
       ],
       "missing_facets": [
         "acquisition",
         "fulfillment_capacity",
-        "market_demand",
-        "risk_and_obligations"
+        "market_demand"
       ],
       "numeric_inputs_verified": false,
       "status": "RESEARCH_INCOMPLETE",
@@ -18290,6 +18916,7 @@
         "What evidence about laundry pickup fulfillment establishes buyer acquisition channels, conversion and acquisition costs?",
         "What evidence about laundry pickup fulfillment establishes buyer acquisition channels, conversion and acquisition costs?",
         "What evidence about laundry pickup fulfillment establishes fulfillment capacity, supplier requirements and service limits?",
+        "What evidence about laundry pickup fulfillment establishes buyer acquisition channels, conversion and acquisition costs?",
         "What evidence about laundry pickup fulfillment establishes buyer acquisition channels, conversion and acquisition costs?"
       ]
     },
@@ -18570,7 +19197,9 @@
       "publisher_count": 1,
       "unresolved_questions": [
         "What evidence about royalty based book publishing establishes buyer acquisition channels, conversion and acquisition costs?",
-        "What evidence about royalty based book publishing establishes buyer acquisition channels, conversion and acquisition costs?"
+        "What evidence about royalty based book publishing establishes buyer acquisition channels, conversion and acquisition costs?",
+        "What evidence about royalty based book publishing establishes operator obligations, refunds, insurance and liability?",
+        "What evidence about royalty based book publishing establishes operator obligations, refunds, insurance and liability?"
       ]
     }
   },
@@ -18788,6 +19417,30 @@
         "reason": "no current scoped source action"
       },
       {
+        "model": "equipment_rental_intermediation",
+        "facet": "market_demand",
+        "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "laundry_pickup_fulfillment",
+        "facet": "acquisition",
+        "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "laundry_pickup_fulfillment",
+        "facet": "fulfillment_capacity",
+        "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "laundry_pickup_fulfillment",
+        "facet": "market_demand",
+        "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
+        "reason": "no current scoped source action"
+      },
+      {
         "model": "last_mile_delivery_services",
         "facet": "cash_timing",
         "required_evidence": "Identify when operator cash becomes usable relative to payment or fulfillment obligations, including holds.",
@@ -18801,24 +19454,12 @@
       },
       {
         "model": "last_mile_delivery_services",
-        "facet": "risk_and_obligations",
-        "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
+        "facet": "market_demand",
+        "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
         "reason": "no current scoped source action"
       },
       {
-        "model": "laundry_pickup_fulfillment",
-        "facet": "acquisition",
-        "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
-        "reason": "no current scoped source action"
-      },
-      {
-        "model": "laundry_pickup_fulfillment",
-        "facet": "fulfillment_capacity",
-        "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
-        "reason": "no current scoped source action"
-      },
-      {
-        "model": "laundry_pickup_fulfillment",
+        "model": "last_mile_delivery_services",
         "facet": "risk_and_obligations",
         "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
         "reason": "no current scoped source action"
@@ -18827,6 +19468,12 @@
         "model": "royalty_based_book_publishing",
         "facet": "acquisition",
         "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "royalty_based_book_publishing",
+        "facet": "fulfillment_capacity",
+        "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
         "reason": "no current scoped source action"
       },
       {
@@ -18866,6 +19513,12 @@
         "reason": "no current scoped source action"
       },
       {
+        "model": "digital_download_sales",
+        "facet": "risk_and_obligations",
+        "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
+        "reason": "no current scoped source action"
+      },
+      {
         "model": "furniture_assembly_services",
         "facet": "acquisition",
         "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
@@ -18890,6 +19543,12 @@
         "reason": "no current scoped source action"
       },
       {
+        "model": "furniture_assembly_services",
+        "facet": "risk_and_obligations",
+        "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
+        "reason": "no current scoped source action"
+      },
+      {
         "model": "junk_removal_coordination",
         "facet": "acquisition",
         "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
@@ -18905,6 +19564,12 @@
         "model": "junk_removal_coordination",
         "facet": "fulfillment_capacity",
         "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "junk_removal_coordination",
+        "facet": "market_demand",
+        "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
         "reason": "no current scoped source action"
       },
       {
@@ -18929,6 +19594,12 @@
         "model": "paid_tutoring_sessions",
         "facet": "fulfillment_capacity",
         "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "paid_tutoring_sessions",
+        "facet": "market_demand",
+        "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
         "reason": "no current scoped source action"
       },
       {
@@ -18986,17 +19657,11 @@
         "reason": "no current scoped source action"
       }
     ],
-    "completed_rounds": 41,
+    "completed_rounds": 51,
     "priority_authority": "RESEARCH_ALLOCATION_NOT_COMMERCIAL_QUALIFICATION",
     "focus_limit": 5,
     "probe_period_rounds": 3,
-    "focus_candidates": [
-      "equipment_rental_intermediation",
-      "laundry_pickup_fulfillment",
-      "royalty_based_book_publishing",
-      "last_mile_delivery_services",
-      "paid_tutoring_sessions"
-    ],
+    "focus_candidates": [],
     "candidates": {
       "freight_brokerage": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -19380,7 +20045,7 @@
         "lifecycle": "EVIDENCE_ASSEMBLY"
       },
       "equipment_rental_intermediation": {
-        "state": "WHITE_FOCUS",
+        "state": "AWAITING_SOURCE_OR_REVIEW",
         "priority_components": [
           1,
           1,
@@ -19419,7 +20084,7 @@
           }
         },
         "cash_anchor_verified": true,
-        "actionable_source_count": 1,
+        "actionable_source_count": 0,
         "evidence_ids": [
           "source-ffe821cabc3c038a",
           "source-d415ce0e0932be50",
@@ -19427,9 +20092,8 @@
           "source-c17d59f2cd8bd709",
           "source-cfd121ed540ef353"
         ],
-        "last_attempt_cycle": 319,
-        "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 1
+        "last_attempt_cycle": 321,
+        "lifecycle": "EVIDENCE_ASSEMBLY"
       },
       "pet_care_booking": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -19448,7 +20112,7 @@
         "lifecycle": "CASH_MECHANISM_DISCOVERY"
       },
       "paid_tutoring_sessions": {
-        "state": "WHITE_FOCUS",
+        "state": "AWAITING_SOURCE_OR_REVIEW",
         "priority_components": [
           0,
           0,
@@ -19458,20 +20122,19 @@
         "priority_screen_current": false,
         "priority_assessment": null,
         "cash_anchor_verified": true,
-        "actionable_source_count": 1,
+        "actionable_source_count": 0,
         "evidence_ids": [
           "source-30454885a7cb7b6c"
         ],
-        "last_attempt_cycle": 288,
-        "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 5
+        "last_attempt_cycle": 339,
+        "lifecycle": "EVIDENCE_ASSEMBLY"
       },
       "laundry_pickup_fulfillment": {
-        "state": "WHITE_FOCUS",
+        "state": "AWAITING_SOURCE_OR_REVIEW",
         "priority_components": [
-          1,
-          1,
           2,
+          1,
+          3,
           1
         ],
         "priority_screen_current": true,
@@ -19489,7 +20152,7 @@
             "evidence_ids": [
               "source-e8c36149667cd2ff"
             ],
-            "reason": "Customer payment is upfront based on local pricing, suggesting immediate cash flow, but the mechanism's own capital needs are not detailed."
+            "reason": "Customer payment is upfront based on local pricing, but the mechanism's own cash flow timing relative to service completion is not detailed."
           },
           "demand_and_acquisition": {
             "assessment": "UNKNOWN",
@@ -19497,24 +20160,26 @@
             "reason": "No evidence is provided regarding market demand or acquisition rates for the service."
           },
           "operating_burden": {
-            "assessment": "UNKNOWN",
-            "evidence_ids": [],
-            "reason": "No evidence is provided regarding fulfillment capacity or specific operational risks/obligations."
+            "assessment": "FAVORABLE",
+            "evidence_ids": [
+              "source-8d417296af69b0e4"
+            ],
+            "reason": "A protection plan is in place to cover loss or damage up to $1,000 per order, mitigating some risk."
           }
         },
         "cash_anchor_verified": true,
-        "actionable_source_count": 1,
+        "actionable_source_count": 0,
         "evidence_ids": [
           "source-b78867c2652bff12",
           "source-97a6f33534c4fe9e",
-          "source-e8c36149667cd2ff"
+          "source-e8c36149667cd2ff",
+          "source-8d417296af69b0e4"
         ],
-        "last_attempt_cycle": 316,
-        "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 2
+        "last_attempt_cycle": 333,
+        "lifecycle": "EVIDENCE_ASSEMBLY"
       },
       "furniture_assembly_services": {
-        "state": "WHITE_RESERVE",
+        "state": "AWAITING_SOURCE_OR_REVIEW",
         "priority_components": [
           0,
           0,
@@ -19524,18 +20189,17 @@
         "priority_screen_current": false,
         "priority_assessment": null,
         "cash_anchor_verified": true,
-        "actionable_source_count": 1,
+        "actionable_source_count": 0,
         "evidence_ids": [
           "source-bcbc9cfdf3e4eceb",
           "source-bd4c9e216d7aa201",
           "source-f85ccb9a92dedde4"
         ],
-        "last_attempt_cycle": 312,
-        "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 7
+        "last_attempt_cycle": 324,
+        "lifecycle": "EVIDENCE_ASSEMBLY"
       },
       "digital_download_sales": {
-        "state": "WHITE_RESERVE",
+        "state": "AWAITING_SOURCE_OR_REVIEW",
         "priority_components": [
           0,
           0,
@@ -19568,13 +20232,12 @@
           }
         },
         "cash_anchor_verified": true,
-        "actionable_source_count": 1,
+        "actionable_source_count": 0,
         "evidence_ids": [
           "source-f2a32b8133807053"
         ],
-        "last_attempt_cycle": 318,
-        "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 8
+        "last_attempt_cycle": 330,
+        "lifecycle": "EVIDENCE_ASSEMBLY"
       },
       "print_on_demand_merchandise": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -19609,7 +20272,7 @@
         "lifecycle": "CASH_MECHANISM_DISCOVERY"
       },
       "last_mile_delivery_services": {
-        "state": "WHITE_FOCUS",
+        "state": "AWAITING_SOURCE_OR_REVIEW",
         "priority_components": [
           0,
           0,
@@ -19644,14 +20307,13 @@
           }
         },
         "cash_anchor_verified": true,
-        "actionable_source_count": 1,
+        "actionable_source_count": 0,
         "evidence_ids": [
           "source-fff701d7466c7b5e",
           "source-603c2567779f4462"
         ],
-        "last_attempt_cycle": 314,
-        "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 4
+        "last_attempt_cycle": 332,
+        "lifecycle": "EVIDENCE_ASSEMBLY"
       },
       "recurring_residential_cleaning": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -19670,7 +20332,7 @@
         "lifecycle": "CASH_MECHANISM_DISCOVERY"
       },
       "junk_removal_coordination": {
-        "state": "WHITE_RESERVE",
+        "state": "AWAITING_SOURCE_OR_REVIEW",
         "priority_components": [
           0,
           0,
@@ -19703,13 +20365,12 @@
           }
         },
         "cash_anchor_verified": true,
-        "actionable_source_count": 1,
+        "actionable_source_count": 0,
         "evidence_ids": [
           "source-33abcf4a8dfb6cf4"
         ],
-        "last_attempt_cycle": 306,
-        "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 6
+        "last_attempt_cycle": 340,
+        "lifecycle": "EVIDENCE_ASSEMBLY"
       },
       "recurring_storage_space_rental": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -19744,7 +20405,7 @@
         "lifecycle": "CASH_MECHANISM_DISCOVERY"
       },
       "royalty_based_book_publishing": {
-        "state": "WHITE_FOCUS",
+        "state": "AWAITING_SOURCE_OR_REVIEW",
         "priority_components": [
           0,
           1,
@@ -19780,15 +20441,14 @@
           }
         },
         "cash_anchor_verified": true,
-        "actionable_source_count": 1,
+        "actionable_source_count": 0,
         "evidence_ids": [
           "source-6e15f4d5c80b2569",
           "source-031510064ba1c488",
           "source-4e0e5d4901d93ad3"
         ],
-        "last_attempt_cycle": 320,
-        "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 3
+        "last_attempt_cycle": 337,
+        "lifecycle": "EVIDENCE_ASSEMBLY"
       }
     },
     "catalog_leads": {
@@ -21766,25 +22426,61 @@
           "url": "https://support.sharegrid.com/en/articles/734006-what-if-a-renter-does-not-return-my-equipment"
         },
         "disposition": "RETAINED_CATALOG_LEAD"
+      },
+      "bd1e1b4a880b496b9e2e5df5f1e7d5eddf62ab1773789f476c984c55acf98f00": {
+        "row": {
+          "business_model": "laundry_pickup_fulfillment",
+          "mechanism": "risk_and_obligations",
+          "question": "What evidence about laundry pickup fulfillment establishes operator obligations, refunds, insurance and liability?",
+          "url": "https://poplin.co/laundry-for-business"
+        },
+        "disposition": "RETAINED_CATALOG_LEAD"
+      },
+      "033c648eca24b6120df183184a349c0fe8f74108d4c4c9e2322dadcfbbc15a35": {
+        "row": {
+          "business_model": "laundry_pickup_fulfillment",
+          "mechanism": "acquisition",
+          "question": "What evidence about laundry pickup fulfillment establishes buyer acquisition channels, conversion and acquisition costs?",
+          "url": "https://poplin.co/how-it-works"
+        },
+        "disposition": "RETAINED_CATALOG_LEAD"
+      },
+      "3b7ef748a401eafaab85ccc17429271b66f24241399599f6c67d43ee445e120a": {
+        "row": {
+          "business_model": "royalty_based_book_publishing",
+          "mechanism": "risk_and_obligations",
+          "question": "What evidence about royalty based book publishing establishes operator obligations, refunds, insurance and liability?",
+          "url": "https://kdp.amazon.com/en_US/help/topic/GW7J4WEKBVU25YEC"
+        },
+        "disposition": "RETAINED_CATALOG_LEAD"
+      },
+      "6480c263ee44b9c39415c7232ee9cd385ac310666b03a0922eb4ae7872fa4922": {
+        "row": {
+          "business_model": "royalty_based_book_publishing",
+          "mechanism": "risk_and_obligations",
+          "question": "What evidence about royalty based book publishing establishes operator obligations, refunds, insurance and liability?",
+          "url": "https://kdp.amazon.com/en_US/help/topic/GVZLDWER4C5AV3AH"
+        },
+        "disposition": "RETAINED_CATALOG_LEAD"
       }
     },
     "last_allocation": [
       {
-        "model": "equipment_rental_intermediation",
+        "model": "paid_tutoring_sessions",
         "lane": "FOCUS",
-        "root": "https://support.sharegrid.com/en/articles/734011-navigating-payouts-a-comprehensive-guide-to-getting-paid-on-sharegrid",
-        "facet": "market_demand",
-        "question": "What evidence about equipment rental intermediation establishes completed paid orders, bookings or sales demand?",
-        "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
+        "root": "https://support.wyzant.com/tutors/tutor-payments/what-is-the-fee-structure-for-tutors-listed-on-wyzant/",
+        "facet": "risk_and_obligations",
+        "question": "What evidence about paid tutoring sessions establishes operator obligations, refunds, insurance and liability?",
+        "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
         "method": "linked_gap_discovery"
       },
       {
-        "model": "royalty_based_book_publishing",
+        "model": "junk_removal_coordination",
         "lane": "FOCUS",
-        "root": "https://kdp.amazon.com/en_US/help/topic/G201834330?sitesearch_query=calculator&sitesearch_type=SITE",
-        "facet": "fulfillment_capacity",
-        "question": "What evidence about royalty based book publishing establishes fulfillment capacity, supplier requirements and service limits?",
-        "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
+        "root": "https://www.1800gotjunk.com/en-us/how-our-pricing-works",
+        "facet": "risk_and_obligations",
+        "question": "What evidence about junk removal coordination establishes operator obligations, refunds, insurance and liability?",
+        "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
         "method": "linked_gap_discovery"
       }
     ]
@@ -22047,7 +22743,7 @@
       "authority": "UNVERIFIED_RESEARCH_PRIORITY_ONLY"
     },
     "laundry_pickup_fulfillment": {
-      "fingerprint": "8ee23d4778b0af0771565c99fc4e60e79688d32b47ae9f014063e4458e89ba9c",
+      "fingerprint": "6c216d1b00a3ec379e877046295334b512b32b51ac01617d7b65d595912c983c",
       "screen": {
         "unit_economics": {
           "assessment": "FAVORABLE",
@@ -22062,7 +22758,7 @@
           "evidence_ids": [
             "source-e8c36149667cd2ff"
           ],
-          "reason": "Customer payment is upfront based on local pricing, suggesting immediate cash flow, but the mechanism's own capital needs are not detailed."
+          "reason": "Customer payment is upfront based on local pricing, but the mechanism's own cash flow timing relative to service completion is not detailed."
         },
         "demand_and_acquisition": {
           "assessment": "UNKNOWN",
@@ -22070,13 +22766,15 @@
           "reason": "No evidence is provided regarding market demand or acquisition rates for the service."
         },
         "operating_burden": {
-          "assessment": "UNKNOWN",
-          "evidence_ids": [],
-          "reason": "No evidence is provided regarding fulfillment capacity or specific operational risks/obligations."
+          "assessment": "FAVORABLE",
+          "evidence_ids": [
+            "source-8d417296af69b0e4"
+          ],
+          "reason": "A protection plan is in place to cover loss or damage up to $1,000 per order, mitigating some risk."
         }
       },
       "attempts": 1,
-      "last_cycle": 291,
+      "last_cycle": 329,
       "authority": "UNVERIFIED_RESEARCH_PRIORITY_ONLY"
     },
     "paid_tutoring_sessions": {

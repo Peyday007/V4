@@ -52,6 +52,30 @@
         "reason": "no current scoped source action"
       },
       {
+        "model": "equipment_rental_intermediation",
+        "facet": "market_demand",
+        "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "laundry_pickup_fulfillment",
+        "facet": "acquisition",
+        "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "laundry_pickup_fulfillment",
+        "facet": "fulfillment_capacity",
+        "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "laundry_pickup_fulfillment",
+        "facet": "market_demand",
+        "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
+        "reason": "no current scoped source action"
+      },
+      {
         "model": "last_mile_delivery_services",
         "facet": "cash_timing",
         "required_evidence": "Identify when operator cash becomes usable relative to payment or fulfillment obligations, including holds.",
@@ -65,24 +89,12 @@
       },
       {
         "model": "last_mile_delivery_services",
-        "facet": "risk_and_obligations",
-        "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
+        "facet": "market_demand",
+        "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
         "reason": "no current scoped source action"
       },
       {
-        "model": "laundry_pickup_fulfillment",
-        "facet": "acquisition",
-        "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
-        "reason": "no current scoped source action"
-      },
-      {
-        "model": "laundry_pickup_fulfillment",
-        "facet": "fulfillment_capacity",
-        "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
-        "reason": "no current scoped source action"
-      },
-      {
-        "model": "laundry_pickup_fulfillment",
+        "model": "last_mile_delivery_services",
         "facet": "risk_and_obligations",
         "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
         "reason": "no current scoped source action"
@@ -91,6 +103,12 @@
         "model": "royalty_based_book_publishing",
         "facet": "acquisition",
         "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "royalty_based_book_publishing",
+        "facet": "fulfillment_capacity",
+        "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
         "reason": "no current scoped source action"
       },
       {
@@ -130,6 +148,12 @@
         "reason": "no current scoped source action"
       },
       {
+        "model": "digital_download_sales",
+        "facet": "risk_and_obligations",
+        "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
+        "reason": "no current scoped source action"
+      },
+      {
         "model": "furniture_assembly_services",
         "facet": "acquisition",
         "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
@@ -154,6 +178,12 @@
         "reason": "no current scoped source action"
       },
       {
+        "model": "furniture_assembly_services",
+        "facet": "risk_and_obligations",
+        "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
+        "reason": "no current scoped source action"
+      },
+      {
         "model": "junk_removal_coordination",
         "facet": "acquisition",
         "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
@@ -169,6 +199,12 @@
         "model": "junk_removal_coordination",
         "facet": "fulfillment_capacity",
         "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "junk_removal_coordination",
+        "facet": "market_demand",
+        "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
         "reason": "no current scoped source action"
       },
       {
@@ -193,6 +229,12 @@
         "model": "paid_tutoring_sessions",
         "facet": "fulfillment_capacity",
         "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "paid_tutoring_sessions",
+        "facet": "market_demand",
+        "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
         "reason": "no current scoped source action"
       },
       {
@@ -250,17 +292,11 @@
         "reason": "no current scoped source action"
       }
     ],
-    "completed_rounds": 41,
+    "completed_rounds": 51,
     "priority_authority": "RESEARCH_ALLOCATION_NOT_COMMERCIAL_QUALIFICATION",
     "focus_limit": 5,
     "probe_period_rounds": 3,
-    "focus_candidates": [
-      "equipment_rental_intermediation",
-      "laundry_pickup_fulfillment",
-      "royalty_based_book_publishing",
-      "last_mile_delivery_services",
-      "paid_tutoring_sessions"
-    ],
+    "focus_candidates": [],
     "candidates": {
       "freight_brokerage": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -644,7 +680,7 @@
         "lifecycle": "EVIDENCE_ASSEMBLY"
       },
       "equipment_rental_intermediation": {
-        "state": "WHITE_FOCUS",
+        "state": "AWAITING_SOURCE_OR_REVIEW",
         "priority_components": [
           1,
           1,
@@ -683,7 +719,7 @@
           }
         },
         "cash_anchor_verified": true,
-        "actionable_source_count": 1,
+        "actionable_source_count": 0,
         "evidence_ids": [
           "source-ffe821cabc3c038a",
           "source-d415ce0e0932be50",
@@ -691,9 +727,8 @@
           "source-c17d59f2cd8bd709",
           "source-cfd121ed540ef353"
         ],
-        "last_attempt_cycle": 319,
-        "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 1
+        "last_attempt_cycle": 321,
+        "lifecycle": "EVIDENCE_ASSEMBLY"
       },
       "pet_care_booking": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -712,7 +747,7 @@
         "lifecycle": "CASH_MECHANISM_DISCOVERY"
       },
       "paid_tutoring_sessions": {
-        "state": "WHITE_FOCUS",
+        "state": "AWAITING_SOURCE_OR_REVIEW",
         "priority_components": [
           0,
           0,
@@ -722,20 +757,19 @@
         "priority_screen_current": false,
         "priority_assessment": null,
         "cash_anchor_verified": true,
-        "actionable_source_count": 1,
+        "actionable_source_count": 0,
         "evidence_ids": [
           "source-30454885a7cb7b6c"
         ],
-        "last_attempt_cycle": 288,
-        "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 5
+        "last_attempt_cycle": 339,
+        "lifecycle": "EVIDENCE_ASSEMBLY"
       },
       "laundry_pickup_fulfillment": {
-        "state": "WHITE_FOCUS",
+        "state": "AWAITING_SOURCE_OR_REVIEW",
         "priority_components": [
-          1,
-          1,
           2,
+          1,
+          3,
           1
         ],
         "priority_screen_current": true,
@@ -753,7 +787,7 @@
             "evidence_ids": [
               "source-e8c36149667cd2ff"
             ],
-            "reason": "Customer payment is upfront based on local pricing, suggesting immediate cash flow, but the mechanism's own capital needs are not detailed."
+            "reason": "Customer payment is upfront based on local pricing, but the mechanism's own cash flow timing relative to service completion is not detailed."
           },
           "demand_and_acquisition": {
             "assessment": "UNKNOWN",
@@ -761,24 +795,26 @@
             "reason": "No evidence is provided regarding market demand or acquisition rates for the service."
           },
           "operating_burden": {
-            "assessment": "UNKNOWN",
-            "evidence_ids": [],
-            "reason": "No evidence is provided regarding fulfillment capacity or specific operational risks/obligations."
+            "assessment": "FAVORABLE",
+            "evidence_ids": [
+              "source-8d417296af69b0e4"
+            ],
+            "reason": "A protection plan is in place to cover loss or damage up to $1,000 per order, mitigating some risk."
           }
         },
         "cash_anchor_verified": true,
-        "actionable_source_count": 1,
+        "actionable_source_count": 0,
         "evidence_ids": [
           "source-b78867c2652bff12",
           "source-97a6f33534c4fe9e",
-          "source-e8c36149667cd2ff"
+          "source-e8c36149667cd2ff",
+          "source-8d417296af69b0e4"
         ],
-        "last_attempt_cycle": 316,
-        "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 2
+        "last_attempt_cycle": 333,
+        "lifecycle": "EVIDENCE_ASSEMBLY"
       },
       "furniture_assembly_services": {
-        "state": "WHITE_RESERVE",
+        "state": "AWAITING_SOURCE_OR_REVIEW",
         "priority_components": [
           0,
           0,
@@ -788,18 +824,17 @@
         "priority_screen_current": false,
         "priority_assessment": null,
         "cash_anchor_verified": true,
-        "actionable_source_count": 1,
+        "actionable_source_count": 0,
         "evidence_ids": [
           "source-bcbc9cfdf3e4eceb",
           "source-bd4c9e216d7aa201",
           "source-f85ccb9a92dedde4"
         ],
-        "last_attempt_cycle": 312,
-        "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 7
+        "last_attempt_cycle": 324,
+        "lifecycle": "EVIDENCE_ASSEMBLY"
       },
       "digital_download_sales": {
-        "state": "WHITE_RESERVE",
+        "state": "AWAITING_SOURCE_OR_REVIEW",
         "priority_components": [
           0,
           0,
@@ -832,13 +867,12 @@
           }
         },
         "cash_anchor_verified": true,
-        "actionable_source_count": 1,
+        "actionable_source_count": 0,
         "evidence_ids": [
           "source-f2a32b8133807053"
         ],
-        "last_attempt_cycle": 318,
-        "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 8
+        "last_attempt_cycle": 330,
+        "lifecycle": "EVIDENCE_ASSEMBLY"
       },
       "print_on_demand_merchandise": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -873,7 +907,7 @@
         "lifecycle": "CASH_MECHANISM_DISCOVERY"
       },
       "last_mile_delivery_services": {
-        "state": "WHITE_FOCUS",
+        "state": "AWAITING_SOURCE_OR_REVIEW",
         "priority_components": [
           0,
           0,
@@ -908,14 +942,13 @@
           }
         },
         "cash_anchor_verified": true,
-        "actionable_source_count": 1,
+        "actionable_source_count": 0,
         "evidence_ids": [
           "source-fff701d7466c7b5e",
           "source-603c2567779f4462"
         ],
-        "last_attempt_cycle": 314,
-        "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 4
+        "last_attempt_cycle": 332,
+        "lifecycle": "EVIDENCE_ASSEMBLY"
       },
       "recurring_residential_cleaning": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -934,7 +967,7 @@
         "lifecycle": "CASH_MECHANISM_DISCOVERY"
       },
       "junk_removal_coordination": {
-        "state": "WHITE_RESERVE",
+        "state": "AWAITING_SOURCE_OR_REVIEW",
         "priority_components": [
           0,
           0,
@@ -967,13 +1000,12 @@
           }
         },
         "cash_anchor_verified": true,
-        "actionable_source_count": 1,
+        "actionable_source_count": 0,
         "evidence_ids": [
           "source-33abcf4a8dfb6cf4"
         ],
-        "last_attempt_cycle": 306,
-        "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 6
+        "last_attempt_cycle": 340,
+        "lifecycle": "EVIDENCE_ASSEMBLY"
       },
       "recurring_storage_space_rental": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -1008,7 +1040,7 @@
         "lifecycle": "CASH_MECHANISM_DISCOVERY"
       },
       "royalty_based_book_publishing": {
-        "state": "WHITE_FOCUS",
+        "state": "AWAITING_SOURCE_OR_REVIEW",
         "priority_components": [
           0,
           1,
@@ -1044,54 +1076,34 @@
           }
         },
         "cash_anchor_verified": true,
-        "actionable_source_count": 1,
+        "actionable_source_count": 0,
         "evidence_ids": [
           "source-6e15f4d5c80b2569",
           "source-031510064ba1c488",
           "source-4e0e5d4901d93ad3"
         ],
-        "last_attempt_cycle": 320,
-        "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 3
+        "last_attempt_cycle": 337,
+        "lifecycle": "EVIDENCE_ASSEMBLY"
       }
     },
-    "selected": [
-      {
-        "model": "equipment_rental_intermediation",
-        "lane": "FOCUS",
-        "root": "https://support.sharegrid.com/en/articles/3282176-sharegrid-owner-guarantee",
-        "facet": "market_demand",
-        "question": "What evidence about equipment rental intermediation establishes completed paid orders, bookings or sales demand?",
-        "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
-        "method": "linked_gap_discovery"
-      },
-      {
-        "model": "last_mile_delivery_services",
-        "lane": "FOCUS",
-        "root": "https://help.doordash.com/en-us/legal/article/cx-terms-and-conditions",
-        "facet": "market_demand",
-        "question": "What evidence about last mile delivery services establishes completed paid orders, bookings or sales demand?",
-        "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
-        "method": "linked_gap_discovery"
-      }
-    ],
+    "selected": [],
     "last_allocation": [
       {
-        "model": "equipment_rental_intermediation",
+        "model": "paid_tutoring_sessions",
         "lane": "FOCUS",
-        "root": "https://support.sharegrid.com/en/articles/734011-navigating-payouts-a-comprehensive-guide-to-getting-paid-on-sharegrid",
-        "facet": "market_demand",
-        "question": "What evidence about equipment rental intermediation establishes completed paid orders, bookings or sales demand?",
-        "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
+        "root": "https://support.wyzant.com/tutors/tutor-payments/what-is-the-fee-structure-for-tutors-listed-on-wyzant/",
+        "facet": "risk_and_obligations",
+        "question": "What evidence about paid tutoring sessions establishes operator obligations, refunds, insurance and liability?",
+        "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
         "method": "linked_gap_discovery"
       },
       {
-        "model": "royalty_based_book_publishing",
+        "model": "junk_removal_coordination",
         "lane": "FOCUS",
-        "root": "https://kdp.amazon.com/en_US/help/topic/G201834330?sitesearch_query=calculator&sitesearch_type=SITE",
-        "facet": "fulfillment_capacity",
-        "question": "What evidence about royalty based book publishing establishes fulfillment capacity, supplier requirements and service limits?",
-        "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
+        "root": "https://www.1800gotjunk.com/en-us/how-our-pricing-works",
+        "facet": "risk_and_obligations",
+        "question": "What evidence about junk removal coordination establishes operator obligations, refunds, insurance and liability?",
+        "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
         "method": "linked_gap_discovery"
       }
     ],
@@ -1103,9 +1115,9 @@
   "goal_fit": "NOT_PROVEN",
   "green_light_eta_hours": null,
   "eta_reason": "No observed qualified-candidate completion rate or demonstrated objective fit.",
-  "last_research_cycle": "model-2026-12-23T10:10:47.855734+00:00",
-  "research_cycles": 321,
-  "retained_money_findings": 185,
+  "last_research_cycle": "operating-2026-12-23T11:06:29.327959+00:00",
+  "research_cycles": 341,
+  "retained_money_findings": 186,
   "mechanisms": {
     "freight_brokerage": {
       "coverage_status": "RESEARCH_INCOMPLETE",
@@ -1399,13 +1411,13 @@
       "missing_facets": [
         "acquisition",
         "fulfillment_capacity",
-        "market_demand",
-        "risk_and_obligations"
+        "market_demand"
       ],
       "evidence_ids": [
         "source-b78867c2652bff12",
         "source-97a6f33534c4fe9e",
-        "source-e8c36149667cd2ff"
+        "source-e8c36149667cd2ff",
+        "source-8d417296af69b0e4"
       ],
       "excluded_evidence_ids": [
         "source-3d54a3f90a006e2c",
@@ -1417,8 +1429,7 @@
         "next_facets": [
           "acquisition",
           "fulfillment_capacity",
-          "market_demand",
-          "risk_and_obligations"
+          "market_demand"
         ]
       }
     },
@@ -1724,6 +1735,6 @@
       "candidate review shape/evidence mismatch"
     ]
   },
-  "ledger_sha256": "532f42bf02639f27793f9a01876768b8f32e4f4c3ff5ae5ec7010d3c52a8d1cd",
+  "ledger_sha256": "865b272997450e803a4c0ed48a1f2dd136a2b37ea0fe955eeb91345a5056a73b",
   "source_catalog_sha256": "def7f48fed1c0218bb2f5a7b22535cb74614e8d272be70292e999a8b7530a195"
 }
