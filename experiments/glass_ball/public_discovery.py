@@ -69,6 +69,7 @@ def parse_rss(raw):
 # Domain anchors describe the real transaction, not an internal category label.
 # They are search vocabulary only; they never assert a price, demand or profit.
 SEARCH_PROTOCOL='transaction-topic-v2'
+HYPOTHESIS_SEARCH_PROTOCOL='market-language-v3'
 TOPICS={
     'independent_service_delivery':('moving labor services',(('moving','mover','relocation'),('labor','helper','crew','service','job','booking'))),
     'prepaid_event_access':('paid event ticket sales venue rental',(('event','ticket','venue','festival'),)),
@@ -93,11 +94,44 @@ TOPICS={
 }
 GENERIC={'commercial','independent','operator','platform','mechanism','service','services','business','niche','specialized','specialty','management','based','verification','access','customer','provider','buyer','supplier','aggregation','coordination','intermediation','transaction','delivery','licensing','transfer','certified','operating','specific','curated','temporary','high','level','on','demand'}
 
+# Public sources describe actual markets, not hypothetical advantages. Use
+# concrete market language and equivalent transaction vocabulary; never require
+# an invented adjective such as "underutilized" or "guaranteed" in source text.
+MARKET_ALIASES=(
+    ('tool','tools','equipment','machinery','gear'),
+    ('rent','rental','rentals','hire','lease','sharing'),
+    ('repair','repairs','repairing','maintenance','servicing'),
+    ('farm','farmer','farms','agriculture','agricultural','produce','harvest'),
+    ('surplus','excess','unsold','overstock','spoilage','waste'),
+    ('consignment','consignor','consignee','consign'),
+    ('resale','resell','secondhand','clothing','apparel'),
+    ('data','dataset','datasets'),
+    ('licensing','license','licence','licenses','licensed'),
+)
+MARKET_STOP=GENERIC|{'the','and','for','with','from','into','use','such','role','verified','derived','including','complex','rare','anonymized','obsolete','guaranteed','timely','underutilized','rapid','localized','non','downtime','fees','fee','pricing','prices','cost','costs','payment','payments','terms','log','logs','operational','heavy','local','industrial'}
+
+def hypothesized_market(hypothesis):
+    text=hypothesis.get('test_terms')
+    if not isinstance(text,str) or not re.fullmatch(r'[a-zA-Z][a-zA-Z -]{4,62}',text) or not 2<=len(text.split())<=5:return None
+    terms=[w for w in re.findall(r'[a-z]{3,}',text.lower()) if w not in MARKET_STOP or w in {'licensing','delivery'}]
+    if not terms:return None
+    groups=[]
+    for term in terms:
+        aliases=next((g for g in MARKET_ALIASES if term in g),(term,))
+        if aliases not in groups:groups.append(aliases)
+    # A given hypothesis needs a sufficiently specific market, not a bare
+    # "cost" or "business" query. Evidence qualification remains independent.
+    if len(groups)<2:return None
+    compact=' '.join(dict.fromkeys(terms[:4]))
+    return compact,tuple(groups[:2])
+
 def transaction_topic(model,hypothesis=None):
     if model in TOPICS:return TOPICS[model]
     # New models use the actual proposed value exchange rather than relying on
     # invented taxonomy names. No user-specific or private text enters queries.
     hyp=hypothesis or {}
+    market=hypothesized_market(hyp)
+    if market:return market
     value=str(hyp.get('value',''))[:140]
     name_words=[w for w in re.findall(r'[a-z]{3,}',model.lower()) if w not in GENERIC]
     value_words=[w for w in re.findall(r'[a-z]{3,}',value.lower()) if w not in GENERIC and w not in {'the','and','for','with','from','into','use','such','role','verified','derived','including','complex','rare','anonymized','obsolete'}]
@@ -137,8 +171,10 @@ def query_variants(model,facet,context='',hypothesis=None):
     queries=[f'{topic} {t}' for t in terms[facet]]
     h=hypothesis or {}
     test=h.get('test_terms')
-    if h.get('anchor')==facet and isinstance(test,str) and re.fullmatch(r'[a-zA-Z][a-zA-Z -]{4,62}',test) and 2<=len(test.split())<=5:
-        queries[0]=f'{topic} {test} pricing direct costs'
+    if h.get('anchor')==facet and hypothesized_market(h):
+        # The first search uses concise real market phrases; alternatives
+        # independently seek both revenue and direct supplier costs.
+        queries=[f'{topic} pricing fees',f'{topic} cost rates',f'{topic} commission terms' if facet=='brokerage_spread' else f'{topic} service price list']
     return queries
 
 def words(text):

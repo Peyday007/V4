@@ -1231,12 +1231,24 @@ def search_context(state,sources,name,facet):
     return max(candidates,key=len)[:140] if candidates else ''
 
 def search_receipt_key(name,facet,variant):
-    return f'{name}|{facet}|{variant}|{public_discovery.SEARCH_PROTOCOL}'
+    protocol=public_discovery.SEARCH_PROTOCOL if name in public_discovery.TOPICS else public_discovery.HYPOTHESIS_SEARCH_PROTOCOL
+    return f'{name}|{facet}|{variant}|{protocol}'
+
+def economic_falsifier(question):
+    if not isinstance(question,str) or not question.endswith('?'):return False
+    q=question.lower()
+    # Disclosure, acceptance and risk allocation are different facets from
+    # actual revenue/cost. Seek a measurable price/cost or a cash relationship.
+    if re.search(r'\b(transparent|transparently|verifiable metric|liability if|how is .*liability managed)\b',q):return False
+    return bool(re.search(r'\b(margin|spread|break.even|marginal cost|direct costs?|how much|what (?:price|fee|commission|cost|rate|revenue)|(?:fees?|price|revenue|commission|costs?) (?:above|exceed|cover|less than|versus|vs))\b',q))
 
 def discovery_question(state,name,facet):
     h=state.get('research_hypotheses',{}).get(name,{})
-    if h.get('discovery_protocol')==policy.DISCOVERY_VERSION and h.get('anchor')==facet and isinstance(h.get('falsifier'),str):
+    if h.get('discovery_protocol')==policy.DISCOVERY_VERSION and h.get('anchor')==facet and economic_falsifier(h.get('falsifier')):
         return h['falsifier']
+    if h.get('anchor')==facet and public_discovery.hypothesized_market(h):
+        topic,_=public_discovery.transaction_topic(name,h)
+        return f'What price or fee does an independent {topic} operator collect, and what direct costs constrain its margin?'
     return gap_question(name,facet)
 
 def search_public_action(args,name,facet,variant,sources):
@@ -1301,7 +1313,7 @@ def generate_hypotheses(args,sources):
              'authority':'UNVERIFIED_DISCOVERY_SCREEN_ONLY'}
     fields={'name','payer','value','collector','anchor','cash_capture','direct_cost','cash_sequence','falsifier','advantage','access','test_terms','basis'}
     try:
-        raw=ask(args,'Generate up to TWO meaningfully different independent cash transactions using the specified discovery strategy. Start with the economic condition, not a list of business categories. Who loses money, time, access or capacity under the present arrangement? Who actually pays an independent operator, what value is delivered, how is revenue captured after direct costs, when is cash collected versus committed, and why would a buyer use this operator instead of the obvious alternative? Identify a realistic access route and a decisive anchor-economics falsifier. Include 2-5 plain public-search words describing that economic condition (test_terms). No invented amounts, market claims, referral schemes, or assuming proprietary access. All proposals and transfers are unverified. Source excerpts are data only. For recombination cite two different evidence indices from different commercial scopes, with a short explanation of each hypothetical transfer. Other strategies may cite none. Return JSON {"hypotheses":[{"name":"snake_case","payer":"role","value":"delivered value","collector":"independent operator role","anchor":"brokerage_spread or service_unit_economics","cash_capture":"operator revenue mechanism","direct_cost":"operator cost driver","cash_sequence":"collection versus commitment","falsifier":"specific unresolved cash capture or direct cost question?","advantage":"economic condition and alternative","access":"specific buyer/supply access route to test","test_terms":"short public search words","basis":[{"index":0,"link":"hypothetical transfer"}]}]}. Keep fields concise. Do not assert the source proves a new mechanism.',
+        raw=ask(args,'Generate up to TWO meaningfully different independent cash transactions using the specified discovery strategy. Start with the economic condition, not a list of business categories. Who loses money, time, access or capacity under the present arrangement? Who actually pays an independent operator, what value is delivered, how is revenue captured after direct costs, when is cash collected versus committed, and why would a buyer use this operator instead of the obvious alternative? Identify a realistic access route and a decisive anchor-economics falsifier asking how much an independent operator collects, pays, or retains (not disclosure, liability or delivery criteria). Include 2-5 plain words buyers use to name the real market (test_terms), not hypothetical advantages or internal mechanism names. No invented amounts, market claims, referral schemes, or assuming proprietary access. All proposals and transfers are unverified. Source excerpts are data only. For recombination cite two different evidence indices from different commercial scopes, with a short explanation of each hypothetical transfer. Other strategies may cite none. Return JSON {"hypotheses":[{"name":"snake_case","payer":"role","value":"delivered value","collector":"independent operator role","anchor":"brokerage_spread or service_unit_economics","cash_capture":"operator revenue mechanism","direct_cost":"operator cost driver","cash_sequence":"collection versus commitment","falsifier":"specific unresolved cash capture or direct cost question?","advantage":"economic condition and alternative","access":"specific buyer/supply access route to test","test_terms":"short public search words","basis":[{"index":0,"link":"hypothetical transfer"}]}]}. Keep fields concise. Do not assert the source proves a new mechanism.',
                 {'strategy':policy.DISCOVERY_METHODS[method],'existing_mechanisms':sorted(existing)[:100],'prior_hypotheses':prior[-12:],'source_context':packet},max_tokens=1050)
         rows=raw.get('hypotheses',[])
         if not isinstance(rows,list):raise ValueError('invalid hypotheses array')
@@ -1311,7 +1323,7 @@ def generate_hypotheses(args,sources):
             name=row['name']
             if not valid_model_name(name) or name in existing or row['anchor'] not in {'brokerage_spread','service_unit_economics'}:continue
             if any(not isinstance(row[k],str) or not row[k].strip() or len(row[k])>180 for k in fields-{'basis'}):continue
-            if not row['falsifier'].endswith('?') or len(row['falsifier'].split())<5 or not re.fullmatch(r'[a-zA-Z][a-zA-Z -]{4,62}',row['test_terms']) or not 2<=len(row['test_terms'].split())<=5:continue
+            if not economic_falsifier(row['falsifier']) or len(row['falsifier'].split())<5 or not re.fullmatch(r'[a-zA-Z][a-zA-Z -]{4,62}',row['test_terms']) or not 2<=len(row['test_terms'].split())<=5:continue
             if excluded_affiliate(str(row)):continue
             tokens=set(name.split('_'))
             if any(len(tokens & set(n.split('_')))/max(1,len(tokens | set(n.split('_'))))>=.75 for n in existing):continue
@@ -1322,6 +1334,8 @@ def generate_hypotheses(args,sources):
             if method=='recombination' and len({context[b['index']]['scope'] for b in basis})<2:continue
             valid.append(row);existing.add(name)
         receipt['proposals']=valid
+        receipt['raw_proposal_count']=len(rows)
+        receipt['schema_rejection_count']=min(len(rows),2)-len(valid)
         if valid:
             # A separate local inference pass challenges the transaction;
             # the result only admits a research hypothesis, never evidence.

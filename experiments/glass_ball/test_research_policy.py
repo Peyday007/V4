@@ -199,6 +199,27 @@ class ResearchPolicyTest(unittest.TestCase):
         packet=policy.discovery_context(st,maps)
         self.assertEqual([x['id'] for x in packet],['urgent'])
 
+    def test_live_candidate_queries_use_market_language_not_invented_labels(self):
+        real=[
+            ('consignment_risk_transfer','consignment resale clothing','Consignment clothing commission rates','What is the intermediary’s liability if the item is damaged before sale?'),
+            ('perishable_local_produce_distribution','local farm surplus','Farmers sell surplus harvest','What is the marginal cost of coordinating a small-batch delivery versus the value of preventing spoilage?'),
+            ('underutilized_specialized_equipment_sharing','niche industrial tool sharing','Equipment rental and hire rates','How is the insurance liability managed and priced for micro-usage events?'),
+            ('tool_sharing_with_guaranteed_payment_for_logistics','heavy machinery rental coordination','Equipment rental rates and terms','Is the broker’s fee structure transparently separated from the tool rental fee?'),
+            ('data_licensing_with_guaranteed_fulfillment_and_payment','niche operational log data licensing','Dataset license pricing','What is the verifiable metric for successful delivery that triggers payment?'),
+        ]
+        for i,(name,test,title,q) in enumerate(real):
+            h={'test_terms':test,'anchor':'brokerage_spread','falsifier':q,'discovery_protocol':policy.DISCOVERY_VERSION}
+            topic,groups=discovery.transaction_topic(name,h)
+            self.assertTrue(discovery.lead_matches_scope('https://operator.example.org/market',title,groups),name)
+            queries=discovery.query_variants(name,'brokerage_spread',hypothesis=h)
+            self.assertFalse(any('guaranteed' in v or 'underutilized' in v for v in queries))
+            self.assertTrue(all(len(v.split())<=7 for v in queries))
+            state={'research_hypotheses':{name:h}}
+            self.assertEqual(runtime.discovery_question(state,name,'brokerage_spread')==q,i==1)
+            self.assertFalse(discovery.lead_matches_scope('https://dictionary.cambridge.org/us/dictionary/english/customer',title,groups))
+        self.assertIn('market-language-v3',runtime.search_receipt_key(real[0][0],'brokerage_spread',0))
+        self.assertIn('transaction-topic-v2',runtime.search_receipt_key('freight_brokerage','brokerage_spread',0))
+
     def test_falsifier_drives_first_same_scope_search(self):
         st,rows=fixture();h=dict(self.proposal(),discovery_protocol=policy.DISCOVERY_VERSION)
         name=h['name'];st['research_hypotheses']={name:h}
@@ -207,7 +228,7 @@ class ResearchPolicyTest(unittest.TestCase):
             hit={'url':'https://repair.example.org/tool-repair-costs','title':'Construction specialty tool repair costs','provider':'duckduckgo_html'}
             with patch.object(discovery,'find_leads',return_value={'leads':[hit],'query':'tool repair prices','provider_errors':[]}) as search:
                 ids=runtime.search_public_action(args,name,h['anchor'],0,rows)
-            self.assertIn('tool downtime repair fees',search.call_args.args[0])
+            self.assertIn('tool repair pricing fees',search.call_args.args[0])
             self.assertEqual(len(ids),1)
             after=runtime.state_at(path)
             self.assertEqual(after['public_discovery_leads'][ids[0]]['row']['question'],h['falsifier'])
