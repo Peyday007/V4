@@ -17987,6 +17987,88 @@
       "research_question": "What evidence about junk removal coordination establishes operator obligations, refunds, insurance and liability?",
       "research_mode": "operating",
       "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-23T12:56:40.073967+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.cityofmadison.com/parks/reserve/lakeside-community-room",
+      "research_question": "What hourly or fixed room rental charges would a small event organizer pay for the stated time blocks, and which setup or cleaning duties are separate from the room fee?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-0bd8ddbd7a9bfc52",
+        "source-ce077b8dbbd82bbd",
+        "source-1dfb1cea83b4a088"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-1d01fde72b1ff0c1",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "- Friday 8:00am - 4:30pm $35/hour Monday",
+          "statement": "- Friday 8:00am - 4:30pm $35/hour Monday",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": false,
+            "relevant": true,
+            "dimension": "unclassified",
+            "implication": "N/A",
+            "condition": "N/A",
+            "reason": "The quote specifies a rate of $35/hour for Friday from 8:00am to 4:30pm, but the statement incorrectly attributes this rate to Monday.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        },
+        {
+          "id": "source-c83ae903e2367a22",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "- 4:30pm $35/hour Monday - Friday 4:30pm",
+          "statement": "- 4:30pm $35/hour Monday - Friday 4:30pm",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": true,
+            "relevant": false,
+            "dimension": "unclassified",
+            "implication": "The room rental charge is $35 per hour for the specified time block.",
+            "condition": "The charge applies to the room rental for the time block starting at 4:30pm, Monday - Friday.",
+            "reason": "The quote and the statement are identical, specifying a rate of $35/hour for the time block starting at 4:30pm, Monday through Friday. The quote only provides the room rental charge; it does not specify any separate setup or cleaning duties.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        },
+        {
+          "id": "source-6775605669b8f3ea",
+          "reason": "review must identify a supported commercial dimension",
+          "quote": "- Friday 4:30pm - 10:00pm $45/hour Saturday",
+          "statement": "- Friday 4:30pm - 10:00pm $45/hour Saturday",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": true,
+            "relevant": true,
+            "dimension": "unclassified",
+            "implication": "The room rental charge for Friday 4:30pm - 10:00pm Saturday is $45 per hour.",
+            "condition": "The rate applies to the time block Friday 4:30pm - 10:00pm Saturday.",
+            "reason": "The quote specifies a rate of $45/hour for Friday 4:30pm - 10:00pm Saturday, which matches the statement's time block and rate. However, the statement does not address the second part of the research question regarding separate setup or cleaning duties.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ]
     }
   ],
   "commercial_model_maps": {
@@ -19657,7 +19739,7 @@
         "reason": "no current scoped source action"
       }
     ],
-    "completed_rounds": 51,
+    "completed_rounds": 54,
     "priority_authority": "RESEARCH_ALLOCATION_NOT_COMMERCIAL_QUALIFICATION",
     "focus_limit": 5,
     "probe_period_rounds": 3,
@@ -19968,7 +20050,7 @@
           "source-a712825a8438eb5d",
           "source-1dfb1cea83b4a088"
         ],
-        "last_attempt_cycle": 289,
+        "last_attempt_cycle": 341,
         "lifecycle": "TARGETED_EVIDENCE_CORRECTION"
       },
       "venue_rental_coordination": {
@@ -22462,28 +22544,18 @@
           "url": "https://kdp.amazon.com/en_US/help/topic/GVZLDWER4C5AV3AH"
         },
         "disposition": "RETAINED_CATALOG_LEAD"
+      },
+      "8ec5212b452a4faedaa1c15ccf1e4b2e8e1756514df423604d8fe8012b375a8a": {
+        "row": {
+          "business_model": "prepaid_event_access",
+          "mechanism": "service_unit_economics",
+          "url": "https://www.cityofmadison.com/parks/reserve/lakeside-community-room",
+          "question": "What hourly or fixed room rental charges would a small event organizer pay for the stated time blocks, and which setup or cleaning duties are separate from the room fee?"
+        },
+        "disposition": "RETAINED_CATALOG_LEAD"
       }
     },
-    "last_allocation": [
-      {
-        "model": "paid_tutoring_sessions",
-        "lane": "FOCUS",
-        "root": "https://support.wyzant.com/tutors/tutor-payments/what-is-the-fee-structure-for-tutors-listed-on-wyzant/",
-        "facet": "risk_and_obligations",
-        "question": "What evidence about paid tutoring sessions establishes operator obligations, refunds, insurance and liability?",
-        "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
-        "method": "linked_gap_discovery"
-      },
-      {
-        "model": "junk_removal_coordination",
-        "lane": "FOCUS",
-        "root": "https://www.1800gotjunk.com/en-us/how-our-pricing-works",
-        "facet": "risk_and_obligations",
-        "question": "What evidence about junk removal coordination establishes operator obligations, refunds, insurance and liability?",
-        "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
-        "method": "linked_gap_discovery"
-      }
-    ]
+    "last_allocation": []
   },
   "priority_screens": {
     "consignment_resale_intermediation": {
