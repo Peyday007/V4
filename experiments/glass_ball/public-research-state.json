@@ -4644,6 +4644,37 @@
       "numeric_authority": "exact_source_quote_only",
       "cycle": "model-2026-12-23T04:36:33.525044+00:00",
       "retrieved_at": "2026-12-23T04:36:33.525061+00:00"
+    },
+    "source-0bd8ddbd7a9bfc52": {
+      "id": "source-0bd8ddbd7a9bfc52",
+      "url": "https://help.humanitix.com/en/articles/8893229-create-and-edit-ticket-types",
+      "quote": "What is a 'total event capacity'? A total event capacity is used to cap the total number of tickets that can be sold across all ticket types and will override the total capacities of your ticket types.",
+      "statement": "What is a 'total event capacity'? A total event capacity is used to cap the total number of tickets that can be sold across all ticket types and will override the total capacities of your ticket types.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 2507,
+        "end": 2708
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "fulfillment_capacity",
+        "implication": "Total event capacity caps the total number of tickets that can be sold across all ticket types.",
+        "condition": "The total event capacity overrides the total capacities of individual ticket types.",
+        "reason": "The quote directly states that 'total event capacity' is used to cap the total number of tickets that can be sold across all ticket types and will override the total capacities of your ticket types. This matches the statement exactly.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "fulfillment_capacity",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-23T04:52:18.518256+00:00",
+      "retrieved_at": "2026-12-23T04:52:18.518273+00:00"
     }
   },
   "cycles": [
@@ -11310,6 +11341,201 @@
         "specific_overlap": 1,
         "method": "source-linked public discovery"
       }
+    },
+    {
+      "id": "model-2026-12-23T04:52:17.359934+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.hireahelper.com/movers/",
+      "research_question": "What historical count of moving jobs has been booked through the marketplace, without implying current local buyer demand?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-86697701daade0a7",
+        "source-cb814284b7101c9a",
+        "source-043bf859827b486f"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-3d5fd275aa3dab83",
+          "reason": "statement introduces or changes a numeric unit",
+          "quote": "Will be using them again for any future moving. Read more Reviewed on: December 22, 2026 Cost: $324.34 Helpers: 2 / 2hr Vehicle: Truck Service: Unloading Service was efficient and men were courteous!",
+          "statement": "A job was booked for $324.34, involving 2 helpers for 2 hours, using a truck for unloading service."
+        },
+        {
+          "id": "source-8a7b78983ccff53f",
+          "reason": "statement introduces or changes a numeric unit",
+          "quote": "Would definitely recommend this team. Read more Reviewed on: December 22, 2026 Cost: $394.09 Helpers: 2 / 2hr Vehicle: Truck Service: Load + Unload I had an unsure moving schedule and had to find last-minute truck loaders.",
+          "statement": "A job was booked for $394.09, involving 2 helpers for 2 hours, using a truck for load + unload service."
+        },
+        {
+          "id": "source-894efe8a28648b2f",
+          "reason": "statement introduces or changes a numeric unit",
+          "quote": "Did a great job helping us with last minute packing! Read more Reviewed on: December 21, 2026 Cost: $328.42 Helpers: 2 / 2.5hr Vehicle: Truck Service: Loading I had a great experience with Outlier Moving!",
+          "statement": "A job was booked for $328.42, involving 2 helpers for 2.5 hours, using a truck for loading service."
+        }
+      ]
+    },
+    {
+      "id": "model-2026-12-23T04:52:18.518256+00:00",
+      "accepted": [
+        "source-0bd8ddbd7a9bfc52"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-0bd8ddbd7a9bfc52"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://help.humanitix.com/en/articles/8893229-create-and-edit-ticket-types",
+      "research_question": "How does total event capacity cap the number of tickets that can be sold across all ticket types?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-99d41dcc5599f27c",
+        "source-ce077b8dbbd82bbd",
+        "source-d75385142e8bf0e7"
+      ],
+      "next_question": "What capacity limits how many tickets or orders an operator can sell?",
+      "next_question_origin": "dimension_fallback",
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "selection": "exact_scope_match",
+          "evidence_count": 10,
+          "returned_claims": 2,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-1f0db38b08281ea4",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "Total capacities apply to each event date if you are running a recurring event This number should be the maximum number of tickets that you can sell for this event A total capacity is great if you know the total number of tickets you have",
+          "statement": "Total capacities apply to each event date if you are running a recurring event This number should be the maximum number of tickets that you can sell for this event A total capacity is great if you know the total number of tickets you have",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": false,
+            "relevant": false,
+            "dimension": "fulfillment_capacity",
+            "implication": "N/A",
+            "condition": "N/A",
+            "reason": "The quote states, 'Total capacities apply to each event date if you are running a recurring event This number should be the maximum number of tickets that you can sell for this event A total capacity is great if you know the total number of tickets you have'. This is a general statement about total capacities for recurring events, but it does not specifically address how a 'total event capacity' caps the total number of tickets across all ticket types, nor does it mention overriding individual ticket type capacities as described in the research question.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ]
+    },
+    {
+      "id": "model-2026-12-23T04:55:03.668876+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://eventbrite.com/blog/press/",
+      "research_question": "What historical aggregate number of paid tickets does the platform report for 2025, without claiming local demand?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-0bd8ddbd7a9bfc52",
+        "source-31ad52812b35de8f",
+        "source-fa140009e5749144"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 2,
+          "returned_claims": 0,
+          "outcome": "empty_response"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "operating-2026-12-23T04:55:04.498356+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.tickettailor.com/blog/how-to-set-your-event-capacity-across-multiple-ticket-types-with-ticket-tailor",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 915, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 914, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 409, in gb2\n    raise ValueError('no commercial evidence passages; abstain before inference')\nValueError: no commercial evidence passages; abstain before inference\n",
+      "research_question": "How does the total event capacity limit the number of tickets the organizer can sell across ticket categories?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-23T04:55:15.207594+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://help.humanitix.com/en/articles/9759714",
+      "research_question": "How does total event capacity cap the number of tickets that can be sold across all ticket types?",
+      "research_mode": "deepen",
+      "discovery_question": "How does total event capacity cap the number of tickets that can be sold across all ticket types?",
+      "prior_context_ids": [
+        "source-0bd8ddbd7a9bfc52",
+        "source-99d41dcc5599f27c",
+        "source-ce077b8dbbd82bbd"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 3,
+          "returned_claims": 1,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-87dc5d7cf04aa8c4",
+          "reason": "activity or capacity must remain exact source-scoped evidence, not a monetary scalar",
+          "quote": "Related Articles Limit the number of tickets that can be purchased for each order Collect attendee information with checkout questions How to create a flexible pricing ticket type How to collect a unique name and email for each ticket Ticket conditions",
+          "statement": "Related Articles Limit the number of tickets that can be purchased for each order",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": true,
+            "relevant": true,
+            "dimension": "fulfillment_capacity",
+            "implication": "The number of tickets that can be purchased per order is limited by the 'Related Articles' setting.",
+            "condition": "The limit is set by the 'Related Articles' configuration.",
+            "reason": "The quote states, \"Related Articles Limit the number of tickets that can be purchased for each order,\" which exactly matches the statement. The statement is about a limit on the number of tickets per order, which relates to fulfillment capacity.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://help.humanitix.com/en/articles/8893229-create-and-edit-ticket-types",
+        "selected_url": "https://help.humanitix.com/en/articles/9759714",
+        "anchor": "&gt;&gt; Learn more about limiting the number of tickets that can be purchased for each ticket type",
+        "eligible_link_count": 5,
+        "question_overlap": 3,
+        "specific_overlap": 3,
+        "method": "source-linked public discovery"
+      }
     }
   ],
   "commercial_model_maps": {
@@ -11580,7 +11806,8 @@
         "What volume of completed marketplace jobs and providers is reported, and how does a completed customer transaction differ from a review?",
         "How many moves have been booked through this marketplace across its stated service categories?",
         "How many completed moving jobs does this marketplace report since its founding?",
-        "What historical count of booked moving jobs does the national marketplace report?"
+        "What historical count of booked moving jobs does the national marketplace report?",
+        "What historical count of moving jobs has been booked through the marketplace, without implying current local buyer demand?"
       ]
     },
     "general_business_economics": {
@@ -11857,6 +12084,17 @@
           "questions": [
             "When does the first Stripe payout normally occur after a successful ticket payment, and how do subsequent payout schedules differ?"
           ]
+        },
+        "fulfillment_capacity": {
+          "claim_ids": [
+            "source-0bd8ddbd7a9bfc52"
+          ],
+          "sources": [
+            "https://help.humanitix.com/en/articles/8893229-create-and-edit-ticket-types"
+          ],
+          "questions": [
+            "How does total event capacity cap the number of tickets that can be sold across all ticket types?"
+          ]
         }
       },
       "evidence_ids": [
@@ -11866,10 +12104,10 @@
         "source-ce077b8dbbd82bbd",
         "source-d75385142e8bf0e7",
         "source-98354ee19bab9222",
-        "source-99d41dcc5599f27c"
+        "source-99d41dcc5599f27c",
+        "source-0bd8ddbd7a9bfc52"
       ],
       "missing_facets": [
-        "fulfillment_capacity",
         "market_demand"
       ],
       "numeric_inputs_verified": false,
@@ -11880,12 +12118,10 @@
         "source-dcfb7752876ac789",
         "source-9fba13528b867408"
       ],
-      "publisher_count": 2,
+      "publisher_count": 3,
       "unresolved_questions": [
         "What platform-reported event participation scale is stated, and what evidence is absent about actual paid demand for a new small organizer?",
-        "How does an overall event capacity limit constrain total ticket sales across separately offered ticket categories?",
-        "How does the organizer's ticket quantity limit cap the number of ticket sales for each ticket type?",
-        "How do the total tickets already sold and available capacity determine whether more ticket sales can be accepted?"
+        "What historical aggregate number of paid tickets does the platform report for 2025, without claiming local demand?"
       ]
     },
     "venue_rental_coordination": {
@@ -11913,13 +12149,68 @@
   "candidate_reviews": {
     "pooled_local_advertising": {
       "fingerprint": "8eac2d43d5e9d499243ac0f6eae88d4c46314abf170bc46ef572ccabf587a008",
-      "reviewed_at": "2026-12-23T04:35:18.439818+00:00",
+      "attempts": 2,
+      "reviewed_at": "2026-12-23T04:54:55.664314+00:00",
       "model": "Gemma-4-E4B-it-Q4_K_M",
       "review": {
-        "decision": "REVIEW_FAILED",
+        "decision": "NEEDS_EVIDENCE",
         "critical_unknowns": [
-          "local model output truncated"
-        ]
+          "Concrete payer for the mechanism",
+          "Specific value exchange details beyond ad placement"
+        ],
+        "facets": {
+          "concrete_payer": {
+            "supported": false,
+            "evidence_ids": [],
+            "reason": "No single entity identified as the payer"
+          },
+          "value_exchange": {
+            "supported": true,
+            "evidence_ids": [
+              "source-eb5abbb0c757fc5b",
+              "source-a7af9c3db09284a3"
+            ],
+            "reason": "Ad placement for a fee is the exchange"
+          },
+          "collection_path": {
+            "supported": true,
+            "evidence_ids": [
+              "source-aec75894ea845845"
+            ],
+            "reason": "Payment due before mailing date"
+          },
+          "unit_economics": {
+            "supported": true,
+            "evidence_ids": [
+              "source-cda39c0a572d4dbb",
+              "source-eb5abbb0c757fc5b",
+              "source-a7af9c3db09284a3"
+            ],
+            "reason": "Various per-piece/per-home costs provided"
+          },
+          "acquisition_path": {
+            "supported": true,
+            "evidence_ids": [
+              "source-88d03788005cd0db"
+            ],
+            "reason": "Check availability process described"
+          },
+          "credible_demand_basis": {
+            "supported": true,
+            "evidence_ids": [
+              "source-6ff782b79110d173"
+            ],
+            "reason": "Case study shows sales generated from promotion"
+          },
+          "fulfillment_limits_and_obligations": {
+            "supported": true,
+            "evidence_ids": [
+              "source-00525dbdef57c463",
+              "source-a629e8a0efd23be2"
+            ],
+            "reason": "Limits on homes/campaigns are specified"
+          }
+        }
       },
       "ready_to_compare": false,
       "numeric_authority": "exact_source_quotes_only",
