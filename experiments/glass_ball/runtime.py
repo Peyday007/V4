@@ -831,7 +831,9 @@ def review_due_candidate(args,sources):
     state=state_at(args.state)
     maps=commercial_model_maps(state,sources)
     records=state.setdefault('candidate_reviews',{})
-    for name,m in maps.items():
+    names=research_frontier(state,sources)['active'] if sources else list(maps)
+    for name in names:
+        m=maps[name]
         if m['status']!='FACETS_PRESENT_NOT_COMMERCIALLY_VALIDATED':continue
         packet=candidate_packet(state,name,m)
         previous=records.get(name,{})
@@ -877,7 +879,7 @@ def status_receipt(state,sources):
             'eta_reason':'No observed qualified-candidate completion rate or demonstrated objective fit.',
             'last_research_cycle':last,'research_cycles':len(state['cycles']),
             'retained_money_findings':sum(c.get('intelligence_status')=='money_knowledge' for c in state['claims'].values()),
-            'mechanisms':models,'established_mechanisms':{
+            'mechanisms':models,'research_frontier':research_frontier(state,sources),'established_mechanisms':{
                 name:{'stage':'REFINEMENT_ONLY','refinement_evidence':m['refinement_evidence'],
                       'refinement_missing':m['refinement_missing'],'economics_formula':m['economics_formula'],
                       'economic_checkpoints':refinement_economic_receipt(state,name,m),
@@ -885,7 +887,46 @@ def status_receipt(state,sources):
                 for name,m in maps.items() if name in ESTABLISHED_MODELS},
             'candidate_review_unknowns':{name:record.get('review',{}).get('critical_unknowns',[]) for name,record in state.get('candidate_reviews',{}).items() if isinstance(record,dict) and name not in ESTABLISHED_MODELS}}
 
-def mechanism_candidates(state, sources):
+ACTIVE_CANDIDATE_LIMIT=5
+SCOUT_INTERVAL=4
+FIT_FACTORS=('capital_exposure','cash_speed','acquisition','fulfillment','obligations')
+SCREEN_EXCLUSIONS={'federal_contract','website_or_domain_flip','referral_reward','no_cash_exchange','incompatible_capital_requirement'}
+
+def screen_exclusion(row):
+    entry=row.get('intake_exclusion')
+    if isinstance(entry,dict) and entry.get('category') in SCREEN_EXCLUSIONS and isinstance(entry.get('reason'),str) and entry['reason'].strip():
+        return entry
+    return None
+
+def intake_assessment(rows):
+    """Cheap optional curator assessments: scheduling hypotheses, never facts.
+    Conflicting or absent assessments remain unknown, not positive.
+    """
+    assessments={}
+    for r in rows:
+        for factor,entry in (r.get('intake_assessment') or {}).items() if isinstance(r.get('intake_assessment'),dict) else ():
+            if factor not in FIT_FACTORS or not isinstance(entry,dict):continue
+            direction=entry.get('direction')
+            if direction not in ('favorable','unfavorable','unknown') or not isinstance(entry.get('reason'),str) or not entry['reason'].strip():continue
+            assessments.setdefault(factor,[]).append((direction,r['url'],entry['reason']))
+    factors={}
+    for factor in FIT_FACTORS:
+        observations=assessments.get(factor,[])
+        directions={x[0] for x in observations}
+        factors[factor]={'direction':next(iter(directions)) if len(directions)==1 else 'unknown',
+                         'hypotheses':[{'direction':d,'lead':u,'reason':r} for d,u,r in observations]}
+    return factors
+
+def review_actionable(state,name,m):
+    if m['status']!='FACETS_PRESENT_NOT_COMMERCIALLY_VALIDATED':return False
+    packet=candidate_packet(state,name,m)
+    previous=state.get('candidate_reviews',{}).get(name,{})
+    same=previous.get('fingerprint')==packet['fingerprint']
+    return not (same and (candidate_review_shape(packet,previous.get('review')) or
+                (previous.get('review_protocol')==CANDIDATE_REVIEW_PROTOCOL and previous.get('attempts',1)>=2)))
+
+def research_frontier(state, sources):
+
     rows={}
     for row in sources:
         if not isinstance(row,dict) or not isinstance(row.get('mechanism'),str) or row['mechanism'] not in MECHANISMS:continue
@@ -914,6 +955,7 @@ def mechanism_candidates(state, sources):
     maps=commercial_model_maps(state,sources)
     phases={name:candidate_lifecycle(state,name,m) for name,m in maps.items()}
     def available(r):
+        if screen_exclusion(r):return False
         phase=phases.get(r.get('business_model'),{})
         stage=phase.get('stage')
         if stage in {'COMPARABLE_AWAITING_REFINEMENT_SCOPE','COMMERCIAL_REVIEW_DUE','COMMERCIAL_REVIEW_RECOVERY'}:return False
@@ -934,28 +976,87 @@ def mechanism_candidates(state, sources):
         if m:return (1,0,counts[r['mechanism']])
         return (2,0,counts[r['mechanism']])
     fresh=sorted((r for u,r in rows.items() if u not in seen and available(r)),key=priority)
-    chosen=[];mechanisms=set();hosts=set()
-    for row in fresh:
-        host=urlsplit(row['url']).hostname
-        if row['mechanism'] in mechanisms or host in hosts:continue
-        chosen.append(['--url',row['url'],'--question',row['question']])
-        mechanisms.add(row['mechanism']);hosts.add(host)
-        if len(chosen)==2:return chosen
-    for row in fresh:
-        host=urlsplit(row['url']).hostname
-        if host in hosts:continue
-        chosen.append(['--url',row['url'],'--question',row['question']])
-        hosts.add(host)
-        if len(chosen)==2:return chosen
-    if chosen:return chosen
-    # Exhausted fresh leads may deepen a proven mechanism, never generic
-    # platform settings. Failed roots stay retired until fresh leads arrive.
     retained={c.get('url') for c in state['claims'].values() if c.get('intelligence_status')=='money_knowledge'}
-    # Two discovery attempts per retained root: additional localized clones
-    # cannot occupy the frontier indefinitely. Missing facets outrank enrichment.
-    order=sorted((u for u in rows if u in retained and u not in exhausted and deepens.get(u,0)<2 and available(rows[u])),
-                 key=lambda u:(priority(rows[u]),last.get(u,-1)))
-    return [['--explore','--deepen','--discover-from',u,'--question',rows[u]['question']] for u in order[:2]]
+    deep=sorted((rows[u] for u in rows if u in retained and u not in exhausted and deepens.get(u,0)<2 and available(rows[u])),
+                key=lambda r:(priority(r),last.get(r['url'],-1)))
+    # Group once; rank the entire inventory without model or network calls.
+    by_model={}
+    for r in rows.values():by_model.setdefault(r.get('business_model'),[]).append(r)
+    actions={}
+    for r in fresh+deep:actions.setdefault(r.get('business_model'),[]).append(r)
+    intake={};ranked=[];scouts=[]
+    for name,m in maps.items():
+        if name in ESTABLISHED_MODELS or m['status']=='GENERAL_REFERENCE_ONLY':continue
+        phase=phases[name]
+        model_rows=by_model.get(name,[])
+        anchor='brokerage_spread' if 'brokerage_spread' in m['facets'] or 'brokerage_spread' in m['missing_facets'] else 'service_unit_economics'
+        anchored=anchor in m['facets']
+        options=actions.get(name,[])
+        excluded=bool(model_rows) and all(screen_exclusion(r) for r in model_rows)
+        review=review_actionable(state,name,m)
+        terminal=phase['stage']=='COMPARABLE_AWAITING_REFINEMENT_SCOPE'
+        factors=intake_assessment([r for r in model_rows if not screen_exclusion(r)])
+        fit=sum({'favorable':1,'unknown':0,'unfavorable':-1}[v['direction']] for v in factors.values())
+        # Demand and cleared-cash questions matter more than redundant sources.
+        signal=sum(k in m['facets'] for k in ('market_demand','cash_timing','acquisition','fulfillment_capacity','risk_and_obligations'))
+        # A catalog row is not verified viability. Unknowns never become zero-cost,
+        # profitable, or proven demand. These numbers only order research effort.
+        eligible=bool(options or review) and not excluded
+        # A verified anchor remains a viable research lead even if its catalog
+        # is temporarily exhausted. Parking is reversible, never a rejection.
+        color='WHITE' if not excluded and (anchored or eligible or terminal) else 'BLACK'
+        stage=('REFINEMENT' if terminal else 'PARKED' if not eligible else 'ACTIVE_ELIGIBLE' if anchored or review else 'SCOUT')
+        intake[name]={'screen':color,'stage':stage,'fit_hypotheses':factors,
+                      'fit_priority':fit,'verified_anchor':anchored,'verified_commercial_facets':signal,
+                      'actionable':eligible,'scope_exclusions':[screen_exclusion(r) for r in model_rows if screen_exclusion(r)],
+                      'reason':'Provisional scope exclusion; preserved and reopenable with revised intake' if excluded else 'No current scoped research action; retain and reopen on new evidence or source' if not eligible and not terminal else
+                      'Evidence-reviewed; separate refinement scope' if terminal else 'Research eligible, not qualified'}
+        rank=(-int(eligible),-fit,-int(review),-signal,-len(m['facets']),name)
+        if not terminal and not excluded:
+            if anchored or review:ranked.append((rank,name))
+            elif eligible:scouts.append((rank,name))
+    ranked.sort();scouts.sort()
+    active=[n for _,n in ranked[:ACTIVE_CANDIDATE_LIMIT]]
+    reserve=[n for _,n in ranked[ACTIVE_CANDIDATE_LIMIT:]]
+    # One scout/challenger roughly every four cycles, at most one per round.
+    # Existing active completion work retains the other slot. Recompute on every
+    # round from real evidence; a newly anchored challenger can immediately rise.
+    challenger=[n for _,n in scouts]+reserve
+    # Avoid repeatedly giving the same unanchored hypothesis the scout slot.
+    challenger.sort(key=lambda n:(max((last.get(r['url'],-1) for r in by_model.get(n,[])),default=-1),
+                                  -intake[n]['fit_priority'],n))
+    for n in active:intake[n]['stage']='ACTIVE' if intake[n]['actionable'] else 'ACTIVE_NEEDS_LEADS'
+    for n in reserve:intake[n]['stage']='RESERVE'
+    for n in challenger:
+        if intake[n]['stage']=='SCOUT':intake[n]['stage']='SCOUT_RESERVE'
+    chosen=[];hosts=set();mechanisms=set()
+    def add(options,limit=2):
+        for diverse in (True,False):
+            for r in options:
+                host=urlsplit(r['url']).hostname
+                if host in hosts or diverse and r['mechanism'] in mechanisms:continue
+                opt=['--url',r['url'],'--question',r['question']] if r['url'] not in seen else ['--explore','--deepen','--discover-from',r['url'],'--question',r['question']]
+                chosen.append(opt);hosts.add(host);mechanisms.add(r['mechanism'])
+                if len(chosen)>=limit:return
+    active_rows=[r for n in active for r in actions.get(n,[])]
+    scout_rows=[r for n in challenger for r in actions.get(n,[])]
+    # Backward compatibility for historical unstructured catalog rows: never
+    # give them a slot over actual candidates or the scout lane.
+    legacy=actions.get(None,[])
+    if active_rows:
+        add(active_rows,1)
+        if scout_rows and len(state['cycles'])%SCOUT_INTERVAL in (0,1):add(scout_rows)
+        if len(chosen)<2:add(active_rows)
+    elif scout_rows:add(scout_rows)
+    if not chosen:add(legacy or scout_rows or active_rows)
+    # If only one active source exists, permit independent reserve progress.
+    if len(chosen)<2 and active_rows and scout_rows:add(scout_rows)
+    return {'active_limit':ACTIVE_CANDIDATE_LIMIT,'active':active,'reserve':reserve,
+            'scout_reserve':[n for _,n in scouts],'needs_leads':[n for n in active if not intake[n]['actionable']],'parked':[n for n,v in intake.items() if v['screen']=='BLACK'],
+            'screened':intake,'next_options':chosen,'rank_authority':'research_priority_only_not_profit_or_qualification'}
+
+def mechanism_candidates(state,sources):
+    return research_frontier(state,sources)['next_options']
 
 def refinement_candidates(state,sources):
     """Use a distinct, bounded frontier: only new quantitative questions.
@@ -1077,6 +1178,7 @@ def operate(path, attempt, sources=(), refinement=False):
         # Persist a derived evidence map in the existing ledger atomically.
         # Claims and chronological receipts remain byte-for-byte unchanged.
         after['commercial_model_maps']=maps
+        after['research_frontier']=research_frontier(after,sources)
         fd,tmp=tempfile.mkstemp(dir=str(Path(path).resolve().parent))
         with os.fdopen(fd,'w') as f:
             json.dump(after,f,indent=2);f.flush();os.fsync(f.fileno())
@@ -1122,6 +1224,7 @@ def main():
     if a.mode=='gb2' and a.operate:return operating_cli(a)
     print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))
 if __name__=='__main__':main()
+
 
 
 
