@@ -202,6 +202,14 @@ def source_excerpt(text, limit=2400, question=None):
         return '\n[Separate source passage; do not quote across this boundary]\n'.join(windows[i] for i in sorted((first,second)))
     return max(windows,key=lambda w:len(terms.findall(w)),default='')
 
+_WEEKDAY = r"(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)"
+_RATE_TIME = r"\d{1,2}:\d{2}\s*(?:am|pm)"
+_RATE_ROW = (rf"\s+{_WEEKDAY}(?:\s*[-–]\s*{_WEEKDAY})?"
+             rf"\s+(?:{_RATE_TIME}\s*[-–]\s*{_RATE_TIME}|(?:Half|Full) Day)"
+             r"\s+\$[\d,]+(?:\.\d{2})?(?:\s*/\s*(?:hour|day))?(?![\w.,/])")
+_ROOM_RATE_TABLE = re.compile(rf"\bDays of the Week\s+Hours\s+Fee(?:{_RATE_ROW}){{1,5}}", re.I)
+
+
 def evidence_passages(text, question=None, limit=10, required_source_terms=None, required_dimension=None):
     """Rank exact contiguous source spans in code. IDs, not model-copied quotes.
     Bounded input: up to ten spans, each at most sixty words.
@@ -243,6 +251,9 @@ def evidence_passages(text, question=None, limit=10, required_source_terms=None,
         for header in _POSTCARD_COMPARISON_HEADER.finditer(text):
             words_after=list(re.finditer(r'\S+',text[header.start():]))[:55]
             if words_after:add(header.start(),header.start()+words_after[-1].end(),2)
+    if target & {'room', 'venue', 'rental'}:
+        for table in _ROOM_RATE_TABLE.finditer(text):
+            add(*table.span(), priority=2)
     # Existing exact field selection remains preferred for directed questions.
     preferred=source_excerpt(text,question=question)
     for part in preferred.split('\n[Separate source passage; do not quote across this boundary]\n'):

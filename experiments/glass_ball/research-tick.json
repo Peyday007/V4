@@ -1379,6 +1379,12 @@
       "mechanism": "service_unit_economics",
       "url": "https://www.cityofmadison.com/parks/reserve/lakeside-community-room",
       "question": "What hourly or fixed room rental charges would a small event organizer pay for the stated time blocks, and which setup or cleaning duties are separate from the room fee?"
+    },
+    {
+      "business_model": "prepaid_event_access",
+      "mechanism": "service_unit_economics",
+      "url": "https://www.cityofmadison.com/parks/reserve/shelters/prices",
+      "question": "What venue rental fees does Madison charge a small event organizer for half-day and full-day picnic shelters on weekdays or weekends, before any other event costs?"
     }
   ]
 }

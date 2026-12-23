@@ -1015,6 +1015,15 @@ class MoneyTest(unittest.TestCase):
         self.assertIsNone(pair['incremental_full_service_vs_print_plus_postage'])
         self.assertEqual(runtime.postcard_cost_comparisons(observed.replace('1,000 printed','2,500 printed')),[])
 
+    def test_flattened_room_rates_preserve_complete_fee_rows(self):
+        rates = ("Days of the Week Hours Fee Monday - Friday 8:00am - 4:30pm $35/hour "
+                 "Monday - Friday 4:30pm - 10:00pm $45/hour "
+                 "Saturday - Sunday 9:00am - 3:00pm $330")
+        source = "2026 Rates Capacity 60 with provided tables and chairs " + rates + " Reservation rules follow."
+        spans = runtime.evidence_passages(source, "What hourly room rental charges apply to the time blocks?")
+        self.assertEqual(spans[0]['quote'], rates)
+        self.assertEqual(source[spans[0]['start']:spans[0]['end']], rates)
+
     def test_scoped_passage_ranks_above_a_page_of_unrelated_pricing(self):
         target='More than 1 million moves have been booked through the platform.'
         noise=' '.join(f'Moving service pricing starts at $199 for local customers and job {i}.' for i in range(40))
