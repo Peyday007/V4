@@ -815,6 +815,38 @@ class MoneyTest(unittest.TestCase):
         self.assertEqual(runtime.operating_candidates(st,src)[0][1],src[3]['url'])
         self.assertEqual(maps['independent_service_delivery']['evidence_ids'],['c4'])
 
+    def test_explicit_completed_moving_tasks_are_not_monetary_scalars(self):
+        q='2+ million moving tasks completed'
+        self.assertIn('market_demand',baseline.money_dimensions(q))
+        self.assertTrue(runtime.evidence_passages(q,required_source_terms=[['moving tasks'],['completed'],['million']]))
+        self.assertNotIn('market_demand',baseline.money_dimensions('2+ million webpage views completed'))
+
+    def test_directed_account_liability_review_keeps_literal_qualification_evidence(self):
+        q='Your account balance is debited for the cost of the Stripe fees, refunds, and chargebacks. This charge type helps marketplaces split payments between multiple parties.'
+        bad='The platform account balance is debited for fees, refunds and chargebacks when transferring funds to multiple accounts.'
+        subject='For separate charges and transfers, whose account is debited for fees, refunds and chargebacks?'
+        yes=dict(REVIEW,dimension='payment_risk',implication='The account bears the fees and chargebacks.',condition='Separate charges and transfers.',reason='The source states the account liability.',next_question='Which chargeback conditions reduce merchant collected cash?')
+        with tempfile.TemporaryDirectory() as d:
+            args=SimpleNamespace(url='https://example.com/charges',state=str(Path(d)/'state.json'),question=subject,legacy_index=None,explore=False)
+            with patch.object(runtime,'retrieve',return_value=q),patch.object(runtime,'evidence_passages',return_value=[{'evidence_id':'e1','quote':q,'start':0,'end':len(q)}]),patch.object(runtime,'ask',side_effect=[{'claims':[{'evidence_id':'e1','statement':bad,'value':None}]},yes]) as call:
+                receipt=runtime.gb2(args)
+            self.assertEqual(call.call_args_list[1].args[2]['statement'],q)
+            self.assertEqual(runtime.state_at(args.state)['claims'][receipt['money_knowledge_ids'][0]]['statement'],q)
+            self.assertEqual(receipt['next_question_origin'],'model_review')
+
+    def test_indexed_candidate_review_maps_only_exact_facet_indices(self):
+        packet={'mechanism':'example','missing_facets':[],'evidence':{'cash_timing':[{'id':'cash'}],'service_unit_economics':[{'id':'cost'}]}}
+        row=lambda i,c:{'facet_index':i,'supported':True,'evidence_ids':[c],'reason':'Actual source condition'}
+        raw={'decision':'READY_TO_COMPARE','critical_unknowns':[],'facet_reviews':[row(1,'cost'),row(0,'cash')]}
+        with patch.object(runtime,'ask',return_value=raw):
+            result=runtime.review_candidate(SimpleNamespace(),packet)
+            self.assertTrue(runtime.validate_candidate_review(packet,result))
+        for rows in [ [row(0,'cash'),row(0,'cash')],[row(0,'cash'),row(2,'cost')]]:
+            with patch.object(runtime,'ask',return_value=dict(raw,facet_reviews=rows)):
+                with self.assertRaises(ValueError):runtime.review_candidate(SimpleNamespace(),packet)
+        with patch.object(runtime,'ask',return_value=dict(raw,facet_reviews=[row(1,'cash'),row(0,'cost')])):
+            self.assertFalse(runtime.validate_candidate_review(packet,runtime.review_candidate(SimpleNamespace(),packet)))
+
     def test_candidate_review_requires_exact_facet_evidence_and_no_critical_unknown(self):
         packet={'missing_facets':[],'evidence':{'cash_timing':[{'id':'cash'}],'service_unit_economics':[{'id':'cost'}]}}
         valid={'decision':'READY_TO_COMPARE','critical_unknowns':[],'facets':{

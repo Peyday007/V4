@@ -1,6 +1,6 @@
 {
   "purpose": "Build linked source-backed commercial models; prioritize missing economic facets within a proven business model, retain general references separately.",
-  "nonce": "evidence-stage-targeted-frontier-2026-12-23",
+  "nonce": "targeted-qualification-recovery-2026-12-23",
   "sources": [
     {
       "mechanism": "brokerage_spread",
@@ -874,6 +874,67 @@
         [
           "gear",
           "rental"
+        ]
+      ]
+    },
+    {
+      "business_model": "independent_service_delivery",
+      "mechanism": "market_demand",
+      "url": "https://www.taskrabbit.com/services/home-set-up/help-moving",
+      "question": "What aggregate historical number of completed moving tasks does the operator report?",
+      "required_source_terms": [
+        [
+          "moving tasks"
+        ],
+        [
+          "completed"
+        ],
+        [
+          "million"
+        ]
+      ]
+    },
+    {
+      "business_model": "consignment_resale_intermediation",
+      "mechanism": "risk_and_obligations",
+      "url": "https://ritzresale.com/consignment-agreement/",
+      "question": "What liability for loss and unsold item return obligations apply to the consignment operator?",
+      "required_source_terms": [
+        [
+          "consignor",
+          "consignment"
+        ],
+        [
+          "loss",
+          "damage",
+          "unsold"
+        ],
+        [
+          "liable",
+          "responsible",
+          "agreement",
+          "pick up"
+        ]
+      ]
+    },
+    {
+      "business_model": "consignment_resale_intermediation",
+      "mechanism": "fulfillment_capacity",
+      "url": "https://frontandcompany.com/pages/consignment-contract",
+      "question": "What accepted item limits and consignment sales period constrain the operator's inventory capacity?",
+      "required_source_terms": [
+        [
+          "items",
+          "bags"
+        ],
+        [
+          "days",
+          "two"
+        ],
+        [
+          "sell",
+          "appraisal",
+          "sales floor"
         ]
       ]
     }
