@@ -3303,6 +3303,136 @@
       "numeric_input_ready": false,
       "cycle": "model-2026-12-23T02:15:07.503383+00:00",
       "retrieved_at": "2026-12-23T02:15:07.503401+00:00"
+    },
+    "source-00525dbdef57c463": {
+      "id": "source-00525dbdef57c463",
+      "url": "https://sharedpostcards.com/",
+      "quote": "Start here Single Campaign 1 campaign Regularly $3,500 $ 349 per campaign Try a mailing in your neighborhood. 5,000 local homes per campaign Single Spot on our oversized postcard Ad design, printing & postage included One mailing.",
+      "statement": "Start here Single Campaign 1 campaign Regularly $3,500 $ 349 per campaign Try a mailing in your neighborhood. 5,000 local homes per campaign Single Spot on our oversized postcard Ad design, printing & postage included One mailing.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 0,
+        "end": 230
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "distribution_intermediation",
+        "implication": "The cost of the single oversized postcard spot includes the costs for ad design, printing, and postage for one mailing.",
+        "condition": "Single Spot on our oversized postcard",
+        "reason": "The statement is an exact quote from the source. The quote specifies that for a 'Single Spot on our oversized postcard', 'Ad design, printing & postage included One mailing.'",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "distribution_intermediation",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T03:26:42.290713+00:00",
+      "retrieved_at": "2026-12-23T03:26:42.290729+00:00"
+    },
+    "source-a629e8a0efd23be2": {
+      "id": "source-a629e8a0efd23be2",
+      "url": "https://sharedpostcards.com/",
+      "quote": "5,000 local homes per campaign Single Spot on our oversized postcard Ad design, printing & postage included Reserve your spot for only $1 Getting Started How Shared Postcard Advertising Helps Local Businesses Reach More Homes Read guide \u2192 Creative How to Make Your Postcard Ad",
+      "statement": "5,000 local homes per campaign Single Spot on our oversized postcard Ad design, printing & postage included Reserve your spot for only $1 Getting Started How Shared Postcard Advertising Helps Local Businesses Reach More Homes Read guide \u2192 Creative How to Make Your Postcard Ad",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 657,
+        "end": 933
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "distribution_intermediation",
+        "implication": "The cost for a Single Spot on the oversized postcard Ad design, including printing and postage, is $1 for reaching 5,000 local homes per campaign.",
+        "condition": "Single Spot on our oversized postcard Ad design for 5,000 local homes per campaign",
+        "reason": "The statement is an exact quote from the source. The quote specifies that 'printing & postage included' for the 'oversized postcard Ad design' for '5,000 local homes per campaign' for '$1'.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "distribution_intermediation",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T03:26:42.290713+00:00",
+      "retrieved_at": "2026-12-23T03:26:42.290729+00:00"
+    },
+    "source-3cd7bb6051441d0f": {
+      "id": "source-3cd7bb6051441d0f",
+      "url": "https://sharedpostcards.com/",
+      "quote": "5,000 local homes per campaign Single Spot on our oversized postcard Ad design, printing & postage included Reserve your spot for only $1 Best value Ongoing Campaigns 6+ campaigns Regularly $3,500 $ 249 per campaign Make your business a familiar name.",
+      "statement": "5,000 local homes per campaign Single Spot on our oversized postcard Ad design, printing & postage included Reserve your spot for only $1 Best value Ongoing Campaigns 6+ campaigns Regularly $3,500 $ 249 per campaign Make your business a familiar name.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 405,
+        "end": 656
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "distribution_intermediation",
+        "implication": "A Single Spot on the oversized postcard ad includes design, printing, and postage for 5,000 local homes per campaign, with the initial reservation price being $1.",
+        "condition": "Single Spot on oversized postcard ad for 5,000 local homes per campaign",
+        "reason": "The statement is an exact repetition of the quote, which details the inclusions for a Single Spot on an oversized postcard ad, including design, printing, and postage, for a specific campaign size (5,000 local homes).",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "repeat_evidence",
+      "money_dimension": "distribution_intermediation",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "novelty_basis": "overlap_not_proven_distinct",
+      "repeats_money_knowledge_id": "source-a629e8a0efd23be2",
+      "cycle": "model-2026-12-23T03:26:42.290713+00:00",
+      "retrieved_at": "2026-12-23T03:26:42.290729+00:00"
+    },
+    "source-98354ee19bab9222": {
+      "id": "source-98354ee19bab9222",
+      "url": "https://help.tickettailor.com/en/articles/6133468-when-will-i-get-my-stripe-payout",
+      "quote": "You can usually schedule payments either daily, weekly or monthly. In most cases, you won\u2019t receive your first payout until 7\u201314 days after receiving your first successful payment.",
+      "statement": "You can usually schedule payments either daily, weekly or monthly. In most cases, you won\u2019t receive your first payout until 7\u201314 days after receiving your first successful payment.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 434,
+        "end": 614
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "cash_conversion",
+        "implication": "The first payout typically occurs 7\u201314 days after the first successful payment.",
+        "condition": "Payment schedule must be set to daily, weekly, or monthly.",
+        "reason": "The quote directly supports the statement regarding the available payment schedules (daily, weekly, or monthly) and the typical timeframe for the first payout (7\u201314 days after the first successful payment).",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "cash_conversion",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T03:29:14.852859+00:00",
+      "retrieved_at": "2026-12-23T03:29:14.852880+00:00"
     }
   },
   "cycles": [
@@ -7638,6 +7768,188 @@
         }
       ],
       "verification_rejections": []
+    },
+    {
+      "id": "model-2026-12-23T03:26:42.290713+00:00",
+      "accepted": [
+        "source-00525dbdef57c463",
+        "source-a629e8a0efd23be2",
+        "source-3cd7bb6051441d0f"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-00525dbdef57c463",
+        "source-a629e8a0efd23be2"
+      ],
+      "repeat_evidence_ids": [
+        "source-3cd7bb6051441d0f"
+      ],
+      "source_url": "https://sharedpostcards.com/",
+      "research_question": "Which printing, postage and mailing tasks are included in the operator's paid shared postcard ad placement?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-88d03788005cd0db",
+        "source-cda39c0a572d4dbb",
+        "source-71eb19371f3df5ef"
+      ],
+      "next_question": "How does a broker collect distribution fees?",
+      "next_question_origin": "dimension_fallback",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 4,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "model-2026-12-23T03:28:00.872758+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.hireahelper.com/about/",
+      "research_question": "How many completed moving jobs does this marketplace report since its founding?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-cb814284b7101c9a",
+        "source-d3879172084885d3",
+        "source-897f3579d32ed7bf"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 3,
+          "returned_claims": 1,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-c096b29c967a5d26",
+          "reason": "numeric value or explicit unit not in quoted evidence"
+        }
+      ]
+    },
+    {
+      "id": "model-2026-12-23T03:28:14.041310+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://help.tickettailor.com/en/articles/1549434-how-do-i-change-the-quantity-of-tickets",
+      "research_question": "How does the organizer's ticket quantity limit cap the number of ticket sales for each ticket type?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-ce077b8dbbd82bbd",
+        "source-c3c30d766a0e7516",
+        "source-31ad52812b35de8f"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 1,
+          "returned_claims": 1,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-192c9ad7933a16e9",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "How do I edit ticket types? How to show ticket buyers how many tickets are remaining How to add seasonal pricing and/or capacity to your recurring event with Overrides",
+          "statement": "The organizer can add capacity to a recurring event using Overrides to show ticket buyers how many tickets are remaining for each ticket type.",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": false,
+            "relevant": true,
+            "dimension": null,
+            "implication": null,
+            "condition": null,
+            "reason": "The quote mentions 'How to add seasonal pricing and/or capacity to your recurring event with Overrides' and 'How to show ticket buyers how many tickets are remaining', which supports the idea of managing capacity and showing remaining tickets. However, the statement claims the organizer 'can add capacity... to show ticket buyers how many tickets are remaining for each ticket type,' which is a functional description. The quote does not explicitly state that adding capacity *is* the mechanism that shows the remaining quantity for each ticket type, nor does it specify a 'ticket quantity limit cap' as the mechanism, which is the focus of the research question. The quote is about *how* to manage these features, not the specific mechanism of a 'quantity limit cap' affecting sales.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ]
+    },
+    {
+      "id": "model-2026-12-23T03:29:14.852859+00:00",
+      "accepted": [
+        "source-98354ee19bab9222"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-98354ee19bab9222"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://help.tickettailor.com/en/articles/6133468-when-will-i-get-my-stripe-payout",
+      "research_question": "When does the first Stripe payout normally occur after a successful ticket payment, and how do subsequent payout schedules differ?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-ce077b8dbbd82bbd",
+        "source-c3c30d766a0e7516",
+        "source-d75385142e8bf0e7"
+      ],
+      "next_question": "What specific factor determines the difference in the actual margin, cost, cash timing, or risk for the independent operator, buyer, seller, or intermediary when choosing between daily, weekly, or monthly payout schedules?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-85853549c263fd92",
+          "reason": "review must identify a supported commercial dimension",
+          "quote": "Processing subsequent payouts then happen according to your account\u2019s payout schedule. You can also set up manual payments, and choose when you wish to get paid.",
+          "statement": "Subsequent payouts occur according to the account\u2019s payout schedule, and manual payments can be set up to choose the payout time.",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": true,
+            "relevant": true,
+            "dimension": "unclassified",
+            "implication": "Subsequent payouts follow the account's defined schedule, and manual payments allow the merchant to dictate the payout timing.",
+            "condition": "The payout schedule is determined by the account settings, and manual payments are an option available to the merchant.",
+            "reason": "The quote states that subsequent payouts happen according to the account's payout schedule and that manual payments can be set up to choose when to get paid. The statement accurately reflects both of these points.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        },
+        {
+          "id": "source-ab3dc489d813aa89",
+          "reason": "review must identify a supported commercial dimension",
+          "quote": "Stripe payouts can be scheduled to payout to your bank account automatically. You can usually schedule payments either daily, weekly or monthly.",
+          "statement": "Stripe payouts can be scheduled to the bank account automatically, with options for daily, weekly, or monthly payments.",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": true,
+            "relevant": true,
+            "dimension": "unclassified",
+            "implication": "Stripe payouts can be scheduled to the bank account automatically on a daily, weekly, or monthly basis.",
+            "condition": "The payout schedule is determined by the user's selection (daily, weekly, or monthly).",
+            "reason": "The quote states that Stripe payouts can be scheduled to the bank account automatically and lists the options as daily, weekly, or monthly. The statement accurately reflects this information.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ]
     }
   ],
   "commercial_model_maps": {
@@ -7852,7 +8164,8 @@
         "What completed move volume and buyer booking evidence demonstrates actual demand for labor-only moving services, and why does it not prove demand for a new local seller?",
         "How many completed marketplace transactions does the provider report as of August 2026, and what qualifies a customer's review as a completed transaction?",
         "What volume of completed marketplace jobs and providers is reported, and how does a completed customer transaction differ from a review?",
-        "How many moves have been booked through this marketplace across its stated service categories?"
+        "How many moves have been booked through this marketplace across its stated service categories?",
+        "How many completed moving jobs does this marketplace report since its founding?"
       ]
     },
     "general_business_economics": {
@@ -8014,6 +8327,18 @@
           "questions": [
             "How does a local advertiser identify available paid advertising space by location, business category and ad size, then reserve it?"
           ]
+        },
+        "fulfillment_capacity": {
+          "claim_ids": [
+            "source-00525dbdef57c463",
+            "source-a629e8a0efd23be2"
+          ],
+          "sources": [
+            "https://sharedpostcards.com/"
+          ],
+          "questions": [
+            "Which printing, postage and mailing tasks are included in the operator's paid shared postcard ad placement?"
+          ]
         }
       },
       "evidence_ids": [
@@ -8027,21 +8352,15 @@
         "source-2e58efbe3bf5d3f7",
         "source-88d03788005cd0db",
         "source-921d2f201c4e6ee5",
-        "source-cbba1ae3d38b640a"
+        "source-cbba1ae3d38b640a",
+        "source-00525dbdef57c463",
+        "source-a629e8a0efd23be2"
       ],
-      "missing_facets": [
-        "fulfillment_capacity"
-      ],
+      "missing_facets": [],
       "numeric_inputs_verified": false,
-      "status": "RESEARCH_INCOMPLETE",
-      "publisher_count": 6,
-      "unresolved_questions": [
-        "What printing and mailing options, quantities and specifications determine the production cost quote for a small pooled direct-mail advertising batch?",
-        "What advertiser fill condition triggers production and what design, printing and mailing tasks must the shared postcard operator fulfill?",
-        "How many advertiser businesses can share a 9x12 mailer, and what deadline precedes printing and delivery?",
-        "What occupancy condition triggers printing of a shared mailer, and what steps must the operator fulfill before mailing?",
-        "How does shared-mail production divide printing and postage costs across participating businesses, and how many households does the advertised batch cover?"
-      ]
+      "status": "FACETS_PRESENT_NOT_COMMERCIALLY_VALIDATED",
+      "publisher_count": 7,
+      "unresolved_questions": []
     },
     "prepaid_event_access": {
       "facets": {
@@ -8090,6 +8409,17 @@
           "questions": [
             "Does cancelling a ticket order automatically refund the customer's payment, and what refund amounts may be selected?"
           ]
+        },
+        "cash_timing": {
+          "claim_ids": [
+            "source-98354ee19bab9222"
+          ],
+          "sources": [
+            "https://help.tickettailor.com/en/articles/6133468-when-will-i-get-my-stripe-payout"
+          ],
+          "questions": [
+            "When does the first Stripe payout normally occur after a successful ticket payment, and how do subsequent payout schedules differ?"
+          ]
         }
       },
       "evidence_ids": [
@@ -8098,22 +8428,18 @@
         "source-c3c30d766a0e7516",
         "source-ea5cceec7a91cd5e",
         "source-ce077b8dbbd82bbd",
-        "source-d75385142e8bf0e7"
+        "source-d75385142e8bf0e7",
+        "source-98354ee19bab9222"
       ],
       "missing_facets": [
-        "cash_timing",
         "fulfillment_capacity"
       ],
       "numeric_inputs_verified": false,
       "status": "RESEARCH_INCOMPLETE",
       "publisher_count": 2,
       "unresolved_questions": [
-        "When does Eventbrite send a new organizer\u2019s first payout and how much later may a US bank post it?",
-        "When does a new event organizer receive the first payout relative to the event end, and what eligibility applies to earlier payouts?",
-        "How long after an event ends does default payout processing begin for a paid event organizer?",
-        "How do payout timing and eligibility affect the cash available to cover venue and vendor commitments before an event?",
-        "When does the first Stripe payout normally occur after a successful ticket payment, and how do subsequent payout schedules differ?",
-        "How does an overall event capacity limit constrain total ticket sales across separately offered ticket categories?"
+        "How does an overall event capacity limit constrain total ticket sales across separately offered ticket categories?",
+        "How does the organizer's ticket quantity limit cap the number of ticket sales for each ticket type?"
       ]
     }
   }
