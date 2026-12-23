@@ -6173,6 +6173,261 @@
       "numeric_input_ready": false,
       "cycle": "model-2026-12-23T09:23:37.868340+00:00",
       "retrieved_at": "2026-12-23T09:23:37.868358+00:00"
+    },
+    "source-ce8c0ef99c298e8e": {
+      "id": "source-ce8c0ef99c298e8e",
+      "url": "https://www.eventbrite.com/organizer/features/registration-online/",
+      "quote": "Flexible ticket offerings Effortlessly create multiple ticket types and pricing options for your attendees. Increase value with add-on purchases, including VIP features, merchandise, and parking, on our free event registration platform.",
+      "statement": "Flexible ticket offerings Effortlessly create multiple ticket types and pricing options for your attendees. Increase value with add-on purchases, including VIP features, merchandise, and parking, on our free event registration platform.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 3405,
+        "end": 3641
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "The platform enables the creation of multiple ticket types and pricing options, and the addition of value through purchases like VIP features, merchandise, and parking, which impacts pricing margin.",
+        "condition": "The ability to create multiple ticket types and pricing options, and add-on purchases, is available on the free event registration platform.",
+        "reason": "The quote states the platform allows creating multiple ticket types and pricing options, and increasing value with add-on purchases (VIP features, merchandise, parking) on the free event registration platform. The statement accurately reflects these capabilities.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-23T09:57:25.362378+00:00",
+      "retrieved_at": "2026-12-23T09:57:25.362402+00:00"
+    },
+    "source-a712825a8438eb5d": {
+      "id": "source-a712825a8438eb5d",
+      "url": "https://www.eventbrite.com/organizer/features/event-payment/",
+      "quote": "Service fees vary per package, country, and currency. Best practices for collecting event ticket payments Full-service payment processing for your events Easily manage your event payments, improve sales by up to 20%, and get access to exclusive benefits with Eventbrite Payment Processing.",
+      "statement": "Service fees vary per package, country, and currency. Best practices for collecting event ticket payments Full-service payment processing for your events Easily manage your event payments, improve sales by up to 20%, and get access to exclusive benefits with Eventbrite Payment Processing.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 2179,
+        "end": 2468
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "Service fees vary based on the package, country, and currency used for event ticket payments.",
+        "condition": "The variation in service fees applies to event ticket payments processed through Eventbrite Payment Processing.",
+        "reason": "The statement is an exact copy of the quote. The quote mentions service fees vary per package, country, and currency, which relates to transaction costs.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T09:58:41.347085+00:00",
+      "retrieved_at": "2026-12-23T09:58:41.347105+00:00"
+    },
+    "source-1dfb1cea83b4a088": {
+      "id": "source-1dfb1cea83b4a088",
+      "url": "https://www.eventbrite.com/organizer/features/event-payment/",
+      "quote": "Sales reports and insights Our event payment software provides real-time access to detailed sales reports. Easily track fees, charges, credits, and past payout information to understand your ticketing revenue and make informed decisions.",
+      "statement": "Sales reports and insights Our event payment software provides real-time access to detailed sales reports. Easily track fees, charges, credits, and past payout information to understand your ticketing revenue and make informed decisions.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 1335,
+        "end": 1572
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "The software allows tracking of fees, charges, and credits related to ticketing revenue.",
+        "condition": "Access to detailed sales reports provided by the event payment software.",
+        "reason": "The quote states that the event payment software provides real-time access to detailed sales reports, allowing users to track fees, charges, credits, and past payout information. The statement accurately reflects this functionality.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-23T09:58:41.347085+00:00",
+      "retrieved_at": "2026-12-23T09:58:41.347105+00:00"
+    },
+    "source-5d439f4e56ac6391": {
+      "id": "source-5d439f4e56ac6391",
+      "url": "https://www.eventbrite.com/organizer/features/event-payment/",
+      "quote": "Easily track fees, charges, credits, and past payout information to understand your ticketing revenue and make informed decisions. Automated refunds With Eventbrite Payment Processing, customize a refund policy that best suits your events and manage refunds with no hassle.",
+      "statement": "Easily track fees, charges, credits, and past payout information to understand your ticketing revenue and make informed decisions. Automated refunds With Eventbrite Payment Processing, customize a refund policy that best suits your events and manage refunds with no hassle.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 1442,
+        "end": 1715
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "Customizing a refund policy allows users to manage refunds through Eventbrite Payment Processing.",
+        "condition": "Eventbrite Payment Processing",
+        "reason": "The quote states that Eventbrite Payment Processing allows users to customize a refund policy and manage refunds, which directly supports the statement.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "repeat_evidence",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "novelty_basis": "overlap_not_proven_distinct",
+      "repeats_money_knowledge_id": "source-1dfb1cea83b4a088",
+      "cycle": "model-2026-12-23T09:58:41.347085+00:00",
+      "retrieved_at": "2026-12-23T09:58:41.347105+00:00"
+    },
+    "source-c66278f601f91e12": {
+      "id": "source-c66278f601f91e12",
+      "url": "https://trulythrifty.com/policies/refund-policy",
+      "quote": "Refunds We will notify you once we\u2019ve received and inspected your return and let you know if the refund was approved or not. If approved, you\u2019ll be automatically refunded on your Truly Thrifty account within 10 business days.",
+      "statement": "Refunds We will notify you once we\u2019ve received and inspected your return and let you know if the refund was approved or not. If approved, you\u2019ll be automatically refunded on your Truly Thrifty account within 10 business days.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 2125,
+        "end": 2350
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "payment_risk",
+        "implication": "If a return is approved, the operator will automatically refund the amount to the Truly Thrifty account within 10 business days.",
+        "condition": "The refund is contingent upon the operator receiving and inspecting the return and approving it.",
+        "reason": "The quote details the process and timeline for refund approval and disbursement after return inspection, which relates to operator obligations regarding refunds.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "payment_risk",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T10:06:19.940916+00:00",
+      "retrieved_at": "2026-12-23T10:06:19.940936+00:00"
+    },
+    "source-89cde24938eb9df4": {
+      "id": "source-89cde24938eb9df4",
+      "url": "https://trulythrifty.com/policies/refund-policy",
+      "quote": "Refund policy We have a 14-day return policy, which means you have 14 days after receiving your item to request a return.",
+      "statement": "Refund policy We have a 14-day return policy, which means you have 14 days after receiving your item to request a return.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 0,
+        "end": 121
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "payment_risk",
+        "implication": "The customer has 14 days after receiving the item to request a return.",
+        "condition": "The return request must be made within 14 days of the item being received.",
+        "reason": "The quote states a 14-day return policy, which establishes a time limit for initiating a return, relating to operator obligations.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "payment_risk",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T10:06:19.940916+00:00",
+      "retrieved_at": "2026-12-23T10:06:19.940936+00:00"
+    },
+    "source-5afd3d5d362fd62f": {
+      "id": "source-5afd3d5d362fd62f",
+      "url": "https://kdp.amazon.com/en_US/help/topic/GZQF4987FRJN34H2",
+      "quote": "Updates Update Your Book Update your book details Update Your Manuscript Modify Converted eBook Content eBook Update Customer Notifications Update Your Cover Remove or unpublish a book Payments & Reports Royalties eBook Royalties Paperback Royalty Hardcover Royalty KDP Reports How do I view a report",
+      "statement": "Updates Update Your Book Update your book details Update Your Manuscript Modify Converted eBook Content eBook Update Customer Notifications Update Your Cover Remove or unpublish a book Payments & Reports Royalties eBook Royalties Paperback Royalty Hardcover Royalty KDP Reports How do I view a report",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 6955,
+        "end": 7255
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "distribution_intermediation",
+        "implication": "Users can view royalty reports for eBook, Paperback, and Hardcover formats through KDP Reports.",
+        "condition": "The user must be accessing the KDP Reports section.",
+        "reason": "The quote mentions 'KDP Reports' and lists 'Royalties eBook', 'Paperback Royalty', and 'Hardcover Royalty' under 'Payments & Reports', which directly supports the statement that KDP Reports allow viewing reports on royalties for these formats.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "repeat_evidence",
+      "money_dimension": "distribution_intermediation",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "repeats_money_knowledge_id": "source-4e0e5d4901d93ad3",
+      "cycle": "model-2026-12-23T10:07:41.997386+00:00",
+      "retrieved_at": "2026-12-23T10:07:41.997405+00:00"
+    },
+    "source-cfd121ed540ef353": {
+      "id": "source-cfd121ed540ef353",
+      "url": "https://support.sharegrid.com/en/articles/3282176-sharegrid-owner-guarantee",
+      "quote": "This is a cumulative limit, not a per-rental limit. Individual Listings with a Replacement Value of more than $20,000 and a Package with multiple Listings with a combined Replacement Value of more than $20,000 are not protected under the guarantee.",
+      "statement": "This is a cumulative limit, not a per-rental limit. Individual Listings with a Replacement Value of more than $20,000 and a Package with multiple Listings with a combined Replacement Value of more than $20,000 are not protected under the guarantee.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 2014,
+        "end": 2262
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "fulfillment_capacity",
+        "implication": "The cumulative limit applies across rentals, and the guarantee excludes Listings with a Replacement Value over $20,000 or packages with a combined Replacement Value over $20,000.",
+        "condition": "The guarantee applies to individual Listings or Packages.",
+        "reason": "The quote confirms that the limits mentioned are cumulative, not per-rental, and reiterates the exclusions based on Replacement Value thresholds.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "fulfillment_capacity",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T10:08:33.626264+00:00",
+      "retrieved_at": "2026-12-23T10:08:33.626283+00:00"
     }
   },
   "cycles": [
@@ -15690,6 +15945,1433 @@
         "question": "What evidence about independent service delivery establishes fulfillment capacity, supplier requirements and service limits?",
         "url": "https://www.taskrabbit.com/services/moving/unpacking"
       }
+    },
+    {
+      "id": "model-2026-12-23T09:56:25.818699+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.uhaul.com/Tips/how-moving-help-selects-and-ranks-service-providers/",
+      "research_question": "What explicit limits on bookings, crew size or job duration constrain independent moving-service provider throughput?",
+      "research_mode": "directed",
+      "discovery_question": "What explicit limits on bookings, crew size or job duration constrain independent moving-service provider throughput?",
+      "prior_context_ids": [],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "returned_claims": 0,
+          "outcome": "no_eligible_passages"
+        }
+      ]
+    },
+    {
+      "id": "model-2026-12-23T09:56:26.691349+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://gosonar.com/freight-market-blog/introducing-sci-custom-insights",
+      "research_question": "What evidence about freight brokerage establishes fulfillment capacity, supplier requirements and service limits?",
+      "research_mode": "deepen",
+      "discovery_question": "What evidence about freight brokerage establishes fulfillment capacity, supplier requirements and service limits?",
+      "prior_context_ids": [],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "returned_claims": 0,
+          "outcome": "no_eligible_passages"
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://gosonar.com/freight-market-blog/how-do-freight-brokers-get-paid",
+        "selected_url": "https://gosonar.com/freight-market-blog/introducing-sci-custom-insights",
+        "anchor": "Introducing SCI: Custom Insights: Turn Your Transportation Network Into Actionable Intelligence ",
+        "eligible_link_count": 16,
+        "question_overlap": 3,
+        "specific_overlap": 3,
+        "method": "publisher documentation index discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T09:57:25.362378+00:00",
+      "accepted": [
+        "source-ce8c0ef99c298e8e"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-ce8c0ef99c298e8e"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.eventbrite.com/organizer/features/registration-online/",
+      "research_question": "What evidence about prepaid event access establishes prices, costs and operating margin?",
+      "research_mode": "deepen",
+      "discovery_question": "What evidence about prepaid event access establishes prices, costs and operating margin?",
+      "prior_context_ids": [
+        "source-0bd8ddbd7a9bfc52",
+        "source-31ad52812b35de8f",
+        "source-c3c30d766a0e7516"
+      ],
+      "next_question": "What are the specific pricing structures or fee models associated with these multiple ticket types and add-on purchases?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 10,
+          "returned_claims": 1,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [],
+      "discovery_receipt": {
+        "seed_url": "https://www.eventbrite.com/organizer/pricing/",
+        "selected_url": "https://www.eventbrite.com/organizer/features/registration-online/",
+        "anchor": "Event Registration Software",
+        "eligible_link_count": 24,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "source-linked public discovery"
+      },
+      "frontier_source": {
+        "business_model": "prepaid_event_access",
+        "mechanism": "service_unit_economics",
+        "question": "What evidence about prepaid event access establishes prices, costs and operating margin?",
+        "url": "https://www.eventbrite.com/organizer/features/registration-online/"
+      }
+    },
+    {
+      "id": "operating-2026-12-23T09:57:46.626640+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://www.1800gotjunk.com/en-us/how-our-pricing-works",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1460, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1459, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 415, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n",
+      "research_lane": "PROBE",
+      "research_question": "What evidence about junk removal coordination establishes payment collection timing, deposits and working capital?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-23T09:58:21.283391+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.taskrabbit.com/services/personal-assistant/organization",
+      "research_question": "What evidence about independent service delivery establishes fulfillment capacity, supplier requirements and service limits?",
+      "research_mode": "deepen",
+      "discovery_question": "What evidence about independent service delivery establishes fulfillment capacity, supplier requirements and service limits?",
+      "prior_context_ids": [],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "returned_claims": 0,
+          "outcome": "no_eligible_passages"
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://www.taskrabbit.com/services/moving/unpacking",
+        "selected_url": "https://www.taskrabbit.com/services/personal-assistant/organization",
+        "anchor": "organizing belongings",
+        "eligible_link_count": 5,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T09:58:41.347085+00:00",
+      "accepted": [
+        "source-a712825a8438eb5d",
+        "source-1dfb1cea83b4a088",
+        "source-5d439f4e56ac6391"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-a712825a8438eb5d",
+        "source-1dfb1cea83b4a088"
+      ],
+      "repeat_evidence_ids": [
+        "source-5d439f4e56ac6391"
+      ],
+      "source_url": "https://www.eventbrite.com/organizer/features/event-payment/",
+      "research_question": "What evidence about prepaid event access establishes prices, costs and operating margin?",
+      "research_mode": "deepen",
+      "discovery_question": "What evidence about prepaid event access establishes prices, costs and operating margin?",
+      "prior_context_ids": [
+        "source-0bd8ddbd7a9bfc52",
+        "source-ce8c0ef99c298e8e",
+        "source-31ad52812b35de8f"
+      ],
+      "next_question": "What specific details regarding the 'package' structure are needed to determine how the service fees affect the independent operator's actual margin?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [],
+      "discovery_receipt": {
+        "seed_url": "https://www.eventbrite.com/organizer/features/registration-online/",
+        "selected_url": "https://www.eventbrite.com/organizer/features/event-payment/",
+        "anchor": "Payments",
+        "eligible_link_count": 23,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T10:00:28.178123+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.taskrabbit.com/services/moving/packing",
+      "research_question": "What evidence about independent service delivery establishes fulfillment capacity, supplier requirements and service limits?",
+      "research_mode": "deepen",
+      "discovery_question": "What evidence about independent service delivery establishes fulfillment capacity, supplier requirements and service limits?",
+      "prior_context_ids": [],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "returned_claims": 0,
+          "outcome": "no_eligible_passages"
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://www.taskrabbit.com/services/home-set-up/help-moving",
+        "selected_url": "https://www.taskrabbit.com/services/moving/packing",
+        "anchor": "Packing",
+        "eligible_link_count": 8,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T10:00:49.868002+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.eventbrite.com/organizer/features/email-marketing/",
+      "research_question": "What evidence about prepaid event access establishes prices, costs and operating margin?",
+      "research_mode": "deepen",
+      "discovery_question": "What evidence about prepaid event access establishes prices, costs and operating margin?",
+      "prior_context_ids": [
+        "source-0bd8ddbd7a9bfc52",
+        "source-a712825a8438eb5d",
+        "source-1dfb1cea83b4a088"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 9,
+          "returned_claims": 2,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-551aad0bca020cbd",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "Need more? Upgrade to Pro to send more event emails\u2014from 2,000 to 10,000 per day\u2014and save up to $2,880 a year on costs.\u00b9 Subscribe now Reach the right people with audience targeting Use segmented lists based on past attendance and purchase behavior to improve your open rates.",
+          "statement": "Need more? Upgrade to Pro to send more event emails\u2014from 2,000 to 10,000 per day\u2014and save up to $2,880 a year on costs.\u00b9 Subscribe now Reach the right people with audience targeting Use segmented lists based on past attendance and purchase ",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": false,
+            "relevant": false,
+            "dimension": null,
+            "implication": null,
+            "condition": null,
+            "reason": "The quote discusses an upgrade to Pro to increase email sending limits and save on costs, but it does not establish how prepaid event access establishes prices, costs, or operating margin. The claim is a direct quote of the source text, but it does not address the research question's core concepts related to prepaid event access.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        },
+        {
+          "id": "source-abe04a000ad357b9",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "Read ORLOVE's case study \u201c It\u2019s amazing. I've used many other email distribution platforms, and would pay up to $1,500 a month, with only a small fraction of deliverability and open rates that I get with Eventbrite.",
+          "statement": "Read ORLOVE's case study \u201c It\u2019s amazing. I've used many other email distribution platforms, and would pay up to $1,500 a month, with only a small fraction of deliverability and open rates that I get with Eventbrite.",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": false,
+            "relevant": false,
+            "dimension": null,
+            "implication": null,
+            "condition": null,
+            "reason": "The quote states a customer would pay up to $1,500 a month for Eventbrite's email distribution service compared to other platforms, but this relates to email distribution platform costs, not prepaid event access establishing prices, costs, or operating margin.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://www.eventbrite.com/organizer/features/registration-online/",
+        "selected_url": "https://www.eventbrite.com/organizer/features/email-marketing/",
+        "anchor": "Email Marketing For Events",
+        "eligible_link_count": 22,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T10:02:04.321861+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.eventbrite.com/features/registration/",
+      "research_question": "What evidence about prepaid event access establishes prices, costs and operating margin?",
+      "research_mode": "deepen",
+      "discovery_question": "What evidence about prepaid event access establishes prices, costs and operating margin?",
+      "prior_context_ids": [],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "returned_claims": 0,
+          "outcome": "no_eligible_passages"
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://www.eventbrite.com/features/event-discovery/",
+        "selected_url": "https://www.eventbrite.com/features/registration/",
+        "anchor": "Event Registration &amp; Attendee Management",
+        "eligible_link_count": 25,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T10:02:06.545119+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.taskrabbit.com/blog/near-me/assemble-furniture",
+      "research_question": "What evidence about furniture assembly services establishes fulfillment capacity, supplier requirements and service limits?",
+      "research_mode": "deepen",
+      "discovery_question": "What evidence about furniture assembly services establishes fulfillment capacity, supplier requirements and service limits?",
+      "prior_context_ids": [],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "returned_claims": 0,
+          "outcome": "source_access_failed",
+          "error": "HTTP Error 404: Not Found"
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://www.taskrabbit.com/blog/ikea-furniture-assembly-cost/",
+        "selected_url": "https://www.taskrabbit.com/blog/near-me/assemble-furniture",
+        "anchor": "Furniture Assembly",
+        "eligible_link_count": 15,
+        "question_overlap": 2,
+        "specific_overlap": 2,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "operating-2026-12-23T10:02:33.136098+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://help.tickettailor.com/en/articles/6133468-when-will-i-get-my-stripe-payout",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1460, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1459, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 415, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n",
+      "research_lane": "FOCUS",
+      "research_question": "What evidence about prepaid event access establishes prices, costs and operating margin?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-23T10:02:33.547145+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://truckstop.com/blog/tag/freight-market-cycles/",
+      "research_question": "What evidence about freight brokerage establishes fulfillment capacity, supplier requirements and service limits?",
+      "research_mode": "deepen",
+      "discovery_question": "What evidence about freight brokerage establishes fulfillment capacity, supplier requirements and service limits?",
+      "prior_context_ids": [],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "returned_claims": 0,
+          "outcome": "no_eligible_passages"
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://truckstop.com/blog/freight-broker-outlook-1h26/",
+        "selected_url": "https://truckstop.com/blog/tag/freight-market-cycles/",
+        "anchor": "Freight Market Cycles",
+        "eligible_link_count": 7,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "operating-2026-12-23T10:03:25.644903+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://help.tickettailor.com/en/articles/950960-how-to-cancel-or-refund-an-order",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1460, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1459, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 415, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n",
+      "research_lane": "FOCUS",
+      "research_question": "What evidence about prepaid event access establishes prices, costs and operating margin?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-23T10:03:25.982539+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.atsinc.com/services/freight-brokerage",
+      "research_question": "What evidence about freight brokerage establishes fulfillment capacity, supplier requirements and service limits?",
+      "research_mode": "deepen",
+      "discovery_question": "What evidence about freight brokerage establishes fulfillment capacity, supplier requirements and service limits?",
+      "prior_context_ids": [],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "returned_claims": 0,
+          "outcome": "no_eligible_passages"
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://www.atsinc.com/blog/how-freight-brokerages-make-money-explained",
+        "selected_url": "https://www.atsinc.com/services/freight-brokerage",
+        "anchor": "Freight Brokerage",
+        "eligible_link_count": 16,
+        "question_overlap": 3,
+        "specific_overlap": 3,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T10:04:11.123453+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://help.humanitix.com/en/articles/8888611",
+      "research_question": "What evidence about prepaid event access establishes prices, costs and operating margin?",
+      "research_mode": "deepen",
+      "discovery_question": "What evidence about prepaid event access establishes prices, costs and operating margin?",
+      "prior_context_ids": [
+        "source-0bd8ddbd7a9bfc52",
+        "source-a712825a8438eb5d",
+        "source-1dfb1cea83b4a088"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 4,
+          "returned_claims": 2,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-b8fe78188c19b663",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "In a recurring event, the content and capacities are all the same. To choose the correct structure for your needs, consider using recurring events when all sessions have identical attributes such as pricing, capacity, and location.",
+          "statement": "In a recurring event, the content and capacities are all the same. To choose the correct structure for your needs, consider using recurring events when all sessions have identical attributes such as pricing, capacity, and location.",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": true,
+            "relevant": false,
+            "dimension": "unclassified",
+            "implication": "N/A",
+            "condition": "N/A",
+            "reason": "The quote states that in a recurring event, content and capacities are the same, and suggests using recurring events when attributes like pricing, capacity, and location are identical. The statement is an exact restatement of the quote.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        },
+        {
+          "id": "source-0cd1bb661ccb6d4a",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "If your sessions vary in any of these details, opt for a multi-session event structure that offers customisation for each session. The following guide explains how you can structure your ticketing to allow variations between ticket pricing and capacities and sell multiple sessions at once as bundles or season passes.",
+          "statement": "If your sessions vary in any of these details, opt for a multi-session event structure that offers customisation for each session. The following guide explains how you can structure your ticketing to allow variations between ticket pricing ",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": true,
+            "relevant": false,
+            "dimension": "unclassified",
+            "implication": "N/A",
+            "condition": "N/A",
+            "reason": "The quote advises using a multi-session event structure if sessions vary in details, allowing customization for ticket pricing and capacities, and selling bundles or season passes. The statement is an exact restatement of the quote.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://help.humanitix.com/en/articles/8893229-create-and-edit-ticket-types",
+        "selected_url": "https://help.humanitix.com/en/articles/8888611",
+        "anchor": "multi-day events",
+        "eligible_link_count": 1,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "source-linked public discovery"
+      },
+      "frontier_source": {
+        "business_model": "prepaid_event_access",
+        "mechanism": "service_unit_economics",
+        "question": "What evidence about prepaid event access establishes prices, costs and operating margin?",
+        "url": "https://help.humanitix.com/en/articles/8888611"
+      }
+    },
+    {
+      "id": "operating-2026-12-23T10:04:38.495539+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://support.wyzant.com/tutors/tutor-payments/what-is-the-fee-structure-for-tutors-listed-on-wyzant/",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1460, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1459, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 415, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n",
+      "research_lane": "PROBE",
+      "research_question": "What evidence about paid tutoring sessions establishes fulfillment capacity, supplier requirements and service limits?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-23T10:05:25.040353+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.eventbrite.com/blog/category/event-planning/",
+      "research_question": "What evidence about prepaid event access establishes prices, costs and operating margin?",
+      "research_mode": "deepen",
+      "discovery_question": "What evidence about prepaid event access establishes prices, costs and operating margin?",
+      "prior_context_ids": [
+        "source-0bd8ddbd7a9bfc52",
+        "source-a712825a8438eb5d",
+        "source-1dfb1cea83b4a088"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 3,
+          "returned_claims": 0,
+          "outcome": "empty_response"
+        }
+      ],
+      "verification_rejections": [],
+      "discovery_receipt": {
+        "seed_url": "https://www.eventbrite.com/blog/uncorked-wine-festivals-case-study/",
+        "selected_url": "https://www.eventbrite.com/blog/category/event-planning/",
+        "anchor": "Event Planning",
+        "eligible_link_count": 16,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "source-linked public discovery"
+      },
+      "frontier_source": {
+        "business_model": "prepaid_event_access",
+        "mechanism": "service_unit_economics",
+        "question": "What evidence about prepaid event access establishes prices, costs and operating margin?",
+        "url": "https://www.eventbrite.com/blog/category/event-planning/"
+      }
+    },
+    {
+      "id": "model-2026-12-23T10:05:25.536673+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.dat.com/blog/technology-in-freight-efficiency-without-compromise",
+      "research_question": "What evidence about freight brokerage establishes fulfillment capacity, supplier requirements and service limits?",
+      "research_mode": "deepen",
+      "discovery_question": "What evidence about freight brokerage establishes fulfillment capacity, supplier requirements and service limits?",
+      "prior_context_ids": [],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "returned_claims": 0,
+          "outcome": "no_eligible_passages"
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://www.dat.com/blog/whats-underneath-your-freight-rate-data",
+        "selected_url": "https://www.dat.com/blog/technology-in-freight-efficiency-without-compromise",
+        "anchor": "Technology in freight: efficiency without compromise",
+        "eligible_link_count": 1,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T10:05:57.429108+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://truckstop.com/blog/tag/freight-business/",
+      "research_question": "What evidence about freight brokerage establishes fulfillment capacity, supplier requirements and service limits?",
+      "research_mode": "deepen",
+      "discovery_question": "What evidence about freight brokerage establishes fulfillment capacity, supplier requirements and service limits?",
+      "prior_context_ids": [],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "returned_claims": 0,
+          "outcome": "no_eligible_passages"
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://truckstop.com/blog/freight-broker-credit-score/",
+        "selected_url": "https://truckstop.com/blog/tag/freight-business/",
+        "anchor": "Freight Business",
+        "eligible_link_count": 8,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T10:05:57.586065+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://investor.therealreal.com/financials/quarterly-results/default.aspx",
+      "research_question": "What actual completed purchases, paid orders or units sold does the luxury resale marketplace report for fourth quarter 2025?",
+      "research_mode": "directed",
+      "discovery_question": "What actual completed purchases, paid orders or units sold does the luxury resale marketplace report for fourth quarter 2025?",
+      "prior_context_ids": [],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "returned_claims": 0,
+          "outcome": "no_eligible_passages"
+        }
+      ]
+    },
+    {
+      "id": "model-2026-12-23T10:05:58.144979+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://truckstop.com/press-releases/freight-broker-carrier-survey-h1-2026/",
+      "research_question": "What evidence about freight brokerage establishes fulfillment capacity, supplier requirements and service limits?",
+      "research_mode": "deepen",
+      "discovery_question": "What evidence about freight brokerage establishes fulfillment capacity, supplier requirements and service limits?",
+      "prior_context_ids": [],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "returned_claims": 0,
+          "outcome": "no_eligible_passages"
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://truckstop.com/press-releases/pricing-prospecting-onboarding-invoicing-one-platform/",
+        "selected_url": "https://truckstop.com/press-releases/freight-broker-carrier-survey-h1-2026/",
+        "anchor": "H1 2026 Freight Broker survey",
+        "eligible_link_count": 4,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T10:05:58.464279+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://gumroad.com/terms",
+      "research_question": "What evidence about digital download sales establishes fulfillment capacity, supplier requirements and service limits?",
+      "research_mode": "deepen",
+      "discovery_question": "What evidence about digital download sales establishes fulfillment capacity, supplier requirements and service limits?",
+      "prior_context_ids": [],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "returned_claims": 0,
+          "outcome": "no_eligible_passages"
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://gumroad.com/pricing",
+        "selected_url": "https://gumroad.com/terms",
+        "anchor": "Terms of Service",
+        "eligible_link_count": 1,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T10:05:59.676679+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://gosonar.com/white-papers/live-market-data-reshaping-agentic-freight-brokerage",
+      "research_question": "What evidence about freight brokerage establishes completed paid orders, bookings or sales demand?",
+      "research_mode": "deepen",
+      "discovery_question": "What evidence about freight brokerage establishes completed paid orders, bookings or sales demand?",
+      "prior_context_ids": [],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "returned_claims": 0,
+          "outcome": "no_eligible_passages"
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://gosonar.com/freight-market-blog/how-do-freight-brokers-get-paid",
+        "selected_url": "https://gosonar.com/white-papers/live-market-data-reshaping-agentic-freight-brokerage",
+        "anchor": "The Network Effect: How Live Market Data is reshaping Agentic Freight Brokerage ",
+        "eligible_link_count": 16,
+        "question_overlap": 2,
+        "specific_overlap": 2,
+        "method": "publisher documentation index discovery"
+      }
+    },
+    {
+      "id": "operating-2026-12-23T10:06:00.247978+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://www.consignmentbrooklyn.com/pages/important-information-before-your-appointment",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1460, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1459, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 415, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n",
+      "research_lane": "FOCUS",
+      "research_question": "What evidence about consignment resale intermediation establishes completed paid orders, bookings or sales demand?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-23T10:06:00.818260+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://truckstop.com/blog/freight-broker-factoring/",
+      "research_question": "What evidence about freight brokerage establishes completed paid orders, bookings or sales demand?",
+      "research_mode": "deepen",
+      "discovery_question": "What evidence about freight brokerage establishes completed paid orders, bookings or sales demand?",
+      "prior_context_ids": [],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "returned_claims": 0,
+          "outcome": "no_eligible_passages"
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://truckstop.com/blog/freight-broker-outlook-1h26/",
+        "selected_url": "https://truckstop.com/blog/freight-broker-factoring/",
+        "anchor": "freight broker factoring",
+        "eligible_link_count": 3,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "operating-2026-12-23T10:06:01.341668+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://trulythrifty.com/pages/how-consigning-with-truly-thrifty-works",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1460, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1459, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 415, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n",
+      "research_lane": "FOCUS",
+      "research_question": "What evidence about consignment resale intermediation establishes completed paid orders, bookings or sales demand?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-23T10:06:01.975022+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.atsinc.com/ultimate-guide-to-freight-brokerage",
+      "research_question": "What evidence about freight brokerage establishes completed paid orders, bookings or sales demand?",
+      "research_mode": "deepen",
+      "discovery_question": "What evidence about freight brokerage establishes completed paid orders, bookings or sales demand?",
+      "prior_context_ids": [],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "returned_claims": 0,
+          "outcome": "no_eligible_passages"
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://www.atsinc.com/blog/how-freight-brokerages-make-money-explained",
+        "selected_url": "https://www.atsinc.com/ultimate-guide-to-freight-brokerage",
+        "anchor": "\n      Freight Brokerage \n    ",
+        "eligible_link_count": 4,
+        "question_overlap": 2,
+        "specific_overlap": 2,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "operating-2026-12-23T10:06:02.476062+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://help.doordash.com/en-us/legal/article/cx-terms-and-conditions",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1460, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1459, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 415, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n",
+      "research_lane": "PROBE",
+      "research_question": "What evidence about last mile delivery services establishes fulfillment capacity, supplier requirements and service limits?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "operating-2026-12-23T10:06:02.968888+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://www.dat.com/blog/whats-underneath-your-freight-rate-data",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1460, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1459, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 415, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n",
+      "research_lane": "FOCUS",
+      "research_question": "What evidence about freight brokerage establishes completed paid orders, bookings or sales demand?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "operating-2026-12-23T10:06:03.427660+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://trulythrifty.com/products/mail-in-consignment-kit",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1460, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1459, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 415, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n",
+      "research_lane": "FOCUS",
+      "research_question": "What evidence about consignment resale intermediation establishes completed paid orders, bookings or sales demand?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-23T10:06:04.060260+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://truckstop.com/blog/streamline-freight-broker-back-office-operations/",
+      "research_question": "What evidence about freight brokerage establishes completed paid orders, bookings or sales demand?",
+      "research_mode": "deepen",
+      "discovery_question": "What evidence about freight brokerage establishes completed paid orders, bookings or sales demand?",
+      "prior_context_ids": [],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "returned_claims": 0,
+          "outcome": "no_eligible_passages"
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://truckstop.com/blog/freight-broker-credit-score/",
+        "selected_url": "https://truckstop.com/blog/streamline-freight-broker-back-office-operations/",
+        "anchor": "back-office operations",
+        "eligible_link_count": 5,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "operating-2026-12-23T10:06:04.532349+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://www.consignmentbrooklyn.com/pages/important-information-before-your-appointment",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1460, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1459, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 415, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n",
+      "research_lane": "FOCUS",
+      "research_question": "What evidence about consignment resale intermediation establishes operator obligations, refunds, insurance and liability?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-23T10:06:05.117861+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://truckstop.com/freight-fraud-mitigation/",
+      "research_question": "What evidence about freight brokerage establishes completed paid orders, bookings or sales demand?",
+      "research_mode": "deepen",
+      "discovery_question": "What evidence about freight brokerage establishes completed paid orders, bookings or sales demand?",
+      "prior_context_ids": [],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "returned_claims": 0,
+          "outcome": "no_eligible_passages"
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://truckstop.com/press-releases/pricing-prospecting-onboarding-invoicing-one-platform/",
+        "selected_url": "https://truckstop.com/freight-fraud-mitigation/",
+        "anchor": "Fraud Mitigation",
+        "eligible_link_count": 2,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "operating-2026-12-23T10:06:05.784433+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://www.1800gotjunk.com/en-us/how-our-pricing-works",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1460, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1459, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 415, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n",
+      "research_lane": "PROBE",
+      "research_question": "What evidence about junk removal coordination establishes fulfillment capacity, supplier requirements and service limits?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-23T10:06:19.940916+00:00",
+      "accepted": [
+        "source-c66278f601f91e12",
+        "source-89cde24938eb9df4"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-c66278f601f91e12",
+        "source-89cde24938eb9df4"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://trulythrifty.com/policies/refund-policy",
+      "research_question": "What evidence about consignment resale intermediation establishes operator obligations, refunds, insurance and liability?",
+      "research_mode": "deepen",
+      "discovery_question": "What evidence about consignment resale intermediation establishes operator obligations, refunds, insurance and liability?",
+      "prior_context_ids": [
+        "source-12853b80715f001f",
+        "source-d4a01d5d3930e1c9",
+        "source-86954edf349b9f82"
+      ],
+      "next_question": "What are the specific conditions under which the operator might deny a refund after inspection?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 4,
+          "returned_claims": 2,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [],
+      "discovery_receipt": {
+        "seed_url": "https://trulythrifty.com/pages/how-consigning-with-truly-thrifty-works",
+        "selected_url": "https://trulythrifty.com/policies/refund-policy",
+        "anchor": "Refund policy",
+        "eligible_link_count": 1,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "source-linked public discovery"
+      },
+      "frontier_source": {
+        "business_model": "consignment_resale_intermediation",
+        "mechanism": "risk_and_obligations",
+        "question": "What evidence about consignment resale intermediation establishes operator obligations, refunds, insurance and liability?",
+        "url": "https://trulythrifty.com/policies/refund-policy"
+      }
+    },
+    {
+      "id": "model-2026-12-23T10:06:47.860641+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://poplin.co/business",
+      "research_question": "What evidence about laundry pickup fulfillment establishes fulfillment capacity, supplier requirements and service limits?",
+      "research_mode": "deepen",
+      "discovery_question": "What evidence about laundry pickup fulfillment establishes fulfillment capacity, supplier requirements and service limits?",
+      "prior_context_ids": [],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "returned_claims": 0,
+          "outcome": "no_eligible_passages"
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://poplin.co/laundry-service",
+        "selected_url": "https://poplin.co/business",
+        "anchor": "For Business : Laundry services for businesses (Airbnbs, salons, gyms, etc.).",
+        "eligible_link_count": 6,
+        "question_overlap": 2,
+        "specific_overlap": 2,
+        "method": "publisher documentation index discovery"
+      }
+    },
+    {
+      "id": "operating-2026-12-23T10:07:28.300424+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://trulythrifty.com/policies/refund-policy",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1460, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1459, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 415, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n",
+      "research_lane": "FOCUS",
+      "research_question": "What evidence about consignment resale intermediation establishes fulfillment capacity, supplier requirements and service limits?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-23T10:07:41.997386+00:00",
+      "accepted": [
+        "source-5afd3d5d362fd62f"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [
+        "source-5afd3d5d362fd62f"
+      ],
+      "source_url": "https://kdp.amazon.com/en_US/help/topic/GZQF4987FRJN34H2",
+      "research_question": "What evidence about royalty based book publishing establishes buyer acquisition channels, conversion and acquisition costs?",
+      "research_mode": "deepen",
+      "discovery_question": "What evidence about royalty based book publishing establishes buyer acquisition channels, conversion and acquisition costs?",
+      "prior_context_ids": [
+        "source-031510064ba1c488",
+        "source-6e15f4d5c80b2569",
+        "source-4e0e5d4901d93ad3"
+      ],
+      "next_question": "How does a broker collect distribution fees?",
+      "next_question_origin": "dimension_fallback",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 10,
+          "returned_claims": 1,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [],
+      "discovery_receipt": {
+        "seed_url": "https://kdp.amazon.com/en_US/help/topic/GRVZMSZ2THRTR5V9",
+        "selected_url": "https://kdp.amazon.com/en_US/help/topic/GZQF4987FRJN34H2",
+        "anchor": "How do I unlink my books?",
+        "eligible_link_count": 59,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "source-linked public discovery"
+      },
+      "frontier_source": {
+        "business_model": "royalty_based_book_publishing",
+        "mechanism": "acquisition",
+        "question": "What evidence about royalty based book publishing establishes buyer acquisition channels, conversion and acquisition costs?",
+        "url": "https://kdp.amazon.com/en_US/help/topic/GZQF4987FRJN34H2"
+      }
+    },
+    {
+      "id": "operating-2026-12-23T10:08:01.180326+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://trulythrifty.com/policies/refund-policy",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1460, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1459, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 415, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n",
+      "research_lane": "FOCUS",
+      "research_question": "What evidence about consignment resale intermediation establishes completed paid orders, bookings or sales demand?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "operating-2026-12-23T10:08:01.992602+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://www.taskrabbit.com/blog/ikea-furniture-assembly-cost/",
+      "failure": "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n              encode_chunked=req.has_header('Transfer-encoding'))\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/http/client.py\", line 1367, in request\n    self._send_request(method, url, body, headers, encode_chunked)\n    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/http/client.py\", line 1378, in _send_request\n    self.putrequest(method, url, **skips)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/http/client.py\", line 1212, in putrequest\n    self._validate_path(url)\n    ~~~~~~~~~~~~~~~~~~~^^^^^\n  File \"/usr/lib/python3.14/http/client.py\", line 1312, in _validate_path\n    raise InvalidURL(f\"URL can't contain control characters. {url!r} \"\n                     f\"(found at least {match.group()!r})\")\nhttp.client.InvalidURL: URL can't contain control characters. '/blog/ikea-furniture-assembly-cost/{{ data.url }}' (found at least ' ')\n",
+      "research_lane": "PROBE",
+      "research_question": "What evidence about furniture assembly services establishes completed paid orders, bookings or sales demand?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-23T10:08:33.626264+00:00",
+      "accepted": [
+        "source-cfd121ed540ef353"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-cfd121ed540ef353"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://support.sharegrid.com/en/articles/3282176-sharegrid-owner-guarantee",
+      "research_question": "What cumulative replacement value limitations and exclusions apply to gear rented through the owner guarantee?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-c17d59f2cd8bd709",
+        "source-ee3feb8f08086e4c",
+        "source-ffe821cabc3c038a"
+      ],
+      "next_question": "What capacity limits how many tickets or orders an operator can sell?",
+      "next_question_origin": "dimension_fallback",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-5796c6735a6dd672",
+          "reason": "activity or capacity must remain exact source-scoped evidence, not a monetary scalar",
+          "quote": "The ShareGrid Owner Guarantee offers peace of mind to Owners of individual Listings rented out, with up to $20,000 in cumulative Replacement Value for Listings rented and picked up in person, and up to $7,500 in cumulative Replacement Value for Listings rented out using ShareGrid's shipping feature.",
+          "statement": "The ShareGrid Owner Guarantee offers peace of mind to Owners of individual Listings rented out, with up to $20,000 in cumulative Replacement Value for Listings rented and picked up in person, and up to $7,500 in cumulative Replacement Value",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": true,
+            "relevant": true,
+            "dimension": "fulfillment_capacity",
+            "implication": "The cumulative Replacement Value limit is $20,000 for in-person rentals and $7,500 for rentals using ShareGrid's shipping feature.",
+            "condition": "The guarantee applies to Owners of individual Listings rented out.",
+            "reason": "The quote directly states the cumulative Replacement Value limits for the ShareGrid Owner Guarantee based on the rental method (in-person pickup vs. shipping).",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        },
+        {
+          "id": "source-2b8495ea23400a2b",
+          "reason": "activity or capacity must remain exact source-scoped evidence, not a monetary scalar",
+          "quote": "Exclusions: The ShareGrid Owner Guarantee does not apply to: Any Listing with a Replacement Value of more than $20,000 (Replacement Value is displayed at the time of rental). Any Package with multiple Listings with a combined Replacement Value of more than $20,000 (Replacement Value is displayed at the time of rental).",
+          "statement": "Exclusions: The ShareGrid Owner Guarantee does not apply to: Any Listing with a Replacement Value of more than $20,000 (Replacement Value is displayed at the time of rental). Any Package with multiple Listings with a combined Replacement Va",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": true,
+            "relevant": true,
+            "dimension": "fulfillment_capacity",
+            "implication": "The ShareGrid Owner Guarantee does not apply if an individual Listing's Replacement Value exceeds $20,000 or if a package's combined Replacement Value exceeds $20,000.",
+            "condition": "The Replacement Value must be displayed at the time of rental.",
+            "reason": "The quote explicitly lists the exclusions for the ShareGrid Owner Guarantee regarding Replacement Value thresholds.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ]
+    },
+    {
+      "id": "operating-2026-12-23T10:09:24.407499+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://help.doordash.com/en-us/consumers/article/how-do-dasher-earnings-work",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1460, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1459, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 415, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n",
+      "research_lane": "FOCUS",
+      "research_question": "What evidence about last mile delivery services establishes completed paid orders, bookings or sales demand?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-23T10:10:24.548409+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://support.sharegrid.com/en/articles/734006-what-if-a-renter-does-not-return-my-equipment",
+      "research_question": "What evidence about equipment rental intermediation establishes buyer acquisition channels, conversion and acquisition costs?",
+      "research_mode": "deepen",
+      "discovery_question": "What evidence about equipment rental intermediation establishes buyer acquisition channels, conversion and acquisition costs?",
+      "prior_context_ids": [
+        "source-ee3feb8f08086e4c",
+        "source-c17d59f2cd8bd709",
+        "source-cfd121ed540ef353"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 10,
+          "returned_claims": 2,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-eaf86abb01e7c81e",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "We have several security measures in place to protect you: ID Verification: Renters must upload a government-issued photo ID. \u200b Payment Verification: We verify the validity of the payment card used for the rental.",
+          "statement": "Renters must upload a government-issued photo ID and the platform verifies the validity of the payment card used for the rental.",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": false,
+            "relevant": false,
+            "dimension": "unclassified",
+            "implication": "N/A",
+            "condition": "N/A",
+            "reason": "The quote describes security measures (ID and payment verification) but does not establish a buyer acquisition channel, conversion, or acquisition cost.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        },
+        {
+          "id": "source-34f833d4de43d6f7",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "\u200b Payment Verification: We verify the validity of the payment card used for the rental. \u200b Phone Verification: We conduct two-step phone verification to ensure renters can be contacted.",
+          "statement": "\u200b Payment Verification: We verify the validity of the payment card used for the rental. \u200b Phone Verification: We conduct two-step phone verification to ensure renters can be contacted.",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": false,
+            "relevant": false,
+            "dimension": "unclassified",
+            "implication": "N/A",
+            "condition": "N/A",
+            "reason": "The quote describes security measures (payment and phone verification) but does not establish a buyer acquisition channel, conversion, or acquisition cost.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://support.sharegrid.com/en/articles/3282176-sharegrid-owner-guarantee",
+        "selected_url": "https://support.sharegrid.com/en/articles/734006-what-if-a-renter-does-not-return-my-equipment",
+        "anchor": "voluntary parting coverage",
+        "eligible_link_count": 1,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "source-linked public discovery"
+      },
+      "frontier_source": {
+        "business_model": "equipment_rental_intermediation",
+        "mechanism": "acquisition",
+        "question": "What evidence about equipment rental intermediation establishes buyer acquisition channels, conversion and acquisition costs?",
+        "url": "https://support.sharegrid.com/en/articles/734006-what-if-a-renter-does-not-return-my-equipment"
+      }
+    },
+    {
+      "id": "model-2026-12-23T10:10:45.620158+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://poplin.co/laundry-help/guides",
+      "research_question": "What evidence about laundry pickup fulfillment establishes completed paid orders, bookings or sales demand?",
+      "research_mode": "deepen",
+      "discovery_question": "What evidence about laundry pickup fulfillment establishes completed paid orders, bookings or sales demand?",
+      "prior_context_ids": [],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "returned_claims": 0,
+          "outcome": "no_eligible_passages"
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://poplin.co/laundry-pros-testimonials",
+        "selected_url": "https://poplin.co/laundry-help/guides",
+        "anchor": "Guides",
+        "eligible_link_count": 2,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "operating-2026-12-23T10:10:46.331232+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://support.sharegrid.com/en/articles/3282176-sharegrid-owner-guarantee",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1460, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1459, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 415, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n",
+      "research_lane": "FOCUS",
+      "research_question": "What evidence about equipment rental intermediation establishes fulfillment capacity, supplier requirements and service limits?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "operating-2026-12-23T10:10:46.582172+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://gumroad.com/pricing",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1460, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1459, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 415, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n",
+      "research_lane": "PROBE",
+      "research_question": "What evidence about digital download sales establishes completed paid orders, bookings or sales demand?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "operating-2026-12-23T10:10:47.274176+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://support.sharegrid.com/en/articles/734011-navigating-payouts-a-comprehensive-guide-to-getting-paid-on-sharegrid",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1460, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1459, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 415, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n",
+      "research_lane": "FOCUS",
+      "research_question": "What evidence about equipment rental intermediation establishes completed paid orders, bookings or sales demand?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-23T10:10:47.855734+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://kdp.amazon.com/en_US/help/topic/G201723120",
+      "research_question": "What evidence about royalty based book publishing establishes fulfillment capacity, supplier requirements and service limits?",
+      "research_mode": "deepen",
+      "discovery_question": "What evidence about royalty based book publishing establishes fulfillment capacity, supplier requirements and service limits?",
+      "prior_context_ids": [],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "returned_claims": 0,
+          "outcome": "no_eligible_passages"
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://kdp.amazon.com/en_US/help/topic/G201834330?sitesearch_query=calculator&sitesearch_type=SITE",
+        "selected_url": "https://kdp.amazon.com/en_US/help/topic/G201723120",
+        "anchor": "Publishing Service Providers & Resources",
+        "eligible_link_count": 58,
+        "question_overlap": 2,
+        "specific_overlap": 2,
+        "method": "source-linked public discovery"
+      }
     }
   ],
   "commercial_model_maps": {
@@ -15737,33 +17419,6 @@
             "How does paying carriers before collecting shipper invoices create a working capital constraint for freight brokers, and what collection intervals does the survey report?"
           ]
         },
-        "market_demand": {
-          "claim_ids": [
-            "source-e79fc1f380c86f82",
-            "source-2a5396ac3371863f",
-            "source-892914ad6886620b"
-          ],
-          "sources": [
-            "https://www.dat.com/blog/how-shippers-use-freight-insights-to-analyze-and-segment-carriers",
-            "https://www.dat.com/blog/tag/shipper"
-          ],
-          "questions": [
-            "What factors besides price make a shipper choose a transport provider, and what operating requirements constrain the buyer decision?"
-          ]
-        },
-        "fulfillment_capacity": {
-          "claim_ids": [
-            "source-4030acf8225b0686",
-            "source-d0c5c8695d0d818a",
-            "source-a9fb0472b823c6d9"
-          ],
-          "sources": [
-            "https://www.dat.com/blog/the-missing-link-in-freight-pricing-introducing-shipper-spot-rates-in-dat-iq"
-          ],
-          "questions": [
-            "How does changing carrier capacity and spot rate volatility affect a freight broker ability to quote competitively and preserve margin?"
-          ]
-        },
         "risk_and_obligations": {
           "claim_ids": [
             "source-a6e5948ef06aa595",
@@ -15794,15 +17449,9 @@
         "source-e17ec90b3e8409c2",
         "source-60289e42ff9dfca4",
         "source-24874b59a110e4a1",
-        "source-e79fc1f380c86f82",
-        "source-2a5396ac3371863f",
-        "source-4030acf8225b0686",
-        "source-d0c5c8695d0d818a",
-        "source-a9fb0472b823c6d9",
         "source-e4f8cef2c9365068",
         "source-a21bb150a95a19fb",
         "source-eb7919b5312a7255",
-        "source-892914ad6886620b",
         "source-a291f4fb1abe26d2",
         "source-5b9b88b85bf51658",
         "source-332848371429aad9",
@@ -15813,12 +17462,25 @@
         "source-0859bc403055b1d7",
         "source-20a4d5c99efebb2e"
       ],
-      "missing_facets": [],
+      "missing_facets": [
+        "fulfillment_capacity",
+        "market_demand"
+      ],
       "numeric_inputs_verified": false,
-      "status": "FACETS_PRESENT_NOT_COMMERCIALLY_VALIDATED",
-      "excluded_evidence_ids": [],
+      "status": "RESEARCH_INCOMPLETE",
+      "excluded_evidence_ids": [
+        "source-e79fc1f380c86f82",
+        "source-2a5396ac3371863f",
+        "source-4030acf8225b0686",
+        "source-d0c5c8695d0d818a",
+        "source-a9fb0472b823c6d9",
+        "source-892914ad6886620b"
+      ],
       "publisher_count": 4,
-      "unresolved_questions": []
+      "unresolved_questions": [
+        "What factors besides price make a shipper choose a transport provider, and what operating requirements constrain the buyer decision?",
+        "How does changing carrier capacity and spot rate volatility affect a freight broker ability to quote competitively and preserve margin?"
+      ]
     },
     "independent_service_delivery": {
       "facets": {
@@ -15913,18 +17575,6 @@
           "questions": [
             "What aggregate historical number of completed moving tasks does the operator report?"
           ]
-        },
-        "fulfillment_capacity": {
-          "claim_ids": [
-            "source-e40a95cf3e6a51c4",
-            "source-89181506ea25bb88"
-          ],
-          "sources": [
-            "https://www.taskrabbit.com/services/moving/unpacking"
-          ],
-          "questions": [
-            "What evidence about independent service delivery establishes fulfillment capacity, supplier requirements and service limits?"
-          ]
         }
       },
       "evidence_ids": [
@@ -15955,16 +17605,26 @@
         "source-dadbf3b82adf6868",
         "source-8f5263a9901cc4cc",
         "source-229739b64a9dcc38",
-        "source-141f4e85189a0cf4",
+        "source-141f4e85189a0cf4"
+      ],
+      "missing_facets": [
+        "fulfillment_capacity"
+      ],
+      "numeric_inputs_verified": false,
+      "status": "RESEARCH_INCOMPLETE",
+      "excluded_evidence_ids": [
         "source-e40a95cf3e6a51c4",
         "source-89181506ea25bb88"
       ],
-      "missing_facets": [],
-      "numeric_inputs_verified": false,
-      "status": "FACETS_PRESENT_NOT_COMMERCIALLY_VALIDATED",
-      "excluded_evidence_ids": [],
       "publisher_count": 6,
-      "unresolved_questions": []
+      "unresolved_questions": [
+        "What schedule, service-area or availability constraints does the Moving Help provider platform specify for independent moving labor crews?",
+        "What booking length and staffing constraints does the moving labor marketplace state, including typical duration per move or number of helpers?",
+        "What explicit limits on bookings, crew size or job duration constrain independent moving-service provider throughput?",
+        "What evidence about independent service delivery establishes fulfillment capacity, supplier requirements and service limits?",
+        "What evidence about independent service delivery establishes fulfillment capacity, supplier requirements and service limits?",
+        "What evidence about independent service delivery establishes fulfillment capacity, supplier requirements and service limits?"
+      ]
     },
     "general_business_economics": {
       "facets": {
@@ -16045,17 +17705,6 @@
             "How do changes in input costs and production volume change the break-even price of a service or product?",
             "What processing cost applies per online payment link transaction for a new US Square customer?"
           ]
-        },
-        "market_demand": {
-          "claim_ids": [
-            "source-aeeab0573d47b8bb"
-          ],
-          "sources": [
-            "https://eventbrite.com/blog/press/newsroom/britehouse-announces-new-executive-creative-director/"
-          ],
-          "questions": [
-            "What paid ticket count did the marketplace distribute in 2024, as an aggregate historic demand benchmark?"
-          ]
         }
       },
       "evidence_ids": [
@@ -16085,8 +17734,7 @@
         "source-e2cd4efdb5b6639a",
         "source-1f51b1ee65b580ea",
         "source-34d27086b024bdaa",
-        "source-abc6af0e764d03f2",
-        "source-aeeab0573d47b8bb"
+        "source-abc6af0e764d03f2"
       ],
       "missing_facets": [],
       "numeric_inputs_verified": false,
@@ -16094,9 +17742,10 @@
       "excluded_evidence_ids": [
         "source-ea5cceec7a91cd5e",
         "source-dcfb7752876ac789",
-        "source-9fba13528b867408"
+        "source-9fba13528b867408",
+        "source-aeeab0573d47b8bb"
       ],
-      "publisher_count": 8,
+      "publisher_count": 7,
       "unresolved_questions": []
     },
     "franchise_brokerage": {
@@ -16285,13 +17934,19 @@
         "service_unit_economics": {
           "claim_ids": [
             "source-31ad52812b35de8f",
-            "source-fa140009e5749144"
+            "source-fa140009e5749144",
+            "source-ce8c0ef99c298e8e",
+            "source-a712825a8438eb5d",
+            "source-1dfb1cea83b4a088"
           ],
           "sources": [
-            "https://www.eventbrite.com/organizer/pricing/"
+            "https://www.eventbrite.com/organizer/pricing/",
+            "https://www.eventbrite.com/organizer/features/registration-online/",
+            "https://www.eventbrite.com/organizer/features/event-payment/"
           ],
           "questions": [
-            "What per-ticket and per-order charges reduce net receipts when an organizer absorbs paid ticket fees?"
+            "What per-ticket and per-order charges reduce net receipts when an organizer absorbs paid ticket fees?",
+            "What evidence about prepaid event access establishes prices, costs and operating margin?"
           ]
         },
         "acquisition": {
@@ -16362,7 +18017,10 @@
         "source-98354ee19bab9222",
         "source-99d41dcc5599f27c",
         "source-0bd8ddbd7a9bfc52",
-        "source-fdf412fe7f37263f"
+        "source-fdf412fe7f37263f",
+        "source-ce8c0ef99c298e8e",
+        "source-a712825a8438eb5d",
+        "source-1dfb1cea83b4a088"
       ],
       "missing_facets": [],
       "numeric_inputs_verified": false,
@@ -16431,6 +18089,18 @@
           "questions": [
             "What evidence about consignment resale intermediation establishes buyer acquisition channels, conversion and acquisition costs?"
           ]
+        },
+        "risk_and_obligations": {
+          "claim_ids": [
+            "source-c66278f601f91e12",
+            "source-89cde24938eb9df4"
+          ],
+          "sources": [
+            "https://trulythrifty.com/policies/refund-policy"
+          ],
+          "questions": [
+            "What evidence about consignment resale intermediation establishes operator obligations, refunds, insurance and liability?"
+          ]
         }
       },
       "evidence_ids": [
@@ -16439,21 +18109,21 @@
         "source-caf2c49ecc3901e2",
         "source-e7c909f4f98265cd",
         "source-9d88226f29ae783a",
-        "source-12853b80715f001f"
+        "source-12853b80715f001f",
+        "source-c66278f601f91e12",
+        "source-89cde24938eb9df4"
       ],
       "missing_facets": [
         "fulfillment_capacity",
-        "market_demand",
-        "risk_and_obligations"
+        "market_demand"
       ],
       "numeric_inputs_verified": false,
       "status": "RESEARCH_INCOMPLETE",
       "excluded_evidence_ids": [],
       "publisher_count": 2,
       "unresolved_questions": [
-        "What liability for loss and unsold item return obligations apply to the consignment operator?",
         "What accepted item limits and consignment sales period constrain the operator's inventory capacity?",
-        "What sale and return conditions affect whether and when a consignment seller receives a payout?",
+        "What actual completed purchases, paid orders or units sold does the luxury resale marketplace report for fourth quarter 2025?",
         "What evidence about consignment resale intermediation establishes fulfillment capacity, supplier requirements and service limits?",
         "What evidence about consignment resale intermediation establishes fulfillment capacity, supplier requirements and service limits?",
         "What evidence about consignment resale intermediation establishes fulfillment capacity, supplier requirements and service limits?"
@@ -16484,19 +18154,30 @@
           "questions": [
             "What completed rental return events must occur before the rental owner can receive payout?"
           ]
+        },
+        "risk_and_obligations": {
+          "claim_ids": [
+            "source-cfd121ed540ef353"
+          ],
+          "sources": [
+            "https://support.sharegrid.com/en/articles/3282176-sharegrid-owner-guarantee"
+          ],
+          "questions": [
+            "What cumulative replacement value limitations and exclusions apply to gear rented through the owner guarantee?"
+          ]
         }
       },
       "evidence_ids": [
         "source-ffe821cabc3c038a",
         "source-d415ce0e0932be50",
         "source-ee3feb8f08086e4c",
-        "source-c17d59f2cd8bd709"
+        "source-c17d59f2cd8bd709",
+        "source-cfd121ed540ef353"
       ],
       "missing_facets": [
         "acquisition",
         "fulfillment_capacity",
-        "market_demand",
-        "risk_and_obligations"
+        "market_demand"
       ],
       "numeric_inputs_verified": false,
       "status": "RESEARCH_INCOMPLETE",
@@ -16505,8 +18186,8 @@
       ],
       "publisher_count": 1,
       "unresolved_questions": [
-        "When must the equipment rental owner obtain insurance evidence before handing over the rented equipment?",
-        "How do paying equipment renters find, request and book specific available equipment with its owner?"
+        "How do paying equipment renters find, request and book specific available equipment with its owner?",
+        "What evidence about equipment rental intermediation establishes buyer acquisition channels, conversion and acquisition costs?"
       ]
     },
     "pet_care_booking": {
@@ -16584,41 +18265,31 @@
           "questions": [
             "What evidence about laundry pickup fulfillment establishes payment collection timing, deposits and working capital?"
           ]
-        },
-        "fulfillment_capacity": {
-          "claim_ids": [
-            "source-3d54a3f90a006e2c",
-            "source-45614018d091c54a",
-            "source-cf2b3b4e5e1fea4c"
-          ],
-          "sources": [
-            "https://poplin.co/terms-of-service"
-          ],
-          "questions": [
-            "What evidence about laundry pickup fulfillment establishes fulfillment capacity, supplier requirements and service limits?"
-          ]
         }
       },
       "evidence_ids": [
         "source-b78867c2652bff12",
         "source-97a6f33534c4fe9e",
-        "source-e8c36149667cd2ff",
-        "source-3d54a3f90a006e2c",
-        "source-45614018d091c54a",
-        "source-cf2b3b4e5e1fea4c"
+        "source-e8c36149667cd2ff"
       ],
       "missing_facets": [
         "acquisition",
+        "fulfillment_capacity",
         "market_demand",
         "risk_and_obligations"
       ],
       "numeric_inputs_verified": false,
       "status": "RESEARCH_INCOMPLETE",
-      "excluded_evidence_ids": [],
+      "excluded_evidence_ids": [
+        "source-3d54a3f90a006e2c",
+        "source-45614018d091c54a",
+        "source-cf2b3b4e5e1fea4c"
+      ],
       "publisher_count": 1,
       "unresolved_questions": [
         "What evidence about laundry pickup fulfillment establishes buyer acquisition channels, conversion and acquisition costs?",
         "What evidence about laundry pickup fulfillment establishes buyer acquisition channels, conversion and acquisition costs?",
+        "What evidence about laundry pickup fulfillment establishes fulfillment capacity, supplier requirements and service limits?",
         "What evidence about laundry pickup fulfillment establishes buyer acquisition channels, conversion and acquisition costs?"
       ]
     },
@@ -16898,6 +18569,7 @@
       "excluded_evidence_ids": [],
       "publisher_count": 1,
       "unresolved_questions": [
+        "What evidence about royalty based book publishing establishes buyer acquisition channels, conversion and acquisition costs?",
         "What evidence about royalty based book publishing establishes buyer acquisition channels, conversion and acquisition costs?"
       ]
     }
@@ -16973,16 +18645,60 @@
       "independent_provider_verification": false
     },
     "prepaid_event_access": {
-      "fingerprint": "68fd452926f1558dd63158cd123921bddfce74ea782640c048a38919881c834c",
-      "review_protocol": "indexed_facets_v2",
-      "attempts": 2,
-      "reviewed_at": "2026-12-23T07:50:09.976937+00:00",
+      "fingerprint": "90522ce53148563dc851622d86a8e11a44570cf28d51157251e9a0d0e2ceb3a1",
+      "review_protocol": "indexed_evidence_v3",
+      "attempts": 1,
+      "review_format": "indexed_objects",
+      "reviewed_at": "2026-12-23T10:00:26.089304+00:00",
       "model": "Gemma-4-E4B-it-Q4_K_M",
       "review": {
-        "decision": "REVIEW_FAILED",
+        "decision": "NEEDS_EVIDENCE",
         "critical_unknowns": [
-          "candidate review shape/evidence mismatch"
-        ]
+          "service_unit_economics: Missing direct operator costs"
+        ],
+        "facets": {
+          "acquisition": {
+            "supported": true,
+            "evidence_ids": [
+              "source-c3c30d766a0e7516"
+            ],
+            "reason": "Ads campaign drove ticket sales"
+          },
+          "cash_timing": {
+            "supported": true,
+            "evidence_ids": [
+              "source-98354ee19bab9222"
+            ],
+            "reason": "Payouts delayed 7-14 days"
+          },
+          "fulfillment_capacity": {
+            "supported": true,
+            "evidence_ids": [
+              "source-0bd8ddbd7a9bfc52"
+            ],
+            "reason": "Capacity caps total tickets sold"
+          },
+          "market_demand": {
+            "supported": true,
+            "evidence_ids": [
+              "source-fdf412fe7f37263f"
+            ],
+            "reason": "Reported paid tickets sold"
+          },
+          "risk_and_obligations": {
+            "supported": true,
+            "evidence_ids": [
+              "source-ce077b8dbbd82bbd",
+              "source-d75385142e8bf0e7"
+            ],
+            "reason": "Refunds require manual action"
+          },
+          "service_unit_economics": {
+            "supported": false,
+            "evidence_ids": [],
+            "reason": "Missing direct operator costs"
+          }
+        }
       },
       "ready_to_compare": false,
       "numeric_authority": "exact_source_quotes_only",
@@ -17022,24 +18738,272 @@
     }
   },
   "research_frontier": {
-    "completed_rounds": 17,
+    "lead_requests": [
+      {
+        "model": "independent_service_delivery",
+        "facet": "fulfillment_capacity",
+        "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "prepaid_event_access",
+        "facet": "service_unit_economics",
+        "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "consignment_resale_intermediation",
+        "facet": "fulfillment_capacity",
+        "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "consignment_resale_intermediation",
+        "facet": "market_demand",
+        "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "freight_brokerage",
+        "facet": "fulfillment_capacity",
+        "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "freight_brokerage",
+        "facet": "market_demand",
+        "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "equipment_rental_intermediation",
+        "facet": "acquisition",
+        "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "equipment_rental_intermediation",
+        "facet": "fulfillment_capacity",
+        "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "last_mile_delivery_services",
+        "facet": "cash_timing",
+        "required_evidence": "Identify when operator cash becomes usable relative to payment or fulfillment obligations, including holds.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "last_mile_delivery_services",
+        "facet": "fulfillment_capacity",
+        "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "last_mile_delivery_services",
+        "facet": "risk_and_obligations",
+        "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "laundry_pickup_fulfillment",
+        "facet": "acquisition",
+        "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "laundry_pickup_fulfillment",
+        "facet": "fulfillment_capacity",
+        "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "laundry_pickup_fulfillment",
+        "facet": "risk_and_obligations",
+        "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "royalty_based_book_publishing",
+        "facet": "acquisition",
+        "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "royalty_based_book_publishing",
+        "facet": "market_demand",
+        "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "royalty_based_book_publishing",
+        "facet": "risk_and_obligations",
+        "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "digital_download_sales",
+        "facet": "acquisition",
+        "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "digital_download_sales",
+        "facet": "cash_timing",
+        "required_evidence": "Identify when operator cash becomes usable relative to payment or fulfillment obligations, including holds.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "digital_download_sales",
+        "facet": "fulfillment_capacity",
+        "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "digital_download_sales",
+        "facet": "market_demand",
+        "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "furniture_assembly_services",
+        "facet": "acquisition",
+        "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "furniture_assembly_services",
+        "facet": "cash_timing",
+        "required_evidence": "Identify when operator cash becomes usable relative to payment or fulfillment obligations, including holds.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "furniture_assembly_services",
+        "facet": "fulfillment_capacity",
+        "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "furniture_assembly_services",
+        "facet": "market_demand",
+        "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "junk_removal_coordination",
+        "facet": "acquisition",
+        "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "junk_removal_coordination",
+        "facet": "cash_timing",
+        "required_evidence": "Identify when operator cash becomes usable relative to payment or fulfillment obligations, including holds.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "junk_removal_coordination",
+        "facet": "fulfillment_capacity",
+        "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "junk_removal_coordination",
+        "facet": "risk_and_obligations",
+        "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "paid_tutoring_sessions",
+        "facet": "acquisition",
+        "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "paid_tutoring_sessions",
+        "facet": "cash_timing",
+        "required_evidence": "Identify when operator cash becomes usable relative to payment or fulfillment obligations, including holds.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "paid_tutoring_sessions",
+        "facet": "fulfillment_capacity",
+        "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "paid_tutoring_sessions",
+        "facet": "risk_and_obligations",
+        "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "franchise_brokerage",
+        "facet": "brokerage_spread",
+        "required_evidence": "Identify the paying customer, intermediary, supplier and how the spread is earned after supplier cost.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "owned_inventory_resale",
+        "facet": "service_unit_economics",
+        "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "pet_care_booking",
+        "facet": "service_unit_economics",
+        "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "print_on_demand_merchandise",
+        "facet": "service_unit_economics",
+        "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "recurring_residential_cleaning",
+        "facet": "service_unit_economics",
+        "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "recurring_storage_space_rental",
+        "facet": "service_unit_economics",
+        "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "venue_rental_coordination",
+        "facet": "service_unit_economics",
+        "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "wholesale_product_distribution",
+        "facet": "service_unit_economics",
+        "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
+        "reason": "no current scoped source action"
+      }
+    ],
+    "completed_rounds": 41,
     "priority_authority": "RESEARCH_ALLOCATION_NOT_COMMERCIAL_QUALIFICATION",
     "focus_limit": 5,
     "probe_period_rounds": 3,
     "focus_candidates": [
-      "consignment_resale_intermediation",
+      "equipment_rental_intermediation",
       "laundry_pickup_fulfillment",
       "royalty_based_book_publishing",
-      "equipment_rental_intermediation",
-      "last_mile_delivery_services"
+      "last_mile_delivery_services",
+      "paid_tutoring_sessions"
     ],
     "candidates": {
       "freight_brokerage": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
         "priority_components": [
+          0,
           1,
-          2,
-          6,
+          4,
           4
         ],
         "priority_screen_current": true,
@@ -17050,7 +19014,7 @@
               "source-51557f03b2c9e643",
               "source-6998bd340110d6e7"
             ],
-            "reason": "Profitability is derived from the difference between the price charged to the shipper and the price paid to the carrier."
+            "reason": "Profitability is defined by the difference between the price charged to the shipper and the price paid to the carrier."
           },
           "cash_and_capital": {
             "assessment": "UNFAVORABLE",
@@ -17058,26 +19022,22 @@
               "source-e17ec90b3e8409c2",
               "source-60289e42ff9dfca4"
             ],
-            "reason": "There is a noted gap between paying carriers and collecting from shippers, which can squeeze cash flow."
+            "reason": "Cash flow is squeezed by the gap between paying carriers and collecting from shippers, with collection times noted as three or four weeks."
           },
           "demand_and_acquisition": {
             "assessment": "FAVORABLE",
             "evidence_ids": [
-              "source-20a4d5c99efebb2e",
-              "source-e79fc1f380c86f82",
-              "source-2a5396ac3371863f"
+              "source-20a4d5c99efebb2e"
             ],
-            "reason": "Platforms exist to connect brokers with shippers and carriers, and shippers consider multiple factors beyond just price when selecting partners."
+            "reason": "Platforms allow brokers to find shippers, check lane rates, and send quotes within the network."
           },
           "operating_burden": {
-            "assessment": "MIXED",
+            "assessment": "UNFAVORABLE",
             "evidence_ids": [
-              "source-4030acf8225b0686",
-              "source-d0c5c8695d0d818a",
               "source-a6e5948ef06aa595",
               "source-0859bc403055b1d7"
             ],
-            "reason": "While data tools help with margin analysis, the mechanism is subject to credit risk judged by industry bureaus and payment reliability."
+            "reason": "Brokers' payment reliability is judged by credit bureaus and carriers, impacting bond premiums and carrier trust."
           }
         },
         "cash_anchor_verified": true,
@@ -17088,15 +19048,9 @@
           "source-e17ec90b3e8409c2",
           "source-60289e42ff9dfca4",
           "source-24874b59a110e4a1",
-          "source-e79fc1f380c86f82",
-          "source-2a5396ac3371863f",
-          "source-4030acf8225b0686",
-          "source-d0c5c8695d0d818a",
-          "source-a9fb0472b823c6d9",
           "source-e4f8cef2c9365068",
           "source-a21bb150a95a19fb",
           "source-eb7919b5312a7255",
-          "source-892914ad6886620b",
           "source-a291f4fb1abe26d2",
           "source-5b9b88b85bf51658",
           "source-332848371429aad9",
@@ -17107,19 +19061,53 @@
           "source-0859bc403055b1d7",
           "source-20a4d5c99efebb2e"
         ],
-        "last_attempt_cycle": 221,
-        "lifecycle": "COMMERCIAL_REVIEW_RECOVERY"
+        "last_attempt_cycle": 305,
+        "lifecycle": "EVIDENCE_ASSEMBLY"
       },
       "independent_service_delivery": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
         "priority_components": [
-          0,
+          1,
           2,
-          6,
+          5,
           6
         ],
-        "priority_screen_current": false,
-        "priority_assessment": null,
+        "priority_screen_current": true,
+        "priority_assessment": {
+          "unit_economics": {
+            "assessment": "MIXED",
+            "evidence_ids": [
+              "source-043bf859827b486f",
+              "source-d3879172084885d3"
+            ],
+            "reason": "Pricing is set by providers, but there is a $30.00 per job processing fee for direct deposit failures."
+          },
+          "cash_and_capital": {
+            "assessment": "MIXED",
+            "evidence_ids": [
+              "source-33c56eba632c58bc",
+              "source-876817cea39d8c60"
+            ],
+            "reason": "Providers are not paid until the customer releases a payment code, indicating delayed cash flow for the provider, but the customer controls the release."
+          },
+          "demand_and_acquisition": {
+            "assessment": "FAVORABLE",
+            "evidence_ids": [
+              "source-141f4e85189a0cf4",
+              "source-897f3579d32ed7bf",
+              "source-3fac6e40c5c068b4"
+            ],
+            "reason": "Marketplaces are described as large and having millions of completed jobs, with providers setting their own rates."
+          },
+          "operating_burden": {
+            "assessment": "MIXED",
+            "evidence_ids": [
+              "source-f7558f453940388b",
+              "source-e415a18b0e8cd078"
+            ],
+            "reason": "The mechanism generally avoids employer tax obligations for independent contractors, but there is an optional program (VCSP) to reclassify workers as employees."
+          }
+        },
         "cash_anchor_verified": true,
         "actionable_source_count": 0,
         "evidence_ids": [
@@ -17150,20 +19138,18 @@
           "source-dadbf3b82adf6868",
           "source-8f5263a9901cc4cc",
           "source-229739b64a9dcc38",
-          "source-141f4e85189a0cf4",
-          "source-e40a95cf3e6a51c4",
-          "source-89181506ea25bb88"
+          "source-141f4e85189a0cf4"
         ],
-        "last_attempt_cycle": 272,
-        "lifecycle": "COMMERCIAL_REVIEW_DUE"
+        "last_attempt_cycle": 279,
+        "lifecycle": "EVIDENCE_ASSEMBLY"
       },
       "general_business_economics": {
         "state": "REFERENCE_ONLY",
         "priority_components": [
           0,
-          2,
-          4,
-          8
+          1,
+          3,
+          7
         ],
         "priority_screen_current": false,
         "priority_assessment": null,
@@ -17196,8 +19182,7 @@
           "source-e2cd4efdb5b6639a",
           "source-1f51b1ee65b580ea",
           "source-34d27086b024bdaa",
-          "source-abc6af0e764d03f2",
-          "source-aeeab0573d47b8bb"
+          "source-abc6af0e764d03f2"
         ],
         "last_attempt_cycle": 214,
         "lifecycle": "REFERENCE_ONLY"
@@ -17282,7 +19267,7 @@
               "source-98354ee19bab9222",
               "source-99d41dcc5599f27c"
             ],
-            "reason": "Fees are collected at the point of sale, but payouts are delayed, typically 7\u201314 days after the first successful payment."
+            "reason": "Fees are collected at the point of sale, but payouts are delayed, typically taking 7\u201314 days."
           },
           "demand_and_acquisition": {
             "assessment": "FAVORABLE",
@@ -17290,7 +19275,7 @@
               "source-c3c30d766a0e7516",
               "source-fdf412fe7f37263f"
             ],
-            "reason": "Evidence shows significant sales driven by the platform's marketplace and advertising campaigns, including a 52% jump in sales."
+            "reason": "Evidence shows significant sales driven by the platform's marketplace and advertising campaigns."
           },
           "operating_burden": {
             "assessment": "MIXED",
@@ -17299,7 +19284,7 @@
               "source-d75385142e8bf0e7",
               "source-0bd8ddbd7a9bfc52"
             ],
-            "reason": "There is a burden related to refund procedures, but capacity can be capped, which is a defined operational constraint."
+            "reason": "There is a defined capacity limit, and the mechanism requires manual processes for refunds/cancellations, indicating operational responsibility."
           }
         },
         "cash_anchor_verified": true,
@@ -17313,10 +19298,13 @@
           "source-98354ee19bab9222",
           "source-99d41dcc5599f27c",
           "source-0bd8ddbd7a9bfc52",
-          "source-fdf412fe7f37263f"
+          "source-fdf412fe7f37263f",
+          "source-ce8c0ef99c298e8e",
+          "source-a712825a8438eb5d",
+          "source-1dfb1cea83b4a088"
         ],
-        "last_attempt_cycle": 217,
-        "lifecycle": "COMMERCIAL_REVIEW_RECOVERY"
+        "last_attempt_cycle": 289,
+        "lifecycle": "TARGETED_EVIDENCE_CORRECTION"
       },
       "venue_rental_coordination": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -17335,50 +19323,113 @@
         "lifecycle": "CASH_MECHANISM_DISCOVERY"
       },
       "consignment_resale_intermediation": {
-        "state": "WHITE_FOCUS",
+        "state": "AWAITING_SOURCE_OR_REVIEW",
         "priority_components": [
           0,
           1,
-          3,
+          4,
           2
         ],
-        "priority_screen_current": false,
-        "priority_assessment": null,
+        "priority_screen_current": true,
+        "priority_assessment": {
+          "unit_economics": {
+            "assessment": "MIXED",
+            "evidence_ids": [
+              "source-d4a01d5d3930e1c9",
+              "source-86954edf349b9f82"
+            ],
+            "reason": "Commission rates vary (40% or 50%) based on item type and payment method (mailed check vs. store credit)."
+          },
+          "cash_and_capital": {
+            "assessment": "MIXED",
+            "evidence_ids": [
+              "source-e7c909f4f98265cd",
+              "source-9d88226f29ae783a"
+            ],
+            "reason": "Payment is contingent on the buyer's payment clearing, which introduces a delay before capital is realized."
+          },
+          "demand_and_acquisition": {
+            "assessment": "UNKNOWN",
+            "evidence_ids": [
+              "source-12853b80715f001f"
+            ],
+            "reason": "Evidence only details the cost of the acquisition kit, not the demand or acquisition success rate of the items themselves."
+          },
+          "operating_burden": {
+            "assessment": "MIXED",
+            "evidence_ids": [
+              "source-c66278f601f91e12",
+              "source-89cde24938eb9df4"
+            ],
+            "reason": "The mechanism involves a return policy (14 days) and inspection process, indicating operational burden and risk."
+          }
+        },
         "cash_anchor_verified": true,
-        "actionable_source_count": 1,
+        "actionable_source_count": 0,
         "evidence_ids": [
           "source-d4a01d5d3930e1c9",
           "source-86954edf349b9f82",
           "source-caf2c49ecc3901e2",
           "source-e7c909f4f98265cd",
           "source-9d88226f29ae783a",
-          "source-12853b80715f001f"
+          "source-12853b80715f001f",
+          "source-c66278f601f91e12",
+          "source-89cde24938eb9df4"
         ],
-        "last_attempt_cycle": 268,
-        "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 1
+        "last_attempt_cycle": 311,
+        "lifecycle": "EVIDENCE_ASSEMBLY"
       },
       "equipment_rental_intermediation": {
         "state": "WHITE_FOCUS",
         "priority_components": [
-          0,
           1,
-          2,
+          1,
+          3,
           1
         ],
-        "priority_screen_current": false,
-        "priority_assessment": null,
+        "priority_screen_current": true,
+        "priority_assessment": {
+          "unit_economics": {
+            "assessment": "FAVORABLE",
+            "evidence_ids": [
+              "source-ffe821cabc3c038a",
+              "source-d415ce0e0932be50"
+            ],
+            "reason": "There are defined fees for both the owner (15% fixed) and renter (typically 10% dynamic), establishing a clear revenue structure."
+          },
+          "cash_and_capital": {
+            "assessment": "MIXED",
+            "evidence_ids": [
+              "source-ee3feb8f08086e4c",
+              "source-c17d59f2cd8bd709"
+            ],
+            "reason": "Payout initiation is tied to the 'Complete Rental' action after return, suggesting a process delay before funds are transferred."
+          },
+          "demand_and_acquisition": {
+            "assessment": "UNKNOWN",
+            "evidence_ids": [],
+            "reason": "No evidence regarding usable demand or acquisition metrics is provided."
+          },
+          "operating_burden": {
+            "assessment": "MIXED",
+            "evidence_ids": [
+              "source-cfd121ed540ef353"
+            ],
+            "reason": "There is a stated owner guarantee, but it has explicit limits (e.g., listings over $20,000) which introduces specific risk conditions."
+          }
+        },
         "cash_anchor_verified": true,
         "actionable_source_count": 1,
         "evidence_ids": [
           "source-ffe821cabc3c038a",
           "source-d415ce0e0932be50",
           "source-ee3feb8f08086e4c",
-          "source-c17d59f2cd8bd709"
+          "source-c17d59f2cd8bd709",
+          "source-cfd121ed540ef353"
         ],
-        "last_attempt_cycle": 271,
+        "last_attempt_cycle": 319,
         "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 4
+        "rank": 1
       },
       "pet_care_booking": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -17397,7 +19448,7 @@
         "lifecycle": "CASH_MECHANISM_DISCOVERY"
       },
       "paid_tutoring_sessions": {
-        "state": "WHITE_RESERVE",
+        "state": "WHITE_FOCUS",
         "priority_components": [
           0,
           0,
@@ -17411,16 +19462,16 @@
         "evidence_ids": [
           "source-30454885a7cb7b6c"
         ],
-        "last_attempt_cycle": 258,
+        "last_attempt_cycle": 288,
         "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 8
+        "rank": 5
       },
       "laundry_pickup_fulfillment": {
         "state": "WHITE_FOCUS",
         "priority_components": [
-          0,
           1,
-          3,
+          1,
+          2,
           1
         ],
         "priority_screen_current": true,
@@ -17431,27 +19482,24 @@
               "source-b78867c2652bff12",
               "source-97a6f33534c4fe9e"
             ],
-            "reason": "Earnings start at $1.50/LB for Express and $0.75/LB for Standard, with an average order earning around $40."
+            "reason": "Explicit earnings per pound for different service levels are provided, indicating a defined revenue structure."
           },
           "cash_and_capital": {
             "assessment": "MIXED",
             "evidence_ids": [
               "source-e8c36149667cd2ff"
             ],
-            "reason": "Customer pays upfront based on local pricing, but the mechanism describes the service provider's earnings, not the capital flow for investment."
+            "reason": "Customer payment is upfront based on local pricing, suggesting immediate cash flow, but the mechanism's own capital needs are not detailed."
           },
           "demand_and_acquisition": {
             "assessment": "UNKNOWN",
             "evidence_ids": [],
-            "reason": "No explicit evidence regarding market demand or acquisition rates is provided."
+            "reason": "No evidence is provided regarding market demand or acquisition rates for the service."
           },
           "operating_burden": {
-            "assessment": "UNFAVORABLE",
-            "evidence_ids": [
-              "source-3d54a3f90a006e2c",
-              "source-45614018d091c54a"
-            ],
-            "reason": "The service provider is responsible for the Platform Service Fee, and orders cannot be canceled once processing begins, leading to financial obligation."
+            "assessment": "UNKNOWN",
+            "evidence_ids": [],
+            "reason": "No evidence is provided regarding fulfillment capacity or specific operational risks/obligations."
           }
         },
         "cash_anchor_verified": true,
@@ -17459,12 +19507,9 @@
         "evidence_ids": [
           "source-b78867c2652bff12",
           "source-97a6f33534c4fe9e",
-          "source-e8c36149667cd2ff",
-          "source-3d54a3f90a006e2c",
-          "source-45614018d091c54a",
-          "source-cf2b3b4e5e1fea4c"
+          "source-e8c36149667cd2ff"
         ],
-        "last_attempt_cycle": 269,
+        "last_attempt_cycle": 316,
         "lifecycle": "EVIDENCE_ASSEMBLY",
         "rank": 2
       },
@@ -17485,7 +19530,7 @@
           "source-bd4c9e216d7aa201",
           "source-f85ccb9a92dedde4"
         ],
-        "last_attempt_cycle": 250,
+        "last_attempt_cycle": 312,
         "lifecycle": "EVIDENCE_ASSEMBLY",
         "rank": 7
       },
@@ -17527,9 +19572,9 @@
         "evidence_ids": [
           "source-f2a32b8133807053"
         ],
-        "last_attempt_cycle": 264,
+        "last_attempt_cycle": 318,
         "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 9
+        "rank": 8
       },
       "print_on_demand_merchandise": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -17604,9 +19649,9 @@
           "source-fff701d7466c7b5e",
           "source-603c2567779f4462"
         ],
-        "last_attempt_cycle": 265,
+        "last_attempt_cycle": 314,
         "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 5
+        "rank": 4
       },
       "recurring_residential_cleaning": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -17662,7 +19707,7 @@
         "evidence_ids": [
           "source-33abcf4a8dfb6cf4"
         ],
-        "last_attempt_cycle": 247,
+        "last_attempt_cycle": 306,
         "lifecycle": "EVIDENCE_ASSEMBLY",
         "rank": 6
       },
@@ -17706,8 +19751,34 @@
           2,
           1
         ],
-        "priority_screen_current": false,
-        "priority_assessment": null,
+        "priority_screen_current": true,
+        "priority_assessment": {
+          "unit_economics": {
+            "assessment": "MIXED",
+            "evidence_ids": [
+              "source-6e15f4d5c80b2569",
+              "source-031510064ba1c488"
+            ],
+            "reason": "Royalty is calculated based on list price minus printing costs, which depend on several variables."
+          },
+          "cash_and_capital": {
+            "assessment": "UNKNOWN",
+            "evidence_ids": [
+              "source-4e0e5d4901d93ad3"
+            ],
+            "reason": "Evidence confirms royalty reporting is available but does not specify cash flow timing or capital exposure."
+          },
+          "demand_and_acquisition": {
+            "assessment": "UNKNOWN",
+            "evidence_ids": [],
+            "reason": "No evidence provided regarding market demand or acquisition metrics."
+          },
+          "operating_burden": {
+            "assessment": "UNKNOWN",
+            "evidence_ids": [],
+            "reason": "No evidence provided regarding fulfillment capacity or specific operational risks/obligations."
+          }
+        },
         "cash_anchor_verified": true,
         "actionable_source_count": 1,
         "evidence_ids": [
@@ -17715,7 +19786,7 @@
           "source-031510064ba1c488",
           "source-4e0e5d4901d93ad3"
         ],
-        "last_attempt_cycle": 270,
+        "last_attempt_cycle": 320,
         "lifecycle": "EVIDENCE_ASSEMBLY",
         "rank": 3
       }
@@ -19564,29 +21635,198 @@
           "url": "https://www.taskrabbit.com/services/moving/unpacking"
         },
         "disposition": "RETAINED_CATALOG_LEAD"
+      },
+      "94deb19b281a37d57ca71370abfd6d0abf92b930575850ae9e4d52d84396dbce": {
+        "row": {
+          "business_model": "independent_service_delivery",
+          "mechanism": "fulfillment_capacity",
+          "url": "https://www.uhaul.com/Tips/how-moving-help-selects-and-ranks-service-providers/",
+          "question": "What explicit limits on bookings, crew size or job duration constrain independent moving-service provider throughput?",
+          "required_source_terms": [
+            [
+              "bookings",
+              "jobs",
+              "moves"
+            ],
+            [
+              "limit",
+              "maximum",
+              "capacity",
+              "per day"
+            ]
+          ],
+          "intake_assessment": {
+            "fulfillment": {
+              "direction": "favorable",
+              "reason": "Independent providers set availability and coverage rather than requiring the coordinator to own a crew; access still needs validation."
+            }
+          }
+        },
+        "disposition": "RETAINED_CATALOG_LEAD"
+      },
+      "3da2d1627b6272eb0b89827ab8d6a66214d01a7d4eb753c302269090d9afcd23": {
+        "row": {
+          "business_model": "consignment_resale_intermediation",
+          "mechanism": "market_demand",
+          "url": "https://investor.therealreal.com/financials/quarterly-results/default.aspx",
+          "question": "What actual completed purchases, paid orders or units sold does the luxury resale marketplace report for fourth quarter 2025?",
+          "required_source_terms": [
+            [
+              "purchases",
+              "orders",
+              "units"
+            ],
+            [
+              "completed",
+              "paid",
+              "sold"
+            ]
+          ]
+        },
+        "disposition": "RETAINED_CATALOG_LEAD"
+      },
+      "ba2d5f769e7b5149d0aebb5056bf0183e2341e459b572a743f93359681ae7d91": {
+        "row": {
+          "business_model": "equipment_rental_intermediation",
+          "mechanism": "risk_and_obligations",
+          "url": "https://support.sharegrid.com/en/articles/3282176-sharegrid-owner-guarantee",
+          "question": "What cumulative replacement value limitations and exclusions apply to gear rented through the owner guarantee?",
+          "required_source_terms": [
+            [
+              "replacement value"
+            ],
+            [
+              "cumulative",
+              "exclusions"
+            ],
+            [
+              "rent",
+              "rented"
+            ]
+          ],
+          "intake_assessment": {
+            "obligations": {
+              "direction": "unfavorable",
+              "reason": "Asset nonreturn and coverage exclusions may constrain capital-light coordination; operator obligations still need direct validation."
+            }
+          }
+        },
+        "disposition": "RETAINED_CATALOG_LEAD"
+      },
+      "99005501ecc9ffa7a15cd910d850ec440570cf1d01215b8d206e6a0121deb9f5": {
+        "row": {
+          "business_model": "prepaid_event_access",
+          "mechanism": "service_unit_economics",
+          "question": "What evidence about prepaid event access establishes prices, costs and operating margin?",
+          "url": "https://www.eventbrite.com/organizer/features/registration-online/"
+        },
+        "disposition": "RETAINED_CATALOG_LEAD"
+      },
+      "def5295248c56fe9984b16a6562ccb12d6beb298c87ae61217bd5f0a2eed36b6": {
+        "row": {
+          "business_model": "prepaid_event_access",
+          "mechanism": "service_unit_economics",
+          "question": "What evidence about prepaid event access establishes prices, costs and operating margin?",
+          "url": "https://help.humanitix.com/en/articles/8888611"
+        },
+        "disposition": "RETAINED_CATALOG_LEAD"
+      },
+      "24d8e7e7937cf19f73da363498369ef87e5209a6bda63a23a66d1f377c06c43b": {
+        "row": {
+          "business_model": "prepaid_event_access",
+          "mechanism": "service_unit_economics",
+          "question": "What evidence about prepaid event access establishes prices, costs and operating margin?",
+          "url": "https://www.eventbrite.com/blog/category/event-planning/"
+        },
+        "disposition": "RETAINED_CATALOG_LEAD"
+      },
+      "051c1d99c059fa0b7b7bd1367ca02dbdf1600e69924f9c58b835bdf4766ce259": {
+        "row": {
+          "business_model": "consignment_resale_intermediation",
+          "mechanism": "risk_and_obligations",
+          "question": "What evidence about consignment resale intermediation establishes operator obligations, refunds, insurance and liability?",
+          "url": "https://trulythrifty.com/policies/refund-policy"
+        },
+        "disposition": "RETAINED_CATALOG_LEAD"
+      },
+      "0d028e7e9f1e074a3c3630a295695e23770e9f2e216889dd8bbb6d9b46a55812": {
+        "row": {
+          "business_model": "royalty_based_book_publishing",
+          "mechanism": "acquisition",
+          "question": "What evidence about royalty based book publishing establishes buyer acquisition channels, conversion and acquisition costs?",
+          "url": "https://kdp.amazon.com/en_US/help/topic/GZQF4987FRJN34H2"
+        },
+        "disposition": "RETAINED_CATALOG_LEAD"
+      },
+      "d58de0efc70ad1563473971389b5e057ce5f3f5da16aa0c3e96137756b070f03": {
+        "row": {
+          "business_model": "equipment_rental_intermediation",
+          "mechanism": "acquisition",
+          "question": "What evidence about equipment rental intermediation establishes buyer acquisition channels, conversion and acquisition costs?",
+          "url": "https://support.sharegrid.com/en/articles/734006-what-if-a-renter-does-not-return-my-equipment"
+        },
+        "disposition": "RETAINED_CATALOG_LEAD"
       }
     },
     "last_allocation": [
       {
         "model": "equipment_rental_intermediation",
         "lane": "FOCUS",
-        "root": "https://support.sharegrid.com/en/articles/733957-understanding-sharegrid-fees"
+        "root": "https://support.sharegrid.com/en/articles/734011-navigating-payouts-a-comprehensive-guide-to-getting-paid-on-sharegrid",
+        "facet": "market_demand",
+        "question": "What evidence about equipment rental intermediation establishes completed paid orders, bookings or sales demand?",
+        "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
+        "method": "linked_gap_discovery"
       },
       {
-        "model": "independent_service_delivery",
+        "model": "royalty_based_book_publishing",
         "lane": "FOCUS",
-        "root": "https://www.taskrabbit.com/services/moving/help-moving"
+        "root": "https://kdp.amazon.com/en_US/help/topic/G201834330?sitesearch_query=calculator&sitesearch_type=SITE",
+        "facet": "fulfillment_capacity",
+        "question": "What evidence about royalty based book publishing establishes fulfillment capacity, supplier requirements and service limits?",
+        "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
+        "method": "linked_gap_discovery"
       }
     ]
   },
   "priority_screens": {
     "consignment_resale_intermediation": {
-      "fingerprint": "e9c2c6900b588fb0ce7ae2299231575641f6a47d4ec6a485cd58f3413d698327",
+      "fingerprint": "f3cdadfda42f44a662aaf6969df1d3d89188fbc6e1910fcfe6d696a753ccf031",
       "screen": {
-        "error": "priority screen evidence/shape invalid"
+        "unit_economics": {
+          "assessment": "MIXED",
+          "evidence_ids": [
+            "source-d4a01d5d3930e1c9",
+            "source-86954edf349b9f82"
+          ],
+          "reason": "Commission rates vary (40% or 50%) based on item type and payment method (mailed check vs. store credit)."
+        },
+        "cash_and_capital": {
+          "assessment": "MIXED",
+          "evidence_ids": [
+            "source-e7c909f4f98265cd",
+            "source-9d88226f29ae783a"
+          ],
+          "reason": "Payment is contingent on the buyer's payment clearing, which introduces a delay before capital is realized."
+        },
+        "demand_and_acquisition": {
+          "assessment": "UNKNOWN",
+          "evidence_ids": [
+            "source-12853b80715f001f"
+          ],
+          "reason": "Evidence only details the cost of the acquisition kit, not the demand or acquisition success rate of the items themselves."
+        },
+        "operating_burden": {
+          "assessment": "MIXED",
+          "evidence_ids": [
+            "source-c66278f601f91e12",
+            "source-89cde24938eb9df4"
+          ],
+          "reason": "The mechanism involves a return policy (14 days) and inspection process, indicating operational burden and risk."
+        }
       },
       "attempts": 1,
-      "last_cycle": 265,
+      "last_cycle": 309,
       "authority": "UNVERIFIED_RESEARCH_PRIORITY_ONLY"
     },
     "digital_download_sales": {
@@ -19620,16 +21860,43 @@
       "authority": "UNVERIFIED_RESEARCH_PRIORITY_ONLY"
     },
     "equipment_rental_intermediation": {
-      "fingerprint": "c49ba7a2f8bad2f791c10ed2dded49b0199dab2ef62497e4f548be4a4d3b130b",
+      "fingerprint": "9b7ea8ce866eec0fc760c1ac289ea670757fc8ba02f0f74895f29a334dec5f80",
       "screen": {
-        "error": "priority screen evidence/shape invalid"
+        "unit_economics": {
+          "assessment": "FAVORABLE",
+          "evidence_ids": [
+            "source-ffe821cabc3c038a",
+            "source-d415ce0e0932be50"
+          ],
+          "reason": "There are defined fees for both the owner (15% fixed) and renter (typically 10% dynamic), establishing a clear revenue structure."
+        },
+        "cash_and_capital": {
+          "assessment": "MIXED",
+          "evidence_ids": [
+            "source-ee3feb8f08086e4c",
+            "source-c17d59f2cd8bd709"
+          ],
+          "reason": "Payout initiation is tied to the 'Complete Rental' action after return, suggesting a process delay before funds are transferred."
+        },
+        "demand_and_acquisition": {
+          "assessment": "UNKNOWN",
+          "evidence_ids": [],
+          "reason": "No evidence regarding usable demand or acquisition metrics is provided."
+        },
+        "operating_burden": {
+          "assessment": "MIXED",
+          "evidence_ids": [
+            "source-cfd121ed540ef353"
+          ],
+          "reason": "There is a stated owner guarantee, but it has explicit limits (e.g., listings over $20,000) which introduces specific risk conditions."
+        }
       },
-      "attempts": 2,
-      "last_cycle": 267,
+      "attempts": 1,
+      "last_cycle": 315,
       "authority": "UNVERIFIED_RESEARCH_PRIORITY_ONLY"
     },
     "freight_brokerage": {
-      "fingerprint": "9e3f66468d2807aea337237692a24d3380b34b6fa4aa645940995392d3458836",
+      "fingerprint": "3993891bcea0e0697c15f984358d98f57a01a326f0f8b7caa0e9b3a150bb7090",
       "screen": {
         "unit_economics": {
           "assessment": "FAVORABLE",
@@ -19637,7 +21904,7 @@
             "source-51557f03b2c9e643",
             "source-6998bd340110d6e7"
           ],
-          "reason": "Profitability is derived from the difference between the price charged to the shipper and the price paid to the carrier."
+          "reason": "Profitability is defined by the difference between the price charged to the shipper and the price paid to the carrier."
         },
         "cash_and_capital": {
           "assessment": "UNFAVORABLE",
@@ -19645,30 +21912,26 @@
             "source-e17ec90b3e8409c2",
             "source-60289e42ff9dfca4"
           ],
-          "reason": "There is a noted gap between paying carriers and collecting from shippers, which can squeeze cash flow."
+          "reason": "Cash flow is squeezed by the gap between paying carriers and collecting from shippers, with collection times noted as three or four weeks."
         },
         "demand_and_acquisition": {
           "assessment": "FAVORABLE",
           "evidence_ids": [
-            "source-20a4d5c99efebb2e",
-            "source-e79fc1f380c86f82",
-            "source-2a5396ac3371863f"
+            "source-20a4d5c99efebb2e"
           ],
-          "reason": "Platforms exist to connect brokers with shippers and carriers, and shippers consider multiple factors beyond just price when selecting partners."
+          "reason": "Platforms allow brokers to find shippers, check lane rates, and send quotes within the network."
         },
         "operating_burden": {
-          "assessment": "MIXED",
+          "assessment": "UNFAVORABLE",
           "evidence_ids": [
-            "source-4030acf8225b0686",
-            "source-d0c5c8695d0d818a",
             "source-a6e5948ef06aa595",
             "source-0859bc403055b1d7"
           ],
-          "reason": "While data tools help with margin analysis, the mechanism is subject to credit risk judged by industry bureaus and payment reliability."
+          "reason": "Brokers' payment reliability is judged by credit bureaus and carriers, impacting bond premiums and carrier trust."
         }
       },
       "attempts": 1,
-      "last_cycle": 247,
+      "last_cycle": 281,
       "authority": "UNVERIFIED_RESEARCH_PRIORITY_ONLY"
     },
     "furniture_assembly_services": {
@@ -19784,7 +22047,7 @@
       "authority": "UNVERIFIED_RESEARCH_PRIORITY_ONLY"
     },
     "laundry_pickup_fulfillment": {
-      "fingerprint": "4bcd796a7171bbb72952ddf75f8c85aa2e5234ba10aab9148182100639f3a1ba",
+      "fingerprint": "8ee23d4778b0af0771565c99fc4e60e79688d32b47ae9f014063e4458e89ba9c",
       "screen": {
         "unit_economics": {
           "assessment": "FAVORABLE",
@@ -19792,31 +22055,28 @@
             "source-b78867c2652bff12",
             "source-97a6f33534c4fe9e"
           ],
-          "reason": "Earnings start at $1.50/LB for Express and $0.75/LB for Standard, with an average order earning around $40."
+          "reason": "Explicit earnings per pound for different service levels are provided, indicating a defined revenue structure."
         },
         "cash_and_capital": {
           "assessment": "MIXED",
           "evidence_ids": [
             "source-e8c36149667cd2ff"
           ],
-          "reason": "Customer pays upfront based on local pricing, but the mechanism describes the service provider's earnings, not the capital flow for investment."
+          "reason": "Customer payment is upfront based on local pricing, suggesting immediate cash flow, but the mechanism's own capital needs are not detailed."
         },
         "demand_and_acquisition": {
           "assessment": "UNKNOWN",
           "evidence_ids": [],
-          "reason": "No explicit evidence regarding market demand or acquisition rates is provided."
+          "reason": "No evidence is provided regarding market demand or acquisition rates for the service."
         },
         "operating_burden": {
-          "assessment": "UNFAVORABLE",
-          "evidence_ids": [
-            "source-3d54a3f90a006e2c",
-            "source-45614018d091c54a"
-          ],
-          "reason": "The service provider is responsible for the Platform Service Fee, and orders cannot be canceled once processing begins, leading to financial obligation."
+          "assessment": "UNKNOWN",
+          "evidence_ids": [],
+          "reason": "No evidence is provided regarding fulfillment capacity or specific operational risks/obligations."
         }
       },
       "attempts": 1,
-      "last_cycle": 271,
+      "last_cycle": 291,
       "authority": "UNVERIFIED_RESEARCH_PRIORITY_ONLY"
     },
     "paid_tutoring_sessions": {
@@ -19824,12 +22084,12 @@
       "screen": {
         "error": "priority screen evidence/shape invalid"
       },
-      "attempts": 1,
-      "last_cycle": 259,
+      "attempts": 2,
+      "last_cycle": 283,
       "authority": "UNVERIFIED_RESEARCH_PRIORITY_ONLY"
     },
     "prepaid_event_access": {
-      "fingerprint": "68fd452926f1558dd63158cd123921bddfce74ea782640c048a38919881c834c",
+      "fingerprint": "90522ce53148563dc851622d86a8e11a44570cf28d51157251e9a0d0e2ceb3a1",
       "screen": {
         "unit_economics": {
           "assessment": "UNFAVORABLE",
@@ -19845,7 +22105,7 @@
             "source-98354ee19bab9222",
             "source-99d41dcc5599f27c"
           ],
-          "reason": "Fees are collected at the point of sale, but payouts are delayed, typically 7\u201314 days after the first successful payment."
+          "reason": "Fees are collected at the point of sale, but payouts are delayed, typically taking 7\u201314 days."
         },
         "demand_and_acquisition": {
           "assessment": "FAVORABLE",
@@ -19853,7 +22113,7 @@
             "source-c3c30d766a0e7516",
             "source-fdf412fe7f37263f"
           ],
-          "reason": "Evidence shows significant sales driven by the platform's marketplace and advertising campaigns, including a 52% jump in sales."
+          "reason": "Evidence shows significant sales driven by the platform's marketplace and advertising campaigns."
         },
         "operating_burden": {
           "assessment": "MIXED",
@@ -19862,15 +22122,15 @@
             "source-d75385142e8bf0e7",
             "source-0bd8ddbd7a9bfc52"
           ],
-          "reason": "There is a burden related to refund procedures, but capacity can be capped, which is a defined operational constraint."
+          "reason": "There is a defined capacity limit, and the mechanism requires manual processes for refunds/cancellations, indicating operational responsibility."
         }
       },
       "attempts": 1,
-      "last_cycle": 261,
+      "last_cycle": 285,
       "authority": "UNVERIFIED_RESEARCH_PRIORITY_ONLY"
     },
     "royalty_based_book_publishing": {
-      "fingerprint": "89a3551b34ecaf6b65d9c613d14a4d8aa44b67a5e94d24cc96fc32c3351dcf90",
+      "fingerprint": "fab8830051f0a00c72c607aef07dc9085ad7536576de643b2e63974a4ed1455d",
       "screen": {
         "unit_economics": {
           "assessment": "MIXED",
@@ -19878,26 +22138,28 @@
             "source-6e15f4d5c80b2569",
             "source-031510064ba1c488"
           ],
-          "reason": "Royalty is calculated based on list price minus printing costs, suggesting a variable cost structure."
+          "reason": "Royalty is calculated based on list price minus printing costs, which depend on several variables."
         },
         "cash_and_capital": {
           "assessment": "UNKNOWN",
-          "evidence_ids": [],
-          "reason": "No evidence provided regarding cash timing or capital exposure."
+          "evidence_ids": [
+            "source-4e0e5d4901d93ad3"
+          ],
+          "reason": "Evidence confirms royalty reporting is available but does not specify cash flow timing or capital exposure."
         },
         "demand_and_acquisition": {
           "assessment": "UNKNOWN",
           "evidence_ids": [],
-          "reason": "No evidence provided regarding usable demand or acquisition metrics."
+          "reason": "No evidence provided regarding market demand or acquisition metrics."
         },
         "operating_burden": {
           "assessment": "UNKNOWN",
           "evidence_ids": [],
-          "reason": "No evidence provided regarding fulfillment capacity or risk/obligations."
+          "reason": "No evidence provided regarding fulfillment capacity or specific operational risks/obligations."
         }
       },
       "attempts": 1,
-      "last_cycle": 263,
+      "last_cycle": 287,
       "authority": "UNVERIFIED_RESEARCH_PRIORITY_ONLY"
     }
   }
