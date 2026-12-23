@@ -12,6 +12,7 @@ from urllib.parse import urlsplit, urljoin, urldefrag
 
 import research_policy as policy
 import public_discovery
+import candidate_quality
 from baseline import excluded_affiliate, money_dimensions, money_dimension,candidate_dimension, money_followup, validate_money_claim, has_numeric_text, reserve_release_overclaims_bank_deposit, run as validate_cycle
 BASELINE=Path(__file__).with_name('baseline.py')
 
@@ -1065,6 +1066,7 @@ def status_receipt(state,sources):
             'cross_reference_uses':sum(len(c.get('shared_reference_ids',[])) for c in state['cycles']),
             'unverified_hypothesis_count':len(state.get('research_hypotheses',{})),
             'discovery_method_feedback':policy.discovery_feedback(state,maps,set(comparable),search_receipt_key),
+            'candidate_quality_benchmarks':state.get('candidate_quality_benchmarks',{}),
             'public_discovery_lead_count':len(state.get('public_discovery_leads',{})),
             'public_search_errors':sum(len(v.get('provider_errors',[])) for v in state.get('search_receipts',{}).values()),
             'qualified_candidate_count':len(comparable),'same_model_reviewed_comparable_candidates':comparable,'qualification_evidence':'SOURCE_BOUND_SAME_MODEL_COMPARABILITY_REVIEW_NOT_OBJECTIVE_FIT' if comparable else 'NO_VERIFIED_CANDIDATE_QUALIFICATION_RECEIPTS',
@@ -1822,6 +1824,22 @@ def operate(path, attempt, sources=(), refinement=False, *, autonomous=False):
         'prior_money_claims':len(initial),'new_money_claims':len(new),'new_claim_ids':sorted(new),
         'cycles':len(after['cycles']),'independent_provider_verification':False,'brain_delivery_verified':False}
 
+def run_candidate_quality_once(args):
+    # The existing live model/server and time budget own this diagnostic.
+    # Benchmark data never enter claims/cycles or readiness.
+    state=state_at(args.state)
+    key=candidate_quality.VERSION+'|'+args.model
+    if key in state.get('candidate_quality_benchmarks',{}):return
+    initial={'protocol':candidate_quality.VERSION,'model':args.model,'complete':False,
+             'authority':'CONTROLLED_HYPOTHETICAL_DIAGNOSTIC_NOT_MARKET_EVIDENCE','runs':{}}
+    def record(receipt):
+        current=state_at(args.state)
+        current.setdefault('candidate_quality_benchmarks',{})[key]=receipt
+        persist_state(args.state,current)
+    record(initial)
+    result=candidate_quality.run(args,ask,checkpoint=record)
+    print(json.dumps({'candidate_quality_benchmark':result}),file=sys.stderr)
+
 def operating_cli(args):
     common=[sys.executable,str(Path(__file__)),'gb2','--state',args.state,'--model',args.model,
             '--inference-timeout',str(args.inference_timeout)]
@@ -1839,6 +1857,8 @@ def operating_cli(args):
         if result.returncode:raise ValueError(result.stderr[-3500:])
     sources=json.loads(Path(args.sources_file).read_text()).get('sources',[]) if args.sources_file else []
     refinement=getattr(args,'refine_established',False)
+    if args.sources_file and not refinement and args.local_chat_url:
+        run_candidate_quality_once(args)
     result=operate(args.state,attempt,sources,refinement=refinement,autonomous=bool(args.sources_file and not refinement))
     print(json.dumps(result))
     if result['status']!='learned':sys.exit(1)
