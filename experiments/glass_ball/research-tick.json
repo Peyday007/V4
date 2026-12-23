@@ -1,6 +1,6 @@
 {
   "purpose": "Build linked source-backed commercial models; prioritize missing economic facets within a proven business model, retain general references separately.",
-  "nonce": "candidate-gap-yield-2026-12-22",
+  "nonce": "established-mechanisms-refinement-2026-12-23",
   "sources": [
     {
       "mechanism": "brokerage_spread",
@@ -274,7 +274,8 @@
       "business_model": "pooled_local_advertising",
       "mechanism": "service_unit_economics",
       "url": "https://hometowngems.com/",
-      "question": "What published advertising prices and ad-space limits distinguish paid shared-mailing placements from one-off printing costs?"
+      "question": "What published advertising prices and ad-space limits distinguish paid shared-mailing placements from one-off printing costs?",
+      "refinement_variable": "advertiser_price_tiers"
     },
     {
       "business_model": "independent_service_delivery",
@@ -600,6 +601,192 @@
         ],
         [
           "2025"
+        ]
+      ]
+    },
+    {
+      "business_model": "pooled_local_advertising",
+      "mechanism": "service_unit_economics",
+      "url": "https://www.eddm2go.com/pricing/eddm-postcards-9x12",
+      "refinement_variable": "all_in_fulfillment_cost",
+      "question": "What listed full service and print only prices apply to the same 9 by 12 postcard quantity, including or excluding postage?",
+      "required_source_terms": [
+        [
+          "full service",
+          "print only"
+        ],
+        [
+          "$"
+        ],
+        [
+          "1,000",
+          "2,500",
+          "5,000",
+          "10,000"
+        ]
+      ]
+    },
+    {
+      "business_model": "pooled_local_advertising",
+      "mechanism": "service_unit_economics",
+      "url": "https://www.clubflyers.com/printing/eddm-mailer/9x12/",
+      "refinement_variable": "print_batch_cost",
+      "question": "What listed batch printing prices vary with quantity for the same 9 by 12 postcard specification?",
+      "required_source_terms": [
+        [
+          "$"
+        ],
+        [
+          "1,000",
+          "2,500",
+          "5,000",
+          "10,000"
+        ]
+      ]
+    },
+    {
+      "business_model": "pooled_local_advertising",
+      "mechanism": "service_unit_economics",
+      "url": "https://www.eddm2go.com/eddm-print-only/postcards/9x12",
+      "refinement_variable": "print_batch_cost",
+      "question": "What print-only quantity prices are listed and what shipping and postage charges are excluded?",
+      "required_source_terms": [
+        [
+          "$"
+        ],
+        [
+          "1,000",
+          "2,500",
+          "5,000",
+          "10,000"
+        ]
+      ]
+    },
+    {
+      "business_model": "pooled_local_advertising",
+      "mechanism": "service_unit_economics",
+      "url": "https://www.worldscheapestprinting.com/eddm-printing/9x12-postcard",
+      "refinement_variable": "material_cost",
+      "question": "What listed price applies to the specified quantity and 16pt material of 9 by 12 printed postcards?",
+      "required_source_terms": [
+        [
+          "16pt",
+          "16 pt",
+          "160lb"
+        ],
+        [
+          "$"
+        ],
+        [
+          "2,500",
+          "5,000",
+          "2500",
+          "5000"
+        ]
+      ]
+    },
+    {
+      "business_model": "pooled_local_advertising",
+      "mechanism": "service_unit_economics",
+      "url": "https://9x12method.com/9x12-postcard-printing/",
+      "refinement_variable": "all_in_fulfillment_cost",
+      "question": "What print only versus all inclusive price differences and postage inclusions apply for the same postcard run size?",
+      "required_source_terms": [
+        [
+          "all inclusive",
+          "print only",
+          "postage"
+        ],
+        [
+          "$"
+        ]
+      ]
+    },
+    {
+      "business_model": "independent_service_delivery",
+      "mechanism": "market_demand",
+      "url": "https://www.hireahelper.com/advice/what-is-a-moving-container/",
+      "question": "What historical total of booked moving jobs does the publisher report, without implying local paid demand?",
+      "required_source_terms": [
+        [
+          "moves"
+        ],
+        [
+          "booked"
+        ],
+        [
+          "million"
+        ]
+      ]
+    },
+    {
+      "business_model": "prepaid_event_access",
+      "mechanism": "market_demand",
+      "url": "https://www.sec.gov/Archives/edgar/data/1475115/000147511525000025/q4shareholderletterfinal.htm",
+      "question": "What historical paid ticket volume does the issuer report for the fourth quarter or full fiscal year 2024?",
+      "required_source_terms": [
+        [
+          "paid ticket volume"
+        ],
+        [
+          "million"
+        ],
+        [
+          "2024"
+        ]
+      ]
+    },
+    {
+      "business_model": "consignment_resale_intermediation",
+      "mechanism": "brokerage_spread",
+      "url": "https://www.consignmentbrooklyn.com/pages/important-information-before-your-appointment",
+      "question": "What proportion of actual selling price is paid to the consignor and what product or settlement conditions apply?",
+      "required_source_terms": [
+        [
+          "consignor"
+        ],
+        [
+          "commission"
+        ],
+        [
+          "selling price"
+        ]
+      ]
+    },
+    {
+      "business_model": "equipment_rental_intermediation",
+      "mechanism": "brokerage_spread",
+      "url": "https://support.sharegrid.com/en/articles/733957-understanding-sharegrid-fees",
+      "question": "What owner and renter transaction fees apply to rental coordination and how do they affect rental proceeds?",
+      "required_source_terms": [
+        [
+          "rental",
+          "rentals",
+          "renter"
+        ],
+        [
+          "fee"
+        ],
+        [
+          "%"
+        ]
+      ]
+    },
+    {
+      "business_model": "equipment_rental_intermediation",
+      "mechanism": "cash_timing",
+      "url": "https://support.sharegrid.com/en/articles/734011-navigating-payouts-a-comprehensive-guide-to-getting-paid-on-sharegrid",
+      "question": "What completed rental return events must occur before the rental owner can receive payout?",
+      "required_source_terms": [
+        [
+          "rental"
+        ],
+        [
+          "return"
+        ],
+        [
+          "payout",
+          "payment"
         ]
       ]
     }

@@ -902,6 +902,55 @@ class MoneyTest(unittest.TestCase):
         self.assertTrue(all('--deepen' in x and x[x.index('--discover-from')+1]==sources[0]['url'] and x[-1]==sources[0]['question'] for x in opts))
         self.assertEqual(runtime.operating_candidates({'claims':st['claims'],'cycles':st['cycles']},[dict(sources[0],mechanism='invalid')]),[])
 
+    def test_scoped_passage_ranks_above_a_page_of_unrelated_pricing(self):
+        target='More than 1 million moves have been booked through the platform.'
+        noise=' '.join(f'Moving service pricing starts at $199 for local customers and job {i}.' for i in range(40))
+        spans=runtime.evidence_passages(noise+' '+target,'What historical count of booked moving jobs does the marketplace report?',limit=1,required_source_terms=[['moves'],['booked']])
+        self.assertIn(target,spans[0]['quote'])
+
+    def test_established_mechanism_is_refinement_only_never_requalified(self):
+        established={'business_model':'pooled_local_advertising','mechanism':'service_unit_economics',
+            'url':'https://old.example.com/ads','question':'What price applies to shared advertising?'}
+        refine=dict(established,url='https://print.example.com/price',
+            question='What price applies to a specified print batch?',refinement_variable='print_batch_cost',
+            required_source_terms=[['printing'],['$']])
+        fresh={'business_model':'independent_service_delivery','mechanism':'market_demand',
+            'url':'https://new.example.com/market','question':'How many paid service jobs were booked?'}
+        sources=[established,refine,fresh]
+        s={'claims':{},'cycles':[],'candidate_reviews':{'pooled_local_advertising':{'review':{'decision':'NEEDS_EVIDENCE','critical_unknowns':['old suitability question']}}}}
+        self.assertEqual(runtime.operating_candidates(s,sources),[['--url',fresh['url'],'--question',fresh['question']]])
+        self.assertEqual(runtime.refinement_candidates(s,sources),[['--url',refine['url'],'--question',refine['question']]])
+        self.assertEqual(runtime.operating_candidates(s,[established,refine]),[])
+        self.assertEqual(runtime.refinement_candidates(s,[established]),[])
+        status=runtime.status_receipt(s,sources)
+        self.assertIn('pooled_local_advertising',status['established_mechanisms'])
+        self.assertNotIn('pooled_local_advertising',status['candidate_review_unknowns'])
+        self.assertEqual(status['qualified_candidate_count'],0)
+        self.assertFalse(status['green_light'])
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/'state.json'
+            path.write_text(json.dumps(s))
+            args=SimpleNamespace(state=str(path),model='local')
+            with patch.object(runtime,'review_candidate') as model:
+                runtime.review_due_candidate(args,sources)
+                model.assert_not_called()
+            def attempt(options):
+                self.assertEqual(options[1],refine['url'])
+                quote='Printing costs $500 for the specified postcard batch.'
+                c=claim(quote,quote,'new');c['url']=refine['url']
+                c['semantic_review'].update(dimension='pricing_margin',implication=quote,condition='Specified postcard batch only.',reason='Source states printing cost.')
+                receipt=cycle(c);receipt.update(source_url=refine['url'],research_question=refine['question'])
+                runtime.save_cycle(str(path),receipt)
+            result=runtime.operate(str(path),attempt,sources,refinement=True)
+            self.assertEqual(result['new_money_claims'],1)
+            after=runtime.state_at(path)
+            self.assertEqual(after['candidate_reviews'],s['candidate_reviews'])
+            status=runtime.status_receipt(after,sources)
+            detail=status['established_mechanisms']['pooled_local_advertising']
+            self.assertEqual(detail['refinement_evidence']['print_batch_cost'],['new'])
+            self.assertFalse(detail['execution_economics_verified'])
+            self.assertEqual(runtime.refinement_candidates(after,sources),[])
+
     def test_candidate_transport_failure_gets_one_retry_unchanged_evidence(self):
         m={'status':'FACETS_PRESENT_NOT_COMMERCIALLY_VALIDATED','missing_facets':[],
            'facets':{'cash_timing':{'claim_ids':['a']}}}
