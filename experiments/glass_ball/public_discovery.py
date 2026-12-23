@@ -134,7 +134,12 @@ def query_variants(model,facet,context='',hypothesis=None):
         'acquisition':('how buyers book service','customer acquisition channel paid customers','sales channels buyer booking'),
         'risk_and_obligations':('operator liability refund terms','service provider obligations insurance','terms conditions cancellation'),
         'repeat_revenue':('recurring payments renewals','subscription renewal payment terms','repeat purchase recurring billing')}
-    return [f'{topic} {t}' for t in terms[facet]]
+    queries=[f'{topic} {t}' for t in terms[facet]]
+    h=hypothesis or {}
+    test=h.get('test_terms')
+    if h.get('anchor')==facet and isinstance(test,str) and re.fullmatch(r'[a-zA-Z][a-zA-Z -]{4,62}',test) and 2<=len(test.split())<=5:
+        queries[0]=f'{topic} {test} pricing direct costs'
+    return queries
 
 def words(text):
     return {w.rstrip('s') for w in re.findall('[a-z]{3,}',str(text).lower()) if w not in {'what','does','with','from','official','report','commercial','operator','which','evidence','about'}}

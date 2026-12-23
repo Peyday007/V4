@@ -132,14 +132,97 @@ class ResearchPolicyTest(unittest.TestCase):
         res=discovery.find_leads('rental operator prices costs',set(),fetcher=unavailable)
         self.assertEqual(len(res['provider_errors']),2);self.assertEqual(res['leads'],[])
 
+    @staticmethod
+    def proposal():
+        return {'name':'specialty_tool_repair','payer':'contractor','value':'repair of failed construction tools','collector':'repair operator','anchor':'service_unit_economics','cash_capture':'customer repair fee less technician labor','direct_cost':'technician labor and parts','cash_sequence':'deposit versus purchase of parts','falsifier':'Do contractors pay a repair fee above technician and parts costs?','advantage':'avoided work interruption compared with buying replacement equipment','access':'contact contractors through existing repair intake channels','test_terms':'tool downtime repair fees','basis':[]}
+
+    @staticmethod
+    def screen(**kw):
+        return dict({'index':0,'independent':True,'advantage':True,'testable':True,'distinct':True,'reason':'A concrete value exchange with a testable cost condition.'},**kw)
+
+    def test_skeptical_screen_can_reject_plausible_but_generic_idea(self):
+        st,rows=fixture()
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/'s.json';path.write_text(json.dumps(st));args=SimpleNamespace(state=str(path))
+            with patch.object(runtime,'ask',side_effect=[{'hypotheses':[self.proposal()]},{'reviews':[self.screen(distinct=False)]}]):
+                runtime.generate_hypotheses(args,rows)
+            after=runtime.state_at(path)
+            self.assertEqual(after['research_hypotheses'],{})
+            self.assertFalse(after['discovery_batches'][0]['reviews'][0]['distinct'])
+            self.assertEqual(after['claims'],st['claims'])
+
+    def test_recombination_requires_real_distinct_scoped_relationships(self):
+        st,rows=fixture();context=[{'index':0,'id':'a','scope':'rental','facet':'service_unit_economics','quote':'A direct price and cost.'},{'index':1,'id':'b','scope':'storage','facet':'cash_timing','quote':'A deposit term.'}]
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/'s.json';path.write_text(json.dumps(st));args=SimpleNamespace(state=str(path))
+            bad=dict(self.proposal(),basis=[{'index':0,'link':'Potential transfer'},{'index':9,'link':'Invented source'}])
+            with patch.object(runtime,'discovery_inputs',return_value=(context,{},'recombination',{})),patch.object(runtime,'ask',return_value={'hypotheses':[bad]}) as ask:
+                runtime.generate_hypotheses(args,rows)
+                self.assertEqual(ask.call_count,1)
+            self.assertFalse(runtime.state_at(path)['research_hypotheses'])
+            good=dict(self.proposal(),basis=[{'index':0,'link':'Possible comparable fee structure'},{'index':1,'link':'Potential deposit terms'}])
+            with patch.object(runtime,'discovery_inputs',return_value=(context,{},'recombination',{})),patch.object(runtime,'ask',side_effect=[{'hypotheses':[good]},{'reviews':[self.screen()]}]):
+                runtime.generate_hypotheses(args,rows)
+            after=runtime.state_at(path)
+            self.assertEqual(after['research_hypotheses']['specialty_tool_repair']['basis_claim_ids'],['a','b'])
+            self.assertEqual(after['claims'],st['claims'])
+
+    def test_delayed_strategy_feedback_rewards_verified_anchors_and_depth(self):
+        st={'research_hypotheses':{},'discovery_batches':[],'search_receipts':{}}
+        for method in policy.DISCOVERY_METHODS:
+            name=method+'_candidate'
+            st['research_hypotheses'][name]={'discovery_method':method,'anchor':'brokerage_spread'}
+            st['discovery_batches'].append({'method':method,'admitted':[name],'elapsed_seconds':1})
+        maps={'imbalance_candidate':{'facets':{'brokerage_spread':{},'market_demand':{},'cash_timing':{}}},'friction_candidate':{'facets':{'acquisition':{}}}}
+        for v in range(3):
+            st['search_receipts'][runtime.search_receipt_key('cash_structure_candidate','brokerage_spread',v)]={'provider_errors':['access blocked'],'lead_ids':[]}
+        stats=policy.discovery_feedback(st,maps,{'imbalance_candidate'},runtime.search_receipt_key)
+        self.assertEqual(stats['imbalance']['anchored'],1)
+        self.assertEqual(stats['imbalance']['deepened'],1)
+        self.assertEqual(stats['imbalance']['comparable'],1)
+        self.assertEqual(stats['friction']['anchored'],0)
+        self.assertEqual(stats['cash_structure']['unresolved'],1)
+        self.assertEqual(stats['cash_structure']['exhausted'],0)
+        context=[{'scope':'a'},{'scope':'b'}]
+        self.assertEqual(policy.choose_discovery_method(context,stats)[0],'imbalance')
+
+    def test_cold_start_composition_does_not_displace_candidate_review(self):
+        a=action('candidate_review','existing')
+        h=action('hypothesis','__breadth__',first_generation_trial=True)
+        chosen,_=policy.select([a,h],[],2)
+        self.assertEqual([x['kind'] for x in chosen],['candidate_review','hypothesis'])
+        self.assertEqual(policy.select([a,h],[],1)[0][0]['kind'],'candidate_review')
+
+    def test_condition_context_uses_current_scoped_ids_and_prefers_problem_signal(self):
+        st={'claims':{'generic':{'quote':'The fee is based on the amount.'},'urgent':{'quote':'Urgent downtime causes delays and expensive refunds.'},'unscoped':{'quote':'An urgent shortage causes heavy loss.'}}}
+        maps={'a':{'facets':{'cash_timing':{'claim_ids':['urgent','generic']}}}}
+        packet=policy.discovery_context(st,maps)
+        self.assertEqual([x['id'] for x in packet],['urgent'])
+
+    def test_falsifier_drives_first_same_scope_search(self):
+        st,rows=fixture();h=dict(self.proposal(),discovery_protocol=policy.DISCOVERY_VERSION)
+        name=h['name'];st['research_hypotheses']={name:h}
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/'s.json';path.write_text(json.dumps(st));args=SimpleNamespace(state=str(path))
+            hit={'url':'https://repair.example.org/tool-repair-costs','title':'Construction specialty tool repair costs','provider':'duckduckgo_html'}
+            with patch.object(discovery,'find_leads',return_value={'leads':[hit],'query':'tool repair prices','provider_errors':[]}) as search:
+                ids=runtime.search_public_action(args,name,h['anchor'],0,rows)
+            self.assertIn('tool downtime repair fees',search.call_args.args[0])
+            self.assertEqual(len(ids),1)
+            after=runtime.state_at(path)
+            self.assertEqual(after['public_discovery_leads'][ids[0]]['row']['question'],h['falsifier'])
+            self.assertEqual(after['claims'],st['claims'])
+
     def test_hypotheses_never_create_candidate_evidence(self):
         st,rows=fixture()
         with tempfile.TemporaryDirectory() as d:
             path=Path(d)/'s.json';path.write_text(json.dumps(st));args=SimpleNamespace(state=str(path))
-            models={'hypotheses':[{'name':'specialty_tool_repair','payer':'contractor','value':'repair tool','collector':'repair operator','anchor':'service_unit_economics','cash_capture':'customer repair fee less technician labor','direct_cost':'technician labor and parts','cash_sequence':'deposit versus purchase of parts','falsifier':'Will contractors pay before parts are purchased?'}]}
-            with patch.object(runtime,'ask',return_value=models):runtime.generate_hypotheses(args,rows)
+            models={'hypotheses':[self.proposal()]}
+            with patch.object(runtime,'ask',side_effect=[models,{'reviews':[self.screen()]}]):runtime.generate_hypotheses(args,rows)
             after=runtime.state_at(path)
             self.assertEqual(after['claims'],st['claims'])
+            self.assertIn('specialty_tool_repair',after['research_hypotheses'])
+            self.assertEqual(after['discovery_batches'][0]['admitted'],['specialty_tool_repair'])
             self.assertNotIn('specialty_tool_repair',runtime.commercial_model_maps(after,rows))
             _,f=runtime.mechanism_frontier(after,rows,autonomous=True)
             self.assertGreater(f['action_kind_counts']['source_search'],0)

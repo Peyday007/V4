@@ -119,6 +119,17 @@ def select(actions,history,limit=2):
     if evidence_debt or breadth_debt:
         a=dict((evidence if evidence_debt else breadth)[0],selection_reason='prevent discovery-only churn' if evidence_debt else 'bounded mechanism-breadth debt')
         chosen.append(a);used.add(a['decision_id']);used_models.add(a.get('model'));used_targets.add((a.get('model'),a.get('facet')))
+    # Cold-start the new discovery method once, without displacing a
+    # current whole-candidate review or the existing evidence starvation guard.
+    trial=next((a for a in breadth if a.get('first_generation_trial')),None)
+    if trial and trial['decision_id'] not in used and len(chosen)<limit:
+        review=next((a for a in ranked if a['kind']=='candidate_review' and a['decision_id'] not in used),None)
+        if review:
+            chosen.append(dict(review,selection_reason='complete existing commercial review before discovery trial'))
+            used.add(review['decision_id']);used_models.add(review.get('model'));used_targets.add((review.get('model'),review.get('facet')))
+        if len(chosen)<limit:
+            chosen.append(dict(trial,selection_reason='one bounded economic-condition discovery trial'))
+            used.add(trial['decision_id']);used_models.add(trial.get('model'));used_targets.add((trial.get('model'),trial.get('facet')))
     if debt and any(x['decision_id'] not in used for x in eligible) and len(chosen)<limit:
         eligible=[x for x in eligible if x['decision_id'] not in used]
         a=max(eligible,key=lambda x:(x['decision_components']['exploration_multiplier'],x['score']))
@@ -135,3 +146,96 @@ def select(actions,history,limit=2):
             used.add(a['decision_id']);used_models.add(a.get('model'));used_targets.add((a.get('model'),a.get('facet')))
         if len(chosen)>=limit:break
     return chosen,ranked
+
+# Discovery strategies operate inside the existing hypothesis action. They
+# compete on downstream outcomes, not a model's opinion of its own ideas.
+DISCOVERY_VERSION='economic-conditions-v1'
+DISCOVERY_METHODS={
+    'friction':'Find an expensive, urgent or difficult buyer problem that an independent operator could monetize. Investigate the actual cost of the problem and access to its buyers.',
+    'imbalance':'Find fragmented, underused, perishable or geographically mismatched supply and demand. Identify who bears the loss and how a new transaction could transfer part of the saved value.',
+    'cash_structure':'Find a different allocation of collection, commitment, credit, refund or fulfillment risk. Identify the party willing to pay for that allocation, not just a payment provider feature.',
+    'recombination':'Combine at least two distinct retained source relationships from different commercial scopes into a new transaction. Explicitly state how each relationship motivates the hypothesis and why transfer remains unverified.',
+}
+
+def condition_salience(quote):
+    groups=(r'\b(urgent|emergency|downtime|shortage|delay|waiting|lead time|unavailable)\b',
+            r'\b(idle|unused|excess|surplus|expir|capacity|backlog|fragment)\w*',
+            r'\b(deposit|prepay|upfront|settlement|payment terms|credit|refund|working capital)\b',
+            r'\b(avoid|loss|penalty|risk|dispute|liability|cancell|guarantee)\w*')
+    return sum(bool(re.search(g,quote,re.I)) for g in groups)
+
+def discovery_context(state,maps,limit=8):
+    """Only exact currently scoped evidence; no inferred cross-sector facts."""
+    pool=[]
+    for model,m in sorted(maps.items()):
+        for facet,f in sorted(m.get('facets',{}).items()):
+            candidates=[]
+            for cid in reversed(f.get('claim_ids',[])):
+                c=state.get('claims',{}).get(cid,{})
+                quote=c.get('quote')
+                if isinstance(quote,str) and quote and len(quote)<=1200:
+                    candidates.append((model,facet,cid,quote))
+            if candidates:pool.append(max(candidates,key=lambda r:condition_salience(r[3])))
+    # Round-robin across both economic facets and commercial scopes.
+    chosen=[];seen=set();scopes=defaultdict(int);facets=defaultdict(int)
+    while pool and len(chosen)<limit:
+        item=min(pool,key=lambda r:(scopes[r[0]],facets[r[1]],-condition_salience(r[3]),r[0],r[1],r[2]))
+        pool.remove(item);model,facet,cid,quote=item
+        if cid in seen:continue
+        seen.add(cid);scopes[model]+=1;facets[facet]+=1
+        chosen.append({'index':len(chosen),'id':cid,'scope':model,'facet':facet,'quote':quote})
+    return chosen
+
+def discovery_feedback(state,maps,comparable,search_key):
+    """Read-only delayed credit. Unexamined/transport-blocked is censored."""
+    stats={m:{'batches':0,'proposals':0,'resolved':0,'anchored':0,'deepened':0,
+              'comparable':0,'unresolved':0,'exhausted':0,'seconds':0.0,'validation_seconds':0.0} for m in DISCOVERY_METHODS}
+    receipts=state.get('discovery_batches',[])
+    hyps=state.get('research_hypotheses',{})
+    search=state.get('search_receipts',{})
+    validation=defaultdict(float)
+    for d in state.get('research_decisions',[]):
+        seconds=d.get('elapsed_seconds',0)
+        if isinstance(seconds,(int,float)) and 0<seconds<3600:validation[d.get('model')]+=seconds
+    for batch in receipts:
+        method=batch.get('method')
+        if method not in stats:continue
+        s=stats[method];s['batches']+=1
+        elapsed=batch.get('elapsed_seconds',0)
+        if isinstance(elapsed,(int,float)) and 0<elapsed<1800:s['seconds']+=elapsed
+        for name in batch.get('admitted',[]):
+            h=hyps.get(name,{})
+            if h.get('discovery_method')!=method:continue
+            s['proposals']+=1;s['validation_seconds']+=validation[name]
+            facets=maps.get(name,{}).get('facets',{})
+            if h.get('anchor') in facets:
+                s['anchored']+=1;s['resolved']+=1
+                if len(facets)>=3:s['deepened']+=1
+                if name in comparable:s['comparable']+=1
+                continue
+            attempts=[search.get(search_key(name,h.get('anchor'),v),{}) for v in range(3)]
+            # Only three completed, clean public searches with no leads count
+            # as a retrieval exhaustion; not a commercial disproof.
+            if all(a and not a.get('provider_errors') and not a.get('lead_ids') for a in attempts):
+                s['exhausted']+=1;s['resolved']+=1
+            else:s['unresolved']+=1
+    return stats
+
+def choose_discovery_method(context,stats):
+    eligible=[m for m in DISCOVERY_METHODS if m!='recombination' or len({x['scope'] for x in context})>=2]
+    # Each method receives an initial trial; then delayed, smoothed gated
+    # yield competes with an exploration bonus and generation wall time.
+    total=sum(stats[m]['batches'] for m in eligible)
+    scores={}
+    for method in eligible:
+        s=stats[method];b=s['batches'];r=s['resolved']
+        # Rejected/empty generations cost time, but unresolved hypotheses do not
+        # count as failed commercial validation. Reward depth and full review.
+        quality=(1+s['anchored']+.5*s['deepened']+2*s['comparable'])/(2+r+max(0,b-s['proposals']))
+        avg=s['seconds']/b+s['validation_seconds']/max(1,s['proposals']) if b else 0
+        cost=1+min(2,avg/120)
+        scores[method]=(quality+math.sqrt(2*math.log(total+2)/(b+1)))/cost
+    # A never-tried strategy cannot be crowded out by an incumbent.
+    untried=[m for m in eligible if not stats[m]['batches']]
+    chosen=(('recombination' if total==0 and 'recombination' in untried else untried[0]) if untried else max(eligible,key=lambda m:(scores[m],-eligible.index(m))))
+    return chosen,{m:round(scores[m],4) for m in eligible}

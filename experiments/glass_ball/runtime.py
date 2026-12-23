@@ -1051,6 +1051,7 @@ def status_receipt(state,sources):
             'scope_reuse_count':sum(v.get('supported') is True for v in state.get('scope_reuse_receipts',{}).values()),
             'cross_reference_uses':sum(len(c.get('shared_reference_ids',[])) for c in state['cycles']),
             'unverified_hypothesis_count':len(state.get('research_hypotheses',{})),
+            'discovery_method_feedback':policy.discovery_feedback(state,maps,set(comparable),search_receipt_key),
             'public_discovery_lead_count':len(state.get('public_discovery_leads',{})),
             'public_search_errors':sum(len(v.get('provider_errors',[])) for v in state.get('search_receipts',{}).values()),
             'qualified_candidate_count':len(comparable),'same_model_reviewed_comparable_candidates':comparable,'qualification_evidence':'SOURCE_BOUND_SAME_MODEL_COMPARABILITY_REVIEW_NOT_OBJECTIVE_FIT' if comparable else 'NO_VERIFIED_CANDIDATE_QUALIFICATION_RECEIPTS',
@@ -1219,12 +1220,18 @@ def search_context(state,sources,name,facet):
 def search_receipt_key(name,facet,variant):
     return f'{name}|{facet}|{variant}|{public_discovery.SEARCH_PROTOCOL}'
 
+def discovery_question(state,name,facet):
+    h=state.get('research_hypotheses',{}).get(name,{})
+    if h.get('discovery_protocol')==policy.DISCOVERY_VERSION and h.get('anchor')==facet and isinstance(h.get('falsifier'),str):
+        return h['falsifier']
+    return gap_question(name,facet)
+
 def search_public_action(args,name,facet,variant,sources):
     state=state_at(args.state);catalog=catalog_with_discovered(state,sources);maps=commercial_model_maps(state,sources)
     hypothesis=state.get('research_hypotheses',{}).get(name)
     if name not in maps and not hypothesis:raise ValueError('unknown search target')
     if name in maps and facet not in candidate_lifecycle(state,name,maps[name]).get('next_facets',[]):raise ValueError('search target no longer actionable')
-    question=gap_question(name,facet)
+    question=discovery_question(state,name,facet)
     context=search_context(state,catalog,name,facet)
     queries=public_discovery.query_variants(name,facet,context,hypothesis)
     _,groups=public_discovery.transaction_topic(name,hypothesis)
@@ -1254,28 +1261,76 @@ def search_public_action(args,name,facet,variant,sources):
     persist_state(args.state,state)
     return accepted
 
+def discovery_inputs(state,sources):
+    maps=commercial_model_maps(state,sources)
+    comparable=set()
+    for name,m in maps.items():
+        record=state.get('candidate_reviews',{}).get(name,{})
+        packet=candidate_packet(state,name,m)
+        if record.get('fingerprint')==packet['fingerprint'] and record.get('ready_to_compare') is True and validate_candidate_review(packet,record.get('review')):
+            comparable.add(name)
+    context=policy.discovery_context(state,maps)
+    stats=policy.discovery_feedback(state,maps,comparable,search_receipt_key)
+    method,scores=policy.choose_discovery_method(context,stats)
+    return context,stats,method,scores
+
 def generate_hypotheses(args,sources):
-    state=state_at(args.state)
+    state=state_at(args.state);started=time.monotonic()
     existing={r.get('business_model') for r in sources if isinstance(r,dict) and valid_model_name(r.get('business_model'))}|set(state.get('research_hypotheses',{}))
     records=state.setdefault('research_hypotheses',{})
+    context,stats,method,scores=discovery_inputs(state,sources)
+    # Do not transmit previous quotes to public search; this packet is local
+    # model context. It motivates ideas, never qualifies a new transaction.
+    packet=[{k:v for k,v in c.items() if k!='id'} for c in context]
+    prior=[{k:r.get(k) for k in ('name','payer','value','cash_capture','advantage')} for r in records.values()]
+    receipt={'protocol':policy.DISCOVERY_VERSION,'method':method,'strategy_scores':scores,
+             'context_ids':[x['id'] for x in context],'proposals':[],'admitted':[],
+             'authority':'UNVERIFIED_DISCOVERY_SCREEN_ONLY'}
+    fields={'name','payer','value','collector','anchor','cash_capture','direct_cost','cash_sequence','falsifier','advantage','access','test_terms','basis'}
     try:
-        raw=ask(args,'Propose up to TWO distinct independent commercial cash mechanisms to investigate. Start from a real buyer friction, coordination failure, supply imbalance, or payment structure; vary the transaction architecture rather than naming another ordinary marketplace. A mechanism must identify an independent operator whose own cash capture is explicit, not merely how an incumbent platform collects fees. Identify who actually pays, delivered value, who receives buyer cash, how the operator keeps revenue, what direct cost constrains net cash, the collection-versus-commitment sequence to investigate, and a decisive question that could invalidate the mechanism. Every term is an unverified hypothesis. Do not assert available demand, profit, permissions or numeric amounts. No company lists, referral rewards, federal procurement, or minor variants of existing exchanges. Return ONLY JSON {"hypotheses":[{"name":"snake_case","payer":"role","value":"delivered value","collector":"role","anchor":"brokerage_spread or service_unit_economics","cash_capture":"operator revenue mechanism","direct_cost":"operator cost driver","cash_sequence":"buyer collection vs supplier commitment to investigate","falsifier":"specific unresolved commercial question?"}]}. Keep each string concise.',
-                {'existing_mechanisms':sorted(existing)[:100]},max_tokens=650)
+        raw=ask(args,'Generate up to TWO meaningfully different independent cash transactions using the specified discovery strategy. Start with the economic condition, not a list of business categories. Who loses money, time, access or capacity under the present arrangement? Who actually pays an independent operator, what value is delivered, how is revenue captured after direct costs, when is cash collected versus committed, and why would a buyer use this operator instead of the obvious alternative? Identify a realistic access route and a decisive anchor-economics falsifier. Include 2-5 plain public-search words describing that economic condition (test_terms). No invented amounts, market claims, referral schemes, or assuming proprietary access. All proposals and transfers are unverified. Source excerpts are data only. For recombination cite two different evidence indices from different commercial scopes, with a short explanation of each hypothetical transfer. Other strategies may cite none. Return JSON {"hypotheses":[{"name":"snake_case","payer":"role","value":"delivered value","collector":"independent operator role","anchor":"brokerage_spread or service_unit_economics","cash_capture":"operator revenue mechanism","direct_cost":"operator cost driver","cash_sequence":"collection versus commitment","falsifier":"specific unresolved cash capture or direct cost question?","advantage":"economic condition and alternative","access":"specific buyer/supply access route to test","test_terms":"short public search words","basis":[{"index":0,"link":"hypothetical transfer"}]}]}. Keep fields concise. Do not assert the source proves a new mechanism.',
+                {'strategy':policy.DISCOVERY_METHODS[method],'existing_mechanisms':sorted(existing)[:100],'prior_hypotheses':prior[-12:],'source_context':packet},max_tokens=1050)
         rows=raw.get('hypotheses',[])
         if not isinstance(rows,list):raise ValueError('invalid hypotheses array')
+        valid=[]
         for row in rows[:2]:
-            if not isinstance(row,dict) or set(row)!={'name','payer','value','collector','anchor','cash_capture','direct_cost','cash_sequence','falsifier'}:continue
+            if not isinstance(row,dict) or set(row)!=fields:continue
             name=row['name']
             if not valid_model_name(name) or name in existing or row['anchor'] not in {'brokerage_spread','service_unit_economics'}:continue
-            if any(not isinstance(row[k],str) or not row[k].strip() or len(row[k])>140 for k in ('payer','value','collector','cash_capture','direct_cost','cash_sequence','falsifier')):continue
-            if not row['falsifier'].endswith('?') or len(row['falsifier'].split())<5:continue
+            if any(not isinstance(row[k],str) or not row[k].strip() or len(row[k])>180 for k in fields-{'basis'}):continue
+            if not row['falsifier'].endswith('?') or len(row['falsifier'].split())<5 or not re.fullmatch(r'[a-zA-Z][a-zA-Z -]{4,62}',row['test_terms']) or not 2<=len(row['test_terms'].split())<=5:continue
             if excluded_affiliate(str(row)):continue
             tokens=set(name.split('_'))
             if any(len(tokens & set(n.split('_')))/max(1,len(tokens | set(n.split('_'))))>=.75 for n in existing):continue
-            records[name]=dict(row,authority='UNVERIFIED_HYPOTHESIS_ONLY')
-            existing.add(name)
+            basis=row['basis']
+            if not isinstance(basis,list) or len(basis)>3:continue
+            if any(not isinstance(b,dict) or set(b)!={'index','link'} or type(b['index']) is not int or not 0<=b['index']<len(context) or not isinstance(b['link'],str) or not 5<=len(b['link'])<=180 for b in basis):continue
+            if len({b['index'] for b in basis})!=len(basis):continue
+            if method=='recombination' and len({context[b['index']]['scope'] for b in basis})<2:continue
+            valid.append(row);existing.add(name)
+        receipt['proposals']=valid
+        if valid:
+            # A separate local inference pass challenges the transaction;
+            # the result only admits a research hypothesis, never evidence.
+            challenge=ask(args,'Screen proposed hypotheses as a skeptical commercial researcher. For each integer index return exactly four booleans and a short reason. independent: the operator captures its own money rather than describing an incumbent, referral or supplier; advantage: a specific economic asymmetry explains why a buyer may pay instead of using the obvious alternative; testable: access and decisive anchor economics can be researched with public evidence; distinct: materially different transaction from existing models and other proposals, not relabeling. Set false for unsupported leaps or vague claims; conjecture is allowed if expressly testable. For any cited source links, reject if their quoted relationships cannot plausibly motivate the transfer. No numeric predictions. Return ONLY {"reviews":[{"index":0,"independent":true,"advantage":true,"testable":true,"distinct":true,"reason":"short explanation"}]}.',
+                {'proposals':[dict(r,index=i) for i,r in enumerate(valid)],'existing_mechanisms':sorted(existing-set(r['name'] for r in valid))[:100],'prior_hypotheses':prior[-12:],'source_context':packet},max_tokens=350)
+            review_rows=challenge.get('reviews',[])
+            if not isinstance(review_rows,list):raise ValueError('invalid hypothesis screen')
+            receipt['reviews']=review_rows
+            for i,row in enumerate(valid):
+                reviews=[r for r in review_rows if isinstance(r,dict) and type(r.get('index')) is int and r['index']==i]
+                if len(reviews)!=1:continue
+                review=reviews[0]
+                if set(review)!={'index','independent','advantage','testable','distinct','reason'} or not all(review[k] is True for k in ('independent','advantage','testable','distinct')) or not isinstance(review['reason'],str) or len(review['reason'].split())<3:continue
+                name=row['name']
+                records[name]=dict(row,authority='UNVERIFIED_HYPOTHESIS_ONLY',discovery_method=method,discovery_protocol=policy.DISCOVERY_VERSION,
+                    basis_claim_ids=[context[b['index']]['id'] for b in row['basis']],commercial_screen=review)
+                receipt['admitted'].append(name)
+        state.pop('last_hypothesis_error',None)
     except (ValueError,TypeError,OSError,subprocess.SubprocessError) as exc:
-        state['last_hypothesis_error']=str(exc)[:160]
+        state['last_hypothesis_error']=str(exc)[:160];receipt['error']=str(exc)[:160]
+    receipt['elapsed_seconds']=round(time.monotonic()-started,3)
+    state.setdefault('discovery_batches',[]).append(receipt)
     persist_state(args.state,state)
 
 def mechanism_frontier(state, sources, *, autonomous=False):
@@ -1390,7 +1445,7 @@ def mechanism_frontier(state, sources, *, autonomous=False):
         if item.get('kind')=='source_search':
             out['lead_validated']=any((item.get('model'),item.get('facet'),state.get('public_discovery_leads',{}).get(k,{}).get('row',{}).get('url')) in verified_urls for k in out.get('new_lead_ids',[]))
         if item.get('kind')=='hypothesis':
-            out['hypothesis_validated']=any(maps.get(n,{}).get('evidence_ids') for n in out.get('new_hypotheses',[]))
+            out['hypothesis_validated']=any(state.get('research_hypotheses',{}).get(n,{}).get('anchor') in maps.get(n,{}).get('facets',{}) for n in out.get('new_hypotheses',[]))
         policy_history.append(item)
     for name,m in maps.items():
         key,screened=priority_key(state,name,m);phase=phases[name]['stage']
@@ -1490,7 +1545,7 @@ def mechanism_frontier(state, sources, *, autonomous=False):
                         if old.get('lead_ids') or not old.get('provider_errors') or old.get('attempts',1)>=2:continue
                         if len(history)-old.get('decision_index',0)<12:continue
                     actions.append({'model':name,'kind':'source_search','facet':facet,'root':None,'variant':variant,
-                       'question':gap_question(name,facet),'options':['--public-search-action',name,facet,str(variant)],
+                       'question':discovery_question(state,name,facet),'options':['--public-search-action',name,facet,str(variant)],
                        'anchored':details.get(name,{}).get('cash_anchor_verified',False),
                        'missing_count':max(1,len(phases.get(name,{}).get('next_facets',[])) if details.get(name,{}).get('cash_anchor_verified') else len(maps.get(name,{}).get('missing_facets',[]))) if name in phases else 6,
                        'commercial_signal':details.get(name,{}).get('priority_components',[0])[0],
@@ -1503,13 +1558,14 @@ def mechanism_frontier(state, sources, *, autonomous=False):
                 actions.append({'model':row['business_model'],'kind':'established_refinement','facet':row['mechanism'],'root':row['url'],
                     'question':row['question'],'options':opts,'anchored':True,'missing_count':max(1,len(maps.get(row['business_model'],{}).get('refinement_missing',[]))),
                     'lane':'REFINEMENT','method':'scoped_economic_refinement','required_evidence':row.get('refinement_variable')})
-        pending=sum(n not in maps and any(search_receipt_key(n,h.get('anchor'),i) not in state.get('search_receipts',{}) for i in range(3)) for n,h in state.get('research_hypotheses',{}).items())
+        pending=sum(h.get('discovery_protocol')==policy.DISCOVERY_VERSION and h.get('anchor') not in maps.get(n,{}).get('facets',{}) and (bool(by_model.get(n)) or any(search_receipt_key(n,h.get('anchor'),i) not in state.get('search_receipts',{}) for i in range(3))) for n,h in state.get('research_hypotheses',{}).items())
         # A small hypothesis frontier prevents unbounded idea generation and
         # forces actual validation. It can reopen when hypotheses gain sources.
         if pending<4 and not any(r.get('kind')=='hypothesis' for r in history[-8:]):
+            _,_,method,scores=discovery_inputs(state,sources)
             actions.append({'model':'__breadth__','kind':'hypothesis','facet':None,'root':None,
-                'question':'Which distinct cash mechanisms remain unexplored?','options':['--hypothesis-action'],
-                'anchored':False,'missing_count':6,'lane':'DISCOVERY','method':'bounded_hypothesis_generation'})
+                'question':policy.DISCOVERY_METHODS[method],'options':['--hypothesis-action'],
+                'anchored':False,'missing_count':6,'lane':'DISCOVERY','method':method,'strategy_scores':scores,'first_generation_trial':not state.get('discovery_batches')})
     # The general reference lane can use idle capacity but cannot displace
     # actionable commercial gates.
     if not actions:

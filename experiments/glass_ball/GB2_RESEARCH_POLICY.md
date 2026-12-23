@@ -48,3 +48,28 @@ blocking further breadth. No source or hypothesis quantity is a readiness metric
 Tests of fabricated control scenarios establish software behavior only. The real
 ledger replay proves action availability, not that externally returned leads
 will succeed. Keep actual commercial outcomes distinct from scheduler activity.
+
+## Economic-condition candidate discovery
+
+The existing bounded hypothesis action now has competing discovery strategies:
+buyer friction, supply/demand imbalance, cash-structure redesign, and recombining
+retained exact source relationships. The evidence context samples current scoped
+claims across distinct models and facets, preferring condition-bearing passages;
+quotes from unrelated/rejected scopes cannot enter. A recombination must identify
+at least two valid indexed source relationships from different scopes, and all
+transfers remain conjectural. Hypotheses must describe an independent collector,
+revenue mechanism, direct cost, timing, economic advantage over an alternative,
+buyer/supplier access, and a falsifiable anchor-economics question. A separate
+same-model challenge rejects incomplete, generic, incumbent-only or untestable
+ideas. It is a research screen, not independent commercial verification.
+
+The first source search targets the proposed falsifier using transaction-specific
+terms; every fetched passage still faces the ordinary exact evidence and scope
+gates. Each generation stores strategy, exact context IDs, proposed hypotheses,
+screen outcomes and admitted identities. Strategy allocation uses deferred
+cash-anchor acquisition, deeper scoped evidence and actual comparable reviews,
+adjusted for measured generation and research time with bounded exploration.
+Metadata, invented forecasts, model screen scores, and unexamined candidates
+never count as commercial success; transport-blocked outcomes are censored, not
+commercially rejected. Legacy hypotheses remain intact but do not block the
+new engine's first bounded trial. Full live validation is still required.
