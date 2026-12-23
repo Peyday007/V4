@@ -1,6 +1,6 @@
 {
   "purpose": "Build linked source-backed commercial models; prioritize missing economic facets within a proven business model, retain general references separately.",
-  "nonce": "targeted-qualification-recovery-2026-12-23",
+  "nonce": "direct-event-venue-cost-2026-12-23",
   "sources": [
     {
       "mechanism": "brokerage_spread",
@@ -189,7 +189,7 @@
     {
       "mechanism": "cash_timing",
       "url": "https://support.eventbrite.com/hc/en-us/articles/34865675721618-Get-started-with-event-payouts",
-      "question": "When does Eventbrite send a new organizer’s first payout and how much later may a US bank post it?",
+      "question": "When does Eventbrite send a new organizer\u2019s first payout and how much later may a US bank post it?",
       "business_model": "prepaid_event_access"
     },
     {
@@ -961,7 +961,7 @@
       "business_model": "prepaid_event_access",
       "mechanism": "market_demand",
       "url": "https://www.eventbrite.com/blog/uncorked-wine-festivals-case-study/",
-      "question": "What actual paid ticket volume and number of events does the organizer report for its specific event format, as a historical benchmark rather than a new organizer’s forecast?",
+      "question": "What actual paid ticket volume and number of events does the organizer report for its specific event format, as a historical benchmark rather than a new organizer\u2019s forecast?",
       "required_source_terms": [
         [
           "paid tickets"
@@ -1373,6 +1373,12 @@
           "reason": "Asset nonreturn and coverage exclusions may constrain capital-light coordination; operator obligations still need direct validation."
         }
       }
+    },
+    {
+      "business_model": "prepaid_event_access",
+      "mechanism": "service_unit_economics",
+      "url": "https://www.cityofmadison.com/parks/reserve/lakeside-community-room",
+      "question": "What hourly or fixed room rental charges would a small event organizer pay for the stated time blocks, and which setup or cleaning duties are separate from the room fee?"
     }
   ]
 }
