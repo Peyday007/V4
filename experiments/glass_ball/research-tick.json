@@ -1305,6 +1305,74 @@
           "price"
         ]
       ]
+    },
+    {
+      "business_model": "independent_service_delivery",
+      "mechanism": "fulfillment_capacity",
+      "url": "https://www.uhaul.com/Tips/how-moving-help-selects-and-ranks-service-providers/",
+      "question": "What explicit limits on bookings, crew size or job duration constrain independent moving-service provider throughput?",
+      "required_source_terms": [
+        [
+          "bookings",
+          "jobs",
+          "moves"
+        ],
+        [
+          "limit",
+          "maximum",
+          "capacity",
+          "per day"
+        ]
+      ],
+      "intake_assessment": {
+        "fulfillment": {
+          "direction": "favorable",
+          "reason": "Independent providers set availability and coverage rather than requiring the coordinator to own a crew; access still needs validation."
+        }
+      }
+    },
+    {
+      "business_model": "consignment_resale_intermediation",
+      "mechanism": "market_demand",
+      "url": "https://investor.therealreal.com/financials/quarterly-results/default.aspx",
+      "question": "What actual completed purchases, paid orders or units sold does the luxury resale marketplace report for fourth quarter 2025?",
+      "required_source_terms": [
+        [
+          "purchases",
+          "orders",
+          "units"
+        ],
+        [
+          "completed",
+          "paid",
+          "sold"
+        ]
+      ]
+    },
+    {
+      "business_model": "equipment_rental_intermediation",
+      "mechanism": "risk_and_obligations",
+      "url": "https://support.sharegrid.com/en/articles/3282176-sharegrid-owner-guarantee",
+      "question": "What cumulative replacement value limitations and exclusions apply to gear rented through the owner guarantee?",
+      "required_source_terms": [
+        [
+          "replacement value"
+        ],
+        [
+          "cumulative",
+          "exclusions"
+        ],
+        [
+          "rent",
+          "rented"
+        ]
+      ],
+      "intake_assessment": {
+        "obligations": {
+          "direction": "unfavorable",
+          "reason": "Asset nonreturn and coverage exclusions may constrain capital-light coordination; operator obligations still need direct validation."
+        }
+      }
     }
   ]
 }
