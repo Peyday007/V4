@@ -6618,6 +6618,101 @@
       "numeric_input_ready": false,
       "cycle": "model-2026-12-23T15:38:38.304125+00:00",
       "retrieved_at": "2026-12-23T15:38:38.304155+00:00"
+    },
+    "source-ba58909e5fa39708": {
+      "id": "source-ba58909e5fa39708",
+      "url": "https://www.1800gotjunk.com/us_en/home-junk-removal",
+      "quote": "Our prices include everything Junk removal from anywhere\u2014no need to move items out Our friendly teams, who are fully licensed and insured All lifting, loading, and cleanup Disposal and environmental fees Learn more about Junk Removal Pricing container-large We price by single item or by",
+      "statement": "Our prices include everything Junk removal from anywhere\u2014no need to move items out Our friendly teams, who are fully licensed and insured All lifting, loading, and cleanup Disposal and environmental fees Learn more about Junk Removal Pricing container-large We price by single item or by",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 1918,
+        "end": 2205
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "The price includes all fees, including disposal and environmental fees, for junk removal from anywhere.",
+        "condition": "The service is junk removal from anywhere.",
+        "reason": "The quote states, \"Our prices include everything Junk removal from anywhere\u2014no need to move items out Our friendly teams, who are fully licensed and insured All lifting, loading, and cleanup Disposal and environmental fees.\" The statement claims prices include all fees, including disposal and environmental fees, for junk removal from anywhere. This is directly supported by the quote.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-23T20:00:56.243272+00:00",
+      "retrieved_at": "2026-12-23T20:00:56.243299+00:00"
+    },
+    "source-ad2e7548c3129830": {
+      "id": "source-ad2e7548c3129830",
+      "url": "https://www.1800gotjunk.com/en-us/home-junk-removal",
+      "quote": "Our prices include everything Junk removal from anywhere\u2014no need to move items out Our friendly teams, who are fully licensed and insured All lifting, loading, and cleanup Disposal and environmental fees Learn more about Junk Removal Pricing container-large We price by single item or by",
+      "statement": "Our prices include everything Junk removal from anywhere\u2014no need to move items out Our friendly teams, who are fully licensed and insured All lifting, loading, and cleanup Disposal and environmental fees Learn more about Junk Removal Pricing container-large We price by single item or by",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 1918,
+        "end": 2205
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "The price includes all costs for junk removal, including lifting, loading, cleanup, and disposal/environmental fees, regardless of location.",
+        "condition": "The service is junk removal from anywhere.",
+        "reason": "The quote states, \"Our prices include everything Junk removal from anywhere\u2014no need to move items out Our friendly teams, who are fully licensed and insured All lifting, loading, and cleanup Disposal and environmental fees.\" The statement claims prices include all costs for junk removal, including lifting, loading, cleanup, and disposal/environmental fees, regardless of location. This is directly supported by the quote.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "repeat_evidence",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "repeats_money_knowledge_id": "source-ba58909e5fa39708",
+      "cycle": "model-2026-12-23T20:02:09.038288+00:00",
+      "retrieved_at": "2026-12-23T20:02:09.038316+00:00"
+    },
+    "source-30c498932179ef58": {
+      "id": "source-30c498932179ef58",
+      "url": "https://poplin.co/laundry-service/diberville-mississippi",
+      "quote": "Pricing Snapshot service price Minimum order Standard (next\u2011day) Starting $1 / pound $30 Express (same\u2011day) Starting $2 / pound $50 First\u2011time offer Get $10 off your first order with code LPC10 Ready to banish laundry?",
+      "statement": "Pricing Snapshot service price Minimum order Standard (next\u2011day) Starting $1 / pound $30 Express (same\u2011day) Starting $2 / pound $50 First\u2011time offer Get $10 off your first order with code LPC10 Ready to banish laundry?",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 10204,
+        "end": 10422
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "The minimum order for Standard (next-day) service is $30, and for Express (same-day) service is $50, with a first-time offer of $10 off.",
+        "condition": "The pricing applies to the Pricing Snapshot service for Standard (next-day) and Express (same-day) options, and the first-time offer is limited by code LPC10.",
+        "reason": "The statement is an exact quote from the source.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T20:04:50.348295+00:00",
+      "retrieved_at": "2026-12-23T20:04:50.348324+00:00"
     }
   },
   "cycles": [
@@ -19187,6 +19282,330 @@
       "research_question": "What evidence about equipment rental intermediation establishes completed paid orders, bookings or sales demand?",
       "research_mode": "operating",
       "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-23T20:00:56.243272+00:00",
+      "accepted": [
+        "source-ba58909e5fa39708"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-ba58909e5fa39708"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.1800gotjunk.com/us_en/home-junk-removal",
+      "research_lane": "PROBE",
+      "research_question": "What evidence about junk removal coordination establishes payment collection timing, deposits and working capital?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-33abcf4a8dfb6cf4"
+      ],
+      "shared_reference_ids": [
+        "source-93f0cd006013363d",
+        "source-24874b59a110e4a1",
+        "source-2d94f9664758e02e"
+      ],
+      "next_question": "Which transaction fees reduce the merchant\u2019s collected cash?",
+      "next_question_origin": "dimension_fallback",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 4,
+          "returned_claims": 1,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "model-2026-12-23T20:02:09.038288+00:00",
+      "accepted": [
+        "source-ad2e7548c3129830"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [
+        "source-ad2e7548c3129830"
+      ],
+      "source_url": "https://www.1800gotjunk.com/en-us/home-junk-removal",
+      "research_lane": "PROBE",
+      "research_question": "What evidence about junk removal coordination establishes buyer acquisition channels, conversion and acquisition costs?",
+      "research_mode": "deepen",
+      "discovery_question": "What evidence about junk removal coordination establishes buyer acquisition channels, conversion and acquisition costs?",
+      "prior_context_ids": [
+        "source-ba58909e5fa39708",
+        "source-33abcf4a8dfb6cf4"
+      ],
+      "shared_reference_ids": [
+        "source-9ea3cea7ba6c5698",
+        "source-4cc608d906494ac3",
+        "source-646c48f8e73138fd"
+      ],
+      "next_question": "What are the specific pricing structures (e.g., per item, container-large) for junk removal services?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 4,
+          "returned_claims": 1,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [],
+      "discovery_receipt": {
+        "seed_url": "https://www.1800gotjunk.com/us_en/home-junk-removal",
+        "selected_url": "https://www.1800gotjunk.com/en-us/home-junk-removal",
+        "anchor": "Home Solutions",
+        "eligible_link_count": 1,
+        "question_overlap": 2,
+        "specific_overlap": 2,
+        "method": "source-linked public discovery"
+      },
+      "frontier_source": {
+        "url": "https://www.1800gotjunk.com/en-us/home-junk-removal",
+        "business_model": "junk_removal_coordination",
+        "mechanism": "acquisition",
+        "question": "What evidence about junk removal coordination establishes buyer acquisition channels, conversion and acquisition costs?",
+        "public_discovery": true,
+        "topic_groups": [
+          [
+            "junk",
+            "waste",
+            "hauling"
+          ],
+          [
+            "removal",
+            "collection",
+            "disposal",
+            "haul"
+          ]
+        ],
+        "metadata_eligible": true
+      }
+    },
+    {
+      "id": "model-2026-12-23T20:02:41.379396+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://allstatemovingservicesmn.com/",
+      "research_question": "What evidence about independent service delivery establishes fulfillment capacity, supplier requirements and service limits?",
+      "research_mode": "directed",
+      "discovery_question": "What evidence about independent service delivery establishes fulfillment capacity, supplier requirements and service limits?",
+      "prior_context_ids": [],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "returned_claims": 0,
+          "outcome": "no_eligible_passages"
+        }
+      ]
+    },
+    {
+      "id": "model-2026-12-23T20:03:41.016005+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.actionmoving.com/",
+      "research_question": "What evidence about independent service delivery establishes fulfillment capacity, supplier requirements and service limits?",
+      "research_mode": "directed",
+      "discovery_question": "What evidence about independent service delivery establishes fulfillment capacity, supplier requirements and service limits?",
+      "prior_context_ids": [],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "returned_claims": 0,
+          "outcome": "no_eligible_passages"
+        }
+      ]
+    },
+    {
+      "id": "operating-2026-12-23T20:03:44.363248+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://www.1800gotjunk.com/us_en/home-junk-removal",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1890, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1889, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 439, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n",
+      "research_lane": "PROBE",
+      "research_question": "What evidence about junk removal coordination establishes fulfillment capacity, supplier requirements and service limits?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "operating-2026-12-23T20:03:45.591622+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.investopedia.com/terms/f/franchise.asp",
+      "failure": "={'User-Agent':'V4 GB2 public research','Accept':'text/html,application/rss+xml,application/xml,text/plain'}),timeout=timeout) as r:\n         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 493, in open\n    response = meth(req, response)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 602, in http_response\n    response = self.parent.error(\n        'http', request, response, code, msg, hdrs)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 531, in error\n    return self._call_chain(*args)\n           ~~~~~~~~~~~~~~~~^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 464, in _call_chain\n    result = func(*args)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 611, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n",
+      "research_lane": "PROBE",
+      "research_question": "What evidence about franchise brokerage establishes broker fees, customer price and supplier cost?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "operating-2026-12-23T20:03:48.446928+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://www.1800gotjunk.com/us_en/home-junk-removal",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1890, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1889, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 439, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n",
+      "research_lane": "PROBE",
+      "research_question": "What evidence about junk removal coordination establishes completed paid orders, bookings or sales demand?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "operating-2026-12-23T20:03:51.507172+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://www.1800gotjunk.com/us_en/home-junk-removal",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1890, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1889, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 439, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n",
+      "research_lane": "PROBE",
+      "research_question": "What evidence about junk removal coordination establishes operator obligations, refunds, insurance and liability?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-23T20:03:54.279426+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://poplin.co/laundry-service/fort-myers-florida",
+      "research_question": "What evidence about laundry pickup fulfillment establishes fulfillment capacity, supplier requirements and service limits?",
+      "research_mode": "directed",
+      "discovery_question": "What evidence about laundry pickup fulfillment establishes fulfillment capacity, supplier requirements and service limits?",
+      "prior_context_ids": [],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "returned_claims": 0,
+          "outcome": "no_eligible_passages"
+        }
+      ]
+    },
+    {
+      "id": "model-2026-12-23T20:03:57.179624+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://laundromaps.com/mississippi/diberville/terrys-coin-laundry-d-iberville/",
+      "research_question": "What evidence about laundry pickup fulfillment establishes buyer acquisition channels, conversion and acquisition costs?",
+      "research_mode": "directed",
+      "discovery_question": "What evidence about laundry pickup fulfillment establishes buyer acquisition channels, conversion and acquisition costs?",
+      "prior_context_ids": [],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "returned_claims": 0,
+          "outcome": "no_eligible_passages"
+        }
+      ]
+    },
+    {
+      "id": "operating-2026-12-23T20:03:59.830281+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.yelp.com/search?cflt=junkremovalandhauling&find_loc=Madisonville%2C+KY+42431",
+      "failure": "={'User-Agent':'V4 GB2 public research','Accept':'text/html,application/rss+xml,application/xml,text/plain'}),timeout=timeout) as r:\n         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 493, in open\n    response = meth(req, response)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 602, in http_response\n    response = self.parent.error(\n        'http', request, response, code, msg, hdrs)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 531, in error\n    return self._call_chain(*args)\n           ~~~~~~~~~~~~~~~~^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 464, in _call_chain\n    result = func(*args)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 611, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n",
+      "research_lane": "PROBE",
+      "research_question": "What evidence about junk removal coordination establishes fulfillment capacity, supplier requirements and service limits?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-23T20:04:02.712619+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.pushlaundry.com/locations/fort-myers-florida-laundry-service/",
+      "research_question": "What evidence about laundry pickup fulfillment establishes fulfillment capacity, supplier requirements and service limits?",
+      "research_mode": "directed",
+      "discovery_question": "What evidence about laundry pickup fulfillment establishes fulfillment capacity, supplier requirements and service limits?",
+      "prior_context_ids": [],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "returned_claims": 0,
+          "outcome": "no_eligible_passages"
+        }
+      ]
+    },
+    {
+      "id": "model-2026-12-23T20:04:50.348295+00:00",
+      "accepted": [
+        "source-30c498932179ef58"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-30c498932179ef58"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://poplin.co/laundry-service/diberville-mississippi",
+      "research_question": "What evidence about laundry pickup fulfillment establishes buyer acquisition channels, conversion and acquisition costs?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-e8c36149667cd2ff",
+        "source-b78867c2652bff12",
+        "source-8d417296af69b0e4"
+      ],
+      "shared_reference_ids": [
+        "source-9ea3cea7ba6c5698",
+        "source-4cc608d906494ac3",
+        "source-646c48f8e73138fd"
+      ],
+      "next_question": "For the Pricing Snapshot service, what is the specific allocation of the $1 / pound charge for Standard (next-day) service that covers the operational costs beyond the stated minimum order?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 8,
+          "returned_claims": 1,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
     }
   ],
   "commercial_model_maps": {
@@ -19589,6 +20008,7 @@
       "publisher_count": 0,
       "unresolved_questions": [
         "How do flat-fee and sale-price-based broker compensation differ in incentives for the intermediary and customer?",
+        "What evidence about franchise brokerage establishes broker fees, customer price and supplier cost?",
         "What evidence about franchise brokerage establishes broker fees, customer price and supplier cost?"
       ]
     },
@@ -20116,16 +20536,27 @@
           "questions": [
             "What evidence about laundry pickup fulfillment establishes operator obligations, refunds, insurance and liability?"
           ]
+        },
+        "acquisition": {
+          "claim_ids": [
+            "source-30c498932179ef58"
+          ],
+          "sources": [
+            "https://poplin.co/laundry-service/diberville-mississippi"
+          ],
+          "questions": [
+            "What evidence about laundry pickup fulfillment establishes buyer acquisition channels, conversion and acquisition costs?"
+          ]
         }
       },
       "evidence_ids": [
         "source-b78867c2652bff12",
         "source-97a6f33534c4fe9e",
         "source-e8c36149667cd2ff",
-        "source-8d417296af69b0e4"
+        "source-8d417296af69b0e4",
+        "source-30c498932179ef58"
       ],
       "missing_facets": [
-        "acquisition",
         "fulfillment_capacity",
         "market_demand"
       ],
@@ -20140,17 +20571,11 @@
       "unresolved_questions": [
         "What evidence about laundry pickup fulfillment establishes fulfillment capacity, supplier requirements and service limits?",
         "What evidence about laundry pickup fulfillment establishes fulfillment capacity, supplier requirements and service limits?",
-        "What evidence about laundry pickup fulfillment establishes buyer acquisition channels, conversion and acquisition costs?",
-        "What evidence about laundry pickup fulfillment establishes buyer acquisition channels, conversion and acquisition costs?",
         "What evidence about laundry pickup fulfillment establishes completed paid orders, bookings or sales demand?",
         "What evidence about laundry pickup fulfillment establishes completed paid orders, bookings or sales demand?",
         "What evidence about laundry pickup fulfillment establishes fulfillment capacity, supplier requirements and service limits?",
         "What evidence about laundry pickup fulfillment establishes fulfillment capacity, supplier requirements and service limits?",
-        "What evidence about laundry pickup fulfillment establishes buyer acquisition channels, conversion and acquisition costs?",
-        "What evidence about laundry pickup fulfillment establishes buyer acquisition channels, conversion and acquisition costs?",
-        "What evidence about laundry pickup fulfillment establishes fulfillment capacity, supplier requirements and service limits?",
-        "What evidence about laundry pickup fulfillment establishes buyer acquisition channels, conversion and acquisition costs?",
-        "What evidence about laundry pickup fulfillment establishes buyer acquisition channels, conversion and acquisition costs?"
+        "What evidence about laundry pickup fulfillment establishes fulfillment capacity, supplier requirements and service limits?"
       ]
     },
     "furniture_assembly_services": {
@@ -20339,14 +20764,25 @@
           "questions": [
             "How does a junk removal operator charge for truck volume or a single item, before disposal and labor costs?"
           ]
+        },
+        "cash_timing": {
+          "claim_ids": [
+            "source-ba58909e5fa39708"
+          ],
+          "sources": [
+            "https://www.1800gotjunk.com/us_en/home-junk-removal"
+          ],
+          "questions": [
+            "What evidence about junk removal coordination establishes payment collection timing, deposits and working capital?"
+          ]
         }
       },
       "evidence_ids": [
-        "source-33abcf4a8dfb6cf4"
+        "source-33abcf4a8dfb6cf4",
+        "source-ba58909e5fa39708"
       ],
       "missing_facets": [
         "acquisition",
-        "cash_timing",
         "fulfillment_capacity",
         "market_demand",
         "risk_and_obligations"
@@ -20358,8 +20794,8 @@
       "unresolved_questions": [
         "What evidence about junk removal coordination establishes completed paid orders, bookings or sales demand?",
         "What evidence about junk removal coordination establishes completed paid orders, bookings or sales demand?",
-        "What evidence about junk removal coordination establishes payment collection timing, deposits and working capital?",
-        "What evidence about junk removal coordination establishes payment collection timing, deposits and working capital?"
+        "What evidence about junk removal coordination establishes fulfillment capacity, supplier requirements and service limits?",
+        "What evidence about junk removal coordination establishes buyer acquisition channels, conversion and acquisition costs?"
       ]
     },
     "recurring_storage_space_rental": {
@@ -20657,6 +21093,12 @@
   "research_frontier": {
     "lead_requests": [
       {
+        "model": "independent_service_delivery",
+        "facet": "fulfillment_capacity",
+        "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
+        "reason": "no current scoped source action"
+      },
+      {
         "model": "prepaid_event_access",
         "facet": "service_unit_economics",
         "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
@@ -20687,36 +21129,54 @@
         "reason": "no current scoped source action"
       },
       {
-        "model": "equipment_rental_intermediation",
-        "facet": "acquisition",
-        "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
-        "reason": "no current scoped source action"
-      },
-      {
-        "model": "equipment_rental_intermediation",
-        "facet": "fulfillment_capacity",
-        "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
-        "reason": "no current scoped source action"
-      },
-      {
-        "model": "equipment_rental_intermediation",
-        "facet": "market_demand",
-        "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
-        "reason": "no current scoped source action"
-      },
-      {
-        "model": "laundry_pickup_fulfillment",
-        "facet": "acquisition",
-        "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
-        "reason": "no current scoped source action"
-      },
-      {
         "model": "laundry_pickup_fulfillment",
         "facet": "market_demand",
         "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
         "reason": "no current scoped source action"
       },
       {
+        "model": "equipment_rental_intermediation",
+        "facet": "acquisition",
+        "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "equipment_rental_intermediation",
+        "facet": "fulfillment_capacity",
+        "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "equipment_rental_intermediation",
+        "facet": "market_demand",
+        "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "junk_removal_coordination",
+        "facet": "acquisition",
+        "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "junk_removal_coordination",
+        "facet": "fulfillment_capacity",
+        "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "junk_removal_coordination",
+        "facet": "market_demand",
+        "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "junk_removal_coordination",
+        "facet": "risk_and_obligations",
+        "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
+        "reason": "no current scoped source action"
+      },
+      {
         "model": "last_mile_delivery_services",
         "facet": "cash_timing",
         "required_evidence": "Identify when operator cash becomes usable relative to payment or fulfillment obligations, including holds.",
@@ -20820,30 +21280,6 @@
       },
       {
         "model": "furniture_assembly_services",
-        "facet": "risk_and_obligations",
-        "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
-        "reason": "no current scoped source action"
-      },
-      {
-        "model": "junk_removal_coordination",
-        "facet": "acquisition",
-        "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
-        "reason": "no current scoped source action"
-      },
-      {
-        "model": "junk_removal_coordination",
-        "facet": "fulfillment_capacity",
-        "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
-        "reason": "no current scoped source action"
-      },
-      {
-        "model": "junk_removal_coordination",
-        "facet": "market_demand",
-        "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
-        "reason": "no current scoped source action"
-      },
-      {
-        "model": "junk_removal_coordination",
         "facet": "risk_and_obligations",
         "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
         "reason": "no current scoped source action"
@@ -20939,10 +21375,12 @@
         "reason": "no current scoped source action"
       }
     ],
-    "completed_rounds": 131,
+    "completed_rounds": 155,
     "priority_authority": "MARGINAL_RESEARCH_VALUE_NOT_COMMERCIAL_QUALIFICATION",
     "policy_version": "marginal-action-v1",
-    "focus_candidates": [],
+    "focus_candidates": [
+      "laundry_pickup_fulfillment"
+    ],
     "candidates": {
       "freight_brokerage": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -21009,10 +21447,10 @@
         ],
         "last_attempt_cycle": 380,
         "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 5
+        "rank": 3
       },
       "independent_service_delivery": {
-        "state": "WHITE_RESERVE",
+        "state": "AWAITING_SOURCE_OR_REVIEW",
         "priority_components": [
           1,
           2,
@@ -21056,7 +21494,7 @@
           }
         },
         "cash_anchor_verified": true,
-        "actionable_source_count": 2,
+        "actionable_source_count": 0,
         "evidence_ids": [
           "source-f7558f453940388b",
           "source-e415a18b0e8cd078",
@@ -21087,9 +21525,9 @@
           "source-229739b64a9dcc38",
           "source-141f4e85189a0cf4"
         ],
-        "last_attempt_cycle": 374,
+        "last_attempt_cycle": 388,
         "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 53
+        "rank": 4
       },
       "general_business_economics": {
         "state": "REFERENCE_ONLY",
@@ -21148,9 +21586,8 @@
         "cash_anchor_verified": false,
         "actionable_source_count": 0,
         "evidence_ids": [],
-        "last_attempt_cycle": 365,
-        "lifecycle": "CASH_MECHANISM_DISCOVERY",
-        "rank": 7
+        "last_attempt_cycle": 390,
+        "lifecycle": "CASH_MECHANISM_DISCOVERY"
       },
       "pooled_local_advertising": {
         "state": "REFINEMENT_ONLY",
@@ -21271,8 +21708,7 @@
         "actionable_source_count": 0,
         "evidence_ids": [],
         "last_attempt_cycle": 143,
-        "lifecycle": "CASH_MECHANISM_DISCOVERY",
-        "rank": 22
+        "lifecycle": "CASH_MECHANISM_DISCOVERY"
       },
       "consignment_resale_intermediation": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -21330,7 +21766,7 @@
         ],
         "last_attempt_cycle": 311,
         "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 46
+        "rank": 45
       },
       "equipment_rental_intermediation": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -21382,7 +21818,7 @@
         ],
         "last_attempt_cycle": 384,
         "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 43
+        "rank": 5
       },
       "pet_care_booking": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -21399,7 +21835,7 @@
         "evidence_ids": [],
         "last_attempt_cycle": 224,
         "lifecycle": "CASH_MECHANISM_DISCOVERY",
-        "rank": 13
+        "rank": 27
       },
       "paid_tutoring_sessions": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -21418,57 +21854,30 @@
         ],
         "last_attempt_cycle": 339,
         "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 6
+        "rank": 15
       },
       "laundry_pickup_fulfillment": {
-        "state": "WHITE_RESERVE",
+        "state": "WHITE_FOCUS",
         "priority_components": [
-          2,
+          0,
           1,
-          3,
+          4,
           1
         ],
-        "priority_screen_current": true,
-        "priority_assessment": {
-          "unit_economics": {
-            "assessment": "FAVORABLE",
-            "evidence_ids": [
-              "source-b78867c2652bff12",
-              "source-97a6f33534c4fe9e"
-            ],
-            "reason": "Explicit earnings per pound for different service levels are provided, indicating a defined revenue structure."
-          },
-          "cash_and_capital": {
-            "assessment": "MIXED",
-            "evidence_ids": [
-              "source-e8c36149667cd2ff"
-            ],
-            "reason": "Customer payment is upfront based on local pricing, but the mechanism's own cash flow timing relative to service completion is not detailed."
-          },
-          "demand_and_acquisition": {
-            "assessment": "UNKNOWN",
-            "evidence_ids": [],
-            "reason": "No evidence is provided regarding market demand or acquisition rates for the service."
-          },
-          "operating_burden": {
-            "assessment": "FAVORABLE",
-            "evidence_ids": [
-              "source-8d417296af69b0e4"
-            ],
-            "reason": "A protection plan is in place to cover loss or damage up to $1,000 per order, mitigating some risk."
-          }
-        },
+        "priority_screen_current": false,
+        "priority_assessment": null,
         "cash_anchor_verified": true,
-        "actionable_source_count": 2,
+        "actionable_source_count": 1,
         "evidence_ids": [
           "source-b78867c2652bff12",
           "source-97a6f33534c4fe9e",
           "source-e8c36149667cd2ff",
-          "source-8d417296af69b0e4"
+          "source-8d417296af69b0e4",
+          "source-30c498932179ef58"
         ],
-        "last_attempt_cycle": 379,
+        "last_attempt_cycle": 397,
         "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 19
+        "rank": 1
       },
       "furniture_assembly_services": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -21489,7 +21898,7 @@
         ],
         "last_attempt_cycle": 324,
         "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 4
+        "rank": 14
       },
       "digital_download_sales": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -21531,7 +21940,7 @@
         ],
         "last_attempt_cycle": 330,
         "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 3
+        "rank": 13
       },
       "print_on_demand_merchandise": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -21547,8 +21956,7 @@
         "actionable_source_count": 0,
         "evidence_ids": [],
         "last_attempt_cycle": 229,
-        "lifecycle": "CASH_MECHANISM_DISCOVERY",
-        "rank": 20
+        "lifecycle": "CASH_MECHANISM_DISCOVERY"
       },
       "owned_inventory_resale": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -21565,7 +21973,7 @@
         "evidence_ids": [],
         "last_attempt_cycle": 230,
         "lifecycle": "CASH_MECHANISM_DISCOVERY",
-        "rank": 8
+        "rank": 26
       },
       "last_mile_delivery_services": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -21610,7 +22018,7 @@
         ],
         "last_attempt_cycle": 332,
         "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 18
+        "rank": 2
       },
       "recurring_residential_cleaning": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -21626,50 +22034,27 @@
         "actionable_source_count": 0,
         "evidence_ids": [],
         "last_attempt_cycle": 232,
-        "lifecycle": "CASH_MECHANISM_DISCOVERY",
-        "rank": 35
+        "lifecycle": "CASH_MECHANISM_DISCOVERY"
       },
       "junk_removal_coordination": {
-        "state": "WHITE_RESERVE",
+        "state": "AWAITING_SOURCE_OR_REVIEW",
         "priority_components": [
           0,
-          0,
           1,
+          2,
           1
         ],
-        "priority_screen_current": true,
-        "priority_assessment": {
-          "unit_economics": {
-            "assessment": "MIXED",
-            "evidence_ids": [
-              "source-33abcf4a8dfb6cf4"
-            ],
-            "reason": "Pricing is item-based for single items, but volume-based for multiple items, suggesting variable cost structures."
-          },
-          "cash_and_capital": {
-            "assessment": "UNKNOWN",
-            "evidence_ids": [],
-            "reason": "No evidence provided regarding cash timing."
-          },
-          "demand_and_acquisition": {
-            "assessment": "UNKNOWN",
-            "evidence_ids": [],
-            "reason": "No evidence provided regarding acquisition or market demand."
-          },
-          "operating_burden": {
-            "assessment": "UNKNOWN",
-            "evidence_ids": [],
-            "reason": "No evidence provided regarding fulfillment capacity or risk/obligations."
-          }
-        },
+        "priority_screen_current": false,
+        "priority_assessment": null,
         "cash_anchor_verified": true,
-        "actionable_source_count": 1,
+        "actionable_source_count": 0,
         "evidence_ids": [
-          "source-33abcf4a8dfb6cf4"
+          "source-33abcf4a8dfb6cf4",
+          "source-ba58909e5fa39708"
         ],
-        "last_attempt_cycle": 383,
+        "last_attempt_cycle": 395,
         "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 28
+        "rank": 7
       },
       "recurring_storage_space_rental": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -21685,8 +22070,7 @@
         "actionable_source_count": 0,
         "evidence_ids": [],
         "last_attempt_cycle": 234,
-        "lifecycle": "CASH_MECHANISM_DISCOVERY",
-        "rank": 21
+        "lifecycle": "CASH_MECHANISM_DISCOVERY"
       },
       "wholesale_product_distribution": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -21702,8 +22086,7 @@
         "actionable_source_count": 0,
         "evidence_ids": [],
         "last_attempt_cycle": 366,
-        "lifecycle": "CASH_MECHANISM_DISCOVERY",
-        "rank": 25
+        "lifecycle": "CASH_MECHANISM_DISCOVERY"
       },
       "royalty_based_book_publishing": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -21750,7 +22133,7 @@
         ],
         "last_attempt_cycle": 381,
         "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 9
+        "rank": 12
       },
       "certified_skill_transfer_platform": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -21767,7 +22150,7 @@
         "evidence_ids": [],
         "last_attempt_cycle": 373,
         "lifecycle": "CASH_MECHANISM_DISCOVERY",
-        "rank": 16
+        "rank": 29
       },
       "niche_industrial_tool_sharing_access": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -21784,14 +22167,14 @@
         "evidence_ids": [],
         "last_attempt_cycle": 377,
         "lifecycle": "CASH_MECHANISM_DISCOVERY",
-        "rank": 26
+        "rank": 36
       }
     },
-    "actionable_count": 56,
+    "actionable_count": 51,
     "action_kind_counts": {
-      "direct_deep": 4,
-      "direct_probe": 1,
-      "source_search": 51
+      "linked_deep": 1,
+      "priority_review": 2,
+      "source_search": 48
     },
     "catalog_leads": {
       "590e58fd7370d365a4f4605608f3ddf4e1bb20c9f73e6b865da09c487a120f34": {
@@ -24845,44 +25228,145 @@
           "metadata_eligible": true
         },
         "disposition": "RETAINED_CATALOG_LEAD"
+      },
+      "52122f49a5abbaed7c0f870960484956d7f99e230771855194c342ab5f35ca63": {
+        "row": {
+          "url": "https://www.1800gotjunk.com/en-us/home-junk-removal",
+          "business_model": "junk_removal_coordination",
+          "mechanism": "acquisition",
+          "question": "What evidence about junk removal coordination establishes buyer acquisition channels, conversion and acquisition costs?",
+          "public_discovery": true,
+          "topic_groups": [
+            [
+              "junk",
+              "waste",
+              "hauling"
+            ],
+            [
+              "removal",
+              "collection",
+              "disposal",
+              "haul"
+            ]
+          ],
+          "metadata_eligible": true
+        },
+        "disposition": "RETAINED_CATALOG_LEAD"
+      },
+      "f34923fc8f6bf085d3c3f3fbeb4eef9306e63672d25d1db053afade81e22e68c": {
+        "row": {
+          "url": "https://laundromaps.com/mississippi/diberville/terrys-coin-laundry-d-iberville/",
+          "business_model": "laundry_pickup_fulfillment",
+          "mechanism": "acquisition",
+          "question": "What evidence about laundry pickup fulfillment establishes buyer acquisition channels, conversion and acquisition costs?",
+          "public_discovery": true,
+          "topic_groups": [
+            [
+              "laundry",
+              "laundering",
+              "wash"
+            ]
+          ],
+          "metadata_eligible": true
+        },
+        "disposition": "RETAINED_CATALOG_LEAD"
+      },
+      "a1bb9332bb4c83d0d193288c4c26e6b133a9a3edbf60119e1191641c045518f1": {
+        "row": {
+          "url": "https://poplin.co/laundry-service/diberville-mississippi",
+          "business_model": "laundry_pickup_fulfillment",
+          "mechanism": "acquisition",
+          "question": "What evidence about laundry pickup fulfillment establishes buyer acquisition channels, conversion and acquisition costs?",
+          "public_discovery": true,
+          "topic_groups": [
+            [
+              "laundry",
+              "laundering",
+              "wash"
+            ]
+          ],
+          "metadata_eligible": true
+        },
+        "disposition": "RETAINED_CATALOG_LEAD"
+      },
+      "601813044098d1fbeedc1c312635a2223d9d4cd426cb04f961360b2f36321a09": {
+        "row": {
+          "url": "https://www.investopedia.com/terms/f/franchise.asp",
+          "business_model": "franchise_brokerage",
+          "mechanism": "brokerage_spread",
+          "question": "What evidence about franchise brokerage establishes broker fees, customer price and supplier cost?",
+          "public_discovery": true,
+          "topic_groups": [
+            [
+              "franchise"
+            ]
+          ],
+          "metadata_eligible": true
+        },
+        "disposition": "RETAINED_CATALOG_LEAD"
+      },
+      "5fc24368ee338d167400c956c124bcfbfedb0814aab629978c78435a69a36161": {
+        "row": {
+          "url": "https://www.yelp.com/search?cflt=junkremovalandhauling&find_loc=Madisonville%2C+KY+42431",
+          "business_model": "junk_removal_coordination",
+          "mechanism": "fulfillment_capacity",
+          "question": "What evidence about junk removal coordination establishes fulfillment capacity, supplier requirements and service limits?",
+          "public_discovery": true,
+          "topic_groups": [
+            [
+              "junk",
+              "waste",
+              "hauling"
+            ],
+            [
+              "removal",
+              "collection",
+              "disposal",
+              "haul"
+            ]
+          ],
+          "metadata_eligible": true
+        },
+        "disposition": "RETAINED_CATALOG_LEAD"
       }
     },
     "last_allocation": [
       {
-        "model": "tool_sharing_with_guaranteed_payment_for_logistics",
-        "kind": "source_search",
-        "facet": "brokerage_spread",
-        "root": null,
-        "variant": 0,
-        "question": "Is the broker's fee structure transparently separated from the tool rental fee?",
-        "anchored": false,
-        "missing_count": 6,
-        "commercial_signal": 0,
+        "model": "laundry_pickup_fulfillment",
+        "anchored": true,
+        "missing_count": 3,
+        "commercial_signal": 2,
+        "last_attempt": 396,
         "correction": false,
-        "lane": "DISCOVERY",
-        "method": "bounded_public_search",
-        "required_evidence": "Identify the paying customer, intermediary, supplier and how the spread is earned after supplier cost.",
-        "decision_id": "6ca8b27398da49048102f636",
-        "score": 1.250597,
+        "kind": "direct_deep",
+        "facet": "acquisition",
+        "root": "https://poplin.co/laundry-service/diberville-mississippi",
+        "targets_gap": true,
+        "question": "What evidence about laundry pickup fulfillment establishes buyer acquisition channels, conversion and acquisition costs?",
+        "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+        "method": "direct_source",
+        "lane": "FOCUS",
+        "decision_id": "a0f2ac931da8bfbd4a658680",
+        "score": 0.274786,
         "decision_components": {
-          "gate_value": 3.9542,
+          "gate_value": 4.1747,
           "empirical_proxy": 0.18,
-          "method_observations": 87,
-          "facet_observations": 18,
-          "relative_cost": 0.9222,
+          "method_observations": 21,
+          "facet_observations": 3,
+          "relative_cost": 1.6887,
           "cost_is_observed": true,
-          "exploration_multiplier": 1.6204,
-          "consecutive_target_failures": 0
+          "exploration_multiplier": 1.1733,
+          "consecutive_target_failures": 3
         },
-        "selection_reason": "highest marginal decision value per relative cost"
+        "selection_reason": "prevent discovery-only churn"
       },
       {
         "model": "underutilized_specialized_equipment_sharing",
         "kind": "source_search",
         "facet": "service_unit_economics",
         "root": null,
-        "variant": 2,
-        "question": "How is the insurance liability managed and priced for micro-usage events?",
+        "variant": 0,
+        "question": "What price or fee does an independent tool sharing operator collect, and what direct costs constrain its margin?",
         "anchored": false,
         "missing_count": 6,
         "commercial_signal": 0,
@@ -24890,17 +25374,17 @@
         "lane": "DISCOVERY",
         "method": "bounded_public_search",
         "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
-        "decision_id": "60861ef154aaf8f88aa4a702",
-        "score": 0.666996,
+        "decision_id": "b8dfcc98cc161148ebd7f3c6",
+        "score": 0.592349,
         "decision_components": {
           "gate_value": 3.9542,
           "empirical_proxy": 0.18,
-          "method_observations": 88,
-          "facet_observations": 36,
-          "relative_cost": 0.9207,
+          "method_observations": 122,
+          "facet_observations": 48,
+          "relative_cost": 0.9384,
           "cost_is_observed": true,
-          "exploration_multiplier": 1.3806,
-          "consecutive_target_failures": 2
+          "exploration_multiplier": 1.4839,
+          "consecutive_target_failures": 3
         },
         "selection_reason": "highest marginal decision value per relative cost"
       }
@@ -25102,33 +25586,12 @@
       "authority": "UNVERIFIED_RESEARCH_PRIORITY_ONLY"
     },
     "junk_removal_coordination": {
-      "fingerprint": "4d432ec4de8bd3a79c61bae93cf43b5be0fb2974d667dcc9f66b42a3c5a6e99c",
+      "fingerprint": "56e6095562e0b335d26fdaef60ed72cb356b744c3cb0f4cd418da8baa42a3b07",
       "screen": {
-        "unit_economics": {
-          "assessment": "MIXED",
-          "evidence_ids": [
-            "source-33abcf4a8dfb6cf4"
-          ],
-          "reason": "Pricing is item-based for single items, but volume-based for multiple items, suggesting variable cost structures."
-        },
-        "cash_and_capital": {
-          "assessment": "UNKNOWN",
-          "evidence_ids": [],
-          "reason": "No evidence provided regarding cash timing."
-        },
-        "demand_and_acquisition": {
-          "assessment": "UNKNOWN",
-          "evidence_ids": [],
-          "reason": "No evidence provided regarding acquisition or market demand."
-        },
-        "operating_burden": {
-          "assessment": "UNKNOWN",
-          "evidence_ids": [],
-          "reason": "No evidence provided regarding fulfillment capacity or risk/obligations."
-        }
+        "error": "priority screen evidence/shape invalid"
       },
       "attempts": 1,
-      "last_cycle": 253,
+      "last_cycle": 388,
       "authority": "UNVERIFIED_RESEARCH_PRIORITY_ONLY"
     },
     "last_mile_delivery_services": {
@@ -25781,6 +26244,54 @@
       },
       "query": "laundry pickup delivery service maximum orders per day provider",
       "title": "Laundry Service in Fort Myers, FL| Push Laundry",
+      "provider": "bing_rss",
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "c8a2528b79b6343ce7ad69084325ed72ae5876832d8c145ccdbe5b551b4dd2c4": {
+      "row": {
+        "url": "https://laundromaps.com/mississippi/diberville/terrys-coin-laundry-d-iberville/",
+        "business_model": "laundry_pickup_fulfillment",
+        "mechanism": "acquisition",
+        "question": "What evidence about laundry pickup fulfillment establishes buyer acquisition channels, conversion and acquisition costs?"
+      },
+      "query": "laundry pickup delivery service customer acquisition channel paid customers",
+      "title": "Terrys Coin Laundry, D'Iberville, MS: Hours & Services",
+      "provider": "bing_rss",
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "4be5b0aef752fcd68cf3fc7e2dbe721f3ffb0ea84f01326efa082b5abc4fb90a": {
+      "row": {
+        "url": "https://poplin.co/laundry-service/diberville-mississippi",
+        "business_model": "laundry_pickup_fulfillment",
+        "mechanism": "acquisition",
+        "question": "What evidence about laundry pickup fulfillment establishes buyer acquisition channels, conversion and acquisition costs?"
+      },
+      "query": "laundry pickup delivery service customer acquisition channel paid customers",
+      "title": "Wash and fold laundry service in D'iberville, Mississippi",
+      "provider": "bing_rss",
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "e1a3affd60dc097b402a5471130193294901513b77b38ceaeba737a493e9192a": {
+      "row": {
+        "url": "https://www.investopedia.com/terms/f/franchise.asp",
+        "business_model": "franchise_brokerage",
+        "mechanism": "brokerage_spread",
+        "question": "What evidence about franchise brokerage establishes broker fees, customer price and supplier cost?"
+      },
+      "query": "franchise brokers franchise sales broker commission terms fee schedule",
+      "title": "Understanding Franchises: How They Work and Their Benefits",
+      "provider": "bing_rss",
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "838f110cc7eb6f3455512a7dedf1a80316a23e4b4f9a8f847244f020e70ed0e6": {
+      "row": {
+        "url": "https://www.yelp.com/search?cflt=junkremovalandhauling&find_loc=Madisonville%2C+KY+42431",
+        "business_model": "junk_removal_coordination",
+        "mechanism": "fulfillment_capacity",
+        "question": "What evidence about junk removal coordination establishes fulfillment capacity, supplier requirements and service limits?"
+      },
+      "query": "junk removal hauling services booking limit crew size capacity",
+      "title": "The Best 10 Junk Removal & Hauling near Madisonville, KY 42431",
       "provider": "bing_rss",
       "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
     }
@@ -26827,6 +27338,387 @@
       "attempts": 1,
       "decision_index": 143,
       "query": "underutilized equipment sharing cost short non price list supplier charges",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "data_licensing_with_guaranteed_fulfillment_and_payment|service_unit_economics|0|market-language-v3": {
+      "model": "data_licensing_with_guaranteed_fulfillment_and_payment",
+      "facet": "service_unit_economics",
+      "variant": 0,
+      "attempts": 1,
+      "decision_index": 145,
+      "query": "data licensing pricing fees",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "tool_sharing_with_guaranteed_payment_for_logistics|brokerage_spread|0|market-language-v3": {
+      "model": "tool_sharing_with_guaranteed_payment_for_logistics",
+      "facet": "brokerage_spread",
+      "variant": 0,
+      "attempts": 1,
+      "decision_index": 146,
+      "query": "machinery rental pricing fees",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "digital_download_sales|fulfillment_capacity|0|transaction-topic-v2": {
+      "model": "digital_download_sales",
+      "facet": "fulfillment_capacity",
+      "variant": 0,
+      "attempts": 1,
+      "decision_index": 147,
+      "query": "digital products downloads sales booking limit crew size capacity",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "furniture_assembly_services|fulfillment_capacity|0|transaction-topic-v2": {
+      "model": "furniture_assembly_services",
+      "facet": "fulfillment_capacity",
+      "variant": 0,
+      "attempts": 1,
+      "decision_index": 149,
+      "query": "furniture assembly service booking limit crew size capacity",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "freight_brokerage|fulfillment_capacity|1|transaction-topic-v2": {
+      "model": "freight_brokerage",
+      "facet": "fulfillment_capacity",
+      "variant": 1,
+      "attempts": 1,
+      "decision_index": 150,
+      "query": "freight broker loads shipping maximum orders per day provider",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "paid_tutoring_sessions|fulfillment_capacity|0|transaction-topic-v2": {
+      "model": "paid_tutoring_sessions",
+      "facet": "fulfillment_capacity",
+      "variant": 0,
+      "attempts": 1,
+      "decision_index": 151,
+      "query": "paid tutoring lessons booking limit crew size capacity",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "laundry_pickup_fulfillment|acquisition|1|transaction-topic-v2": {
+      "model": "laundry_pickup_fulfillment",
+      "facet": "acquisition",
+      "variant": 1,
+      "attempts": 1,
+      "decision_index": 153,
+      "query": "laundry pickup delivery service customer acquisition channel paid customers",
+      "lead_ids": [
+        "c8a2528b79b6343ce7ad69084325ed72ae5876832d8c145ccdbe5b551b4dd2c4",
+        "4be5b0aef752fcd68cf3fc7e2dbe721f3ffb0ea84f01326efa082b5abc4fb90a"
+      ],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "royalty_based_book_publishing|acquisition|0|transaction-topic-v2": {
+      "model": "royalty_based_book_publishing",
+      "facet": "acquisition",
+      "variant": 0,
+      "attempts": 1,
+      "decision_index": 154,
+      "query": "book publishing author royalties how buyers book service",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "last_mile_delivery_services|risk_and_obligations|0|transaction-topic-v2": {
+      "model": "last_mile_delivery_services",
+      "facet": "risk_and_obligations",
+      "variant": 0,
+      "attempts": 1,
+      "decision_index": 157,
+      "query": "last mile courier delivery operator liability refund terms",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "data_licensing_with_guaranteed_fulfillment_and_payment|service_unit_economics|1|market-language-v3": {
+      "model": "data_licensing_with_guaranteed_fulfillment_and_payment",
+      "facet": "service_unit_economics",
+      "variant": 1,
+      "attempts": 1,
+      "decision_index": 158,
+      "query": "data licensing cost rates",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "tool_sharing_with_guaranteed_payment_for_logistics|brokerage_spread|1|market-language-v3": {
+      "model": "tool_sharing_with_guaranteed_payment_for_logistics",
+      "facet": "brokerage_spread",
+      "variant": 1,
+      "attempts": 1,
+      "decision_index": 159,
+      "query": "machinery rental cost rates",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "franchise_brokerage|brokerage_spread|2|transaction-topic-v2": {
+      "model": "franchise_brokerage",
+      "facet": "brokerage_spread",
+      "variant": 2,
+      "attempts": 1,
+      "decision_index": 161,
+      "query": "franchise brokers franchise sales broker commission terms fee schedule",
+      "lead_ids": [
+        "e1a3affd60dc097b402a5471130193294901513b77b38ceaeba737a493e9192a"
+      ],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "owned_inventory_resale|service_unit_economics|1|transaction-topic-v2": {
+      "model": "owned_inventory_resale",
+      "facet": "service_unit_economics",
+      "variant": 1,
+      "attempts": 1,
+      "decision_index": 163,
+      "query": "resale retail inventory operator pricing direct costs",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "pet_care_booking|service_unit_economics|1|transaction-topic-v2": {
+      "model": "pet_care_booking",
+      "facet": "service_unit_economics",
+      "variant": 1,
+      "attempts": 1,
+      "decision_index": 164,
+      "query": "pet sitting dog walking bookings operator pricing direct costs",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "equipment_rental_intermediation|fulfillment_capacity|1|transaction-topic-v2": {
+      "model": "equipment_rental_intermediation",
+      "facet": "fulfillment_capacity",
+      "variant": 1,
+      "attempts": 1,
+      "decision_index": 165,
+      "query": "equipment rental marketplace maximum orders per day provider",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "certified_skill_transfer_platform|service_unit_economics|0|market-language-v3": {
+      "model": "certified_skill_transfer_platform",
+      "facet": "service_unit_economics",
+      "variant": 0,
+      "attempts": 1,
+      "decision_index": 167,
+      "query": "skill practical demonstrations mentorship price cost to provide service",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "niche_data_aggregation_licensing|service_unit_economics|0|market-language-v3": {
+      "model": "niche_data_aggregation_licensing",
+      "facet": "service_unit_economics",
+      "variant": 0,
+      "attempts": 1,
+      "decision_index": 168,
+      "query": "data datasets operational logs price cost to provide service",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "print_on_demand_merchandise|service_unit_economics|2|transaction-topic-v2": {
+      "model": "print_on_demand_merchandise",
+      "facet": "service_unit_economics",
+      "variant": 2,
+      "attempts": 1,
+      "decision_index": 169,
+      "query": "print on demand merchandise price list supplier charges",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "recurring_storage_space_rental|service_unit_economics|2|transaction-topic-v2": {
+      "model": "recurring_storage_space_rental",
+      "facet": "service_unit_economics",
+      "variant": 2,
+      "attempts": 1,
+      "decision_index": 171,
+      "query": "self storage unit rental price list supplier charges",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "venue_rental_coordination|service_unit_economics|2|transaction-topic-v2": {
+      "model": "venue_rental_coordination",
+      "facet": "service_unit_economics",
+      "variant": 2,
+      "attempts": 1,
+      "decision_index": 172,
+      "query": "event venue rental bookings price list supplier charges",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "royalty_based_book_publishing|risk_and_obligations|0|transaction-topic-v2": {
+      "model": "royalty_based_book_publishing",
+      "facet": "risk_and_obligations",
+      "variant": 0,
+      "attempts": 1,
+      "decision_index": 173,
+      "query": "book publishing author royalties operator liability refund terms",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "wholesale_product_distribution|service_unit_economics|2|transaction-topic-v2": {
+      "model": "wholesale_product_distribution",
+      "facet": "service_unit_economics",
+      "variant": 2,
+      "attempts": 1,
+      "decision_index": 175,
+      "query": "wholesale product distribution price list supplier charges",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "niche_industrial_tool_sharing_access|brokerage_spread|0|market-language-v3": {
+      "model": "niche_industrial_tool_sharing_access",
+      "facet": "brokerage_spread",
+      "variant": 0,
+      "attempts": 1,
+      "decision_index": 176,
+      "query": "industrial tool sharing cost power tools broker commission supplier payment",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "regulatory_compliance_documentation_verification|brokerage_spread|0|market-language-v3": {
+      "model": "regulatory_compliance_documentation_verification",
+      "facet": "brokerage_spread",
+      "variant": 0,
+      "attempts": 1,
+      "decision_index": 177,
+      "query": "regulatory compliance documentation sign off industry broker commission supplier payment",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "digital_download_sales|acquisition|0|transaction-topic-v2": {
+      "model": "digital_download_sales",
+      "facet": "acquisition",
+      "variant": 0,
+      "attempts": 1,
+      "decision_index": 179,
+      "query": "digital products downloads sales how buyers book service",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "junk_removal_coordination|fulfillment_capacity|0|transaction-topic-v2": {
+      "model": "junk_removal_coordination",
+      "facet": "fulfillment_capacity",
+      "variant": 0,
+      "attempts": 1,
+      "decision_index": 180,
+      "query": "junk removal hauling services booking limit crew size capacity",
+      "lead_ids": [
+        "838f110cc7eb6f3455512a7dedf1a80316a23e4b4f9a8f847244f020e70ed0e6"
+      ],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "furniture_assembly_services|acquisition|0|transaction-topic-v2": {
+      "model": "furniture_assembly_services",
+      "facet": "acquisition",
+      "variant": 0,
+      "attempts": 1,
+      "decision_index": 181,
+      "query": "furniture assembly service how buyers book service",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "paid_tutoring_sessions|acquisition|0|transaction-topic-v2": {
+      "model": "paid_tutoring_sessions",
+      "facet": "acquisition",
+      "variant": 0,
+      "attempts": 1,
+      "decision_index": 183,
+      "query": "paid tutoring lessons how buyers book service",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "specialized_industrial_component_sourcing|brokerage_spread|0|market-language-v3": {
+      "model": "specialized_industrial_component_sourcing",
+      "facet": "brokerage_spread",
+      "variant": 0,
+      "attempts": 1,
+      "decision_index": 184,
+      "query": "industrial component sourcing quality components broker commission supplier payment",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "recurring_residential_cleaning|service_unit_economics|2|transaction-topic-v2": {
+      "model": "recurring_residential_cleaning",
+      "facet": "service_unit_economics",
+      "variant": 2,
+      "attempts": 1,
+      "decision_index": 185,
+      "query": "residential house cleaning services price list supplier charges",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "consignment_risk_transfer|brokerage_spread|0|market-language-v3": {
+      "model": "consignment_risk_transfer",
+      "facet": "brokerage_spread",
+      "variant": 0,
+      "attempts": 1,
+      "decision_index": 187,
+      "query": "consignment resale clothing pricing fees",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "consignment_resale_intermediation|market_demand|1|transaction-topic-v2": {
+      "model": "consignment_resale_intermediation",
+      "facet": "market_demand",
+      "variant": 1,
+      "attempts": 1,
+      "decision_index": 188,
+      "query": "consignment resale marketplace paid bookings annual report",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "perishable_local_produce_distribution|brokerage_spread|0|market-language-v3": {
+      "model": "perishable_local_produce_distribution",
+      "facet": "brokerage_spread",
+      "variant": 0,
+      "attempts": 1,
+      "decision_index": 189,
+      "query": "farm surplus pricing fees",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "underutilized_specialized_equipment_sharing|service_unit_economics|0|market-language-v3": {
+      "model": "underutilized_specialized_equipment_sharing",
+      "facet": "service_unit_economics",
+      "variant": 0,
+      "attempts": 1,
+      "decision_index": 191,
+      "query": "tool sharing pricing fees",
       "lead_ids": [],
       "provider_errors": [],
       "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
@@ -33030,6 +33922,2051 @@
         "failed": false,
         "error": null
       }
+    },
+    {
+      "model": "junk_removal_coordination",
+      "anchored": true,
+      "missing_count": 5,
+      "commercial_signal": 0,
+      "last_attempt": 383,
+      "correction": false,
+      "kind": "direct_probe",
+      "facet": "cash_timing",
+      "root": "https://www.1800gotjunk.com/us_en/home-junk-removal",
+      "targets_gap": true,
+      "question": "What evidence about junk removal coordination establishes payment collection timing, deposits and working capital?",
+      "required_evidence": "Identify when operator cash becomes usable relative to payment or fulfillment obligations, including holds.",
+      "method": "direct_source",
+      "lane": "PROBE",
+      "decision_id": "d161fb382076e73ecbd1e9a2",
+      "score": 0.516748,
+      "decision_components": {
+        "gate_value": 3.4,
+        "empirical_proxy": 0.18,
+        "method_observations": 18,
+        "facet_observations": 1,
+        "relative_cost": 1.1478,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.2599,
+        "consecutive_target_failures": 1
+      },
+      "selection_reason": "prevent discovery-only churn",
+      "elapsed_seconds": 67.771,
+      "completed_at": "2026-12-23T20:01:32.789121+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": true,
+        "new_facets": [
+          "cash_timing"
+        ],
+        "new_claim_ids": [
+          "source-ba58909e5fa39708"
+        ],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "data_licensing_with_guaranteed_fulfillment_and_payment",
+      "kind": "source_search",
+      "facet": "service_unit_economics",
+      "root": null,
+      "variant": 0,
+      "question": "What price or fee does an independent data licensing operator collect, and what direct costs constrain its margin?",
+      "anchored": false,
+      "missing_count": 6,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
+      "decision_id": "d93c15dc5d59fac8f840735f",
+      "score": 0.698758,
+      "decision_components": {
+        "gate_value": 3.9542,
+        "empirical_proxy": 0.18,
+        "method_observations": 89,
+        "facet_observations": 37,
+        "relative_cost": 0.9193,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.1733,
+        "consecutive_target_failures": 1
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.398,
+      "completed_at": "2026-12-23T20:01:33.269691+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "tool_sharing_with_guaranteed_payment_for_logistics",
+      "kind": "source_search",
+      "facet": "brokerage_spread",
+      "root": null,
+      "variant": 0,
+      "question": "What price or fee does an independent machinery rental operator collect, and what direct costs constrain its margin?",
+      "anchored": false,
+      "missing_count": 6,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Identify the paying customer, intermediary, supplier and how the spread is earned after supplier cost.",
+      "decision_id": "454ed8dc579aa376024c150c",
+      "score": 0.697665,
+      "decision_components": {
+        "gate_value": 3.9542,
+        "empirical_proxy": 0.18,
+        "method_observations": 90,
+        "facet_observations": 19,
+        "relative_cost": 0.9207,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.1733,
+        "consecutive_target_failures": 1
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.366,
+      "completed_at": "2026-12-23T20:01:34.121607+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "digital_download_sales",
+      "kind": "source_search",
+      "facet": "fulfillment_capacity",
+      "root": null,
+      "variant": 0,
+      "question": "What evidence about digital download sales establishes fulfillment capacity, supplier requirements and service limits?",
+      "anchored": true,
+      "missing_count": 5,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
+      "decision_id": "26a2cc2687f55ab97afa823f",
+      "score": 0.650921,
+      "decision_components": {
+        "gate_value": 2.34,
+        "empirical_proxy": 0.18,
+        "method_observations": 91,
+        "facet_observations": 12,
+        "relative_cost": 0.9222,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.4251,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.276,
+      "completed_at": "2026-12-23T20:01:34.479974+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "junk_removal_coordination",
+      "anchored": true,
+      "missing_count": 4,
+      "commercial_signal": 0,
+      "last_attempt": 385,
+      "correction": false,
+      "kind": "linked_probe",
+      "facet": "acquisition",
+      "root": "https://www.1800gotjunk.com/us_en/home-junk-removal",
+      "targets_gap": true,
+      "question": "What evidence about junk removal coordination establishes buyer acquisition channels, conversion and acquisition costs?",
+      "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+      "method": "linked_gap_discovery",
+      "lane": "PROBE",
+      "decision_id": "d98632e86fa369fd906bc52f",
+      "score": 0.604066,
+      "decision_components": {
+        "gate_value": 3.075,
+        "empirical_proxy": 0.4,
+        "method_observations": 4,
+        "facet_observations": 1,
+        "relative_cost": 2.389,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.1733,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "prevent discovery-only churn",
+      "elapsed_seconds": 63.68,
+      "completed_at": "2026-12-23T20:02:38.759102+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": true,
+        "error": "m, container-large) for junk removal services?\", \"next_question_origin\": \"model_review\", \"extraction_attempts\": [{\"attempt\": 1, \"selection\": \"model\", \"evidence_count\": 4, \"returned_claims\": 1, \"outcome\": \"passed_review\"}], \"verification_rejections\": [], \"discovery_receipt\": {\"seed_url\": \"https://www.1800gotjunk.com/us_en/home-junk-removal\", \"selected_url\": \"https://www.1800gotjunk.com/en-us/home-junk-removal\", \"anchor\": \"Home Solutions\", \"eligible_link_count\": 1, \"question_overlap\": 2, \"specific_overlap\": 2, \"method\": \"source-linked public discovery\"}, \"frontier_source\": {\"url\": \"https://www.1800gotjunk.com/en-us/home-junk-removal\", \"business_model\": \"junk_removal_coordination\", \"mechanism\": \"acquisition\", \"question\": \"What evidence about junk removal coordination establishes buyer acquisition channels, conversion and acquisition costs?\", \"public_discovery\": true, \"topic_groups\": [[\"junk\", \"waste\", \"hauling\"], [\"removal\", \"collection\", \"disposal\", \"haul\"]], \"metadata_eligible\": true}}\n"
+      }
+    },
+    {
+      "model": "furniture_assembly_services",
+      "kind": "source_search",
+      "facet": "fulfillment_capacity",
+      "root": null,
+      "variant": 0,
+      "question": "What evidence about furniture assembly services establishes fulfillment capacity, supplier requirements and service limits?",
+      "anchored": true,
+      "missing_count": 5,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
+      "decision_id": "ac44eb00988a91855099dc4d",
+      "score": 0.653815,
+      "decision_components": {
+        "gate_value": 2.34,
+        "empirical_proxy": 0.18,
+        "method_observations": 92,
+        "facet_observations": 13,
+        "relative_cost": 0.9207,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.4292,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.3,
+      "completed_at": "2026-12-23T20:02:39.139509+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "freight_brokerage",
+      "kind": "source_search",
+      "facet": "fulfillment_capacity",
+      "root": null,
+      "variant": 1,
+      "question": "What evidence about freight brokerage establishes fulfillment capacity, supplier requirements and service limits?",
+      "anchored": true,
+      "missing_count": 2,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
+      "decision_id": "0d704999d42f5edc6a592d38",
+      "score": 0.640772,
+      "decision_components": {
+        "gate_value": 3.0225,
+        "empirical_proxy": 0.18,
+        "method_observations": 93,
+        "facet_observations": 14,
+        "relative_cost": 0.9222,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.412,
+        "consecutive_target_failures": 1
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.31,
+      "completed_at": "2026-12-23T20:02:40.020977+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "paid_tutoring_sessions",
+      "kind": "source_search",
+      "facet": "fulfillment_capacity",
+      "root": null,
+      "variant": 0,
+      "question": "What evidence about paid tutoring sessions establishes fulfillment capacity, supplier requirements and service limits?",
+      "anchored": true,
+      "missing_count": 5,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
+      "decision_id": "e5f5a0ee3d88ad07bdb2c467",
+      "score": 0.641748,
+      "decision_components": {
+        "gate_value": 2.34,
+        "empirical_proxy": 0.18,
+        "method_observations": 94,
+        "facet_observations": 15,
+        "relative_cost": 0.9236,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.4073,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.285,
+      "completed_at": "2026-12-23T20:02:40.388852+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "independent_service_delivery",
+      "anchored": true,
+      "missing_count": 1,
+      "commercial_signal": 1,
+      "last_attempt": 374,
+      "correction": false,
+      "kind": "direct_deep",
+      "facet": "fulfillment_capacity",
+      "root": "https://allstatemovingservicesmn.com/",
+      "targets_gap": true,
+      "question": "What evidence about independent service delivery establishes fulfillment capacity, supplier requirements and service limits?",
+      "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
+      "method": "direct_source",
+      "lane": "FOCUS",
+      "decision_id": "5168a42ea60bd40b3e1a5b2d",
+      "score": 0.442618,
+      "decision_components": {
+        "gate_value": 6.608,
+        "empirical_proxy": 0.18,
+        "method_observations": 16,
+        "facet_observations": 7,
+        "relative_cost": 1.9254,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.3613,
+        "consecutive_target_failures": 3
+      },
+      "selection_reason": "prevent discovery-only churn",
+      "elapsed_seconds": 0.479,
+      "completed_at": "2026-12-23T20:02:41.529170+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": true,
+        "error": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1890, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1889, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 464, in gb2\n    raise ValueError('no commercial evidence passages; abstain before inference')\nValueError: no commercial evidence passages; abstain before inference\n"
+      }
+    },
+    {
+      "model": "laundry_pickup_fulfillment",
+      "kind": "source_search",
+      "facet": "acquisition",
+      "root": null,
+      "variant": 1,
+      "question": "What evidence about laundry pickup fulfillment establishes buyer acquisition channels, conversion and acquisition costs?",
+      "anchored": true,
+      "missing_count": 3,
+      "commercial_signal": 2,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+      "decision_id": "d0c10e255671761d18559371",
+      "score": 0.636991,
+      "decision_components": {
+        "gate_value": 3.1165,
+        "empirical_proxy": 0.18,
+        "method_observations": 95,
+        "facet_observations": 2,
+        "relative_cost": 0.9222,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.3613,
+        "consecutive_target_failures": 1
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.319,
+      "completed_at": "2026-12-23T20:02:41.929814+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [
+          "4be5b0aef752fcd68cf3fc7e2dbe721f3ffb0ea84f01326efa082b5abc4fb90a",
+          "c8a2528b79b6343ce7ad69084325ed72ae5876832d8c145ccdbe5b551b4dd2c4"
+        ],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "royalty_based_book_publishing",
+      "kind": "source_search",
+      "facet": "acquisition",
+      "root": null,
+      "variant": 0,
+      "question": "What evidence about royalty based book publishing establishes buyer acquisition channels, conversion and acquisition costs?",
+      "anchored": true,
+      "missing_count": 4,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+      "decision_id": "b333de153638915ad24e8262",
+      "score": 0.635602,
+      "decision_components": {
+        "gate_value": 2.3237,
+        "empirical_proxy": 0.18,
+        "method_observations": 96,
+        "facet_observations": 3,
+        "relative_cost": 0.9261,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.4073,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.394,
+      "completed_at": "2026-12-23T20:02:42.818623+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "junk_removal_coordination",
+      "anchored": true,
+      "missing_count": 4,
+      "commercial_signal": 0,
+      "last_attempt": 386,
+      "correction": false,
+      "kind": "priority_review",
+      "facet": null,
+      "root": null,
+      "uncertain": true,
+      "fingerprint": "56e6095562e0b335d26fdaef60ed72cb356b744c3cb0f4cd418da8baa42a3b07",
+      "question": "Which evidence-supported advantages or constraints change research priority?",
+      "lane": "REVIEW",
+      "method": "priority_assessment",
+      "decision_id": "78c7b93d111cd7184e745c5f",
+      "score": 0.63938,
+      "decision_components": {
+        "gate_value": 3.6,
+        "empirical_proxy": 0.5,
+        "method_observations": 4,
+        "facet_observations": 4,
+        "relative_cost": 3.5,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.2432,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 57.217,
+      "completed_at": "2026-12-23T20:03:40.118922+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "independent_service_delivery",
+      "anchored": true,
+      "missing_count": 1,
+      "commercial_signal": 1,
+      "last_attempt": 387,
+      "correction": false,
+      "kind": "direct_deep",
+      "facet": "fulfillment_capacity",
+      "root": "https://www.actionmoving.com/",
+      "targets_gap": true,
+      "question": "What evidence about independent service delivery establishes fulfillment capacity, supplier requirements and service limits?",
+      "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
+      "method": "direct_source",
+      "lane": "FOCUS",
+      "decision_id": "fa105e70964a2daac7cdd2d7",
+      "score": 0.335391,
+      "decision_components": {
+        "gate_value": 6.608,
+        "empirical_proxy": 0.18,
+        "method_observations": 17,
+        "facet_observations": 8,
+        "relative_cost": 1.8914,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.1733,
+        "consecutive_target_failures": 4
+      },
+      "selection_reason": "prevent discovery-only churn",
+      "elapsed_seconds": 0.48,
+      "completed_at": "2026-12-23T20:03:41.168156+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": true,
+        "error": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1890, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1889, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 464, in gb2\n    raise ValueError('no commercial evidence passages; abstain before inference')\nValueError: no commercial evidence passages; abstain before inference\n"
+      }
+    },
+    {
+      "model": "last_mile_delivery_services",
+      "kind": "source_search",
+      "facet": "risk_and_obligations",
+      "root": null,
+      "variant": 0,
+      "question": "What evidence about last mile delivery services establishes operator obligations, refunds, insurance and liability?",
+      "anchored": true,
+      "missing_count": 4,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
+      "decision_id": "d5f6c6ccd00dd362a433237c",
+      "score": 0.636299,
+      "decision_components": {
+        "gate_value": 2.3237,
+        "empirical_proxy": 0.18,
+        "method_observations": 97,
+        "facet_observations": 0,
+        "relative_cost": 0.9251,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.4073,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.313,
+      "completed_at": "2026-12-23T20:03:41.563838+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "data_licensing_with_guaranteed_fulfillment_and_payment",
+      "kind": "source_search",
+      "facet": "service_unit_economics",
+      "root": null,
+      "variant": 1,
+      "question": "What price or fee does an independent data licensing operator collect, and what direct costs constrain its margin?",
+      "anchored": false,
+      "missing_count": 6,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
+      "decision_id": "0180bde6760be5b627da7857",
+      "score": 0.634558,
+      "decision_components": {
+        "gate_value": 3.9542,
+        "empirical_proxy": 0.18,
+        "method_observations": 98,
+        "facet_observations": 38,
+        "relative_cost": 0.9258,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.3206,
+        "consecutive_target_failures": 2
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.335,
+      "completed_at": "2026-12-23T20:03:42.471118+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "tool_sharing_with_guaranteed_payment_for_logistics",
+      "kind": "source_search",
+      "facet": "brokerage_spread",
+      "root": null,
+      "variant": 1,
+      "question": "What price or fee does an independent machinery rental operator collect, and what direct costs constrain its margin?",
+      "anchored": false,
+      "missing_count": 6,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Identify the paying customer, intermediary, supplier and how the spread is earned after supplier cost.",
+      "decision_id": "d58ca176beda73ccd9472c29",
+      "score": 0.634064,
+      "decision_components": {
+        "gate_value": 3.9542,
+        "empirical_proxy": 0.18,
+        "method_observations": 99,
+        "facet_observations": 20,
+        "relative_cost": 0.9265,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.3206,
+        "consecutive_target_failures": 2
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.473,
+      "completed_at": "2026-12-23T20:03:43.028265+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "junk_removal_coordination",
+      "anchored": true,
+      "missing_count": 4,
+      "commercial_signal": 0,
+      "last_attempt": 386,
+      "correction": false,
+      "kind": "linked_probe",
+      "facet": "fulfillment_capacity",
+      "root": "https://www.1800gotjunk.com/us_en/home-junk-removal",
+      "targets_gap": true,
+      "question": "What evidence about junk removal coordination establishes fulfillment capacity, supplier requirements and service limits?",
+      "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
+      "method": "linked_gap_discovery",
+      "lane": "PROBE",
+      "decision_id": "d35bd4dccbf31345ddde82e3",
+      "score": 0.361854,
+      "decision_components": {
+        "gate_value": 3.275,
+        "empirical_proxy": 0.2952,
+        "method_observations": 5,
+        "facet_observations": 1,
+        "relative_cost": 3.2097,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.2012,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "prevent discovery-only churn",
+      "elapsed_seconds": 0.75,
+      "completed_at": "2026-12-23T20:03:44.453393+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": true,
+        "error": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1890, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1889, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 439, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n"
+      }
+    },
+    {
+      "model": "franchise_brokerage",
+      "kind": "source_search",
+      "facet": "brokerage_spread",
+      "root": null,
+      "variant": 2,
+      "question": "What evidence about franchise brokerage establishes broker fees, customer price and supplier cost?",
+      "anchored": false,
+      "missing_count": 5,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Identify the paying customer, intermediary, supplier and how the spread is earned after supplier cost.",
+      "decision_id": "1f43c09ff59f33441e11ebcc",
+      "score": 0.625804,
+      "decision_components": {
+        "gate_value": 4.03,
+        "empirical_proxy": 0.18,
+        "method_observations": 100,
+        "facet_observations": 21,
+        "relative_cost": 0.9272,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.5199,
+        "consecutive_target_failures": 3
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.284,
+      "completed_at": "2026-12-23T20:03:44.818670+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [
+          "e1a3affd60dc097b402a5471130193294901513b77b38ceaeba737a493e9192a"
+        ],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "franchise_brokerage",
+      "anchored": false,
+      "missing_count": 5,
+      "commercial_signal": 0,
+      "last_attempt": 365,
+      "correction": false,
+      "kind": "direct_probe",
+      "facet": "brokerage_spread",
+      "root": "https://www.investopedia.com/terms/f/franchise.asp",
+      "targets_gap": true,
+      "question": "What evidence about franchise brokerage establishes broker fees, customer price and supplier cost?",
+      "required_evidence": "Identify the paying customer, intermediary, supplier and how the spread is earned after supplier cost.",
+      "method": "direct_source",
+      "lane": "PROBE",
+      "decision_id": "93f59aca363358f058830a3f",
+      "score": 0.688964,
+      "decision_components": {
+        "gate_value": 5.7,
+        "empirical_proxy": 0.18,
+        "method_observations": 19,
+        "facet_observations": 2,
+        "relative_cost": 1.1455,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.0,
+        "consecutive_target_failures": 1
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.363,
+      "completed_at": "2026-12-23T20:03:45.682844+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": true,
+        "error": "={'User-Agent':'V4 GB2 public research','Accept':'text/html,application/rss+xml,application/xml,text/plain'}),timeout=timeout) as r:\n         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 493, in open\n    response = meth(req, response)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 602, in http_response\n    response = self.parent.error(\n        'http', request, response, code, msg, hdrs)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 531, in error\n    return self._call_chain(*args)\n           ~~~~~~~~~~~~~~~~^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 464, in _call_chain\n    result = func(*args)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 611, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n"
+      }
+    },
+    {
+      "model": "owned_inventory_resale",
+      "kind": "source_search",
+      "facet": "service_unit_economics",
+      "root": null,
+      "variant": 1,
+      "question": "What evidence about owned inventory resale establishes prices, costs and operating margin?",
+      "anchored": false,
+      "missing_count": 6,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
+      "decision_id": "a629ab513f6c236ce322f777",
+      "score": 0.623852,
+      "decision_components": {
+        "gate_value": 3.9542,
+        "empirical_proxy": 0.18,
+        "method_observations": 101,
+        "facet_observations": 39,
+        "relative_cost": 0.9265,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.543,
+        "consecutive_target_failures": 3
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.31,
+      "completed_at": "2026-12-23T20:03:46.074004+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "pet_care_booking",
+      "kind": "source_search",
+      "facet": "service_unit_economics",
+      "root": null,
+      "variant": 1,
+      "question": "What evidence about pet care booking establishes prices, costs and operating margin?",
+      "anchored": false,
+      "missing_count": 6,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
+      "decision_id": "bb695581e019d6679cff3594",
+      "score": 0.620673,
+      "decision_components": {
+        "gate_value": 3.9542,
+        "empirical_proxy": 0.18,
+        "method_observations": 102,
+        "facet_observations": 40,
+        "relative_cost": 0.9272,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.5363,
+        "consecutive_target_failures": 3
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.296,
+      "completed_at": "2026-12-23T20:03:46.950714+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "equipment_rental_intermediation",
+      "kind": "source_search",
+      "facet": "fulfillment_capacity",
+      "root": null,
+      "variant": 1,
+      "question": "What evidence about equipment rental intermediation establishes fulfillment capacity, supplier requirements and service limits?",
+      "anchored": true,
+      "missing_count": 3,
+      "commercial_signal": 1,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
+      "decision_id": "b6f826f6d899ce19ea436d5d",
+      "score": 0.62045,
+      "decision_components": {
+        "gate_value": 2.9605,
+        "empirical_proxy": 0.18,
+        "method_observations": 103,
+        "facet_observations": 16,
+        "relative_cost": 0.9265,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.4024,
+        "consecutive_target_failures": 1
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.273,
+      "completed_at": "2026-12-23T20:03:47.307255+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "junk_removal_coordination",
+      "anchored": true,
+      "missing_count": 4,
+      "commercial_signal": 0,
+      "last_attempt": 389,
+      "correction": false,
+      "kind": "linked_probe",
+      "facet": "market_demand",
+      "root": "https://www.1800gotjunk.com/us_en/home-junk-removal",
+      "targets_gap": true,
+      "question": "What evidence about junk removal coordination establishes completed paid orders, bookings or sales demand?",
+      "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
+      "method": "linked_gap_discovery",
+      "lane": "PROBE",
+      "decision_id": "4d9a5a53264fa74aeb4e3417",
+      "score": 0.456491,
+      "decision_components": {
+        "gate_value": 3.775,
+        "empirical_proxy": 0.25,
+        "method_observations": 6,
+        "facet_observations": 0,
+        "relative_cost": 2.5304,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.224,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "prevent discovery-only churn",
+      "elapsed_seconds": 0.658,
+      "completed_at": "2026-12-23T20:03:48.538387+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": true,
+        "error": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1890, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1889, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 439, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n"
+      }
+    },
+    {
+      "model": "certified_skill_transfer_platform",
+      "kind": "source_search",
+      "facet": "service_unit_economics",
+      "root": null,
+      "variant": 0,
+      "question": "What evidence about certified skill transfer platform establishes prices, costs and operating margin?",
+      "anchored": false,
+      "missing_count": 6,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
+      "decision_id": "2b3266be3408563c0dc7a846",
+      "score": 0.620459,
+      "decision_components": {
+        "gate_value": 3.9542,
+        "empirical_proxy": 0.18,
+        "method_observations": 104,
+        "facet_observations": 41,
+        "relative_cost": 0.9265,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.5346,
+        "consecutive_target_failures": 3
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.264,
+      "completed_at": "2026-12-23T20:03:48.885155+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "niche_data_aggregation_licensing",
+      "kind": "source_search",
+      "facet": "service_unit_economics",
+      "root": null,
+      "variant": 0,
+      "question": "What evidence about niche data aggregation licensing establishes prices, costs and operating margin?",
+      "anchored": false,
+      "missing_count": 6,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
+      "decision_id": "41a91a3e6d7538b90164ab8c",
+      "score": 0.617387,
+      "decision_components": {
+        "gate_value": 3.9542,
+        "empirical_proxy": 0.18,
+        "method_observations": 105,
+        "facet_observations": 42,
+        "relative_cost": 0.929,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.5311,
+        "consecutive_target_failures": 3
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.26,
+      "completed_at": "2026-12-23T20:03:49.821146+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "print_on_demand_merchandise",
+      "kind": "source_search",
+      "facet": "service_unit_economics",
+      "root": null,
+      "variant": 2,
+      "question": "What evidence about print on demand merchandise establishes prices, costs and operating margin?",
+      "anchored": false,
+      "missing_count": 6,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
+      "decision_id": "d97afbdd863588c01dc070a9",
+      "score": 0.614008,
+      "decision_components": {
+        "gate_value": 3.9542,
+        "empirical_proxy": 0.18,
+        "method_observations": 106,
+        "facet_observations": 43,
+        "relative_cost": 0.9308,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.5256,
+        "consecutive_target_failures": 3
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.308,
+      "completed_at": "2026-12-23T20:03:50.212229+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "junk_removal_coordination",
+      "anchored": true,
+      "missing_count": 4,
+      "commercial_signal": 0,
+      "last_attempt": 391,
+      "correction": false,
+      "kind": "linked_probe",
+      "facet": "risk_and_obligations",
+      "root": "https://www.1800gotjunk.com/us_en/home-junk-removal",
+      "targets_gap": true,
+      "question": "What evidence about junk removal coordination establishes operator obligations, refunds, insurance and liability?",
+      "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
+      "method": "linked_gap_discovery",
+      "lane": "PROBE",
+      "decision_id": "c205964ecd29500dd84bd32b",
+      "score": 0.432688,
+      "decision_components": {
+        "gate_value": 3.075,
+        "empirical_proxy": 0.2222,
+        "method_observations": 7,
+        "facet_observations": 0,
+        "relative_cost": 1.8529,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.1733,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "prevent discovery-only churn",
+      "elapsed_seconds": 0.713,
+      "completed_at": "2026-12-23T20:03:51.597635+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": true,
+        "error": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1890, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1889, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 439, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n"
+      }
+    },
+    {
+      "model": "recurring_storage_space_rental",
+      "kind": "source_search",
+      "facet": "service_unit_economics",
+      "root": null,
+      "variant": 2,
+      "question": "What evidence about recurring storage space rental establishes prices, costs and operating margin?",
+      "anchored": false,
+      "missing_count": 6,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
+      "decision_id": "6090acf466cbf4ba53eb043f",
+      "score": 0.612771,
+      "decision_components": {
+        "gate_value": 3.9542,
+        "empirical_proxy": 0.18,
+        "method_observations": 107,
+        "facet_observations": 44,
+        "relative_cost": 0.9315,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.5237,
+        "consecutive_target_failures": 3
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.258,
+      "completed_at": "2026-12-23T20:03:51.938298+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "venue_rental_coordination",
+      "kind": "source_search",
+      "facet": "service_unit_economics",
+      "root": null,
+      "variant": 2,
+      "question": "What evidence about venue rental coordination establishes prices, costs and operating margin?",
+      "anchored": false,
+      "missing_count": 6,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
+      "decision_id": "59c2c20b2e98a784e9c8c535",
+      "score": 0.610757,
+      "decision_components": {
+        "gate_value": 3.9542,
+        "empirical_proxy": 0.18,
+        "method_observations": 108,
+        "facet_observations": 45,
+        "relative_cost": 0.9346,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.5237,
+        "consecutive_target_failures": 3
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.311,
+      "completed_at": "2026-12-23T20:03:52.925240+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "royalty_based_book_publishing",
+      "kind": "source_search",
+      "facet": "risk_and_obligations",
+      "root": null,
+      "variant": 0,
+      "question": "What evidence about royalty based book publishing establishes operator obligations, refunds, insurance and liability?",
+      "anchored": true,
+      "missing_count": 4,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
+      "decision_id": "7e5e1952055030e83191186c",
+      "score": 0.609287,
+      "decision_components": {
+        "gate_value": 2.3237,
+        "empirical_proxy": 0.18,
+        "method_observations": 109,
+        "facet_observations": 1,
+        "relative_cost": 0.9392,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.3681,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.287,
+      "completed_at": "2026-12-23T20:03:53.296293+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "laundry_pickup_fulfillment",
+      "anchored": true,
+      "missing_count": 3,
+      "commercial_signal": 2,
+      "last_attempt": 379,
+      "correction": false,
+      "kind": "direct_deep",
+      "facet": "fulfillment_capacity",
+      "root": "https://poplin.co/laundry-service/fort-myers-florida",
+      "targets_gap": true,
+      "question": "What evidence about laundry pickup fulfillment establishes fulfillment capacity, supplier requirements and service limits?",
+      "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
+      "method": "direct_source",
+      "lane": "FOCUS",
+      "decision_id": "3448d46e5d8f35aff815d26a",
+      "score": 0.380291,
+      "decision_components": {
+        "gate_value": 4.4227,
+        "empirical_proxy": 0.18,
+        "method_observations": 18,
+        "facet_observations": 9,
+        "relative_cost": 1.8062,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.3806,
+        "consecutive_target_failures": 2
+      },
+      "selection_reason": "prevent discovery-only churn",
+      "elapsed_seconds": 0.459,
+      "completed_at": "2026-12-23T20:03:54.433937+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": true,
+        "error": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1890, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1889, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 464, in gb2\n    raise ValueError('no commercial evidence passages; abstain before inference')\nValueError: no commercial evidence passages; abstain before inference\n"
+      }
+    },
+    {
+      "model": "wholesale_product_distribution",
+      "kind": "source_search",
+      "facet": "service_unit_economics",
+      "root": null,
+      "variant": 2,
+      "question": "What evidence about wholesale product distribution establishes prices, costs and operating margin?",
+      "anchored": false,
+      "missing_count": 6,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
+      "decision_id": "825c02b9b03ea4511c5cdb4f",
+      "score": 0.60899,
+      "decision_components": {
+        "gate_value": 3.9542,
+        "empirical_proxy": 0.18,
+        "method_observations": 110,
+        "facet_observations": 46,
+        "relative_cost": 0.9384,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.5256,
+        "consecutive_target_failures": 3
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.376,
+      "completed_at": "2026-12-23T20:03:54.893052+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "niche_industrial_tool_sharing_access",
+      "kind": "source_search",
+      "facet": "brokerage_spread",
+      "root": null,
+      "variant": 0,
+      "question": "What evidence about niche industrial tool sharing access establishes broker fees, customer price and supplier cost?",
+      "anchored": false,
+      "missing_count": 6,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Identify the paying customer, intermediary, supplier and how the spread is earned after supplier cost.",
+      "decision_id": "11b02a9032acab35bce54cf7",
+      "score": 0.609513,
+      "decision_components": {
+        "gate_value": 3.9542,
+        "empirical_proxy": 0.18,
+        "method_observations": 111,
+        "facet_observations": 22,
+        "relative_cost": 0.9353,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.5218,
+        "consecutive_target_failures": 3
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.271,
+      "completed_at": "2026-12-23T20:03:55.841112+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "regulatory_compliance_documentation_verification",
+      "kind": "source_search",
+      "facet": "brokerage_spread",
+      "root": null,
+      "variant": 0,
+      "question": "What evidence about regulatory compliance documentation verification establishes broker fees, customer price and supplier cost?",
+      "anchored": false,
+      "missing_count": 6,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Identify the paying customer, intermediary, supplier and how the spread is earned after supplier cost.",
+      "decision_id": "2c1b11e47f9e34dde3511d53",
+      "score": 0.607478,
+      "decision_components": {
+        "gate_value": 3.9542,
+        "empirical_proxy": 0.18,
+        "method_observations": 112,
+        "facet_observations": 23,
+        "relative_cost": 0.9384,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.5218,
+        "consecutive_target_failures": 3
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.267,
+      "completed_at": "2026-12-23T20:03:56.191598+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "laundry_pickup_fulfillment",
+      "anchored": true,
+      "missing_count": 3,
+      "commercial_signal": 2,
+      "last_attempt": 393,
+      "correction": false,
+      "kind": "direct_deep",
+      "facet": "acquisition",
+      "root": "https://laundromaps.com/mississippi/diberville/terrys-coin-laundry-d-iberville/",
+      "targets_gap": true,
+      "question": "What evidence about laundry pickup fulfillment establishes buyer acquisition channels, conversion and acquisition costs?",
+      "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+      "method": "direct_source",
+      "lane": "FOCUS",
+      "decision_id": "58ffdbbc6abceeec426f18bf",
+      "score": 0.326309,
+      "decision_components": {
+        "gate_value": 4.1747,
+        "empirical_proxy": 0.18,
+        "method_observations": 19,
+        "facet_observations": 2,
+        "relative_cost": 1.6887,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.1733,
+        "consecutive_target_failures": 2
+      },
+      "selection_reason": "prevent discovery-only churn",
+      "elapsed_seconds": 0.467,
+      "completed_at": "2026-12-23T20:03:57.335899+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": true,
+        "error": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1890, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1889, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 464, in gb2\n    raise ValueError('no commercial evidence passages; abstain before inference')\nValueError: no commercial evidence passages; abstain before inference\n"
+      }
+    },
+    {
+      "model": "digital_download_sales",
+      "kind": "source_search",
+      "facet": "acquisition",
+      "root": null,
+      "variant": 0,
+      "question": "What evidence about digital download sales establishes buyer acquisition channels, conversion and acquisition costs?",
+      "anchored": true,
+      "missing_count": 5,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+      "decision_id": "a61df7b5c12214aeaf5fb8ae",
+      "score": 0.608022,
+      "decision_components": {
+        "gate_value": 2.21,
+        "empirical_proxy": 0.18,
+        "method_observations": 113,
+        "facet_observations": 4,
+        "relative_cost": 0.9377,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.4332,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.345,
+      "completed_at": "2026-12-23T20:03:57.763794+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "junk_removal_coordination",
+      "kind": "source_search",
+      "facet": "fulfillment_capacity",
+      "root": null,
+      "variant": 0,
+      "question": "What evidence about junk removal coordination establishes fulfillment capacity, supplier requirements and service limits?",
+      "anchored": true,
+      "missing_count": 4,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
+      "decision_id": "55283f6df3030e977a06c307",
+      "score": 0.608629,
+      "decision_components": {
+        "gate_value": 2.4537,
+        "empirical_proxy": 0.18,
+        "method_observations": 114,
+        "facet_observations": 17,
+        "relative_cost": 0.9346,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.2878,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.259,
+      "completed_at": "2026-12-23T20:03:58.703013+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [
+          "838f110cc7eb6f3455512a7dedf1a80316a23e4b4f9a8f847244f020e70ed0e6"
+        ],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "furniture_assembly_services",
+      "kind": "source_search",
+      "facet": "acquisition",
+      "root": null,
+      "variant": 0,
+      "question": "What evidence about furniture assembly services establishes buyer acquisition channels, conversion and acquisition costs?",
+      "anchored": true,
+      "missing_count": 5,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+      "decision_id": "026e4d159b5c41a2405204ba",
+      "score": 0.608022,
+      "decision_components": {
+        "gate_value": 2.21,
+        "empirical_proxy": 0.18,
+        "method_observations": 115,
+        "facet_observations": 5,
+        "relative_cost": 0.9377,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.4332,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.281,
+      "completed_at": "2026-12-23T20:03:59.068154+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "junk_removal_coordination",
+      "anchored": true,
+      "missing_count": 4,
+      "commercial_signal": 0,
+      "last_attempt": 392,
+      "correction": false,
+      "kind": "direct_probe",
+      "facet": "fulfillment_capacity",
+      "root": "https://www.yelp.com/search?cflt=junkremovalandhauling&find_loc=Madisonville%2C+KY+42431",
+      "targets_gap": true,
+      "question": "What evidence about junk removal coordination establishes fulfillment capacity, supplier requirements and service limits?",
+      "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
+      "method": "direct_source",
+      "lane": "PROBE",
+      "decision_id": "20a120ce19f2c24bedda2a3f",
+      "score": 0.549767,
+      "decision_components": {
+        "gate_value": 3.275,
+        "empirical_proxy": 0.18,
+        "method_observations": 20,
+        "facet_observations": 3,
+        "relative_cost": 1.1652,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.0866,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "prevent discovery-only churn",
+      "elapsed_seconds": 0.351,
+      "completed_at": "2026-12-23T20:03:59.921414+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": true,
+        "error": "={'User-Agent':'V4 GB2 public research','Accept':'text/html,application/rss+xml,application/xml,text/plain'}),timeout=timeout) as r:\n         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 493, in open\n    response = meth(req, response)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 602, in http_response\n    response = self.parent.error(\n        'http', request, response, code, msg, hdrs)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 531, in error\n    return self._call_chain(*args)\n           ~~~~~~~~~~~~~~~~^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 464, in _call_chain\n    result = func(*args)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 611, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n"
+      }
+    },
+    {
+      "model": "paid_tutoring_sessions",
+      "kind": "source_search",
+      "facet": "acquisition",
+      "root": null,
+      "variant": 0,
+      "question": "What evidence about paid tutoring sessions establishes buyer acquisition channels, conversion and acquisition costs?",
+      "anchored": true,
+      "missing_count": 5,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+      "decision_id": "ef80ddd71cbdf9d8f956f744",
+      "score": 0.608986,
+      "decision_components": {
+        "gate_value": 2.21,
+        "empirical_proxy": 0.18,
+        "method_observations": 116,
+        "facet_observations": 6,
+        "relative_cost": 0.9362,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.4332,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.317,
+      "completed_at": "2026-12-23T20:04:00.344651+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "specialized_industrial_component_sourcing",
+      "kind": "source_search",
+      "facet": "brokerage_spread",
+      "root": null,
+      "variant": 0,
+      "question": "What evidence about specialized industrial component sourcing establishes broker fees, customer price and supplier cost?",
+      "anchored": false,
+      "missing_count": 6,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Identify the paying customer, intermediary, supplier and how the spread is earned after supplier cost.",
+      "decision_id": "9c30888c17464d2c3710fa01",
+      "score": 0.605556,
+      "decision_components": {
+        "gate_value": 3.9542,
+        "empirical_proxy": 0.18,
+        "method_observations": 117,
+        "facet_observations": 24,
+        "relative_cost": 0.939,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.5179,
+        "consecutive_target_failures": 3
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.407,
+      "completed_at": "2026-12-23T20:04:01.335097+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "recurring_residential_cleaning",
+      "kind": "source_search",
+      "facet": "service_unit_economics",
+      "root": null,
+      "variant": 2,
+      "question": "What evidence about recurring residential cleaning establishes prices, costs and operating margin?",
+      "anchored": false,
+      "missing_count": 6,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
+      "decision_id": "d43762ee691947ec9aebcd2d",
+      "score": 0.604309,
+      "decision_components": {
+        "gate_value": 3.9542,
+        "empirical_proxy": 0.18,
+        "method_observations": 118,
+        "facet_observations": 47,
+        "relative_cost": 0.9384,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.5139,
+        "consecutive_target_failures": 3
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.251,
+      "completed_at": "2026-12-23T20:04:01.672197+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "laundry_pickup_fulfillment",
+      "anchored": true,
+      "missing_count": 3,
+      "commercial_signal": 2,
+      "last_attempt": 394,
+      "correction": false,
+      "kind": "direct_deep",
+      "facet": "fulfillment_capacity",
+      "root": "https://www.pushlaundry.com/locations/fort-myers-florida-laundry-service/",
+      "targets_gap": true,
+      "question": "What evidence about laundry pickup fulfillment establishes fulfillment capacity, supplier requirements and service limits?",
+      "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
+      "method": "direct_source",
+      "lane": "FOCUS",
+      "decision_id": "51b5c2ac6e49256526226e3f",
+      "score": 0.312883,
+      "decision_components": {
+        "gate_value": 4.4227,
+        "empirical_proxy": 0.18,
+        "method_observations": 20,
+        "facet_observations": 10,
+        "relative_cost": 1.6872,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.2599,
+        "consecutive_target_failures": 3
+      },
+      "selection_reason": "prevent discovery-only churn",
+      "elapsed_seconds": 0.607,
+      "completed_at": "2026-12-23T20:04:02.866844+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": true,
+        "error": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1890, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1889, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 464, in gb2\n    raise ValueError('no commercial evidence passages; abstain before inference')\nValueError: no commercial evidence passages; abstain before inference\n"
+      }
+    },
+    {
+      "model": "consignment_risk_transfer",
+      "kind": "source_search",
+      "facet": "brokerage_spread",
+      "root": null,
+      "variant": 0,
+      "question": "What price or fee does an independent consignment resale clothing operator collect, and what direct costs constrain its margin?",
+      "anchored": false,
+      "missing_count": 6,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Identify the paying customer, intermediary, supplier and how the spread is earned after supplier cost.",
+      "decision_id": "dbd88c565fe54079852fa11f",
+      "score": 0.5987,
+      "decision_components": {
+        "gate_value": 3.9542,
+        "empirical_proxy": 0.18,
+        "method_observations": 119,
+        "facet_observations": 25,
+        "relative_cost": 0.9377,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.4986,
+        "consecutive_target_failures": 3
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.301,
+      "completed_at": "2026-12-23T20:04:03.252230+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "consignment_resale_intermediation",
+      "kind": "source_search",
+      "facet": "market_demand",
+      "root": null,
+      "variant": 1,
+      "question": "What evidence about consignment resale intermediation establishes completed paid orders, bookings or sales demand?",
+      "anchored": true,
+      "missing_count": 2,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
+      "decision_id": "1f730b69c2e5b2f45162d003",
+      "score": 0.597704,
+      "decision_components": {
+        "gate_value": 3.3475,
+        "empirical_proxy": 0.18,
+        "method_observations": 120,
+        "facet_observations": 14,
+        "relative_cost": 0.9397,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.4915,
+        "consecutive_target_failures": 2
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.353,
+      "completed_at": "2026-12-23T20:04:04.281020+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "perishable_local_produce_distribution",
+      "kind": "source_search",
+      "facet": "brokerage_spread",
+      "root": null,
+      "variant": 0,
+      "question": "What is the marginal cost of coordinating a single, small-batch delivery versus the value of preventing total spoilage?",
+      "anchored": false,
+      "missing_count": 6,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Identify the paying customer, intermediary, supplier and how the spread is earned after supplier cost.",
+      "decision_id": "1a384f3b41ad34b9be12ee92",
+      "score": 0.594904,
+      "decision_components": {
+        "gate_value": 3.9542,
+        "empirical_proxy": 0.18,
+        "method_observations": 121,
+        "facet_observations": 26,
+        "relative_cost": 0.9392,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.4915,
+        "consecutive_target_failures": 3
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.24,
+      "completed_at": "2026-12-23T20:04:04.605929+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "laundry_pickup_fulfillment",
+      "anchored": true,
+      "missing_count": 3,
+      "commercial_signal": 2,
+      "last_attempt": 396,
+      "correction": false,
+      "kind": "direct_deep",
+      "facet": "acquisition",
+      "root": "https://poplin.co/laundry-service/diberville-mississippi",
+      "targets_gap": true,
+      "question": "What evidence about laundry pickup fulfillment establishes buyer acquisition channels, conversion and acquisition costs?",
+      "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+      "method": "direct_source",
+      "lane": "FOCUS",
+      "decision_id": "a0f2ac931da8bfbd4a658680",
+      "score": 0.274786,
+      "decision_components": {
+        "gate_value": 4.1747,
+        "empirical_proxy": 0.18,
+        "method_observations": 21,
+        "facet_observations": 3,
+        "relative_cost": 1.6887,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.1733,
+        "consecutive_target_failures": 3
+      },
+      "selection_reason": "prevent discovery-only churn",
+      "elapsed_seconds": 91.073,
+      "completed_at": "2026-12-23T20:05:36.364619+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": true,
+        "new_facets": [
+          "acquisition"
+        ],
+        "new_claim_ids": [
+          "source-30c498932179ef58"
+        ],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "underutilized_specialized_equipment_sharing",
+      "kind": "source_search",
+      "facet": "service_unit_economics",
+      "root": null,
+      "variant": 0,
+      "question": "What price or fee does an independent tool sharing operator collect, and what direct costs constrain its margin?",
+      "anchored": false,
+      "missing_count": 6,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
+      "decision_id": "b8dfcc98cc161148ebd7f3c6",
+      "score": 0.592349,
+      "decision_components": {
+        "gate_value": 3.9542,
+        "empirical_proxy": 0.18,
+        "method_observations": 122,
+        "facet_observations": 48,
+        "relative_cost": 0.9384,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.4839,
+        "consecutive_target_failures": 3
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.392,
+      "completed_at": "2026-12-23T20:05:36.842693+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
     }
   ],
   "research_hypotheses": {
@@ -33630,5 +36567,442 @@
       ],
       "elapsed_seconds": 209.848
     }
-  ]
+  ],
+  "candidate_quality_benchmarks": {
+    "commercial-reasoning-blind-v1|Gemma-4-E4B-it-Q4_K_M": {
+      "protocol": "commercial-reasoning-blind-v1",
+      "authority": "CONTROLLED_HYPOTHETICAL_DIAGNOSTIC_NOT_MARKET_EVIDENCE",
+      "model": "Gemma-4-E4B-it-Q4_K_M",
+      "runs": {
+        "direct": {
+          "output": {
+            "answers": [
+              {
+                "id": "urgent_spares",
+                "condition": 1,
+                "transaction": 2,
+                "test": 0
+              },
+              {
+                "id": "idle_slots",
+                "condition": 0,
+                "transaction": 0,
+                "test": 1
+              },
+              {
+                "id": "terms",
+                "condition": 2,
+                "transaction": 1,
+                "test": 2
+              },
+              {
+                "id": "warranty",
+                "condition": 1,
+                "transaction": 0,
+                "test": 0
+              },
+              {
+                "id": "data",
+                "condition": 1,
+                "transaction": 1,
+                "test": 1
+              },
+              {
+                "id": "duplicate",
+                "condition": 2,
+                "transaction": 1,
+                "test": 0
+              }
+            ],
+            "hypotheses": [
+              {
+                "id": "offpeak_cold_chain",
+                "payer": "food producers",
+                "operator": "independent coordinator",
+                "deliverable": "flexible delivery window",
+                "cash_capture": "fee/revenue",
+                "direct_cost": "specific cost",
+                "cash_sequence": "collection vs commitment",
+                "falsifier": "Can the coordinator secure a commitment from a carrier for unused capacity before charging the producer?",
+                "facts": [
+                  "Regional refrigerated carriers sometimes have unused return capacity.",
+                  "Small food producers can accept flexible delivery windows if temperature monitoring remains intact."
+                ]
+              },
+              {
+                "id": "deadline_document_flow",
+                "payer": "small commercial property managers",
+                "operator": "independent coordinator",
+                "deliverable": "time-sensitive document collection",
+                "cash_capture": "fee/revenue",
+                "direct_cost": "specific cost",
+                "cash_sequence": "collection vs commitment",
+                "falsifier": "Can the coordinator establish a mechanism to charge providers for collection services without certifying the final service completion?",
+                "facts": [
+                  "Small commercial property managers repeatedly need time-sensitive document collection from several authorized service providers.",
+                  "Providers charge per completed service; an independent coordinator has no authority to certify their work."
+                ]
+              }
+            ]
+          },
+          "elapsed_seconds": 123.619
+        },
+        "decomposed_conditions": {
+          "output": {
+            "answers": [
+              {
+                "id": "urgent_spares",
+                "condition": 1
+              },
+              {
+                "id": "idle_slots",
+                "condition": 0
+              },
+              {
+                "id": "terms",
+                "condition": 2
+              },
+              {
+                "id": "warranty",
+                "condition": 1
+              },
+              {
+                "id": "data",
+                "condition": 0
+              },
+              {
+                "id": "duplicate",
+                "condition": 2
+              }
+            ]
+          },
+          "elapsed_seconds": 20.873
+        },
+        "decomposed_construction": {
+          "output": {
+            "answers": [
+              {
+                "id": "offpeak_cold_chain",
+                "condition": 0,
+                "transaction": 0,
+                "test": 0
+              },
+              {
+                "id": "deadline_document_flow",
+                "condition": 0,
+                "transaction": 0,
+                "test": 0
+              }
+            ],
+            "hypotheses": [
+              {
+                "id": "offpeak_cold_chain",
+                "payer": "Small food producers",
+                "operator": "Independent coordinator",
+                "deliverable": "Flexible delivery window",
+                "cash_capture": "Fee/revenue",
+                "direct_cost": "Specific cost",
+                "cash_sequence": "Collection vs commitment",
+                "falsifier": "Specific economic question?",
+                "facts": [
+                  "Regional refrigerated carriers sometimes have unused return capacity.",
+                  "Small food producers can accept flexible delivery windows if temperature monitoring remains intact.",
+                  "An independent coordinator has no vehicles and must not assume a carrier guarantees unused capacity."
+                ]
+              },
+              {
+                "id": "deadline_document_flow",
+                "payer": "Small commercial property managers",
+                "operator": "Independent coordinator",
+                "deliverable": "Time-sensitive document collection",
+                "cash_capture": "Fee/revenue",
+                "direct_cost": "Specific cost",
+                "cash_sequence": "Collection vs commitment",
+                "falsifier": "Specific economic question?",
+                "facts": [
+                  "Small commercial property managers repeatedly need time-sensitive document collection from several authorized service providers.",
+                  "Late completion creates scheduling costs for the manager.",
+                  "Providers charge per completed service; an independent coordinator has no authority to certify their work."
+                ]
+              }
+            ]
+          },
+          "elapsed_seconds": 101.585
+        }
+      },
+      "complete": true,
+      "direct_closed": {
+        "checks": [
+          {
+            "id": "urgent_spares",
+            "checks": {
+              "condition": true,
+              "transaction": true,
+              "test": true
+            },
+            "valid_unique_answer": true
+          },
+          {
+            "id": "idle_slots",
+            "checks": {
+              "condition": true,
+              "transaction": true,
+              "test": true
+            },
+            "valid_unique_answer": true
+          },
+          {
+            "id": "terms",
+            "checks": {
+              "condition": true,
+              "transaction": true,
+              "test": true
+            },
+            "valid_unique_answer": true
+          },
+          {
+            "id": "warranty",
+            "checks": {
+              "condition": true,
+              "transaction": true,
+              "test": true
+            },
+            "valid_unique_answer": true
+          },
+          {
+            "id": "data",
+            "checks": {
+              "condition": false,
+              "transaction": true,
+              "test": true
+            },
+            "valid_unique_answer": true
+          },
+          {
+            "id": "duplicate",
+            "checks": {
+              "condition": true,
+              "transaction": true,
+              "test": true
+            },
+            "valid_unique_answer": true
+          }
+        ],
+        "by_skill": {
+          "condition": 5,
+          "transaction": 6,
+          "test": 6
+        },
+        "maximum_per_skill": 6,
+        "total": 17,
+        "maximum": 18
+      },
+      "direct_open": [
+        {
+          "id": "offpeak_cold_chain",
+          "has_required_structure": false,
+          "references_at_least_two_supplied_facts": false,
+          "output": {
+            "id": "offpeak_cold_chain",
+            "payer": "food producers",
+            "operator": "independent coordinator",
+            "deliverable": "flexible delivery window",
+            "cash_capture": "fee/revenue",
+            "direct_cost": "specific cost",
+            "cash_sequence": "collection vs commitment",
+            "falsifier": "Can the coordinator secure a commitment from a carrier for unused capacity before charging the producer?",
+            "facts": [
+              "Regional refrigerated carriers sometimes have unused return capacity.",
+              "Small food producers can accept flexible delivery windows if temperature monitoring remains intact."
+            ]
+          },
+          "semantic_quality": "UNREVIEWED_OPEN_GENERATION"
+        },
+        {
+          "id": "deadline_document_flow",
+          "has_required_structure": false,
+          "references_at_least_two_supplied_facts": false,
+          "output": {
+            "id": "deadline_document_flow",
+            "payer": "small commercial property managers",
+            "operator": "independent coordinator",
+            "deliverable": "time-sensitive document collection",
+            "cash_capture": "fee/revenue",
+            "direct_cost": "specific cost",
+            "cash_sequence": "collection vs commitment",
+            "falsifier": "Can the coordinator establish a mechanism to charge providers for collection services without certifying the final service completion?",
+            "facts": [
+              "Small commercial property managers repeatedly need time-sensitive document collection from several authorized service providers.",
+              "Providers charge per completed service; an independent coordinator has no authority to certify their work."
+            ]
+          },
+          "semantic_quality": "UNREVIEWED_OPEN_GENERATION"
+        }
+      ],
+      "decomposed_stage1": {
+        "checks": [
+          {
+            "id": "urgent_spares",
+            "checks": {
+              "condition": true
+            },
+            "valid_unique_answer": true
+          },
+          {
+            "id": "idle_slots",
+            "checks": {
+              "condition": true
+            },
+            "valid_unique_answer": true
+          },
+          {
+            "id": "terms",
+            "checks": {
+              "condition": true
+            },
+            "valid_unique_answer": true
+          },
+          {
+            "id": "warranty",
+            "checks": {
+              "condition": true
+            },
+            "valid_unique_answer": true
+          },
+          {
+            "id": "data",
+            "checks": {
+              "condition": true
+            },
+            "valid_unique_answer": true
+          },
+          {
+            "id": "duplicate",
+            "checks": {
+              "condition": true
+            },
+            "valid_unique_answer": true
+          }
+        ],
+        "by_skill": {
+          "condition": 6
+        },
+        "maximum_per_skill": 6,
+        "total": 6,
+        "maximum": 6
+      },
+      "decomposed_closed": {
+        "checks": [
+          {
+            "id": "urgent_spares",
+            "checks": {
+              "condition": false,
+              "transaction": false,
+              "test": false
+            },
+            "valid_unique_answer": false
+          },
+          {
+            "id": "idle_slots",
+            "checks": {
+              "condition": false,
+              "transaction": false,
+              "test": false
+            },
+            "valid_unique_answer": false
+          },
+          {
+            "id": "terms",
+            "checks": {
+              "condition": false,
+              "transaction": false,
+              "test": false
+            },
+            "valid_unique_answer": false
+          },
+          {
+            "id": "warranty",
+            "checks": {
+              "condition": false,
+              "transaction": false,
+              "test": false
+            },
+            "valid_unique_answer": false
+          },
+          {
+            "id": "data",
+            "checks": {
+              "condition": false,
+              "transaction": false,
+              "test": false
+            },
+            "valid_unique_answer": false
+          },
+          {
+            "id": "duplicate",
+            "checks": {
+              "condition": false,
+              "transaction": false,
+              "test": false
+            },
+            "valid_unique_answer": false
+          }
+        ],
+        "by_skill": {
+          "condition": 0,
+          "transaction": 0,
+          "test": 0
+        },
+        "maximum_per_skill": 6,
+        "total": 0,
+        "maximum": 18
+      },
+      "decomposed_open": [
+        {
+          "id": "offpeak_cold_chain",
+          "has_required_structure": false,
+          "references_at_least_two_supplied_facts": false,
+          "output": {
+            "id": "offpeak_cold_chain",
+            "payer": "Small food producers",
+            "operator": "Independent coordinator",
+            "deliverable": "Flexible delivery window",
+            "cash_capture": "Fee/revenue",
+            "direct_cost": "Specific cost",
+            "cash_sequence": "Collection vs commitment",
+            "falsifier": "Specific economic question?",
+            "facts": [
+              "Regional refrigerated carriers sometimes have unused return capacity.",
+              "Small food producers can accept flexible delivery windows if temperature monitoring remains intact.",
+              "An independent coordinator has no vehicles and must not assume a carrier guarantees unused capacity."
+            ]
+          },
+          "semantic_quality": "UNREVIEWED_OPEN_GENERATION"
+        },
+        {
+          "id": "deadline_document_flow",
+          "has_required_structure": false,
+          "references_at_least_two_supplied_facts": false,
+          "output": {
+            "id": "deadline_document_flow",
+            "payer": "Small commercial property managers",
+            "operator": "Independent coordinator",
+            "deliverable": "Time-sensitive document collection",
+            "cash_capture": "Fee/revenue",
+            "direct_cost": "Specific cost",
+            "cash_sequence": "Collection vs commitment",
+            "falsifier": "Specific economic question?",
+            "facts": [
+              "Small commercial property managers repeatedly need time-sensitive document collection from several authorized service providers.",
+              "Late completion creates scheduling costs for the manager.",
+              "Providers charge per completed service; an independent coordinator has no authority to certify their work."
+            ]
+          },
+          "semantic_quality": "UNREVIEWED_OPEN_GENERATION"
+        }
+      ],
+      "commercial_qualification": false,
+      "selection_authority": "COMPARE_ACTUAL_BLIND_RESULTS_AND_REVIEW_OPEN_OUTPUTS_BEFORE_LIVE_CONFIGURATION_CHANGE"
+    }
+  }
 }
