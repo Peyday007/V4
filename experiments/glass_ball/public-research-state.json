@@ -3241,6 +3241,68 @@
       "numeric_authority": "exact_source_quote_only",
       "cycle": "model-2026-12-23T00:55:57.255321+00:00",
       "retrieved_at": "2026-12-23T00:55:57.255338+00:00"
+    },
+    "source-ce077b8dbbd82bbd": {
+      "id": "source-ce077b8dbbd82bbd",
+      "url": "https://help.tickettailor.com/en/articles/950960-how-to-cancel-or-refund-an-order",
+      "quote": "How to refund an order Cancelling an order does not automatically refund the customer\u2019s payment. To issue a refund, select the type of refund you want to issue from the dropdown menu under the heading Refund or credit amount .",
+      "statement": "How to refund an order Cancelling an order does not automatically refund the customer\u2019s payment. To issue a refund, select the type of refund you want to issue from the dropdown menu under the heading Refund or credit amount .",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 944,
+        "end": 1170
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "A refund must be manually issued by selecting a refund or credit amount from a dropdown menu to refund the customer's payment after cancelling an order.",
+        "condition": "The refund must be issued by selecting the type of refund from the dropdown menu under the heading Refund or credit amount.",
+        "reason": "The quote states, \"Cancelling an order does not automatically refund the customer\u2019s payment. To issue a refund, select the type of refund you want to issue from the dropdown menu under the heading Refund or credit amount.\" The statement accurately reflects this information.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-23T02:15:07.503383+00:00",
+      "retrieved_at": "2026-12-23T02:15:07.503401+00:00"
+    },
+    "source-d75385142e8bf0e7": {
+      "id": "source-d75385142e8bf0e7",
+      "url": "https://help.tickettailor.com/en/articles/950960-how-to-cancel-or-refund-an-order",
+      "quote": "Choose this to refund the payment to the customer's original payment method. You can choose to refund all of the payment, or a partial amount to your customer.",
+      "statement": "Choose this to refund the payment to the customer's original payment method. You can choose to refund all of the payment, or a partial amount to your customer.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 1947,
+        "end": 2106
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "The merchant can refund the customer the full or a partial amount of the payment.",
+        "condition": "The refund must be initiated by choosing the appropriate option to refund to the customer's original payment method.",
+        "reason": "The quote states that the user (merchant) can choose to refund all or a partial amount to the customer's original payment method. The statement claims a customer can be refunded all or a partial amount by choosing the appropriate option. The actor (customer) is receiving the refund, and the action (refund) is supported. The scope is the amount refunded (all or partial).",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-23T02:15:07.503383+00:00",
+      "retrieved_at": "2026-12-23T02:15:07.503401+00:00"
     }
   },
   "cycles": [
@@ -7446,6 +7508,136 @@
         "specific_overlap": 2,
         "method": "source-linked public discovery"
       }
+    },
+    {
+      "id": "model-2026-12-23T02:12:01.949701+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://mainstreetprintco.com/co-op-mailers",
+      "research_question": "How does shared-mail production divide printing and postage costs across participating businesses, and how many households does the advertised batch cover?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-88d03788005cd0db",
+        "source-cda39c0a572d4dbb",
+        "source-921d2f201c4e6ee5"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 6,
+          "returned_claims": 2,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-da66e258744a6b38",
+          "reason": "no money mechanism in quote or statement",
+          "quote": "Co-op mailers split the cost while delivering the same oversized impact to every household. Shared Costs Divide printing and postage across 12 businesses.",
+          "statement": "Printing and postage costs are divided across 12 businesses participating in co-op mailers."
+        },
+        {
+          "id": "source-7dc9295f61088cb9",
+          "reason": "numeric value or explicit unit not in quoted evidence"
+        }
+      ]
+    },
+    {
+      "id": "operating-2026-12-23T02:13:30.026431+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.hireahelper.com/services/",
+      "failure": "'commercial_context':dict(state.get('operating_context',{}).get('commercial_filter',{}),**({'business_model':scoped_model,'objective':'Connect the source relationship to the buyer, seller, actual cash, costs, capacity and commercial constraints; do not infer missing evidence.'} if scoped_model else {})),\n        'prior_knowledge':[{'id':c['id'],'statement':str(c.get('statement',''))[:200],'status':c.get('intelligence_status','historical_lead_recheck_required')} for c in prior],\n        'historical_leads_not_current_evidence':[{'id':r['id'],'relationship':str(r['relationship'])[:240]} for r in historical_leads(args,question or text[:5000])[:3]]},claim_array=True,max_tokens=420)\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 278, in ask\n    if choice.get('finish_reason')=='length':raise ValueError('local model output truncated')\n                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: local model output truncated\n",
+      "research_question": "How many moves have been booked through this marketplace across its stated service categories?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-23T02:13:49.475376+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://help.tickettailor.com/en/articles/1549453-how-do-i-set-a-capacity-limit-across-multiple-tickets",
+      "research_question": "How does an overall event capacity limit constrain total ticket sales across separately offered ticket categories?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-c3c30d766a0e7516",
+        "source-31ad52812b35de8f",
+        "source-ea5cceec7a91cd5e"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 1,
+          "returned_claims": 1,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-62f7d62aa7cfbb1b",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "Related Articles How to manage Ticket types and Groups How do I change the quantity of tickets? How to show ticket buyers how many tickets are remaining How to add seasonal pricing and/or capacity to your recurring event with Overrides How to set up a ticket bundle",
+          "statement": "The system allows setting capacity to recurring events with Overrides, which relates to managing ticket types and groups and showing remaining tickets to buyers.",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": false,
+            "relevant": true,
+            "dimension": "distribution_intermediation",
+            "implication": "N/A",
+            "condition": "The specific mechanism by which the overall event capacity limit constrains total ticket sales across separately offered ticket categories is not detailed in the quote.",
+            "reason": "The quote mentions 'How to add seasonal pricing and/or capacity to your recurring event with Overrides' and 'How to show ticket buyers how many tickets are remaining', which supports the idea of setting capacity and showing remaining tickets. The statement claims this relates to managing ticket types and groups and showing remaining tickets, which is consistent with the quote's topics. However, the quote does not specify how an 'overall event capacity limit' constrains 'total ticket sales across separately offered ticket categories'; it only mentions setting capacity and showing remaining tickets.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ]
+    },
+    {
+      "id": "model-2026-12-23T02:15:07.503383+00:00",
+      "accepted": [
+        "source-ce077b8dbbd82bbd",
+        "source-d75385142e8bf0e7"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-ce077b8dbbd82bbd",
+        "source-d75385142e8bf0e7"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://help.tickettailor.com/en/articles/950960-how-to-cancel-or-refund-an-order",
+      "research_question": "Does cancelling a ticket order automatically refund the customer's payment, and what refund amounts may be selected?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-c3c30d766a0e7516",
+        "source-fa140009e5749144",
+        "source-31ad52812b35de8f"
+      ],
+      "next_question": "What specific type of refund or credit amount needs to be selected to determine the actual margin, cost, cash timing, or risk for the independent operator, buyer, seller, or intermediary?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 2,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
     }
   ],
   "commercial_model_maps": {
@@ -7659,7 +7851,8 @@
         "Which evidence distinguishes reachable buyer demand from generic market size for a small local service operator?",
         "What completed move volume and buyer booking evidence demonstrates actual demand for labor-only moving services, and why does it not prove demand for a new local seller?",
         "How many completed marketplace transactions does the provider report as of August 2026, and what qualifies a customer's review as a completed transaction?",
-        "What volume of completed marketplace jobs and providers is reported, and how does a completed customer transaction differ from a review?"
+        "What volume of completed marketplace jobs and providers is reported, and how does a completed customer transaction differ from a review?",
+        "How many moves have been booked through this marketplace across its stated service categories?"
       ]
     },
     "general_business_economics": {
@@ -7846,7 +8039,8 @@
         "What printing and mailing options, quantities and specifications determine the production cost quote for a small pooled direct-mail advertising batch?",
         "What advertiser fill condition triggers production and what design, printing and mailing tasks must the shared postcard operator fulfill?",
         "How many advertiser businesses can share a 9x12 mailer, and what deadline precedes printing and delivery?",
-        "What occupancy condition triggers printing of a shared mailer, and what steps must the operator fulfill before mailing?"
+        "What occupancy condition triggers printing of a shared mailer, and what steps must the operator fulfill before mailing?",
+        "How does shared-mail production divide printing and postage costs across participating businesses, and how many households does the advertised batch cover?"
       ]
     },
     "prepaid_event_access": {
@@ -7884,29 +8078,42 @@
           "questions": [
             "What platform-reported event participation scale is stated, and what evidence is absent about actual paid demand for a new small organizer?"
           ]
+        },
+        "risk_and_obligations": {
+          "claim_ids": [
+            "source-ce077b8dbbd82bbd",
+            "source-d75385142e8bf0e7"
+          ],
+          "sources": [
+            "https://help.tickettailor.com/en/articles/950960-how-to-cancel-or-refund-an-order"
+          ],
+          "questions": [
+            "Does cancelling a ticket order automatically refund the customer's payment, and what refund amounts may be selected?"
+          ]
         }
       },
       "evidence_ids": [
         "source-31ad52812b35de8f",
         "source-fa140009e5749144",
         "source-c3c30d766a0e7516",
-        "source-ea5cceec7a91cd5e"
+        "source-ea5cceec7a91cd5e",
+        "source-ce077b8dbbd82bbd",
+        "source-d75385142e8bf0e7"
       ],
       "missing_facets": [
         "cash_timing",
-        "fulfillment_capacity",
-        "risk_and_obligations"
+        "fulfillment_capacity"
       ],
       "numeric_inputs_verified": false,
       "status": "RESEARCH_INCOMPLETE",
-      "publisher_count": 1,
+      "publisher_count": 2,
       "unresolved_questions": [
         "When does Eventbrite send a new organizer\u2019s first payout and how much later may a US bank post it?",
         "When does a new event organizer receive the first payout relative to the event end, and what eligibility applies to earlier payouts?",
         "How long after an event ends does default payout processing begin for a paid event organizer?",
-        "What obligations to communicate cancellations, rescheduling or other material changes affect prepaid event organizers?",
         "How do payout timing and eligibility affect the cash available to cover venue and vendor commitments before an event?",
-        "How are attendee payments returned when an organizer refunds a ticket or cancels an event, and what happens to recorded sales?"
+        "When does the first Stripe payout normally occur after a successful ticket payment, and how do subsequent payout schedules differ?",
+        "How does an overall event capacity limit constrain total ticket sales across separately offered ticket categories?"
       ]
     }
   }
