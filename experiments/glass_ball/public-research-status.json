@@ -1,0 +1,161 @@
+{
+  "status": "NOT_PROVEN",
+  "green_light": false,
+  "qualified_candidate_count": 0,
+  "qualification_evidence": "NO_VERIFIED_CANDIDATE_QUALIFICATION_RECEIPTS",
+  "goal_fit": "NOT_PROVEN",
+  "green_light_eta_hours": null,
+  "eta_reason": "No observed qualified-candidate completion rate or demonstrated objective fit.",
+  "last_research_cycle": "model-2026-12-23T04:28:45.305823+00:00",
+  "research_cycles": 180,
+  "retained_money_findings": 131,
+  "mechanisms": {
+    "freight_brokerage": {
+      "coverage_status": "RESEARCH_INCOMPLETE",
+      "missing_facets": [
+        "acquisition",
+        "risk_and_obligations"
+      ],
+      "evidence_ids": [
+        "source-51557f03b2c9e643",
+        "source-6998bd340110d6e7",
+        "source-e17ec90b3e8409c2",
+        "source-60289e42ff9dfca4",
+        "source-24874b59a110e4a1",
+        "source-e79fc1f380c86f82",
+        "source-2a5396ac3371863f",
+        "source-4030acf8225b0686",
+        "source-d0c5c8695d0d818a",
+        "source-a9fb0472b823c6d9",
+        "source-e4f8cef2c9365068",
+        "source-a21bb150a95a19fb",
+        "source-eb7919b5312a7255",
+        "source-892914ad6886620b",
+        "source-a291f4fb1abe26d2",
+        "source-5b9b88b85bf51658",
+        "source-332848371429aad9",
+        "source-fbee4709442f365f",
+        "source-1f3f54f8953f731a",
+        "source-4deb86f7136864b3"
+      ],
+      "excluded_evidence_ids": []
+    },
+    "independent_service_delivery": {
+      "coverage_status": "RESEARCH_INCOMPLETE",
+      "missing_facets": [
+        "market_demand"
+      ],
+      "evidence_ids": [
+        "source-3338bbe3b9d31387",
+        "source-747a80a2193d7dc5",
+        "source-5d57743c4f9c87e9",
+        "source-3a39aef8bee44088",
+        "source-c6d67a9c8fa8b0a8",
+        "source-f7558f453940388b",
+        "source-e415a18b0e8cd078",
+        "source-b860a920ba214746",
+        "source-ef2517084842456b",
+        "source-86697701daade0a7",
+        "source-7a156f7f3d9d3cc5",
+        "source-33c56eba632c58bc",
+        "source-876817cea39d8c60",
+        "source-897f3579d32ed7bf",
+        "source-3fac6e40c5c068b4",
+        "source-cb814284b7101c9a",
+        "source-043bf859827b486f",
+        "source-d3879172084885d3",
+        "source-f11aa6ad3f5823a0",
+        "source-00e6fd11bdbe2d53",
+        "source-6786cd4438af3acf",
+        "source-5e0b587b95f96e30",
+        "source-1a377fc9e1f82209",
+        "source-57c1cf30891bc817",
+        "source-6373a65205c1229c",
+        "source-1773d07e8b2a39d1",
+        "source-d873bb71bf5fbe8b",
+        "source-835c08769e37abab",
+        "source-fe8dd66ed81c462a",
+        "source-c7d04f232df40181",
+        "source-c60ba97575171b01",
+        "source-d98702301325501f",
+        "source-dadbf3b82adf6868"
+      ],
+      "excluded_evidence_ids": []
+    },
+    "franchise_brokerage": {
+      "coverage_status": "RESEARCH_INCOMPLETE",
+      "missing_facets": [
+        "acquisition",
+        "brokerage_spread",
+        "cash_timing",
+        "market_demand",
+        "risk_and_obligations"
+      ],
+      "evidence_ids": [],
+      "excluded_evidence_ids": []
+    },
+    "pooled_local_advertising": {
+      "coverage_status": "FACETS_PRESENT_NOT_COMMERCIALLY_VALIDATED",
+      "missing_facets": [],
+      "evidence_ids": [
+        "source-cda39c0a572d4dbb",
+        "source-71eb19371f3df5ef",
+        "source-9630f117ca2a68f4",
+        "source-eb5abbb0c757fc5b",
+        "source-5b5d87f9bd15aea4",
+        "source-d38e4c6778f422ff",
+        "source-6ff782b79110d173",
+        "source-88d03788005cd0db",
+        "source-921d2f201c4e6ee5",
+        "source-cbba1ae3d38b640a",
+        "source-00525dbdef57c463",
+        "source-a629e8a0efd23be2",
+        "source-aec75894ea845845",
+        "source-1e102d2d3a539900",
+        "source-a7af9c3db09284a3",
+        "source-14a4333c85014094"
+      ],
+      "excluded_evidence_ids": [
+        "source-2e58efbe3bf5d3f7",
+        "source-5996c9043a195b11",
+        "source-36d0face36b35ff8"
+      ]
+    },
+    "prepaid_event_access": {
+      "coverage_status": "RESEARCH_INCOMPLETE",
+      "missing_facets": [
+        "fulfillment_capacity",
+        "market_demand"
+      ],
+      "evidence_ids": [
+        "source-31ad52812b35de8f",
+        "source-fa140009e5749144",
+        "source-c3c30d766a0e7516",
+        "source-ce077b8dbbd82bbd",
+        "source-d75385142e8bf0e7",
+        "source-98354ee19bab9222"
+      ],
+      "excluded_evidence_ids": [
+        "source-ea5cceec7a91cd5e",
+        "source-7d34660541bea9ff",
+        "source-dcfb7752876ac789",
+        "source-9fba13528b867408"
+      ]
+    },
+    "venue_rental_coordination": {
+      "coverage_status": "RESEARCH_INCOMPLETE",
+      "missing_facets": [
+        "acquisition",
+        "cash_timing",
+        "fulfillment_capacity",
+        "market_demand",
+        "risk_and_obligations",
+        "service_unit_economics"
+      ],
+      "evidence_ids": [],
+      "excluded_evidence_ids": []
+    }
+  },
+  "ledger_sha256": "64f8a725b118112f9e703914757acefbe4ab2aaafbff933d01b9c74c3cb85b31",
+  "source_catalog_sha256": "e29724b1ff568f7170d90fb8522da9cec1383ca2d85f105c6e185a5e3feab025"
+}

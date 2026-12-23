@@ -3464,6 +3464,1091 @@
       "numeric_input_ready": false,
       "cycle": "model-2026-12-23T03:38:53.226622+00:00",
       "retrieved_at": "2026-12-23T03:38:53.226639+00:00"
+    },
+    "source-5996c9043a195b11": {
+      "id": "source-5996c9043a195b11",
+      "url": "https://mizenermarketing.com/golocalpostcards",
+      "quote": "When do I need to reserve my spot? + Your ad details and payment are due 2 weeks before each mailing date.",
+      "statement": "When do I need to reserve my spot? + Your ad details and payment are due 2 weeks before each mailing date.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 15619,
+        "end": 15725
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "Payment is due 2 weeks before each mailing date.",
+        "condition": "Payment is required for reserving the ad spot.",
+        "reason": "The quote states, \"Your ad details and payment are due 2 weeks before each mailing date,\" which directly matches the statement. The scope is the payment due date relative to the mailing date.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T03:58:02.903810+00:00",
+      "retrieved_at": "2026-12-23T03:58:02.903832+00:00"
+    },
+    "source-aec75894ea845845": {
+      "id": "source-aec75894ea845845",
+      "url": "https://mizenermarketing.com/golocalpostcards",
+      "quote": "+ Your ad details and payment are due 2 weeks before each mailing date. Once you request a spot, payment is due within 48 hours or the category goes to the next business in line.",
+      "statement": "+ Your ad details and payment are due 2 weeks before each mailing date. Once you request a spot, payment is due within 48 hours or the category goes to the next business in line.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 15654,
+        "end": 15832
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "Payment is due within 48 hours after requesting a spot, or the spot is forfeited.",
+        "condition": "Payment must be made within 48 hours of requesting a spot.",
+        "reason": "The quote states, \"+ Your ad details and payment are due 2 weeks before each mailing date. Once you request a spot, payment is due within 48 hours or the category goes to the next business in line.\" The statement combines the 2-week deadline with the 48-hour deadline after requesting a spot. The 48-hour deadline is a more immediate condition for reservation.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T03:58:02.903810+00:00",
+      "retrieved_at": "2026-12-23T03:58:02.903832+00:00"
+    },
+    "source-36d0face36b35ff8": {
+      "id": "source-36d0face36b35ff8",
+      "url": "https://mizenermarketing.com/golocalpostcards",
+      "quote": "2027 mailing schedule Postcards typically arrive within a week of each date. Ad details and payment are due 2 weeks before each date.",
+      "statement": "2027 mailing schedule Postcards typically arrive within a week of each date. Ad details and payment are due 2 weeks before each date.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 13238,
+        "end": 13371
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "Payment is due 2 weeks before each mailing date.",
+        "condition": "Payment is required for the 2027 mailing schedule.",
+        "reason": "The quote states, \"Ad details and payment are due 2 weeks before each date,\" which matches the statement's core claim regarding payment due date. The quote also mentions the 2027 mailing schedule and postcard arrival time, which are extraneous to the payment requirement for reservation.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T03:58:02.903810+00:00",
+      "retrieved_at": "2026-12-23T03:58:02.903832+00:00"
+    },
+    "source-dcfb7752876ac789": {
+      "id": "source-dcfb7752876ac789",
+      "url": "https://www.eventbrite.com/organizer/features/event-marketing-platform/",
+      "quote": "It\u2019s amazing. I've used many other email distribution platforms, and would pay up to $1,500 a month, with only a small fraction of deliverability and open rates that I get with Eventbrite.\u201d Matt O., Founder & CEO, ORLOVE",
+      "statement": "It\u2019s amazing. I've used many other email distribution platforms, and would pay up to $1,500 a month, with only a small fraction of deliverability and open rates that I get with Eventbrite.\u201d Matt O., Founder & CEO, ORLOVE",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 0,
+        "end": 220
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "distribution_intermediation",
+        "implication": "The founder of ORLOVE is willing to pay up to $1,500 per month for an email distribution platform due to its superior deliverability and open rates compared to Eventbrite.",
+        "condition": "The willingness to pay is contingent on the platform offering better deliverability and open rates than Eventbrite.",
+        "reason": "The statement is an exact quote from the source. The quote mentions a willingness to pay up to $1,500 a month for a service (email distribution platform) based on perceived superior deliverability and open rates compared to Eventbrite. This relates to the cost of distribution intermediation.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "distribution_intermediation",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T03:59:56.171859+00:00",
+      "retrieved_at": "2026-12-23T03:59:56.171880+00:00"
+    },
+    "source-fbee4709442f365f": {
+      "id": "source-fbee4709442f365f",
+      "url": "https://gosonar.com/freight-market-blog/sonar-cargo-cheif-partnership",
+      "quote": "With that data built in, brokers can score every lane, and set target rates for Cargo Chief\u2019s booking assistant, which takes over the outreach, negotiation, and booking. The idea is that reps can move faster and book with more confidence in their margins, without leaving the tools they already use.",
+      "statement": "With that data built in, brokers can score every lane, and set target rates for Cargo Chief\u2019s booking assistant, which takes over the outreach, negotiation, and booking. The idea is that reps can move faster and book with more confidence in their margins, without leaving the tools they already use.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 819,
+        "end": 1118
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "Brokers can book with more confidence in their margins by setting target rates for Cargo Chief\u2019s booking assistant.",
+        "condition": "Using Cargo Chief\u2019s booking assistant to set target rates for lanes.",
+        "reason": "The quote states that brokers can score lanes and set target rates for Cargo Chief\u2019s booking assistant, allowing reps to book with more confidence in their margins. The statement claims brokers can set target rates for Cargo Chief\u2019s booking assistant to book with more confidence in their margins. This is a direct match of the action and outcome described.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-23T04:01:11.502776+00:00",
+      "retrieved_at": "2026-12-23T04:01:11.502795+00:00"
+    },
+    "source-1f3f54f8953f731a": {
+      "id": "source-1f3f54f8953f731a",
+      "url": "https://gosonar.com/freight-market-blog/sonar-cargo-cheif-partnership",
+      "quote": "Now a broker can see a lane score and TRAC rate sitting next to the carrier that already run that lane, and put our automated negotiation to work against it.\u201d \u201cThis fits the direction a lot of freight tech is heading; getting real-time data at",
+      "statement": "Now a broker can see a lane score and TRAC rate sitting next to the carrier that already run that lane, and put our automated negotiation to work against it.\u201d \u201cThis fits the direction a lot of freight tech is heading; getting real-time data at",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 1322,
+        "end": 1565
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "A broker can use automated negotiation against a TRAC rate when viewing a lane score next to a carrier.",
+        "condition": "The broker is viewing a lane score and TRAC rate next to a carrier who has run that lane.",
+        "reason": "The quote states a broker can see a lane score and TRAC rate next to a carrier and put automated negotiation to work against it. The statement claims a broker can use automated negotiation against a TRAC rate sitting next to a carrier that already ran that lane. This is a direct match of the described capability.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-23T04:01:11.502776+00:00",
+      "retrieved_at": "2026-12-23T04:01:11.502795+00:00"
+    },
+    "source-9fba13528b867408": {
+      "id": "source-9fba13528b867408",
+      "url": "https://www.eventbrite.com/organizer/event-type/virtual-events-platform/",
+      "quote": "Embedded checkout Collect event payments directly on your website, WordPress blog, Facebook page, and more. Attendees can complete their online ticket purchase without ever having to leave your event website.",
+      "statement": "Embedded checkout Collect event payments directly on your website, WordPress blog, Facebook page, and more. Attendees can complete their online ticket purchase without ever having to leave your event website.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 4171,
+        "end": 4379
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "Attendees can complete online ticket purchase directly on the event website using embedded checkout.",
+        "condition": "Embedded checkout feature",
+        "reason": "The quote states that embedded checkout allows attendees to complete their online ticket purchase directly on the event website, which matches the statement exactly.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-23T04:03:05.837498+00:00",
+      "retrieved_at": "2026-12-23T04:03:05.837517+00:00"
+    },
+    "source-1e102d2d3a539900": {
+      "id": "source-1e102d2d3a539900",
+      "url": "https://pe.usps.com/text/dmm300/133.htm",
+      "quote": "For additional information on the Live Animal and Perishable Handling fee see Publication 52, Hazardous, Restricted, and Perishable, Mail , (513). 1.10 Hazmat Handling Fee USPS Ground Advantage \u2013 Retail pieces containing hazardous matter are subject to the nonrefundable Hazmat Handling Fee ( Notice 123\u2014Price List ).",
+      "statement": "For additional information on the Live Animal and Perishable Handling fee see Publication 52, Hazardous, Restricted, and Perishable, Mail , (513). 1.10 Hazmat Handling Fee USPS Ground Advantage \u2013 Retail pieces containing hazardous matter are subject to the nonrefundable Hazmat Handling Fee ( Notice 123\u2014Price List ).",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 9171,
+        "end": 9488
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "USPS Ground Advantage \u2013 Retail pieces containing hazardous matter are subject to the nonrefundable Hazmat Handling Fee.",
+        "condition": "Pieces containing hazardous matter",
+        "reason": "The quote states that USPS Ground Advantage \u2013 Retail pieces containing hazardous matter are subject to the nonrefundable Hazmat Handling Fee (Notice 123\u2014Price List) and directs to Publication 52 for more info. The statement is an exact quote of this information.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T04:04:37.624868+00:00",
+      "retrieved_at": "2026-12-23T04:04:37.624886+00:00"
+    },
+    "source-5288b1cdbca53f17": {
+      "id": "source-5288b1cdbca53f17",
+      "url": "https://pe.usps.com/text/dmm300/133.htm",
+      "quote": "1.10 Hazmat Handling Fee USPS Ground Advantage \u2013 Retail pieces containing hazardous matter are subject to the nonrefundable Hazmat Handling Fee ( Notice 123\u2014Price List ). For additional information on the Hazmat Handling Fee, see Publication 52, Hazardous, Restricted, and Perishable Mail , (Chapter 3).",
+      "statement": "1.10 Hazmat Handling Fee USPS Ground Advantage \u2013 Retail pieces containing hazardous matter are subject to the nonrefundable Hazmat Handling Fee ( Notice 123\u2014Price List ). For additional information on the Hazmat Handling Fee, see Publication 52, Hazardous, Restricted, and Perishable Mail , (Chapter 3).",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 9318,
+        "end": 9621
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "USPS Ground Advantage \u2013 Retail pieces containing hazardous matter are subject to the nonrefundable Hazmat Handling Fee (1.10).",
+        "condition": "Pieces containing hazardous matter",
+        "reason": "The quote states that 1.10 Hazmat Handling Fee applies to USPS Ground Advantage \u2013 Retail pieces containing hazardous matter and directs to Publication 52. The statement is an exact quote of this information.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "repeat_evidence",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "novelty_basis": "overlap_not_proven_distinct",
+      "repeats_money_knowledge_id": "source-1e102d2d3a539900",
+      "cycle": "model-2026-12-23T04:04:37.624868+00:00",
+      "retrieved_at": "2026-12-23T04:04:37.624886+00:00"
+    },
+    "source-4deb86f7136864b3": {
+      "id": "source-4deb86f7136864b3",
+      "url": "https://gosonar.com/freight-market-blog/brokers-insurance-reckoning-and-what-its-costing-them",
+      "quote": "Batch Rate Intelligence A multi-lane analysis tool designed to empower bid management, frequent lane monitoring and corridor trend visualization. TRAC High-frequency and accurate pricing data on volatility, rates and capacity to improve margins and contract negotiations.",
+      "statement": "Batch Rate Intelligence A multi-lane analysis tool designed to empower bid management, frequent lane monitoring and corridor trend visualization. TRAC High-frequency and accurate pricing data on volatility, rates and capacity to improve margins and contract negotiations.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 8219,
+        "end": 8490
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "TRAC's pricing data on volatility, rates, and capacity helps improve margins and contract negotiations.",
+        "condition": "Use of TRAC for bid management and frequent lane monitoring.",
+        "reason": "The statement claims TRAC provides data to improve margins and contract negotiations for bid management and frequent lane monitoring. The quote states TRAC provides high-frequency and accurate pricing data on volatility, rates and capacity to improve margins and contract negotiations. The statement is a direct restatement of the capabilities described in the quote.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-23T04:06:28.067885+00:00",
+      "retrieved_at": "2026-12-23T04:06:28.067904+00:00"
+    },
+    "source-a7af9c3db09284a3": {
+      "id": "source-a7af9c3db09284a3",
+      "url": "https://hometowngems.com/community-postcard-vs-doing-it-yourself/",
+      "quote": "Included Mailing Size Cost 9\u00d712 3\u2033 x 4\u2033 Fully done-for-you including ad design 5,000 homes $375 Cost per household comparison Option Mailing Size Total Cost Cost Per Home Solo 4\u00d711 postcard 5,000 homes $1,800 $0.36 Solo 9\u00d712 postcard 5,000 homes $2,400 $0.48 Hometown Gems shared",
+      "statement": "Included Mailing Size Cost 9\u00d712 3\u2033 x 4\u2033 Fully done-for-you including ad design 5,000 homes $375 Cost per household comparison Option Mailing Size Total Cost Cost Per Home Solo 4\u00d711 postcard 5,000 homes $1,800 $0.36 Solo 9\u00d712 postcard 5,000 homes $2,400 $0.48 Hometown Gems shared",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 3075,
+        "end": 3354
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "distribution_intermediation",
+        "implication": "The cost per household for a shared 9x12 mailing is $0.075 ($375/5000), while solo options cost $0.36 (4x11) or $0.48 (9x12) per household for 5,000 homes.",
+        "condition": "Mailing size 9x12, 3\" x 4\" for shared placement, 5,000 homes.",
+        "reason": "The quote provides a table comparing costs for different mailing options, including a 'Hometown Gems shared' option for a 9x12 size at $375 for 5,000 homes, and solo options for 4x11 ($1,800) and 9x12 ($2,400) for 5,000 homes. The statement exactly reproduces this comparison table.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "distribution_intermediation",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T04:08:11.332429+00:00",
+      "retrieved_at": "2026-12-23T04:08:11.332449+00:00"
+    },
+    "source-14a4333c85014094": {
+      "id": "source-14a4333c85014094",
+      "url": "https://hometowngems.com/community-postcard-vs-doing-it-yourself/",
+      "quote": "Reaching 5,000 local homes on your own costs between $1,800 and $2,400, depending on the postcard size you choose, and that is before factoring in design costs or your own time. A spot on a shared 9\u00d712 postcard costs $375 and includes your ad design.",
+      "statement": "Reaching 5,000 local homes on your own costs between $1,800 and $2,400, depending on the postcard size you choose, and that is before factoring in design costs or your own time. A spot on a shared 9\u00d712 postcard costs $375 and includes your ad design.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 6062,
+        "end": 6312
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "distribution_intermediation",
+        "implication": "Reaching 5,000 local homes solo costs between $1,800 and $2,400, while a spot on a shared 9x12 postcard costs $375, which includes ad design.",
+        "condition": "Reaching 5,000 local homes; shared 9x12 postcard placement.",
+        "reason": "The quote states that reaching 5,000 local homes on one's own costs between $1,800 and $2,400 (depending on postcard size) before design/time, and that a spot on a shared 9x12 postcard costs $375 and includes ad design. The statement exactly matches this information.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "distribution_intermediation",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T04:08:11.332429+00:00",
+      "retrieved_at": "2026-12-23T04:08:11.332449+00:00"
+    },
+    "source-9d032917a4693b53": {
+      "id": "source-9d032917a4693b53",
+      "url": "https://gosonar.com/freight-market-blog/the-eight-year-tariff-war",
+      "quote": "Batch Rate Intelligence A multi-lane analysis tool designed to empower bid management, frequent lane monitoring and corridor trend visualization. TRAC High-frequency and accurate pricing data on volatility, rates and capacity to improve margins and contract negotiations.",
+      "statement": "Batch Rate Intelligence A multi-lane analysis tool designed to empower bid management, frequent lane monitoring and corridor trend visualization. TRAC High-frequency and accurate pricing data on volatility, rates and capacity to improve margins and contract negotiations.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 9178,
+        "end": 9449
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "TRAC pricing data helps improve margins and contract negotiations for bid management and frequent lane monitoring.",
+        "condition": "The data must be used for bid management and frequent lane monitoring to improve margins and contract negotiations.",
+        "reason": "The statement claims TRAC provides data to improve margins and contract negotiations for bid management and frequent lane monitoring. The quote states TRAC provides high-frequency and accurate pricing data on volatility, rates and capacity to improve margins and contract negotiations. The scope and measure match, but the statement is a summary of the capability, not a direct quantification of the gross margin earned by a freight brokerage from the difference between shipper and carrier charges, which is the research question.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "repeat_evidence",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "repeats_money_knowledge_id": "source-4deb86f7136864b3",
+      "cycle": "model-2026-12-23T04:11:39.514096+00:00",
+      "retrieved_at": "2026-12-23T04:11:39.514115+00:00"
+    },
+    "source-f11aa6ad3f5823a0": {
+      "id": "source-f11aa6ad3f5823a0",
+      "url": "https://www.taskrabbit.com/locations/yonkers/help-moving",
+      "quote": "Frequently asked questions about moving in Yonkers How much do movers cost per hour in Yonkers? Moving prices start at $40 per hour in Yonkers.",
+      "statement": "Frequently asked questions about moving in Yonkers How much do movers cost per hour in Yonkers? Moving prices start at $40 per hour in Yonkers.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 2360,
+        "end": 2503
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "Moving prices start at $40 per hour in Yonkers.",
+        "condition": "Moving in Yonkers",
+        "reason": "The statement exactly matches the quote. The price is $40 per hour for moving in Yonkers.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T04:12:53.100201+00:00",
+      "retrieved_at": "2026-12-23T04:12:53.100221+00:00"
+    },
+    "source-00e6fd11bdbe2d53": {
+      "id": "source-00e6fd11bdbe2d53",
+      "url": "https://www.taskrabbit.com/locations/williamsburg/help-moving",
+      "quote": "Frequently asked questions about moving in Williamsburg How much do movers cost per hour in Williamsburg? Moving prices start at $40 per hour in Williamsburg.",
+      "statement": "Frequently asked questions about moving in Williamsburg How much do movers cost per hour in Williamsburg? Moving prices start at $40 per hour in Williamsburg.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 2463,
+        "end": 2621
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "Moving prices start at $40 per hour in Williamsburg.",
+        "condition": "Moving in Williamsburg",
+        "reason": "The statement exactly matches the quote. The price is $40 per hour for moving in Williamsburg.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T04:13:29.826867+00:00",
+      "retrieved_at": "2026-12-23T04:13:29.826886+00:00"
+    },
+    "source-6786cd4438af3acf": {
+      "id": "source-6786cd4438af3acf",
+      "url": "https://www.taskrabbit.com/locations/williamsburg/help-moving",
+      "quote": "Moving prices start at $40 per hour in Williamsburg. However, if you need more than one person to help it will cost more per mover.",
+      "statement": "Moving prices start at $40 per hour in Williamsburg. However, if you need more than one person to help it will cost more per mover.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 2569,
+        "end": 2700
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "The base price for moving labor in Williamsburg is $40 per hour, and the price increases when more than one mover is required.",
+        "condition": "The price increase applies when more than one person is needed to help with the move.",
+        "reason": "The quote states that moving prices start at $40 per hour in Williamsburg, and that if more than one person is needed, it will cost more per mover. The statement accurately reflects both parts of the quote.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T04:13:29.826867+00:00",
+      "retrieved_at": "2026-12-23T04:13:29.826886+00:00"
+    },
+    "source-5e0b587b95f96e30": {
+      "id": "source-5e0b587b95f96e30",
+      "url": "https://www.taskrabbit.com/locations/wichita/help-moving",
+      "quote": "Frequently asked questions about moving in Wichita How much do movers cost per hour in Wichita? Get moving help starting at $73 per hour in Wichita.",
+      "statement": "Frequently asked questions about moving in Wichita How much do movers cost per hour in Wichita? Get moving help starting at $73 per hour in Wichita.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 2211,
+        "end": 2359
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "Moving help starts at $73 per hour in Wichita.",
+        "condition": "Starting price of $73 per hour in Wichita.",
+        "reason": "The statement is an exact quote from the source. The quote specifies a starting price of $73 per hour for moving help in Wichita.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T04:14:52.147837+00:00",
+      "retrieved_at": "2026-12-23T04:14:52.147857+00:00"
+    },
+    "source-1a377fc9e1f82209": {
+      "id": "source-1a377fc9e1f82209",
+      "url": "https://www.taskrabbit.com/locations/white-plains/help-moving",
+      "quote": "Frequently asked questions about moving in White Plains How much do movers cost per hour in White Plains? Moving prices start at $40 per hour in White Plains.",
+      "statement": "Frequently asked questions about moving in White Plains How much do movers cost per hour in White Plains? Moving prices start at $40 per hour in White Plains.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 2803,
+        "end": 2961
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "Moving prices start at $40 per hour in White Plains.",
+        "condition": "Moving in White Plains",
+        "reason": "The statement is an exact quote from the source. The price is $40 per hour for moving in White Plains.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T04:15:29.054848+00:00",
+      "retrieved_at": "2026-12-23T04:15:29.054869+00:00"
+    },
+    "source-57c1cf30891bc817": {
+      "id": "source-57c1cf30891bc817",
+      "url": "https://www.taskrabbit.com/locations/white-plains/help-moving",
+      "quote": "Moving prices start at $40 per hour in White Plains. However, if you need more than one person to help it will cost more per mover.",
+      "statement": "Moving prices start at $40 per hour in White Plains. However, if you need more than one person to help it will cost more per mover.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 2909,
+        "end": 3040
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "The base price for moving labor in White Plains is $40 per hour, and the price increases when more than one mover is required.",
+        "condition": "The price increase applies when more than one person is needed to help with the move.",
+        "reason": "The quote states that moving prices start at $40 per hour in White Plains, and that if more than one person is needed, it will cost more per mover. The statement accurately reflects both parts of the quote.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T04:15:29.054848+00:00",
+      "retrieved_at": "2026-12-23T04:15:29.054869+00:00"
+    },
+    "source-6373a65205c1229c": {
+      "id": "source-6373a65205c1229c",
+      "url": "https://www.taskrabbit.com/locations/west-hollywood/help-moving",
+      "quote": "Frequently asked questions about moving in West Hollywood How much do movers cost per hour in West Hollywood? Moving prices start at $40 per hour in West Hollywood.",
+      "statement": "Frequently asked questions about moving in West Hollywood How much do movers cost per hour in West Hollywood? Moving prices start at $40 per hour in West Hollywood.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 2754,
+        "end": 2918
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "Moving prices start at $40 per hour in West Hollywood.",
+        "condition": "Moving in West Hollywood",
+        "reason": "The statement is an exact quote from the source. The price is $40 per hour for moving in West Hollywood.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T04:16:59.590857+00:00",
+      "retrieved_at": "2026-12-23T04:16:59.590878+00:00"
+    },
+    "source-1773d07e8b2a39d1": {
+      "id": "source-1773d07e8b2a39d1",
+      "url": "https://www.taskrabbit.com/locations/west-hollywood/help-moving",
+      "quote": "Moving prices start at $40 per hour in West Hollywood. However, if you need more than one person to help it will cost more per mover.",
+      "statement": "Moving prices start at $40 per hour in West Hollywood. However, if you need more than one person to help it will cost more per mover.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 2864,
+        "end": 2997
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "The starting price for moving labor is $40 per hour in West Hollywood, and the price increases per mover if more than one person is required.",
+        "condition": "The price increase applies when more than one person is needed to help with the move.",
+        "reason": "The quote states that moving prices start at $40 per hour in West Hollywood, and that if more than one person is needed, it will cost more per mover. The statement accurately reflects both parts of the quote.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T04:16:59.590857+00:00",
+      "retrieved_at": "2026-12-23T04:16:59.590878+00:00"
+    },
+    "source-dee0eabdf0250891": {
+      "id": "source-dee0eabdf0250891",
+      "url": "https://www.bdc.ca/en/articles-tools/money-finance/manage-finances/early-payment-discount-big-returns-business",
+      "quote": "This is an incentive for customers to pay their bills early, which helps vendors to improve their cash flow by receiving payment sooner. For example, a supplier may offer a 2% discount on an invoice if the customer pays within 10 days of the invoice date instead of the standard 30 days .",
+      "statement": "This is an incentive for customers to pay their bills early, which helps vendors to improve their cash flow by receiving payment sooner. For example, a supplier may offer a 2% discount on an invoice if the customer pays within 10 days of the invoice date instead of the standard 30 days .",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 979,
+        "end": 1267
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "cash_conversion",
+        "implication": "Early customer payment incentivized by a 2% discount improves vendor cash flow by receiving payment sooner.",
+        "condition": "Customer pays within 10 days of invoice date instead of standard 30 days.",
+        "reason": "The statement is an exact quote from the source.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "cash_conversion",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T04:19:01.968845+00:00",
+      "retrieved_at": "2026-12-23T04:19:01.968864+00:00"
+    },
+    "source-d873bb71bf5fbe8b": {
+      "id": "source-d873bb71bf5fbe8b",
+      "url": "https://www.taskrabbit.com/locations/washington-heights/help-moving",
+      "quote": "Frequently asked questions about moving in Washington Heights How much do movers cost per hour in Washington Heights? Moving prices start at $40 per hour in Washington Heights.",
+      "statement": "Frequently asked questions about moving in Washington Heights How much do movers cost per hour in Washington Heights? Moving prices start at $40 per hour in Washington Heights.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 2188,
+        "end": 2364
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "Moving prices start at $40 per hour in Washington Heights.",
+        "condition": "Moving in Washington Heights",
+        "reason": "The statement is an exact quote from the source. The price is $40 per hour for moving in Washington Heights.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T04:19:53.522950+00:00",
+      "retrieved_at": "2026-12-23T04:19:53.522970+00:00"
+    },
+    "source-835c08769e37abab": {
+      "id": "source-835c08769e37abab",
+      "url": "https://www.taskrabbit.com/locations/washington-heights/help-moving",
+      "quote": "Moving prices start at $40 per hour in Washington Heights. However, if you need more than one person to help it will cost more per mover.",
+      "statement": "Moving prices start at $40 per hour in Washington Heights. However, if you need more than one person to help it will cost more per mover.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 2306,
+        "end": 2443
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "The base price for moving labor is $40 per hour in Washington Heights, and the price increases when more than one person is required.",
+        "condition": "The price increase applies when more than one person is needed to help with the move.",
+        "reason": "The quote states that moving prices start at $40 per hour in Washington Heights, and that if more than one person is needed, it will cost more per mover. The statement accurately reflects both parts of the quote.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T04:19:53.522950+00:00",
+      "retrieved_at": "2026-12-23T04:19:53.522970+00:00"
+    },
+    "source-7c384be2c9d22e46": {
+      "id": "source-7c384be2c9d22e46",
+      "url": "https://www.bdc.ca/en/articles-tools/money-finance/manage-finances/how-boost-cash-flow",
+      "quote": "Calculate average days payable Average accounts payable = Starting + ending accounts payable balance 2 Average days payable = Number of days a year \u00d7 Average accounts payable Cost of goods sold Step 2: Calculate the conversion cycle Using your average days calculations, calculate your conversion cycle following this formula: Average days inventory + Average days receivable",
+      "statement": "Calculate average days payable Average accounts payable = Starting + ending accounts payable balance 2 Average days payable = Number of days a year \u00d7 Average accounts payable Cost of goods sold Step 2: Calculate the conversion cycle Using your average days calculations, calculate your conversion cycle following this formula: Average days inventory + Average days receivable",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 3586,
+        "end": 3961
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "working_capital",
+        "implication": "The conversion cycle is calculated using Average days inventory + Average days receivable.",
+        "condition": "Use average days calculations for inventory and receivables.",
+        "reason": "The quote provides formulas for calculating average days payable and the conversion cycle using average days inventory and average days receivable, but the statement claims to provide the entire set of formulas, including the calculation of average days payable, which is partially supported but the statement is a direct copy of the quote's instructions.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "working_capital",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T04:22:12.915616+00:00",
+      "retrieved_at": "2026-12-23T04:22:12.915633+00:00"
+    },
+    "source-e2cd4efdb5b6639a": {
+      "id": "source-e2cd4efdb5b6639a",
+      "url": "https://www.bdc.ca/en/articles-tools/money-finance/manage-finances/how-boost-cash-flow",
+      "quote": "The longer your average days payable, the more your suppliers are helping you finance your business, which is helpful, but don\u2019t push them too hard! There are two key steps to calculating your cash conversion cycle.",
+      "statement": "The longer your average days payable, the more your suppliers are helping you finance your business, which is helpful, but don\u2019t push them too hard! There are two key steps to calculating your cash conversion cycle.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 2946,
+        "end": 3161
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "working_capital",
+        "implication": "Longer average days payable implies suppliers are financing the business.",
+        "condition": "The relationship applies to the average days payable.",
+        "reason": "The quote states that longer average days payable means suppliers are helping finance the business and mentions two key steps to calculating the cash conversion cycle. The statement is an exact copy of the quote, but it does not provide a specific monetary relationship or a concrete commercial mechanism/effect that can be quantified or linked to a specific dimension beyond the general concept of financing.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "working_capital",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T04:22:12.915616+00:00",
+      "retrieved_at": "2026-12-23T04:22:12.915633+00:00"
+    },
+    "source-fe8dd66ed81c462a": {
+      "id": "source-fe8dd66ed81c462a",
+      "url": "https://www.taskrabbit.com/locations/washington-dc/help-moving",
+      "quote": "Frequently asked questions about moving in Washington DC How much do DC movers charge? Local movers in DC charge around $56/hour.",
+      "statement": "Frequently asked questions about moving in Washington DC How much do DC movers charge? Local movers in DC charge around $56/hour.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 3096,
+        "end": 3225
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "Local movers in DC charge around $56/hour.",
+        "condition": "Local movers in DC",
+        "reason": "The quote directly matches the statement. The price is $56/hour for local movers in DC.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T04:23:31.542148+00:00",
+      "retrieved_at": "2026-12-23T04:23:31.542167+00:00"
+    },
+    "source-1f51b1ee65b580ea": {
+      "id": "source-1f51b1ee65b580ea",
+      "url": "https://docs.stripe.com/payouts/multi-currency-settlement.md",
+      "quote": "## Configure payout settings After you meet a currency\u2019s [minimum payout amount](https://docs.stripe.com/payouts/multi-currency-settlement.md#multicurrency-settlement-fees), payouts follow your configured [payout schedule](https://docs.stripe.com/payouts.md#payout-schedule), whether manual or automatic. You can\u2019t pay out until your balance for the currency meets the minimum payout amount.",
+      "statement": "## Configure payout settings After you meet a currency\u2019s [minimum payout amount](https://docs.stripe.com/payouts/multi-currency-settlement.md#multicurrency-settlement-fees), payouts follow your configured [payout schedule](https://docs.stripe.com/payouts.md#payout-schedule), whether manual or automatic. You can\u2019t pay out until your balance for the currency meets the minimum payout amount.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 2054,
+        "end": 2445
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "cash_conversion",
+        "implication": "Payouts will occur according to the configured schedule once the minimum payout amount is reached for the currency.",
+        "condition": "The balance for the currency must meet the minimum payout amount.",
+        "reason": "The quote states that payouts follow the configured payout schedule (manual or automatic) after the balance meets the minimum payout amount. The statement accurately reflects this sequence of events.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "cash_conversion",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-23T04:24:25.997926+00:00",
+      "retrieved_at": "2026-12-23T04:24:25.997945+00:00"
+    },
+    "source-c7d04f232df40181": {
+      "id": "source-c7d04f232df40181",
+      "url": "https://www.taskrabbit.com/locations/walnut-creek/help-moving",
+      "quote": "Frequently asked questions about moving in Walnut Creek How much do movers cost per hour in Walnut Creek? Moving prices start at $40 per hour in Walnut Creek.",
+      "statement": "Frequently asked questions about moving in Walnut Creek How much do movers cost per hour in Walnut Creek? Moving prices start at $40 per hour in Walnut Creek.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 2591,
+        "end": 2749
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "Moving prices start at $40 per hour in Walnut Creek.",
+        "condition": "Moving labor in Walnut Creek",
+        "reason": "The statement is an exact match to the quote. The price is $40 per hour for moving labor in Walnut Creek.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T04:25:09.582176+00:00",
+      "retrieved_at": "2026-12-23T04:25:09.582195+00:00"
+    },
+    "source-c60ba97575171b01": {
+      "id": "source-c60ba97575171b01",
+      "url": "https://www.taskrabbit.com/locations/walnut-creek/help-moving",
+      "quote": "Moving prices start at $40 per hour in Walnut Creek. However, if you need more than one person to help it will cost more per mover.",
+      "statement": "Moving prices start at $40 per hour in Walnut Creek. However, if you need more than one person to help it will cost more per mover.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 2697,
+        "end": 2828
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "The base price for moving labor is $40 per hour in Walnut Creek, and the price increases when more than one mover is required.",
+        "condition": "The price increase applies when more than one person is needed to help with the move.",
+        "reason": "The quote states that moving prices start at $40 per hour in Walnut Creek, and that if more than one person is needed, it will cost more per mover. The statement accurately reflects both parts of the quote.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T04:25:09.582176+00:00",
+      "retrieved_at": "2026-12-23T04:25:09.582195+00:00"
+    },
+    "source-34d27086b024bdaa": {
+      "id": "source-34d27086b024bdaa",
+      "url": "https://squareup.com/us/es/payments/instant-transfers?country_redirection=true",
+      "quote": "Las transferencias instant\u00e1neas tienen un saldo m\u00ednimo de $25 despu\u00e9s del cobro de las comisiones de Square, y una transferencia m\u00e1xima de $10,000. Las transferencias el mismo d\u00eda tienen un saldo m\u00ednimo de $25 despu\u00e9s del cobro de las comisiones de Square, y una transferencia m\u00e1xima de $10,000.",
+      "statement": "Las transferencias instant\u00e1neas tienen un saldo m\u00ednimo de $25 despu\u00e9s del cobro de las comisiones de Square, y una transferencia m\u00e1xima de $10,000. Las transferencias el mismo d\u00eda tienen un saldo m\u00ednimo de $25 despu\u00e9s del cobro de las comisiones de Square, y una transferencia m\u00e1xima de $10,000.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 2904,
+        "end": 3199
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "Instant and same-day transfers are subject to a minimum balance of $25 after fees and a maximum transfer of $10,000.",
+        "condition": "Transfer must be an instant or same-day transfer.",
+        "reason": "The quote states that instant transfers and same-day transfers both have a minimum balance of $25 after Square fees and a maximum transfer of $10,000. This directly supports the statement.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T04:26:56.434926+00:00",
+      "retrieved_at": "2026-12-23T04:26:56.434945+00:00"
+    },
+    "source-abc6af0e764d03f2": {
+      "id": "source-abc6af0e764d03f2",
+      "url": "https://squareup.com/us/es/payments/instant-transfers?country_redirection=true",
+      "quote": "El importe para cada transferencia tiene un m\u00ednimo de $25 y un m\u00e1ximo de $10,000. Es posible que los vendedores nuevos de Square tengan un l\u00edmite de $2,000 al d\u00eda.",
+      "statement": "El importe para cada transferencia tiene un m\u00ednimo de $25 y un m\u00e1ximo de $10,000. Es posible que los vendedores nuevos de Square tengan un l\u00edmite de $2,000 al d\u00eda.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 5739,
+        "end": 5902
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "Transfers are subject to a minimum of $25 and a maximum of $10,000, with new Square sellers potentially having a daily limit of $2,000.",
+        "condition": "The transfer is made by a new Square seller, which imposes a daily limit of $2,000.",
+        "reason": "The quote states that every transfer has a minimum of $25 and a maximum of $10,000, and that new Square sellers might have a daily limit of $2,000. This supports the statement.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T04:26:56.434926+00:00",
+      "retrieved_at": "2026-12-23T04:26:56.434945+00:00"
+    },
+    "source-d98702301325501f": {
+      "id": "source-d98702301325501f",
+      "url": "https://www.taskrabbit.com/locations/waco/help-moving",
+      "quote": "Frequently asked questions about moving in Waco How much do movers cost per hour in Waco? Moving prices start at $40 per hour in Waco.",
+      "statement": "Frequently asked questions about moving in Waco How much do movers cost per hour in Waco? Moving prices start at $40 per hour in Waco.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 2464,
+        "end": 2598
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "Moving prices start at $40 per hour in Waco.",
+        "condition": "Moving in Waco",
+        "reason": "The statement is an exact quote from the source. The price is $40 per hour for moving in Waco.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T04:28:45.305823+00:00",
+      "retrieved_at": "2026-12-23T04:28:45.305843+00:00"
+    },
+    "source-dadbf3b82adf6868": {
+      "id": "source-dadbf3b82adf6868",
+      "url": "https://www.taskrabbit.com/locations/waco/help-moving",
+      "quote": "Moving prices start at $40 per hour in Waco. However, if you need more than one person to help it will cost more per mover.",
+      "statement": "Moving prices start at $40 per hour in Waco. However, if you need more than one person to help it will cost more per mover.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 2554,
+        "end": 2677
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "The base price for moving labor in Waco is $40 per hour, and the price increases per mover if more than one person is required.",
+        "condition": "The price increase applies when more than one person is needed to help with the move.",
+        "reason": "The quote states that moving prices start at $40 per hour in Waco, and that if more than one person is needed, it will cost more per mover. The statement accurately reflects both parts of the quote.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T04:28:45.305823+00:00",
+      "retrieved_at": "2026-12-23T04:28:45.305843+00:00"
     }
   },
   "cycles": [
@@ -8081,6 +9166,1582 @@
       "research_question": "When is the venue host's booking payment deposited after the paid reservation ends?",
       "research_mode": "operating",
       "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-23T03:58:02.903810+00:00",
+      "accepted": [
+        "source-5996c9043a195b11",
+        "source-aec75894ea845845",
+        "source-36d0face36b35ff8"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-5996c9043a195b11",
+        "source-aec75894ea845845",
+        "source-36d0face36b35ff8"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://mizenermarketing.com/golocalpostcards",
+      "research_question": "When is payment required to reserve a shared mailing ad space?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-a629e8a0efd23be2",
+        "source-eb5abbb0c757fc5b",
+        "source-5b5d87f9bd15aea4"
+      ],
+      "next_question": "What happens if payment is made after the 48-hour window?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 4,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "model-2026-12-23T03:59:43.552758+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://mspark.com/services/mailbox-solutions/shared-mail/wrap/",
+      "research_question": "What net sales and advertising expenditure return does this publisher report in its shared-mail advertiser case study?",
+      "research_mode": "deepen",
+      "discovery_question": "What net sales and advertising expenditure return does this publisher report in its shared-mail advertiser case study?",
+      "prior_context_ids": [
+        "source-6ff782b79110d173",
+        "source-88d03788005cd0db",
+        "source-cda39c0a572d4dbb"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 9,
+          "returned_claims": 1,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-4d76e5b75f44846a",
+          "reason": "no money mechanism in quote or statement",
+          "quote": "Home Services Company Grows Revenue with Wrap Solution Telecom Wireless Provider Lowers CPA with Wrap & Targeted Inserts Consumer Packaged Goods National CPG Brand Increases Sales and ROI What Would You Like To Do Now?",
+          "statement": "Consumer Packaged Goods National CPG Brand Increases Sales and ROI with Wrap Solution"
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://mspark.com/case-studies/automotive-luxury-car/",
+        "selected_url": "https://mspark.com/services/mailbox-solutions/shared-mail/wrap/",
+        "anchor": "Wrap",
+        "eligible_link_count": 9,
+        "question_overlap": 2,
+        "specific_overlap": 2,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T03:59:56.171859+00:00",
+      "accepted": [
+        "source-dcfb7752876ac789"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-dcfb7752876ac789"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.eventbrite.com/organizer/features/event-marketing-platform/",
+      "research_question": "What platform-reported event participation scale is stated, and what evidence is absent about actual paid demand for a new small organizer?",
+      "research_mode": "deepen",
+      "discovery_question": "What platform-reported event participation scale is stated, and what evidence is absent about actual paid demand for a new small organizer?",
+      "prior_context_ids": [
+        "source-31ad52812b35de8f",
+        "source-fa140009e5749144",
+        "source-c3c30d766a0e7516"
+      ],
+      "next_question": "What is the actual paid demand for the new small organizer, beyond the stated willingness to pay for an email distribution platform?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 1,
+          "returned_claims": 1,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [],
+      "discovery_receipt": {
+        "seed_url": "https://www.eventbrite.com/organizer/contact-sales/?hsCtaAttrib=205952027728",
+        "selected_url": "https://www.eventbrite.com/organizer/features/event-marketing-platform/",
+        "anchor": "Event Marketing Platform",
+        "eligible_link_count": 34,
+        "question_overlap": 3,
+        "specific_overlap": 2,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "operating-2026-12-23T04:00:26.562251+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://sharedpostcards.com/",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 840, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 839, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 393, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n",
+      "research_question": "Which printing, postage and mailing tasks are included in the operator's paid shared postcard ad placement?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "operating-2026-12-23T04:00:27.213859+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://help.tickettailor.com/en/articles/12638633-what-does-the-event-capacity-tracker-show",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 840, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 839, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 393, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n",
+      "research_question": "How do the total tickets already sold and available capacity determine whether more ticket sales can be accepted?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-23T04:00:35.370210+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.dat.com/blog/category/carrier-news",
+      "research_question": "Which transaction event establishes the carrier price and how does it differ from reconciled settlement for the broker?",
+      "research_mode": "deepen",
+      "discovery_question": "Which transaction event establishes the carrier price and how does it differ from reconciled settlement for the broker?",
+      "prior_context_ids": [
+        "source-6998bd340110d6e7",
+        "source-eb7919b5312a7255",
+        "source-a21bb150a95a19fb"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 6,
+          "returned_claims": 0,
+          "outcome": "empty_response"
+        }
+      ],
+      "verification_rejections": [],
+      "discovery_receipt": {
+        "seed_url": "https://www.dat.com/blog/whats-underneath-your-freight-rate-data",
+        "selected_url": "https://www.dat.com/blog/category/carrier-news",
+        "anchor": "Carrier News",
+        "eligible_link_count": 3,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T04:01:11.502776+00:00",
+      "accepted": [
+        "source-fbee4709442f365f",
+        "source-1f3f54f8953f731a"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-fbee4709442f365f",
+        "source-1f3f54f8953f731a"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://gosonar.com/freight-market-blog/sonar-cargo-cheif-partnership",
+      "research_question": "How does an independent freight brokerage earn gross margin from the difference between what a shipper pays and what a carrier charges?",
+      "research_mode": "deepen",
+      "discovery_question": "How does an independent freight brokerage earn gross margin from the difference between what a shipper pays and what a carrier charges?",
+      "prior_context_ids": [
+        "source-6998bd340110d6e7",
+        "source-e4f8cef2c9365068",
+        "source-51557f03b2c9e643"
+      ],
+      "next_question": "How does setting a target rate in Cargo Chief's booking assistant specifically affect the gross margin earned by the broker?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-0f1b9dee48f90738",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "Batch Rate Intelligence A multi-lane analysis tool designed to empower bid management, frequent lane monitoring and corridor trend visualization. TRAC High-frequency and accurate pricing data on volatility, rates and capacity to improve margins and contract negotiations.",
+          "statement": "TRAC pricing data on rates and capacity helps improve margins and contract negotiations for bid management and frequent lane monitoring.",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": false,
+            "relevant": true,
+            "dimension": "pricing_margin",
+            "implication": null,
+            "condition": null,
+            "reason": "The quote mentions TRAC providing pricing data on volatility, rates, and capacity to improve margins and contract negotiations. The statement claims this data helps improve margins and contract negotiations for bid management and frequent lane monitoring. The scope and measure are consistent, but the quote describes the tool's capability, not the direct mechanism of earning gross margin from the difference between shipper pay and carrier charge.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://gosonar.com/freight-market-blog/how-do-freight-brokers-get-paid",
+        "selected_url": "https://gosonar.com/freight-market-blog/sonar-cargo-cheif-partnership",
+        "anchor": "Cargo Chief and SONAR Team Up to Put SONAR Data Right in the Broker Workflow ",
+        "eligible_link_count": 23,
+        "question_overlap": 4,
+        "specific_overlap": 4,
+        "method": "publisher documentation index discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T04:02:49.102935+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.uhaul.com/Tips/moving-help-vs-hireahelper-best-moving-labor-marketplace-41565/${basePath}/tag/${tag.slug}/",
+      "research_question": "How do customers discover, compare and book independent moving labor providers, and who determines the hourly rate?",
+      "research_mode": "deepen",
+      "discovery_question": "How do customers discover, compare and book independent moving labor providers, and who determines the hourly rate?",
+      "prior_context_ids": [],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "returned_claims": 0,
+          "outcome": "source_access_failed",
+          "error": "HTTP Error 404: Not Found"
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://www.uhaul.com/Tips/moving-help-vs-hireahelper-best-moving-labor-marketplace-41565/",
+        "selected_url": "https://www.uhaul.com/Tips/moving-help-vs-hireahelper-best-moving-labor-marketplace-41565/${basePath}/tag/${tag.slug}/",
+        "anchor": "${tag.name}",
+        "eligible_link_count": 25,
+        "question_overlap": 2,
+        "specific_overlap": 2,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T04:02:50.576179+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.eventbrite.com/features/online-ticket-sales/",
+      "research_question": "How do event organizers attract potential paying attendees through marketplace search and recommendations and measure actual ticket sale sources?",
+      "research_mode": "deepen",
+      "discovery_question": "How do event organizers attract potential paying attendees through marketplace search and recommendations and measure actual ticket sale sources?",
+      "prior_context_ids": [],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "returned_claims": 0,
+          "outcome": "no_eligible_passages"
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://www.eventbrite.com/features/event-discovery/",
+        "selected_url": "https://www.eventbrite.com/features/online-ticket-sales/",
+        "anchor": "Online Ticket Sales for Events",
+        "eligible_link_count": 39,
+        "question_overlap": 3,
+        "specific_overlap": 3,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "operating-2026-12-23T04:02:50.985952+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://thelocalcard.co/",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 840, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 839, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 393, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n",
+      "research_question": "How does a local advertiser identify available paid advertising space by location, business category and ad size, then reserve it?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-23T04:03:05.837498+00:00",
+      "accepted": [
+        "source-9fba13528b867408"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-9fba13528b867408"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.eventbrite.com/organizer/event-type/virtual-events-platform/",
+      "research_question": "What platform-reported event participation scale is stated, and what evidence is absent about actual paid demand for a new small organizer?",
+      "research_mode": "deepen",
+      "discovery_question": "What platform-reported event participation scale is stated, and what evidence is absent about actual paid demand for a new small organizer?",
+      "prior_context_ids": [
+        "source-31ad52812b35de8f",
+        "source-fa140009e5749144",
+        "source-c3c30d766a0e7516"
+      ],
+      "next_question": "What specific change in the embedded checkout feature would alter the independent operator's actual margin, cost, cash timing, or risk, given the current description?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 9,
+          "returned_claims": 1,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [],
+      "discovery_receipt": {
+        "seed_url": "https://www.eventbrite.com/organizer/contact-sales/?hsCtaAttrib=205952027728",
+        "selected_url": "https://www.eventbrite.com/organizer/event-type/virtual-events-platform/",
+        "anchor": "Online Events",
+        "eligible_link_count": 33,
+        "question_overlap": 3,
+        "specific_overlap": 2,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T04:04:07.852142+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.atsinc.com/blog/how-freight-rates-affect-service-failures-in-trucking-transportation",
+      "research_question": "How do carrier costs, shipment complexity, and available capacity affect the economic spread earned by a freight brokerage?",
+      "research_mode": "deepen",
+      "discovery_question": "How do carrier costs, shipment complexity, and available capacity affect the economic spread earned by a freight brokerage?",
+      "prior_context_ids": [
+        "source-e4f8cef2c9365068",
+        "source-a21bb150a95a19fb",
+        "source-6998bd340110d6e7"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-7e20d446c8f71f07",
+          "reason": "no money mechanism in quote or statement",
+          "quote": "How Freight Rates Impact Your Ability to Secure Quality Capacity Think of freight rates as corresponding to a radius of drivers. The lower the rate, the smaller the radius in which a transportation provider can efficiently search for a driver.",
+          "statement": "Lower freight rates result in a smaller radius within which a transportation provider can efficiently search for a driver."
+        },
+        {
+          "id": "source-489da44f9877c93a",
+          "reason": "no money mechanism in quote or statement",
+          "quote": "Better rates give carriers the literal longitude necessary to find a driver, even if they have to come from further afield. How Freight Rates Impact Asset-Based Capacity and Truck Breakdowns OK, so what about the other two major contributors to shipment failure?",
+          "statement": "Better freight rates give carriers the necessary longitude to find a driver, even if they must come from further afield."
+        },
+        {
+          "id": "source-9cc97199788d1df8",
+          "reason": "no money mechanism in quote or statement",
+          "quote": "The more money a carrier can offer a driver in comparison to their other options, the more likely they are to accept that load \u2014 it\u2019s as simple as that. \u201cSure,\u201d you might be saying to yourself, \u201cI can see how freight rates factor into service failure drivers like geography and capacity, but truck breakdowns?",
+          "statement": "The more money a carrier can offer a driver compared to other options, the more likely they are to accept that load."
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://www.atsinc.com/blog/how-freight-brokerages-make-money-explained",
+        "selected_url": "https://www.atsinc.com/blog/how-freight-rates-affect-service-failures-in-trucking-transportation",
+        "anchor": "Very low rates can lead to a higher risk of service failure",
+        "eligible_link_count": 8,
+        "question_overlap": 2,
+        "specific_overlap": 2,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T04:04:37.624868+00:00",
+      "accepted": [
+        "source-1e102d2d3a539900",
+        "source-5288b1cdbca53f17"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-1e102d2d3a539900"
+      ],
+      "repeat_evidence_ids": [
+        "source-5288b1cdbca53f17"
+      ],
+      "source_url": "https://pe.usps.com/text/dmm300/133.htm",
+      "research_question": "Does USPS guarantee a delivery timeframe for EDDM Retail marketing mail, and which mail fees apply?",
+      "research_mode": "deepen",
+      "discovery_question": "Does USPS guarantee a delivery timeframe for EDDM Retail marketing mail, and which mail fees apply?",
+      "prior_context_ids": [
+        "source-921d2f201c4e6ee5",
+        "source-cda39c0a572d4dbb",
+        "source-71eb19371f3df5ef"
+      ],
+      "next_question": "What specific condition or amount is needed to determine how the Hazmat Handling Fee affects the independent operator's actual margin, cost, cash timing, or risk?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-5122b55f5c1154c7",
+          "reason": "commercial review requires an informative condition",
+          "quote": "USPS does not guarantee the delivery of First-Class Mail and USPS Ground Advantage \u2014 Retail within a specified time. Certain USPS Ground Advantage \u2013 Retail mailpieces, such as pieces containing hazardous material or considered nonstandard (e.g., oversized-priced pieces and nonstandard fee-priced pieces), may receive deferred handling.",
+          "statement": "USPS does not guarantee the delivery of First-Class Mail and USPS Ground Advantage \u2014 Retail within a specified time.",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": true,
+            "relevant": true,
+            "dimension": "unclassified",
+            "implication": "USPS does not guarantee delivery timeframe for First-Class Mail and USPS Ground Advantage \u2013 Retail.",
+            "condition": "N/A",
+            "reason": "The quote explicitly states that USPS does not guarantee the delivery of First-Class Mail and USPS Ground Advantage \u2013 Retail within a specified time, matching the statement exactly.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://pe.usps.com/text/dmm300/143.htm",
+        "selected_url": "https://pe.usps.com/text/dmm300/133.htm",
+        "anchor": "130 Retail Mail First-Class Mail and USPS Ground Advantage - Retail",
+        "eligible_link_count": 35,
+        "question_overlap": 3,
+        "specific_overlap": 2,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T04:06:28.067885+00:00",
+      "accepted": [
+        "source-4deb86f7136864b3"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-4deb86f7136864b3"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://gosonar.com/freight-market-blog/brokers-insurance-reckoning-and-what-its-costing-them",
+      "research_question": "How does an independent freight brokerage earn gross margin from the difference between what a shipper pays and what a carrier charges?",
+      "research_mode": "deepen",
+      "discovery_question": "How does an independent freight brokerage earn gross margin from the difference between what a shipper pays and what a carrier charges?",
+      "prior_context_ids": [
+        "source-6998bd340110d6e7",
+        "source-e4f8cef2c9365068",
+        "source-51557f03b2c9e643"
+      ],
+      "next_question": "What specific change in the rates or capacity data provided by TRAC would alter the independent operator's actual margin when using the tool for bid management?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 1,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [],
+      "discovery_receipt": {
+        "seed_url": "https://gosonar.com/freight-market-blog/how-do-freight-brokers-get-paid",
+        "selected_url": "https://gosonar.com/freight-market-blog/brokers-insurance-reckoning-and-what-its-costing-them",
+        "anchor": "Brokers Are Facing an Insurance Reckoning\\. Here's What It's Actually Costing Them\\. ",
+        "eligible_link_count": 22,
+        "question_overlap": 4,
+        "specific_overlap": 4,
+        "method": "publisher documentation index discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T04:07:07.119839+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.eventbrite.com/organizer/overview/",
+      "research_question": "What platform-reported event participation scale is stated, and what evidence is absent about actual paid demand for a new small organizer?",
+      "research_mode": "deepen",
+      "discovery_question": "What platform-reported event participation scale is stated, and what evidence is absent about actual paid demand for a new small organizer?",
+      "prior_context_ids": [
+        "source-31ad52812b35de8f",
+        "source-fa140009e5749144",
+        "source-c3c30d766a0e7516"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 1,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-e41dea5e13cbc4b1",
+          "reason": "commercial review requires an informative condition",
+          "quote": "So you can focus on the important things. Scheduled Payouts Get paid before your event takes place on a customized schedule of your choice Explore our offerings Solutions for events of all kinds and sizes Get started for free Contact Sales Music Events Eventbrite is the industry-leading ticketing and marketing platform for independent music venues, promoters, and festivals.",
+          "statement": "Eventbrite is the industry-leading ticketing and marketing platform for independent music venues, promoters, and festivals.",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": true,
+            "relevant": true,
+            "dimension": "distribution_intermediation",
+            "implication": "Eventbrite acts as a platform for ticketing and marketing for independent music venues, promoters, and festivals.",
+            "condition": "N/A",
+            "reason": "The statement is a direct quote from the source, describing Eventbrite's role as a platform.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://www.eventbrite.com/organizer/contact-sales/?hsCtaAttrib=205952027728",
+        "selected_url": "https://www.eventbrite.com/organizer/overview/",
+        "anchor": "Create Events",
+        "eligible_link_count": 32,
+        "question_overlap": 2,
+        "specific_overlap": 2,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T04:08:11.332429+00:00",
+      "accepted": [
+        "source-a7af9c3db09284a3",
+        "source-14a4333c85014094"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-a7af9c3db09284a3",
+        "source-14a4333c85014094"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://hometowngems.com/community-postcard-vs-doing-it-yourself/",
+      "research_question": "What published advertising prices and ad-space limits distinguish paid shared-mailing placements from one-off printing costs?",
+      "research_mode": "deepen",
+      "discovery_question": "What published advertising prices and ad-space limits distinguish paid shared-mailing placements from one-off printing costs?",
+      "prior_context_ids": [
+        "source-88d03788005cd0db",
+        "source-00525dbdef57c463",
+        "source-a629e8a0efd23be2"
+      ],
+      "next_question": "How does a broker collect distribution fees?",
+      "next_question_origin": "dimension_fallback",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-39302530ef1b24b7",
+          "reason": "statement introduces an unquoted number",
+          "quote": "Solo postcard mailing (via GotPrint EDDM) Postcard Size Mailing Size Total Cost 4\u00d711 5,000 homes $1,800 9\u00d712 5,000 homes $2,400 Hometown Gems shared 9\u00d712 postcard Postcard Size Ad Size What\u2019s Included Mailing Size Cost 9\u00d712 3\u2033 x 4\u2033 Fully done-for-you including ad design 5,000 homes",
+          "statement": "A 9x12 postcard with a 3\" x 4\" ad, fully done-for-you including ad design, costs $375 for 5,000 homes."
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://hometowngems.com/",
+        "selected_url": "https://hometowngems.com/community-postcard-vs-doing-it-yourself/",
+        "anchor": "Cost Breakdown",
+        "eligible_link_count": 1,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T04:10:12.160837+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://help.tickettailor.com/en/articles/6179125-how-to-refund-one-ticket-in-an-order",
+      "research_question": "Does cancelling a ticket order automatically refund the customer's payment, and what refund amounts may be selected?",
+      "research_mode": "deepen",
+      "discovery_question": "Does cancelling a ticket order automatically refund the customer's payment, and what refund amounts may be selected?",
+      "prior_context_ids": [
+        "source-ce077b8dbbd82bbd",
+        "source-d75385142e8bf0e7",
+        "source-c3c30d766a0e7516"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 2,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-4d1e7b75f5885547",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "Choose this to refund the payment to the customer's original payment method. You can choose to refund all of the payment, or a partial amount to your customer.",
+          "statement": "You can choose to refund all of the payment, or a partial amount to your customer when choosing to refund the payment to the customer's original payment method.",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": false,
+            "relevant": true,
+            "dimension": "transaction_cost",
+            "implication": "N/A",
+            "condition": "N/A",
+            "reason": "The quote describes the ability to refund all or a partial amount to the original payment method, but it does not state that cancelling a ticket order automatically triggers this refund process. The claim implies an automatic refund upon cancellation, which is not supported.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        },
+        {
+          "id": "source-852d815f8364714b",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "A percentage of the amount - manually type the % refund you want to automatically calculate and refund to your customer.",
+          "statement": "A percentage of the amount can be manually typed to automatically calculate and refund to your customer.",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": false,
+            "relevant": true,
+            "dimension": "transaction_cost",
+            "implication": "N/A",
+            "condition": "N/A",
+            "reason": "The quote describes the ability to manually type a percentage for an automatic refund calculation, but it does not specify that this mechanism is tied to cancelling a ticket order. The claim is too general regarding the trigger event.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://help.tickettailor.com/en/articles/950960-how-to-cancel-or-refund-an-order",
+        "selected_url": "https://help.tickettailor.com/en/articles/6179125-how-to-refund-one-ticket-in-an-order",
+        "anchor": "cancel and refund individual tickets within an order",
+        "eligible_link_count": 3,
+        "question_overlap": 3,
+        "specific_overlap": 3,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T04:11:10.640988+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://pe.usps.com/text/dmm300/101.htm",
+      "research_question": "Does USPS guarantee a delivery timeframe for EDDM Retail marketing mail, and which mail fees apply?",
+      "research_mode": "deepen",
+      "discovery_question": "Does USPS guarantee a delivery timeframe for EDDM Retail marketing mail, and which mail fees apply?",
+      "prior_context_ids": [
+        "source-921d2f201c4e6ee5",
+        "source-cda39c0a572d4dbb",
+        "source-71eb19371f3df5ef"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 1,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-63070fe0f3b5bc0a",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "To be eligible for card pricing, a card and each half of a double card must meet the physical standards in 6.2 and the applicable eligibility for the price claimed. Ineligible cards are subject to letter-size pricing.",
+          "statement": "To be eligible for card pricing, a card and each half of a double card must meet the physical standards in 6.2 and the applicable eligibility for the price claimed. Ineligible cards are subject to letter-size pricing.",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": true,
+            "relevant": false,
+            "dimension": "pricing_margin",
+            "implication": "N/A",
+            "condition": "N/A",
+            "reason": "The statement is an exact quote from the source.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://pe.usps.com/text/dmm300/143.htm",
+        "selected_url": "https://pe.usps.com/text/dmm300/101.htm",
+        "anchor": "100 Retail Mail",
+        "eligible_link_count": 34,
+        "question_overlap": 2,
+        "specific_overlap": 2,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T04:11:39.514096+00:00",
+      "accepted": [
+        "source-9d032917a4693b53"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [
+        "source-9d032917a4693b53"
+      ],
+      "source_url": "https://gosonar.com/freight-market-blog/the-eight-year-tariff-war",
+      "research_question": "How does an independent freight brokerage earn gross margin from the difference between what a shipper pays and what a carrier charges?",
+      "research_mode": "deepen",
+      "discovery_question": "How does an independent freight brokerage earn gross margin from the difference between what a shipper pays and what a carrier charges?",
+      "prior_context_ids": [
+        "source-6998bd340110d6e7",
+        "source-e4f8cef2c9365068",
+        "source-51557f03b2c9e643"
+      ],
+      "next_question": "What specific change in the pricing data's accuracy or volatility would alter the independent operator's actual margin, cost, cash timing, or risk when using the multi-lane analysis tool for bid management?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 1,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [],
+      "discovery_receipt": {
+        "seed_url": "https://gosonar.com/freight-market-blog/how-do-freight-brokers-get-paid",
+        "selected_url": "https://gosonar.com/freight-market-blog/the-eight-year-tariff-war",
+        "anchor": "The Eight Year Tariff War ",
+        "eligible_link_count": 21,
+        "question_overlap": 3,
+        "specific_overlap": 3,
+        "method": "publisher documentation index discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T04:12:23.385370+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.movinghelper.com/Support/Benefits",
+      "research_question": "What marketplace fee is deducted from customer-paid labor revenue and which labor, travel and other cost obligations remain with the independent provider?",
+      "research_mode": "deepen",
+      "discovery_question": "What marketplace fee is deducted from customer-paid labor revenue and which labor, travel and other cost obligations remain with the independent provider?",
+      "prior_context_ids": [
+        "source-86697701daade0a7",
+        "source-747a80a2193d7dc5",
+        "source-3338bbe3b9d31387"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 2,
+          "returned_claims": 1,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-83e37bec4c8be976",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "Benefits of Being a Moving Help\u00ae Service Provider The exclusive partnership of MovingHelp.com and U-Haul allows Moving Help\u00ae Service Provider to take advantage of discount programs sponsored by U-Haul. U-Haul Store Discounts Purchase moving and packing supplies from U-Haul and get a 5% discount plus free standard shipping on orders over $50.",
+          "statement": "Benefits of Being a Moving Help\u00ae Service Provider The exclusive partnership of MovingHelp.com and U-Haul allows Moving Help\u00ae Service Provider to take advantage of discount programs sponsored by U-Haul. U-Haul Store Discounts Purchase moving",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": false,
+            "relevant": false,
+            "dimension": "pricing_margin",
+            "implication": null,
+            "condition": null,
+            "reason": "The statement describes a discount program for purchasing supplies from U-Haul, not a marketplace fee deducted from customer-paid labor revenue, nor does it specify any remaining labor, travel, or other cost obligations for the independent provider.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://www.movinghelper.com/Support/FAQ",
+        "selected_url": "https://www.movinghelper.com/Support/Benefits",
+        "anchor": "Moving Help&#174; Service Provider Benefits",
+        "eligible_link_count": 1,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T04:12:53.100201+00:00",
+      "accepted": [
+        "source-f11aa6ad3f5823a0"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-f11aa6ad3f5823a0"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.taskrabbit.com/locations/yonkers/help-moving",
+      "research_question": "What published price or billing basis applies to booked moving labor, and which location, scope or fee conditions limit its use as a price benchmark?",
+      "research_mode": "deepen",
+      "discovery_question": "What published price or billing basis applies to booked moving labor, and which location, scope or fee conditions limit its use as a price benchmark?",
+      "prior_context_ids": [
+        "source-747a80a2193d7dc5",
+        "source-b860a920ba214746",
+        "source-86697701daade0a7"
+      ],
+      "next_question": "What specific conditions limit the use of the $40 per hour starting price as a price benchmark for the independent operator, buyer, seller, or intermediary, regarding their actual margin, cost, cash timing, or risk?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 1,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [],
+      "discovery_receipt": {
+        "seed_url": "https://www.taskrabbit.com/services/moving/help-moving",
+        "selected_url": "https://www.taskrabbit.com/locations/yonkers/help-moving",
+        "anchor": "Yonkers",
+        "eligible_link_count": 168,
+        "question_overlap": 2,
+        "specific_overlap": 2,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "operating-2026-12-23T04:13:12.796817+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://hometowngems.com/",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 840, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 839, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 393, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n",
+      "research_question": "What published advertising prices and ad-space limits distinguish paid shared-mailing placements from one-off printing costs?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-23T04:13:29.826867+00:00",
+      "accepted": [
+        "source-00e6fd11bdbe2d53",
+        "source-6786cd4438af3acf"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-00e6fd11bdbe2d53",
+        "source-6786cd4438af3acf"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.taskrabbit.com/locations/williamsburg/help-moving",
+      "research_question": "What published price or billing basis applies to booked moving labor, and which location, scope or fee conditions limit its use as a price benchmark?",
+      "research_mode": "deepen",
+      "discovery_question": "What published price or billing basis applies to booked moving labor, and which location, scope or fee conditions limit its use as a price benchmark?",
+      "prior_context_ids": [
+        "source-747a80a2193d7dc5",
+        "source-b860a920ba214746",
+        "source-86697701daade0a7"
+      ],
+      "next_question": "What specific conditions limit the use of the $40 per hour starting price as a price benchmark for the independent operator, buyer, seller, or intermediary, regarding their actual margin, cost, cash timing, or risk?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 8,
+          "returned_claims": 2,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [],
+      "discovery_receipt": {
+        "seed_url": "https://www.taskrabbit.com/services/moving/help-moving",
+        "selected_url": "https://www.taskrabbit.com/locations/williamsburg/help-moving",
+        "anchor": "Williamsburg",
+        "eligible_link_count": 167,
+        "question_overlap": 2,
+        "specific_overlap": 2,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T04:14:52.147837+00:00",
+      "accepted": [
+        "source-5e0b587b95f96e30"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-5e0b587b95f96e30"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.taskrabbit.com/locations/wichita/help-moving",
+      "research_question": "What published price or billing basis applies to booked moving labor, and which location, scope or fee conditions limit its use as a price benchmark?",
+      "research_mode": "deepen",
+      "discovery_question": "What published price or billing basis applies to booked moving labor, and which location, scope or fee conditions limit its use as a price benchmark?",
+      "prior_context_ids": [
+        "source-747a80a2193d7dc5",
+        "source-b860a920ba214746",
+        "source-86697701daade0a7"
+      ],
+      "next_question": "What specific conditions limit the use of the $73 per hour starting price as a price benchmark for the independent operator, buyer, seller, or intermediary's actual margin, cost, cash timing, or risk?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 8,
+          "returned_claims": 1,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [],
+      "discovery_receipt": {
+        "seed_url": "https://www.taskrabbit.com/services/moving/help-moving",
+        "selected_url": "https://www.taskrabbit.com/locations/wichita/help-moving",
+        "anchor": "Wichita",
+        "eligible_link_count": 166,
+        "question_overlap": 2,
+        "specific_overlap": 2,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T04:15:29.054848+00:00",
+      "accepted": [
+        "source-1a377fc9e1f82209",
+        "source-57c1cf30891bc817"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-1a377fc9e1f82209",
+        "source-57c1cf30891bc817"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.taskrabbit.com/locations/white-plains/help-moving",
+      "research_question": "What published price or billing basis applies to booked moving labor, and which location, scope or fee conditions limit its use as a price benchmark?",
+      "research_mode": "deepen",
+      "discovery_question": "What published price or billing basis applies to booked moving labor, and which location, scope or fee conditions limit its use as a price benchmark?",
+      "prior_context_ids": [
+        "source-747a80a2193d7dc5",
+        "source-b860a920ba214746",
+        "source-86697701daade0a7"
+      ],
+      "next_question": "What specific conditions limit the use of the $40 per hour starting price as a price benchmark for the independent operator, buyer, seller, or intermediary, regarding their actual margin, cost, cash timing, or risk?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 2,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [],
+      "discovery_receipt": {
+        "seed_url": "https://www.taskrabbit.com/services/moving/help-moving",
+        "selected_url": "https://www.taskrabbit.com/locations/white-plains/help-moving",
+        "anchor": "White Plains",
+        "eligible_link_count": 165,
+        "question_overlap": 2,
+        "specific_overlap": 2,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T04:16:59.590857+00:00",
+      "accepted": [
+        "source-6373a65205c1229c",
+        "source-1773d07e8b2a39d1"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-6373a65205c1229c",
+        "source-1773d07e8b2a39d1"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.taskrabbit.com/locations/west-hollywood/help-moving",
+      "research_question": "What published price or billing basis applies to booked moving labor, and which location, scope or fee conditions limit its use as a price benchmark?",
+      "research_mode": "deepen",
+      "discovery_question": "What published price or billing basis applies to booked moving labor, and which location, scope or fee conditions limit its use as a price benchmark?",
+      "prior_context_ids": [
+        "source-747a80a2193d7dc5",
+        "source-b860a920ba214746",
+        "source-86697701daade0a7"
+      ],
+      "next_question": "What specific conditions limit the use of the $40 per hour starting price as a price benchmark for the independent operator, buyer, seller, or intermediary?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 2,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [],
+      "discovery_receipt": {
+        "seed_url": "https://www.taskrabbit.com/services/moving/help-moving",
+        "selected_url": "https://www.taskrabbit.com/locations/west-hollywood/help-moving",
+        "anchor": "West Hollywood",
+        "eligible_link_count": 164,
+        "question_overlap": 2,
+        "specific_overlap": 2,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T04:18:26.229388+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://truckstop.com/resources/guides/2026-freight-broker-trends/",
+      "research_question": "How does paying carriers before collecting shipper invoices create a working capital constraint for freight brokers, and what collection intervals does the survey report?",
+      "research_mode": "deepen",
+      "discovery_question": "How does paying carriers before collecting shipper invoices create a working capital constraint for freight brokers, and what collection intervals does the survey report?",
+      "prior_context_ids": [
+        "source-60289e42ff9dfca4",
+        "source-e17ec90b3e8409c2",
+        "source-4030acf8225b0686"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 1,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-2869341be4d35d0f",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "When capacity tightens and rates improve, they won\u2019t be scrambling to rebuild shipper relationships or explain why their prices suddenly increased. What else the data shows The margin discipline story is just one of several major trends reshaping the industry in 2026.",
+          "statement": "When capacity tightens and rates improve, they won\u2019t be scrambling to rebuild shipper relationships or explain why their prices suddenly increased. What else the data shows The margin discipline story is just one of several major trends res",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": false,
+            "relevant": false,
+            "dimension": "pricing_margin",
+            "implication": "N/A",
+            "condition": "N/A",
+            "reason": "The statement is an exact quote from the source, but it discusses margin discipline trends in 2026 and does not address how paying carriers before collecting shipper invoices creates a working capital constraint for freight brokers, nor does it mention specific collection intervals.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://truckstop.com/blog/freight-broker-outlook-1h26/",
+        "selected_url": "https://truckstop.com/resources/guides/2026-freight-broker-trends/",
+        "anchor": "late-2025 brokerage survey",
+        "eligible_link_count": 29,
+        "question_overlap": 3,
+        "specific_overlap": 3,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T04:19:01.968845+00:00",
+      "accepted": [
+        "source-dee0eabdf0250891"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-dee0eabdf0250891"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.bdc.ca/en/articles-tools/money-finance/manage-finances/early-payment-discount-big-returns-business",
+      "research_question": "How do customer collection terms relative to supplier payment terms change how much business cash is tied up?",
+      "research_mode": "deepen",
+      "discovery_question": "How do customer collection terms relative to supplier payment terms change how much business cash is tied up?",
+      "prior_context_ids": [
+        "source-bb7149cd90ca4043",
+        "source-93f0cd006013363d",
+        "source-646c48f8e73138fd"
+      ],
+      "next_question": "What specific change in the discount percentage or the payment window would alter the independent operator's actual margin, cost, cash timing, or risk, grounded in the exact retained passage?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 1,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [],
+      "discovery_receipt": {
+        "seed_url": "https://www.bdc.ca/en/articles-tools/money-finance/manage-finances/5-tips-manage-cash-flow",
+        "selected_url": "https://www.bdc.ca/en/articles-tools/money-finance/manage-finances/early-payment-discount-big-returns-business",
+        "anchor": "early payment discounts",
+        "eligible_link_count": 19,
+        "question_overlap": 2,
+        "specific_overlap": 1,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T04:19:53.522950+00:00",
+      "accepted": [
+        "source-d873bb71bf5fbe8b",
+        "source-835c08769e37abab"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-d873bb71bf5fbe8b",
+        "source-835c08769e37abab"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.taskrabbit.com/locations/washington-heights/help-moving",
+      "research_question": "What published price or billing basis applies to booked moving labor, and which location, scope or fee conditions limit its use as a price benchmark?",
+      "research_mode": "deepen",
+      "discovery_question": "What published price or billing basis applies to booked moving labor, and which location, scope or fee conditions limit its use as a price benchmark?",
+      "prior_context_ids": [
+        "source-747a80a2193d7dc5",
+        "source-b860a920ba214746",
+        "source-86697701daade0a7"
+      ],
+      "next_question": "What specific conditions limit the use of the $40 per hour starting price as a price benchmark for the independent operator, buyer, seller, or intermediary, regarding their actual margin, cost, cash timing, or risk?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-3ba9c1445ee64267",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "5 (92 reviews) 114 help moving tasks I have over 20 years of Residential Moving experience. I can assist with packing & moving(loading & unloading) I also have a pickup truck with a 6 foot bed suitable for small moves of small items over short distances at an additional fee of $100 Daniel F.",
+          "statement": "5 (92 reviews) 114 help moving tasks I have over 20 years of Residential Moving experience. I can assist with packing & moving(loading & unloading) I also have a pickup truck with a 6 foot bed suitable for small moves of small items over sh",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": false,
+            "relevant": false,
+            "dimension": "unclassified",
+            "implication": "N/A",
+            "condition": "N/A",
+            "reason": "The statement is an exact quote. The quote mentions an additional fee of $100 for using a pickup truck for small moves over short distances, which relates to a service cost, but it does not specify a published price or billing basis for 'booked moving labor' in general, nor does it detail location, scope, or fee conditions that limit its use as a price benchmark for all moving labor.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://www.taskrabbit.com/services/moving/help-moving",
+        "selected_url": "https://www.taskrabbit.com/locations/washington-heights/help-moving",
+        "anchor": "Washington Heights",
+        "eligible_link_count": 163,
+        "question_overlap": 2,
+        "specific_overlap": 2,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T04:22:12.915616+00:00",
+      "accepted": [
+        "source-7c384be2c9d22e46",
+        "source-e2cd4efdb5b6639a"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-7c384be2c9d22e46",
+        "source-e2cd4efdb5b6639a"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.bdc.ca/en/articles-tools/money-finance/manage-finances/how-boost-cash-flow",
+      "research_question": "How do inventory days, customer receivable days and supplier payable days determine the cash conversion cycle?",
+      "research_mode": "deepen",
+      "discovery_question": "How do inventory days, customer receivable days and supplier payable days determine the cash conversion cycle?",
+      "prior_context_ids": [
+        "source-4b6f15d572698a62",
+        "source-dee0eabdf0250891",
+        "source-9ea3cea7ba6c5698"
+      ],
+      "next_question": "What specific value is needed to calculate the average days inventory to determine the cash conversion cycle?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-eab2dd00dc473ba3",
+          "reason": "no money mechanism in quote or statement",
+          "quote": "The quicker you collect your accounts receivable , the lower your average days receivable and the sooner you have access to this cash to use in your business. The longer your average days payable, the more your suppliers are helping you finance your business, which is helpful, but don\u2019t push them too hard!",
+          "statement": "Quicker collection of accounts receivable lowers average days receivable, providing sooner access to cash for the business."
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://www.bdc.ca/en/articles-tools/money-finance/manage-finances/5-key-indicators-monitor",
+        "selected_url": "https://www.bdc.ca/en/articles-tools/money-finance/manage-finances/how-boost-cash-flow",
+        "anchor": "cash conversion cycle",
+        "eligible_link_count": 5,
+        "question_overlap": 2,
+        "specific_overlap": 2,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T04:23:31.542148+00:00",
+      "accepted": [
+        "source-fe8dd66ed81c462a"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-fe8dd66ed81c462a"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.taskrabbit.com/locations/washington-dc/help-moving",
+      "research_question": "What published price or billing basis applies to booked moving labor, and which location, scope or fee conditions limit its use as a price benchmark?",
+      "research_mode": "deepen",
+      "discovery_question": "What published price or billing basis applies to booked moving labor, and which location, scope or fee conditions limit its use as a price benchmark?",
+      "prior_context_ids": [
+        "source-747a80a2193d7dc5",
+        "source-b860a920ba214746",
+        "source-86697701daade0a7"
+      ],
+      "next_question": "What pricing method determines the merchant gross margin?",
+      "next_question_origin": "dimension_fallback",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 1,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [],
+      "discovery_receipt": {
+        "seed_url": "https://www.taskrabbit.com/services/moving/help-moving",
+        "selected_url": "https://www.taskrabbit.com/locations/washington-dc/help-moving",
+        "anchor": "Washington DC",
+        "eligible_link_count": 162,
+        "question_overlap": 2,
+        "specific_overlap": 2,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T04:24:08.305016+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://kbscpa.com/tips-and-ppp-loan-documentation-for-nonprofits/",
+      "research_question": "How do upfront materials, payroll and customer collection delays determine the capital and margin needed to fund a subcontracted job?",
+      "research_mode": "deepen",
+      "discovery_question": "How do upfront materials, payroll and customer collection delays determine the capital and margin needed to fund a subcontracted job?",
+      "prior_context_ids": [
+        "source-c6d67a9c8fa8b0a8",
+        "source-3a39aef8bee44088",
+        "source-86697701daade0a7"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 1,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-a16fc7fa412adb75",
+          "reason": "no money mechanism in quote or statement",
+          "quote": "However, nonprofits have faced especially unique challenges when it comes to reaching maximum payroll costs for forgiveness. The 24-week extension helped broaden the scope to capture payroll funds, but nonprofits will need to provide precise payroll cost documentation to ensure the maximum forgiveness amount.",
+          "statement": "Nonprofits need precise payroll cost documentation to ensure the maximum forgiveness amount, which was broadened by the 24-week extension to capture payroll funds."
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://kbscpa.com/contractors-calculate-working-capital-needs-price-jobs/",
+        "selected_url": "https://kbscpa.com/tips-and-ppp-loan-documentation-for-nonprofits/",
+        "anchor": "Tips and PPP loan documentation for nonprofits : The Paycheck Protection Program (PPP) has been a lifeline for thousands of businesses and organizations in the U.S. since its inception in the CARES Act by providing much needed funds to keep people employed and businesses afloat. Nonprofits have b",
+        "eligible_link_count": 34,
+        "question_overlap": 2,
+        "specific_overlap": 2,
+        "method": "publisher documentation index discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T04:24:25.997926+00:00",
+      "accepted": [
+        "source-1f51b1ee65b580ea"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-1f51b1ee65b580ea"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://docs.stripe.com/payouts/multi-currency-settlement.md",
+      "research_question": "When can a new operator expect its first card payment payout to complete and which conditions can delay it?",
+      "research_mode": "deepen",
+      "discovery_question": "When can a new operator expect its first card payment payout to complete and which conditions can delay it?",
+      "prior_context_ids": [
+        "source-93f0cd006013363d",
+        "source-646c48f8e73138fd",
+        "source-72bca779bad89f34"
+      ],
+      "next_question": "What specific details regarding the configured payout schedule (manual or automatic) would alter the independent operator's actual cash timing for the first card payment payout?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 1,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [],
+      "discovery_receipt": {
+        "seed_url": "https://docs.stripe.com/payouts",
+        "selected_url": "https://docs.stripe.com/payouts/multi-currency-settlement.md",
+        "anchor": "Multi-currency settlement : Accept, settle, and pay out funds in multiple currencies.",
+        "eligible_link_count": 61,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "publisher documentation index discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T04:25:09.582176+00:00",
+      "accepted": [
+        "source-c7d04f232df40181",
+        "source-c60ba97575171b01"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-c7d04f232df40181",
+        "source-c60ba97575171b01"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.taskrabbit.com/locations/walnut-creek/help-moving",
+      "research_question": "What published price or billing basis applies to booked moving labor, and which location, scope or fee conditions limit its use as a price benchmark?",
+      "research_mode": "deepen",
+      "discovery_question": "What published price or billing basis applies to booked moving labor, and which location, scope or fee conditions limit its use as a price benchmark?",
+      "prior_context_ids": [
+        "source-747a80a2193d7dc5",
+        "source-b860a920ba214746",
+        "source-86697701daade0a7"
+      ],
+      "next_question": "What pricing method determines the merchant gross margin?",
+      "next_question_origin": "dimension_fallback",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 2,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [],
+      "discovery_receipt": {
+        "seed_url": "https://www.taskrabbit.com/services/moving/help-moving",
+        "selected_url": "https://www.taskrabbit.com/locations/walnut-creek/help-moving",
+        "anchor": "Walnut Creek",
+        "eligible_link_count": 161,
+        "question_overlap": 2,
+        "specific_overlap": 2,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T04:26:56.434926+00:00",
+      "accepted": [
+        "source-34d27086b024bdaa",
+        "source-abc6af0e764d03f2"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-34d27086b024bdaa",
+        "source-abc6af0e764d03f2"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://squareup.com/us/es/payments/instant-transfers?country_redirection=true",
+      "research_question": "When can standard transfers reach an external bank and what eligibility limits apply to faster transfers?",
+      "research_mode": "deepen",
+      "discovery_question": "When can standard transfers reach an external bank and what eligibility limits apply to faster transfers?",
+      "prior_context_ids": [
+        "source-7406412e25f568a7",
+        "source-646c48f8e73138fd",
+        "source-bb7149cd90ca4043"
+      ],
+      "next_question": "Which transaction fees reduce the merchant\u2019s collected cash?",
+      "next_question_origin": "dimension_fallback",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-c8fdecf13b9ad93e",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "Comparar opciones de transferencia Velocidad Precio Est\u00e1ndar Al siguiente d\u00eda h\u00e1bil a una cuenta externa Gratis Instant\u00e1nea Al instante seg\u00fan se solicite a una cuenta externa 1.95% del importe El mismo d\u00eda Al instante a una cuenta externa de manera autom\u00e1tica en las fechas que",
+          "statement": "Comparar opciones de transferencia Velocidad Precio Est\u00e1ndar Al siguiente d\u00eda h\u00e1bil a una cuenta externa Gratis Instant\u00e1nea Al instante seg\u00fan se solicite a una cuenta externa 1.95% del importe El mismo d\u00eda Al instante a una cuenta externa d",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": false,
+            "relevant": true,
+            "dimension": "transaction_cost",
+            "implication": "N/A",
+            "condition": "N/A",
+            "reason": "The quote lists transfer options (Standard, Instant) and their associated speeds and costs, but the statement is an exact repetition of the table header/content without specifying a concrete, verifiable economic relationship or condition for a specific transfer type.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://squareup.com/us/en/payments/instant-transfers",
+        "selected_url": "https://squareup.com/us/es/payments/instant-transfers?country_redirection=true",
+        "anchor": "Estados Unidos (Espa\u00f1ol)",
+        "eligible_link_count": 13,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T04:28:45.305823+00:00",
+      "accepted": [
+        "source-d98702301325501f",
+        "source-dadbf3b82adf6868"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-d98702301325501f",
+        "source-dadbf3b82adf6868"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.taskrabbit.com/locations/waco/help-moving",
+      "research_question": "What published price or billing basis applies to booked moving labor, and which location, scope or fee conditions limit its use as a price benchmark?",
+      "research_mode": "deepen",
+      "discovery_question": "What published price or billing basis applies to booked moving labor, and which location, scope or fee conditions limit its use as a price benchmark?",
+      "prior_context_ids": [
+        "source-747a80a2193d7dc5",
+        "source-b860a920ba214746",
+        "source-86697701daade0a7"
+      ],
+      "next_question": "What specific conditions limit the use of the $40 per hour starting price as a price benchmark for the independent operator, buyer, seller, or intermediary, regarding their actual margin, cost, cash timing, or risk?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 8,
+          "returned_claims": 2,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [],
+      "discovery_receipt": {
+        "seed_url": "https://www.taskrabbit.com/services/moving/help-moving",
+        "selected_url": "https://www.taskrabbit.com/locations/waco/help-moving",
+        "anchor": "Waco",
+        "eligible_link_count": 160,
+        "question_overlap": 2,
+        "specific_overlap": 2,
+        "method": "source-linked public discovery"
+      }
     }
   ],
   "commercial_model_maps": {
@@ -8095,14 +10756,19 @@
             "source-eb7919b5312a7255",
             "source-a291f4fb1abe26d2",
             "source-5b9b88b85bf51658",
-            "source-332848371429aad9"
+            "source-332848371429aad9",
+            "source-fbee4709442f365f",
+            "source-1f3f54f8953f731a",
+            "source-4deb86f7136864b3"
           ],
           "sources": [
             "https://gosonar.com/freight-market-blog/how-do-freight-brokers-get-paid",
             "https://www.atsinc.com/blog/how-freight-brokerages-make-money-explained",
             "https://www.dat.com/blog/whats-underneath-your-freight-rate-data",
             "https://gosonar.com/freight-market-blog/why-so-many-freight-brokers-are-struggling-to-stay-afloat",
-            "https://www.atsinc.com/blog/topic/freight-brokerage"
+            "https://www.atsinc.com/blog/topic/freight-brokerage",
+            "https://gosonar.com/freight-market-blog/sonar-cargo-cheif-partnership",
+            "https://gosonar.com/freight-market-blog/brokers-insurance-reckoning-and-what-its-costing-them"
           ],
           "questions": [
             "How does an independent freight brokerage earn gross margin from the difference between what a shipper pays and what a carrier charges?",
@@ -8168,7 +10834,10 @@
         "source-892914ad6886620b",
         "source-a291f4fb1abe26d2",
         "source-5b9b88b85bf51658",
-        "source-332848371429aad9"
+        "source-332848371429aad9",
+        "source-fbee4709442f365f",
+        "source-1f3f54f8953f731a",
+        "source-4deb86f7136864b3"
       ],
       "missing_facets": [
         "acquisition",
@@ -8176,6 +10845,7 @@
       ],
       "numeric_inputs_verified": false,
       "status": "RESEARCH_INCOMPLETE",
+      "excluded_evidence_ids": [],
       "publisher_count": 4,
       "unresolved_questions": [
         "Under this co-brokerage agreement, who pays the delivering carrier when the upstream broker does not collect payment on time?",
@@ -8252,11 +10922,35 @@
         "service_unit_economics": {
           "claim_ids": [
             "source-043bf859827b486f",
-            "source-d3879172084885d3"
+            "source-d3879172084885d3",
+            "source-f11aa6ad3f5823a0",
+            "source-00e6fd11bdbe2d53",
+            "source-6786cd4438af3acf",
+            "source-5e0b587b95f96e30",
+            "source-1a377fc9e1f82209",
+            "source-57c1cf30891bc817",
+            "source-6373a65205c1229c",
+            "source-1773d07e8b2a39d1",
+            "source-d873bb71bf5fbe8b",
+            "source-835c08769e37abab",
+            "source-fe8dd66ed81c462a",
+            "source-c7d04f232df40181",
+            "source-c60ba97575171b01",
+            "source-d98702301325501f",
+            "source-dadbf3b82adf6868"
           ],
           "sources": [
             "https://www.movinghelper.com/Support/FAQ",
-            "https://www.taskrabbit.com/services/moving/help-moving"
+            "https://www.taskrabbit.com/services/moving/help-moving",
+            "https://www.taskrabbit.com/locations/yonkers/help-moving",
+            "https://www.taskrabbit.com/locations/williamsburg/help-moving",
+            "https://www.taskrabbit.com/locations/wichita/help-moving",
+            "https://www.taskrabbit.com/locations/white-plains/help-moving",
+            "https://www.taskrabbit.com/locations/west-hollywood/help-moving",
+            "https://www.taskrabbit.com/locations/washington-heights/help-moving",
+            "https://www.taskrabbit.com/locations/washington-dc/help-moving",
+            "https://www.taskrabbit.com/locations/walnut-creek/help-moving",
+            "https://www.taskrabbit.com/locations/waco/help-moving"
           ],
           "questions": [
             "What marketplace fee is deducted from customer-paid labor revenue and which labor, travel and other cost obligations remain with the independent provider?",
@@ -8282,13 +10976,29 @@
         "source-3fac6e40c5c068b4",
         "source-cb814284b7101c9a",
         "source-043bf859827b486f",
-        "source-d3879172084885d3"
+        "source-d3879172084885d3",
+        "source-f11aa6ad3f5823a0",
+        "source-00e6fd11bdbe2d53",
+        "source-6786cd4438af3acf",
+        "source-5e0b587b95f96e30",
+        "source-1a377fc9e1f82209",
+        "source-57c1cf30891bc817",
+        "source-6373a65205c1229c",
+        "source-1773d07e8b2a39d1",
+        "source-d873bb71bf5fbe8b",
+        "source-835c08769e37abab",
+        "source-fe8dd66ed81c462a",
+        "source-c7d04f232df40181",
+        "source-c60ba97575171b01",
+        "source-d98702301325501f",
+        "source-dadbf3b82adf6868"
       ],
       "missing_facets": [
         "market_demand"
       ],
       "numeric_inputs_verified": false,
       "status": "RESEARCH_INCOMPLETE",
+      "excluded_evidence_ids": [],
       "publisher_count": 9,
       "unresolved_questions": [
         "Which evidence distinguishes reachable buyer demand from generic market size for a small local service operator?",
@@ -8339,13 +11049,23 @@
             "source-4b6f15d572698a62",
             "source-93f0cd006013363d",
             "source-72bca779bad89f34",
-            "source-7406412e25f568a7"
+            "source-7406412e25f568a7",
+            "source-dee0eabdf0250891",
+            "source-7c384be2c9d22e46",
+            "source-e2cd4efdb5b6639a",
+            "source-1f51b1ee65b580ea",
+            "source-34d27086b024bdaa",
+            "source-abc6af0e764d03f2"
           ],
           "sources": [
             "https://www.bdc.ca/en/articles-tools/money-finance/manage-finances/5-tips-manage-cash-flow",
             "https://www.bdc.ca/en/articles-tools/money-finance/manage-finances/5-key-indicators-monitor",
             "https://docs.stripe.com/payouts",
-            "https://squareup.com/us/en/payments/instant-transfers"
+            "https://squareup.com/us/en/payments/instant-transfers",
+            "https://www.bdc.ca/en/articles-tools/money-finance/manage-finances/early-payment-discount-big-returns-business",
+            "https://www.bdc.ca/en/articles-tools/money-finance/manage-finances/how-boost-cash-flow",
+            "https://docs.stripe.com/payouts/multi-currency-settlement.md",
+            "https://squareup.com/us/es/payments/instant-transfers?country_redirection=true"
           ],
           "questions": [
             "How do customer collection terms relative to supplier payment terms change how much business cash is tied up?",
@@ -8368,11 +11088,18 @@
         "source-e2bcd49f7c29eecc",
         "source-cb0c6f202b1af125",
         "source-0f3723a7ace2fc6f",
-        "source-7406412e25f568a7"
+        "source-7406412e25f568a7",
+        "source-dee0eabdf0250891",
+        "source-7c384be2c9d22e46",
+        "source-e2cd4efdb5b6639a",
+        "source-1f51b1ee65b580ea",
+        "source-34d27086b024bdaa",
+        "source-abc6af0e764d03f2"
       ],
       "missing_facets": [],
       "numeric_inputs_verified": false,
       "status": "GENERAL_REFERENCE_ONLY",
+      "excluded_evidence_ids": [],
       "publisher_count": 5,
       "unresolved_questions": []
     },
@@ -8388,6 +11115,7 @@
       ],
       "numeric_inputs_verified": false,
       "status": "RESEARCH_INCOMPLETE",
+      "excluded_evidence_ids": [],
       "publisher_count": 0,
       "unresolved_questions": [
         "How do flat-fee and sale-price-based broker compensation differ in incentives for the intermediary and customer?"
@@ -8399,11 +11127,14 @@
           "claim_ids": [
             "source-cda39c0a572d4dbb",
             "source-eb5abbb0c757fc5b",
-            "source-5b5d87f9bd15aea4"
+            "source-5b5d87f9bd15aea4",
+            "source-a7af9c3db09284a3",
+            "source-14a4333c85014094"
           ],
           "sources": [
             "https://www.usps.com/business/every-door-direct-mail.htm",
-            "https://hometowngems.com/"
+            "https://hometowngems.com/",
+            "https://hometowngems.com/community-postcard-vs-doing-it-yourself/"
           ],
           "questions": [
             "What per-piece postage and route volume constraints apply to a pooled local advertising mail drop?",
@@ -8416,12 +11147,14 @@
             "source-9630f117ca2a68f4",
             "source-d38e4c6778f422ff",
             "source-921d2f201c4e6ee5",
-            "source-cbba1ae3d38b640a"
+            "source-cbba1ae3d38b640a",
+            "source-1e102d2d3a539900"
           ],
           "sources": [
             "https://pe.usps.com/text/dmm300/143.htm",
             "https://pe.usps.com/text/dmm300/703.htm",
-            "https://pe.usps.com/text/dmm300/243.htm"
+            "https://pe.usps.com/text/dmm300/243.htm",
+            "https://pe.usps.com/text/dmm300/133.htm"
           ],
           "questions": [
             "Does USPS guarantee a delivery timeframe for EDDM Retail marketing mail, and which mail fees apply?"
@@ -8436,17 +11169,6 @@
           ],
           "questions": [
             "What net sales and advertising expenditure return does this publisher report in its shared-mail advertiser case study?"
-          ]
-        },
-        "cash_timing": {
-          "claim_ids": [
-            "source-2e58efbe3bf5d3f7"
-          ],
-          "sources": [
-            "https://postcardadvantage.com/advertise"
-          ],
-          "questions": [
-            "When does an advertiser pay for a shared postcard slot and what happens to funds if the card fails to fill by the deadline?"
           ]
         },
         "acquisition": {
@@ -8471,6 +11193,17 @@
           "questions": [
             "Which printing, postage and mailing tasks are included in the operator's paid shared postcard ad placement?"
           ]
+        },
+        "cash_timing": {
+          "claim_ids": [
+            "source-aec75894ea845845"
+          ],
+          "sources": [
+            "https://mizenermarketing.com/golocalpostcards"
+          ],
+          "questions": [
+            "When is payment required to reserve a shared mailing ad space?"
+          ]
         }
       },
       "evidence_ids": [
@@ -8481,16 +11214,24 @@
         "source-5b5d87f9bd15aea4",
         "source-d38e4c6778f422ff",
         "source-6ff782b79110d173",
-        "source-2e58efbe3bf5d3f7",
         "source-88d03788005cd0db",
         "source-921d2f201c4e6ee5",
         "source-cbba1ae3d38b640a",
         "source-00525dbdef57c463",
-        "source-a629e8a0efd23be2"
+        "source-a629e8a0efd23be2",
+        "source-aec75894ea845845",
+        "source-1e102d2d3a539900",
+        "source-a7af9c3db09284a3",
+        "source-14a4333c85014094"
       ],
       "missing_facets": [],
       "numeric_inputs_verified": false,
       "status": "FACETS_PRESENT_NOT_COMMERCIALLY_VALIDATED",
+      "excluded_evidence_ids": [
+        "source-2e58efbe3bf5d3f7",
+        "source-5996c9043a195b11",
+        "source-36d0face36b35ff8"
+      ],
       "publisher_count": 7,
       "unresolved_questions": []
     },
@@ -8519,17 +11260,6 @@
             "How do event organizers attract potential paying attendees through marketplace search and recommendations and measure actual ticket sale sources?"
           ]
         },
-        "market_demand": {
-          "claim_ids": [
-            "source-ea5cceec7a91cd5e"
-          ],
-          "sources": [
-            "https://www.eventbrite.com/organizer/contact-sales/?hsCtaAttrib=205952027728"
-          ],
-          "questions": [
-            "What platform-reported event participation scale is stated, and what evidence is absent about actual paid demand for a new small organizer?"
-          ]
-        },
         "risk_and_obligations": {
           "claim_ids": [
             "source-ce077b8dbbd82bbd",
@@ -8552,34 +11282,35 @@
           "questions": [
             "When does the first Stripe payout normally occur after a successful ticket payment, and how do subsequent payout schedules differ?"
           ]
-        },
-        "fulfillment_capacity": {
-          "claim_ids": [
-            "source-7d34660541bea9ff"
-          ],
-          "sources": [
-            "https://help.tickettailor.com/en/articles/12638633-what-does-the-event-capacity-tracker-show"
-          ],
-          "questions": [
-            "How do the total tickets already sold and available capacity determine whether more ticket sales can be accepted?"
-          ]
         }
       },
       "evidence_ids": [
         "source-31ad52812b35de8f",
         "source-fa140009e5749144",
         "source-c3c30d766a0e7516",
-        "source-ea5cceec7a91cd5e",
         "source-ce077b8dbbd82bbd",
         "source-d75385142e8bf0e7",
-        "source-98354ee19bab9222",
-        "source-7d34660541bea9ff"
+        "source-98354ee19bab9222"
       ],
-      "missing_facets": [],
+      "missing_facets": [
+        "fulfillment_capacity",
+        "market_demand"
+      ],
       "numeric_inputs_verified": false,
-      "status": "FACETS_PRESENT_NOT_COMMERCIALLY_VALIDATED",
+      "status": "RESEARCH_INCOMPLETE",
+      "excluded_evidence_ids": [
+        "source-ea5cceec7a91cd5e",
+        "source-7d34660541bea9ff",
+        "source-dcfb7752876ac789",
+        "source-9fba13528b867408"
+      ],
       "publisher_count": 2,
-      "unresolved_questions": []
+      "unresolved_questions": [
+        "What platform-reported event participation scale is stated, and what evidence is absent about actual paid demand for a new small organizer?",
+        "How does an overall event capacity limit constrain total ticket sales across separately offered ticket categories?",
+        "How does the organizer's ticket quantity limit cap the number of ticket sales for each ticket type?",
+        "How do the total tickets already sold and available capacity determine whether more ticket sales can be accepted?"
+      ]
     },
     "venue_rental_coordination": {
       "facets": {},
@@ -8594,6 +11325,7 @@
       ],
       "numeric_inputs_verified": false,
       "status": "RESEARCH_INCOMPLETE",
+      "excluded_evidence_ids": [],
       "publisher_count": 0,
       "unresolved_questions": [
         "What booking charges determine the venue host's payout after the host-paid marketplace commission?",
