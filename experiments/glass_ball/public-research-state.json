@@ -3114,6 +3114,133 @@
       "numeric_input_ready": false,
       "cycle": "model-2026-12-22T23:01:42.535533+00:00",
       "retrieved_at": "2026-12-22T23:01:42.535551+00:00"
+    },
+    "source-d3879172084885d3": {
+      "id": "source-d3879172084885d3",
+      "url": "https://www.taskrabbit.com/services/moving/help-moving",
+      "quote": "Book Moving Help $40 / hr On average affordable, transparent pricing Shown upfront \u2014 no hidden fees, no surprise charges. How Much Does It Cost To Get Help With Moving?",
+      "statement": "Book Moving Help $40 / hr On average affordable, transparent pricing Shown upfront \u2014 no hidden fees, no surprise charges. How Much Does It Cost To Get Help With Moving?",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 998,
+        "end": 1166
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "Book Moving Help is priced at $40 per hour.",
+        "condition": "No specific location, scope, or fee conditions are provided in the quote to limit the use of this price as a benchmark.",
+        "reason": "The statement is an exact repetition of the quote. The quote specifies a price of $40/hr for 'Book Moving Help'.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T00:53:14.373551+00:00",
+      "retrieved_at": "2026-12-23T00:53:14.373568+00:00"
+    },
+    "source-332848371429aad9": {
+      "id": "source-332848371429aad9",
+      "url": "https://www.atsinc.com/blog/topic/freight-brokerage",
+      "quote": "Heavy Haul Shipping Rates: The True Cost of Heavy Equipment Hauling Compared to traditional freight, heavy equipment transport comes with greater risk, stricter regulations, and a steeper price tag.",
+      "statement": "Heavy Haul Shipping Rates: The True Cost of Heavy Equipment Hauling Compared to traditional freight, heavy equipment transport comes with greater risk, stricter regulations, and a steeper price tag.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 1874,
+        "end": 2072
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "Heavy equipment transport has a steeper price tag compared to traditional freight.",
+        "condition": "Comparison to traditional freight",
+        "reason": "The quote states that heavy equipment transport comes with greater risk, stricter regulations, and a steeper price tag compared to traditional freight. The statement mirrors this exact comparison.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-23T00:54:46.937890+00:00",
+      "retrieved_at": "2026-12-23T00:54:46.937910+00:00"
+    },
+    "source-921d2f201c4e6ee5": {
+      "id": "source-921d2f201c4e6ee5",
+      "url": "https://pe.usps.com/text/dmm300/243.htm",
+      "quote": "The USPS does not guarantee the delivery of USPS Marketing Mail within a specified time. 3.1.2 Minimum Quantity USPS Marketing Mail provides economical prices for mailings of 200 or more pieces or 50 or more pounds of mail.",
+      "statement": "The USPS does not guarantee the delivery of USPS Marketing Mail within a specified time. 3.1.2 Minimum Quantity USPS Marketing Mail provides economical prices for mailings of 200 or more pieces or 50 or more pounds of mail.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 15020,
+        "end": 15243
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "Economical pricing is provided for USPS Marketing Mail mailings of 200 or more pieces or 50 or more pounds.",
+        "condition": "Mailings must be 200 or more pieces or 50 or more pounds.",
+        "reason": "The quote directly supports both parts of the statement: the lack of delivery guarantee and the minimum quantity for economical pricing.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T00:55:57.255321+00:00",
+      "retrieved_at": "2026-12-23T00:55:57.255338+00:00"
+    },
+    "source-cbba1ae3d38b640a": {
+      "id": "source-cbba1ae3d38b640a",
+      "url": "https://pe.usps.com/text/dmm300/243.htm",
+      "quote": "1.4 Fees 1.4.1 Presort Mailing Fee [11-2-26] An annual mailing fee must be paid each 12-month period at each Post Office of mailing. The annual mailing fee for USPS Marketing Mail includes Heavy Printed Matter.",
+      "statement": "1.4 Fees 1.4.1 Presort Mailing Fee [11-2-26] An annual mailing fee must be paid each 12-month period at each Post Office of mailing. The annual mailing fee for USPS Marketing Mail includes Heavy Printed Matter.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 2348,
+        "end": 2558
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "An annual mailing fee must be paid each 12-month period at each Post Office of mailing for USPS Marketing Mail, which includes Heavy Printed Matter.",
+        "condition": "The fee applies to USPS Marketing Mail including Heavy Printed Matter.",
+        "reason": "The statement is an exact quote from the source regarding the Presort Mailing Fee for USPS Marketing Mail, which includes Heavy Printed Matter. The research question asks about delivery timeframe guarantees and applicable mail fees. The quote only addresses the fee structure, not delivery guarantees.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T00:55:57.255321+00:00",
+      "retrieved_at": "2026-12-23T00:55:57.255338+00:00"
     }
   },
   "cycles": [
@@ -7174,6 +7301,151 @@
           }
         }
       ]
+    },
+    {
+      "id": "operating-2026-12-23T00:52:39.179899+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.eventbrite.com/features/instant-payouts/",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 776, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 775, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 389, in gb2\n    raise ValueError('no commercial evidence passages; abstain before inference')\nValueError: no commercial evidence passages; abstain before inference\n",
+      "research_question": "How do payout timing and eligibility affect the cash available to cover venue and vendor commitments before an event?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-23T00:53:14.373551+00:00",
+      "accepted": [
+        "source-d3879172084885d3"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-d3879172084885d3"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.taskrabbit.com/services/moving/help-moving",
+      "research_question": "What published price or billing basis applies to booked moving labor, and which location, scope or fee conditions limit its use as a price benchmark?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-747a80a2193d7dc5",
+        "source-b860a920ba214746",
+        "source-86697701daade0a7"
+      ],
+      "next_question": "What pricing method determines the merchant gross margin?",
+      "next_question_origin": "dimension_fallback",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 9,
+          "returned_claims": 1,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "model-2026-12-23T00:54:46.937890+00:00",
+      "accepted": [
+        "source-332848371429aad9"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-332848371429aad9"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.atsinc.com/blog/topic/freight-brokerage",
+      "research_question": "How do carrier costs, shipment complexity, and available capacity affect the economic spread earned by a freight brokerage?",
+      "research_mode": "deepen",
+      "discovery_question": "How do carrier costs, shipment complexity, and available capacity affect the economic spread earned by a freight brokerage?",
+      "prior_context_ids": [
+        "source-e4f8cef2c9365068",
+        "source-a21bb150a95a19fb",
+        "source-6998bd340110d6e7"
+      ],
+      "next_question": "What specific changes to the risk, stricter regulations, or steeper price tag would alter the independent operator's actual margin, cost, cash timing, or risk, grounded in the exact retained passage?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-4622e3a9385c1d43",
+          "reason": "no money mechanism in quote or statement",
+          "quote": "Flatbed and oversize freight face weather, daylight, and football-related restrictions; planning ahead is critical. Shippers can cut costs by booking early, considering trailer alternatives, providing accurate specs, and staying flexible with timing.",
+          "statement": "Shippers can cut costs by booking early, considering trailer alternatives, providing accurate specs, and staying flexible with timing for flatbed and oversize freight."
+        },
+        {
+          "id": "source-13dc87ce3f4dbf63",
+          "reason": "no money mechanism in quote or statement",
+          "quote": "may impact your ability to find a truck How Blitz Week will impact freight rates Tips for avoiding supply chain disruptions during Blitz Week If you\u2019re a shipper wondering how this year\u2019s Commercial Vehicle Safety Alliance (CVSA) International Roadcheck will impact your freight, you\u2019re in",
+          "statement": "Blitz Week may impact your ability to find a truck and will impact freight rates."
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://www.atsinc.com/blog/how-freight-brokerages-make-money-explained",
+        "selected_url": "https://www.atsinc.com/blog/topic/freight-brokerage",
+        "anchor": "Freight Brokerage",
+        "eligible_link_count": 9,
+        "question_overlap": 2,
+        "specific_overlap": 2,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T00:55:57.255321+00:00",
+      "accepted": [
+        "source-921d2f201c4e6ee5",
+        "source-cbba1ae3d38b640a"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-921d2f201c4e6ee5",
+        "source-cbba1ae3d38b640a"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://pe.usps.com/text/dmm300/243.htm",
+      "research_question": "Does USPS guarantee a delivery timeframe for EDDM Retail marketing mail, and which mail fees apply?",
+      "research_mode": "deepen",
+      "discovery_question": "Does USPS guarantee a delivery timeframe for EDDM Retail marketing mail, and which mail fees apply?",
+      "prior_context_ids": [
+        "source-cda39c0a572d4dbb",
+        "source-71eb19371f3df5ef",
+        "source-9630f117ca2a68f4"
+      ],
+      "next_question": "What specific change in the minimum quantity (200 or more pieces or 50 or more pounds) would alter the independent operator's actual margin, cost, cash timing, or risk, grounded in the exact retained passage?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 10,
+          "returned_claims": 2,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [],
+      "discovery_receipt": {
+        "seed_url": "https://pe.usps.com/text/dmm300/143.htm",
+        "selected_url": "https://pe.usps.com/text/dmm300/243.htm",
+        "anchor": "240 USPS Marketing Mail",
+        "eligible_link_count": 36,
+        "question_overlap": 3,
+        "specific_overlap": 2,
+        "method": "source-linked public discovery"
+      }
     }
   ],
   "commercial_model_maps": {
@@ -7187,13 +7459,15 @@
             "source-a21bb150a95a19fb",
             "source-eb7919b5312a7255",
             "source-a291f4fb1abe26d2",
-            "source-5b9b88b85bf51658"
+            "source-5b9b88b85bf51658",
+            "source-332848371429aad9"
           ],
           "sources": [
             "https://gosonar.com/freight-market-blog/how-do-freight-brokers-get-paid",
             "https://www.atsinc.com/blog/how-freight-brokerages-make-money-explained",
             "https://www.dat.com/blog/whats-underneath-your-freight-rate-data",
-            "https://gosonar.com/freight-market-blog/why-so-many-freight-brokers-are-struggling-to-stay-afloat"
+            "https://gosonar.com/freight-market-blog/why-so-many-freight-brokers-are-struggling-to-stay-afloat",
+            "https://www.atsinc.com/blog/topic/freight-brokerage"
           ],
           "questions": [
             "How does an independent freight brokerage earn gross margin from the difference between what a shipper pays and what a carrier charges?",
@@ -7258,7 +7532,8 @@
         "source-eb7919b5312a7255",
         "source-892914ad6886620b",
         "source-a291f4fb1abe26d2",
-        "source-5b9b88b85bf51658"
+        "source-5b9b88b85bf51658",
+        "source-332848371429aad9"
       ],
       "missing_facets": [
         "acquisition",
@@ -7341,13 +7616,16 @@
         },
         "service_unit_economics": {
           "claim_ids": [
-            "source-043bf859827b486f"
+            "source-043bf859827b486f",
+            "source-d3879172084885d3"
           ],
           "sources": [
-            "https://www.movinghelper.com/Support/FAQ"
+            "https://www.movinghelper.com/Support/FAQ",
+            "https://www.taskrabbit.com/services/moving/help-moving"
           ],
           "questions": [
-            "What marketplace fee is deducted from customer-paid labor revenue and which labor, travel and other cost obligations remain with the independent provider?"
+            "What marketplace fee is deducted from customer-paid labor revenue and which labor, travel and other cost obligations remain with the independent provider?",
+            "What published price or billing basis applies to booked moving labor, and which location, scope or fee conditions limit its use as a price benchmark?"
           ]
         }
       },
@@ -7368,14 +7646,15 @@
         "source-897f3579d32ed7bf",
         "source-3fac6e40c5c068b4",
         "source-cb814284b7101c9a",
-        "source-043bf859827b486f"
+        "source-043bf859827b486f",
+        "source-d3879172084885d3"
       ],
       "missing_facets": [
         "market_demand"
       ],
       "numeric_inputs_verified": false,
       "status": "RESEARCH_INCOMPLETE",
-      "publisher_count": 8,
+      "publisher_count": 9,
       "unresolved_questions": [
         "Which evidence distinguishes reachable buyer demand from generic market size for a small local service operator?",
         "What completed move volume and buyer booking evidence demonstrates actual demand for labor-only moving services, and why does it not prove demand for a new local seller?",
@@ -7497,11 +7776,14 @@
           "claim_ids": [
             "source-71eb19371f3df5ef",
             "source-9630f117ca2a68f4",
-            "source-d38e4c6778f422ff"
+            "source-d38e4c6778f422ff",
+            "source-921d2f201c4e6ee5",
+            "source-cbba1ae3d38b640a"
           ],
           "sources": [
             "https://pe.usps.com/text/dmm300/143.htm",
-            "https://pe.usps.com/text/dmm300/703.htm"
+            "https://pe.usps.com/text/dmm300/703.htm",
+            "https://pe.usps.com/text/dmm300/243.htm"
           ],
           "questions": [
             "Does USPS guarantee a delivery timeframe for EDDM Retail marketing mail, and which mail fees apply?"
@@ -7550,7 +7832,9 @@
         "source-d38e4c6778f422ff",
         "source-6ff782b79110d173",
         "source-2e58efbe3bf5d3f7",
-        "source-88d03788005cd0db"
+        "source-88d03788005cd0db",
+        "source-921d2f201c4e6ee5",
+        "source-cbba1ae3d38b640a"
       ],
       "missing_facets": [
         "fulfillment_capacity"
