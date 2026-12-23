@@ -7,9 +7,9 @@
   "goal_fit": "NOT_PROVEN",
   "green_light_eta_hours": null,
   "eta_reason": "No observed qualified-candidate completion rate or demonstrated objective fit.",
-  "last_research_cycle": "model-2026-12-23T07:30:29.257403+00:00",
-  "research_cycles": 216,
-  "retained_money_findings": 150,
+  "last_research_cycle": "model-2026-12-23T07:51:11.989424+00:00",
+  "research_cycles": 219,
+  "retained_money_findings": 152,
   "mechanisms": {
     "freight_brokerage": {
       "coverage_status": "RESEARCH_INCOMPLETE",
@@ -49,20 +49,14 @@
       }
     },
     "independent_service_delivery": {
-      "coverage_status": "FACETS_PRESENT_NOT_COMMERCIALLY_VALIDATED",
-      "missing_facets": [],
+      "coverage_status": "RESEARCH_INCOMPLETE",
+      "missing_facets": [
+        "fulfillment_capacity"
+      ],
       "evidence_ids": [
-        "source-3338bbe3b9d31387",
-        "source-747a80a2193d7dc5",
-        "source-5d57743c4f9c87e9",
-        "source-3a39aef8bee44088",
-        "source-c6d67a9c8fa8b0a8",
         "source-f7558f453940388b",
         "source-e415a18b0e8cd078",
         "source-b860a920ba214746",
-        "source-ef2517084842456b",
-        "source-86697701daade0a7",
-        "source-7a156f7f3d9d3cc5",
         "source-33c56eba632c58bc",
         "source-876817cea39d8c60",
         "source-897f3579d32ed7bf",
@@ -91,8 +85,10 @@
       ],
       "excluded_evidence_ids": [],
       "lifecycle": {
-        "stage": "COMMERCIAL_REVIEW_RECOVERY",
-        "next_facets": []
+        "stage": "EVIDENCE_ASSEMBLY",
+        "next_facets": [
+          "fulfillment_capacity"
+        ]
       }
     },
     "franchise_brokerage": {
@@ -135,7 +131,8 @@
         "source-14a4333c85014094",
         "source-91bcb4bfadf8f791",
         "source-e3a5f720e76c1042",
-        "source-6d7208b9a3f304d4"
+        "source-6d7208b9a3f304d4",
+        "source-2e9d5b3edecd8b21"
       ],
       "excluded_evidence_ids": [
         "source-2e58efbe3bf5d3f7",
@@ -160,27 +157,14 @@
         "source-98354ee19bab9222",
         "source-99d41dcc5599f27c",
         "source-0bd8ddbd7a9bfc52",
-        "source-aeeab0573d47b8bb"
+        "source-fdf412fe7f37263f"
       ],
       "excluded_evidence_ids": [
-        "source-ea5cceec7a91cd5e",
-        "source-7d34660541bea9ff",
-        "source-dcfb7752876ac789",
-        "source-9fba13528b867408"
+        "source-7d34660541bea9ff"
       ],
       "lifecycle": {
-        "stage": "TARGETED_EVIDENCE_CORRECTION",
-        "next_facets": [
-          "market_demand"
-        ],
-        "critical_unknowns": [
-          "identifiable payer role",
-          "value exchange",
-          "collection path",
-          "unit economics including price and costs",
-          "acquisition and credible demand",
-          "fulfillment and obligations"
-        ]
+        "stage": "COMMERCIAL_REVIEW_RECOVERY",
+        "next_facets": []
       }
     },
     "venue_rental_coordination": {
@@ -270,10 +254,12 @@
         ],
         "print_batch_cost": [
           "source-6d7208b9a3f304d4"
+        ],
+        "material_cost": [
+          "source-2e9d5b3edecd8b21"
         ]
       },
       "refinement_missing": [
-        "material_cost",
         "paid_slot_count",
         "other_costs"
       ],
@@ -282,7 +268,6 @@
         "input_collection": {
           "status": "PARTIAL",
           "missing_variables": [
-            "material_cost",
             "paid_slot_count",
             "other_costs"
           ]
@@ -326,17 +311,12 @@
   },
   "candidate_review_unknowns": {
     "prepaid_event_access": [
-      "identifiable payer role",
-      "value exchange",
-      "collection path",
-      "unit economics including price and costs",
-      "acquisition and credible demand",
-      "fulfillment and obligations"
+      "candidate review shape/evidence mismatch"
     ],
     "independent_service_delivery": [
       "candidate review shape/evidence mismatch"
     ]
   },
-  "ledger_sha256": "19d9c8713e9be69aad7dc6ef7c9c635f8eeb6cef536f8ba714d5abedd9241a89",
-  "source_catalog_sha256": "87eaeea096236b4a51ca912a8b54cb823f59c93b2901b655bf8b7aeb8b58ed7b"
+  "ledger_sha256": "879b1eb321bc0fefc7af64bbae727565338d1f600095df2e248bc7b4f94eea00",
+  "source_catalog_sha256": "d87074309250a226fdfa935b773f4d7f385d66a62da9efb64b3b7fec93245878"
 }

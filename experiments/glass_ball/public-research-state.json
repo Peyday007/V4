@@ -5151,6 +5151,70 @@
       "numeric_authority": "exact_source_quote_only",
       "cycle": "model-2026-12-23T07:30:29.257403+00:00",
       "retrieved_at": "2026-12-23T07:30:29.257424+00:00"
+    },
+    "source-fdf412fe7f37263f": {
+      "id": "source-fdf412fe7f37263f",
+      "url": "https://www.eventbrite.com/blog/uncorked-wine-festivals-case-study/",
+      "quote": "Success story highlights : 200,000 paid tickets sold across 143 events on Eventbrite since 2016 Eventbrite Ads placement resulted in a +1150% increase in ticket sales for one underperforming event 15% of ticket sales driven by Eventbrite\u2019s marketplace ~22,000 followers cultivated on Eventbrite, fueling repeat",
+      "statement": "Success story highlights : 200,000 paid tickets sold across 143 events on Eventbrite since 2016 Eventbrite Ads placement resulted in a +1150% increase in ticket sales for one underperforming event 15% of ticket sales driven by Eventbrite\u2019s marketplace ~22,000 followers cultivated on Eventbrite, fueling repeat",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 0,
+        "end": 310
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "market_demand",
+        "implication": "The organizer reported 200,000 paid tickets sold across 143 events on Eventbrite since 2016.",
+        "condition": "The data is reported by the organizer/platform regarding sales since 2016.",
+        "reason": "The statement is an exact repetition of the quote. The quote provides the reported volume of paid tickets (200,000) and the number of events (143) for the organizer (implied to be the entity whose success story is highlighted, likely using Eventbrite's platform).",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "market_demand",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T07:46:36.661871+00:00",
+      "retrieved_at": "2026-12-23T07:46:36.661885+00:00"
+    },
+    "source-2e9d5b3edecd8b21": {
+      "id": "source-2e9d5b3edecd8b21",
+      "url": "https://www.worldscheapestprinting.com/eddm-printing/9x12-postcard",
+      "quote": "EDDM printing 9\u2033 \u00d7 12\u2033 EDDM Postcards 9\u2033 \u00d7 12\u2033 EDDM Postcards cost $579 for 2,500 pieces (you pay for 1,000 and get 1,500 free), 23.2\u00a2 each, printed on 16pt / 160lb with UV 2 Sides. At 10,000 pieces the price drops to 14.9\u00a2 each.",
+      "statement": "EDDM printing 9\u2033 \u00d7 12\u2033 EDDM Postcards 9\u2033 \u00d7 12\u2033 EDDM Postcards cost $579 for 2,500 pieces (you pay for 1,000 and get 1,500 free), 23.2\u00a2 each, printed on 16pt / 160lb with UV 2 Sides. At 10,000 pieces the price drops to 14.9\u00a2 each.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 0,
+        "end": 229
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "The price for 2,500 pieces is $579 (23.2\u00a2 each), and the price for 10,000 pieces is 14.9\u00a2 each.",
+        "condition": "Quantity of 2,500 pieces or 10,000 pieces, and 16pt / 160lb with UV 2 Sides.",
+        "reason": "The quote directly supports the statement, providing the pricing for 2,500 pieces at $579 (23.2\u00a2 each) and the price for 10,000 pieces at 14.9\u00a2 each, for 9\" x 12\" EDDM Postcards printed on 16pt/160lb with UV 2 Sides.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T07:51:11.989424+00:00",
+      "retrieved_at": "2026-12-23T07:51:11.989444+00:00"
     }
   },
   "cycles": [
@@ -12602,6 +12666,123 @@
         }
       ],
       "verification_rejections": []
+    },
+    {
+      "id": "model-2026-12-23T07:46:36.241501+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.movinghelper.com/",
+      "research_question": "What schedule, service-area or availability constraints does the Moving Help provider platform specify for independent moving labor crews?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-897f3579d32ed7bf",
+        "source-3fac6e40c5c068b4",
+        "source-f7558f453940388b"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 7,
+          "returned_claims": 1,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-e207877ce625c9ff",
+          "reason": "no money mechanism in quote or statement",
+          "quote": "BECOMING A MOVING HELP\u00ae SERVICE PROVIDER IS PERFECT FOR ... PART-TIME OR FULL-TIME WORK Whether you are looking to earn extra cash with a part-time labor gig or looking to turn this opportunity into a full-time career, becoming a Moving Help\u00ae Service Provider is your solution!",
+          "statement": "Moving Help allows Service Providers to work either part-time or full-time to earn cash."
+        }
+      ]
+    },
+    {
+      "id": "model-2026-12-23T07:46:36.661871+00:00",
+      "accepted": [
+        "source-fdf412fe7f37263f"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-fdf412fe7f37263f"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.eventbrite.com/blog/uncorked-wine-festivals-case-study/",
+      "research_question": "What actual paid ticket volume and number of events does the organizer report for its specific event format, as a historical benchmark rather than a new organizer\u2019s forecast?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-0bd8ddbd7a9bfc52",
+        "source-c3c30d766a0e7516",
+        "source-ce077b8dbbd82bbd"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "selection": "exact_scope_match",
+          "evidence_count": 8,
+          "returned_claims": 1,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "model-2026-12-23T07:51:11.989424+00:00",
+      "accepted": [
+        "source-2e9d5b3edecd8b21"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-2e9d5b3edecd8b21"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.worldscheapestprinting.com/eddm-printing/9x12-postcard",
+      "research_question": "What listed price applies to the specified quantity and 16pt material of 9 by 12 printed postcards?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-6d7208b9a3f304d4",
+        "source-88d03788005cd0db",
+        "source-e3a5f720e76c1042"
+      ],
+      "next_question": "What quantity is needed to determine the price point that would result in a margin change for the independent operator, buyer, seller, or intermediary, given the listed price drops at 2,500 and 10,000 pieces?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 10,
+          "returned_claims": 2,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-8aa1b645697437ca",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "How it works 7am\u20137pm ET, 7 days a week or price it online and order now \u2193 Prices by quantity EDDM Postcards 9\u2033 \u00d7 12\u2033 prices by quantity You pay for Free You receive Price Per piece 1,000 + 1,500 2,500 $579 23.2\u00a2 2,500 + 2,500 5,000 $869 17.4\u00a2 5,000 + 5,000 10,000 $1,489 14.9\u00a2 Printing prices before shipping.",
+          "statement": "How it works 7am\u20137pm ET, 7 days a week or price it online and order now \u2193 Prices by quantity EDDM Postcards 9\u2033 \u00d7 12\u2033 prices by quantity You pay for Free You receive Price Per piece 1,000 + 1,500 2,500 $579 23.2\u00a2 2,500 + 2,500 5,000 $869 17.",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": false,
+            "relevant": true,
+            "dimension": "pricing_margin",
+            "implication": "N/A",
+            "condition": "Material thickness (16pt) is not specified in the quote.",
+            "reason": "The statement is an exact quote from the source, listing prices for 9\" x 12\" EDDM Postcards by quantity. The research question asks for the price for a specific quantity and 16pt material, but the quote only provides pricing by quantity and does not mention material thickness (16pt).",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ]
     }
   ],
   "commercial_model_maps": {
@@ -12715,42 +12896,6 @@
     },
     "independent_service_delivery": {
       "facets": {
-        "cash_timing": {
-          "claim_ids": [
-            "source-3338bbe3b9d31387",
-            "source-3a39aef8bee44088",
-            "source-c6d67a9c8fa8b0a8",
-            "source-ef2517084842456b",
-            "source-86697701daade0a7",
-            "source-7a156f7f3d9d3cc5",
-            "source-33c56eba632c58bc",
-            "source-876817cea39d8c60"
-          ],
-          "sources": [
-            "https://help.getjobber.com/en/articles/progress-invoicing/",
-            "https://kbscpa.com/contractors-calculate-working-capital-needs-price-jobs/",
-            "https://help.getjobber.com/en/articles/deposits-on-quotes/",
-            "https://www.movinghelp.com/customersupport/faq"
-          ],
-          "questions": [
-            "How do milestone payment schedules affect when an independent service operator can collect customer cash?",
-            "How do upfront materials, payroll and customer collection delays determine the capital and margin needed to fund a subcontracted job?",
-            "How does a quote deposit collected before a job starts affect the remaining invoice balance and reduce payment risk?",
-            "How does prepayment and the customer-controlled payment release after satisfactory moving labor work affect cash collection and service-provider payment?"
-          ]
-        },
-        "fulfillment_capacity": {
-          "claim_ids": [
-            "source-747a80a2193d7dc5",
-            "source-5d57743c4f9c87e9"
-          ],
-          "sources": [
-            "https://extension.psu.edu/are-you-pricing-your-custom-services-correctly"
-          ],
-          "questions": [
-            "How do service operating expenses and fixed ownership costs change the price required to cover fulfillment costs?"
-          ]
-        },
         "risk_and_obligations": {
           "claim_ids": [
             "source-f7558f453940388b",
@@ -12764,6 +12909,18 @@
           "questions": [
             "How does the right to control work affect employment tax obligations for a service operator engaging workers?",
             "Which activity and location conditions require a service operator to verify licensing before taking paid work?"
+          ]
+        },
+        "cash_timing": {
+          "claim_ids": [
+            "source-33c56eba632c58bc",
+            "source-876817cea39d8c60"
+          ],
+          "sources": [
+            "https://www.movinghelp.com/customersupport/faq"
+          ],
+          "questions": [
+            "How does prepayment and the customer-controlled payment release after satisfactory moving labor work affect cash collection and service-provider payment?"
           ]
         },
         "acquisition": {
@@ -12833,17 +12990,9 @@
         }
       },
       "evidence_ids": [
-        "source-3338bbe3b9d31387",
-        "source-747a80a2193d7dc5",
-        "source-5d57743c4f9c87e9",
-        "source-3a39aef8bee44088",
-        "source-c6d67a9c8fa8b0a8",
         "source-f7558f453940388b",
         "source-e415a18b0e8cd078",
         "source-b860a920ba214746",
-        "source-ef2517084842456b",
-        "source-86697701daade0a7",
-        "source-7a156f7f3d9d3cc5",
         "source-33c56eba632c58bc",
         "source-876817cea39d8c60",
         "source-897f3579d32ed7bf",
@@ -12870,15 +13019,62 @@
         "source-229739b64a9dcc38",
         "source-141f4e85189a0cf4"
       ],
-      "missing_facets": [],
+      "missing_facets": [
+        "fulfillment_capacity"
+      ],
       "numeric_inputs_verified": false,
-      "status": "FACETS_PRESENT_NOT_COMMERCIALLY_VALIDATED",
+      "status": "RESEARCH_INCOMPLETE",
       "excluded_evidence_ids": [],
-      "publisher_count": 9,
-      "unresolved_questions": []
+      "publisher_count": 6,
+      "unresolved_questions": [
+        "What schedule, service-area or availability constraints does the Moving Help provider platform specify for independent moving labor crews?"
+      ]
     },
     "general_business_economics": {
       "facets": {
+        "cash_timing": {
+          "claim_ids": [
+            "source-3338bbe3b9d31387",
+            "source-bb7149cd90ca4043",
+            "source-4b6f15d572698a62",
+            "source-3a39aef8bee44088",
+            "source-c6d67a9c8fa8b0a8",
+            "source-93f0cd006013363d",
+            "source-72bca779bad89f34",
+            "source-7406412e25f568a7",
+            "source-ef2517084842456b",
+            "source-86697701daade0a7",
+            "source-7a156f7f3d9d3cc5",
+            "source-dee0eabdf0250891",
+            "source-7c384be2c9d22e46",
+            "source-e2cd4efdb5b6639a",
+            "source-1f51b1ee65b580ea",
+            "source-34d27086b024bdaa",
+            "source-abc6af0e764d03f2"
+          ],
+          "sources": [
+            "https://help.getjobber.com/en/articles/progress-invoicing/",
+            "https://www.bdc.ca/en/articles-tools/money-finance/manage-finances/5-tips-manage-cash-flow",
+            "https://www.bdc.ca/en/articles-tools/money-finance/manage-finances/5-key-indicators-monitor",
+            "https://kbscpa.com/contractors-calculate-working-capital-needs-price-jobs/",
+            "https://docs.stripe.com/payouts",
+            "https://squareup.com/us/en/payments/instant-transfers",
+            "https://help.getjobber.com/en/articles/deposits-on-quotes/",
+            "https://www.bdc.ca/en/articles-tools/money-finance/manage-finances/early-payment-discount-big-returns-business",
+            "https://www.bdc.ca/en/articles-tools/money-finance/manage-finances/how-boost-cash-flow",
+            "https://docs.stripe.com/payouts/multi-currency-settlement.md",
+            "https://squareup.com/us/es/payments/instant-transfers?country_redirection=true"
+          ],
+          "questions": [
+            "How do milestone payment schedules affect when an independent service operator can collect customer cash?",
+            "How do customer collection terms relative to supplier payment terms change how much business cash is tied up?",
+            "How do inventory days, customer receivable days and supplier payable days determine the cash conversion cycle?",
+            "How do upfront materials, payroll and customer collection delays determine the capital and margin needed to fund a subcontracted job?",
+            "When can a new operator expect its first card payment payout to complete and which conditions can delay it?",
+            "When can standard transfers reach an external bank and what eligibility limits apply to faster transfers?",
+            "How does a quote deposit collected before a job starts affect the remaining invoice balance and reduce payment risk?"
+          ]
+        },
         "acquisition": {
           "claim_ids": [
             "source-646c48f8e73138fd",
@@ -12895,6 +13091,8 @@
         },
         "service_unit_economics": {
           "claim_ids": [
+            "source-747a80a2193d7dc5",
+            "source-5d57743c4f9c87e9",
             "source-25f7eef5d2b5776c",
             "source-73e6257852a8e31c",
             "source-e2bcd49f7c29eecc",
@@ -12902,52 +13100,39 @@
             "source-0f3723a7ace2fc6f"
           ],
           "sources": [
+            "https://extension.psu.edu/are-you-pricing-your-custom-services-correctly",
             "https://extension.psu.edu/product-pricing-what-do-i-charge",
             "https://squareup.com/us/en/payment-links"
           ],
           "questions": [
+            "How do service operating expenses and fixed ownership costs change the price required to cover fulfillment costs?",
             "How do changes in input costs and production volume change the break-even price of a service or product?",
             "What processing cost applies per online payment link transaction for a new US Square customer?"
           ]
         },
-        "cash_timing": {
+        "market_demand": {
           "claim_ids": [
-            "source-bb7149cd90ca4043",
-            "source-4b6f15d572698a62",
-            "source-93f0cd006013363d",
-            "source-72bca779bad89f34",
-            "source-7406412e25f568a7",
-            "source-dee0eabdf0250891",
-            "source-7c384be2c9d22e46",
-            "source-e2cd4efdb5b6639a",
-            "source-1f51b1ee65b580ea",
-            "source-34d27086b024bdaa",
-            "source-abc6af0e764d03f2"
+            "source-aeeab0573d47b8bb"
           ],
           "sources": [
-            "https://www.bdc.ca/en/articles-tools/money-finance/manage-finances/5-tips-manage-cash-flow",
-            "https://www.bdc.ca/en/articles-tools/money-finance/manage-finances/5-key-indicators-monitor",
-            "https://docs.stripe.com/payouts",
-            "https://squareup.com/us/en/payments/instant-transfers",
-            "https://www.bdc.ca/en/articles-tools/money-finance/manage-finances/early-payment-discount-big-returns-business",
-            "https://www.bdc.ca/en/articles-tools/money-finance/manage-finances/how-boost-cash-flow",
-            "https://docs.stripe.com/payouts/multi-currency-settlement.md",
-            "https://squareup.com/us/es/payments/instant-transfers?country_redirection=true"
+            "https://eventbrite.com/blog/press/newsroom/britehouse-announces-new-executive-creative-director/"
           ],
           "questions": [
-            "How do customer collection terms relative to supplier payment terms change how much business cash is tied up?",
-            "How do inventory days, customer receivable days and supplier payable days determine the cash conversion cycle?",
-            "When can a new operator expect its first card payment payout to complete and which conditions can delay it?",
-            "When can standard transfers reach an external bank and what eligibility limits apply to faster transfers?"
+            "What paid ticket count did the marketplace distribute in 2024, as an aggregate historic demand benchmark?"
           ]
         }
       },
       "evidence_ids": [
+        "source-3338bbe3b9d31387",
         "source-646c48f8e73138fd",
+        "source-747a80a2193d7dc5",
+        "source-5d57743c4f9c87e9",
         "source-25f7eef5d2b5776c",
         "source-73e6257852a8e31c",
         "source-bb7149cd90ca4043",
         "source-4b6f15d572698a62",
+        "source-3a39aef8bee44088",
+        "source-c6d67a9c8fa8b0a8",
         "source-9ea3cea7ba6c5698",
         "source-4cc608d906494ac3",
         "source-93f0cd006013363d",
@@ -12956,18 +13141,26 @@
         "source-cb0c6f202b1af125",
         "source-0f3723a7ace2fc6f",
         "source-7406412e25f568a7",
+        "source-ef2517084842456b",
+        "source-86697701daade0a7",
+        "source-7a156f7f3d9d3cc5",
         "source-dee0eabdf0250891",
         "source-7c384be2c9d22e46",
         "source-e2cd4efdb5b6639a",
         "source-1f51b1ee65b580ea",
         "source-34d27086b024bdaa",
-        "source-abc6af0e764d03f2"
+        "source-abc6af0e764d03f2",
+        "source-aeeab0573d47b8bb"
       ],
       "missing_facets": [],
       "numeric_inputs_verified": false,
       "status": "GENERAL_REFERENCE_ONLY",
-      "excluded_evidence_ids": [],
-      "publisher_count": 5,
+      "excluded_evidence_ids": [
+        "source-ea5cceec7a91cd5e",
+        "source-dcfb7752876ac789",
+        "source-9fba13528b867408"
+      ],
+      "publisher_count": 8,
       "unresolved_questions": []
     },
     "franchise_brokerage": {
@@ -12999,20 +13192,23 @@
             "source-14a4333c85014094",
             "source-91bcb4bfadf8f791",
             "source-e3a5f720e76c1042",
-            "source-6d7208b9a3f304d4"
+            "source-6d7208b9a3f304d4",
+            "source-2e9d5b3edecd8b21"
           ],
           "sources": [
             "https://www.usps.com/business/every-door-direct-mail.htm",
             "https://hometowngems.com/",
             "https://hometowngems.com/community-postcard-vs-doing-it-yourself/",
             "https://www.eddm2go.com/pricing/eddm-postcards-9x12",
-            "https://www.eddm2go.com/eddm-print-only/postcards/9x12"
+            "https://www.eddm2go.com/eddm-print-only/postcards/9x12",
+            "https://www.worldscheapestprinting.com/eddm-printing/9x12-postcard"
           ],
           "questions": [
             "What per-piece postage and route volume constraints apply to a pooled local advertising mail drop?",
             "What published advertising prices and ad-space limits distinguish paid shared-mailing placements from one-off printing costs?",
             "What listed full service and print only prices apply to the same 9 by 12 postcard quantity, including or excluding postage?",
-            "What print-only quantity prices are listed and what shipping and postage charges are excluded?"
+            "What print-only quantity prices are listed and what shipping and postage charges are excluded?",
+            "What listed price applies to the specified quantity and 16pt material of 9 by 12 printed postcards?"
           ]
         },
         "risk_and_obligations": {
@@ -13099,7 +13295,8 @@
         "source-14a4333c85014094",
         "source-91bcb4bfadf8f791",
         "source-e3a5f720e76c1042",
-        "source-6d7208b9a3f304d4"
+        "source-6d7208b9a3f304d4",
+        "source-2e9d5b3edecd8b21"
       ],
       "missing_facets": [],
       "numeric_inputs_verified": false,
@@ -13123,12 +13320,14 @@
         ],
         "print_batch_cost": [
           "source-6d7208b9a3f304d4"
+        ],
+        "material_cost": [
+          "source-2e9d5b3edecd8b21"
         ]
       },
-      "publisher_count": 8,
+      "publisher_count": 9,
       "unresolved_questions": [],
       "refinement_missing": [
-        "material_cost",
         "paid_slot_count",
         "other_costs"
       ],
@@ -13197,13 +13396,13 @@
         },
         "market_demand": {
           "claim_ids": [
-            "source-aeeab0573d47b8bb"
+            "source-fdf412fe7f37263f"
           ],
           "sources": [
-            "https://eventbrite.com/blog/press/newsroom/britehouse-announces-new-executive-creative-director/"
+            "https://www.eventbrite.com/blog/uncorked-wine-festivals-case-study/"
           ],
           "questions": [
-            "What paid ticket count did the marketplace distribute in 2024, as an aggregate historic demand benchmark?"
+            "What actual paid ticket volume and number of events does the organizer report for its specific event format, as a historical benchmark rather than a new organizer\u2019s forecast?"
           ]
         }
       },
@@ -13216,18 +13415,15 @@
         "source-98354ee19bab9222",
         "source-99d41dcc5599f27c",
         "source-0bd8ddbd7a9bfc52",
-        "source-aeeab0573d47b8bb"
+        "source-fdf412fe7f37263f"
       ],
       "missing_facets": [],
       "numeric_inputs_verified": false,
       "status": "FACETS_PRESENT_NOT_COMMERCIALLY_VALIDATED",
       "excluded_evidence_ids": [
-        "source-ea5cceec7a91cd5e",
-        "source-7d34660541bea9ff",
-        "source-dcfb7752876ac789",
-        "source-9fba13528b867408"
+        "source-7d34660541bea9ff"
       ],
-      "publisher_count": 4,
+      "publisher_count": 3,
       "unresolved_questions": []
     },
     "venue_rental_coordination": {
@@ -13420,66 +13616,16 @@
       "independent_provider_verification": false
     },
     "prepaid_event_access": {
-      "fingerprint": "39ad82f929cbae865c6b81ae95ed1b62c9169773da7db1a0a4828d1821bd931a",
+      "fingerprint": "68fd452926f1558dd63158cd123921bddfce74ea782640c048a38919881c834c",
       "review_protocol": "indexed_facets_v2",
-      "attempts": 1,
-      "reviewed_at": "2026-12-23T07:30:04.064605+00:00",
+      "attempts": 2,
+      "reviewed_at": "2026-12-23T07:50:09.976937+00:00",
       "model": "Gemma-4-E4B-it-Q4_K_M",
       "review": {
-        "decision": "NEEDS_EVIDENCE",
+        "decision": "REVIEW_FAILED",
         "critical_unknowns": [
-          "identifiable payer role",
-          "value exchange",
-          "collection path",
-          "unit economics including price and costs",
-          "acquisition and credible demand",
-          "fulfillment and obligations"
-        ],
-        "facets": {
-          "service_unit_economics": {
-            "supported": true,
-            "evidence_ids": [
-              "source-31ad52812b35de8f",
-              "source-fa140009e5749144"
-            ],
-            "reason": "Fees and processing costs are detailed."
-          },
-          "acquisition": {
-            "supported": true,
-            "evidence_ids": [
-              "source-c3c30d766a0e7516"
-            ],
-            "reason": "Marketing success metrics are provided."
-          },
-          "risk_and_obligations": {
-            "supported": true,
-            "evidence_ids": [
-              "source-ce077b8dbbd82bbd",
-              "source-d75385142e8bf0e7"
-            ],
-            "reason": "Refund and cancellation procedures are described."
-          },
-          "cash_timing": {
-            "supported": true,
-            "evidence_ids": [
-              "source-98354ee19bab9222",
-              "source-99d41dcc5599f27c"
-            ],
-            "reason": "Payout timing and fee collection are noted."
-          },
-          "fulfillment_capacity": {
-            "supported": true,
-            "evidence_ids": [
-              "source-0bd8ddbd7a9bfc52"
-            ],
-            "reason": "Capacity limits for ticket sales are defined."
-          },
-          "market_demand": {
-            "supported": false,
-            "evidence_ids": [],
-            "reason": "General platform usage, not specific demand."
-          }
-        }
+          "candidate review shape/evidence mismatch"
+        ]
       },
       "ready_to_compare": false,
       "numeric_authority": "exact_source_quotes_only",
