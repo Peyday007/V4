@@ -973,6 +973,338 @@
           "events"
         ]
       ]
+    },
+    {
+      "business_model": "independent_service_delivery",
+      "mechanism": "fulfillment_capacity",
+      "url": "https://www.uhaul.com/MovingHelp/",
+      "question": "What booking length and staffing constraints does the moving labor marketplace state, including typical duration per move or number of helpers?",
+      "required_source_terms": [
+        [
+          "move",
+          "moving"
+        ],
+        [
+          "hours"
+        ],
+        [
+          "helpers",
+          "size",
+          "standard",
+          "minimum"
+        ]
+      ]
+    },
+    {
+      "business_model": "equipment_rental_intermediation",
+      "mechanism": "acquisition",
+      "url": "https://support.sharegrid.com/en/articles/12110526-how-to-rent-equipment-on-sharegrid",
+      "question": "How do paying equipment renters find, request and book specific available equipment with its owner?",
+      "required_source_terms": [
+        [
+          "rent",
+          "rental"
+        ],
+        [
+          "book",
+          "request"
+        ],
+        [
+          "owner",
+          "equipment"
+        ]
+      ]
+    },
+    {
+      "business_model": "freight_brokerage",
+      "mechanism": "risk_and_obligations",
+      "url": "https://truckstop.com/blog/freight-broker-credit-score/",
+      "question": "How does a broker's record of payments to carriers affect carrier willingness to haul loads or factor invoices?",
+      "required_source_terms": [
+        [
+          "broker"
+        ],
+        [
+          "carriers"
+        ],
+        [
+          "pay",
+          "payment",
+          "credit"
+        ]
+      ]
+    },
+    {
+      "business_model": "freight_brokerage",
+      "mechanism": "acquisition",
+      "url": "https://truckstop.com/press-releases/pricing-prospecting-onboarding-invoicing-one-platform/",
+      "question": "What steps does a freight broker take to identify a shipper, quote a lane rate and solicit a paying load?",
+      "required_source_terms": [
+        [
+          "broker"
+        ],
+        [
+          "shipper"
+        ],
+        [
+          "quote",
+          "rate"
+        ]
+      ]
+    },
+    {
+      "business_model": "consignment_resale_intermediation",
+      "mechanism": "risk_and_obligations",
+      "url": "https://help.thredup.com/en_us/can-you-explain-how-i-get-paid-out-HJoArZeon",
+      "question": "What sale and return conditions affect whether and when a consignment seller receives a payout?",
+      "required_source_terms": [
+        [
+          "payout",
+          "paid"
+        ],
+        [
+          "item",
+          "sale"
+        ],
+        [
+          "return",
+          "sold"
+        ]
+      ]
+    },
+    {
+      "business_model": "pet_care_booking",
+      "mechanism": "service_unit_economics",
+      "url": "https://support.rover.com/hc/en-us/articles/205385304-What-are-the-service-fees",
+      "question": "What share of a paid pet care booking does a provider retain after the platform fee, before their own labor and other expenses?",
+      "required_source_terms": [
+        [
+          "pet care",
+          "booking"
+        ],
+        [
+          "fee",
+          "earnings"
+        ]
+      ]
+    },
+    {
+      "business_model": "paid_tutoring_sessions",
+      "mechanism": "service_unit_economics",
+      "url": "https://support.wyzant.com/tutors/tutor-payments/what-is-the-fee-structure-for-tutors-listed-on-wyzant/",
+      "question": "What share of a tutor's hourly lesson price remains after the marketplace fee, before taxes and lesson delivery costs?",
+      "required_source_terms": [
+        [
+          "tutor",
+          "lesson"
+        ],
+        [
+          "fee"
+        ],
+        [
+          "%"
+        ]
+      ]
+    },
+    {
+      "business_model": "laundry_pickup_fulfillment",
+      "mechanism": "service_unit_economics",
+      "url": "https://poplin.co/laundry-pros-testimonials",
+      "question": "What provider earnings per completed laundry pound or order are reported, and what equipment and delivery cost remains with the operator?",
+      "required_source_terms": [
+        [
+          "laundry"
+        ],
+        [
+          "earn",
+          "earnings"
+        ],
+        [
+          "order",
+          "lb",
+          "pound"
+        ]
+      ]
+    },
+    {
+      "business_model": "furniture_assembly_services",
+      "mechanism": "service_unit_economics",
+      "url": "https://www.taskrabbit.com/blog/ikea-furniture-assembly-cost/",
+      "question": "What paid furniture assembly job invoice benchmarks and price calculation are reported, without treating gross price as net earnings?",
+      "required_source_terms": [
+        [
+          "assembly"
+        ],
+        [
+          "price",
+          "invoice",
+          "cost"
+        ],
+        [
+          "$"
+        ]
+      ]
+    },
+    {
+      "business_model": "digital_download_sales",
+      "mechanism": "service_unit_economics",
+      "url": "https://gumroad.com/pricing",
+      "question": "What sales transaction fees reduce receipts from direct digital product sales versus marketplace-discovered sales?",
+      "required_source_terms": [
+        [
+          "transaction"
+        ],
+        [
+          "%"
+        ]
+      ]
+    },
+    {
+      "business_model": "print_on_demand_merchandise",
+      "mechanism": "service_unit_economics",
+      "url": "https://help.printful.com/hc/en-us/articles/50261163157905-How-much-does-Printful-cost",
+      "question": "Who pays the print-on-demand merchant, who pays for fulfillment, and which variable costs are charged on each order?",
+      "required_source_terms": [
+        [
+          "customer",
+          "order"
+        ],
+        [
+          "pay",
+          "cost"
+        ],
+        [
+          "fulfillment",
+          "printing",
+          "shipping"
+        ]
+      ]
+    },
+    {
+      "business_model": "owned_inventory_resale",
+      "mechanism": "service_unit_economics",
+      "url": "https://www.ebay.com/sellercenter/selling/start-selling-on-ebay/seller-fees",
+      "question": "What percentage and per-order fees are deducted from an owned used-goods resale before item purchase, shipping and returns costs?",
+      "required_source_terms": [
+        [
+          "sell",
+          "sale",
+          "seller"
+        ],
+        [
+          "fee"
+        ],
+        [
+          "%"
+        ]
+      ]
+    },
+    {
+      "business_model": "last_mile_delivery_services",
+      "mechanism": "service_unit_economics",
+      "url": "https://help.doordash.com/en-us/consumers/article/how-do-dasher-earnings-work",
+      "question": "What base payment per completed delivery offer is reported, and how do time and distance change the gross receipt before vehicle cost?",
+      "required_source_terms": [
+        [
+          "pay",
+          "payment"
+        ],
+        [
+          "offer",
+          "delivery"
+        ],
+        [
+          "$"
+        ]
+      ]
+    },
+    {
+      "business_model": "recurring_residential_cleaning",
+      "mechanism": "service_unit_economics",
+      "url": "https://www.thumbtack.com/p/house-cleaning-prices-miami",
+      "question": "What customer cleaning price benchmark and factors such as frequency and home size affect the quoted price before labor and supplies?",
+      "required_source_terms": [
+        [
+          "cleaning"
+        ],
+        [
+          "cost",
+          "price"
+        ],
+        [
+          "$"
+        ]
+      ]
+    },
+    {
+      "business_model": "junk_removal_coordination",
+      "mechanism": "service_unit_economics",
+      "url": "https://www.1800gotjunk.com/en-us/how-our-pricing-works",
+      "question": "How does a junk removal operator charge for truck volume or a single item, before disposal and labor costs?",
+      "required_source_terms": [
+        [
+          "volume",
+          "truck",
+          "item"
+        ],
+        [
+          "price",
+          "pricing",
+          "charge"
+        ]
+      ]
+    },
+    {
+      "business_model": "recurring_storage_space_rental",
+      "mechanism": "service_unit_economics",
+      "url": "https://help.neighbor.com/en_us/host-processing-fee-Hy5fDRLC_",
+      "question": "What processing fees reduce a storage host's recurring rental payment, before the cost of providing storage space?",
+      "required_source_terms": [
+        [
+          "fee"
+        ],
+        [
+          "host",
+          "payout",
+          "payment"
+        ]
+      ]
+    },
+    {
+      "business_model": "wholesale_product_distribution",
+      "mechanism": "service_unit_economics",
+      "url": "https://www.faire.com/brands/pricing",
+      "question": "What commission and payment-processing terms reduce proceeds from a wholesale product order before inventory and fulfillment expenses?",
+      "required_source_terms": [
+        [
+          "order",
+          "wholesale"
+        ],
+        [
+          "commission",
+          "fee"
+        ]
+      ]
+    },
+    {
+      "business_model": "royalty_based_book_publishing",
+      "mechanism": "service_unit_economics",
+      "url": "https://kdp.amazon.com/en_US/help/topic/G201834330?sitesearch_query=calculator&sitesearch_type=SITE",
+      "question": "How are royalties from purchased print-on-demand paperbacks calculated after printing costs?",
+      "required_source_terms": [
+        [
+          "royalty",
+          "royalties"
+        ],
+        [
+          "printing",
+          "print"
+        ],
+        [
+          "cost",
+          "price"
+        ]
+      ]
     }
   ]
 }
