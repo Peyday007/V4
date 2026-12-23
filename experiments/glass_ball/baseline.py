@@ -20,6 +20,8 @@ def excluded_affiliate(*parts):
 # New GB2 knowledge is a source-backed relationship about money. This
 # deliberately separates raw facts/market observations from money intelligence.
 _MONEY_DIMENSIONS = (
+    ('market_demand', r'\b(?:\d[\d,.]*\s*(?:million|billion|thousand)?\s*\+?\s*(?:paid tickets?|moves?|jobs?|orders?|bookings?|transactions?)\b[^.!?]{0,55}\b(?:booked|completed|sold|paid|fulfilled|processed)|(?:booked|completed|sold|fulfilled)\s+(?:over |more than |approximately |around )?\d[\d,.]*\s*(?:million|billion|thousand)?\s*\+?\s*(?:paid tickets?|moves?|jobs?|orders?|bookings?|transactions?)\b|\d[\d,.]*\s*(?:million|billion|thousand|[kmb])?\s+paid tickets?\s+(?:in|during|for)\s+\d{4}|paid ticket (?:volume|sales)\s*(?:was|of|:)?\s*\d)\b'),
+    ('fulfillment_capacity', r'\b(?:(?:cap|limit|maximum|capacity)\w*\b[^.!?]{0,75}\b(?:tickets?|orders?|jobs?|bookings?)\b[^.!?]{0,55}\b(?:sold|sell|accept\w*|fulfil\w*|book\w*)|(?:tickets?|orders?|jobs?|bookings?)\b[^.!?]{0,55}\b(?:cap|limit|maximum|capacity)\w*)\b'),
     ('cash_conversion', r'\b(?:settle\w*|payout\w*|payment confirmation|payment\w*[^.!?]{0,80}\binstant confirmation|instant confirmation[^.!?]{0,80}\bpayment\w*|cleared funds|(?:reserved|held|withheld) (?:(?:seller|merchant) )?(?:funds|cash|payments)|cash[- ]?flow|cash conversion|collection time|payment term\w*|payment delay\w*)\b'),
     ('pricing_margin', r'\b(?:pric\w*|margin\w*|profit\w*|markup\w*|unit economics|gross revenue|sales revenue|discount\w*)\b'),
     ('transaction_cost', r'\b(?:fee\w*|transaction cost\w*|processing cost\w*|commission\w*|expense\w*)\b'),
@@ -29,7 +31,7 @@ _MONEY_DIMENSIONS = (
     ('payment_risk', r'\b(?:chargeback\w*|refund\w*|payment fail\w*|fraud\w*|dispute\w*|default risk\w*)\b'),
     ('payment_access', r'\b(?:payment\w*|payout\w*|bank account\w*|direct debit|ach|checkout|credit card\w*|debit card\w*|invoice\w*)\b'),
 )
-_RELATION = re.compile(r'\b(?:up to|trigger\w*|reach\w*|allow\w*|accept\w*|enabl\w*|require\w*|deliver\w*|provid\w*|reduc\w*|increas\w*|decreas\w*|charg\w*|costs?|pay(?:s|ing)?|receive\w*|collect\w*|settle\w*|earn\w*|retain\w*|releas\w*|debit\w*|deduct\w*|limit\w*|depend\w*|prevent\w*|cover\w*|protect\w*|higher|lower|faster|slower|instant|per|before|after|within|eligible|minimum|maximum)\b', re.I)
+_RELATION = re.compile(r'\b(?:booked|completed|sold|cap(?:s|ped)?|up to|trigger\w*|reach\w*|allow\w*|accept\w*|enabl\w*|require\w*|deliver\w*|provid\w*|reduc\w*|increas\w*|decreas\w*|charg\w*|costs?|pay(?:s|ing)?|receive\w*|collect\w*|settle\w*|earn\w*|retain\w*|releas\w*|debit\w*|deduct\w*|limit\w*|depend\w*|prevent\w*|cover\w*|protect\w*|higher|lower|faster|slower|instant|per|before|after|within|eligible|minimum|maximum)\b', re.I)
 _LEAD_OR_TRIVIA = re.compile(r'\b(?:contact list|contact information|phone number|email address|company directory|company founded|founded in|headquarters|available contracts?|building permits?|permit records?|weight limits?|dimensions|page navigation|pricing information|payment information|can be found|learn more|see documentation)\b',re.I)
 def money_dimensions(text):
     return [name for name,pattern in _MONEY_DIMENSIONS if re.search(pattern,str(text or ''),re.I)]
@@ -208,6 +210,9 @@ def validate_money_claim(claim):
     if reviewed_dimension is not None:
         if reviewed_dimension not in {name for name,_ in _MONEY_DIMENSIONS}:
             raise ValueError('review must identify a supported commercial dimension')
+        if reviewed_dimension in {'market_demand','fulfillment_capacity'}:
+            if reviewed_dimension not in money_dimensions(claim['quote']) or claim.get('value') is not None:
+                raise ValueError('activity or capacity must remain exact source-scoped evidence, not a monetary scalar')
         dimension=reviewed_dimension
     elif dimension=='unclassified' or (dimension not in money_dimensions(review['implication']) and dimension not in money_dimensions(review['condition'])):
         raise ValueError('uncategorized claim requires a supported semantic dimension')

@@ -902,6 +902,77 @@ class MoneyTest(unittest.TestCase):
         self.assertTrue(all('--deepen' in x and x[x.index('--discover-from')+1]==sources[0]['url'] and x[-1]==sources[0]['question'] for x in opts))
         self.assertEqual(runtime.operating_candidates({'claims':st['claims'],'cycles':st['cycles']},[dict(sources[0],mechanism='invalid')]),[])
 
+    def test_candidate_transport_failure_gets_one_retry_unchanged_evidence(self):
+        m={'status':'FACETS_PRESENT_NOT_COMMERCIALLY_VALIDATED','missing_facets':[],
+           'facets':{'cash_timing':{'claim_ids':['a']}}}
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/'state.json'
+            path.write_text(json.dumps({'claims':{'a':claim()},'cycles':[]}))
+            args=SimpleNamespace(state=str(path),model='local')
+            with patch.object(runtime,'commercial_model_maps',return_value={'test':m}),patch.object(runtime,'review_candidate',side_effect=ValueError('local model output truncated')) as model:
+                for _ in range(3):runtime.review_due_candidate(args,[])
+                self.assertEqual(model.call_count,2)
+                self.assertEqual(runtime.state_at(path)['candidate_reviews']['test']['attempts'],2)
+            self.assertFalse(runtime.state_at(path)['candidate_reviews']['test']['ready_to_compare'])
+
+    def test_activity_and_capacity_evidence_is_literal_not_scalar(self):
+        for quote,dimension in [
+            ('Over 1,000,000 moves have been booked through our marketplace of 1,700+ vetted Helpers.','market_demand'),
+            ('A total event capacity is used to cap the total number of tickets that can be sold across all ticket types.','fulfillment_capacity'),
+            ('79M paid tickets in 2025','market_demand')]:
+            self.assertTrue(runtime.evidence_passages(quote))
+            c=claim(quote,quote)
+            c['semantic_review']['dimension']=dimension
+            self.assertEqual(baseline.validate_money_claim(c),dimension)
+            c['value']=123
+            with self.assertRaises(ValueError):baseline.validate_money_claim(c)
+        self.assertEqual(runtime.evidence_passages('Our website received 1,000 visitors last year.'),[])
+        c=claim()
+        c['semantic_review']['dimension']='market_demand'
+        with self.assertRaises(ValueError):baseline.validate_money_claim(c)
+
+    def test_exact_scoped_source_skips_extraction_but_requires_review(self):
+        q='Over 1,000,000 moves have been booked through our marketplace of 1,700+ vetted Helpers.'
+        url='https://market.example.com/moves'
+        subject='What historical count of booked moving jobs does the marketplace report?'
+        row={'business_model':'independent_service_delivery','mechanism':'market_demand','url':url,
+             'question':subject,'required_source_terms':[['moves'],['booked']]}
+        for supported in (True,False):
+            with tempfile.TemporaryDirectory() as d:
+                catalog=Path(d)/'sources.json';catalog.write_text(json.dumps({'sources':[row]}))
+                args=SimpleNamespace(url=url,state=str(Path(d)/'state.json'),question=subject,
+                                     legacy_index=None,explore=False,sources_file=str(catalog))
+                review=dict(REVIEW,supported=supported,dimension='market_demand',next_question=None)
+                with patch.object(runtime,'retrieve',return_value=q),patch.object(runtime,'ask',return_value=review) as model:
+                    if supported:
+                        self.assertEqual(len(runtime.gb2(args)['money_knowledge_ids']),1)
+                    else:
+                        with self.assertRaises(ValueError):runtime.gb2(args)
+                    model.assert_called_once()
+                st=runtime.state_at(args.state)
+                self.assertEqual(st['cycles'][-1]['extraction_attempts'][0]['selection'],'exact_scope_match')
+                self.assertEqual(len(st['claims']),int(supported))
+
+    def test_missing_facet_frontier_beats_repeat_pricing_and_caps_root(self):
+        pricing={'business_model':'independent_service_delivery','mechanism':'service_unit_economics',
+                 'url':'https://pricing.example.com/cost','question':'What direct costs determine the operator margin?'}
+        demand={'business_model':'independent_service_delivery','mechanism':'market_demand',
+                'url':'https://market.example.com/jobs','question':'What historical moving jobs have been completed?'}
+        rows=[pricing,demand]
+        st={'claims':{},'cycles':[]}
+        for i,r in enumerate(rows):
+            cid=str(i)
+            st['claims'][cid]={'id':cid,'url':r['url'],'intelligence_status':'money_knowledge',
+                              'semantic_review':{'supported':True,'relevant':True}}
+            st['cycles'].append({'source_url':r['url'],'research_question':r['question'],'money_knowledge_ids':[cid]})
+        # A retained market observation has not yet met its required scope.
+        demand['required_source_terms']=[['completed moves']]
+        self.assertEqual(runtime.operating_candidates(st,rows)[0][3],demand['url'])
+        for i in range(2):
+            st['cycles'].append({'seed_url':pricing['url'],'source_url':f'https://pricing.example.com/city{i}',
+                                 'money_knowledge_ids':['0']})
+        self.assertEqual([x[3] for x in runtime.operating_candidates(st,rows)],[demand['url']])
+
     def test_operating_prioritizes_unvisited_public_publisher(self):
         st={'claims':{},'cycles':[]}
         for i in range(4):
