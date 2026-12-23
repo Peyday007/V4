@@ -62,7 +62,7 @@ jobs:
               args=SimpleNamespace(goal=str(goal),state=str(state),llama='/not-invoked',model='/not-invoked',legacy_index=None)
               assert runtime.gb1(args)['verdict']=='OUT_OF_SCOPE'
               goal.write_text(json.dumps({'objective':'Earn $200 through independent local brokerage','target':200,'cap':50,'deadline_days':30,'category':'independent brokerage','no_inventory_purchase':True}))
-              assert runtime.gb1(args)['verdict']=='MISSING_OBJECTIVE_INPUTS'
+              assert runtime.gb1(args)['verdict']=='UNMODELED_OBJECTIVE_TERMS'
               args.url=claim['url']
               try: runtime.gb2(args)
               except ValueError as e: assert 'outside commercial scope' in str(e)
