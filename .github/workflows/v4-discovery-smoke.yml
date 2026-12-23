@@ -6,6 +6,8 @@ on:
       - '.github/workflows/v4-discovery-smoke.yml'
       - 'experiments/glass_ball/research-tick.json'
       - 'experiments/glass_ball/runtime.py'
+      - 'experiments/glass_ball/research_policy.py'
+      - 'experiments/glass_ball/public_discovery.py'
       - 'experiments/glass_ball/intake.py'
       - 'experiments/glass_ball/baseline.py'
       - 'experiments/glass_ball/planning.py'
@@ -161,8 +163,13 @@ jobs:
               learned=$((learned+1))
               no_gain=0
             elif (( rc == 1 )) && python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); assert r["status"]=="no_new_knowledge" and r["new_money_claims"]==0' "$receipt"; then
-              no_gain=$((no_gain+1))
-              echo "Round $round: no new knowledge; rotate to the next frontier."
+              if python3 -c 'import json,sys; assert json.load(open(sys.argv[1])).get("research_progress") is True' "$receipt"; then
+                no_gain=0
+                echo "Round $round: decision or discovery progress only; no new admitted money knowledge."
+              else
+                no_gain=$((no_gain+1))
+                echo "Round $round: no new knowledge or decision progress."
+              fi
               if (( no_gain >= 3 )) && python3 -c 'import json,sys; assert json.load(open(sys.argv[1])).get("next_research_work") in (0,None)' "$receipt"; then
                 echo "Three dry rounds and no remaining actionable frontier; yield."
                 break
@@ -173,19 +180,8 @@ jobs:
             fi
           done
           echo "Completed learning rounds: $learned"
-          # Refinement never occupies a discovery round: one source only, in
-          # unused job headroom. Keep candidate success and retention separate.
-          remaining=$((3000-($(date +%s)-GB2_JOB_START)))
-          if (( remaining > 240 )); then remaining=240; fi
-          if (( remaining >= 120 )); then
-            refine_rc=0
-            timeout --kill-after=5s "${remaining}s" python3 experiments/glass_ball/runtime.py gb2 --operate --refine-established \
-              --state experiments/glass_ball/public-research-state.json \
-              --local-chat-url http://127.0.0.1:8788/v1/chat/completions \
-              --model Gemma-4-E4B-it-Q4_K_M --inference-timeout 180 --batch-review --sources-file experiments/glass_ball/research-tick.json > "$root/refinement.json" || refine_rc=$?
-            cat "$root/refinement.json"
-            echo "Independent established-mechanism refinement exit: $refine_rc"
-          fi
+          # Established economic refinement now competes as a separate action
+          # in the same scheduler. Do not run a second resource allocator.
           (( learned > 0 ))
       - name: Persist actual public research and failure receipts
         if: always()

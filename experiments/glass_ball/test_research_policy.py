@@ -1,0 +1,147 @@
+"""Adversarial tests for action allocation, discovery and scoped knowledge reuse.
+All synthetic evidence below is test data, not commercial findings."""
+import copy
+import hashlib
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+import research_policy as policy
+import public_discovery as discovery
+import runtime
+from test_money import REVIEW
+
+def action(kind,model,facet='market_demand',**kw):
+    return dict(kind=kind,model=model,facet=facet,root=None,anchored=True,missing_count=4,**kw)
+
+def evidence(cid,url,quote,dimension):
+    return dict(id=cid,url=url,quote=quote,statement=quote,intelligence_status='money_knowledge',money_dimension=dimension,
+                semantic_review=dict(REVIEW,supported=True,relevant=True,dimension=dimension),value=None)
+
+def fixture(name='equipment_rental_intermediation'):
+    row={'business_model':name,'mechanism':'service_unit_economics','url':'https://supplier.example.org/price',
+         'question':'What price and direct costs determine rental operator margin?'}
+    c=evidence('a',row['url'],'Equipment rental pricing includes a service fee and equipment cost.','pricing_margin')
+    return {'claims':{'a':c},'cycles':[{'id':'old','source_url':row['url'],'research_question':row['question'],'money_knowledge_ids':['a']}]},[row]
+
+class ResearchPolicyTest(unittest.TestCase):
+    def test_last_decision_gate_outranks_routine_candidate_rank(self):
+        a=action('direct_deep','incumbent',commercial_signal=2);a['missing_count']=5
+        b=action('direct_probe','challenger');b['missing_count']=1
+        picked,_=policy.select([a,b],[],1)
+        self.assertEqual(picked[0]['model'],'challenger')
+        self.assertIn('relative_cost',picked[0]['decision_components'])
+
+    def test_method_feedback_rewards_scope_progress_not_volume(self):
+        a=action('direct_probe','a');b=action('linked_probe','b')
+        history=[]
+        for _ in range(8):
+            history.append(dict(a,elapsed_seconds=10,outcome={'new_claim_ids':['x','y','z'],'facet_progress':False}))
+            history.append(dict(b,elapsed_seconds=10,outcome={'new_claim_ids':['one'],'facet_progress':True}))
+        ranked=policy.rank([a,b],history)
+        self.assertEqual(ranked[0]['model'],'b')
+        self.assertGreater(ranked[0]['decision_components']['facet_observations'],0)
+
+    def test_observed_cost_changes_choice(self):
+        a=action('direct_probe','a');b=action('linked_probe','b')
+        hist=[dict(a,elapsed_seconds=120,outcome={'facet_progress':True}) for _ in range(8)]+[dict(b,elapsed_seconds=5,outcome={'facet_progress':True}) for _ in range(8)]
+        rank=policy.rank([a,b],hist)
+        self.assertEqual(rank[0]['model'],'b')
+        self.assertTrue(rank[0]['decision_components']['cost_is_observed'])
+
+    def test_search_churn_cannot_starve_evidence(self):
+        search=action('source_search','a');search['missing_count']=1;search['correction']=True
+        probe=action('direct_probe','b');probe['missing_count']=6
+        hist=[dict(search,outcome={'new_lead_ids':['x']},elapsed_seconds=1) for _ in range(3)]
+        chosen,_=policy.select([search,probe],hist,1)
+        self.assertEqual(chosen[0]['model'],'b')
+        self.assertEqual(chosen[0]['selection_reason'],'prevent discovery-only churn')
+
+    def test_breadth_debt_can_displace_incumbent(self):
+        deep=action('direct_deep','incumbent');h=action('hypothesis','__breadth__')
+        history=[dict(deep,elapsed_seconds=20,outcome={'facet_progress':True}) for _ in range(12)]
+        chosen,_=policy.select([deep,h],history,1)
+        self.assertEqual(chosen[0]['kind'],'hypothesis')
+
+    def test_exhausted_scoped_catalog_creates_search_actions_without_inventing_evidence(self):
+        st,rows=fixture();st['cycles'].extend({'id':f'failed-{f}','seed_url':rows[0]['url'],
+                  'research_question':runtime.gap_question('equipment_rental_intermediation',f),'money_knowledge_ids':[]}
+                  for f in ['acquisition','cash_timing','fulfillment_capacity','market_demand','risk_and_obligations'])
+        self.assertEqual(runtime.mechanism_candidates(st,rows),[])
+        _,f=runtime.mechanism_frontier(st,rows,autonomous=True)
+        self.assertGreater(f['action_kind_counts']['source_search'],0)
+        self.assertFalse(runtime.status_receipt(st,rows)['green_light'])
+
+    def test_public_search_leads_are_unverified_then_real_scope_admission(self):
+        name='equipment_rental_intermediation';st,rows=fixture(name)
+        quote='The equipment rental platform completed 20,000 paid orders in 2025.'
+        url='https://operator.example.org/paid-orders'
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/'state.json';path.write_text(json.dumps(st))
+            catalog=Path(d)/'catalog.json';catalog.write_text(json.dumps({'sources':rows}))
+            args=SimpleNamespace(state=str(path),url=url,question=runtime.gap_question(name,'market_demand'),sources_file=str(catalog),legacy_index=None)
+            response={'query':'equipment rental paid orders','leads':[{'url':url,'title':'Equipment rental paid orders','provider':'duckduckgo_html','overlap':3}],'provider_errors':[]}
+            with patch.object(discovery,'find_leads',return_value=response):
+                ids=runtime.search_public_action(args,name,'market_demand',0,rows)
+            self.assertEqual(len(ids),1)
+            after=runtime.state_at(path)
+            self.assertEqual(after['claims'],st['claims'])
+            self.assertIn('market_demand',runtime.commercial_model_maps(after,rows)[name]['missing_facets'])
+            review=dict(REVIEW,dimension='market_demand',supported=True,relevant=True,next_question=None)
+            with patch.object(discovery,'fetch',return_value=quote.encode()),patch.object(runtime,'ask',return_value=review):
+                runtime.gb2(args)
+            after=runtime.state_at(path)
+            self.assertIn('market_demand',runtime.commercial_model_maps(after,rows)[name]['facets'])
+            self.assertEqual(after['claims']['a'],st['claims']['a'])
+            self.assertFalse(runtime.status_receipt(after,rows)['green_light'])
+
+    def test_scope_reuse_rejects_generic_overlap_and_wrong_industry(self):
+        usps=evidence('x','https://usps.com/price','Access YouTube Player. Postcards cost $0.26.','pricing_margin')
+        freight=evidence('y','https://source.example.org/broker','Freight brokerage earns the difference between shipper price and carrier cost.','pricing_margin')
+        self.assertFalse(runtime.reuse_eligible('prepaid_event_access','service_unit_economics',usps))
+        self.assertFalse(runtime.reuse_eligible('franchise_brokerage','brokerage_spread',freight))
+        self.assertFalse(runtime.reuse_eligible('equipment_rental_intermediation','market_demand',freight))
+
+    def test_scoped_reference_can_be_reused_without_duplicating_claim(self):
+        name='equipment_rental_intermediation';st,rows=fixture(name)
+        cid='ref';st['claims'][cid]=evidence(cid,'https://provider.example.org/payout','Equipment rental operators receive cleared rental payouts after delivery.','cash_conversion')
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/'s.json';path.write_text(json.dumps(st));args=SimpleNamespace(state=str(path))
+            self.assertTrue(runtime.reuse_eligible(name,'cash_timing',st['claims'][cid]))
+            with patch.object(runtime,'ask',return_value={'supported':True,'relevant':True,'reason':'Explicit equipment rental payout terms'}):
+                self.assertTrue(runtime.reuse_scope(args,name,'cash_timing',cid,rows))
+            after=runtime.state_at(path)
+            self.assertEqual(after['claims'],st['claims'])
+            self.assertEqual(runtime.commercial_model_maps(after,rows)[name]['facets']['cash_timing']['claim_ids'],[cid])
+            self.assertFalse(runtime.status_receipt(after,rows)['green_light'])
+            # Altered quote invalidates the scope receipt.
+            after['claims'][cid]['quote']='Equipment rental operators receive cash before delivery.'
+            self.assertNotIn('cash_timing',runtime.commercial_model_maps(after,rows)[name]['facets'])
+
+    def test_public_result_parser_filters_private_and_known(self):
+        raw=b'<a class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Foperator.example.org%2Fprices">Rental operator prices and costs</a><a class="result__a" href="https://127.0.0.1/">Rental operator costs</a>'
+        result=discovery.find_leads('rental operator prices costs',set(),fetcher=lambda u:raw)
+        self.assertEqual([x['url'] for x in result['leads']],['https://operator.example.org/prices'])
+        self.assertFalse(discovery.public_url('https://localhost/'))
+        self.assertFalse(discovery.public_url('https://user:pass@operator.example.org/'))
+        self.assertFalse(discovery.public_url('https://169.254.169.254/'))
+        self.assertEqual(discovery.find_leads('rental operator prices costs',{('operator.example.org','/prices','')},fetcher=lambda u:raw)['leads'],[])
+        def unavailable(u):raise OSError('provider denied')
+        res=discovery.find_leads('rental operator prices costs',set(),fetcher=unavailable)
+        self.assertEqual(len(res['provider_errors']),2);self.assertEqual(res['leads'],[])
+
+    def test_hypotheses_never_create_candidate_evidence(self):
+        st,rows=fixture()
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/'s.json';path.write_text(json.dumps(st));args=SimpleNamespace(state=str(path))
+            models={'hypotheses':[{'name':'specialty_tool_repair','payer':'contractor','value':'repair tool','collector':'repair operator','anchor':'service_unit_economics'}]}
+            with patch.object(runtime,'ask',return_value=models):runtime.generate_hypotheses(args,rows)
+            after=runtime.state_at(path)
+            self.assertEqual(after['claims'],st['claims'])
+            self.assertNotIn('specialty_tool_repair',runtime.commercial_model_maps(after,rows))
+            _,f=runtime.mechanism_frontier(after,rows,autonomous=True)
+            self.assertGreater(f['action_kind_counts']['source_search'],0)
+
+if __name__=='__main__':unittest.main()

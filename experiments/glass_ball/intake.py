@@ -156,14 +156,14 @@ def main():
     seen = {c.get('url') for c in state['claims'].values()}
     for c in state['cycles']:
         seen.update((c.get('source_url'),c.get('attempted_url'),(c.get('discovery_receipt') or {}).get('selected_url')))
-    _,frontier=mechanism_frontier(state,sources)
+    _,frontier=mechanism_frontier(state,sources,autonomous=True)
     if frontier:
         selected={r['root'] for r in frontier['selected']}
         focus=set(frontier['focus_candidates'])
         identities={source_identity(u) for u in seen}-{None}
         # Cheap retrieval is a distinct lane. Never spend a fresh prefetch on
         # archived/rejected catalog entries or a previously attempted document.
-        sources=[v['row'] for v in frontier['catalog_leads'].values() if v['disposition'] in {'RETAINED_CATALOG_LEAD','ESTABLISHED_REFINEMENT'} and source_identity(v['row'].get('url')) not in identities]
+        sources=[v['row'] for v in frontier['catalog_leads'].values() if v['disposition'] in {'RETAINED_CATALOG_LEAD','ESTABLISHED_REFINEMENT'} and not v['row'].get('public_discovery') and source_identity(v['row'].get('url')) not in identities]
         sources.sort(key=lambda r:(r.get('url') not in selected,r.get('business_model') not in focus))
     result = collect(sources, a.cache, lambda url: retrieve_live(url, timeout=8), seen)
     if a.catalog:

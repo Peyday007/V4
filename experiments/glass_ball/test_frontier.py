@@ -28,9 +28,9 @@ class FrontierTest(unittest.TestCase):
         options,frontier=runtime.mechanism_frontier(st,rows)
         self.assertEqual(len(frontier['candidates']),40)
         self.assertEqual(sum(v['disposition']=='OUT_OF_SCOPE_OR_INVALID' for v in frontier['catalog_leads'].values()),60)
-        self.assertEqual(len(frontier['focus_candidates']),5)
-        self.assertEqual(sum(v['state']=='WHITE_RESERVE' for v in frontier['candidates'].values()),35)
-        self.assertEqual([r['lane'] for r in frontier['selected']],['FOCUS','PROBE'])
+        self.assertEqual(sum(v['state']=='WHITE_RESERVE' for v in frontier['candidates'].values()),40)
+        self.assertEqual([r['lane'] for r in frontier['selected']],['PROBE','PROBE'])
+        self.assertEqual(frontier['actionable_count'],80)
         self.assertEqual(len(options),2)
         self.assertTrue(all('affiliate' not in x[1] for x in options))
 
@@ -38,7 +38,7 @@ class FrontierTest(unittest.TestCase):
         st,rows=sample()
         first=runtime.mechanism_frontier(st,rows)[1]
         name='model_39'
-        self.assertNotIn(name,first['focus_candidates'])
+        self.assertNotIn(name,[a['model'] for a in first['selected']])
         m=runtime.commercial_model_maps(st,rows)[name]
         pkt=runtime.priority_packet(st,name,m)
         screen={k:{'assessment':'UNKNOWN','evidence_ids':[],'reason':'No scoped evidence yet'} for k in runtime.PRIORITY_DIMENSIONS}
@@ -46,16 +46,16 @@ class FrontierTest(unittest.TestCase):
         self.assertTrue(runtime.validate_priority_screen(pkt,screen))
         st['priority_screens']={name:{'fingerprint':pkt['fingerprint'],'screen':screen}}
         current=runtime.mechanism_frontier(st,rows)[1]
-        self.assertIn(name,current['focus_candidates'])
-        self.assertEqual(len(current['focus_candidates']),5)
+        self.assertIn(name,[a['model'] for a in current['selected']])
+        self.assertEqual(len(current['selected']),2)
         self.assertEqual(current['candidates'][name]['rank'],1)
         screen['unit_economics']['evidence_ids']=['anchor-0']
         self.assertFalse(runtime.validate_priority_screen(pkt,screen))
-        self.assertNotIn(name,runtime.mechanism_frontier(st,rows)[1]['focus_candidates'])
+        self.assertNotIn(name,[a['model'] for a in runtime.mechanism_frontier(st,rows)[1]['selected']])
 
-    def test_reserve_period_and_rotation(self):
+    def test_no_fixed_round_split_and_batch_diversity(self):
         st,rows=sample(8)
-        for rnd,lanes in ((0,['FOCUS','PROBE']),(1,['FOCUS','FOCUS']),(2,['FOCUS','FOCUS']),(3,['FOCUS','PROBE'])):
+        for rnd,lanes in ((0,['PROBE','PROBE']),(1,['PROBE','PROBE']),(2,['PROBE','PROBE']),(3,['PROBE','PROBE'])):
             st['research_frontier']={'completed_rounds':rnd}
             f=runtime.mechanism_frontier(st,rows)[1]
             self.assertEqual([r['lane'] for r in f['selected']],lanes)
@@ -83,7 +83,8 @@ class FrontierTest(unittest.TestCase):
                 raise ValueError('fixture unavailable')
             result=runtime.operate(str(path),attempt,rows)
             self.assertEqual(len(called),2)
-            self.assertNotIn('--probe',called[0]);self.assertIn('--probe',called[1])
+            self.assertIn('--probe',called[0]);self.assertIn('--probe',called[1])
+            self.assertEqual(len(runtime.state_at(path)['research_decisions']),2)
             after=runtime.state_at(path)
             self.assertEqual(after['claims'],st['claims'])
             self.assertEqual(after['cycles'][:len(st['cycles'])],st['cycles'])
