@@ -3433,6 +3433,37 @@
       "numeric_authority": "exact_source_quote_only",
       "cycle": "model-2026-12-23T03:29:14.852859+00:00",
       "retrieved_at": "2026-12-23T03:29:14.852880+00:00"
+    },
+    "source-7d34660541bea9ff": {
+      "id": "source-7d34660541bea9ff",
+      "url": "https://help.tickettailor.com/en/articles/12638633-what-does-the-event-capacity-tracker-show",
+      "quote": "How to add seasonal pricing and/or capacity to your recurring event with Overrides Can I reduce my occurrence capacity even if I've sold tickets? How to show low ticket availability for an occurrence",
+      "statement": "How to add seasonal pricing and/or capacity to your recurring event with Overrides Can I reduce my occurrence capacity even if I've sold tickets? How to show low ticket availability for an occurrence",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 995,
+        "end": 1194
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "working_capital",
+        "implication": "The system allows users to show low ticket availability for an occurrence, which relates to capacity management.",
+        "condition": "Specific capacity settings or sales volume thresholds are not detailed in the quote.",
+        "reason": "The quote mentions 'How to show low ticket availability for an occurrence' and 'Can I reduce my occurrence capacity even if I've sold tickets?', which relates to capacity management. The statement claims the system allows users to show low ticket availability for an occurrence, which is directly supported by the quote.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "working_capital",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-23T03:38:53.226622+00:00",
+      "retrieved_at": "2026-12-23T03:38:53.226639+00:00"
     }
   },
   "cycles": [
@@ -7950,6 +7981,106 @@
           }
         }
       ]
+    },
+    {
+      "id": "model-2026-12-23T03:38:53.226622+00:00",
+      "accepted": [
+        "source-7d34660541bea9ff"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-7d34660541bea9ff"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://help.tickettailor.com/en/articles/12638633-what-does-the-event-capacity-tracker-show",
+      "research_question": "How do the total tickets already sold and available capacity determine whether more ticket sales can be accepted?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-31ad52812b35de8f",
+        "source-c3c30d766a0e7516",
+        "source-fa140009e5749144"
+      ],
+      "next_question": "What specific capacity settings or sales volume thresholds determine if more ticket sales can be accepted, affecting the operator's margin or risk?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 2,
+          "returned_claims": 1,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "model-2026-12-23T03:39:48.553008+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.hireahelper.com/advice/what-are-small-load-moving-companies/",
+      "research_question": "What historical count of booked moving jobs does the national marketplace report?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-cb814284b7101c9a",
+        "source-3a39aef8bee44088",
+        "source-3fac6e40c5c068b4"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "evidence_count": 1,
+          "returned_claims": 0,
+          "outcome": "empty_response"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "operating-2026-12-23T03:39:49.009364+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://support.peerspace.com/en/articles/17771812-all-inclusive-venues-host-guide",
+      "failure": "':'V4 public source verification'}),timeout=timeout) as res:\n         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 187, in urlopen\n    return opener.open(url, data, timeout)\n           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 493, in open\n    response = meth(req, response)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 602, in http_response\n    response = self.parent.error(\n        'http', request, response, code, msg, hdrs)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 531, in error\n    return self._call_chain(*args)\n           ~~~~~~~~~~~~~~~~^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 464, in _call_chain\n    result = func(*args)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 611, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n",
+      "research_question": "Which charges and included services does an all-inclusive venue host commit to fulfilling for a paid booking?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "operating-2026-12-23T03:39:49.380166+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://support.peerspace.com/en/articles/10119442-what-is-the-peerspace-service-fee",
+      "failure": "':'V4 public source verification'}),timeout=timeout) as res:\n         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 187, in urlopen\n    return opener.open(url, data, timeout)\n           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 493, in open\n    response = meth(req, response)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 602, in http_response\n    response = self.parent.error(\n        'http', request, response, code, msg, hdrs)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 531, in error\n    return self._call_chain(*args)\n           ~~~~~~~~~~~~~~~~^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 464, in _call_chain\n    result = func(*args)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 611, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n",
+      "research_question": "What booking charges determine the venue host's payout after the host-paid marketplace commission?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "operating-2026-12-23T03:39:49.741875+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://support.peerspace.com/en/articles/10119435-how-do-i-get-paid-for-a-booking",
+      "failure": "':'V4 public source verification'}),timeout=timeout) as res:\n         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 187, in urlopen\n    return opener.open(url, data, timeout)\n           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 493, in open\n    response = meth(req, response)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 602, in http_response\n    response = self.parent.error(\n        'http', request, response, code, msg, hdrs)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 531, in error\n    return self._call_chain(*args)\n           ~~~~~~~~~~~~~~~~^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 464, in _call_chain\n    result = func(*args)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 611, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n",
+      "research_question": "When is the venue host's booking payment deposited after the paid reservation ends?",
+      "research_mode": "operating",
+      "prior_context_ids": []
     }
   ],
   "commercial_model_maps": {
@@ -8165,7 +8296,8 @@
         "How many completed marketplace transactions does the provider report as of August 2026, and what qualifies a customer's review as a completed transaction?",
         "What volume of completed marketplace jobs and providers is reported, and how does a completed customer transaction differ from a review?",
         "How many moves have been booked through this marketplace across its stated service categories?",
-        "How many completed moving jobs does this marketplace report since its founding?"
+        "How many completed moving jobs does this marketplace report since its founding?",
+        "What historical count of booked moving jobs does the national marketplace report?"
       ]
     },
     "general_business_economics": {
@@ -8420,6 +8552,17 @@
           "questions": [
             "When does the first Stripe payout normally occur after a successful ticket payment, and how do subsequent payout schedules differ?"
           ]
+        },
+        "fulfillment_capacity": {
+          "claim_ids": [
+            "source-7d34660541bea9ff"
+          ],
+          "sources": [
+            "https://help.tickettailor.com/en/articles/12638633-what-does-the-event-capacity-tracker-show"
+          ],
+          "questions": [
+            "How do the total tickets already sold and available capacity determine whether more ticket sales can be accepted?"
+          ]
         }
       },
       "evidence_ids": [
@@ -8429,17 +8572,33 @@
         "source-ea5cceec7a91cd5e",
         "source-ce077b8dbbd82bbd",
         "source-d75385142e8bf0e7",
-        "source-98354ee19bab9222"
+        "source-98354ee19bab9222",
+        "source-7d34660541bea9ff"
       ],
+      "missing_facets": [],
+      "numeric_inputs_verified": false,
+      "status": "FACETS_PRESENT_NOT_COMMERCIALLY_VALIDATED",
+      "publisher_count": 2,
+      "unresolved_questions": []
+    },
+    "venue_rental_coordination": {
+      "facets": {},
+      "evidence_ids": [],
       "missing_facets": [
-        "fulfillment_capacity"
+        "acquisition",
+        "cash_timing",
+        "fulfillment_capacity",
+        "market_demand",
+        "risk_and_obligations",
+        "service_unit_economics"
       ],
       "numeric_inputs_verified": false,
       "status": "RESEARCH_INCOMPLETE",
-      "publisher_count": 2,
+      "publisher_count": 0,
       "unresolved_questions": [
-        "How does an overall event capacity limit constrain total ticket sales across separately offered ticket categories?",
-        "How does the organizer's ticket quantity limit cap the number of ticket sales for each ticket type?"
+        "What booking charges determine the venue host's payout after the host-paid marketplace commission?",
+        "When is the venue host's booking payment deposited after the paid reservation ends?",
+        "Which charges and included services does an all-inclusive venue host commit to fulfilling for a paid booking?"
       ]
     }
   }
