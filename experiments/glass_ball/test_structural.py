@@ -32,6 +32,7 @@ class StructuralTest(unittest.TestCase):
         self.assertFalse(p["conversion_requirements"]["possible_even_at_full_conversion"])
         self.assertEqual(p["supplied_terms"]["price"],"150")
         self.assertFalse(p["execution_authorized"])
+        self.assertIn('UNADMITTED_CONTEXT_REFERENCE',[f['code'] for f in p['flags']])
         print("GB1 actual prior candidate audit:",json.dumps(p))
     def test_missing_terms_not_guessed(self):
         p=self.invoke(GOAL,[dict(OLD,price=None)])["proposals"][0]
@@ -43,7 +44,7 @@ class StructuralTest(unittest.TestCase):
         self.assertEqual(null["verdict"],"MISSING_OBJECTIVE_INPUTS")
         self.assertIn("target_kind",null["missing_objective_inputs"])
     def test_brain_supplied_conditional_plan_is_not_market_proof(self):
-        sample=dict(OLD,price=250,cost_per_sale=5,setup_cost=0,fee_rate=.02,reply_rate=.2,close_rate=.25,setup_days=0,sales_days=1,collection_days=1,contacts_per_day=20,market_sales=20,capacity_per_day=2)
+        sample=dict(OLD,evidence_ids=[],price=250,cost_per_sale=5,setup_cost=0,fee_rate=.02,reply_rate=.2,close_rate=.25,setup_days=0,sales_days=1,collection_days=1,contacts_per_day=20,market_sales=20,capacity_per_day=2)
         p=self.invoke(GOAL,[sample])["proposals"][0]
         self.assertEqual(p["verdict"],"CONDITIONAL_ARITHMETIC_PASS")
         self.assertFalse(p["commercially_supported"]);self.assertFalse(p["execution_authorized"])

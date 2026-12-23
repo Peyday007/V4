@@ -626,8 +626,17 @@ def gb1(args):
     # and requires no model or external research. Optional proposals belong to Brain.
     proposal_path=getattr(args,'proposals',None)
     proposals=json.loads(Path(proposal_path).read_text()) if proposal_path else None
-    claims=state_at(args.state)['claims'] if proposal_path and getattr(args,'state',None) else {}
-    return structural_guidance(goal,proposals,claims,excluded_affiliate)
+    state=state_at(args.state) if proposal_path and getattr(args,'state',None) else {'claims':{},'cycles':[]}
+    claims=state['claims']
+    # The existing source handoff owns provenance. Merely finding an ID in a
+    # historical ledger does not mean it survived evidence admission.
+    from brain_handoff import prepare
+    admitted=set()
+    for cid in claims:
+        try:prepare(state,cid)
+        except (KeyError,ValueError,TypeError,AttributeError):continue
+        admitted.add(cid)
+    return structural_guidance(goal,proposals,claims,excluded_affiliate,admitted_source_ids=admitted)
 
 
 # These are initial entry points, not the research frontier. Once knowledge
@@ -815,10 +824,22 @@ def candidate_facet_matches(row,claim):
             or public_discovery.reference_trivia(claim.get('url',''))
             or not public_discovery.matches_topic(claim.get('quote',''),row.get('topic_groups',()))):return False
     facet=row['mechanism']
-    if row.get('business_model') not in ESTABLISHED_MODELS and facet in {'market_demand','fulfillment_capacity'}:
-        return (claim.get('semantic_review',{}).get('dimension')==facet
-                and facet in money_dimensions(claim.get('quote',''))
-                and claim.get('value') is None)
+    if row.get('business_model') in ESTABLISHED_MODELS or row.get('business_model')=='general_business_economics':
+        return True
+    dim=claim.get('semantic_review',{}).get('dimension')
+    if facet in {'market_demand','fulfillment_capacity'}:
+        return (dim==facet and facet in money_dimensions(claim.get('quote','')) and claim.get('value') is None)
+    # A quote can be true and commercially interesting while answering a
+    # different question. In particular, pricing is not acquisition or cash
+    # collection timing. Retain the original fact but never fill the wrong gate.
+    if dim not in FACET_DIMENSIONS.get(facet,()):
+        q=claim.get('quote','')
+        # The reviewer's primary dimension can be cost/capacity even when a
+        # literal refund or coverage obligation is explicit in the same quote.
+        if facet=='risk_and_obligations':
+            return bool(re.search(r'\b(refund\w*|liabilit\w*|insurance|coverage|protection|chargeback\w*)\b',q,re.I) and
+                        re.search(r'\b(must|required|responsible|liable|not automatically|not covered|covers?|limit\w*|capped|up to)\b',q,re.I))
+        return False
     return True
 
 
@@ -925,7 +946,7 @@ def candidate_lifecycle(state,name,m):
         return {'stage':'EVIDENCE_ASSEMBLY','next_facets':m['missing_facets']}
     record=state.get('candidate_reviews',{}).get(name,{})
     packet=candidate_packet(state,name,m)
-    if record.get('fingerprint')!=packet['fingerprint']:
+    if record.get('fingerprint')!=packet['fingerprint'] or record.get('review_protocol')!=CANDIDATE_REVIEW_PROTOCOL:
         return {'stage':'COMMERCIAL_REVIEW_DUE','next_facets':[]}
     review=record.get('review',{})
     if record.get('ready_to_compare') is True and validate_candidate_review(packet,review):
@@ -1024,7 +1045,7 @@ def review_due_candidate(args,sources,target=None):
         valid_previous=candidate_review_shape(packet,previous.get('review')) if same else False
         same_protocol=previous.get('review_protocol')==CANDIDATE_REVIEW_PROTOCOL
         attempts=previous.get('attempts',1) if same and same_protocol else 0
-        if same and (valid_previous or attempts>=2):continue
+        if same and same_protocol and (valid_previous or attempts>=2):continue
         try:
             review=review_candidate(args,packet,recovery=attempts>0)
             if not candidate_review_shape(packet,review):raise ValueError('candidate review shape/evidence mismatch')
@@ -1052,7 +1073,7 @@ def status_receipt(state,sources):
         if name in ESTABLISHED_MODELS:continue
         record=state.get('candidate_reviews',{}).get(name,{})
         packet=candidate_packet(state,name,m)
-        if record.get('fingerprint')==packet['fingerprint'] and record.get('ready_to_compare') is True and validate_candidate_review(packet,record.get('review')):
+        if record.get('fingerprint')==packet['fingerprint'] and record.get('review_protocol')==CANDIDATE_REVIEW_PROTOCOL and record.get('ready_to_compare') is True and validate_candidate_review(packet,record.get('review')):
             comparable.append(name)
     last=next((c.get('id') for c in reversed(state['cycles']) if c.get('id')),None)
     _,frontier=mechanism_frontier(state,sources,autonomous=True)
@@ -1298,7 +1319,7 @@ def discovery_inputs(state,sources):
     for name,m in maps.items():
         record=state.get('candidate_reviews',{}).get(name,{})
         packet=candidate_packet(state,name,m)
-        if record.get('fingerprint')==packet['fingerprint'] and record.get('ready_to_compare') is True and validate_candidate_review(packet,record.get('review')):
+        if record.get('fingerprint')==packet['fingerprint'] and record.get('review_protocol')==CANDIDATE_REVIEW_PROTOCOL and record.get('ready_to_compare') is True and validate_candidate_review(packet,record.get('review')):
             comparable.add(name)
     context=policy.discovery_context(state,maps)
     stats=policy.discovery_feedback(state,maps,comparable,search_receipt_key)

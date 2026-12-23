@@ -341,6 +341,10 @@ def commercial_review(p,L,base):
     Evidence IDs are source context, never a matched buyer's observed conversion cohort.
     """
     flags=[]
+    # Even an explicit gross-collection target is not a commercially
+    # attractive direction if achieving it consumes more than it collects.
+    if base['meets_target'] and (D(base['unit_cash'])<=ZERO or D(base['net_cash'])<ZERO):
+        flags.append({'code':'LOSS_MAKING_COLLECTIONS','reason':'Gross receipts meet the objective only with nonpositive unit economics or an operating cash loss. Do not present this as a defensible profit mechanism.'})
     # Majority-of-prospects and majority-of-replies claims are explicit
     # high-dependency flags, not claimed universal market conversion benchmarks.
     if p["reply_rate"] > D("0.5"):
@@ -510,17 +514,20 @@ STRUCTURAL_INPUTS = {
     "inventory_required": "Whether inventory ownership is required",
 }
 
-def structural_guidance(goal, proposals, claims, excluded):
+def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_ids=()):
     """An objective-derived planning contract plus audit of Brain's supplied terms."""
     if excluded(goal["objective"],goal.get("category")) or FORBIDDEN.search(goal["objective"]+" "+goal.get("category","")):
         return {"verdict":"OUT_OF_SCOPE","reason":"Requested mechanism outside owner commercial scope."}
     missing_goal=[k for k in ("starting_cash","preproof_cap","target_kind") if goal.get(k) is None]
+    goal_fields={'objective','target','cap','deadline_days','starting_cash','preproof_cap','target_kind','category','id'}
+    unmodeled_goal_terms=sorted(set(goal)-goal_fields)
     L=contract({k:v for k,v in goal.items() if k not in missing_goal})
     result={"role":"GB1_STRUCTURAL_PLANNING_INTELLIGENCE",
         "objective_contract":{"target":str(L["target"]),"target_kind":goal.get("target_kind"),"spending_cap":str(L["cap"]),"deadline_days":L["deadline"],
             "starting_cash":str(L["cash"]) if not L["default_cash"] else None,
             "preproof_cap":str(L["preproof"]) if not L["default_preproof"] else None},
         "missing_objective_inputs":missing_goal,
+        "unmodeled_goal_terms":unmodeled_goal_terms,
         "required_inputs":STRUCTURAL_INPUTS,
         "structural_constraints":[
             {"id":"unit_economics","condition":"net unit cash = price * (1 - fee_rate) - cost_per_sale; positive for net-cash objectives"},
@@ -531,12 +538,12 @@ def structural_guidance(goal, proposals, claims, excluded):
             {"id":"liquidity","condition":"setup and prepayment obligations must fit preproof cap and accessible cash; supplier commitments must have cleared funds or authorized working cash"},
             {"id":"provenance","condition":"each commercially material number needs matching evidence or explicit hypothesis; a source fact does not prove paid demand"},
             {"id":"readiness","condition":"unverified permissions, dependencies, price, paid demand, capacity or settlement cannot authorize execution"}],
-        "proposals":[],"verdict":"MISSING_OBJECTIVE_INPUTS" if missing_goal else "STRUCTURAL_GUIDANCE_READY",
+        "proposals":[],"verdict":"UNMODELED_OBJECTIVE_TERMS" if unmodeled_goal_terms else "MISSING_OBJECTIVE_INPUTS" if missing_goal else "STRUCTURAL_GUIDANCE_READY",
         "execution_authorized":False,"commercially_supported":False,
         "next_actor":"Brain supplies its own candidate terms; GB1 computes required thresholds and identifies exact structural failures."}
     if proposals is None:return result
     if not isinstance(proposals,list):raise ValueError("Brain proposals must be a list")
-    if missing_goal:return result
+    if missing_goal or unmodeled_goal_terms:return result
     evidence={k:v for k,v in claims.items() if not excluded(v.get("url"),v.get("quote"),v.get("statement"))}
     for index,raw in enumerate(proposals):
         one={"index":index,"commercially_supported":False,"execution_authorized":False}
@@ -559,11 +566,28 @@ def structural_guidance(goal, proposals, claims, excluded):
             p=candidate(raw,evidence,excluded)
             base=read(p,L)
             review=commercial_review(p,L,base)
+            unadmitted=sorted(set(p['evidence_ids'])-set(admitted_source_ids))
+            if unadmitted:
+                review['flags'].append({'code':'UNADMITTED_CONTEXT_REFERENCE','evidence_ids':unadmitted,'reason':'Historical source IDs lack verified exact-quote admission and cannot support this proposal.'})
             conversion=review["conversion_requirements"]
             conversion["rate_provenance"]="BRAIN_SUPPLIED_ASSUMPTION_NOT_OBSERVED"
+            stress=read(variant(p,'stress'),L)
+            required_proof={
+                'transaction_identity':'One specific payer, independent collecting operator, deliverable, supplier and transaction geography; no cross-market benchmark treated as quote.',
+                'net_cash':'Offer-specific cleared receipts, supplier cost, fees, refunds, taxes and other incurred costs.',
+                'acquisition':'Reachable unique eligible buyers through the specified channel, paid conversion with matching offer, price, denominator and date.',
+                'capacity':'Actual supplier commitment and owner fulfillment capacity, including setup and delivery dates.',
+                'cash_sequence':'Actual processor/clearing and supplier commitment terms, deposits/holds and peak available working cash.',
+                'permissions_and_risk':'Required permissions, contracts, refunds, liability and failure obligations; unresolved obligations cannot be silently normalized.',
+                'validation_stop_go':'Bounded preproof experiment, measurable threshold, deadline, failure trigger and safe stop before spending or committing beyond proof.',
+                'adversarial_review':'Independent challenge of all assumptions jointly for this exact objective and transaction; resolve contradictory evidence.'
+            }
             one.update(verdict="CONDITIONAL_ARITHMETIC_PASS" if base["meets_target"] and not review["flags"] else "STRUCTURAL_CORRECTION_REQUIRED",
                 supplied_terms={k:str(p[k]) if isinstance(p[k],D) else p[k] for k in (*FIELDS,*STRUCTURAL_INPUTS)},
                 conditional_cash=base,required_thresholds=backward_requirements(p,L,base),
+                simultaneous_stress={'authority':'CONDITIONAL_SENSITIVITY_NOT_MARKET_FORECAST','cash':stress},
+                plan_defensibility={'status':'NOT_PROVEN','required_receipts':{k:{'requirement':v,'verified':False} for k,v in required_proof.items()},'numeric_evidence_binding':'NOT_ESTABLISHED','independent_review':'NOT_ESTABLISHED',
+                                     'source_context':{'admitted_reference_ids':sorted(set(p['evidence_ids'])-set(unadmitted)),'unadmitted_reference_ids':unadmitted,'authority':'CONTEXT_ONLY_NOT_OFFER_SPECIFIC_NUMERIC_PROOF'}},
                 conversion_requirements=conversion,flags=review["flags"],
                 evidence_required={k:STRUCTURAL_INPUTS[k] for k in STRUCTURAL_INPUTS},
                 evidence_status="UNVERIFIED_BRAIN_INPUTS; retained source IDs are context only")

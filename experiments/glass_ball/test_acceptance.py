@@ -110,6 +110,27 @@ class RepresentativeWorkload(unittest.TestCase):
         self.assertNotIn("conditional_cash",c)
         self.assertEqual(d["verdict"],"CONDITIONAL_ARITHMETIC_PASS")
 
+    def test_unmodeled_objective_and_losses_cannot_be_hidden(self):
+        import planning,baseline
+        blocked=planning.structural_guidance(dict(GOAL,owner_hours_per_day=1,maximum_refund_exposure=0),[BROKER],{},baseline.excluded_affiliate)
+        self.assertEqual(blocked['verdict'],'UNMODELED_OBJECTIVE_TERMS')
+        self.assertEqual(set(blocked['unmodeled_goal_terms']),{'owner_hours_per_day','maximum_refund_exposure'})
+        self.assertEqual(blocked['proposals'],[])
+        gross=dict(GOAL,target=100,cap=1000,starting_cash=1000,preproof_cap=1000,target_kind='collected_cash')
+        loss=dict(BROKER,price=100,cost_per_sale=120,fee_rate=0,setup_cost=0,customer_prepay=False,collection_days=0)
+        p=planning.structural_guidance(gross,[loss],{},baseline.excluded_affiliate)['proposals'][0]
+        self.assertTrue(p['conditional_cash']['meets_target'])
+        self.assertEqual(p['verdict'],'STRUCTURAL_CORRECTION_REQUIRED')
+        self.assertIn('LOSS_MAKING_COLLECTIONS',[f['code'] for f in p['flags']])
+        self.assertFalse(p['execution_authorized'])
+    def test_conditional_arithmetic_never_supplies_unverified_plan_proof(self):
+        import planning,baseline
+        p=planning.structural_guidance(GOAL,[BROKER],{},baseline.excluded_affiliate)['proposals'][0]
+        self.assertEqual(p['plan_defensibility']['status'],'NOT_PROVEN')
+        self.assertTrue(all(not r['verified'] for r in p['plan_defensibility']['required_receipts'].values()))
+        self.assertEqual(p['simultaneous_stress']['authority'],'CONDITIONAL_SENSITIVITY_NOT_MARKET_FORECAST')
+        self.assertFalse(p['commercially_supported'])
+
     def test_rapid_cash_capacity_authority_grid(self):
         """1,728 cheap representative combinations test the actual GB1 audit."""
         import itertools

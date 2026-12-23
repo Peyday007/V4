@@ -806,7 +806,7 @@ class MoneyTest(unittest.TestCase):
         st={'claims':{},'cycles':[]}
         for i in (0,1,4):
             row=src[i];cid='c'+str(i)
-            st['claims'][cid]={'id':cid,'url':row['url'],'intelligence_status':'money_knowledge','statement':'A commercial source quote.','semantic_review':{'supported':True,'relevant':True}}
+            st['claims'][cid]={'id':cid,'url':row['url'],'intelligence_status':'money_knowledge','statement':'A commercial source quote.','semantic_review':{'supported':True,'relevant':True,'dimension':self.facet_dimension(row['mechanism'])}}
             st['cycles'].append({'id':str(i),'source_url':row['url'],'research_question':row['question'],'money_knowledge_ids':[cid]})
         maps=runtime.commercial_model_maps(st,src)
         freight=maps['freight_brokerage']
@@ -870,6 +870,12 @@ class MoneyTest(unittest.TestCase):
         self.assertFalse(runtime.validate_candidate_review(packet,wrong))
 
     @staticmethod
+    def facet_dimension(facet):
+        return {'service_unit_economics':'pricing_margin','brokerage_spread':'distribution_intermediation',
+                'cash_timing':'cash_conversion','acquisition':'customer_acquisition','risk_and_obligations':'payment_risk',
+                'repeat_revenue':'cash_conversion'}.get(facet,facet)
+
+    @staticmethod
     def facet_quote(facet):
         return {'market_demand':'More than 100 paid tickets were sold at this event.',
                 'fulfillment_capacity':'Event capacity caps the number of tickets that can be sold.'}.get(facet,'Example source quote for testing.')
@@ -880,7 +886,7 @@ class MoneyTest(unittest.TestCase):
         for i,facet in enumerate(sorted(runtime.MODEL_FACETS['independent_service_delivery'])):
             url='https://example.com/'+facet;question='What affects this commercial relationship?'
             rows.append({'url':url,'question':question,'mechanism':facet,'business_model':'independent_service_delivery'})
-            st['claims'][str(i)]={'id':str(i),'url':url,'quote':self.facet_quote(facet),'intelligence_status':'money_knowledge','semantic_review':{'supported':True,'relevant':True,'dimension':facet}}
+            st['claims'][str(i)]={'id':str(i),'url':url,'quote':self.facet_quote(facet),'intelligence_status':'money_knowledge','semantic_review':{'supported':True,'relevant':True,'dimension':self.facet_dimension(facet)}}
             st['cycles'].append({'id':str(i),'source_url':url,'research_question':question,'money_knowledge_ids':[str(i)]})
         receipt=runtime.status_receipt(st,rows)
         self.assertEqual(receipt['mechanisms']['independent_service_delivery']['missing_facets'],[])
@@ -889,6 +895,21 @@ class MoneyTest(unittest.TestCase):
         self.assertIsNone(receipt['green_light_eta_hours'])
         self.assertEqual(receipt['goal_fit'],'NOT_PROVEN')
         self.assertEqual(receipt['retained_money_findings'],6)
+
+    def test_live_pricing_cannot_advance_acquisition_or_settlement_gate(self):
+        actual=[('laundry_pickup_fulfillment','acquisition','pricing_margin','Pricing Snapshot service price Minimum order Standard (next-day) Starting $1 / pound $30 Express (same-day) Starting $2 / pound $50'),
+                ('laundry_pickup_fulfillment','cash_timing','pricing_margin','You pay for the laundry you send, with local pricing shown before you confirm your order. $1 / pound'),
+                ('junk_removal_coordination','cash_timing','transaction_cost','Our prices include everything Junk removal from anywhere—no need to move items out. All lifting, loading, and cleanup. Disposal and environmental fees.')]
+        for model,facet,dim,quote in actual:
+            with self.subTest(model=model,facet=facet):
+                row={'business_model':model,'mechanism':facet,'question':'What determines this commercial relationship?','url':'https://source.example/pricing'}
+                claim={'id':'actual','quote':quote,'url':row['url'],'intelligence_status':'money_knowledge','semantic_review':{'supported':True,'relevant':True,'dimension':dim}}
+                st={'claims':{'actual':claim},'cycles':[{'source_url':row['url'],'research_question':row['question'],'money_knowledge_ids':['actual']}]}
+                before=copy.deepcopy(st)
+                m=runtime.commercial_model_maps(st,[row])[model]
+                self.assertNotIn(facet,m['facets'])
+                self.assertIn('actual',m['excluded_evidence_ids'])
+                self.assertEqual(st,before)
 
     def test_candidate_scope_preserves_but_does_not_count_wrong_commercial_evidence(self):
         row={'url':'https://example.com/advertise','business_model':'pooled_local_advertising','mechanism':'cash_timing',
@@ -915,7 +936,7 @@ class MoneyTest(unittest.TestCase):
         st={'claims':{},'cycles':[]}
         for i,row in enumerate(rows):
             cid='e'+str(i)
-            st['claims'][cid]={'id':cid,'url':row['url'],'intelligence_status':'money_knowledge','semantic_review':{'supported':True,'relevant':True}}
+            st['claims'][cid]={'id':cid,'url':row['url'],'intelligence_status':'money_knowledge','semantic_review':{'supported':True,'relevant':True,'dimension':'pricing_margin'}}
             st['cycles'].append({'source_url':row['url'],'research_question':row['question'],'money_knowledge_ids':[cid]})
         maps=runtime.commercial_model_maps(st,rows)
         self.assertEqual(maps['pooled_local_advertising']['evidence_ids'],['e0'])
@@ -971,7 +992,7 @@ class MoneyTest(unittest.TestCase):
         self.assertEqual(runtime.operating_candidates(st,rows)[0][1],anchor['url'])
         for i,row in enumerate(rows):
             cid=str(i);st['claims'][cid]={'id':cid,'url':row['url'],'quote':self.facet_quote(row['mechanism']),
-                'intelligence_status':'money_knowledge','semantic_review':{'supported':True,'relevant':True,'dimension':row['mechanism']}}
+                'intelligence_status':'money_knowledge','semantic_review':{'supported':True,'relevant':True,'dimension':self.facet_dimension(row['mechanism'])}}
             st['cycles'].append({'source_url':row['url'],'research_question':row['question'],'money_knowledge_ids':[cid]})
         m=runtime.commercial_model_maps(st,rows)[model]
         self.assertEqual(runtime.candidate_lifecycle(st,model,m)['stage'],'COMMERCIAL_REVIEW_DUE')
@@ -979,13 +1000,17 @@ class MoneyTest(unittest.TestCase):
         fields={k:{'supported':True,'evidence_ids':[v[0]['id']],'reason':'Exact source relationship'} for k,v in packet['evidence'].items()}
         good={'decision':'READY_TO_COMPARE','critical_unknowns':[],'facets':fields}
         self.assertTrue(runtime.candidate_review_shape(packet,good))
+        expired=copy.deepcopy(st)
+        expired['candidate_reviews']={model:{'fingerprint':packet['fingerprint'],'review_protocol':'outdated','ready_to_compare':True,'review':good}}
+        self.assertEqual(runtime.candidate_lifecycle(expired,model,m)['stage'],'COMMERCIAL_REVIEW_DUE')
+        self.assertEqual(runtime.status_receipt(expired,rows)['qualified_candidate_count'],0)
         wrong=copy.deepcopy(good);wrong['facets']['concrete_payer']=wrong['facets'].pop('market_demand')
         self.assertFalse(runtime.candidate_review_shape(packet,wrong))
         bad=copy.deepcopy(good);bad['decision']='NEEDS_EVIDENCE';bad['critical_unknowns']=['Paid demand not supported']
         self.assertFalse(runtime.candidate_review_shape(packet,bad))
         bad['facets']['market_demand']['supported']=False
         self.assertTrue(runtime.candidate_review_shape(packet,bad))
-        st['candidate_reviews']={model:{'fingerprint':packet['fingerprint'],'review':bad,'ready_to_compare':False}}
+        st['candidate_reviews']={model:{'fingerprint':packet['fingerprint'],'review_protocol':runtime.CANDIDATE_REVIEW_PROTOCOL,'review':bad,'ready_to_compare':False}}
         extra=[dict(r,url=r['url']+'/alternate') for r in rows]
         self.assertEqual(runtime.candidate_lifecycle(st,model,m)['next_facets'],['market_demand'])
         self.assertEqual(runtime.operating_candidates(st,rows+extra)[0][1],'https://example.com/market_demand/alternate')
@@ -1137,7 +1162,7 @@ class MoneyTest(unittest.TestCase):
         for i,r in enumerate(rows):
             cid=str(i)
             st['claims'][cid]={'id':cid,'url':r['url'],'intelligence_status':'money_knowledge',
-                              'semantic_review':{'supported':True,'relevant':True}}
+                              'semantic_review':{'supported':True,'relevant':True,'dimension':self.facet_dimension(r['mechanism'])}}
             st['cycles'].append({'source_url':r['url'],'research_question':r['question'],'money_knowledge_ids':[cid]})
         # A retained market observation has not yet met its required scope.
         demand['required_source_terms']=[['completed moves']]
@@ -1356,7 +1381,7 @@ class MoneyTest(unittest.TestCase):
                'question':'What is the observed commercial relationship?'}
             rows.append(r);cid='old-'+facet
             st['claims'][cid]={'id':cid,'url':r['url'],'quote':self.facet_quote(facet),'intelligence_status':'money_knowledge',
-                               'semantic_review':{'supported':True,'relevant':True,'dimension':facet}}
+                               'semantic_review':{'supported':True,'relevant':True,'dimension':self.facet_dimension(facet)}}
             st['cycles'].append({'source_url':r['url'],'research_question':r['question'],'money_knowledge_ids':[cid]})
         rows.extend({'business_model':'near','mechanism':'fulfillment_capacity','url':f'https://{h}.example.com/limit',
                      'question':'What capacity limits how many orders are accepted?'} for h in ('a','b'))

@@ -15,7 +15,7 @@ def sample(n=40):
             if facet=='service_unit_economics':
                 cid=f'anchor-{i}'
                 state['claims'][cid]={'id':cid,'url':row['url'],'quote':'Published operator fee and service cost terms.',
-                                      'intelligence_status':'money_knowledge','semantic_review':{'supported':True,'relevant':True}}
+                                      'intelligence_status':'money_knowledge','semantic_review':{'supported':True,'relevant':True,'dimension':'pricing_margin'}}
                 state['cycles'].append({'id':cid,'source_url':row['url'],'research_question':row['question'],'money_knowledge_ids':[cid]})
     return state,sources
 
@@ -104,7 +104,7 @@ class FrontierTest(unittest.TestCase):
         self.assertNotEqual(next_options[0][next_options[0].index('--frontier-facet')+1],facet)
         # A source-linked verified result is mapped to its NEW facet, not the seed's anchor.
         new={'business_model':'model_00','mechanism':facet,'url':'https://source0.example/new-facet','question':q}
-        st['claims']['new']={'id':'new','url':new['url'],'quote':'Example new economic condition','intelligence_status':'money_knowledge','semantic_review':{'supported':True,'relevant':True}}
+        st['claims']['new']={'id':'new','url':new['url'],'quote':'Example new economic condition','intelligence_status':'money_knowledge','semantic_review':{'supported':True,'relevant':True,'dimension':sorted(runtime.FACET_DIMENSIONS[facet])[0]}}
         st['cycles'].append({'id':'success','source_url':new['url'],'research_question':q,'money_knowledge_ids':['new'],
             'discovery_receipt':{'seed_url':rows[0]['url'],'selected_url':new['url']},'frontier_source':new})
         m=runtime.commercial_model_maps(st,rows)['model_00']
