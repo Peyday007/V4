@@ -902,6 +902,76 @@ class MoneyTest(unittest.TestCase):
         self.assertTrue(all('--deepen' in x and x[x.index('--discover-from')+1]==sources[0]['url'] and x[-1]==sources[0]['question'] for x in opts))
         self.assertEqual(runtime.operating_candidates({'claims':st['claims'],'cycles':st['cycles']},[dict(sources[0],mechanism='invalid')]),[])
 
+    def test_late_source_evidence_survives_bounded_html_and_paid_ticket_language(self):
+        # A relevant commercial statistic late in an article, after the former
+        # 18k-character cut, must still reach the existing bounded review prompt.
+        q='In 2024, Eventbrite distributed over 83 million paid tickets to events.'
+        html='<main>'+('Irrelevant background sentence. '*850)+q+'</main>'
+        parser=runtime.Text();parser.feed(html);source=parser.text()
+        self.assertIn(q,source)
+        self.assertIn('market_demand',baseline.money_dimensions(q))
+        spans=runtime.evidence_passages(source,'What historical paid ticket count was distributed?',limit=1,
+             required_source_terms=[['paid tickets'],['distributed'],['2024']])
+        self.assertIn(q,spans[0]['quote'])
+        self.assertNotIn('market_demand',baseline.money_dimensions('The site distributed 83 million free tickets.'))
+
+    def test_cash_mechanism_lifecycle_targets_only_current_review_gap(self):
+        model='independent_service_delivery'
+        rows=[];st={'claims':{},'cycles':[]}
+        for facet in sorted(runtime.MODEL_FACETS[model]):
+            rows.append({'url':'https://example.com/'+facet,'business_model':model,'mechanism':facet,
+                         'question':'What source supports the '+facet+' commercial condition?'})
+        anchor=next(r for r in rows if r['mechanism']=='service_unit_economics')
+        self.assertEqual(runtime.operating_candidates(st,rows)[0][1],anchor['url'])
+        for i,row in enumerate(rows):
+            cid=str(i);st['claims'][cid]={'id':cid,'url':row['url'],'quote':'Example source quote for testing.',
+                'intelligence_status':'money_knowledge','semantic_review':{'supported':True,'relevant':True}}
+            st['cycles'].append({'source_url':row['url'],'research_question':row['question'],'money_knowledge_ids':[cid]})
+        m=runtime.commercial_model_maps(st,rows)[model]
+        self.assertEqual(runtime.candidate_lifecycle(st,model,m)['stage'],'COMMERCIAL_REVIEW_DUE')
+        packet=runtime.candidate_packet(st,model,m)
+        fields={k:{'supported':True,'evidence_ids':[v[0]['id']],'reason':'Exact source relationship'} for k,v in packet['evidence'].items()}
+        good={'decision':'READY_TO_COMPARE','critical_unknowns':[],'facets':fields}
+        self.assertTrue(runtime.candidate_review_shape(packet,good))
+        wrong=copy.deepcopy(good);wrong['facets']['concrete_payer']=wrong['facets'].pop('market_demand')
+        self.assertFalse(runtime.candidate_review_shape(packet,wrong))
+        bad=copy.deepcopy(good);bad['decision']='NEEDS_EVIDENCE';bad['critical_unknowns']=['Paid demand not supported']
+        self.assertFalse(runtime.candidate_review_shape(packet,bad))
+        bad['facets']['market_demand']['supported']=False
+        self.assertTrue(runtime.candidate_review_shape(packet,bad))
+        st['candidate_reviews']={model:{'fingerprint':packet['fingerprint'],'review':bad,'ready_to_compare':False}}
+        extra=[dict(r,url=r['url']+'/alternate') for r in rows]
+        self.assertEqual(runtime.candidate_lifecycle(st,model,m)['next_facets'],['market_demand'])
+        self.assertEqual(runtime.operating_candidates(st,rows+extra)[0][1],'https://example.com/market_demand/alternate')
+        st['candidate_reviews'][model].update(review=good,ready_to_compare=True)
+        self.assertEqual(runtime.candidate_lifecycle(st,model,m)['stage'],'COMPARABLE_AWAITING_REFINEMENT_SCOPE')
+        self.assertEqual(runtime.operating_candidates(st,rows+extra),[])
+
+    def test_refinement_comparison_uses_labeled_exact_source_totals(self):
+        # Representative public publisher table; no unverified operator quote.
+        q='Quantity Print Only + Postage = Doing it yourself Full Service 2,500 $687.91 $650.00 $1,337.91 $1,644.00 5,000 $925.98 $1,300.00 $2,225.98 $2,669.54'
+        actual=runtime.postcard_cost_comparisons(q)
+        self.assertEqual([r['incremental_full_service_vs_print_plus_postage'] for r in actual],['306.09','443.56'])
+        self.assertEqual(runtime.postcard_cost_comparisons(q.replace('$2,225.98','$2,225.99')),[])
+        self.assertEqual(runtime.postcard_cost_comparisons(q.replace('Print Only + Postage','Unlabeled prices')),[])
+        self.assertEqual(runtime.postcard_cost_comparisons(q.replace('$1,644.00','$1,64.00').split('5,000')[0]),[])
+        noise=' '.join('Print prices and delivery costs depend on the exact options.' for _ in range(80))
+        spans=runtime.evidence_passages(noise+' '+q,'What full service costs compare with print only?',limit=1,
+            required_source_terms=[['full service'],['$'],['5,000']])
+        self.assertTrue(runtime.postcard_cost_comparisons(spans[0]['quote']))
+        state={'claims':{'c':{'url':'https://example.com/prices','quote':q}}}
+        m={'refinement_evidence':{'all_in_fulfillment_cost':['c']},'refinement_missing':['market_demand']}
+        receipt=runtime.refinement_economic_receipt(state,'pooled_local_advertising',m)
+        self.assertEqual(receipt['variant_comparison']['comparisons'][1]['evidence_id'],'c')
+        self.assertEqual(receipt['market_validation']['status'],'UNVERIFIED')
+        self.assertFalse(receipt['execution_economics_verified'])
+        # The actual retained summary from the preceding live refinement.
+        observed='9" × 12" EDDM Postcard Prices Full Service from $774.00 for 1,000 mailed, postage included. Print Only from $438.05 for 1,000 printed and shipped to you.'
+        pair=runtime.postcard_cost_comparisons(observed)[0]
+        self.assertEqual(pair['incremental_full_service_vs_print_only'],'335.95')
+        self.assertIsNone(pair['incremental_full_service_vs_print_plus_postage'])
+        self.assertEqual(runtime.postcard_cost_comparisons(observed.replace('1,000 printed','2,500 printed')),[])
+
     def test_scoped_passage_ranks_above_a_page_of_unrelated_pricing(self):
         target='More than 1 million moves have been booked through the platform.'
         noise=' '.join(f'Moving service pricing starts at $199 for local customers and job {i}.' for i in range(40))

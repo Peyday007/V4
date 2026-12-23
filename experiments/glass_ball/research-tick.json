@@ -1,6 +1,6 @@
 {
   "purpose": "Build linked source-backed commercial models; prioritize missing economic facets within a proven business model, retain general references separately.",
-  "nonce": "established-mechanisms-refinement-2026-12-23",
+  "nonce": "evidence-stage-targeted-frontier-2026-12-23",
   "sources": [
     {
       "mechanism": "brokerage_spread",
@@ -787,6 +787,93 @@
         [
           "payout",
           "payment"
+        ]
+      ]
+    },
+    {
+      "business_model": "independent_service_delivery",
+      "mechanism": "market_demand",
+      "url": "https://www.hireahelper.com/services/office-movers/",
+      "question": "What cumulative historical count of booked moving jobs does the platform report?",
+      "required_source_terms": [
+        [
+          "moves"
+        ],
+        [
+          "booked"
+        ],
+        [
+          "1,000,000"
+        ]
+      ]
+    },
+    {
+      "business_model": "independent_service_delivery",
+      "mechanism": "market_demand",
+      "url": "https://www.hireahelper.com/advice/same-day-moving-help/",
+      "question": "How many historical moves does the marketplace report completing, without implying local demand?",
+      "required_source_terms": [
+        [
+          "moves"
+        ],
+        [
+          "completed"
+        ],
+        [
+          "million"
+        ]
+      ]
+    },
+    {
+      "business_model": "prepaid_event_access",
+      "mechanism": "market_demand",
+      "url": "https://eventbrite.com/blog/press/newsroom/britehouse-announces-new-executive-creative-director/",
+      "question": "What paid ticket count did the marketplace distribute in 2024, as an aggregate historic demand benchmark?",
+      "required_source_terms": [
+        [
+          "paid tickets"
+        ],
+        [
+          "2024"
+        ],
+        [
+          "distributed"
+        ]
+      ]
+    },
+    {
+      "business_model": "consignment_resale_intermediation",
+      "mechanism": "cash_timing",
+      "url": "https://trulythrifty.com/pages/how-consigning-with-truly-thrifty-works",
+      "question": "Which cleared-payment and return-period conditions determine when the consignor's sale proceeds are available?",
+      "required_source_terms": [
+        [
+          "payment"
+        ],
+        [
+          "cleared",
+          "return period",
+          "finalized"
+        ]
+      ]
+    },
+    {
+      "business_model": "equipment_rental_intermediation",
+      "mechanism": "risk_and_obligations",
+      "url": "https://support.sharegrid.com/en/articles/733942-how-and-when-will-you-receive-a-certificate-of-insurance-coi-from-the-renter",
+      "question": "When must the equipment rental owner obtain insurance evidence before handing over the rented equipment?",
+      "required_source_terms": [
+        [
+          "insurance",
+          "COI"
+        ],
+        [
+          "before",
+          "prior"
+        ],
+        [
+          "gear",
+          "rental"
         ]
       ]
     }
