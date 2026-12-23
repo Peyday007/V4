@@ -1,6 +1,6 @@
 {
   "purpose": "Build linked source-backed commercial models; prioritize missing economic facets within a proven business model, retain general references separately.",
-  "nonce": "overnight-candidate-gap-continuation-2026-12-22",
+  "nonce": "moving-labor-price-scope-2026-12-23",
   "sources": [
     {
       "mechanism": "brokerage_spread",
@@ -189,7 +189,7 @@
     {
       "mechanism": "cash_timing",
       "url": "https://support.eventbrite.com/hc/en-us/articles/34865675721618-Get-started-with-event-payouts",
-      "question": "When does Eventbrite send a new organizer’s first payout and how much later may a US bank post it?",
+      "question": "When does Eventbrite send a new organizer\u2019s first payout and how much later may a US bank post it?",
       "business_model": "prepaid_event_access"
     },
     {
@@ -389,6 +389,12 @@
       "mechanism": "market_demand",
       "url": "https://www.eventbrite.com/organizer/contact-sales/?hsCtaAttrib=205952027728",
       "question": "What platform-reported event participation scale is stated, and what evidence is absent about actual paid demand for a new small organizer?"
+    },
+    {
+      "url": "https://www.taskrabbit.com/services/moving/help-moving",
+      "business_model": "independent_service_delivery",
+      "mechanism": "service_unit_economics",
+      "question": "What published price or billing basis applies to booked moving labor, and which location, scope or fee conditions limit its use as a price benchmark?"
     }
   ]
 }
