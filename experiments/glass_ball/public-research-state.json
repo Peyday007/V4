@@ -4961,6 +4961,100 @@
       "numeric_authority": "exact_source_quote_only",
       "cycle": "model-2026-12-23T05:50:02.938903+00:00",
       "retrieved_at": "2026-12-23T05:50:02.938925+00:00"
+    },
+    "source-e7c909f4f98265cd": {
+      "id": "source-e7c909f4f98265cd",
+      "url": "https://trulythrifty.com/pages/how-consigning-with-truly-thrifty-works",
+      "quote": "- The buyer's payment has cleared - Any applicable return period has ended",
+      "statement": "- The buyer's payment has cleared - Any applicable return period has ended",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 3439,
+        "end": 3513
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "cash_conversion",
+        "implication": "Consignor sale proceeds become available when the buyer's payment has cleared and any applicable return period has ended.",
+        "condition": "Buyer's payment has cleared and any applicable return period has ended",
+        "reason": "The quote states that sale proceeds are available when 'The buyer's payment has cleared' AND 'Any applicable return period has ended'. The statement accurately reflects both conditions.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "cash_conversion",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-23T06:54:15.712029+00:00",
+      "retrieved_at": "2026-12-23T06:54:15.712048+00:00"
+    },
+    "source-9d88226f29ae783a": {
+      "id": "source-9d88226f29ae783a",
+      "url": "https://trulythrifty.com/pages/how-consigning-with-truly-thrifty-works",
+      "quote": "Payments are available upon request once: - The buyer's payment has cleared",
+      "statement": "Payments are available upon request once: - The buyer's payment has cleared",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 3397,
+        "end": 3472
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "cash_conversion",
+        "implication": "Payments are available upon request once the buyer's payment has cleared.",
+        "condition": "Buyer's payment has cleared",
+        "reason": "The quote states payments are available upon request once 'The buyer's payment has cleared'. The statement is a direct match, but it omits the return period condition present in the first source, and the research question implies a determination of availability, which the first source addresses more completely.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "cash_conversion",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-23T06:54:15.712029+00:00",
+      "retrieved_at": "2026-12-23T06:54:15.712048+00:00"
+    },
+    "source-aeeab0573d47b8bb": {
+      "id": "source-aeeab0573d47b8bb",
+      "url": "https://eventbrite.com/blog/press/newsroom/britehouse-announces-new-executive-creative-director/",
+      "quote": "The company was founded by Julia Hartz, Kevin Hartz, and Renaud Visage, with a vision to build a self-service platform that empowers anyone to host and discover live experiences. In 2024, Eventbrite distributed over 83 million paid tickets to over 4.7 million events, helping people find new things to do or new ways to do more of what they love.",
+      "statement": "The company was founded by Julia Hartz, Kevin Hartz, and Renaud Visage, with a vision to build a self-service platform that empowers anyone to host and discover live experiences. In 2024, Eventbrite distributed over 83 million paid tickets to over 4.7 million events, helping people find new things to do or new ways to do more of what they love.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 2490,
+        "end": 2836
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "distribution_intermediation",
+        "implication": "Eventbrite distributed over 83 million paid tickets in 2024.",
+        "condition": "Year 2024",
+        "reason": "The statement is an exact quote from the source. The quote states that Eventbrite distributed over 83 million paid tickets in 2024.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "distribution_intermediation",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T06:55:04.575701+00:00",
+      "retrieved_at": "2026-12-23T06:55:04.575722+00:00"
     }
   },
   "cycles": [
@@ -12099,6 +12193,143 @@
         }
       ],
       "verification_rejections": []
+    },
+    {
+      "id": "operating-2026-12-23T06:53:37.525833+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.hireahelper.com/services/office-movers/",
+      "failure": ",''))[:200],'status':c.get('intelligence_status','historical_lead_recheck_required')} for c in prior],\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        'historical_leads_not_current_evidence':[{'id':r['id'],'relationship':str(r['relationship'])[:240]} for r in historical_leads(args,question or text[:5000])[:3]]},claim_array=True,max_tokens=420)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 286, in ask\n    if choice.get('finish_reason')=='length':raise ValueError('local model output truncated')\n                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: local model output truncated\n",
+      "research_question": "What cumulative historical count of booked moving jobs does the platform report?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "operating-2026-12-23T06:53:38.277241+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://support.sharegrid.com/en/articles/733942-how-and-when-will-you-receive-a-certificate-of-insurance-coi-from-the-renter",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1101, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1100, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 417, in gb2\n    raise ValueError('no commercial evidence passages; abstain before inference')\nValueError: no commercial evidence passages; abstain before inference\n",
+      "research_question": "When must the equipment rental owner obtain insurance evidence before handing over the rented equipment?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-23T06:53:47.419124+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.hireahelper.com/advice/same-day-moving-help/",
+      "research_question": "How many historical moves does the marketplace report completing, without implying local demand?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-7a156f7f3d9d3cc5",
+        "source-3fac6e40c5c068b4",
+        "source-d3879172084885d3"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 1,
+          "returned_claims": 0,
+          "outcome": "empty_response"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "model-2026-12-23T06:54:15.712029+00:00",
+      "accepted": [
+        "source-e7c909f4f98265cd",
+        "source-9d88226f29ae783a"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-e7c909f4f98265cd",
+        "source-9d88226f29ae783a"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://trulythrifty.com/pages/how-consigning-with-truly-thrifty-works",
+      "research_question": "Which cleared-payment and return-period conditions determine when the consignor's sale proceeds are available?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-d4a01d5d3930e1c9",
+        "source-caf2c49ecc3901e2",
+        "source-86954edf349b9f82"
+      ],
+      "next_question": "What are the specific conditions for the buyer's payment to be considered cleared?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 10,
+          "returned_claims": 2,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "model-2026-12-23T06:55:04.575701+00:00",
+      "accepted": [
+        "source-aeeab0573d47b8bb"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-aeeab0573d47b8bb"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://eventbrite.com/blog/press/newsroom/britehouse-announces-new-executive-creative-director/",
+      "research_question": "What paid ticket count did the marketplace distribute in 2024, as an aggregate historic demand benchmark?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-c3c30d766a0e7516",
+        "source-99d41dcc5599f27c",
+        "source-0bd8ddbd7a9bfc52"
+      ],
+      "next_question": "How does a broker collect distribution fees?",
+      "next_question_origin": "dimension_fallback",
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "selection": "exact_scope_match",
+          "evidence_count": 1,
+          "returned_claims": 1,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "operating-2026-12-23T06:57:49.840113+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.clubflyers.com/printing/eddm-mailer/9x12/",
+      "failure": "\n  File \"/usr/lib/python3.14/urllib/request.py\", line 1325, in do_open\n    r = h.getresponse()\n  File \"/usr/lib/python3.14/http/client.py\", line 1459, in getresponse\n    response.begin()\n    ~~~~~~~~~~~~~~^^\n  File \"/usr/lib/python3.14/http/client.py\", line 336, in begin\n    version, status, reason = self._read_status()\n                              ~~~~~~~~~~~~~~~~~^^\n  File \"/usr/lib/python3.14/http/client.py\", line 297, in _read_status\n    line = str(self.fp.readline(_MAXLINE + 1), \"iso-8859-1\")\n               ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/socket.py\", line 725, in readinto\n    return self._sock.recv_into(b)\n           ~~~~~~~~~~~~~~~~~~~~^^^\n  File \"/usr/lib/python3.14/ssl.py\", line 1304, in recv_into\n    return self.read(nbytes, buffer)\n           ~~~~~~~~~^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/ssl.py\", line 1138, in read\n    return self._sslobj.read(len, buffer)\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\nTimeoutError: The read operation timed out\n",
+      "research_question": "What listed batch printing prices vary with quantity for the same 9 by 12 postcard specification?",
+      "research_mode": "operating",
+      "prior_context_ids": []
     }
   ],
   "commercial_model_maps": {
@@ -12371,7 +12602,9 @@
         "How many completed moving jobs does this marketplace report since its founding?",
         "What historical count of booked moving jobs does the national marketplace report?",
         "What historical count of moving jobs has been booked through the marketplace, without implying current local buyer demand?",
-        "What historical total of booked moving jobs does the publisher report, without implying local paid demand?"
+        "What historical total of booked moving jobs does the publisher report, without implying local paid demand?",
+        "What cumulative historical count of booked moving jobs does the platform report?",
+        "How many historical moves does the marketplace report completing, without implying local demand?"
       ]
     },
     "general_business_economics": {
@@ -12684,6 +12917,17 @@
           "questions": [
             "How does total event capacity cap the number of tickets that can be sold across all ticket types?"
           ]
+        },
+        "market_demand": {
+          "claim_ids": [
+            "source-aeeab0573d47b8bb"
+          ],
+          "sources": [
+            "https://eventbrite.com/blog/press/newsroom/britehouse-announces-new-executive-creative-director/"
+          ],
+          "questions": [
+            "What paid ticket count did the marketplace distribute in 2024, as an aggregate historic demand benchmark?"
+          ]
         }
       },
       "evidence_ids": [
@@ -12694,25 +12938,20 @@
         "source-d75385142e8bf0e7",
         "source-98354ee19bab9222",
         "source-99d41dcc5599f27c",
-        "source-0bd8ddbd7a9bfc52"
+        "source-0bd8ddbd7a9bfc52",
+        "source-aeeab0573d47b8bb"
       ],
-      "missing_facets": [
-        "market_demand"
-      ],
+      "missing_facets": [],
       "numeric_inputs_verified": false,
-      "status": "RESEARCH_INCOMPLETE",
+      "status": "FACETS_PRESENT_NOT_COMMERCIALLY_VALIDATED",
       "excluded_evidence_ids": [
         "source-ea5cceec7a91cd5e",
         "source-7d34660541bea9ff",
         "source-dcfb7752876ac789",
         "source-9fba13528b867408"
       ],
-      "publisher_count": 3,
-      "unresolved_questions": [
-        "What platform-reported event participation scale is stated, and what evidence is absent about actual paid demand for a new small organizer?",
-        "What historical aggregate number of paid tickets does the platform report for 2025, without claiming local demand?",
-        "What historical paid ticket volume does the issuer report for the fourth quarter or full fiscal year 2024?"
-      ]
+      "publisher_count": 4,
+      "unresolved_questions": []
     },
     "venue_rental_coordination": {
       "facets": {},
@@ -12749,16 +12988,29 @@
           "questions": [
             "What proportion of actual selling price is paid to the consignor and what product or settlement conditions apply?"
           ]
+        },
+        "cash_timing": {
+          "claim_ids": [
+            "source-e7c909f4f98265cd",
+            "source-9d88226f29ae783a"
+          ],
+          "sources": [
+            "https://trulythrifty.com/pages/how-consigning-with-truly-thrifty-works"
+          ],
+          "questions": [
+            "Which cleared-payment and return-period conditions determine when the consignor's sale proceeds are available?"
+          ]
         }
       },
       "evidence_ids": [
         "source-d4a01d5d3930e1c9",
         "source-86954edf349b9f82",
-        "source-caf2c49ecc3901e2"
+        "source-caf2c49ecc3901e2",
+        "source-e7c909f4f98265cd",
+        "source-9d88226f29ae783a"
       ],
       "missing_facets": [
         "acquisition",
-        "cash_timing",
         "fulfillment_capacity",
         "market_demand",
         "risk_and_obligations"
@@ -12766,7 +13018,7 @@
       "numeric_inputs_verified": false,
       "status": "RESEARCH_INCOMPLETE",
       "excluded_evidence_ids": [],
-      "publisher_count": 1,
+      "publisher_count": 2,
       "unresolved_questions": []
     },
     "equipment_rental_intermediation": {
@@ -12812,7 +13064,9 @@
       "status": "RESEARCH_INCOMPLETE",
       "excluded_evidence_ids": [],
       "publisher_count": 1,
-      "unresolved_questions": []
+      "unresolved_questions": [
+        "When must the equipment rental owner obtain insurance evidence before handing over the rented equipment?"
+      ]
     }
   },
   "candidate_reviews": {
@@ -12880,6 +13134,21 @@
             "reason": "Limits on homes/campaigns are specified"
           }
         }
+      },
+      "ready_to_compare": false,
+      "numeric_authority": "exact_source_quotes_only",
+      "independent_provider_verification": false
+    },
+    "prepaid_event_access": {
+      "fingerprint": "39ad82f929cbae865c6b81ae95ed1b62c9169773da7db1a0a4828d1821bd931a",
+      "attempts": 2,
+      "reviewed_at": "2026-12-23T06:57:23.961996+00:00",
+      "model": "Gemma-4-E4B-it-Q4_K_M",
+      "review": {
+        "decision": "REVIEW_FAILED",
+        "critical_unknowns": [
+          "candidate review shape/evidence mismatch"
+        ]
       },
       "ready_to_compare": false,
       "numeric_authority": "exact_source_quotes_only",
