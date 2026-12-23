@@ -129,6 +129,15 @@ def typed_quantities(text):
         out.add((amount,unit_name(raw)))
     return out
 
+def reserve_release_overclaims_bank_deposit(quote, statement):
+    bank = r"\bbank account\b"
+    return (bool(re.search(r"\breserv(?:e|ed)\b", quote, re.I))
+            and bool(re.search(r"\breleas\w*\b", quote, re.I))
+            and bool(re.search(r"\bdeposit\w*\b", statement, re.I))
+            and bool(re.search(bank, statement, re.I))
+            and not re.search(bank, quote, re.I))
+
+
 def money_preflight(claim):
     """Reject only observable scope and evidence defects before semantic review.
     Taxonomy is a hint, not a test of whether equivalent English is true.
@@ -155,6 +164,8 @@ def money_preflight(claim):
     )
     if not (money_dimensions(quote) or money_dimensions(statement) or re.search(r'[$€£]\s*\d|\d\s*(?:%|(?:USD|EUR|GBP)\b)',quote+' '+statement,re.I) or re.search(operating_billing,quote+' '+statement,re.I)):
         raise ValueError('no money mechanism in quote or statement')
+    if reserve_release_overclaims_bank_deposit(quote, statement):
+        raise ValueError('release from reserve cannot establish a bank deposit')
     # Preserve concrete, independently testable contradictions.
     if re.search(r'\bsettle\w*\b',statement,re.I) and not re.search(r'\bsettle\w*\b',quote,re.I) and re.search(r'\backnowledg\w*|\bnotification\b',quote,re.I):
         raise ValueError('acknowledgement or notification cannot establish settlement')
