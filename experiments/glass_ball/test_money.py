@@ -1281,6 +1281,65 @@ class MoneyTest(unittest.TestCase):
             self.assertEqual(after['claims'],st['claims'])
             self.assertEqual(after['cycles'][-1]['discovery_receipt']['selected_url'],'https://example.com/new')
 
+    def test_ranked_funnel_100_leads_five_active_and_evergreen_reserve(self):
+        rows=[];st={'claims':{},'cycles':[]}
+        for i in range(100):
+            n=f'model_{i:03d}'
+            anchor={'business_model':n,'mechanism':'service_unit_economics','url':f'https://a{i}.example.com/unit','question':'What payer exchanges money for this service?'}
+            rows.append(anchor)
+            if i<10:
+                cid=f'c{i}'
+                st['claims'][cid]={'id':cid,'url':anchor['url'],'quote':'The customer pays a service charge.','intelligence_status':'money_knowledge','semantic_review':{'supported':True,'relevant':True}}
+                st['cycles'].append({'source_url':anchor['url'],'research_question':anchor['question'],'money_knowledge_ids':[cid]})
+                rows.append({'business_model':n,'mechanism':'cash_timing','url':f'https://b{i}.example.com/cash','question':'When does the customer cash actually clear?'})
+        with patch.object(runtime,'ask',side_effect=AssertionError('screen must not use model')),patch.object(runtime,'retrieve',side_effect=AssertionError('screen must not fetch')):
+            q=runtime.research_frontier(st,rows)
+            self.assertEqual(len(q['screened']),100)
+            self.assertEqual(len(q['active']),5)
+            self.assertEqual(len(q['reserve']),5)
+            self.assertEqual(len(q['scout_reserve']),90)
+            self.assertEqual(q['rank_authority'],'research_priority_only_not_profit_or_qualification')
+            self.assertTrue(q['next_options'][0][1].startswith('https://b'))
+            # Explicit fit hypothesis is a scheduling signal, not numerical proof.
+            challenger=q['reserve'][-1]
+            r=next(r for r in rows if r['business_model']==challenger)
+            r['intake_assessment']={'capital_exposure':{'direction':'favorable','reason':'Hypothesis: no owned inventory.'}}
+            promoted=runtime.research_frontier(st,rows)
+            self.assertIn(challenger,promoted['active'])
+            self.assertEqual(len(promoted['active']),5)
+            self.assertEqual(runtime.status_receipt(st,rows)['qualified_candidate_count'],0)
+            self.assertEqual(len(st['claims']),10)
+            self.assertEqual(len(st['cycles']),10)
+
+    def test_parked_candidate_reopens_after_new_lead_and_scout_cadence(self):
+        rows=[{'business_model':f'model_{i}','mechanism':'service_unit_economics','url':f'https://a{i}.example.com/unit','question':'What payer exchanges money for this service?'} for i in range(3)]
+        st={'claims':{},'cycles':[{'source_url':rows[0]['url'],'research_question':rows[0]['question'],'money_knowledge_ids':[]}]}
+        q=runtime.research_frontier(st,rows)
+        self.assertIn('model_0',q['parked'])
+        rows.append(dict(rows[0],url='https://new.example.com/unit'))
+        q=runtime.research_frontier(st,rows)
+        self.assertNotIn('model_0',q['parked'])
+        self.assertIn('model_0',q['scout_reserve'])
+        self.assertEqual(q['screened']['model_0']['screen'],'WHITE')
+        self.assertFalse(q['screened']['model_0']['verified_anchor'])
+
+    def test_scope_screen_archives_without_rejecting_or_deleting_unknowns(self):
+        rows=[{'business_model':f'candidate_{i:03d}','mechanism':'service_unit_economics','url':f'https://m{i}.example.com/price','question':'What payer exchanges cash for the service?'} for i in range(100)]
+        for row in rows[:60]:row['intake_exclusion']={'category':'incompatible_capital_requirement','reason':'Intake hypothesis requires unaffordable owned equipment.'}
+        st={'claims':{},'cycles':[]}
+        q=runtime.research_frontier(st,rows)
+        self.assertEqual(len(q['parked']),60)
+        self.assertEqual(len(q['scout_reserve']),40)
+        self.assertEqual(len(q['screened']),100)
+        self.assertTrue(all(int(x[1].split('m')[1].split('.')[0])>=60 for x in q['next_options']))
+        # A distinct unexcluded lead reopens the mechanism automatically.
+        alternative=dict(rows[0],url='https://new.example.com/price')
+        del alternative['intake_exclusion']
+        q=runtime.research_frontier(st,rows+[alternative])
+        self.assertEqual(len(q['parked']),59)
+        self.assertEqual(len(q['scout_reserve']),41)
+
 if __name__=='__main__':unittest.main()
+
 
 
