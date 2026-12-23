@@ -136,12 +136,69 @@ class ResearchPolicyTest(unittest.TestCase):
         st,rows=fixture()
         with tempfile.TemporaryDirectory() as d:
             path=Path(d)/'s.json';path.write_text(json.dumps(st));args=SimpleNamespace(state=str(path))
-            models={'hypotheses':[{'name':'specialty_tool_repair','payer':'contractor','value':'repair tool','collector':'repair operator','anchor':'service_unit_economics'}]}
+            models={'hypotheses':[{'name':'specialty_tool_repair','payer':'contractor','value':'repair tool','collector':'repair operator','anchor':'service_unit_economics','cash_capture':'customer repair fee less technician labor','direct_cost':'technician labor and parts','cash_sequence':'deposit versus purchase of parts','falsifier':'Will contractors pay before parts are purchased?'}]}
             with patch.object(runtime,'ask',return_value=models):runtime.generate_hypotheses(args,rows)
             after=runtime.state_at(path)
             self.assertEqual(after['claims'],st['claims'])
             self.assertNotIn('specialty_tool_repair',runtime.commercial_model_maps(after,rows))
             _,f=runtime.mechanism_frontier(after,rows,autonomous=True)
             self.assertGreater(f['action_kind_counts']['source_search'],0)
+
+    def test_actual_live_bad_search_results_fail_transaction_scope(self):
+        # Actual erroneous titles/URLs from the first live marginal-value run.
+        bad=[
+            ('prepaid_event_access','Payroll & Workers Comp for Small Businesses | Hourly','https://www.hourly.io/'),
+            ('independent_service_delivery','Logging in to the Booking.com Extranet','https://partner.booking.com/en-us/help/account-and-log/settings/logging-bookingcom-extranet'),
+            ('print_on_demand_merchandise','pays - Wiktionary, the free dictionary','https://en.wiktionary.org/wiki/pays'),
+            ('recurring_residential_cleaning','CUSTOMER | definition in the Cambridge English Dictionary','https://dictionary.cambridge.org/us/dictionary/english/customer'),
+            ('freight_brokerage','Factor Menus and Plans - Prepared Meal Delivery Service','https://www.factor75.com/about/menus-and-plans')]
+        for name,title,url in bad:
+            _,groups=discovery.transaction_topic(name)
+            self.assertFalse(discovery.lead_matches_scope(url,title,groups),title)
+        _,groups=discovery.transaction_topic('independent_service_delivery')
+        self.assertTrue(discovery.lead_matches_scope('https://operator.example.org/moving-labor','Moving labor crew booking terms',groups))
+        queries=discovery.query_variants('freight_brokerage','market_demand','What factors besides price make a shipper choose a transport provider?')
+        self.assertTrue(all('freight broker loads' in q and not q.startswith('What') for q in queries))
+        queries=discovery.query_variants('specialized_industrial_component_sourcing','brokerage_spread',hypothesis={'value':'Sourcing and quality verification of rare or obsolete industrial components'})
+        self.assertTrue(all('component' in q and 'quality' in q for q in queries))
+
+    def test_actual_dictionary_claims_cannot_advance_cleaning_candidate(self):
+        name='recurring_residential_cleaning'
+        row={'business_model':name,'mechanism':'service_unit_economics','url':'https://cleaner.example.org/prices','question':'What prices and costs determine residential cleaning margin?'}
+        st={'claims':{},'cycles':[],'public_discovery_leads':{}}
+        quote='customer Stores were lowering prices to attract more customers.'
+        for facet,url,cid in [('service_unit_economics','https://dictionary.cambridge.org/us/dictionary/english/customer','source-b9274c5b4a738971'),
+                              ('acquisition','https://dictionary.cambridge.org/us/thesaurus/buyer','source-1f4d7e171356d63b')]:
+            q=runtime.gap_question(name,facet)
+            st['public_discovery_leads'][cid]={'row':{'business_model':name,'mechanism':facet,'url':url,'question':q},
+                'query':'residential cleaning pricing','title':'CUSTOMER definition','authority':'UNVERIFIED_DISCOVERY_METADATA_ONLY','provider':'duckduckgo_html'}
+            st['claims'][cid]=evidence(cid,url,quote,'pricing_margin')
+            st['cycles'].append({'source_url':url,'research_question':q,'money_knowledge_ids':[cid]})
+        before=copy.deepcopy(st)
+        candidate=runtime.commercial_model_maps(st,[row])[name]
+        self.assertEqual(set(candidate['excluded_evidence_ids']),set(st['claims']))
+        self.assertIn('service_unit_economics',candidate['missing_facets'])
+        self.assertIn('acquisition',candidate['missing_facets'])
+        self.assertEqual(st,before)
+        options,_=runtime.mechanism_frontier(st,[row],autonomous=True)
+        self.assertFalse(any('dictionary.cambridge.org' in str(o) for o in options))
+
+    def test_discovered_source_filter_runs_before_model_budget(self):
+        _,groups=discovery.transaction_topic('recurring_residential_cleaning')
+        wrong='Stores were lowering prices to attract more customers.'
+        right='Residential cleaning services charge $120 per visit for a two bedroom home.'
+        self.assertFalse(runtime.evidence_passages(wrong,'What is service pricing?',topic_groups=groups))
+        spans=runtime.evidence_passages((wrong+' ')*65+right,'What is service pricing?',limit=1,topic_groups=groups)
+        self.assertIn(right,spans[0]['quote'])
+
+    def test_hypothesis_requires_explicit_operator_cash_capture_and_falsifier(self):
+        st,rows=fixture()
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/'s.json';path.write_text(json.dumps(st));args=SimpleNamespace(state=str(path))
+            incomplete={'name':'specialty_tool_repair','payer':'contractor','value':'repair tool','collector':'supplier','anchor':'service_unit_economics'}
+            with patch.object(runtime,'ask',return_value={'hypotheses':[incomplete]}):runtime.generate_hypotheses(args,rows)
+            after=runtime.state_at(path)
+            self.assertEqual(after['research_hypotheses'],{})
+            self.assertEqual(after['claims'],st['claims'])
 
 if __name__=='__main__':unittest.main()
