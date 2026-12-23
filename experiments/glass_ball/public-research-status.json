@@ -7,9 +7,9 @@
   "goal_fit": "NOT_PROVEN",
   "green_light_eta_hours": null,
   "eta_reason": "No observed qualified-candidate completion rate or demonstrated objective fit.",
-  "last_research_cycle": "model-2026-12-23T04:55:15.207594+00:00",
-  "research_cycles": 196,
-  "retained_money_findings": 135,
+  "last_research_cycle": "model-2026-12-23T05:50:02.938903+00:00",
+  "research_cycles": 205,
+  "retained_money_findings": 144,
   "mechanisms": {
     "freight_brokerage": {
       "coverage_status": "RESEARCH_INCOMPLETE",
@@ -98,7 +98,7 @@
       "excluded_evidence_ids": []
     },
     "pooled_local_advertising": {
-      "coverage_status": "FACETS_PRESENT_NOT_COMMERCIALLY_VALIDATED",
+      "coverage_status": "ESTABLISHED_REFINEMENT_ONLY",
       "missing_facets": [],
       "evidence_ids": [
         "source-cda39c0a572d4dbb",
@@ -116,7 +116,9 @@
         "source-aec75894ea845845",
         "source-1e102d2d3a539900",
         "source-a7af9c3db09284a3",
-        "source-14a4333c85014094"
+        "source-14a4333c85014094",
+        "source-91bcb4bfadf8f791",
+        "source-e3a5f720e76c1042"
       ],
       "excluded_evidence_ids": [
         "source-2e58efbe3bf5d3f7",
@@ -158,14 +160,66 @@
       ],
       "evidence_ids": [],
       "excluded_evidence_ids": []
+    },
+    "consignment_resale_intermediation": {
+      "coverage_status": "RESEARCH_INCOMPLETE",
+      "missing_facets": [
+        "acquisition",
+        "cash_timing",
+        "fulfillment_capacity",
+        "market_demand",
+        "risk_and_obligations"
+      ],
+      "evidence_ids": [
+        "source-d4a01d5d3930e1c9",
+        "source-86954edf349b9f82",
+        "source-caf2c49ecc3901e2"
+      ],
+      "excluded_evidence_ids": []
+    },
+    "equipment_rental_intermediation": {
+      "coverage_status": "RESEARCH_INCOMPLETE",
+      "missing_facets": [
+        "acquisition",
+        "fulfillment_capacity",
+        "market_demand",
+        "risk_and_obligations"
+      ],
+      "evidence_ids": [
+        "source-ffe821cabc3c038a",
+        "source-d415ce0e0932be50",
+        "source-ee3feb8f08086e4c",
+        "source-c17d59f2cd8bd709"
+      ],
+      "excluded_evidence_ids": []
     }
   },
-  "candidate_review_unknowns": {
-    "pooled_local_advertising": [
-      "Concrete payer for the mechanism",
-      "Specific value exchange details beyond ad placement"
-    ]
+  "established_mechanisms": {
+    "pooled_local_advertising": {
+      "stage": "REFINEMENT_ONLY",
+      "refinement_evidence": {
+        "advertiser_price_tiers": [
+          "source-eb5abbb0c757fc5b",
+          "source-5b5d87f9bd15aea4",
+          "source-a7af9c3db09284a3",
+          "source-14a4333c85014094"
+        ],
+        "all_in_fulfillment_cost": [
+          "source-91bcb4bfadf8f791",
+          "source-e3a5f720e76c1042"
+        ]
+      },
+      "refinement_missing": [
+        "print_batch_cost",
+        "material_cost",
+        "paid_slot_count",
+        "other_costs"
+      ],
+      "economics_formula": "net cash = sum(paid slot receipts) - printing - postage - shipping - design - fees - acquisition - other costs; do not double-count included costs",
+      "execution_economics_verified": false
+    }
   },
-  "ledger_sha256": "ae4150a42b96b921c3761d936c71b9b9fb02a77587da4dcfd2974de316381e94",
-  "source_catalog_sha256": "09b209b8bb14d3c5ae2a255083909df68f5bf167be3c479a26dbe4340f7e676b"
+  "candidate_review_unknowns": {},
+  "ledger_sha256": "6b705c874bc180a1f9f871a08576caef017f122bb3cd4d204e36a13cfe09d57a",
+  "source_catalog_sha256": "021c7a2f5d29096444beb02f2edb1092d57c818fae5b4db7e6454f823111d27f"
 }

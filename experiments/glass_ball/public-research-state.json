@@ -4675,6 +4675,292 @@
       "numeric_input_ready": false,
       "cycle": "model-2026-12-23T04:52:18.518256+00:00",
       "retrieved_at": "2026-12-23T04:52:18.518273+00:00"
+    },
+    "source-d4a01d5d3930e1c9": {
+      "id": "source-d4a01d5d3930e1c9",
+      "url": "https://www.consignmentbrooklyn.com/pages/important-information-before-your-appointment",
+      "quote": "Store credit does not expire, but can only be applied to an in-store purchase or a purchase coordinated by phone or e-mail through a CBK staff member. MAILED CHECK: Check payment allows the consignor to receive 40% commission on the selling price of all clothing, shoes, and accessories, and 50% commission on the selling price of all handbags and jewelry.",
+      "statement": "Store credit does not expire, but can only be applied to an in-store purchase or a purchase coordinated by phone or e-mail through a CBK staff member. MAILED CHECK: Check payment allows the consignor to receive 40% commission on the selling price of all clothing, shoes, and accessories, and 50% commission on the selling price of all handbags and jewelry.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 430,
+        "end": 786
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "The consignor receives 40% of the selling price for clothing, shoes, and accessories, and 50% of the selling price for handbags and jewelry when using MAILED CHECK: Check payment.",
+        "condition": "Payment method is MAILED CHECK: Check payment; product categories are clothing, shoes, accessories, handbags, and jewelry.",
+        "reason": "The quote specifies that MAILED CHECK: Check payment allows the consignor to receive 40% commission on the selling price of all clothing, shoes, and accessories, and 50% commission on the selling price of all handbags and jewelry. The statement claims this exact condition.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T05:45:42.037258+00:00",
+      "retrieved_at": "2026-12-23T05:45:42.037279+00:00"
+    },
+    "source-86954edf349b9f82": {
+      "id": "source-86954edf349b9f82",
+      "url": "https://www.consignmentbrooklyn.com/pages/important-information-before-your-appointment",
+      "quote": "Important Information Before Your Appointment COMMISSION PROFITS: STORE CREDIT: (RECOMMENDED FOR UP TO 10 ITEMS) - Store credit allows the consignor to receive 50% commission on the selling price of each item.",
+      "statement": "Important Information Before Your Appointment COMMISSION PROFITS: STORE CREDIT: (RECOMMENDED FOR UP TO 10 ITEMS) - Store credit allows the consignor to receive 50% commission on the selling price of each item.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 0,
+        "end": 209
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "The consignor receives 50% of the selling price of each item when using Store credit (recommended for up to 10 items).",
+        "condition": "Payment method is Store credit; the item is recommended for up to 10 items.",
+        "reason": "The quote states: \"Store credit allows the consignor to receive 50% commission on the selling price of each item.\" The statement claims this exact condition, including the recommendation for up to 10 items.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T05:45:42.037258+00:00",
+      "retrieved_at": "2026-12-23T05:45:42.037279+00:00"
+    },
+    "source-caf2c49ecc3901e2": {
+      "id": "source-caf2c49ecc3901e2",
+      "url": "https://www.consignmentbrooklyn.com/pages/important-information-before-your-appointment",
+      "quote": "- Store credit allows the consignor to receive 50% commission on the selling price of each item. Sales commission is credited to the consignor\u2019s account immediately upon the sale of an item.",
+      "statement": "- Store credit allows the consignor to receive 50% commission on the selling price of each item. Sales commission is credited to the consignor\u2019s account immediately upon the sale of an item.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 113,
+        "end": 303
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "The consignor receives 50% of the selling price of each item when using Store credit, and this commission is credited immediately upon sale.",
+        "condition": "Payment method is Store credit.",
+        "reason": "The quote states: \"- Store credit allows the consignor to receive 50% commission on the selling price of each item. Sales commission is credited to the consignor\u2019s account immediately upon the sale of an item.\" The statement claims this exact condition.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T05:45:42.037258+00:00",
+      "retrieved_at": "2026-12-23T05:45:42.037279+00:00"
+    },
+    "source-ffe821cabc3c038a": {
+      "id": "source-ffe821cabc3c038a",
+      "url": "https://support.sharegrid.com/en/articles/733957-understanding-sharegrid-fees",
+      "quote": "Rentals Owner Fees: Fixed 15% service fee. \u200b Renter Fees: Dynamic community fee, typically 10%, displayed during checkout.",
+      "statement": "Rentals Owner Fees: Fixed 15% service fee. \u200b Renter Fees: Dynamic community fee, typically 10%, displayed during checkout.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 178,
+        "end": 300
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "Owner fees are a fixed 15% service fee, and renter fees are a dynamic community fee, typically 10%, displayed during checkout.",
+        "condition": "No specific eligibility, cost, or limit is stated for the fees other than the fixed/dynamic nature and typical percentage.",
+        "reason": "The quote explicitly states the Owner Fees are a Fixed 15% service fee and Renter Fees are a Dynamic community fee, typically 10%, displayed during checkout. This exactly matches the statement.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T05:47:11.744218+00:00",
+      "retrieved_at": "2026-12-23T05:47:11.744242+00:00"
+    },
+    "source-d415ce0e0932be50": {
+      "id": "source-d415ce0e0932be50",
+      "url": "https://support.sharegrid.com/en/articles/733957-understanding-sharegrid-fees",
+      "quote": "\u200b Renter Fees: Dynamic community fee, typically 10%, displayed during checkout. This fee may vary based on pickup schedule, coverage option, and booking lead time.",
+      "statement": "\u200b Renter Fees: Dynamic community fee, typically 10%, displayed during checkout. This fee may vary based on pickup schedule, coverage option, and booking lead time.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 221,
+        "end": 384
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "Renter fees are a dynamic community fee, typically 10%, displayed during checkout, which varies based on pickup schedule, coverage option, and booking lead time.",
+        "condition": "The fee varies based on pickup schedule, coverage option, and booking lead time.",
+        "reason": "The quote states Renter Fees are a Dynamic community fee, typically 10%, displayed during checkout, and that this fee may vary based on pickup schedule, coverage option, and booking lead time. This exactly matches the statement.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T05:47:11.744218+00:00",
+      "retrieved_at": "2026-12-23T05:47:11.744242+00:00"
+    },
+    "source-ee3feb8f08086e4c": {
+      "id": "source-ee3feb8f08086e4c",
+      "url": "https://support.sharegrid.com/en/articles/734011-navigating-payouts-a-comprehensive-guide-to-getting-paid-on-sharegrid",
+      "quote": "\u200b While on the rental page, click ' Complete Rental ' to initiate the payout process. This step is crucial as it triggers the transfer of funds.* \u200b Please make sure all equipment is returned in good working order before marking the transaction complete to avoid delays.",
+      "statement": "\u200b While on the rental page, click ' Complete Rental ' to initiate the payout process. This step is crucial as it triggers the transfer of funds.* \u200b Please make sure all equipment is returned in good working order before marking the transaction complete to avoid delays.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 835,
+        "end": 1104
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "cash_conversion",
+        "implication": "Marking the transaction complete triggers the transfer of funds, provided the equipment is returned in good working order.",
+        "condition": "Equipment must be returned in good working order before marking the transaction complete.",
+        "reason": "The quote states that equipment must be returned in good working order before marking the transaction complete to avoid delays in the payout process. The statement accurately reflects this condition.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "cash_conversion",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-23T05:48:09.324190+00:00",
+      "retrieved_at": "2026-12-23T05:48:09.324214+00:00"
+    },
+    "source-c17d59f2cd8bd709": {
+      "id": "source-c17d59f2cd8bd709",
+      "url": "https://support.sharegrid.com/en/articles/734011-navigating-payouts-a-comprehensive-guide-to-getting-paid-on-sharegrid",
+      "quote": "Marking the Transaction Complete as a Rental Owner: After your rental is returned, access your message inbox on ShareGrid by clicking the ' mail icon ' and selecting the rental confirmation page . \u200b While on the rental page, click ' Complete Rental ' to initiate the payout process.",
+      "statement": "Marking the Transaction Complete as a Rental Owner: After your rental is returned, access your message inbox on ShareGrid by clicking the ' mail icon ' and selecting the rental confirmation page . \u200b While on the rental page, click ' Complete Rental ' to initiate the payout process.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 638,
+        "end": 920
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "cash_conversion",
+        "implication": "Marking the transaction complete after the rental is returned initiates the payout process.",
+        "condition": "The rental owner must access the message inbox and select the rental confirmation page to mark the transaction complete after the rental is returned.",
+        "reason": "The quote states that after the rental is returned, the owner accesses the message inbox to mark the transaction complete, which initiates the payout process. The statement accurately captures this sequence of events.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "cash_conversion",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-23T05:48:09.324190+00:00",
+      "retrieved_at": "2026-12-23T05:48:09.324214+00:00"
+    },
+    "source-91bcb4bfadf8f791": {
+      "id": "source-91bcb4bfadf8f791",
+      "url": "https://www.eddm2go.com/pricing/eddm-postcards-9x12",
+      "quote": "Full Service no sales tax outside Texas (TX +8.25%, not on postage) \u00b7 Print Only no sales tax outside Texas (TX +8.25%) \u00b7 prices updated Dec 22 Quantity Full Service postage included Print Only printing only 1,000 pieces $774.00 $0.77 per piece See live price",
+      "statement": "Full Service no sales tax outside Texas (TX +8.25%, not on postage) \u00b7 Print Only no sales tax outside Texas (TX +8.25%) \u00b7 prices updated Dec 22 Quantity Full Service postage included Print Only printing only 1,000 pieces $774.00 $0.77 per piece See live price",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 695,
+        "end": 954
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "Full Service for 1,000 pieces is $774.00 (postage included), and Print Only for 1,000 pieces is $0.77 per piece (printing only).",
+        "condition": "Quantity of 1,000 pieces",
+        "reason": "The quote provides specific pricing for 1,000 pieces for both Full Service (postage included) and Print Only (printing only), but the statement is an exact repetition of the quote, which details the pricing structure for 1,000 pieces. The research question asks if the prices apply to the same quantity, which they do (1,000 pieces).",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T05:50:02.938903+00:00",
+      "retrieved_at": "2026-12-23T05:50:02.938925+00:00"
+    },
+    "source-e3a5f720e76c1042": {
+      "id": "source-e3a5f720e76c1042",
+      "url": "https://www.eddm2go.com/pricing/eddm-postcards-9x12",
+      "quote": "9\" \u00d7 12\" EDDM Postcard pricing 9\" \u00d7 12\" EDDM Postcard Prices Full Service from $774.00 for 1,000 mailed, postage included. Print Only from $438.05 for 1,000 printed and shipped to you.",
+      "statement": "9\" \u00d7 12\" EDDM Postcard pricing 9\" \u00d7 12\" EDDM Postcard Prices Full Service from $774.00 for 1,000 mailed, postage included. Print Only from $438.05 for 1,000 printed and shipped to you.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 0,
+        "end": 184
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "Full Service for 1,000 pieces is at least $774.00 (postage included), and Print Only for 1,000 pieces is at least $438.05 (printed and shipped).",
+        "condition": "Quantity of 1,000 pieces",
+        "reason": "The quote states Full Service starts from $774.00 for 1,000 mailed and Print Only starts from $438.05 for 1,000 printed and shipped. The statement is an exact repetition of this pricing structure for 1,000 pieces.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T05:50:02.938903+00:00",
+      "retrieved_at": "2026-12-23T05:50:02.938925+00:00"
     }
   },
   "cycles": [
@@ -11536,6 +11822,283 @@
         "specific_overlap": 3,
         "method": "source-linked public discovery"
       }
+    },
+    {
+      "id": "model-2026-12-23T05:45:15.085876+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.hireahelper.com/advice/what-is-a-moving-container/",
+      "research_question": "What historical total of booked moving jobs does the publisher report, without implying local paid demand?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-747a80a2193d7dc5",
+        "source-3a39aef8bee44088",
+        "source-f7558f453940388b"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 4,
+          "returned_claims": 0,
+          "outcome": "empty_response"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "model-2026-12-23T05:45:42.037258+00:00",
+      "accepted": [
+        "source-d4a01d5d3930e1c9",
+        "source-86954edf349b9f82",
+        "source-caf2c49ecc3901e2"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-d4a01d5d3930e1c9",
+        "source-86954edf349b9f82",
+        "source-caf2c49ecc3901e2"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.consignmentbrooklyn.com/pages/important-information-before-your-appointment",
+      "research_question": "What proportion of actual selling price is paid to the consignor and what product or settlement conditions apply?",
+      "research_mode": "directed",
+      "prior_context_ids": [],
+      "next_question": "What are the commission rates for other payment methods or product categories?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "operating-2026-12-23T05:46:50.929454+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1475115/000147511525000025/q4shareholderletterfinal.htm",
+      "failure": "':'V4 public source verification'}),timeout=timeout) as res:\n         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 187, in urlopen\n    return opener.open(url, data, timeout)\n           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 493, in open\n    response = meth(req, response)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 602, in http_response\n    response = self.parent.error(\n        'http', request, response, code, msg, hdrs)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 531, in error\n    return self._call_chain(*args)\n           ~~~~~~~~~~~~~~~~^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 464, in _call_chain\n    result = func(*args)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 611, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n",
+      "research_question": "What historical paid ticket volume does the issuer report for the fourth quarter or full fiscal year 2024?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-23T05:47:11.744218+00:00",
+      "accepted": [
+        "source-ffe821cabc3c038a",
+        "source-d415ce0e0932be50"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-ffe821cabc3c038a",
+        "source-d415ce0e0932be50"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://support.sharegrid.com/en/articles/733957-understanding-sharegrid-fees",
+      "research_question": "What owner and renter transaction fees apply to rental coordination and how do they affect rental proceeds?",
+      "research_mode": "directed",
+      "prior_context_ids": [],
+      "next_question": "How do these specific owner and renter transaction fees affect the final rental proceeds?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 10,
+          "returned_claims": 2,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "model-2026-12-23T05:48:09.324190+00:00",
+      "accepted": [
+        "source-ee3feb8f08086e4c",
+        "source-c17d59f2cd8bd709"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-ee3feb8f08086e4c",
+        "source-c17d59f2cd8bd709"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://support.sharegrid.com/en/articles/734011-navigating-payouts-a-comprehensive-guide-to-getting-paid-on-sharegrid",
+      "research_question": "What completed rental return events must occur before the rental owner can receive payout?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-ffe821cabc3c038a",
+        "source-d415ce0e0932be50"
+      ],
+      "next_question": "What settlement conditions change how soon the merchant receives usable cash?",
+      "next_question_origin": "dimension_fallback",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-49cea8759fbc3294",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "\" Step-by-Step Guide to Receiving Payouts After Linking Your Checking Account or Debit Card For Rentals: 1. Marking the Transaction Complete as a Rental Owner: After your rental is returned, access your message inbox on ShareGrid by clicking the ' mail icon ' and selecting the rental confirmation page .",
+          "statement": "\" Step-by-Step Guide to Receiving Payouts After Linking Your Checking Account or Debit Card For Rentals: 1. Marking the Transaction Complete as a Rental Owner: After your rental is returned, access your message inbox on ShareGrid by clickin",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": false,
+            "relevant": true,
+            "dimension": "cash_conversion",
+            "implication": "N/A",
+            "condition": "N/A",
+            "reason": "The quote describes the steps to access the rental confirmation page after the rental is returned to mark the transaction complete, but it does not state that the return itself is a prerequisite for the payout process, only that marking it complete is the next step. The statement is a direct quote of the process steps, but doesn't establish a causal link for payout based on return alone.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ]
+    },
+    {
+      "id": "model-2026-12-23T05:49:15.853777+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.consignmentbrooklyn.com/products/consignment-brooklyn-gift-card",
+      "research_question": "What proportion of actual selling price is paid to the consignor and what product or settlement conditions apply?",
+      "research_mode": "deepen",
+      "discovery_question": "What proportion of actual selling price is paid to the consignor and what product or settlement conditions apply?",
+      "prior_context_ids": [
+        "source-d4a01d5d3930e1c9",
+        "source-caf2c49ecc3901e2",
+        "source-86954edf349b9f82"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 4,
+          "returned_claims": 1,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-c4e718175b19decb",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "Skip to product information Open media 1 in modal 1 / of 1 Consignment Brooklyn Consignment Brooklyn Gift Card Consignment Brooklyn Gift Card Size $50.00 Regular price $50.00 Regular price Sale price $50.00 Unit price / per Sale Sold out Shipping calculated at checkout.",
+          "statement": "Skip to product information Open media 1 in modal 1 / of 1 Consignment Brooklyn Consignment Brooklyn Gift Card Consignment Brooklyn Gift Card Size $50.00 Regular price $50.00 Regular price Sale price $50.00 Unit price / per Sale Sold out Sh",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": false,
+            "relevant": true,
+            "dimension": "pricing_margin",
+            "implication": "N/A",
+            "condition": "Missing information regarding consignor payment proportion and settlement terms.",
+            "reason": "The statement is an exact repetition of the quote. The quote shows a sale price of $50.00 for a Consignment Brooklyn Gift Card, but it does not specify what proportion of this price is paid to the consignor or what settlement conditions apply.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://www.consignmentbrooklyn.com/pages/important-information-before-your-appointment",
+        "selected_url": "https://www.consignmentbrooklyn.com/products/consignment-brooklyn-gift-card",
+        "anchor": "\n                              Buy an Online Gift Card\n                            ",
+        "eligible_link_count": 1,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "operating-2026-12-23T05:49:34.678416+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://support.sharegrid.com/en/articles/733957-understanding-sharegrid-fees",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 971, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 970, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 394, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n",
+      "research_question": "What owner and renter transaction fees apply to rental coordination and how do they affect rental proceeds?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "operating-2026-12-23T05:49:35.390325+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "seed_url": "https://support.sharegrid.com/en/articles/734011-navigating-payouts-a-comprehensive-guide-to-getting-paid-on-sharegrid",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 971, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 970, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 394, in gb2\n    if not discovery:raise ValueError('no unvisited relevant source in bounded retained seeds')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: no unvisited relevant source in bounded retained seeds\n",
+      "research_question": "What completed rental return events must occur before the rental owner can receive payout?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-23T05:50:02.938903+00:00",
+      "accepted": [
+        "source-91bcb4bfadf8f791",
+        "source-e3a5f720e76c1042"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-91bcb4bfadf8f791",
+        "source-e3a5f720e76c1042"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.eddm2go.com/pricing/eddm-postcards-9x12",
+      "research_question": "What listed full service and print only prices apply to the same 9 by 12 postcard quantity, including or excluding postage?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-88d03788005cd0db",
+        "source-14a4333c85014094",
+        "source-71eb19371f3df5ef"
+      ],
+      "next_question": "What specific change to the quantity would alter the independent operator's actual margin, cost, cash timing, or risk, grounded in the exact retained passage?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 10,
+          "returned_claims": 2,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
     }
   ],
   "commercial_model_maps": {
@@ -11807,7 +12370,8 @@
         "How many moves have been booked through this marketplace across its stated service categories?",
         "How many completed moving jobs does this marketplace report since its founding?",
         "What historical count of booked moving jobs does the national marketplace report?",
-        "What historical count of moving jobs has been booked through the marketplace, without implying current local buyer demand?"
+        "What historical count of moving jobs has been booked through the marketplace, without implying current local buyer demand?",
+        "What historical total of booked moving jobs does the publisher report, without implying local paid demand?"
       ]
     },
     "general_business_economics": {
@@ -11929,16 +12493,20 @@
             "source-eb5abbb0c757fc5b",
             "source-5b5d87f9bd15aea4",
             "source-a7af9c3db09284a3",
-            "source-14a4333c85014094"
+            "source-14a4333c85014094",
+            "source-91bcb4bfadf8f791",
+            "source-e3a5f720e76c1042"
           ],
           "sources": [
             "https://www.usps.com/business/every-door-direct-mail.htm",
             "https://hometowngems.com/",
-            "https://hometowngems.com/community-postcard-vs-doing-it-yourself/"
+            "https://hometowngems.com/community-postcard-vs-doing-it-yourself/",
+            "https://www.eddm2go.com/pricing/eddm-postcards-9x12"
           ],
           "questions": [
             "What per-piece postage and route volume constraints apply to a pooled local advertising mail drop?",
-            "What published advertising prices and ad-space limits distinguish paid shared-mailing placements from one-off printing costs?"
+            "What published advertising prices and ad-space limits distinguish paid shared-mailing placements from one-off printing costs?",
+            "What listed full service and print only prices apply to the same 9 by 12 postcard quantity, including or excluding postage?"
           ]
         },
         "risk_and_obligations": {
@@ -12022,18 +12590,39 @@
         "source-aec75894ea845845",
         "source-1e102d2d3a539900",
         "source-a7af9c3db09284a3",
-        "source-14a4333c85014094"
+        "source-14a4333c85014094",
+        "source-91bcb4bfadf8f791",
+        "source-e3a5f720e76c1042"
       ],
       "missing_facets": [],
       "numeric_inputs_verified": false,
-      "status": "FACETS_PRESENT_NOT_COMMERCIALLY_VALIDATED",
+      "status": "ESTABLISHED_REFINEMENT_ONLY",
       "excluded_evidence_ids": [
         "source-2e58efbe3bf5d3f7",
         "source-5996c9043a195b11",
         "source-36d0face36b35ff8"
       ],
-      "publisher_count": 7,
-      "unresolved_questions": []
+      "refinement_evidence": {
+        "advertiser_price_tiers": [
+          "source-eb5abbb0c757fc5b",
+          "source-5b5d87f9bd15aea4",
+          "source-a7af9c3db09284a3",
+          "source-14a4333c85014094"
+        ],
+        "all_in_fulfillment_cost": [
+          "source-91bcb4bfadf8f791",
+          "source-e3a5f720e76c1042"
+        ]
+      },
+      "publisher_count": 8,
+      "unresolved_questions": [],
+      "refinement_missing": [
+        "print_batch_cost",
+        "material_cost",
+        "paid_slot_count",
+        "other_costs"
+      ],
+      "economics_formula": "net cash = sum(paid slot receipts) - printing - postage - shipping - design - fees - acquisition - other costs; do not double-count included costs"
     },
     "prepaid_event_access": {
       "facets": {
@@ -12121,7 +12710,8 @@
       "publisher_count": 3,
       "unresolved_questions": [
         "What platform-reported event participation scale is stated, and what evidence is absent about actual paid demand for a new small organizer?",
-        "What historical aggregate number of paid tickets does the platform report for 2025, without claiming local demand?"
+        "What historical aggregate number of paid tickets does the platform report for 2025, without claiming local demand?",
+        "What historical paid ticket volume does the issuer report for the fourth quarter or full fiscal year 2024?"
       ]
     },
     "venue_rental_coordination": {
@@ -12144,6 +12734,85 @@
         "When is the venue host's booking payment deposited after the paid reservation ends?",
         "Which charges and included services does an all-inclusive venue host commit to fulfilling for a paid booking?"
       ]
+    },
+    "consignment_resale_intermediation": {
+      "facets": {
+        "brokerage_spread": {
+          "claim_ids": [
+            "source-d4a01d5d3930e1c9",
+            "source-86954edf349b9f82",
+            "source-caf2c49ecc3901e2"
+          ],
+          "sources": [
+            "https://www.consignmentbrooklyn.com/pages/important-information-before-your-appointment"
+          ],
+          "questions": [
+            "What proportion of actual selling price is paid to the consignor and what product or settlement conditions apply?"
+          ]
+        }
+      },
+      "evidence_ids": [
+        "source-d4a01d5d3930e1c9",
+        "source-86954edf349b9f82",
+        "source-caf2c49ecc3901e2"
+      ],
+      "missing_facets": [
+        "acquisition",
+        "cash_timing",
+        "fulfillment_capacity",
+        "market_demand",
+        "risk_and_obligations"
+      ],
+      "numeric_inputs_verified": false,
+      "status": "RESEARCH_INCOMPLETE",
+      "excluded_evidence_ids": [],
+      "publisher_count": 1,
+      "unresolved_questions": []
+    },
+    "equipment_rental_intermediation": {
+      "facets": {
+        "brokerage_spread": {
+          "claim_ids": [
+            "source-ffe821cabc3c038a",
+            "source-d415ce0e0932be50"
+          ],
+          "sources": [
+            "https://support.sharegrid.com/en/articles/733957-understanding-sharegrid-fees"
+          ],
+          "questions": [
+            "What owner and renter transaction fees apply to rental coordination and how do they affect rental proceeds?"
+          ]
+        },
+        "cash_timing": {
+          "claim_ids": [
+            "source-ee3feb8f08086e4c",
+            "source-c17d59f2cd8bd709"
+          ],
+          "sources": [
+            "https://support.sharegrid.com/en/articles/734011-navigating-payouts-a-comprehensive-guide-to-getting-paid-on-sharegrid"
+          ],
+          "questions": [
+            "What completed rental return events must occur before the rental owner can receive payout?"
+          ]
+        }
+      },
+      "evidence_ids": [
+        "source-ffe821cabc3c038a",
+        "source-d415ce0e0932be50",
+        "source-ee3feb8f08086e4c",
+        "source-c17d59f2cd8bd709"
+      ],
+      "missing_facets": [
+        "acquisition",
+        "fulfillment_capacity",
+        "market_demand",
+        "risk_and_obligations"
+      ],
+      "numeric_inputs_verified": false,
+      "status": "RESEARCH_INCOMPLETE",
+      "excluded_evidence_ids": [],
+      "publisher_count": 1,
+      "unresolved_questions": []
     }
   },
   "candidate_reviews": {
