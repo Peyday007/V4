@@ -320,7 +320,7 @@ class MoneyTest(unittest.TestCase):
         c['semantic_review']['supported']=False
         self.assertFalse(baseline.run(state(),cycle(c))['money_knowledge_ids'])
     def test_directed_research_recovers_invalid_followup_without_repeating_extraction(self):
-        quote='Your account balance is debited for the cost of the Stripe fees, refunds, and chargebacks. This charge type helps marketplaces split payments between multiple parties.'
+        quote='- Your account balance is debited for the cost of the Stripe fees, refunds, and chargebacks. This charge type helps marketplaces split payments between multiple parties.'
         question='Who bears payment fees, refunds and chargebacks when splitting payments?'
         next_question='What fee and chargeback conditions change the marketplace operator cash liability when splitting payments?'
         with tempfile.TemporaryDirectory() as d:
@@ -330,6 +330,9 @@ class MoneyTest(unittest.TestCase):
             with patch.object(runtime,'retrieve',return_value=quote),patch.object(runtime,'ask',side_effect=[out,review,{'next_question':next_question}]) as a:
                 receipt=runtime.gb2(args)
             self.assertEqual(a.call_count,3)
+            repair_input=a.call_args.args[2]
+            self.assertEqual(repair_input['quote'],quote)
+            self.assertIn('transaction_cost',repair_input['eligible_dimensions'])
             self.assertEqual(receipt['next_question'],next_question)
             self.assertEqual(receipt['next_question_origin'],'model_review')
             self.assertEqual(len(receipt['money_knowledge_ids']),1)
