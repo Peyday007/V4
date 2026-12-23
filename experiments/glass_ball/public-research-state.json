@@ -6460,6 +6460,70 @@
       "numeric_authority": "exact_source_quote_only",
       "cycle": "model-2026-12-23T11:01:22.177316+00:00",
       "retrieved_at": "2026-12-23T11:01:22.177337+00:00"
+    },
+    "source-7d9e3989d4836a06": {
+      "id": "source-7d9e3989d4836a06",
+      "url": "https://www.cityofmadison.com/parks/reserve/shelters/prices",
+      "quote": "Days of the Week Hours Fee Monday - Thursday Half Day $18 Monday - Thursday Full Day $28 Friday - Sunday Half Day $38 Friday - Sunday Full Day $48",
+      "statement": "Days of the Week Hours Fee Monday - Thursday Half Day $18 Monday - Thursday Full Day $28 Friday - Sunday Half Day $38 Friday - Sunday Full Day $48",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 530,
+        "end": 676
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "The venue rental fee for a half-day shelter on Monday-Thursday is $18, a full-day shelter is $28, a half-day shelter on Friday-Sunday is $38, and a full-day shelter is $48.",
+        "condition": "The fees apply to picnic shelters for half-day and full-day rentals on weekdays (Monday-Thursday) or weekends (Friday-Sunday).",
+        "reason": "The quote directly provides the venue rental fees for half-day and full-day picnic shelters on weekdays (Monday-Thursday) and weekends (Friday-Sunday), matching the statement exactly. The statement does not specify the actor as 'Madison', but the quote provides the fee structure which is the core of the question. Assuming the quote pertains to the entity in question, the financial details are supported.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T13:56:27.329385+00:00",
+      "retrieved_at": "2026-12-23T13:56:27.329404+00:00"
+    },
+    "source-37d1c3dcf1475cdb": {
+      "id": "source-37d1c3dcf1475cdb",
+      "url": "https://www.cityofmadison.com/parks/find-a-park/james-madison/shelter",
+      "quote": "Days of the Week Hours Fee Monday - Thursday Half Day $70 Monday - Thursday Full Day $100 Friday - Sunday Half Day $145 Friday - Sunday Full Day $200",
+      "statement": "Days of the Week Hours Fee Monday - Thursday Half Day $70 Monday - Thursday Full Day $100 Friday - Sunday Half Day $145 Friday - Sunday Full Day $200",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 1701,
+        "end": 1850
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "The venue rental fee for a half-day shelter on Monday-Thursday is $70, a full-day shelter on Monday-Thursday is $100, a half-day shelter on Friday-Sunday is $145, and a full-day shelter on Friday-Sunday is $200.",
+        "condition": "The fees apply to picnic shelters for small event organizers.",
+        "reason": "The quote directly provides the venue rental fees for half-day and full-day picnic shelters on weekdays (Monday-Thursday) and weekends (Friday-Sunday) as stated in the claim. The claim matches the quote exactly.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-23T13:58:46.437604+00:00",
+      "retrieved_at": "2026-12-23T13:58:46.437623+00:00"
     }
   },
   "cycles": [
@@ -18069,6 +18133,152 @@
           }
         }
       ]
+    },
+    {
+      "id": "model-2026-12-23T13:56:27.329385+00:00",
+      "accepted": [
+        "source-7d9e3989d4836a06"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-7d9e3989d4836a06"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.cityofmadison.com/parks/reserve/shelters/prices",
+      "research_question": "What venue rental fees does Madison charge a small event organizer for half-day and full-day picnic shelters on weekdays or weekends, before any other event costs?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-a712825a8438eb5d",
+        "source-0bd8ddbd7a9bfc52",
+        "source-fdf412fe7f37263f"
+      ],
+      "next_question": "What specific factor, beyond the listed fees, would alter the independent operator's actual margin or cost when renting a picnic shelter?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 10,
+          "returned_claims": 2,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "reason": "unknown or duplicate evidence reference",
+          "evidence_id": "e1"
+        }
+      ]
+    },
+    {
+      "id": "model-2026-12-23T13:58:46.437604+00:00",
+      "accepted": [
+        "source-37d1c3dcf1475cdb"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-37d1c3dcf1475cdb"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.cityofmadison.com/parks/find-a-park/james-madison/shelter",
+      "research_question": "What venue rental fees does Madison charge a small event organizer for half-day and full-day picnic shelters on weekdays or weekends, before any other event costs?",
+      "research_mode": "deepen",
+      "discovery_question": "What venue rental fees does Madison charge a small event organizer for half-day and full-day picnic shelters on weekdays or weekends, before any other event costs?",
+      "prior_context_ids": [
+        "source-a712825a8438eb5d",
+        "source-0bd8ddbd7a9bfc52",
+        "source-fdf412fe7f37263f"
+      ],
+      "next_question": "Which transaction fees reduce the merchant\u2019s collected cash?",
+      "next_question_origin": "dimension_fallback",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 8,
+          "returned_claims": 2,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "reason": "unknown or duplicate evidence reference",
+          "evidence_id": "e1"
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://www.cityofmadison.com/parks/reserve/shelters/prices",
+        "selected_url": "https://www.cityofmadison.com/parks/find-a-park/james-madison/shelter",
+        "anchor": "James Madison",
+        "eligible_link_count": 33,
+        "question_overlap": 2,
+        "specific_overlap": 2,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T13:59:59.908752+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.cityofmadison.com/parks/find-a-park/amenities/picnic-shelters",
+      "research_question": "What venue rental fees does Madison charge a small event organizer for half-day and full-day picnic shelters on weekdays or weekends, before any other event costs?",
+      "research_mode": "deepen",
+      "discovery_question": "What venue rental fees does Madison charge a small event organizer for half-day and full-day picnic shelters on weekdays or weekends, before any other event costs?",
+      "prior_context_ids": [],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "returned_claims": 0,
+          "outcome": "no_eligible_passages"
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://www.cityofmadison.com/parks/reserve/shelters/prices",
+        "selected_url": "https://www.cityofmadison.com/parks/find-a-park/amenities/picnic-shelters",
+        "anchor": "Picnic &amp; Sun Shelters",
+        "eligible_link_count": 32,
+        "question_overlap": 2,
+        "specific_overlap": 2,
+        "method": "source-linked public discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-23T14:01:14.152162+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.cityofmadison.com/parks/special-events",
+      "research_question": "What evidence about prepaid event access establishes prices, costs and operating margin?",
+      "research_mode": "deepen",
+      "discovery_question": "What evidence about prepaid event access establishes prices, costs and operating margin?",
+      "prior_context_ids": [],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "returned_claims": 0,
+          "outcome": "no_eligible_passages"
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://www.cityofmadison.com/parks/reserve/shelters/prices",
+        "selected_url": "https://www.cityofmadison.com/parks/special-events",
+        "anchor": "Host a Special Event",
+        "eligible_link_count": 2,
+        "question_overlap": 1,
+        "specific_overlap": 1,
+        "method": "source-linked public discovery"
+      }
     }
   ],
   "commercial_model_maps": {
@@ -18634,16 +18844,21 @@
             "source-fa140009e5749144",
             "source-ce8c0ef99c298e8e",
             "source-a712825a8438eb5d",
-            "source-1dfb1cea83b4a088"
+            "source-1dfb1cea83b4a088",
+            "source-7d9e3989d4836a06",
+            "source-37d1c3dcf1475cdb"
           ],
           "sources": [
             "https://www.eventbrite.com/organizer/pricing/",
             "https://www.eventbrite.com/organizer/features/registration-online/",
-            "https://www.eventbrite.com/organizer/features/event-payment/"
+            "https://www.eventbrite.com/organizer/features/event-payment/",
+            "https://www.cityofmadison.com/parks/reserve/shelters/prices",
+            "https://www.cityofmadison.com/parks/find-a-park/james-madison/shelter"
           ],
           "questions": [
             "What per-ticket and per-order charges reduce net receipts when an organizer absorbs paid ticket fees?",
-            "What evidence about prepaid event access establishes prices, costs and operating margin?"
+            "What evidence about prepaid event access establishes prices, costs and operating margin?",
+            "What venue rental fees does Madison charge a small event organizer for half-day and full-day picnic shelters on weekdays or weekends, before any other event costs?"
           ]
         },
         "acquisition": {
@@ -18717,7 +18932,9 @@
         "source-fdf412fe7f37263f",
         "source-ce8c0ef99c298e8e",
         "source-a712825a8438eb5d",
-        "source-1dfb1cea83b4a088"
+        "source-1dfb1cea83b4a088",
+        "source-7d9e3989d4836a06",
+        "source-37d1c3dcf1475cdb"
       ],
       "missing_facets": [],
       "numeric_inputs_verified": false,
@@ -18725,7 +18942,7 @@
       "excluded_evidence_ids": [
         "source-7d34660541bea9ff"
       ],
-      "publisher_count": 3,
+      "publisher_count": 4,
       "unresolved_questions": []
     },
     "venue_rental_coordination": {
@@ -19356,11 +19573,11 @@
       "independent_provider_verification": false
     },
     "prepaid_event_access": {
-      "fingerprint": "90522ce53148563dc851622d86a8e11a44570cf28d51157251e9a0d0e2ceb3a1",
+      "fingerprint": "51030b7b4dd983c01e9df97c020d18916286317792226ed0132296b04d3ff00a",
       "review_protocol": "indexed_evidence_v3",
       "attempts": 1,
       "review_format": "indexed_objects",
-      "reviewed_at": "2026-12-23T10:00:26.089304+00:00",
+      "reviewed_at": "2026-12-23T13:59:56.242910+00:00",
       "model": "Gemma-4-E4B-it-Q4_K_M",
       "review": {
         "decision": "NEEDS_EVIDENCE",
@@ -19739,7 +19956,7 @@
         "reason": "no current scoped source action"
       }
     ],
-    "completed_rounds": 54,
+    "completed_rounds": 59,
     "priority_authority": "RESEARCH_ALLOCATION_NOT_COMMERCIAL_QUALIFICATION",
     "focus_limit": 5,
     "probe_period_rounds": 3,
@@ -19996,7 +20213,7 @@
           0,
           2,
           6,
-          3
+          4
         ],
         "priority_screen_current": true,
         "priority_assessment": {
@@ -20031,7 +20248,7 @@
               "source-d75385142e8bf0e7",
               "source-0bd8ddbd7a9bfc52"
             ],
-            "reason": "There is a defined capacity limit, and the mechanism requires manual processes for refunds/cancellations, indicating operational responsibility."
+            "reason": "There is a defined capacity limit, and the platform requires manual processes for issuing refunds/cancellations."
           }
         },
         "cash_anchor_verified": true,
@@ -20048,9 +20265,11 @@
           "source-fdf412fe7f37263f",
           "source-ce8c0ef99c298e8e",
           "source-a712825a8438eb5d",
-          "source-1dfb1cea83b4a088"
+          "source-1dfb1cea83b4a088",
+          "source-7d9e3989d4836a06",
+          "source-37d1c3dcf1475cdb"
         ],
-        "last_attempt_cycle": 341,
+        "last_attempt_cycle": 345,
         "lifecycle": "TARGETED_EVIDENCE_CORRECTION"
       },
       "venue_rental_coordination": {
@@ -22553,6 +22772,15 @@
           "question": "What hourly or fixed room rental charges would a small event organizer pay for the stated time blocks, and which setup or cleaning duties are separate from the room fee?"
         },
         "disposition": "RETAINED_CATALOG_LEAD"
+      },
+      "198bce18cba15a288043023e1337e69168e36a66534cc057cb84543e73b1718f": {
+        "row": {
+          "business_model": "prepaid_event_access",
+          "mechanism": "service_unit_economics",
+          "url": "https://www.cityofmadison.com/parks/reserve/shelters/prices",
+          "question": "What venue rental fees does Madison charge a small event organizer for half-day and full-day picnic shelters on weekdays or weekends, before any other event costs?"
+        },
+        "disposition": "RETAINED_CATALOG_LEAD"
       }
     },
     "last_allocation": []
@@ -22859,7 +23087,7 @@
       "authority": "UNVERIFIED_RESEARCH_PRIORITY_ONLY"
     },
     "prepaid_event_access": {
-      "fingerprint": "90522ce53148563dc851622d86a8e11a44570cf28d51157251e9a0d0e2ceb3a1",
+      "fingerprint": "51030b7b4dd983c01e9df97c020d18916286317792226ed0132296b04d3ff00a",
       "screen": {
         "unit_economics": {
           "assessment": "UNFAVORABLE",
@@ -22892,11 +23120,11 @@
             "source-d75385142e8bf0e7",
             "source-0bd8ddbd7a9bfc52"
           ],
-          "reason": "There is a defined capacity limit, and the mechanism requires manual processes for refunds/cancellations, indicating operational responsibility."
+          "reason": "There is a defined capacity limit, and the platform requires manual processes for issuing refunds/cancellations."
         }
       },
       "attempts": 1,
-      "last_cycle": 285,
+      "last_cycle": 345,
       "authority": "UNVERIFIED_RESEARCH_PRIORITY_ONLY"
     },
     "royalty_based_book_publishing": {

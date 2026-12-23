@@ -292,7 +292,7 @@
         "reason": "no current scoped source action"
       }
     ],
-    "completed_rounds": 54,
+    "completed_rounds": 59,
     "priority_authority": "RESEARCH_ALLOCATION_NOT_COMMERCIAL_QUALIFICATION",
     "focus_limit": 5,
     "probe_period_rounds": 3,
@@ -549,7 +549,7 @@
           0,
           2,
           6,
-          3
+          4
         ],
         "priority_screen_current": true,
         "priority_assessment": {
@@ -584,7 +584,7 @@
               "source-d75385142e8bf0e7",
               "source-0bd8ddbd7a9bfc52"
             ],
-            "reason": "There is a defined capacity limit, and the mechanism requires manual processes for refunds/cancellations, indicating operational responsibility."
+            "reason": "There is a defined capacity limit, and the platform requires manual processes for issuing refunds/cancellations."
           }
         },
         "cash_anchor_verified": true,
@@ -601,9 +601,11 @@
           "source-fdf412fe7f37263f",
           "source-ce8c0ef99c298e8e",
           "source-a712825a8438eb5d",
-          "source-1dfb1cea83b4a088"
+          "source-1dfb1cea83b4a088",
+          "source-7d9e3989d4836a06",
+          "source-37d1c3dcf1475cdb"
         ],
-        "last_attempt_cycle": 341,
+        "last_attempt_cycle": 345,
         "lifecycle": "TARGETED_EVIDENCE_CORRECTION"
       },
       "venue_rental_coordination": {
@@ -1096,9 +1098,9 @@
   "goal_fit": "NOT_PROVEN",
   "green_light_eta_hours": null,
   "eta_reason": "No observed qualified-candidate completion rate or demonstrated objective fit.",
-  "last_research_cycle": "model-2026-12-23T12:56:40.073967+00:00",
-  "research_cycles": 342,
-  "retained_money_findings": 186,
+  "last_research_cycle": "model-2026-12-23T14:01:14.152162+00:00",
+  "research_cycles": 346,
+  "retained_money_findings": 188,
   "mechanisms": {
     "freight_brokerage": {
       "coverage_status": "RESEARCH_INCOMPLETE",
@@ -1259,7 +1261,9 @@
         "source-fdf412fe7f37263f",
         "source-ce8c0ef99c298e8e",
         "source-a712825a8438eb5d",
-        "source-1dfb1cea83b4a088"
+        "source-1dfb1cea83b4a088",
+        "source-7d9e3989d4836a06",
+        "source-37d1c3dcf1475cdb"
       ],
       "excluded_evidence_ids": [
         "source-7d34660541bea9ff"
@@ -1716,6 +1720,6 @@
       "candidate review shape/evidence mismatch"
     ]
   },
-  "ledger_sha256": "1f8ae78163b858b0128286f45d0ee5bf010c60c511201fb5d9f3f35d3655db63",
-  "source_catalog_sha256": "414cb5a06a47e39b1dd55a7e7522af0daa9cedea75c69cf731bdb346d5efc16d"
+  "ledger_sha256": "7e433a39636a35adc52ba4d4195899f9cca61e1e4f1032cec5737a23d55ffb99",
+  "source_catalog_sha256": "a2b13e227720cdb0a1d18f3c4a21cd518e621d0fe17f70e6ae2565332a490c87"
 }
