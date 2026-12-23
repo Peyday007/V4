@@ -116,13 +116,17 @@ def discover_source(seed, question, known, *, safe=False):
         return choices
     choices=rank(fetch(seed,500000),seed)
     method='source-linked public discovery'
-    if not choices:
+    if not any(score[1] for score,_ in choices.values()):
         # Reuse the publisher's own public documentation index if its current
         # page has no relevant link. This is bounded, same-origin, no paid search.
         index_url=urljoin(seed,'/llms.txt')
-        try:choices=rank(fetch(index_url,500000),index_url,index=True)
-        except (OSError,ValueError):choices={}
-        method='publisher documentation index discovery'
+        try:
+            indexed=rank(fetch(index_url,500000),index_url,index=True)
+            for url,match in indexed.items():
+                choices[url]=max(choices.get(url,match),match)
+            if indexed:method='publisher documentation index discovery'
+        except (OSError,ValueError):
+            pass
     if origin.hostname=='docs.github.com':
         # Rank the publisher's public page list locally. No research question
         # or retained claim text is sent in a search request.
