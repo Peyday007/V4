@@ -18,7 +18,7 @@
       "mechanism": "service_unit_economics",
       "url": "https://extension.umaine.edu/publications/3000e/",
       "question": "Which direct labor, materials and overhead costs must an independent service operator cover to earn a profit on a job?",
-      "business_model": "independent_service_delivery"
+      "business_model": "general_business_economics"
     },
     {
       "mechanism": "market_demand",
@@ -33,10 +33,10 @@
       "business_model": "general_business_economics"
     },
     {
-      "mechanism": "fulfillment_capacity",
+      "mechanism": "service_unit_economics",
       "url": "https://extension.psu.edu/are-you-pricing-your-custom-services-correctly",
       "question": "How do service operating expenses and fixed ownership costs change the price required to cover fulfillment costs?",
-      "business_model": "independent_service_delivery"
+      "business_model": "general_business_economics"
     },
     {
       "mechanism": "risk_and_obligations",
@@ -95,7 +95,7 @@
     {
       "url": "https://help.getjobber.com/en/articles/progress-invoicing/",
       "question": "How do milestone payment schedules affect when an independent service operator can collect customer cash?",
-      "business_model": "independent_service_delivery",
+      "business_model": "general_business_economics",
       "mechanism": "cash_timing"
     },
     {
@@ -139,13 +139,13 @@
       "question": "Which transaction event establishes the carrier price and how does it differ from reconciled settlement for the broker?"
     },
     {
-      "business_model": "independent_service_delivery",
+      "business_model": "general_business_economics",
       "mechanism": "cash_timing",
       "url": "https://kbscpa.com/contractors-calculate-working-capital-needs-price-jobs/",
       "question": "How do upfront materials, payroll and customer collection delays determine the capital and margin needed to fund a subcontracted job?"
     },
     {
-      "business_model": "independent_service_delivery",
+      "business_model": "general_business_economics",
       "mechanism": "service_unit_economics",
       "url": "https://www.score.org/oh/greater-cincinnati-and-dayton/articles/pricing-your-service-score-701/",
       "question": "How do subcontractor labor costs and overhead affect the required customer price and break-even point for an independent service business?"
@@ -184,7 +184,7 @@
       "mechanism": "market_demand",
       "url": "https://www.sba.gov/business-guide/plan-your-business/market-research-competitive-analysis",
       "question": "Which evidence distinguishes reachable buyer demand from generic market size for a small local service operator?",
-      "business_model": "independent_service_delivery"
+      "business_model": "general_business_economics"
     },
     {
       "mechanism": "cash_timing",
@@ -223,13 +223,13 @@
       "business_model": "independent_service_delivery"
     },
     {
-      "business_model": "independent_service_delivery",
+      "business_model": "general_business_economics",
       "mechanism": "cash_timing",
       "url": "https://help.getjobber.com/en/articles/deposits-on-quotes/",
       "question": "How does a quote deposit collected before a job starts affect the remaining invoice balance and reduce payment risk?"
     },
     {
-      "business_model": "independent_service_delivery",
+      "business_model": "general_business_economics",
       "mechanism": "cash_timing",
       "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/bank-deposits/request-customer-deposit-estimate-quickbooks/L81Kln0bN_US_en_US",
       "question": "How does a customer deposit collected on an estimate count toward the final invoice when the job is billed?"
@@ -399,7 +399,7 @@
       "question": "How are attendee payments returned when an organizer refunds a ticket or cancels an event, and what happens to recorded sales?"
     },
     {
-      "business_model": "prepaid_event_access",
+      "business_model": "general_business_economics",
       "mechanism": "market_demand",
       "url": "https://www.eventbrite.com/organizer/contact-sales/?hsCtaAttrib=205952027728",
       "question": "What platform-reported event participation scale is stated, and what evidence is absent about actual paid demand for a new small organizer?",
@@ -591,7 +591,7 @@
       ]
     },
     {
-      "business_model": "prepaid_event_access",
+      "business_model": "general_business_economics",
       "mechanism": "market_demand",
       "url": "https://eventbrite.com/blog/press/",
       "question": "What historical aggregate number of paid tickets does the platform report for 2025, without claiming local demand?",
@@ -720,7 +720,7 @@
       ]
     },
     {
-      "business_model": "prepaid_event_access",
+      "business_model": "general_business_economics",
       "mechanism": "market_demand",
       "url": "https://www.sec.gov/Archives/edgar/data/1475115/000147511525000025/q4shareholderletterfinal.htm",
       "question": "What historical paid ticket volume does the issuer report for the fourth quarter or full fiscal year 2024?",
@@ -825,7 +825,7 @@
       ]
     },
     {
-      "business_model": "prepaid_event_access",
+      "business_model": "general_business_economics",
       "mechanism": "market_demand",
       "url": "https://eventbrite.com/blog/press/newsroom/britehouse-announces-new-executive-creative-director/",
       "question": "What paid ticket count did the marketplace distribute in 2024, as an aggregate historic demand benchmark?",
@@ -935,6 +935,42 @@
           "sell",
           "appraisal",
           "sales floor"
+        ]
+      ]
+    },
+    {
+      "business_model": "independent_service_delivery",
+      "mechanism": "fulfillment_capacity",
+      "url": "https://www.movinghelper.com/",
+      "question": "What schedule, service-area or availability constraints does the Moving Help provider platform specify for independent moving labor crews?",
+      "required_source_terms": [
+        [
+          "moving",
+          "move"
+        ],
+        [
+          "available",
+          "availability",
+          "schedule",
+          "days",
+          "hours"
+        ]
+      ]
+    },
+    {
+      "business_model": "prepaid_event_access",
+      "mechanism": "market_demand",
+      "url": "https://www.eventbrite.com/blog/uncorked-wine-festivals-case-study/",
+      "question": "What actual paid ticket volume and number of events does the organizer report for its specific event format, as a historical benchmark rather than a new organizer’s forecast?",
+      "required_source_terms": [
+        [
+          "paid tickets"
+        ],
+        [
+          "sold"
+        ],
+        [
+          "events"
         ]
       ]
     }
