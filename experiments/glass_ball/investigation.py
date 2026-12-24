@@ -26,7 +26,7 @@ from datetime import datetime, timezone
 
 import unit_economics
 
-VERSION = 'investigation-v7'
+VERSION = 'investigation-v8'
 ROUNDS = 3
 PAGES_PER_ROUND = 5
 ROLES = {'revenue', 'cost', 'rate', 'quantity', 'choice', 'assumption'}
@@ -930,6 +930,8 @@ def completed_search_keys(dossiers):
     Preserve all earlier records, including unsuccessful source searches."""
     completed=set()
     for d in dossiers:
+        if d.get('version', VERSION) != VERSION: # what the broken feed was asked may be asked again
+            continue
         for r in d.get('rounds', []):
             failed_picker = (not r.get('source_pipeline') and r.get('pool',0)>0
                              and not r.get('pages'))
@@ -1401,9 +1403,10 @@ def priced(candidate, dossiers):
 
 
 def current(dossiers):
-    """Dossiers whose verdict still counts. A v5 sum could leave a cost out unnoticed and a v6 one charge a landlord a homeowner's price, so their hopes are looked at again; one
+    """Dossiers whose verdict still counts. A v5 sum could leave a cost out unnoticed and a v6 one charge a landlord a homeowner's price, and v7 asked a web feed that
+    answered most questions with whatever was popular, so their hopes are looked at again; one
     that lost money even so would only lose more."""
-    return [d for d in dossiers if d.get('version', VERSION) == VERSION or d.get('version') in ('investigation-v5', 'investigation-v6') and d.get('verdict') == 'ABANDONED']
+    return [d for d in dossiers if d.get('version', VERSION) == VERSION or d.get('version') in ('investigation-v5', 'investigation-v6', 'investigation-v7') and d.get('verdict') == 'ABANDONED']
 
 
 def useful_continuation(dossiers):
@@ -1433,7 +1436,7 @@ def choose(ledger, ask, count, busy=(), facts=None, prepared=None):
         if held and not comparable:
             row.update(verdict='RECKONED_THE_OLD_WAY', reason='the prior transaction used an inapplicable economic profile; exact findings are retained', computed=None)
         elif held and not current(comparable):
-            row.update(verdict='RECKONED_THE_OLD_WAY', reason='its costs were not comparable; what was found is kept', computed=row.get('computed') if held[-1].get('version') in ('investigation-v4', 'investigation-v5', 'investigation-v6') else None)
+            row.update(verdict='RECKONED_THE_OLD_WAY', reason='its costs were not comparable; what was found is kept', computed=row.get('computed') if held[-1].get('version') in ('investigation-v4', 'investigation-v5', 'investigation-v6', 'investigation-v7') else None)
         if c.get('origin') == 'existing_ledger' and not comparable and not c.get('legacy_evidence_count'):
             row.update(probe_only=True, payer=c.get('payer'), value=c.get('value'), collector=c.get('collector'), anchor=c.get('anchor'))
         if (facts or {}).get(c.get('price_page')):

@@ -210,6 +210,14 @@ class Loop(unittest.TestCase):
         self.assertEqual(inv.choose({'investigations':book},ask,2,facts={'https://a.com/1':{'price':'$900','labour':''}}),['old']);self.assertEqual(seen['candidates'][0]['price_page_says']['price'],'$900')
 
 class SourcesAndTransport(unittest.TestCase):
+    def test_a_popular_page_is_not_an_answer(self):
+        rss=b'<rss><channel>'+b''.join(b'<item><title>%s</title><link>%s</link><description>%s</description></item>'%x for x in ((b'Disney+ | Stream Movies',b'https://www.disneyplus.com/',b'Sign up'),(b'Concrete | Britannica',b'https://www.britannica.com/technology/concrete',b'Concrete is a building material'),(b'Paver patio unit price bids',b'https://example.com/a',b'concrete paver bid')))+b'</channel></rss>'
+        self.assertEqual([r['url'] for r in market_sources.web_search('concrete paver unit price bid',lambda u:rss)],['https://example.com/a'])
+    def test_a_phrase_with_the_buyer_in_it_still_finds_the_job(self):
+        xml=b'<urlset><url><loc>https://homeguide.com/costs/paver-walkway-cost</loc></url><url><loc>https://homeguide.com/costs/roof-cost</loc></url></urlset>'
+        i=market_sources.Index(lambda *a,**k:xml,['https://homeguide.com/s.xml']);self.assertEqual([r['url'] for r in i.search('Homebuilders paver walkway installation installed cost per sf contract rates')],['https://homeguide.com/costs/paver-walkway-cost'])
+    def test_what_the_broken_search_shelved_is_looked_at_again(self):
+        self.assertEqual([len(inv.current([{'version':'investigation-v7','verdict':w}])) for w in ('PARKED','OPEN','ABANDONED')],[0,0,1])
     def test_the_index_matches_the_subject_not_the_word_cost(self):
         xml=b'<urlset><url><loc>https://homeguide.com/costs/junk-removal-prices</loc></url><url><loc><![CDATA[https://homeguide.com/costs/deck-cost]]></loc></url><url><loc>https://homeguide.com/costs/roof-cost</loc></url></urlset>'
         i=market_sources.Index(lambda *a,**k:xml,['https://homeguide.com/s.xml'])

@@ -38,11 +38,40 @@ SITEMAPS = (
     'https://www.thisoldhouse.com/sitemaps/stories/0.xml',
     'https://www.thisoldhouse.com/sitemaps/stories/1.xml',
     'https://www.starterstory.com/sitemap.xml',
-) + tuple(f'https://www.freightwaves.com/post-sitemap{n}.xml' for n in ('6', '7', '8', '9', '10', '11'))
+) + tuple(f'https://www.freightwaves.com/post-sitemap{n}.xml' for n in ('6', '7', '8', '9', '10', '11')) + (
+    # Added 2026-12-24: what trades, landlords, builders, shippers and advertisers pay and charge each other.
+    'https://www.thumbtack.com/sitemap_cost.xml.gz',
+    'https://www.thumbtack.com/sitemap_contentful_guide_pages.xml.gz',
+    'https://www.fixr.com/costs-sitemap.xml',
+    'https://www.inchcalculator.com/post-sitemap.xml',
+    'https://www.remodelingcalculator.org/wp-sitemap-posts-post-1.xml',
+    'https://www.servicetitan.com/sitemap.xml',
+    'https://www.fieldroutes.com/sitemap.xml',
+    'https://fieldedge.com/post-sitemap.xml',
+    'https://www.fieldpulse.com/articles/post-sitemap.xml',
+    'https://www.lawnandlandscape.com/sitemap.xml',
+    'https://www.pctonline.com/sitemap.xml',
+    'https://www.levelset.com/post-sitemap.xml',
+    'https://www.levelset.com/post-sitemap2.xml',
+    'https://www.constructconnect.com/sitemap.xml',
+    'https://www.bigrentz.com/post-sitemap1.xml',
+    'https://www.buildium.com/post-sitemap.xml',
+    'https://www.buildium.com/post-sitemap2.xml',
+    'https://www.doorloop.com/sitemap.xml',
+    'https://www.landlordstudio.com/sitemap.xml',
+    'https://www.biggerpockets.com/blog/post-sitemap1.xml',
+    'https://www.dat.com/blog/post-sitemap.xml',
+    'https://www.dat.com/resources/post-sitemap.xml',
+    'https://truckstop.com/post-sitemap.xml',
+    'https://www.webfx.com/post-sitemap.xml',
+    'https://www.webfx.com/page-sitemap.xml',
+    'https://www.shipbob.com/blog-sitemap.xml',
+    'https://www.businessnewsdaily.com/bdc_article-sitemap.xml',
+)
 
 CATALOGUE = Path(__file__).resolve().parent / 'price-catalogue.json'
 
-FILLER = {'the', 'and', 'for', 'with', 'from', 'how', 'much', 'does', 'what', 'your', 'you', 'are', 'average', 'typical', 'per', 'service', 'services', 'company', 'business', 'cost', 'costs', 'price', 'prices', 'pricing', 'rate', 'rates', 'guide'}
+FILLER = {'contract', 'paid', 'actual', 'the', 'and', 'for', 'with', 'from', 'how', 'much', 'does', 'what', 'your', 'you', 'are', 'average', 'typical', 'per', 'service', 'services', 'company', 'business', 'cost', 'costs', 'price', 'prices', 'pricing', 'rate', 'rates', 'guide'}
 
 
 def words(text):
@@ -82,12 +111,11 @@ class Index:
         if not subject or not self.pages:
             return []
         weight = {w: math.log(len(self.pages) / (1 + self.count.get(w, 0))) * (1 if w in subject else 0.35) for w in wanted}
-        rows = []
-        for url, terms in self.pages:
-            hit = wanted & terms
-            if not hit & subject or 2 * len(hit & subject) < len(subject):
-                continue
-            rows.append((sum(weight[w] for w in hit) - 0.15 * len(terms - wanted), url))
+        def matching(least):
+            return [(sum(weight[w] for w in wanted & terms) - 0.15 * len(terms - wanted), url)
+                    for url, terms in self.pages if len(terms & subject) >= least]
+        # A phrase that names the buyer as well as the job has words no address carries: two of its own still make a lead.
+        rows = matching((len(subject) + 1) // 2) or (matching(2) if len(subject) > 4 else [])
         rows.sort(key=lambda r: (-r[0], r[1]))
         out, hosts = [], {}
         for _, url in rows:
@@ -164,6 +192,15 @@ def priced_jobs(index, skip=(), turn=0, limit=170, facts=None):
 NOT_A_JOB = re.compile(r'(?:^|[-/])diy-|-rfq|raleigh|software|phone-system|copier|franchise|payroll|lawyer|insurance|new-cost|used-cost|call-center|per-square-foot|house-cost|home-cost|-homes?-|build-a-house|school|surgery|web-design|-vs-|crm|emr|golf-cart|deere|kubota|bobcat|caterpillar|hitachi|office-furniture|-pos\b|merchant|credit-card|-(?:atlanta|austin|chicago|dallas|denver|houston|miami|phoenix|seattle|tampa|orlando|charlotte|portland|sacramento|diego|antonio|vegas|angeles|york|francisco|philadelphia|boston|nashville|columbus|jacksonville|indianapolis|worth|jose|minneapolis|baltimore|detroit)$')
 
 
+def answers(phrase, row):
+    """Whether a search hit is about what was asked. The public feed answers a phrase it does not know with whatever is
+    popular: over sessions 4 to 9 it offered Disney, Zillow and Microsoft support for contract prices, and the model,
+    offered nothing else, chose nothing in half of its searches."""
+    subject = set(words(phrase)) - FILLER
+    said = set(words(' '.join((row.get('title', ''), row.get('snippet', ''), urlsplit(row['url']).path))))
+    return not subject or 2 * len(subject & said) > len(subject) or len(subject) == 2 and subject <= said
+
+
 def web_search(phrase, fetch=web.fetch, limit=8):
     raw = fetch('https://www.bing.com/search?' + urlencode({'q': phrase, 'cc': 'US', 'setlang': 'en'}) + '&format=rss')
     rows = []
@@ -171,7 +208,7 @@ def web_search(phrase, fetch=web.fetch, limit=8):
         url = item.findtext('link', '')
         if web.public_url(url) and not web.reference_trivia(url) and 'wikipedia.org' not in url and 'yelp.com' not in url:
             rows.append({'kind': 'web', 'url': url, 'title': item.findtext('title', '')[:140], 'snippet': (item.findtext('description') or '')[:300]})
-    return rows[:limit]
+    return [r for r in rows if answers(phrase, r)][:limit]
 
 
 def filings(phrase, fetch=web.fetch, limit=5):
