@@ -17,7 +17,7 @@ import subprocess
 import sys
 import threading
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -134,7 +134,8 @@ def rounds(state, endpoint, model, out, *, reserve=120):
     return rows
 
 
-EFFORT = {'pick': 'low', 'read': 'medium', 'frame': 'medium'}
+# Code does the arithmetic, so building the money model at high effort only made it slow: 39 calls at 141 seconds each.
+EFFORT = {'pick': 'low', 'read': 'low', 'frame': 'medium', 'model': 'medium', 'correct': 'medium', 'choose': 'medium', 'challenge': 'medium'}
 
 
 def investigations(state, endpoint, model, out, *, count=None, reserve=150, width=5):
@@ -184,20 +185,38 @@ def investigations(state, endpoint, model, out, *, count=None, reserve=150, widt
             readable(out, state.parent)
             print(json.dumps(row), flush=True)
 
-    done = 0
-    while left() > 420 and (count is None or done < count):
-        fresh = sum(n not in book['dossiers'] and c['origin'] == 'proposed' for n, c in book['candidates'].items())
-        if fresh < width:
-            investigation.propose(ledger, ask, 8)
-        chosen = investigation.choose(ledger, ask, width if count is None else min(width, count - done))
-        runtime.persist_state(state, ledger)
-        if not chosen:
-            break
-        with ThreadPoolExecutor(width) as pool:
-            list(pool.map(one, chosen))
-        done += len(chosen)
-        if len(rows) >= 2 * width and all('error' in r for r in rows[-2 * width:]):
-            break
+    # A finished candidate is replaced at once: waiting for the slowest of five left the card idle.
+    queue, running, done = [], {}, 0
+    with ThreadPoolExecutor(width) as pool:
+        while True:
+            for f in [f for f in running if f.done()]:
+                f.result()
+                del running[f]
+            if left() < 420 or (count is not None and done >= count) or (len(rows) >= 2 * width and all('error' in r for r in rows[-2 * width:])):
+                queue = []
+                if not running:
+                    break
+            elif len(running) < width and not queue:
+                with lock:
+                    view = copy.deepcopy(ledger)
+                busy = set(running.values())
+                mine = view['investigations']
+                if sum(n not in mine['dossiers'] and n not in busy and c['origin'] == 'proposed' for n, c in mine['candidates'].items()) < width:
+                    investigation.propose(view, ask, 10)
+                queue = investigation.choose(view, ask, width, busy)
+                with lock:
+                    for n, c in mine['candidates'].items():
+                        book['candidates'].setdefault(n, c)
+                    book['decisions'] += mine['decisions'][len(book['decisions']):]
+                    runtime.persist_state(state, ledger)
+                if not queue and not running:
+                    break
+            while queue and len(running) < width and (count is None or done < count):
+                name = queue.pop(0)
+                running[pool.submit(one, name)] = name
+                done += 1
+            if running:
+                wait(running, timeout=20, return_when=FIRST_COMPLETED)
     (out / 'source-errors.json').write_text(json.dumps(sources.errors, indent=2))
     return rows
 

@@ -21,8 +21,14 @@ class Arithmetic(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'literal numbers'):inv.compute(model(contribution='price * 3 - crew * wage / stalls_per_hour'),F)
         self.assertEqual(inv.compute(model(contribution='price - crew * wage * 60 / (stalls_per_hour * 60)'),F)['worst'],round(4-2*26.64/50,2))
     def test_a_market_fact_cannot_be_passed_off_as_a_choice(self):
-        m=model();m['inputs'][3]['finding_ids']=['f1']
-        with self.assertRaisesRegex(ValueError,'choice'):inv.compute(m,F)
+        m=model();m['inputs'][3].update(meaning='estimated crew needed',low=2,high=3)
+        r=inv.compute(m,F);self.assertEqual(r['assumed'],['crew']);self.assertEqual(inv.verdict(r,inv.support_of(m,F),{'errors':[],'fatal':False},None,F)[0],'OPEN')
+        m['inputs'][3].update(name='crew_wage');m['contribution']=m['contribution'].replace('crew ','crew_wage ')
+        with self.assertRaisesRegex(ValueError,'never assumed'):inv.compute(m,F)
+    def test_a_share_kept_is_income_and_a_share_paid_is_not(self):
+        f=[finding('g1','stores keep 40% to 50% of the sale price of $30 to $60',.4,.5),finding('g2','the sale price of $30 to $60',30,60)]
+        m={'inputs':[{'name':'price','role':'revenue','low':30,'high':60,'finding_ids':['g2']},{'name':'kept','role':'rate','low':.4,'high':.5,'finding_ids':['g1']},{'name':'labour','role':'cost','low':None,'high':None}],'contribution':'price * kept - labour'}
+        r=inv.compute(m,f);self.assertEqual(r['best'],30);self.assertEqual(r['unknown_must_stay_below']['labour'],30)
     def test_an_unknown_cost_leaves_no_worst_case_and_gets_a_pass_mark(self):
         m=model();m['inputs'].append({'name':'paint','role':'cost','low':None,'high':None,'finding_ids':[],'meaning':'paint'});m['contribution']+=' - paint'
         r=inv.compute(m,F);self.assertIsNone(r['worst']);self.assertAlmostEqual(r['unknown_must_stay_below']['paint'],7-2*23.75/60,2)
@@ -38,6 +44,12 @@ class Evidence(unittest.TestCase):
         good={'what':'price','quote':'Striping a lot costs $4 to $7 per stall for standard paint','low':4,'high':7,'supports':'economics'}
         kept,refused=inv.admit([good,dict(good,quote='Striping a lot costs $5 to $9 per stall'),dict(good,high=8),dict(good,low=None)],self.page,PAGE)
         self.assertEqual([k['low'] for k in kept],[4]);self.assertEqual([r['why'] for r in refused],['the page does not contain the quote','the quote does not state the figure','only one bound was given'])
+    def test_a_near_copy_keeps_the_pages_own_words(self):
+        page='Rates vary. A $1 million policy costs around $300 to $1,000 per year for most firms. Ask an agent.'
+        kept,refused=inv.admit([{'quote':'A $1 million policy costs $300 to $1,000 per year.','low':300,'high':1000},{'quote':'A $1 million policy costs $400 to $1,000 per month for nobody','low':400,'high':1000}],self.page,page)
+        self.assertEqual(len(kept),1);self.assertIn('costs around $300 to $1,000 per year',kept[0]['quote']);self.assertEqual(len(refused),1)
+    def test_searches_lose_the_words_no_page_title_has(self):
+        self.assertEqual([x['phrase'] for x in inv.tidy_searches([{'kind':'web','phrase':'average liability insurance cost for equipment rental'}],set(),5)],['liability insurance cost equipment rental'])
     def test_curly_typography_is_the_same_quote(self):
         kept,_=inv.admit([{'quote':"Owners' prices are $20 - $30 per hour today",'low':20,'high':30}],self.page,'Owners\u2019 prices  are $20 \u2013 $30 per\nhour today')
         self.assertEqual(len(kept),1)
