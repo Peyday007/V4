@@ -1,15 +1,23 @@
 """Bounded, no-key public discovery. Search results are untrusted leads only.
 No commercial finding is admitted here. Network errors are explicit outcomes."""
 import ipaddress
+import json
+import os
 import re
 import socket
+import time
 import xml.etree.ElementTree as ET
-from html.parser import HTMLParser
-from urllib.parse import urlsplit, parse_qs, urljoin, urlencode, urldefrag
+from urllib.error import HTTPError
+from urllib.parse import urlsplit, urlencode, urldefrag
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 
 MAX_BYTES=600000
 MAX_RESULTS=12
+# Declares an automated reader, as SEC's fair-access policy asks. GB2_USER_AGENT lets the owner declare a name and contact.
+CLIENT='Automated public filings research client research-client/1.0'
+# A source page is read up to these sizes and cut there; an annual report is several megabytes of markup.
+SOURCE_BYTES=3000000
+FILING_BYTES=16000000
 
 def public_url(url,*,resolve=False):
     if not isinstance(url,str) or len(url)>2048:return False
@@ -33,34 +41,15 @@ class Redirect(HTTPRedirectHandler):
         if not public_url(newurl,resolve=True):raise ValueError('nonpublic redirect forbidden')
         return super().redirect_request(req,fp,code,msg,headers,newurl)
 
-def fetch(url,timeout=12):
+def fetch(url,timeout=12,source=False):
     if not public_url(url,resolve=True):raise ValueError('public HTTPS URL required')
-    with build_opener(Redirect()).open(Request(url,headers={'User-Agent':'V4 GB2 public research','Accept':'text/html,application/rss+xml,application/xml,text/plain'}),timeout=timeout) as r:
+    with build_opener(Redirect()).open(Request(url,headers={'User-Agent':os.environ.get('GB2_USER_AGENT') or CLIENT,'Accept':'text/html,application/rss+xml,application/xml,application/json,text/plain'}),timeout=timeout) as r:
         if not public_url(r.geturl(),resolve=True):raise ValueError('nonpublic final URL')
-        raw=r.read(MAX_BYTES+1)
+        limit=(FILING_BYTES if urlsplit(url).hostname=='www.sec.gov' else SOURCE_BYTES) if source else MAX_BYTES
+        raw=r.read(limit+1)
+    if source:return raw[:limit]
     if len(raw)>MAX_BYTES:raise ValueError('search page exceeds bounded bytes')
     return raw
-
-class DuckLinks(HTMLParser):
-    def __init__(self):
-        super().__init__();self.links=[];self.href=None;self.parts=[]
-    def handle_starttag(self,tag,attrs):
-        attrs=dict(attrs)
-        if tag=='a' and 'result__a' in attrs.get('class','').split():
-            self.href=attrs.get('href');self.parts=[]
-    def handle_data(self,data):
-        if self.href:self.parts.append(data)
-    def handle_endtag(self,tag):
-        if tag=='a' and self.href:
-            href=urljoin('https://html.duckduckgo.com',self.href)
-            u=urlsplit(href)
-            if u.hostname and u.hostname.endswith('duckduckgo.com'):
-                href=parse_qs(u.query).get('uddg',[''])[0]
-            self.links.append({'url':href,'title':' '.join(' '.join(self.parts).split())})
-            self.href=None
-
-def parse_duck(raw):
-    p=DuckLinks();p.feed(raw.decode('utf8','replace'));return p.links[:MAX_RESULTS]
 
 def parse_rss(raw):
     doc=ET.fromstring(raw)
@@ -68,8 +57,10 @@ def parse_rss(raw):
 
 # Domain anchors describe the real transaction, not an internal category label.
 # They are search vocabulary only; they never assert a price, demand or profit.
-SEARCH_PROTOCOL='transaction-topic-v2'
-HYPOTHESIS_SEARCH_PROTOCOL='market-language-v3'
+# v3/v4: every earlier search asked DuckDuckGo first, which answers this client with a human-verification page that
+# was read as "no results". Those receipts are not evidence that a market has no sources, so each search is owed again.
+SEARCH_PROTOCOL='transaction-topic-v3'
+HYPOTHESIS_SEARCH_PROTOCOL='market-language-v4'
 TOPICS={
     'independent_service_delivery':('moving labor services',(('moving','mover','relocation'),('labor','helper','crew','service','job','booking'))),
     'prepaid_event_access':('paid event ticket sales venue rental',(('event','ticket','venue','festival'),)),
@@ -180,28 +171,61 @@ def query_variants(model,facet,context='',hypothesis=None):
 def words(text):
     return {w.rstrip('s') for w in re.findall('[a-z]{3,}',str(text).lower()) if w not in {'what','does','with','from','official','report','commercial','operator','which','evidence','about'}}
 
-def find_leads(query,known,*,fetcher=fetch,limit=2,topic_groups=None):
+# What a company's own filing calls each question. SEC full-text search is a public, keyless service; it matches the
+# body of the document, so a hit's title says who filed and never what the passage says.
+FILING_TERMS={'service_unit_economics':'"cost of revenue"','brokerage_spread':'"take rate"','cash_timing':'"payment terms"',
+    'market_demand':'"number of orders"','fulfillment_capacity':'capacity','acquisition':'"customer acquisition"',
+    'risk_and_obligations':'refunds','repeat_revenue':'recurring'}
+
+def filing_query(topic,facet):
+    return ' '.join(list(dict.fromkeys(re.findall(r'[a-z]{3,}',topic.lower())))[:3]+[FILING_TERMS[facet]])
+
+def parse_filings(raw):
+    doc=json.loads(raw);rows=[];companies=set()
+    for hit in (doc.get('hits') or {}).get('hits',[]):
+        src=hit.get('_source') or {};adsh,_,name=str(hit.get('_id','')).partition(':');cik=str((src.get('ciks') or [''])[0]).lstrip('0')
+        if not re.fullmatch(r'\d{10}-\d{2}-\d{6}',adsh) or not re.fullmatch(r'[\w.-]+\.html?',name) or not cik.isdigit() or cik in companies:continue
+        companies.add(cik) # one filing per company: another year's copy of the same report is not another source
+        who=re.sub(r'\s*\(CIK.*','',str((src.get('display_names') or [''])[0]))
+        rows.append({'url':f'https://www.sec.gov/Archives/edgar/data/{cik}/{adsh.replace("-","")}/{name}','title':f'{who} {src.get("form","")} {src.get("file_date","")}'})
+    return rows[:MAX_RESULTS]
+
+def lead_eligible(provider,url,title,groups):
+    # A filing was selected by its own text; each passage still has to be about the transaction (evidence_passages).
+    if provider=='sec_full_text':return urlsplit(url).hostname=='www.sec.gov'
+    return lead_matches_scope(url,title,groups)
+
+def find_leads(query,known,*,fetcher=fetch,limit=2,topic_groups=None,filings=None):
     # Independent adapters. A blocked search provider cannot poison or
     # permanently terminate a commercial hypothesis.
     q=urlencode({'q':query})
-    providers=[('duckduckgo_html','https://html.duckduckgo.com/html/?'+q,parse_duck),
-               ('bing_rss','https://www.bing.com/search?'+q+'&format=rss',parse_rss)]
-    errors=[];candidates=[];seen=set(known);target=words(query)
+    providers=[('bing_rss','https://www.bing.com/search?'+q+'&format=rss',parse_rss)]
+    if filings:providers.append(('sec_full_text','https://efts.sec.gov/LATEST/search-index?'+urlencode({'q':filings,'forms':'10-K,S-1'}),parse_filings))
+    errors=[];found={};seen=set(known);target=words(query)
     for provider,url,parse in providers:
         try:
-            rows=parse(fetcher(url))
+            # SEC full-text search answers a share of good requests with a 500 and the next one normally.
+            for attempt in range(3 if provider=='sec_full_text' else 1):
+                try:raw=fetcher(url);break
+                except HTTPError as exc:
+                    if exc.code!=500 or attempt==2:raise
+                    time.sleep(1.5)
+            rows=parse(raw)
         except (OSError,ValueError,ET.ParseError) as exc:
             errors.append({'provider':provider,'error':str(exc)[:160]});continue
+        candidates=found.setdefault(provider,[])
         for row in rows:
             url=urldefrag(row.get('url',''))[0]
             if not public_url(url) or reference_trivia(url):continue
-            if topic_groups is not None and not lead_matches_scope(url,row.get('title',''),topic_groups):continue
+            if topic_groups is not None and not lead_eligible(provider,url,row.get('title',''),topic_groups):continue
             u=urlsplit(url);identity=(u.hostname.lower(),u.path.rstrip('/'),u.query)
             if identity in seen:continue
             overlap=len(target & words(row.get('title','')+' '+u.path))
-            if overlap<2:continue
+            if provider!='sec_full_text' and overlap<2:continue
             seen.add(identity)
             candidates.append(dict(url=url,title=row.get('title','')[:240],provider=provider,overlap=overlap))
-        if candidates:break
-    candidates.sort(key=lambda x:(-x['overlap'],x['url']))
-    return {'query':query,'leads':candidates[:limit],'provider_errors':errors,'authority':'UNVERIFIED_DISCOVERY_METADATA_ONLY'}
+    # Each provider's best, in turn: a page of loosely matching websites must not crowd out the one filing.
+    for provider,rows in found.items():
+        if provider!='sec_full_text':rows.sort(key=lambda x:(-x['overlap'],x['url']))
+    leads=[r for tier in zip(*[rows+[None]*(limit-len(rows)) if len(rows)<limit else rows[:limit] for rows in found.values()]) for r in tier if r] if found else []
+    return {'query':query,'leads':leads[:limit*max(1,len(found))],'provider_errors':errors,'authority':'UNVERIFIED_DISCOVERY_METADATA_ONLY'}

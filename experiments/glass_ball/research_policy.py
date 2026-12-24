@@ -12,7 +12,7 @@ VERSION='marginal-action-v1'
 # them only with observed wall time from completed actions, never invented data.
 COST_PRIORS={'direct_probe':1.0,'direct_deep':1.8,'linked_probe':1.5,'linked_deep':2.4,
              'source_search':1.0,'scope_reuse':0.8,'candidate_review':2.0,
-             'priority_review':1.0,'hypothesis':1.0,'established_refinement':1.6}
+             'priority_review':1.0,'unit_economics':1.0,'hypothesis':1.0,'established_refinement':1.6}
 FACET_IMPORTANCE={'service_unit_economics':3,'brokerage_spread':3,'cash_timing':2.7,
                   'market_demand':2.9,'fulfillment_capacity':2.4,'acquisition':2.2,
                   'risk_and_obligations':2.2,'repeat_revenue':1.5}
@@ -68,12 +68,13 @@ def rank(actions,history):
         anchored=bool(a.get('anchored'))
         value=FACET_IMPORTANCE.get(facet,2)
         if kind=='candidate_review':value=12
+        elif kind=='unit_economics':value=9 # says whether the candidate is worth any further question, and which
         elif kind=='priority_review':value=2.8+(.8 if a.get('uncertain') else 0)
         elif kind=='hypothesis':value=2.5
         elif kind=='source_search':value+=.5 # removes a blocked evidence gate; not evidence
         elif kind=='scope_reuse':value+=1.0
         if a.get('correction'):value+=3
-        if kind not in {'candidate_review','priority_review','hypothesis'}:
+        if kind not in {'candidate_review','priority_review','hypothesis','unit_economics'}:
             # The last real gate has high decision impact; an anchor can
             # eliminate an entire unproductive branch at low cost.
             value+=3.5/missing
@@ -111,7 +112,7 @@ def select(actions,history,limit=2):
     debt=len(recent)>=5 and not any(r.get('kind') in EXPLORATORY for r in recent)
     eligible=[a for a in ranked if a['kind'] in EXPLORATORY and (not a.get('anchored') or a['kind'] in {'hypothesis','source_search','scope_reuse'})]
     # Avoid search-only churn when newly discovered sources await examination.
-    evidence_kinds={'direct_probe','direct_deep','linked_probe','linked_deep','scope_reuse','candidate_review','established_refinement'}
+    evidence_kinds={'direct_probe','direct_deep','linked_probe','linked_deep','scope_reuse','candidate_review','established_refinement','unit_economics'}
     evidence=[a for a in ranked if a['kind'] in evidence_kinds]
     evidence_debt=len(history)>=3 and not any(r.get('kind') in evidence_kinds for r in history[-3:]) and evidence
     breadth=[a for a in ranked if a['kind']=='hypothesis']

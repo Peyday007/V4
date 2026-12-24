@@ -121,7 +121,7 @@ class ResearchPolicyTest(unittest.TestCase):
             self.assertNotIn('cash_timing',runtime.commercial_model_maps(after,rows)[name]['facets'])
 
     def test_public_result_parser_filters_private_and_known(self):
-        raw=b'<a class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Foperator.example.org%2Fprices">Rental operator prices and costs</a><a class="result__a" href="https://127.0.0.1/">Rental operator costs</a>'
+        raw=b'<rss><item><title>Rental operator prices and costs</title><link>https://operator.example.org/prices</link></item><item><title>Rental operator costs</title><link>https://127.0.0.1/</link></item></rss>'
         result=discovery.find_leads('rental operator prices costs',set(),fetcher=lambda u:raw)
         self.assertEqual([x['url'] for x in result['leads']],['https://operator.example.org/prices'])
         self.assertFalse(discovery.public_url('https://localhost/'))
@@ -129,7 +129,7 @@ class ResearchPolicyTest(unittest.TestCase):
         self.assertFalse(discovery.public_url('https://169.254.169.254/'))
         self.assertEqual(discovery.find_leads('rental operator prices costs',{('operator.example.org','/prices','')},fetcher=lambda u:raw)['leads'],[])
         def unavailable(u):raise OSError('provider denied')
-        res=discovery.find_leads('rental operator prices costs',set(),fetcher=unavailable)
+        res=discovery.find_leads('rental operator prices costs',set(),fetcher=unavailable,filings='rental')
         self.assertEqual(len(res['provider_errors']),2);self.assertEqual(res['leads'],[])
 
     @staticmethod
@@ -217,8 +217,8 @@ class ResearchPolicyTest(unittest.TestCase):
             state={'research_hypotheses':{name:h}}
             self.assertEqual(runtime.discovery_question(state,name,'brokerage_spread')==q,i==1)
             self.assertFalse(discovery.lead_matches_scope('https://dictionary.cambridge.org/us/dictionary/english/customer',title,groups))
-        self.assertIn('market-language-v3',runtime.search_receipt_key(real[0][0],'brokerage_spread',0))
-        self.assertIn('transaction-topic-v2',runtime.search_receipt_key('freight_brokerage','brokerage_spread',0))
+        self.assertIn(discovery.HYPOTHESIS_SEARCH_PROTOCOL,runtime.search_receipt_key(real[0][0],'brokerage_spread',0))
+        self.assertIn(discovery.SEARCH_PROTOCOL,runtime.search_receipt_key('freight_brokerage','brokerage_spread',0))
 
     def test_falsifier_drives_first_same_scope_search(self):
         st,rows=fixture();h=dict(self.proposal(),discovery_protocol=policy.DISCOVERY_VERSION)
