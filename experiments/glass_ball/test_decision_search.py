@@ -54,6 +54,26 @@ class DecisionSearch(unittest.TestCase):
         self.assertIn('apartment painting',observed[0]['phrase'].lower())
         self.assertNotIn('disposal',observed[0]['phrase'])
 
+    def test_mixed_buyer_query_keeps_the_volume_buyer_instead_of_homeowners(self):
+        c,d=apartment();c['name']='water_heater_installation'
+        d['frame']['customer']='Homeowners or small-scale landlords of single-family residences'
+        d['model']['inputs'][0].update(name='labor_charge',meaning='installation labour charge')
+        d['model']['contribution']='labor_charge - full_cost';d['result']['turns_on']['input']='labor_charge'
+        q=pre.prepare_plan(ledger(c,[d]))['queries'][0]
+        self.assertIn('landlords',q['phrase'].lower())
+        self.assertNotIn('homeowners',q['phrase'].lower())
+        self.assertIn('labor charge',q['phrase'].lower())
+
+    def test_decisive_query_survives_source_adapter_length_limit(self):
+        c,d=apartment();c['name']='regulatory_compliance_documentation_verification'
+        d['frame']['customer']='Small Manufacturing Firm Owner';d['reason']='cost drives margin'
+        d['model']['inputs'][1].update(name='insurance_annual',meaning='annual insurance');d['result']['turns_on']['input']='insurance_annual'
+        d['result'].update(worst=-100,best=100)
+        q=pre.prepare_plan(ledger(c,[d]))['queries'][0]
+        self.assertLessEqual(len(q['phrase']),80)
+        self.assertIn('insurance annual',q['phrase'].lower())
+        self.assertIn('manufacturing firm owner',q['phrase'].lower())
+
     def test_price_is_not_always_highest_priority_when_a_cost_drives_uncertainty(self):
         c,d=apartment();c['name']='air_duct_cleaning';d['frame']={'business':'Air duct cleaning','customer':'Homeowners','job':'one home'}
         d['model']['inputs'][0].update(finding_ids=['price'],meaning='revenue')

@@ -837,10 +837,10 @@ def tidy_searches(rows, done, limit):
             continue
         # Keep compound trade names intact before limiting the search length.
         normalized = re.sub(r'[‐-―−]', '-', str(s.get('phrase', '')))
-        phrase = [w for w in re.findall(r"[A-Za-z0-9&'%-]+", normalized) if s['kind'] == 'wage' or w.lower() not in EMPTY_WORDS]
+        target = s.get('decision_target')
+        phrase = [w for w in re.findall(r"[A-Za-z0-9&'%-]+", normalized) if target or s['kind'] == 'wage' or w.lower() not in EMPTY_WORDS]
         # Code-generated decision queries must keep both buyer and transaction.
         # The ordinary model-generated queries retain the existing short limit.
-        target = s.get('decision_target')
         phrase = ' '.join(phrase[:12 if target else 8 if s['kind'] == 'wage' else 5])
         key = (s['kind'], phrase.lower())
         if len(phrase) > 2 and key not in done:
@@ -885,15 +885,32 @@ def decision_query(candidate, frame, model, result, findings, done, *, wrong_buy
         return ' '.join(w for w in re.findall(r'[A-Za-z0-9-]+', str(value).replace('_',' ')) if w.lower() not in EMPTY_WORDS).split()[:limit]
     transaction = ' '.join(words(candidate.get('name') or frame.get('business') or frame.get('job'), 5))
     payer = ' '.join(words(buyer, 4))
+    if wrong_buyer:
+        # A frame can name both a retail homeowner and a volume buyer. Keep
+        # the latter in the actual query rather than truncating it away.
+        volume_buyer = re.search(r'\b(?:property[- ]managers?|property[- ]management(?: firms?| companies)?|landlords?|HOAs?|homeowners?.? associations?|facilit(?:y|ies) managers?|homebuilders?|contractors?|builders?|municipal(?:ities| agencies)?|multifamily(?: owners)?|real[- ]estate investors?|realtors?|commercial(?: buyers| property)?|fleet(?: managers| operators)?|retail(?:ers| stores)?|schools?|churches?|farms?|hotels?)\b', buyer, re.I)
+        if volume_buyer:
+            payer = volume_buyer.group(0)
     if not transaction or not payer:
         return None
     if target in revenue:
-        phrase = f'{payer} {transaction} contract rates'
-        need = f'Find a published amount actually paid by {buyer} for {frame.get("job") or transaction}; not a different buyer, broader package, or supplier bill.'
+        # Distinguish multiple revenue inputs (e.g. labour charge vs hardware).
+        specific = ' '.join(w for w in target.replace('_',' ').split()[:4] if w not in {'job','revenue','price','rate','total','buyer','range'})
+        def render(): return ' '.join(f'{payer} {transaction} {specific} contract rates'.split())
+        scope_warning = 'Do not substitute a homeowner retail price.' if wrong_buyer else 'Match the buyer and unit, not a supplier bill.'
+        need = f'Find actual {target} paid by {payer}. {scope_warning} Transaction: {frame.get("job") or transaction}.'
     else:
-        terms = ' '.join(words(target, 4))
-        phrase = f'{transaction} {terms} {payer}'
+        terms = ' '.join(target.replace('_',' ').split()[:4])
+        def render(): return ' '.join(f'{transaction} {terms} {payer}'.split())
         need = f'Find the transaction-specific {target} ({inputs[target].get("meaning") or terms}) for {frame.get("job") or transaction}; this is the largest computed contribution swing.'
+    # Sources.search uses an 80-character key. Trim descriptive transaction
+    # words before either the buyer or the decisive variable can be lost, and
+    # keep the identical key in CPU preparation and later GPU retrieval.
+    phrase = render()
+    while (len(phrase)>80 or len(phrase.split())>12) and len(transaction.split())>2:
+        transaction = ' '.join(transaction.split()[:-1]); phrase = render()
+    if len(phrase)>80 or len(phrase.split())>12:
+        return None
     rows = tidy_searches([{'kind':'web','phrase':phrase,'to_learn':need,'decision_target':target}],set(done),1)
     return rows[0] if rows else None
 
