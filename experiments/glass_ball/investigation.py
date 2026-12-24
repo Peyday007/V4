@@ -24,7 +24,7 @@ from datetime import datetime, timezone
 
 import unit_economics
 
-VERSION = 'investigation-v6'
+VERSION = 'investigation-v7'
 ROUNDS = 3
 PAGES_PER_ROUND = 5
 ROLES = {'revenue', 'cost', 'rate', 'quantity', 'choice', 'assumption'}
@@ -60,6 +60,8 @@ IMPLAUSIBLE_LOSS, IMPLAUSIBLE_PROFIT = -0.25, 0.6
 # their own author and the challenger: each took "the price includes it" for a reason to leave the cost out.
 PARTS = ('labour', 'materials', 'equipment', 'disposal', 'permit')
 IN_THE_PRICE = re.compile(r'\binclud|\balready\b|\bbundl|\b(?:buyer|customer|client|owner)s? (?:pay|cover)|\bin the (?:price|revenue)|\bpart of the (?:price|revenue)|double', re.I)
+# Buyers who order again or in volume, and pay less than the homeowner a consumer price guide surveyed.
+VOLUME = re.compile(r'property[- ]manag|landlord|\bhoas?\b|homeowners?.? association|contractor|builder|facilit|municipal|multifamily|portfolio|realtor|real[- ]estate|investor|commercial|\bfleet|retail|school|church|farm|hotel', re.I)
 # A figure in a worked example measures nothing.
 EXAMPLE = re.compile(r"\bexample:|\blet['\u2019]?s say|\bsuppose\b|\bimagine\b|\bhypothetical|\bif you (?:spent|spend|pay|paid|charged?|got)\b|\bexample (?:time|job|budget|calculation|breakdown|scenario)", re.I)
 # What a quote must at least mention to show the thing it is cited for.
@@ -106,7 +108,7 @@ MODEL = UNTRUSTED + (
     'Except for a choice or an assumption, low and high must be numbers stated in the quotes of the cited findings; code checks every one, so give the published numbers and let the expressions do the arithmetic: for a price per square foot enter the price and the square feet as two inputs, never their product. If a cited finding gives a range, enter that whole range; do not narrow it to what you expect. If no finding gives a cost of materials, disposal or a permit, use role "assumption" with an honest range; if none gives a price or a wage, set both to null and finding_ids to []. Never average. All figures must be for one and the same job size. A figure from a worked example is not a measurement. '
     'LABOUR IS THE MOST COMMON MISTAKE. What a price guide calls the labour cost, or an hourly charge of $40 to $150, is what the BUYER is billed; it is part of the price, not what labour costs you, and subtracting it leaves nothing by construction. Your labour cost is person-hours * hired_wage * payroll_burden, where hired_wage is a BLS wage finding (source_kind "wage"; take the nearest occupation; a guide\'s hourly rate or an average compensation figure is refused) and payroll_burden is a name code supplies (use it, do not define it). Find the person-hours in this order: (1) a finding that states hours, times crew size (once only: hours for a whole crew\'s job times the crew, person-hours never times the crew); (2) derived from billing: billed_labour_for_the_job / billed_hourly_rate, two findings, each with role "quantity"; (3) an assumption. A pace for one operation (square feet rolled per hour) is not the time for the job: preparation, second coats, ceilings, trim, setup and clean-up usually take longer than the operation itself. If the job is given to a subcontractor instead, the billed labour is your cost, and say so. '
     'Materials at the retail prices a guide states are a fair cost. If a guide gives one installed price and also its materials part, the price is the revenue and the materials part is a cost. '
-    '"direct_costs" and "revenue" use only input names, payroll_burden, + - * / and parentheses; the only literal numbers allowed are 1, 7, 12, 24, 52, 60, 100, 1000 and 2000 as unit conversions. Check the units of every term: each must come out in dollars per job. The price must be what THIS buyer pays: consumer price guides survey homeowners buying once, and a landlord, property manager, contractor or other volume buyer usually pays less for the same work, so prefer a finding for that buyer and otherwise model the homeowner as the customer or say in the meaning that the price is a homeowner\'s. Use one price scheme and at most 10 inputs; leave out taxes on profit and anything trivial. '
+    '"direct_costs" and "revenue" use only input names, payroll_burden, + - * / and parentheses; the only literal numbers allowed are 1, 7, 12, 24, 52, 60, 100, 1000 and 2000 as unit conversions. Check the units of every term: each must come out in dollars per job. The price must be what THIS buyer pays: consumer price guides survey homeowners buying once, and a landlord, property manager, contractor or other volume buyer usually pays less for the same work, so use a finding for that buyer when there is one. When there is none, enter the published price exactly as it stands, cite it, and say in the meaning that it is a homeowner\'s: code keeps the difference as an open question. Never estimate a discount or a price of your own: the revenue must always cite a finding. Use one price scheme and at most 10 inputs; leave out taxes on profit and anything trivial. '
     '"covers" says where each part of doing the job is paid for: for each of "labour", "materials", "equipment", "disposal" and "permit" either the list of your direct-cost inputs that pay for it, or one sentence saying why this job needs none. THE PRICE INCLUDING SOMETHING NEVER MAKES IT FREE: an installed or turnkey price is money coming in, and the operator buys the goods and pays the crew out of it, so whatever the job installs or uses up must be among the direct costs. Subtracting it is not double counting. '
     '"lead_trade" is the name in "lead_costs_by_trade" closest to this job, or null when none is close. '
     '"startup" lists what must be bought before the first job, as {"what","low","high","finding_ids"} under the same rule as a cost; [] if no finding prices it. '
@@ -433,7 +435,20 @@ def stress(model, findings, challenge, standing=None):
         got = compute(model, findings, overrides, tuple(extra), standing)
     except (ValueError, TypeError, KeyError) as exc:
         return {'error': str(exc)[:200], 'disputed': disputed, 'best': None, 'middle': None, 'worst': None, 'unknown': []}
-    return {k: got.get(k) for k in ('best', 'middle', 'worst', 'unknown', 'turns_on', 'orders_needed_per_customer')} | {'too_small_to_matter': small, 'replaced': {k: v for k, v in overrides.items() if v}, 'missing_cost': extra, 'disputed': disputed}
+    # A challenger who raises the price or cuts a cost is not the reason to believe in a job: only what he takes away counts.
+    against = {}
+    for n, v in overrides.items():
+        try:
+            base, one = compute(model, findings, standing=standing).get('middle'), compute(model, findings, {n: v}, standing=standing).get('middle')
+        except (ValueError, TypeError, KeyError):
+            base = one = None
+        if v is None or base is None or one is None or one < base:
+            against[n] = v
+    try:
+        cautious = compute(model, findings, against, tuple(extra), standing).get('middle')
+    except (ValueError, TypeError, KeyError):
+        cautious = None
+    return {'middle_at_its_objections_only': cautious} | {k: got.get(k) for k in ('best', 'middle', 'worst', 'unknown', 'turns_on', 'orders_needed_per_customer')} | {'too_small_to_matter': small, 'replaced': {k: v for k, v in overrides.items() if v}, 'missing_cost': extra, 'disputed': disputed}
 
 
 def immaterial(model, findings, name, standing):
@@ -480,6 +495,23 @@ def uncovered(model, result):
     return '; '.join(wrong) or None
 
 
+def unpriced(model, result, findings):
+    """A price nobody published is not accepted while published ones are in hand."""
+    lost = [str(r.get('name')) for r in model.get('inputs') or [] if isinstance(r, dict) and r.get('role') == 'revenue' and str(r.get('name')).lower() in (result.get('unknown') or [])]
+    if lost and any(f['supports'] == 'economics' and f['source_kind'] != 'wage' and f['low'] for f in findings):
+        return f'{", ".join(lost)}: the price must be the numbers one finding states, with that finding cited. Enter the published price for this job as it stands, even if it is a homeowner\'s, and never one of your own; if none describes this job, keep null'
+    return None
+
+
+def anothers_price(model, findings, customer):
+    """Whether a volume buyer is charged what a price page says somebody else pays."""
+    if not VOLUME.search(str(customer or '')):
+        return False
+    held = {f['id']: f for f in findings}
+    cited = [held[i] for r in model.get('inputs') or [] if isinstance(r, dict) and r.get('role') == 'revenue' for i in r.get('finding_ids') or [] if i in held]
+    return bool(cited) and not any(f['source_kind'] == 'contracts' or VOLUME.search(' '.join(str(f.get(k, '')) for k in ('quote', 'what', 'scope'))) for f in cited)
+
+
 def startup_of(model, findings, result):
     """What must be bought first, and how many jobs at the middle figure pay for it. Only priced items count."""
     held, items = {f['id']: f for f in findings}, []
@@ -507,7 +539,7 @@ def support_of(model, findings, standing=None):
     return out
 
 
-def verdict(result, support, challenge, blocker, findings, stressed=None, looks=1):
+def verdict(result, support, challenge, blocker, findings, stressed=None, looks=1, wrong_buyer=False):
     """Decided here, from what was computed and what survived the challenge. The model never writes this word.
 
     READY_TO_COMPARE  positive at the least favourable published figures, no assumption, every gate evidenced, and
@@ -534,7 +566,7 @@ def verdict(result, support, challenge, blocker, findings, stressed=None, looks=
     missing = [t for t in TOPICS if not support[t]['established'] or any(t in u for u in unsupported)]
     disputed = stressed.get('disputed') or []
     argued = challenge and challenge.get('fatal') is not True and (not errors or (not disputed and hard is not None))
-    if result['worst'] is not None and result['worst'] > 0 and not result.get('assumed') and not missing and argued and (not errors or (stressed.get('worst') or 0) > 0):
+    if not wrong_buyer and result['worst'] is not None and result['worst'] > 0 and not result.get('assumed') and not missing and argued and (not errors or (stressed.get('worst') or 0) > 0):
         return 'READY_TO_COMPARE', f'Positive at the least favourable published figures (worst case {result["worst"]}), with every other gate evidenced.'
     reasons = []
     if result['unknown']:
@@ -552,9 +584,12 @@ def verdict(result, support, challenge, blocker, findings, stressed=None, looks=
     generous = middle is not None and (result.get('price_middle') or 0) > 0 and middle / result['price_middle'] > IMPLAUSIBLE_PROFIT
     if generous:
         reasons.append('keeps more of the price than competitors would allow, even after it was checked')
+    if wrong_buyer:
+        reasons.append('the price is what a homeowner pays, not what this buyer pays')
+    wary = stressed.get('middle_at_its_objections_only', hard)
     left = '; '.join(reasons)
-    if argued and not generous and middle is not None and middle > 0 and (not errors or (hard > 0 and not stressed.get('unknown'))) and (errors or not result['unknown']) and 'demand' not in missing:
-        return 'WORTH_A_CHECK', f'An ordinary job clears {middle} at published figures' + (f' and {hard} at the challenger\'s' if errors else '') + '. Still to check: ' + (left or 'nothing named')
+    if argued and not generous and not wrong_buyer and middle is not None and middle > 0 and (not errors or (hard > 0 and (wary or 0) > 0 and not stressed.get('unknown'))) and (errors or not result['unknown']) and 'demand' not in missing:
+        return 'WORTH_A_CHECK', f'An ordinary job clears {middle} at published figures' + (f' and {min(hard, wary)} at the challenger\'s' if errors else '') + '. Still to check: ' + (left or 'nothing named')
     if errors:
         reasons.append(f'the challenger\'s figures give {hard}' if hard is not None else f'{len(errors)} unresolved objection(s)')
     return 'OPEN', '; '.join(reasons) or 'not independently challenged'
@@ -657,7 +692,7 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
             answer = ask(step, MODEL, packet, 2600)
             try:
                 got = compute(answer, list(findings.values()), standing=standing)
-                missing = uncovered(answer, got) if standing else None
+                missing = '; '.join(filter(None, (unpriced(answer, got, list(findings.values())), uncovered(answer, got)))) if standing else None
                 if missing and left_out < 2:
                     left_out += 1
                     raise ValueError(missing)
@@ -758,7 +793,7 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
     held = list(findings.values())
     support = support_of(model or {}, held, standing)
     blocker = (model or {}).get('blocker') if isinstance((model or {}).get('blocker'), dict) else None
-    word, reason = verdict(result, support, challenge, blocker, held, stressed, len(current(prior)) + 1)
+    word, reason = verdict(result, support, challenge, blocker, held, stressed, len(current(prior)) + 1, bool(model) and anothers_price(model, held, dossier['frame'].get('customer')))
     new = [f for f in held if f['id'] not in carried]
     if word == 'OPEN' and current(prior) and not [f for f in new if f['id'] not in given]:
         word, reason = 'PARKED', 'Two investigations and no new figure: ' + reason
@@ -824,9 +859,9 @@ def priced(candidate, dossiers):
 
 
 def current(dossiers):
-    """Dossiers whose verdict still counts. A v5 sum could leave a cost out unnoticed, so its hopes are looked at again; one
+    """Dossiers whose verdict still counts. A v5 sum could leave a cost out unnoticed and a v6 one charge a landlord a homeowner's price, so their hopes are looked at again; one
     that lost money even so would only lose more."""
-    return [d for d in dossiers if d.get('version', VERSION) == VERSION or d.get('version') == 'investigation-v5' and d.get('verdict') == 'ABANDONED']
+    return [d for d in dossiers if d.get('version', VERSION) == VERSION or d.get('version') in ('investigation-v5', 'investigation-v6') and d.get('verdict') == 'ABANDONED']
 
 
 def choose(ledger, ask, count, busy=(), facts=None):
@@ -841,7 +876,7 @@ def choose(ledger, ask, count, busy=(), facts=None):
         row = summary(n, c, held)
         row['times_investigated'] = len(current(held))
         if held and not current(held):
-            row.update(verdict='RECKONED_THE_OLD_WAY', reason='its costs were not comparable; what was found is kept', computed=row.get('computed') if held[-1].get('version') in ('investigation-v4', 'investigation-v5') else None)
+            row.update(verdict='RECKONED_THE_OLD_WAY', reason='its costs were not comparable; what was found is kept', computed=row.get('computed') if held[-1].get('version') in ('investigation-v4', 'investigation-v5', 'investigation-v6') else None)
         if (facts or {}).get(c.get('price_page')):
             row['price_page_says'] = facts[c['price_page']]
         rows.append(row)

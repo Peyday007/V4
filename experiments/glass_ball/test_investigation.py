@@ -100,6 +100,16 @@ class SharedCosts(unittest.TestCase):
     def test_a_profit_competitors_would_not_allow_is_not_worth_a_check(self):
         r={'best':900,'middle':700,'worst':500,'price_middle':1000,'unknown':[],'assumed':['hours'],'turns_on':None};s={t:{'established':True} for t in inv.TOPICS};c={'errors':[{'concerns':'hours','kind':'wrong_value'}],'fatal':False};st={'middle':650,'best':800,'worst':400,'unknown':[],'disputed':[]}
         self.assertEqual(inv.verdict(r,s,c,None,G,st)[0],'OPEN');self.assertEqual(inv.verdict(dict(r,price_middle=2000),s,c,None,G,st)[0],'WORTH_A_CHECK')
+    def test_a_price_nobody_published_is_sent_back(self):
+        m=job();m['inputs'][0].update(low=600,high=800,finding_ids=[]);self.assertIn('never one of your own',inv.unpriced(m,inv.compute(m,G,standing=STAND),G));self.assertIsNone(inv.unpriced(job(),inv.compute(job(),G,standing=STAND),G))
+    def test_a_homeowners_price_is_not_a_landlords(self):
+        own=[dict(f,scope='') for f in G];self.assertTrue(inv.anothers_price(job(),own,'property managers'));self.assertFalse(inv.anothers_price(job(),own,'homeowners'))
+        self.assertFalse(inv.anothers_price(job(),[dict(own[0],scope='landlords with several units')]+own[1:],'property managers'))
+        r={'best':900,'middle':300,'worst':100,'price_middle':1000,'unknown':[],'assumed':['hours'],'turns_on':None};s={t:{'established':True} for t in inv.TOPICS};c={'errors':[],'fatal':False}
+        self.assertEqual([inv.verdict(r,s,c,None,G,None,1,w)[0] for w in (False,True)],['WORTH_A_CHECK','OPEN'])
+    def test_a_kind_challenger_proves_nothing(self):
+        c={'errors':[{'concerns':'price','kind':'wrong_value','low':3000,'high':4000},{'concerns':'hours','kind':'wrong_value','low':30,'high':40}]}
+        x=inv.stress(job(),G,c,STAND);only=inv.stress(job(),G,{'errors':c['errors'][1:]},STAND);self.assertGreater(x['middle'],0);self.assertEqual(x['middle_at_its_objections_only'],only['middle']);self.assertLess(only['middle'],x['middle'])
     def test_a_v5_loss_stays_settled_and_a_v5_hope_does_not(self):
         self.assertEqual([len(inv.current([{'version':v,'verdict':w}])) for v,w in (('investigation-v5','ABANDONED'),('investigation-v5','OPEN'),('investigation-v4','ABANDONED'),(inv.VERSION,'OPEN'))],[1,0,0,1])
     def test_a_small_job_lives_only_on_repeat_orders(self):
