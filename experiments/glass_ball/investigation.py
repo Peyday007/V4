@@ -83,7 +83,7 @@ PROPOSE = UNTRUSTED + (
 
 CHOOSE = UNTRUSTED + (
     'You direct commercial research with limited time. From the candidates supplied choose which to investigate now, best first. The value of an investigation is the chance that it changes what we would do, times how much money that decision is worth. '
-    'Treat retained evidence counts and missing facets as a head start; do not treat an old-format candidate without a price_page as unresearched. A candidate whose computed worst case is already good but lacks one decisive fact is worth more than a vague new one; a promising new one is worth more than a third look at one whose question went unanswered twice. Do the sum before choosing: a job won one at a time costs roughly $180 to $460 to win, reach, insure and collect, for home services only; do not apply those costs to brokerage, event access, advertising, resale or other transactions. Leave unattractive one-off jobs for last and prefer specific buyer, price and fulfillment evidence. A probe_only candidate is unverified: use one short public price/fee anchor check only if payer, transaction and economics are concrete. Defer expensive whole-candidate analysis until a source-backed anchor exists. A candidate marked WORTH_A_CHECK is already promising: look again only if a public page could settle what is left. You cannot run surveys, call anyone or buy tests: only public pages can be read, so never choose a candidate for a check of that kind. '
+    'Treat retained evidence counts, freshly prepared source pages and missing facets as a head start; prepared pages are unverified leads, not proven economics; do not treat an old-format candidate without a price_page as unresearched. A candidate whose computed worst case is already good but lacks one decisive fact is worth more than a vague new one; a promising new one is worth more than a third look at one whose question went unanswered twice. Do the sum before choosing: a job won one at a time costs roughly $180 to $460 to win, reach, insure and collect, for home services only; do not apply those costs to brokerage, event access, advertising, resale or other transactions. Leave unattractive one-off jobs for last and prefer specific buyer, price and fulfillment evidence. A probe_only candidate is unverified: use one short public price/fee anchor check only if payer, transaction and economics are concrete. Defer expensive whole-candidate analysis until a source-backed anchor exists. A candidate marked WORTH_A_CHECK is already promising: look again only if a public page could settle what is left. You cannot run surveys, call anyone or buy tests: only public pages can be read, so never choose a candidate for a check of that kind. '
     '{"chosen":[{"name":"exact name","why_now":"one sentence","what_would_change_the_decision":"one sentence"}],"passed_over":[{"name":"exact name","why":"one sentence"}]}. Choose exactly the number requested if that many deserve it.')
 
 FRAME = UNTRUSTED + (
@@ -1234,7 +1234,7 @@ def useful_continuation(dossiers):
     r = dossiers[-1].get('work_receipt') or {}
     return bool(r.get('decision_changed') and r.get('new_findings') and r.get('pending_searches'))
 
-def choose(ledger, ask, count, busy=(), facts=None):
+def choose(ledger, ask, count, busy=(), facts=None, prepared=None):
     """A verdict reached by an older way of reckoning does not settle a candidate: its findings stand and it may be
     looked at again. v3 charged every job a lead cost taken from a worked example, and dropped some for it."""
     book = ledger['investigations']
@@ -1254,6 +1254,8 @@ def choose(ledger, ask, count, busy=(), facts=None):
             row.update(probe_only=True, payer=c.get('payer'), value=c.get('value'), collector=c.get('collector'), anchor=c.get('anchor'))
         if (facts or {}).get(c.get('price_page')):
             row['price_page_says'] = facts[c['price_page']]
+        if (prepared or {}).get(n):
+            row['prepared_source_page_count']=len(prepared[n])
         rows.append(row)
     eligible = [r for r in rows if r.get('verdict') not in ('ABANDONED', 'READY_TO_COMPARE', 'PARKED') and (r['times_investigated'] < (3 if ((r.get('computed') or {}).get('middle') or 0) > 0 else 2) or useful_continuation(compatible_dossiers(book['candidates'][r['name']], book['dossiers'].get(r['name'], [])))) and r['name'] not in busy]
     if not eligible:

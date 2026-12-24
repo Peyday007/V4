@@ -25,6 +25,8 @@ import commercial_exam
 import investigation
 import market_sources
 import research_policy
+import research_preflight
+import qualification
 import runtime
 import self_hosted
 
@@ -139,11 +141,11 @@ def rounds(state, endpoint, model, out, *, reserve=120):
 EFFORT = {'pick': 'low', 'read': 'low', 'frame': 'medium', 'model': 'medium', 'correct': 'medium', 'patch': 'medium', 'choose': 'medium', 'challenge': 'medium'}
 
 
-def investigations(state, endpoint, model, out, *, count=None, reserve=150, width=9):
+def investigations(state, endpoint, model, out, *, count=None, reserve=150, width=9, prepared=None):
     """Choose, investigate and decide until the session's time is spent. Several candidates are worked at once: the
     rented GPU answers many requests together for the price of one. The ledger is saved after every dossier."""
     ledger = runtime.state_at(state)
-    sources = market_sources.Sources()
+    sources = market_sources.Sources(prepared=prepared)
     (out / 'source-index.json').write_text(json.dumps({'pages': len(sources.index.pages), 'errors': sources.index.errors}))
     lock, rows = threading.Lock(), []
 
@@ -192,6 +194,7 @@ def investigations(state, endpoint, model, out, *, count=None, reserve=150, widt
             runtime.persist_state(state, ledger)
             rows.append(row)
             (out / 'investigations.json').write_text(json.dumps(rows, indent=2))
+            (out / 'independent-review-queue.json').write_text(json.dumps(qualification.review_packets(ledger),indent=2))
             readable(out, state.parent)
             print(json.dumps(row), flush=True)
 
@@ -217,7 +220,7 @@ def investigations(state, endpoint, model, out, *, count=None, reserve=150, widt
                     except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
                         print(json.dumps({'propose': f'{type(exc).__name__}: {exc}'[:300]}), flush=True)
                 try:
-                    queue = investigation.choose(view, ask, width, busy, facts)
+                    queue = investigation.choose(view, ask, width, busy, facts, prepared=(prepared or {}).get('candidate_pages',{}))
                 except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
                     # One lost answer does not end a paid session, nor cost it the investigations still running.
                     print(json.dumps({'choose': f'{type(exc).__name__}: {exc}'[:300]}), flush=True)
@@ -260,10 +263,23 @@ def hypotheses(state, endpoint, model, out):
     return batches
 
 
+def load_prepared(path, ledger):
+    if path is None:return None
+    bundle=json.loads(Path(path).read_text())
+    if bundle.get('protocol')!='gb2_cpu_preflight_v1' or bundle.get('ledger_fingerprint')!=research_preflight.fingerprint(ledger):
+        raise ValueError('prepared source packet does not match the exact starting ledger')
+    valid_urls={p['url'] for p in bundle.get('pages',[]) if isinstance(p,dict) and p.get('url') and isinstance(p.get('text'),str) and p['text'].strip() and hashlib.sha256(p['text'].encode()).hexdigest()==p.get('text_sha256')}
+    count=sum(bool(set(urls)&valid_urls) for urls in bundle.get('candidate_pages',{}).values())
+    if not count or count!=bundle.get('prepared_candidate_count'):
+        raise ValueError('prepared source packet is empty or invalid')
+    return bundle
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('--mode', choices=['evaluate', 'research'], required=True)
     p.add_argument('--prior')
+    p.add_argument('--prepared',type=Path)
     p.add_argument('--output', type=Path, required=True)
     a = p.parse_args()
     out = a.output
@@ -274,11 +290,12 @@ def main():
         raise SystemExit('GB2_LLM_URL is not this project\'s own pod')
     committed = json.loads(LEDGER.read_text())
     before, origin = starting_ledger(committed, a.prior)
+    prepared=load_prepared(a.prepared,before)
     state = out / 'isolated-state.json' if a.mode == 'evaluate' else LEDGER_OUT / LEDGER.name
     state.parent.mkdir(parents=True, exist_ok=True)
     state.write_text(json.dumps(before, indent=2) + '\n')
     summary = {'mode': a.mode, 'model': model, 'ledger_origin': origin, 'started_with_cycles': len(before['cycles']),
-               'started_with_claims': len(before['claims'])}
+               'started_with_claims': len(before['claims']), 'prepared_candidate_count': (prepared or {}).get('prepared_candidate_count',0)}
 
     def save():
         (out / 'summary.json').write_text(json.dumps(summary, indent=2) + '\n')
@@ -292,11 +309,14 @@ def main():
         print(json.dumps(summary['exam']), flush=True)
         save()
         save()
-    summary['investigations'] = investigations(state, endpoint, model, out)
+    summary['investigations'] = investigations(state, endpoint, model, out, prepared=prepared)
     after = json.loads(state.read_text())
     if not extends(after, before):
         raise SystemExit('prior research history changed; this ledger is not kept')
     summary.update(cycles=len(after['cycles']), claims=len(after['claims']), ledger_sha256=hashlib.sha256(state.read_bytes()).hexdigest())
+    packets=qualification.review_packets(after)
+    (out / 'independent-review-queue.json').write_text(json.dumps(packets,indent=2))
+    summary['independent_review_due']=len(packets)
     status = runtime.status_receipt(after, json.loads(CATALOG.read_text())['sources'])
     (out / 'status.json').write_text(json.dumps(status, indent=2) + '\n')
     if a.mode == 'research':

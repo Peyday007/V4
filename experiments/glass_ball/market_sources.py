@@ -231,10 +231,23 @@ def contracts(phrase, post=post_json, today=None):
 
 
 class Sources:
-    def __init__(self, index=None, fetch=web.fetch, post=post_json):
+    def __init__(self, index=None, fetch=web.fetch, post=post_json, prepared=None):
         self.fetch, self.post = fetch, post
         self.index = index if index is not None else Index(fetch)
         self.lock, self.robots, self.cache, self.errors = threading.Lock(), {}, {}, []
+        self.prepared_pages = {}
+        if isinstance(prepared, dict):
+            for row in prepared.get('search_cache',[]):
+                if isinstance(row,dict) and isinstance(row.get('hits'),list) and row['hits']:
+                    self.cache[(row.get('kind'),str(row.get('phrase','')).lower())]=row['hits']
+            for row in prepared.get('pages',[]):
+                body=row.get('text') if isinstance(row,dict) else None
+                if isinstance(body,str) and hashlib.sha256(body.encode()).hexdigest()==row.get('text_sha256'):
+                    self.prepared_pages[(row.get('kind'),row.get('url'))]=body
+
+    def prepared_page(self,item):
+        return self.prepared_pages.get((item.get('kind'),item.get('url')))
+
 
     def search(self, request):
         """`request` is {"kind": web|filing|wage|contracts, "phrase"}. "web" asks the publishers' lists as well."""
@@ -276,6 +289,8 @@ class Sources:
         """The page's text, or a stated reason it could not be read. API answers carry their own text."""
         if item.get('text'):
             return item['text']
+        if prepared := self.prepared_page(item):
+            return prepared
         if not self.allowed(item['url']):
             raise ValueError('the site asks automated readers not to read this page')
         text = parse(self.fetch(item['url'], timeout=45, source=True).decode('utf8', 'replace'))

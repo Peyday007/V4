@@ -1141,6 +1141,8 @@ def status_receipt(state,sources):
         frontier['last_allocation']=state.get('research_frontier',{}).get('last_allocation',[])
         frontier['archived_lead_count']=sum(v['disposition']=='OUT_OF_SCOPE_OR_INVALID' for v in current_leads.values())+len(set(state.get('research_frontier',{}).get('catalog_leads',{}))-set(current_leads))
     # A source-bound whole-mechanism review establishes comparability only.
+    import qualification
+    dossier_review_queue=qualification.review_packets(state)
     # No downstream fit receipt exists in this ledger; green remains fail-closed.
     return {'status':'NOT_PROVEN','green_light':False,'research_frontier':frontier,
             'research_decision_count':len(state.get('research_decisions',[])),
@@ -1155,6 +1157,8 @@ def status_receipt(state,sources):
             'public_search_errors':sum(len(v.get('provider_errors',[])) for v in state.get('search_receipts',{}).values()),
             'qualified_candidate_count':len(comparable),'same_model_reviewed_comparable_candidates':comparable,'qualification_evidence':'SOURCE_BOUND_SAME_MODEL_COMPARABILITY_REVIEW_NOT_OBJECTIVE_FIT' if comparable else 'NO_VERIFIED_CANDIDATE_QUALIFICATION_RECEIPTS',
             'unit_economics':{name:economics_of(state,name,m) for name,m in maps.items() if name in state.get('unit_economics',{})},
+            'dossier_independent_review_due_count':len(dossier_review_queue),
+            'dossier_review_queue':[{k:p[k] for k in ('candidate','stage','fingerprint','independently_verified')} for p in dossier_review_queue],
             'investigations':[investigation.summary(n,c,state['investigations']['dossiers'].get(n,[])) for n,c in state.get('investigations',{'candidates':{}})['candidates'].items()],
             'goal_fit':'NOT_PROVEN','green_light_eta_hours':None,
             'eta_reason':'No observed qualified-candidate completion rate or demonstrated objective fit.',
