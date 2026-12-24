@@ -134,9 +134,9 @@ def rounds(state, endpoint, model, out, *, reserve=120):
     return rows
 
 
-# Building the money model at medium effort was quick and careless: a gutter job of 120 to 320 hours, a buyer's billed
-# rate taken for a wage. A session is judged by what it decides, not by how many it gets through.
-EFFORT = {'pick': 'low', 'read': 'low', 'frame': 'medium', 'model': 'high', 'correct': 'high', 'choose': 'high', 'challenge': 'medium'}
+# At high effort gpt-oss-120b wrote four times as much, circled its own checklist until it was cut off, lost 5 of 20
+# investigations to the clock and decided no better (session 5 against session 4, 2026-12-24).
+EFFORT = {'pick': 'low', 'read': 'low', 'frame': 'medium', 'model': 'medium', 'correct': 'medium', 'choose': 'medium', 'challenge': 'medium'}
 
 
 def investigations(state, endpoint, model, out, *, count=None, reserve=150, width=9):
@@ -151,7 +151,7 @@ def investigations(state, endpoint, model, out, *, count=None, reserve=150, widt
         return remaining() - reserve
 
     def ask(step, instruction, data, max_tokens):
-        return self_hosted.complete(endpoint, model, instruction, data, max_tokens=max_tokens, timeout=max(30, min(600, left())), parse=runtime.parse_output, effort=EFFORT.get(step, 'high'))
+        return self_hosted.complete(endpoint, model, instruction, data, max_tokens=max_tokens, timeout=max(30, min(600, left())), parse=runtime.parse_output, effort=EFFORT.get(step, 'medium'))
 
     def page_text(markup):
         parser = runtime.Text()

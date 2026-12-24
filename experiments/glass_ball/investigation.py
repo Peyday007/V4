@@ -24,7 +24,7 @@ from datetime import datetime, timezone
 
 import unit_economics
 
-VERSION = 'investigation-v5'
+VERSION = 'investigation-v6'
 ROUNDS = 3
 PAGES_PER_ROUND = 5
 ROLES = {'revenue', 'cost', 'rate', 'quantity', 'choice', 'assumption'}
@@ -56,6 +56,10 @@ BURDEN = 'payroll_burden'
 USUAL_WORKERS = ('maintenance and repair workers general', 'construction laborers', 'janitors and cleaners')
 # An ordinary job that costs more than its price by this share of it, or keeps more than this share, is asked about once.
 IMPLAUSIBLE_LOSS, IMPLAUSIBLE_PROFIT = -0.25, 0.6
+# Every job is asked about each of these. A door-access sum with no hardware in it and a foam job with no foam both passed
+# their own author and the challenger: each took "the price includes it" for a reason to leave the cost out.
+PARTS = ('labour', 'materials', 'equipment', 'disposal', 'permit')
+IN_THE_PRICE = re.compile(r'\binclud|\balready\b|\bbundl|\b(?:buyer|customer|client|owner)s? (?:pay|cover)|\bin the (?:price|revenue)|\bpart of the (?:price|revenue)|double', re.I)
 # A figure in a worked example measures nothing.
 EXAMPLE = re.compile(r"\bexample:|\blet['\u2019]?s say|\bsuppose\b|\bimagine\b|\bhypothetical|\bif you (?:spent|spend|pay|paid|charged?|got)\b|\bexample (?:time|job|budget|calculation|breakdown|scenario)", re.I)
 # What a quote must at least mention to show the thing it is cited for.
@@ -103,16 +107,17 @@ MODEL = UNTRUSTED + (
     'LABOUR IS THE MOST COMMON MISTAKE. What a price guide calls the labour cost, or an hourly charge of $40 to $150, is what the BUYER is billed; it is part of the price, not what labour costs you, and subtracting it leaves nothing by construction. Your labour cost is person-hours * hired_wage * payroll_burden, where hired_wage is a BLS wage finding (source_kind "wage"; take the nearest occupation; a guide\'s hourly rate or an average compensation figure is refused) and payroll_burden is a name code supplies (use it, do not define it). Find the person-hours in this order: (1) a finding that states hours, times crew size (once only: hours for a whole crew\'s job times the crew, person-hours never times the crew); (2) derived from billing: billed_labour_for_the_job / billed_hourly_rate, two findings, each with role "quantity"; (3) an assumption. A pace for one operation (square feet rolled per hour) is not the time for the job: preparation, second coats, ceilings, trim, setup and clean-up usually take longer than the operation itself. If the job is given to a subcontractor instead, the billed labour is your cost, and say so. '
     'Materials at the retail prices a guide states are a fair cost. If a guide gives one installed price and also its materials part, the price is the revenue and the materials part is a cost. '
     '"direct_costs" and "revenue" use only input names, payroll_burden, + - * / and parentheses; the only literal numbers allowed are 1, 7, 12, 24, 52, 60, 100, 1000 and 2000 as unit conversions. Check the units of every term: each must come out in dollars per job. The price must be what THIS buyer pays: consumer price guides survey homeowners buying once, and a landlord, property manager, contractor or other volume buyer usually pays less for the same work, so prefer a finding for that buyer and otherwise model the homeowner as the customer or say in the meaning that the price is a homeowner\'s. Use one price scheme and at most 10 inputs; leave out taxes on profit and anything trivial. '
+    '"covers" says where each part of doing the job is paid for: for each of "labour", "materials", "equipment", "disposal" and "permit" either the list of your direct-cost inputs that pay for it, or one sentence saying why this job needs none. THE PRICE INCLUDING SOMETHING NEVER MAKES IT FREE: an installed or turnkey price is money coming in, and the operator buys the goods and pays the crew out of it, so whatever the job installs or uses up must be among the direct costs. Subtracting it is not double counting. '
     '"lead_trade" is the name in "lead_costs_by_trade" closest to this job, or null when none is close. '
     '"startup" lists what must be bought before the first job, as {"what","low","high","finding_ids"} under the same rule as a cost; [] if no finding prices it. '
     '"support" gives, for each of four topics, {"established":true or false,"finding_ids":[...],"reads":"what the findings show, or what is missing"}. "demand": findings show buyers really pay for this job (paid projects or surveys of them, awarded contracts, how often owners have it done, how many do); the size of the whole market is not needed. "acquisition": findings show how operators in this trade win such customers. "cash_timing": findings show when the buyer pays (deposit, completion, invoice terms); a payment fee does not. "obligations": findings show which licence, permit or insurance the job needs or that none is needed. '
     '"blocker" is null or {"finding_ids":[...],"reason":"why this operator could not do it at all"}. '
     'If "your_earlier_model" is supplied, it is the last investigation\'s sum for the same job: improve it (replace its assumptions and unknowns with new findings, correct what the objections showed wrong) and keep what was sound; do not start a different job. '
     '"decisive_gap" is the one missing or uncertain fact whose answer would most change the decision and that a public page could plausibly state. "next_searches" lists up to 5 searches of the same form as before for it, for unknown or assumed inputs and for topics not established; do not repeat one already run. '
-    '{"unit":"...","inputs":[...],"revenue":"...","direct_costs":"...","lead_trade":null,"startup":[...],"support":{...},"blocker":null,"decisive_gap":"...","why_decisive":"...","next_searches":[{"kind":"web","phrase":"...","to_learn":"..."}],"strongest_objection":"..."}')
+    '{"unit":"...","inputs":[...],"revenue":"...","direct_costs":"...","covers":{"labour":["input"],"materials":["input"],"equipment":"why none","disposal":"why none","permit":"why none"},"lead_trade":null,"startup":[...],"support":{...},"blocker":null,"decisive_gap":"...","why_decisive":"...","next_searches":[{"kind":"web","phrase":"...","to_learn":"..."}],"strongest_objection":"..."}')
 
 CHALLENGE = UNTRUSTED + (
-    'You are an experienced operator asked to put your own money into this business, and you did not do this research. Look for what is WRONG with the case: an input whose quote measures something else (another unit, job, buyer, place or year, or gross instead of net); a cost that is missing or a scenario mixing a premium price with a cheap job\'s cost; a double count; "established" support the quotes do not show; a "choice" that is really a fact about the world; an assumption that is implausible; a price nobody would pay this newcomer; a homeowner\'s guide price charged to a volume buyer who pays less (give the range that buyer would pay); above all, labour: too few person-hours (a pace for one operation is not the whole job), or the labour bill sent to the buyer taken for what labour costs the operator. "overheads" are measured averages applied to every candidate by code (winning the customer, travel, insurance, payment fees): dispute one only if this job plainly differs, and never list it as a missing cost. '
+    'You are an experienced operator asked to put your own money into this business, and you did not do this research. Look for what is WRONG with the case: an input whose quote measures something else (another unit, job, buyer, place or year, or gross instead of net); a cost that is missing or a scenario mixing a premium price with a cheap job\'s cost; a double count (but subtracting labour and materials from an installed price is NOT one: the price is what comes in and they are what goes out); something the job installs or uses up whose cost is absent or belongs to another size (check "covers", and check that price and costs describe the same number of units); "established" support the quotes do not show; a "choice" that is really a fact about the world; an assumption that is implausible; a price nobody would pay this newcomer; a homeowner\'s guide price charged to a volume buyer who pays less (give the range that buyer would pay); above all, labour: too few person-hours (a pace for one operation is not the whole job), or the labour bill sent to the buyer taken for what labour costs the operator. "overheads" are measured averages applied to every candidate by code (winning the customer, travel, insurance, payment fees): dispute one only if this job plainly differs, and never list it as a missing cost. '
     'Report at most 6 errors, only ones that would change the decision, and make each one computable: give what you would expect instead, as low and high in the same unit as that input. Your figures test the case and are never evidence for it, so give an honest range, neither the kindest nor the cruellest. '
     '"kind" is "wrong_value" (name the input; low and high are what you expect), "not_evidence" (the input\'s quote measures something else and you cannot say what is right; low and high null), "missing_cost" (a cost per unit the formula lacks; low and high in dollars per unit) or "support" (a support marked established that the quotes do not show). For every input listed as unknown or assumed give your expected range as "wrong_value" if you disagree or if it is unknown. Do not repeat that something is unproven, and do not list general risks. "fatal" is true only when the quotes themselves show that the business cannot work. '
     '{"errors":[{"concerns":"exact input or support name","kind":"wrong_value","low":1,"high":2,"what_is_wrong":"...","correction":"..."}],"fatal":false,"fatal_reason":null,"best_reason_it_could_work":"...","would_you_fund_the_next_step":"yes or no, and the one check you would pay for first"}')
@@ -457,6 +462,24 @@ def implausible(result):
     return None
 
 
+def uncovered(model, result):
+    """What the sum leaves out, as a refusal the model can act on, or None."""
+    covers = model.get('covers') if isinstance(model.get('covers'), dict) else {}
+    used = set(unit_economics.names_in(str(model.get('direct_costs', '')).lower()))
+    wrong = []
+    for part in PARTS:
+        said = covers.get(part)
+        if isinstance(said, list) and said:
+            lost = [str(n) for n in said if str(n).lower() not in used]
+            if lost:
+                wrong.append(f'{part} is said to be paid for by {", ".join(lost)}, which direct_costs does not use')
+        elif not isinstance(said, str) or len(said.split()) < 3:
+            wrong.append(f'"covers" does not say what pays for {part}, or why the job needs none')
+        elif IN_THE_PRICE.search(said):
+            wrong.append(f'{part}: being in the price is not a reason to leave it out, because the operator pays for it out of that price; add its cost (an assumption with an honest range if nothing states it)')
+    return '; '.join(wrong) or None
+
+
 def startup_of(model, findings, result):
     """What must be bought first, and how many jobs at the middle figure pay for it. Only priced items count."""
     held, items = {f['id']: f for f in findings}, []
@@ -526,8 +549,11 @@ def verdict(result, support, challenge, blocker, findings, stressed=None, looks=
         reasons.append('not evidenced: ' + ', '.join(missing))
     if disputed:
         reasons.append('disputed as evidence: ' + ', '.join(disputed))
+    generous = middle is not None and (result.get('price_middle') or 0) > 0 and middle / result['price_middle'] > IMPLAUSIBLE_PROFIT
+    if generous:
+        reasons.append('keeps more of the price than competitors would allow, even after it was checked')
     left = '; '.join(reasons)
-    if argued and middle is not None and middle > 0 and (not errors or (hard > 0 and not stressed.get('unknown'))) and (errors or not result['unknown']) and 'demand' not in missing:
+    if argued and not generous and middle is not None and middle > 0 and (not errors or (hard > 0 and not stressed.get('unknown'))) and (errors or not result['unknown']) and 'demand' not in missing:
         return 'WORTH_A_CHECK', f'An ordinary job clears {middle} at published figures' + (f' and {hard} at the challenger\'s' if errors else '') + '. Still to check: ' + (left or 'nothing named')
     if errors:
         reasons.append(f'the challenger\'s figures give {hard}' if hard is not None else f'{len(errors)} unresolved objection(s)')
@@ -622,8 +648,8 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
         elif base:
             packet['your_earlier_model'] = {k: base['model'].get(k) for k in SHOWN}
             packet['objections_to_it'] = base['objections']
-        error, answer = None, None
-        for _ in range(3):
+        error, answer, left_out = None, None, 0
+        for _ in range(4):
             if error:
                 packet.update(your_previous_model=answer, why_the_arithmetic_was_refused=error)
             elif model and result and result.get('dropped') and not objections:
@@ -631,6 +657,10 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
             answer = ask(step, MODEL, packet, 2600)
             try:
                 got = compute(answer, list(findings.values()), standing=standing)
+                missing = uncovered(answer, got) if standing else None
+                if missing and left_out < 2:
+                    left_out += 1
+                    raise ValueError(missing)
                 doubt = implausible(got) if standing and not asked else None
                 if doubt and time_left() > 200:
                     asked.append(doubt)
@@ -710,7 +740,7 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
         model, result, dossier['kept_the_earlier_sum'] = base['model'], base['result'], True
     if model and result and time_left() > 90:
         def oppose():
-            shown = {k: model.get(k) for k in ('unit', 'inputs', 'contribution', 'revenue', 'direct_costs', 'startup', 'blocker') if k in model}
+            shown = {k: model.get(k) for k in ('unit', 'inputs', 'contribution', 'revenue', 'direct_costs', 'covers', 'startup', 'blocker') if k in model}
             return ask('challenge', CHALLENGE, {'business': dossier['frame'], 'model': shown, 'computed': {k: v for k, v in result.items() if k != 'overheads'}, 'overheads': result.get('overheads'), 'support': support_of(model, list(findings.values()), standing), 'findings': [brief(f) for f in findings.values()]}, 1800)
         challenge = oppose()
         stressed = stress(model, list(findings.values()), challenge, standing)
@@ -718,7 +748,7 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
         for _ in range(CORRECTIONS):
             if not challenge.get('errors') or time_left() < 180:
                 break
-            again, better, _ = build(challenge['errors'], {k: model.get(k) for k in ('unit', 'inputs', 'contribution', 'revenue', 'direct_costs', 'lead_trade', 'support') if k in model}, 'correct')
+            again, better, _ = build(challenge['errors'], {k: model.get(k) for k in ('unit', 'inputs', 'contribution', 'revenue', 'direct_costs', 'covers', 'lead_trade', 'support') if k in model}, 'correct')
             if not better:
                 break
             dossier['corrections'].append({'model': model, 'result': result, 'challenge': challenge, 'stressed': stressed})
@@ -737,7 +767,7 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
     return dossier
 
 
-SHOWN = ('unit', 'inputs', 'revenue', 'direct_costs', 'lead_trade', 'support')
+SHOWN = ('unit', 'inputs', 'revenue', 'direct_costs', 'covers', 'lead_trade', 'support')
 
 
 def best_earlier(prior, findings, standing):
@@ -794,7 +824,9 @@ def priced(candidate, dossiers):
 
 
 def current(dossiers):
-    return [d for d in dossiers if d.get('version', VERSION) == VERSION]
+    """Dossiers whose verdict still counts. A v5 sum could leave a cost out unnoticed, so its hopes are looked at again; one
+    that lost money even so would only lose more."""
+    return [d for d in dossiers if d.get('version', VERSION) == VERSION or d.get('version') == 'investigation-v5' and d.get('verdict') == 'ABANDONED']
 
 
 def choose(ledger, ask, count, busy=(), facts=None):
@@ -809,7 +841,7 @@ def choose(ledger, ask, count, busy=(), facts=None):
         row = summary(n, c, held)
         row['times_investigated'] = len(current(held))
         if held and not current(held):
-            row.update(verdict='RECKONED_THE_OLD_WAY', reason='its costs were not comparable; what was found is kept', computed=row.get('computed') if held[-1].get('version') == 'investigation-v4' else None)
+            row.update(verdict='RECKONED_THE_OLD_WAY', reason='its costs were not comparable; what was found is kept', computed=row.get('computed') if held[-1].get('version') in ('investigation-v4', 'investigation-v5') else None)
         if (facts or {}).get(c.get('price_page')):
             row['price_page_says'] = facts[c['price_page']]
         rows.append(row)

@@ -26,6 +26,8 @@ TEMPERATURE = 0.6
 # With the tail left in, one long answer in six held a stray token that broke its JSON, and nothing says the reasoning
 # before it was spared.
 TOP_P = 0.9
+# Each model answers best as its maker sampled it, and knows its own words for how hard to think.
+MODELS = {'mistralai/NemoChonk-Nano-95B-A7B-Preview': {'sampling': {'temperature': 1.0, 'top_p': 1.0, 'min_p': 0.005}, 'effort': {'medium': 'high'}}}
 _LOG = threading.Lock()
 
 
@@ -94,7 +96,7 @@ def complete(endpoint, model, instruction, input_data, *, max_tokens, timeout, p
         raise ValueError('GB2_LLM_KEY is required for the self-hosted model')
     effort = effort or os.environ.get('GB2_REASONING_EFFORT', 'high')
     until = time.monotonic() + timeout
-    failure = None
+    failure, own = None, MODELS.get(model, {})
     for attempt in range(ATTEMPTS):
         left = until - time.monotonic()
         if left < 5:
@@ -103,7 +105,7 @@ def complete(endpoint, model, instruction, input_data, *, max_tokens, timeout, p
                 'messages': [{'role': 'system', 'content': instruction},
                              {'role': 'user', 'content': json.dumps(input_data, ensure_ascii=False)}],
                 'temperature': temperature if attempt == 0 else max(temperature, 0.8), 'top_p': TOP_P,
-                'max_tokens': REASONING_TOKENS + 4 * max_tokens, 'reasoning_effort': effort}
+                'max_tokens': REASONING_TOKENS + 4 * max_tokens, 'reasoning_effort': own.get('effort', {}).get(effort, effort), **own.get('sampling', {})}
         started = time.monotonic()
         row = {'attempt': attempt + 1, 'model': model, 'effort': effort, 'instruction': instruction, 'input': input_data}
         try:

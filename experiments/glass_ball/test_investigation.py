@@ -92,6 +92,16 @@ class SharedCosts(unittest.TestCase):
     def test_an_earlier_sum_is_reckoned_again_by_todays_rules(self):
         d={'model':job(),'result':{'middle':1},'finished_at':'t','challenge':{'errors':[{'concerns':'hours','low':1,'high':2,'what_is_wrong':'x'}]}};bad={'model':job(direct_costs='hours * hired_wage'),'result':{'middle':9}}
         held={f['id']:f for f in G};b=inv.best_earlier([d,bad],held,STAND);self.assertEqual(b['result']['middle'],inv.compute(job(),G,standing=STAND)['middle']);self.assertEqual(b['objections'][0]['concerns'],'hours');self.assertIsNone(inv.best_earlier([bad],held,STAND))
+    def test_the_price_including_something_does_not_make_it_free(self):
+        none='nothing of the kind is used up';full={'labour':['Hours','hired_wage'],'materials':none,'equipment':none,'disposal':none,'permit':'no permit is needed for clearing'}
+        self.assertIsNone(inv.uncovered(job(covers=full),None))
+        self.assertIn('out of that price',inv.uncovered(job(covers=dict(full,materials='the hardware is included in the price per door')),None))
+        self.assertIn('does not use',inv.uncovered(job(covers=dict(full,materials=['foam'])),None));self.assertEqual(inv.uncovered(job(),None).count('does not say what pays'),5)
+    def test_a_profit_competitors_would_not_allow_is_not_worth_a_check(self):
+        r={'best':900,'middle':700,'worst':500,'price_middle':1000,'unknown':[],'assumed':['hours'],'turns_on':None};s={t:{'established':True} for t in inv.TOPICS};c={'errors':[{'concerns':'hours','kind':'wrong_value'}],'fatal':False};st={'middle':650,'best':800,'worst':400,'unknown':[],'disputed':[]}
+        self.assertEqual(inv.verdict(r,s,c,None,G,st)[0],'OPEN');self.assertEqual(inv.verdict(dict(r,price_middle=2000),s,c,None,G,st)[0],'WORTH_A_CHECK')
+    def test_a_v5_loss_stays_settled_and_a_v5_hope_does_not(self):
+        self.assertEqual([len(inv.current([{'version':v,'verdict':w}])) for v,w in (('investigation-v5','ABANDONED'),('investigation-v5','OPEN'),('investigation-v4','ABANDONED'),(inv.VERSION,'OPEN'))],[1,0,0,1])
     def test_a_small_job_lives_only_on_repeat_orders(self):
         g=[finding('g1','a visit costs $300 to $400',300,400),W,finding('g2','the crew needs 4 to 6 hours in total',4,6)];m=job();m['inputs'][0].update(low=300,high=400);m['inputs'][2].update(low=4,high=6)
         r=inv.compute(m,g,standing=STAND);self.assertLessEqual(r['middle'],0);self.assertEqual(r['orders_needed_per_customer'],2)
