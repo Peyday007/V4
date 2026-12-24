@@ -159,7 +159,7 @@ def priced_jobs(index, skip=(), turn=0, limit=170, facts=None):
     return (rows[start:] + rows[:start])[:limit]
 
 
-NOT_A_JOB = re.compile(r'software|phone-system|copier|franchise|payroll|lawyer|insurance|new-cost|used-cost|call-center|per-square-foot|house-cost|home-cost|-homes?-|build-a-house|school|surgery|web-design|-vs-|crm|emr|golf-cart|deere|kubota|bobcat|caterpillar|hitachi|office-furniture|-pos\b|merchant|credit-card|-(?:atlanta|austin|chicago|dallas|denver|houston|miami|phoenix|seattle|tampa|orlando|charlotte|portland|sacramento|diego|antonio|vegas|angeles|york|francisco|philadelphia|boston|nashville|columbus|jacksonville|indianapolis|worth|jose|minneapolis|baltimore|detroit)$')
+NOT_A_JOB = re.compile(r'(?:^|[-/])diy-|-rfq|raleigh|software|phone-system|copier|franchise|payroll|lawyer|insurance|new-cost|used-cost|call-center|per-square-foot|house-cost|home-cost|-homes?-|build-a-house|school|surgery|web-design|-vs-|crm|emr|golf-cart|deere|kubota|bobcat|caterpillar|hitachi|office-furniture|-pos\b|merchant|credit-card|-(?:atlanta|austin|chicago|dallas|denver|houston|miami|phoenix|seattle|tampa|orlando|charlotte|portland|sacramento|diego|antonio|vegas|angeles|york|francisco|philadelphia|boston|nashville|columbus|jacksonville|indianapolis|worth|jose|minneapolis|baltimore|detroit)$')
 
 
 def web_search(phrase, fetch=web.fetch, limit=8):
