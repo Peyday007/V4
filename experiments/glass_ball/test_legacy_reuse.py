@@ -45,6 +45,22 @@ class LegacyReuse(unittest.TestCase):
         self.assertEqual(d['economic_profile'], 'transaction_specific')
         self.assertEqual(d['verdict'], 'OPEN')
 
+    def test_actual_retained_general_search_strings_are_not_lost(self):
+        # Session 7 gave transaction-specific gap searches as strings.
+        ledger=json.loads(Path(gpu_session.LEDGER).read_text())
+        rows=ledger['investigations']['dossiers']['freight_brokerage'][-1]['model']['next_searches']
+        done=set()
+        got=inv.tidy_searches(rows,done,5)
+        self.assertGreater(len(got),0)
+        self.assertEqual(got[0]['kind'],'web')
+        self.assertIn('freight',got[0]['phrase'])
+        self.assertIn('brokerage',got[0]['phrase'])
+        self.assertTrue(got[0]['to_learn'])
+        self.assertEqual(inv.tidy_searches(rows,done,5),[])
+        self.assertEqual(inv.tidy_searches(['https://example.com/x',''],set(),5),[])
+        quoted=inv.tidy_searches(['search for "Hometown Gems 9×12 shared postcard slot price $375" source'],set(),5)
+        self.assertIn('Hometown',quoted[0]['phrase'])
+
     def test_adopt_retains_transaction_identity_for_existing_hypothesis(self):
         ledger = {'investigations': {'candidates': {'h': {'origin':'existing_ledger', 'payer':'buyer'}}, 'dossiers':{}, 'decisions':[]}}
         inv.adopt(ledger, {'h':{'payer':'different buyer','collector':'operator','value':'service','anchor':'brokerage_spread'}})

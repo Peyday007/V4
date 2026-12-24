@@ -157,7 +157,7 @@ GENERAL_MODEL = UNTRUSTED + (
     'An unknown cost still needs an input with null bounds; never hide it as inapplicable or as included in the price. '
     'Give support for demand, acquisition, cash_timing, obligations with established and finding_ids; published rates alone do not prove demand. '
     'If a retained model is supplied, improve it rather than changing units. Point to the single highest-value remaining check '
-    'and searches only for facts that could change the decision. Use the standard JSON result shape: '
+    'and searches only for facts that could change the decision. Each next_searches entry must be an object with kind, phrase, and to_learn; never a string. Use the standard JSON result shape: '
     '{"unit":"...","inputs":[],"revenue":"...","direct_costs":"...","covers":{},'
     '"startup":[{"what":"...","low":null,"high":null,"finding_ids":[]}],"support":{},'
     '"blocker":null,"decisive_gap":"...","next_searches":[],"strongest_objection":"..."}')
@@ -822,9 +822,22 @@ def brief(f):
 def tidy_searches(rows, done, limit):
     out = []
     for s in rows if isinstance(rows, list) else []:
+        if isinstance(s, str):
+            # Older general-model answers supplied a list of query strings.
+            # Treat them as search text, never commands or arbitrary URLs.
+            query = s.strip()
+            if not query or len(query) > 250 or re.search(r'https?://', query, re.I):
+                continue
+            matched = re.match(r'^(web|wage|contracts|filing)\s*:\s*(.+)$', query, re.I)
+            kind = matched.group(1).lower() if matched else 'web'
+            phrase = matched.group(2) if matched else query
+            phrase = re.sub(r'^search\s+for\s+', '', phrase, flags=re.I)
+            s = {'kind': kind, 'phrase': phrase, 'to_learn': query}
         if not isinstance(s, dict) or s.get('kind') not in ('web', 'wage', 'contracts', 'filing'):
             continue
-        phrase = [w for w in re.findall(r"[A-Za-z0-9&'%-]+", str(s.get('phrase', ''))) if s['kind'] == 'wage' or w.lower() not in EMPTY_WORDS]
+        # Keep compound trade names intact before limiting the search length.
+        normalized = re.sub(r'[‐-―−]', '-', str(s.get('phrase', '')))
+        phrase = [w for w in re.findall(r"[A-Za-z0-9&'%-]+", normalized) if s['kind'] == 'wage' or w.lower() not in EMPTY_WORDS]
         phrase = ' '.join(phrase[:8 if s['kind'] == 'wage' else 5])
         key = (s['kind'], phrase.lower())
         if len(phrase) > 2 and key not in done:
