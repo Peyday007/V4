@@ -143,7 +143,7 @@ def inspect_open_v2(result):
                     'output':r,'semantic_quality':'UNREVIEWED_OPEN_GENERATION'})
     return out
 
-def run_open(args,infer,checkpoint=lambda _:None):
+def run_open(args,infer,checkpoint=lambda _:None,*,direct_only=False):
     """Isolate open construction; no unrelated closed cases or example values.
     Preserve original v1 outcomes and compare direct vs staged on same inputs."""
     local=copy.copy(args);local.inference_timeout=min(180,getattr(args,'inference_timeout',180))
@@ -164,6 +164,11 @@ def run_open(args,infer,checkpoint=lambda _:None):
     fields=', '.join(('id',*OPEN_FIELDS,'facts'))
     d=call('direct_open',common+' Required keys: '+fields+'. Describe actual payer, charged deliverable, which independent operator collects, expense it pays, collection versus commitment timing, and a research question testing operator economics. facts is a list of at least two supplied integer indices.',packet,750)
     receipt['direct_open']=inspect_open_v2(d);checkpoint(receipt)
+    if direct_only:
+        receipt['complete']='error' not in receipt['runs']['direct_open']
+        receipt['selection_authority']='DIRECT_OPEN_DIAGNOSTIC_ONLY; INDEPENDENT_SEMANTIC_AND_LIVE_RESEARCH_PROOF_REQUIRED'
+        checkpoint(receipt)
+        return receipt
     core=call('core_transaction',common+' Required keys: id, payer, operator, deliverable, cash_capture, direct_cost, facts. For facts select at least two supplied integer indices. Do not answer risk, timing or verification yet.',packet,510)
     rows=core.get('hypotheses',[]) if isinstance(core,dict) else []
     rows=rows if isinstance(rows,list) else []

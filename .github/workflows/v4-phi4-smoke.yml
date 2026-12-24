@@ -480,7 +480,7 @@ jobs:
   gb2-local-reasoning:
     if: contains(github.event.head_commit.message, '[local-reasoning]')
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 65
     steps:
       - uses: actions/checkout@v4
       - name: Prove higher-capability open-weight reasoning on existing CPU resources
@@ -499,7 +499,15 @@ jobs:
           echo "52f57ab7d3df3ba9173827c1c6832e73375553a846f3e32b49f1ae2daad688d4  $root/candidate.gguf" | sha256sum -c
           server="$(find "$root/runtime" -type f -name llama-server -print -quit)"
           export LD_LIBRARY_PATH="$(dirname "$server"):${LD_LIBRARY_PATH:-}"
-          "$server" --model "$root/candidate.gguf" --host 127.0.0.1 --port 8788 --alias gpt-oss-20b-MXFP4 --parallel 1 --ctx-size 8192 --batch-size 128 --ubatch-size 64 --threads 4 --n-gpu-layers 0 --reasoning on --chat-template-kwargs '{"reasoning_effort":"high"}' > "$root/evidence/model-server.log" 2>&1 &
+          # Check the exact downloaded runtime's capability before model load.
+          "$server" --help > "$root/evidence/server-help.txt" 2>&1
+          reasoning_flags=()
+          if grep -q -- '--reasoning-budget' "$root/evidence/server-help.txt"; then
+            reasoning_flags=(--reasoning-budget 1400); export GB2_REASONING_BUDGET_SUPPORTED=1
+          else
+            echo 'Runtime lacks explicit reasoning budget; maintain high effort with extended total budget and 900s deadline'; export GB2_REASONING_BUDGET_SUPPORTED=0
+          fi
+          "$server" --model "$root/candidate.gguf" --host 127.0.0.1 --port 8788 --alias gpt-oss-20b-MXFP4 --parallel 1 --ctx-size 8192 --batch-size 128 --ubatch-size 64 --threads 4 --n-gpu-layers 0 --reasoning on "${reasoning_flags[@]}" --chat-template-kwargs '{"reasoning_effort":"high"}' > "$root/evidence/model-server.log" 2>&1 &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true' EXIT
           for i in $(seq 1 120); do
