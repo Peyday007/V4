@@ -1,0 +1,67 @@
+import copy
+import unittest
+import investigation as inv
+import research_preflight as pre
+from test_investigation import finding
+
+
+def apartment(verdict='OPEN'):
+    candidate={'name':'apartment_painting','origin':'proposed','price_page':'https://example.com/homeowner-price'}
+    facts=[finding('price','Homeowners pay $1,200 to $3,600 to paint an apartment.',1200,3600),
+           finding('cost','The full job costs $1,500 in materials and labour.',1500,1500)]
+    model={'unit':'one vacant apartment turnover','contribution':'job_price - full_cost',
+           'inputs':[{'name':'job_price','role':'revenue','low':1200,'high':3600,'finding_ids':['price'],'meaning':'price paid by customer'},
+                     {'name':'full_cost','role':'cost','low':1500,'high':1500,'finding_ids':['cost'],'meaning':'total job cost'}],
+           'decisive_gap':'paint disposal cost',
+           'next_searches':[{'kind':'web','phrase':'paint waste disposal fee gallon','to_learn':'disposal fee'},
+                            {'kind':'web','phrase':'equipment depreciation painting ladders','to_learn':'equipment depreciation'}]}
+    d={'version':inv.VERSION,'candidate':candidate,'frame':{'business':'Apartment painting','customer':'property managers or landlords who need quick turnover','job':'one vacant unit'},
+       'model':model,'result':inv.compute(model,facts),'findings':facts,'rounds':[],
+       'reason':'the price is what a homeowner pays, not what this buyer pays','verdict':verdict,'finished_at':'test'}
+    return candidate,d
+
+
+def ledger(candidate,dossiers):
+    return {'investigations':{'candidates':{candidate['name']:candidate},'dossiers':{candidate['name']:dossiers},'decisions':[]}}
+
+
+class DecisionSearch(unittest.TestCase):
+    def test_preflight_researches_actual_buyer_price_before_disposal(self):
+        c,d=apartment()
+        q=pre.prepare_plan(ledger(c,[d]))['queries'][0]
+        self.assertIn('property managers',q['phrase'].lower())
+        self.assertIn('apartment painting',q['phrase'].lower())
+        self.assertRegex(q['phrase'],r'price|rate|contract')
+        self.assertNotIn('disposal',q['phrase'])
+
+    def test_parked_wrong_buyer_can_get_one_new_decisive_check_but_not_repeat_it(self):
+        c,d=apartment('PARKED'); state=ledger(c,[d]); plan=pre.prepare_plan(state)
+        self.assertEqual(len(plan['candidates']),1)
+        q=plan['queries'][0]; self.assertIn('property managers',q['phrase'].lower())
+        chooser=lambda *args: {'chosen':[{'name':c['name']} ]}
+        self.assertEqual(inv.choose(state,chooser,1),[c['name']])
+        later=copy.deepcopy(d); later['rounds']=[{'searches':[q],'pages':[]}]
+        state=ledger(c,[d,later]);self.assertEqual(pre.prepare_plan(state)['candidates'],[])
+        self.assertEqual(inv.choose(state,chooser,1),[])
+
+    def test_live_investigation_executes_the_same_decisive_query_before_secondary_work(self):
+        c,d=apartment(); observed=[]
+        class Offline:
+            def search(self,q):observed.append(q);return []
+        inv.investigate(c,[d],lambda *args:{},Offline(),str,time_left=lambda:300 if not observed else 0,max_rounds=1)
+        self.assertTrue(observed)
+        self.assertIn('property managers',observed[0]['phrase'].lower())
+        self.assertIn('apartment painting',observed[0]['phrase'].lower())
+        self.assertNotIn('disposal',observed[0]['phrase'])
+
+    def test_price_is_not_always_highest_priority_when_a_cost_drives_uncertainty(self):
+        c,d=apartment();c['name']='air_duct_cleaning';d['frame']={'business':'Air duct cleaning','customer':'Homeowners','job':'one home'}
+        d['model']['inputs'][0].update(finding_ids=['price'],meaning='revenue')
+        d['model']['inputs'][1].update(name='permit_fee',meaning='permit fee');d['model']['contribution']='job_price - permit_fee'
+        d['result'].update(turns_on={'input':'permit_fee','moves_contribution_by':650},worst=-300,best=350)
+        d['reason']='profit hinges on the permit cost'
+        q=pre.prepare_plan(ledger(c,[d]))['queries'][0]
+        self.assertIn('permit fee',q['phrase'].lower());self.assertIn('duct cleaning',q['phrase'].lower())
+        self.assertNotIn('disposal',q['phrase'])
+
+if __name__=='__main__':unittest.main()

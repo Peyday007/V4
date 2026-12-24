@@ -26,31 +26,33 @@ def prepare_plan(state, facts=None):
             continue
         latest=valid[-1] if valid else {}
         verdict=latest.get('verdict')
-        if verdict in ('ABANDONED','READY_TO_COMPARE','PARKED') and inv.current(valid):
+        decisive=inv.prior_decision_query(dict(candidate,name=name),valid)
+        if (verdict in ('ABANDONED','READY_TO_COMPARE') or verdict=='PARKED' and not decisive) and inv.current(valid):
             continue
-        if latest and len(inv.current(valid)) >= (3 if (latest.get('result') or {}).get('middle',0) and (latest['result']['middle'] or 0)>0 else 2) and not inv.useful_continuation(valid):
+        if latest and len(inv.current(valid)) >= (3 if (latest.get('result') or {}).get('middle',0) and (latest['result']['middle'] or 0)>0 else 2) and not (decisive or inv.useful_continuation(valid)):
             continue
         done={(q['kind'],q['phrase'].lower()) for d in prior for r in d.get('rounds',[]) for q in r.get('searches',[]) if isinstance(q,dict)}
         opened={p.get('url') for d in prior for r in d.get('rounds',[]) for p in r.get('pages',[])}
         # Do not claim old incompatible economic verdicts; retain exact source quotes.
         found={f['id']:inv.brief(f) for d in prior for f in d.get('findings',[]) if isinstance(f,dict) and f.get('id') and f.get('quote')}
         model=latest.get('model') or {}
-        q=inv.tidy_searches(model.get('next_searches'),set(done),5)
+        q=[decisive] if decisive else inv.tidy_searches(model.get('next_searches'),set(done),5)
         price=candidate.get('price_page')
-        anchor=price if price and price not in opened else None
+        anchor=price if price and price not in opened and not decisive else None
         if not q and not anchor and not found:
             continue
         r=inv.without_unknown_costs(dict(latest.get('result') or {}))
         candidates.append({'name':name,'verdict':verdict or 'UNINVESTIGATED','frame':latest.get('frame'),
                            'price_page':anchor,'price_page_title':candidate.get('price_page_title'),
                            'price_catalogue_lead':facts.get(price),'retained_findings':list(found.values()),
-                           'decisive_gap':model.get('decisive_gap'),'queries':q,
+                           'decisive_gap':decisive['to_learn'] if decisive else model.get('decisive_gap'),'queries':q,
                            'stored_economics_for_scheduling_only':{k:r.get(k) for k in ('middle','worst','unknown','assumed','turns_on')}})
     # Evidence-rich candidates first; a lower-end supported contribution and
     # the existence of a question matter, not an optimistic uncosted ceiling.
     def priority(c):
         r=c['stored_economics_for_scheduling_only']
         return (not bool(r['worst'] is not None and r['worst']>0 and not r['unknown']),
+                not any(q.get('decision_target') for q in c['queries']),
                 not bool(r['middle'] is not None and r['middle']>0 and not r['unknown']),
                 not bool(c['queries']),-min(len(c['retained_findings']),20),c['name'])
     candidates.sort(key=priority)

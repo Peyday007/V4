@@ -838,14 +838,74 @@ def tidy_searches(rows, done, limit):
         # Keep compound trade names intact before limiting the search length.
         normalized = re.sub(r'[‐-―−]', '-', str(s.get('phrase', '')))
         phrase = [w for w in re.findall(r"[A-Za-z0-9&'%-]+", normalized) if s['kind'] == 'wage' or w.lower() not in EMPTY_WORDS]
-        phrase = ' '.join(phrase[:8 if s['kind'] == 'wage' else 5])
+        # Code-generated decision queries must keep both buyer and transaction.
+        # The ordinary model-generated queries retain the existing short limit.
+        target = s.get('decision_target')
+        phrase = ' '.join(phrase[:12 if target else 8 if s['kind'] == 'wage' else 5])
         key = (s['kind'], phrase.lower())
         if len(phrase) > 2 and key not in done:
             done.add(key)
             out.append({'kind': s['kind'], 'phrase': phrase, 'to_learn': str(s.get('to_learn', ''))[:200]})
+            if target:
+                out[-1]['decision_target'] = str(target)[:80]
         if len(out) == limit:
             break
     return out
+
+
+def decision_query(candidate, frame, model, result, findings, done, *, wrong_buyer=False):
+    """A computed decision pivot is a question allocation, not a model opinion.
+
+    Buyer mismatch or missing revenue precedes sensitivity; otherwise research
+    the measured largest swing if the candidate might cross zero. No new
+    figures are inferred here. An identical attempted question is not retried.
+    """
+    if not isinstance(model, dict) or not isinstance(result, dict) or not frame:
+        return None
+    inputs = {r['name']:r for r in model.get('inputs') or [] if isinstance(r,dict) and isinstance(r.get('name'),str)}
+    revenue = [n for n,r in inputs.items() if r.get('role') == 'revenue']
+    unknown = [n for n in revenue if n in (result.get('unknown') or [])]
+    buyer = str(frame.get('customer') or candidate.get('payer') or candidate.get('buyer') or '')
+    pivot = (result.get('turns_on') or {}).get('input')
+    wrong_buyer = wrong_buyer or anothers_price(model, findings, buyer)
+    if wrong_buyer and revenue:
+        target = pivot if pivot in revenue else revenue[0]
+    elif unknown:
+        target = unknown[0]
+    elif (result.get('best') is not None and result['best'] > 0 and
+          (result.get('worst') is None or result['worst'] <= 0) and pivot in inputs):
+        target = pivot
+    else:
+        return None
+    if not buyer or not target:
+        return None
+    # Short stable terms retain who buys and what is traded; no inferred price,
+    # invented location or assumed transaction is introduced into the query.
+    def words(value, limit):
+        return ' '.join(w for w in re.findall(r'[A-Za-z0-9-]+', str(value).replace('_',' ')) if w.lower() not in EMPTY_WORDS).split()[:limit]
+    transaction = ' '.join(words(candidate.get('name') or frame.get('business') or frame.get('job'), 5))
+    payer = ' '.join(words(buyer, 4))
+    if not transaction or not payer:
+        return None
+    if target in revenue:
+        phrase = f'{payer} {transaction} contract rates'
+        need = f'Find a published amount actually paid by {buyer} for {frame.get("job") or transaction}; not a different buyer, broader package, or supplier bill.'
+    else:
+        terms = ' '.join(words(target, 4))
+        phrase = f'{transaction} {terms} {payer}'
+        need = f'Find the transaction-specific {target} ({inputs[target].get("meaning") or terms}) for {frame.get("job") or transaction}; this is the largest computed contribution swing.'
+    rows = tidy_searches([{'kind':'web','phrase':phrase,'to_learn':need,'decision_target':target}],set(done),1)
+    return rows[0] if rows else None
+
+
+def prior_decision_query(candidate, dossiers):
+    if not dossiers or dossiers[-1].get('verdict') in ('ABANDONED','READY_TO_COMPARE'):
+        return None
+    latest = dossiers[-1]
+    done = {(q['kind'],q['phrase'].lower()) for d in dossiers for r in d.get('rounds',[]) for q in r.get('searches',[]) if isinstance(q,dict)}
+    findings = [f for d in dossiers for f in d.get('findings',[])]
+    return decision_query(candidate, latest.get('frame'), latest.get('model'), latest.get('result'), findings, done,
+                          wrong_buyer='not what this buyer pays' in latest.get('reason',''))
 
 
 def read_page(ask, sources, parse, page, frame, needs):
@@ -922,8 +982,11 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
                 'objections': [e.get('what_is_wrong') for e in (d.get('challenge') or {}).get('errors', []) if isinstance(e, dict)]} for d in compatible[-2:]]
     base = best_earlier(compatible, findings, standing)
     previous_frame = next((d.get('frame') for d in reversed(compatible) if isinstance(d.get('frame'), dict) and d['frame'].get('business') and d['frame'].get('job')), None)
-    pending_searches = tidy_searches((base or {}).get('model', {}).get('next_searches'), set(done), 5)
-    if base and previous_frame:
+    decisive = prior_decision_query(candidate, compatible)
+    if not decisive and base and previous_frame:
+        decisive = decision_query(candidate, previous_frame, base['model'], base['result'], list(findings.values()), done)
+    pending_searches = [decisive] if decisive else tidy_searches((base or {}).get('model', {}).get('next_searches'), set(done), 5)
+    if previous_frame and (base or decisive):
         if not pending_searches:
             # The unit was already selected; this is a question allocation,
             # not permission to reframe a different business.
@@ -1025,7 +1088,8 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
     if general and findings and (not model or set(findings)-modeled_ids) and time_left() > 240:
         model, result, error = build()
         dossier['legacy_baseline'] = {'computed': result, 'arithmetic_refused': error}
-        remaining_searches = tidy_searches((model or {}).get('next_searches'), set(done), 5)
+        key_question = decision_query(candidate, dossier['frame'], model, result, list(findings.values()), done)
+        remaining_searches = [key_question] if key_question else searches if decisive else tidy_searches((model or {}).get('next_searches'), set(done), 5)
         if remaining_searches:
             searches = remaining_searches
         elif result and result.get('worst') is not None and result['worst'] > 0 and not result['assumed'] and all(v['established'] for v in support_of(model, list(findings.values())).values()):
@@ -1046,11 +1110,12 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
                 seen.add(h['url'])
                 pool.append(dict(h, id=f'p{len(pool) + 1}'))
         row['pool'] = len(pool)
-        needs = [s['to_learn'] or s['phrase'] for s in searches] + ([model.get('decisive_gap')] if model and model.get('decisive_gap') else [])
+        focused = any(s.get('decision_target') for s in searches)
+        needs = [s['to_learn'] or s['phrase'] for s in searches] + ([model.get('decisive_gap')] if not focused and model and model.get('decisive_gap') else [])
         chosen = []
-        if n == 0 and candidate.get('price_page') and candidate['price_page'] not in opened:
+        if not focused and n == 0 and candidate.get('price_page') and candidate['price_page'] not in opened:
             chosen.append({'url': candidate['price_page'], 'kind': 'guide', 'title': candidate.get('price_page_title', '')})
-        elif n:
+        elif not focused and n:
             # The page that priced the job usually also says how long it takes. It is asked again, for what is now missing.
             useful = {}
             for f in findings.values():
@@ -1082,7 +1147,8 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
                     row['arithmetic_refused'] = error
             if result and result['best'] is not None and result['best'] <= 0 and not result['assumed']:
                 break
-        searches = tidy_searches((model or {}).get('next_searches'), set(done), 5)
+        key_question = decision_query(candidate, dossier['frame'], model, result, list(findings.values()), done)
+        searches = [key_question] if key_question else [] if focused and not (set(findings)-modeled_ids) and not any(r.get('findings',0) for r in row['pages']) else tidy_searches((model or {}).get('next_searches'), set(done), 5)
 
     # A second look adds to the first. If it ends knowing less, the earlier sum stands, reckoned again on all findings.
     if base and (not result or base['result'].get('middle') is not None and (result.get('middle') is None or len(result['unknown']) > len(base['result']['unknown']))):
@@ -1246,6 +1312,9 @@ def choose(ledger, ask, count, busy=(), facts=None, prepared=None):
         comparable = compatible_dossiers(c, held)
         row = summary(n, c, comparable)
         row['times_investigated'] = len(current(comparable))
+        if decisive := prior_decision_query(dict(c,name=n),comparable):
+            row['decision_query'] = decisive
+            row['decisive_gap'] = decisive['to_learn']
         if held and not comparable:
             row.update(verdict='RECKONED_THE_OLD_WAY', reason='the prior transaction used an inapplicable economic profile; exact findings are retained', computed=None)
         elif held and not current(comparable):
@@ -1257,7 +1326,7 @@ def choose(ledger, ask, count, busy=(), facts=None, prepared=None):
         if (prepared or {}).get(n):
             row['prepared_source_page_count']=len(prepared[n])
         rows.append(row)
-    eligible = [r for r in rows if r.get('verdict') not in ('ABANDONED', 'READY_TO_COMPARE', 'PARKED') and (r['times_investigated'] < (3 if ((r.get('computed') or {}).get('middle') or 0) > 0 else 2) or useful_continuation(compatible_dossiers(book['candidates'][r['name']], book['dossiers'].get(r['name'], [])))) and r['name'] not in busy]
+    eligible = [r for r in rows if r.get('verdict') not in ('ABANDONED', 'READY_TO_COMPARE') and (r.get('verdict') != 'PARKED' or r.get('decision_query')) and (r.get('decision_query') or r['times_investigated'] < (3 if ((r.get('computed') or {}).get('middle') or 0) > 0 else 2) or useful_continuation(compatible_dossiers(book['candidates'][r['name']], book['dossiers'].get(r['name'], [])))) and r['name'] not in busy]
     if not eligible:
         return []
     got = ask('choose', CHOOSE, {'choose': count, 'candidates': eligible, 'settled': [r for r in rows if r not in eligible]}, 1500)
@@ -1266,12 +1335,17 @@ def choose(ledger, ask, count, busy=(), facts=None, prepared=None):
     # the capable model. Slot reservation is enforced in code, not a suggestion.
     inherited = [r for r in eligible if r.get('legacy_evidence_count') and not any('legacy_baseline' in d or 'legacy_attempted_claim_ids' in d for d in book['dossiers'].get(r['name'], []))]
     inherited.sort(key=lambda r: (len(r.get('legacy_missing_facets', [])), -r.get('legacy_evidence_count', 0), r['name']))
-    reserved = [r['name'] for r in inherited[:max(1, count // 3)]] if count else []
+    # Reserve a bounded slot for a concrete, not-yet-searched decision pivot.
+    # Otherwise the chooser can keep preferring new work or low-value followups.
+    decisive_rows = [r for r in eligible if r.get('decision_query')]
+    decisive_rows.sort(key=lambda r:(not bool(r.get('prepared_source_page_count')),not bool((r.get('computed') or {}).get('middle') and (r['computed']['middle'] or 0)>0),r['name']))
+    decisive_reserved = [r['name'] for r in decisive_rows[:max(1,count//3)]] if count else []
+    reserved = decisive_reserved + [r['name'] for r in inherited if r['name'] not in decisive_reserved][:min(max(1,count//3),max(0,count-len(decisive_reserved)))] if count else []
     proposed = [r for r in got.get('chosen') or [] if isinstance(r, dict) and r.get('name') in names]
     reasons = {r['name']: r for r in proposed}
     chosen = list(dict.fromkeys(reserved + [r['name'] for r in proposed]))[:count] or sorted(names)[:count]
-    records = [reasons.get(n, {'name': n, 'why_now': 'complete previous source-backed research before shedding it' if n in reserved else 'eligible fallback', 'what_would_change_the_decision': 'decisive missing economic evidence'}) for n in chosen]
-    book['decisions'].append({'at': now(), 'eligible': sorted(names), 'chosen': records, 'reserved_prior_evidence': reserved, 'passed_over': got.get('passed_over')})
+    records = [{'name':n,'why_now':'unsearched computed decision pivot','what_would_change_the_decision':next(r['decision_query']['to_learn'] for r in decisive_rows if r['name']==n)} if n in decisive_reserved else reasons.get(n, {'name': n, 'why_now': 'complete previous source-backed research before shedding it' if n in reserved else 'eligible fallback', 'what_would_change_the_decision': 'decisive missing economic evidence'}) for n in chosen]
+    book['decisions'].append({'at': now(), 'eligible': sorted(names), 'chosen': records, 'reserved_prior_evidence': reserved, 'reserved_decision_pivots':decisive_reserved, 'passed_over': got.get('passed_over')})
     return chosen
 
 
