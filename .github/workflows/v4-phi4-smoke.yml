@@ -487,6 +487,8 @@ jobs:
         run: |
           set -euo pipefail
           root="$RUNNER_TEMP/local-reasoning"; mkdir -p "$root/runtime" "$root/evidence"
+          export GB2_LOCAL_DEADLINE_EPOCH=$(($(date +%s)+3650))
+          export GB2_LOCAL_SERVER_LOG="$root/evidence/model-server.log"
           free -h
           df -h "$root"
           avail="$(df -B1 --output=avail "$root" | tail -1 | tr -d ' ')"
