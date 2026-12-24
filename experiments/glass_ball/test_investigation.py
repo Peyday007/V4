@@ -17,14 +17,17 @@ class Arithmetic(unittest.TestCase):
         self.assertEqual(r['worst'],round(4-2*26.64/50,2));self.assertEqual(r['best'],round(7-2*23.75/60,2));self.assertEqual(r['turns_on']['input'],'price')
     def test_a_number_the_quote_does_not_state_is_refused(self):
         m=model();m['inputs'][0]['high']=9
-        with self.assertRaisesRegex(ValueError,'no cited quote states 9'):inv.compute(m,F)
+        x=inv.compute(m,F);self.assertEqual(x['unknown'],['price']);self.assertIn('states 9',x['dropped']['price']);self.assertIsNone(x['best'])
         with self.assertRaisesRegex(ValueError,'literal numbers'):inv.compute(model(contribution='price * 3 - crew * wage / stalls_per_hour'),F)
         self.assertEqual(inv.compute(model(contribution='price - crew * wage * 60 / (stalls_per_hour * 60)'),F)['worst'],round(4-2*26.64/50,2))
     def test_a_market_fact_cannot_be_passed_off_as_a_choice(self):
         m=model();m['inputs'][3].update(meaning='estimated crew needed',low=2,high=3)
-        r=inv.compute(m,F);self.assertEqual(r['assumed'],['crew']);self.assertEqual(inv.verdict(r,inv.support_of(m,F),{'errors':[],'fatal':False},None,F)[0],'OPEN')
+        r=inv.compute(m,F);self.assertEqual(r['assumed'],['crew']);self.assertEqual(inv.verdict(r,inv.support_of(m,F),{'errors':[],'fatal':False},None,F)[0],'WORTH_A_CHECK')
         m['inputs'][3].update(name='crew_wage');m['contribution']=m['contribution'].replace('crew ','crew_wage ')
-        with self.assertRaisesRegex(ValueError,'never assumed'):inv.compute(m,F)
+        r=inv.compute(m,F);self.assertEqual(r['unknown'],['crew_wage']);self.assertIn('never assumed',r['dropped']['crew_wage'])
+    def test_the_operators_own_asking_price_is_not_a_published_one(self):
+        m=model();m['inputs'][0].update(role='choice',finding_ids=[]);r=inv.compute(m,F)
+        self.assertIn('price',r['unknown']);self.assertIsNone(r['best'])
     def test_a_share_kept_is_income_and_a_share_paid_is_not(self):
         f=[finding('g1','stores keep 40% to 50% of the sale price of $30 to $60',.4,.5),finding('g2','the sale price of $30 to $60',30,60)]
         m={'inputs':[{'name':'price','role':'revenue','low':30,'high':60,'finding_ids':['g2']},{'name':'kept','role':'rate','low':.4,'high':.5,'finding_ids':['g1']},{'name':'labour','role':'cost','low':None,'high':None}],'contribution':'price * kept - labour'}
@@ -62,6 +65,23 @@ class Verdicts(unittest.TestCase):
         self.assertEqual(inv.verdict(r,s,None,None,F)[0],'OPEN')
         self.assertEqual(inv.verdict(r,s,{'errors':[{'concerns':'price'}],'fatal':False},None,F)[0],'OPEN')
         self.assertEqual(inv.verdict(r,inv.support_of(model(support={}),F),self.ok,None,F)[0],'OPEN')
+    def judge(self,errors,looks=1,m=None):
+        m=m or model();r=inv.compute(m,F);c={'errors':errors,'fatal':False};st=inv.stress(m,F,c)
+        return inv.verdict(r,inv.support_of(m,F),c,None,F,st,looks),st
+    def test_the_challengers_figures_decide_whether_an_objection_matters(self):
+        (word,_),st=self.judge([{'concerns':'crew','kind':'wrong_value','low':3,'high':3}]);self.assertEqual(word,'READY_TO_COMPARE');self.assertGreater(st['worst'],0)
+        self.assertEqual(self.judge([{'concerns':'paint','kind':'missing_cost','low':1,'high':3.5}])[0][0],'WORTH_A_CHECK')
+        self.assertEqual(self.judge([{'concerns':'paint','kind':'missing_cost','low':3,'high':9}])[0][0],'OPEN')
+        self.assertEqual(self.judge([{'concerns':'price','kind':'not_evidence','low':None,'high':None}])[0][0],'OPEN')
+        self.assertEqual(self.judge([{'concerns':'crew','kind':'wrong_value'}])[0][0],'OPEN')
+        self.assertEqual(self.judge([{'concerns':'demand','kind':'support'}])[0][0],'OPEN')
+    def test_an_ordinary_job_that_loses_by_both_reckonings_is_dropped(self):
+        m=model();m['inputs'][3].update(low=15,high=15);e=[{'concerns':'crew','kind':'wrong_value','low':14,'high':16}]
+        self.assertEqual(self.judge(e,2,m)[0][0],'ABANDONED')
+    def test_startup_counts_only_priced_items(self):
+        f=F+[finding('f9','a striping machine costs $700 to $2,000 new at dealers',700,2000)]
+        got=inv.startup_of({'startup':[{'what':'machine','low':700,'high':2000,'finding_ids':['f9']},{'what':'van','low':9000,'high':9000,'finding_ids':['f9']}]},f,{'middle':10})
+        self.assertEqual(got['jobs_to_recover'],[70.0,200.0])
     def test_a_loss_at_the_best_published_figures_ends_it(self):
         self.assertEqual(inv.verdict({'best':-1,'worst':-3,'unknown':[]},{},None,None,F)[0],'ABANDONED')
     def test_a_blocker_needs_evidence_and_the_challenge(self):
@@ -91,14 +111,21 @@ class Loop(unittest.TestCase):
         again=inv.investigate({'name':'striping'},[d],ask,S(),str) # same page, same search: nothing new to buy with a second look
         self.assertEqual(again['findings'],[])
     def test_choice_never_returns_a_settled_candidate(self):
-        led={'investigations':{'candidates':{'a_gone':{},'b_open':{}},'dossiers':{'a_gone':[{'verdict':'ABANDONED','reason':'r'}]},'decisions':[]}}
-        self.assertEqual(inv.choose(led,lambda *a:{'chosen':[{'name':'a_gone'},{'name':'b_open'}]},2),['b_open'])
+        led={'investigations':{'candidates':{'a_gone':{'price_page':'https://a.com/1'},'b_open':{'price_page':'https://a.com/2'},'c_nobodys_price':{}},'dossiers':{'a_gone':[{'verdict':'ABANDONED','reason':'r'}]},'decisions':[]}}
+        self.assertEqual(inv.choose(led,lambda *a:{'chosen':[{'name':'a_gone'},{'name':'c_nobodys_price'},{'name':'b_open'}]},3),['b_open'])
 
 class SourcesAndTransport(unittest.TestCase):
     def test_the_index_matches_the_subject_not_the_word_cost(self):
         xml=b'<urlset><url><loc>https://homeguide.com/costs/junk-removal-prices</loc></url><url><loc><![CDATA[https://homeguide.com/costs/deck-cost]]></loc></url><url><loc>https://homeguide.com/costs/roof-cost</loc></url></urlset>'
         i=market_sources.Index(lambda *a,**k:xml,['https://homeguide.com/s.xml'])
         self.assertEqual([r['url'] for r in i.search('junk removal cost')],['https://homeguide.com/costs/junk-removal-prices']);self.assertEqual(i.search('average cost'),[])
+    def test_proposals_come_from_pages_that_state_a_price(self):
+        pages=[(f'https://homeguide.com/costs/{n}',frozenset()) for n in ('snake-removal-cost','lawyer-cost','cost-of-snake-removal','sandblasting-cost')]
+        jobs=lambda skip,turn:market_sources.priced_jobs(SimpleNamespace(pages=pages),skip,turn)
+        self.assertEqual(len(jobs((),0)),2)
+        led={};row=lambda n,j:{'name':n,'job_id':j,'business':'a property manager pays for one job done by a hired crew'}
+        self.assertEqual(inv.propose(led,lambda *a:{'proposals':[row('first_job','j1'),row('same_page','j1'),row('no_page','j9')]},3,jobs),['first_job'])
+        self.assertTrue(led['investigations']['candidates']['first_job']['price_page'].startswith('https://homeguide.com/costs/'));self.assertEqual(len(jobs({led['investigations']['candidates']['first_job']['price_page']},0)),1)
     def test_a_refusing_site_is_not_read(self):
         s=market_sources.Sources(index=SimpleNamespace(search=lambda p:[]),fetch=lambda url,**k:b'User-agent: *\nDisallow: /' if url.endswith('robots.txt') else b'x'*900)
         with self.assertRaisesRegex(ValueError,'automated readers'):s.read({'url':'https://a.com/x'},str)

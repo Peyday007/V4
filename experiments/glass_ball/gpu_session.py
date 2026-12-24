@@ -138,7 +138,7 @@ def rounds(state, endpoint, model, out, *, reserve=120):
 EFFORT = {'pick': 'low', 'read': 'low', 'frame': 'medium', 'model': 'medium', 'correct': 'medium', 'choose': 'medium', 'challenge': 'medium'}
 
 
-def investigations(state, endpoint, model, out, *, count=None, reserve=150, width=5):
+def investigations(state, endpoint, model, out, *, count=None, reserve=150, width=7):
     """Choose, investigate and decide until the session's time is spent. Several candidates are worked at once: the
     rented GPU answers many requests together for the price of one. The ledger is saved after every dossier."""
     ledger = runtime.state_at(state)
@@ -166,16 +166,24 @@ def investigations(state, endpoint, model, out, *, count=None, reserve=150, widt
     investigation.adopt(ledger, book_names)
     book = ledger['investigations']
 
+    with ThreadPoolExecutor(6) as pool:
+        held = book.get('standing')
+        if not held or not held['findings'] or held['at'][:7] != investigation.now()[:7]:
+            held = investigation.standing_costs(ask, sources, page_text, lambda f, xs: list(pool.map(f, xs)))
+            if held['findings']:
+                book['standing'] = held
+    print('STANDING', json.dumps([{k: p.get(k) for k in ('url', 'findings', 'unread')} for p in held['pages']]), flush=True)
+
     def one(name):
         started = time.time()
         prior = book['dossiers'].get(name, [])
         with ThreadPoolExecutor(6) as pool:
             try:
-                d = investigation.investigate(dict(book['candidates'][name], name=name), prior, ask, sources, page_text, time_left=left, workers=lambda f, xs: list(pool.map(f, xs)))
+                d = investigation.investigate(dict(book['candidates'][name], name=name), prior, ask, sources, page_text, time_left=left, standing=held['findings'], workers=lambda f, xs: list(pool.map(f, xs)))
             except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
                 row = {'name': name, 'error': f'{type(exc).__name__}: {exc}'[:400], 'seconds': round(time.time() - started)}
             else:
-                row = {'name': name, 'verdict': d['verdict'], 'reason': d['reason'], 'result': d['result'], 'findings': len(d['findings']), 'rounds': len(d['rounds']), 'seconds': round(time.time() - started)}
+                row = {'name': name, 'verdict': d['verdict'], 'reason': d['reason'], 'result': d['result'], 'stressed': d['stressed'], 'findings': len(d['findings']), 'rounds': len(d['rounds']), 'seconds': round(time.time() - started)}
                 with lock:
                     book['dossiers'].setdefault(name, []).append(d)
         with lock:
@@ -201,8 +209,8 @@ def investigations(state, endpoint, model, out, *, count=None, reserve=150, widt
                     view = copy.deepcopy(ledger)
                 busy = set(running.values())
                 mine = view['investigations']
-                if sum(n not in mine['dossiers'] and n not in busy and c['origin'] == 'proposed' for n, c in mine['candidates'].items()) < width:
-                    investigation.propose(view, ask, 10)
+                if sum(n not in mine['dossiers'] and n not in busy and bool(c.get('price_page')) for n, c in mine['candidates'].items()) < width:
+                    investigation.propose(view, ask, 12, lambda skip, turn: market_sources.priced_jobs(sources.index, skip, turn))
                 queue = investigation.choose(view, ask, width, busy)
                 with lock:
                     for n, c in mine['candidates'].items():

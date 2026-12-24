@@ -13,6 +13,7 @@ what they return by title:
 Everything returned is an untrusted lead until its page is read. A site whose robots.txt refuses this reader is not read.
 """
 import gzip
+import hashlib
 import html
 import json
 import math
@@ -95,6 +96,28 @@ class Index:
             if len(out) == limit:
                 break
         return out
+
+
+def priced_jobs(index, skip=(), turn=0, limit=170):
+    """Pages of the price guides that state what buyers pay for a job, a different slice of the list each turn."""
+    rows = {}
+    for url, _ in index.pages:
+        parts = urlsplit(url)
+        path = parts.path.strip('/')
+        if url in skip or not (parts.hostname == 'homeguide.com' and path.startswith('costs/') or parts.hostname == 'www.costowl.com' and re.match(r'(?:b2b|home-improvement|rental|automotive)/', path) and path.count('/') >= 2):
+            continue
+        if NOT_A_JOB.search(path):
+            continue
+        title = re.sub(r'\b(?:costs?|prices?|to|of|how|much|does|average|it)\b', ' ', path.split('/')[-1].replace('-', ' '))
+        rows.setdefault(' '.join(sorted(words(title))), {'url': url, 'title': ' '.join(path.replace('costs/', '').replace('/', ' > ').replace('-', ' ').split())})
+    rows = sorted(rows.values(), key=lambda r: hashlib.sha256(r['url'].encode()).hexdigest())
+    if not rows:
+        return []
+    start = turn * limit % len(rows)
+    return (rows[start:] + rows[:start])[:limit]
+
+
+NOT_A_JOB = re.compile(r'software|phone-system|copier|franchise|payroll|lawyer|insurance|new-cost|used-cost|call-center|per-square-foot|house-cost|home-cost|-homes?-|build-a-house|school|surgery|web-design|-vs-|crm|emr|golf-cart|deere|kubota|bobcat|caterpillar|hitachi|office-furniture|-pos\b|merchant|credit-card|-(?:atlanta|austin|chicago|dallas|denver|houston|miami|phoenix|seattle|tampa|orlando|charlotte|portland|sacramento|diego|antonio|vegas|angeles|york|francisco|philadelphia|boston|nashville|columbus|jacksonville|indianapolis|worth|jose|minneapolis|baltimore|detroit)$')
 
 
 def web_search(phrase, fetch=web.fetch, limit=8):
