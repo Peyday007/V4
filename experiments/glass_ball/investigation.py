@@ -935,7 +935,7 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
     held = list(findings.values())
     support = support_of(model or {}, held, standing)
     blocker = (model or {}).get('blocker') if isinstance((model or {}).get('blocker'), dict) else None
-    word, reason = verdict(result, support, challenge, blocker, held, stressed, len(current(prior)) + 1, bool(model) and anothers_price(model, held, dossier['frame'].get('customer')))
+    word, reason = verdict(result, support, challenge, blocker, held, stressed, len(current(prior)) + 1, bool(model) and not general and anothers_price(model, held, dossier['frame'].get('customer')))
     new = [f for f in held if f['id'] not in carried]
     if word == 'OPEN' and current(prior) and not [f for f in new if f['id'] not in given]:
         word, reason = 'PARKED', 'Two investigations and no new figure: ' + reason
