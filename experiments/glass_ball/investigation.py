@@ -915,11 +915,47 @@ def decision_query(candidate, frame, model, result, findings, done, *, wrong_buy
     return rows[0] if rows else None
 
 
+def source_recovery_due(dossiers):
+    """Old ledger reports can expose an uncompleted decision attempt."""
+    if not dossiers:
+        return False
+    return any(r.get('pool',0)>0 and not r.get('pages') and not r.get('source_pipeline')
+               and any(q.get('decision_target') for q in r.get('searches',[]) if isinstance(q,dict))
+               for r in dossiers[-1].get('rounds',[]))
+
+
+def completed_search_keys(dossiers):
+    """A legacy empty picker is a workflow failure, not an exhausted market.
+    Give that exact query ONE repair pass; new pipeline attempts remain bounded.
+    Preserve all earlier records, including unsuccessful source searches."""
+    completed=set()
+    for d in dossiers:
+        for r in d.get('rounds', []):
+            failed_picker = (not r.get('source_pipeline') and r.get('pool',0)>0
+                             and not r.get('pages'))
+            for q in r.get('searches', []):
+                if isinstance(q,dict) and not (failed_picker and q.get('decision_target')):
+                    completed.add((q['kind'],q['phrase'].lower()))
+    return completed
+
+
+def ranked_pages(pool, searches, sources):
+    """Code handles cheap retrieval allocation. A relevance score is only a
+    lead prioritizer: neither ranking nor a prepared text proves a claim."""
+    terms={w for q in searches for w in re.findall(r'[a-z0-9]{3,}',q['phrase'].lower())
+           if w not in EMPTY_WORDS and w not in {'contract','rates','price','cost','total'}}
+    def rank(p):
+        text=(str(p.get('title',''))+' '+str(p.get('snippet',''))+' '+str(p.get('url',''))).lower()
+        cached=bool(p.get('text') or getattr(sources,'prepared_page',lambda page:None)(p))
+        return (-sum(w in text for w in terms),not cached)
+    return sorted(pool,key=rank)
+
+
 def prior_decision_query(candidate, dossiers):
     if not dossiers or dossiers[-1].get('verdict') in ('ABANDONED','READY_TO_COMPARE'):
         return None
     latest = dossiers[-1]
-    done = {(q['kind'],q['phrase'].lower()) for d in dossiers for r in d.get('rounds',[]) for q in r.get('searches',[]) if isinstance(q,dict)}
+    done = completed_search_keys(dossiers)
     findings = [f for d in dossiers for f in d.get('findings',[])]
     return decision_query(candidate, latest.get('frame'), latest.get('model'), latest.get('result'), findings, done,
                           wrong_buyer='not what this buyer pays' in latest.get('reason',''))
@@ -931,13 +967,31 @@ def read_page(ask, sources, parse, page, frame, needs):
     try:
         text = sources.read(page, parse)
         note['sha256'] = hashlib.sha256(text.encode()).hexdigest()
-        got = ask('read', READ, {'business': frame, 'needs': needs, 'page': {'title': page['title'], 'url': page['url'], 'kind': page['kind'], 'text': relevant_text(text, needs)}}, 2000)
-        kept, refused = admit(got.get('findings'), page, text)
-        note['findings'] = len(kept)
-        return note, kept, refused
     except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
         note['unread'] = str(exc)[:200]
         return note, [], []
+    packet={'business':frame,'needs':needs,'page':{'title':page['title'],'url':page['url'],'kind':page['kind'],'text':relevant_text(text,needs)}}
+    try:
+        got=ask('read', READ, packet, 2000)
+        if not isinstance(got,dict) or not isinstance(got.get('findings'),list):
+            raise ValueError('source extraction did not return a findings list')
+        kept, refused=admit(got['findings'],page,text)
+        if refused and not kept:
+            # One bounded repair with the original text and explicit reasons;
+            # legitimate empty results are not retried.
+            try:
+                retry=ask('read',READ,dict(packet,refused_quotes=refused[:4]),1400)
+                if isinstance(retry,dict) and isinstance(retry.get('findings'),list):
+                    kept,more=admit(retry['findings'],page,text)
+                    refused+=more
+            except (OSError,ValueError,TypeError,KeyError,AttributeError) as exc:
+                note['extraction_error']=str(exc)[:160]
+        note['findings']=len(kept)
+        return note,kept,refused
+    except (OSError,ValueError,TypeError,KeyError,AttributeError) as exc:
+        note['extraction_error']=str(exc)[:200]
+        note['findings']=0
+        return note,[],[]
 
 
 def standing_costs(sources, parse, workers=map):
@@ -992,8 +1046,8 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
             dossier['legacy_reused_findings'] = len(imported)
         dossier['refinement_only'] = legacy.get('refinement_only', False)
         dossier['economic_profile'] = 'transaction_specific'
-    done = {(s['kind'], s['phrase'].lower()) for d in prior for r in d.get('rounds', []) for s in r.get('searches', [])}
-    opened = {p['url'] for d in prior for r in d.get('rounds', []) for p in r.get('pages', [])}
+    done = completed_search_keys(prior)
+    opened = {p['url'] for d in prior for r in d.get('rounds', []) for p in r.get('pages', []) if not p.get('unread')}
     compatible = [d for d in prior if d.get('economic_profile') == 'transaction_specific'] if general else compatible_dossiers(candidate, prior)
     earlier = [{'verdict': d['verdict'], 'reason': d['reason'], 'business': (d.get('frame') or {}).get('business'), 'decisive_gap': (d.get('model') or {}).get('decisive_gap'),
                 'objections': [e.get('what_is_wrong') for e in (d.get('challenge') or {}).get('errors', []) if isinstance(e, dict)]} for d in compatible[-2:]]
@@ -1139,16 +1193,54 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
                 if f['id'] not in carried and f['source_kind'] in ('guide', 'web'):
                     useful[f['url']] = useful.get(f['url'], 0) + 1
             chosen += [{'url': u, 'kind': 'guide', 'title': 'read again for what is still missing'} for u in sorted(useful, key=lambda u: -useful[u])[:2]]
-        if pool:
-            picked = ask('pick', PICK, {'business': dossier['frame'], 'needed': needs, 'at_most': PAGES_PER_ROUND + 2, 'pages': [{k: p[k] for k in ('id', 'kind', 'title', 'url', 'snippet')} for p in pool]}, 500)
-            by_id = {p['id']: p for p in pool}
-            chosen += list({r['id']: by_id[r['id']] for r in picked.get('pages') or [] if isinstance(r, dict) and r.get('id') in by_id}.values())[:PAGES_PER_ROUND + 2]
-        for note, kept, refused in workers(lambda page: read_page(ask, sources, parse, page, dossier['frame'], needs), chosen):
-            row['pages'].append(note)
-            row['refused'] += refused
-            opened.add(note['url'])
-            for f in kept:
-                findings.setdefault(f['id'], f)
+        ranked = ranked_pages(pool,searches,sources)
+        # On a decisive question, spend model time on reading/reasoning, not
+        # on an extra call that can silently choose zero pages. Otherwise
+        # permit advisory selection, with the same bounded fallback.
+        receipt = row['source_pipeline'] = {'selection':'DETERMINISTIC' if focused else 'ADVISORY',
+            'search_hits':len(pool),'read_count':0,'retrieval_failures':0,'extraction_failures':0,
+            'fallback_count':0,'new_findings':0}
+        if pool and not focused:
+            try:
+                picked = ask('pick', PICK, {'business': dossier['frame'], 'needed': needs, 'at_most': PAGES_PER_ROUND + 2, 'pages': [{k: p.get(k,'') for k in ('id', 'kind', 'title', 'url', 'snippet')} for p in pool]}, 500)
+                by_id = {p['id']: p for p in pool}
+                chosen += list({r['id']: by_id[r['id']] for r in (picked or {}).get('pages') or [] if isinstance(r, dict) and r.get('id') in by_id}.values())[:PAGES_PER_ROUND + 2]
+            except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
+                receipt['picker_error']=str(exc)[:160]
+        if focused or not chosen:
+            chosen += ranked[:3]
+        attempted=set()
+        before_read=set(findings)
+        def examine(pages):
+            batch=[]
+            for p in pages:
+                if p['url'] not in attempted:
+                    attempted.add(p['url']);batch.append(p)
+            for note, kept, refused in workers(lambda page: read_page(ask, sources, parse, page, dossier['frame'], needs), batch):
+                row['pages'].append(note)
+                row['refused'] += refused
+                if note.get('unread'):
+                    receipt['retrieval_failures'] += 1
+                else:
+                    opened.add(note['url'])
+                    receipt['read_count'] += 1
+                    if note.get('extraction_error'):
+                        receipt['extraction_failures'] += 1
+                for f in kept:
+                    findings.setdefault(f['id'], f)
+        examine(chosen)
+        # A bad recommendation, failed download, or empty extraction cannot
+        # consume the question without trying available alternative sources.
+        if not (set(findings)-before_read) and time_left()>240:
+            alternatives=[p for p in ranked if p['url'] not in attempted][:max(0,6-len(attempted))]
+            receipt['fallback_count']=len(alternatives)
+            examine(alternatives)
+        receipt['new_findings']=len(set(findings)-before_read)
+        receipt['status']=('NEW_EVIDENCE' if receipt['new_findings'] else
+                           'NO_RELEVANT_EVIDENCE' if receipt['read_count']>receipt['extraction_failures'] else
+                           'EXTRACTION_FAILED' if receipt['read_count'] else
+                           'RETRIEVAL_FAILED' if attempted else 'NO_SOURCE_RESULTS')
+        receipt['attempted_urls']=len(attempted)
         dossier['rounds'].append(row)
         if findings and time_left() > 120:
             if model and result and not (set(findings) - modeled_ids):
@@ -1225,7 +1317,12 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
     work['decision_changed'] = bool(result and (not base or result != base['result'] or support != support_of(base['model'], held, standing)))
 
     if word == 'OPEN' and current(prior) and not [f for f in new if f['id'] not in given]:
-        word, reason = 'PARKED', 'Two investigations and no new figure: ' + reason
+        pipeline=[r.get('source_pipeline',{}) for r in dossier['rounds']]
+        status=pipeline[-1].get('status') if pipeline else None
+        if status in ('RETRIEVAL_FAILED','EXTRACTION_FAILED','NO_SOURCE_RESULTS'):
+            word, reason = 'PARKED', f'Source evidence unavailable ({status}); no commercial conclusion from this attempt: ' + reason
+        else:
+            word, reason = 'PARKED', 'Two investigations and no new figure: ' + reason
     dossier.update(findings=new, model=model, result=result, support=support, challenge=challenge, stressed=stressed, startup=startup_of(model or {}, held, result), verdict=word, reason=reason, finished_at=now(),
                    authority='PUBLISHED_FIGURES_AND_ARITHMETIC_NOT_A_FORECAST_OR_A_SALE')
     return dossier
@@ -1331,6 +1428,7 @@ def choose(ledger, ask, count, busy=(), facts=None, prepared=None):
         row['times_investigated'] = len(current(comparable))
         if decisive := prior_decision_query(dict(c,name=n),comparable):
             row['decision_query'] = decisive
+            row['source_recovery_due'] = source_recovery_due(comparable)
             row['decisive_gap'] = decisive['to_learn']
         if held and not comparable:
             row.update(verdict='RECKONED_THE_OLD_WAY', reason='the prior transaction used an inapplicable economic profile; exact findings are retained', computed=None)
@@ -1355,8 +1453,11 @@ def choose(ledger, ask, count, busy=(), facts=None, prepared=None):
     # Reserve a bounded slot for a concrete, not-yet-searched decision pivot.
     # Otherwise the chooser can keep preferring new work or low-value followups.
     decisive_rows = [r for r in eligible if r.get('decision_query')]
-    decisive_rows.sort(key=lambda r:(not bool(r.get('prepared_source_page_count')),not bool((r.get('computed') or {}).get('middle') and (r['computed']['middle'] or 0)>0),r['name']))
-    decisive_reserved = [r['name'] for r in decisive_rows[:max(1,count//3)]] if count else []
+    decisive_rows.sort(key=lambda r:(not r.get('source_recovery_due'),not bool(r.get('prepared_source_page_count')),not bool((r.get('computed') or {}).get('middle') and (r['computed']['middle'] or 0)>0),r['name']))
+    # Finish interrupted work first, instead of paying to initialise unrelated
+    # new cases. A source recovery has exactly one eligible repair attempt.
+    recovery_count = sum(bool(r.get('source_recovery_due')) for r in decisive_rows)
+    decisive_reserved = [r['name'] for r in decisive_rows[:min(count,max(1,count//3,recovery_count))]] if count else []
     reserved = decisive_reserved + [r['name'] for r in inherited if r['name'] not in decisive_reserved][:min(max(1,count//3),max(0,count-len(decisive_reserved)))] if count else []
     proposed = [r for r in got.get('chosen') or [] if isinstance(r, dict) and r.get('name') in names]
     reasons = {r['name']: r for r in proposed}

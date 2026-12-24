@@ -31,7 +31,7 @@ def prepare_plan(state, facts=None):
             continue
         if latest and len(inv.current(valid)) >= (3 if (latest.get('result') or {}).get('middle',0) and (latest['result']['middle'] or 0)>0 else 2) and not (decisive or inv.useful_continuation(valid)):
             continue
-        done={(q['kind'],q['phrase'].lower()) for d in prior for r in d.get('rounds',[]) for q in r.get('searches',[]) if isinstance(q,dict)}
+        done=inv.completed_search_keys(prior)
         opened={p.get('url') for d in prior for r in d.get('rounds',[]) for p in r.get('pages',[])}
         # Do not claim old incompatible economic verdicts; retain exact source quotes.
         found={f['id']:inv.brief(f) for d in prior for f in d.get('findings',[]) if isinstance(f,dict) and f.get('id') and f.get('quote')}
@@ -44,14 +44,14 @@ def prepare_plan(state, facts=None):
         r=inv.without_unknown_costs(dict(latest.get('result') or {}))
         candidates.append({'name':name,'verdict':verdict or 'UNINVESTIGATED','frame':latest.get('frame'),
                            'price_page':anchor,'price_page_title':candidate.get('price_page_title'),
-                           'price_catalogue_lead':facts.get(price),'retained_findings':list(found.values()),
+                           'price_catalogue_lead':facts.get(price),'source_recovery_due':inv.source_recovery_due(valid),'retained_findings':list(found.values()),
                            'decisive_gap':decisive['to_learn'] if decisive else model.get('decisive_gap'),'queries':q,
                            'stored_economics_for_scheduling_only':{k:r.get(k) for k in ('middle','worst','unknown','assumed','turns_on')}})
     # Evidence-rich candidates first; a lower-end supported contribution and
     # the existence of a question matter, not an optimistic uncosted ceiling.
     def priority(c):
         r=c['stored_economics_for_scheduling_only']
-        return (not bool(r['worst'] is not None and r['worst']>0 and not r['unknown']),
+        return (not c.get('source_recovery_due'),not bool(r['worst'] is not None and r['worst']>0 and not r['unknown']),
                 not any(q.get('decision_target') for q in c['queries']),
                 not bool(r['middle'] is not None and r['middle']>0 and not r['unknown']),
                 not bool(c['queries']),-min(len(c['retained_findings']),20),c['name'])
@@ -70,7 +70,7 @@ def prepare_plan(state, facts=None):
             'prepared_candidate_count':0,'authority':'RETAINED_QUOTES_AND_UNTRUSTED_PUBLIC_LEADS_NOT_QUALIFICATION'}
 
 
-def collect(plan,sources,parse,max_queries=36,pages_per_query=2,max_anchors=12):
+def collect(plan,sources,parse,max_queries=36,pages_per_query=3,max_anchors=12):
     selected=plan['queries'][:max_queries]
     rows=[];pages={};candidate_pages={};failures=[]
     def find(q):
@@ -82,7 +82,7 @@ def collect(plan,sources,parse,max_queries=36,pages_per_query=2,max_anchors=12):
             # Preserve all lead choices for the model, fetch a small bounded
             # subset now. Model may still choose another page later.
             rows.append({'kind':q['kind'],'phrase':q['phrase'],'hits':hits})
-            for h in hits[:pages_per_query]:
+            for h in inv.ranked_pages(hits,[q],sources)[:pages_per_query]:
                 url=h.get('url')
                 if not url:continue
                 p=pages.setdefault((h.get('kind'),url),{'page':h,'candidates':set()})
