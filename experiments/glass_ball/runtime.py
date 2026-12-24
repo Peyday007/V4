@@ -13,6 +13,7 @@ from urllib.parse import urlsplit, urljoin, urldefrag
 import research_policy as policy
 import public_discovery
 import candidate_quality
+import investigation
 import self_hosted
 import unit_economics
 from baseline import excluded_affiliate, money_dimensions, money_dimension,candidate_dimension, money_followup, validate_money_claim, has_numeric_text, reserve_release_overclaims_bank_deposit, run as validate_cycle
@@ -1154,6 +1155,7 @@ def status_receipt(state,sources):
             'public_search_errors':sum(len(v.get('provider_errors',[])) for v in state.get('search_receipts',{}).values()),
             'qualified_candidate_count':len(comparable),'same_model_reviewed_comparable_candidates':comparable,'qualification_evidence':'SOURCE_BOUND_SAME_MODEL_COMPARABILITY_REVIEW_NOT_OBJECTIVE_FIT' if comparable else 'NO_VERIFIED_CANDIDATE_QUALIFICATION_RECEIPTS',
             'unit_economics':{name:economics_of(state,name,m) for name,m in maps.items() if name in state.get('unit_economics',{})},
+            'investigations':[investigation.summary(n,c,state['investigations']['dossiers'].get(n,[])) for n,c in state.get('investigations',{'candidates':{}})['candidates'].items()],
             'goal_fit':'NOT_PROVEN','green_light_eta_hours':None,
             'eta_reason':'No observed qualified-candidate completion rate or demonstrated objective fit.',
             'last_research_cycle':last,'research_cycles':len(state['cycles']),

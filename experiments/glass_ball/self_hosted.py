@@ -10,6 +10,7 @@ ANSWER; reasoning gets its own allowance here.
 import json
 import os
 import re
+import threading
 import time
 from pathlib import Path
 from urllib.error import HTTPError
@@ -19,6 +20,15 @@ from urllib.request import Request, urlopen
 POD_HOST = re.compile(r'[a-z0-9]{8,32}-8000\.proxy\.runpod\.net')
 REASONING_TOKENS = 12000
 ATTEMPTS = 3
+# Greedy decoding sent this model round the same sentence until its allowance ran out: 9 of 40 live calls, 26 minutes
+# of a rented GPU. It is sampled a little instead, and a loop is cut the moment it shows.
+TEMPERATURE = 0.6
+_LOG = threading.Lock()
+
+
+def looping(text, unit=60, times=5, window=6000):
+    tail = text[-window:]
+    return len(tail) == window and tail.count(tail[-unit:]) >= times
 
 
 def is_pod_url(endpoint):
@@ -33,7 +43,7 @@ def is_pod_url(endpoint):
 def _record(row):
     path = os.environ.get('GB2_LLM_LOG')
     if path:
-        with Path(path).open('a', encoding='utf8') as f:
+        with _LOG, Path(path).open('a', encoding='utf8') as f:
             f.write(json.dumps(row, ensure_ascii=False) + '\n')
 
 
@@ -42,7 +52,7 @@ def _stream(endpoint, body, key, timeout):
         'Content-Type': 'application/json', 'Accept': 'text/event-stream',
         'Authorization': 'Bearer ' + key, 'User-Agent': 'gb2-research/1'})
     until = time.monotonic() + timeout
-    text, thought, finish, usage, model = [], [], None, {}, None
+    text, thought, finish, usage, model, pieces = [], [], None, {}, None, 0
     with urlopen(request, timeout=min(timeout, 120)) as response:
         if response.geturl() != endpoint:
             raise ValueError('unexpected self-hosted model redirect')
@@ -65,10 +75,14 @@ def _stream(endpoint, body, key, timeout):
                 text.append(delta.get('content') or '')
                 thought.append(delta.get('reasoning_content') or delta.get('reasoning') or '')
                 finish = choice.get('finish_reason') or finish
+            pieces += 1
+            if pieces % 400 == 0 and (looping(''.join(thought)) or looping(''.join(text))):
+                finish = 'looped'
+                break
     return {'model': model, 'content': ''.join(text), 'reasoning': ''.join(thought), 'finish': finish, 'usage': usage}
 
 
-def complete(endpoint, model, instruction, input_data, *, max_tokens, timeout, parse, effort=None, temperature=0.0):
+def complete(endpoint, model, instruction, input_data, *, max_tokens, timeout, parse, effort=None, temperature=TEMPERATURE):
     """One parsed answer. A broken transport or an unreadable answer is asked again; a readable one never is."""
     if not is_pod_url(endpoint):
         raise ValueError('only this project\'s own self-hosted pod is permitted')
@@ -85,8 +99,7 @@ def complete(endpoint, model, instruction, input_data, *, max_tokens, timeout, p
         body = {'model': model, 'stream': True, 'stream_options': {'include_usage': True},
                 'messages': [{'role': 'system', 'content': instruction},
                              {'role': 'user', 'content': json.dumps(input_data, ensure_ascii=False)}],
-                # Greedy decoding repeats a run-on or malformed answer exactly, so only a retry is sampled.
-                'temperature': temperature if attempt == 0 else 0.7,
+                'temperature': temperature if attempt == 0 else max(temperature, 0.8),
                 'max_tokens': REASONING_TOKENS + 4 * max_tokens, 'reasoning_effort': effort}
         started = time.monotonic()
         row = {'attempt': attempt + 1, 'model': model, 'effort': effort, 'instruction': instruction, 'input': input_data}

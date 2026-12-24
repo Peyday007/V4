@@ -26,7 +26,7 @@ class Transport(unittest.TestCase):
         with patch.dict(os.environ,{'GB2_LLM_KEY':'k'}),patch.object(self_hosted,'urlopen',fake),patch.object(self_hosted.time,'sleep'):
             got=runtime.ask(SimpleNamespace(local_chat_url=POD,model='m',inference_timeout=60),'i',{'x':1},max_tokens=100)
         self.assertEqual(got,{'a':1})
-        self.assertEqual([s['temperature'] for s in sent],[0.0,0.7])
+        self.assertEqual([s['temperature'] for s in sent],[0.6,0.8])
         self.assertGreater(sent[0]['max_tokens'],self_hosted.REASONING_TOKENS)
     def test_a_different_model_is_never_accepted(self):
         with patch.dict(os.environ,{'GB2_LLM_KEY':'k'}),patch.object(self_hosted,'urlopen',lambda *a,**k:sse('{"a":1}',model='weak')),patch.object(self_hosted.time,'sleep'):

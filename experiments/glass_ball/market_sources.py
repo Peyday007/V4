@@ -1,0 +1,217 @@
+"""Where the numbers of ordinary businesses are published, and how GB2 finds the right page without a paid search key.
+
+Web search answers a long question with a dictionary ("how much ..." returns the definition of "much"), so a
+candidate's price or cost was almost never found. Four public routes are used instead, and the model chooses among
+what they return by title:
+
+  guide      pages listed in the sitemaps that price-guide, trade and small-business publishers offer to automated readers
+  web        Bing's public feed, which is good for a short trade phrase ending in "cost" or "price"
+  wage       the U.S. Bureau of Labor Statistics' own national table: hourly pay by occupation
+  contracts  USAspending's API: what public buyers actually paid, and to whom
+  filing     SEC full-text search (public_discovery)
+
+Everything returned is an untrusted lead until its page is read. A site whose robots.txt refuses this reader is not read.
+"""
+import gzip
+import html
+import json
+import math
+import re
+import threading
+import time
+import urllib.robotparser
+import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
+from urllib.parse import urlencode, urlsplit
+from urllib.request import Request, build_opener
+
+import public_discovery as web
+
+SITEMAPS = (
+    'https://homeguide.com/costguide_sitemap.xml',
+    'https://www.costowl.com/sitemap.xml',
+    'https://www.projectionhub.com/sitemap.xml',
+    'https://financialmodelslab.com/sitemap-guides.xml',
+    'https://www.housecallpro.com/post-sitemap.xml',
+    'https://www.thisoldhouse.com/sitemaps/stories/0.xml',
+    'https://www.thisoldhouse.com/sitemaps/stories/1.xml',
+    'https://www.starterstory.com/sitemap.xml',
+) + tuple(f'https://www.freightwaves.com/post-sitemap{n}.xml' for n in ('6', '7', '8', '9', '10', '11'))
+
+FILLER = {'the', 'and', 'for', 'with', 'from', 'how', 'much', 'does', 'what', 'your', 'you', 'are', 'average', 'typical', 'per', 'service', 'services', 'company', 'business', 'cost', 'costs', 'price', 'prices', 'pricing', 'rate', 'rates', 'guide'}
+
+
+def words(text):
+    return [w[:-1] if len(w) > 3 and w.endswith('s') and not w.endswith('ss') else w for w in re.findall(r'[a-z0-9]{2,}', str(text).lower())]
+
+
+class Index:
+    """The publishers' own lists of their pages, read once a session and matched on the words of each address."""
+
+    def __init__(self, fetch=web.fetch, sitemaps=SITEMAPS):
+        self.pages, self.errors, seen = [], [], set()
+
+        def read(url):
+            try:
+                raw = fetch(url, timeout=60, source=True)
+                raw = gzip.decompress(raw) if raw[:2] == b'\x1f\x8b' else raw
+                return re.findall(r'<loc>\s*(?:<!\[CDATA\[)?\s*(.*?)\s*(?:\]\]>)?\s*</loc>', raw.decode('utf8', 'replace'))
+            except (OSError, ValueError) as exc:
+                self.errors.append({'sitemap': url, 'error': str(exc)[:160]})
+                return []
+        with ThreadPoolExecutor(6) as pool:
+            for urls in pool.map(read, sitemaps):
+                for url in urls:
+                    path = urlsplit(url).path.rstrip('/')
+                    if url in seen or not path or re.search(r'(?:names|slogans|quotes|app)$', path) or not web.public_url(url):
+                        continue
+                    seen.add(url)
+                    self.pages.append((url, frozenset(words(path))))
+        self.count = {}
+        for _, terms in self.pages:
+            for w in terms:
+                self.count[w] = self.count.get(w, 0) + 1
+
+    def search(self, phrase, limit=8):
+        wanted = set(words(phrase))
+        subject = wanted - FILLER
+        if not subject or not self.pages:
+            return []
+        weight = {w: math.log(len(self.pages) / (1 + self.count.get(w, 0))) * (1 if w in subject else 0.35) for w in wanted}
+        rows = []
+        for url, terms in self.pages:
+            hit = wanted & terms
+            if not hit & subject or 2 * len(hit & subject) < len(subject):
+                continue
+            rows.append((sum(weight[w] for w in hit) - 0.15 * len(terms - wanted), url))
+        rows.sort(key=lambda r: (-r[0], r[1]))
+        out, hosts = [], {}
+        for _, url in rows:
+            host = urlsplit(url).hostname
+            if hosts.get(host, 0) >= 3:
+                continue
+            hosts[host] = hosts.get(host, 0) + 1
+            out.append({'kind': 'guide', 'url': url, 'title': urlsplit(url).path.strip('/').replace('-', ' ').replace('/', ' > ')[-140:], 'snippet': ''})
+            if len(out) == limit:
+                break
+        return out
+
+
+def web_search(phrase, fetch=web.fetch, limit=8):
+    raw = fetch('https://www.bing.com/search?' + urlencode({'q': phrase, 'cc': 'US', 'setlang': 'en'}) + '&format=rss')
+    rows = []
+    for item in ET.fromstring(raw).findall('.//item'):
+        url = item.findtext('link', '')
+        if web.public_url(url) and not web.reference_trivia(url) and 'wikipedia.org' not in url and 'yelp.com' not in url:
+            rows.append({'kind': 'web', 'url': url, 'title': item.findtext('title', '')[:140], 'snippet': (item.findtext('description') or '')[:300]})
+    return rows[:limit]
+
+
+def filings(phrase, fetch=web.fetch, limit=5):
+    query = '"' + ' '.join(re.findall(r'[A-Za-z0-9%-]+', phrase)[:5]) + '"'
+    raw = None
+    for attempt in range(3):
+        try:
+            raw = fetch('https://efts.sec.gov/LATEST/search-index?' + urlencode({'q': query, 'forms': '10-K,S-1'}))
+            break
+        except web.HTTPError as exc:
+            if exc.code != 500 or attempt == 2:
+                raise
+            time.sleep(1.5)
+    return [dict(r, kind='filing', snippet=f'annual report or registration containing {query}') for r in web.parse_filings(raw)[:limit]]
+
+
+def post_json(url, body, timeout=30):
+    if not web.public_url(url, resolve=True):
+        raise ValueError('public HTTPS URL required')
+    request = Request(url, data=json.dumps(body).encode(), headers={'Content-Type': 'application/json', 'User-Agent': web.CLIENT})
+    with build_opener(web.Redirect()).open(request, timeout=timeout) as r:
+        return json.loads(r.read(web.MAX_BYTES))
+
+
+WAGE_TABLE = 'https://www.bls.gov/news.release/ocwage.t01.htm'
+
+
+def wage(phrase, fetch=web.fetch, limit=2):
+    """Hourly pay for an occupation, from the Bureau's own national table. Hired pay is the honest cost of labour even
+    when the operator would do the work: an hour spent is an hour paid for."""
+    page = html.unescape(fetch(WAGE_TABLE, timeout=60, source=True).decode('utf8', 'replace'))
+    year = re.search(r'May (20\d\d)', page)
+    wanted, rows = set(words(phrase)), []
+    for title, employed, mean, _, median in re.findall(r'^\s*([A-Z][^\n]*?)\.{2,}\s+([\d,]+)\s+([\d.]+)\s+([\d,]+)\s+([\d.]+)\s*$', page, re.M):
+        hit = wanted & set(words(title))
+        if hit:
+            rows.append((-len(hit) / len(wanted), len(words(title)), title, employed, mean, median))
+    out = []
+    for _, _, title, employed, mean, median in sorted(rows)[:limit]:
+        text = f'{title}: national hourly wage, median ${median}, mean ${mean}; {employed} employed. U.S. Bureau of Labor Statistics{", May " + year.group(1) if year else ""}. This is pay before the employer\'s payroll taxes and insurance.'
+        out.append({'kind': 'wage', 'url': WAGE_TABLE, 'title': 'BLS hourly wage: ' + title, 'snippet': text, 'text': text})
+    return out
+
+
+def contracts(phrase, post=post_json, today=None):
+    """What public buyers paid for this, by award. A paid order from a named buyer, not interest."""
+    end = today or time.strftime('%Y-%m-%d', time.gmtime())
+    start = f'{int(end[:4]) - 2}{end[4:]}'
+    got = post('https://api.usaspending.gov/api/v2/search/spending_by_award/', {
+        'filters': {'keywords': [phrase], 'award_type_codes': ['A', 'B', 'C', 'D'], 'time_period': [{'start_date': start, 'end_date': end}]},
+        'fields': ['Award ID', 'Recipient Name', 'Award Amount', 'Description', 'Start Date', 'Awarding Agency'], 'limit': 10})
+    rows = [r for r in got.get('results', []) if isinstance(r.get('Award Amount'), (int, float)) and r['Award Amount'] > 0]
+    if not rows:
+        return []
+    text = ' '.join(f"{r.get('Awarding Agency')} awarded {r.get('Recipient Name')} ${r['Award Amount']:,.0f} starting {r.get('Start Date')} for: {' '.join(str(r.get('Description')).split())[:160]} (award {r.get('Award ID')})." for r in rows)
+    return [{'kind': 'contracts', 'url': 'https://www.usaspending.gov/award/' + str(rows[0].get('generated_internal_id', '')), 'title': f'Federal contract awards mentioning "{phrase}" ({len(rows)} largest since {start})', 'snippet': text[:300], 'text': text}]
+
+
+class Sources:
+    def __init__(self, index=None, fetch=web.fetch, post=post_json):
+        self.fetch, self.post = fetch, post
+        self.index = index if index is not None else Index(fetch)
+        self.lock, self.robots, self.cache, self.errors = threading.Lock(), {}, {}, []
+
+    def search(self, request):
+        """`request` is {"kind": web|filing|wage|contracts, "phrase"}. "web" asks the publishers' lists as well."""
+        kind, phrase = request.get('kind'), ' '.join(str(request.get('phrase', '')).split())[:80]
+        key = (kind, phrase.lower())
+        with self.lock:
+            if key in self.cache:
+                return self.cache[key]
+        rows = []
+        jobs = {'web': (lambda: self.index.search(phrase), lambda: web_search(phrase, self.fetch)), 'filing': (lambda: filings(phrase, self.fetch),),
+                'wage': (lambda: wage(phrase, self.fetch),), 'contracts': (lambda: contracts(phrase, self.post),)}.get(kind, ())
+        for job in jobs:
+            try:
+                rows += job()
+            except (OSError, ValueError, KeyError, TypeError, ET.ParseError) as exc:
+                with self.lock:
+                    self.errors.append({'kind': kind, 'phrase': phrase, 'error': str(exc)[:200]})
+        with self.lock:
+            self.cache[key] = rows
+        return rows
+
+    def allowed(self, url):
+        host = urlsplit(url).hostname
+        with self.lock:
+            rules = self.robots.get(host)
+        if rules is None:
+            rules = urllib.robotparser.RobotFileParser()
+            try:
+                rules.parse(self.fetch(f'https://{host}/robots.txt').decode('utf8', 'replace').splitlines())
+            except web.HTTPError as exc:
+                rules.parse([] if exc.code in (404, 410) else ['User-agent: *', 'Disallow: /'])
+            except (OSError, ValueError):
+                rules.parse([])
+            with self.lock:
+                self.robots[host] = rules
+        return rules.can_fetch(web.CLIENT, url)
+
+    def read(self, item, parse):
+        """The page's text, or a stated reason it could not be read. API answers carry their own text."""
+        if item.get('text'):
+            return item['text']
+        if not self.allowed(item['url']):
+            raise ValueError('the site asks automated readers not to read this page')
+        text = parse(self.fetch(item['url'], timeout=45, source=True).decode('utf8', 'replace'))
+        if len(text) < 400:
+            raise ValueError('the page has no readable text')
+        return text

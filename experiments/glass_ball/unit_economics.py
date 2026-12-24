@@ -30,7 +30,7 @@ KEYS = {'operator', 'unit', 'inputs', 'contribution', 'decisive_unknown', 'quest
 
 def numbers_in(quote):
     """Every number the text states, percentages as fractions as well as as written."""
-    found = set()
+    found = {float(m.group(1)) / 100 for m in re.finditer(r'(?<![\w.])(\d+(?:\.\d+)?)\s*(?:%\s*)?(?:-|–|—|to|and)\s*\d+(?:\.\d+)?\s*(?:%|percent\b)', quote)} # "13-15%" states both ends
     for m in re.finditer(r'(?<![\w.])(\d{1,3}(?:,\d{3})+|\d+)?(\.\d+)?\s*(%|percent\b|cents?\b|¢|million\b|billion\b|thousand\b|[kK]\b)?', quote):
         if not (m.group(1) or m.group(2)):
             continue

@@ -1,11 +1,11 @@
 """One bounded GB2 session on its rented self-hosted model (V5's gb2-research.yml starts it).
 
-  --mode evaluate   the held-out exam, then GB2's real hypothesis path and real live cycles on a COPY of the ledger.
+  --mode evaluate   the held-out exam, then real live investigations (investigation.py) on a COPY of the ledger.
                     Nothing it learns is kept: it exists to be read.
-  --mode research   live cycles on the ledger itself, left in ledger-out/ for the next session and for the V4 branch.
+  --mode research   live investigations on the ledger itself, left in ledger-out/ for the next session and for the V4 branch.
 
 Every model call is written to <output>/calls.jsonl, reasoning included, because a decision nobody can read cannot
-be judged. The session ends itself before GB2_DEADLINE_EPOCH, so no round is cut in half.
+be judged. The session ends itself before GB2_DEADLINE_EPOCH, so no dossier is cut in half.
 """
 import argparse
 import copy
@@ -15,11 +15,15 @@ import os
 import shutil
 import subprocess
 import sys
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from types import SimpleNamespace
 
 import commercial_exam
+import investigation
+import market_sources
 import research_policy
 import runtime
 import self_hosted
@@ -51,6 +55,14 @@ def merge_ledgers(base, other):
             out[key] = copy.deepcopy(value)
         elif isinstance(value, list) and isinstance(out[key], list):
             out[key] += [copy.deepcopy(v) for v in value if v not in out[key]]
+        elif key == 'investigations':
+            ours = out[key]
+            for name, about in value['candidates'].items():
+                ours['candidates'].setdefault(name, copy.deepcopy(about))
+            for name, dossiers in value['dossiers'].items():
+                held = ours['dossiers'].setdefault(name, [])
+                held += [copy.deepcopy(d) for d in dossiers if d not in held]
+            ours['decisions'] += [copy.deepcopy(d) for d in value['decisions'] if d not in ours['decisions']]
         elif isinstance(value, dict) and isinstance(out[key], dict) and key != 'research_frontier':
             for k, v in value.items():
                 out[key].setdefault(k, copy.deepcopy(v))
@@ -59,6 +71,9 @@ def merge_ledgers(base, other):
 
 def extends(longer, shorter):
     n = len(shorter['cycles'])
+    book, older = longer.get('investigations', {}), shorter.get('investigations', {})
+    if any(book.get('dossiers', {}).get(k, [])[:len(v)] != v for k, v in older.get('dossiers', {}).items()):
+        return False
     return longer['cycles'][:n] == shorter['cycles'] and all(longer['claims'].get(k) == v for k, v in shorter['claims'].items())
 
 
@@ -119,6 +134,74 @@ def rounds(state, endpoint, model, out, *, reserve=120):
     return rows
 
 
+EFFORT = {'pick': 'low', 'read': 'medium', 'frame': 'medium'}
+
+
+def investigations(state, endpoint, model, out, *, count=None, reserve=150, width=5):
+    """Choose, investigate and decide until the session's time is spent. Several candidates are worked at once: the
+    rented GPU answers many requests together for the price of one. The ledger is saved after every dossier."""
+    ledger = runtime.state_at(state)
+    sources = market_sources.Sources()
+    (out / 'source-index.json').write_text(json.dumps({'pages': len(sources.index.pages), 'errors': sources.index.errors}))
+    lock, rows = threading.Lock(), []
+
+    def left():
+        return remaining() - reserve
+
+    def ask(step, instruction, data, max_tokens):
+        return self_hosted.complete(endpoint, model, instruction, data, max_tokens=max_tokens, timeout=max(30, min(420, left())), parse=runtime.parse_output, effort=EFFORT.get(step, 'high'))
+
+    def page_text(markup):
+        parser = runtime.Text()
+        parser.feed(markup)
+        everything = ' '.join(' '.join(parser.parts).split())
+        body = parser.full()
+        return body if len(body) * 4 > len(everything) else everything # an <article> card is not the page's article
+
+    book_names = {name: {'value': about.get('value'), 'payer': about.get('payer')} for name, about in ledger.get('research_hypotheses', {}).items()}
+    for name, held in runtime.commercial_model_maps(ledger, json.loads(CATALOG.read_text())['sources']).items():
+        if held['status'] != 'GENERAL_REFERENCE_ONLY' and name not in runtime.ESTABLISHED_MODELS:
+            book_names.setdefault(name, {})
+    investigation.adopt(ledger, book_names)
+    book = ledger['investigations']
+
+    def one(name):
+        started = time.time()
+        prior = book['dossiers'].get(name, [])
+        with ThreadPoolExecutor(6) as pool:
+            try:
+                d = investigation.investigate(dict(book['candidates'][name], name=name), prior, ask, sources, page_text, time_left=left, workers=lambda f, xs: list(pool.map(f, xs)))
+            except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
+                row = {'name': name, 'error': f'{type(exc).__name__}: {exc}'[:400], 'seconds': round(time.time() - started)}
+            else:
+                row = {'name': name, 'verdict': d['verdict'], 'reason': d['reason'], 'result': d['result'], 'findings': len(d['findings']), 'rounds': len(d['rounds']), 'seconds': round(time.time() - started)}
+                with lock:
+                    book['dossiers'].setdefault(name, []).append(d)
+        with lock:
+            runtime.persist_state(state, ledger)
+            rows.append(row)
+            (out / 'investigations.json').write_text(json.dumps(rows, indent=2))
+            readable(out, state.parent)
+            print(json.dumps(row), flush=True)
+
+    done = 0
+    while left() > 420 and (count is None or done < count):
+        fresh = sum(n not in book['dossiers'] and c['origin'] == 'proposed' for n, c in book['candidates'].items())
+        if fresh < width:
+            investigation.propose(ledger, ask, 8)
+        chosen = investigation.choose(ledger, ask, width if count is None else min(width, count - done))
+        runtime.persist_state(state, ledger)
+        if not chosen:
+            break
+        with ThreadPoolExecutor(width) as pool:
+            list(pool.map(one, chosen))
+        done += len(chosen)
+        if len(rows) >= 2 * width and all('error' in r for r in rows[-2 * width:]):
+            break
+    (out / 'source-errors.json').write_text(json.dumps(sources.errors, indent=2))
+    return rows
+
+
 def hypotheses(state, endpoint, model, out):
     """GB2's real construction path, once per discovery strategy, on a copy."""
     sources = json.loads(CATALOG.read_text())['sources']
@@ -166,9 +249,8 @@ def main():
         summary['exam'] = {k: exam[k] for k in ('by_skill', 'keyed_total', 'complete')}
         print(json.dumps(summary['exam']), flush=True)
         save()
-        summary['hypotheses_admitted'] = [n for b in hypotheses(state, endpoint, model, out) for n in b['admitted']]
         save()
-    summary['rounds'] = rounds(state, endpoint, model, out)
+    summary['investigations'] = investigations(state, endpoint, model, out)
     after = json.loads(state.read_text())
     if not extends(after, before):
         raise SystemExit('prior research history changed; this ledger is not kept')
@@ -179,7 +261,7 @@ def main():
         shutil.copy(state, out / LEDGER.name)
     save()
     readable(out, state.parent)
-    print(json.dumps({k: v for k, v in summary.items() if k != 'rounds'}, indent=2), flush=True)
+    print(json.dumps({k: v for k, v in summary.items() if k != 'investigations'}, indent=2), flush=True)
 
 
 if __name__ == '__main__':
