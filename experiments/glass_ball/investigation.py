@@ -79,7 +79,7 @@ PROPOSE = UNTRUSTED + (
 
 CHOOSE = UNTRUSTED + (
     'You direct commercial research with limited time. From the candidates supplied choose which to investigate now, best first. The value of an investigation is the chance that it changes what we would do, times how much money that decision is worth. '
-    'A candidate whose computed worst case is already good but lacks one decisive fact is worth more than a vague new one; a promising new one is worth more than a third look at one whose question went unanswered twice. Do the sum before choosing: a job won one at a time costs roughly $180 to $460 to win, reach, insure and collect, so leave a cheap one-off job for last whatever its margin looks like, and prefer one whose page states the labour time. A candidate marked WORTH_A_CHECK is already promising: look again only if a public page could settle what is left. You cannot run surveys, call anyone or buy tests: only public pages can be read, so never choose a candidate for a check of that kind. '
+    'Treat retained evidence counts and missing facets as a head start; do not treat an old-format candidate without a price_page as unresearched. A candidate whose computed worst case is already good but lacks one decisive fact is worth more than a vague new one; a promising new one is worth more than a third look at one whose question went unanswered twice. Do the sum before choosing: a job won one at a time costs roughly $180 to $460 to win, reach, insure and collect, for home services only; do not apply those costs to brokerage, event access, advertising, resale or other transactions. Leave unattractive one-off jobs for last and prefer specific buyer, price and fulfillment evidence. A candidate marked WORTH_A_CHECK is already promising: look again only if a public page could settle what is left. You cannot run surveys, call anyone or buy tests: only public pages can be read, so never choose a candidate for a check of that kind. '
     '{"chosen":[{"name":"exact name","why_now":"one sentence","what_would_change_the_decision":"one sentence"}],"passed_over":[{"name":"exact name","why":"one sentence"}]}. Choose exactly the number requested if that many deserve it.')
 
 FRAME = UNTRUSTED + (
@@ -121,6 +121,119 @@ CHALLENGE = UNTRUSTED + (
     'Report at most 6 errors, only ones that would change the decision, and make each one computable: give what you would expect instead, as low and high in the same unit as that input. Your figures test the case and are never evidence for it, so give an honest range, neither the kindest nor the cruellest. '
     '"kind" is "wrong_value" (name the input; low and high are what you expect), "not_evidence" (the input\'s quote measures something else and you cannot say what is right; low and high null), "missing_cost" (a cost per unit the formula lacks; low and high in dollars per unit) or "support" (a support marked established that the quotes do not show). For every input listed as unknown or assumed give your expected range as "wrong_value" if you disagree or if it is unknown. Do not repeat that something is unproven, and do not list general risks. "fatal" is true only when the quotes themselves show that the business cannot work. '
     '{"errors":[{"concerns":"exact input or support name","kind":"wrong_value","low":1,"high":2,"what_is_wrong":"...","correction":"..."}],"fatal":false,"fatal_reason":null,"best_reason_it_could_work":"...","would_you_fund_the_next_step":"yes or no, and the one check you would pay for first"}')
+
+
+# The earlier ledger contains many source-checked quotations, but not the numeric
+# dossier format. Reinterpret the quotations at their original provenance, never
+# assert that the page was fetched again, and never import an old model verdict.
+LEGACY_READ = READ + (' These are retained exact source quotations, not fresh page reads. '
+    'Return the claim_id for each finding. Only quote a passage within that claim; do not join claims or invent figures. '
+    'For this batch of retained claims you may return up to 20 distinct decision-relevant findings, rather than the per-page limit. Preserve original scope and date. Do not infer demand from prices.')
+GENERAL_FRAME = UNTRUSTED + (
+    'Frame ONE concrete transaction or recurring unit of this money mechanism. Use the retained quotations and their scope, '
+    'earlier work and missing facets. Identify payer, value, actual collection and fulfillment, acquisition, all costs, '
+    'working capital, obligations, and the most decisive unresolved evidence. Do not assume a home-service job or a hired crew. '
+    'Research only gaps that could change the commercial decision; reuse evidence rather than search for the same fact. '
+    'Searches are 2-5 word phrases, kind web/wage/contracts/filing. No fixed requirement for construction wages or contracts. '
+    '{"business":"...","customer":"...","job":"one comparable transaction or recurring unit","reached_by":"...",'
+    '"biggest_doubt":"...","searches":[{"kind":"web","phrase":"...","to_learn":"..."}]}')
+GENERAL_PARTS = ('fulfillment', 'acquisition', 'payment', 'overhead', 'obligations')
+GENERAL_MODEL = UNTRUSTED + (
+    'Calculate ONE concrete unit of the specified money mechanism. Use only source findings of matching scope; '
+    'published prices, measured volumes and actual costs are not interchangeable. For a broker, model the spread after '
+    'all costs; for a shared mailing model the same batch and paid slots; for recurring access use a consistent period. '
+    'No home-service overheads are supplied: include ALL applicable acquisition, payment/collection, fulfillment, overhead, '
+    'regulatory and capital/financing costs. Include working-capital needs and startup as distinct from contribution. '
+    'Revenue and direct_costs must each be expressions over named inputs; code subtracts direct_costs from revenue. '
+    'Each input is {"name","role","low","high","finding_ids","meaning"}; roles revenue,cost,rate,quantity,choice,assumption. '
+    'A choice must be controllable, not a predicted buyer count. A price or wage must be evidenced; unknown bounds are null. '
+    'Use published complete ranges, no invented figures or worked examples. Up to 14 inputs and four explicitly named assumptions. '
+    'For covers, list the exact cost input names used in direct_costs for each of fulfillment, acquisition, payment, overhead, '
+    'obligations. For a genuinely zero or inapplicable category use {"reason":"why","finding_ids":["evidence"]}. '
+    'An unknown cost still needs an input with null bounds; never hide it as inapplicable or as included in the price. '
+    'Give support for demand, acquisition, cash_timing, obligations with established and finding_ids; published rates alone do not prove demand. '
+    'If a retained model is supplied, improve it rather than changing units. Point to the single highest-value remaining check '
+    'and searches only for facts that could change the decision. Use the standard JSON result shape: '
+    '{"unit":"...","inputs":[],"revenue":"...","direct_costs":"...","covers":{},'
+    '"startup":[{"what":"...","low":null,"high":null,"finding_ids":[]}],"support":{},'
+    '"blocker":null,"decisive_gap":"...","next_searches":[],"strongest_objection":"..."}')
+GENERAL_CHALLENGE = UNTRUSTED + (
+    'Independently challenge this exact commercial mechanism and arithmetic, not a different business. All overheads must be '
+    'in the supplied model, none are automatic. Check complete acquisition, payment, fulfillment, overhead, obligations, '
+    'cash exposure, matching scope, demand versus asking price, startup, repeatability and costs excluded as inapplicable. '
+    'Reject unsupported numbers and optimistic mixed scopes. Report up to six decision-changing errors using the same schema: '
+    '{"errors":[{"concerns":"exact input or support name","kind":"wrong_value|not_evidence|missing_cost|support",'
+    '"low":null,"high":null,"what_is_wrong":"...","correction":"..."}],"fatal":false,"fatal_reason":null,'
+    '"best_reason_it_could_work":"...","would_you_fund_the_next_step":"yes or no, and one decisive check"}. '
+    'Counterfactual ranges stress the model but never become evidence; fatal only if the retained quotes demonstrate it.')
+
+
+def legacy_contexts(ledger, maps):
+    """Source-linked evidence packets, not an endorsement of the old review."""
+    claims, packets = ledger.get('claims', {}), {}
+    for name, m in maps.items():
+        if m.get('status') == 'GENERAL_REFERENCE_ONLY':
+            continue
+        evidence = []
+        for cid in dict.fromkeys(m.get('evidence_ids', [])):
+            c = claims.get(cid, {})
+            review = c.get('semantic_review') or {}
+            if (c.get('statement_authority') != 'exact_source_quote_only'
+                    or c.get('intelligence_status') != 'money_knowledge'
+                    or review.get('supported') is not True or review.get('relevant') is not True
+                    or not isinstance(c.get('quote'), str) or not c['quote'].strip()
+                    or not isinstance(c.get('url'), str) or not c['url'].startswith('https://')):
+                continue
+            evidence.append({'id': cid, 'url': c['url'], 'quote': c['quote'], 'retrieved_at': c.get('retrieved_at'),
+                             'facet': [f for f, z in m.get('facets', {}).items() if cid in z.get('claim_ids', [])]})
+        if not evidence:
+            continue
+        prev = ledger.get('candidate_reviews', {}).get(name, {}).get('review', {})
+        packets[name] = {'evidence': evidence, 'missing_facets': m.get('missing_facets', []),
+                         'unresolved_questions': m.get('unresolved_questions', []),
+                         'review_unknowns': prev.get('critical_unknowns', []),
+                         'publisher_count': m.get('publisher_count', 0),
+                         'refinement_only': m.get('status') == 'ESTABLISHED_REFINEMENT_ONLY',
+                         'refinement_missing': m.get('refinement_missing', [])}
+    return packets
+
+
+def extract_legacy(ask, evidence, name):
+    """One bounded retyping call on the exact saved quotes; validate each numeric
+    bound against its *own* claim. No quote is represented as freshly retrieved."""
+    by_id = {c['id']: c for c in evidence}
+    got = ask('read', LEGACY_READ, {'business': name, 'retained_claims': evidence}, 3500)
+    kept, refused = [], []
+    for row in got.get('findings') or []:
+        claim = by_id.get(row.get('claim_id')) if isinstance(row, dict) else None
+        if not claim:
+            refused.append({'why': 'unknown legacy claim identity'})
+            continue
+        admitted, rejected = admit([row], {'url': claim['url'], 'kind': 'legacy_quote'}, claim['quote'])
+        for f in admitted:
+            f.update(legacy_claim_id=claim['id'], retrieved_at=claim.get('retrieved_at'))
+        kept.extend(admitted)
+        refused.extend(rejected)
+    return kept, refused
+
+
+def uncovered_general(model, findings):
+    """Non-service mechanisms must explicitly price all cost categories or cite
+    why one does not apply. Unknowns stay in the arithmetic, not in prose."""
+    covers = model.get('covers') if isinstance(model.get('covers'), dict) else {}
+    used = set(unit_economics.names_in(str(model.get('direct_costs', '')).lower()))
+    inputs = {r.get('name'): r for r in model.get('inputs', []) if isinstance(r, dict)}
+    ids = {f['id'] for f in findings}
+    errors = []
+    for part in GENERAL_PARTS:
+        val = covers.get(part)
+        if isinstance(val, list) and val:
+            if any(n not in used or n not in inputs or inputs[n].get('role') not in ('cost','rate','quantity','assumption') for n in val):
+                errors.append(part + ': cost inputs must be used in direct_costs')
+        elif not (isinstance(val, dict) and len(str(val.get('reason', '')).split()) >= 3
+                  and val.get('finding_ids') and set(val['finding_ids']) <= ids):
+            errors.append(part + ': missing cost input or evidenced reason it does not apply')
+    return '; '.join(errors) or None
 
 
 def now():
@@ -561,7 +674,7 @@ def verdict(result, support, challenge, blocker, findings, stressed=None, looks=
 
 
 def brief(f):
-    return {k: f[k] for k in ('id', 'what', 'quote', 'low', 'high', 'unit', 'scope', 'basis', 'supports', 'source_kind', 'url') if k in f}
+    return {k: f[k] for k in ('id', 'what', 'quote', 'low', 'high', 'unit', 'scope', 'basis', 'supports', 'source_kind', 'url', 'legacy_claim_id', 'retrieved_at') if k in f}
 
 
 def tidy_searches(rows, done, limit):
@@ -621,21 +734,35 @@ def standing_costs(sources, parse, workers=map):
     return out
 
 
-def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9, workers=map, standing=None):
+def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9, workers=map, standing=None, legacy=None):
     """One dossier. `ask(step, instruction, data, max_tokens)` is the model; `prior` is this candidate's earlier dossiers."""
     dossier = {'version': VERSION, 'candidate': candidate, 'started_at': now(), 'rounds': []}
     findings = {f['id']: f for d in prior for f in d.get('findings', [])}
     carried = set(findings)
+    general = bool(legacy)
+    if general:
+        standing = None  # home-service acquisition and per-job overhead do not apply to other mechanisms
+        attempted = {i for d in prior for i in d.get('legacy_attempted_claim_ids', [])}
+        pending = [c for c in legacy['evidence'] if c['id'] not in attempted]
+        if pending:
+            imported, refused = extract_legacy(ask, pending, candidate['name'])
+            dossier['legacy_attempted_claim_ids'] = [c['id'] for c in pending]
+            dossier['legacy_refused'] = refused
+            for f in imported:
+                findings.setdefault(f['id'], f)
+            dossier['legacy_reused_findings'] = len(imported)
+        dossier['refinement_only'] = legacy.get('refinement_only', False)
+        dossier['economic_profile'] = 'transaction_specific'
     done = {(s['kind'], s['phrase'].lower()) for d in prior for r in d.get('rounds', []) for s in r.get('searches', [])}
     opened = {p['url'] for d in prior for r in d.get('rounds', []) for p in r.get('pages', [])}
     earlier = [{'verdict': d['verdict'], 'reason': d['reason'], 'business': (d.get('frame') or {}).get('business'), 'decisive_gap': (d.get('model') or {}).get('decisive_gap'),
                 'objections': [e.get('what_is_wrong') for e in (d.get('challenge') or {}).get('errors', []) if isinstance(e, dict)]} for d in prior[-2:]]
-    frame = ask('frame', FRAME, {'candidate': candidate, 'already_known': [brief(f) for f in findings.values()][:40], 'earlier_investigations': earlier, 'searches_already_run': [f'{k}: {p}' for k, p in sorted(done)]}, 1500)
+    frame = ask('frame', GENERAL_FRAME if general else FRAME, {'candidate': candidate, 'already_known': [brief(f) for f in findings.values()][:40], 'earlier_investigations': earlier, 'searches_already_run': [f'{k}: {p}' for k, p in sorted(done)], **({'retained_context': {k: v for k, v in legacy.items() if k != 'evidence'}, 'retained_exact_quotes': legacy['evidence']} if general else {})}, 1500)
     dossier['frame'] = {k: frame.get(k) for k in ('business', 'customer', 'job', 'reached_by', 'biggest_doubt')}
     searches = tidy_searches(frame.get('searches'), done, 9)
     model = result = challenge = stressed = None
 
-    asked, base = [], best_earlier(prior, findings, standing) if standing else None
+    asked, base = [], best_earlier([d for d in prior if d.get('economic_profile') == 'transaction_specific'], findings, None) if general else best_earlier(prior, findings, standing) if standing else None
     if base:
         dossier['continues'] = {'finished_at': base['finished_at'], 'middle': base['result'].get('middle')}
 
@@ -654,8 +781,14 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
                 packet.update(your_previous_model=answer, why_the_arithmetic_was_refused=error)
             elif model and result and result.get('dropped') and not objections:
                 packet['figures_not_accepted_last_time'] = result['dropped']
-            answer = ask(step, MODEL, packet, 2600)
+            answer = ask(step, GENERAL_MODEL if general else MODEL, packet, 2600)
             try:
+                if general:
+                    if not all(isinstance(answer.get(k), str) and answer[k].strip() for k in ('revenue', 'direct_costs')):
+                        raise ValueError('revenue and direct_costs are required')
+                    answer['contribution'] = f"({answer['revenue']}) - ({answer['direct_costs']})"
+                    if omitted := uncovered_general(answer, list(findings.values())):
+                        raise ValueError(omitted)
                 got = compute(answer, list(findings.values()), standing=standing)
                 missing = uncovered(answer, got) if standing else None
                 if missing and left_out < 2:
@@ -687,6 +820,15 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
         for phrase in [s['phrase'] for s in searches if s['kind'] == 'wage'] + list(USUAL_WORKERS):
             wages(phrase)
     given = {i for i, f in findings.items() if f['source_kind'] == 'wage'} # known to everyone; not something this look found
+
+    if general and findings and time_left() > 240:
+        model, result, error = build()
+        dossier['legacy_baseline'] = {'computed': result, 'arithmetic_refused': error}
+        remaining_searches = tidy_searches((model or {}).get('next_searches'), done, 5)
+        if remaining_searches:
+            searches = remaining_searches
+        elif result and result.get('worst') is not None and result['worst'] > 0 and not result['assumed'] and all(v['established'] for v in support_of(model, list(findings.values())).values()):
+            searches = []
 
     for n in range(ROUNDS):
         if not searches or time_left() < 240:
@@ -741,7 +883,7 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
     if model and result and time_left() > 90:
         def oppose():
             shown = {k: model.get(k) for k in ('unit', 'inputs', 'contribution', 'revenue', 'direct_costs', 'covers', 'startup', 'blocker') if k in model}
-            return ask('challenge', CHALLENGE, {'business': dossier['frame'], 'model': shown, 'computed': {k: v for k, v in result.items() if k != 'overheads'}, 'overheads': result.get('overheads'), 'support': support_of(model, list(findings.values()), standing), 'findings': [brief(f) for f in findings.values()]}, 1800)
+            return ask('challenge', GENERAL_CHALLENGE if general else CHALLENGE, {'business': dossier['frame'], 'model': shown, 'computed': {k: v for k, v in result.items() if k != 'overheads'}, 'overheads': result.get('overheads'), 'support': support_of(model, list(findings.values()), standing), 'findings': [brief(f) for f in findings.values()]}, 1800)
         challenge = oppose()
         stressed = stress(model, list(findings.values()), challenge, standing)
         dossier['corrections'] = []
@@ -788,10 +930,12 @@ def best_earlier(prior, findings, standing):
 
 def summary(name, candidate, dossiers):
     row = {'name': name, 'business': candidate.get('business') or candidate.get('value') or name.replace('_', ' '), 'times_investigated': len(dossiers)}
+    if candidate.get('legacy_evidence_count'):
+        row.update({k: candidate[k] for k in ('legacy_evidence_count','legacy_missing_facets','legacy_publisher_count','refinement_only') if k in candidate})
     if dossiers:
         d = dossiers[-1]
         row.update(business=(d.get('frame') or {}).get('business'), verdict=d['verdict'], reason=d['reason'], computed={k: v for k, v in (d.get('result') or {}).items() if k in ('best', 'middle', 'worst', 'unknown', 'assumed', 'turns_on', 'orders_needed_per_customer')},
-                   unit=(d.get('model') or {}).get('unit'), decisive_gap=(d.get('model') or {}).get('decisive_gap'), strongest_objection=(d.get('model') or {}).get('strongest_objection'), at_the_challengers_figures=(d.get('stressed') or {}).get('middle'), startup=d.get('startup'), first_check=(d.get('challenge') or {}).get('would_you_fund_the_next_step'))
+                   unit=(d.get('model') or {}).get('unit'), decisive_gap=(d.get('model') or {}).get('decisive_gap'), strongest_objection=(d.get('model') or {}).get('strongest_objection'), at_the_challengers_figures=(d.get('stressed') or {}).get('middle'), startup=d.get('startup'), first_check=(d.get('challenge') or {}).get('would_you_fund_the_next_step'), legacy_reused_findings=sum(x.get('legacy_reused_findings', 0) for x in dossiers), economic_profile=d.get('economic_profile'))
     elif candidate.get('biggest_doubt'):
         row.update({k: candidate[k] for k in ('biggest_doubt', 'why_the_margin_survives', 'buyer', 'expected_crew_hours', 'expected_sum', 'price_page') if k in candidate})
     return row
@@ -820,7 +964,7 @@ def propose(ledger, ask, count, jobs, standing=None):
 
 def priced(candidate, dossiers):
     """Whether anybody's price for it is in hand. Ideas nobody could price stay in the ledger and stop taking the card."""
-    return bool(candidate.get('price_page')) or bool(dossiers and (dossiers[-1].get('result') or {}).get('best') is not None)
+    return bool(candidate.get('price_page')) or bool(dossiers and (dossiers[-1].get('result') or {}).get('best') is not None) or bool(candidate.get('legacy_evidence_count') and not any('legacy_baseline' in d or 'legacy_attempted_claim_ids' in d for d in dossiers))
 
 
 def current(dossiers):
@@ -850,13 +994,25 @@ def choose(ledger, ask, count, busy=(), facts=None):
         return []
     got = ask('choose', CHOOSE, {'choose': count, 'candidates': eligible, 'settled': [r for r in rows if r not in eligible]}, 1500)
     names = {r['name'] for r in eligible}
-    chosen = list(dict.fromkeys(r['name'] for r in got.get('chosen') or [] if isinstance(r, dict) and r.get('name') in names))[:count]
-    book['decisions'].append({'at': now(), 'eligible': sorted(names), 'chosen': [r for r in got.get('chosen') or [] if isinstance(r, dict) and r.get('name') in chosen], 'passed_over': got.get('passed_over')})
-    return chosen or sorted(names)[:count]
+    # Reserve a bounded share for high-evidence old candidates not yet given
+    # the capable model. Slot reservation is enforced in code, not a suggestion.
+    inherited = [r for r in eligible if r.get('legacy_evidence_count') and not any('legacy_baseline' in d or 'legacy_attempted_claim_ids' in d for d in book['dossiers'].get(r['name'], []))]
+    inherited.sort(key=lambda r: (len(r.get('legacy_missing_facets', [])), -r.get('legacy_evidence_count', 0), r['name']))
+    reserved = [r['name'] for r in inherited[:max(1, count // 3)]] if count else []
+    proposed = [r for r in got.get('chosen') or [] if isinstance(r, dict) and r.get('name') in names]
+    reasons = {r['name']: r for r in proposed}
+    chosen = list(dict.fromkeys(reserved + [r['name'] for r in proposed]))[:count] or sorted(names)[:count]
+    records = [reasons.get(n, {'name': n, 'why_now': 'complete previous source-backed research before shedding it' if n in reserved else 'eligible fallback', 'what_would_change_the_decision': 'decisive missing economic evidence'}) for n in chosen]
+    book['decisions'].append({'at': now(), 'eligible': sorted(names), 'chosen': records, 'reserved_prior_evidence': reserved, 'passed_over': got.get('passed_over')})
+    return chosen
 
 
-def adopt(ledger, names_and_descriptions):
+def adopt(ledger, names_and_descriptions, legacy=None):
     """The mechanisms and hypotheses GB2 already holds become candidates once, under their own names."""
     book = ledger.setdefault('investigations', {'candidates': {}, 'dossiers': {}, 'decisions': []})
     for name, about in names_and_descriptions.items():
         book['candidates'].setdefault(name, dict(about, origin='existing_ledger', at=now()))
+    for name, packet in (legacy or {}).items():
+        candidate = book['candidates'].setdefault(name, {'origin': 'existing_ledger', 'at': now()})
+        candidate.update(legacy_evidence_count=len(packet['evidence']), legacy_missing_facets=packet['missing_facets'],
+                         legacy_publisher_count=packet['publisher_count'], refinement_only=packet['refinement_only'])
