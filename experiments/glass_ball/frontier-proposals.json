@@ -1,0 +1,67 @@
+{
+  "authority": "CURRENT_CHATGPT_ASSISTANT_ACTUAL_CONSTRUCTION_NONBLIND_COMPARISON_ONLY",
+  "proposer": "GPT-6.2 ChatGPT session (actual nonblind generation)",
+  "source_ledger_sha256": "76ff854fbfcbcf7290346bcc38c3e4c8222b1e0af5ee6468e7ae3f67f8c1cec8",
+  "catalog_sha256": "a2b13e227720cdb0a1d18f3c4a21cd518e621d0fe17f70e6ae2565332a490c87",
+  "context_ids": [
+    "source-d4a01d5d3930e1c9",
+    "source-24874b59a110e4a1",
+    "source-ce077b8dbbd82bbd",
+    "source-d3879172084885d3",
+    "source-4cc608d906494ac3",
+    "source-a629e8a0efd23be2",
+    "source-d415ce0e0932be50",
+    "source-8d417296af69b0e4"
+  ],
+  "method": "recombination",
+  "hypotheses": [
+    {
+      "name": "pooled_packaging_minimum_order_coordination",
+      "payer": "Small local ecommerce shippers below packaging wholesaler minimums",
+      "value": "Confirmed group order splitting a supplier minimum into buyer-sized quantities without speculative stock ownership",
+      "collector": "Independent group-purchase coordinator",
+      "anchor": "service_unit_economics",
+      "cash_capture": "Disclosed buyer coordination fee per completed group order, separate from supplier invoice",
+      "direct_cost": "Buyer recruitment, order reconciliation, payment handling and any incremental split-delivery charge",
+      "cash_sequence": "Confirm aggregate quantities and supplier terms; collect cleared coordination fees before booking; buyers pay supplier directly if accepted",
+      "falsifier": "Will reachable shippers pay a coordination fee above buyer recruitment and order-splitting costs?",
+      "advantage": "Combines buyers below a wholesale minimum so each can access the group price without carrying the full minimum",
+      "access": "Contact local small shippers and packaging wholesalers; establish whether wholesalers permit split invoicing and delivery",
+      "test_terms": "wholesale packaging minimum order",
+      "basis": [
+        {
+          "index": 5,
+          "link": "Shared campaign capacity suggests testing whether independent buyers can divide a fixed participation threshold; packaging transfer is unverified."
+        },
+        {
+          "index": 1,
+          "link": "Supplier willingness can depend on actual payment timing; test cleared payment and split-order acceptance separately for packaging."
+        }
+      ]
+    },
+    {
+      "name": "shared_mobile_shredding_callout",
+      "payer": "Small commercial tenants with modest secure document disposal volumes",
+      "value": "Confirmed clustered onsite shredding appointments using a qualified existing service provider",
+      "collector": "Independent appointment-pooling coordinator",
+      "anchor": "service_unit_economics",
+      "cash_capture": "Fixed disclosed coordination fee per confirmed participating tenant; vendor quotes disposal separately",
+      "direct_cost": "Tenant acquisition, route scheduling, rescheduling labor and payment processing",
+      "cash_sequence": "Confirm vendor availability and minimum; collect cleared booking fee before committing vendor callout; tenants contract directly for shredding",
+      "falsifier": "Will tenant coordination fees cover acquisition and scheduling costs at realistic route participation?",
+      "advantage": "Test pooling small tenant jobs against a vendor callout minimum so buyers can avoid paying for individual dispatches",
+      "access": "Contact building managers and local mobile shredding providers; verify shared stops and appropriate chain-of-custody arrangements",
+      "test_terms": "mobile shredding minimum charge",
+      "basis": [
+        {
+          "index": 5,
+          "link": "Shared campaign packaging indicates a fixed cost can be allocated across multiple participants; test whether a callout works the same way."
+        },
+        {
+          "index": 3,
+          "link": "Transparent service pricing motivates testing separate direct vendor charges and operator coordination fees; shredding rates remain unknown."
+        }
+      ]
+    }
+  ]
+}

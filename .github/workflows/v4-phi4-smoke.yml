@@ -28,7 +28,7 @@ jobs:
           cd experiments/glass_ball
           python3 -m unittest test_structural test_planning test_acceptance -v
   gb2-candidates:
-    if: ${{ !contains(github.event.head_commit.message, '[open-comparison]') }}
+    if: ${{ !contains(github.event.head_commit.message, '[open-comparison]') && !contains(github.event.head_commit.message, '[frontier-review]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -438,5 +438,41 @@ jobs:
         with:
           name: gb2-open-comparison-${{ matrix.model }}
           path: ${{ runner.temp }}/open-comparison/evidence/
+          if-no-files-found: error
+          retention-days: 7
+
+  gb2-frontier-review:
+    if: contains(github.event.head_commit.message, '[frontier-review]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - name: Screen the actual frontier proposals with the existing model
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/frontier-review"; mkdir -p "$root/runtime" "$root/evidence"
+          curl --fail --location --retry 2 --max-time 120 -sS 'https://github.com/ggml-org/llama.cpp/releases/download/b13548/llama-b13548-bin-ubuntu-x64.tar.gz' -o "$root/runtime.tar.gz"
+          echo "ea0c732567beda2c65be51c31c452db904b911b94f651e3f4c03e265969bb727  $root/runtime.tar.gz" | sha256sum -c
+          tar -xzf "$root/runtime.tar.gz" -C "$root/runtime"
+          curl --fail --location --retry 2 --max-time 420 -sS 'https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF/resolve/bfc15c382204943c3a8fff0c750b94ae2364d7a3/gemma-4-E4B-it-Q4_K_M.gguf' -o "$root/candidate.gguf"
+          echo "85a896a047553e842f25297ee5b031d64ff30147d9c4af17b1e4b394cd1fab87  $root/candidate.gguf" | sha256sum -c
+          server="$(find "$root/runtime" -type f -name llama-server -print -quit)"
+          export LD_LIBRARY_PATH="$(dirname "$server"):${LD_LIBRARY_PATH:-}"
+          "$server" --model "$root/candidate.gguf" --host 127.0.0.1 --port 8788 --alias Gemma-4-E4B-it-Q4_K_M --parallel 1 --ctx-size 8192 --batch-size 256 --ubatch-size 128 --threads 4 --n-gpu-layers 0 --reasoning off > "$root/evidence/model-server.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 90); do
+            kill -0 "$pid" || { tail -50 "$root/evidence/model-server.log"; exit 1; }
+            if curl -fsS --max-time 2 http://127.0.0.1:8788/health >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          curl -fsS --max-time 3 http://127.0.0.1:8788/health
+          python3 -u experiments/glass_ball/frontier_construction_review.py --model Gemma-4-E4B-it-Q4_K_M --state experiments/glass_ball/public-research-state.json --sources experiments/glass_ball/research-tick.json --proposals experiments/glass_ball/frontier-proposals.json --output "$root/evidence"
+      - name: Preserve cross-model screen evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gb2-frontier-review
+          path: ${{ runner.temp }}/frontier-review/evidence/
           if-no-files-found: error
           retention-days: 7
