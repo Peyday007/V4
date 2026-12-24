@@ -6807,6 +6807,38 @@
       "numeric_input_ready": false,
       "cycle": "model-2026-12-23T22:15:52.697863+00:00",
       "retrieved_at": "2026-12-23T22:15:52.697882+00:00"
+    },
+    "source-71b7e2e452733b9a": {
+      "id": "source-71b7e2e452733b9a",
+      "url": "https://maringreenhaul.com/",
+      "quote": "How much does junk removal cost in San Rafael? Junk removal in San Rafael costs $100 to $1,000+ with us.",
+      "statement": "How much does junk removal cost in San Rafael? Junk removal in San Rafael costs $100 to $1,000+ with us.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 2632,
+        "end": 2736
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "Junk removal in San Rafael costs between $100 and $1,000+ with the provider.",
+        "condition": "The cost applies to junk removal services in San Rafael.",
+        "reason": "The quote directly states the cost range for junk removal in San Rafael, matching the statement exactly.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-24T03:04:45.488623+00:00",
+      "retrieved_at": "2026-12-24T03:04:45.488649+00:00"
     }
   },
   "cycles": [
@@ -20700,6 +20732,416 @@
           "statement": "Users can compare rates from multiple carriers by looking up a facility, which suggests a channel for rate comparison and potential buyer acquisition."
         }
       ]
+    },
+    {
+      "id": "model-2026-12-24T02:58:38.889018+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://darcieslaundry.com/",
+      "research_question": "What evidence about laundry pickup fulfillment establishes buyer acquisition channels, conversion and acquisition costs?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-b78867c2652bff12",
+        "source-8d417296af69b0e4",
+        "source-97a6f33534c4fe9e"
+      ],
+      "shared_reference_ids": [
+        "source-9ea3cea7ba6c5698",
+        "source-4cc608d906494ac3",
+        "source-646c48f8e73138fd"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 5,
+          "returned_claims": 1,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-b7dd9e272f99fec0",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "Get 20% Added to Your Card When You Add Money (Regularly 10%) About Us At Darcies Laundry, we are committed to making it easy and convenient for you to do your laundry.",
+          "statement": "Get 20% Added to Your Card When You Add Money (Regularly 10%) About Us At Darcies Laundry, we are committed to making it easy and convenient for you to do your laundry.",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": true,
+            "relevant": false,
+            "dimension": null,
+            "implication": null,
+            "condition": null,
+            "reason": "The statement is an exact quote from the source. However, the quote describes a promotional offer for adding money to a card, not evidence about laundry pickup fulfillment, buyer acquisition channels, conversion, or acquisition costs.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ]
+    },
+    {
+      "id": "model-2026-12-24T03:00:13.559348+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://poplin.co/laundry-service/lynnwood-washington",
+      "research_question": "What evidence about laundry pickup fulfillment establishes buyer acquisition channels, conversion and acquisition costs?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-b78867c2652bff12",
+        "source-8d417296af69b0e4",
+        "source-97a6f33534c4fe9e"
+      ],
+      "shared_reference_ids": [
+        "source-9ea3cea7ba6c5698",
+        "source-4cc608d906494ac3",
+        "source-646c48f8e73138fd"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-2a77aa9f1014576b",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "Pricing Snapshot service price Minimum order Standard (next\u2011day) Starting $1 / pound $30 Express (same\u2011day) Starting $2 / pound $50 First\u2011time offer Get $10 off your first order with code LPC10 Ready to banish laundry?",
+          "statement": "Pricing Snapshot service price Minimum order Standard (next\u2011day) Starting $1 / pound $30 Express (same\u2011day) Starting $2 / pound $50 First\u2011time offer Get $10 off your first order with code LPC10 Ready to banish laundry?",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": true,
+            "relevant": false,
+            "dimension": "pricing_margin",
+            "implication": "N/A",
+            "condition": "N/A",
+            "reason": "The quote provides pricing details for different service levels (Standard/Express) and a first-time offer, which relates to pricing, but the statement is an exact copy of the quote and does not establish a specific buyer acquisition channel, conversion, or acquisition cost in the context of the research question.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        },
+        {
+          "id": "source-cc502f3a44d29c00",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "If you want to know how much is a laundry service and how much do they charge to do this, the answer is simple. Express same day service is $2.00 per pound if collected before 10:00 AM.",
+          "statement": "If you want to know how much is a laundry service and how much do they charge to do this, the answer is simple. Express same day service is $2.00 per pound if collected before 10:00 AM.",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": true,
+            "relevant": false,
+            "dimension": "pricing_margin",
+            "implication": "Express same day service costs $2.00 per pound if collected before 10:00 AM.",
+            "condition": "Service is Express same day and collected before 10:00 AM.",
+            "reason": "The quote specifies the price for Express same-day service ($2.00 per pound) under a specific condition (collected before 10:00 AM). This is a pricing detail, not evidence of buyer acquisition channels, conversion, or acquisition costs.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        },
+        {
+          "id": "source-51b086e4d9a4b03e",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "If you need a salon laundry service or a flexible business laundry service for towels and linens, our team can handle it. The cost is $1.00 per pound with free pickup and delivery and no hidden contracts.",
+          "statement": "If you need a salon laundry service or a flexible business laundry service for towels and linens, our team can handle it. The cost is $1.00 per pound with free pickup and delivery and no hidden contracts.",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": true,
+            "relevant": false,
+            "dimension": "pricing_margin",
+            "implication": "Salon or flexible business laundry service costs $1.00 per pound with free pickup and delivery.",
+            "condition": "Service is for salon or flexible business laundry and includes free pickup and delivery.",
+            "reason": "The quote states a cost of $1.00 per pound for salon or flexible business laundry service with free pickup and delivery. This is a pricing detail, not evidence of buyer acquisition channels, conversion, or acquisition costs.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ]
+    },
+    {
+      "id": "model-2026-12-24T03:01:40.009446+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.sce.com/customer-service-center/help-center/stop-start-move-service/residential/choose-rate-plan-when-moving",
+      "research_question": "What evidence about independent service delivery establishes fulfillment capacity, supplier requirements and service limits?",
+      "research_mode": "directed",
+      "discovery_question": "What evidence about independent service delivery establishes fulfillment capacity, supplier requirements and service limits?",
+      "prior_context_ids": [],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "returned_claims": 0,
+          "outcome": "no_eligible_passages"
+        }
+      ]
+    },
+    {
+      "id": "model-2026-12-24T03:04:09.826121+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://power-equip.com/",
+      "research_question": "What evidence about equipment rental intermediation establishes completed paid orders, bookings or sales demand?",
+      "research_mode": "directed",
+      "discovery_question": "What evidence about equipment rental intermediation establishes completed paid orders, bookings or sales demand?",
+      "prior_context_ids": [],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "returned_claims": 0,
+          "outcome": "no_eligible_passages"
+        }
+      ]
+    },
+    {
+      "id": "model-2026-12-24T03:04:45.488623+00:00",
+      "accepted": [
+        "source-71b7e2e452733b9a"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-71b7e2e452733b9a"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://maringreenhaul.com/",
+      "research_lane": "PROBE",
+      "research_question": "What evidence about junk removal coordination establishes buyer acquisition channels, conversion and acquisition costs?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-33abcf4a8dfb6cf4"
+      ],
+      "shared_reference_ids": [
+        "source-9ea3cea7ba6c5698",
+        "source-4cc608d906494ac3",
+        "source-646c48f8e73138fd"
+      ],
+      "next_question": "Which transaction fees reduce the merchant\u2019s collected cash?",
+      "next_question_origin": "dimension_fallback",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 4,
+          "returned_claims": 1,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "model-2026-12-24T03:05:15.160107+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://sullivanshauling.com/junk-removal/san-rafael/",
+      "research_question": "What evidence about junk removal coordination establishes buyer acquisition channels, conversion and acquisition costs?",
+      "research_mode": "directed",
+      "discovery_question": "What evidence about junk removal coordination establishes buyer acquisition channels, conversion and acquisition costs?",
+      "prior_context_ids": [],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "returned_claims": 0,
+          "outcome": "no_eligible_passages"
+        }
+      ]
+    },
+    {
+      "id": "operating-2026-12-24T03:05:19.042712+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.sunbeltrentals.com/location/co/denver/equipment-tool-rentals/543/",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1942, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1941, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 447, in gb2\n    parser=Text();parser.feed(public_discovery.fetch(args.url,timeout=25).decode('utf8','replace'));text=parser.text()\n                              ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/public_discovery.py\", line 41, in fetch\n    if len(raw)>MAX_BYTES:raise ValueError('search page exceeds bounded bytes')\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: search page exceeds bounded bytes\n",
+      "research_lane": "PROBE",
+      "research_question": "What evidence about equipment rental intermediation establishes completed paid orders, bookings or sales demand?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-24T03:08:23.485747+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://maringreenhaul.com/service-areas/west-marin/",
+      "research_lane": "PROBE",
+      "research_question": "What evidence about junk removal coordination establishes buyer acquisition channels, conversion and acquisition costs?",
+      "research_mode": "deepen",
+      "discovery_question": "What evidence about junk removal coordination establishes buyer acquisition channels, conversion and acquisition costs?",
+      "prior_context_ids": [
+        "source-33abcf4a8dfb6cf4"
+      ],
+      "shared_reference_ids": [
+        "source-9ea3cea7ba6c5698",
+        "source-4cc608d906494ac3",
+        "source-646c48f8e73138fd"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 4,
+          "returned_claims": 1,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-99c1a414e5962e14",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "Get a free quote Call (503) 766-8840 How much does junk removal cost in West Marin? Junk removal in West Marin costs $100 to $1,000+.",
+          "statement": "Get a free quote Call (503) 766-8840 How much does junk removal cost in West Marin? Junk removal in West Marin costs $100 to $1,000+.",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": true,
+            "relevant": false,
+            "dimension": "pricing_margin",
+            "implication": "Junk removal in West Marin costs between $100 and $1,000+.",
+            "condition": "No specific acquisition channel or cost is provided in the quote.",
+            "reason": "The statement is an exact repetition of the quote. The quote provides a price range for junk removal in West Marin, which relates to pricing, but does not establish buyer acquisition channels, conversion, or acquisition costs.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ],
+      "discovery_receipt": {
+        "seed_url": "https://maringreenhaul.com/",
+        "selected_url": "https://maringreenhaul.com/service-areas/west-marin/",
+        "anchor": "Junk removal in West Marin",
+        "eligible_link_count": 31,
+        "question_overlap": 2,
+        "specific_overlap": 2,
+        "method": "publisher documentation index discovery"
+      }
+    },
+    {
+      "id": "model-2026-12-24T03:09:21.794739+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://smallbiztrends.com/how-does-consignment-work/",
+      "research_lane": "PROBE",
+      "research_question": "What evidence about consignment resale intermediation establishes buyer acquisition channels, conversion and acquisition costs?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-d4a01d5d3930e1c9",
+        "source-e7c909f4f98265cd",
+        "source-9d88226f29ae783a"
+      ],
+      "shared_reference_ids": [
+        "source-9ea3cea7ba6c5698",
+        "source-4cc608d906494ac3",
+        "source-646c48f8e73138fd"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 4,
+          "returned_claims": 1,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-362690830db538bf",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "Understanding How Consignment Works: A Guide for Sellers and Buyers Published: Jun 21, 2025 by Elizabeth White In Retail Business Key Takeaways Understanding Consignment: Consignment is a selling method where sellers retain ownership of items until they are sold in a retail store, reducing upfront costs and risks.",
+          "statement": "Understanding How Consignment Works: A Guide for Sellers and Buyers Published: Jun 21, 2025 by Elizabeth White In Retail Business Key Takeaways Understanding Consignment: Consignment is a selling method where sellers retain ownership of ite",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": true,
+            "relevant": false,
+            "dimension": "distribution_intermediation",
+            "implication": "N/A",
+            "condition": "N/A",
+            "reason": "The statement is an exact quote of the source material, describing consignment as a selling method where sellers retain ownership until sold, which reduces upfront costs and risks. This relates to the mechanism of distribution intermediation, not specifically buyer acquisition channels, conversion, or acquisition costs.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ]
+    },
+    {
+      "id": "operating-2026-12-24T03:09:43.747575+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.junk-king.com/locations/marin/san-rafael",
+      "failure": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1942, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1941, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 447, in gb2\n    parser=Text();parser.feed(public_discovery.fetch(args.url,timeout=25).decode('utf8','replace'));text=parser.text()\n                              ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/public_discovery.py\", line 41, in fetch\n    if len(raw)>MAX_BYTES:raise ValueError('search page exceeds bounded bytes')\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: search page exceeds bounded bytes\n",
+      "research_lane": "PROBE",
+      "research_question": "What evidence about junk removal coordination establishes operator obligations, refunds, insurance and liability?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "operating-2026-12-24T03:12:16.754261+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.yelp.com/search?cflt=junkremovalandhauling&find_loc=San+Rafael%2C+CA",
+      "failure": "={'User-Agent':'V4 GB2 public research','Accept':'text/html,application/rss+xml,application/xml,text/plain'}),timeout=timeout) as r:\n         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 493, in open\n    response = meth(req, response)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 602, in http_response\n    response = self.parent.error(\n        'http', request, response, code, msg, hdrs)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 531, in error\n    return self._call_chain(*args)\n           ~~~~~~~~~~~~~~~~^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 464, in _call_chain\n    result = func(*args)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 611, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n",
+      "research_lane": "PROBE",
+      "research_question": "What evidence about junk removal coordination establishes operator obligations, refunds, insurance and liability?",
+      "research_mode": "operating",
+      "prior_context_ids": []
+    },
+    {
+      "id": "operating-2026-12-24T03:12:19.780532+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.unitedrentals.com/locations/co/denver",
+      "failure": "={'User-Agent':'V4 GB2 public research','Accept':'text/html,application/rss+xml,application/xml,text/plain'}),timeout=timeout) as r:\n         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 493, in open\n    response = meth(req, response)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 602, in http_response\n    response = self.parent.error(\n        'http', request, response, code, msg, hdrs)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 531, in error\n    return self._call_chain(*args)\n           ~~~~~~~~~~~~~~~~^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 464, in _call_chain\n    result = func(*args)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 611, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n",
+      "research_lane": "PROBE",
+      "research_question": "What evidence about equipment rental intermediation establishes fulfillment capacity, supplier requirements and service limits?",
+      "research_mode": "operating",
+      "prior_context_ids": []
     }
   ],
   "commercial_model_maps": {
@@ -20942,6 +21384,7 @@
         "What evidence about independent service delivery establishes fulfillment capacity, supplier requirements and service limits?",
         "What evidence about independent service delivery establishes fulfillment capacity, supplier requirements and service limits?",
         "What evidence about independent service delivery establishes buyer acquisition channels, conversion and acquisition costs?",
+        "What evidence about independent service delivery establishes fulfillment capacity, supplier requirements and service limits?",
         "What evidence about independent service delivery establishes fulfillment capacity, supplier requirements and service limits?",
         "What evidence about independent service delivery establishes fulfillment capacity, supplier requirements and service limits?",
         "What evidence about independent service delivery establishes fulfillment capacity, supplier requirements and service limits?",
@@ -21463,6 +21906,7 @@
         "What evidence about consignment resale intermediation establishes buyer acquisition channels, conversion and acquisition costs?",
         "What evidence about consignment resale intermediation establishes buyer acquisition channels, conversion and acquisition costs?",
         "What evidence about consignment resale intermediation establishes buyer acquisition channels, conversion and acquisition costs?",
+        "What evidence about consignment resale intermediation establishes buyer acquisition channels, conversion and acquisition costs?",
         "What evidence about consignment resale intermediation establishes fulfillment capacity, supplier requirements and service limits?",
         "What evidence about consignment resale intermediation establishes fulfillment capacity, supplier requirements and service limits?",
         "What evidence about consignment resale intermediation establishes fulfillment capacity, supplier requirements and service limits?"
@@ -21524,6 +21968,9 @@
         "What evidence about equipment rental intermediation establishes completed paid orders, bookings or sales demand?",
         "What evidence about equipment rental intermediation establishes completed paid orders, bookings or sales demand?",
         "What evidence about equipment rental intermediation establishes buyer acquisition channels, conversion and acquisition costs?",
+        "What evidence about equipment rental intermediation establishes completed paid orders, bookings or sales demand?",
+        "What evidence about equipment rental intermediation establishes completed paid orders, bookings or sales demand?",
+        "What evidence about equipment rental intermediation establishes fulfillment capacity, supplier requirements and service limits?",
         "What evidence about equipment rental intermediation establishes buyer acquisition channels, conversion and acquisition costs?"
       ]
     },
@@ -21638,6 +22085,8 @@
         "What evidence about laundry pickup fulfillment establishes buyer acquisition channels, conversion and acquisition costs?",
         "What evidence about laundry pickup fulfillment establishes payment collection timing, deposits and working capital?",
         "What evidence about laundry pickup fulfillment establishes payment collection timing, deposits and working capital?",
+        "What evidence about laundry pickup fulfillment establishes buyer acquisition channels, conversion and acquisition costs?",
+        "What evidence about laundry pickup fulfillment establishes buyer acquisition channels, conversion and acquisition costs?",
         "What evidence about laundry pickup fulfillment establishes buyer acquisition channels, conversion and acquisition costs?",
         "What evidence about laundry pickup fulfillment establishes payment collection timing, deposits and working capital?",
         "What evidence about laundry pickup fulfillment establishes buyer acquisition channels, conversion and acquisition costs?",
@@ -21829,7 +22278,8 @@
       "numeric_inputs_verified": false,
       "status": "RESEARCH_INCOMPLETE",
       "excluded_evidence_ids": [
-        "source-ba58909e5fa39708"
+        "source-ba58909e5fa39708",
+        "source-71b7e2e452733b9a"
       ],
       "publisher_count": 1,
       "unresolved_questions": [
@@ -21838,6 +22288,12 @@
         "What evidence about junk removal coordination establishes payment collection timing, deposits and working capital?",
         "What evidence about junk removal coordination establishes payment collection timing, deposits and working capital?",
         "What evidence about junk removal coordination establishes fulfillment capacity, supplier requirements and service limits?",
+        "What evidence about junk removal coordination establishes buyer acquisition channels, conversion and acquisition costs?",
+        "What evidence about junk removal coordination establishes buyer acquisition channels, conversion and acquisition costs?",
+        "What evidence about junk removal coordination establishes operator obligations, refunds, insurance and liability?",
+        "What evidence about junk removal coordination establishes operator obligations, refunds, insurance and liability?",
+        "What evidence about junk removal coordination establishes completed paid orders, bookings or sales demand?",
+        "What evidence about junk removal coordination establishes completed paid orders, bookings or sales demand?",
         "What evidence about junk removal coordination establishes buyer acquisition channels, conversion and acquisition costs?"
       ]
     },
@@ -22308,12 +22764,6 @@
       },
       {
         "model": "junk_removal_coordination",
-        "facet": "market_demand",
-        "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
-        "reason": "no current scoped source action"
-      },
-      {
-        "model": "junk_removal_coordination",
         "facet": "risk_and_obligations",
         "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
         "reason": "no current scoped source action"
@@ -22445,7 +22895,7 @@
         "reason": "no current scoped source action"
       }
     ],
-    "completed_rounds": 203,
+    "completed_rounds": 227,
     "priority_authority": "MARGINAL_RESEARCH_VALUE_NOT_COMMERCIAL_QUALIFICATION",
     "policy_version": "marginal-action-v1",
     "focus_candidates": [],
@@ -22510,7 +22960,7 @@
         ],
         "last_attempt_cycle": 422,
         "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 1
+        "rank": 2
       },
       "independent_service_delivery": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -22580,9 +23030,8 @@
           "source-229739b64a9dcc38",
           "source-141f4e85189a0cf4"
         ],
-        "last_attempt_cycle": 417,
-        "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 4
+        "last_attempt_cycle": 425,
+        "lifecycle": "EVIDENCE_ASSEMBLY"
       },
       "general_business_economics": {
         "state": "REFERENCE_ONLY",
@@ -22813,9 +23262,8 @@
           "source-c66278f601f91e12",
           "source-89cde24938eb9df4"
         ],
-        "last_attempt_cycle": 409,
-        "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 2
+        "last_attempt_cycle": 431,
+        "lifecycle": "EVIDENCE_ASSEMBLY"
       },
       "equipment_rental_intermediation": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -22835,9 +23283,9 @@
           "source-ee3feb8f08086e4c",
           "source-c17d59f2cd8bd709"
         ],
-        "last_attempt_cycle": 418,
+        "last_attempt_cycle": 434,
         "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 23
+        "rank": 9
       },
       "pet_care_booking": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -22872,7 +23320,7 @@
         ],
         "last_attempt_cycle": 339,
         "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 18
+        "rank": 1
       },
       "laundry_pickup_fulfillment": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -22917,9 +23365,8 @@
           "source-97a6f33534c4fe9e",
           "source-8d417296af69b0e4"
         ],
-        "last_attempt_cycle": 413,
-        "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 6
+        "last_attempt_cycle": 424,
+        "lifecycle": "EVIDENCE_ASSEMBLY"
       },
       "furniture_assembly_services": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -22940,7 +23387,7 @@
         ],
         "last_attempt_cycle": 324,
         "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 9
+        "rank": 14
       },
       "digital_download_sales": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -22982,7 +23429,7 @@
         ],
         "last_attempt_cycle": 330,
         "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 7
+        "rank": 6
       },
       "print_on_demand_merchandise": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -23049,7 +23496,7 @@
         "lifecycle": "CASH_MECHANISM_DISCOVERY"
       },
       "junk_removal_coordination": {
-        "state": "AWAITING_SOURCE_OR_REVIEW",
+        "state": "WHITE_RESERVE",
         "priority_components": [
           0,
           0,
@@ -23082,13 +23529,13 @@
           }
         },
         "cash_anchor_verified": true,
-        "actionable_source_count": 0,
+        "actionable_source_count": 2,
         "evidence_ids": [
           "source-33abcf4a8dfb6cf4"
         ],
-        "last_attempt_cycle": 395,
+        "last_attempt_cycle": 433,
         "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 24
+        "rank": 7
       },
       "recurring_storage_space_rental": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -23164,7 +23611,7 @@
         ],
         "last_attempt_cycle": 381,
         "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 11
+        "rank": 15
       },
       "certified_skill_transfer_platform": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -23199,9 +23646,11 @@
         "lifecycle": "CASH_MECHANISM_DISCOVERY"
       }
     },
-    "actionable_count": 41,
+    "actionable_count": 24,
     "action_kind_counts": {
-      "source_search": 41
+      "direct_probe": 2,
+      "hypothesis": 1,
+      "source_search": 21
     },
     "catalog_leads": {
       "590e58fd7370d365a4f4605608f3ddf4e1bb20c9f73e6b865da09c487a120f34": {
@@ -26552,67 +27001,361 @@
           "metadata_eligible": true
         },
         "disposition": "RETAINED_CATALOG_LEAD"
+      },
+      "10c19e3a87c8cdde74ebdeabe0130230b15e0bd672606793cacc8efffbd78a66": {
+        "row": {
+          "url": "https://darcieslaundry.com/",
+          "business_model": "laundry_pickup_fulfillment",
+          "mechanism": "acquisition",
+          "question": "What evidence about laundry pickup fulfillment establishes buyer acquisition channels, conversion and acquisition costs?",
+          "public_discovery": true,
+          "topic_groups": [
+            [
+              "laundry",
+              "laundering",
+              "wash"
+            ]
+          ],
+          "metadata_eligible": true
+        },
+        "disposition": "RETAINED_CATALOG_LEAD"
+      },
+      "98757a36d5ff8299b4f17580b7fe6a8190be8fdb68161ed69f08cfcb8bb84073": {
+        "row": {
+          "url": "https://poplin.co/laundry-service/lynnwood-washington",
+          "business_model": "laundry_pickup_fulfillment",
+          "mechanism": "acquisition",
+          "question": "What evidence about laundry pickup fulfillment establishes buyer acquisition channels, conversion and acquisition costs?",
+          "public_discovery": true,
+          "topic_groups": [
+            [
+              "laundry",
+              "laundering",
+              "wash"
+            ]
+          ],
+          "metadata_eligible": true
+        },
+        "disposition": "RETAINED_CATALOG_LEAD"
+      },
+      "b77880f89e092c98d517ffd5637664c104046b1eb5c122b47cdf9e417b9140e9": {
+        "row": {
+          "url": "https://www.sce.com/customer-service-center/help-center/stop-start-move-service/residential/choose-rate-plan-when-moving",
+          "business_model": "independent_service_delivery",
+          "mechanism": "fulfillment_capacity",
+          "question": "What evidence about independent service delivery establishes fulfillment capacity, supplier requirements and service limits?",
+          "public_discovery": true,
+          "topic_groups": [
+            [
+              "moving",
+              "mover",
+              "relocation"
+            ],
+            [
+              "labor",
+              "helper",
+              "crew",
+              "service",
+              "job",
+              "booking"
+            ]
+          ],
+          "metadata_eligible": true
+        },
+        "disposition": "RETAINED_CATALOG_LEAD"
+      },
+      "d3a9fa66b6b668044ee80fb5aa6db9d3feb75bd9e756c8f27cc5b646be50c8b2": {
+        "row": {
+          "url": "https://power-equip.com/",
+          "business_model": "equipment_rental_intermediation",
+          "mechanism": "market_demand",
+          "question": "What evidence about equipment rental intermediation establishes completed paid orders, bookings or sales demand?",
+          "public_discovery": true,
+          "topic_groups": [
+            [
+              "equipment",
+              "gear",
+              "tool"
+            ],
+            [
+              "rental",
+              "rent",
+              "hire",
+              "lease"
+            ]
+          ],
+          "metadata_eligible": true
+        },
+        "disposition": "RETAINED_CATALOG_LEAD"
+      },
+      "ef387e360ad3a958b2759390f9687d2eed227218fe9f48c4cf51dd458245d699": {
+        "row": {
+          "url": "https://www.sunbeltrentals.com/location/co/denver/equipment-tool-rentals/543/",
+          "business_model": "equipment_rental_intermediation",
+          "mechanism": "market_demand",
+          "question": "What evidence about equipment rental intermediation establishes completed paid orders, bookings or sales demand?",
+          "public_discovery": true,
+          "topic_groups": [
+            [
+              "equipment",
+              "gear",
+              "tool"
+            ],
+            [
+              "rental",
+              "rent",
+              "hire",
+              "lease"
+            ]
+          ],
+          "metadata_eligible": true
+        },
+        "disposition": "RETAINED_CATALOG_LEAD"
+      },
+      "1484ee5a41341ee8d5e8cb97126ef3b46e63c4d1aee757b86459d05b7dee03cf": {
+        "row": {
+          "url": "https://maringreenhaul.com/",
+          "business_model": "junk_removal_coordination",
+          "mechanism": "acquisition",
+          "question": "What evidence about junk removal coordination establishes buyer acquisition channels, conversion and acquisition costs?",
+          "public_discovery": true,
+          "topic_groups": [
+            [
+              "junk",
+              "waste",
+              "hauling"
+            ],
+            [
+              "removal",
+              "collection",
+              "disposal",
+              "haul"
+            ]
+          ],
+          "metadata_eligible": true
+        },
+        "disposition": "RETAINED_CATALOG_LEAD"
+      },
+      "4b48f210d9782322c36f4eb925cbbe5a57be93f8b4043fd495dd38c7b4332503": {
+        "row": {
+          "url": "https://sullivanshauling.com/junk-removal/san-rafael/",
+          "business_model": "junk_removal_coordination",
+          "mechanism": "acquisition",
+          "question": "What evidence about junk removal coordination establishes buyer acquisition channels, conversion and acquisition costs?",
+          "public_discovery": true,
+          "topic_groups": [
+            [
+              "junk",
+              "waste",
+              "hauling"
+            ],
+            [
+              "removal",
+              "collection",
+              "disposal",
+              "haul"
+            ]
+          ],
+          "metadata_eligible": true
+        },
+        "disposition": "RETAINED_CATALOG_LEAD"
+      },
+      "aadde1b584800e594dc7da6e3243ff9591369b98ec5b80f9e118c8de03fe5e7d": {
+        "row": {
+          "url": "https://smallbiztrends.com/how-does-consignment-work/",
+          "business_model": "consignment_resale_intermediation",
+          "mechanism": "acquisition",
+          "question": "What evidence about consignment resale intermediation establishes buyer acquisition channels, conversion and acquisition costs?",
+          "public_discovery": true,
+          "topic_groups": [
+            [
+              "consignment",
+              "consignor",
+              "resale",
+              "secondhand"
+            ]
+          ],
+          "metadata_eligible": true
+        },
+        "disposition": "RETAINED_CATALOG_LEAD"
+      },
+      "3797f9dfce021cbff0a8366804dd543b99fc1958e4d07c3b179248a786ebae98": {
+        "row": {
+          "url": "https://www.junk-king.com/locations/marin/san-rafael",
+          "business_model": "junk_removal_coordination",
+          "mechanism": "risk_and_obligations",
+          "question": "What evidence about junk removal coordination establishes operator obligations, refunds, insurance and liability?",
+          "public_discovery": true,
+          "topic_groups": [
+            [
+              "junk",
+              "waste",
+              "hauling"
+            ],
+            [
+              "removal",
+              "collection",
+              "disposal",
+              "haul"
+            ]
+          ],
+          "metadata_eligible": true
+        },
+        "disposition": "RETAINED_CATALOG_LEAD"
+      },
+      "f6ceae1a0db10766ea789153c0bf46927b26bd2199e6dd7054c423bb8218f0ec": {
+        "row": {
+          "url": "https://www.yelp.com/search?cflt=junkremovalandhauling&find_loc=San+Rafael%2C+CA",
+          "business_model": "junk_removal_coordination",
+          "mechanism": "risk_and_obligations",
+          "question": "What evidence about junk removal coordination establishes operator obligations, refunds, insurance and liability?",
+          "public_discovery": true,
+          "topic_groups": [
+            [
+              "junk",
+              "waste",
+              "hauling"
+            ],
+            [
+              "removal",
+              "collection",
+              "disposal",
+              "haul"
+            ]
+          ],
+          "metadata_eligible": true
+        },
+        "disposition": "RETAINED_CATALOG_LEAD"
+      },
+      "2e636469946991f5927430bb21e97351f9fe61d8daca6724e978075feda48afc": {
+        "row": {
+          "url": "https://www.unitedrentals.com/locations/co/denver",
+          "business_model": "equipment_rental_intermediation",
+          "mechanism": "fulfillment_capacity",
+          "question": "What evidence about equipment rental intermediation establishes fulfillment capacity, supplier requirements and service limits?",
+          "public_discovery": true,
+          "topic_groups": [
+            [
+              "equipment",
+              "gear",
+              "tool"
+            ],
+            [
+              "rental",
+              "rent",
+              "hire",
+              "lease"
+            ]
+          ],
+          "metadata_eligible": true
+        },
+        "disposition": "RETAINED_CATALOG_LEAD"
+      },
+      "3f9b9516188d8d826bb40d34dcbacf7bbfcf7bef548d0f05e79947f5da5dd5f2": {
+        "row": {
+          "url": "https://www.yelp.com/search?cflt=junkremovalandhauling&find_loc=San+Rafael%2C+CA+94913",
+          "business_model": "junk_removal_coordination",
+          "mechanism": "market_demand",
+          "question": "What evidence about junk removal coordination establishes completed paid orders, bookings or sales demand?",
+          "public_discovery": true,
+          "topic_groups": [
+            [
+              "junk",
+              "waste",
+              "hauling"
+            ],
+            [
+              "removal",
+              "collection",
+              "disposal",
+              "haul"
+            ]
+          ],
+          "metadata_eligible": true
+        },
+        "disposition": "RETAINED_CATALOG_LEAD"
+      },
+      "a58f5e5eba3c2e8a6ae344b467b96b0a00344645cc3668fb2e1a6f3f34044f70": {
+        "row": {
+          "url": "https://goloadup.com/junk-removal/ca/san-rafael/",
+          "business_model": "junk_removal_coordination",
+          "mechanism": "market_demand",
+          "question": "What evidence about junk removal coordination establishes completed paid orders, bookings or sales demand?",
+          "public_discovery": true,
+          "topic_groups": [
+            [
+              "junk",
+              "waste",
+              "hauling"
+            ],
+            [
+              "removal",
+              "collection",
+              "disposal",
+              "haul"
+            ]
+          ],
+          "metadata_eligible": true
+        },
+        "disposition": "RETAINED_CATALOG_LEAD"
       }
     },
     "last_allocation": [
       {
-        "model": "regulatory_compliance_documentation_verification",
+        "model": "royalty_based_book_publishing",
         "kind": "source_search",
-        "facet": "brokerage_spread",
+        "facet": "cash_timing",
         "root": null,
         "variant": 2,
-        "question": "What evidence about regulatory compliance documentation verification establishes broker fees, customer price and supplier cost?",
-        "anchored": false,
-        "missing_count": 6,
+        "question": "What evidence about royalty based book publishing establishes payment collection timing, deposits and working capital?",
+        "anchored": true,
+        "missing_count": 5,
         "commercial_signal": 0,
         "correction": false,
         "lane": "DISCOVERY",
         "method": "bounded_public_search",
-        "required_evidence": "Identify the paying customer, intermediary, supplier and how the spread is earned after supplier cost.",
-        "decision_id": "7dac128555afac7a101f6a97",
-        "score": 0.456148,
+        "required_evidence": "Identify when operator cash becomes usable relative to payment or fulfillment obligations, including holds.",
+        "decision_id": "cdf01aa31fc82cc301fbb841",
+        "score": 0.40775,
         "decision_components": {
-          "gate_value": 3.9542,
+          "gate_value": 2.535,
           "empirical_proxy": 0.18,
-          "method_observations": 177,
-          "facet_observations": 34,
-          "relative_cost": 0.9211,
+          "method_observations": 209,
+          "facet_observations": 16,
+          "relative_cost": 0.9167,
           "cost_is_observed": true,
-          "exploration_multiplier": 1.4758,
-          "consecutive_target_failures": 5
+          "exploration_multiplier": 1.3106,
+          "consecutive_target_failures": 2
         },
         "selection_reason": "highest marginal decision value per relative cost"
       },
       {
-        "model": "__breadth__",
-        "kind": "hypothesis",
-        "facet": null,
+        "model": "junk_removal_coordination",
+        "kind": "source_search",
+        "facet": "market_demand",
         "root": null,
-        "question": "Find an expensive, urgent or difficult buyer problem that an independent operator could monetize. Investigate the actual cost of the problem and access to its buyers.",
-        "anchored": false,
-        "missing_count": 6,
+        "variant": 2,
+        "question": "What evidence about junk removal coordination establishes completed paid orders, bookings or sales demand?",
+        "anchored": true,
+        "missing_count": 5,
+        "commercial_signal": 0,
+        "correction": false,
         "lane": "DISCOVERY",
-        "method": "friction",
-        "strategy_scores": {
-          "friction": 0.6524,
-          "imbalance": 0.6004,
-          "cash_structure": 0.5884,
-          "recombination": 0.6389
-        },
-        "first_generation_trial": false,
-        "decision_id": "14e664eae6a9ab9e5f6b539c",
-        "score": 0.030872,
+        "method": "bounded_public_search",
+        "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
+        "decision_id": "646c76e2faeb9bca577ec172",
+        "score": 0.406126,
         "decision_components": {
-          "gate_value": 2.5,
+          "gate_value": 2.665,
           "empirical_proxy": 0.18,
-          "method_observations": 15,
-          "facet_observations": 15,
-          "relative_cost": 3.5,
+          "method_observations": 210,
+          "facet_observations": 29,
+          "relative_cost": 0.9178,
           "cost_is_observed": true,
-          "exploration_multiplier": 1.3206,
-          "consecutive_target_failures": 15
+          "exploration_multiplier": 1.2432,
+          "consecutive_target_failures": 2
         },
-        "selection_reason": "bounded mechanism-breadth debt"
+        "selection_reason": "highest marginal decision value per relative cost"
       }
     ]
   },
@@ -27582,6 +28325,162 @@
       },
       "query": "freight broker loads shipping how buyers book service",
       "title": "LTL Freight Shipping Services | FedEx Freight",
+      "provider": "bing_rss",
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "fad8a8cc8983791b5290f7f5838f1617f8276184f2b9c5431558b2517ced60f8": {
+      "row": {
+        "url": "https://darcieslaundry.com/",
+        "business_model": "laundry_pickup_fulfillment",
+        "mechanism": "acquisition",
+        "question": "What evidence about laundry pickup fulfillment establishes buyer acquisition channels, conversion and acquisition costs?"
+      },
+      "query": "laundry pickup delivery service sales channels buyer booking",
+      "title": "Laundry Service | Lynnwood, WA",
+      "provider": "bing_rss",
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "214d74e83814873bc4556420ecf0c169abd7cc49890a765b60a3d2f4b2999dbf": {
+      "row": {
+        "url": "https://poplin.co/laundry-service/lynnwood-washington",
+        "business_model": "laundry_pickup_fulfillment",
+        "mechanism": "acquisition",
+        "question": "What evidence about laundry pickup fulfillment establishes buyer acquisition channels, conversion and acquisition costs?"
+      },
+      "query": "laundry pickup delivery service sales channels buyer booking",
+      "title": "Wash and fold laundry service in lynnwood, Washington",
+      "provider": "bing_rss",
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "e602da70317c8f5cc500b45fbd4a5669901c117cf120a9eacb16f859d3bf1a79": {
+      "row": {
+        "url": "https://www.sce.com/customer-service-center/help-center/stop-start-move-service/residential/choose-rate-plan-when-moving",
+        "business_model": "independent_service_delivery",
+        "mechanism": "fulfillment_capacity",
+        "question": "What evidence about independent service delivery establishes fulfillment capacity, supplier requirements and service limits?"
+      },
+      "query": "moving labor services service operating limits supply",
+      "title": "Choose Rate Plan When Moving | Help Center | SCE",
+      "provider": "bing_rss",
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "1263eaf6187ce9f32a58ee188feee1e4fe9ec5bd825732272099e98816f9b4f2": {
+      "row": {
+        "url": "https://power-equip.com/",
+        "business_model": "equipment_rental_intermediation",
+        "mechanism": "market_demand",
+        "question": "What evidence about equipment rental intermediation establishes completed paid orders, bookings or sales demand?"
+      },
+      "query": "equipment rental marketplace paid bookings annual report",
+      "title": "Power Equipment Co | Heavy Equipment Rental, Sales, Service",
+      "provider": "bing_rss",
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "9e8bc3e9ba2f83d2764b13cfe567b0eabb7f36431f6db8acc58ebddf2117a870": {
+      "row": {
+        "url": "https://www.sunbeltrentals.com/location/co/denver/equipment-tool-rentals/543/",
+        "business_model": "equipment_rental_intermediation",
+        "mechanism": "market_demand",
+        "question": "What evidence about equipment rental intermediation establishes completed paid orders, bookings or sales demand?"
+      },
+      "query": "equipment rental marketplace paid bookings annual report",
+      "title": "Equipment & Tool Rentals | Denver, CO | Sunbelt Rentals",
+      "provider": "bing_rss",
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "73b847ba19fa00e9517ced290c03f1b63dd45cb9411eb5ffbe9fc79f222a78e8": {
+      "row": {
+        "url": "https://maringreenhaul.com/",
+        "business_model": "junk_removal_coordination",
+        "mechanism": "acquisition",
+        "question": "What evidence about junk removal coordination establishes buyer acquisition channels, conversion and acquisition costs?"
+      },
+      "query": "junk removal hauling services customer acquisition channel paid customers",
+      "title": "Junk Removal San Rafael & Marin County, CA | Same Day Junk Hauling ...",
+      "provider": "bing_rss",
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "efae4d60f4d20c09288786056ae030da191f4c2aa485fa9693d74301070db282": {
+      "row": {
+        "url": "https://sullivanshauling.com/junk-removal/san-rafael/",
+        "business_model": "junk_removal_coordination",
+        "mechanism": "acquisition",
+        "question": "What evidence about junk removal coordination establishes buyer acquisition channels, conversion and acquisition costs?"
+      },
+      "query": "junk removal hauling services customer acquisition channel paid customers",
+      "title": "Junk Removal in San Rafael, CA | Sullivan's Hauling",
+      "provider": "bing_rss",
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "bb2892aa9087cd33bc1b29cfefd6ea5e1c54640002d1da33d2e832909e0c9a0f": {
+      "row": {
+        "url": "https://smallbiztrends.com/how-does-consignment-work/",
+        "business_model": "consignment_resale_intermediation",
+        "mechanism": "acquisition",
+        "question": "What evidence about consignment resale intermediation establishes buyer acquisition channels, conversion and acquisition costs?"
+      },
+      "query": "consignment resale marketplace sales channels buyer booking",
+      "title": "Understanding How Consignment Works: A Guide for Sellers and Buyers",
+      "provider": "bing_rss",
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "0eadf6960323b74bb2feb534b401820155d1d97df917dadcbb6f3a8c3fe9ffd4": {
+      "row": {
+        "url": "https://www.junk-king.com/locations/marin/san-rafael",
+        "business_model": "junk_removal_coordination",
+        "mechanism": "risk_and_obligations",
+        "question": "What evidence about junk removal coordination establishes operator obligations, refunds, insurance and liability?"
+      },
+      "query": "junk removal hauling services service provider obligations insurance",
+      "title": "Junk Removal Services in San Rafael, CA | Junk King Marin",
+      "provider": "bing_rss",
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "07ba9f2aa0447e742746a644158580937db5502ceda8308e966b126295ad1f1a": {
+      "row": {
+        "url": "https://www.yelp.com/search?cflt=junkremovalandhauling&find_loc=San+Rafael%2C+CA",
+        "business_model": "junk_removal_coordination",
+        "mechanism": "risk_and_obligations",
+        "question": "What evidence about junk removal coordination establishes operator obligations, refunds, insurance and liability?"
+      },
+      "query": "junk removal hauling services service provider obligations insurance",
+      "title": "Top 10 Best Junk Removal & Hauling Near San Rafael, California - Yelp",
+      "provider": "bing_rss",
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "7ba8a187eda605a6952e683f0185ba26f609254124ac9b1585bf414b530e26fe": {
+      "row": {
+        "url": "https://www.unitedrentals.com/locations/co/denver",
+        "business_model": "equipment_rental_intermediation",
+        "mechanism": "fulfillment_capacity",
+        "question": "What evidence about equipment rental intermediation establishes fulfillment capacity, supplier requirements and service limits?"
+      },
+      "query": "equipment rental marketplace service operating limits supply",
+      "title": "Equipment & Tool Rentals in Denver, CO - United Rentals",
+      "provider": "bing_rss",
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "4197115fb8a48b937d7eb4169d553e326a900ca65ce34e1c0c3db2fdf525c35c": {
+      "row": {
+        "url": "https://www.yelp.com/search?cflt=junkremovalandhauling&find_loc=San+Rafael%2C+CA+94913",
+        "business_model": "junk_removal_coordination",
+        "mechanism": "market_demand",
+        "question": "What evidence about junk removal coordination establishes completed paid orders, bookings or sales demand?"
+      },
+      "query": "junk removal hauling services transactions completed historical",
+      "title": "The Best 10 Junk Removal & Hauling near San Rafael, CA 94913",
+      "provider": "bing_rss",
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "10e7d1b0c355aba28858721872b9808a0ccefd5a0fce31872d8561790f0da041": {
+      "row": {
+        "url": "https://goloadup.com/junk-removal/ca/san-rafael/",
+        "business_model": "junk_removal_coordination",
+        "mechanism": "market_demand",
+        "question": "What evidence about junk removal coordination establishes completed paid orders, bookings or sales demand?"
+      },
+      "query": "junk removal hauling services transactions completed historical",
+      "title": "Same-Day Junk Removal in San Rafael, CA | From $75 - LoadUp",
       "provider": "bing_rss",
       "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
     }
@@ -29628,6 +30527,390 @@
       "decision_index": 286,
       "query": "regulatory compliance documentation sign off industry broker commission terms fee schedule",
       "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "freight_brokerage|acquisition|1|transaction-topic-v2": {
+      "model": "freight_brokerage",
+      "facet": "acquisition",
+      "variant": 1,
+      "attempts": 1,
+      "decision_index": 288,
+      "query": "freight broker loads shipping customer acquisition channel paid customers",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "consignment_resale_intermediation|fulfillment_capacity|2|transaction-topic-v2": {
+      "model": "consignment_resale_intermediation",
+      "facet": "fulfillment_capacity",
+      "variant": 2,
+      "attempts": 1,
+      "decision_index": 289,
+      "query": "consignment resale marketplace service operating limits supply",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "laundry_pickup_fulfillment|acquisition|2|transaction-topic-v2": {
+      "model": "laundry_pickup_fulfillment",
+      "facet": "acquisition",
+      "variant": 2,
+      "attempts": 1,
+      "decision_index": 290,
+      "query": "laundry pickup delivery service sales channels buyer booking",
+      "lead_ids": [
+        "fad8a8cc8983791b5290f7f5838f1617f8276184f2b9c5431558b2517ced60f8",
+        "214d74e83814873bc4556420ecf0c169abd7cc49890a765b60a3d2f4b2999dbf"
+      ],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "independent_service_delivery|fulfillment_capacity|2|transaction-topic-v2": {
+      "model": "independent_service_delivery",
+      "facet": "fulfillment_capacity",
+      "variant": 2,
+      "attempts": 1,
+      "decision_index": 292,
+      "query": "moving labor services service operating limits supply",
+      "lead_ids": [
+        "e602da70317c8f5cc500b45fbd4a5669901c117cf120a9eacb16f859d3bf1a79"
+      ],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "digital_download_sales|acquisition|1|transaction-topic-v2": {
+      "model": "digital_download_sales",
+      "facet": "acquisition",
+      "variant": 1,
+      "attempts": 1,
+      "decision_index": 293,
+      "query": "digital products downloads sales customer acquisition channel paid customers",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "furniture_assembly_services|acquisition|1|transaction-topic-v2": {
+      "model": "furniture_assembly_services",
+      "facet": "acquisition",
+      "variant": 1,
+      "attempts": 1,
+      "decision_index": 294,
+      "query": "furniture assembly service customer acquisition channel paid customers",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "specialized_industrial_component_sourcing|brokerage_spread|2|market-language-v3": {
+      "model": "specialized_industrial_component_sourcing",
+      "facet": "brokerage_spread",
+      "variant": 2,
+      "attempts": 1,
+      "decision_index": 296,
+      "query": "industrial component sourcing quality components broker commission terms fee schedule",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "royalty_based_book_publishing|acquisition|1|transaction-topic-v2": {
+      "model": "royalty_based_book_publishing",
+      "facet": "acquisition",
+      "variant": 1,
+      "attempts": 1,
+      "decision_index": 297,
+      "query": "book publishing author royalties customer acquisition channel paid customers",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "freight_brokerage|market_demand|1|transaction-topic-v2": {
+      "model": "freight_brokerage",
+      "facet": "market_demand",
+      "variant": 1,
+      "attempts": 1,
+      "decision_index": 298,
+      "query": "freight broker loads shipping paid bookings annual report",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "equipment_rental_intermediation|market_demand|1|transaction-topic-v2": {
+      "model": "equipment_rental_intermediation",
+      "facet": "market_demand",
+      "variant": 1,
+      "attempts": 1,
+      "decision_index": 301,
+      "query": "equipment rental marketplace paid bookings annual report",
+      "lead_ids": [
+        "1263eaf6187ce9f32a58ee188feee1e4fe9ec5bd825732272099e98816f9b4f2",
+        "9e8bc3e9ba2f83d2764b13cfe567b0eabb7f36431f6db8acc58ebddf2117a870"
+      ],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "paid_tutoring_sessions|acquisition|1|transaction-topic-v2": {
+      "model": "paid_tutoring_sessions",
+      "facet": "acquisition",
+      "variant": 1,
+      "attempts": 1,
+      "decision_index": 302,
+      "query": "paid tutoring lessons customer acquisition channel paid customers",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "junk_removal_coordination|acquisition|1|transaction-topic-v2": {
+      "model": "junk_removal_coordination",
+      "facet": "acquisition",
+      "variant": 1,
+      "attempts": 1,
+      "decision_index": 304,
+      "query": "junk removal hauling services customer acquisition channel paid customers",
+      "lead_ids": [
+        "73b847ba19fa00e9517ced290c03f1b63dd45cb9411eb5ffbe9fc79f222a78e8",
+        "efae4d60f4d20c09288786056ae030da191f4c2aa485fa9693d74301070db282"
+      ],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "consignment_risk_transfer|brokerage_spread|2|market-language-v3": {
+      "model": "consignment_risk_transfer",
+      "facet": "brokerage_spread",
+      "variant": 2,
+      "attempts": 1,
+      "decision_index": 305,
+      "query": "consignment resale clothing commission terms",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "perishable_local_produce_distribution|brokerage_spread|2|market-language-v3": {
+      "model": "perishable_local_produce_distribution",
+      "facet": "brokerage_spread",
+      "variant": 2,
+      "attempts": 1,
+      "decision_index": 307,
+      "query": "farm surplus commission terms",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "underutilized_specialized_equipment_sharing|service_unit_economics|2|market-language-v3": {
+      "model": "underutilized_specialized_equipment_sharing",
+      "facet": "service_unit_economics",
+      "variant": 2,
+      "attempts": 1,
+      "decision_index": 309,
+      "query": "tool sharing service price list",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "digital_download_sales|risk_and_obligations|1|transaction-topic-v2": {
+      "model": "digital_download_sales",
+      "facet": "risk_and_obligations",
+      "variant": 1,
+      "attempts": 1,
+      "decision_index": 310,
+      "query": "digital products downloads sales service provider obligations insurance",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "furniture_assembly_services|risk_and_obligations|1|transaction-topic-v2": {
+      "model": "furniture_assembly_services",
+      "facet": "risk_and_obligations",
+      "variant": 1,
+      "attempts": 1,
+      "decision_index": 311,
+      "query": "furniture assembly service service provider obligations insurance",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "royalty_based_book_publishing|risk_and_obligations|1|transaction-topic-v2": {
+      "model": "royalty_based_book_publishing",
+      "facet": "risk_and_obligations",
+      "variant": 1,
+      "attempts": 1,
+      "decision_index": 314,
+      "query": "book publishing author royalties service provider obligations insurance",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "paid_tutoring_sessions|risk_and_obligations|1|transaction-topic-v2": {
+      "model": "paid_tutoring_sessions",
+      "facet": "risk_and_obligations",
+      "variant": 1,
+      "attempts": 1,
+      "decision_index": 315,
+      "query": "paid tutoring lessons service provider obligations insurance",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "freight_brokerage|fulfillment_capacity|2|transaction-topic-v2": {
+      "model": "freight_brokerage",
+      "facet": "fulfillment_capacity",
+      "variant": 2,
+      "attempts": 1,
+      "decision_index": 317,
+      "query": "freight broker loads shipping service operating limits supply",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "consignment_resale_intermediation|acquisition|2|transaction-topic-v2": {
+      "model": "consignment_resale_intermediation",
+      "facet": "acquisition",
+      "variant": 2,
+      "attempts": 1,
+      "decision_index": 318,
+      "query": "consignment resale marketplace sales channels buyer booking",
+      "lead_ids": [
+        "bb2892aa9087cd33bc1b29cfefd6ea5e1c54640002d1da33d2e832909e0c9a0f"
+      ],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "digital_download_sales|market_demand|2|transaction-topic-v2": {
+      "model": "digital_download_sales",
+      "facet": "market_demand",
+      "variant": 2,
+      "attempts": 1,
+      "decision_index": 320,
+      "query": "digital products downloads sales transactions completed historical",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "furniture_assembly_services|market_demand|2|transaction-topic-v2": {
+      "model": "furniture_assembly_services",
+      "facet": "market_demand",
+      "variant": 2,
+      "attempts": 1,
+      "decision_index": 321,
+      "query": "furniture assembly service transactions completed historical",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "royalty_based_book_publishing|market_demand|2|transaction-topic-v2": {
+      "model": "royalty_based_book_publishing",
+      "facet": "market_demand",
+      "variant": 2,
+      "attempts": 1,
+      "decision_index": 322,
+      "query": "book publishing author royalties transactions completed historical",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "junk_removal_coordination|risk_and_obligations|1|transaction-topic-v2": {
+      "model": "junk_removal_coordination",
+      "facet": "risk_and_obligations",
+      "variant": 1,
+      "attempts": 1,
+      "decision_index": 323,
+      "query": "junk removal hauling services service provider obligations insurance",
+      "lead_ids": [
+        "0eadf6960323b74bb2feb534b401820155d1d97df917dadcbb6f3a8c3fe9ffd4",
+        "07ba9f2aa0447e742746a644158580937db5502ceda8308e966b126295ad1f1a"
+      ],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "paid_tutoring_sessions|market_demand|2|transaction-topic-v2": {
+      "model": "paid_tutoring_sessions",
+      "facet": "market_demand",
+      "variant": 2,
+      "attempts": 1,
+      "decision_index": 325,
+      "query": "paid tutoring lessons transactions completed historical",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "equipment_rental_intermediation|fulfillment_capacity|2|transaction-topic-v2": {
+      "model": "equipment_rental_intermediation",
+      "facet": "fulfillment_capacity",
+      "variant": 2,
+      "attempts": 1,
+      "decision_index": 327,
+      "query": "equipment rental marketplace service operating limits supply",
+      "lead_ids": [
+        "7ba8a187eda605a6952e683f0185ba26f609254124ac9b1585bf414b530e26fe"
+      ],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "freight_brokerage|acquisition|2|transaction-topic-v2": {
+      "model": "freight_brokerage",
+      "facet": "acquisition",
+      "variant": 2,
+      "attempts": 1,
+      "decision_index": 329,
+      "query": "freight broker loads shipping sales channels buyer booking",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "digital_download_sales|cash_timing|2|transaction-topic-v2": {
+      "model": "digital_download_sales",
+      "facet": "cash_timing",
+      "variant": 2,
+      "attempts": 1,
+      "decision_index": 330,
+      "query": "digital products downloads sales payment terms supplier invoice",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "consignment_resale_intermediation|market_demand|2|transaction-topic-v2": {
+      "model": "consignment_resale_intermediation",
+      "facet": "market_demand",
+      "variant": 2,
+      "attempts": 1,
+      "decision_index": 331,
+      "query": "consignment resale marketplace transactions completed historical",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "furniture_assembly_services|cash_timing|2|transaction-topic-v2": {
+      "model": "furniture_assembly_services",
+      "facet": "cash_timing",
+      "variant": 2,
+      "attempts": 1,
+      "decision_index": 333,
+      "query": "furniture assembly service payment terms supplier invoice",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "royalty_based_book_publishing|cash_timing|2|transaction-topic-v2": {
+      "model": "royalty_based_book_publishing",
+      "facet": "cash_timing",
+      "variant": 2,
+      "attempts": 1,
+      "decision_index": 334,
+      "query": "book publishing author royalties payment terms supplier invoice",
+      "lead_ids": [],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "junk_removal_coordination|market_demand|2|transaction-topic-v2": {
+      "model": "junk_removal_coordination",
+      "facet": "market_demand",
+      "variant": 2,
+      "attempts": 1,
+      "decision_index": 335,
+      "query": "junk removal hauling services transactions completed historical",
+      "lead_ids": [
+        "4197115fb8a48b937d7eb4169d553e326a900ca65ce34e1c0c3db2fdf525c35c",
+        "10e7d1b0c355aba28858721872b9808a0ccefd5a0fce31872d8561790f0da041"
+      ],
       "provider_errors": [],
       "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
     }
@@ -41978,6 +43261,2066 @@
         "failed": false,
         "error": null
       }
+    },
+    {
+      "model": "freight_brokerage",
+      "kind": "source_search",
+      "facet": "acquisition",
+      "root": null,
+      "variant": 1,
+      "question": "What evidence about freight brokerage establishes buyer acquisition channels, conversion and acquisition costs?",
+      "anchored": true,
+      "missing_count": 3,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+      "decision_id": "fe0f822dfd97c47498c28aa2",
+      "score": 0.463104,
+      "decision_components": {
+        "gate_value": 2.5133,
+        "empirical_proxy": 0.18,
+        "method_observations": 178,
+        "facet_observations": 15,
+        "relative_cost": 0.9198,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.224,
+        "consecutive_target_failures": 1
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.384,
+      "completed_at": "2026-12-24T02:57:53.204942+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "consignment_resale_intermediation",
+      "kind": "source_search",
+      "facet": "fulfillment_capacity",
+      "root": null,
+      "variant": 2,
+      "question": "What evidence about consignment resale intermediation establishes fulfillment capacity, supplier requirements and service limits?",
+      "anchored": true,
+      "missing_count": 3,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
+      "decision_id": "4c43ee2660eaea54128c8718",
+      "score": 0.460958,
+      "decision_components": {
+        "gate_value": 2.6433,
+        "empirical_proxy": 0.18,
+        "method_observations": 179,
+        "facet_observations": 24,
+        "relative_cost": 0.9194,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.4251,
+        "consecutive_target_failures": 2
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.549,
+      "completed_at": "2026-12-24T02:57:53.905821+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "laundry_pickup_fulfillment",
+      "kind": "source_search",
+      "facet": "acquisition",
+      "root": null,
+      "variant": 2,
+      "question": "What evidence about laundry pickup fulfillment establishes buyer acquisition channels, conversion and acquisition costs?",
+      "anchored": true,
+      "missing_count": 4,
+      "commercial_signal": 2,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+      "decision_id": "883e9128af8fc41386883f76",
+      "score": 0.462617,
+      "decision_components": {
+        "gate_value": 2.8815,
+        "empirical_proxy": 0.18,
+        "method_observations": 180,
+        "facet_observations": 16,
+        "relative_cost": 0.9184,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.3106,
+        "consecutive_target_failures": 2
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.258,
+      "completed_at": "2026-12-24T02:57:54.979704+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [
+          "214d74e83814873bc4556420ecf0c169abd7cc49890a765b60a3d2f4b2999dbf",
+          "fad8a8cc8983791b5290f7f5838f1617f8276184f2b9c5431558b2517ced60f8"
+        ],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "laundry_pickup_fulfillment",
+      "anchored": true,
+      "missing_count": 4,
+      "commercial_signal": 2,
+      "last_attempt": 413,
+      "correction": false,
+      "kind": "direct_deep",
+      "facet": "acquisition",
+      "root": "https://darcieslaundry.com/",
+      "targets_gap": true,
+      "question": "What evidence about laundry pickup fulfillment establishes buyer acquisition channels, conversion and acquisition costs?",
+      "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+      "method": "direct_source",
+      "lane": "FOCUS",
+      "decision_id": "095206210124362aa9491bed",
+      "score": 0.448724,
+      "decision_components": {
+        "gate_value": 3.813,
+        "empirical_proxy": 0.21,
+        "method_observations": 24,
+        "facet_observations": 5,
+        "relative_cost": 1.7846,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.0,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "prevent discovery-only churn",
+      "elapsed_seconds": 74.058,
+      "completed_at": "2026-12-24T02:59:09.140357+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": true,
+        "error": "on\": \"separate supported commercial review required before money admission\", \"quote\": \"Get 20% Added to Your Card When You Add Money (Regularly 10%) About Us At Darcies Laundry, we are committed to making it easy and convenient for you to do your laundry.\", \"statement\": \"Get 20% Added to Your Card When You Add Money (Regularly 10%) About Us At Darcies Laundry, we are committed to making it easy and convenient for you to do your laundry.\", \"review\": {\"method\": \"separate_model_invocation_same_model\", \"supported\": true, \"relevant\": false, \"dimension\": null, \"implication\": null, \"condition\": null, \"reason\": \"The statement is an exact quote from the source. However, the quote describes a promotional offer for adding money to a card, not evidence about laundry pickup fulfillment, buyer acquisition channels, conversion, or acquisition costs.\", \"condition_status\": \"not_independently_verified\", \"implication_status\": \"analysis_not_source_evidence\", \"provider_independence\": \"not established\"}}]}\n"
+      }
+    },
+    {
+      "model": "independent_service_delivery",
+      "kind": "source_search",
+      "facet": "fulfillment_capacity",
+      "root": null,
+      "variant": 2,
+      "question": "What evidence about independent service delivery establishes fulfillment capacity, supplier requirements and service limits?",
+      "anchored": true,
+      "missing_count": 2,
+      "commercial_signal": 2,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
+      "decision_id": "b9e4640387bc8d5105abee07",
+      "score": 0.465118,
+      "decision_components": {
+        "gate_value": 3.7479,
+        "empirical_proxy": 0.18,
+        "method_observations": 181,
+        "facet_observations": 25,
+        "relative_cost": 0.9177,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.3919,
+        "consecutive_target_failures": 4
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.308,
+      "completed_at": "2026-12-24T02:59:10.035715+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [
+          "e602da70317c8f5cc500b45fbd4a5669901c117cf120a9eacb16f859d3bf1a79"
+        ],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "digital_download_sales",
+      "kind": "source_search",
+      "facet": "acquisition",
+      "root": null,
+      "variant": 1,
+      "question": "What evidence about digital download sales establishes buyer acquisition channels, conversion and acquisition costs?",
+      "anchored": true,
+      "missing_count": 5,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+      "decision_id": "fe4bfcf26378d2768cfcd42b",
+      "score": 0.462929,
+      "decision_components": {
+        "gate_value": 2.21,
+        "empirical_proxy": 0.18,
+        "method_observations": 182,
+        "facet_observations": 17,
+        "relative_cost": 0.9201,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.3919,
+        "consecutive_target_failures": 1
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.28,
+      "completed_at": "2026-12-24T02:59:10.420315+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "furniture_assembly_services",
+      "kind": "source_search",
+      "facet": "acquisition",
+      "root": null,
+      "variant": 1,
+      "question": "What evidence about furniture assembly services establishes buyer acquisition channels, conversion and acquisition costs?",
+      "anchored": true,
+      "missing_count": 5,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+      "decision_id": "03d27a48fd9d7c20c9a4b638",
+      "score": 0.462405,
+      "decision_components": {
+        "gate_value": 2.21,
+        "empirical_proxy": 0.18,
+        "method_observations": 183,
+        "facet_observations": 18,
+        "relative_cost": 0.9211,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.3919,
+        "consecutive_target_failures": 1
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.344,
+      "completed_at": "2026-12-24T02:59:11.341014+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "laundry_pickup_fulfillment",
+      "anchored": true,
+      "missing_count": 4,
+      "commercial_signal": 2,
+      "last_attempt": 423,
+      "correction": false,
+      "kind": "direct_deep",
+      "facet": "acquisition",
+      "root": "https://poplin.co/laundry-service/lynnwood-washington",
+      "targets_gap": true,
+      "question": "What evidence about laundry pickup fulfillment establishes buyer acquisition channels, conversion and acquisition costs?",
+      "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+      "method": "direct_source",
+      "lane": "FOCUS",
+      "decision_id": "57e01e6806a66210eac08ac2",
+      "score": 0.362161,
+      "decision_components": {
+        "gate_value": 3.813,
+        "empirical_proxy": 0.1944,
+        "method_observations": 25,
+        "facet_observations": 6,
+        "relative_cost": 1.8477,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.1733,
+        "consecutive_target_failures": 1
+      },
+      "selection_reason": "prevent discovery-only churn",
+      "elapsed_seconds": 145.429,
+      "completed_at": "2026-12-24T03:01:36.874259+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": true,
+        "error": " and delivery and no hidden contracts.\", \"statement\": \"If you need a salon laundry service or a flexible business laundry service for towels and linens, our team can handle it. The cost is $1.00 per pound with free pickup and delivery and no hidden contracts.\", \"review\": {\"method\": \"separate_model_invocation_same_model\", \"supported\": true, \"relevant\": false, \"dimension\": \"pricing_margin\", \"implication\": \"Salon or flexible business laundry service costs $1.00 per pound with free pickup and delivery.\", \"condition\": \"Service is for salon or flexible business laundry and includes free pickup and delivery.\", \"reason\": \"The quote states a cost of $1.00 per pound for salon or flexible business laundry service with free pickup and delivery. This is a pricing detail, not evidence of buyer acquisition channels, conversion, or acquisition costs.\", \"condition_status\": \"not_independently_verified\", \"implication_status\": \"analysis_not_source_evidence\", \"provider_independence\": \"not established\"}}]}\n"
+      }
+    },
+    {
+      "model": "specialized_industrial_component_sourcing",
+      "kind": "source_search",
+      "facet": "brokerage_spread",
+      "root": null,
+      "variant": 2,
+      "question": "What evidence about specialized industrial component sourcing establishes broker fees, customer price and supplier cost?",
+      "anchored": false,
+      "missing_count": 6,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Identify the paying customer, intermediary, supplier and how the spread is earned after supplier cost.",
+      "decision_id": "312e56f8d27faf9ca19639d5",
+      "score": 0.462126,
+      "decision_components": {
+        "gate_value": 3.9542,
+        "empirical_proxy": 0.18,
+        "method_observations": 184,
+        "facet_observations": 35,
+        "relative_cost": 0.9218,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.4963,
+        "consecutive_target_failures": 5
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.418,
+      "completed_at": "2026-12-24T03:01:38.034780+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "royalty_based_book_publishing",
+      "kind": "source_search",
+      "facet": "acquisition",
+      "root": null,
+      "variant": 1,
+      "question": "What evidence about royalty based book publishing establishes buyer acquisition channels, conversion and acquisition costs?",
+      "anchored": true,
+      "missing_count": 5,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+      "decision_id": "2edca2ebf5d964149244116b",
+      "score": 0.464354,
+      "decision_components": {
+        "gate_value": 2.21,
+        "empirical_proxy": 0.18,
+        "method_observations": 185,
+        "facet_observations": 19,
+        "relative_cost": 0.9208,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.3973,
+        "consecutive_target_failures": 1
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.307,
+      "completed_at": "2026-12-24T03:01:38.463763+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "freight_brokerage",
+      "kind": "source_search",
+      "facet": "market_demand",
+      "root": null,
+      "variant": 1,
+      "question": "What evidence about freight brokerage establishes completed paid orders, bookings or sales demand?",
+      "anchored": true,
+      "missing_count": 3,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
+      "decision_id": "ee24822860cee20180f45195",
+      "score": 0.46653,
+      "decision_components": {
+        "gate_value": 2.9683,
+        "empirical_proxy": 0.18,
+        "method_observations": 186,
+        "facet_observations": 22,
+        "relative_cost": 0.9218,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.2878,
+        "consecutive_target_failures": 2
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.354,
+      "completed_at": "2026-12-24T03:01:39.582973+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "independent_service_delivery",
+      "anchored": true,
+      "missing_count": 2,
+      "commercial_signal": 2,
+      "last_attempt": 417,
+      "correction": false,
+      "kind": "direct_deep",
+      "facet": "fulfillment_capacity",
+      "root": "https://www.sce.com/customer-service-center/help-center/stop-start-move-service/residential/choose-rate-plan-when-moving",
+      "targets_gap": true,
+      "question": "What evidence about independent service delivery establishes fulfillment capacity, supplier requirements and service limits?",
+      "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
+      "method": "direct_source",
+      "lane": "FOCUS",
+      "decision_id": "0455b941b605bf58b56c6a5c",
+      "score": 0.245735,
+      "decision_components": {
+        "gate_value": 5.146,
+        "empirical_proxy": 0.18,
+        "method_observations": 26,
+        "facet_observations": 11,
+        "relative_cost": 1.8745,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.2432,
+        "consecutive_target_failures": 5
+      },
+      "selection_reason": "prevent discovery-only churn",
+      "elapsed_seconds": 0.49,
+      "completed_at": "2026-12-24T03:01:40.194630+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": true,
+        "error": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1942, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1941, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 464, in gb2\n    raise ValueError('no commercial evidence passages; abstain before inference')\nValueError: no commercial evidence passages; abstain before inference\n"
+      }
+    },
+    {
+      "model": "__breadth__",
+      "kind": "hypothesis",
+      "facet": null,
+      "root": null,
+      "question": "Combine at least two distinct retained source relationships from different commercial scopes into a new transaction. Explicitly state how each relationship motivates the hypothesis and why transfer remains unverified.",
+      "anchored": false,
+      "missing_count": 6,
+      "lane": "DISCOVERY",
+      "method": "recombination",
+      "strategy_scores": {
+        "friction": 0.5957,
+        "imbalance": 0.6062,
+        "cash_structure": 0.5943,
+        "recombination": 0.6453
+      },
+      "first_generation_trial": false,
+      "decision_id": "cde48012a0cd621ee27fa997",
+      "score": 0.029275,
+      "decision_components": {
+        "gate_value": 2.5,
+        "empirical_proxy": 0.18,
+        "method_observations": 16,
+        "facet_observations": 16,
+        "relative_cost": 3.5,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.3206,
+        "consecutive_target_failures": 16
+      },
+      "selection_reason": "bounded mechanism-breadth debt",
+      "elapsed_seconds": 146.747,
+      "completed_at": "2026-12-24T03:04:07.829332+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "equipment_rental_intermediation",
+      "kind": "source_search",
+      "facet": "market_demand",
+      "root": null,
+      "variant": 1,
+      "question": "What evidence about equipment rental intermediation establishes completed paid orders, bookings or sales demand?",
+      "anchored": true,
+      "missing_count": 4,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
+      "decision_id": "132df20aab64065515d38bd1",
+      "score": 0.470691,
+      "decision_components": {
+        "gate_value": 2.7788,
+        "empirical_proxy": 0.18,
+        "method_observations": 187,
+        "facet_observations": 23,
+        "relative_cost": 0.9208,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.3864,
+        "consecutive_target_failures": 2
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.395,
+      "completed_at": "2026-12-24T03:04:08.329270+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [
+          "1263eaf6187ce9f32a58ee188feee1e4fe9ec5bd825732272099e98816f9b4f2",
+          "9e8bc3e9ba2f83d2764b13cfe567b0eabb7f36431f6db8acc58ebddf2117a870"
+        ],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "paid_tutoring_sessions",
+      "kind": "source_search",
+      "facet": "acquisition",
+      "root": null,
+      "variant": 1,
+      "question": "What evidence about paid tutoring sessions establishes buyer acquisition channels, conversion and acquisition costs?",
+      "anchored": true,
+      "missing_count": 5,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+      "decision_id": "f4e0d9f02c5f6e1a3b11293a",
+      "score": 0.470123,
+      "decision_components": {
+        "gate_value": 2.21,
+        "empirical_proxy": 0.18,
+        "method_observations": 188,
+        "facet_observations": 20,
+        "relative_cost": 0.919,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.412,
+        "consecutive_target_failures": 1
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.367,
+      "completed_at": "2026-12-24T03:04:09.315735+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "equipment_rental_intermediation",
+      "anchored": true,
+      "missing_count": 4,
+      "commercial_signal": 0,
+      "last_attempt": 418,
+      "correction": false,
+      "kind": "direct_probe",
+      "facet": "market_demand",
+      "root": "https://power-equip.com/",
+      "targets_gap": true,
+      "question": "What evidence about equipment rental intermediation establishes completed paid orders, bookings or sales demand?",
+      "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
+      "method": "direct_source",
+      "lane": "PROBE",
+      "decision_id": "04a5465df5d19f76e24464e2",
+      "score": 0.343877,
+      "decision_components": {
+        "gate_value": 3.775,
+        "empirical_proxy": 0.18,
+        "method_observations": 26,
+        "facet_observations": 5,
+        "relative_cost": 1.1301,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.0866,
+        "consecutive_target_failures": 3
+      },
+      "selection_reason": "prevent discovery-only churn",
+      "elapsed_seconds": 0.577,
+      "completed_at": "2026-12-24T03:04:09.997886+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": true,
+        "error": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1942, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1941, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 464, in gb2\n    raise ValueError('no commercial evidence passages; abstain before inference')\nValueError: no commercial evidence passages; abstain before inference\n"
+      }
+    },
+    {
+      "model": "junk_removal_coordination",
+      "kind": "source_search",
+      "facet": "acquisition",
+      "root": null,
+      "variant": 1,
+      "question": "What evidence about junk removal coordination establishes buyer acquisition channels, conversion and acquisition costs?",
+      "anchored": true,
+      "missing_count": 5,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+      "decision_id": "deedea5d9d705e6546721219",
+      "score": 0.470415,
+      "decision_components": {
+        "gate_value": 2.21,
+        "empirical_proxy": 0.18,
+        "method_observations": 189,
+        "facet_observations": 21,
+        "relative_cost": 0.9185,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.412,
+        "consecutive_target_failures": 1
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.293,
+      "completed_at": "2026-12-24T03:04:10.958482+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [
+          "73b847ba19fa00e9517ced290c03f1b63dd45cb9411eb5ffbe9fc79f222a78e8",
+          "efae4d60f4d20c09288786056ae030da191f4c2aa485fa9693d74301070db282"
+        ],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "consignment_risk_transfer",
+      "kind": "source_search",
+      "facet": "brokerage_spread",
+      "root": null,
+      "variant": 2,
+      "question": "What price or fee does an independent consignment resale clothing operator collect, and what direct costs constrain its margin?",
+      "anchored": false,
+      "missing_count": 6,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Identify the paying customer, intermediary, supplier and how the spread is earned after supplier cost.",
+      "decision_id": "53381467798a475ef9f123f2",
+      "score": 0.468668,
+      "decision_components": {
+        "gate_value": 3.9542,
+        "empirical_proxy": 0.18,
+        "method_observations": 190,
+        "facet_observations": 36,
+        "relative_cost": 0.9196,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.5139,
+        "consecutive_target_failures": 5
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.367,
+      "completed_at": "2026-12-24T03:04:11.431492+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "junk_removal_coordination",
+      "anchored": true,
+      "missing_count": 5,
+      "commercial_signal": 0,
+      "last_attempt": 395,
+      "correction": false,
+      "kind": "direct_probe",
+      "facet": "acquisition",
+      "root": "https://maringreenhaul.com/",
+      "targets_gap": true,
+      "question": "What evidence about junk removal coordination establishes buyer acquisition channels, conversion and acquisition costs?",
+      "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+      "method": "direct_source",
+      "lane": "PROBE",
+      "decision_id": "4c6122368d626df000765dbe",
+      "score": 0.4933,
+      "decision_components": {
+        "gate_value": 2.9,
+        "empirical_proxy": 0.18,
+        "method_observations": 27,
+        "facet_observations": 4,
+        "relative_cost": 1.1499,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.0866,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 61.175,
+      "completed_at": "2026-12-24T03:05:13.195533+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [
+          "source-71b7e2e452733b9a"
+        ],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "perishable_local_produce_distribution",
+      "kind": "source_search",
+      "facet": "brokerage_spread",
+      "root": null,
+      "variant": 2,
+      "question": "What is the marginal cost of coordinating a single, small-batch delivery versus the value of preventing total spoilage?",
+      "anchored": false,
+      "missing_count": 6,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Identify the paying customer, intermediary, supplier and how the spread is earned after supplier cost.",
+      "decision_id": "590fb7811b4d8f33019ef3c5",
+      "score": 0.462491,
+      "decision_components": {
+        "gate_value": 3.9542,
+        "empirical_proxy": 0.18,
+        "method_observations": 191,
+        "facet_observations": 37,
+        "relative_cost": 0.9196,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.4939,
+        "consecutive_target_failures": 5
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.401,
+      "completed_at": "2026-12-24T03:05:13.700255+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "junk_removal_coordination",
+      "anchored": true,
+      "missing_count": 5,
+      "commercial_signal": 0,
+      "last_attempt": 427,
+      "correction": false,
+      "kind": "direct_probe",
+      "facet": "acquisition",
+      "root": "https://sullivanshauling.com/junk-removal/san-rafael/",
+      "targets_gap": true,
+      "question": "What evidence about junk removal coordination establishes buyer acquisition channels, conversion and acquisition costs?",
+      "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+      "method": "direct_source",
+      "lane": "PROBE",
+      "decision_id": "23d2517be53b148df71f3bce",
+      "score": 0.490864,
+      "decision_components": {
+        "gate_value": 2.9,
+        "empirical_proxy": 0.18,
+        "method_observations": 28,
+        "facet_observations": 5,
+        "relative_cost": 1.1556,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.0866,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 1.06,
+      "completed_at": "2026-12-24T03:05:15.332714+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": true,
+        "error": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1942, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1941, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 464, in gb2\n    raise ValueError('no commercial evidence passages; abstain before inference')\nValueError: no commercial evidence passages; abstain before inference\n"
+      }
+    },
+    {
+      "model": "underutilized_specialized_equipment_sharing",
+      "kind": "source_search",
+      "facet": "service_unit_economics",
+      "root": null,
+      "variant": 2,
+      "question": "What price or fee does an independent tool sharing operator collect, and what direct costs constrain its margin?",
+      "anchored": false,
+      "missing_count": 6,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
+      "decision_id": "bec4edb3973a336a7139785e",
+      "score": 0.464033,
+      "decision_components": {
+        "gate_value": 3.9542,
+        "empirical_proxy": 0.18,
+        "method_observations": 192,
+        "facet_observations": 60,
+        "relative_cost": 0.918,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.4963,
+        "consecutive_target_failures": 5
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.393,
+      "completed_at": "2026-12-24T03:05:15.847378+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "digital_download_sales",
+      "kind": "source_search",
+      "facet": "risk_and_obligations",
+      "root": null,
+      "variant": 1,
+      "question": "What evidence about digital download sales establishes operator obligations, refunds, insurance and liability?",
+      "anchored": true,
+      "missing_count": 5,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
+      "decision_id": "91ca4a36b12631a69ca1b634",
+      "score": 0.451319,
+      "decision_components": {
+        "gate_value": 2.21,
+        "empirical_proxy": 0.18,
+        "method_observations": 193,
+        "facet_observations": 8,
+        "relative_cost": 0.9181,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.3542,
+        "consecutive_target_failures": 1
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.295,
+      "completed_at": "2026-12-24T03:05:16.908629+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "furniture_assembly_services",
+      "kind": "source_search",
+      "facet": "risk_and_obligations",
+      "root": null,
+      "variant": 1,
+      "question": "What evidence about furniture assembly services establishes operator obligations, refunds, insurance and liability?",
+      "anchored": true,
+      "missing_count": 5,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
+      "decision_id": "8fd2e181f8daded0abbf2bf1",
+      "score": 0.451373,
+      "decision_components": {
+        "gate_value": 2.21,
+        "empirical_proxy": 0.18,
+        "method_observations": 194,
+        "facet_observations": 9,
+        "relative_cost": 0.918,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.3542,
+        "consecutive_target_failures": 1
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.498,
+      "completed_at": "2026-12-24T03:05:17.527396+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "equipment_rental_intermediation",
+      "anchored": true,
+      "missing_count": 4,
+      "commercial_signal": 0,
+      "last_attempt": 426,
+      "correction": false,
+      "kind": "direct_probe",
+      "facet": "market_demand",
+      "root": "https://www.sunbeltrentals.com/location/co/denver/equipment-tool-rentals/543/",
+      "targets_gap": true,
+      "question": "What evidence about equipment rental intermediation establishes completed paid orders, bookings or sales demand?",
+      "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
+      "method": "direct_source",
+      "lane": "PROBE",
+      "decision_id": "ea684c62c098be4ed71b2421",
+      "score": 0.339288,
+      "decision_components": {
+        "gate_value": 3.775,
+        "empirical_proxy": 0.18,
+        "method_observations": 29,
+        "facet_observations": 6,
+        "relative_cost": 1.1604,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.2747,
+        "consecutive_target_failures": 4
+      },
+      "selection_reason": "prevent discovery-only churn",
+      "elapsed_seconds": 0.86,
+      "completed_at": "2026-12-24T03:05:19.152169+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": true,
+        "error": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1942, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1941, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 447, in gb2\n    parser=Text();parser.feed(public_discovery.fetch(args.url,timeout=25).decode('utf8','replace'));text=parser.text()\n                              ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/public_discovery.py\", line 41, in fetch\n    if len(raw)>MAX_BYTES:raise ValueError('search page exceeds bounded bytes')\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: search page exceeds bounded bytes\n"
+      }
+    },
+    {
+      "model": "__breadth__",
+      "kind": "hypothesis",
+      "facet": null,
+      "root": null,
+      "question": "Find an expensive, urgent or difficult buyer problem that an independent operator could monetize. Investigate the actual cost of the problem and access to its buyers.",
+      "anchored": false,
+      "missing_count": 6,
+      "lane": "DISCOVERY",
+      "method": "friction",
+      "strategy_scores": {
+        "friction": 0.6013,
+        "imbalance": 0.5719,
+        "cash_structure": 0.583,
+        "recombination": 0.5773
+      },
+      "first_generation_trial": false,
+      "decision_id": "14e664eae6a9ab9e5f6b539c",
+      "score": 0.027835,
+      "decision_components": {
+        "gate_value": 2.5,
+        "empirical_proxy": 0.18,
+        "method_observations": 17,
+        "facet_observations": 17,
+        "relative_cost": 3.5,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.3206,
+        "consecutive_target_failures": 17
+      },
+      "selection_reason": "bounded mechanism-breadth debt",
+      "elapsed_seconds": 148.579,
+      "completed_at": "2026-12-24T03:07:47.855275+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "royalty_based_book_publishing",
+      "kind": "source_search",
+      "facet": "risk_and_obligations",
+      "root": null,
+      "variant": 1,
+      "question": "What evidence about royalty based book publishing establishes operator obligations, refunds, insurance and liability?",
+      "anchored": true,
+      "missing_count": 5,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
+      "decision_id": "224c68f4a0d96b079b76dcfe",
+      "score": 0.451874,
+      "decision_components": {
+        "gate_value": 2.21,
+        "empirical_proxy": 0.18,
+        "method_observations": 195,
+        "facet_observations": 10,
+        "relative_cost": 0.917,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.3542,
+        "consecutive_target_failures": 1
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.337,
+      "completed_at": "2026-12-24T03:07:48.985188+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "paid_tutoring_sessions",
+      "kind": "source_search",
+      "facet": "risk_and_obligations",
+      "root": null,
+      "variant": 1,
+      "question": "What evidence about paid tutoring sessions establishes operator obligations, refunds, insurance and liability?",
+      "anchored": true,
+      "missing_count": 5,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
+      "decision_id": "7757b7a68f592bb6c1459d6f",
+      "score": 0.440414,
+      "decision_components": {
+        "gate_value": 2.21,
+        "empirical_proxy": 0.18,
+        "method_observations": 196,
+        "facet_observations": 11,
+        "relative_cost": 0.9176,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.3206,
+        "consecutive_target_failures": 1
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.352,
+      "completed_at": "2026-12-24T03:07:49.443667+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "junk_removal_coordination",
+      "anchored": true,
+      "missing_count": 5,
+      "commercial_signal": 0,
+      "last_attempt": 428,
+      "correction": false,
+      "kind": "linked_probe",
+      "facet": "acquisition",
+      "root": "https://maringreenhaul.com/",
+      "targets_gap": true,
+      "question": "What evidence about junk removal coordination establishes buyer acquisition channels, conversion and acquisition costs?",
+      "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+      "method": "linked_gap_discovery",
+      "lane": "PROBE",
+      "decision_id": "bd256d6de74f5d9ba50a0938",
+      "score": 0.184694,
+      "decision_components": {
+        "gate_value": 2.9,
+        "empirical_proxy": 0.18,
+        "method_observations": 20,
+        "facet_observations": 12,
+        "relative_cost": 2.7392,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.2599,
+        "consecutive_target_failures": 1
+      },
+      "selection_reason": "prevent discovery-only churn",
+      "elapsed_seconds": 52.188,
+      "completed_at": "2026-12-24T03:08:42.405208+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": true,
+        "error": "0 to $1,000+.\", \"review\": {\"method\": \"separate_model_invocation_same_model\", \"supported\": true, \"relevant\": false, \"dimension\": \"pricing_margin\", \"implication\": \"Junk removal in West Marin costs between $100 and $1,000+.\", \"condition\": \"No specific acquisition channel or cost is provided in the quote.\", \"reason\": \"The statement is an exact repetition of the quote. The quote provides a price range for junk removal in West Marin, which relates to pricing, but does not establish buyer acquisition channels, conversion, or acquisition costs.\", \"condition_status\": \"not_independently_verified\", \"implication_status\": \"analysis_not_source_evidence\", \"provider_independence\": \"not established\"}}], \"discovery_receipt\": {\"seed_url\": \"https://maringreenhaul.com/\", \"selected_url\": \"https://maringreenhaul.com/service-areas/west-marin/\", \"anchor\": \"Junk removal in West Marin\", \"eligible_link_count\": 31, \"question_overlap\": 2, \"specific_overlap\": 2, \"method\": \"publisher documentation index discovery\"}}\n"
+      }
+    },
+    {
+      "model": "freight_brokerage",
+      "kind": "source_search",
+      "facet": "fulfillment_capacity",
+      "root": null,
+      "variant": 2,
+      "question": "What evidence about freight brokerage establishes fulfillment capacity, supplier requirements and service limits?",
+      "anchored": true,
+      "missing_count": 3,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
+      "decision_id": "ba43a1ca3e3923a3eae7f2b5",
+      "score": 0.443374,
+      "decision_components": {
+        "gate_value": 2.6433,
+        "empirical_proxy": 0.18,
+        "method_observations": 197,
+        "facet_observations": 26,
+        "relative_cost": 0.9176,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.3681,
+        "consecutive_target_failures": 2
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.547,
+      "completed_at": "2026-12-24T03:08:43.067617+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "consignment_resale_intermediation",
+      "kind": "source_search",
+      "facet": "acquisition",
+      "root": null,
+      "variant": 2,
+      "question": "What evidence about consignment resale intermediation establishes buyer acquisition channels, conversion and acquisition costs?",
+      "anchored": true,
+      "missing_count": 3,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+      "decision_id": "98c4dfa04ebdb17814c50c8d",
+      "score": 0.437803,
+      "decision_components": {
+        "gate_value": 2.5133,
+        "empirical_proxy": 0.18,
+        "method_observations": 198,
+        "facet_observations": 22,
+        "relative_cost": 0.9177,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.4209,
+        "consecutive_target_failures": 2
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.39,
+      "completed_at": "2026-12-24T03:08:44.232816+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [
+          "bb2892aa9087cd33bc1b29cfefd6ea5e1c54640002d1da33d2e832909e0c9a0f"
+        ],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "consignment_resale_intermediation",
+      "anchored": true,
+      "missing_count": 3,
+      "commercial_signal": 0,
+      "last_attempt": 409,
+      "correction": false,
+      "kind": "direct_probe",
+      "facet": "acquisition",
+      "root": "https://smallbiztrends.com/how-does-consignment-work/",
+      "targets_gap": true,
+      "question": "What evidence about consignment resale intermediation establishes buyer acquisition channels, conversion and acquisition costs?",
+      "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+      "method": "direct_source",
+      "lane": "PROBE",
+      "decision_id": "275ce38f3fb5654e8f73745a",
+      "score": 0.521336,
+      "decision_components": {
+        "gate_value": 3.3667,
+        "empirical_proxy": 0.18,
+        "method_observations": 30,
+        "facet_observations": 6,
+        "relative_cost": 1.1624,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.0,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 55.437,
+      "completed_at": "2026-12-24T03:09:39.776198+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": true,
+        "error": "il they are sold in a retail store, reducing upfront costs and risks.\", \"statement\": \"Understanding How Consignment Works: A Guide for Sellers and Buyers Published: Jun 21, 2025 by Elizabeth White In Retail Business Key Takeaways Understanding Consignment: Consignment is a selling method where sellers retain ownership of ite\", \"review\": {\"method\": \"separate_model_invocation_same_model\", \"supported\": true, \"relevant\": false, \"dimension\": \"distribution_intermediation\", \"implication\": \"N/A\", \"condition\": \"N/A\", \"reason\": \"The statement is an exact quote of the source material, describing consignment as a selling method where sellers retain ownership until sold, which reduces upfront costs and risks. This relates to the mechanism of distribution intermediation, not specifically buyer acquisition channels, conversion, or acquisition costs.\", \"condition_status\": \"not_independently_verified\", \"implication_status\": \"analysis_not_source_evidence\", \"provider_independence\": \"not established\"}}]}\n"
+      }
+    },
+    {
+      "model": "digital_download_sales",
+      "kind": "source_search",
+      "facet": "market_demand",
+      "root": null,
+      "variant": 2,
+      "question": "What evidence about digital download sales establishes completed paid orders, bookings or sales demand?",
+      "anchored": true,
+      "missing_count": 5,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
+      "decision_id": "a0eeb990201a882f36410063",
+      "score": 0.421206,
+      "decision_components": {
+        "gate_value": 2.665,
+        "empirical_proxy": 0.18,
+        "method_observations": 199,
+        "facet_observations": 24,
+        "relative_cost": 0.9167,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.2878,
+        "consecutive_target_failures": 2
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.338,
+      "completed_at": "2026-12-24T03:09:40.709080+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "furniture_assembly_services",
+      "kind": "source_search",
+      "facet": "market_demand",
+      "root": null,
+      "variant": 2,
+      "question": "What evidence about furniture assembly services establishes completed paid orders, bookings or sales demand?",
+      "anchored": true,
+      "missing_count": 5,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
+      "decision_id": "6d9735e50bc6deff6e950921",
+      "score": 0.420691,
+      "decision_components": {
+        "gate_value": 2.665,
+        "empirical_proxy": 0.18,
+        "method_observations": 200,
+        "facet_observations": 25,
+        "relative_cost": 0.9178,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.2878,
+        "consecutive_target_failures": 2
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.319,
+      "completed_at": "2026-12-24T03:09:41.132029+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "royalty_based_book_publishing",
+      "kind": "source_search",
+      "facet": "market_demand",
+      "root": null,
+      "variant": 2,
+      "question": "What evidence about royalty based book publishing establishes completed paid orders, bookings or sales demand?",
+      "anchored": true,
+      "missing_count": 5,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
+      "decision_id": "5613af329b153f436c108887",
+      "score": 0.411326,
+      "decision_components": {
+        "gate_value": 2.665,
+        "empirical_proxy": 0.18,
+        "method_observations": 201,
+        "facet_observations": 26,
+        "relative_cost": 0.9184,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.2599,
+        "consecutive_target_failures": 2
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.3,
+      "completed_at": "2026-12-24T03:09:42.175086+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "junk_removal_coordination",
+      "kind": "source_search",
+      "facet": "risk_and_obligations",
+      "root": null,
+      "variant": 1,
+      "question": "What evidence about junk removal coordination establishes operator obligations, refunds, insurance and liability?",
+      "anchored": true,
+      "missing_count": 5,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
+      "decision_id": "2c37b6a02f57edfcb1db229f",
+      "score": 0.413999,
+      "decision_components": {
+        "gate_value": 2.21,
+        "empirical_proxy": 0.18,
+        "method_observations": 202,
+        "facet_observations": 12,
+        "relative_cost": 0.9189,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.2432,
+        "consecutive_target_failures": 1
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.375,
+      "completed_at": "2026-12-24T03:09:42.675296+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [
+          "07ba9f2aa0447e742746a644158580937db5502ceda8308e966b126295ad1f1a",
+          "0eadf6960323b74bb2feb534b401820155d1d97df917dadcbb6f3a8c3fe9ffd4"
+        ],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "junk_removal_coordination",
+      "anchored": true,
+      "missing_count": 5,
+      "commercial_signal": 0,
+      "last_attempt": 430,
+      "correction": false,
+      "kind": "direct_probe",
+      "facet": "risk_and_obligations",
+      "root": "https://www.junk-king.com/locations/marin/san-rafael",
+      "targets_gap": true,
+      "question": "What evidence about junk removal coordination establishes operator obligations, refunds, insurance and liability?",
+      "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
+      "method": "direct_source",
+      "lane": "PROBE",
+      "decision_id": "33ea686be097bc80d79234c1",
+      "score": 0.446912,
+      "decision_components": {
+        "gate_value": 2.9,
+        "empirical_proxy": 0.18,
+        "method_observations": 31,
+        "facet_observations": 0,
+        "relative_cost": 1.168,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.0,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "prevent discovery-only churn",
+      "elapsed_seconds": 0.497,
+      "completed_at": "2026-12-24T03:09:43.857793+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": true,
+        "error": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1942, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 1941, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 447, in gb2\n    parser=Text();parser.feed(public_discovery.fetch(args.url,timeout=25).decode('utf8','replace'));text=parser.text()\n                              ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/public_discovery.py\", line 41, in fetch\n    if len(raw)>MAX_BYTES:raise ValueError('search page exceeds bounded bytes')\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: search page exceeds bounded bytes\n"
+      }
+    },
+    {
+      "model": "paid_tutoring_sessions",
+      "kind": "source_search",
+      "facet": "market_demand",
+      "root": null,
+      "variant": 2,
+      "question": "What evidence about paid tutoring sessions establishes completed paid orders, bookings or sales demand?",
+      "anchored": true,
+      "missing_count": 5,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
+      "decision_id": "9519242443e91edb3f4d5c5b",
+      "score": 0.420691,
+      "decision_components": {
+        "gate_value": 2.665,
+        "empirical_proxy": 0.18,
+        "method_observations": 203,
+        "facet_observations": 27,
+        "relative_cost": 0.9178,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.2878,
+        "consecutive_target_failures": 2
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.298,
+      "completed_at": "2026-12-24T03:09:44.283964+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "__breadth__",
+      "kind": "hypothesis",
+      "facet": null,
+      "root": null,
+      "question": "Find a different allocation of collection, commitment, credit, refund or fulfillment risk. Identify the party willing to pay for that allocation, not just a payment provider feature.",
+      "anchored": false,
+      "missing_count": 6,
+      "lane": "DISCOVERY",
+      "method": "cash_structure",
+      "strategy_scores": {
+        "friction": 0.5391,
+        "imbalance": 0.5768,
+        "cash_structure": 0.5881,
+        "recombination": 0.5823
+      },
+      "first_generation_trial": false,
+      "decision_id": "9560f6d50e8a7b79b4d7716c",
+      "score": 0.02653,
+      "decision_components": {
+        "gate_value": 2.5,
+        "empirical_proxy": 0.18,
+        "method_observations": 18,
+        "facet_observations": 18,
+        "relative_cost": 3.5,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.3206,
+        "consecutive_target_failures": 18
+      },
+      "selection_reason": "bounded mechanism-breadth debt",
+      "elapsed_seconds": 149.974,
+      "completed_at": "2026-12-24T03:12:15.020634+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "equipment_rental_intermediation",
+      "kind": "source_search",
+      "facet": "fulfillment_capacity",
+      "root": null,
+      "variant": 2,
+      "question": "What evidence about equipment rental intermediation establishes fulfillment capacity, supplier requirements and service limits?",
+      "anchored": true,
+      "missing_count": 4,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
+      "decision_id": "ce0dba4761534cffc310cfb7",
+      "score": 0.402587,
+      "decision_components": {
+        "gate_value": 2.4537,
+        "empirical_proxy": 0.18,
+        "method_observations": 204,
+        "facet_observations": 27,
+        "relative_cost": 0.9178,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.3385,
+        "consecutive_target_failures": 2
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.727,
+      "completed_at": "2026-12-24T03:12:15.852424+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [
+          "7ba8a187eda605a6952e683f0185ba26f609254124ac9b1585bf414b530e26fe"
+        ],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "junk_removal_coordination",
+      "anchored": true,
+      "missing_count": 5,
+      "commercial_signal": 0,
+      "last_attempt": 432,
+      "correction": false,
+      "kind": "direct_probe",
+      "facet": "risk_and_obligations",
+      "root": "https://www.yelp.com/search?cflt=junkremovalandhauling&find_loc=San+Rafael%2C+CA",
+      "targets_gap": true,
+      "question": "What evidence about junk removal coordination establishes operator obligations, refunds, insurance and liability?",
+      "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
+      "method": "direct_source",
+      "lane": "PROBE",
+      "decision_id": "ad1b02b568029dcf3b4ed609",
+      "score": 0.403817,
+      "decision_components": {
+        "gate_value": 2.9,
+        "empirical_proxy": 0.18,
+        "method_observations": 32,
+        "facet_observations": 1,
+        "relative_cost": 1.1667,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.1733,
+        "consecutive_target_failures": 1
+      },
+      "selection_reason": "prevent discovery-only churn",
+      "elapsed_seconds": 0.394,
+      "completed_at": "2026-12-24T03:12:16.864534+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": true,
+        "error": "={'User-Agent':'V4 GB2 public research','Accept':'text/html,application/rss+xml,application/xml,text/plain'}),timeout=timeout) as r:\n         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 493, in open\n    response = meth(req, response)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 602, in http_response\n    response = self.parent.error(\n        'http', request, response, code, msg, hdrs)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 531, in error\n    return self._call_chain(*args)\n           ~~~~~~~~~~~~~~~~^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 464, in _call_chain\n    result = func(*args)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 611, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n"
+      }
+    },
+    {
+      "model": "freight_brokerage",
+      "kind": "source_search",
+      "facet": "acquisition",
+      "root": null,
+      "variant": 2,
+      "question": "What evidence about freight brokerage establishes buyer acquisition channels, conversion and acquisition costs?",
+      "anchored": true,
+      "missing_count": 3,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+      "decision_id": "22e7a65eb7c216f39beb1d96",
+      "score": 0.404758,
+      "decision_components": {
+        "gate_value": 2.5133,
+        "empirical_proxy": 0.18,
+        "method_observations": 205,
+        "facet_observations": 23,
+        "relative_cost": 0.9155,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.3106,
+        "consecutive_target_failures": 2
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.451,
+      "completed_at": "2026-12-24T03:12:17.420211+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "digital_download_sales",
+      "kind": "source_search",
+      "facet": "cash_timing",
+      "root": null,
+      "variant": 2,
+      "question": "What evidence about digital download sales establishes payment collection timing, deposits and working capital?",
+      "anchored": true,
+      "missing_count": 5,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Identify when operator cash becomes usable relative to payment or fulfillment obligations, including holds.",
+      "decision_id": "a394ec9a2c55c5ab52f88a06",
+      "score": 0.401148,
+      "decision_components": {
+        "gate_value": 2.535,
+        "empirical_proxy": 0.18,
+        "method_observations": 206,
+        "facet_observations": 14,
+        "relative_cost": 0.9155,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.2878,
+        "consecutive_target_failures": 2
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.267,
+      "completed_at": "2026-12-24T03:12:18.351067+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "consignment_resale_intermediation",
+      "kind": "source_search",
+      "facet": "market_demand",
+      "root": null,
+      "variant": 2,
+      "question": "What evidence about consignment resale intermediation establishes completed paid orders, bookings or sales demand?",
+      "anchored": true,
+      "missing_count": 3,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
+      "decision_id": "a0bc5f32a2f6f8ed7d34c0c6",
+      "score": 0.402554,
+      "decision_components": {
+        "gate_value": 2.9683,
+        "empirical_proxy": 0.18,
+        "method_observations": 207,
+        "facet_observations": 28,
+        "relative_cost": 0.9155,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.3106,
+        "consecutive_target_failures": 3
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.299,
+      "completed_at": "2026-12-24T03:12:18.753073+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "equipment_rental_intermediation",
+      "anchored": true,
+      "missing_count": 4,
+      "commercial_signal": 0,
+      "last_attempt": 429,
+      "correction": false,
+      "kind": "direct_probe",
+      "facet": "fulfillment_capacity",
+      "root": "https://www.unitedrentals.com/locations/co/denver",
+      "targets_gap": true,
+      "question": "What evidence about equipment rental intermediation establishes fulfillment capacity, supplier requirements and service limits?",
+      "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
+      "method": "direct_source",
+      "lane": "PROBE",
+      "decision_id": "3b8df81deeb503987d3b4e75",
+      "score": 0.379774,
+      "decision_components": {
+        "gate_value": 3.275,
+        "empirical_proxy": 0.18,
+        "method_observations": 33,
+        "facet_observations": 4,
+        "relative_cost": 1.1653,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.2012,
+        "consecutive_target_failures": 2
+      },
+      "selection_reason": "prevent discovery-only churn",
+      "elapsed_seconds": 0.46,
+      "completed_at": "2026-12-24T03:12:19.890436+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": true,
+        "error": "={'User-Agent':'V4 GB2 public research','Accept':'text/html,application/rss+xml,application/xml,text/plain'}),timeout=timeout) as r:\n         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 493, in open\n    response = meth(req, response)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 602, in http_response\n    response = self.parent.error(\n        'http', request, response, code, msg, hdrs)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 531, in error\n    return self._call_chain(*args)\n           ~~~~~~~~~~~~~~~~^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 464, in _call_chain\n    result = func(*args)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 611, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n"
+      }
+    },
+    {
+      "model": "furniture_assembly_services",
+      "kind": "source_search",
+      "facet": "cash_timing",
+      "root": null,
+      "variant": 2,
+      "question": "What evidence about furniture assembly services establishes payment collection timing, deposits and working capital?",
+      "anchored": true,
+      "missing_count": 5,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Identify when operator cash becomes usable relative to payment or fulfillment obligations, including holds.",
+      "decision_id": "aab3b0cf8a389f036f38d1df",
+      "score": 0.408247,
+      "decision_components": {
+        "gate_value": 2.535,
+        "empirical_proxy": 0.18,
+        "method_observations": 208,
+        "facet_observations": 15,
+        "relative_cost": 0.9155,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.3106,
+        "consecutive_target_failures": 2
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.371,
+      "completed_at": "2026-12-24T03:12:20.365799+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "royalty_based_book_publishing",
+      "kind": "source_search",
+      "facet": "cash_timing",
+      "root": null,
+      "variant": 2,
+      "question": "What evidence about royalty based book publishing establishes payment collection timing, deposits and working capital?",
+      "anchored": true,
+      "missing_count": 5,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Identify when operator cash becomes usable relative to payment or fulfillment obligations, including holds.",
+      "decision_id": "cdf01aa31fc82cc301fbb841",
+      "score": 0.40775,
+      "decision_components": {
+        "gate_value": 2.535,
+        "empirical_proxy": 0.18,
+        "method_observations": 209,
+        "facet_observations": 16,
+        "relative_cost": 0.9167,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.3106,
+        "consecutive_target_failures": 2
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.299,
+      "completed_at": "2026-12-24T03:12:21.443711+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "junk_removal_coordination",
+      "kind": "source_search",
+      "facet": "market_demand",
+      "root": null,
+      "variant": 2,
+      "question": "What evidence about junk removal coordination establishes completed paid orders, bookings or sales demand?",
+      "anchored": true,
+      "missing_count": 5,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
+      "decision_id": "646c76e2faeb9bca577ec172",
+      "score": 0.406126,
+      "decision_components": {
+        "gate_value": 2.665,
+        "empirical_proxy": 0.18,
+        "method_observations": 210,
+        "facet_observations": 29,
+        "relative_cost": 0.9178,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.2432,
+        "consecutive_target_failures": 2
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.374,
+      "completed_at": "2026-12-24T03:12:21.944881+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [
+          "10e7d1b0c355aba28858721872b9808a0ccefd5a0fce31872d8561790f0da041",
+          "4197115fb8a48b937d7eb4169d553e326a900ca65ce34e1c0c3db2fdf525c35c"
+        ],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
     }
   ],
   "research_hypotheses": {
@@ -42965,6 +46308,258 @@
       "raw_proposal_count": 2,
       "schema_rejection_count": 2,
       "elapsed_seconds": 110.475
+    },
+    {
+      "protocol": "economic-conditions-v1",
+      "method": "recombination",
+      "strategy_scores": {
+        "friction": 0.5957,
+        "imbalance": 0.6062,
+        "cash_structure": 0.5943,
+        "recombination": 0.6453
+      },
+      "context_ids": [
+        "source-d4a01d5d3930e1c9",
+        "source-24874b59a110e4a1",
+        "source-ce077b8dbbd82bbd",
+        "source-d3879172084885d3",
+        "source-4cc608d906494ac3",
+        "source-a629e8a0efd23be2",
+        "source-d415ce0e0932be50",
+        "source-8d417296af69b0e4"
+      ],
+      "proposals": [],
+      "admitted": [],
+      "authority": "UNVERIFIED_DISCOVERY_SCREEN_ONLY",
+      "schema_rejections": [
+        {
+          "index": 0,
+          "reason": "missing_or_placeholder_economics",
+          "proposal": {
+            "name": "consignment_data_licensing_brokerage",
+            "payer": "Market Research Firm",
+            "value": "Curated, anonymized datasets derived from specific operational logs, facilitated via consignment-like risk transfer.",
+            "collector": "Data Generator/Owner",
+            "anchor": "brokerage_spread",
+            "cash_capture": "Commission percentage on the final licensed data unit value.",
+            "direct_cost": "Platform operational overhead and verification costs.",
+            "cash_sequence": "Commitment (Buyer pays platform) -> Verification/Fulfillment -> Collection (Platform pays Data Generator).",
+            "falsifier": "Data integrity audit fails to meet pre-agreed threshold.",
+            "advantage": "Mitigates the Market Research Firm's risk of receiving unusable data (from data_licensing_with_guaranteed_fulfillment_and_payment) while leveraging a consignment-like structure for payment security (from consignment_resale_intermediation).",
+            "access": "Independent operator access to buyers (Market Research Firm) and supply (Data Generator).",
+            "test_terms": "Data set quality, licensing scope, commission rate",
+            "basis": [
+              {
+                "index": 0,
+                "link": "Consignment structure allows for commission on final sale price, analogous to data licensing revenue."
+              },
+              {
+                "index": 1,
+                "link": "Brokerage function is necessary to bridge the gap between data supply and market demand."
+              }
+            ]
+          }
+        },
+        {
+          "index": 1,
+          "reason": "missing_or_placeholder_economics",
+          "proposal": {
+            "name": "tool_sharing_fulfillment_service",
+            "payer": "Construction Site Foreman",
+            "value": "Guaranteed, timely access and logistics coordination for specialized industrial tools.",
+            "collector": "Tool Owner/Provider",
+            "anchor": "service_unit_economics",
+            "cash_capture": "Service fee applied to the total usage/logistics cost, potentially tiered.",
+            "direct_cost": "Logistics coordination and platform transaction fees.",
+            "cash_sequence": "Commitment (Foreman commits to usage) -> Service Delivery (Logistics executed) -> Collection (Service fee collected).",
+            "falsifier": "Logistics provider fails to meet guaranteed delivery window.",
+            "advantage": "Provides the Foreman with guaranteed payment/timeliness (from tool_sharing_with_guaranteed_payment_for_logistics) by integrating a fulfillment/risk layer similar to specialized service delivery (from independent_service_delivery).",
+            "access": "Independent operator access to buyers (Foreman) and supply (Tool Owner).",
+            "test_terms": "Tool availability, delivery time, service fee structure",
+            "basis": [
+              {
+                "index": 3,
+                "link": "Transparent, upfront pricing model supports the service unit economics of the transaction."
+              },
+              {
+                "index": 6,
+                "link": "Dynamic community fee structure mirrors the tiered access fee for equipment rental intermediation."
+              }
+            ]
+          }
+        }
+      ],
+      "raw_proposal_count": 2,
+      "schema_rejection_count": 2,
+      "elapsed_seconds": 146.674
+    },
+    {
+      "protocol": "economic-conditions-v1",
+      "method": "friction",
+      "strategy_scores": {
+        "friction": 0.6013,
+        "imbalance": 0.5719,
+        "cash_structure": 0.583,
+        "recombination": 0.5773
+      },
+      "context_ids": [
+        "source-d4a01d5d3930e1c9",
+        "source-24874b59a110e4a1",
+        "source-ce077b8dbbd82bbd",
+        "source-d3879172084885d3",
+        "source-4cc608d906494ac3",
+        "source-a629e8a0efd23be2",
+        "source-d415ce0e0932be50",
+        "source-8d417296af69b0e4"
+      ],
+      "proposals": [],
+      "admitted": [],
+      "authority": "UNVERIFIED_DISCOVERY_SCREEN_ONLY",
+      "schema_rejections": [
+        {
+          "index": 0,
+          "reason": "non_economic_falsifier",
+          "proposal": {
+            "name": "urgent_specialized_component_logistics",
+            "payer": "Manufacturing Plant Procurement Manager",
+            "value": "Expedited sourcing, quality verification, and guaranteed logistics for rare/obsolete industrial components.",
+            "collector": "Independent Operator",
+            "anchor": "brokerage_spread",
+            "cash_capture": "Premium surcharge on the component's final negotiated price.",
+            "direct_cost": "Logistics coordination fees and component verification labor.",
+            "cash_sequence": "Commitment (Buyer agrees to premium) -> Collection (Payment received upon successful delivery/verification).",
+            "falsifier": "Buyer prefers to manage logistics internally despite the urgency.",
+            "advantage": "Guaranteed rapid fulfillment and risk mitigation for critical supply chain gaps.",
+            "access": "Direct outreach to procurement managers via industry-specific trade forums and LinkedIn.",
+            "test_terms": "Obsolete part sourcing, expedited delivery, quality assurance",
+            "basis": [
+              {
+                "index": 0,
+                "explanation": "Leveraging consignment-like risk transfer (index 0) but applying it to high-stakes, time-sensitive component sourcing, where the 'sale' is the successful delivery."
+              },
+              {
+                "index": 1,
+                "explanation": "Applying the concept of 'fast payment' (index 1) to the component delivery, where the operator's ability to guarantee rapid fulfillment acts as the 'fast payment' advantage for the buyer."
+              }
+            ]
+          }
+        },
+        {
+          "index": 1,
+          "reason": "non_economic_falsifier",
+          "proposal": {
+            "name": "high_value_asset_logistics_guarantee",
+            "payer": "High-Value Asset Owner (e.g., specialized machinery owner)",
+            "value": "Guaranteed, insured, and timely transport/logistics for specialized, underutilized equipment.",
+            "collector": "Independent Operator",
+            "anchor": "service_unit_economics",
+            "cash_capture": "Fixed service fee plus a percentage of the total transport/usage cost.",
+            "direct_cost": "Insurance premiums and specialized transport coordination.",
+            "cash_sequence": "Commitment (Booking confirmed with insurance coverage) -> Collection (Payment upon successful delivery/pickup).",
+            "falsifier": "Owner prefers to use established, large-scale logistics providers.",
+            "advantage": "Provides a specialized, flexible, and insured logistics solution for assets that standard freight brokers overlook or overcharge for.",
+            "access": "Targeting specialized equipment rental/sharing platforms and industry-specific asset management groups.",
+            "test_terms": "Specialized equipment transport, insured logistics, on-demand hauling",
+            "basis": [
+              {
+                "index": 6,
+                "explanation": "The operator acts as a specialized intermediary (like equipment rental intermediation, index 6) but focuses solely on the logistics/transport layer, applying a dynamic fee structure."
+              },
+              {
+                "index": 7,
+                "explanation": "The operator provides a 'protection plan' (index 7) equivalent\u2014insurance and guaranteed handling\u2014to mitigate the risk of loss or damage during transport, which is a major pain point."
+              }
+            ]
+          }
+        }
+      ],
+      "raw_proposal_count": 2,
+      "schema_rejection_count": 2,
+      "elapsed_seconds": 148.502
+    },
+    {
+      "protocol": "economic-conditions-v1",
+      "method": "cash_structure",
+      "strategy_scores": {
+        "friction": 0.5391,
+        "imbalance": 0.5768,
+        "cash_structure": 0.5881,
+        "recombination": 0.5823
+      },
+      "context_ids": [
+        "source-d4a01d5d3930e1c9",
+        "source-24874b59a110e4a1",
+        "source-ce077b8dbbd82bbd",
+        "source-d3879172084885d3",
+        "source-4cc608d906494ac3",
+        "source-a629e8a0efd23be2",
+        "source-d415ce0e0932be50",
+        "source-8d417296af69b0e4"
+      ],
+      "proposals": [],
+      "admitted": [],
+      "authority": "UNVERIFIED_DISCOVERY_SCREEN_ONLY",
+      "schema_rejections": [
+        {
+          "index": 0,
+          "reason": "non_economic_falsifier",
+          "proposal": {
+            "name": "consignment_risk_transfer_for_specialized_components",
+            "payer": "Manufacturing Plant Procurement Manager",
+            "value": "Assumption of inventory holding and market risk for specialized industrial components until sale.",
+            "collector": "Intermediary/Brokerage Platform",
+            "anchor": "brokerage_spread",
+            "cash_capture": "Percentage commission on final sale price of the component.",
+            "direct_cost": "Platform operational overhead and verification costs.",
+            "cash_sequence": "Commitment (Buyer agrees to purchase) -> Collection (Final sale payment received by platform) -> Payout (Platform pays consignor minus commission).",
+            "falsifier": "Procurement Manager refuses to accept any risk transfer mechanism.",
+            "advantage": "Procurement Manager gains access to a wider, vetted supply network without holding inventory risk.",
+            "access": "Independent operator access to buyers (end-users needing components) and supply (component owners/manufacturers).",
+            "test_terms": "Sourcing rare parts, risk mitigation, component verification, supply chain access",
+            "basis": [
+              {
+                "index": 0,
+                "explanation": "The consignment model (index 0) allows the consignor (supplier) to offload sales risk, which can be adapted here to offload inventory/market risk for specialized components."
+              },
+              {
+                "index": 5,
+                "explanation": "The concept of a fixed, low-cost entry point for visibility (index 5) can be adapted to lower the barrier for initial component listing/risk acceptance."
+              }
+            ]
+          }
+        },
+        {
+          "index": 1,
+          "reason": "non_economic_falsifier",
+          "proposal": {
+            "name": "fulfillment_risk_transfer_for_local_produce",
+            "payer": "Small Local Farm Producer",
+            "value": "Transfer of spoilage and fulfillment risk associated with perishable local produce distribution.",
+            "collector": "Distribution Coordination Service",
+            "anchor": "service_unit_economics",
+            "cash_capture": "Fixed coordination fee per successful delivery route completed.",
+            "direct_cost": "Logistics coordination and quality assurance checks.",
+            "cash_sequence": "Commitment (Buyer places order) -> Collection (Payment received by service) -> Fulfillment/Payout (Service pays producer upon successful delivery).",
+            "falsifier": "The service cannot guarantee timely delivery to meet the perishability window.",
+            "advantage": "Farm avoids total loss due to spoilage or inability to reach fragmented local buyers vs. direct sales.",
+            "access": "Independent operator access to buyers (local consumers/restaurants) and supply (the farm).",
+            "test_terms": "Perishable goods delivery, spoilage insurance, local food network, fulfillment guarantee",
+            "basis": [
+              {
+                "index": 7,
+                "explanation": "The existing mechanism for covering loss/damage in fulfillment (index 7) can be adapted to cover spoilage risk for perishable goods."
+              },
+              {
+                "index": 3,
+                "explanation": "The transparent, upfront pricing model (index 3) can be applied to the coordination fee structure to build trust with the producer."
+              }
+            ]
+          }
+        }
+      ],
+      "raw_proposal_count": 2,
+      "schema_rejection_count": 2,
+      "elapsed_seconds": 149.897
     }
   ],
   "candidate_quality_benchmarks": {

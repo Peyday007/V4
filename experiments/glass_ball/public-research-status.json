@@ -185,12 +185,6 @@
       },
       {
         "model": "junk_removal_coordination",
-        "facet": "market_demand",
-        "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
-        "reason": "no current scoped source action"
-      },
-      {
-        "model": "junk_removal_coordination",
         "facet": "risk_and_obligations",
         "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
         "reason": "no current scoped source action"
@@ -322,7 +316,7 @@
         "reason": "no current scoped source action"
       }
     ],
-    "completed_rounds": 203,
+    "completed_rounds": 227,
     "priority_authority": "MARGINAL_RESEARCH_VALUE_NOT_COMMERCIAL_QUALIFICATION",
     "policy_version": "marginal-action-v1",
     "focus_candidates": [],
@@ -387,7 +381,7 @@
         ],
         "last_attempt_cycle": 422,
         "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 1
+        "rank": 2
       },
       "independent_service_delivery": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -457,9 +451,8 @@
           "source-229739b64a9dcc38",
           "source-141f4e85189a0cf4"
         ],
-        "last_attempt_cycle": 417,
-        "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 4
+        "last_attempt_cycle": 425,
+        "lifecycle": "EVIDENCE_ASSEMBLY"
       },
       "general_business_economics": {
         "state": "REFERENCE_ONLY",
@@ -690,9 +683,8 @@
           "source-c66278f601f91e12",
           "source-89cde24938eb9df4"
         ],
-        "last_attempt_cycle": 409,
-        "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 2
+        "last_attempt_cycle": 431,
+        "lifecycle": "EVIDENCE_ASSEMBLY"
       },
       "equipment_rental_intermediation": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -712,9 +704,9 @@
           "source-ee3feb8f08086e4c",
           "source-c17d59f2cd8bd709"
         ],
-        "last_attempt_cycle": 418,
+        "last_attempt_cycle": 434,
         "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 23
+        "rank": 9
       },
       "pet_care_booking": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -749,7 +741,7 @@
         ],
         "last_attempt_cycle": 339,
         "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 18
+        "rank": 1
       },
       "laundry_pickup_fulfillment": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -794,9 +786,8 @@
           "source-97a6f33534c4fe9e",
           "source-8d417296af69b0e4"
         ],
-        "last_attempt_cycle": 413,
-        "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 6
+        "last_attempt_cycle": 424,
+        "lifecycle": "EVIDENCE_ASSEMBLY"
       },
       "furniture_assembly_services": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -817,7 +808,7 @@
         ],
         "last_attempt_cycle": 324,
         "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 9
+        "rank": 14
       },
       "digital_download_sales": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -859,7 +850,7 @@
         ],
         "last_attempt_cycle": 330,
         "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 7
+        "rank": 6
       },
       "print_on_demand_merchandise": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -926,7 +917,7 @@
         "lifecycle": "CASH_MECHANISM_DISCOVERY"
       },
       "junk_removal_coordination": {
-        "state": "AWAITING_SOURCE_OR_REVIEW",
+        "state": "WHITE_RESERVE",
         "priority_components": [
           0,
           0,
@@ -959,13 +950,13 @@
           }
         },
         "cash_anchor_verified": true,
-        "actionable_source_count": 0,
+        "actionable_source_count": 2,
         "evidence_ids": [
           "source-33abcf4a8dfb6cf4"
         ],
-        "last_attempt_cycle": 395,
+        "last_attempt_cycle": 433,
         "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 24
+        "rank": 7
       },
       "recurring_storage_space_rental": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -1041,7 +1032,7 @@
         ],
         "last_attempt_cycle": 381,
         "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 11
+        "rank": 15
       },
       "certified_skill_transfer_platform": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -1078,160 +1069,161 @@
     },
     "selected": [
       {
-        "model": "freight_brokerage",
-        "kind": "source_search",
-        "facet": "acquisition",
-        "root": null,
-        "variant": 1,
-        "question": "What evidence about freight brokerage establishes buyer acquisition channels, conversion and acquisition costs?",
+        "model": "junk_removal_coordination",
         "anchored": true,
-        "missing_count": 3,
+        "missing_count": 5,
         "commercial_signal": 0,
+        "last_attempt": 433,
         "correction": false,
-        "lane": "DISCOVERY",
-        "method": "bounded_public_search",
-        "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
-        "decision_id": "fe0f822dfd97c47498c28aa2",
-        "score": 0.463104,
+        "kind": "direct_probe",
+        "facet": "market_demand",
+        "root": "https://goloadup.com/junk-removal/ca/san-rafael/",
+        "targets_gap": true,
+        "question": "What evidence about junk removal coordination establishes completed paid orders, bookings or sales demand?",
+        "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
+        "method": "direct_source",
+        "lane": "PROBE",
+        "decision_id": "9f7fb4eaef284b8aebc0135a",
+        "score": 0.348952,
         "decision_components": {
-          "gate_value": 2.5133,
+          "gate_value": 3.6,
           "empirical_proxy": 0.18,
-          "method_observations": 178,
-          "facet_observations": 15,
-          "relative_cost": 0.9198,
+          "method_observations": 34,
+          "facet_observations": 7,
+          "relative_cost": 1.1606,
           "cost_is_observed": true,
-          "exploration_multiplier": 1.224,
-          "consecutive_target_failures": 1
+          "exploration_multiplier": 1.0,
+          "consecutive_target_failures": 2
         },
-        "selection_reason": "highest marginal decision value per relative cost"
+        "selection_reason": "prevent discovery-only churn"
       },
       {
-        "model": "consignment_resale_intermediation",
+        "model": "paid_tutoring_sessions",
         "kind": "source_search",
-        "facet": "fulfillment_capacity",
+        "facet": "cash_timing",
         "root": null,
         "variant": 2,
-        "question": "What evidence about consignment resale intermediation establishes fulfillment capacity, supplier requirements and service limits?",
+        "question": "What evidence about paid tutoring sessions establishes payment collection timing, deposits and working capital?",
         "anchored": true,
-        "missing_count": 3,
+        "missing_count": 5,
         "commercial_signal": 0,
         "correction": false,
         "lane": "DISCOVERY",
         "method": "bounded_public_search",
-        "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
-        "decision_id": "4c43ee2660eaea54128c8718",
-        "score": 0.45941,
+        "required_evidence": "Identify when operator cash becomes usable relative to payment or fulfillment obligations, including holds.",
+        "decision_id": "697b4c41d6c8510bcf977c0e",
+        "score": 0.404366,
         "decision_components": {
-          "gate_value": 2.6433,
+          "gate_value": 2.535,
           "empirical_proxy": 0.18,
-          "method_observations": 178,
-          "facet_observations": 24,
-          "relative_cost": 0.9198,
+          "method_observations": 211,
+          "facet_observations": 17,
+          "relative_cost": 0.9167,
           "cost_is_observed": true,
-          "exploration_multiplier": 1.4209,
+          "exploration_multiplier": 1.2997,
           "consecutive_target_failures": 2
         },
         "selection_reason": "highest marginal decision value per relative cost"
       }
     ],
-    "actionable_count": 41,
+    "actionable_count": 24,
     "action_kind_counts": {
-      "source_search": 41
+      "direct_probe": 2,
+      "hypothesis": 1,
+      "source_search": 21
     },
     "last_allocation": [
       {
-        "model": "regulatory_compliance_documentation_verification",
+        "model": "royalty_based_book_publishing",
         "kind": "source_search",
-        "facet": "brokerage_spread",
+        "facet": "cash_timing",
         "root": null,
         "variant": 2,
-        "question": "What evidence about regulatory compliance documentation verification establishes broker fees, customer price and supplier cost?",
-        "anchored": false,
-        "missing_count": 6,
+        "question": "What evidence about royalty based book publishing establishes payment collection timing, deposits and working capital?",
+        "anchored": true,
+        "missing_count": 5,
         "commercial_signal": 0,
         "correction": false,
         "lane": "DISCOVERY",
         "method": "bounded_public_search",
-        "required_evidence": "Identify the paying customer, intermediary, supplier and how the spread is earned after supplier cost.",
-        "decision_id": "7dac128555afac7a101f6a97",
-        "score": 0.456148,
+        "required_evidence": "Identify when operator cash becomes usable relative to payment or fulfillment obligations, including holds.",
+        "decision_id": "cdf01aa31fc82cc301fbb841",
+        "score": 0.40775,
         "decision_components": {
-          "gate_value": 3.9542,
+          "gate_value": 2.535,
           "empirical_proxy": 0.18,
-          "method_observations": 177,
-          "facet_observations": 34,
-          "relative_cost": 0.9211,
+          "method_observations": 209,
+          "facet_observations": 16,
+          "relative_cost": 0.9167,
           "cost_is_observed": true,
-          "exploration_multiplier": 1.4758,
-          "consecutive_target_failures": 5
+          "exploration_multiplier": 1.3106,
+          "consecutive_target_failures": 2
         },
         "selection_reason": "highest marginal decision value per relative cost"
       },
       {
-        "model": "__breadth__",
-        "kind": "hypothesis",
-        "facet": null,
+        "model": "junk_removal_coordination",
+        "kind": "source_search",
+        "facet": "market_demand",
         "root": null,
-        "question": "Find an expensive, urgent or difficult buyer problem that an independent operator could monetize. Investigate the actual cost of the problem and access to its buyers.",
-        "anchored": false,
-        "missing_count": 6,
+        "variant": 2,
+        "question": "What evidence about junk removal coordination establishes completed paid orders, bookings or sales demand?",
+        "anchored": true,
+        "missing_count": 5,
+        "commercial_signal": 0,
+        "correction": false,
         "lane": "DISCOVERY",
-        "method": "friction",
-        "strategy_scores": {
-          "friction": 0.6524,
-          "imbalance": 0.6004,
-          "cash_structure": 0.5884,
-          "recombination": 0.6389
-        },
-        "first_generation_trial": false,
-        "decision_id": "14e664eae6a9ab9e5f6b539c",
-        "score": 0.030872,
+        "method": "bounded_public_search",
+        "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
+        "decision_id": "646c76e2faeb9bca577ec172",
+        "score": 0.406126,
         "decision_components": {
-          "gate_value": 2.5,
+          "gate_value": 2.665,
           "empirical_proxy": 0.18,
-          "method_observations": 15,
-          "facet_observations": 15,
-          "relative_cost": 3.5,
+          "method_observations": 210,
+          "facet_observations": 29,
+          "relative_cost": 0.9178,
           "cost_is_observed": true,
-          "exploration_multiplier": 1.3206,
-          "consecutive_target_failures": 15
+          "exploration_multiplier": 1.2432,
+          "consecutive_target_failures": 2
         },
-        "selection_reason": "bounded mechanism-breadth debt"
+        "selection_reason": "highest marginal decision value per relative cost"
       }
     ],
     "archived_lead_count": 33
   },
-  "research_decision_count": 288,
+  "research_decision_count": 336,
   "last_research_decisions": [
     {
-      "model": "niche_data_aggregation_licensing",
-      "kind": "source_search",
-      "facet": "service_unit_economics",
-      "root": null,
-      "variant": 2,
-      "question": "What evidence about niche data aggregation licensing establishes prices, costs and operating margin?",
-      "anchored": false,
-      "missing_count": 6,
+      "model": "equipment_rental_intermediation",
+      "anchored": true,
+      "missing_count": 4,
       "commercial_signal": 0,
+      "last_attempt": 429,
       "correction": false,
-      "lane": "DISCOVERY",
-      "method": "bounded_public_search",
-      "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
-      "decision_id": "d9eb75c2e8929ef74c456b80",
-      "score": 0.457857,
+      "kind": "direct_probe",
+      "facet": "fulfillment_capacity",
+      "root": "https://www.unitedrentals.com/locations/co/denver",
+      "targets_gap": true,
+      "question": "What evidence about equipment rental intermediation establishes fulfillment capacity, supplier requirements and service limits?",
+      "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
+      "method": "direct_source",
+      "lane": "PROBE",
+      "decision_id": "3b8df81deeb503987d3b4e75",
+      "score": 0.379774,
       "decision_components": {
-        "gate_value": 3.9542,
+        "gate_value": 3.275,
         "empirical_proxy": 0.18,
-        "method_observations": 175,
-        "facet_observations": 59,
-        "relative_cost": 0.9177,
+        "method_observations": 33,
+        "facet_observations": 4,
+        "relative_cost": 1.1653,
         "cost_is_observed": true,
-        "exploration_multiplier": 1.4758,
-        "consecutive_target_failures": 5
+        "exploration_multiplier": 1.2012,
+        "consecutive_target_failures": 2
       },
-      "selection_reason": "highest marginal decision value per relative cost",
-      "elapsed_seconds": 0.302,
-      "completed_at": "2026-12-23T22:17:33.449184+00:00",
+      "selection_reason": "prevent discovery-only churn",
+      "elapsed_seconds": 0.46,
+      "completed_at": "2026-12-24T03:12:19.890436+00:00",
       "outcome": {
         "refinement_progress": false,
         "facet_progress": false,
@@ -1241,132 +1233,132 @@
         "new_hypotheses": [],
         "review_resolved": false,
         "scoped_reuse": false,
-        "failed": false,
-        "error": null
+        "failed": true,
+        "error": "={'User-Agent':'V4 GB2 public research','Accept':'text/html,application/rss+xml,application/xml,text/plain'}),timeout=timeout) as r:\n         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 493, in open\n    response = meth(req, response)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 602, in http_response\n    response = self.parent.error(\n        'http', request, response, code, msg, hdrs)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 531, in error\n    return self._call_chain(*args)\n           ~~~~~~~~~~~~~~~~^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 464, in _call_chain\n    result = func(*args)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 611, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n"
       }
     },
     {
-      "model": "niche_industrial_tool_sharing_access",
+      "model": "furniture_assembly_services",
       "kind": "source_search",
-      "facet": "brokerage_spread",
+      "facet": "cash_timing",
       "root": null,
       "variant": 2,
-      "question": "What evidence about niche industrial tool sharing access establishes broker fees, customer price and supplier cost?",
-      "anchored": false,
-      "missing_count": 6,
+      "question": "What evidence about furniture assembly services establishes payment collection timing, deposits and working capital?",
+      "anchored": true,
+      "missing_count": 5,
       "commercial_signal": 0,
       "correction": false,
       "lane": "DISCOVERY",
       "method": "bounded_public_search",
-      "required_evidence": "Identify the paying customer, intermediary, supplier and how the spread is earned after supplier cost.",
-      "decision_id": "bb2465be7668f60db43a2def",
-      "score": 0.457685,
+      "required_evidence": "Identify when operator cash becomes usable relative to payment or fulfillment obligations, including holds.",
+      "decision_id": "aab3b0cf8a389f036f38d1df",
+      "score": 0.408247,
       "decision_components": {
-        "gate_value": 3.9542,
+        "gate_value": 2.535,
         "empirical_proxy": 0.18,
-        "method_observations": 176,
-        "facet_observations": 33,
-        "relative_cost": 0.918,
-        "cost_is_observed": true,
-        "exploration_multiplier": 1.4758,
-        "consecutive_target_failures": 5
-      },
-      "selection_reason": "highest marginal decision value per relative cost",
-      "elapsed_seconds": 0.319,
-      "completed_at": "2026-12-23T22:17:33.881800+00:00",
-      "outcome": {
-        "refinement_progress": false,
-        "facet_progress": false,
-        "new_facets": [],
-        "new_claim_ids": [],
-        "new_lead_ids": [],
-        "new_hypotheses": [],
-        "review_resolved": false,
-        "scoped_reuse": false,
-        "failed": false,
-        "error": null
-      }
-    },
-    {
-      "model": "regulatory_compliance_documentation_verification",
-      "kind": "source_search",
-      "facet": "brokerage_spread",
-      "root": null,
-      "variant": 2,
-      "question": "What evidence about regulatory compliance documentation verification establishes broker fees, customer price and supplier cost?",
-      "anchored": false,
-      "missing_count": 6,
-      "commercial_signal": 0,
-      "correction": false,
-      "lane": "DISCOVERY",
-      "method": "bounded_public_search",
-      "required_evidence": "Identify the paying customer, intermediary, supplier and how the spread is earned after supplier cost.",
-      "decision_id": "7dac128555afac7a101f6a97",
-      "score": 0.456148,
-      "decision_components": {
-        "gate_value": 3.9542,
-        "empirical_proxy": 0.18,
-        "method_observations": 177,
-        "facet_observations": 34,
-        "relative_cost": 0.9211,
-        "cost_is_observed": true,
-        "exploration_multiplier": 1.4758,
-        "consecutive_target_failures": 5
-      },
-      "selection_reason": "highest marginal decision value per relative cost",
-      "elapsed_seconds": 0.285,
-      "completed_at": "2026-12-23T22:17:34.878520+00:00",
-      "outcome": {
-        "refinement_progress": false,
-        "facet_progress": false,
-        "new_facets": [],
-        "new_claim_ids": [],
-        "new_lead_ids": [],
-        "new_hypotheses": [],
-        "review_resolved": false,
-        "scoped_reuse": false,
-        "failed": false,
-        "error": null
-      }
-    },
-    {
-      "model": "__breadth__",
-      "kind": "hypothesis",
-      "facet": null,
-      "root": null,
-      "question": "Find an expensive, urgent or difficult buyer problem that an independent operator could monetize. Investigate the actual cost of the problem and access to its buyers.",
-      "anchored": false,
-      "missing_count": 6,
-      "lane": "DISCOVERY",
-      "method": "friction",
-      "strategy_scores": {
-        "friction": 0.6524,
-        "imbalance": 0.6004,
-        "cash_structure": 0.5884,
-        "recombination": 0.6389
-      },
-      "first_generation_trial": false,
-      "decision_id": "14e664eae6a9ab9e5f6b539c",
-      "score": 0.030872,
-      "decision_components": {
-        "gate_value": 2.5,
-        "empirical_proxy": 0.18,
-        "method_observations": 15,
+        "method_observations": 208,
         "facet_observations": 15,
-        "relative_cost": 3.5,
+        "relative_cost": 0.9155,
         "cost_is_observed": true,
-        "exploration_multiplier": 1.3206,
-        "consecutive_target_failures": 15
+        "exploration_multiplier": 1.3106,
+        "consecutive_target_failures": 2
       },
-      "selection_reason": "bounded mechanism-breadth debt",
-      "elapsed_seconds": 110.578,
-      "completed_at": "2026-12-23T22:19:25.571917+00:00",
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.371,
+      "completed_at": "2026-12-24T03:12:20.365799+00:00",
       "outcome": {
         "refinement_progress": false,
         "facet_progress": false,
         "new_facets": [],
         "new_claim_ids": [],
         "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "royalty_based_book_publishing",
+      "kind": "source_search",
+      "facet": "cash_timing",
+      "root": null,
+      "variant": 2,
+      "question": "What evidence about royalty based book publishing establishes payment collection timing, deposits and working capital?",
+      "anchored": true,
+      "missing_count": 5,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Identify when operator cash becomes usable relative to payment or fulfillment obligations, including holds.",
+      "decision_id": "cdf01aa31fc82cc301fbb841",
+      "score": 0.40775,
+      "decision_components": {
+        "gate_value": 2.535,
+        "empirical_proxy": 0.18,
+        "method_observations": 209,
+        "facet_observations": 16,
+        "relative_cost": 0.9167,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.3106,
+        "consecutive_target_failures": 2
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.299,
+      "completed_at": "2026-12-24T03:12:21.443711+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "junk_removal_coordination",
+      "kind": "source_search",
+      "facet": "market_demand",
+      "root": null,
+      "variant": 2,
+      "question": "What evidence about junk removal coordination establishes completed paid orders, bookings or sales demand?",
+      "anchored": true,
+      "missing_count": 5,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
+      "decision_id": "646c76e2faeb9bca577ec172",
+      "score": 0.406126,
+      "decision_components": {
+        "gate_value": 2.665,
+        "empirical_proxy": 0.18,
+        "method_observations": 210,
+        "facet_observations": 29,
+        "relative_cost": 0.9178,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.2432,
+        "consecutive_target_failures": 2
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 0.374,
+      "completed_at": "2026-12-24T03:12:21.944881+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [
+          "10e7d1b0c355aba28858721872b9808a0ccefd5a0fce31872d8561790f0da041",
+          "4197115fb8a48b937d7eb4169d553e326a900ca65ce34e1c0c3db2fdf525c35c"
+        ],
         "new_hypotheses": [],
         "review_resolved": false,
         "scoped_reuse": false,
@@ -1376,8 +1368,8 @@
     }
   ],
   "shared_knowledge_index": {
-    "service_unit_economics": 126,
-    "brokerage_spread": 145,
+    "service_unit_economics": 127,
+    "brokerage_spread": 146,
     "cash_timing": 32,
     "market_demand": 2,
     "fulfillment_capacity": 2,
@@ -1386,11 +1378,11 @@
     "repeat_revenue": 31
   },
   "scope_reuse_count": 0,
-  "cross_reference_uses": 69,
+  "cross_reference_uses": 84,
   "unverified_hypothesis_count": 10,
   "discovery_method_feedback": {
     "friction": {
-      "batches": 4,
+      "batches": 5,
       "proposals": 0,
       "resolved": 0,
       "anchored": 0,
@@ -1398,35 +1390,11 @@
       "comparable": 0,
       "unresolved": 0,
       "exhausted": 0,
-      "seconds": 502.89,
+      "seconds": 651.392,
       "validation_seconds": 0.0
     },
     "imbalance": {
       "batches": 4,
-      "proposals": 2,
-      "resolved": 0,
-      "anchored": 0,
-      "deepened": 0,
-      "comparable": 0,
-      "unresolved": 2,
-      "exhausted": 0,
-      "seconds": 545.105,
-      "validation_seconds": 3.385
-    },
-    "cash_structure": {
-      "batches": 4,
-      "proposals": 1,
-      "resolved": 0,
-      "anchored": 0,
-      "deepened": 0,
-      "comparable": 0,
-      "unresolved": 1,
-      "exhausted": 0,
-      "seconds": 525.3130000000001,
-      "validation_seconds": 1.718
-    },
-    "recombination": {
-      "batches": 2,
       "proposals": 2,
       "resolved": 2,
       "anchored": 0,
@@ -1434,7 +1402,31 @@
       "comparable": 0,
       "unresolved": 0,
       "exhausted": 2,
-      "seconds": 355.569,
+      "seconds": 545.105,
+      "validation_seconds": 4.179
+    },
+    "cash_structure": {
+      "batches": 5,
+      "proposals": 1,
+      "resolved": 1,
+      "anchored": 0,
+      "deepened": 0,
+      "comparable": 0,
+      "unresolved": 0,
+      "exhausted": 1,
+      "seconds": 675.21,
+      "validation_seconds": 2.085
+    },
+    "recombination": {
+      "batches": 3,
+      "proposals": 2,
+      "resolved": 2,
+      "anchored": 0,
+      "deepened": 0,
+      "comparable": 0,
+      "unresolved": 0,
+      "exhausted": 2,
+      "seconds": 502.24300000000005,
       "validation_seconds": 3.0869999999999997
     }
   },
@@ -2196,7 +2188,7 @@
       "selection_authority": "STRUCTURAL_OPEN_DIAGNOSTIC_ONLY; INDEPENDENT_SEMANTIC_AND_LIVE_RESEARCH_PROOF_REQUIRED"
     }
   },
-  "public_discovery_lead_count": 52,
+  "public_discovery_lead_count": 65,
   "public_search_errors": 0,
   "qualified_candidate_count": 0,
   "same_model_reviewed_comparable_candidates": [],
@@ -2204,9 +2196,9 @@
   "goal_fit": "NOT_PROVEN",
   "green_light_eta_hours": null,
   "eta_reason": "No observed qualified-candidate completion rate or demonstrated objective fit.",
-  "last_research_cycle": "model-2026-12-23T22:17:31.742756+00:00",
-  "research_cycles": 423,
-  "retained_money_findings": 196,
+  "last_research_cycle": "operating-2026-12-24T03:12:19.780532+00:00",
+  "research_cycles": 435,
+  "retained_money_findings": 197,
   "mechanisms": {
     "freight_brokerage": {
       "coverage_status": "RESEARCH_INCOMPLETE",
@@ -2685,7 +2677,8 @@
         "source-33abcf4a8dfb6cf4"
       ],
       "excluded_evidence_ids": [
-        "source-ba58909e5fa39708"
+        "source-ba58909e5fa39708",
+        "source-71b7e2e452733b9a"
       ],
       "lifecycle": {
         "stage": "EVIDENCE_ASSEMBLY",
@@ -2887,6 +2880,6 @@
       "candidate review shape/evidence mismatch"
     ]
   },
-  "ledger_sha256": "76ff854fbfcbcf7290346bcc38c3e4c8222b1e0af5ee6468e7ae3f67f8c1cec8",
+  "ledger_sha256": "45ede00486d5e89cef5a639575b61024c2480bcc690a4ba2863ff0c2f5b3fa62",
   "source_catalog_sha256": "a2b13e227720cdb0a1d18f3c4a21cd518e621d0fe17f70e6ae2565332a490c87"
 }
