@@ -507,9 +507,9 @@ jobs:
           if grep -q -- '--reasoning-budget' "$root/evidence/server-help.txt"; then
             reasoning_flags=(--reasoning-budget 1400); export GB2_REASONING_BUDGET_SUPPORTED=1
           else
-            echo 'Runtime lacks explicit reasoning budget; maintain high effort with extended total budget and 900s deadline'; export GB2_REASONING_BUDGET_SUPPORTED=0
+            echo 'Runtime lacks explicit reasoning budget; maintain medium effort with extended total budget and 900s deadline'; export GB2_REASONING_BUDGET_SUPPORTED=0
           fi
-          "$server" --model "$root/candidate.gguf" --host 127.0.0.1 --port 8788 --alias gpt-oss-20b-MXFP4 --parallel 1 --ctx-size 8192 --batch-size 128 --ubatch-size 64 --threads 4 --n-gpu-layers 0 --reasoning on "${reasoning_flags[@]}" --chat-template-kwargs '{"reasoning_effort":"high"}' > "$root/evidence/model-server.log" 2>&1 &
+          "$server" --model "$root/candidate.gguf" --host 127.0.0.1 --port 8788 --alias gpt-oss-20b-MXFP4 --parallel 1 --ctx-size 8192 --batch-size 128 --ubatch-size 64 --threads 4 --n-gpu-layers 0 --reasoning on "${reasoning_flags[@]}" --chat-template-kwargs '{"reasoning_effort":"medium"}' > "$root/evidence/model-server.log" 2>&1 &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true' EXIT
           for i in $(seq 1 120); do

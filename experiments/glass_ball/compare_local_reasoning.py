@@ -58,8 +58,8 @@ def local_reasoning(args,instruction,data,*,claim_array=False,single_object_arra
     supported=os.environ.get("GB2_REASONING_BUDGET_SUPPORTED","1")=="1"
     token_budget=(REASONING_BUDGET if supported else 2600)+max_tokens+FINAL_BUFFER
     body={'model':args.model,'messages':[{'role':'system','content':instruction},{'role':'user','content':json.dumps(data,ensure_ascii=False)}],
-          'temperature':0,'max_tokens':token_budget,'reasoning_effort':'high',
-          'chat_template_kwargs':{'reasoning_effort':'high'}}
+          'temperature':0,'max_tokens':token_budget,'reasoning_effort':'medium',
+          'chat_template_kwargs':{'reasoning_effort':'medium'}}
     count,exact=_prompt_token_count(body)
     plan=inference_timing.plan(count,token_budget,remaining_seconds=_remaining_time(),exact=exact)
     log_path=os.environ.get('GB2_LOCAL_SERVER_LOG')
