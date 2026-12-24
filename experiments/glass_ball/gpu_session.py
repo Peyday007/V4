@@ -161,10 +161,12 @@ def investigations(state, endpoint, model, out, *, count=None, reserve=150, widt
         return body if len(body) * 4 > len(everything) else everything # an <article> card is not the page's article
 
     book_names = {name: {'value': about.get('value'), 'payer': about.get('payer')} for name, about in ledger.get('research_hypotheses', {}).items()}
-    for name, held in runtime.commercial_model_maps(ledger, json.loads(CATALOG.read_text())['sources']).items():
+    maps = runtime.commercial_model_maps(ledger, json.loads(CATALOG.read_text())['sources'])
+    legacy = investigation.legacy_contexts(ledger, maps)
+    for name, held in maps.items():
         if held['status'] != 'GENERAL_REFERENCE_ONLY' and name not in runtime.ESTABLISHED_MODELS:
             book_names.setdefault(name, {})
-    investigation.adopt(ledger, book_names)
+    investigation.adopt(ledger, book_names, legacy)
     book = ledger['investigations']
 
     held = book.get('standing')
@@ -179,7 +181,7 @@ def investigations(state, endpoint, model, out, *, count=None, reserve=150, widt
         prior = book['dossiers'].get(name, [])
         with ThreadPoolExecutor(6) as pool:
             try:
-                d = investigation.investigate(dict(book['candidates'][name], name=name), prior, ask, sources, page_text, time_left=left, standing=held, workers=lambda f, xs: list(pool.map(f, xs)))
+                d = investigation.investigate(dict(book['candidates'][name], name=name), prior, ask, sources, page_text, time_left=left, standing=held, legacy=legacy.get(name), workers=lambda f, xs: list(pool.map(f, xs)))
             except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
                 row = {'name': name, 'error': f'{type(exc).__name__}: {exc}'[:400], 'seconds': round(time.time() - started)}
             else:
@@ -209,7 +211,7 @@ def investigations(state, endpoint, model, out, *, count=None, reserve=150, widt
                     view = copy.deepcopy(ledger)
                 busy = set(running.values())
                 mine = view['investigations']
-                if sum(n not in mine['dossiers'] and n not in busy and bool(c.get('expected_sum')) for n, c in mine['candidates'].items()) < width:
+                if sum(n not in mine['dossiers'] and n not in busy and investigation.priced(c, []) for n, c in mine['candidates'].items()) < width:
                     try:
                         investigation.propose(view, ask, 12, lambda skip, turn: market_sources.priced_jobs(sources.index, skip, turn, facts=facts), held)
                     except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
