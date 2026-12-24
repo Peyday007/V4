@@ -23,6 +23,7 @@ import time
 import urllib.robotparser
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, build_opener
 
@@ -38,6 +39,8 @@ SITEMAPS = (
     'https://www.thisoldhouse.com/sitemaps/stories/1.xml',
     'https://www.starterstory.com/sitemap.xml',
 ) + tuple(f'https://www.freightwaves.com/post-sitemap{n}.xml' for n in ('6', '7', '8', '9', '10', '11'))
+
+CATALOGUE = Path(__file__).resolve().parent / 'price-catalogue.json'
 
 FILLER = {'the', 'and', 'for', 'with', 'from', 'how', 'much', 'does', 'what', 'your', 'you', 'are', 'average', 'typical', 'per', 'service', 'services', 'company', 'business', 'cost', 'costs', 'price', 'prices', 'pricing', 'rate', 'rates', 'guide'}
 
@@ -98,9 +101,45 @@ class Index:
         return out
 
 
-def priced_jobs(index, skip=(), turn=0, limit=170):
-    """Pages of the price guides that state what buyers pay for a job, a different slice of the list each turn."""
-    rows = {}
+MONEY = re.compile(r'\$\s?(\d[\d,]*(?:\.\d+)?)')
+HOURS = re.compile(r'\b(?:takes?|requires?|needs?|spend|within|crew|workers?|labor time|time to|complete[sd]?|finish\w*)\b[^.]{0,90}?\b\d+(?:\.\d+)?(?:\s*(?:to|-|\u2013)\s*\d+(?:\.\d+)?)?\s*(?:man[- ]|labor )?(?:hours?|days?|minutes)\b', re.I)
+LABOUR = re.compile(r'\blabou?r\b[^.]{0,120}\$\s?\d|\$\s?\d[^.]{0,80}\b(?:for|in) labou?r\b|\$\s?\d[^.]{0,40}(?:per hour|hourly|an hour)', re.I)
+
+
+def job_facts(text):
+    """What a price page says a job costs its buyer and how much work it is, in the page's own words and in short."""
+    lines = [' '.join(x.split()) for x in re.split(r'(?<=[.!?])\s+(?=[A-Z$])', text)]
+    lines = [x for x in lines if 20 < len(x) < 700 and not re.search(r'free estimates|\bSave\b.*\bApp\b', x)] or lines
+    priced = [x for x in lines if MONEY.search(x) and re.search(r'average|cost|charge|price|pay', x, re.I)]
+    price = next((x for x in priced if re.search(r'average|costs? (?:about |around |between )?\$|\bis \$|ranges?', x, re.I) and not re.search(r'\bDIY\b|per hour|yourself|saves?\b', x, re.I)), priced[0] if priced else '')
+    if len(price) > 230:
+        at = MONEY.search(price).start()
+        price = price[max(0, at - 90):at + 140]
+    work = []
+    for pattern in (HOURS, LABOUR):
+        for x in lines:
+            m = pattern.search(x)
+            if m and not re.search(r'24 hours|business days|hours a day|dry(?:s|ing)?\b|cure', x):
+                work.append(x[max(0, m.start() - 60):m.end() + 60].strip())
+                break
+    return {'price': price.strip(), 'labour': ' | '.join(work)}
+
+
+def dear_enough(price, floor=250):
+    """Below this a separately won job is gone before the work starts; repeat work is priced per visit and stays."""
+    seen = [float(x.replace(',', '')) for x in MONEY.findall(price)]
+    return bool(seen) and (max(seen) >= floor or bool(re.search(r'per (?:month|week|visit|square|sq|linear|foot|hour|unit|window|room)', price, re.I)))
+
+
+def catalogue(path=CATALOGUE):
+    return json.loads(path.read_text())['jobs'] if path.is_file() else {}
+
+
+def priced_jobs(index, skip=(), turn=0, limit=170, facts=None):
+    """Pages of the price guides that state what buyers pay for a job, a different slice of the list each turn. With
+    `facts` (the catalogue) each carries its figures, unpriced and hopelessly small jobs are left out, and those whose
+    page also says how much work the job is come first: they are the ones public figures can decide."""
+    rows, facts = {}, facts or {}
     for url, _ in index.pages:
         parts = urlsplit(url)
         path = parts.path.strip('/')
@@ -109,8 +148,11 @@ def priced_jobs(index, skip=(), turn=0, limit=170):
         if NOT_A_JOB.search(path):
             continue
         title = re.sub(r'\b(?:costs?|prices?|to|of|how|much|does|average|it)\b', ' ', path.split('/')[-1].replace('-', ' '))
-        rows.setdefault(' '.join(sorted(words(title))), {'url': url, 'title': ' '.join(path.replace('costs/', '').replace('/', ' > ').replace('-', ' ').split())})
-    rows = sorted(rows.values(), key=lambda r: hashlib.sha256(r['url'].encode()).hexdigest())
+        told = facts.get(url)
+        if told is not None and not dear_enough(told['price']):
+            continue
+        rows.setdefault(' '.join(sorted(words(title))), {**(told or {}), 'url': url, 'title': ' '.join(path.replace('costs/', '').replace('/', ' > ').replace('-', ' ').split())})
+    rows = sorted(rows.values(), key=lambda r: (not r.get('labour'), hashlib.sha256(r['url'].encode()).hexdigest()))
     if not rows:
         return []
     start = turn * limit % len(rows)

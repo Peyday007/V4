@@ -4,11 +4,11 @@ import gpu_session,investigation as inv,market_sources,self_hosted,unit_economic
 
 PAGE='Striping a lot costs $4 to $7 per stall for standard paint in 2026. Crews of two finish 60 stalls in an hour on open lots. '*1
 def finding(i,quote,low,high):return {'id':i,'url':'https://a.com/x','source_kind':'guide','quote':quote,'low':low,'high':high,'what':'w','unit':'u','scope':'s','basis':'observed','supports':'economics'}
-F=[finding('f1','Striping a lot costs $4 to $7 per stall for standard paint',4,7),finding('f2','painters earn a median $23.75 and mean $26.64 per hour',23.75,26.64),finding('f3','crews finish 50 to 60 stalls in an hour',50,60)]
+F=[finding('f1','Striping a lot costs $4 to $7 per stall for standard paint',4,7),finding('f2','painters earn a median $23.75 and mean $26.64 per hour',23.75,26.64),finding('f3','crews finish 50 to 60 stalls in an hour',50,60),finding('f4','Owners pay a deposit and the rest on completion; a city permit is rarely required',None,None)]
 def model(**over):
     m={'unit':'one stall','inputs':[{'name':'price','role':'revenue','low':4,'high':7,'finding_ids':['f1'],'meaning':'per stall'},{'name':'wage','role':'cost','low':23.75,'high':26.64,'finding_ids':['f2'],'meaning':'per hour'},
         {'name':'stalls_per_hour','role':'quantity','low':50,'high':60,'finding_ids':['f3'],'meaning':'measured pace'},{'name':'crew','role':'choice','low':2,'high':2,'finding_ids':[],'meaning':'two people per crew'}],
-       'contribution':'price - crew * wage / stalls_per_hour','support':{t:{'established':True,'finding_ids':['f1'],'reads':'x'} for t in inv.TOPICS},'blocker':None}
+       'contribution':'price - crew * wage / stalls_per_hour','support':{t:{'established':True,'finding_ids':['f1','f4'],'reads':'x'} for t in inv.TOPICS},'blocker':None}
     m.update(over);return m
 
 class Arithmetic(unittest.TestCase):
@@ -56,6 +56,43 @@ class Evidence(unittest.TestCase):
     def test_curly_typography_is_the_same_quote(self):
         kept,_=inv.admit([{'quote':"Owners' prices are $20 - $30 per hour today",'low':20,'high':30}],self.page,'Owners\u2019 prices  are $20 \u2013 $30 per\nhour today')
         self.assertEqual(len(kept),1)
+
+STAND={'version':inv.VERSION,'costs':{k:list(v) for k,_,_,v in inv.STANDING},'leads':inv.LEADS[2]}
+W=dict(finding('w1','national hourly wage, median $20.00, mean $22.00',20,22),source_kind='wage')
+G=[finding('g1','clearing a lot costs $900 to $1,500 on average',900,1500),W,finding('g2','the crew needs 10 to 14 hours in total',10,14),finding('g3',"Let's say you charge $500 for 5 hours of work",5,5)]
+def job(**over):
+    m={'unit':'one lot','inputs':[{'name':'price','role':'revenue','low':900,'high':1500,'finding_ids':['g1'],'meaning':'per lot'},{'name':'hired_wage','role':'cost','low':20,'high':22,'finding_ids':['w1'],'meaning':'per hour'},{'name':'hours','role':'quantity','low':10,'high':14,'finding_ids':['g2'],'meaning':'person-hours'}],
+       'revenue':'price','direct_costs':'hours * hired_wage * payroll_burden','lead_trade':'Landscaping','support':{}}
+    m.update(over);return m
+
+class SharedCosts(unittest.TestCase):
+    def test_every_candidate_carries_the_same_measured_overheads(self):
+        r=inv.compute(job(),G,standing=STAND);o=inv.overheads(STAND,'Landscaping')
+        want=1200-12*21/.7-(1200*.0295+.2)-40*.76-(2.5+26)/2-sum(o['over_winning_the_customer'][:2])/2
+        self.assertAlmostEqual(r['middle'],want,1);self.assertGreater(r['worst'],0);self.assertEqual(set(r['overheads']),set(inv.OVERHEADS)|{'payroll_burden'})
+        with self.assertRaisesRegex(ValueError,'payroll'):inv.compute(job(direct_costs='hours * hired_wage'),G,standing=STAND)
+        with self.assertRaisesRegex(ValueError,'job size'):inv.compute(job(revenue='price * (100 + 24) / 100'),G,standing=STAND)
+        own=job();own['inputs'].append({'name':'over_travel','role':'cost','low':0,'high':0,'finding_ids':[]});self.assertEqual(inv.compute(own,G,standing=STAND)['middle'],r['middle'])
+    def test_a_worked_example_measures_nothing(self):
+        m=job();m['inputs'][2].update(low=5,high=5,finding_ids=['g3']);self.assertEqual(inv.compute(m,G,standing=STAND)['assumed'],['hours'])
+        m=job();m['inputs'][0].update(low=500,high=500,finding_ids=['g3']);self.assertIn('worked example',inv.compute(m,G,standing=STAND)['dropped']['price'])
+        kept,_=inv.admit([{'quote':"Let's say you got 100 leads and 20 of them became customers",'low':100,'high':100,'basis':'observed'}],{'url':'u','kind':'web'},"Let's say you got 100 leads and 20 of them became customers.");self.assertEqual(kept[0]['basis'],'projection')
+    def test_a_small_job_lives_only_on_repeat_orders(self):
+        g=[finding('g1','a visit costs $300 to $400',300,400),W,finding('g2','the crew needs 4 to 6 hours in total',4,6)];m=job();m['inputs'][0].update(low=300,high=400);m['inputs'][2].update(low=4,high=6)
+        r=inv.compute(m,g,standing=STAND);self.assertLessEqual(r['middle'],0);self.assertEqual(r['orders_needed_per_customer'],2)
+        c={'errors':[],'fatal':False};st=inv.stress(m,g,c,STAND);s=inv.support_of(m,g)
+        self.assertEqual(inv.verdict(r,s,c,None,g,st,1)[0],'OPEN');self.assertIn('orders at least 2 times',inv.verdict(r,s,c,None,g,st,1)[1]);self.assertEqual(inv.verdict(r,s,c,None,g,st,2)[0],'ABANDONED')
+    def test_an_objection_too_small_to_matter_does_not_block(self):
+        g=G+[finding('g5','stakes cost $1 to $2 each lot',1,2)];m=job(direct_costs='hours * hired_wage * payroll_burden + stakes');m['inputs'].append({'name':'stakes','role':'cost','low':1,'high':2,'finding_ids':['g5']})
+        st=inv.stress(m,g,{'errors':[{'concerns':'stakes','kind':'not_evidence'},{'concerns':'hours','kind':'not_evidence'}]},STAND);self.assertEqual((st['too_small_to_matter'],st['disputed']),(['stakes'],['hours']))
+    def test_a_payment_fee_does_not_show_when_the_buyer_pays(self):
+        f=[finding('p1','cards cost 2.9 percent plus $0.30 per online payment',.029,.029)];s=inv.support_of({'support':{'cash_timing':{'established':True,'finding_ids':['p1']}}},f);self.assertFalse(s['cash_timing']['established'])
+    def test_standing_costs_are_read_by_pattern_and_say_when_they_are_stale(self):
+        class S:
+            def read(self,item,parse):
+                if 'irs' in item['url']:return 'Self-employed and business: 80 cents/mile'
+                raise OSError('down')
+        s=inv.standing_costs(S(),str);self.assertEqual(s['costs']['mile'],[80.0]);self.assertIn('payment',s['stale']);self.assertEqual(s['costs']['payment'],[2.6,3.3,.1,.3])
 
 class Verdicts(unittest.TestCase):
     ok={'errors':[],'fatal':False}
@@ -107,12 +144,17 @@ class Loop(unittest.TestCase):
                 return m
             return {'errors':[],'fatal':False}
         d=inv.investigate({'name':'striping'},[],ask,S(),str)
-        self.assertEqual(steps,['frame','pick','read','model','challenge']);self.assertEqual(d['verdict'],'READY_TO_COMPARE');self.assertEqual(len(d['findings']),3)
+        self.assertEqual(steps,['frame','pick','read','model','challenge']);self.assertEqual(d['verdict'],'READY_TO_COMPARE');self.assertEqual(len(d['findings']),4)
         again=inv.investigate({'name':'striping'},[d],ask,S(),str) # same page, same search: nothing new to buy with a second look
         self.assertEqual(again['findings'],[])
     def test_choice_never_returns_a_settled_candidate(self):
         led={'investigations':{'candidates':{'a_gone':{'price_page':'https://a.com/1'},'b_open':{'price_page':'https://a.com/2'},'c_nobodys_price':{}},'dossiers':{'a_gone':[{'verdict':'ABANDONED','reason':'r'}]},'decisions':[]}}
         self.assertEqual(inv.choose(led,lambda *a:{'chosen':[{'name':'a_gone'},{'name':'c_nobodys_price'},{'name':'b_open'}]},3),['b_open'])
+
+    def test_an_older_reckoning_does_not_settle_a_candidate(self):
+        seen={};book={'candidates':{'old':{'price_page':'https://a.com/1'},'spent':{'price_page':'https://a.com/2'}},'dossiers':{'old':[{'version':'investigation-v3','verdict':'ABANDONED','reason':'r'}]*3,'spent':[{'version':inv.VERSION,'verdict':'OPEN','reason':'r'}]*2},'decisions':[]}
+        def ask(step,ins,data,n):seen.update(data);return {'chosen':[{'name':'old'},{'name':'spent'}]}
+        self.assertEqual(inv.choose({'investigations':book},ask,2,facts={'https://a.com/1':{'price':'$900','labour':''}}),['old']);self.assertEqual(seen['candidates'][0]['price_page_says']['price'],'$900')
 
 class SourcesAndTransport(unittest.TestCase):
     def test_the_index_matches_the_subject_not_the_word_cost(self):
@@ -126,6 +168,12 @@ class SourcesAndTransport(unittest.TestCase):
         led={};row=lambda n,j:{'name':n,'job_id':j,'business':'a property manager pays for one job done by a hired crew'}
         self.assertEqual(inv.propose(led,lambda *a:{'proposals':[row('first_job','j1'),row('same_page','j1'),row('no_page','j9')]},3,jobs),['first_job'])
         self.assertTrue(led['investigations']['candidates']['first_job']['price_page'].startswith('https://homeguide.com/costs/'));self.assertEqual(len(jobs({led['investigations']['candidates']['first_job']['price_page']},0)),1)
+    def test_jobs_are_offered_with_their_figures(self):
+        f=market_sources.job_facts('Get free estimates now. Brush clearing costs $900 to $3,000 per acre on average. A crew of two takes 6 to 10 hours to clear an acre. Labor costs $40 to $60 per hour.')
+        self.assertIn('$900 to $3,000',f['price']);self.assertIn('6 to 10 hours',f['labour']);self.assertIn('$40',f['labour'])
+        pages=[(f'https://homeguide.com/costs/{n}',frozenset()) for n in ('brush-clearing-cost','key-copying-cost','odd-job-cost')]
+        told={pages[0][0]:f,pages[1][0]:{'price':'A key costs $3 to $9 to copy.','labour':''},pages[2][0]:{'price':'It costs $400.','labour':''}}
+        self.assertEqual([r['url'] for r in market_sources.priced_jobs(SimpleNamespace(pages=pages),facts=told)],[pages[0][0],pages[2][0]])
     def test_a_refusing_site_is_not_read(self):
         s=market_sources.Sources(index=SimpleNamespace(search=lambda p:[]),fetch=lambda url,**k:b'User-agent: *\nDisallow: /' if url.endswith('robots.txt') else b'x'*900)
         with self.assertRaisesRegex(ValueError,'automated readers'):s.read({'url':'https://a.com/x'},str)
