@@ -1,0 +1,186 @@
+"""One bounded GB2 session on its rented self-hosted model (V5's gb2-research.yml starts it).
+
+  --mode evaluate   the held-out exam, then GB2's real hypothesis path and real live cycles on a COPY of the ledger.
+                    Nothing it learns is kept: it exists to be read.
+  --mode research   live cycles on the ledger itself, left in ledger-out/ for the next session and for the V4 branch.
+
+Every model call is written to <output>/calls.jsonl, reasoning included, because a decision nobody can read cannot
+be judged. The session ends itself before GB2_DEADLINE_EPOCH, so no round is cut in half.
+"""
+import argparse
+import copy
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+from types import SimpleNamespace
+
+import commercial_exam
+import research_policy
+import runtime
+import self_hosted
+
+HERE = Path(__file__).resolve().parent
+LEDGER = HERE / 'public-research-state.json'
+CATALOG = HERE / 'research-tick.json'
+LEDGER_OUT = HERE / 'ledger-out'
+ROUND_SECONDS = 1500
+
+
+def merge_ledgers(base, other):
+    """Everything `base` holds, unchanged and first, then what only `other` holds. Two different records under one
+    identity are refused: neither history may silently replace the other."""
+    out = copy.deepcopy(base)
+    for cid, claim in other.get('claims', {}).items():
+        if out['claims'].setdefault(cid, claim) != claim:
+            raise ValueError('the two ledgers disagree about claim ' + cid)
+    known = {c.get('id'): c for c in out['cycles']}
+    for cycle in other.get('cycles', []):
+        if cycle.get('id') not in known:
+            out['cycles'].append(cycle)
+        elif known[cycle.get('id')] != cycle:
+            raise ValueError('the two ledgers disagree about cycle ' + str(cycle.get('id')))
+    for key, value in other.items():
+        if key in ('claims', 'cycles'):
+            continue
+        if key not in out:
+            out[key] = copy.deepcopy(value)
+        elif isinstance(value, list) and isinstance(out[key], list):
+            out[key] += [copy.deepcopy(v) for v in value if v not in out[key]]
+        elif isinstance(value, dict) and isinstance(out[key], dict) and key != 'research_frontier':
+            for k, v in value.items():
+                out[key].setdefault(k, copy.deepcopy(v))
+    return out
+
+
+def extends(longer, shorter):
+    n = len(shorter['cycles'])
+    return longer['cycles'][:n] == shorter['cycles'] and all(longer['claims'].get(k) == v for k, v in shorter['claims'].items())
+
+
+def starting_ledger(committed, prior_dir):
+    """The branch's ledger, or the last session's when that one continues it."""
+    prior_file = Path(prior_dir) / LEDGER.name if prior_dir else None
+    if not prior_file or not prior_file.is_file():
+        return committed, 'committed'
+    prior = json.loads(prior_file.read_text())
+    if extends(committed, prior):
+        return committed, 'committed (already holds the last session)'
+    if extends(prior, committed):
+        return prior, 'last session (continues the committed ledger)'
+    return merge_ledgers(committed, prior), 'committed, then what only the last session holds'
+
+
+def readable(*folders):
+    """The ledger is replaced through mkstemp, which is owner-only, and the owner in the container is not the runner
+    that uploads it. A result nobody can upload is a result that was paid for and lost."""
+    for folder in folders:
+        for f in Path(folder).glob('*.json*'):
+            f.chmod(0o644)
+
+
+def remaining():
+    return float(os.environ['GB2_DEADLINE_EPOCH']) - time.time()
+
+
+def rounds(state, endpoint, model, out, *, reserve=120):
+    """The same operate command the CPU workflow runs, until time runs out or three dry rounds with nothing left to do."""
+    rows, dry = [], 0
+    while remaining() > reserve + 60:
+        n = len(rows) + 1
+        started = time.time()
+        command = [sys.executable, str(HERE / 'runtime.py'), 'gb2', '--operate', '--state', str(state), '--local-chat-url', endpoint,
+                   '--model', model, '--inference-timeout', '600', '--batch-review', '--sources-file', str(CATALOG)]
+        try:
+            p = subprocess.run(command, capture_output=True, text=True, cwd=HERE, timeout=min(ROUND_SECONDS, remaining() - reserve))
+        except subprocess.TimeoutExpired:
+            rows.append({'round': n, 'timed_out': True, 'seconds': round(time.time() - started, 1)})
+            continue
+        row = {'round': n, 'exit': p.returncode, 'seconds': round(time.time() - started, 1)}
+        try:
+            r = json.loads(p.stdout)
+            row.update({k: r.get(k) for k in ('status', 'research_progress', 'new_money_claims', 'next_research_work')},
+                       actions=[{k: a.get(k) for k in ('kind', 'model', 'facet', 'question', 'selection_reason')} for a in r.get('research_allocation', [])])
+        except ValueError:
+            row['error'] = p.stderr[-1500:]
+        rows.append(row)
+        print(json.dumps(row), flush=True)
+        (out / 'rounds.json').write_text(json.dumps(rows, indent=2))
+        readable(out, state.parent)
+        if 'error' in row and sum('error' in r for r in rows[-3:]) == 3:
+            break
+        dry = 0 if row.get('research_progress') else dry + 1
+        if dry >= 3 and row.get('next_research_work') in (0, None):
+            break
+    return rows
+
+
+def hypotheses(state, endpoint, model, out):
+    """GB2's real construction path, once per discovery strategy, on a copy."""
+    sources = json.loads(CATALOG.read_text())['sources']
+    args = SimpleNamespace(state=str(state), model=model, local_chat_url=endpoint, inference_timeout=600)
+    original = research_policy.choose_discovery_method
+    try:
+        for method in research_policy.DISCOVERY_METHODS:
+            research_policy.choose_discovery_method = lambda context, stats, m=method: (m, {m: 1.0})
+            runtime.generate_hypotheses(args, sources)
+    finally:
+        research_policy.choose_discovery_method = original
+    batches = runtime.state_at(state)['discovery_batches'][-len(research_policy.DISCOVERY_METHODS):]
+    (out / 'hypotheses.json').write_text(json.dumps(batches, indent=2))
+    return batches
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument('--mode', choices=['evaluate', 'research'], required=True)
+    p.add_argument('--prior')
+    p.add_argument('--output', type=Path, required=True)
+    a = p.parse_args()
+    out = a.output
+    out.mkdir(parents=True, exist_ok=True)
+    os.environ['GB2_LLM_LOG'] = str(out / 'calls.jsonl')
+    endpoint, model = os.environ['GB2_LLM_URL'].rstrip('/') + '/chat/completions', os.environ['GB2_LLM_MODEL']
+    if not self_hosted.is_pod_url(endpoint):
+        raise SystemExit('GB2_LLM_URL is not this project\'s own pod')
+    committed = json.loads(LEDGER.read_text())
+    before, origin = starting_ledger(committed, a.prior)
+    state = out / 'isolated-state.json' if a.mode == 'evaluate' else LEDGER_OUT / LEDGER.name
+    state.parent.mkdir(parents=True, exist_ok=True)
+    state.write_text(json.dumps(before, indent=2) + '\n')
+    summary = {'mode': a.mode, 'model': model, 'ledger_origin': origin, 'started_with_cycles': len(before['cycles']),
+               'started_with_claims': len(before['claims'])}
+
+    def save():
+        (out / 'summary.json').write_text(json.dumps(summary, indent=2) + '\n')
+    save()
+    if a.mode == 'evaluate':
+        def infer(instruction, data, temperature):
+            return self_hosted.complete(endpoint, model, instruction, data, max_tokens=1500, timeout=600,
+                                        parse=runtime.parse_output, temperature=temperature)
+        exam = commercial_exam.run(infer, checkpoint=lambda r: (out / 'exam.json').write_text(json.dumps(r, indent=2)))
+        summary['exam'] = {k: exam[k] for k in ('by_skill', 'keyed_total', 'complete')}
+        print(json.dumps(summary['exam']), flush=True)
+        save()
+        summary['hypotheses_admitted'] = [n for b in hypotheses(state, endpoint, model, out) for n in b['admitted']]
+        save()
+    summary['rounds'] = rounds(state, endpoint, model, out)
+    after = json.loads(state.read_text())
+    if not extends(after, before):
+        raise SystemExit('prior research history changed; this ledger is not kept')
+    summary.update(cycles=len(after['cycles']), claims=len(after['claims']), ledger_sha256=hashlib.sha256(state.read_bytes()).hexdigest())
+    status = runtime.status_receipt(after, json.loads(CATALOG.read_text())['sources'])
+    (out / 'status.json').write_text(json.dumps(status, indent=2) + '\n')
+    if a.mode == 'research':
+        shutil.copy(state, out / LEDGER.name)
+    save()
+    readable(out, state.parent)
+    print(json.dumps({k: v for k, v in summary.items() if k != 'rounds'}, indent=2), flush=True)
+
+
+if __name__ == '__main__':
+    main()
