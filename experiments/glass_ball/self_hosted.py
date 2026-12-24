@@ -23,6 +23,9 @@ ATTEMPTS = 3
 # Greedy decoding sent this model round the same sentence until its allowance ran out: 9 of 40 live calls, 26 minutes
 # of a rented GPU. It is sampled a little instead, and a loop is cut the moment it shows.
 TEMPERATURE = 0.6
+# With the tail left in, one long answer in six held a stray token that broke its JSON, and nothing says the reasoning
+# before it was spared.
+TOP_P = 0.9
 _LOG = threading.Lock()
 
 
@@ -99,7 +102,7 @@ def complete(endpoint, model, instruction, input_data, *, max_tokens, timeout, p
         body = {'model': model, 'stream': True, 'stream_options': {'include_usage': True},
                 'messages': [{'role': 'system', 'content': instruction},
                              {'role': 'user', 'content': json.dumps(input_data, ensure_ascii=False)}],
-                'temperature': temperature if attempt == 0 else max(temperature, 0.8),
+                'temperature': temperature if attempt == 0 else max(temperature, 0.8), 'top_p': TOP_P,
                 'max_tokens': REASONING_TOKENS + 4 * max_tokens, 'reasoning_effort': effort}
         started = time.monotonic()
         row = {'attempt': attempt + 1, 'model': model, 'effort': effort, 'instruction': instruction, 'input': input_data}

@@ -134,11 +134,12 @@ def rounds(state, endpoint, model, out, *, reserve=120):
     return rows
 
 
-# Code does the arithmetic, so building the money model at high effort only made it slow: 39 calls at 141 seconds each.
-EFFORT = {'pick': 'low', 'read': 'low', 'frame': 'medium', 'model': 'medium', 'correct': 'medium', 'choose': 'medium', 'challenge': 'medium'}
+# Building the money model at medium effort was quick and careless: a gutter job of 120 to 320 hours, a buyer's billed
+# rate taken for a wage. A session is judged by what it decides, not by how many it gets through.
+EFFORT = {'pick': 'low', 'read': 'low', 'frame': 'medium', 'model': 'high', 'correct': 'high', 'choose': 'high', 'challenge': 'medium'}
 
 
-def investigations(state, endpoint, model, out, *, count=None, reserve=150, width=7):
+def investigations(state, endpoint, model, out, *, count=None, reserve=150, width=9):
     """Choose, investigate and decide until the session's time is spent. Several candidates are worked at once: the
     rented GPU answers many requests together for the price of one. The ledger is saved after every dossier."""
     ledger = runtime.state_at(state)
@@ -150,7 +151,7 @@ def investigations(state, endpoint, model, out, *, count=None, reserve=150, widt
         return remaining() - reserve
 
     def ask(step, instruction, data, max_tokens):
-        return self_hosted.complete(endpoint, model, instruction, data, max_tokens=max_tokens, timeout=max(30, min(420, left())), parse=runtime.parse_output, effort=EFFORT.get(step, 'high'))
+        return self_hosted.complete(endpoint, model, instruction, data, max_tokens=max_tokens, timeout=max(30, min(600, left())), parse=runtime.parse_output, effort=EFFORT.get(step, 'high'))
 
     def page_text(markup):
         parser = runtime.Text()
@@ -193,7 +194,7 @@ def investigations(state, endpoint, model, out, *, count=None, reserve=150, widt
             print(json.dumps(row), flush=True)
 
     # A finished candidate is replaced at once: waiting for the slowest of five left the card idle.
-    queue, running, done = [], {}, 0
+    queue, running, done, failures = [], {}, 0, 0
     with ThreadPoolExecutor(width) as pool:
         while True:
             for f in [f for f in running if f.done()]:
@@ -209,8 +210,21 @@ def investigations(state, endpoint, model, out, *, count=None, reserve=150, widt
                 busy = set(running.values())
                 mine = view['investigations']
                 if sum(n not in mine['dossiers'] and n not in busy and bool(c.get('expected_sum')) for n, c in mine['candidates'].items()) < width:
-                    investigation.propose(view, ask, 12, lambda skip, turn: market_sources.priced_jobs(sources.index, skip, turn, facts=facts), held)
-                queue = investigation.choose(view, ask, width, busy, facts)
+                    try:
+                        investigation.propose(view, ask, 12, lambda skip, turn: market_sources.priced_jobs(sources.index, skip, turn, facts=facts), held)
+                    except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
+                        print(json.dumps({'propose': f'{type(exc).__name__}: {exc}'[:300]}), flush=True)
+                try:
+                    queue = investigation.choose(view, ask, width, busy, facts)
+                except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
+                    # One lost answer does not end a paid session, nor cost it the investigations still running.
+                    print(json.dumps({'choose': f'{type(exc).__name__}: {exc}'[:300]}), flush=True)
+                    failures += 1
+                    if failures >= 3 and not running:
+                        break
+                    wait(running, timeout=20, return_when=FIRST_COMPLETED) if running else time.sleep(5)
+                    continue
+                failures = 0
                 with lock:
                     for n, c in mine['candidates'].items():
                         book['candidates'].setdefault(n, c)

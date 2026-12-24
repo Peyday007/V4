@@ -125,7 +125,7 @@ def job_facts(text):
     return {'price': price.strip(), 'labour': ' | '.join(work)}
 
 
-def dear_enough(price, floor=250):
+def dear_enough(price, floor=600):
     """Below this a separately won job is gone before the work starts; repeat work is priced per visit and stays."""
     seen = [float(x.replace(',', '')) for x in MONEY.findall(price)]
     return bool(seen) and (max(seen) >= floor or bool(re.search(r'per (?:month|week|visit|square|sq|linear|foot|hour|unit|window|room)', price, re.I)))
@@ -153,6 +153,8 @@ def priced_jobs(index, skip=(), turn=0, limit=170, facts=None):
             continue
         rows.setdefault(' '.join(sorted(words(title))), {**(told or {}), 'url': url, 'title': ' '.join(path.replace('costs/', '').replace('/', ' > ').replace('-', ' ').split())})
     rows = sorted(rows.values(), key=lambda r: (not r.get('labour'), hashlib.sha256(r['url'].encode()).hexdigest()))
+    # Only jobs whose page says how much work they are, while any are left: without it the hours were guessed, badly.
+    rows = [r for r in rows if r.get('labour')] or rows
     if not rows:
         return []
     start = turn * limit % len(rows)

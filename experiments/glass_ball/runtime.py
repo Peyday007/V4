@@ -167,7 +167,7 @@ def parse_output(raw, *, claim_array=False, single_object_array=False):
     if raw.startswith('```'):
         raw=re.sub(r'^```(?:json)?\s*','',raw,flags=re.I)
         raw=re.sub(r'\s*```$','',raw)
-    result=json.loads(raw)
+    result=json.loads(raw,strict=False) # a line break inside a string is not a wrong answer
     # A bare array is an equivalent transport shape only for GB2.
     if isinstance(result,list) and all(isinstance(c,dict) for c in result):
         if len(result)==1 and (single_object_array or (claim_array and 'claims' in result[0])):result=result[0]
