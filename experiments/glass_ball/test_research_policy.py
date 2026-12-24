@@ -129,7 +129,7 @@ class ResearchPolicyTest(unittest.TestCase):
         self.assertFalse(discovery.public_url('https://169.254.169.254/'))
         self.assertEqual(discovery.find_leads('rental operator prices costs',{('operator.example.org','/prices','')},fetcher=lambda u:raw)['leads'],[])
         def unavailable(u):raise OSError('provider denied')
-        res=discovery.find_leads('rental operator prices costs',set(),fetcher=unavailable,filings='rental')
+        res=discovery.find_leads('rental operator prices costs',set(),fetcher=unavailable,filings=('rental',))
         self.assertEqual(len(res['provider_errors']),2);self.assertEqual(res['leads'],[])
 
     @staticmethod

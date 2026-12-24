@@ -1347,7 +1347,7 @@ def search_decisive_action(args,name,sources):
     known=set()
     for url in [r.get('url') for r in catalog_with_discovered(state,sources) if isinstance(r,dict)]+[c.get('url') for c in state['claims'].values()]+[c.get('source_url') for c in state['cycles']]:
         if source_identity(url):u=urlsplit(url);known.add((u.hostname.lower(),u.path.rstrip('/'),u.query))
-    found=public_discovery.find_leads(result['search_terms'],known,topic_groups=groups,filings=' '.join(topic.split()[:2]+result['search_terms'].split()[:3]))
+    found=public_discovery.find_leads(result['search_terms'],known,topic_groups=groups,filings=public_discovery.filing_query(topic,' '.join(result['search_terms'].split()[:3])))
     accepted=[]
     for lead in found['leads']:
         if excluded_affiliate(lead['url'],lead['title'],result['question']):continue
@@ -1378,7 +1378,7 @@ def search_public_action(args,name,facet,variant,sources):
     for url in all_urls:
         if source_identity(url):
             u=urlsplit(url);known.add((u.hostname.lower(),u.path.rstrip('/'),u.query))
-    result=public_discovery.find_leads(queries[variant],known,topic_groups=groups,filings=public_discovery.filing_query(topic,facet))
+    result=public_discovery.find_leads(queries[variant],known,topic_groups=groups,filings=public_discovery.filing_query(topic,public_discovery.FILING_TERMS[facet]))
     accepted=[]
     for lead in result['leads']:
         url=lead['url']

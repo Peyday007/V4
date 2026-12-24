@@ -177,8 +177,12 @@ FILING_TERMS={'service_unit_economics':'"cost of revenue"','brokerage_spread':'"
     'market_demand':'"number of orders"','fulfillment_capacity':'capacity','acquisition':'"customer acquisition"',
     'risk_and_obligations':'refunds','repeat_revenue':'recurring'}
 
-def filing_query(topic,facet):
-    return ' '.join(list(dict.fromkeys(re.findall(r'[a-z]{3,}',topic.lower())))[:3]+[FILING_TERMS[facet]])
+def filing_query(topic,extra=''):
+    """The trade's own name as an exact phrase. Loose words match any filing that contains them anywhere: "last mile
+    courier" returned a drug company. The phrase alone is the fallback; no filing is an honest answer."""
+    found=re.findall(r'[a-z]+',topic.lower());size=3 if len(found)>2 and found[1] in {'on','of','and','to','in','for'} else 2
+    phrase='"'+' '.join(found[:size])+'"'
+    return (phrase+' '+extra,phrase) if extra else (phrase,)
 
 def parse_filings(raw):
     doc=json.loads(raw);rows=[];companies=set()
@@ -200,9 +204,10 @@ def find_leads(query,known,*,fetcher=fetch,limit=2,topic_groups=None,filings=Non
     # permanently terminate a commercial hypothesis.
     q=urlencode({'q':query})
     providers=[('bing_rss','https://www.bing.com/search?'+q+'&format=rss',parse_rss)]
-    if filings:providers.append(('sec_full_text','https://efts.sec.gov/LATEST/search-index?'+urlencode({'q':filings,'forms':'10-K,S-1'}),parse_filings))
+    for f in filings or ():providers.append(('sec_full_text','https://efts.sec.gov/LATEST/search-index?'+urlencode({'q':f,'forms':'10-K,S-1'}),parse_filings))
     errors=[];found={};seen=set(known);target=words(query)
     for provider,url,parse in providers:
+        if provider=='sec_full_text' and found.get(provider):continue # the narrower query already answered
         try:
             # SEC full-text search answers a share of good requests with a 500 and the next one normally.
             for attempt in range(3 if provider=='sec_full_text' else 1):

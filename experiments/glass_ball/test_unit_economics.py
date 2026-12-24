@@ -36,8 +36,14 @@ class Economics(unittest.TestCase):
 class Search(unittest.TestCase):
     def test_a_filing_is_a_lead_and_one_company_counts_once(self):
         raw=json.dumps({'hits':{'hits':[{'_id':f'0001573221-2{y}-000022:real.htm','_source':{'ciks':['0001573221'],'display_names':['TheRealReal, Inc.  (REAL)  (CIK 0001573221)'],'form':'10-K','file_date':'2023'}} for y in (3,4)]}}).encode()
-        r=discovery.find_leads('resale margin',set(),fetcher=lambda u:raw if 'efts' in u else b'<rss/>',topic_groups=(('resale',),),filings='resale "take rate"')
+        r=discovery.find_leads('resale margin',set(),fetcher=lambda u:raw if 'efts' in u else b'<rss/>',topic_groups=(('resale',),),filings=discovery.filing_query('resale goods','"take rate"'))
         self.assertEqual([x['url'] for x in r['leads']],['https://www.sec.gov/Archives/edgar/data/1573221/000157322123000022/real.htm'])
+    def test_filings_are_asked_for_the_trade_by_name(self):
+        self.assertEqual(discovery.filing_query('print on demand merchandise','x'),('"print on demand" x','"print on demand"'))
+        asked=[]
+        def none(u):asked.append(u);return b'{}' if 'efts' in u else b'<rss/>'
+        self.assertEqual(discovery.find_leads('q',set(),fetcher=none,filings=discovery.filing_query('last mile courier','cost'))['leads'],[])
+        self.assertEqual(sum('efts' in u for u in asked),2)
     def test_a_long_document_is_read_where_the_answer_is(self):
         text='cover page boilerplate '*9000+'laundry orders cost $12 and 15% fees '*40+'exhibits index '*9000
         got=runtime.focused_text(text,'What do laundry orders cost?',(('laundry',),))
