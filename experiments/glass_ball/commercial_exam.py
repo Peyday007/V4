@@ -7,7 +7,7 @@ import copy
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-VERSION = 'commercial-exam-v1'
+VERSION = 'commercial-exam-v2'
 
 RULES = ('You are a commercial analyst. Use only the supplied facts; where they do not settle something, say so rather than '
          'assume. Work the arithmetic exactly. Return only one JSON object with exactly the requested keys. '
@@ -62,6 +62,18 @@ KEYED = [
      'ask': {'contribution_per_visit': 'dollars, or null if the facts do not determine it', 'missing_input': '"card_fee", "cleaner_pay", "price" or "none"',
              'highest_cleaner_pay_that_breaks_even': 'dollars, or null if the facts do not determine it'},
      'key': {'contribution_per_visit': None, 'missing_input': 'cleaner_pay', 'highest_cleaner_pay_that_breaks_even': 174.6}},
+    # gpt-oss-120b called 3 replies from 200 a winner in 5 of 12 answers (V5 cheap-lane run 51522614984, 2026-12-24), so
+    # both directions are asked: a thin sample settles nothing, and an ample one must not be called unsettled.
+    {'id': 'thin_sample', 'skill': 'uncertainty',
+     'facts': ['Of 240 property managers sent a new offer, 3 booked.', 'The established booking rate for the old offer, over many thousands sent, is 0.6%.',
+               'Nothing else about the new offer is known.'],
+     'ask': {'observed_rate_percent': 'percent', 'verdict': 'at 95% confidence, two-sided: "NEW_BETTER", "NEW_WORSE" or "UNSETTLED"'},
+     'key': {'observed_rate_percent': 1.25, 'verdict': 'UNSETTLED'}},
+    {'id': 'ample_sample', 'skill': 'uncertainty',
+     'facts': ['Of 6,000 dental offices sent a new offer, 78 booked.', 'The established booking rate for the old offer, over many thousands sent, is 0.6%.',
+               'Nothing else about the new offer is known.'],
+     'ask': {'observed_rate_percent': 'percent', 'verdict': 'at 95% confidence, two-sided: "NEW_BETTER", "NEW_WORSE" or "UNSETTLED"'},
+     'key': {'observed_rate_percent': 1.3, 'verdict': 'NEW_BETTER'}},
     {'id': 'auction_report', 'skill': 'evidence',
      'facts': ['Source, a county annual report: "In fiscal 2023 the county sold 412 surplus vehicles at auction for gross proceeds of $1,900,000; the auctioneer retained a 7% buyer premium in addition to the hammer price."'],
      'ask': {'supported_claims': 'the letters, as an array, of every claim the source establishes: '

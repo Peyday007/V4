@@ -40,6 +40,10 @@ class Exam(unittest.TestCase):
             self.assertTrue(all(exam.score(c,key).values()),c['id'])
             self.assertEqual(set(c['ask']),set(c['key']))
             self.assertNotIn("'key'",str(exam.prompt(c)))
+    def test_the_sample_keys_are_what_the_exact_binomial_says(self):
+        from math import comb
+        def upper(n,k,p=.006):return 1-sum(comb(n,i)*p**i*(1-p)**(n-i) for i in range(k))
+        self.assertGreater(upper(240,3),.025);self.assertLess(upper(6000,78),.025)
     def test_a_failed_call_is_a_failure_not_an_answer(self):
         def infer(*_):raise ValueError('down')
         r=exam.run(infer,samples=1)
