@@ -21,6 +21,38 @@ class LegacyReuse(unittest.TestCase):
         self.assertEqual(json.dumps(ledger['claims'], sort_keys=True), before)
         self.assertEqual(packets['freight_brokerage']['review_unknowns'], ['candidate review shape/evidence mismatch'])
 
+    def test_actual_unpriced_hypothesis_earns_one_transaction_specific_probe(self):
+        ledger = json.loads(Path(gpu_session.LEDGER).read_text())
+        name = 'certified_skill_transfer_platform'
+        candidate = ledger['investigations']['candidates'][name]
+        self.assertTrue(candidate['payer'] and candidate['value'])
+        self.assertTrue(inv.priced(candidate, []))
+        # Failure to find an economic anchor must not consume paid time forever.
+        failed = {'economic_profile': 'transaction_specific', 'result': None, 'version': inv.VERSION}
+        self.assertFalse(inv.priced(candidate, [failed]))
+        # A home-service model does not settle a different kind of transaction.
+        wrongly_framed = {'version': inv.VERSION, 'verdict': 'ABANDONED', 'result': {'best': -1}}
+        self.assertTrue(inv.priced(candidate, [wrongly_framed]))
+        class EmptySources:
+            def search(self, request):
+                self.fail('no search was requested')
+        def ask(step, instruction, data, _):
+            self.assertEqual(step, 'frame')
+            self.assertIn('ONE concrete transaction', instruction)
+            self.assertEqual(data['retained_exact_quotes'], [])
+            return {'business':'training', 'customer':'employer', 'job':'one session', 'searches':[]}
+        d = inv.investigate(dict(candidate, name=name), [], ask, EmptySources(), str, standing={'costs':{},'leads':{}})
+        self.assertEqual(d['economic_profile'], 'transaction_specific')
+        self.assertEqual(d['verdict'], 'OPEN')
+
+    def test_adopt_retains_transaction_identity_for_existing_hypothesis(self):
+        ledger = {'investigations': {'candidates': {'h': {'origin':'existing_ledger', 'payer':'buyer'}}, 'dossiers':{}, 'decisions':[]}}
+        inv.adopt(ledger, {'h':{'payer':'different buyer','collector':'operator','value':'service','anchor':'brokerage_spread'}})
+        c=ledger['investigations']['candidates']['h']
+        self.assertEqual(c['payer'],'buyer')
+        self.assertEqual(c['collector'],'operator')
+        self.assertEqual(c['anchor'],'brokerage_spread')
+
     def test_reserved_capacity_prevents_starvation_even_when_model_selects_only_new(self):
         book = {'investigations': {'candidates': {
             'old': {'origin': 'existing_ledger', 'legacy_evidence_count': 12, 'legacy_missing_facets': []},

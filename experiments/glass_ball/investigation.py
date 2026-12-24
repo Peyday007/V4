@@ -83,7 +83,7 @@ PROPOSE = UNTRUSTED + (
 
 CHOOSE = UNTRUSTED + (
     'You direct commercial research with limited time. From the candidates supplied choose which to investigate now, best first. The value of an investigation is the chance that it changes what we would do, times how much money that decision is worth. '
-    'Treat retained evidence counts and missing facets as a head start; do not treat an old-format candidate without a price_page as unresearched. A candidate whose computed worst case is already good but lacks one decisive fact is worth more than a vague new one; a promising new one is worth more than a third look at one whose question went unanswered twice. Do the sum before choosing: a job won one at a time costs roughly $180 to $460 to win, reach, insure and collect, for home services only; do not apply those costs to brokerage, event access, advertising, resale or other transactions. Leave unattractive one-off jobs for last and prefer specific buyer, price and fulfillment evidence. A candidate marked WORTH_A_CHECK is already promising: look again only if a public page could settle what is left. You cannot run surveys, call anyone or buy tests: only public pages can be read, so never choose a candidate for a check of that kind. '
+    'Treat retained evidence counts and missing facets as a head start; do not treat an old-format candidate without a price_page as unresearched. A candidate whose computed worst case is already good but lacks one decisive fact is worth more than a vague new one; a promising new one is worth more than a third look at one whose question went unanswered twice. Do the sum before choosing: a job won one at a time costs roughly $180 to $460 to win, reach, insure and collect, for home services only; do not apply those costs to brokerage, event access, advertising, resale or other transactions. Leave unattractive one-off jobs for last and prefer specific buyer, price and fulfillment evidence. A probe_only candidate is unverified: use one short public price/fee anchor check only if payer, transaction and economics are concrete. Defer expensive whole-candidate analysis until a source-backed anchor exists. A candidate marked WORTH_A_CHECK is already promising: look again only if a public page could settle what is left. You cannot run surveys, call anyone or buy tests: only public pages can be read, so never choose a candidate for a check of that kind. '
     '{"chosen":[{"name":"exact name","why_now":"one sentence","what_would_change_the_decision":"one sentence"}],"passed_over":[{"name":"exact name","why":"one sentence"}]}. Choose exactly the number requested if that many deserve it.')
 
 FRAME = UNTRUSTED + (
@@ -884,7 +884,11 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
                                       'patch_errors': 0, 'arithmetic_refusals': 0}
     findings = {f['id']: f for d in prior for f in d.get('findings', [])}
     carried = set(findings)
-    general = bool(legacy)
+    # A mechanism's economics follow the transaction, not whether it already
+    # has a retained quotation. A missing quote never turns brokerage into a
+    # home-service job.
+    general = bool(legacy) or candidate.get('origin') == 'existing_ledger'
+    legacy = legacy or {'evidence': []}
     if general:
         standing = None  # home-service acquisition and per-job overhead do not apply to other mechanisms
         attempted = {i for d in prior for i in d.get('legacy_attempted_claim_ids', [])}
@@ -900,10 +904,11 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
         dossier['economic_profile'] = 'transaction_specific'
     done = {(s['kind'], s['phrase'].lower()) for d in prior for r in d.get('rounds', []) for s in r.get('searches', [])}
     opened = {p['url'] for d in prior for r in d.get('rounds', []) for p in r.get('pages', [])}
+    compatible = [d for d in prior if d.get('economic_profile') == 'transaction_specific'] if general else compatible_dossiers(candidate, prior)
     earlier = [{'verdict': d['verdict'], 'reason': d['reason'], 'business': (d.get('frame') or {}).get('business'), 'decisive_gap': (d.get('model') or {}).get('decisive_gap'),
-                'objections': [e.get('what_is_wrong') for e in (d.get('challenge') or {}).get('errors', []) if isinstance(e, dict)]} for d in prior[-2:]]
-    base = best_earlier([d for d in prior if d.get('economic_profile') == 'transaction_specific'], findings, None) if general else best_earlier(prior, findings, standing)
-    previous_frame = next((d.get('frame') for d in reversed(prior) if isinstance(d.get('frame'), dict) and d['frame'].get('business') and d['frame'].get('job')), None)
+                'objections': [e.get('what_is_wrong') for e in (d.get('challenge') or {}).get('errors', []) if isinstance(e, dict)]} for d in compatible[-2:]]
+    base = best_earlier(compatible, findings, standing)
+    previous_frame = next((d.get('frame') for d in reversed(compatible) if isinstance(d.get('frame'), dict) and d['frame'].get('business') and d['frame'].get('job')), None)
     pending_searches = tidy_searches((base or {}).get('model', {}).get('next_searches'), set(done), 5)
     if base and previous_frame:
         if not pending_searches:
@@ -1183,9 +1188,23 @@ def propose(ledger, ask, count, jobs, standing=None):
     return added
 
 
+def compatible_dossiers(candidate, dossiers):
+    if candidate.get('origin') == 'existing_ledger':
+        return [d for d in dossiers if d.get('economic_profile') == 'transaction_specific']
+    return dossiers
+
+
 def priced(candidate, dossiers):
-    """Whether anybody's price for it is in hand. Ideas nobody could price stay in the ledger and stop taking the card."""
-    return bool(candidate.get('price_page')) or bool(dossiers and (dossiers[-1].get('result') or {}).get('best') is not None) or useful_continuation(dossiers) or bool(candidate.get('legacy_evidence_count') and not any('legacy_baseline' in d or 'legacy_attempted_claim_ids' in d for d in dossiers))
+    """Research admission: a sourced price, actual continuation, retained evidence,
+    or one bounded anchor probe for a concrete but still unverified hypothesis.
+    A home-service verdict cannot settle a transaction-specific mechanism."""
+    dossiers = compatible_dossiers(candidate, dossiers)
+    probe = (candidate.get('origin') == 'existing_ledger' and not dossiers and
+             bool(candidate.get('payer')) and bool(candidate.get('value')))
+    return (bool(probe) or bool(candidate.get('price_page')) or
+            bool(dossiers and (dossiers[-1].get('result') or {}).get('best') is not None)
+            or useful_continuation(dossiers) or bool(candidate.get('legacy_evidence_count')
+                and not any('legacy_baseline' in d or 'legacy_attempted_claim_ids' in d for d in dossiers)))
 
 
 def current(dossiers):
@@ -1211,14 +1230,19 @@ def choose(ledger, ask, count, busy=(), facts=None):
         held = book['dossiers'].get(n, [])
         if not priced(c, held):
             continue
-        row = summary(n, c, held)
-        row['times_investigated'] = len(current(held))
-        if held and not current(held):
+        comparable = compatible_dossiers(c, held)
+        row = summary(n, c, comparable)
+        row['times_investigated'] = len(current(comparable))
+        if held and not comparable:
+            row.update(verdict='RECKONED_THE_OLD_WAY', reason='the prior transaction used an inapplicable economic profile; exact findings are retained', computed=None)
+        elif held and not current(comparable):
             row.update(verdict='RECKONED_THE_OLD_WAY', reason='its costs were not comparable; what was found is kept', computed=row.get('computed') if held[-1].get('version') in ('investigation-v4', 'investigation-v5', 'investigation-v6') else None)
+        if c.get('origin') == 'existing_ledger' and not comparable and not c.get('legacy_evidence_count'):
+            row.update(probe_only=True, payer=c.get('payer'), value=c.get('value'), collector=c.get('collector'), anchor=c.get('anchor'))
         if (facts or {}).get(c.get('price_page')):
             row['price_page_says'] = facts[c['price_page']]
         rows.append(row)
-    eligible = [r for r in rows if r.get('verdict') not in ('ABANDONED', 'READY_TO_COMPARE', 'PARKED') and (r['times_investigated'] < (3 if ((r.get('computed') or {}).get('middle') or 0) > 0 else 2) or useful_continuation(book['dossiers'].get(r['name'], []))) and r['name'] not in busy]
+    eligible = [r for r in rows if r.get('verdict') not in ('ABANDONED', 'READY_TO_COMPARE', 'PARKED') and (r['times_investigated'] < (3 if ((r.get('computed') or {}).get('middle') or 0) > 0 else 2) or useful_continuation(compatible_dossiers(book['candidates'][r['name']], book['dossiers'].get(r['name'], [])))) and r['name'] not in busy]
     if not eligible:
         return []
     got = ask('choose', CHOOSE, {'choose': count, 'candidates': eligible, 'settled': [r for r in rows if r not in eligible]}, 1500)
@@ -1240,7 +1264,11 @@ def adopt(ledger, names_and_descriptions, legacy=None):
     """The mechanisms and hypotheses GB2 already holds become candidates once, under their own names."""
     book = ledger.setdefault('investigations', {'candidates': {}, 'dossiers': {}, 'decisions': []})
     for name, about in names_and_descriptions.items():
-        book['candidates'].setdefault(name, dict(about, origin='existing_ledger', at=now()))
+        candidate = book['candidates'].setdefault(name, dict(about, origin='existing_ledger', at=now()))
+        if candidate.get('origin') == 'existing_ledger':
+            for key in ('payer', 'value', 'collector', 'anchor'):
+                if about.get(key):
+                    candidate.setdefault(key, about[key])
     for name, packet in (legacy or {}).items():
         candidate = book['candidates'].setdefault(name, {'origin': 'existing_ledger', 'at': now()})
         candidate.update(legacy_evidence_count=len(packet['evidence']), legacy_missing_facets=packet['missing_facets'],

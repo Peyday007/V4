@@ -160,7 +160,7 @@ def investigations(state, endpoint, model, out, *, count=None, reserve=150, widt
         body = parser.full()
         return body if len(body) * 4 > len(everything) else everything # an <article> card is not the page's article
 
-    book_names = {name: {'value': about.get('value'), 'payer': about.get('payer')} for name, about in ledger.get('research_hypotheses', {}).items()}
+    book_names = {name: {k:about[k] for k in ('value','payer','collector','anchor') if about.get(k)} for name, about in ledger.get('research_hypotheses', {}).items()}
     maps = runtime.commercial_model_maps(ledger, json.loads(CATALOG.read_text())['sources'])
     legacy = investigation.legacy_contexts(ledger, maps)
     for name, held in maps.items():
