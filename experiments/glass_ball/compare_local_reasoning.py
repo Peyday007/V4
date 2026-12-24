@@ -16,7 +16,7 @@ import candidate_quality
 import inference_timing
 import runtime
 
-REASONING_BUDGET=1400
+REASONING_BUDGET=2400
 TIMEOUT_SECONDS=900
 FINAL_BUFFER=256
 LOOPBACK='http://127.0.0.1:8788/v1/chat/completions'
