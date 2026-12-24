@@ -71,7 +71,9 @@ SITEMAPS = (
 
 CATALOGUE = Path(__file__).resolve().parent / 'price-catalogue.json'
 
-FILLER = {'contract', 'paid', 'actual', 'the', 'and', 'for', 'with', 'from', 'how', 'much', 'does', 'what', 'your', 'you', 'are', 'average', 'typical', 'per', 'service', 'services', 'company', 'business', 'cost', 'costs', 'price', 'prices', 'pricing', 'rate', 'rates', 'guide'}
+# Who buys and how it is measured ranks a page; it does not make one about the job ("HOA boards" found board meetings).
+FILLER = {'hoa', 'board', 'homeowner', 'landlord', 'property', 'manager', 'management', 'facility', 'facilitie', 'homebuilder', 'multifamily', 'owner', 'buyer', 'standalone',
+          'install', 'installed', 'installation', 'commercial', 'residential', 'sqft', 'sf', 'square', 'foot', 'feet', 'unit', 'contract', 'paid', 'actual', 'or', 'of', 'the', 'and', 'for', 'with', 'from', 'how', 'much', 'does', 'what', 'your', 'you', 'are', 'average', 'typical', 'per', 'service', 'services', 'company', 'business', 'cost', 'costs', 'price', 'prices', 'pricing', 'rate', 'rates', 'guide'}
 
 
 def words(text):

@@ -1093,6 +1093,13 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
             raise ValueError(omitted)
         return got
 
+    outdated = None # an earlier sum today's checks refuse is put right even when nothing new was found
+    if model:
+        try:
+            validate(copy.deepcopy(model))
+        except (ValueError, TypeError, KeyError, AttributeError) as exc:
+            outdated = str(exc)[:400]
+
     def build(objections=None, previous=None, step='model'):
         """Construct once. Every later adjustment gets an explicit input/coverage/
         support patch; code applies it atomically and recomputes from source."""
@@ -1100,7 +1107,7 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
         if standing:
             packet['lead_costs_by_trade'] = standing['leads']
         patch_base = copy.deepcopy(previous or model) if (previous or model) else None
-        error, answer = None, None
+        error, answer = outdated if patch_base and not objections else None, None
         attempted_price_fix = False
         for attempt in range(3):
             malformed_patch = False
@@ -1167,6 +1174,13 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
             searches = remaining_searches
         elif result and result.get('worst') is not None and result['worst'] > 0 and not result['assumed'] and all(v['established'] for v in support_of(model, list(findings.values())).values()):
             searches = []
+
+    repaired = False
+    if outdated and time_left() > 240:
+        answer, got, error = build()
+        if got is not None:
+            model, result, repaired = answer, got, True
+        outdated = None
 
     for n in range(max(1, min(ROUNDS, max_rounds))):
         if not searches or time_left() < 240:
@@ -1262,7 +1276,7 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
         searches = [key_question] if key_question else [] if focused and not (set(findings)-modeled_ids) and not any(r.get('findings',0) for r in row['pages']) else tidy_searches((model or {}).get('next_searches'), set(done), 5)
 
     # A second look adds to the first. If it ends knowing less, the earlier sum stands, reckoned again on all findings.
-    if base and (not result or base['result'].get('middle') is not None and (result.get('middle') is None or len(result['unknown']) > len(base['result']['unknown']))):
+    if base and not repaired and (not result or base['result'].get('middle') is not None and (result.get('middle') is None or len(result['unknown']) > len(base['result']['unknown']))):
         model, result, dossier['kept_the_earlier_sum'] = base['model'], base['result'], True
     if model and result and time_left() > 90:
         decision_worth_challenge = (result.get('middle') is not None or result.get('ceiling_before_unknown_costs') is not None and len(result['unknown']) == 1 or

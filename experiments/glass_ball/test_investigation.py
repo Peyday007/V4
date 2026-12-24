@@ -167,6 +167,17 @@ class Verdicts(unittest.TestCase):
         self.assertNotEqual(inv.verdict(r,s,{'errors':[],'fatal':True},{'finding_ids':['nope'],'reason':'x'},F)[0],'ABANDONED')
 
 class Loop(unittest.TestCase):
+    def test_an_earlier_sum_without_its_cost_list_is_put_right(self):
+        old=job();steps=[];whole=dict({p:'none is needed because the crew brings its own' for p in inv.PARTS},labour=['hours','hired_wage'])
+        first={'version':inv.VERSION,'findings':G,'model':old,'frame':{'business':'b','customer':'homeowners','job':'one lot'},'result':inv.compute(old,G,standing=STAND),'verdict':'OPEN','reason':'r','finished_at':'t','rounds':[]}
+        def ask(step,ins,data,n):
+            steps.append(step)
+            if step=='patch':self.assertIn('covers',str(data['validation_error']));return {'cover_updates':whole}
+            return {'errors':[],'fatal':False} if step=='challenge' else {'searches':[],'pages':[],'findings':[]}
+        class S:
+            def search(self,q):return []
+            def read(self,p,parse):return ''
+        d=inv.investigate({'name':'x'},[first],ask,S(),str,standing=STAND);self.assertEqual(d['model']['covers'],whole);self.assertNotIn('Unresolved model validation',d['reason']);self.assertIn('patch',steps)
     def test_one_whole_investigation(self):
         steps=[]
         class S:
