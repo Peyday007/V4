@@ -136,7 +136,7 @@ def rounds(state, endpoint, model, out, *, reserve=120):
 
 # At high effort gpt-oss-120b wrote four times as much, circled its own checklist until it was cut off, lost 5 of 20
 # investigations to the clock and decided no better (session 5 against session 4, 2026-12-24).
-EFFORT = {'pick': 'low', 'read': 'low', 'frame': 'medium', 'model': 'medium', 'correct': 'medium', 'choose': 'medium', 'challenge': 'medium'}
+EFFORT = {'pick': 'low', 'read': 'low', 'frame': 'medium', 'model': 'medium', 'correct': 'medium', 'patch': 'medium', 'choose': 'medium', 'challenge': 'medium'}
 
 
 def investigations(state, endpoint, model, out, *, count=None, reserve=150, width=9):
@@ -181,7 +181,7 @@ def investigations(state, endpoint, model, out, *, count=None, reserve=150, widt
         prior = book['dossiers'].get(name, [])
         with ThreadPoolExecutor(6) as pool:
             try:
-                d = investigation.investigate(dict(book['candidates'][name], name=name), prior, ask, sources, page_text, time_left=left, standing=held, legacy=legacy.get(name), workers=lambda f, xs: list(pool.map(f, xs)))
+                d = investigation.investigate(dict(book['candidates'][name], name=name), prior, ask, sources, page_text, time_left=left, standing=held, legacy=legacy.get(name), max_rounds=1, workers=lambda f, xs: list(pool.map(f, xs)))
             except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
                 row = {'name': name, 'error': f'{type(exc).__name__}: {exc}'[:400], 'seconds': round(time.time() - started)}
             else:

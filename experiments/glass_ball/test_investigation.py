@@ -183,17 +183,18 @@ class Loop(unittest.TestCase):
         again=inv.investigate({'name':'striping'},[d],ask,S(),str) # same page, same search: nothing new to buy with a second look
         self.assertEqual(again['findings'],[])
     def test_a_second_look_that_learns_less_keeps_the_earlier_sum(self):
-        first={'version':inv.VERSION,'findings':G,'model':job(),'result':inv.compute(job(),G,standing=STAND),'verdict':'OPEN','reason':'r','finished_at':'t'};seen=[]
+        none='nothing of the kind is used up';old=job(covers={'labour':['hours','hired_wage'],'materials':none,'equipment':none,'disposal':none,'permit':none})
+        first={'version':inv.VERSION,'findings':G,'model':old,'result':inv.compute(old,G,standing=STAND),'verdict':'OPEN','reason':'r','finished_at':'t'};seen=[]
         class S:
             def search(self,s):return [{'kind':'wage','url':'https://bls/x','title':'BLS hourly wage: Janitors','snippet':'','text':'Janitors: national hourly wage, median $17.00, mean $18.00; 9 employed. This is pay before taxes.'}] if s['kind']=='wage' else [{'kind':'web','url':'https://a.com/new','title':'t','snippet':''}]
             def read(self,item,parse):return 'nothing useful here'
         def ask(step,ins,data,n):
-            if step=='model':
-                seen.append(data);m=job();m['inputs'][0].update(low=None,high=None,finding_ids=[]);return m
+            if step=='patch':
+                seen.append(data);return {'input_updates':[{'name':'price','low':None,'high':None,'finding_ids':[]}]}
             return {'frame':{'searches':[{'kind':'web','phrase':'brush clearing cost'}]},'pick':{'pages':[{'id':'p1'}]},'read':{'findings':[]}}.get(step,{'errors':[],'fatal':False})
         d=inv.investigate({'name':'x'},[first],ask,S(),str,standing=STAND)
-        self.assertTrue(d['kept_the_earlier_sum']);self.assertEqual(d['result']['middle'],first['result']['middle']);self.assertEqual(seen[0]['your_earlier_model']['revenue'],'price')
-        self.assertIn(17.0,[f['low'] for f in seen[0]['findings']])
+        self.assertTrue(d['kept_the_earlier_sum']);self.assertEqual(d['result']['middle'],first['result']['middle']);self.assertEqual(seen[0]['previous_model']['revenue'],'price')
+        self.assertIn(17.0,[f['low'] for f in seen[0]['new_findings']])
     def test_choice_never_returns_a_settled_candidate(self):
         led={'investigations':{'candidates':{'a_gone':{'price_page':'https://a.com/1'},'b_open':{'price_page':'https://a.com/2'},'c_nobodys_price':{}},'dossiers':{'a_gone':[{'verdict':'ABANDONED','reason':'r'}]},'decisions':[]}}
         self.assertEqual(inv.choose(led,lambda *a:{'chosen':[{'name':'a_gone'},{'name':'c_nobodys_price'},{'name':'b_open'}]},3),['b_open'])

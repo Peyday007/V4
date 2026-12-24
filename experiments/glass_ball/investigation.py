@@ -15,6 +15,8 @@ idea instead ended, more often than not, without anybody's price for it.
 
 Dossiers are append-only: a later investigation of the same candidate adds to it and never rewrites one.
 """
+import copy
+import json
 import difflib
 import hashlib
 import itertools
@@ -236,6 +238,98 @@ def uncovered_general(model, findings):
                   and val.get('finding_ids') and set(val['finding_ids']) <= ids):
             errors.append(part + ': missing cost input or evidenced reason it does not apply')
     return '; '.join(errors) or None
+
+
+PATCH = UNTRUSTED + (
+    'Update ONLY the necessary parts of the previous model for the same transaction unit. '
+    'Use new exact findings, the validation error or the specific challenger objections. Preserve all other inputs, scope, '
+    'formula and support; do not repeat the whole model or silently switch the buyer or unit. '
+    'Return one patch: {"input_updates":[{"name":"existing or new input","low":null,"high":null,"finding_ids":[],'
+    '"role":"cost","meaning":"..."}],"input_remove":[],"cover_updates":{},"support_updates":{},"set":{'
+    '"decisive_gap":"...","next_searches":[]}}. Existing input updates may contain only the changed fields. '
+    'Use source-stated full bounds with matching unit and buyer; no invented figures, no treating unknown costs as zero. '
+    'For covers list the exact names of cost inputs used in direct_costs, or justify genuine non-applicability. '
+    'For an arithmetic refusal fix the named defect only (use the BLS wage findings for hired labour, multiply payroll '
+    'burden when applicable, explicitly cover every cost). Use set.revenue or set.direct_costs only if the formula itself '
+    'must change, with any new inputs. For challenges, a counterfactual is not evidence; keep unsupported amounts unknown '
+    'or explicitly assumed and request the decisive source. For support downgrade an unsupported gate. '
+    'If no relevant new evidence or correction, leave the economic model unchanged; set only the next unresolved question. '
+    'Do not hide an unresolved objection by removing the input, formula, or coverage. Unknown facts remain unknown. '
+    'Code will revalidate and compute the entire updated model; no arithmetic in your reply.')
+
+
+def apply_model_patch(previous, patch):
+    """Merge explicitly named changes without touching any other decision.
+    The resulting model still goes through every existing arithmetic/evidence gate."""
+    if not isinstance(patch, dict) or not set(patch) <= {'input_updates','input_remove','cover_updates','support_updates','set'}:
+        raise ValueError('return a targeted patch, not a replacement model')
+    if not isinstance(previous, dict) or not isinstance(previous.get('inputs'), list):
+        raise ValueError('the previous model has no input list')
+    m = copy.deepcopy(previous)
+    fields = patch.get('set', {})
+    allowed = {'revenue','direct_costs','contribution','lead_trade','startup','blocker','decisive_gap','why_decisive','next_searches','strongest_objection'}
+    if not isinstance(fields, dict) or not set(fields) <= allowed:
+        raise ValueError('set contains a disallowed model field or changes the transaction unit')
+    m.update(copy.deepcopy(fields))
+    rows = {r.get('name'): r for r in m['inputs'] if isinstance(r, dict) and isinstance(r.get('name'), str)}
+    if len(rows) != len(m['inputs']):
+        raise ValueError('input list is malformed or has duplicate names')
+    removed = patch.get('input_remove', [])
+    if not isinstance(removed, list) or any(not isinstance(n, str) or n not in rows for n in removed):
+        raise ValueError('input_remove must name existing inputs')
+    for n in removed:
+        del rows[n]
+    updates = patch.get('input_updates', [])
+    if not isinstance(updates, list):
+        raise ValueError('input_updates must be a list')
+    seen = set()
+    for r in updates:
+        if not isinstance(r, dict) or not isinstance(r.get('name'), str) or r['name'] in seen or not set(r) <= {'name','role','low','high','finding_ids','meaning'}:
+            raise ValueError('each input update must name one input and contain only input fields')
+        n = r['name']
+        seen.add(n)
+        rows[n] = dict(rows.get(n, {}), **copy.deepcopy(r))
+    m['inputs'] = list(rows.values())
+    for field, key, names in [('covers','cover_updates',set(PARTS) | set(GENERAL_PARTS)),('support','support_updates',set(TOPICS))]:
+        changes = patch.get(key, {})
+        if not isinstance(changes, dict) or not set(changes) <= names:
+            raise ValueError(f'{key} contains an unknown category')
+        if changes:
+            m[field] = dict(m.get(field) or {}, **copy.deepcopy(changes))
+    return m
+
+
+def coverage_names(value):
+    """Accept an exact formula fragment in a coverage list, not just an input
+    name; it must still resolve to real names in the charged expression."""
+    try:
+        names = set(unit_economics.names_in(str(value).lower()))
+        return names or {str(value).lower()}
+    except (ValueError, SyntaxError, TypeError):
+        return {str(value).lower()}
+
+
+def cited_findings(model):
+    ids = set()
+    def walk(obj):
+        if isinstance(obj, dict):
+            for k, v in obj.items():
+                if k == 'finding_ids' and isinstance(v, list):
+                    ids.update(i for i in v if isinstance(i, str))
+                else:
+                    walk(v)
+        elif isinstance(obj, list):
+            for v in obj:
+                walk(v)
+    walk(model)
+    return ids
+
+
+def decision_fingerprint(model, findings, frame, standing):
+    """Only an identical decision and identical evidence may reuse a challenge."""
+    shown = {k: v for k, v in model.items() if k not in ('next_searches','decisive_gap','why_decisive','strongest_objection')}
+    packet = [shown, sorted(findings, key=lambda f: f['id']), frame, standing]
+    return hashlib.sha256(json.dumps(packet, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
 
 def now():
@@ -598,7 +692,7 @@ def uncovered(model, result):
     for part in PARTS:
         said = covers.get(part)
         if isinstance(said, list) and said:
-            lost = [str(n) for n in said if str(n).lower() not in used]
+            lost = [str(n) for n in said if not coverage_names(n) <= used]
             if lost:
                 wrong.append(f'{part} is said to be paid for by {", ".join(lost)}, which direct_costs does not use')
         elif not isinstance(said, str) or len(said.split()) < 3:
@@ -769,9 +863,12 @@ def standing_costs(sources, parse, workers=map):
     return out
 
 
-def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9, workers=map, standing=None, legacy=None):
+def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9, workers=map, standing=None, legacy=None, max_rounds=ROUNDS):
     """One dossier. `ask(step, instruction, data, max_tokens)` is the model; `prior` is this candidate's earlier dossiers."""
     dossier = {'version': VERSION, 'candidate': candidate, 'started_at': now(), 'rounds': []}
+    work = dossier['work_receipt'] = {'full_model_calls': 0, 'patch_calls': 0, 'unchanged_evidence_skips': 0,
+                                      'frame_reused': False, 'challenge_calls': 0, 'challenge_reused': False,
+                                      'patch_errors': 0, 'arithmetic_refusals': 0}
     findings = {f['id']: f for d in prior for f in d.get('findings', [])}
     carried = set(findings)
     general = bool(legacy)
@@ -792,54 +889,92 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
     opened = {p['url'] for d in prior for r in d.get('rounds', []) for p in r.get('pages', [])}
     earlier = [{'verdict': d['verdict'], 'reason': d['reason'], 'business': (d.get('frame') or {}).get('business'), 'decisive_gap': (d.get('model') or {}).get('decisive_gap'),
                 'objections': [e.get('what_is_wrong') for e in (d.get('challenge') or {}).get('errors', []) if isinstance(e, dict)]} for d in prior[-2:]]
-    frame = ask('frame', GENERAL_FRAME if general else FRAME, {'candidate': candidate, 'already_known': [brief(f) for f in findings.values()][:40], 'earlier_investigations': earlier, 'searches_already_run': [f'{k}: {p}' for k, p in sorted(done)], **({'retained_context': {k: v for k, v in legacy.items() if k != 'evidence'}, 'retained_exact_quotes': legacy['evidence']} if general else {})}, 1500)
+    base = best_earlier([d for d in prior if d.get('economic_profile') == 'transaction_specific'], findings, None) if general else best_earlier(prior, findings, standing)
+    previous_frame = next((d.get('frame') for d in reversed(prior) if isinstance(d.get('frame'), dict) and d['frame'].get('business') and d['frame'].get('job')), None)
+    pending_searches = tidy_searches((base or {}).get('model', {}).get('next_searches'), set(done), 5)
+    if base and previous_frame:
+        if not pending_searches:
+            # The unit was already selected; this is a question allocation,
+            # not permission to reframe a different business.
+            gaps = ask('gap', UNTRUSTED + 'Choose only the next decision-changing evidence question for this fixed business, buyer and transaction. Do not reframe it. Return {"searches":[{"kind":"web","phrase":"2-5 words","to_learn":"..."}]}; return an empty list if public data cannot settle it.', {
+                'business': previous_frame, 'result': base['result'], 'decisive_gap': base['model'].get('decisive_gap'),
+                'earlier_objections': base['objections'], 'known_evidence': [{k:f.get(k) for k in ('id','what','unit','scope')} for f in findings.values()],
+                'searches_already_run': [f'{k}: {p}' for k,p in sorted(done)]}, 500)
+            pending_searches = tidy_searches(gaps.get('searches'), set(done), 3)
+        frame = dict(previous_frame, searches=pending_searches)
+        work['frame_reused'] = True
+    else:
+        frame = ask('frame', GENERAL_FRAME if general else FRAME, {'candidate': candidate, 'already_known': [brief(f) for f in findings.values()][:40], 'earlier_investigations': earlier, 'searches_already_run': [f'{k}: {p}' for k, p in sorted(done)], **({'retained_context': {k: v for k, v in legacy.items() if k != 'evidence'}, 'retained_exact_quotes': legacy['evidence']} if general else {})}, 1500)
     dossier['frame'] = {k: frame.get(k) for k in ('business', 'customer', 'job', 'reached_by', 'biggest_doubt')}
-    searches = tidy_searches(frame.get('searches'), done, 9)
-    model = result = challenge = stressed = None
-
-    asked, base = [], best_earlier([d for d in prior if d.get('economic_profile') == 'transaction_specific'], findings, None) if general else best_earlier(prior, findings, standing) if standing else None
+    searches = tidy_searches(frame.get('searches'), set(done), 9)
+    model = copy.deepcopy(base['model']) if base else None
+    result = base['result'] if base else None
+    challenge = stressed = None
+    modeled_ids = set(carried) if base else set()
     if base:
         dossier['continues'] = {'finished_at': base['finished_at'], 'middle': base['result'].get('middle')}
 
+    def validate(answer):
+        if general:
+            if not all(isinstance(answer.get(k), str) and answer[k].strip() for k in ('revenue', 'direct_costs')):
+                raise ValueError('revenue and direct_costs are required')
+            answer['contribution'] = f"({answer['revenue']}) - ({answer['direct_costs']})"
+            if omitted := uncovered_general(answer, list(findings.values())):
+                raise ValueError(omitted)
+        got = compute(answer, list(findings.values()), standing=standing)
+        if standing and (omitted := uncovered(answer, got)):
+            raise ValueError(omitted)
+        return got
+
     def build(objections=None, previous=None, step='model'):
-        packet = {'business': dossier['frame'], 'findings': [brief(f) for f in findings.values()], 'searches_already_run': [f'{k}: {p}' for k, p in sorted(done)]}
+        """Construct once. Every later adjustment gets an explicit input/coverage/
+        support patch; code applies it atomically and recomputes from source."""
+        packet = {'business': dossier['frame'], 'searches_already_run': [f'{k}: {p}' for k, p in sorted(done)]}
         if standing:
             packet['lead_costs_by_trade'] = standing['leads']
-        if objections:
-            packet.update(your_previous_model=previous, correct_these=objections)
-        elif base:
-            packet['your_earlier_model'] = {k: base['model'].get(k) for k in SHOWN}
-            packet['objections_to_it'] = base['objections']
-        error, answer, left_out = None, None, 0
-        for _ in range(4):
-            if error:
-                packet.update(your_previous_model=answer, why_the_arithmetic_was_refused=error)
-            elif model and result and result.get('dropped') and not objections:
-                packet['figures_not_accepted_last_time'] = result['dropped']
-            answer = ask(step, GENERAL_MODEL if general else MODEL, packet, 2600)
+        patch_base = copy.deepcopy(previous or model) if (previous or model) else None
+        error, answer = None, None
+        attempted_price_fix = False
+        for attempt in range(3):
+            malformed_patch = False
             try:
-                if general:
-                    if not all(isinstance(answer.get(k), str) and answer[k].strip() for k in ('revenue', 'direct_costs')):
-                        raise ValueError('revenue and direct_costs are required')
-                    answer['contribution'] = f"({answer['revenue']}) - ({answer['direct_costs']})"
-                    if omitted := uncovered_general(answer, list(findings.values())):
-                        raise ValueError(omitted)
-                got = compute(answer, list(findings.values()), standing=standing)
-                missing = '; '.join(filter(None, (unpriced(answer, got, list(findings.values())), uncovered(answer, got)))) if standing else None
-                if missing and left_out < 2:
-                    left_out += 1
-                    raise ValueError(missing)
-                doubt = implausible(got) if standing and not asked else None
-                if doubt and time_left() > 200:
-                    asked.append(doubt)
+                if isinstance(patch_base, dict) and isinstance(patch_base.get('inputs'), list):
+                    new_ids = set(findings) - modeled_ids
+                    refs = cited_findings(patch_base)
+                    fresh = [brief(f) for i,f in findings.items() if i in new_ids]
+                    fixed = [brief(f) for i,f in findings.items() if i not in new_ids and (i in refs or f.get('source_kind') == 'wage')]
+                    data = dict(packet, previous_model=patch_base, new_findings=fresh, retained_cited_findings=fixed,
+                                other_retained_evidence=[{k:f.get(k) for k in ('id','what','quote','low','high','unit','scope','url')} for i,f in findings.items() if i not in new_ids and i not in refs and f.get('source_kind') != 'wage'],
+                                validation_error=error, correct_these=objections, previous_result=result,
+                                economic_profile='transaction_specific' if general else 'home_service')
+                    work['patch_calls'] += 1
+                    delta = ask('patch', PATCH, data, 1300)
                     try:
-                        second = ask(step, MODEL, dict({k: v for k, v in packet.items() if k != 'why_the_arithmetic_was_refused'}, your_previous_model=answer, check_this_before_it_is_accepted=doubt), 2600)
-                        return second, compute(second, list(findings.values()), standing=standing), None
-                    except (OSError, ValueError, TypeError, KeyError, AttributeError):
-                        pass # the sum in hand still holds
+                        answer = apply_model_patch(patch_base, delta)
+                    except ValueError:
+                        work['patch_errors'] += 1
+                        malformed_patch = True
+                        raise
+                else:
+                    work['full_model_calls'] += 1
+                    answer = ask(step, GENERAL_MODEL if general else MODEL, dict(packet, findings=[brief(f) for f in findings.values()], **({'validation_error':error} if error else {})), 2600)
+                got = validate(answer)
+                price_gap = unpriced(answer, got, list(findings.values())) if standing else None
+                if price_gap and not attempted_price_fix and attempt == 0:
+                    attempted_price_fix = True
+                    patch_base, error = answer, price_gap
+                    continue
+                modeled_ids.update(findings)
                 return answer, got, None
             except (ValueError, TypeError, KeyError, AttributeError) as exc:
                 error = str(exc)[:400]
+                work['arithmetic_refusals'] += 1
+                if malformed_patch and attempt >= 1:
+                    patch_base = None  # one bounded reconstruction for an invalid delta shape
+                elif isinstance(answer, dict) and isinstance(answer.get('inputs'), list):
+                    patch_base = answer
+                elif attempt == 1:
+                    patch_base = None
         return answer, None, error
 
     def wages(phrase):
@@ -856,18 +991,19 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
             wages(phrase)
     given = {i for i, f in findings.items() if f['source_kind'] == 'wage'} # known to everyone; not something this look found
 
-    if general and findings and time_left() > 240:
+    if general and findings and (not model or set(findings)-modeled_ids) and time_left() > 240:
         model, result, error = build()
         dossier['legacy_baseline'] = {'computed': result, 'arithmetic_refused': error}
-        remaining_searches = tidy_searches((model or {}).get('next_searches'), done, 5)
+        remaining_searches = tidy_searches((model or {}).get('next_searches'), set(done), 5)
         if remaining_searches:
             searches = remaining_searches
         elif result and result.get('worst') is not None and result['worst'] > 0 and not result['assumed'] and all(v['established'] for v in support_of(model, list(findings.values())).values()):
             searches = []
 
-    for n in range(ROUNDS):
+    for n in range(max(1, min(ROUNDS, max_rounds))):
         if not searches or time_left() < 240:
             break
+        done.update((q['kind'], q['phrase'].lower()) for q in searches)
         row = {'searches': searches, 'pages': [], 'refused': []}
         pool, seen = [], set(opened)
         for hits in workers(sources.search, searches):
@@ -902,41 +1038,78 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
                 findings.setdefault(f['id'], f)
         dossier['rounds'].append(row)
         if findings and time_left() > 120:
-            answer, got, error = build()
-            if got or not result: # a later refusal does not lose an earlier sum that held
-                model, result = answer, got
-            row['result'] = got
-            if error:
-                row['arithmetic_refused'] = error
+            if model and result and not (set(findings) - modeled_ids):
+                work['unchanged_evidence_skips'] += 1
+                row['result'] = result
+                row['unchanged_evidence'] = True
+            else:
+                answer, got, error = build()
+                if got is not None or not result:
+                    model, result = answer, got
+                row['result'] = got
+                if error:
+                    row['arithmetic_refused'] = error
             if result and result['best'] is not None and result['best'] <= 0 and not result['assumed']:
                 break
-        searches = tidy_searches((model or {}).get('next_searches'), done, 5)
+        searches = tidy_searches((model or {}).get('next_searches'), set(done), 5)
 
     # A second look adds to the first. If it ends knowing less, the earlier sum stands, reckoned again on all findings.
     if base and (not result or base['result'].get('middle') is not None and (result.get('middle') is None or len(result['unknown']) > len(base['result']['unknown']))):
         model, result, dossier['kept_the_earlier_sum'] = base['model'], base['result'], True
     if model and result and time_left() > 90:
-        def oppose():
-            shown = {k: model.get(k) for k in ('unit', 'inputs', 'contribution', 'revenue', 'direct_costs', 'covers', 'startup', 'blocker') if k in model}
-            return ask('challenge', GENERAL_CHALLENGE if general else CHALLENGE, {'business': dossier['frame'], 'model': shown, 'computed': {k: v for k, v in result.items() if k != 'overheads'}, 'overheads': result.get('overheads'), 'support': support_of(model, list(findings.values()), standing), 'findings': [brief(f) for f in findings.values()]}, 1800)
-        challenge = oppose()
-        stressed = stress(model, list(findings.values()), challenge, standing)
-        dossier['corrections'] = []
-        for _ in range(CORRECTIONS):
-            if not challenge.get('errors') or time_left() < 180:
-                break
-            again, better, _ = build(challenge['errors'], {k: model.get(k) for k in ('unit', 'inputs', 'contribution', 'revenue', 'direct_costs', 'covers', 'lead_trade', 'support') if k in model}, 'correct')
-            if not better:
-                break
-            dossier['corrections'].append({'model': model, 'result': result, 'challenge': challenge, 'stressed': stressed})
-            model, result = again, better
+        decision_worth_challenge = (result.get('middle') is not None or
+            result.get('best') is not None and result['best'] <= 0 or bool(model.get('blocker')))
+        fp = decision_fingerprint(model, list(findings.values()), dossier['frame'], standing)
+        same = next((d for d in reversed(prior) if d.get('challenge_fingerprint') == fp and isinstance(d.get('challenge'), dict)), None)
+        if same:
+            challenge, stressed = same['challenge'], same.get('stressed')
+            work['challenge_reused'] = True
+        elif decision_worth_challenge:
+            def oppose():
+                shown = {k: model.get(k) for k in ('unit', 'inputs', 'contribution', 'revenue', 'direct_costs', 'covers', 'startup', 'blocker') if k in model}
+                work['challenge_calls'] += 1
+                return ask('challenge', GENERAL_CHALLENGE if general else CHALLENGE,
+                    {'business': dossier['frame'], 'model': shown, 'computed': {k: v for k,v in result.items() if k != 'overheads'},
+                     'overheads': result.get('overheads'), 'support': support_of(model,list(findings.values()),standing),
+                     'findings':[brief(f) for f in findings.values()], 'specific_plausibility_check': implausible(result) if standing else None}, 1800)
             challenge = oppose()
             stressed = stress(model, list(findings.values()), challenge, standing)
+            dossier['corrections'] = []
+            if challenge.get('errors') and time_left() > 180:
+                again, better, _ = build(challenge['errors'], model, 'correct')
+                if better is not None and again is not None:
+                    old_fp = decision_fingerprint(model,list(findings.values()),dossier['frame'],standing)
+                    new_fp = decision_fingerprint(again,list(findings.values()),dossier['frame'],standing)
+                    if new_fp != old_fp:
+                        dossier['corrections'].append({'model':model,'result':result,'challenge':challenge,'stressed':stressed})
+                        model, result = again, better
+                        challenge = oppose()
+                        stressed = stress(model,list(findings.values()),challenge,standing)
+                    else:
+                        model, result = again, better
+            fp = decision_fingerprint(model,list(findings.values()),dossier['frame'],standing)
+        if challenge:
+            dossier['challenge_fingerprint'] = fp
+        else:
+            work['challenge_deferred_until_decisive'] = True
     held = list(findings.values())
     support = support_of(model or {}, held, standing)
     blocker = (model or {}).get('blocker') if isinstance((model or {}).get('blocker'), dict) else None
     word, reason = verdict(result, support, challenge, blocker, held, stressed, len(current(prior)) + 1, bool(model) and not general and anothers_price(model, held, dossier['frame'].get('customer')))
+    if model and result:
+        try:
+            validate(copy.deepcopy(model))
+        except (ValueError, TypeError, KeyError, AttributeError) as exc:
+            word, reason = 'OPEN', 'Unresolved model validation: ' + str(exc)[:350]
+    if set(findings) - modeled_ids and model and result:
+        word, reason = 'OPEN', 'New findings still require targeted validation; ' + reason
+    if word == 'ABANDONED' and not challenge:
+        word, reason = 'OPEN', 'Economic rejection awaits a targeted challenge: ' + reason
     new = [f for f in held if f['id'] not in carried]
+    work['pending_searches'] = tidy_searches((model or {}).get('next_searches'), set(done), 5)
+    work['new_findings'] = len([f for f in new if f['id'] not in given])
+    work['decision_changed'] = bool(result and (not base or result != base['result'] or support != support_of(base['model'], held, standing)))
+
     if word == 'OPEN' and current(prior) and not [f for f in new if f['id'] not in given]:
         word, reason = 'PARKED', 'Two investigations and no new figure: ' + reason
     dossier.update(findings=new, model=model, result=result, support=support, challenge=challenge, stressed=stressed, startup=startup_of(model or {}, held, result), verdict=word, reason=reason, finished_at=now(),
@@ -952,7 +1125,7 @@ def best_earlier(prior, findings, standing):
     for wanted in (True, False):
         for d in reversed(prior):
             m = d.get('model') or {}
-            if not (d.get('result') and m.get('revenue') and m.get('direct_costs')):
+            if not (d.get('result') and ((m.get('revenue') and m.get('direct_costs')) if standing else m.get('contribution'))):
                 continue
             try:
                 got = compute(m, list(findings.values()), standing=standing)
@@ -999,7 +1172,7 @@ def propose(ledger, ask, count, jobs, standing=None):
 
 def priced(candidate, dossiers):
     """Whether anybody's price for it is in hand. Ideas nobody could price stay in the ledger and stop taking the card."""
-    return bool(candidate.get('price_page')) or bool(dossiers and (dossiers[-1].get('result') or {}).get('best') is not None) or bool(candidate.get('legacy_evidence_count') and not any('legacy_baseline' in d or 'legacy_attempted_claim_ids' in d for d in dossiers))
+    return bool(candidate.get('price_page')) or bool(dossiers and (dossiers[-1].get('result') or {}).get('best') is not None) or useful_continuation(dossiers) or bool(candidate.get('legacy_evidence_count') and not any('legacy_baseline' in d or 'legacy_attempted_claim_ids' in d for d in dossiers))
 
 
 def current(dossiers):
@@ -1007,6 +1180,14 @@ def current(dossiers):
     that lost money even so would only lose more."""
     return [d for d in dossiers if d.get('version', VERSION) == VERSION or d.get('version') in ('investigation-v5', 'investigation-v6') and d.get('verdict') == 'ABANDONED']
 
+
+def useful_continuation(dossiers):
+    """A new decision-changing result and a genuinely unsearched gap may earn
+    another short visit, not an automatic complete-candidate rerun."""
+    if not dossiers:
+        return False
+    r = dossiers[-1].get('work_receipt') or {}
+    return bool(r.get('decision_changed') and r.get('new_findings') and r.get('pending_searches'))
 
 def choose(ledger, ask, count, busy=(), facts=None):
     """A verdict reached by an older way of reckoning does not settle a candidate: its findings stand and it may be
@@ -1024,7 +1205,7 @@ def choose(ledger, ask, count, busy=(), facts=None):
         if (facts or {}).get(c.get('price_page')):
             row['price_page_says'] = facts[c['price_page']]
         rows.append(row)
-    eligible = [r for r in rows if r.get('verdict') not in ('ABANDONED', 'READY_TO_COMPARE', 'PARKED') and r['times_investigated'] < (3 if ((r.get('computed') or {}).get('middle') or 0) > 0 else 2) and r['name'] not in busy]
+    eligible = [r for r in rows if r.get('verdict') not in ('ABANDONED', 'READY_TO_COMPARE', 'PARKED') and (r['times_investigated'] < (3 if ((r.get('computed') or {}).get('middle') or 0) > 0 else 2) or useful_continuation(book['dossiers'].get(r['name'], []))) and r['name'] not in busy]
     if not eligible:
         return []
     got = ask('choose', CHOOSE, {'choose': count, 'candidates': eligible, 'settled': [r for r in rows if r not in eligible]}, 1500)
