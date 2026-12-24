@@ -1,0 +1,122 @@
+"""Read-only GB2 dossier -> GB1 proposal boundary.
+
+The existing qualification queue is the only candidate packet source. A packet
+or a structurally valid review response is not an authenticated review. No
+caller-supplied flag, fingerprint, or numerical agreement authorizes a plan.
+"""
+import hashlib
+import json
+import re
+from decimal import Decimal, InvalidOperation
+
+import qualification
+
+PROTOCOL = 'gb2_gb1_plan_binding_v1'
+FRAME_FIELDS = {'mechanism':'business', 'buyer':'customer', 'offer':'job',
+                'acquisition':'reached_by'}
+BINDING_KEYS = {'candidate','packet_fingerprint','transaction_unit','review_response'}
+
+
+def fingerprint(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False,
+        allow_nan=False, separators=(',', ':')).encode('utf-8')).hexdigest()
+
+
+def ledger_proposals(proposals):
+    """Remove only the binding envelope; unknown financial terms still fail the existing audit."""
+    if not isinstance(proposals,list):
+        return proposals
+    return [{k:v for k,v in p.items() if k!='gb2_binding'} if isinstance(p,dict) else p for p in proposals]
+
+
+def normalized(s):
+    return ' '.join(s.split()).casefold() if isinstance(s,str) else ''
+
+
+def reconcile(packet, terms):
+    """Only exact scalar revenue + additive costs are mechanically comparable.
+
+    Retain complex/ranged/standing economics for explicit translation and review;
+    never collapse a net margin alone into interchangeable price/cost assumptions.
+    This does not establish that costs occur at the same time or scope locally.
+    """
+    out={'status':'TRANSLATION_REQUIRED','authority':'DOSSIER_ARITHMETIC_ONLY_NOT_LOCAL_OFFER_PROOF'}
+    model=packet['model']; price_name=model.get('revenue','').strip().lower()
+    raw_cost=model.get('direct_costs','').strip().lower()
+    pattern=r'[a-z][a-z0-9_]*'
+    if packet.get('standing') is not None or not re.fullmatch(pattern,price_name) or not re.fullmatch(pattern+r'(?:\s*\+\s*'+pattern+r')*',raw_cost):
+        return out
+    cost_names=re.split(r'\s*\+\s*',raw_cost)
+    rows={str(row.get('name','')).lower():row for row in model.get('inputs',[]) if isinstance(row,dict)}
+    known=packet['computed'].get('known',{})
+    if (price_name in cost_names or len(set(cost_names))!=len(cost_names)
+            or rows.get(price_name,{}).get('role')!='revenue'
+            or any(rows.get(name,{}).get('role')!='cost' for name in cost_names)):
+        return out
+    names=[price_name,*cost_names]
+    if any(name not in known or len(known[name])!=2 or known[name][0]!=known[name][1] for name in names):
+        return out
+    vals={name:Decimal(str(known[name][0])) for name in names}
+    price=vals[price_name]; cost=sum((vals[n] for n in cost_names),Decimal(0))
+    proposed_price=Decimal(str(terms['price']))
+    proposed_cost=Decimal(str(terms['cost_per_sale']))+proposed_price*Decimal(str(terms['fee_rate']))
+    mismatches=[name for name,a,b in [('price',price,proposed_price),('total_unit_cost',cost,proposed_cost)] if a!=b]
+    return dict(out,status='DIFFERS_FROM_DOSSIER' if mismatches else 'EXACT_ARITHMETIC_MATCH_ONLY',
+                dossier_price=str(price),dossier_total_unit_cost=str(cost),
+                proposal_price=str(proposed_price),proposal_total_unit_cost=str(proposed_cost),
+                mismatched_terms=mismatches,
+                finding_ids={name:rows[name].get('finding_ids',[]) for name in names},
+                limitation='Combined costs alone do not match the cost breakdown, acquisition cohort, settlement dates, currency, geography, tax or obligations. Review these separately.')
+
+
+def binding_audit(goal, proposal, audited, by_name):
+    out={'status':'NO_PACKET_BINDING','independently_verified':False,'objective_fit_verified':False,
+         'economic_input_verified':False,'execution_authorized':False}
+    if not isinstance(proposal,dict) or 'gb2_binding' not in proposal:
+        return out
+    b=proposal['gb2_binding']
+    if not isinstance(b,dict) or set(b)-BINDING_KEYS or any(not isinstance(b.get(k),str) or not b[k].strip() for k in ('candidate','packet_fingerprint','transaction_unit')):
+        return dict(out,status='INVALID_BINDING')
+    packet=by_name.get(b['candidate'])
+    if not packet or packet['fingerprint']!=b['packet_fingerprint']:
+        return dict(out,status='PACKET_NOT_CURRENT')
+    out.update(candidate=packet['candidate'],packet_fingerprint=packet['fingerprint'])
+    scope_errors=[p for p,f in FRAME_FIELDS.items() if not normalized(proposal.get(p)) or normalized(proposal.get(p))!=normalized(packet['frame'].get(f))]
+    if not normalized(packet['model'].get('unit')) or normalized(b['transaction_unit'])!=normalized(packet['model']['unit']):
+        scope_errors.append('transaction_unit')
+    if scope_errors:
+        return dict(out,status='SCOPE_MISMATCH',mismatched_fields=scope_errors)
+    terms=audited.get('supplied_terms')
+    if not terms:
+        return dict(out,status='PROPOSAL_NOT_AUDITABLE')
+    try:
+        # Case-normalized labels alone are only a conservative link guard, not proof of commercial identity.
+        out['objective_proposal_fingerprint']=fingerprint({'protocol':PROTOCOL,'goal':goal,
+            'proposal':{k:v for k,v in proposal.items() if k!='gb2_binding'},
+            'candidate':b['candidate'],'packet_fingerprint':b['packet_fingerprint'],'transaction_unit':b['transaction_unit']})
+        out['numeric_reconciliation']=reconcile(packet,terms)
+    except (ValueError,KeyError,TypeError,AttributeError,InvalidOperation):
+        return dict(out,status='TRANSLATION_REQUIRED')
+    if 'review_response' in b:
+        out['review_response']=qualification.validate_review_response(packet,b['review_response'])
+    out.update(status='CURRENT_PACKET_REVIEW_REQUIRED',
+               scope_authority='EXACT_LABEL_LINK_ONLY; currency, geography, dates, payer, provider and local fulfillment require independent validation',
+               missing=['authenticated independent candidate review','offer-specific source-bound numeric mapping and cost timing',
+                        'objective-specific independent fit and counterevidence review','real validation stop/go and owner authorization'])
+    return out
+
+
+def attach(goal, proposals, state, result, ledger_sha256):
+    if result['verdict']=='OUT_OF_SCOPE':
+        return result
+    packets=qualification.review_packets(state)
+    by_name={p['candidate']:p for p in packets}
+    result['gb2_integration']={'protocol':PROTOCOL,'ledger_sha256':ledger_sha256,
+        'review_packets':packets,'review_pending_count':len(packets),'authenticated_qualified_count':0,
+        'selected_plan':None,'status':'NO_AUTHENTICATED_QUALIFIED_CANDIDATE',
+        'authority':'GB2 dossiers are independent money research; packets pending review are not qualified opportunities or objective fit.',
+        'next_action':'Authenticate independent review of a current packet, then bind every proposed term to the exact local transaction and independently validate objective fit.' if packets else 'No current review-ready GB2 packet in the supplied ledger. Do not promote a proposal or infer economics from generic knowledge.'}
+    if isinstance(proposals,list):
+        for item in result['proposals']:
+            item['gb2_binding']=binding_audit(goal,proposals[item['index']],item,by_name)
+    return result

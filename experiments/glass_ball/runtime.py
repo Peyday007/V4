@@ -644,21 +644,26 @@ def gb1(args):
     for key in ('objective','target','cap','deadline_days'):
         if key not in goal:raise ValueError('missing goal field '+key)
     from planning import structural_guidance
-    # Objective-only advice is deterministic, works even without GB2 state,
-    # and requires no model or external research. Optional proposals belong to Brain.
+    from plan_integration import attach, ledger_proposals
+    # Keep GB2 discovery independent. The exact supplied ledger is read even
+    # without proposals, to expose its recomputed, unapproved review queue.
     proposal_path=getattr(args,'proposals',None)
     proposals=json.loads(Path(proposal_path).read_text()) if proposal_path else None
-    state=state_at(args.state) if proposal_path and getattr(args,'state',None) else {'claims':{},'cycles':[]}
+    state_path=getattr(args,'state',None)
+    ledger_bytes=Path(state_path).read_bytes() if state_path else None
+    state=json.loads(ledger_bytes) if ledger_bytes is not None else {'claims':{},'cycles':[]}
+    ledger_sha256=hashlib.sha256(ledger_bytes).hexdigest() if ledger_bytes is not None else None
     claims=state['claims']
     # The existing source handoff owns provenance. Merely finding an ID in a
     # historical ledger does not mean it survived evidence admission.
     from brain_handoff import prepare
     admitted=set()
-    for cid in claims:
+    for cid in claims if proposal_path else ():
         try:prepare(state,cid)
         except (KeyError,ValueError,TypeError,AttributeError):continue
         admitted.add(cid)
-    return structural_guidance(goal,proposals,claims,excluded_affiliate,admitted_source_ids=admitted)
+    audit=structural_guidance(goal,ledger_proposals(proposals),claims,excluded_affiliate,admitted_source_ids=admitted)
+    return attach(goal,proposals,state,audit,ledger_sha256)
 
 
 # These are initial entry points, not the research frontier. Once knowledge
