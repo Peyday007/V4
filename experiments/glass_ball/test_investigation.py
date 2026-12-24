@@ -110,6 +110,11 @@ class SharedCosts(unittest.TestCase):
     def test_a_kind_challenger_proves_nothing(self):
         c={'errors':[{'concerns':'price','kind':'wrong_value','low':3000,'high':4000},{'concerns':'hours','kind':'wrong_value','low':30,'high':40}]}
         x=inv.stress(job(),G,c,STAND);only=inv.stress(job(),G,{'errors':c['errors'][1:]},STAND);self.assertGreater(x['middle'],0);self.assertEqual(x['middle_at_its_objections_only'],only['middle']);self.assertLess(only['middle'],x['middle'])
+    def test_a_profit_with_a_cost_left_out_is_only_a_ceiling(self):
+        m=job();m['inputs'].append({'name':'permit','role':'cost','low':None,'high':None,'finding_ids':[]});m['direct_costs']+=' + permit'
+        full=inv.compute(job(),G,standing=STAND)['middle'];r=inv.compute(m,G,standing=STAND);self.assertIsNone(r['middle']);self.assertEqual(r['ceiling_before_unknown_costs'],full);self.assertNotIn('orders_needed_per_customer',r)
+        s={t:{'established':True} for t in inv.TOPICS};self.assertEqual(inv.verdict(r,s,{'errors':[],'fatal':False},None,G,inv.stress(m,G,{'errors':[]},STAND))[0],'OPEN')
+        self.assertEqual(inv.without_unknown_costs({'unknown':['x'],'middle':-5})['middle'],-5)
     def test_a_v5_loss_stays_settled_and_a_v5_hope_does_not(self):
         self.assertEqual([len(inv.current([{'version':v,'verdict':w}])) for v,w in (('investigation-v5','ABANDONED'),('investigation-v5','OPEN'),('investigation-v4','ABANDONED'),(inv.VERSION,'OPEN'))],[1,0,0,1])
     def test_a_small_job_lives_only_on_repeat_orders(self):

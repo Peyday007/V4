@@ -614,6 +614,17 @@ def compute(model, findings, overrides=None, extra=(0.0, 0.0), standing=None):
             a, b = at(top), at({**top, n: 0.01})
             if a > b:
                 result['unknown_must_stay_below'][n] = round(a / ((a - b) / 0.01), 4)
+        without_unknown_costs(result)
+    return result
+
+
+def without_unknown_costs(result):
+    """A profit reckoned with a cost left out is a ceiling, not an ordinary job's profit. A loss stays a loss."""
+    if result.get('unknown') and (result.get('middle') or 0) > 0:
+        result['ceiling_before_unknown_costs'] = result['middle']
+        result['middle'] = None
+        for k in ('middle_when_the_customer_orders_again', 'orders_needed_per_customer'):
+            result.pop(k, None)
     return result
 
 
@@ -766,6 +777,8 @@ def verdict(result, support, challenge, blocker, findings, stressed=None, looks=
     if blocker and set(blocker.get('finding_ids') or []) & ids and challenge and challenge.get('fatal') is True:
         return 'ABANDONED', 'Blocked, and the independent challenge agrees: ' + str(blocker.get('reason'))[:300]
     middle, hard = result.get('middle'), stressed.get('middle')
+    if middle is None and hard is not None and not stressed.get('unknown'):
+        middle = result.get('ceiling_before_unknown_costs') # the challenger put a figure on everything that was unknown
     if middle is not None and hard is not None and middle <= 0 and hard <= 0 and not repeat and (looks > 1 or (stressed.get('best') or 0) <= 0):
         return 'ABANDONED', f'An ordinary job loses money at published figures ({middle}) and at the challenger\'s ({hard}).'
     errors = (challenge or {}).get('errors') or []
@@ -1057,7 +1070,7 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
     if base and (not result or base['result'].get('middle') is not None and (result.get('middle') is None or len(result['unknown']) > len(base['result']['unknown']))):
         model, result, dossier['kept_the_earlier_sum'] = base['model'], base['result'], True
     if model and result and time_left() > 90:
-        decision_worth_challenge = (result.get('middle') is not None or
+        decision_worth_challenge = (result.get('middle') is not None or result.get('ceiling_before_unknown_costs') is not None and len(result['unknown']) == 1 or
             result.get('best') is not None and result['best'] <= 0 or bool(model.get('blocker')))
         fp = decision_fingerprint(model, list(findings.values()), dossier['frame'], standing)
         same = next((d for d in reversed(prior) if d.get('challenge_fingerprint') == fp and isinstance(d.get('challenge'), dict)), None)
@@ -1142,7 +1155,7 @@ def summary(name, candidate, dossiers):
         row.update({k: candidate[k] for k in ('legacy_evidence_count','legacy_missing_facets','legacy_publisher_count','refinement_only') if k in candidate})
     if dossiers:
         d = dossiers[-1]
-        row.update(business=(d.get('frame') or {}).get('business'), verdict=d['verdict'], reason=d['reason'], computed={k: v for k, v in (d.get('result') or {}).items() if k in ('best', 'middle', 'worst', 'unknown', 'assumed', 'turns_on', 'orders_needed_per_customer')},
+        row.update(business=(d.get('frame') or {}).get('business'), verdict=d['verdict'], reason=d['reason'], computed={k: v for k, v in without_unknown_costs(dict(d.get('result') or {})).items() if k in ('best', 'middle', 'ceiling_before_unknown_costs', 'worst', 'unknown', 'assumed', 'turns_on', 'orders_needed_per_customer')},
                    unit=(d.get('model') or {}).get('unit'), decisive_gap=(d.get('model') or {}).get('decisive_gap'), strongest_objection=(d.get('model') or {}).get('strongest_objection'), at_the_challengers_figures=(d.get('stressed') or {}).get('middle'), startup=d.get('startup'), first_check=(d.get('challenge') or {}).get('would_you_fund_the_next_step'), legacy_reused_findings=sum(x.get('legacy_reused_findings', 0) for x in dossiers), economic_profile=d.get('economic_profile'))
     elif candidate.get('biggest_doubt'):
         row.update({k: candidate[k] for k in ('biggest_doubt', 'why_the_margin_survives', 'buyer', 'expected_crew_hours', 'expected_sum', 'price_page') if k in candidate})
