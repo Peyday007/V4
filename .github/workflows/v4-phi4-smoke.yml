@@ -28,7 +28,7 @@ jobs:
           cd experiments/glass_ball
           python3 -m unittest test_structural test_planning test_acceptance -v
   gb2-candidates:
-    if: ${{ !contains(github.event.head_commit.message, '[open-comparison]') && !contains(github.event.head_commit.message, '[frontier-review]') }}
+    if: ${{ !contains(github.event.head_commit.message, '[open-comparison]') && !contains(github.event.head_commit.message, '[frontier-review]') && !contains(github.event.head_commit.message, '[local-reasoning]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -475,4 +475,45 @@ jobs:
           name: gb2-frontier-review
           path: ${{ runner.temp }}/frontier-review/evidence/
           if-no-files-found: error
+          retention-days: 7
+
+  gb2-local-reasoning:
+    if: contains(github.event.head_commit.message, '[local-reasoning]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prove higher-capability open-weight reasoning on existing CPU resources
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/local-reasoning"; mkdir -p "$root/runtime" "$root/evidence"
+          free -h
+          df -h "$root"
+          avail="$(df -B1 --output=avail "$root" | tail -1 | tr -d ' ')"
+          test "$avail" -ge 12500000000 || { echo 'Insufficient existing runner disk for pinned 12.1 GB model'; exit 1; }
+          curl --fail --location --retry 1 --max-time 120 -sS 'https://github.com/ggml-org/llama.cpp/releases/download/b13548/llama-b13548-bin-ubuntu-x64.tar.gz' -o "$root/runtime.tar.gz"
+          echo "ea0c732567beda2c65be51c31c452db904b911b94f651e3f4c03e265969bb727  $root/runtime.tar.gz" | sha256sum -c
+          tar -xzf "$root/runtime.tar.gz" -C "$root/runtime"
+          rm "$root/runtime.tar.gz"
+          curl --fail --location --retry 1 --max-time 600 -sS 'https://huggingface.co/ggml-org/gpt-oss-20b-GGUF/resolve/8153e856b2e87ef0f579525b57ea21205734cf9c/gpt-oss-20b-mxfp4.gguf' -o "$root/candidate.gguf"
+          echo "52f57ab7d3df3ba9173827c1c6832e73375553a846f3e32b49f1ae2daad688d4  $root/candidate.gguf" | sha256sum -c
+          server="$(find "$root/runtime" -type f -name llama-server -print -quit)"
+          export LD_LIBRARY_PATH="$(dirname "$server"):${LD_LIBRARY_PATH:-}"
+          "$server" --model "$root/candidate.gguf" --host 127.0.0.1 --port 8788 --alias gpt-oss-20b-MXFP4 --parallel 1 --ctx-size 8192 --batch-size 128 --ubatch-size 64 --threads 4 --n-gpu-layers 0 --reasoning on --chat-template-kwargs '{"reasoning_effort":"high"}' > "$root/evidence/model-server.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 120); do
+            kill -0 "$pid" || { tail -50 "$root/evidence/model-server.log"; exit 1; }
+            if curl -fsS --max-time 2 http://127.0.0.1:8788/health >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          curl -fsS --max-time 3 http://127.0.0.1:8788/health
+          python3 -u experiments/glass_ball/compare_local_reasoning.py --model gpt-oss-20b-MXFP4 --state experiments/glass_ball/public-research-state.json --sources experiments/glass_ball/research-tick.json --output "$root/evidence"
+      - name: Preserve complete local construction receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gb2-local-reasoning-gpt-oss-20b
+          path: ${{ runner.temp }}/local-reasoning/evidence/
+          if-no-files-found: warn
           retention-days: 7
