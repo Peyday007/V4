@@ -9,6 +9,7 @@ import json
 import re
 from decimal import Decimal, InvalidOperation
 from datetime import date
+from urllib.parse import urlsplit
 
 import qualification
 from unit_economics import names_in, states
@@ -455,7 +456,7 @@ def fit_admission_prerequisites(goal, audited):
             'authority':'DECLARATIONS_ONLY; CURRENT AUTHENTICATED CANDIDATE QUALIFICATION, EXACT LOCAL/FUNDING RECEIPTS AND INDEPENDENT WHOLE-PLAN REVIEW STILL REQUIRED'}
 
 
-def objective_fit_request(goal, packet, audited, binding, ledger_sha256, retained_context):
+def objective_fit_request(goal, packet, proposal, audited, binding, ledger_sha256, retained_context):
     """Separate review job, not a receipt or permission to execute.
 
     Its result must come from an authenticated reviewer through a trusted
@@ -471,7 +472,10 @@ def objective_fit_request(goal, packet, audited, binding, ledger_sha256, retaine
            for k,req in {**{k:'Verify the exact local '+k+' and its transaction scope' for k in FIELDS},
                          **audited['evidence_required']}.items()}
     request={
-        'protocol':FIT_REVIEW_PROTOCOL,'fit_admission_prerequisites':fit_admission_prerequisites(goal,review_audit),'review_dossier':{
+        'protocol':FIT_REVIEW_PROTOCOL,
+        'proposed_local_inputs':ledger_proposals([proposal])[0],
+        'local_reference_binding':local_reference_binding(proposal),
+        'fit_admission_prerequisites':fit_admission_prerequisites(goal,review_audit),'review_dossier':{
             'candidate_packet':packet,'objective_plan_audit':review_audit,
             'source_term_manifest':manifest,'local_term_evidence':local,
             'retained_source_context':{cid:retained_context[cid] for cid in audited['plan_defensibility']['source_context']['admitted_reference_ids'] if cid in retained_context},
@@ -578,7 +582,8 @@ def source_to_local_translation_request(goal,packet,proposal,audited,binding,led
     ids=proposal.get('evidence_ids',[])
     required_fields={*FIELDS,*STRUCTURAL_INPUTS,*ACQUISITION_FIELDS,*STANDING_FIELDS,*LOCAL_SCOPE_FIELDS}
     request={
-        'protocol':'gb1_source_to_local_translation_review_v2',
+        'protocol':TRANSLATION_REVIEW_PROTOCOL,
+        'local_reference_binding':local_reference_binding(proposal),
         'status':'WAITING_FOR_AUTHENTICATED_CANDIDATE_REVIEW_AND_TRANSLATION',
         'candidate':packet['candidate'],'candidate_packet_fingerprint':packet['fingerprint'],
         'candidate_packet':packet,'ledger_sha256':ledger_sha256,
@@ -613,8 +618,8 @@ def source_to_local_translation_request(goal,packet,proposal,audited,binding,led
 
 
 PLAN_REVIEW_RESPONSE_PROTOCOL="gb1_plan_review_response_v1"
-FIT_REVIEW_PROTOCOL="gb1_objective_fit_review_v7"
-TRANSLATION_REVIEW_PROTOCOL="gb1_source_to_local_translation_review_v2"
+FIT_REVIEW_PROTOCOL="gb1_objective_fit_review_v8"
+TRANSLATION_REVIEW_PROTOCOL="gb1_source_to_local_translation_review_v3"
 REVIEW_RESPONSE_CHECK_STATUSES=("SUPPORTED","NOT_APPLICABLE","UNRESOLVED","CONTRADICTED")
 SHA256_HEX=re.compile(r"[0-9a-f]{64}")
 
@@ -669,6 +674,67 @@ def plan_review_response_schema(request):
             "authority":"RESPONSE SHAPE CONTRACT ONLY; NEVER AUTHENTICATION OR PLAN APPROVAL"}
 
 
+def local_reference_binding(proposal):
+    raw=proposal['gb2_binding']
+    return {'transaction_unit':raw['transaction_unit'],'local_term_refs':raw.get('local_term_refs',{})}
+
+
+def bound_proposal_fingerprint(goal,proposal,packet,refs):
+    return fingerprint({'protocol':PROTOCOL,'goal':goal,'proposal':proposal,
+        'candidate':packet['candidate'],'packet_fingerprint':packet['fingerprint'],
+        'transaction_unit':refs['transaction_unit'],'local_term_refs':refs['local_term_refs']})
+
+
+# Parse the exact excerpt produced by brain_handoff.prepare. The record is
+# still only context; checksum agreement cannot authenticate its origin.
+_EXCERPT_HEADER="# Public commercial research source excerpt\n\n"
+_EXCERPT_BOUNDARY=("\nStatus: retained source excerpt; independent provider verification not "
+    "established. Not approved as a numeric planning input.\n\nSource excerpt:\n\n")
+
+
+def retained_context_quote(cid,row):
+    if not isinstance(row,dict) or set(row)!={'excerpt','admission_manifest'}:raise ValueError('invalid retained context')
+    body,manifest=row['excerpt'],row['admission_manifest']
+    if not isinstance(body,str) or not isinstance(manifest,dict) or set(manifest)!={
+        'scope','source_id','source_url','sha256','verification','numeric_input_ready','brain_delivery_verified'}:
+        raise ValueError('invalid retained excerpt manifest')
+    if (manifest['scope']!='PROJECT_SOURCE' or manifest['source_id']!=cid
+        or manifest['verification']!='source_only_not_independently_verified'
+        or manifest['numeric_input_ready'] is not False or manifest['brain_delivery_verified'] is not False
+        or hashlib.sha256(body.encode('utf-8')).hexdigest()!=manifest['sha256']):
+        raise ValueError('retained excerpt bytes or context authority mismatch')
+    url=urlsplit(manifest['source_url'])
+    if url.scheme!='https' or not url.hostname or url.username or url.password:raise ValueError('invalid source URL')
+    prefix=_EXCERPT_HEADER+'Source: '+manifest['source_url']+'\nRetrieved: '
+    if not body.startswith(prefix) or not body.endswith('\n'):raise ValueError('invalid excerpt body')
+    # Split only a unique exact formatting boundary. A quote or research
+    # question containing the same marker is ambiguous, not numeric proof.
+    header,sep,tail=body.partition(_EXCERPT_BOUNDARY)
+    if not sep or _EXCERPT_BOUNDARY in tail:raise ValueError('ambiguous excerpt boundary')
+    pattern=r'[^\n]+\nGB2 reference: '+re.escape(cid)+r'\nGB2 cycle: [^\n]+\nResearch question: [\s\S]*?\nEvidence character span: (\d+)–(\d+)'
+    match=re.fullmatch(pattern,header[len(prefix):])
+    if not match:raise ValueError('excerpt source identity/span mismatch')
+    quote=tail[:-1]
+    if not quote or int(match[2])-int(match[1])!=len(quote):raise ValueError('excerpt quote/span mismatch')
+    return quote
+
+
+def review_context_matches(local,retained,refs,proposal,terms,goal,*,translation):
+    """Re-run the original scope/conflict/numeric-context owner, not trust
+    duplicated flags. The raw exact proposal/ref envelope is digest-bound,
+    but still needs protected origin bytes and independent source review.
+    """
+    if not isinstance(retained,dict):return False
+    ids=proposal.get('evidence_ids',[])
+    if not isinstance(ids,list) or any(not isinstance(i,str) for i in ids) or not set(retained)<=set(ids):return False
+    claims={cid:{'quote':retained_context_quote(cid,row)} for cid,row in retained.items()}
+    expected,errors=local_evidence_links(refs,proposal,terms,retained,claims,
+        translation=translation,objective_scope=goal.get('objective_scope'))
+    if errors or not set(expected)<=set(local):return False
+    return all(fingerprint(row['submitted_source_context'])==fingerprint(expected.get(k,[]))
+               for k,row in local.items())
+
+
 def exact_review_inputs_match(request,packet):
     """Reject inconsistent duplicate review inputs even after self-rehash.
 
@@ -676,27 +742,21 @@ def exact_review_inputs_match(request,packet):
     dossier, not proof that a caller-supplied dossier is authentic. The
     protected authority must still recover the original task/audit bytes.
     """
-    def context_matches(rows,retained):
-        if not isinstance(rows,list) or len(rows)>16:return False
-        seen=set()
-        for row in rows:
-            if not isinstance(row,dict) or set(row)!={'source_id','source_sha256','asserted_scope',
-                'asserted_objective_scope_match','local_scope_verified','unit_relation','literal_numeric_match','authority'}:
-                return False
-            ident=row['source_id']
-            if (not isinstance(ident,str) or ident in seen or ident not in retained
-                or row['source_sha256']!=retained[ident]['admission_manifest']['sha256']
-                or row['local_scope_verified'] is not False
-                or row['authority']!='RETAINED_CONTEXT_ONLY; literal number, asserted scope or retrieval date cannot prove the local term'):
-                return False
-            seen.add(ident)
-        return True
     manifest=source_term_manifest(packet['model'],packet['computed'],packet['findings'])
     if request.get('candidate')!=packet['candidate']:
         return False
+    proposal=request['proposed_local_inputs']
+    if not isinstance(proposal,dict) or 'gb2_binding' in proposal:return False
+    refs=request['local_reference_binding']
+    if not isinstance(refs,dict) or set(refs)!={'transaction_unit','local_term_refs'}:return False
+    if not isinstance(refs['transaction_unit'],str) or not normalized(refs['transaction_unit']):return False
+    if not normalized(packet['model'].get('unit')) or normalized(refs['transaction_unit'])!=normalized(packet['model']['unit']):return False
+    if any(not normalized(proposal.get(p)) or normalized(proposal.get(p))!=normalized(packet['frame'].get(f)) for p,f in FRAME_FIELDS.items()):return False
+    if request.get('objective_proposal_fingerprint')!=bound_proposal_fingerprint(request['objective'],proposal,packet,refs):return False
     if request['protocol']==FIT_REVIEW_PROTOCOL:
         dossier=request['review_dossier'];audit=dossier['objective_plan_audit']
-        if not matching_scalar_plan(request['objective'],audit):return False
+        if not matching_scalar_plan(request['objective'],audit,proposal):return False
+        if audit['verdict']!='CONDITIONAL_ARITHMETIC_PASS' or reconcile(packet,audit['supplied_terms'])['status']!='EXACT_ARITHMETIC_MATCH_ONLY':return False
         if (dossier.get('independently_verified') is not False
             or dossier.get('source_term_manifest')!=manifest
             or request.get('validation_experiment')!=audit['conditional_execution_sequence']['proof_gate']['validation_experiment']
@@ -707,14 +767,14 @@ def exact_review_inputs_match(request,packet):
         if ('pilot_design_contract' in audit['supplied_terms'] or 'fixed_design_audit' in experiment) and not matching_pilot_design(request['objective'],audit):return False
         required={**{k:'Verify the exact local '+k+' and its transaction scope' for k in FIELDS},**audit['evidence_required']}
         local=dossier['local_term_evidence'];retained=dossier['retained_source_context']
-        if not set(retained)<=set(audit['plan_defensibility']['source_context']['admitted_reference_ids']):return False
+        if set(retained)!=set(audit['plan_defensibility']['source_context']['admitted_reference_ids']):return False
         if not isinstance(local,dict) or set(local)!=set(required):return False
+        if not review_context_matches(local,retained,refs,proposal,audit['supplied_terms'],request['objective'],translation=False):return False
         for k,requirement in required.items():
             row=local[k]
             if (not isinstance(row,dict) or set(row)!={'proposed_value','required_receipt','verified_receipt','submitted_source_context','status'}
                 or row['proposed_value']!=audit['supplied_terms'].get(k) or row['required_receipt']!=requirement
-                or row['verified_receipt'] is not None or row['status']!='LOCAL_PROOF_REQUIRED'
-                or not context_matches(row['submitted_source_context'],retained)):
+                or row['verified_receipt'] is not None or row['status']!='LOCAL_PROOF_REQUIRED'):
                 return False
     elif request['protocol']==TRANSLATION_REVIEW_PROTOCOL:
         audit=request['local_plan_audit']
@@ -722,7 +782,6 @@ def exact_review_inputs_match(request,packet):
             or request.get('source_term_manifest')!=manifest
             or request.get('translation_verified') is not False or request.get('objective_fit_verified') is not False):
             return False
-        proposal=request['proposed_local_inputs']
         batch_path=('conditional_batch_audit' in audit or 'conditional_batch_pilot_audit' in audit or 'batch_contract' in proposal)
         recurring_path=('conditional_recurring_audit' in audit or 'recurring_contract' in proposal or 'conditional_recurring_pilot_audit' in audit)
         if batch_path and recurring_path:return False
@@ -756,12 +815,13 @@ def exact_review_inputs_match(request,packet):
         ids=set(request['proposed_local_inputs'].get('evidence_ids',[]))
         if not set(retained)<=ids or request.get('unadmitted_context_ids')!=sorted(ids-set(retained)):return False
         if not isinstance(local,dict) or set(local)!=required:return False
+        if not batch_path and not recurring_path and set(retained)!=set(audit['plan_defensibility']['source_context']['admitted_reference_ids']):return False
+        if not review_context_matches(local,retained,refs,proposal,terms,request['objective'],translation=True):return False
         for k in required:
             row=local[k]
             if (not isinstance(row,dict) or set(row)!={'proposed_value','submitted_source_context','verified_source_mapping','status'}
                 or row['proposed_value']!=terms.get(k) or row['verified_source_mapping'] is not None
-                or row['status']!=('TRANSLATION_REQUIRED' if k in terms else 'LOCAL_TERM_NOT_SUPPLIED')
-                or not context_matches(row['submitted_source_context'],retained)):
+                or row['status']!=('TRANSLATION_REQUIRED' if k in terms else 'LOCAL_TERM_NOT_SUPPLIED')):
                 return False
     else:return False
     return (audit.get('execution_authorized') is False and audit.get('commercially_supported') is False
@@ -940,10 +1000,8 @@ def binding_audit(goal, proposal, audited, by_name, ledger_sha256=None, *, retai
     out['local_evidence_links']=links
     try:
         # Case-normalized labels alone are only a conservative link guard, not proof of commercial identity.
-        out['objective_proposal_fingerprint']=fingerprint({'protocol':PROTOCOL,'goal':goal,
-            'proposal':{k:v for k,v in proposal.items() if k!='gb2_binding'},
-            'candidate':b['candidate'],'packet_fingerprint':b['packet_fingerprint'],'transaction_unit':b['transaction_unit'],
-            'local_term_refs':b.get('local_term_refs',{})})
+        out['objective_proposal_fingerprint']=bound_proposal_fingerprint(
+            goal,ledger_proposals([proposal])[0],packet,local_reference_binding(proposal))
         out['numeric_reconciliation']=numeric
     except (ValueError,KeyError,TypeError,AttributeError,InvalidOperation):
         return dict(out,status='TRANSLATION_REQUIRED')
@@ -960,7 +1018,7 @@ def binding_audit(goal, proposal, audited, by_name, ledger_sha256=None, *, retai
     # infeasible arithmetic. This is preparation only, not queue dispatch.
     if (out['numeric_reconciliation']['status']=='EXACT_ARITHMETIC_MATCH_ONLY'
             and audited['verdict']=='CONDITIONAL_ARITHMETIC_PASS' and ledger_sha256):
-        out['objective_fit_review_request']=objective_fit_request(goal,packet,audited,out,ledger_sha256,retained_context)
+        out['objective_fit_review_request']=objective_fit_request(goal,packet,proposal,audited,out,ledger_sha256,retained_context)
     return out
 
 
