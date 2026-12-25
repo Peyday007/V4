@@ -70,3 +70,26 @@ class QueryTests(unittest.TestCase):
         self.assertEqual({x["reason"] for x in routed["unresolved_associations"]},{"NO_RETURNED_LEADS","QUERY_BUDGET_DEFERRED"})
         with self.assertRaises(ValueError):
             dispatch(dict(operation="search_snapshot",request=req,query_plan=r,snapshots={}))
+
+    def test_exact_anchor_options_preserve_original_receipts_and_distinct_supplemental_questions(self):
+        from execution_workbench_queries import plan,suggest_anchors
+        from execution_workbench_cli import dispatch
+        req=request("An exceptionally long explicit fixture business name that must not be truncated under the source provider's query limit")
+        req["supplemental"]=[dict(key=k,lever="permissions",priority="BLOCKING",depends_on=[],question=q,
+            alternatives=[],decision="Verify exact fixture terms",evidence_needed="Primary terms")
+            for k,q in (("export_rule","Export license rule"),("access_rule","Operator access rule"))]
+        original=plan(req,max_queries=8)
+        s=suggest_anchors(req,original)
+        self.assertEqual(s,dispatch(dict(operation="suggest_query_anchors",request=req,query_plan=original)))
+        proposals={r["task_id"]:r for r in s["associations"]}
+        tasks={t["key"]:t for t in original["workbench"]["tasks"] if "key" in t}
+        selected=[]
+        for key in ("export_rule","access_rule"):
+            t=tasks[key]
+            choices=proposals[t["task_id"]]["options"]
+            self.assertTrue(choices)
+            selected.append(next(c["anchor"] for c in choices if c["anchor"]["intent"]==t["question"]))
+        anchored=plan(req,max_queries=8,anchors=selected)
+        self.assertEqual(len({q["phrase"] for q in anchored["queries"] if any(a["task_id"] in [t["task_id"] for t in tasks.values()] for a in q["associations"])}),2)
+        self.assertEqual(plan(req,max_queries=8),original)
+        self.assertFalse(s["execution_authorized"])

@@ -189,3 +189,58 @@ def route(request, query_plan, search_result, *, max_urls_per_association, max_u
             "rejected_leads":rejected,"lead_routing":ledgers,"unresolved_associations":unresolved,
             "source_context_authenticated":False,"execution_authorized":False,"authority":NOT_AUTHORIZED,
             "limitation":"Retrieval order only; no relevance or semantic approval. Unread, unsafe, deferred and empty leads remain visible, no opportunity rejection."}
+
+
+def suggest_anchors(request,query_plan):
+    """Propose exact literal anchors for deferred or generic supplemental queries.
+
+    No semantic choice or implicit search; existing plan/receipt is unchanged.
+    The caller must review specificity and supply a chosen exact anchor.
+    """
+    _check(request,query_plan)
+    work=query_plan["workbench"];scope=work["scope"]
+    tasks={t["task_id"]:t for t in work["next_tasks"]}
+    anchored={(r["task_id"],r["alternative"]) for r in query_plan["anchors"]}
+    needs={}
+    for row in query_plan["deferred_associations"]:
+        if row["reason"]=="NEEDS_SHORT_SCOPE_ANCHOR":
+            needs[(row["task_id"],row["alternative"])]=row["reason"]
+    for q in query_plan["queries"]:
+        for a in q["associations"]:
+            key=(a["task_id"],a["alternative"])
+            t=tasks[key[0]]
+            if "key" in t and key not in anchored and not t["key"].startswith(("g5criterion_","g5gb1_")):
+                needs[key]="GENERIC_SUPPLEMENTAL_INTENT_REVIEW"
+    options=[]
+    for (tid,alternative),reason in needs.items():
+        t=tasks[tid];alt="" if alternative is None else _clean(alternative)
+        # Use whole supplied scope fields and whole literal question/evidence
+        # phrases only. Alternatives never shortened automatically.
+        question=t["question"].split(" Business:",1)[0] if "key" not in t else t["question"]
+        intents=[]
+        for candidate in (question,t["evidence_needed"],*t["evidence_needed"].split(",")):
+            if not candidate.strip():continue
+            literal=_clean(candidate.strip())
+            if len(literal)>=2 and literal not in intents:
+                intents.append(literal)
+        proposals=[];seen=set()
+        for intent in intents:
+            for field in ("business","offer","buyer"):
+                scope_term=_clean(scope[field])
+                phrase=" ".join(x for x in (scope_term,alt,intent) if x)
+                if len(phrase)>80 or len(scope_term)<2 or (alt and len(alt)<2) or phrase.casefold() in seen:continue
+                anchor=dict(task_id=tid,alternative=alternative,scope_anchor=scope_term,alternative_anchor=alt if alternative is not None else None,intent=intent)
+                _anchor(scope_term,[scope["business"],scope["offer"],scope["buyer"]])
+                _anchor(intent,[t["question"],t["evidence_needed"]])
+                if alternative is not None:_anchor(alt,[alternative])
+                seen.add(phrase.casefold())
+                proposals.append(dict(anchor=anchor,phrase=phrase,scope_field=field,full_question=intent==_clean(question)))
+                if len(proposals)>=5:break
+            if len(proposals)>=5:break
+        options.append(dict(task_id=tid,alternative=alternative,reason=reason,question=t["question"],
+            evidence_needed=t["evidence_needed"],options=proposals,
+            review_route="REVIEW_LITERAL_SCOPE_AND_INTENT" if proposals else "SUPPLY_PRECISE_LITERAL_ANCHOR"))
+    out=dict(protocol="goal5_query_anchor_options_v1",query_plan_fingerprint=query_plan["query_plan_fingerprint"],
+        associations=options,requires_explicit_selection=True,execution_authorized=False,source_context_authenticated=False,
+        authority=NOT_AUTHORIZED,limitation="Literal candidate anchors preserve exact supplied words and provider length; specificity, alternate scope fields and materiality require review. No automatic search or change to original query receipt.")
+    return dict(out,anchor_options_fingerprint=_fingerprint(out))
