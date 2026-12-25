@@ -139,10 +139,11 @@ def evaluate(*,repeats=3):
     cases=[]
     for case in CASES:
         args,b,batches,assigned,expected=_fixture(case)
-        base_times=[];tool_times=[]
+        base_times=[];tool_times=[];combined_times=[];separate_totals=[]
         for _ in range(repeats):
             checklist=IndexedChecklist(b);base=[]
             work=[];visits=[];zero=True
+            t_begin=len(tool_times)
             original=automation._reduce_fixture
             def observed(blueprint,scenario,**kwargs):
                 # Count actual reducer inputs, not predicted quadratic cost.
@@ -157,15 +158,41 @@ def evaluate(*,repeats=3):
                     r=automation.rehearse_persisted(path,*args,sc,initialize=i==0)
                     tool_times.append(perf_counter_ns()-start);work.extend(r["trace"])
                     zero &= r["external_effects"]==0 and r["execution_authorized"] is False
+                separate_totals.append(sum(tool_times[t_begin:]))
+                separate_visits=list(visits)
+                prior_digest=r["history_fingerprint"]
+                prior_count=r["recorded_event_count"]
+                visits.clear()
+                combined_events=[e for batch in batches for e in batch]
+                # Existing transaction supports a batch; no additional journal
+                # mechanism. Use ONLY when all inputs already exist and may
+                # share one atomic failure boundary. No waiting/new approval.
+                combined_scenario=dict(protocol=automation.PROTOCOL,blueprint_fingerprint=b["blueprint_fingerprint"],events=combined_events)
+                start=perf_counter_ns()
+                together=automation.rehearse_persisted(Path(d)/"joint.sqlite",*args,combined_scenario,initialize=True)
+                combined_times.append(perf_counter_ns()-start)
+                joint_visits=list(visits)
+                zero &= together["external_effects"]==0 and together["execution_authorized"] is False
+                exact_history=(together["history_fingerprint"]==prior_digest and together["recorded_event_count"]==prior_count
+                    and together["pending_ambiguous_request_ids"]==r["pending_ambiguous_request_ids"]
+                    and together["historical_review_event_ids"]==r["historical_review_event_ids"])
             assert zero
         result=dict(mechanism=case[0],eligible_units=len(assigned),incoming_events=sum(map(len,batches)),
             baseline=_summarize(base,expected,assigned,checklist.visits,checklist.gate_values,base_times),
-            workbench=_summarize(work,expected,assigned,len(visits),sum(visits),tool_times),external_effects=0)
+            workbench=_summarize(work,expected,assigned,len(separate_visits),sum(separate_visits),tool_times),
+            workbench_coalesced=_summarize(together["trace"],expected,assigned,len(joint_visits),sum(joint_visits),combined_times),
+            coalesced_final_history_agreement=exact_history,external_effects=0)
+        result["workbench"]["local_median_total_ms"]=round(median(separate_totals)/1e6,6)
+        result["workbench_coalesced"]["local_median_total_ms"]=round(median(combined_times)/1e6,6)
+        # Compare every receipt, including exact repeated IDs; no fabricated
+        # terminal decisions or missing intermediate holds.
+        result["coalesced_trace_agreement"]=together["trace"]==work
         result["exact_trace_agreement"]=all(all(x[k]==y[k] for k in ("status","unit_id","fixture_attempted","human_review_required"))
             for x,y in zip(base,work)) and len(base)==len(work)
         cases.append(result)
     return dict(protocol="goal5_matched_automation_fixture_benchmark_v1",cases=cases,repeats=repeats,
         comparison="In-memory indexed reference versus durable SQLite/replay; not real human effort or equal persistence latency",
+        coalescing_limit="Already available same authorized fixture scope and one acceptable atomic failure boundary only; independent arrivals must revalidate and cannot wait for coalescing",
         actual_cash=None,actual_human_minutes=None,actual_superiority_proven=False,execution_authorized=False,
         authority=NOT_AUTHORIZED)
 
