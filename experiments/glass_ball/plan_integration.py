@@ -10,6 +10,7 @@ import re
 from decimal import Decimal, InvalidOperation
 
 import qualification
+from unit_economics import names_in
 from planning import FIELDS, STRUCTURAL_INPUTS, ceil, contract
 
 PROTOCOL = 'gb2_gb1_plan_binding_v1'
@@ -81,6 +82,59 @@ def reconcile(packet, terms):
                 limitation='Combined costs alone do not match the cost breakdown, acquisition cohort, settlement dates, currency, geography, tax or obligations. Review these separately.')
 
 
+def source_term_manifest(model,computed,findings):
+    """Preserve explicit formula participation and evidence *scope*.
+
+    Reuses canonical model/compute data; it neither evaluates another model
+    nor proves equivalence of a rate, allocated cost, quantity or period to
+    an actual local cash event. Also usable on recorded failed dossiers for
+    diagnostics, without turning them into candidates.
+    """
+    formulas={k:model.get(k) for k in ('revenue','direct_costs','contribution')}
+    used={}; malformed=[]
+    for role,expr in formulas.items():
+        try:
+            if not isinstance(expr,str) or not expr.strip():raise ValueError("missing expression")
+            used[role]=names_in(expr.lower())
+        except (ValueError,TypeError,SyntaxError):
+            malformed.append(role);used[role]=set()
+    entries={str(row['name']).lower():row for row in model.get('inputs',[])
+             if isinstance(row,dict) and isinstance(row.get('name'),str)}
+    computed_present=isinstance(computed,dict)
+    computed=computed if computed_present else {}
+    known=computed.get('known',{}); assumed=set(computed.get('assumed',[]))
+    unknown=set(computed.get('unknown',[])); dropped=computed.get('dropped',{})
+    covers=model.get('covers',{}) or {}
+    by_id={f['id']:f for f in findings if isinstance(f,dict) and f.get('id')}
+    all_names=set(entries)|set(known)|set().union(*used.values())|unknown|set(dropped)|assumed
+    terms={}
+    for name in sorted(all_names):
+        row=entries.get(name)
+        refs=(row.get('finding_ids') or []) if row else []
+        refs=refs if isinstance(refs,list) else []
+        refs=[x for x in refs if isinstance(x,str)]
+        if name in assumed:state='ASSUMED_NOT_SOURCE_PROOF'
+        elif name in unknown or name in dropped or name not in known:state='UNRESOLVED_OR_UNCOMPUTED'
+        elif row is None:state='COMPUTED_WITHOUT_DECLARED_LOCAL_TERM'
+        else:state='DOSSIER_COMPUTED_RANGE_NOT_LOCAL_TERMS'
+        terms[name]={'declared_input':row,'computed_range':known.get(name),
+            'source_state':state,'expression_roles':[r for r,rs in used.items() if name in rs],
+            'coverage_categories':[k for k,v in covers.items() if isinstance(v,list) and name in v],
+            'finding_ids':refs,'retained_findings':[by_id[x] for x in refs if x in by_id],
+            'missing_finding_ids':[x for x in refs if x not in by_id],
+            'dropped_reason':dropped.get(name),'widened_from':computed.get('widened',{}).get(name),
+            'local_allocation_and_payment_timing':'NOT_ESTABLISHED'}
+    return {'protocol':'gb1_source_term_manifest_v1',
+            'authority':'INPUT-DIAGNOSTIC ONLY; NO TRANSACTION QUALIFICATION OR LOCAL TERM PROOF',
+            'unit':model.get('unit'),'original_formulas':formulas,'unreadable_or_missing_formulas':malformed,
+            'terms':terms,'computed_result_present':computed_present,'source_startup_declarations':model.get('startup',[]),
+            'source_coverage':covers,'local_translation_verified':False,
+            'required_translation':['Reconcile buyer/operator, exact transaction unit, date, geography and currency.',
+                'Map each used expression, rate, quantity, whole-batch or standing cost, cost allocation, unused input and startup item to actual local obligations; no missing cost becomes zero.',
+                'Reconcile demand/unique cohort, supplier delivery, commitment and clearing dates, taxes, fees, refunds, capital and downside.']}
+
+
+
 def construction_worksheet(goal, result, packet, ledger_sha256):
     """Create objective-specific, inspectable partial inputs without asserting fit.
 
@@ -125,13 +179,14 @@ def construction_worksheet(goal, result, packet, ledger_sha256):
                                            'The combined cost must be translated into actual itemized expense, commitment and payment terms before testing the spending cap.',
                                            'All indicated units settle before the objective deadline; neither demand nor timing is established.'],
                           'limitation':'Cost allocations may differ from actual cash payments. Treat this as an objective-specific question, not a feasible plan or a candidate discard.'}
-    out={'protocol':'gb1_candidate_construction_v1','status':'WAITING_FOR_AUTHENTICATED_CANDIDATE_REVIEW_AND_LOCAL_TERMS',
+    out={'protocol':'gb1_candidate_construction_v2','status':'WAITING_FOR_AUTHENTICATED_CANDIDATE_REVIEW_AND_LOCAL_TERMS',
          'candidate':packet['candidate'],'candidate_packet_fingerprint':packet['fingerprint'],
          'ledger_sha256':ledger_sha256,'objective':goal,
          'missing_objective_inputs':result['missing_objective_inputs'],
          'unmodeled_goal_terms':result['unmodeled_goal_terms'],
          'transaction_frame':frame,'transaction_unit':model.get('unit'),
-         'source_model':model,'source_economics':economy,'source_arithmetic_scenario':scenario,
+         'source_model':model,'source_term_manifest':source_term_manifest(model,packet['computed'],packet['findings']),
+         'source_economics':economy,'source_arithmetic_scenario':scenario,
          'support_context':packet['support'],'source_startup_items':packet['startup']['items'],
          'findings':packet['findings'],'proposal_template':template,
          'local_term_requirements':{**STRUCTURAL_INPUTS,'fulfillment':'Exact supplier/owner arrangement and delivery obligations'},
@@ -152,15 +207,26 @@ def objective_fit_request(goal, packet, audited, binding, ledger_sha256):
     provenance boundary outside this proposal. Do not accept an authority
     field or a review-shaped object supplied by the proposal author.
     """
+    review_audit={k:v for k,v in audited.items() if k!='gb2_binding'}
+    manifest=source_term_manifest(packet['model'],packet['computed'],packet['findings'])
+    local={k:{'proposed_value':audited['supplied_terms'].get(k),
+              'required_receipt':req,'verified_receipt':None,
+              'status':'LOCAL_PROOF_REQUIRED'}
+           for k,req in {**{k:'Verify the exact local '+k+' and its transaction scope' for k in FIELDS},
+                         **audited['evidence_required']}.items()}
     request={
-        'protocol':'gb1_objective_fit_review_v1',
+        'protocol':'gb1_objective_fit_review_v2','review_dossier':{
+            'candidate_packet':packet,'objective_plan_audit':review_audit,
+            'source_term_manifest':manifest,'local_term_evidence':local,
+            'independently_verified':False,
+            'authority':'EXACT REVIEW INPUTS ONLY; NOT AN INDEPENDENT REVIEW OR LOCAL EVIDENCE'},
         'stage':'WAITING_FOR_AUTHENTICATED_CANDIDATE_REVIEW',
         'candidate':packet['candidate'],
         'candidate_packet_fingerprint':packet['fingerprint'],
         'ledger_sha256':ledger_sha256,
         'objective_proposal_fingerprint':binding['objective_proposal_fingerprint'],
         'conditional_sequence_sha256':fingerprint(audited['conditional_execution_sequence']),
-        'conditional_audit_sha256':fingerprint({k:v for k,v in audited.items() if k!='gb2_binding'}),
+        'conditional_audit_sha256':fingerprint(review_audit),
         'objective':goal,'supplied_terms':audited['supplied_terms'],
         'conditional_cash':audited['conditional_cash'],
         'validation_experiment':audited['conditional_execution_sequence']['proof_gate']['validation_experiment'],
