@@ -1,0 +1,97 @@
+{
+  "aggregate": {
+    "oracle": 8,
+    "ordered": 4,
+    "planned_queries_per_arm": 8,
+    "priority": 8
+  },
+  "cases": [
+    {
+      "arms": {
+        "ORDERED": {
+          "associations_deferred": 3,
+          "associations_routed": 2,
+          "distinct_tasks": 1,
+          "median_cpu_ns": 396669,
+          "query_count": 2
+        },
+        "PRIORITY_TASK_COVERAGE": {
+          "associations_deferred": 3,
+          "associations_routed": 2,
+          "distinct_tasks": 2,
+          "median_cpu_ns": 523126,
+          "query_count": 2
+        }
+      },
+      "fixture": "Fixture repair membership",
+      "oracle_distinct_tasks": 2
+    },
+    {
+      "arms": {
+        "ORDERED": {
+          "associations_deferred": 3,
+          "associations_routed": 2,
+          "distinct_tasks": 1,
+          "median_cpu_ns": 364681,
+          "query_count": 2
+        },
+        "PRIORITY_TASK_COVERAGE": {
+          "associations_deferred": 3,
+          "associations_routed": 2,
+          "distinct_tasks": 2,
+          "median_cpu_ns": 408496,
+          "query_count": 2
+        }
+      },
+      "fixture": "Fixture material exchange",
+      "oracle_distinct_tasks": 2
+    },
+    {
+      "arms": {
+        "ORDERED": {
+          "associations_deferred": 3,
+          "associations_routed": 2,
+          "distinct_tasks": 1,
+          "median_cpu_ns": 508093,
+          "query_count": 2
+        },
+        "PRIORITY_TASK_COVERAGE": {
+          "associations_deferred": 3,
+          "associations_routed": 2,
+          "distinct_tasks": 2,
+          "median_cpu_ns": 468134,
+          "query_count": 2
+        }
+      },
+      "fixture": "Fixture administrative service",
+      "oracle_distinct_tasks": 2
+    },
+    {
+      "arms": {
+        "ORDERED": {
+          "associations_deferred": 3,
+          "associations_routed": 2,
+          "distinct_tasks": 1,
+          "median_cpu_ns": 352372,
+          "query_count": 2
+        },
+        "PRIORITY_TASK_COVERAGE": {
+          "associations_deferred": 3,
+          "associations_routed": 2,
+          "distinct_tasks": 2,
+          "median_cpu_ns": 432021,
+          "query_count": 2
+        }
+      },
+      "fixture": "Fixture inspection coordination",
+      "oracle_distinct_tasks": 2
+    }
+  ],
+  "execution_authorized": false,
+  "limitation": "Distinct tasks with a planned phrase, not semantic quality, evidence relevance, useful actual outcomes or human time.",
+  "origin": "FIXTURE",
+  "protocol": "goal5_synthetic_query_budget_benchmark_v1",
+  "provider_calls": 0,
+  "real_world_improvement_proven": false,
+  "repeats": 7
+}

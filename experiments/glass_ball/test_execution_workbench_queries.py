@@ -211,3 +211,43 @@ class QueryTests(unittest.TestCase):
         self.assertEqual(large["first_cover_optimization"]["mode"],"GREEDY_FALLBACK")
         self.assertEqual(large["allocation_metrics"]["covered_associations"],6)
         self.assertFalse(large["execution_authorized"])
+
+    def test_priority_query_breadth_prevents_first_task_alternatives_starving_distinct_decisions(self):
+        from execution_workbench_queries import plan,search,route_bounded_coverage,apply_anchor_review
+        from execution_workbench_round import preview,ResearchRoundSession
+        from execution_workbench_cli import dispatch
+        for business,buyer,offer in [
+            ("Fixture repair membership","Maintenance buyers","Repair access"),
+            ("Fixture material exchange","Fabricators","Matched stock"),
+            ("Fixture administrative service","Office teams","Document preparation"),
+            ("Fixture inspection coordination","Inspection teams","Coordination")]:
+            req=request(business,buyer,offer)
+            req["focus"]["buyer"]=dict(question="Compare buyer requirements",alternatives=["Buyer A","Buyer B","Buyer C"],decision="Select exact buyer scope")
+            old=plan(req,max_queries=2)
+            self.assertEqual(len({a["task_id"] for q in old["queries"] for a in q["associations"]}),1)
+            self.assertEqual(old,plan(req,max_queries=2,query_policy="ORDERED"))
+            new=plan(req,max_queries=2,query_policy="PRIORITY_TASK_COVERAGE")
+            self.assertEqual(len({a["task_id"] for q in new["queries"] for a in q["associations"]}),2)
+            self.assertEqual(new["query_allocation"]["distinct_tasks_covered"],2)
+            all_pairs={(t["task_id"],a) for t in build(req)["next_tasks"] for a in t["alternatives"] or [None]}
+            self.assertEqual({(a["task_id"],a["alternative"]) for q in new["queries"] for a in q["associations"]}|{(a["task_id"],a["alternative"]) for a in new["deferred_associations"]},all_pairs)
+            reader=Search([{"kind":"web","url":"https://fixture.example/terms"}])
+            sr=search(req,new,reader=reader)
+            self.assertEqual(len(reader.calls),2)
+            self.assertTrue(route_bounded_coverage(req,new,sr,max_unique_urls=1,max_urls_per_association=1)["directives"])
+            opts=dict(max_queries=2,max_urls_per_association=1,max_unique_urls=1,anchors=[],query_policy="PRIORITY_TASK_COVERAGE")
+            self.assertEqual(preview(req,[],[],**opts)["query_plan"],new)
+            session=ResearchRoundSession(req,[],[],**opts)
+            session.attach_search_result(sr)
+            self.assertEqual(session.preview()["query_plan"],new)
+            self.assertEqual(dispatch(dict(operation="plan_queries",request=req,max_queries=2,anchors=[],query_policy="PRIORITY_TASK_COVERAGE")),new)
+            first=new["queries"][0]["associations"][0]
+            self.assertEqual(apply_anchor_review(req,new,[dict(task_id=first["task_id"],alternative=first["alternative"],action="KEEP_ORIGINAL",anchor=None)])["query_plan"],new)
+        # Explicit BLOCKING tasks get their first queries before MATERIAL roots.
+        req=request()
+        req["supplemental"]=[dict(key="critical_"+str(i),lever="permissions",priority="BLOCKING",depends_on=[],question=f"Fixture specific blocking question {i}",
+            alternatives=["One","Two"],decision="Verify constraint",evidence_needed="Exact primary fixture rule") for i in range(2)]
+        tasks=[t for t in build(req)["next_tasks"] if t.get("priority")=="BLOCKING"]
+        anchors=[dict(task_id=t["task_id"],alternative=a,scope_anchor=req["scope"]["business"],alternative_anchor=a,intent=t["question"]) for t in tasks for a in t["alternatives"]]
+        new=plan(req,max_queries=2,anchors=anchors,query_policy="PRIORITY_TASK_COVERAGE")
+        self.assertEqual({a["task_id"] for q in new["queries"] for a in q["associations"]},{t["task_id"] for t in tasks})

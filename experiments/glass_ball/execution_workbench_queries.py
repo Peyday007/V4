@@ -41,7 +41,10 @@ def _anchor(value, candidates):
     return text
 
 
-def plan(request, *, max_queries, anchors=None, skip_associations=None):
+_QUERY_POLICIES=("ORDERED","PRIORITY_TASK_COVERAGE")
+
+def plan(request, *, max_queries, anchors=None, skip_associations=None,query_policy="ORDERED"):
+    if query_policy not in _QUERY_POLICIES:raise ValueError("explicit supported query allocation policy required")
     work=build(request)
     if type(max_queries) is not int or not 1<=max_queries<=36:
         raise ValueError("bounded query budget required")
@@ -92,22 +95,52 @@ def plan(request, *, max_queries, anchors=None, skip_associations=None):
             continue
         key=phrase.casefold()
         if key not in groups:
-            if len(groups)>=max_queries:
+            if query_policy=="ORDERED" and len(groups)>=max_queries:
                 deferred.append({**assoc,"reason":"QUERY_BUDGET_DEFERRED","proposed_phrase":phrase})
                 continue
             groups[key]={"query_id":_fingerprint({"kind":"web","phrase":key}),"kind":"web","phrase":phrase,"associations":[]}
         groups[key]["associations"].append(assoc)
+    allocation=None
+    if query_policy=="PRIORITY_TASK_COVERAGE":
+        # Select exact shared phrases before provider calls, prioritizing
+        # distinct task coverage then alternative depth within each explicit
+        # priority tier. Never collapse the underlying associations.
+        tiers=("BLOCKING","MATERIAL","LATER")
+        priorities={tid:tiers.index(t.get("priority","MATERIAL")) for (tid,_),t in current.items()}
+        eligible_tasks={a["task_id"] for q in groups.values() for a in q["associations"]}
+        selected={};covered=set()
+        while len(selected)<max_queries and len(selected)<len(groups):
+            best=None;best_score=None
+            for k,q in groups.items():
+                if k in selected:continue
+                tids=[set() for _ in tiers];counts=[0,0,0]
+                for a in q["associations"]:
+                    tid=a["task_id"];tier=priorities[tid];counts[tier]+=1
+                    if tid not in covered:tids[tier].add(tid)
+                score=tuple(v for i in range(3) for v in (len(tids[i]),counts[i]))
+                if best_score is None or score>best_score:best=k;best_score=score
+            selected[best]=groups[best]
+            covered.update(a["task_id"] for a in groups[best]["associations"])
+        for k,q in groups.items():
+            if k not in selected:
+                deferred.extend({**a,"reason":"QUERY_BUDGET_DEFERRED","proposed_phrase":q["phrase"]} for a in q["associations"])
+        allocation=dict(distinct_tasks_covered=len(covered),distinct_tasks_with_eligible_phrases=len(eligible_tasks),
+            selected_phrases=len(selected),selected_associations=sum(len(q["associations"]) for q in selected.values()),
+            priority_distinct_tasks={t:sum(priorities[k]==i for k in covered) for i,t in enumerate(tiers)},
+            limitation="Exact literal phrase allocation only; coverage is not evidence relevance or sufficient research.")
+        groups=selected
     result={"protocol":"goal5_explicit_execution_query_plan_v1","request_fingerprint":_fingerprint(request),
             "scope_fingerprint":work["scope_fingerprint"],"workbench":work,"max_queries":max_queries,"anchors":anchors,
             "skip_associations":skip_associations,
             "queries":list(groups.values()),"deferred_associations":deferred,
             "source_context_authenticated":False,"execution_authorized":False,"authority":NOT_AUTHORIZED,
             "limitation":"Scope-anchored search leads only; exact buyer, geography, unit, permission, freshness and outcome still require review. No search/action automatically started."}
+    if allocation is not None:result.update(query_policy=query_policy,query_allocation=allocation)
     return dict(result,query_plan_fingerprint=_fingerprint(result))
 
 
 def _check(request, query_plan):
-    if query_plan!=plan(request,max_queries=query_plan["max_queries"],anchors=query_plan["anchors"],skip_associations=query_plan["skip_associations"]):
+    if query_plan!=plan(request,max_queries=query_plan["max_queries"],anchors=query_plan["anchors"],skip_associations=query_plan["skip_associations"],query_policy=query_plan.get("query_policy","ORDERED")):
         raise ValueError("changed or inconsistent scoped query plan")
 
 
@@ -555,7 +588,7 @@ def apply_anchor_review(request,query_plan,selections):
             if anchor is not None:raise ValueError("keep does not change anchor")
         else:raise ValueError("explicit literal review action required")
         seen[k]=action
-    revised=plan(request,max_queries=query_plan["max_queries"],anchors=list(anchors.values()),skip_associations=list(deferred.values()))
+    revised=plan(request,max_queries=query_plan["max_queries"],anchors=list(anchors.values()),skip_associations=list(deferred.values()),query_policy=query_plan.get("query_policy","ORDERED"))
     def placements(qp):
         index={}
         for q in qp["queries"]:
