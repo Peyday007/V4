@@ -227,3 +227,87 @@ class GB1ResolutionRoundTests(unittest.TestCase):
             self.start(new,["local:price"],waves=done["waves"],directives=[dict(check_id="local:price",urls=[A])],search=sr,reader=rd)
         self.assertEqual(rd.reads,[A]);self.assertFalse(sr.calls)
         self.assertFalse(held["execution_authorized"])
+
+class GB1ResolutionCompletionTests(unittest.TestCase):
+    def start(self,case,ids,waves=None,source_reader=None,directives=None):
+        from execution_workbench_gb1_resolution import start_resolution_checks
+        w,r=raw(case["protected_request"]),raw(case["resolution"])
+        return start_resolution_checks(w,case["protected_request_sha256"],r,case["resolution_sha256"],
+             origin="FIXTURE",as_of="2026-12-25T23:00:00Z",focus={},check_ids=ids,waves=waves or [],
+             directives=directives or [],options=dict(max_queries=0,max_urls_per_association=1,max_unique_urls=1,
+                 anchors=[],max_fresh_reads=1,lead_policy="BOUNDED_PRIORITY_COVERAGE"),source_reader=source_reader)
+
+    def finish(self,case,round_,notes,expected=None):
+        from execution_workbench_gb1_resolution import complete_resolution_checks
+        return complete_resolution_checks(raw(case["protected_request"]),case["protected_request_sha256"],
+            raw(case["resolution"]),case["resolution_sha256"],round_,notes,
+            expected_resolution_round_fingerprint=expected or round_["resolution_round_fingerprint"],
+            recheck_by="2027-01-01T00:00:00Z")
+
+    def test_completion_preserves_exact_claim_wave_and_no_authority(self):
+        from execution_intelligence import _fingerprint
+        from execution_workbench_round import complete
+        from execution_workbench_cli import dispatch
+        from test_execution_workbench_round import notes
+        from test_execution_workbench_sources import Reader,A
+        case=bundle()["shared_counter_and_support"]
+        got=self.start(case,["local:price","startup:1","local:fee_rate"],source_reader=Reader({A:"Controlled fee context"}),
+            directives=[dict(check_id="local:fee_rate",urls=[A])])
+        ns=notes(got["round"])
+        done=self.finish(case,got,ns)
+        self.assertEqual(done["protected_request_sha256"],case["protected_request_sha256"])
+        self.assertEqual(done["resolution_sha256"],case["resolution_sha256"])
+        self.assertEqual(done["response_fingerprint"],case["resolution"]["response_fingerprint"])
+        self.assertEqual(done["resolution_round_fingerprint"],got["resolution_round_fingerprint"])
+        old=complete(got["round"],ns,recheck_by="2027-01-01T00:00:00Z")
+        self.assertEqual(done["completed_context"],old)
+        self.assertEqual(done["wave_fingerprint"],_fingerprint(old["waves"][-1]))
+        self.assertEqual(done["context_note_check_ids"],["local:fee_rate"])
+        self.assertEqual(done["original_hold_status"],case["resolution"]["status"])
+        self.assertEqual(done["original_resolution"],case["resolution"])
+        self.assertFalse(done["execution_authorized"]);self.assertFalse(done["independent_review_authenticated"])
+        envelope=dict(operation="complete_gb1_resolution_round",protected_request_json=raw(case["protected_request"]).decode(),
+            protected_request_sha256=case["protected_request_sha256"],resolution_json=raw(case["resolution"]).decode(),
+            resolution_sha256=case["resolution_sha256"],resolution_round=got,notes=ns,
+            expected_resolution_round_fingerprint=got["resolution_round_fingerprint"],recheck_by="2027-01-01T00:00:00Z")
+        self.assertEqual(dispatch(envelope),done)
+
+    def test_rehashed_outer_changes_or_other_resolution_cannot_relabel_round(self):
+        from test_execution_workbench_round import notes
+        from test_execution_workbench_sources import Reader,A
+        cases=bundle();case=cases["complete_declarations_unresolved"];other=cases["complete_declarations_claimed_pass"]
+        got=self.start(case,["local:price"],source_reader=Reader({A:"Controlled price context"}),
+            directives=[dict(check_id="local:price",urls=[A])])
+        ns=notes(got["round"])
+        with self.assertRaises(ValueError):self.finish(case,got,ns,expected="a"*64)
+        with self.assertRaises(ValueError):self.finish(other,got,ns)
+        for mutation in ("claim","selection","task","permission"):
+            changed=copy.deepcopy(got)
+            if mutation=="claim":changed["checks"]["local:price"]["original_claim"]["reason"]="Different supplied claim."
+            elif mutation=="selection":changed["selected_check_ids"]=["local:fee_rate"]
+            elif mutation=="task":changed["checks"]["local:price"]["task_id"]="wrong-task"
+            else:changed["execution_authorized"]=True
+            changed["resolution_round_fingerprint"]=_gb1_digest({k:v for k,v in changed.items() if k!="resolution_round_fingerprint"})
+            with self.subTest(mutation=mutation),self.assertRaises(ValueError):self.finish(case,changed,ns)
+        # A valid generic round collected for a different public check is
+        # not transferable merely by rehashing the outer resolution context.
+        other_round=self.start(case,["local:fee_rate"],source_reader=Reader({A:"Controlled fee context"}),
+            directives=[dict(check_id="local:fee_rate",urls=[A])])
+        changed=copy.deepcopy(got);changed["round"]=other_round["round"]
+        changed["resolution_round_fingerprint"]=_gb1_digest({k:v for k,v in changed.items() if k!="resolution_round_fingerprint"})
+        with self.assertRaises(ValueError):self.finish(case,changed,notes(other_round["round"]))
+
+    def test_reuse_existing_body_for_new_scoped_association_without_reader(self):
+        from test_execution_workbench_round import notes
+        from test_execution_workbench_sources import Reader,A
+        case=bundle()["complete_declarations_unresolved"]
+        got=self.start(case,["local:price"],source_reader=Reader({A:"Controlled source context"}),
+            directives=[dict(check_id="local:price",urls=[A])])
+        done=self.finish(case,got,notes(got["round"]))
+        next_=self.start(case,["local:fee_rate"],waves=done["completed_context"]["waves"],
+            directives=[dict(check_id="local:fee_rate",urls=[A])])
+        self.assertEqual(next_["round"]["collection"]["metrics"]["reader_calls"],0)
+        self.assertEqual(next_["round"]["collection"]["metrics"]["retained_page_reuses"],1)
+        second=self.finish(case,next_,notes(next_["round"]))
+        self.assertEqual(second["context_note_check_ids"],["local:fee_rate"])
+        self.assertEqual(len(second["completed_context"]["waves"]),2)

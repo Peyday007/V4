@@ -16,7 +16,7 @@ from execution_workbench_numeric import compare
 from execution_workbench_priority_value import prioritize
 from execution_workbench_priority_round import prepare_priority, start_priority
 from execution_workbench_gb1 import prepare as prepare_gb1, route as route_gb1, prepare_checks, start_gb1_checks
-from execution_workbench_gb1_resolution import prepare_resolution, start_resolution_checks
+from execution_workbench_gb1_resolution import prepare_resolution, start_resolution_checks, complete_resolution_checks
 from execution_workbench_cohort import design as design_cohort, compare as compare_cohort
 from execution_workbench_g3 import prepare_g3_cohort_review, review_g3_money_exports, review_g3_cohort_records, review_g3_journey_exports, review_g3_cohort_evidence
 from execution_workbench_retention import merge_context
@@ -248,6 +248,12 @@ def dispatch(envelope):
         if set(searches)!=used_search or set(sources)!=used_read:
             raise ValueError("snapshots must exactly match actually requested fresh search/read keys")
         return result
+    if op=="complete_gb1_resolution_round":
+        _fields(envelope,("operation","protected_request_json","protected_request_sha256","resolution_json",
+                          "resolution_sha256","resolution_round","notes","expected_resolution_round_fingerprint","recheck_by"))
+        return complete_resolution_checks(envelope["protected_request_json"].encode("utf-8"),envelope["protected_request_sha256"],
+            envelope["resolution_json"].encode("utf-8"),envelope["resolution_sha256"],envelope["resolution_round"],envelope["notes"],
+            expected_resolution_round_fingerprint=envelope["expected_resolution_round_fingerprint"],recheck_by=envelope["recheck_by"])
     if op == "complete_round":
         _fields(envelope, ("operation", "round", "notes", "recheck_by"))
         return complete_round(envelope["round"],envelope["notes"],recheck_by=envelope["recheck_by"])

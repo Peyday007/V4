@@ -224,7 +224,7 @@ def prepare_resolution(protected_raw,protected_sha256,resolution_raw,resolution_
         return {"protocol":"goal5_gb1_protected_resolution_context_v1","status":res["status"],
                 "protected_request_sha256":protected_sha256,"resolution_sha256":resolution_sha256,
                 "original_protected_request":w,"original_resolution":res,"checks":checks,
-                "selected_public_context_check_ids":selected_public,"prepared_selected_checks":prepared,
+                "selected_check_ids":selected,"selected_public_context_check_ids":selected_public,"prepared_selected_checks":prepared,
                 "plan_approved":False,"source_context_authenticated":False,
                 "independent_review_authenticated":False,"execution_authorized":False,"authority":NOT_AUTHORIZED}
     except (KeyError,TypeError,AttributeError,OverflowError) as exc:
@@ -245,16 +245,72 @@ def start_resolution_checks(protected_raw,protected_sha256,resolution_raw,resolu
     """
     _require(isinstance(options,dict) and options.get("association_key","GB1_CHECK_ID")=="GB1_CHECK_ID",
              "resolution-scoped research requires explicit check-keyed associations")
-    if origin=="FIXTURE":
-        _require(not options.get("anchors") or search_reader is not None,
-                 "fixture anchors require explicit controlled search reader")
-        _require(not (directives or options.get("anchors")) or source_reader is not None,
-                 "fixture leads require explicit controlled source reader")
+    # The shared transport already requires an explicit search reader and
+    # an explicit fresh-source reader. A cached body needs neither.
     context=prepare_resolution(protected_raw,protected_sha256,resolution_raw,resolution_sha256,
                                origin=origin,as_of=as_of,focus=focus,check_ids=check_ids,waves=waves)
     current=context["prepared_selected_checks"]
     result=_start_prepared_gb1_checks(current,waves,directives=directives,
         options={**options,"association_key":"GB1_CHECK_ID"},search_reader=search_reader,source_reader=source_reader,
         search_capture_origin=search_capture_origin,source_capture_origin=source_capture_origin)
-    return {**context,"protocol":"goal5_gb1_resolution_scoped_round_v1","round":result["round"],
-            "unanchored_public_checks":result["unanchored_public_checks"]}
+    body={**context,"protocol":"goal5_gb1_resolution_scoped_round_v1","round":result["round"],
+          "unanchored_public_checks":result["unanchored_public_checks"]}
+    return dict(body,resolution_round_fingerprint=_gb1_digest(body))
+
+
+
+def complete_resolution_checks(protected_raw,protected_sha256,resolution_raw,resolution_sha256,resolution_round,notes,*,
+                               expected_resolution_round_fingerprint,recheck_by):
+    """Replay exact selection and append one reviewed context wave with lineage.
+
+    The generic archive record is unchanged. The returned sidecar binds the
+    new wave fingerprint to this supplied protected request/resolution and
+    exact scoped round. It is not an authenticated independent review.
+    """
+    from execution_intelligence import _fingerprint
+    from execution_workbench_round import complete
+    try:
+        _require(isinstance(resolution_round,dict),"expected exact resolution-scoped round")
+        outer=resolution_round
+        _require(outer.get("protocol")=="goal5_gb1_resolution_scoped_round_v1" and
+                 outer.get("resolution_round_fingerprint")==expected_resolution_round_fingerprint and
+                 outer["resolution_round_fingerprint"]==_gb1_digest({k:v for k,v in outer.items() if k!="resolution_round_fingerprint"}),
+                 "changed or unpinned resolution-scoped round")
+        rnd=outer["round"]
+        req=outer["prepared_selected_checks"]["request"]
+        context=prepare_resolution(protected_raw,protected_sha256,resolution_raw,resolution_sha256,
+                                   origin=req["origin"],as_of=req["as_of"],focus=req["focus"],
+                                   check_ids=outer["selected_check_ids"],waves=rnd["prior_waves"])
+        recorded={k:v for k,v in outer.items() if k not in ("resolution_round_fingerprint","round","unanchored_public_checks")}
+        recorded["protocol"]=context["protocol"]
+        _require(_same(recorded,context),"resolution and selected check context does not reproduce")
+        _require(_same(rnd["active_request"],context["prepared_selected_checks"]["request"]),
+                 "research round belongs to different prepared scope")
+        pending={t["task_id"] for t in context["prepared_selected_checks"]["workbench"]["next_tasks"]}
+        allowed={c["task_id"]:cid for cid,c in context["checks"].items()
+                 if c["route"] in ("RETRIEVE_EXACT_PUBLIC_CONTEXT","UNRESOLVED_CONTEXT_REVIEW_OR_RETRIEVAL")
+                 and c["task_id"] in pending}
+        _require(all(d["task_id"] in allowed and d["alternative"] is None for d in rnd["directives"]),
+                 "round contains outside-resolution collection scope")
+        _require(all(a["task_id"] in allowed and a["alternative"] is None
+                     for q in (rnd["query_plan"] or {}).get("queries",[]) for a in q["associations"]),
+                 "round contains outside-resolution query scope")
+        completed=complete(rnd,notes,recheck_by=recheck_by)
+        last=completed["waves"][-1]
+        items=last["collection"]["review_items"]
+        _require(all(item["task_id"] in allowed for item in items),"review notes lost selected resolution association")
+        body={"protocol":"goal5_gb1_resolution_completion_v1",
+              "protected_request_sha256":protected_sha256,"resolution_sha256":resolution_sha256,
+              "protected_request_fingerprint":context["original_protected_request"]["fingerprint"],
+              "response_fingerprint":context["original_resolution"]["response_fingerprint"],
+              "original_hold_status":context["status"],"original_resolution":context["original_resolution"],
+              "selected_check_ids":context["selected_check_ids"],"checks":context["checks"],
+              "resolution_round_fingerprint":expected_resolution_round_fingerprint,
+              "round_fingerprint":rnd["round_fingerprint"],"wave_fingerprint":_fingerprint(last),
+              "collection_fingerprint":last["expected_fingerprint"],
+              "context_note_check_ids":sorted({allowed[i["task_id"]] for i in items}),
+              "completed_context":completed,"source_context_authenticated":False,"independent_review_authenticated":False,
+              "plan_approved":False,"execution_authorized":False,"authority":NOT_AUTHORIZED}
+        return dict(body,completion_fingerprint=_gb1_digest(body))
+    except (KeyError,TypeError,AttributeError,OverflowError) as exc:
+        raise ValueError("malformed exact resolution completion") from exc
