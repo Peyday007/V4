@@ -274,10 +274,28 @@ def _priority_route(request,query_plan,search_result,*,max_urls_per_association,
     by_id={t["task_id"]:t for t in query_plan["workbench"]["next_tasks"]}
     tiers=("BLOCKING","MATERIAL","LATER")
     tier=[tiers.index(by_id[c["association"]["task_id"]].get("priority","MATERIAL")) for c in candidates]
+    ordered,metrics,optimization=_allocate_priority_coverage([c["safe"] for c in candidates],tier,
+        max_urls_per_association,max_unique_urls,bounded=bounded)
+    result=_render_routing(request,query_plan,search_result,candidates,rejected,ordered)
+    result["protocol"]="goal5_priority_coverage_lead_routing_v1"
+    result["allocation_policy"]="PRIORITY_FIRST_COVER_SHARED_THEN_DEPTH"
+    result["allocation_metrics"]=metrics
+    result["limitation"]="Coverage of unverified returned leads only; priority and shared retrieval do not establish relevance, equivalent decisions, evidence independence, feasibility or execution authority. All unselected/unsafe/empty leads remain visible."
+    if bounded:
+        result["protocol"]="goal5_bounded_priority_coverage_routing_v1"
+        result["allocation_policy"]="BOUNDED_EXACT_FIRST_COVER_SHARED_THEN_DEPTH"
+        result["first_cover_optimization"]=optimization
+    return result
+
+
+
+def _allocate_priority_coverage(url_lists,tier,max_urls_per_association,max_unique_urls,*,bounded):
+    """Shared allocation over validated public-lead lists and explicit tiers."""
+    tiers=("BLOCKING","MATERIAL","LATER")
     by_url=defaultdict(list)
-    for i,c in enumerate(candidates):
-        for rank,url in enumerate(c["safe"]):by_url[url].append((i,rank))
-    assigned=[set() for _ in candidates];selected=[];selected_set=set();active_count=0
+    for i,urls in enumerate(url_lists):
+        for rank,url in enumerate(urls):by_url[url].append((i,rank))
+    assigned=[set() for _ in url_lists];selected=[];selected_set=set();active_count=0
     def eligible(url,first):
         rows=[(i,rank) for i,rank in by_url[url] if url not in assigned[i] and
               ((not assigned[i]) if first else (0<len(assigned[i])<max_urls_per_association))]
@@ -318,23 +336,15 @@ def _priority_route(request,query_plan,search_result,*,max_urls_per_association,
         url,rows=best_new(False)
         if url is None:break
         add(url,rows)
-    ordered=[[url for url in candidate["safe"] if url in urls] for candidate,urls in zip(candidates,assigned)]
-    result=_render_routing(request,query_plan,search_result,candidates,rejected,ordered)
+    ordered=[[url for url in safe if url in urls] for safe,urls in zip(url_lists,assigned)]
     usage=defaultdict(int)
     priority={t:dict(associations=0,with_safe_leads=0,covered=0) for t in tiers}
     for i,urls in enumerate(ordered):
-        p=priority[tiers[tier[i]]];p["associations"]+=1;p["with_safe_leads"]+=bool(candidates[i]["safe"]);p["covered"]+=bool(urls)
+        p=priority[tiers[tier[i]]];p["associations"]+=1;p["with_safe_leads"]+=bool(url_lists[i]);p["covered"]+=bool(urls)
         for url in urls:usage[url]+=1
-    result["protocol"]="goal5_priority_coverage_lead_routing_v1"
-    result["allocation_policy"]="PRIORITY_FIRST_COVER_SHARED_THEN_DEPTH"
-    result["allocation_metrics"]=dict(covered_associations=active_count,priority=priority,
+    metrics=dict(covered_associations=active_count,priority=priority,
         shared_source_urls=sum(n>1 for n in usage.values()),selected_association_links=sum(usage.values()))
-    result["limitation"]="Coverage of unverified returned leads only; priority and shared retrieval do not establish relevance, equivalent decisions, evidence independence, feasibility or execution authority. All unselected/unsafe/empty leads remain visible."
-    if bounded:
-        result["protocol"]="goal5_bounded_priority_coverage_routing_v1"
-        result["allocation_policy"]="BOUNDED_EXACT_FIRST_COVER_SHARED_THEN_DEPTH"
-        result["first_cover_optimization"]=optimization
-    return result
+    return ordered,metrics,optimization
 
 
 def suggest_anchors(request,query_plan):

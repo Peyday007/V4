@@ -127,3 +127,48 @@ class RoundTests(unittest.TestCase):
             self.assertEqual(done["directives"],after["directives"])
             self.assertEqual(validation.call_count,1)
             with self.assertRaises(ValueError):session.collect(source_reader=read)
+
+    def test_explicit_lead_policies_reuse_allocator_through_direct_search_session_and_cli(self):
+        from execution_workbench_round import start,preview,ResearchRoundSession
+        from execution_workbench_queries import search as query_search,route_bounded_coverage
+        from execution_workbench_cli import dispatch
+        req,ds=inputs()
+        # Two alternatives can use B; first association also has an unrelated A.
+        direct=[dict(ds[0],urls=[A,B]),ds[1],dict(ds[2],urls=[B])]
+        opts=dict(OPTIONS,max_unique_urls=1)
+        old=preview(req,[],direct,**opts)
+        self.assertEqual(len(old["directives"]),1)
+        self.assertEqual(old,preview(req,[],direct,**opts,lead_policy="ORDERED"))
+        for mode in ("GREEDY_PRIORITY_COVERAGE","BOUNDED_PRIORITY_COVERAGE"):
+            options=dict(opts,lead_policy=mode)
+            pre=preview(req,[],direct,**options)
+            self.assertEqual(pre["lead_policy"],mode)
+            self.assertEqual(len(pre["directives"]),3)
+            self.assertEqual(pre["fresh_source_urls"],[B])
+            self.assertTrue(any(A in x.get("urls",[]) for x in pre["unresolved"]))
+            read=Reader({B:"Synthetic shared source"})
+            session=ResearchRoundSession(req,[],direct,**options)
+            self.assertEqual(session.preview(),pre)
+            got=session.collect(source_reader=read)
+            self.assertEqual(read.reads,[B])
+            self.assertEqual(got["directives"],pre["directives"])
+            self.assertEqual(got["lead_policy"],mode)
+            self.assertEqual(got["direct_allocation"],pre["direct_allocation"])
+            via=dispatch(dict(operation="preview_research_round",request=req,waves=[],directives=direct,options=options,search_result=None))
+            self.assertEqual(via,pre)
+        options=dict(opts,lead_policy="BOUNDED_PRIORITY_COVERAGE")
+        ses=ResearchRoundSession(req,[],[],**options);pre=ses.preview()
+        reader=Search([{"kind":"web","url":A},{"kind":"web","url":B}])
+        receipt=query_search(req,pre["query_plan"],reader=reader)
+        expected=route_bounded_coverage(req,pre["query_plan"],receipt,max_unique_urls=1,max_urls_per_association=1)
+        ses.attach_search_result(receipt)
+        after=ses.preview()
+        self.assertEqual(after["lead_routing"],expected)
+        self.assertEqual(after,preview(req,[],[],**options,search_result=receipt))
+        read=Reader({A:"Fixture A",B:"Fixture B"})
+        calls=len(reader.calls)
+        got=start(req,[],[],**options,search_result=receipt,search_reader=reader,source_reader=read)
+        self.assertEqual(got["lead_routing"],expected)
+        self.assertEqual(len(reader.calls),calls)
+        self.assertEqual(read.reads,after["fresh_source_urls"])
+        with self.assertRaises(ValueError):preview(req,[],[],**opts,lead_policy="UNREVIEWED")
