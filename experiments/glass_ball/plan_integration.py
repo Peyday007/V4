@@ -12,7 +12,7 @@ from datetime import date
 
 import qualification
 from unit_economics import names_in, states
-from planning import FIELDS, STRUCTURAL_INPUTS, ACQUISITION_FIELDS, STANDING_FIELDS, LOCAL_SCOPE_FIELDS, OWNER_LABOR_FIELDS, ceil, contract, scope_match, peak_funding_terms, peak_funding_audit
+from planning import FIELDS, STRUCTURAL_INPUTS, ACQUISITION_FIELDS, STANDING_FIELDS, LOCAL_SCOPE_FIELDS, OWNER_LABOR_FIELDS, ceil, contract, scope_match, peak_funding_terms, peak_funding_audit, candidate, pilot_design_audit, owner_time_terms, owner_labor_terms
 
 PROTOCOL = 'gb2_gb1_plan_binding_v1'
 FRAME_FIELDS = {'mechanism':'business', 'buyer':'customer', 'offer':'job',
@@ -295,6 +295,28 @@ def local_evidence_links(binding,proposal,terms,retained_context,claims,*,transl
 
 
 
+def matching_pilot_design(goal, audited):
+    """Recompute fixed design from exact declared inputs; no receipt authority."""
+    try:
+        terms=audited['supplied_terms']
+        raw=terms.get('pilot_design_contract')
+        experiment=audited['conditional_execution_sequence']['proof_gate']['validation_experiment']
+        if raw is None:return False
+        L=contract(goal);peak=peak_funding_terms(goal,L)
+        if peak is not None:L['peak_funding']=peak
+        budget=owner_time_terms(goal['owner_time_budget'],L['deadline']) if 'owner_time_budget' in goal else None
+        labor=owner_labor_terms(terms['owner_labor_contract'],L) if budget is not None else None
+        p=candidate(terms,{},lambda *_:False)
+        expected=pilot_design_audit(p,L,raw,budget=budget,labor=labor)
+        return (expected['fits'] and raw==expected['contract']
+            and experiment.get('fixed_design_audit')==expected
+            and experiment.get('predeclared_design',{}).get('sample_size')==expected['sample_size']
+            and experiment.get('predeclared_design',{}).get('statistical_acceptance_rule')==expected['statistical_rule']
+            and experiment.get('status')=='BOUNDED_DESIGN_CONDITIONAL_NOT_AUTHORIZED')
+    except (ValueError,KeyError,TypeError,InvalidOperation,OverflowError):
+        return False
+
+
 def fit_admission_prerequisites(goal, audited):
     """Declared-input gate for a future trusted fit intake, never authentication.
 
@@ -318,6 +340,7 @@ def fit_admission_prerequisites(goal, audited):
                 missing.append('MATCHED_PEAK_FUNDING_PATH')
         except (ValueError,KeyError,TypeError,InvalidOperation):
             missing.append('MATCHED_PEAK_FUNDING_PATH')
+    if not matching_pilot_design(goal,audited):missing.append('BOUNDED_FIXED_PILOT_DESIGN')
     return {'missing_declared_inputs':missing,'declared_inputs_complete':not missing,
             'candidate_qualification_authenticated':False,'objective_evidence_authenticated':False,
             'whole_plan_review_authenticated':False,'can_admit':False,
@@ -438,7 +461,7 @@ def source_to_local_translation_request(goal,packet,proposal,audited,binding,led
 
 
 PLAN_REVIEW_RESPONSE_PROTOCOL="gb1_plan_review_response_v1"
-FIT_REVIEW_PROTOCOL="gb1_objective_fit_review_v5"
+FIT_REVIEW_PROTOCOL="gb1_objective_fit_review_v6"
 TRANSLATION_REVIEW_PROTOCOL="gb1_source_to_local_translation_review_v2"
 REVIEW_RESPONSE_CHECK_STATUSES=("SUPPORTED","NOT_APPLICABLE","UNRESOLVED","CONTRADICTED")
 SHA256_HEX=re.compile(r"[0-9a-f]{64}")
@@ -526,6 +549,8 @@ def exact_review_inputs_match(request,packet):
             or request.get('required_thresholds')!=audit['required_thresholds']
             or request.get('required_term_evidence')!=audit['evidence_required']):
             return False
+        experiment=audit['conditional_execution_sequence']['proof_gate']['validation_experiment']
+        if ('pilot_design_contract' in audit['supplied_terms'] or 'fixed_design_audit' in experiment) and not matching_pilot_design(request['objective'],audit):return False
         required={**{k:'Verify the exact local '+k+' and its transaction scope' for k in FIELDS},**audit['evidence_required']}
         local=dossier['local_term_evidence'];retained=dossier['retained_source_context']
         if not set(retained)<=set(audit['plan_defensibility']['source_context']['admitted_reference_ids']):return False

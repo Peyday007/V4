@@ -28,17 +28,17 @@ def scoped_fit(with_funding=True):
 class FitAdmissionPrerequisites(unittest.TestCase):
     def test_legacy_pass_is_diagnostic_and_names_blocked_declared_inputs(self):
         _,_,_,req=fit_case();pre=req['fit_admission_prerequisites']
-        self.assertEqual(set(pre['missing_declared_inputs']),{'MATCHED_OBJECTIVE_LOCAL_SCOPE','RECONCILED_OPENING_FUNDING'})
+        self.assertEqual(set(pre['missing_declared_inputs']),{'MATCHED_OBJECTIVE_LOCAL_SCOPE','RECONCILED_OPENING_FUNDING','BOUNDED_FIXED_PILOT_DESIGN'})
         self.assertFalse(pre['candidate_qualification_authenticated']);self.assertFalse(pre['can_admit'])
         out=integration.validate_plan_review_response(req,synthetic_pass_shape(req))
         self.assertTrue(out['valid_response']);self.assertEqual(out['fit_admission_prerequisites'],pre)
         self.assertFalse(out['objective_fit_verified'])
     def test_exact_scope_and_funding_are_only_declared_prerequisites(self):
         _,_,_,req=scoped_fit(False)
-        self.assertEqual(req['fit_admission_prerequisites']['missing_declared_inputs'],['RECONCILED_OPENING_FUNDING'])
+        self.assertEqual(req['fit_admission_prerequisites']['missing_declared_inputs'],['RECONCILED_OPENING_FUNDING','BOUNDED_FIXED_PILOT_DESIGN'])
         _,_,_,req=scoped_fit(True)
-        pre=req['fit_admission_prerequisites'];self.assertEqual(pre['missing_declared_inputs'],[])
-        self.assertTrue(pre['declared_inputs_complete']);self.assertFalse(pre['can_admit'])
+        pre=req['fit_admission_prerequisites'];self.assertEqual(pre['missing_declared_inputs'],['BOUNDED_FIXED_PILOT_DESIGN'])
+        self.assertFalse(pre['declared_inputs_complete']);self.assertFalse(pre['can_admit'])
         out=integration.validate_plan_review_response(req,synthetic_pass_shape(req))
         self.assertTrue(out['valid_response']);self.assertFalse(out['independently_verified'])
         self.assertFalse(out['fit_admission_prerequisites']['can_admit'])

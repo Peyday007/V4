@@ -5,7 +5,7 @@ no model call is spent on arithmetic and no synthetic probability is reported.
 from decimal import Decimal, InvalidOperation, ROUND_CEILING, ROUND_FLOOR
 from datetime import date, datetime, timedelta, timezone
 from fractions import Fraction
-from math import ceil as rational_ceil, floor as rational_floor
+from math import ceil as rational_ceil, floor as rational_floor, comb
 import re
 
 D = Decimal
@@ -1254,6 +1254,147 @@ def recurring_audit(p,L,r):
             "independently_verified":False,"execution_authorized":False}
 
 
+PILOT_SCOPE="FIXED_ELIGIBLE_COHORT_NO_REPLACEMENT_NO_RECEIPT_REUSE_NO_EARLY_GO"
+PILOT_FIELDS={"pilot_design_contract":"Fixed preproof independent-unit cohort: scope, sample_size (1–512), exact [{day,contacts}] schedule, observation_cutoff_day, review_day, max_committed_expense, minimum_paid_delivered_cleared, conversion_floor, one_sided_alpha, design_alternative_rate, minimum_power. Explicit delivery and attempted-contact cost; no cohort replacement, no early success release, no reliance on pilot receipts for funding."}
+
+
+def pilot_rate(v,name):
+    x=num(v,name)
+    # Bound rational arithmetic and avoid huge exponent attack. Precision is
+    # explicit; no silently rounded probability thresholds.
+    if not ZERO<x<ONE or x.as_tuple().exponent < -6:
+        raise ValueError(name+" must be a fraction strictly between 0 and 1, at most six decimal places")
+    return x
+
+
+def binomial_upper_tail(n,k,p):
+    """Exact one-sided binomial tail, conditional on the declared IID model."""
+    p=Fraction(p);a,b=p.numerator,p.denominator;failure=b-a
+    return Fraction(sum(comb(n,j)*a**j*failure**(n-j) for j in range(k,n+1)),b**n)
+
+
+def pilot_design_audit(p,L,raw,*,budget=None,labor=None):
+    if not isinstance(raw,dict) or set(raw)!={"scope","sample_size","contact_schedule","observation_cutoff_day","review_day",
+            "max_committed_expense","minimum_paid_delivered_cleared","conversion_floor","one_sided_alpha",
+            "design_alternative_rate","minimum_power"} or raw["scope"]!=PILOT_SCOPE:
+        raise ValueError("exact fixed-cohort pilot design contract required")
+    if "delivery_contract" not in p or "acquisition_cost_per_contact" not in p or p["customer_prepay"]:
+        raise ValueError("fixed pilot requires explicit independent-unit delivery and all attempted-contact costs")
+    n=integer(raw["sample_size"],"pilot sample size");k=integer(raw["minimum_paid_delivered_cleared"],"minimum paid delivered cleared")
+    if not 1<=k<=n<=512:raise ValueError("fixed pilot requires 1 <= success count <= sample size <= 512")
+    schedule=raw["contact_schedule"]
+    if not isinstance(schedule,list) or not 1<=len(schedule)<=n:
+        raise ValueError("explicit finite fixed contact schedule required")
+    rows=[];last=-1
+    for row in schedule:
+        if not isinstance(row,dict) or set(row)!={"day","contacts"}:raise ValueError("exact contact day and count required")
+        day=integer(row["day"],"contact day");count=integer(row["contacts"],"eligible contact count")
+        if not last<day<=L["deadline"] or not 1<=count<=n:
+            raise ValueError("contact days must be unique, ordered and within objective; positive count required")
+        rows.append({"day":day,"contacts":count});last=day
+    if sum(r["contacts"] for r in rows)!=n:raise ValueError("fixed contact schedule must sum to the entire declared eligible cohort")
+    cutoff=integer(raw["observation_cutoff_day"],"observation cutoff day")
+    review=integer(raw["review_day"],"pilot review day")
+    if not last<=cutoff<=review<=L["deadline"]:raise ValueError("contact, observation and review dates must be chronological within deadline")
+    cap=num(raw["max_committed_expense"],"pilot committed expense cap")
+    floor_rate=pilot_rate(raw["conversion_floor"],"conversion floor")
+    alpha=pilot_rate(raw["one_sided_alpha"],"one-sided alpha")
+    alt=pilot_rate(raw["design_alternative_rate"],"design alternative rate")
+    power=pilot_rate(raw["minimum_power"],"minimum power")
+    if alt<=floor_rate:raise ValueError("design alternative must exceed the tested conversion floor")
+    canonical={"scope":PILOT_SCOPE,"sample_size":n,"contact_schedule":rows,"observation_cutoff_day":cutoff,
+        "review_day":review,"max_committed_expense":str(cap),"minimum_paid_delivered_cleared":k,
+        "conversion_floor":str(floor_rate),"one_sided_alpha":str(alpha),"design_alternative_rate":str(alt),"minimum_power":str(power)}
+    delivery=p["delivery_contract"];lag=p["sales_days"];clear=p["collection_days"]
+    adverse=delivery["late_clearance_sensitivity_days"]
+    failures=[]
+    if rows[0]["day"]<p["setup_days"]:failures.append("CONTACT_BEFORE_SETUP")
+    if any(r["contacts"]>p["contacts_per_day"] for r in rows):failures.append("DAILY_CONTACT_CAPACITY")
+    # A fixed complete cohort must be safe even if every eligible buyer orders.
+    # Never truncate that denominator or discard a paid order to make it fit.
+    if any(r["contacts"]>p["capacity_per_day"] for r in rows) or n>p["market_sales"]:
+        failures.append("ALL_CONVERSION_FULFILLMENT_OR_MARKET_BOUND")
+    if last+lag+clear+adverse>cutoff:failures.append("CUTOFF_CENSORS_ADVERSE_CLEARANCE")
+    first_new_clear=review+1+lag+clear
+    if first_new_clear>L["deadline"]:failures.append("NO_POST_REVIEW_SCALE_WINDOW")
+    standing=StandingFlow(p,L).total
+    zero=p["setup_cost"]+standing+n*p["acquisition_cost_per_contact"]
+    gross=zero+n*(p["cost_per_sale"]+p["price"]*p["fee_rate"])
+    if gross>min(cap,L["preproof"],L["cap"]):failures.append("ALL_CONVERSION_COMMITMENT_CAP")
+    if gross>L["cash"]:failures.append("ALL_CONVERSION_CASH_BACKING_WITHOUT_RECEIPTS")
+    # Reserve the full envelope once, even if there are zero or delayed
+    # receipts. This is a sufficient conservative screen, not exact net peak.
+    peak=L.get("peak_funding");peak_checks={}
+    if peak:
+        existing=D(peak["existing_inflight_peak_funding"])
+        for key,prior in (("total_peak_funding_ceiling",existing),("before_proof_peak_funding_ceiling",existing),
+                          ("rolling_seven_day_new_peak_ceiling",peak.get("existing_recent_inflight_peak_funding"))):
+            ceiling=peak.get(key)
+            if ceiling is not None:
+                required=D(prior)+gross;fits=required<=D(ceiling)
+                peak_checks[key]={"ceiling":ceiling,"required":str(required),"fits":fits}
+                if not fits:failures.append("PILOT_"+key.upper())
+    owner=None
+    if budget is not None:
+        if labor is None:raise ValueError("complete owner labor required for pilot")
+        daily=[0]*(L["deadline"]+1);fixed=0
+        # Include all fixed work, even after review; no overlapping owner time.
+        for row in labor["fixed_minutes_by_day"]:
+            daily[row["day"]]+=row["minutes"];fixed+=row["minutes"]
+        intervals=[]
+        for row in rows:
+            day,c=row["day"],row["contacts"];book=day+lag;accept=book+delivery["acceptance_lag_days"]
+            for at,m in ((day,"minutes_per_contact"),(book,"minutes_per_booking"),(accept,"minutes_per_acceptance")):
+                if at<=L["deadline"]:daily[at]+=c*labor[m]
+            intervals.append((book+clear,book+clear+adverse,c*labor["minutes_per_clearance"]))
+        # All possible clearance dates independently: different orders may
+        # clear on different days, so uniform late-delay checks don't suffice.
+        envelope=[base+sum(m for a,b,m in intervals if a<=i<=b) for i,base in enumerate(daily)]
+        total=fixed+n*sum(labor[x] for x in ("minutes_per_contact","minutes_per_booking","minutes_per_acceptance","minutes_per_clearance"))
+        weeks=[dict(w,upper_minutes=sum(daily[w["start_day"]:w["end_day"]+1])+sum(m for a,b,m in intervals if a<=w["end_day"] and b>=w["start_day"])) for w in budget.get("weekly_windows") or []]
+        fits=total<=budget["total_remaining_minutes"] and all(x<=c for x,c in zip(envelope,budget["available_minutes_by_day"])) and all(w["upper_minutes"]<=w["remaining_minutes"] for w in weeks) and last+lag+clear+adverse<=L["deadline"]
+        owner={"fits":fits,"total_minutes":total,"daily_upper_minutes":envelope,"weekly_upper_minutes":weeks,
+               "authority":"Conservative all-contact/all-order mixed-clearance workload; total counts each clearance once."}
+        if not fits:failures.append("PILOT_OWNER_TIME_ENVELOPE")
+    # The minimum rate must at least address the original objective's actual
+    # arithmetic lower bound. It is necessary, never sufficient after pilot.
+    available=max(0,L["deadline"]-p["setup_days"]-lag-clear+1)*p["contacts_per_day"]
+    required=ceil(L["target"]/p["price"])
+    lower=conversion_threshold(p,L,{"required_settled_sales":required},available)
+    if lower is None or Fraction(floor_rate)<lower:failures.append("CONVERSION_FLOOR_BELOW_OBJECTIVE_NECESSITY")
+    null=binomial_upper_tail(n,k,floor_rate);alternative=binomial_upper_tail(n,k,alt)
+    alpha_fits=null<=Fraction(alpha);power_fits=alternative>=Fraction(power)
+    if not alpha_fits:failures.append("FALSE_POSITIVE_RULE_EXCEEDS_DECLARED_ALPHA")
+    if not power_fits:failures.append("SAMPLE_UNDERPOWERED_AT_DECLARED_ALTERNATIVE")
+    def displayed(x):return str(D(x.numerator)/D(x.denominator))
+    return {"contract":canonical,"status":"CONDITIONAL_ONLY_NOT_AUTHORIZED","fits":not failures,"failures":failures,
+        "sample_size":n,"maximum_all_outcome_commitment":str(gross),"zero_conversion_commitment":str(zero),
+        "funding_basis":"FULL_COMMITTED_COST_CASH_BACKED_WITHOUT_ANY_RECEIPT_REUSE; sufficient conservative envelope, not exact net peak",
+        "peak_funding_checks":peak_checks,"owner_time":owner,"last_adverse_clearance_day":last+lag+clear+adverse,
+        "first_possible_post_review_clearance_day":first_new_clear,
+        "objective_conversion_necessary_fraction":None if lower is None else {"numerator":lower.numerator,"denominator":lower.denominator},
+        "statistical_rule":{"minimum_completed_paid_units":k,"null_upper_tail_approx":displayed(null),
+            "power_at_declared_alternative_approx":displayed(alternative),"alpha_fits":alpha_fits,"power_fits":power_fits,
+            "independence_verified":False,"authority":"Exact rational comparisons under a proposed fixed IID Bernoulli design; no observed probability, representative sample or transferability established."},
+        "stop_go":{"stop":"Stop new commitments on scope/permission/cost/capacity/cash/deadline breach or safety stop. Keep all assigned eligible units including nondelivery and zero outcome. No replacement or early success; incomplete/censored cohort cannot pass. No funding expansion.",
+            "review":"After fixed cutoff reconcile unique eligible assigned buyers, accepted delivery, cleared cash, refunds/liabilities and all costs; count at most one completed paid delivered unit per buyer. Require the declared threshold, validated sample assumptions, actual net economics, fresh remaining objective schedule and funding, independent review and explicit owner authorization; no automatic go.",
+            "observations_verified":False,"proof_released":False,"execution_authorized":False},
+        "verified":False}
+
+
+def attach_pilot_design(p,L,raw,audited,*,budget=None,labor=None):
+    design=pilot_design_audit(p,L,raw,budget=budget,labor=labor)
+    experiment=audited["conditional_execution_sequence"]["proof_gate"]["validation_experiment"]
+    experiment["fixed_design_audit"]=design
+    experiment["predeclared_design"]={"sample_size":design["sample_size"],"statistical_acceptance_rule":design["statistical_rule"],
+        "requirement":"Declared conditional design only; verify original fixed assignment, exact observations, IID/transfer assumptions, adverse economics and separate authorization."}
+    experiment["status"]="BOUNDED_DESIGN_CONDITIONAL_NOT_AUTHORIZED" if design["fits"] else "REVISE_FIXED_COHORT_PILOT"
+    audited["supplied_terms"]["pilot_design_contract"]=design["contract"]
+    audited["evidence_required"].update(PILOT_FIELDS)
+    if not design["fits"]:
+        audited["verdict"]="STRUCTURAL_CORRECTION_REQUIRED"
+        audited["flags"].append({"code":"FIXED_PILOT_DESIGN_REQUIRES_REVISION","reason":"Exact declared fixed cohort does not pass the conservative design screen; revise without changing owner constraints or count definitions."})
+
 def validation_experiment_contract(p,L,traced_cash,no_release):
     """Bound a *proposed* pilot under the same no-release cash model.
 
@@ -1630,6 +1771,7 @@ def map_mechanisms(goal, raw, claims, excluded):
     for i, one in enumerate(raw[:5]):
         try:
             if isinstance(one,dict) and "owner_labor_contract" in one:raise ValueError("owner labor requires structured time audit")
+            if isinstance(one,dict) and "pilot_design_contract" in one:raise ValueError("fixed cohort pilot requires structured audit")
             p = candidate(one, evidence, excluded)
             if "delivery_contract" in p:raise ValueError("explicit service delivery requires structural audit, not legacy timing/prepay exploration")
             scoped=scope_match(L,p)
@@ -1732,6 +1874,9 @@ def conditional_operating_plan(goal,p,L,audited,*,batch=None,recurring=None):
     if peak:
         common[1]["peak_funding_contract"]=peak["contract"]
         common[1]["required_evidence"]+=" "+PEAK_FUNDING_PROOF
+    if "conditional_execution_sequence" in audited:
+        pilot=audited["conditional_execution_sequence"]["proof_gate"]["validation_experiment"].get("fixed_design_audit")
+        if pilot is not None:common[1]["fixed_design_audit"]=pilot
     proofs=["matched_paid_fulfilled_cohort","exact_obligation_and_cash_receipts","authenticated_independent_review","explicit_owner_authorization"]
     if recurring is not None:
         a=audited["conditional_recurring_audit"]
@@ -1942,6 +2087,7 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
     result["optional_objective_scope"] = OBJECTIVE_SCOPE_FIELDS
     result["optional_local_scope"] = LOCAL_SCOPE_FIELDS
     result["optional_delivery_contract"] = DELIVERY_FIELDS
+    result["optional_pilot_design_contract"] = PILOT_FIELDS
     result["objective_scope_error"] = scope_error
     result["optional_objective_funding_basis"] = OBJECTIVE_FUNDING_FIELDS
     result["objective_funding_basis_error"] = funding_error
@@ -1968,7 +2114,7 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
             # GB1 cannot assume its effect: Brain must normalize the term into
             # supported inputs when economically equivalent or obtain a model
             # that explicitly covers it. Other proposals remain independent.
-            unknown=sorted(set(raw)-set((*FIELDS,*STRUCTURAL_INPUTS,"evidence_ids","id","batch_contract","recurring_contract",*ACQUISITION_FIELDS,*STANDING_FIELDS,*LOCAL_SCOPE_FIELDS,*DELIVERY_FIELDS,*OWNER_LABOR_FIELDS)))
+            unknown=sorted(set(raw)-set((*FIELDS,*STRUCTURAL_INPUTS,"evidence_ids","id","batch_contract","recurring_contract",*ACQUISITION_FIELDS,*STANDING_FIELDS,*LOCAL_SCOPE_FIELDS,*DELIVERY_FIELDS,*OWNER_LABOR_FIELDS,*PILOT_FIELDS)))
             if unknown:
                 one.update(verdict="UNMODELED_TERMS",unmodeled_terms=unknown,
                            reason="Proposal includes terms outside this cash model; normalize only when economically equivalent, otherwise require explicit structural support before relying on the audit.")
@@ -1979,6 +2125,8 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
                 one.update(verdict=scoped["status"],reason="Financial terms must use one explicitly matched currency, market and reference date; scope mismatch is not a comparable monetary calculation.")
                 result["proposals"].append(one);continue
             labor=None
+            if "pilot_design_contract" in raw and ("batch_contract" in raw or "recurring_contract" in raw):
+                raise ValueError("fixed independent-unit pilot cannot stand for shared batch or renewal cohort")
             if time_budget is not None or "owner_labor_contract" in raw:
                 if time_budget is None or "owner_labor_contract" not in raw:
                     raise ValueError("matched objective owner time budget and complete labor contract required")
@@ -2060,6 +2208,8 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
                     one["verdict"]="STRUCTURAL_CORRECTION_REQUIRED"
                     one["flags"].append({"code":"OWNER_TIME_SCHEDULE_EXCEEDS_BUDGET_OR_LEAVES_WORK","reason":"Cash-feasible schedule is not owner-time feasible; revise dated workload or terms without relaxing owner constraints."})
             attach_peak_funding(peak_terms,L,one,p)
+            if "pilot_design_contract" in raw:
+                attach_pilot_design(p,L,raw["pilot_design_contract"],one,budget=time_budget,labor=labor)
             one["conditional_operating_plan"]=conditional_operating_plan(goal,p,L,one)
         except (ValueError,KeyError,InvalidOperation,TypeError,OverflowError) as exc:
             one.update(verdict="INVALID",reason=str(exc))

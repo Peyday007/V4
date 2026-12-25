@@ -145,7 +145,7 @@ class PeakFunding(unittest.TestCase):
         good=invoke(s,[p],peaked(g,ceiling=1240,existing=0))['proposals'][0]
         req=good['gb2_binding']['objective_fit_review_request']
         self.assertIn('peak_funding',req['required_proofs'])
-        self.assertTrue(req['fit_admission_prerequisites']['declared_inputs_complete'])
+        self.assertEqual(req['fit_admission_prerequisites']['missing_declared_inputs'],['BOUNDED_FIXED_PILOT_DESIGN'])
         self.assertFalse(req['fit_admission_prerequisites']['can_admit'])
         self.assertTrue(integration.validate_plan_review_response(req,synthetic_pass_shape(req))['valid_response'])
         bad=invoke(s,[p],peaked(g,ceiling=1240,existing=1))['proposals'][0]
