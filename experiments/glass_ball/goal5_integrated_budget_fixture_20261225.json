@@ -1,0 +1,150 @@
+{
+  "aggregate": {
+    "explicit_reference": {
+      "all_task_routes": 76,
+      "distinct_tasks": 8,
+      "fresh_reads": 4,
+      "search_calls": 8,
+      "unreviewed_associations": 8
+    },
+    "ordered": {
+      "all_task_routes": 76,
+      "distinct_tasks": 4,
+      "fresh_reads": 4,
+      "search_calls": 8,
+      "unreviewed_associations": 4
+    },
+    "priority": {
+      "all_task_routes": 76,
+      "distinct_tasks": 8,
+      "fresh_reads": 4,
+      "search_calls": 8,
+      "unreviewed_associations": 8
+    }
+  },
+  "cases": [
+    {
+      "arms": {
+        "explicit_reference": {
+          "all_task_routes": 19,
+          "distinct_tasks": 2,
+          "fresh_reads": 1,
+          "median_cpu_ns": 4558189,
+          "search_calls": 2,
+          "unreviewed_associations": 2
+        },
+        "ordered": {
+          "all_task_routes": 19,
+          "distinct_tasks": 1,
+          "fresh_reads": 1,
+          "median_cpu_ns": 13297580,
+          "search_calls": 2,
+          "unreviewed_associations": 1
+        },
+        "priority": {
+          "all_task_routes": 19,
+          "distinct_tasks": 2,
+          "fresh_reads": 1,
+          "median_cpu_ns": 12950847,
+          "search_calls": 2,
+          "unreviewed_associations": 2
+        }
+      },
+      "fixture": "Fixture repair membership"
+    },
+    {
+      "arms": {
+        "explicit_reference": {
+          "all_task_routes": 19,
+          "distinct_tasks": 2,
+          "fresh_reads": 1,
+          "median_cpu_ns": 4445425,
+          "search_calls": 2,
+          "unreviewed_associations": 2
+        },
+        "ordered": {
+          "all_task_routes": 19,
+          "distinct_tasks": 1,
+          "fresh_reads": 1,
+          "median_cpu_ns": 15068111,
+          "search_calls": 2,
+          "unreviewed_associations": 1
+        },
+        "priority": {
+          "all_task_routes": 19,
+          "distinct_tasks": 2,
+          "fresh_reads": 1,
+          "median_cpu_ns": 15841753,
+          "search_calls": 2,
+          "unreviewed_associations": 2
+        }
+      },
+      "fixture": "Fixture material exchange"
+    },
+    {
+      "arms": {
+        "explicit_reference": {
+          "all_task_routes": 19,
+          "distinct_tasks": 2,
+          "fresh_reads": 1,
+          "median_cpu_ns": 3371202,
+          "search_calls": 2,
+          "unreviewed_associations": 2
+        },
+        "ordered": {
+          "all_task_routes": 19,
+          "distinct_tasks": 1,
+          "fresh_reads": 1,
+          "median_cpu_ns": 15324105,
+          "search_calls": 2,
+          "unreviewed_associations": 1
+        },
+        "priority": {
+          "all_task_routes": 19,
+          "distinct_tasks": 2,
+          "fresh_reads": 1,
+          "median_cpu_ns": 15809445,
+          "search_calls": 2,
+          "unreviewed_associations": 2
+        }
+      },
+      "fixture": "Fixture administrative service"
+    },
+    {
+      "arms": {
+        "explicit_reference": {
+          "all_task_routes": 19,
+          "distinct_tasks": 2,
+          "fresh_reads": 1,
+          "median_cpu_ns": 5067473,
+          "search_calls": 2,
+          "unreviewed_associations": 2
+        },
+        "ordered": {
+          "all_task_routes": 19,
+          "distinct_tasks": 1,
+          "fresh_reads": 1,
+          "median_cpu_ns": 18025248,
+          "search_calls": 2,
+          "unreviewed_associations": 1
+        },
+        "priority": {
+          "all_task_routes": 19,
+          "distinct_tasks": 2,
+          "fresh_reads": 1,
+          "median_cpu_ns": 13988982,
+          "search_calls": 2,
+          "unreviewed_associations": 2
+        }
+      },
+      "fixture": "Fixture inspection coordination"
+    }
+  ],
+  "execution_authorized": false,
+  "external_provider_calls": 0,
+  "limitation": "Controlled transport and task coverage only; no semantic/sales evidence, human time, or demonstrated superiority over competent reference.",
+  "origin": "FIXTURE",
+  "protocol": "goal5_synthetic_integrated_budget_benchmark_v1",
+  "real_world_improvement_proven": false,
+  "repeats": 7
+}
