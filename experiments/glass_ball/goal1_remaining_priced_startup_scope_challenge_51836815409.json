@@ -1,0 +1,743 @@
+{
+  "schema": "g1-startup-remaining-priced-declaration-independent-challenge-v1",
+  "original_run_id": 51836815409,
+  "original_ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "integrated_reviewed_investigation_source_sha256": "844375611409a40867a20c26ac8741a9f48f069eed1efc57a68dc9d857d975bd",
+  "root_before_sha256": "dfc5e6a51fadf53302aaf4d25b6c6c4bf2ad4a9e22b68dfac389e5dc6fbcf730",
+  "root_after_sha256": "deab9bd3efd38e103f4f7f9d93527925789e1f5d73a6d068006e29b107d39fe6",
+  "scope": "Exact remaining 12 priced declaration-only chooser summaries, 13 individual source-backed items. Source content/role/measure and current frame comparison, not redoing all candidate evidence. No changes or ranking.",
+  "zero_unknown_partition_check": {
+    "candidates_startup": {
+      "rows": 108,
+      "old_zero_to_new_unknown": 83,
+      "names": [
+        "ac_coil_cleaning",
+        "air_duct_cleaning",
+        "apartment_painting",
+        "attic_insulation",
+        "awning_installation",
+        "backflow_device_testing",
+        "bathtub_refinishing",
+        "boiler_annual_safety_inspection",
+        "boiler_service",
+        "business_license_renewal_assistance",
+        "cabinet_hardware_install",
+        "certified_skill_transfer_platform",
+        "chain_link_fence_install",
+        "chain_link_fence_repair",
+        "chimney_sweeping",
+        "commercial_hvac_filter_replacement",
+        "consignment_resale_intermediation",
+        "data_licensing_with_guaranteed_fulfillment_and_payment",
+        "digital_download_sales",
+        "directional_boring",
+        "dog_walking_service",
+        "downspout_replacement",
+        "drywell_installation",
+        "electric_meter_box_replacement",
+        "emergency_generator_monthly_test",
+        "equipment_rental_intermediation",
+        "fire_extinguisher_inspection",
+        "fire_extinguisher_inspection_refill",
+        "franchise_brokerage",
+        "freight_brokerage",
+        "furniture_assembly_services",
+        "furniture_restoration",
+        "garage_floor_coating",
+        "garage_floor_repair",
+        "garage_heater_install",
+        "garbage_disposal_install",
+        "grease_trap_quarterly_cleaning",
+        "independent_service_delivery",
+        "junk_removal",
+        "junk_removal_coordination",
+        "kiosk_touch_screen_installation",
+        "lab_equipment_calibration",
+        "laundry_pickup_fulfillment",
+        "lawn_dethatching",
+        "leafguard_gutter_installation",
+        "metal_roof_repair",
+        "mold_inspection",
+        "mold_remediation",
+        "niche_data_aggregation_licensing",
+        "niche_industrial_tool_sharing_access",
+        "outlet_repair",
+        "paid_tutoring_sessions",
+        "paint_aluminum_siding",
+        "parking_lot_sealcoat_service",
+        "paver_walkway_installation",
+        "perishable_local_produce_distribution",
+        "plumbing_emergency_service",
+        "pooled_local_advertising",
+        "prepaid_event_access",
+        "pressure_washing",
+        "radiant_barrier_install",
+        "recurring_residential_cleaning",
+        "replace_toilet_flange",
+        "royalty_based_book_publishing",
+        "screen_door_install",
+        "security_camera_install",
+        "security_gate_install",
+        "septic_system_inspection_coordination",
+        "siding_repair",
+        "smoke_detector_install",
+        "spray_foam_insulation",
+        "sprinkler_repair",
+        "sprinkler_system_flow_test",
+        "thermostat_install",
+        "tool_sharing_with_guaranteed_payment_for_logistics",
+        "tree_trimming_service",
+        "underutilized_specialized_equipment_sharing",
+        "venue_rental_coordination",
+        "water_heater_flush",
+        "water_heater_installation",
+        "window_replacement",
+        "window_seal_repair",
+        "wood_gate_install"
+      ]
+    },
+    "settled_startup": {
+      "rows": 2,
+      "old_zero_to_new_unknown": 2,
+      "names": [
+        "access_control_system_install",
+        "deck_gazebo_build"
+      ]
+    }
+  },
+  "count_total_zero_to_unknown": 85,
+  "classification_counts": {
+    "conditional_inventory_quote_context": 2,
+    "unsupported_exact_bound_and_operator_scope": 1,
+    "wrong_measure": 2,
+    "subcontractor_cost_owner_and_unit_unresolved": 1,
+    "generic_nonlocal_nonitemized_startup_estimate": 2,
+    "wrong_period_and_geographic_role_unresolved": 1,
+    "wrong_measure_and_market_scope": 1,
+    "generic_local_fee_broker_role_unresolved": 1,
+    "annual_premium_not_first_job_cash": 1,
+    "mutually_exclusive_buy_vs_rent_scope_unresolved": 1
+  },
+  "rows": [
+    {
+      "candidate_id": "ac_freon_recharge",
+      "current_priced_declaration_only_total": [
+        200,
+        280
+      ],
+      "dossier_finished_at": "2026-12-24T16:08:42.636041+00:00",
+      "dossier_sha256": "d8b200858dd830c09743943300637dc9912839ce34cce1e4b3ffadadf2ef4725",
+      "historical_verdict": "ABANDONED",
+      "frame": {
+        "business": "Independent HVAC contractor runs a one‑technician service that recharges a single 2‑ton residential central‑air system (≈3 lb R‑410A) for property‑manager or HOA customers, charging a service fee plus a markup on the refrigerant.",
+        "customer": "Property‑management firms, homeowners’ associations, or small office‑building owners who maintain aging central‑air systems.",
+        "job": "One 2‑ton residential central‑air unit refrigerant recharge (≈3 lb R‑410A), including service call, leak check, refrigerant recovery, and disposal."
+      },
+      "raw_startup_declarations": [
+        {
+          "finding_ids": [
+            "fce77ac46a6"
+          ],
+          "high": 280,
+          "low": 200,
+          "what": "25‑lb R‑410A cylinder"
+        }
+      ],
+      "items": [
+        {
+          "item": {
+            "finding_ids": [
+              "fce77ac46a6"
+            ],
+            "high": 280,
+            "low": 200,
+            "what": "25‑lb R‑410A cylinder"
+          },
+          "finding_id": "fce77ac46a6",
+          "finding_url": "https://homeguide.com/costs/r-410a-refrigerant-cost-per-pound",
+          "finding_record_sha256": "412da06a3967856406a6ec6f21254a7212233edaaba383eabdf7dcad5d9299e4",
+          "retained_basis": "observed",
+          "source_declared_measure": "Wholesale price for a 25‑lb cylinder of virgin R‑410A",
+          "source_declared_scope": "U.S. wholesale, 2026",
+          "classification": "conditional_inventory_quote_context",
+          "reason": "Quote explicitly states a sealed 25lb virgin R-410A cylinder wholesale-like price $200–280. Same item category as framed licensed HVAC operator, but no specific supplier access, Section 608 permissions, funds or buying timing. Cylinder is stock, not an additional per-job/full expense; existing formula already prices refrigerant consumed per pound.",
+          "decisive_next": "Keep raw product benchmark and conditional stock requirement, not verified current capital or separate expense. Confirm actual eligible supplier, initial inventory and clearance only if selected."
+        }
+      ],
+      "original_unit_cash_cost_formula": "(labor_hours * hired_wage * payroll_burden) + ((refrigerant_pounds_per_ton * tonnage) * wholesale_cost_per_pound) + disposal_cost",
+      "verified_complete_entry_cost": false
+    },
+    {
+      "candidate_id": "bat_removal",
+      "current_priced_declaration_only_total": [
+        50,
+        50
+      ],
+      "dossier_finished_at": "2026-12-24T14:24:46.204856+00:00",
+      "dossier_sha256": "a96d7b226804faac955ba2bb60dcbcebaea81aca1f73c5a030c346219354bd16",
+      "historical_verdict": "ABANDONED",
+      "frame": {
+        "business": "A licensed wildlife‑control operator contracts out the exclusion of a single bat colony (up to 5 bats) from a typical 500 sq ft residential attic, handling permits, perimeter caulking, exclusion netting, labor and a coordination markup.",
+        "customer": "Homeowners or property‑management firms that need a bat colony removed from an attic or wall space.",
+        "job": "One residential bat‑exclusion unit: permit acquisition, caulking the roof perimeter (estimated 30 ft linear), installing exclusion netting, and 3 hours of labor by a two‑person crew."
+      },
+      "raw_startup_declarations": [
+        {
+          "finding_ids": [
+            "f1bb6c4b2b0"
+          ],
+          "high": 50,
+          "low": 50,
+          "what": "pest control business license application fee"
+        }
+      ],
+      "items": [
+        {
+          "item": {
+            "finding_ids": [
+              "f1bb6c4b2b0"
+            ],
+            "high": 50,
+            "low": 50,
+            "what": "pest control business license application fee"
+          },
+          "finding_id": "f1bb6c4b2b0",
+          "finding_url": "https://www.housecallpro.com/resources/pest-control-business-license/",
+          "finding_record_sha256": "17d8d211fee02478e9d0be11d02fc6cb58a3a238d1bea65a10e916a3e58d7a6a",
+          "retained_basis": "observed",
+          "source_declared_measure": "application fee for pest control business license",
+          "source_declared_scope": "businesses applying for a pest control license in the United States",
+          "classification": "unsupported_exact_bound_and_operator_scope",
+          "reason": "Generic national pest-control initial application budgeting floor at least $50, not a $50 closed range nor a specified state wildlife-control bat-exclusion license/permit. Frame is licensed wildlife operator; wrong role/jurisdiction unestablished.",
+          "decisive_next": "Hold startup total; preserve $50 lower-bound generic guide only. Match exact wildlife operator/license and jurisdiction, current fee and required timing."
+        }
+      ],
+      "original_unit_cash_cost_formula": "(person_hours * hired_wage * payroll_burden) + (caulking_rate * caulking_length) + (netting_rate * netting_area) + permit_fee",
+      "verified_complete_entry_cost": false
+    },
+    {
+      "candidate_id": "carpet_removal",
+      "current_priced_declaration_only_total": [
+        100,
+        100
+      ],
+      "dossier_finished_at": "2026-12-24T23:06:02.852910+00:00",
+      "dossier_sha256": "3fbeddbf15c392b98c210377be3e188129b907c7997972ebc1e02108bfac651f",
+      "historical_verdict": "PARKED",
+      "frame": {
+        "business": "A locally‑owned carpet removal and disposal service that pulls a crew of two to strip wall‑to‑wall carpet (including padding) from a standard 12 × 12 ft room and hauls it to the nearest municipal landfill.",
+        "customer": "Property managers or landlords who need a single room cleared before installing new flooring.",
+        "job": "Removal of carpet and padding from one 144 sq ft room (≈1 ton of material) and delivery to a landfill – the unit used for pricing and cost analysis."
+      },
+      "raw_startup_declarations": [
+        {
+          "finding_ids": [
+            "f0a027e05cd"
+          ],
+          "high": 100,
+          "low": 100,
+          "what": "initial cargo van purchase"
+        }
+      ],
+      "items": [
+        {
+          "item": {
+            "finding_ids": [
+              "f0a027e05cd"
+            ],
+            "high": 100,
+            "low": 100,
+            "what": "initial cargo van purchase"
+          },
+          "finding_id": "f0a027e05cd",
+          "finding_url": "https://www.starterstory.com/cargo-van-business-ideas",
+          "finding_record_sha256": "128df451b59c36816c45b1eb4d053bdefdc4cf6a226d97b47ccc17d95bb1da14",
+          "retained_basis": "estimate",
+          "source_declared_measure": "startup capital needed for vehicle acquisition",
+          "source_declared_scope": "for starting a cargo van business",
+          "classification": "wrong_measure",
+          "reason": "Guide text is generic startup estimate $100 with uncertainty marker, no statement of cargo van purchase price, model/specification, ownership or actual transfer. Finding label claims acquisition capital without quote support.",
+          "decisive_next": "Hold vehicle purchase as unknown; distinguish owned asset, licensed/insured rental and purchase routes. No vehicle inferred."
+        }
+      ],
+      "original_unit_cash_cost_formula": "(labor_hours_per_room) * hired_wage * payroll_burden + (room_sqft * carpet_weight_per_sqft / 2000) * disposal_tipping_fee_per_ton",
+      "verified_complete_entry_cost": false
+    },
+    {
+      "candidate_id": "carpet_repair",
+      "current_priced_declaration_only_total": [
+        40,
+        40
+      ],
+      "dossier_finished_at": "2026-12-24T20:44:50.806210+00:00",
+      "dossier_sha256": "cc0265db40375b51c1eaca85e20ffdeee2c992627a1ae69dd7bd55e78d83b273",
+      "historical_verdict": "ABANDONED",
+      "frame": {
+        "business": "Carpet repair service that patches small tears, burns, or seam failures in commercial carpet, performed by a certified carpet technician subcontracted by the operator.",
+        "customer": "Multifamily property managers handling unit turnovers.",
+        "job": "Repair of a 100 sq ft carpet area (e.g., a 5 ft × 20 ft patch) – one unit."
+      },
+      "raw_startup_declarations": [
+        {
+          "finding_ids": [
+            "fb49075a74f"
+          ],
+          "high": 40,
+          "low": 40,
+          "what": "carpet‑patch kit (glue, roller, etc.)"
+        }
+      ],
+      "items": [
+        {
+          "item": {
+            "finding_ids": [
+              "fb49075a74f"
+            ],
+            "high": 40,
+            "low": 40,
+            "what": "carpet‑patch kit (glue, roller, etc.)"
+          },
+          "finding_id": "fb49075a74f",
+          "finding_url": "https://www.thisoldhouse.com/flooring/how-to-patch-a-carpet",
+          "finding_record_sha256": "426523073ee61367ef564c59b66ecaf1f278eee50127e1a49930dade7bf3fbe1",
+          "retained_basis": "observed",
+          "source_declared_measure": "material cost per 100 sq ft carpet patch",
+          "source_declared_scope": "per patch job (approximately 100 sq ft)",
+          "classification": "subcontractor_cost_owner_and_unit_unresolved",
+          "reason": "DIY homeowner repair supplies kit/glue/roller ~$40, not evidence that operator in subcontracted certified technician model must buy it or that kit covers 100 sq ft patch. Existing unit formula also prices carpet materials separately. Valid DIY kit retail benchmark only; do not transfer to contractor invoice or operator startup.",
+          "decisive_next": "Hold operator startup responsibility, distinguish supplier-owned tools from actual operator purchased/consumed supplies and same-scope patch."
+        }
+      ],
+      "original_unit_cash_cost_formula": "(person_hours * hired_wage * payroll_burden) + (material_cost_per_sqft * material_qty_sqft)",
+      "verified_complete_entry_cost": false
+    },
+    {
+      "candidate_id": "ceiling_fan_install",
+      "current_priced_declaration_only_total": [
+        50,
+        300
+      ],
+      "dossier_finished_at": "2026-12-24T16:11:02.413920+00:00",
+      "dossier_sha256": "a99848760e0e82ea51d0aa335ce0b1aa11dc9e53d9e26655fd0e78a296f4595f",
+      "historical_verdict": "ABANDONED",
+      "frame": {
+        "business": "Install a standard 52‑inch ceiling fan with any required new wiring and permit in a single multifamily apartment unit, purchasing the fan and charging the property manager a fixed coordination fee for managing the licensed‑electrician subcontractor.",
+        "customer": "Property‑management firms that oversee multifamily apartment complexes.",
+        "job": "One ceiling‑fan installation (including fan, limited new wiring, permit and labor) for a typical 1,200 sq ft apartment unit."
+      },
+      "raw_startup_declarations": [
+        {
+          "finding_ids": [
+            "f607b0e2c57"
+          ],
+          "high": 300,
+          "low": 50,
+          "what": "fan inventory purchase"
+        }
+      ],
+      "items": [
+        {
+          "item": {
+            "finding_ids": [
+              "f607b0e2c57"
+            ],
+            "high": 300,
+            "low": 50,
+            "what": "fan inventory purchase"
+          },
+          "finding_id": "f607b0e2c57",
+          "finding_url": "https://homeguide.com/costs/ceiling-fan-installation-cost",
+          "finding_record_sha256": "40b56129127151c4cdd2fecda19cda7c3f45cf94d3c6904c5dc1dfd87df5d92d",
+          "retained_basis": "observed",
+          "source_declared_measure": "price range for standard ceiling fan (fan only)",
+          "source_declared_scope": "US market for standard 52‑inch ceiling fans (observed)",
+          "classification": "conditional_inventory_quote_context",
+          "reason": "Generic basic standard fan-only $50–300 is a legitimate bare equipment price benchmark; no specific selected 52-inch fan/vendor, required upfront inventory or payment terms. Same finding is already fan_cost in latest unit direct-cost formula. This is first-unit stock cash if required, not additional expense across startup and sales.",
+          "decisive_next": "Preserve conditional inventory price and source; verify actual order/funding schedule and avoid duplicate expenditure. No full startup bound inferred."
+        }
+      ],
+      "original_unit_cash_cost_formula": "person_hours * hired_wage * payroll_burden + fan_cost + wiring_cost + permit_fee",
+      "verified_complete_entry_cost": false
+    },
+    {
+      "candidate_id": "dog_poop_removal",
+      "current_priced_declaration_only_total": [
+        62,
+        35923
+      ],
+      "dossier_finished_at": "2026-12-24T23:17:10.941743+00:00",
+      "dossier_sha256": "b84f5e1ad1b8728d86fc6ccf043bdcdb8ade5761723a61fd06aa47b505cefe80",
+      "historical_verdict": "PARKED",
+      "frame": {
+        "business": "Weekly dog waste removal service for homeowners’ association common areas, using a crew with a scooping cart to collect and bag up to 200 bags per visit.",
+        "customer": "HOA boards or property managers of residential communities (≈10‑acre sites) that have dog owners.",
+        "job": "Removal, bagging, and disposal of up to 200 dog waste bags from common areas on a 10‑acre HOA site, performed once per week."
+      },
+      "raw_startup_declarations": [
+        {
+          "finding_ids": [
+            "fed81784f0d"
+          ],
+          "high": 35923,
+          "low": 62,
+          "what": "startup_cost"
+        }
+      ],
+      "items": [
+        {
+          "item": {
+            "finding_ids": [
+              "fed81784f0d"
+            ],
+            "high": 35923,
+            "low": 62,
+            "what": "startup_cost"
+          },
+          "finding_id": "fed81784f0d",
+          "finding_url": "https://www.starterstory.com/ideas/dog-waste-removal-business/pros-and-cons",
+          "finding_record_sha256": "5fc26c919f3a8b8b4054e2944d7396d4935d5cd2e1ec68d8b2eea41dc609423e",
+          "retained_basis": "estimate",
+          "source_declared_measure": "startup cost range for a dog waste removal business",
+          "source_declared_scope": "general estimate for starting the business",
+          "classification": "generic_nonlocal_nonitemized_startup_estimate",
+          "reason": "StarterStory generic dog-waste business estimate $62–35,923, no itemization, scale, 10-acre HOA service crew/cart or route. Identical endpoints separately quoted for solar cleaning, showing no operation-specific cost schedule in retained snippets, not evidence of fabrication.",
+          "decisive_next": "Retain broad estimate as contextual lead, hold exact operator cost total; source exact station/route equipment/capacity and obligations when actual accessible buyer exists."
+        }
+      ],
+      "original_unit_cash_cost_formula": "(person_hours * hired_wage * payroll_burden) + (bags_used * bag_cost) + (bags_used * disposal_fee_per_bag)",
+      "verified_complete_entry_cost": false
+    },
+    {
+      "candidate_id": "garage_insulation",
+      "current_priced_declaration_only_total": [
+        250,
+        350
+      ],
+      "dossier_finished_at": "2026-12-24T23:25:32.652452+00:00",
+      "dossier_sha256": "f45bcafa137f8383958f7429c16a16cc80367835fffeccda5c75abce7ce37774",
+      "historical_verdict": "OPEN",
+      "frame": {
+        "business": "Insulate the walls and ceiling of a standard two‑car garage with fiberglass batts for homeowners and rental property owners.",
+        "customer": "Homeowners or rental property owners needing garage insulation to meet energy codes and improve efficiency.",
+        "job": "Insulation of a typical two‑car garage (≈400 sq ft wall and ceiling area) using fiberglass batts."
+      },
+      "raw_startup_declarations": [
+        {
+          "finding_ids": [
+            "f34dc1ea8d8"
+          ],
+          "high": 350,
+          "low": 250,
+          "what": "Residential unlimited contractor license fee"
+        }
+      ],
+      "items": [
+        {
+          "item": {
+            "finding_ids": [
+              "f34dc1ea8d8"
+            ],
+            "high": 350,
+            "low": 250,
+            "what": "Residential unlimited contractor license fee"
+          },
+          "finding_id": "f34dc1ea8d8",
+          "finding_url": "https://www.levelset.com/blog/alabama-contractor-licenses-rules-requirements-penalties/",
+          "finding_record_sha256": "2f1da51e4b1c6fc763228a8a706a67c6e63fd9adb70bb5bbdd62f1200cd044da",
+          "retained_basis": "observed",
+          "source_declared_measure": "Residential unlimited contractor license fee",
+          "source_declared_scope": "Alabama residential contractors applying for an unlimited license (2025)",
+          "classification": "wrong_period_and_geographic_role_unresolved",
+          "reason": "Alabama guide explicitly distinguishes new unlimited residential license $350 vs renewal $250. Historical model converts different events into $250–350 startup range. New applicant in that exact class would use quoted new-event figure, not renewal floor; no current operator jurisdiction or unlimited-license requirement established.",
+          "decisive_next": "Separate quoted new and renewal events; hold current applicant amount and scope pending exact regulator/jurisdiction. No $250 current startup lower bound."
+        }
+      ],
+      "original_unit_cash_cost_formula": "(person_hours * hired_wage * payroll_burden) + (area_sqft * material_cost_per_sqft) + PPE_cost_per_job + disposal_cost_per_job",
+      "verified_complete_entry_cost": false
+    },
+    {
+      "candidate_id": "home_energy_audit",
+      "current_priced_declaration_only_total": [
+        500,
+        1000
+      ],
+      "dossier_finished_at": "2026-12-24T23:05:59.976899+00:00",
+      "dossier_sha256": "be6d510dc95bcb8003ced78dfea545c479403cc0acb630c338942eb889fd0bcf",
+      "historical_verdict": "PARKED",
+      "frame": {
+        "business": "A certified commercial energy auditor performs a whole‑building energy audit for a typical 10,000 sq ft office building and delivers a detailed report with savings recommendations.",
+        "customer": "property owners or facilities managers of mid‑size office buildings (≈10,000 sq ft) in the United States.",
+        "job": "one 10,000 sq ft office‑building energy audit (field inspection plus written report)."
+      },
+      "raw_startup_declarations": [
+        {
+          "finding_ids": [
+            "f9068ed695b"
+          ],
+          "high": 1000,
+          "low": 500,
+          "what": "energy‑audit equipment (blower‑door fan, infrared camera, software)"
+        }
+      ],
+      "items": [
+        {
+          "item": {
+            "finding_ids": [
+              "f9068ed695b"
+            ],
+            "high": 1000,
+            "low": 500,
+            "what": "energy‑audit equipment (blower‑door fan, infrared camera, software)"
+          },
+          "finding_id": "f9068ed695b",
+          "finding_url": "https://www.thisoldhouse.com/inspections/how-to-perform-a-home-energy-audit",
+          "finding_record_sha256": "f882359869c3bec85a032c5bdf696a4ff16f3a056dad8ce2c25e97ee7da4fca7",
+          "retained_basis": "observed",
+          "source_declared_measure": "cost of equipment needed per audit (blower‑door fan, infrared camera, software)",
+          "source_declared_scope": "average purchase cost for the special equipment required for a home‑energy audit",
+          "classification": "wrong_measure_and_market_scope",
+          "reason": "This Old House page context is Home Energy Audit project Cost $500–1000 beside Estimated Time 2–4h. It lists tools separately without purchase price. This is not a quote for acquisition of blower door/camera/software, and the framed case is 10,000 sqft commercial office audit.",
+          "decisive_next": "Hold equipment purchase and its amortized unit assumption from same source; verify actual commercial equipment and acquisition/rental/service role.",
+          "context_verification": {
+            "url": "https://www.thisoldhouse.com/inspections/how-to-perform-a-home-energy-audit",
+            "web_retrieval_ref": "turn230873610search0",
+            "header_context": "Project details / Cost / Estimated Time / Tools & Materials",
+            "classification": "Home audit project context, not a statement of equipment acquisition price."
+          }
+        }
+      ],
+      "original_unit_cash_cost_formula": "(audit_hours * hired_wage * payroll_burden) + equipment_cost_per_job + report_printing",
+      "verified_complete_entry_cost": false
+    },
+    {
+      "candidate_id": "hydro_jetting_service",
+      "current_priced_declaration_only_total": [
+        1000,
+        3000
+      ],
+      "dossier_finished_at": "2026-12-24T20:56:51.011312+00:00",
+      "dossier_sha256": "b05744f02e482dc35d9b599c46b28bff8d75d5e81d1aee6adbef6c8c17f98377",
+      "historical_verdict": "ABANDONED",
+      "frame": {
+        "business": "Hydro‑jetting of clogged sewer mains for industrial facilities, performed by a licensed plumber using owned equipment.",
+        "customer": "Facilities managers at manufacturing plants who need a 500‑foot section of 12‑inch sewer pipe cleared.",
+        "job": "Hydro‑jetting a 500‑foot, 12‑inch sewer line segment (including travel, setup, water usage, and waste disposal)."
+      },
+      "raw_startup_declarations": [
+        {
+          "finding_ids": [
+            "f77e3eb736c"
+          ],
+          "high": 3000,
+          "low": 1000,
+          "meaning": "capital cost of a new industrial‑grade hydro‑jetting truck",
+          "what": "hydro‑jetting truck purchase"
+        }
+      ],
+      "items": [
+        {
+          "item": {
+            "finding_ids": [
+              "f77e3eb736c"
+            ],
+            "high": 3000,
+            "low": 1000,
+            "what": "hydro‑jetting truck purchase"
+          },
+          "finding_id": "f77e3eb736c",
+          "finding_url": "https://homeguide.com/costs/hydro-jetting-cost-chicago",
+          "finding_record_sha256": "7fa74bbbd49f4aacc9f2318361faff98af14cf0ee8cfae1597a01abfc35d9c1b",
+          "retained_basis": "observed",
+          "source_declared_measure": "capital cost of a new hydro‑jetting truck and typical financing terms",
+          "source_declared_scope": "industrial-grade hydro‑jetting equipment, 2026",
+          "classification": "wrong_measure",
+          "reason": "Previously established industrial/municipal hydro-jet service price/pressure specification row at $1,000–3,000+, not purchase price of hydro-jetting truck. Historical model derived equipment_depr assumption from this false capital claim. No positive/negative commercial conclusion from it.",
+          "decisive_next": "Hold startup purchase; require matched licensed fulfillment route and actual appropriate-equipment acquisition or rental terms, preserve prior contradiction.",
+          "previous_receipt": {
+            "filename": "goal1_abandoned_negative_integrity_51836815409.json",
+            "sha256": "bb9ad00b05efb3d03a1a7bdeb6b02f73b5da576936c3615ed6bf192913275257"
+          }
+        }
+      ],
+      "original_unit_cash_cost_formula": "(labour_hours * plumber_wage * payroll_burden) + material_water + equipment_depr + disposal_cost",
+      "verified_complete_entry_cost": false
+    },
+    {
+      "candidate_id": "restaurant_hood_cleaning_coordination",
+      "current_priced_declaration_only_total": [
+        350,
+        1400
+      ],
+      "dossier_finished_at": "2026-12-25T19:56:34.857715+00:00",
+      "dossier_sha256": "6062a7bbacbe4ffa068077f615aa7ad2a0e83251ce2022ba7f6589eb6b420532",
+      "historical_verdict": "OPEN",
+      "frame": {
+        "business": "A compliance‑broker service that schedules, oversees, and files the quarterly commercial‑kitchen hood and duct cleaning for fast‑casual restaurant owners, charging a flat fee that includes the contractor’s cost plus a markup.",
+        "customer": "Owners or operators of fast‑casual restaurants that are required by local fire codes to have quarterly hood cleaning.",
+        "job": "Arrange one hood‑cleaning event (contractor dispatch, inspection, and filing of the compliance certificate) for a single restaurant location."
+      },
+      "raw_startup_declarations": [
+        {
+          "finding_ids": [
+            "f4fdd837fef"
+          ],
+          "high": 400,
+          "low": 50,
+          "what": "Business license"
+        },
+        {
+          "finding_ids": [
+            "fa877583875"
+          ],
+          "high": 1000,
+          "low": 300,
+          "what": "General liability insurance (annual)"
+        }
+      ],
+      "items": [
+        {
+          "item": {
+            "finding_ids": [
+              "f4fdd837fef"
+            ],
+            "high": 400,
+            "low": 50,
+            "what": "Business license"
+          },
+          "finding_id": "f4fdd837fef",
+          "finding_url": "https://www.housecallpro.com/resources/what-licenses-permits-are-needed-to-start-a-cleaning-business/",
+          "finding_record_sha256": "04db2afc939a0fc03b6ee9647196ab7cf74a20a7b101ba5ccd6a4c4cf116f768",
+          "retained_basis": "observed",
+          "source_declared_measure": "Typical cleaning business license cost",
+          "source_declared_scope": "U.S. cities and states, 2026",
+          "classification": "generic_local_fee_broker_role_unresolved",
+          "reason": "General U.S. cleaning business basic license range $50–400 expressly varies locally. Framed operator is compliance broker, not physical cleaning company; actual jurisdiction, role and license scope not known.",
+          "decisive_next": "Keep fee benchmark only, hold exact upfront license for this coordinator and jurisdiction pending locally applicable requirements."
+        },
+        {
+          "item": {
+            "finding_ids": [
+              "fa877583875"
+            ],
+            "high": 1000,
+            "low": 300,
+            "what": "General liability insurance (annual)"
+          },
+          "finding_id": "fa877583875",
+          "finding_url": "https://www.costowl.com/insurance/insurance-general-liability-cost/",
+          "finding_record_sha256": "c89d5731dc8df190076d49b09326d102a1d079db0cca696ddea1348ed43285b7",
+          "retained_basis": "observed",
+          "source_declared_measure": "Annual premium for a $1 million general liability policy",
+          "source_declared_scope": "U.S. businesses (including compliance‑broker) as of 2022",
+          "classification": "annual_premium_not_first_job_cash",
+          "reason": "Generic 2022 guide annual $300–1,000 policy, no actual broker policy, class, coverage, deductible or initial payment schedule. This source is also used in insurance_per_job allocation in original model ($6–20 over 50 jobs); avoid counting full annual premium plus allocated amounts as separate expenses, but actual premium commitment/payment still required.",
+          "decisive_next": "Preserve annual expense benchmark, not actual upfront payment; verify written current agent quote, coverage/role and payment schedule, expense-vs-cash timing."
+        }
+      ],
+      "original_unit_cash_cost_formula": "contractor_cost + service_call_fee + acquisition_cost_per_job + insurance_per_job",
+      "verified_complete_entry_cost": false
+    },
+    {
+      "candidate_id": "roof_snow_removal",
+      "current_priced_declaration_only_total": [
+        400,
+        1200
+      ],
+      "dossier_finished_at": "2026-12-24T23:15:18.581903+00:00",
+      "dossier_sha256": "a07e58e2d615c814bb1697eba35bb1542f7a6733594e5101c200ad37188f5252",
+      "historical_verdict": "PARKED",
+      "frame": {
+        "business": "Roof snow removal service for flat commercial roofs (~10,000 sq ft)",
+        "customer": "HOA boards, property managers of office complexes, and school districts that own flat commercial roofs",
+        "job": "One roof‑snow‑removal visit for a 10,000 sq ft flat roof, performed by a two‑person crew with a snow‑blower"
+      },
+      "raw_startup_declarations": [
+        {
+          "finding_ids": [
+            "f0eb1c1a47c"
+          ],
+          "high": 1200,
+          "low": 400,
+          "what": "Commercial snow blower"
+        }
+      ],
+      "items": [
+        {
+          "item": {
+            "finding_ids": [
+              "f0eb1c1a47c"
+            ],
+            "high": 1200,
+            "low": 400,
+            "what": "Commercial snow blower"
+          },
+          "finding_id": "f0eb1c1a47c",
+          "finding_url": "https://homeguide.com/costs/snow-removal-cost",
+          "finding_record_sha256": "3bf2afea9e6a5c30a07b466e68b14fdf7d47ca10f7e19319c4f3e2a9d0912558",
+          "retained_basis": "observed",
+          "source_declared_measure": "Snow‑blower purchase cost",
+          "source_declared_scope": "equipment for commercial roof snow removal, United States, 2024",
+          "classification": "mutually_exclusive_buy_vs_rent_scope_unresolved",
+          "reason": "Generic gas-powered snow blower quote separates purchase $400–1,200 and rental $75/day. Frame is commercial 10,000 sqft flat roof; source does not establish roof-suitable equipment or commercial rating. Unit formula already chooses equipment_rental $75/day using same source. Startup purchase is alternate route, not established simultaneous requirement.",
+          "decisive_next": "Retain both distinct quote options, compare buy vs rent on actual safe approved equipment/insurance if eligible. No simultaneous assumed spending."
+        }
+      ],
+      "original_unit_cash_cost_formula": "((leader_hours * wage_leader) + (helper_hours * wage_helper)) * payroll_burden + equipment_rental + fuel_cost",
+      "verified_complete_entry_cost": false
+    },
+    {
+      "candidate_id": "solar_panel_cleaning",
+      "current_priced_declaration_only_total": [
+        62,
+        35923
+      ],
+      "dossier_finished_at": "2026-12-25T19:53:45.046266+00:00",
+      "dossier_sha256": "ebeeac1fb79cf73a839511d1da9d14a0054d3b8e13341a8fd14e505ba2a0e0fe",
+      "historical_verdict": "OPEN",
+      "frame": {
+        "business": "We clean and inspect a 1 MW ground‑mounted solar farm (≈5,000 panels) for commercial owners, providing visual inspection reports and performance‑loss mitigation.",
+        "customer": "Commercial solar‑farm owners and operators in the United States.",
+        "job": "Cleaning and visual inspection of a 1 MW ground‑mounted solar array (about 5,000 panels) in a single service visit."
+      },
+      "raw_startup_declarations": [
+        {
+          "finding_ids": [
+            "f80140fd0ba"
+          ],
+          "high": 35923,
+          "low": 62,
+          "what": "startup_cost"
+        }
+      ],
+      "items": [
+        {
+          "item": {
+            "finding_ids": [
+              "f80140fd0ba"
+            ],
+            "high": 35923,
+            "low": 62,
+            "what": "startup_cost"
+          },
+          "finding_id": "f80140fd0ba",
+          "finding_url": "https://www.starterstory.com/ideas/solar-panel-cleaning-business/pros-and-cons",
+          "finding_record_sha256": "4a7e413bef1051a094edb83307affe44873c8abdc2b0e8074381b10c4ea087d5",
+          "retained_basis": "estimate",
+          "source_declared_measure": "startup cost range for a solar panel cleaning business",
+          "source_declared_scope": "U.S. solar panel cleaning business startups (general estimate)",
+          "classification": "generic_nonlocal_nonitemized_startup_estimate",
+          "reason": "StarterStory generic estimate $62–35,923 (same endpoints as dog-waste guide), no 1MW 5,000 panel commercial farm equipment/setup cost or authorized operator. Quote fragment contains only a range.",
+          "decisive_next": "Retain contextual guide and hold full operation startup; verify exact cleaning equipment/capacity/compliance and actual supplier access only when actual farm scope supplied."
+        }
+      ],
+      "original_unit_cash_cost_formula": "(person_hours * wage_helper * payroll_burden) + (material_cost_per_panel * panels_quantity) + equipment_rental + disposal_cost + permit_cost + fall_protection_cost + insurance_cost",
+      "verified_complete_entry_cost": false
+    }
+  ],
+  "conclusion": "No remaining declaration-only numeric total independently establishes complete entry cost or verified actual cash requirement. Two product price rows are conditional inventory benchmarks only; others are wrong measure, unsupported range/period, distinct alternative, general estimate or operator scope/actual timing gap. Preserve every original row, finding IDs and numeric context without transferring into expense totals, acquisition affordability or qualification.",
+  "narrow_next": "Apply source-measure/period/unit and operator-ownership checks at startup declaration authority. Obvious hold examples: quote says generic startup but row says vehicle purchase, project Cost/Time but row says equipment, service-rate/PSI vs industrial truck, lower limit wording vs closed range, new/renewal split, purchase/rental distinct alternative. Keep these as context and route actual match to independent review; avoid blanket publisher rejection or guessing substitute prices. Do not label broad startup estimates as complete verified totals; do not re-add invoice as duplicate expense when stock already in unit costs. Current independent packet remains zero, no legitimate objective selection.",
+  "new_web_queries_note": "One exact This Old House context lookup yielded decisive direct page result. One attempted exact StarterStory cargo lookup did not return retained page; no new factual claim made from irrelevant search results. All other findings read retained evidence.",
+  "new_business_actions": false,
+  "new_costs_usd": 0,
+  "local_code_changes": false
+}

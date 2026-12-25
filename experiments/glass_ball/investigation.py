@@ -736,8 +736,9 @@ def rejected_support_diagnostic(delta):
         return None
     rows=delta['support_updates']
     unknown=sorted(str(k)[:100] for k in rows if k not in TOPICS) if isinstance(rows,dict) else None
-    if unknown==[]:
-        return None  # This path only diagnoses the existing unknown-category refusal.
+    non_object = [k for k in TOPICS if isinstance(rows,dict) and k in rows and not isinstance(rows[k],dict)]
+    if unknown==[] and not non_object:
+        return None  # Only diagnose refused maps; preserve compatibility for object rows.
     invalid=[]
     if isinstance(rows,dict):
         for k in TOPICS:
@@ -796,6 +797,10 @@ def apply_model_patch(previous, patch):
         changes = patch.get(key, {})
         if not isinstance(changes, dict) or not set(changes) <= names:
             raise ValueError(f'{key} contains an unknown category')
+        if key == 'support_updates':
+            non_object = [k for k in TOPICS if k in changes and not isinstance(changes[k],dict)]
+            if non_object:
+                raise ValueError('support_updates requires object rows for known gates: ' + ', '.join(non_object))
         if changes:
             m[field] = dict(m.get(field) or {}, **copy.deepcopy(changes))
     return m
@@ -2487,7 +2492,8 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
                     except ValueError as exc:
                         work['patch_errors'] += 1
                         malformed_patch = True
-                        if str(exc)=='support_updates contains an unknown category':
+                        if (str(exc)=='support_updates contains an unknown category'
+                                or str(exc).startswith('support_updates requires object rows for known gates: ')):
                             support_base=copy.deepcopy(patch_base)
                             support_feedback=rejected_support_diagnostic(delta)
                             if support_feedback is not None:

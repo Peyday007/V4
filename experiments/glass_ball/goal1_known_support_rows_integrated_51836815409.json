@@ -1,0 +1,655 @@
+{
+  "after": {
+    "merged": 79,
+    "refused": 8
+  },
+  "all_patch_outcomes": [
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 19,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 20,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 22,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 24,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 30,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 31,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 32,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 33,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 37,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 39,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 41,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 42,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 43,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 44,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 45,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 46,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 48,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 49,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 50,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 51,
+      "identical": true
+    },
+    {
+      "after": "refused",
+      "before": "refused",
+      "call": 54,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 59,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 62,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 63,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 64,
+      "identical": true
+    },
+    {
+      "after": "refused",
+      "before": "refused",
+      "call": 70,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 71,
+      "identical": true
+    },
+    {
+      "after": "refused",
+      "before": "merged",
+      "call": 77,
+      "identical": false
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 78,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 83,
+      "identical": true
+    },
+    {
+      "after": "refused",
+      "before": "refused",
+      "call": 84,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 85,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 86,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 87,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 88,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 89,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 90,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 91,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 92,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 93,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 94,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 95,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 96,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 97,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 99,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 117,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 118,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 119,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 120,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 121,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 122,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 123,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 126,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 128,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 129,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 140,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 142,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 146,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 148,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 155,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 156,
+      "identical": true
+    },
+    {
+      "after": "refused",
+      "before": "merged",
+      "call": 159,
+      "identical": false
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 160,
+      "identical": true
+    },
+    {
+      "after": "refused",
+      "before": "refused",
+      "call": 161,
+      "identical": true
+    },
+    {
+      "after": "refused",
+      "before": "refused",
+      "call": 163,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 164,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 166,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 170,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 171,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 173,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 176,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 177,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 181,
+      "identical": true
+    },
+    {
+      "after": "refused",
+      "before": "refused",
+      "call": 182,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 183,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 187,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 188,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 192,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 194,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 195,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 197,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 198,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 201,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 203,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 204,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 207,
+      "identical": true
+    },
+    {
+      "after": "merged",
+      "before": "merged",
+      "call": 208,
+      "identical": true
+    }
+  ],
+  "authority": "CAPTURED_PATCH_REPLAY_NO_EVIDENCE_ADMISSION_NO_NEW_MODELS",
+  "base_sha256": "844375611409a40867a20c26ac8741a9f48f069eed1efc57a68dc9d857d975bd",
+  "before": {
+    "merged": 81,
+    "refused": 6
+  },
+  "calls_sha256": "0b1b6a6545664f92fe72ab0798c5d5ca59b74f201680e6f428b90ffecaf7048c",
+  "changed_cases": [
+    {
+      "actual_source_quotes": [
+        {
+          "basis": "observed",
+          "commercial_dimensions": [
+            "competition",
+            "dependency_concentration"
+          ],
+          "high": null,
+          "id": "f05f128d5de",
+          "low": null,
+          "quote": "The arrangement is non-exclusive, so existing franchisor relationships remain in place.",
+          "scope": "Independent brokers and consultants; they may maintain other franchisor relationships while participating.",
+          "source_kind": "web",
+          "supports": "acquisition",
+          "unit": "None",
+          "url": "https://frandevgroup.com/broker-referral-program",
+          "what": "Program exclusivity"
+        },
+        {
+          "basis": "observed",
+          "commercial_dimensions": [
+            "cash_timing",
+            "platform_permissions",
+            "legality"
+          ],
+          "high": null,
+          "id": "f663eeac5bb",
+          "low": null,
+          "quote": "When a referred candidate is awarded a franchise, the franchisor pays the referral fee.",
+          "scope": "Independent franchise brokers and consultants; fee is paid by the franchisor when a referred candidate is awarded a franchise.",
+          "source_kind": "web",
+          "supports": "acquisition",
+          "unit": "None",
+          "url": "https://frandevgroup.com/broker-referral-program",
+          "what": "Referral fee payer and trigger"
+        }
+      ],
+      "all_original_finding_rows_unchanged": true,
+      "call": 77,
+      "candidate": "Independent franchise brokerage referral",
+      "exact_prior_and_rejected_context_preserved": true,
+      "followup_inherited": null,
+      "gate": "acquisition",
+      "new_error": "support_updates requires object rows for known gates: acquisition",
+      "new_outcome": "refused",
+      "old_merged_gate_established": false,
+      "old_merged_raw_row": [
+        "f663eeac5bb",
+        "f05f128d5de"
+      ],
+      "prior_gate_established": false,
+      "prior_model_hash": "3226c807d60117afa0ff7eeca4147da2f49ee087570e3246f72801a17caa8bbb",
+      "prior_raw_row": null,
+      "rejected_delta_hash": "bd8bb3d128060b8d55a4bfc3020db642985b279127f2e11ec385bac67985d866"
+    },
+    {
+      "actual_source_quotes": [
+        {
+          "high": null,
+          "id": "faae6a644ea",
+          "low": null,
+          "quote": "Your payment method is authorized securely when you book. The final charge is typically captured after the service is completed.",
+          "scope": "All bookings made through the Haul app",
+          "unit": "None",
+          "url": "https://www.haulwerk.com/junk-removal",
+          "what": "payment authorization and capture timing"
+        },
+        {
+          "basis": "observed",
+          "commercial_dimensions": [
+            "cash_timing"
+          ],
+          "high": null,
+          "id": "fb04aad03c9",
+          "low": null,
+          "quote": "Your payment method is authorized when you book, and the final charge is typically captured after the job is completed.",
+          "scope": "for all bookings on the Haul platform",
+          "source_kind": "web",
+          "supports": "cash_timing",
+          "unit": "None",
+          "url": "https://www.haulwerk.com/junk-removal",
+          "what": "payment capture timing"
+        }
+      ],
+      "all_original_finding_rows_unchanged": true,
+      "call": 159,
+      "candidate": "1800 Got Junk (junk removal coordination service)",
+      "exact_prior_and_rejected_context_preserved": true,
+      "followup_inherited": {
+        "call": 166,
+        "inherited_invalid_row": [
+          "fb04aad03c9"
+        ],
+        "validation_error": "overhead: missing cost input or evidenced reason it does not apply"
+      },
+      "gate": "cash_timing",
+      "new_error": "support_updates requires object rows for known gates: cash_timing",
+      "new_outcome": "refused",
+      "old_merged_gate_established": false,
+      "old_merged_raw_row": [
+        "fb04aad03c9"
+      ],
+      "prior_gate_established": false,
+      "prior_model_hash": "2b61a129f81b589cd5a33826305fc73c89ff2192b26b2df9eb653cf24575fe45",
+      "prior_raw_row": [
+        "faae6a644ea"
+      ],
+      "rejected_delta_hash": "0f9f0599633e848866968ddc2abe54b8def81c6f4fc53c5f6f6db772ff9be930"
+    }
+  ],
+  "expected_base_commit": "c990ed2b16c3a8dff4b39230c7218da1e82f1506",
+  "new_model_calls": 0,
+  "new_qualified_candidates": 0,
+  "paired_cases": 87,
+  "projection_sha256": "3222e9704f7a06a002b2809cffc1ba7de48dbb3a7f60b3963a3f0a68ed1c6d1c",
+  "unchanged": 85
+}
