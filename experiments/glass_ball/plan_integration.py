@@ -311,6 +311,12 @@ def objective_fit_request(goal, packet, audited, binding, ledger_sha256, retaine
 
 def audited_translation_terms(audited):
     """Only exact auditable inputs; batch subterms keep their own payment unit."""
+    if 'conditional_recurring_audit' in audited:
+        cohort=audited['conditional_recurring_audit']
+        supported={*FIELDS,*STRUCTURAL_INPUTS,*ACQUISITION_FIELDS,*STANDING_FIELDS}
+        terms={k:v for k,v in cohort['supplied_unit_terms'].items() if k in supported}
+        terms.update({'recurring_contract.'+k:v for k,v in cohort['supplied_recurring_terms'].items()})
+        return terms
     if 'conditional_batch_audit' not in audited:
         return audited.get('supplied_terms')
     batch=audited['conditional_batch_audit']
@@ -357,7 +363,7 @@ def source_to_local_translation_request(goal,packet,proposal,audited,binding,led
         'unadmitted_context_ids':sorted(set(ids)-set(retained_context)),
         'required_independent_checks':{
             'identity':'Authenticate exact candidate and separate translation reviewer session, request bytes, response bytes, exact original source and counterevidence.',
-            'scope':'Reconcile buyer/operator, offer, currency, geography, dates, transaction vs per-contact, whole-batch, standing payment and settlement units.',
+            'scope':'Reconcile buyer/operator, offer, currency, geography, dates, transaction vs per-contact, whole-batch, standing payment, finite initial/renewal cohort and settlement units.',
             'costs':'Each source expression and local obligation must map exactly once or be explicitly non-applicable with evidence; resolve overlap, unused terms, range, tax, refund, failed contacts, timing and capital.',
             'cash':'Verify exact dated commitments, all reserves, actual unrestricted cash, earned-but-unpaid escrow and clearing/refund. No amortization or allocated cost stands in for actual cash.',
             'rejection':'If a term is unsupported, contradictory or scope-mismatched, identify decisive validation or refuse; do not select or approve the plan. An authority-authenticated translation is not candidate qualification or objective fit.'},
@@ -385,6 +391,7 @@ def binding_audit(goal, proposal, audited, by_name, ledger_sha256=None, *, retai
     if scope_errors:
         return dict(out,status='SCOPE_MISMATCH',mismatched_fields=scope_errors)
     batch='conditional_batch_audit' in audited
+    recurring='conditional_recurring_audit' in audited
     terms=audited_translation_terms(audited)
     if not terms:
         return dict(out,status='PROPOSAL_NOT_AUDITABLE')
@@ -392,7 +399,9 @@ def binding_audit(goal, proposal, audited, by_name, ledger_sha256=None, *, retai
     try:
         numeric=({'status':'TRANSLATION_REQUIRED','authority':'BATCH_SCOPE_REQUIRES_SEPARATE_TRANSLATION',
                   'reason':'Single-unit source arithmetic is not equivalent to a shared batch or refund and payout contract.'}
-                 if batch else reconcile(packet,terms))
+                 if batch else {'status':'TRANSLATION_REQUIRED','authority':'COHORT_SCOPE_REQUIRES_SEPARATE_TRANSLATION',
+                                 'reason':'One paid service unit is not evidence of a recurring buyer cohort, renewal terms, full dated service obligations or repeat paid demand.'}
+                 if recurring else reconcile(packet,terms))
     except (ValueError,KeyError,TypeError,AttributeError,InvalidOperation):
         return dict(out,status='TRANSLATION_REQUIRED')
     links,errors=local_evidence_links(b,proposal,terms,retained_context,claims or {},translation=numeric['status']=='TRANSLATION_REQUIRED')
@@ -410,7 +419,7 @@ def binding_audit(goal, proposal, audited, by_name, ledger_sha256=None, *, retai
         return dict(out,status='TRANSLATION_REQUIRED')
     if 'review_response' in b:
         out['review_response']=qualification.validate_review_response(packet,b['review_response'])
-    out.update(status='BATCH_TRANSLATION_REQUIRED' if batch else 'CURRENT_PACKET_REVIEW_REQUIRED',
+    out.update(status='BATCH_TRANSLATION_REQUIRED' if batch else 'RECURRING_TRANSLATION_REQUIRED' if recurring else 'CURRENT_PACKET_REVIEW_REQUIRED',
                scope_authority='EXACT_LABEL_LINK_ONLY; currency, geography, dates, payer, provider and local fulfillment require independent validation',
                missing=['authenticated independent candidate review','offer-specific source-bound numeric mapping and cost timing',
                         'objective-specific independent fit and counterevidence review','real validation stop/go and owner authorization'])

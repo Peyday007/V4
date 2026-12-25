@@ -69,6 +69,8 @@ def candidate(raw, evidence, excluded):
         raise ValueError("candidate not an object")
     if "batch_contract" in raw:
         raise ValueError("batch contract requires explicit structural batch audit; never flatten into independent sales")
+    if "recurring_contract" in raw:
+        raise ValueError("recurring contract requires explicit structural cohort audit; never flatten into independent sales")
     text = {}
     for key in FIELDS:
         value = raw.get(key)
@@ -665,6 +667,176 @@ def batch_audit(p,L,b):
         "execution_authorized":False,"independently_verified":False}
 
 
+# One finite cohort, with separately accepted voluntary service periods.
+# A periodic service label is never evidence of a renewal. No automatic
+# renewal, obligations beyond the last modeled acceptance, customer prepay,
+# or post-delivery claims are covered by this deliberately narrow scenario.
+RECURRING_SCOPE="ONE_DISTINCT_COHORT_VOLUNTARY_RENEWALS_POST_ACCEPTANCE_CLEARANCE_NO_PREPAY_OR_POST_DELIVERY_CLAIMS_IN_SCENARIO"
+RECURRING_FIELDS={
+    "scope":RECURRING_SCOPE,
+    "acquisition_days":"Finite number of acquisition days from setup completion; each modeled contact is a different eligible buyer.",
+    "periods":"Finite ordered list of unique period IDs, commitment day, lag until accepted service, and conditional renewal_fraction (null for initial service, 0–1 thereafter). One uniform price/cost/fee per accepted service, fee on clearing, no prepayment or claims in this limited scenario.",
+    "scope_of_unit_terms":"market_sales is the unique reachable initial buyers; capacity_per_day is accepted service units per day; collection_days is acceptance to actual unrestricted cash clearance. Verify all scope, cost, capacity and obligations independently.",
+}
+
+
+def recurring_terms(raw,p,L):
+    if not isinstance(raw,dict) or set(raw)!={"scope","acquisition_days","periods"} or raw["scope"]!=RECURRING_SCOPE:
+        raise ValueError("recurring_contract requires exact limited voluntary-renewal scope and explicit finite periods")
+    if p["customer_prepay"]:
+        raise ValueError("recurring contract only covers accepted service before cleared cash, not prepay")
+    if "acquisition_cost_per_contact" not in p:
+        raise ValueError("recurring cohort requires explicit disjoint per-contact acquisition cost (including zero only as an explicit assumption)")
+    days=integer(raw["acquisition_days"],"acquisition days")
+    rows=raw["periods"]
+    if not 1<=days<=3660 or not isinstance(rows,list) or not 1<=len(rows)<=3661:
+        raise ValueError("recurring contract requires bounded acquisition and finite period schedule")
+    periods=[];ids=set()
+    previous_clearance=None
+    for index,row in enumerate(rows):
+        if not isinstance(row,dict) or set(row)!={"id","commit_day","acceptance_lag_days","renewal_fraction"}:
+            raise ValueError("recurring period requires exact id, commitment, acceptance lag and renewal fraction; unresolved extra liabilities require another explicit model")
+        key=row["id"]
+        if not isinstance(key,str) or not key.strip() or len(key)>160 or key in ids:
+            raise ValueError("duplicate or invalid recurring period ID")
+        commit=integer(row["commit_day"],"period commit day")
+        lag=integer(row["acceptance_lag_days"],"acceptance lag days")
+        accepted=commit+lag; cleared=accepted+p["collection_days"]
+        if accepted>L["deadline"]:
+            raise ValueError("service obligation after deadline requires explicit longer obligation horizon")
+        if index==0:
+            if row["renewal_fraction"] is not None or commit<p["setup_days"]+days-1+p["sales_days"]:
+                raise ValueError("initial period must follow the full acquisition cohort and sales lag, with no renewal fraction")
+            renewal=None
+        else:
+            # Distinct commitment days keep daily capacity and chronology
+            # exact, even when acceptance and settlement are instantaneous.
+            if commit<previous_clearance or commit<=periods[-1]["acceptance_day"]:
+                raise ValueError("voluntary renewal must follow previous service acceptance and cleared cash; periods cannot overlap")
+            renewal=num(row["renewal_fraction"],"conditional renewal fraction")
+            if renewal>ONE:raise ValueError("renewal fraction must be in [0,1]")
+        periods.append({"id":key,"commit_day":commit,"acceptance_lag_days":lag,"acceptance_day":accepted,
+                        "clearance_day":cleared,"renewal_fraction":None if renewal is None else str(renewal)})
+        ids.add(key);previous_clearance=cleared
+    return {"scope":RECURRING_SCOPE,"acquisition_days":days,"periods":periods}
+
+
+def read_recurring(p,L,r,*,assume_authorized_after_first_clearance=False,no_renewal=False,zero_conversion=False):
+    """Use existing cash/cap and contact/standing owners for one cohort.
+    Conditional only: each service is separately opted in, committed in
+    unrestricted cash, accepted and then paid. Declined/non-renewing buyers
+    have no service obligation; no future recurring cash is inferred.
+    """
+    flow=ContactFlow(dict(p,reply_rate=ZERO) if zero_conversion else p)
+    standing=StandingFlow(p,L)
+    fixed=p["setup_cost"];price=p["price"];cost=p["cost_per_sale"];fee=price*p["fee_rate"];direct=cost+fee
+    spent=committed=received=earned=peak=ZERO
+    initial=accepted=settled=0
+    events=[];history=[];reasons=set()
+    rows=[dict(row,requested_units=0,committed_units=0,accepted_units=0,cleared_units=0) for row in r["periods"]]
+    commitments={row["commit_day"]:i for i,row in enumerate(rows)}
+    acceptance_dates={row["acceptance_day"]:i for i,row in enumerate(rows)}
+    clearing_dates={row["clearance_day"]:i for i,row in enumerate(rows)}
+    start_ok=fixed+standing.total<=min(L["cap"],L["preproof"],L["cash"])
+    def snapshot(day,action,*,spend=ZERO,receipt=ZERO,reservation=ZERO,period_id=None,units=0,contact_count=0,standing_payment_id=None):
+        events.append({"day":day,"action":action,"period_id":period_id,"units":units,"contact_delta":contact_count,
+                       "standing_payment_id":standing_payment_id,"spend_delta":str(spend),"receipt_delta":str(receipt),
+                       "commitment_delta":str(reservation),"committed_spend":str(committed),
+                       "unpaid_committed_expense":str(committed-spent),"available_cash":str(L["cash"]+received-spent),
+                       "available_cash_after_standing_reserve":str(L["cash"]+received-spent-standing.reserve),
+                       "standing_cost_outstanding":str(standing.reserve),"earned_but_unpaid_cash":str(earned-received)})
+    def clear(day,row):
+        nonlocal received,spent,settled
+        n=row["accepted_units"]
+        if not n:return
+        received+=price*n;spent+=fee*n;settled+=n;row["cleared_units"]=n
+        snapshot(day,"CLEAR_PERIOD",spend=fee*n,receipt=price*n,period_id=row["id"],units=n)
+    def accept(day,row):
+        nonlocal earned,accepted
+        n=row["committed_units"]
+        if not n:return
+        earned+=price*n;accepted+=n;row["accepted_units"]=n
+        snapshot(day,"ACCEPT_SERVICE",period_id=row["id"],units=n)
+    if not start_ok:
+        reasons.add("PREPROOF_OR_STARTING_CAPITAL")
+    else:
+        spent=committed=peak=fixed
+        snapshot(0,"SETUP_SPEND",spend=fixed,reservation=fixed)
+        if standing.explicit:
+            committed+=standing.activate();peak=max(peak,spent+standing.reserve)
+            snapshot(0,"RESERVE_STANDING_COST",reservation=standing.total)
+        for day in range(L["deadline"]+1):
+            for d,row,amount in standing.payments_through(day):
+                spent+=amount
+                snapshot(d,"PAY_STANDING_COST",spend=amount,standing_payment_id=row["id"])
+            # Previous service/receipt events mature before a new decision.
+            ai=acceptance_dates.get(day);ci=clearing_dates.get(day);bi=commitments.get(day)
+            if ai is not None and ai!=bi:accept(day,rows[ai])
+            if ci is not None and ci!=bi:clear(day,rows[ci])
+            if p["setup_days"]<=day<p["setup_days"]+r["acquisition_days"]:
+                count,charge=flow.attempt(day,p["contacts_per_day"],p["sales_days"],
+                    min(L["preproof"]-committed,L["cash"]+received-spent-standing.reserve))
+                spent+=charge;committed+=charge;peak=max(peak,spent+standing.reserve-received)
+                if count:
+                    snapshot(day,"ACQUIRE_CONTACTS",spend=charge,reservation=charge,contact_count=count)
+                if count<p["contacts_per_day"]:reasons.add("ACQUISITION_PREPROOF_OR_WORKING_CAPITAL")
+            if bi is not None:
+                row=rows[bi]
+                # Every purchased contact has matured by initial commitment;
+                # renewals are limited to prior *cleared* buyers, not a new
+                # lead cohort or automatic billing. Fractions are hypotheses.
+                requested=min(floor(flow.expected),p["market_sales"]) if bi==0 else floor(
+                    D(rows[bi-1]["cleared_units"])*(ZERO if no_renewal else D(row["renewal_fraction"])))
+                approved=assume_authorized_after_first_clearance and bool(rows[0]["cleared_units"])
+                active_limit=L["cap"] if approved else L["preproof"]
+                room=L["cash"]+received-spent-standing.reserve
+                affordable=max(0,floor((active_limit-committed)/direct)) if direct else requested
+                if cost:affordable=min(affordable,max(0,floor(room/cost)))
+                n=min(requested,p["capacity_per_day"],affordable)
+                row["requested_units"]=requested;row["committed_units"]=n
+                if not requested:reasons.add("NO_INITIAL_CONVERSION_OR_RENEWALS")
+                if n<requested:
+                    reasons.add("PERIOD_CAPACITY" if n==p["capacity_per_day"] else "PERIOD_COMMITMENT_OR_CASH")
+                if bi==0:initial=n
+                if n:
+                    spent+=cost*n;committed+=direct*n;peak=max(peak,spent+standing.reserve-received)
+                    snapshot(day,"COMMIT_PERIOD",spend=cost*n,reservation=direct*n,period_id=row["id"],units=n)
+                if ai==bi:accept(day,row)
+                if ci==bi:clear(day,row)
+            # Deduct all incurred, unpaid expense reservations, including
+            # standing and fee obligations, from net target. Record only
+            # sustainable milestones: a subsequent cost can undo an early pass.
+            history.append((day,received if L["mode"]=="collected_cash" else received-committed))
+    reached=None
+    if history and history[-1][1]>=L["target"]:
+        for day,metric in reversed(history):
+            if metric<L["target"]:break
+            reached=day
+    return {"unique_initial_buyers":initial,"accepted_service_units":accepted,"settled_service_units":settled,
+            "contacts_modelled":flow.contacts,"collected_cash":str(received),"earned_but_unpaid_cash":str(earned-received),
+            "total_spend":str(spent),"committed_spend":str(committed),"unpaid_committed_expense":str(committed-spent),
+            "net_cash":str(received-spent),"net_cash_after_pending_expense":str(received-committed),
+            "peak_working_cash":str(max(peak,ZERO)),"meets_target":reached is not None,"first_target_day":reached,
+            "binding":sorted(reasons),"periods":rows,"events":events,**flow.report(),**standing.report()}
+
+
+def recurring_audit(p,L,r):
+    return {"protocol":"gb1_finite_voluntary_service_cohort_v1",
+            "authority":"CONDITIONAL SINGLE COHORT; NOT ACTUAL RENEWAL OR PAYMENT EVIDENCE",
+            "supplied_unit_terms":{k:str(v) if isinstance(v,D) else v for k,v in p.items()},
+            "supplied_recurring_terms":r,
+            "no_proof_release":read_recurring(p,L,r),
+            "if_independent_proof_and_authorization_after_first_clearance":read_recurring(p,L,r,assume_authorized_after_first_clearance=True),
+            "no_renewal_sensitivity":read_recurring(p,L,r,assume_authorized_after_first_clearance=True,no_renewal=True),
+            "zero_conversion_no_release":read_recurring(p,L,r,zero_conversion=True),
+            "required_evidence":{**RECURRING_FIELDS,**ACQUISITION_FIELDS,**STANDING_FIELDS,
+                "distinct_cohort":"Actual unique eligible contacts, initial paid and accepted buyers, dated separate opt-in/acceptance/cleared renewal receipts for the same cohort. A single sale, periodic service label or reply is not renewal evidence.",
+                "obligations":"Verify exact price, disjoint cost, acceptance, supplier commitment, payment holds, cancellation, return/refund, chargeback, tax and ongoing obligations for every term. Model other obligations before relying on this audit.",
+                "authorization":"Independent challenge and explicit owner authorization before any above-preproof commitment; conditional first clearance releases nothing."},
+            "limitations":"One finite distinct acquisition cohort; same price, supplier cost and fee in each accepted period. Each period is separately voluntarily opted into, fully funded before service, accepted and paid afterward. No prepaid balance, automatic renewal, overlapping periods, post-delivery claims, unmodeled mandatory future service, extra fees or price changes. A different contract needs explicit modeling. No extrapolation after the final supplied period.",
+            "independently_verified":False,"execution_authorized":False}
+
+
 def validation_experiment_contract(p,L,traced_cash,no_release):
     """Bound a *proposed* pilot under the same no-release cash model.
 
@@ -1101,7 +1273,7 @@ STRUCTURAL_INPUTS = {
 }
 
 
-def conditional_operating_plan(goal,p,L,audited,*,batch=None):
+def conditional_operating_plan(goal,p,L,audited,*,batch=None,recurring=None):
     """Arrange the existing audit into gated work. Do not invent a delivery
     date, supplier, buyer, empirical conversion, permission or plan score.
     Every role is an unassigned responsibility, never a claimed engagement.
@@ -1122,6 +1294,43 @@ def conditional_operating_plan(goal,p,L,audited,*,batch=None):
          "required_evidence":"Actual prerequisite completion, itemized setup/acquisition and standing commitments, dated invoices, full disjoint scope, accessible reserved cash and cancellation/renewal terms.","established":False},
     ]
     proofs=["matched_paid_fulfilled_cohort","exact_obligation_and_cash_receipts","authenticated_independent_review","explicit_owner_authorization"]
+    if recurring is not None:
+        a=audited["conditional_recurring_audit"]
+        strict=a["no_proof_release"];approved=a["if_independent_proof_and_authorization_after_first_clearance"]
+        metrics=("unique_initial_buyers","accepted_service_units","settled_service_units","collected_cash","earned_but_unpaid_cash","net_cash_after_pending_expense","committed_spend","first_target_day","meets_target")
+        outcome={k:{m:a[k][m] for m in metrics} for k in ("no_proof_release","if_independent_proof_and_authorization_after_first_clearance","no_renewal_sensitivity","zero_conversion_no_release")}
+        status="CONDITIONAL_FEASIBLE_PENDING_EVIDENCE" if strict["meets_target"] and D(strict["net_cash_after_pending_expense"])>0 else "HYPOTHETICAL_RENEWAL_PROOF_APPROVAL_NEEDED" if approved["meets_target"] and D(approved["net_cash_after_pending_expense"])>0 else "CONDITIONAL_PATH_BLOCKED"
+        stages=common+[{"id":"acquisition","responsible_role":"acquisition operator","depends_on":["setup"],
+                        "conditional_window_days":[p["setup_days"],p["setup_days"]+recurring["acquisition_days"]-1],
+                        "required_evidence":"Distinct eligible initial cohort and actual dated attempt costs; do not charge renewed buyers as new contacts.",
+                        "established":False}]
+        prior="acquisition";proof=None
+        all_clearances=[]
+        for index,row in enumerate(recurring["periods"]):
+            # Index-based stage IDs cannot collide with free-form period IDs.
+            commit=f"period_{index}_commit";accept=f"period_{index}_accept";clear=f"period_{index}_clear"
+            dependencies=[prior] if proof is None else [prior,proof]
+            stages.extend([
+                {"id":commit,"period_id":row["id"],"responsible_role":"supplier and collecting operator","depends_on":dependencies,
+                 "conditional_day":row["commit_day"],"conditional_renewal_fraction":row["renewal_fraction"],
+                 "required_evidence":"Actual separate voluntary order/renewal, prior cleared cohort identity for renewal, verified unit price/cost, available capacity and cash before commitment. Authorize any above-preproof commitment separately.","established":False},
+                {"id":accept,"period_id":row["id"],"responsible_role":"fulfillment operator","depends_on":[commit],
+                 "conditional_day":row["acceptance_day"],"required_evidence":"Accepted delivery, supplier performance and no unresolved claims; keep any actual refund or later liability outside this limited model visible.","established":False},
+                {"id":clear,"period_id":row["id"],"responsible_role":"collecting operator","depends_on":[accept],
+                 "conditional_day":row["clearance_day"],"required_evidence":"Actual unrestricted cleared payment, exact transaction, fee, acceptance and cohort link; pending earned cash does not count.","established":False}])
+            prior=clear;all_clearances.append(clear)
+            if index==0:
+                proof="initial_proof_review"
+                stages.append({"id":proof,"responsible_role":"independent reviewer and owner","depends_on":[clear],
+                               "required_evidence":"Validate initial cohort and all obligations; separately authorize any scale or above-preproof renewal. Initial cleared receipts alone do not prove renewal.","requires":proofs,"established":False})
+        stages.append({"id":"reconcile","responsible_role":"plan owner and independent reviewer","depends_on":all_clearances,
+                       "day":L["deadline"],"required_evidence":"Reconcile every period's accepted/cleared cohort, acquisition, incurred costs, unpaid fees and standing liability; preserve late payouts and missing or cancelled renewals.","established":False})
+        return {"protocol":"gb1_conditional_operating_plan_v1","objective":goal,"status":status,
+                "authority":"OPERATING DEPENDENCIES AND CONDITIONAL MILESTONES; NOT A VERIFIED COMMERCIAL PLAN",
+                "roles_assigned":False,"stages":stages,"modeled_outcome":outcome,
+                "next_action":"REVISE_TERMS_OR_STOP; NO UNAUTHORIZED COMMITMENT" if status=="CONDITIONAL_PATH_BLOCKED" else "VALIDATE EXACT INITIAL AND RENEWED COHORTS; NO UNAUTHORIZED COMMITMENT",
+                "fallback":"If initial demand, repeat opt-in, cost, acceptance, clearance or permissions fail, stop new commitments, preserve incurred obligations and rerun the audit. No extrapolation from receipt or service frequency.",
+                "execution_authorized":False,"commercially_supported":False}
     if batch_audit_result is None:
         cash=audited["conditional_cash"];seq=audited["conditional_execution_sequence"]
         no_release=seq["no_proof_release"]["cash"];stress=audited["simultaneous_stress"]["cash"]
@@ -1254,6 +1463,7 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
     result["optional_batch_payout_contract"] = PAYOUT_FIELDS
     result["optional_acquisition_terms"] = ACQUISITION_FIELDS
     result["optional_standing_terms"] = STANDING_FIELDS
+    result["optional_recurring_contract"] = RECURRING_FIELDS
     if proposals is None:return result
     if not isinstance(proposals,list):raise ValueError("Brain proposals must be a list")
     if missing_goal or unmodeled_goal_terms:return result
@@ -1271,10 +1481,19 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
             # GB1 cannot assume its effect: Brain must normalize the term into
             # supported inputs when economically equivalent or obtain a model
             # that explicitly covers it. Other proposals remain independent.
-            unknown=sorted(set(raw)-set((*FIELDS,*STRUCTURAL_INPUTS,"evidence_ids","id","batch_contract",*ACQUISITION_FIELDS,*STANDING_FIELDS)))
+            unknown=sorted(set(raw)-set((*FIELDS,*STRUCTURAL_INPUTS,"evidence_ids","id","batch_contract","recurring_contract",*ACQUISITION_FIELDS,*STANDING_FIELDS)))
             if unknown:
                 one.update(verdict="UNMODELED_TERMS",unmodeled_terms=unknown,
                            reason="Proposal includes terms outside this cash model; normalize only when economically equivalent, otherwise require explicit structural support before relying on the audit.")
+                result["proposals"].append(one);continue
+            if "recurring_contract" in raw:
+                if "batch_contract" in raw:raise ValueError("combined batch and recurring obligations require an explicit joint cash model")
+                p=candidate({k:v for k,v in raw.items() if k!="recurring_contract"},evidence,excluded)
+                r=recurring_terms(raw["recurring_contract"],p,L)
+                one.update(verdict="RECURRING_CONDITIONAL_AUDIT_NOT_FIT_VERIFIED",
+                           conditional_recurring_audit=recurring_audit(p,L,r),
+                           plan_defensibility={"status":"NOT_PROVEN","numeric_evidence_binding":"NOT_ESTABLISHED","independent_review":"NOT_ESTABLISHED"})
+                one["conditional_operating_plan"]=conditional_operating_plan(goal,p,L,one,recurring=r)
                 result["proposals"].append(one);continue
             if "batch_contract" in raw:
                 p=candidate({k:v for k,v in raw.items() if k!="batch_contract"},evidence,excluded)
