@@ -60,8 +60,8 @@ class GB1ContextTests(unittest.TestCase):
         import gzip
         from pathlib import Path
         from execution_workbench_gb1 import prepare,prepare_checks,_gb1_digest
-        fixture=json.loads(gzip.decompress(Path(__file__).with_name("goal5_g2_v13_v8_fixture_20261225.json.gz").read_bytes()))
-        self.assertEqual(fixture["source_sha"],"e67eb022fe22bce2a63a9f3983ee9a7ad32f376f")
+        fixture=json.loads(gzip.decompress(Path(__file__).with_name("goal5_g2_v14_v9_fixture_20261225.json.gz").read_bytes()))
+        self.assertEqual(fixture["source_sha"],"4db2f863e17ca45f0f4a74f48c9ab2fbdcdacfcb")
         for name,case in fixture["cases"].items():
             with self.subTest(case=name):
                 r=case["request"]
@@ -118,7 +118,7 @@ class GB1ContextTests(unittest.TestCase):
             p=prepare(b,d,origin="GB1_SUPPLIED",as_of="2026-12-25T13:00:00Z",focus={})
             self.assertFalse(p["execution_authorized"])
             self.assertFalse(p["source_context_authenticated"])
-        for filename in ("goal5_g2_v11_v6_fixture_20261225.json.gz","goal5_g2_v12_v7_fixture_20261225.json.gz"):
+        for filename in ("goal5_g2_v11_v6_fixture_20261225.json.gz","goal5_g2_v12_v7_fixture_20261225.json.gz","goal5_g2_v13_v8_fixture_20261225.json.gz"):
             historic=json.loads(gzip.decompress(Path(__file__).with_name(filename).read_bytes()))
             for case in historic["cases"].values():
                 b,d=raw(case["request"])
@@ -129,6 +129,48 @@ class GB1ContextTests(unittest.TestCase):
         old=upstream(); b,d=raw(old)
         with self.assertRaises(ValueError):
             prepare(b,d,origin="GB1_SUPPLIED",as_of="2026-12-25T13:00:00Z",focus={})
+
+    def test_v14_role_constraints_preserved_and_only_collection_context_retrievable(self):
+        import gzip
+        from pathlib import Path
+        from execution_workbench_gb1 import prepare,prepare_checks,start_gb1_checks,_gb1_digest
+        from test_execution_workbench_queries import Search
+        f=json.loads(gzip.decompress(Path(__file__).with_name("goal5_g2_v14_v9_fixture_20261225.json.gz").read_bytes()))
+        for name in ("source_roles_fit","source_roles_translation","source_dimensional_holds"):
+            r=f["cases"][name]["request"];b,d=raw(r)
+            request=prepare(b,d,origin="FIXTURE",as_of="2026-12-25T13:00:00Z",focus={})["workbench_request"]
+            source_roles={cid:x for cid,x in r["review_response_schema"]["checks"].items() if x.get("source_mapping_basis")}
+            q=prepare_checks(b,d,request,[],list(source_roles))
+            search=Search([]); reader=Reader({A:"Synthetic source context"})
+            opts=dict(max_queries=36,max_urls_per_association=1,max_unique_urls=1,anchors=[],association_key="GB1_CHECK_ID")
+            for cid,descriptor in source_roles.items():
+                check=q["checks"][cid]
+                self.assertEqual(check["original_check"],descriptor)
+                self.assertFalse(check["resolved"])
+                if descriptor["source_mapping_basis"]=="CUSTOMER_COLLECTION_DURATION":
+                    self.assertEqual(check["route"],"RETRIEVE_EXACT_PUBLIC_CONTEXT")
+                    task=next(t for t in q["workbench"]["tasks"] if t["task_id"]==check["task_id"])
+                    self.assertIn("customer collection duration only",task["evidence_needed"])
+                    got=start_gb1_checks(b,d,request,[],[cid],directives=[dict(check_id=cid,urls=[A])],options=opts,search_reader=search,source_reader=reader)
+                    self.assertFalse(got["checks"][cid]["resolved"])
+                    self.assertEqual(reader.reads,[A])
+                else:
+                    self.assertEqual(check["route"],"ACTUAL_SOURCE_DIMENSION_AND_SCOPE_REVIEW_REQUIRED")
+                    self.assertIsNone(check["task_id"])
+                    before=list(reader.reads)
+                    with self.assertRaises(ValueError):
+                        start_gb1_checks(b,d,request,[],[cid],directives=[dict(check_id=cid,urls=[A])],options=opts,search_reader=search,source_reader=reader)
+                    self.assertEqual(reader.reads,before)
+                bad=copy.deepcopy(r)
+                desc=bad["review_response_schema"]["checks"][cid]
+                if descriptor["source_mapping_basis"]=="RATE_OR_QUANTITY_REQUIRES_EXPLICIT_DERIVED_CONTRIBUTION":
+                    del desc["forbidden_local_terms"]
+                else:desc["allowed_local_terms"]=["price"]
+                bad["fingerprint"]=_gb1_digest({k:v for k,v in bad.items() if k!="fingerprint"})
+                x,y=raw(bad)
+                with self.assertRaises(ValueError):
+                    prepare(x,y,origin="FIXTURE",as_of="2026-12-25T13:00:00Z",focus={})
+            self.assertEqual(search.calls,[])
 
     def test_current_startup_declarations_preserve_unknown_capital_and_receipt_gate(self):
         import gzip

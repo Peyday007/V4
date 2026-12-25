@@ -13,9 +13,9 @@ from execution_intelligence import _exact_json, _fingerprint, _text, _ids, NOT_A
 from execution_workbench import build, _fields
 from execution_workbench_decisions import challenge
 
-FIT = "gb1_objective_fit_review_v13"
-TRANSLATION = "gb1_source_to_local_translation_review_v8"
-RESPONSE = "gb1_plan_review_response_v5"
+FIT = "gb1_objective_fit_review_v14"
+TRANSLATION = "gb1_source_to_local_translation_review_v9"
+RESPONSE = "gb1_plan_review_response_v6"
 # Historic shapes are retained strictly for labeled fixture replay. G2's
 # current interface does not accept old response shapes for actual review.
 _LEGACY_FIXTURE = {"gb1_objective_fit_review_v8":("FIT","gb1_plan_review_response_v1"),
@@ -23,7 +23,9 @@ _LEGACY_FIXTURE = {"gb1_objective_fit_review_v8":("FIT","gb1_plan_review_respons
                    "gb1_objective_fit_review_v11":("FIT","gb1_plan_review_response_v3"),
                    "gb1_source_to_local_translation_review_v6":("TRANSLATION","gb1_plan_review_response_v3"),
                    "gb1_objective_fit_review_v12":("FIT","gb1_plan_review_response_v4"),
-                   "gb1_source_to_local_translation_review_v7":("TRANSLATION","gb1_plan_review_response_v4")}
+                   "gb1_source_to_local_translation_review_v7":("TRANSLATION","gb1_plan_review_response_v4"),
+                   "gb1_objective_fit_review_v13":("FIT","gb1_plan_review_response_v5"),
+                   "gb1_source_to_local_translation_review_v8":("TRANSLATION","gb1_plan_review_response_v5")}
 # Exact G2 v4 contract identity (8d8fd613); route it as metadata rather
 # than adding another physical-span/receipt or semantic verifier.
 _RECEIPT_LOCATOR_DIGEST = "c5e3d8a07d78880da287143445f2850a0395cb96c32cc2b3b7f5f6d58aa70644"
@@ -48,7 +50,7 @@ def _allocation_requirements(r,checks,kind,response_protocol):
     contract=schema["cash_allocation_contract"]
     mandatory="scalar_source" if kind=="FIT" else "complex_local"
     allowed={mandatory,"opening_funding"}
-    if response_protocol in (RESPONSE,"gb1_plan_review_response_v4"):
+    if response_protocol in (RESPONSE,"gb1_plan_review_response_v5","gb1_plan_review_response_v4"):
         allowed.add("receipt_line_locator_contract")
         if (not isinstance(contract,dict) or
                 _gb1_digest(contract.get("receipt_line_locator_contract"))!=_RECEIPT_LOCATOR_DIGEST):
@@ -126,6 +128,39 @@ def _check_startup_catalog(r,packet,checks,kind):
         _text(c["required_treatment"])
 
 
+_COLLECTION_BASIS="CUSTOMER_COLLECTION_DURATION"
+_NON_CASH_BASES={"CAPITAL_BALANCE_NOT_INCOME_OR_EXPENSE","SUPPLIER_PAYMENT_DURATION_NOT_MODELED_AS_COLLECTION",
+                 "CASH_CONVERSION_GAP_NOT_MODELED_AS_COLLECTION"}
+_DERIVED_BASIS="RATE_OR_QUANTITY_REQUIRES_EXPLICIT_DERIVED_CONTRIBUTION"
+
+
+def _source_role_contract(check):
+    """Validate only the supplied descriptor protocol, never reclassify economics.
+
+    G2 generates these restrictions and owns their semantic verification. A
+    caller-created matching digest cannot authenticate an omitted or false claim.
+    """
+    basis=check.get("source_mapping_basis")
+    if basis is None:
+        if "source_mapping_basis" in check or "forbidden_local_terms" in check:
+            raise ValueError("complete current GB1 source role descriptor required")
+        return
+    if check.get("item_kind")!="source_term" or check.get("require_all_candidate_findings_addressed") is not True:
+        raise ValueError("source role constraints belong to exact source-term scope")
+    if basis==_COLLECTION_BASIS or basis in _NON_CASH_BASES:
+        if check.get("allowed_local_terms")!=(["collection_days"] if basis==_COLLECTION_BASIS else []) or "forbidden_local_terms" in check:
+            raise ValueError("exact current GB1 non-cash/collection mapping contract required")
+    elif basis==_DERIVED_BASIS:
+        forbidden=_ids(check.get("forbidden_local_terms"))
+        if not forbidden or forbidden!=sorted(set(forbidden)):
+            raise ValueError("exact current GB1 derived source restrictions required")
+        if "allowed_local_terms" in check:
+            allowed=_ids(check["allowed_local_terms"])
+            if len(set(allowed))!=len(allowed):
+                raise ValueError("duplicate current GB1 source mapping term")
+    else:raise ValueError("unsupported current GB1 source mapping basis")
+
+
 def _read(raw, digest, *, origin):
     if origin not in ("GB1_SUPPLIED","FIXTURE"):
         raise ValueError("explicit GB1-provided request or labeled fixture required")
@@ -167,9 +202,12 @@ def _read(raw, digest, *, origin):
             if (not isinstance(check, dict) or check.get("external_receipt_required_for_resolved_status") is not True
                     or key.split(":", 1)[-1] != check.get("term")):
                 raise ValueError("expected exact unresolved external-receipt check")
-        if response_protocol==RESPONSE:_check_startup_catalog(r,packet,checks,kind)
+        if response_protocol in (RESPONSE,"gb1_plan_review_response_v5"):
+            _check_startup_catalog(r,packet,checks,kind)
+        if response_protocol==RESPONSE:
+            for check in checks.values():_source_role_contract(check)
         allocations=(_allocation_requirements(r,checks,kind,response_protocol)
-                     if response_protocol in (RESPONSE,"gb1_plan_review_response_v4","gb1_plan_review_response_v3") else None)
+                     if response_protocol in (RESPONSE,"gb1_plan_review_response_v5","gb1_plan_review_response_v4","gb1_plan_review_response_v3") else None)
     except (KeyError, TypeError, AttributeError) as exc:
         raise ValueError("incomplete GB1 pending review request") from exc
     return r, checks, allocations
@@ -280,6 +318,8 @@ def prepare_checks(raw,digest,request,waves,check_ids):
     routes={};links={}
     for cid,descriptor in checks.items():
         route="NOT_SELECTED_RETAINED"
+        source_basis=descriptor.get("source_mapping_basis") if r["protocol"] in _CURRENT_AND_FIXTURE else None
+        public_lever="payment" if source_basis==_COLLECTION_BASIS else PUBLIC_CONTEXT.get(cid)
         if cid in selected:
             if expected_kind.get(cid.split(":",1)[0])!=descriptor.get("item_kind"):
                 route="ACTUAL_RECEIPT_OR_SCOPE_REVIEW_REQUIRED"
@@ -290,7 +330,9 @@ def prepare_checks(raw,digest,request,waves,check_ids):
                 # Exact opening and aggregate complex receipt-line obligations
                 # are not satisfied by public prices or speculative research.
                 route="ACTUAL_RECEIPT_LINE_AND_SCOPE_REVIEW_REQUIRED"
-            elif cid not in PUBLIC_CONTEXT:route="ACTUAL_RECEIPT_OR_SCOPE_REVIEW_REQUIRED"
+            elif source_basis and source_basis!=_COLLECTION_BASIS:
+                route="ACTUAL_SOURCE_DIMENSION_AND_SCOPE_REVIEW_REQUIRED"
+            elif public_lever is None:route="ACTUAL_RECEIPT_OR_SCOPE_REVIEW_REQUIRED"
             else:
                 key=generated_key(cid,descriptor)
                 term=descriptor["term"]
@@ -308,7 +350,10 @@ def prepare_checks(raw,digest,request,waves,check_ids):
                 if cid.startswith("local:") and term in startup_terms:
                     requirement+=(" Public context only; separately resolve every bound startup declaration with actual "
                                   "expense event, timing, capital/collateral and receipt scope. Missing startup amounts are not zero.")
-                spec=dict(key=key,lever=PUBLIC_CONTEXT[cid],priority="BLOCKING",depends_on=[],
+                if source_basis==_COLLECTION_BASIS:
+                    requirement+=(" Verify the exact customer collection duration only, not supplier payment timing, "
+                                  "net cash gap, principal or earned income. Public context cannot verify actual payment or permission.")
+                spec=dict(key=key,lever=public_lever,priority="BLOCKING",depends_on=[],
                           question=f"Verify {term.replace('_',' ')}",alternatives=[],
                           decision=f"Resolve exact pending GB1 check {cid} independently; do not grant approval.",
                           evidence_needed=requirement)
