@@ -5,6 +5,7 @@ through G1 search, original-body reuse, and exact review. No automatic
 semantic classification, permission, action, or commercial recommendation.
 """
 from collections import defaultdict
+from copy import deepcopy
 
 from execution_intelligence import _fingerprint, NOT_AUTHORIZED
 from execution_workbench import build, _fields
@@ -136,12 +137,17 @@ def preview(request,waves,directives,*,max_queries,max_urls_per_association,max_
     validated=_validate_history(waves)
     p=_prepare(request,validated,directives,max_queries=max_queries,max_urls_per_association=max_urls_per_association,
                max_unique_urls=max_unique_urls,anchors=anchors,defer_associations=defer_associations,search_result=search_result)
+    return _preview_prepared(p,validated)
+
+
+def _preview_prepared(p,validated,cache=None):
+    search_result=p["search_result"]
     current=p["current"];work=p["work"];picked=p["picked"];qp=p["query_plan"]
     needs_search=bool(qp and qp["queries"] and search_result is None)
     fresh=None if needs_search else [];reused=[];changed=[]
     if picked:
         if p["waves"]:
-            cache=_plan_reuse(current,picked,validated,p["merged"])
+            if cache is None:cache=_plan_reuse(current,picked,validated,p["merged"])
             fresh=cache["fresh_urls"];reused=[h["page"]["url"] for h in cache["hits"]];changed=cache["changed_body_urls"]
         else:fresh=list(dict.fromkeys(url for d in picked for url in d["urls"]))
     by_task=defaultdict(list)
@@ -178,16 +184,32 @@ def _start(request,validated,directives,*,max_queries,max_urls_per_association,m
           source_capture_origin="CALLER_SUPPLIED_READER",defer_associations=None,search_result=None):
     p=_prepare(request,validated,directives,max_queries=max_queries,max_urls_per_association=max_urls_per_association,
                max_unique_urls=max_unique_urls,anchors=anchors,defer_associations=defer_associations,search_result=search_result)
-    waves=p["waves"];merged=p["merged"];current=p["current"];work=p["work"];picked=p["picked"]
-    query_plan=p["query_plan"];routed=p["routed"];unresolved=p["unresolved"];phase=p["phase"];collection=None
+    query_plan=p["query_plan"]
     if query_plan and query_plan["queries"] and search_result is None:
         if search_reader is None:raise ValueError("explicit scoped search reader required")
-        search_result=search(current,query_plan,reader=search_reader,capture_origin=search_capture_origin)
-        routed=route(current,query_plan,search_result,max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls)
-        picked=routed["directives"];unresolved+=routed["unresolved_associations"]
+        result=search(p["current"],query_plan,reader=search_reader,capture_origin=search_capture_origin)
+        _attach_result(p,result,max_urls_per_association,max_unique_urls)
+    return _collect_prepared(p,validated,source_reader=source_reader,source_capture_origin=source_capture_origin)
+
+
+def _attach_result(p,result,max_urls_per_association,max_unique_urls):
+    qp=p["query_plan"]
+    if not qp or not qp["queries"] or p["search_result"] is not None:
+        raise ValueError("exact pending query receipt required")
+    routed=route(p["current"],qp,result,max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls)
+    p["search_result"]=result;p["routed"]=routed;p["picked"]=routed["directives"]
+    p["unresolved"]+=routed["unresolved_associations"]
+
+
+def _collect_prepared(p,validated,*,source_reader,source_capture_origin,cache=None):
+    waves=p["waves"];merged=p["merged"];current=p["current"];work=p["work"];picked=p["picked"]
+    query_plan=p["query_plan"];routed=p["routed"];unresolved=p["unresolved"];phase=p["phase"];collection=None
+    search_result=p["search_result"]
+    if query_plan and query_plan["queries"] and search_result is None:
+        raise ValueError("exact pending search receipt required before collection")
     if picked:
         if waves:
-            cache=_plan_reuse(current,picked,validated,merged)
+            if cache is None:cache=_plan_reuse(current,picked,validated,merged)
             if cache["fresh_urls"] and source_reader is None:raise ValueError("explicit fresh source reader required")
             collection=_collect_from_plan(current,picked,cache,reader=source_reader,capture_origin=source_capture_origin)
         else:
@@ -201,6 +223,41 @@ def _start(request,validated,directives,*,max_queries,max_urls_per_association,m
             "next_step":"Bind exact quote notes to every new review receipt; use complete_round with original history. No inferred semantic review."}
     return dict(result,round_fingerprint=_fingerprint(result))
 
+
+
+class ResearchRoundSession:
+    """Invocation-local, single-collection coordinator over immutable input copies.
+
+    Only internal validated history and freshly replayed exact search receipts
+    are used. External serialized receipts continue to require full validation.
+    """
+    def __init__(self,request,waves,directives,*,max_queries,max_urls_per_association,max_unique_urls,anchors,defer_associations=None):
+        self.__validated=_validate_history(waves)
+        self.__p=_prepare(deepcopy(request),self.__validated,deepcopy(directives),max_queries=max_queries,
+            max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,anchors=deepcopy(anchors),
+            defer_associations=deepcopy(defer_associations))
+        self.__limits=(max_urls_per_association,max_unique_urls);self.__cache=None;self.__collected=False
+
+    def __cache_plan(self):
+        p=self.__p
+        if self.__cache is None and p["picked"] and p["waves"]:
+            self.__cache=_plan_reuse(p["current"],p["picked"],self.__validated,p["merged"])
+        return self.__cache
+
+    def preview(self):
+        return deepcopy(_preview_prepared(self.__p,self.__validated,self.__cache_plan()))
+
+    def attach_search_result(self,result):
+        if self.__collected:raise ValueError("completed research session")
+        _attach_result(self.__p,deepcopy(result),*self.__limits)
+        self.__cache=None
+
+    def collect(self,*,source_reader=None,source_capture_origin="CALLER_SUPPLIED_READER"):
+        if self.__collected:raise ValueError("research session already collected; retain original result")
+        result=_collect_prepared(self.__p,self.__validated,source_reader=source_reader,
+            source_capture_origin=source_capture_origin,cache=self.__cache_plan())
+        self.__collected=True
+        return deepcopy(result)
 
 def complete(round_,notes,*,recheck_by):
     if (not isinstance(round_,dict) or round_.get("protocol")!="goal5_bounded_research_round_v1"

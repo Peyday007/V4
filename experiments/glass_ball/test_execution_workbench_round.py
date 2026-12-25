@@ -101,3 +101,29 @@ class RoundTests(unittest.TestCase):
         self.assertEqual(snapshot["directives"],run["directives"])
         bad=copy.deepcopy(receipt);bad["queries"][0]["hits"][0]["url"]=B
         with self.assertRaises(ValueError):preview(current,waves,[],**OPTIONS,search_result=bad)
+
+    def test_in_memory_session_validates_once_isolates_mutation_and_does_not_repeat_reads(self):
+        from unittest.mock import patch
+        from execution_workbench_round import ResearchRoundSession,_validate_history
+        from execution_workbench_queries import search as query_search
+        req,_=inputs();original=copy.deepcopy(req)
+        reader=Search([{"kind":"web","url":A}])
+        with patch("execution_workbench_round._validate_history",wraps=_validate_history) as validation:
+            session=ResearchRoundSession(req,[],[],**OPTIONS)
+            first=session.preview()
+            req["scope"]["business"]="Other unrelated supplied scope"
+            first["active_request"]["scope"]["business"]="Tampered"
+            clean=session.preview()
+            self.assertEqual(clean["active_request"],original)
+            receipt=query_search(clean["active_request"],clean["query_plan"],reader=reader)
+            with self.assertRaises(ValueError):session.collect(source_reader=Reader({A:"Fixture A"}))
+            session.attach_search_result(receipt)
+            after=session.preview()
+            receipt["queries"][0]["hits"][0]["url"]=B
+            self.assertEqual(after["fresh_source_urls"],[A])
+            read=Reader({A:"Fixture A"})
+            done=session.collect(source_reader=read)
+            self.assertEqual(read.reads,[A])
+            self.assertEqual(done["directives"],after["directives"])
+            self.assertEqual(validation.call_count,1)
+            with self.assertRaises(ValueError):session.collect(source_reader=read)

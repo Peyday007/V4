@@ -12,7 +12,7 @@ from time import perf_counter_ns,process_time_ns
 from execution_workbench import build
 from execution_workbench_queries import plan,search,route
 from execution_workbench_cache import plan_reuse,collect_reusing
-from execution_workbench_round import start,complete,preview
+from execution_workbench_round import start,complete,preview,ResearchRoundSession
 from execution_workbench_benchmark import FixtureReader
 
 A,B,C,D=("https://fixture.example/"+s for s in "abcd")
@@ -75,33 +75,55 @@ def _workbench(req,waves,bodies,hits):
                 routes={t["task_id"]:t["route"] for t in after["task_worksheet"]},unresolved=after["unresolved"])
 
 
+def _session(req,waves,bodies,hits):
+    s=SearchReader(hits);r=FixtureReader(bodies)
+    session=ResearchRoundSession(req,waves,[],**OPTIONS)
+    before=session.preview()
+    result=search(before["active_request"],before["query_plan"],reader=s)
+    session.attach_search_result(result)
+    after=session.preview()
+    n=len(s.calls)
+    actual=session.collect(source_reader=r)
+    return dict(search_calls=len(s.calls),additional_resume_search_calls=len(s.calls)-n,fresh_reads=len(r.calls),
+                fresh_keys=after["fresh_source_urls"],links=_links(actual["collection"]),
+                routes={t["task_id"]:t["route"] for t in after["task_worksheet"]},unresolved=after["unresolved"])
+
+
 def evaluate(repeats=7):
     if type(repeats) is not int or not 1<=repeats<=50:raise ValueError("bounded positive repeats required")
     rows=[]
     for case in CASES:
         req,waves,bodies=_setup(case);hits,expected_fresh,expected_links=case[3:]
-        bt=[];wt=[];bc=[];wc=[]
+        bt=[];wt=[];st=[];bc=[];wc=[];sc=[]
         for i in range(repeats):
-            for fn,wall,cpu in ((_reference,bt,bc),(_workbench,wt,wc)) if i%2==0 else ((_workbench,wt,wc),(_reference,bt,bc)):
+            arms=[(_reference,bt,bc),(_workbench,wt,wc),(_session,st,sc)]
+            for fn,wall,cpu in arms[i%3:]+arms[:i%3]:
                 t=perf_counter_ns();c=process_time_ns()
                 result=fn(req,waves,bodies,hits)
                 wall.append(perf_counter_ns()-t);cpu.append(process_time_ns()-c)
                 if fn is _reference:b=result
-                else:w=result
+                elif fn is _workbench:w=result
+                else:x=result
         if b["fresh_reads"]!=expected_fresh or len(b["links"])!=expected_links or w["fresh_reads"]!=expected_fresh or len(w["links"])!=expected_links:
             raise AssertionError("predeclared synthetic read/association count mismatch")
         if set(b["fresh_keys"])!=set(w["fresh_keys"]) or b["routes"]!=w["routes"] or b["unresolved"]!=w["unresolved"]:
             raise AssertionError("preview changed exact source keys, task routes or unknowns")
+        if (x["links"]!=b["links"] or x["routes"]!=b["routes"] or x["unresolved"]!=b["unresolved"]
+                or set(x["fresh_keys"])!=set(b["fresh_keys"]) or x["search_calls"]!=b["search_calls"] or x["fresh_reads"]!=expected_fresh):
+            raise AssertionError("in-memory session changed coverage or read counts")
         rows.append(dict(fixture=case[0],expected_fresh_reads=expected_fresh,expected_associations=expected_links,
             baseline_search_calls=b["search_calls"],workbench_search_calls=w["search_calls"],
             baseline_fresh_reads=b["fresh_reads"],workbench_fresh_reads=w["fresh_reads"],
             additional_resume_search_calls=w["additional_resume_search_calls"],task_routes_retained=len(w["routes"]),
             association_errors=len(b["links"]^w["links"]),unresolved_associations=len(w["unresolved"]),
             baseline_median_wall_ns=int(median(bt)),workbench_median_wall_ns=int(median(wt)),
-            baseline_median_cpu_ns=int(median(bc)),workbench_median_cpu_ns=int(median(wc))))
+            baseline_median_cpu_ns=int(median(bc)),workbench_median_cpu_ns=int(median(wc)),
+            session_search_calls=x["search_calls"],session_fresh_reads=x["fresh_reads"],
+            session_additional_resume_search_calls=x["additional_resume_search_calls"],session_association_errors=len(b["links"]^x["links"]),
+            session_median_wall_ns=int(median(st)),session_median_cpu_ns=int(median(sc))))
     keys=("baseline_search_calls","workbench_search_calls","baseline_fresh_reads","workbench_fresh_reads",
-          "additional_resume_search_calls","task_routes_retained","association_errors")
-    return dict(protocol="goal5_preview_cache_aware_workflow_fixture_comparison_v1",origin="FIXTURE",repeats=repeats,cases=rows,
+          "additional_resume_search_calls","task_routes_retained","association_errors","session_search_calls","session_fresh_reads","session_additional_resume_search_calls","session_association_errors")
+    return dict(protocol="goal5_preview_cache_aware_workflow_fixture_comparison_v2",origin="FIXTURE",repeats=repeats,cases=rows,
         aggregate={k:sum(r[k] for r in rows) for k in keys},real_world_improvement_proven=False,execution_authorized=False,
         limitations="Reference already reuses search receipts and exact source bodies. No baseline read-count improvement expected. Local CPU/wall medians include workflow/replay overhead and no human research, network, payment, independent judgment or commercial actions.")
 
