@@ -1,0 +1,191 @@
+{
+  "protocol": "goal5_mailing_quote_context_v1",
+  "candidate": "pooled_local_advertising",
+  "ledger_sha256": "60f78683cc69f4943c3168d4786090ba37df5f8e4bcd8986c90f50d855e48385",
+  "intake_fingerprint": "682655deb6d012d4dca32b88e08cfd46fb4fe52447e6405b3b2e4c555c8f47b7",
+  "observed_at": "2026-12-25T13:15:30Z",
+  "scope": {
+    "size": "9x12",
+    "pieces": 5000,
+    "currency": "USD",
+    "route": "Unselected US EDDM eligible carrier routes; exact geography, stock, delivery cutoff and saleable slot capacity unverified"
+  },
+  "advertiser_price": {
+    "cents": 39700,
+    "source_id": "advertiser",
+    "note": "Competitor regular-slot advertised price used only as hypothetical equal gross amount. Not our actual sale price, paid conversion or feasible paid-slot count; 6/7/8 slots arithmetic scenarios only."
+  },
+  "scenario_slot_counts": [
+    0,
+    6,
+    7,
+    8
+  ],
+  "baseline_id": "method_full",
+  "sources": [
+    {
+      "id": "advertiser",
+      "provider": "localbizmail",
+      "url": "https://localbizmail.com/home--postcards-and-promotions-page-6286-9744-706438",
+      "excerpt": "Put Your Business In 5,000 Local Homes only $397",
+      "scope": "Public advertised starting regular ad on shared 9x12 mailer; includes design/print/postage, category exclusivity. Not evidence this operator can charge that price, any actual paid orders, exact usable layout capacity, or cleared settlement. Geography remains unresolved."
+    },
+    {
+      "id": "method_full",
+      "provider": "9x12method",
+      "url": "https://9x12method.com/9x12-postcard-printing/",
+      "excerpt": "$2,999 for 5,000 homes.",
+      "scope": "Public all-inclusive 14pt UV gloss full color, printing/bundling/postage/post office handoff; advertised tracking/photos and extra prospecting cards. Exact route/checkout/quality/refund terms not established."
+    },
+    {
+      "id": "method_print",
+      "provider": "9x12method",
+      "url": "https://9x12method.com/9x12-postcard-printing/",
+      "excerpt": "$1,309 for 5,000 cards shipped to you.",
+      "scope": "Public 14pt print-only shipped to operator; separate postage, paperwork, bundling and post office visit. Exact destination shipping inclusions and timing require confirmation."
+    },
+    {
+      "id": "eddm2go_price",
+      "provider": "eddm2go",
+      "url": "https://www.eddm2go.com/pricing/eddm-postcards-9x12",
+      "excerpt": "5,000 | $925.98 | $1,300.00 | $2,225.98 | $2,669.54",
+      "scope": "Visible table row normalized from indexed primary page, columns quantity/print-only/postage/DIY subtotal/full-service. Actual routes set precise count; provider offers 100 lb gloss or 16pt, exact stock underlying table unknown, print-only shipping/optional bundling excluded, tax/checkout subject to actual scope. Indexed page says Dec 24 prices. This is not original body bytes, current checkout or an authorized quote."
+    },
+    {
+      "id": "retail_postage",
+      "provider": "usps",
+      "url": "https://www.usps.com/business/every-door-direct-mail.htm",
+      "excerpt": "$0.26 per piece",
+      "scope": "Advertised EDDM Retail Marketing Flats rate up to 3.3 oz. Size/weight/route/post office/day eligibility may change actual bill. Retail route minimum 200 and maximum 5,000 daily per ZIP. Not postal acceptance or delivery receipt."
+    },
+    {
+      "id": "eddm2go_terms",
+      "provider": "eddm2go",
+      "url": "https://www.eddm2go.com/terms/",
+      "excerpt": "the order cannot be changed, canceled or refunded",
+      "scope": "Primary terms say proof approval makes the order nonchangeable/noncancelable/nonrefundable; provider site estimates can change at checkout, USPS acceptance ends contracted mailing fulfillment unless additional terms, no individual delivery confirmations. Defect/shortage claims written with photos within one calendar day after delivery (print only) or mailing proof (full service); failure can deem order accepted. Not legal assessment or agreed contract for this operator."
+    },
+    {
+      "id": "eddm2go_claim_clock",
+      "provider": "eddm2go",
+      "url": "https://www.eddm2go.com/terms/",
+      "excerpt": "one (1) calendar day",
+      "scope": "Exact phrase from defect/shortage claims deadline; separate order types have different event triggers; see same primary terms. Read-only operational gate proposal: immediately route acceptance/proof/defect receipts to human review; no auto approval, refund waiver or claim filing."
+    },
+    {
+      "id": "eddm2go_shipping",
+      "provider": "eddm2go",
+      "url": "https://www.eddm2go.com/shipping",
+      "excerpt": "USPS postage statement (PS Form 3602)",
+      "scope": "Full service advertises acceptance postage statement and shipment tracking to postal facility; not household receipt. Print-only ground transit typically 1–5 business days after production and cost shown at checkout."
+    }
+  ],
+  "alternatives": [
+    {
+      "id": "method_full",
+      "provider": "9x12method",
+      "size": "9x12",
+      "pieces": 5000,
+      "variant": "FULL_SERVICE",
+      "price": {
+        "cents": 299900,
+        "source_id": "method_full"
+      },
+      "postage": null,
+      "material": "14pt UV gloss",
+      "scope_note": "5,000 homes advertisement, exact route quote and taxes unknown; source method_full",
+      "unpriced": [
+        "rush",
+        "proof_revision",
+        "tax"
+      ],
+      "terms_context": [
+        "Provider-advertised postal handoff/tracking/photos only; cancellation/reprint/route/acceptance terms need exact quote, not assumed."
+      ]
+    },
+    {
+      "id": "method_print",
+      "provider": "9x12method",
+      "size": "9x12",
+      "pieces": 5000,
+      "variant": "PRINT_ONLY",
+      "price": {
+        "cents": 130900,
+        "source_id": "method_print"
+      },
+      "postage": {
+        "cents": 26,
+        "source_id": "retail_postage"
+      },
+      "material": "14pt UV gloss",
+      "scope_note": "5,000 items shipped to operator; actual shipping inclusions, route count, handling and stock scope unresolved; source method_print + retail_postage",
+      "unpriced": [
+        "shipping",
+        "bundling",
+        "paperwork",
+        "dropoff",
+        "rush",
+        "proof_revision",
+        "tax"
+      ],
+      "terms_context": [
+        "Verify destination costs, lawful route prep, handoff receipt and reprint/return terms before selecting DIY; no order."
+      ]
+    },
+    {
+      "id": "eddm2go_full",
+      "provider": "eddm2go",
+      "size": "9x12",
+      "pieces": 5000,
+      "variant": "FULL_SERVICE",
+      "price": {
+        "cents": 266954,
+        "source_id": "eddm2go_price"
+      },
+      "postage": null,
+      "material": "Table stock not established; vendor offers 100 lb gloss or 16pt",
+      "scope_note": "5,000 illustrative table pieces; actual route checkout and identical stock/quality not established; source eddm2go_price",
+      "unpriced": [
+        "rush",
+        "proof_revision",
+        "tax"
+      ],
+      "terms_context": [
+        "eddm2go_terms: no change/cancellation/refund after supplier proof approval per public terms; exact agreed contract and reserve required before irreversible action.",
+        "eddm2go_claim_clock: written defect/shortage claims with photos within one calendar day after provider mailing proof; trigger actual receipt, human exception before expiry.",
+        "eddm2go_shipping: require postal acceptance/routes/count/tracking; no claim of individual household receipt or guaranteed delivery."
+      ]
+    },
+    {
+      "id": "eddm2go_print",
+      "provider": "eddm2go",
+      "size": "9x12",
+      "pieces": 5000,
+      "variant": "PRINT_ONLY",
+      "price": {
+        "cents": 92598,
+        "source_id": "eddm2go_price"
+      },
+      "postage": {
+        "cents": 26,
+        "source_id": "retail_postage"
+      },
+      "material": "Table stock not established; vendor offers 100 lb gloss or 16pt",
+      "scope_note": "5,000 table pieces; shipping/optional bundling excluded, exact route and identical stock unverified; sources eddm2go_price + retail_postage",
+      "unpriced": [
+        "shipping",
+        "bundling",
+        "paperwork",
+        "dropoff",
+        "rush",
+        "proof_revision",
+        "tax"
+      ],
+      "terms_context": [
+        "eddm2go_terms: proof approval irreversible per public terms; confirm exact refund exposure.",
+        "eddm2go_claim_clock: defect claims after print-only delivery within one calendar day; human escalation based on actual delivery receipt.",
+        "Operator prepares postal paperwork, bundles, pays postage and proves acceptance; no individual household delivery claim."
+      ]
+    }
+  ]
+}
