@@ -94,6 +94,12 @@ def reconcile(packet, terms):
                         declared_source_currency=source,declared_local_currency=local)
         out.update(declared_source_currency=source,declared_local_currency=local,
                    currency_authority="MATCHED_DECLARATIONS_ONLY; NOT INDEPENDENTLY VERIFIED")
+    # Unit contribution excludes startup/launch capital; even exact unit
+    # cost agreement cannot establish local setup, collateral or financing.
+    # Preserve every declaration, including items dropped from startup_of's
+    # priced subtotal, in the explicit translation path.
+    if packet['model'].get('startup'):
+        return dict(out,reason='SOURCE_STARTUP_DECLARATIONS_REQUIRE_EXPLICIT_LOCAL_CASH_AND_CAPITAL_TRANSLATION')
     # Additive per-settled-unit source costs are not equivalent to a charge
     # per attempted contact; actual conversion and distinct cost scope matter.
     if 'standing_cost_contract' in terms:
@@ -268,6 +274,9 @@ def construction_worksheet(goal, result, packet, ledger_sha256):
          'source_model':model,'source_term_manifest':source_term_manifest(model,packet['computed'],packet['findings']),
          'source_economics':economy,'source_arithmetic_scenario':scenario,
          'support_context':packet['support'],'source_startup_items':packet['startup']['items'],
+         'source_startup_authority':{'status':'STARTUP_AND_CAPITAL_TRANSLATION_REQUIRED' if model.get('startup') else 'NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO',
+             'raw_declarations':model.get('startup',[]),'priced_subset_only':True,
+             'limitation':'Quote-priced subset is not a complete expense schedule or funding bound. Independently distinguish costs, bond face values, restricted/refundable capital, facility principal and local obligations; do not assume unknown rows are zero.'},
          'findings':packet['findings'],'proposal_template':template,
          'local_term_requirements':{**STRUCTURAL_INPUTS,**ACQUISITION_FIELDS,**STANDING_FIELDS,**LOCAL_SCOPE_FIELDS,**owner_terms,'fulfillment':'Exact supplier/owner arrangement and delivery obligations'},
          'scope_requirements':['Actual payer, collecting and fulfilling entities and matched geography, currency, offer and dates.',
@@ -632,9 +641,9 @@ def source_to_local_translation_request(goal,packet,proposal,audited,binding,led
     return request
 
 
-PLAN_REVIEW_RESPONSE_PROTOCOL="gb1_plan_review_response_v4"
-FIT_REVIEW_PROTOCOL="gb1_objective_fit_review_v12"
-TRANSLATION_REVIEW_PROTOCOL="gb1_source_to_local_translation_review_v7"
+PLAN_REVIEW_RESPONSE_PROTOCOL="gb1_plan_review_response_v5"
+FIT_REVIEW_PROTOCOL="gb1_objective_fit_review_v13"
+TRANSLATION_REVIEW_PROTOCOL="gb1_source_to_local_translation_review_v8"
 REVIEW_RESPONSE_CHECK_STATUSES=("SUPPORTED","NOT_APPLICABLE","UNRESOLVED","CONTRADICTED")
 SHA256_HEX=re.compile(r"[0-9a-f]{64}")
 
@@ -948,6 +957,25 @@ def plan_review_response_schema(request):
             if is_cost:checks["source:"+k]["allowed_local_terms"]=local_cost_terms
         for k,v in request["local_terms"].items():
             add("local",k,"local_term",v["status"]=="LOCAL_TERM_NOT_SUPPLIED")
+        # All source startup declarations need individual adjudication, not
+        # merely the quote-priced subset in packet.startup. A refundable
+        # deposit, bond face value or borrowing principal is not an expense.
+        raw_startup=request["source_term_manifest"]["source_startup_declarations"]
+        declarations=raw_startup if isinstance(raw_startup,list) else [raw_startup] if raw_startup else []
+        holding={f["id"] for f in packet["findings"]}
+        expense_terms=sorted(set(local_cost_terms)&{"setup_cost","standing_cost_contract","acquisition_cost_per_contact"})
+        for i,row in enumerate(declarations):
+            refs=row.get("finding_ids",[]) if isinstance(row,dict) else []
+            refs=[r for r in refs if isinstance(r,str)] if isinstance(refs,list) else []
+            ident=str(i)
+            add("startup",ident,"source_startup",True,set(refs)&holding)
+            checks["startup:"+ident].update(
+                source_declaration=row,
+                source_declaration_sha256=fingerprint(row),
+                missing_candidate_finding_ids=sorted(set(refs)-holding),
+                allowed_local_terms=expense_terms,
+                require_all_candidate_findings_addressed=True,
+                required_treatment="Prove the actual local startup expense, its payment timing, disjoint amount and mapped expense event, or show with independent receipts that this source obligation is not applicable locally. Do not equate a face-value bond, restricted capital, refundable deposit, borrowed principal, credit facility or receivable advance with an operating expense or earned revenue; if required and not represented by this cash model, leave UNRESOLVED or CONTRADICTED. A missing source amount is not zero.")
         # Reviewer identity is deliberately NOT something the reviewer can
         # assert as a passing check. The authenticated authority must prove
         # it independently from exact orchestration/task/artifact lineage.
@@ -1239,9 +1267,9 @@ def validate_plan_review_response(current_request,response):
             mapping=check["mapped_local_terms"]
             if not isinstance(mapping,list) or any(not isinstance(x,str) or x not in local for x in mapping) or len(mapping)!=len(set(mapping)):
                 return reject(key+": invalid local term mapping")
-            if descriptor["item_kind"]!="source_term" and mapping:
-                return reject(key+": mapping belongs only to source-term translation")
-            if descriptor["item_kind"]=="source_term":
+            if descriptor["item_kind"] not in ("source_term","source_startup") and mapping:
+                return reject(key+": mapping belongs only to source-term or source-startup translation")
+            if descriptor["item_kind"] in ("source_term","source_startup"):
                 allowed=descriptor.get("allowed_local_terms")
                 if allowed is not None and not set(mapping)<=set(allowed):
                     return reject(key+": source component maps outside its local financial role")
@@ -1249,6 +1277,15 @@ def validate_plan_review_response(current_request,response):
                     return reject(key+": supported source term requires modeled, supported local mapping")
                 if status=="NOT_APPLICABLE" and mapping:
                     return reject(key+": non-applicable source term cannot also assert local equivalence")
+                if descriptor["item_kind"]=="source_startup" and status=="SUPPORTED":
+                    # The claimed startup-to-expense translation must cite
+                    # the exact same claimed receipt as each mapped local
+                    # term, not an unrelated reference or aggregate total.
+                    startup_refs={tuple((r["id"],r["sha256"])) for r in check["support_evidence"] if r["kind"]=="external_receipt"}
+                    for m in mapping:
+                        local_refs={tuple((r["id"],r["sha256"])) for r in response["checks"]["local:"+m]["support_evidence"] if r["kind"]=="external_receipt"}
+                        if not startup_refs&local_refs:
+                            return reject(key+": startup mapping lacks shared exact local receipt identity")
         try:allocation_validation=validate_cash_allocations(schema,response)
         except (ValueError,TypeError,KeyError,InvalidOperation,OverflowError) as exc:
             return reject("cash allocation reconciliation failed: "+str(exc))

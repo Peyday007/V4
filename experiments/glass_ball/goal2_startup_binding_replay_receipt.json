@@ -1,0 +1,197 @@
+{
+  "actual_failures": {
+    "freight_brokerage": {
+      "binding_status": "PACKET_NOT_CURRENT",
+      "historical_priced_subset_not_cost_or_capital_proof": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "reason": "unknown: carrier_cost_per_load, financing_cost_per_load, shipper_acquisition_cost_per_load, working_capital_cost_per_load; not evidenced: demand, acquisition, cash_timing, obligations; disputed as evidence: shipper_acquisition_cost_per_load, entry_capital; the challenger's figures give -56.41",
+      "retained_quotes": {},
+      "source_startup_declarations": [
+        {
+          "finding_ids": [],
+          "high": null,
+          "low": null,
+          "meaning": "One\u2011time cost to launch a brokerage \u2013 not quantified in supplied sources",
+          "what": "initial technology/platform setup"
+        }
+      ],
+      "verdict": "OPEN"
+    },
+    "junk_removal_coordination": {
+      "binding_status": "PACKET_NOT_CURRENT",
+      "historical_priced_subset_not_cost_or_capital_proof": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "reason": "unknown: jobs_per_month; assumed, not found: leads_per_job; not evidenced: demand, acquisition, cash_timing, obligations; disputed as evidence: jobs_per_month, paid_demand, acquisition_cost, cash_timing, supplier_access, startup_vehicle_cost; 6 unresolved objection(s)",
+      "retained_quotes": {},
+      "source_startup_declarations": [
+        {
+          "finding_ids": [],
+          "high": null,
+          "low": null,
+          "what": "working_capital"
+        },
+        {
+          "finding_ids": [],
+          "high": null,
+          "low": null,
+          "what": "startup_vehicle_cost"
+        },
+        {
+          "finding_ids": [],
+          "high": null,
+          "low": null,
+          "what": "financing_rate"
+        }
+      ],
+      "verdict": "OPEN"
+    },
+    "septic_tank_pumping_service": {
+      "binding_status": "PACKET_NOT_CURRENT",
+      "historical_priced_subset_not_cost_or_capital_proof": {
+        "high": 15850,
+        "items": [
+          {
+            "finding_ids": [
+              "fab4dc708bf"
+            ],
+            "high": 850,
+            "low": 500,
+            "what": "pumper / installer license fee"
+          },
+          {
+            "finding_ids": [
+              "f2cdfea8682"
+            ],
+            "high": 15000,
+            "low": 15000,
+            "what": "surety bond for license"
+          }
+        ],
+        "low": 15500
+      },
+      "limitation": "The retained quote specifies bond amount, not premium, cash collateral, refundability or timing; $15,500\u2013$15,850 is not established actual startup expense or working capital.",
+      "reason": "unknown: travel_surcharge, digging_fee; pays only if one won customer orders at least 3 times; assumed, not found: person_hours, fuel_cost; not evidenced: demand, acquisition; the challenger's figures give -40.12",
+      "retained_quotes": {
+        "f2cdfea8682": "The bond is $15,000 for a Basic Installer, Pumper, Portable Restroom Operator, or Manufacturer license",
+        "fab4dc708bf": "To obtain an installer or pumper license, it costs between $500 to $850, depending on the license level. Fees include a $50 application fee, an exam fee, and licensure fee."
+      },
+      "source_startup_declarations": [
+        {
+          "finding_ids": [
+            "fab4dc708bf"
+          ],
+          "high": 850,
+          "low": 500,
+          "meaning": "Cost to obtain a basic septic\u2011pumper license in Alabama.",
+          "what": "pumper / installer license fee"
+        },
+        {
+          "finding_ids": [
+            "f2cdfea8682"
+          ],
+          "high": 15000,
+          "low": 15000,
+          "meaning": "Bond required for a basic installer or pumper license in Alabama.",
+          "what": "surety bond for license"
+        }
+      ],
+      "verdict": "OPEN"
+    }
+  },
+  "authenticated_qualified_count": 0,
+  "classification": "Actual immutable GB2 failed candidate data and separate synthetic mapping controls; no transaction or qualified plan",
+  "execution_authorized": false,
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "selected_plan": null,
+  "synthetic": {
+    "checks": {
+      "capital_as_customer_revenue": {
+        "evidence_verified": false,
+        "reason": "startup:1: source component maps outside its local financial role",
+        "valid_shape": false
+      },
+      "local_expense_identity_claim": {
+        "evidence_verified": false,
+        "reason": null,
+        "valid_shape": true
+      },
+      "missing_capital_check": {
+        "evidence_verified": false,
+        "reason": "all and only current source, local and proof checks are required",
+        "valid_shape": false
+      },
+      "unrelated_local_expense_receipt": {
+        "evidence_verified": false,
+        "reason": "startup:0: startup mapping lacks shared exact local receipt identity",
+        "valid_shape": false
+      },
+      "unresolved_capital": {
+        "evidence_verified": false,
+        "reason": null,
+        "valid_shape": true
+      }
+    },
+    "numeric_reconciliation": {
+      "authority": "DOSSIER_ARITHMETIC_ONLY_NOT_LOCAL_OFFER_PROOF",
+      "reason": "SOURCE_STARTUP_DECLARATIONS_REQUIRE_EXPLICIT_LOCAL_CASH_AND_CAPITAL_TRANSLATION",
+      "status": "TRANSLATION_REQUIRED"
+    },
+    "review_request_protocol": "gb1_source_to_local_translation_review_v8",
+    "startup_checks": {
+      "startup:0": {
+        "allow_not_applicable": true,
+        "allowed_local_terms": [
+          "setup_cost"
+        ],
+        "candidate_finding_ids": [
+          "license"
+        ],
+        "external_receipt_required_for_resolved_status": true,
+        "item_kind": "source_startup",
+        "missing_candidate_finding_ids": [],
+        "require_all_candidate_findings_addressed": true,
+        "required_treatment": "Prove the actual local startup expense, its payment timing, disjoint amount and mapped expense event, or show with independent receipts that this source obligation is not applicable locally. Do not equate a face-value bond, restricted capital, refundable deposit, borrowed principal, credit facility or receivable advance with an operating expense or earned revenue; if required and not represented by this cash model, leave UNRESOLVED or CONTRADICTED. A missing source amount is not zero.",
+        "source_declaration": {
+          "finding_ids": [
+            "license"
+          ],
+          "high": 50,
+          "low": 50,
+          "what": "broker license fee"
+        },
+        "source_declaration_sha256": "46aa85d218c364b2284148a55327e3020a46bc9052903b1adf17bf0e2d18a668",
+        "term": "0"
+      },
+      "startup:1": {
+        "allow_not_applicable": true,
+        "allowed_local_terms": [
+          "setup_cost"
+        ],
+        "candidate_finding_ids": [
+          "obligation_gate"
+        ],
+        "external_receipt_required_for_resolved_status": true,
+        "item_kind": "source_startup",
+        "missing_candidate_finding_ids": [],
+        "require_all_candidate_findings_addressed": true,
+        "required_treatment": "Prove the actual local startup expense, its payment timing, disjoint amount and mapped expense event, or show with independent receipts that this source obligation is not applicable locally. Do not equate a face-value bond, restricted capital, refundable deposit, borrowed principal, credit facility or receivable advance with an operating expense or earned revenue; if required and not represented by this cash model, leave UNRESOLVED or CONTRADICTED. A missing source amount is not zero.",
+        "source_declaration": {
+          "finding_ids": [
+            "obligation_gate"
+          ],
+          "high": null,
+          "low": null,
+          "what": "bond collateral or working capital"
+        },
+        "source_declaration_sha256": "75c4fe65e8441c5a830ba634c7496ffbce52c542e1a2cade19a7cee74cbd265b",
+        "term": "1"
+      }
+    }
+  }
+}
