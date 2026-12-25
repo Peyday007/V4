@@ -6,8 +6,7 @@ winner, market claim, plan selection or live action is produced.
 """
 from execution_intelligence import NOT_AUTHORIZED, _fingerprint, _ids, _text
 from execution_workbench import _fields, build
-from execution_workbench_retention import merge_context
-from execution_workbench_archive import normalize
+from execution_workbench_retention import _validate_history, _project_history
 
 SCOPE_MATCH = {"MATCHED_CONTEXT", "MISMATCH", "UNKNOWN"}
 
@@ -21,9 +20,12 @@ def criterion_task(parent, criterion, priority="BLOCKING"):
 
 
 def challenge(request, waves, task_id, criteria, mappings):
-    waves=normalize(waves)
-    retained = ({"workbench": build(request), "history": []} if waves == []
-                else merge_context(request, waves))
+    return _challenge(request,_validate_history(waves),task_id,criteria,mappings)
+
+
+def _challenge(request,validated,task_id,criteria,mappings):
+    retained = ({"workbench": build(request), "history": []} if not validated[0]
+                else _project_history(request,validated))
     tasks = {t["task_id"]: t for t in retained["workbench"]["tasks"]}
     task = tasks.get(_text(task_id))
     if task is None or len(task["alternatives"]) < 2:

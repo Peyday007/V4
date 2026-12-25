@@ -7,18 +7,21 @@ from collections import defaultdict
 
 from execution_intelligence import NOT_AUTHORIZED
 from execution_workbench import build
-from execution_workbench_decisions import criterion_task
-from execution_workbench_priority_value import prioritize
-from execution_workbench_retention import merge_context
-from execution_workbench_archive import normalize
-from execution_workbench_round import start
+from execution_workbench_decisions import criterion_task, _challenge
+from execution_workbench_priority_value import _prioritize
+from execution_workbench_numeric import _compare
+from execution_workbench_retention import _validate_history, _project_history
+from execution_workbench_round import _start
 
 RETRIEVAL={"RETRIEVE_DECISIVE_CONTEXT","RETRIEVE_UNSPECIFIED_CONTEXT"}
 
 
 def prepare_priority(request,waves,task_id,criteria,mappings,measures,observations,policy):
-    waves=normalize(waves)
-    priority=prioritize(request,waves,task_id,criteria,mappings,measures,observations,policy)
+    return _prepare_priority(request,_validate_history(waves),task_id,criteria,mappings,measures,observations,policy)
+
+
+def _prepare_priority(request,validated,task_id,criteria,mappings,measures,observations,policy):
+    priority=_prioritize(_compare(_challenge(request,validated,task_id,criteria,mappings),measures,observations),policy)
     parent=next(t for t in priority["all_execution_tasks"] if t["task_id"]==task_id)
     groups=defaultdict(list)
     for row in priority["queue"]:groups[row["criterion"]["key"]].append(row)
@@ -40,7 +43,7 @@ def prepare_priority(request,waves,task_id,criteria,mappings,measures,observatio
                     "source_cell_ids":[r["cell_id"] for r in rows]}
     expanded={**request,"supplemental":specs}
     # Replay before preparing, so active existing evidence is not searched again.
-    current=merge_context(expanded,waves)["next_request"] if waves else expanded
+    current=_project_history(expanded,validated)["next_request"] if validated[0] else expanded
     work=build(current)
     by_key={t.get("key"):t for t in work["tasks"] if t.get("key")}
     pending={t["task_id"] for t in work["next_tasks"]}
@@ -59,8 +62,9 @@ def start_priority(request,waves,task_id,criteria,mappings,measures,observations
                    directives,options,search_reader=None,source_reader=None,
                    search_capture_origin="CALLER_SUPPLIED_SEARCH_READER",
                    source_capture_origin="CALLER_SUPPLIED_READER"):
-    prepared=prepare_priority(request,waves,task_id,criteria,mappings,measures,observations,policy)
-    r=start(prepared["request"],waves,directives,**options,search_reader=search_reader,source_reader=source_reader,
+    validated=_validate_history(waves)
+    prepared=_prepare_priority(request,validated,task_id,criteria,mappings,measures,observations,policy)
+    r=_start(prepared["request"],validated,directives,**options,search_reader=search_reader,source_reader=source_reader,
             search_capture_origin=search_capture_origin,source_capture_origin=source_capture_origin,
             defer_associations=prepared["query_deferrals"])
     return {**prepared,"round":r,"execution_authorized":False}

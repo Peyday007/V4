@@ -8,20 +8,21 @@ from collections import defaultdict
 from market_sources import Sources
 
 from execution_intelligence import _fingerprint, _time, NOT_AUTHORIZED
-from execution_workbench_retention import merge_context
-from execution_workbench_archive import normalize
+from execution_workbench_retention import _validate_history, _project_history
 from execution_workbench_sources import prepare, collect
 
 
 def plan_reuse(request, directives, waves):
-    waves=normalize(waves)
-    work = prepare(request, directives)
-    merged = merge_context(request, waves)
+    validated=_validate_history(waves)
+    return _plan_reuse(request,directives,validated,_project_history(request,validated))
+
+
+def _plan_reuse(request,directives,validated,merged):
+    work=prepare(request,directives)
     active = {h["wave_fingerprint"] for h in merged["history"] if h["status"] == "ACTIVE"}
     urls = list(dict.fromkeys(u for item in work["work_items"] for u in item["urls"]))
     candidates = defaultdict(list)
-    for wave in waves:
-        identity = _fingerprint(wave)
+    for wave,identity,*_ in validated[1]:
         if identity not in active:
             continue
         c = wave["collection"]
@@ -57,7 +58,12 @@ def plan_reuse(request, directives, waves):
 def collect_reusing(request, directives, waves, *, reader, capture_origin="CALLER_SUPPLIED_READER"):
     if request["origin"] == "FIXTURE" and isinstance(reader,Sources):
         raise ValueError("fixture may not use live research transport")
-    plan=plan_reuse(request,directives,waves)
+    return _collect_from_plan(request,directives,plan_reuse(request,directives,waves),reader=reader,capture_origin=capture_origin)
+
+
+def _collect_from_plan(request,directives,plan,*,reader,capture_origin):
+    if request["origin"]=="FIXTURE" and isinstance(reader,Sources):
+        raise ValueError("fixture may not use live research transport")
     cache={h["page"]["url"]:h["page"]["text"] for h in plan["hits"]}
     class CacheReader:
         def read(self,item,parse):

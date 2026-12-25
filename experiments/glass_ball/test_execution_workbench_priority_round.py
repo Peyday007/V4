@@ -73,3 +73,30 @@ class PriorityRoundTests(unittest.TestCase):
         req=copy.deepcopy(p["request"]);req["supplemental"][0]["question"]="Changed question"
         args[0]=req
         with self.assertRaises(ValueError):prepare_priority(*args,policy)
+
+    def test_original_history_snapshot_and_completion_boundary_revalidated(self):
+        from execution_intelligence import _fingerprint
+        from execution_workbench_priority_round import start_priority
+        args,policy=fixture()
+        original=copy.deepcopy(args[1])
+        class MutatingSearch(Search):
+            def search(self,item):
+                args[1][0]["collection"]["pages"][0]["text"]="changed caller object"
+                return super().search(item)
+        out=start_priority(*args,policy,directives=[],options=dict(max_queries=1,max_urls_per_association=1,max_unique_urls=1,anchors=[]),
+                           search_reader=MutatingSearch([{"kind":"web","url":URL}]),
+                           source_reader=Reader({URL:"3 minutes per eligible unit per month"}))
+        r=out["round"]
+        self.assertEqual(r["prior_waves"],original)
+        complete(r,notes(r),recheck_by="2027-01-01T00:00:00Z")
+        # Even a self-rehashed outer receipt does not bypass inner validation
+        # on the next public invocation.
+        forged=copy.deepcopy(r)
+        forged["prior_waves"][0]["collection"]["pages"][0]["text"]="changed receipt"
+        forged["round_fingerprint"]=_fingerprint({k:v for k,v in forged.items() if k!="round_fingerprint"})
+        with self.assertRaises(ValueError):complete(forged,notes(forged),recheck_by="2027-01-01T00:00:00Z")
+        reader=Search()
+        with self.assertRaises(ValueError):
+            start_priority(*args,policy,directives=[],options=dict(max_queries=1,max_urls_per_association=1,max_unique_urls=1,anchors=[]),
+                           search_reader=reader, source_reader=Reader({URL:"3 minutes per eligible unit per month"}))
+        self.assertEqual(reader.calls,[])

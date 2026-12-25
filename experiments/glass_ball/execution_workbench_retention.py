@@ -5,19 +5,16 @@ receipts and quote notes. Rebuild every receipt before reuse. No rereads, new
 sources, implicit expiry, independent admission or external action.
 """
 from collections import defaultdict
+from copy import deepcopy
 from execution_workbench_archive import normalize, WAVE_FIELDS
 from execution_intelligence import NOT_AUTHORIZED, _fingerprint, _time
 from execution_workbench import _fields, build
 from execution_workbench_sources import review, validate_reused_pages
 
 
-def merge_context(request, waves):
-    current = build(request)
-    now = _time(request["as_of"])
-    waves = normalize(waves)
-    if not waves:
-        raise ValueError("bounded retained collection waves required")
-    task_ids = {t["task_id"] for t in current["tasks"]}
+def _validate_history(waves):
+    """Private invocation-local snapshot; never accept a caller replay receipt."""
+    waves = deepcopy(normalize(waves))
     # A cached page cannot manufacture freshness by self-rehashing a new
     # collection or omit its exact source history. Only original page reads
     # (including explicitly imported snapshots) are lineage roots.
@@ -28,7 +25,7 @@ def merge_context(request, waves):
         identity=_fingerprint(w)
         identities.append(identity)
         origins[identity] = w
-    history, active, seen = [], [], set()
+    checked, seen = [], set()
     duplicates = 0
     for w,identity in zip(waves,identities):
         if identity in seen:
@@ -62,6 +59,21 @@ def merge_context(request, waves):
                 raise ValueError("original retained body, scope or cutoff mismatch")
         if cutoff <= original_at or (original["origin"] != "FIXTURE" and cutoff <= captured):
             raise ValueError("invalid original declared review cutoff")
+        checked.append((w,identity,routed,cutoff,original_at,captured))
+    return waves,checked,duplicates
+
+
+def _project_history(request, validated):
+    """Reevaluate current scope, task identity and time without rereading receipts."""
+    current = build(request)
+    now = _time(request["as_of"])
+    waves,checked,duplicates=validated
+    if not waves:
+        raise ValueError("bounded retained collection waves required")
+    task_ids = {t["task_id"] for t in current["tasks"]}
+    history,active=[],[]
+    for w,identity,routed,cutoff,original_at,captured in checked:
+        original=w["request"]
         same_scope = (original["origin"] == request["origin"]
                       and w["collection"]["scope_fingerprint"] == current["scope_fingerprint"])
         if not same_scope:
@@ -142,3 +154,7 @@ def merge_context(request, waves):
             "source_context_authenticated": False, "independent_review_authenticated": False,
             "source_freshness_authenticated": False, "best_proven": False,
             "execution_authorized": False, "authority": NOT_AUTHORIZED}
+
+
+def merge_context(request,waves):
+    return _project_history(request,_validate_history(waves))

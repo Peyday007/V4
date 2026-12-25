@@ -19,7 +19,7 @@ from execution_workbench_gb1 import prepare as prepare_gb1, route as route_gb1
 from execution_workbench_cohort import design as design_cohort, compare as compare_cohort
 from execution_workbench_retention import merge_context
 from execution_workbench_archive import pack,unpack,append
-from execution_workbench_cache import plan_reuse, collect_reusing
+from execution_workbench_cache import plan_reuse, _collect_from_plan
 from execution_workbench_sources import prepare, collect, review, ingest_context
 from execution_workbench_queries import plan as plan_queries, search as search_queries, route as route_leads
 from execution_workbench_round import start as start_round, complete as complete_round
@@ -118,7 +118,7 @@ def dispatch(envelope):
             raise ValueError("provide only exact fresh-read misses, not reused URL bodies")
         if any(v is not None and (not isinstance(v, str) or not v.strip()) for v in snapshots.values()):
             raise ValueError("supply nonempty text or explicit null for every fresh read")
-        return collect_reusing(req, ds, waves, reader=SnapshotReader(snapshots), capture_origin="IMPORTED_EXPLICIT_SNAPSHOT")
+        return _collect_from_plan(req, ds, plan, reader=SnapshotReader(snapshots), capture_origin="IMPORTED_EXPLICIT_SNAPSHOT")
     if op == "plan_queries":
         _fields(envelope, ("operation", "request", "max_queries", "anchors"))
         return plan_queries(envelope["request"],max_queries=envelope["max_queries"],anchors=envelope["anchors"])

@@ -18,9 +18,13 @@ ORDER = {"PREREQUISITE_FIRST": 0, "MAP_RETAINED_CRITERION_CONTEXT": 1, "RETRIEVE
 
 
 def prioritize(request, waves, task_id, criteria, mappings, measures, observations, policy):
+    return _prioritize(compare(request,waves,task_id,criteria,mappings,measures,observations),policy)
+
+
+def _prioritize(packet,policy):
     _fields(policy, ("objective", "constraints"))
-    packet = compare(request, waves, task_id, criteria, mappings, measures, observations)
     decision = packet["decision_challenge"]
+    task_id=decision["task_id"]
     if _text(policy["objective"]) != decision["scope"]["objective"] or policy["objective"] != decision["scope"]["objective"]:
         raise ValueError("policy must bind exact supplied objective")
     definitions = {c["criterion"]: c for c in packet["comparisons"]}

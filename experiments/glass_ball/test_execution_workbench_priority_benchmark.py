@@ -16,4 +16,5 @@ class PriorityBenchmarkTests(unittest.TestCase):
             self.assertEqual(a[arm]["decision_searches"],16)
             self.assertEqual(a[arm]["reader_calls"],8)
         self.assertEqual(a["workbench"]["other_general_searches"],10)
+        self.assertTrue(all(c["workbench"]["receipt_revalidations"]==3 for c in b["cases"]))
         self.assertFalse(b["real_world_improvement_proven"])

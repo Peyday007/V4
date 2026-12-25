@@ -51,7 +51,11 @@ def _quoted_amounts(note, basis):
 
 
 def compare(request, waves, task_id, criteria, mappings, measures, observations):
-    packet = challenge(request, waves, task_id, criteria, mappings)
+    return _compare(challenge(request,waves,task_id,criteria,mappings),measures,observations)
+
+
+def _compare(packet,measures,observations):
+    task_id=packet["task_id"]
     cells = {(c["criterion"]["key"], c["alternative"]): c for c in packet["cells"]}
     alternatives = packet["alternatives"]
     keys = {c["criterion"]["key"] for c in packet["cells"]}

@@ -8,10 +8,10 @@ from collections import defaultdict
 
 from execution_intelligence import _fingerprint, NOT_AUTHORIZED
 from execution_workbench import build, _fields
-from execution_workbench_retention import merge_context
-from execution_workbench_archive import normalize, MAX_RETAINED_WAVES
+from execution_workbench_retention import merge_context, _validate_history, _project_history
+from execution_workbench_archive import MAX_RETAINED_WAVES
 from execution_workbench_sources import prepare, collect
-from execution_workbench_cache import plan_reuse, collect_reusing
+from execution_workbench_cache import _plan_reuse, _collect_from_plan
 from execution_workbench_queries import plan, search, route
 
 
@@ -41,14 +41,23 @@ def _covered_associations(merged, current):
 def start(request,waves,directives,*,max_queries,max_urls_per_association,max_unique_urls,anchors,
           search_reader=None,source_reader=None,search_capture_origin="CALLER_SUPPLIED_SEARCH_READER",
           source_capture_origin="CALLER_SUPPLIED_READER",defer_associations=None):
-    waves=normalize(waves)
+    return _start(request,_validate_history(waves),directives,max_queries=max_queries,
+        max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,anchors=anchors,
+        search_reader=search_reader,source_reader=source_reader,search_capture_origin=search_capture_origin,
+        source_capture_origin=source_capture_origin,defer_associations=defer_associations)
+
+
+def _start(request,validated,directives,*,max_queries,max_urls_per_association,max_unique_urls,anchors,
+          search_reader=None,source_reader=None,search_capture_origin="CALLER_SUPPLIED_SEARCH_READER",
+          source_capture_origin="CALLER_SUPPLIED_READER",defer_associations=None):
+    waves=validated[0]
     if len(waves)>=MAX_RETAINED_WAVES:
         raise ValueError("bounded retained waves; preserve full history and checkpoint before another collection")
     if (type(max_queries) is not int or not 0<=max_queries<=36 or
         type(max_urls_per_association) is not int or not 1<=max_urls_per_association<=4 or
         type(max_unique_urls) is not int or not 1<=max_unique_urls<=36):
         raise ValueError("explicit bounded search/read budgets required")
-    merged=merge_context(request,waves) if waves else None
+    merged=_project_history(request,validated) if waves else None
     current=merged["next_request"] if merged else request
     work=build(current)
     pending={t["task_id"]:t for t in work["next_tasks"]}
@@ -120,9 +129,9 @@ def start(request,waves,directives,*,max_queries,max_urls_per_association,max_un
                           for t in pending.values() for a in (t["alternatives"] or [None]))
     if picked:
         if waves:
-            cache=plan_reuse(current,picked,waves)
+            cache=_plan_reuse(current,picked,validated,merged)
             if cache["fresh_urls"] and source_reader is None:raise ValueError("explicit fresh source reader required")
-            collection=collect_reusing(current,picked,waves,reader=source_reader,capture_origin=source_capture_origin)
+            collection=_collect_from_plan(current,picked,cache,reader=source_reader,capture_origin=source_capture_origin)
         else:
             if source_reader is None:raise ValueError("explicit source reader required")
             collection=collect(current,picked,reader=source_reader,capture_origin=source_capture_origin)
