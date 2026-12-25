@@ -509,12 +509,17 @@ def preproof_work_exposure(raw,L):
             "next_action":"Resolve exact bounded intake, revision and payment obligations, including failed drafts; confirm disjoint costs, actual cash/authority, and jointly model dated payment, capacity, refund and postproof open liabilities. Do not flatten into settled-sale costs."}
 
 
-def preproof_work_diagnostic(raw,L):
-    return {"verdict":"PREPROOF_WORK_DIAGNOSTIC_ONLY",
-            "unassessed_proposal_fields":sorted(set(raw)-{"preproof_work_contract","mechanism"}),
-            "conditional_preproof_work_audit":preproof_work_exposure(raw["preproof_work_contract"],L),
+def preproof_work_diagnostic(raw,L,budget=None):
+    envelope=preproof_work_exposure(raw["preproof_work_contract"],L)
+    result={"verdict":"PREPROOF_WORK_DIAGNOSTIC_ONLY",
+            "unassessed_proposal_fields":sorted(set(raw)-{"preproof_work_contract","dated_work_contract","mechanism"}),
+            "conditional_preproof_work_audit":envelope,
             "plan_defensibility":{"status":"NOT_PROVEN","numeric_evidence_binding":"NOT_ESTABLISHED",
                                   "independent_review":"NOT_ESTABLISHED"}}
+    if "dated_work_contract" in raw:
+        from work_at_risk_timeline import audit_timeline
+        result["conditional_dated_work_audit"]=audit_timeline(raw["dated_work_contract"],raw["preproof_work_contract"],envelope,L,budget)
+    return result
 
 
 def contract(goal):
@@ -2824,6 +2829,8 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
         "execution_authorized":False,"commercially_supported":False,
         "next_actor":"Brain supplies its own candidate terms; GB1 computes required thresholds and identifies exact structural failures."}
     result["optional_preproof_work_contract"] = PREPROOF_WORK_FIELDS
+    from work_at_risk_timeline import FIELDS as DATED_WORK_FIELDS
+    result["optional_dated_work_contract"] = DATED_WORK_FIELDS
     result["optional_batch_contract"] = BATCH_FIELDS
     result["optional_batch_partial_refund_contract"] = PARTIAL_REFUND_FIELDS
     result["optional_batch_payout_contract"] = PAYOUT_FIELDS
@@ -2853,7 +2860,7 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
             if not isinstance(raw,dict) or "preproof_work_contract" not in raw:continue
             one={"index":index,"commercially_supported":False,"execution_authorized":False,"objective_funding_basis":L["funding"]}
             try:
-                one.update(preproof_work_diagnostic(raw,L))
+                one.update(preproof_work_diagnostic(raw,L,time_budget))
             except (ValueError,KeyError,InvalidOperation,TypeError,OverflowError) as exc:
                 one.update(verdict="INVALID",reason=str(exc))
             result["proposals"].append(one)
@@ -2866,7 +2873,7 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
             if "preproof_work_contract" in raw:
                 # This distinct structure cannot be silently projected into
                 # scalar/batch/renewal successful-sale arithmetic.
-                one.update(preproof_work_diagnostic(raw,L))
+                one.update(preproof_work_diagnostic(raw,L,time_budget))
                 result["proposals"].append(one);continue
             missing=[k for k in (*FIELDS,*STRUCTURAL_INPUTS) if k not in raw or raw[k] is None]
             if missing:

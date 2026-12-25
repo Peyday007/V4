@@ -1,0 +1,678 @@
+{
+  "authority": "ORIGINAL HISTORICAL PLANNING INPUTS; CONTROLLED ORDERED SCENARIOS NOT REAL TRANSACTIONS",
+  "archive_blobs": {
+    "PLAN.md": "4cf607405f19aff724549bfc4554cf7799147a70",
+    "LEDGER.md": "af7d413dedaaeba706a3dcdeed4db1d5af41d6cf",
+    "ledger.py": "c1c3b2e84e737f6489071dd9f35feb332bcc634a",
+    "ledger-output.txt": "082b7e6145deeba3dd521d6f63a18804668cc332"
+  },
+  "original_archive_output_sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+  "actual_paid_gb2_ledger_sha256": "60f78683cc69f4943c3168d4786090ba37df5f8e4bcd8986c90f50d855e48385",
+  "actual_paid_gb2_run": 51752576246,
+  "original_missing_bounds": {
+    "protocol": "gb1_dated_work_audit_v1",
+    "status": "HOLD_INCOMPLETE_OR_UNBOUNDED_TIMELINE_BASIS",
+    "missing": [
+      "maximum_attempted_intakes",
+      "revision_round_limit",
+      "finite_revision_obligation"
+    ],
+    "execution_authorized": false,
+    "actual_observations": false
+  },
+  "date_only_order_negative": "explicit event day, order and owner workload required; date-only archives are not ordered authority",
+  "payment_without_intake_negative": "CAPTURE requires prior open intake",
+  "actual_archive_date_only_event_counts": {
+    "T0": 3,
+    "T1": 19,
+    "T2": 67,
+    "T3": 68
+  },
+  "controlled_cases_matched": 12,
+  "cases": [
+    {
+      "archived_scenario": "T0",
+      "rounds": 2,
+      "revision_cost": 3,
+      "original_bank_delta": "-57.00",
+      "original_expense": "57.00",
+      "original_open_count": 0,
+      "original_daily_peak_exposure": "57.00",
+      "original_peak_first_day": "2026-11-30",
+      "recomputed_deadline": {
+        "bank_cash_delta": "-57.00",
+        "cumulative_expense": "57.00",
+        "retained_expense_commitments": "0.00",
+        "committed_expense": "57.00",
+        "retained_refund_cash_reserve": "0",
+        "net_bank_after_all_retained_reserves": "-57.00",
+        "net_captured_after_refunds": "0",
+        "gross_cleared_net_refunds": "0",
+        "captured_distinct_unrefunded_payers": 0,
+        "cleared_distinct_unrefunded_payers": 0,
+        "open_intakes": [],
+        "fixed_reserve_remaining": "0.00",
+        "required_opening_cash": "57.00"
+      },
+      "first_capture_threshold": null,
+      "first_cleared_threshold": null,
+      "before_cleared_threshold_peak_expense": "57",
+      "before_cleared_threshold_cap_fits": true,
+      "no_proof_release_cap_fits": true,
+      "maximum_committed_expense": "57",
+      "total_expense_cap_fits": true,
+      "required_opening_cash": "57",
+      "cash_backing_fits": null,
+      "status": "HOLD_DATED_WORK_UNRESOLVED",
+      "conditional_objective_check": {
+        "target_kind": "collected_cash",
+        "target": "10000",
+        "metric": "gross_cleared_net_refunds",
+        "amount": "0",
+        "target_met_on_declared_path": false,
+        "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY"
+      }
+    },
+    {
+      "archived_scenario": "T0",
+      "rounds": 2,
+      "revision_cost": 28,
+      "original_bank_delta": "-57.00",
+      "original_expense": "57.00",
+      "original_open_count": 0,
+      "original_daily_peak_exposure": "57.00",
+      "original_peak_first_day": "2026-11-30",
+      "recomputed_deadline": {
+        "bank_cash_delta": "-57.00",
+        "cumulative_expense": "57.00",
+        "retained_expense_commitments": "0.00",
+        "committed_expense": "57.00",
+        "retained_refund_cash_reserve": "0",
+        "net_bank_after_all_retained_reserves": "-57.00",
+        "net_captured_after_refunds": "0",
+        "gross_cleared_net_refunds": "0",
+        "captured_distinct_unrefunded_payers": 0,
+        "cleared_distinct_unrefunded_payers": 0,
+        "open_intakes": [],
+        "fixed_reserve_remaining": "0.00",
+        "required_opening_cash": "57.00"
+      },
+      "first_capture_threshold": null,
+      "first_cleared_threshold": null,
+      "before_cleared_threshold_peak_expense": "57",
+      "before_cleared_threshold_cap_fits": true,
+      "no_proof_release_cap_fits": true,
+      "maximum_committed_expense": "57",
+      "total_expense_cap_fits": true,
+      "required_opening_cash": "57",
+      "cash_backing_fits": null,
+      "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+      "conditional_objective_check": {
+        "target_kind": "collected_cash",
+        "target": "10000",
+        "metric": "gross_cleared_net_refunds",
+        "amount": "0",
+        "target_met_on_declared_path": false,
+        "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY"
+      }
+    },
+    {
+      "archived_scenario": "T0",
+      "rounds": 3,
+      "revision_cost": 43,
+      "original_bank_delta": "-57.00",
+      "original_expense": "57.00",
+      "original_open_count": 0,
+      "original_daily_peak_exposure": "57.00",
+      "original_peak_first_day": "2026-11-30",
+      "recomputed_deadline": {
+        "bank_cash_delta": "-57.00",
+        "cumulative_expense": "57.00",
+        "retained_expense_commitments": "0.00",
+        "committed_expense": "57.00",
+        "retained_refund_cash_reserve": "0",
+        "net_bank_after_all_retained_reserves": "-57.00",
+        "net_captured_after_refunds": "0",
+        "gross_cleared_net_refunds": "0",
+        "captured_distinct_unrefunded_payers": 0,
+        "cleared_distinct_unrefunded_payers": 0,
+        "open_intakes": [],
+        "fixed_reserve_remaining": "0.00",
+        "required_opening_cash": "57.00"
+      },
+      "first_capture_threshold": null,
+      "first_cleared_threshold": null,
+      "before_cleared_threshold_peak_expense": "57",
+      "before_cleared_threshold_cap_fits": true,
+      "no_proof_release_cap_fits": true,
+      "maximum_committed_expense": "57",
+      "total_expense_cap_fits": true,
+      "required_opening_cash": "57",
+      "cash_backing_fits": null,
+      "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+      "conditional_objective_check": {
+        "target_kind": "collected_cash",
+        "target": "10000",
+        "metric": "gross_cleared_net_refunds",
+        "amount": "0",
+        "target_met_on_declared_path": false,
+        "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY"
+      }
+    },
+    {
+      "archived_scenario": "T1",
+      "rounds": 2,
+      "revision_cost": 3,
+      "original_bank_delta": "2013.00",
+      "original_expense": "487.00",
+      "original_open_count": 2,
+      "original_daily_peak_exposure": "499.00",
+      "original_peak_first_day": "2026-12-15",
+      "recomputed_deadline": {
+        "bank_cash_delta": "2013.00",
+        "cumulative_expense": "487.00",
+        "retained_expense_commitments": "12.00",
+        "committed_expense": "499.00",
+        "retained_refund_cash_reserve": "2500.00",
+        "net_bank_after_all_retained_reserves": "-499.00",
+        "net_captured_after_refunds": "2500.00",
+        "gross_cleared_net_refunds": "2500.00",
+        "captured_distinct_unrefunded_payers": 2,
+        "cleared_distinct_unrefunded_payers": 2,
+        "open_intakes": [
+          "a1",
+          "a2"
+        ],
+        "fixed_reserve_remaining": "0.00",
+        "required_opening_cash": "499.00"
+      },
+      "first_capture_threshold": {
+        "day": 13,
+        "sequence": 13
+      },
+      "first_cleared_threshold": {
+        "day": 25,
+        "sequence": 17
+      },
+      "before_cleared_threshold_peak_expense": "499.00",
+      "before_cleared_threshold_cap_fits": false,
+      "no_proof_release_cap_fits": false,
+      "maximum_committed_expense": "499.00",
+      "total_expense_cap_fits": true,
+      "required_opening_cash": "499.00",
+      "cash_backing_fits": null,
+      "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+      "conditional_objective_check": {
+        "target_kind": "collected_cash",
+        "target": "10000",
+        "metric": "gross_cleared_net_refunds",
+        "amount": "2500.00",
+        "target_met_on_declared_path": false,
+        "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY"
+      }
+    },
+    {
+      "archived_scenario": "T1",
+      "rounds": 2,
+      "revision_cost": 28,
+      "original_bank_delta": "2013.00",
+      "original_expense": "487.00",
+      "original_open_count": 2,
+      "original_daily_peak_exposure": "599.00",
+      "original_peak_first_day": "2026-12-15",
+      "recomputed_deadline": {
+        "bank_cash_delta": "2013.00",
+        "cumulative_expense": "487.00",
+        "retained_expense_commitments": "112.00",
+        "committed_expense": "599.00",
+        "retained_refund_cash_reserve": "2500.00",
+        "net_bank_after_all_retained_reserves": "-599.00",
+        "net_captured_after_refunds": "2500.00",
+        "gross_cleared_net_refunds": "2500.00",
+        "captured_distinct_unrefunded_payers": 2,
+        "cleared_distinct_unrefunded_payers": 2,
+        "open_intakes": [
+          "a1",
+          "a2"
+        ],
+        "fixed_reserve_remaining": "0.00",
+        "required_opening_cash": "599.00"
+      },
+      "first_capture_threshold": {
+        "day": 13,
+        "sequence": 13
+      },
+      "first_cleared_threshold": {
+        "day": 25,
+        "sequence": 17
+      },
+      "before_cleared_threshold_peak_expense": "599.00",
+      "before_cleared_threshold_cap_fits": false,
+      "no_proof_release_cap_fits": false,
+      "maximum_committed_expense": "599.00",
+      "total_expense_cap_fits": true,
+      "required_opening_cash": "599.00",
+      "cash_backing_fits": null,
+      "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+      "conditional_objective_check": {
+        "target_kind": "collected_cash",
+        "target": "10000",
+        "metric": "gross_cleared_net_refunds",
+        "amount": "2500.00",
+        "target_met_on_declared_path": false,
+        "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY"
+      }
+    },
+    {
+      "archived_scenario": "T1",
+      "rounds": 3,
+      "revision_cost": 43,
+      "original_bank_delta": "2013.00",
+      "original_expense": "487.00",
+      "original_open_count": 2,
+      "original_daily_peak_exposure": "745.00",
+      "original_peak_first_day": "2026-12-15",
+      "recomputed_deadline": {
+        "bank_cash_delta": "2013.00",
+        "cumulative_expense": "487.00",
+        "retained_expense_commitments": "258.00",
+        "committed_expense": "745.00",
+        "retained_refund_cash_reserve": "2500.00",
+        "net_bank_after_all_retained_reserves": "-745.00",
+        "net_captured_after_refunds": "2500.00",
+        "gross_cleared_net_refunds": "2500.00",
+        "captured_distinct_unrefunded_payers": 2,
+        "cleared_distinct_unrefunded_payers": 2,
+        "open_intakes": [
+          "a1",
+          "a2"
+        ],
+        "fixed_reserve_remaining": "0.00",
+        "required_opening_cash": "745.00"
+      },
+      "first_capture_threshold": {
+        "day": 13,
+        "sequence": 13
+      },
+      "first_cleared_threshold": {
+        "day": 25,
+        "sequence": 17
+      },
+      "before_cleared_threshold_peak_expense": "745.00",
+      "before_cleared_threshold_cap_fits": false,
+      "no_proof_release_cap_fits": false,
+      "maximum_committed_expense": "745.00",
+      "total_expense_cap_fits": true,
+      "required_opening_cash": "745.00",
+      "cash_backing_fits": null,
+      "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+      "conditional_objective_check": {
+        "target_kind": "collected_cash",
+        "target": "10000",
+        "metric": "gross_cleared_net_refunds",
+        "amount": "2500.00",
+        "target_met_on_declared_path": false,
+        "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY"
+      }
+    },
+    {
+      "archived_scenario": "T2",
+      "rounds": 2,
+      "revision_cost": 3,
+      "original_bank_delta": "8889.85",
+      "original_expense": "1510.15",
+      "original_open_count": 8,
+      "original_daily_peak_exposure": "1564.15",
+      "original_peak_first_day": "2026-12-22",
+      "recomputed_deadline": {
+        "bank_cash_delta": "8889.85",
+        "cumulative_expense": "1510.15",
+        "retained_expense_commitments": "48.00",
+        "committed_expense": "1558.15",
+        "retained_refund_cash_reserve": "10400.00",
+        "net_bank_after_all_retained_reserves": "-1558.15",
+        "net_captured_after_refunds": "10400.00",
+        "gross_cleared_net_refunds": "10400.00",
+        "captured_distinct_unrefunded_payers": 3,
+        "cleared_distinct_unrefunded_payers": 3,
+        "open_intakes": [
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a8",
+          "a9",
+          "d6"
+        ],
+        "fixed_reserve_remaining": "0.00",
+        "required_opening_cash": "1558.15"
+      },
+      "first_capture_threshold": {
+        "day": 13,
+        "sequence": 13
+      },
+      "first_cleared_threshold": {
+        "day": 25,
+        "sequence": 52
+      },
+      "before_cleared_threshold_peak_expense": "1564.15",
+      "before_cleared_threshold_cap_fits": false,
+      "no_proof_release_cap_fits": false,
+      "maximum_committed_expense": "1564.15",
+      "total_expense_cap_fits": true,
+      "required_opening_cash": "1564.15",
+      "cash_backing_fits": null,
+      "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+      "conditional_objective_check": {
+        "target_kind": "collected_cash",
+        "target": "10000",
+        "metric": "gross_cleared_net_refunds",
+        "amount": "10400.00",
+        "target_met_on_declared_path": true,
+        "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY"
+      }
+    },
+    {
+      "archived_scenario": "T2",
+      "rounds": 2,
+      "revision_cost": 28,
+      "original_bank_delta": "8889.85",
+      "original_expense": "1510.15",
+      "original_open_count": 8,
+      "original_daily_peak_exposure": "2014.15",
+      "original_peak_first_day": "2026-12-22",
+      "recomputed_deadline": {
+        "bank_cash_delta": "8889.85",
+        "cumulative_expense": "1510.15",
+        "retained_expense_commitments": "448.00",
+        "committed_expense": "1958.15",
+        "retained_refund_cash_reserve": "10400.00",
+        "net_bank_after_all_retained_reserves": "-1958.15",
+        "net_captured_after_refunds": "10400.00",
+        "gross_cleared_net_refunds": "10400.00",
+        "captured_distinct_unrefunded_payers": 3,
+        "cleared_distinct_unrefunded_payers": 3,
+        "open_intakes": [
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a8",
+          "a9",
+          "d6"
+        ],
+        "fixed_reserve_remaining": "0.00",
+        "required_opening_cash": "1958.15"
+      },
+      "first_capture_threshold": {
+        "day": 13,
+        "sequence": 13
+      },
+      "first_cleared_threshold": {
+        "day": 25,
+        "sequence": 52
+      },
+      "before_cleared_threshold_peak_expense": "2014.15",
+      "before_cleared_threshold_cap_fits": false,
+      "no_proof_release_cap_fits": false,
+      "maximum_committed_expense": "2014.15",
+      "total_expense_cap_fits": false,
+      "required_opening_cash": "2014.15",
+      "cash_backing_fits": null,
+      "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+      "conditional_objective_check": {
+        "target_kind": "collected_cash",
+        "target": "10000",
+        "metric": "gross_cleared_net_refunds",
+        "amount": "10400.00",
+        "target_met_on_declared_path": true,
+        "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY"
+      }
+    },
+    {
+      "archived_scenario": "T2",
+      "rounds": 3,
+      "revision_cost": 43,
+      "original_bank_delta": "8889.85",
+      "original_expense": "1510.15",
+      "original_open_count": 8,
+      "original_daily_peak_exposure": "2671.15",
+      "original_peak_first_day": "2026-12-22",
+      "recomputed_deadline": {
+        "bank_cash_delta": "8889.85",
+        "cumulative_expense": "1510.15",
+        "retained_expense_commitments": "1032.00",
+        "committed_expense": "2542.15",
+        "retained_refund_cash_reserve": "10400.00",
+        "net_bank_after_all_retained_reserves": "-2542.15",
+        "net_captured_after_refunds": "10400.00",
+        "gross_cleared_net_refunds": "10400.00",
+        "captured_distinct_unrefunded_payers": 3,
+        "cleared_distinct_unrefunded_payers": 3,
+        "open_intakes": [
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a8",
+          "a9",
+          "d6"
+        ],
+        "fixed_reserve_remaining": "0.00",
+        "required_opening_cash": "2542.15"
+      },
+      "first_capture_threshold": {
+        "day": 13,
+        "sequence": 13
+      },
+      "first_cleared_threshold": {
+        "day": 25,
+        "sequence": 52
+      },
+      "before_cleared_threshold_peak_expense": "2671.15",
+      "before_cleared_threshold_cap_fits": false,
+      "no_proof_release_cap_fits": false,
+      "maximum_committed_expense": "2671.15",
+      "total_expense_cap_fits": false,
+      "required_opening_cash": "2671.15",
+      "cash_backing_fits": null,
+      "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+      "conditional_objective_check": {
+        "target_kind": "collected_cash",
+        "target": "10000",
+        "metric": "gross_cleared_net_refunds",
+        "amount": "10400.00",
+        "target_met_on_declared_path": true,
+        "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY"
+      }
+    },
+    {
+      "archived_scenario": "T3",
+      "rounds": 2,
+      "revision_cost": 3,
+      "original_bank_delta": "8449.85",
+      "original_expense": "1950.15",
+      "original_open_count": 8,
+      "original_daily_peak_exposure": "2004.15",
+      "original_peak_first_day": "2026-12-22",
+      "recomputed_deadline": {
+        "bank_cash_delta": "8449.85",
+        "cumulative_expense": "1950.15",
+        "retained_expense_commitments": "48.00",
+        "committed_expense": "1998.15",
+        "retained_refund_cash_reserve": "10400.00",
+        "net_bank_after_all_retained_reserves": "-1998.15",
+        "net_captured_after_refunds": "10400.00",
+        "gross_cleared_net_refunds": "10400.00",
+        "captured_distinct_unrefunded_payers": 3,
+        "cleared_distinct_unrefunded_payers": 3,
+        "open_intakes": [
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a8",
+          "a9",
+          "d6"
+        ],
+        "fixed_reserve_remaining": "0.00",
+        "required_opening_cash": "1998.15"
+      },
+      "first_capture_threshold": {
+        "day": 13,
+        "sequence": 13
+      },
+      "first_cleared_threshold": {
+        "day": 25,
+        "sequence": 53
+      },
+      "before_cleared_threshold_peak_expense": "2004.15",
+      "before_cleared_threshold_cap_fits": false,
+      "no_proof_release_cap_fits": false,
+      "maximum_committed_expense": "2004.15",
+      "total_expense_cap_fits": false,
+      "required_opening_cash": "2004.15",
+      "cash_backing_fits": null,
+      "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+      "conditional_objective_check": {
+        "target_kind": "collected_cash",
+        "target": "10000",
+        "metric": "gross_cleared_net_refunds",
+        "amount": "10400.00",
+        "target_met_on_declared_path": true,
+        "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY"
+      }
+    },
+    {
+      "archived_scenario": "T3",
+      "rounds": 2,
+      "revision_cost": 28,
+      "original_bank_delta": "8449.85",
+      "original_expense": "1950.15",
+      "original_open_count": 8,
+      "original_daily_peak_exposure": "2454.15",
+      "original_peak_first_day": "2026-12-22",
+      "recomputed_deadline": {
+        "bank_cash_delta": "8449.85",
+        "cumulative_expense": "1950.15",
+        "retained_expense_commitments": "448.00",
+        "committed_expense": "2398.15",
+        "retained_refund_cash_reserve": "10400.00",
+        "net_bank_after_all_retained_reserves": "-2398.15",
+        "net_captured_after_refunds": "10400.00",
+        "gross_cleared_net_refunds": "10400.00",
+        "captured_distinct_unrefunded_payers": 3,
+        "cleared_distinct_unrefunded_payers": 3,
+        "open_intakes": [
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a8",
+          "a9",
+          "d6"
+        ],
+        "fixed_reserve_remaining": "0.00",
+        "required_opening_cash": "2398.15"
+      },
+      "first_capture_threshold": {
+        "day": 13,
+        "sequence": 13
+      },
+      "first_cleared_threshold": {
+        "day": 25,
+        "sequence": 53
+      },
+      "before_cleared_threshold_peak_expense": "2454.15",
+      "before_cleared_threshold_cap_fits": false,
+      "no_proof_release_cap_fits": false,
+      "maximum_committed_expense": "2454.15",
+      "total_expense_cap_fits": false,
+      "required_opening_cash": "2454.15",
+      "cash_backing_fits": null,
+      "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+      "conditional_objective_check": {
+        "target_kind": "collected_cash",
+        "target": "10000",
+        "metric": "gross_cleared_net_refunds",
+        "amount": "10400.00",
+        "target_met_on_declared_path": true,
+        "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY"
+      }
+    },
+    {
+      "archived_scenario": "T3",
+      "rounds": 3,
+      "revision_cost": 43,
+      "original_bank_delta": "8449.85",
+      "original_expense": "1950.15",
+      "original_open_count": 8,
+      "original_daily_peak_exposure": "3111.15",
+      "original_peak_first_day": "2026-12-22",
+      "recomputed_deadline": {
+        "bank_cash_delta": "8449.85",
+        "cumulative_expense": "1950.15",
+        "retained_expense_commitments": "1032.00",
+        "committed_expense": "2982.15",
+        "retained_refund_cash_reserve": "10400.00",
+        "net_bank_after_all_retained_reserves": "-2982.15",
+        "net_captured_after_refunds": "10400.00",
+        "gross_cleared_net_refunds": "10400.00",
+        "captured_distinct_unrefunded_payers": 3,
+        "cleared_distinct_unrefunded_payers": 3,
+        "open_intakes": [
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a8",
+          "a9",
+          "d6"
+        ],
+        "fixed_reserve_remaining": "0.00",
+        "required_opening_cash": "2982.15"
+      },
+      "first_capture_threshold": {
+        "day": 13,
+        "sequence": 13
+      },
+      "first_cleared_threshold": {
+        "day": 25,
+        "sequence": 53
+      },
+      "before_cleared_threshold_peak_expense": "3111.15",
+      "before_cleared_threshold_cap_fits": false,
+      "no_proof_release_cap_fits": false,
+      "maximum_committed_expense": "3111.15",
+      "total_expense_cap_fits": false,
+      "required_opening_cash": "3111.15",
+      "cash_backing_fits": null,
+      "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+      "conditional_objective_check": {
+        "target_kind": "collected_cash",
+        "target": "10000",
+        "metric": "gross_cleared_net_refunds",
+        "amount": "10400.00",
+        "target_met_on_declared_path": true,
+        "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY"
+      }
+    }
+  ],
+  "refund_does_not_implicitly_close_negative": {
+    "deadline_open_count": 9,
+    "deadline_retained_expense_commitments": "54.00",
+    "final_open_intakes": [
+      "a7"
+    ]
+  },
+  "real_ledger_proposals": 5,
+  "review_reads": 0,
+  "selected_plan": null,
+  "execution_authorized": false
+}
