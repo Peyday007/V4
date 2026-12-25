@@ -1,0 +1,1065 @@
+{
+  "protocol": "gb2_codex_focus_v1",
+  "ledger_fingerprint": "20a36575a5947ec982256f23e6a3e04096f1995299861d445bc40080f8140a77",
+  "ledger_sha256": "7424295dc5f62c7606e71f67f3a66b25dea55aeb9ce740f931769969b91777a8",
+  "indexed_count": 140,
+  "authority": "CODEX_EVIDENCE_LED_TRIAGE_ONLY_NOT_QUALIFICATION_OR_RENTAL_AUTHORITY",
+  "review_scope": "21 existing source-reviewed candidates with defined difficult commercial judgments plus 9 other existing candidate dossiers with newly read first-party alternative evidence. Full scope not proven; no qualification or assumption of readiness; source recovery and nine fact checks excluded. Protected evidence authentication and workload gate remain mandatory. Questions bounded to full 500-character protected review export; no truncation or weakening of exact routing.",
+  "focus": {
+    "certified_skill_transfer_platform": {
+      "question": {
+        "kind": "web",
+        "phrase": "enterprise verified training subscription per employee competing LMS",
+        "to_learn": "What does a directly sold employee training suite cost and what scope does it actually include? Challenge the proposed verified-practical-skill 100-seat subscription against this substitute without treating LMS pricing as a matched certification contract. Judge hands-on mentorship differentiation vs per-seat training; mentor capacity, labor, buyer contract. Keep unresolved terms unknown.",
+        "decision_target": "dimension_competition"
+      },
+      "sources": [
+        {
+          "url": "https://trainual.com/training-suite",
+          "observation": "Employee Training Software | Trainual"
+        }
+      ],
+      "why_now": "Existing independently reviewed material source; multi-constraint commercial judgment only after exact free facts and explicit remaining prerequisites. No qualification."
+    },
+    "consignment_risk_transfer": {
+      "question": {
+        "kind": "web",
+        "phrase": "sofa consignment boutique sale commission no upfront cash terms",
+        "to_learn": "What is the operator/consignor cash split and when is payment due under a furniture shop's actual consignment policy? Evaluate storage, unsold inventory and cash risk on a single sofa without treating displayed prices as sales. Judge in-home vs store-held contracts; approval, transport, returns, time-to-sale. Keep unresolved terms unknown.",
+        "decision_target": "dimension_cash_timing"
+      },
+      "sources": [
+        {
+          "url": "https://tacomafurniturestore.com/pages/consign-with-tacoma-furniture-consignment",
+          "observation": "Consign with Tacoma Furniture & Consignment – Tacoma Furniture Consignment"
+        },
+        {
+          "url": "https://pastperfectdecor.com/consignment/",
+          "observation": "Furniture Consignment South Florida | Past Perfect Decor"
+        }
+      ],
+      "why_now": "Existing independently reviewed material source; multi-constraint commercial judgment only after exact free facts and explicit remaining prerequisites. No qualification."
+    },
+    "underutilized_specialized_equipment_sharing": {
+      "question": {
+        "kind": "web",
+        "phrase": "19ft electric scissor lift rental delivery damage cleaning fees",
+        "to_learn": "For a 19-foot electric lift rental, which delivery, pickup, transport and minimum damage obligations are explicitly advertised? Test the three-day sharing mechanism against actual delivery/owner risk without assuming daily rental or waiver prices. Judge three-day sharing vs rental duration; delivery, owner loss, utilization, equipment and protection. Keep unresolved terms unknown.",
+        "decision_target": "dimension_liability"
+      },
+      "sources": [
+        {
+          "url": "https://www.bigrentz.com/blog/scissor-lift-rental-cost",
+          "observation": "Prior protected exact independently reviewed source; reread and authenticate for new scope."
+        },
+        {
+          "url": "https://h-lequipment.com/products/jlg-genie-1930-scissor-lift",
+          "observation": "19-Ft Electric Scissor Lift Rental — JLG / Genie 1930 – H&L Equipment Rental, LLC"
+        },
+        {
+          "url": "https://www.tobly.com/listing/19-ft-scissor-lift-electric-miami",
+          "observation": "19 ft Scissor Lift (Electric) Rental in Miami, FL | Tobly"
+        }
+      ],
+      "why_now": "Existing independently reviewed material source; multi-constraint commercial judgment only after exact free facts and explicit remaining prerequisites. No qualification."
+    },
+    "tool_sharing_with_guaranteed_payment_for_logistics": {
+      "question": {
+        "kind": "web",
+        "phrase": "hydraulic breaker attachment rental delivery actual equipment compatibility",
+        "to_learn": "What rental equipment and pickup/delivery scope is available for a hydraulic breaker? Test whether the proposed guarantee/logistics role can be fulfilled without assuming the attachment includes the carrier machine, operator, or insurance. Judge attachment/carrier/transport/waiver compatibility, operator permission and cash risk. Keep unresolved terms unknown.",
+        "decision_target": "dimension_supplier_access"
+      },
+      "sources": [
+        {
+          "url": "https://www.grandrentalnola.com/product/hydraulic-breaker-skid-steer-attachment/48",
+          "observation": "Hydraulic breaker skid steer attachment rentals New Orleans LA | Where to rent hydraulic breaker skid steer attachment in NOLA, New Orleans, Metairie, Marrero, Terrytown, Gretna, and Harvey LA"
+        },
+        {
+          "url": "https://ironcoastequipment.com/hydraulic-breaker-rental",
+          "observation": "Hydraulic Breaker Rental North County San Diego | Pickup or Delivered | Iron Coast Equipment"
+        },
+        {
+          "url": "https://www.siteprorentals.com/product/Backhoe-Breaker-Attachment",
+          "observation": "Backhoe Breaker Attachment for Rent | SitePro Rentals"
+        }
+      ],
+      "why_now": "Existing independently reviewed material source; multi-constraint commercial judgment only after exact free facts and explicit remaining prerequisites. No qualification."
+    },
+    "freight_brokerage": {
+      "question": {
+        "kind": "web",
+        "phrase": "freight broker factoring quick pay actual terms carrier disbursement",
+        "to_learn": "What actual broker factoring/quick-pay offer and financing terms apply to a non-asset broker paying a carrier before a shipper? Determine which costs/recourse remain unpriced rather than treating funding as a margin or free capital. Judge financing vs cash timing, recourse, carrier payment, legal access and shipping economics. Keep unresolved terms unknown.",
+        "decision_target": "dimension_cash_timing"
+      },
+      "sources": [
+        {
+          "url": "https://www.charcap.com/industries-we-serve/freight-bill-factoring/freight-broker-factoring/",
+          "observation": "Freight Broker Factoring | Quick Pay | Same-Day Payments"
+        },
+        {
+          "url": "https://www.ucfactors.com/freight-broker-rates-services",
+          "observation": "Freight Broker Rates and Services — UC Factors"
+        }
+      ],
+      "why_now": "Existing independently reviewed material source; multi-constraint commercial judgment only after exact free facts and explicit remaining prerequisites. No qualification."
+    },
+    "independent_service_delivery": {
+      "question": {
+        "kind": "web",
+        "phrase": "Moving Helper service provider contract marketplace fee payment code",
+        "to_learn": "What are the MovingHelp service-provider marketplace fee and customer release conditions? Determine which party receives the two-hour booking payment and how labor, cancellation and acquisition obligations affect independent operator economics. Judge independent labor operator vs coordinator; platform release/fees, cancellations and capacity. Keep unresolved terms unknown.",
+        "decision_target": "dimension_cash_timing"
+      },
+      "sources": [
+        {
+          "url": "https://www.movinghelper.com/Support/Agreement",
+          "observation": "Agreement - Moving Help Rates"
+        },
+        {
+          "url": "https://www.uhaul.com/FrequentlyAskedQuestions/Moving-Help/",
+          "observation": "Moving Help® Frequently Asked Questions | U-Haul"
+        }
+      ],
+      "why_now": "Existing independently reviewed material source; multi-constraint commercial judgment only after exact free facts and explicit remaining prerequisites. No qualification."
+    },
+    "franchise_brokerage": {
+      "question": {
+        "kind": "web",
+        "phrase": "Fran Dev Group independent franchise broker referral payment",
+        "to_learn": "Does the actual Fran Dev Group program allow independent brokers and specify who pays and what completed transaction triggers a referral fee? Test sales-cycle, access and cash risk; amount and timing remain unknown unless specifically stated. Judge referral vs direct franchisor; eligibility, fee, payment and pipeline lag. Keep unresolved terms unknown.",
+        "decision_target": "dimension_customer_access"
+      },
+      "sources": [
+        {
+          "url": "https://frandevgroup.com/broker-referral-program",
+          "observation": "Broker Referral Program"
+        },
+        {
+          "url": "https://frannet.com/franchise-broker",
+          "observation": "Franchise Broker | FranNet"
+        }
+      ],
+      "why_now": "Existing independently reviewed material source; multi-constraint commercial judgment only after exact free facts and explicit remaining prerequisites. No qualification."
+    },
+    "equipment_rental_intermediation": {
+      "question": {
+        "kind": "web",
+        "phrase": "ShareGrid equipment owner guarantee insurance exclusions replacement value",
+        "to_learn": "What owner coverage is actually mandatory or optional, and what gear and transaction limits apply under ShareGrid terms? Distinguish owner risk, renter coverage and a broker's unproven rights for a three-day camera rental. Judge owner vs intermediary; listing permission, loss, protection and assets. Keep unresolved terms unknown.",
+        "decision_target": "dimension_liability"
+      },
+      "sources": [
+        {
+          "url": "https://support.sharegrid.com/en/articles/733956-coverage-guidelines-for-owners-on-sharegrid",
+          "observation": "Coverage Guidelines for Owners on ShareGrid | ShareGrid Support"
+        },
+        {
+          "url": "https://support.sharegrid.com/en/articles/733954-understanding-contracts-on-sharegrid",
+          "observation": "Understanding Contracts on ShareGrid | ShareGrid Support"
+        }
+      ],
+      "why_now": "Existing independently reviewed material source; multi-constraint commercial judgment only after exact free facts and explicit remaining prerequisites. No qualification."
+    },
+    "furniture_assembly_services": {
+      "question": {
+        "kind": "web",
+        "phrase": "Taskrabbit tasker teams approved registered assistant subcontractor rules",
+        "to_learn": "Are registered assistants allowed to perform furniture assembly and under what customer approval conditions? Assess scaling of the exact IKEA task without transferring a contractor's personal service income to an unapproved brokerage. Judge individual vs delegated team; consent, staffing, capacity and payment. Keep unresolved terms unknown.",
+        "decision_target": "dimension_platform_permissions"
+      },
+      "sources": [
+        {
+          "url": "https://support.taskrabbit.com/hc/en-us/articles/46260465608603-Taskrabbit-Global-Terms-of-Service",
+          "observation": "Taskrabbit Global Terms of Service – Taskrabbit Support"
+        },
+        {
+          "url": "https://support.taskrabbit.com/hc/en-us/articles/46260518325019-Teams-Policy",
+          "observation": "Teams Policy – Taskrabbit Support"
+        }
+      ],
+      "why_now": "Existing independently reviewed material source; multi-constraint commercial judgment only after exact free facts and explicit remaining prerequisites. No qualification."
+    },
+    "recurring_residential_cleaning": {
+      "question": {
+        "kind": "web",
+        "phrase": "KLEENUP recurring cleaning referral program commission service payment",
+        "to_learn": "What exact referral compensation and repeat-service conditions actually exist in a residential cleaning provider's program? Distinguish direct cleaner customer contract from a referral alternative, so no referral percentage is assumed on the existing direct-service frame. Judge household-pay vs repeat referral; retained commission, acquisition and low-touch operation. Keep unresolved terms unknown.",
+        "decision_target": "dimension_repeat_purchases"
+      },
+      "sources": [
+        {
+          "url": "https://www.thefloridamaid.com/get-paid-for-cleaning-referrals-every-time-they-are-serviced",
+          "observation": "Get Paid for Cleaning Referrals | Earn 10% Commission | The Florida Maid"
+        },
+        {
+          "url": "https://kleenup.com/earn/",
+          "observation": "Earn Recurring Revenue | KLEENUP Cleaning Referral Program"
+        }
+      ],
+      "why_now": "Existing independently reviewed material source; multi-constraint commercial judgment only after exact free facts and explicit remaining prerequisites. No qualification."
+    },
+    "fire_extinguisher_inspection_refill": {
+      "question": {
+        "kind": "web",
+        "phrase": "commercial 10 extinguisher inspection service call refill hydrostatic separate",
+        "to_learn": "What annual service-call/per-device charges and separately triggered refill or hydrostatic work does a licensed provider advertise for 5–10 commercial units? Test the bundled 10-device revenue assumption without assuming every extinguisher requires recharge. Judge routine vs refill/hydrotest; device scope, authorized delivery and route value. Keep unresolved terms unknown.",
+        "decision_target": "dimension_unit_margin"
+      },
+      "sources": [
+        {
+          "url": "https://servicedfireequipment.com/fire-extinguisher-inspection-cost-in-florida-2026-pricing-guide/",
+          "observation": "Fire Extinguisher Inspection Cost Florida 2026 | Pricing Guide"
+        }
+      ],
+      "why_now": "Existing independently reviewed material source; multi-constraint commercial judgment only after exact free facts and explicit remaining prerequisites. No qualification."
+    },
+    "access_control_system_install": {
+      "question": {
+        "kind": "web",
+        "phrase": "BTI commercial access control new door hardware software installed pricing",
+        "to_learn": "What new-door installed pricing and cloud license terms differ from takeover of existing hardware? Reconcile against the proposed ten-door office installation; don't use takeover costs, a per-door guide or subscriptions as a binding project quote. Judge retrofit/new installs; software, licensing, hardware and ten-door delivery. Keep unresolved terms unknown.",
+        "decision_target": "dimension_unit_margin"
+      },
+      "sources": [
+        {
+          "url": "https://action1st.com/resources/commercial-access-control-cost-guide/",
+          "observation": "How Much Does Commercial Access Control Cost in Orange County? (2026 Guide) | Action 1st"
+        },
+        {
+          "url": "https://www.btigroup.com/post/access-control-system-costs/",
+          "observation": "Access Control System Cost Per Door: 2026 Pricing Guide"
+        }
+      ],
+      "why_now": "Existing independently reviewed material source; multi-constraint commercial judgment only after exact free facts and explicit remaining prerequisites. No qualification."
+    },
+    "security_camera_install": {
+      "question": {
+        "kind": "web",
+        "phrase": "eight camera business installed estimate equipment new wiring exclusions",
+        "to_learn": "What equipment and installation range does an actual commercial integrator advertise for an eight-camera configuration and what extra wiring/network/subscription scope is excluded? Keep the different indoor-office configuration and buyer unknown. Judge office/outdoor configurations; wiring, licensing, support and competitors. Keep unresolved terms unknown.",
+        "decision_target": "dimension_unit_margin"
+      },
+      "sources": [
+        {
+          "url": "https://qorvantis.com/pricing/business/8-camera-system/",
+          "observation": "8-Camera Business Security System Installation Cost | Qorvantis"
+        },
+        {
+          "url": "https://incontrolts.com/guides/commercial-security-camera-installation-cost-florida",
+          "observation": "Commercial Security Camera Installation Cost in Florida (2026)"
+        }
+      ],
+      "why_now": "Existing independently reviewed material source; multi-constraint commercial judgment only after exact free facts and explicit remaining prerequisites. No qualification."
+    },
+    "restaurant_hood_cleaning_coordination": {
+      "question": {
+        "kind": "web",
+        "phrase": "VentWash commercial single hood NFPA 96 full cleaning price range",
+        "to_learn": "What price and actual scope does a direct restaurant hood cleaning contractor advertise for one visit? Challenge whether the coordinator's fee adds distinct value above direct full-scope service, without claiming the direct price is a subcontractor wholesale rate. Judge direct full cleaner vs coordination; frequency, after-hours, reporting and liability. Keep unresolved terms unknown.",
+        "decision_target": "dimension_competition"
+      },
+      "sources": [
+        {
+          "url": "https://extremehoodcleaners.com/pricing/",
+          "observation": "Pricing – Extreme Hood Cleaners"
+        },
+        {
+          "url": "https://ventwash.com/pricing",
+          "observation": "Hood Cleaning Cost — Tampa & Orlando Price Guide (What Drives It) | VentWash"
+        }
+      ],
+      "why_now": "Existing independently reviewed material source; multi-constraint commercial judgment only after exact free facts and explicit remaining prerequisites. No qualification."
+    },
+    "solar_panel_cleaning": {
+      "question": {
+        "kind": "web",
+        "phrase": "utility scale solar panel cleaning mobilization water onsite bid terms",
+        "to_learn": "What utility-scale cleaning price basis and mobilization, water and site requirements are documented by an industry operator? Compare the 5,000-panel farm's scope against the actual bid conditions; retain equipment and labor gaps. Judge direct utility contractor vs coordinator; mobilization, water, equipment and exact scale. Keep unresolved terms unknown.",
+        "decision_target": "dimension_operating_costs"
+      },
+      "sources": [
+        {
+          "url": "https://www.scsolarclean.com/commecial",
+          "observation": "Commecial | SC SOLARCLEAN"
+        },
+        {
+          "url": "https://soilar.tech/chapter/chapter-3-the-solution/solar-panel-cleaning-pricing/",
+          "observation": "Solar Panel Cleaning Pricing - Soilar Technologies"
+        }
+      ],
+      "why_now": "Existing independently reviewed material source; multi-constraint commercial judgment only after exact free facts and explicit remaining prerequisites. No qualification."
+    },
+    "kiosk_touch_screen_installation": {
+      "question": {
+        "kind": "web",
+        "phrase": "55 inch interactive kiosk complete configured commercial bundled hardware CMS",
+        "to_learn": "What 55-inch kiosk hardware, player, enclosure and CMS scope is offered in a configured bundle? Compare against the independent turnkey retail install as an alternative, not as a proven sale or same-scope final installed price. Judge configured CMS bundle vs hardware-only; installation, warranty and support. Keep unresolved terms unknown.",
+        "decision_target": "dimension_competition"
+      },
+      "sources": [
+        {
+          "url": "https://shop.eye-in.com/en-us/products/55-complete-indoor-kiosk-solution",
+          "observation": "55\" Interactive Kiosk Bundle | Commercial Touch Screen | Cloud CMS | K – Eye-In Shop"
+        },
+        {
+          "url": "https://www.anythingdisplay.com/55-inch-S-design-4K-touch-screen-computer-liosk",
+          "observation": "S-Design 4K - Touch Screen Computer Kiosk (55 Inch) | Anything Display"
+        }
+      ],
+      "why_now": "Existing independently reviewed material source; multi-constraint commercial judgment only after exact free facts and explicit remaining prerequisites. No qualification."
+    },
+    "lab_equipment_calibration": {
+      "question": {
+        "kind": "web",
+        "phrase": "Transcat accredited calibration traceability scope varying quotes instrument",
+        "to_learn": "What instrument-scope, uncertainty and quotation constraints does an established accredited lab specify? Test the clinic-device calibration coordinator's supplier and accreditation dependencies without assuming unspecified device calibration prices. Judge accredited lab options; model, calibration points, documentation and turnaround. Keep unresolved terms unknown.",
+        "decision_target": "dimension_supplier_access"
+      },
+      "sources": [
+        {
+          "url": "https://www.simco.com/blogs/what-determines-calibration-costs-and-why-quotes-differ/",
+          "observation": "What Determines Calibration Costs and Why Quotes Differ  – SIMCO"
+        },
+        {
+          "url": "https://www.transcat.com/calibration-faqs",
+          "observation": "Calibration Questions | Transcat"
+        }
+      ],
+      "why_now": "Existing independently reviewed material source; multi-constraint commercial judgment only after exact free facts and explicit remaining prerequisites. No qualification.",
+      "research_frame": {
+        "business": "Independent coordinator of outsourced medical-clinic equipment calibration",
+        "customer": "Medical clinic purchasing device calibration",
+        "job": "One annual calibration and certification of a specified diagnostic device by an accredited lab; device model unknown",
+        "biggest_doubt": "Exact device accreditation, lab quote, coordinator access and buyer fee unknown"
+      }
+    },
+    "backflow_device_testing": {
+      "question": {
+        "kind": "web",
+        "phrase": "QRP commercial managed property backflow per device starting price exceptions",
+        "to_learn": "What commercial managed-property price is offered for a standard accessible assembly and which multiple-device, special-access and invoicing conditions require a quote? Test the single device model against the actual buyer-specific conditions without assuming volume discounts. Judge direct annual renewal/reporting vs portfolio coordination; match device/jurisdiction. Keep unresolved terms unknown.",
+        "decision_target": "dimension_unit_margin"
+      },
+      "sources": [
+        {
+          "url": "https://qrpbackflowtesting.com/commercial-backflow-testing",
+          "observation": "Commercial Backflow Testing From $65 | QRP Backflow Testing"
+        },
+        {
+          "url": "https://www.atlasbackflow.com/hoa-property-managers",
+          "observation": "Backflow Testing for HOAs & Property Managers | Atlas Backflow"
+        }
+      ],
+      "why_now": "Existing independently reviewed material source; multi-constraint commercial judgment only after exact free facts and explicit remaining prerequisites. No qualification."
+    },
+    "grease_trap_quarterly_cleaning": {
+      "question": {
+        "kind": "web",
+        "phrase": "Ozark grease trap restaurant pumping versus B2B tipping fee actual volume",
+        "to_learn": "What restaurant pumping charge versus hauler-only tipping fee and fill-level basis is actually published? Test the broker's transaction against matched scope and prevent the disposal-only fee from being mistaken for full contractor fulfillment. Judge full pumping vs disposal and recurring plan; volume/manifest, hauler access and compliance. Keep unresolved terms unknown.",
+        "decision_target": "dimension_unit_margin"
+      },
+      "sources": [
+        {
+          "url": "https://ozarkgreasepros.com/grease-trap-pumping-cost-guide/",
+          "observation": "Grease Trap Pumping Cost Guide | Northwest Arkansas | Ozark Grease Pros"
+        },
+        {
+          "url": "https://macseptic.com/guides/grease-trap-pumping-austin/",
+          "observation": "Commercial Grease Trap Pumping in Austin | MAC Septic"
+        }
+      ],
+      "why_now": "Existing independently reviewed material source; multi-constraint commercial judgment only after exact free facts and explicit remaining prerequisites. No qualification."
+    },
+    "sprinkler_system_flow_test": {
+      "question": {
+        "kind": "web",
+        "phrase": "commercial fire sprinkler annual inspection test starting price riser count",
+        "to_learn": "What annual sprinkler inspection/testing scope, starting price and normal-hours device/riser restrictions does an actual provider advertise? Determine whether it can inform the exact complete flow-test scope without treating all NFPA tests as equivalent. Judge portfolio vs direct testing; match risers, certification and actual scope. Keep unresolved terms unknown.",
+        "decision_target": "dimension_unit_margin"
+      },
+      "sources": [
+        {
+          "url": "https://forgedfireprotect.com/schedule-an-inspection",
+          "observation": "Forged Fire Protection | Fire Sprinkler & Backflow Inspections | Central Florida"
+        }
+      ],
+      "why_now": "Existing independently reviewed material source; multi-constraint commercial judgment only after exact free facts and explicit remaining prerequisites. No qualification."
+    },
+    "emergency_generator_monthly_test": {
+      "question": {
+        "kind": "web",
+        "phrase": "commercial generator load bank testing report scope monthly hospital requirement",
+        "to_learn": "What actual scope and equipment/tests does a provider describe for a generator load-bank service? Compare against the proposed monthly hospital task, distinguish load-bank test vs routine exercise; don't assume monthly load-bank requirement or price. Judge routine exercise vs load-bank scope, actual requirement and qualified delivery. Keep unresolved terms unknown.",
+        "decision_target": "dimension_fulfillment"
+      },
+      "sources": [
+        {
+          "url": "https://powergenserv.com/generator-services/generator-load-bank-testing/",
+          "observation": "Generator Load Bank Testing | PowerGen"
+        },
+        {
+          "url": "https://www.megawattage.com/service/load-bank-testing",
+          "observation": "Generator Load Bank Testing in South Florida | Megawattage"
+        }
+      ],
+      "why_now": "Existing independently reviewed material source; multi-constraint commercial judgment only after exact free facts and explicit remaining prerequisites. No qualification."
+    },
+    "venue_rental_coordination": {
+      "question": {
+        "kind": "web",
+        "phrase": "venue corporate referral White Barn STAK payment eligibility distinction",
+        "to_learn": "Compare STAK first/repeat corporate agency and White Barn venue referral commission separately, including registration, venue price basis, event completion versus installment collection and cancellation. Judge which contract is actually a plausible operator mechanism and why its sourcing/eligibility/cash timing interaction matters, without transferring rate or timing across venues. Keep unknowns.",
+        "decision_target": "dimension_cash_timing"
+      },
+      "sources": [
+        {
+          "url": "https://stakspace.com/event-commission/",
+          "observation": "Corporate event agency: first 15%, repeat 10%; payment after completed event and final receipt, then within 30 days."
+        },
+        {
+          "url": "https://www.thewhitebarnfl.com/pages/affiliate-partner-program",
+          "observation": "10% of eligible venue payments, initial $100 on $1,000 deposit; one credited referral partner and preregistration; event eligibility not established for corporate payer scope."
+        }
+      ],
+      "why_now": "Existing ledger candidate with material commercial alternatives and newly read first-party public source; difficult comparative decision, not a factual extraction or recommendation."
+    },
+    "junk_removal_coordination": {
+      "question": {
+        "kind": "web",
+        "phrase": "single dresser removal LoadUp Haul marketplace operator alternatives",
+        "to_learn": "Compare actual single-dresser competing marketplace structures, including item-based direct booking and independent hauler quoting. Determine if a separate coordinator has a defensible role after customer-facing competitor and licensed hauling obligations, payment capture and acquisition are jointly considered; distinguish 1–3 item operator earnings from one dresser retail price. Keep unknowns.",
+        "decision_target": "dimension_competition"
+      },
+      "sources": [
+        {
+          "url": "https://goloadup.com/miami/dresser-removal/",
+          "observation": "Dresser-specific advertised retail starts $65 in Miami; size/location govern actual quote."
+        },
+        {
+          "url": "https://www.haulwerk.com/junk-removal",
+          "observation": "Marketplace with independent haulers and customer charge after completed job; do not assume general regional coverage."
+        },
+        {
+          "url": "https://goloadup.com/blog/loader-resources/how-to-start-junk-removal-business/",
+          "observation": "Independent loader operator program; advertised average earnings covers 1–3 items, not same-unit matched supplier quote."
+        }
+      ],
+      "why_now": "Existing ledger candidate with material commercial alternatives and newly read first-party public source; difficult comparative decision, not a factual extraction or recommendation."
+    },
+    "commercial_hvac_filter_replacement": {
+      "question": {
+        "kind": "web",
+        "phrase": "commercial twelve HVAC filter service recurring route direct competitor",
+        "to_learn": "Compare direct 12-filter all-inclusive changeout competitor versus a recurring multi-site coordination/fulfillment strategy. The advertised $30 minimum for four plus $3.75 each additional yields $60 for 12 only if exact filters and eligibility match. Assess route density and materials/inspection obligations together, and distinguish per-site price from wholesale filter access and service delivery. Keep unknowns.",
+        "decision_target": "dimension_competition"
+      },
+      "sources": [
+        {
+          "url": "https://www.commercialfilterservice.com/specials.html",
+          "observation": "Kansas City service special includes labour/materials/inspection; 12-filter arithmetic $60, exact filter specifications applicability unknown."
+        }
+      ],
+      "why_now": "Existing ledger candidate with material commercial alternatives and newly read first-party public source; difficult comparative decision, not a factual extraction or recommendation."
+    },
+    "septic_tank_pumping_service": {
+      "question": {
+        "kind": "web",
+        "phrase": "1000 gallon septic pump out direct provider flat rate licensed fleet",
+        "to_learn": "Compare matched residential 1,000 gallon pumping offers: actual service bundle, access and equipment, disposal included/excluded, truck route density, capital and licensed operator responsibility. Distinguish direct owner-operator versus referral/coordination, not a margin computed from unrelated labor wage. Keep unknowns.",
+        "decision_target": "dimension_competition"
+      },
+      "sources": [
+        {
+          "url": "https://www.allcityseptic.com/",
+          "observation": "Florida licensed fleet advertises standard 1,000 gallon pump-out starting $299."
+        },
+        {
+          "url": "https://septictap.com/pricing",
+          "observation": "1,000 gallon published $349 includes full pumping and digital receipt, claims no disposal surcharge; exact operating territory and supplier access unresolved."
+        },
+        {
+          "url": "https://www.championseptictank.com/septic-tank-pumping",
+          "observation": "Advertises starting $325, size/access/condition-dependent; own licensed technician and commercial truck."
+        }
+      ],
+      "why_now": "Existing ledger candidate with material commercial alternatives and newly read first-party public source; difficult comparative decision, not a factual extraction or recommendation."
+    },
+    "window_replacement": {
+      "question": {
+        "kind": "web",
+        "phrase": "Marvin double hung install supply only insert versus full frame quote",
+        "to_learn": "Compare dealer material-only and installed offer for the identical Marvin collection and installation scope; distinguish wood/fiberglass, full-frame versus insert, warranty, site obligations and bulk apartment procurement. Determine whether prior negative economics transfer to either actual configuration and what must be matched before reopening; no subtraction across unmatched ranges. Keep unknowns.",
+        "decision_target": "dimension_competition"
+      },
+      "sources": [
+        {
+          "url": "https://precision-scheduling.com/services/supply-only",
+          "observation": "Marvin Essential and Elevate material/installed ranges listed separately, standard insert scope, regional and exclusions."
+        },
+        {
+          "url": "https://www.infinitywindows.com/blog/window-cost",
+          "observation": "Infinity full-frame fiberglass benchmark around $2,500 for different average unit size; not the exact planned wood window."
+        },
+        {
+          "url": "https://www.marvin.com/replacement",
+          "observation": "Product warranty distinct from installer service warranty."
+        }
+      ],
+      "why_now": "Existing ledger candidate with material commercial alternatives and newly read first-party public source; difficult comparative decision, not a factual extraction or recommendation."
+    },
+    "water_heater_flush": {
+      "question": {
+        "kind": "web",
+        "phrase": "tank water heater flush bundled annual maintenance provider rates",
+        "to_learn": "Compare quoted tank flush and full annual preventive-maintenance alternatives for a 50-gallon unit, separate tankless pricing and extra dispatch charges. Judge whether an apartment portfolio route and contracted scope could change the prior unfavorable decision without conflating residential headline price with property-management revenue; do not impute labor or paid demand. Keep unknowns.",
+        "decision_target": "dimension_competition"
+      },
+      "sources": [
+        {
+          "url": "https://calltitanz.com/savings/flat-rate-pricing/",
+          "observation": "Advertised tank flush $129, separate dispatch listing $129; combined applicability unknown."
+        },
+        {
+          "url": "https://www.anthonybrothers.com/services/water-heater-maintenance",
+          "observation": "Annual water-heater maintenance $100–$200 including several checks; not an equivalent stand-alone flush."
+        },
+        {
+          "url": "https://hotwaterheroesplumbing.com/services/water-heater-maintenance/",
+          "observation": "Standard tank flush and safety inspection range $99–$150."
+        }
+      ],
+      "why_now": "Existing ledger candidate with material commercial alternatives and newly read first-party public source; difficult comparative decision, not a factual extraction or recommendation."
+    },
+    "business_license_renewal_assistance": {
+      "question": {
+        "kind": "web",
+        "phrase": "business license renewal filing service competitive per license pricing",
+        "to_learn": "Compare the proposed Austin coffee-shop annual renewal assistance with professionally sold renewal/filing alternatives and self-service; account for official fees versus provider charge, timing exclusions, authority to file, documentation/security, one-store versus multi-location recurring needs. Judge whether software/coordination differentiation can plausibly justify a separate fee or whether the premise requires correcting the exact local renewal. Keep unknowns.",
+        "decision_target": "dimension_competition"
+      },
+      "sources": [
+        {
+          "url": "https://www.corpnet.com/about/pricing/",
+          "observation": "License renewal advertised $169–$199 only when expiration more than 69 days away, excludes state fees and specified charges; not matched Austin licensing evidence."
+        }
+      ],
+      "why_now": "Existing ledger candidate with material commercial alternatives and newly read first-party public source; difficult comparative decision, not a factual extraction or recommendation."
+    },
+    "fire_alarm_inspection_coordination": {
+      "question": {
+        "kind": "web",
+        "phrase": "commercial annual fire alarm inspection direct recurring service contract",
+        "to_learn": "Compare direct certified inspection/testing/report and recurring care contract against proposed retail inspection coordination, including system-specific pricing, inspection scope, deficiencies, correction responsibility and buyer switching friction. Judge if separate coordination can add defensible value at portfolio scale without treating a provider annual plan as signed demand or its total revenue as coordinator fee. Keep unknowns.",
+        "decision_target": "dimension_competition"
+      },
+      "sources": [
+        {
+          "url": "https://thermavoltinc.com/inspections",
+          "observation": "Commercial provider inspection and care plans priced per property, one-to-three-year terms, report and deficiencies included; repairs and emergency service depend on plan."
+        }
+      ],
+      "why_now": "Existing ledger candidate with material commercial alternatives and newly read first-party public source; difficult comparative decision, not a factual extraction or recommendation."
+    },
+    "septic_system_inspection_coordination": {
+      "question": {
+        "kind": "web",
+        "phrase": "septic inspection licensed third party direct payment coordination scope",
+        "to_learn": "Compare a documented independent inspector scheduled by another inspection service with direct owner booking, separating real-estate transaction from annual maintenance. Assess feasible independent coordinator fee, licensed inspector direct collection, report obligations, acquisition and scope differences. No fee inferred from full inspection price or liability transfer. Keep unknowns.",
+        "decision_target": "dimension_competition"
+      },
+      "sources": [
+        {
+          "url": "https://hazelbakerinspections.com/septic-inspection/",
+          "observation": "Florida licensed contractor open-tank inspection advertised $300; scheduling service explicitly does not collect inspector fee."
+        },
+        {
+          "url": "https://www.evolveinspections.com/septic-tank-inspections/",
+          "observation": "Third-party licensed insured septic inspections; real-estate/property inspection bundled scope."
+        }
+      ],
+      "why_now": "Existing ledger candidate with material commercial alternatives and newly read first-party public source; difficult comparative decision, not a factual extraction or recommendation."
+    }
+  },
+  "other_candidates": [
+    {
+      "candidate": "specialized_industrial_component_sourcing",
+      "disposition": "FREE_SOURCE_RECOVERY_WORKING_RECORD_NOT_PAID_READY"
+    },
+    {
+      "candidate": "niche_data_aggregation_licensing",
+      "disposition": "FREE_FACT_CHECK_NOT_PAID_READY"
+    },
+    {
+      "candidate": "regulatory_compliance_documentation_verification",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "niche_industrial_tool_sharing_access",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "perishable_local_produce_distribution",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "data_licensing_with_guaranteed_fulfillment_and_payment",
+      "disposition": "FREE_FACT_CHECK_NOT_PAID_READY"
+    },
+    {
+      "candidate": "prepaid_event_access",
+      "disposition": "FREE_SOURCE_RECOVERY_WORKING_RECORD_NOT_PAID_READY"
+    },
+    {
+      "candidate": "consignment_resale_intermediation",
+      "disposition": "FREE_FACT_CHECK_NOT_PAID_READY"
+    },
+    {
+      "candidate": "pet_care_booking",
+      "disposition": "FREE_SOURCE_RECOVERY_WORKING_RECORD_NOT_PAID_READY"
+    },
+    {
+      "candidate": "paid_tutoring_sessions",
+      "disposition": "FREE_FACT_CHECK_NOT_PAID_READY"
+    },
+    {
+      "candidate": "laundry_pickup_fulfillment",
+      "disposition": "FREE_SOURCE_RECOVERY_WORKING_RECORD_NOT_PAID_READY"
+    },
+    {
+      "candidate": "digital_download_sales",
+      "disposition": "FREE_FACT_CHECK_NOT_PAID_READY"
+    },
+    {
+      "candidate": "print_on_demand_merchandise",
+      "disposition": "FREE_SOURCE_RECOVERY_WORKING_RECORD_NOT_PAID_READY"
+    },
+    {
+      "candidate": "owned_inventory_resale",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "last_mile_delivery_services",
+      "disposition": "FREE_FACT_CHECK_NOT_PAID_READY"
+    },
+    {
+      "candidate": "recurring_storage_space_rental",
+      "disposition": "FREE_FACT_CHECK_NOT_PAID_READY"
+    },
+    {
+      "candidate": "wholesale_product_distribution",
+      "disposition": "FREE_SOURCE_RECOVERY_WORKING_RECORD_NOT_PAID_READY"
+    },
+    {
+      "candidate": "royalty_based_book_publishing",
+      "disposition": "FREE_FACT_CHECK_NOT_PAID_READY"
+    },
+    {
+      "candidate": "vehicle_emissions_testing_arrangement",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "childcare_background_check_coordination",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "osha_10_hour_training_coordination",
+      "disposition": "FREE_FACT_CHECK_NOT_PAID_READY"
+    },
+    {
+      "candidate": "elevator_annual_inspection",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "boiler_annual_safety_inspection",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "pest_control_quarterly_service",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "school_water_quality_testing",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "facade_inspection_compliance",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "parking_lot_sealcoat_service",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "refrigerant_leak_detection_recovery",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "asbestos_survey_compliance",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "municipal_mosquito_larvicide_application",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "forklift_safety_inspection",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "ups_battery_loadbank_testing",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "commercial_energy_audit",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "hazardous_waste_manifest_filing",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "window_seal_repair",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "roof_snow_removal",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "mold_remediation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "bat_removal",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "carpet_removal",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "ac_freon_recharge",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "apartment_painting",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "dog_walking_service",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "lawn_dethatching",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "chimney_sweeping",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "smoke_detector_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "cabinet_hardware_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "thermostat_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "outlet_repair",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "screen_door_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "chain_link_fence_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "security_gate_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "sprinkler_repair",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "dog_poop_removal",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "junk_removal",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "furniture_restoration",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "garage_heater_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "siding_repair",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "replace_toilet_flange",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "mold_inspection",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "wood_gate_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "deck_gazebo_build",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "garbage_disposal_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "carpet_repair",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "paint_aluminum_siding",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "attic_insulation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "ceiling_fan_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "garage_floor_coating",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "leafguard_gutter_installation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "bathtub_refinishing",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "spray_foam_insulation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "tree_trimming_service",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "metal_roof_repair",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "paver_walkway_installation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "drywell_installation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "hydro_jetting_service",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "downspout_replacement",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "skylight_repair",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "boiler_service",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "pressure_washing",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "rat_extermination",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "radon_testing",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "fire_extinguisher_inspection",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "ac_coil_cleaning",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "water_heater_installation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "garage_floor_repair",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "home_energy_audit",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "radiant_barrier_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "pooled_local_advertising",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "awning_installation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "directional_boring",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "plumbing_emergency_service",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "electric_meter_box_replacement",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "garage_insulation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "trenching_service",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "air_duct_cleaning",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "chain_link_fence_repair",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "stucco_repair",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "shed_installation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "wood_stove_installation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "wasp_nest_removal",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "roof_leak_repair",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "sump_pump_installation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "water_heater_replacement",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "granite_paver_patios",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "heil_furnace_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "gas_fireplace_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "drain_cleaning_service",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "smart_thermostat_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "fence_repair_service",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "wood_garage_door_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    }
+  ],
+  "counts": {
+    "indexed": 140,
+    "focused": 30,
+    "other": 110
+  },
+  "free_source_recovery": {
+    "specialized_industrial_component_sourcing": {
+      "status": "DEFER_EXACT_PART_ID_AND_QUOTE",
+      "url": "https://www.aero-craft.com/components.html",
+      "fact": "Aircraft hydraulic valve sale, repair and testing capability advertised; exact 5-inch obsolete valve model, inventory and terms absent."
+    },
+    "prepaid_event_access": {
+      "status": "FREE_CASH_TIMING_CONSTRAINT",
+      "url": "https://www.eventbrite.com/help/en-us/articles/640593/when-do-i-get-paid/",
+      "fact": "First Eventbrite payout is after event, ordinarily sent three business days after with US bank posting 2–3 business days; ticket prepayment is not available operating cash."
+    },
+    "pet_care_booking": {
+      "status": "FREE_OPERATOR_FEE_CHECK",
+      "url": "https://support.rover.com/hc/en-us/articles/205385304-What-are-the-service-fees",
+      "fact": "Default provider keeps 80% of booking; owner fee 11%; exceptions and eligibility retained; no permission for independent delegation proved."
+    },
+    "laundry_pickup_fulfillment": {
+      "status": "FREE_OPERATOR_FEE_AND_COST_CHECK",
+      "url": "https://poplin-laundry-pro.zendesk.com/hc/en-us/articles/15462540883611-How-much-can-I-earn-as-a-Laundry-Pro",
+      "fact": "75% of base order plus tips; regional express minimum starts at $30; exact terms fixed in order contract. Earlier $1.50/lb marketing rate conditional only."
+    },
+    "print_on_demand_merchandise": {
+      "status": "FREE_CASH_SEQUENCE_CHECK",
+      "url": "https://help.printful.com/hc/en-us/articles/50262145635601-How-do-I-accept-payments-for-my-orders",
+      "fact": "Independent customer-to-store and seller-to-Printful transactions. Fulfillment billed on import; timing of merchant settlement unknown."
+    },
+    "wholesale_product_distribution": {
+      "status": "FREE_COMMISSION_AND_PAYOUT_CHECK",
+      "url": "https://www.faire.com/brands/pricing",
+      "fact": "Published first marketplace $200 example payout $154.70 before merchandise and other expenses; next-day, 30-, 60-day choices; brand eligibility and product terms unknown."
+    }
+  }
+}
