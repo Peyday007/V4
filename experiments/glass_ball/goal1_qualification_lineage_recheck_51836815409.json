@@ -696,5 +696,210 @@
     "latest_verdict": "OPEN",
     "qualification_not_created": true,
     "unresolved": "Starting competitor price, not operator invoice, verified scope, paid demand or complete direct costs."
+  },
+  "noncomputed_latest_dossiers": [
+    {
+      "candidate": "underutilized_specialized_equipment_sharing",
+      "stored_verdict": "OPEN",
+      "finished_at": "2026-12-25T19:52:33.046512+00:00",
+      "source_result_present": false,
+      "classification": "ARITHMETIC_REFUSED",
+      "reason": "ValueError: the only literal numbers allowed in contribution are [1, 7, 12, 24, 52, 60, 100, 1000, 2000]"
+    },
+    {
+      "candidate": "osha_10_hour_training_coordination",
+      "stored_verdict": "OPEN",
+      "finished_at": "2026-12-24T09:55:52.021867+00:00",
+      "source_result_present": false,
+      "classification": "NO_MODEL_OR_FRAME",
+      "reason": {
+        "model_is_object": false,
+        "frame_is_object": true
+      }
+    },
+    {
+      "candidate": "fire_alarm_inspection_coordination",
+      "stored_verdict": "OPEN",
+      "finished_at": "2026-12-24T10:48:28.782732+00:00",
+      "source_result_present": true,
+      "classification": "ARITHMETIC_REFUSED",
+      "reason": "ValueError: revenue and direct_costs must each be one arithmetic expression"
+    },
+    {
+      "candidate": "elevator_annual_inspection",
+      "stored_verdict": "OPEN",
+      "finished_at": "2026-12-24T10:03:53.624447+00:00",
+      "source_result_present": false,
+      "classification": "NO_MODEL_OR_FRAME",
+      "reason": {
+        "model_is_object": false,
+        "frame_is_object": true
+      }
+    },
+    {
+      "candidate": "school_water_quality_testing",
+      "stored_verdict": "OPEN",
+      "finished_at": "2026-12-24T10:04:05.121472+00:00",
+      "source_result_present": false,
+      "classification": "NO_MODEL_OR_FRAME",
+      "reason": {
+        "model_is_object": false,
+        "frame_is_object": true
+      }
+    },
+    {
+      "candidate": "vehicle_emissions_testing_arrangement",
+      "stored_verdict": "OPEN",
+      "finished_at": "2026-12-24T10:21:34.745113+00:00",
+      "source_result_present": false,
+      "classification": "ARITHMETIC_REFUSED",
+      "reason": "ValueError: revenue and direct_costs must each be one arithmetic expression"
+    },
+    {
+      "candidate": "childcare_background_check_coordination",
+      "stored_verdict": "OPEN",
+      "finished_at": "2026-12-24T10:09:36.483624+00:00",
+      "source_result_present": true,
+      "classification": "ARITHMETIC_REFUSED",
+      "reason": "ValueError: revenue and direct_costs must each be one arithmetic expression"
+    },
+    {
+      "candidate": "boiler_annual_safety_inspection",
+      "stored_verdict": "PARKED",
+      "finished_at": "2026-12-24T11:11:39.181858+00:00",
+      "source_result_present": true,
+      "classification": "ARITHMETIC_REFUSED",
+      "reason": "ValueError: revenue and direct_costs must each be one arithmetic expression"
+    },
+    {
+      "candidate": "pest_control_quarterly_service",
+      "stored_verdict": "OPEN",
+      "finished_at": "2026-12-24T10:45:11.614725+00:00",
+      "source_result_present": false,
+      "classification": "ARITHMETIC_REFUSED",
+      "reason": "ValueError: revenue and direct_costs must each be one arithmetic expression"
+    },
+    {
+      "candidate": "facade_inspection_compliance",
+      "stored_verdict": "OPEN",
+      "finished_at": "2026-12-24T10:31:45.864890+00:00",
+      "source_result_present": true,
+      "classification": "ARITHMETIC_REFUSED",
+      "reason": "ValueError: revenue and direct_costs must each be one arithmetic expression"
+    },
+    {
+      "candidate": "refrigerant_leak_detection_recovery",
+      "stored_verdict": "OPEN",
+      "finished_at": "2026-12-24T10:40:04.615809+00:00",
+      "source_result_present": true,
+      "classification": "ARITHMETIC_REFUSED",
+      "reason": "ValueError: revenue and direct_costs must each be one arithmetic expression"
+    },
+    {
+      "candidate": "parking_lot_sealcoat_service",
+      "stored_verdict": "ABANDONED",
+      "finished_at": "2026-12-24T11:14:13.321676+00:00",
+      "source_result_present": true,
+      "classification": "ARITHMETIC_REFUSED",
+      "reason": "ValueError: revenue and direct_costs must each be one arithmetic expression"
+    },
+    {
+      "candidate": "smoke_detector_install",
+      "stored_verdict": "OPEN",
+      "finished_at": "2026-12-24T23:19:38.161861+00:00",
+      "source_result_present": true,
+      "classification": "ARITHMETIC_REFUSED",
+      "reason": "ValueError: automatic charge is already applied by code; ambiguous direct-cost use: over_travel * units"
+    },
+    {
+      "candidate": "prepaid_event_access",
+      "stored_verdict": "OPEN",
+      "finished_at": "2026-12-24T16:42:42.258055+00:00",
+      "source_result_present": false,
+      "classification": "ARITHMETIC_REFUSED",
+      "reason": "ValueError: the only literal numbers allowed in contribution are [1, 7, 12, 24, 52, 60, 100, 1000, 2000]"
+    },
+    {
+      "candidate": "royalty_based_book_publishing",
+      "stored_verdict": "OPEN",
+      "finished_at": "2026-12-24T16:43:25.994046+00:00",
+      "source_result_present": false,
+      "classification": "NO_MODEL_OR_FRAME",
+      "reason": {
+        "model_is_object": false,
+        "frame_is_object": true
+      }
+    },
+    {
+      "candidate": "data_licensing_with_guaranteed_fulfillment_and_payment",
+      "stored_verdict": "OPEN",
+      "finished_at": "2026-12-24T20:22:57.522988+00:00",
+      "source_result_present": false,
+      "classification": "NO_MODEL_OR_FRAME",
+      "reason": {
+        "model_is_object": false,
+        "frame_is_object": true
+      }
+    },
+    {
+      "candidate": "perishable_local_produce_distribution",
+      "stored_verdict": "OPEN",
+      "finished_at": "2026-12-24T20:22:57.545368+00:00",
+      "source_result_present": false,
+      "classification": "NO_MODEL_OR_FRAME",
+      "reason": {
+        "model_is_object": false,
+        "frame_is_object": true
+      }
+    },
+    {
+      "candidate": "garage_floor_coating",
+      "stored_verdict": "PARKED",
+      "finished_at": "2026-12-24T23:00:38.554563+00:00",
+      "source_result_present": true,
+      "classification": "ARITHMETIC_REFUSED",
+      "reason": "ValueError: direct_costs repeats code-supplied automatic charges: over_payment_rate*revenue, over_payment_fixed, over_travel, over_insurance, over_winning_the_customer"
+    },
+    {
+      "candidate": "mold_inspection",
+      "stored_verdict": "ABANDONED",
+      "finished_at": "2026-12-24T23:07:38.507964+00:00",
+      "source_result_present": true,
+      "classification": "ARITHMETIC_REFUSED",
+      "reason": "ValueError: direct_costs repeats code-supplied automatic charges: over_insurance, over_payment_rate*revenue, over_payment_fixed"
+    },
+    {
+      "candidate": "pressure_washing",
+      "stored_verdict": "ABANDONED",
+      "finished_at": "2026-12-24T22:37:57.082927+00:00",
+      "source_result_present": true,
+      "classification": "ARITHMETIC_REFUSED",
+      "reason": "ValueError: direct_costs repeats code-supplied automatic charges: over_payment_rate*revenue, over_payment_fixed, over_travel, over_insurance, over_winning_the_customer"
+    },
+    {
+      "candidate": "awning_installation",
+      "stored_verdict": "ABANDONED",
+      "finished_at": "2026-12-24T22:55:37.450178+00:00",
+      "source_result_present": true,
+      "classification": "ARITHMETIC_REFUSED",
+      "reason": "ValueError: direct_costs repeats code-supplied automatic charges: over_payment_rate*revenue, over_payment_fixed, over_travel, over_insurance, over_winning_the_customer"
+    },
+    {
+      "candidate": "plumbing_emergency_service",
+      "stored_verdict": "OPEN",
+      "finished_at": "2026-12-24T23:05:35.477900+00:00",
+      "source_result_present": false,
+      "classification": "ARITHMETIC_REFUSED",
+      "reason": "ValueError: wage is pay before payroll costs: multiply it by payroll_burden, which code supplies"
+    }
+  ],
+  "latest_computation_accounting": {
+    "computed": 88,
+    "not_computed": 22,
+    "no_model_or_frame": 6,
+    "arithmetic_refused": 16,
+    "investigated_total": 110,
+    "uninvestigated": 30,
+    "candidate_total": 140
   }
 }

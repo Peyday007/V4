@@ -1,0 +1,145 @@
+{
+  "schema": "goal1-radon-subcontract-exception-addendum-v1",
+  "as_of": "2026-12-25",
+  "branch_head": "f3532acdee125cf9511807293c8bb9fd1d10ab36",
+  "parent_receipt_name": "goal1_no_dossier_gate_receipt_51836815409.json",
+  "parent_receipt_sha256": "f02b7ce51ffb71bcc02207e1d13c43898b8708e95419eecdf12251b775936b75",
+  "ledger_run_id": "51836815409",
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "candidate_id": "radon_testing",
+  "new_variant_id": "private_facility_radon_measurement_coordination",
+  "scope": "Bona fide commercial coordination business hiring a currently FL-certified measurement firm to perform all radon measurements, providing the certified firm’s complete report to client and leaving all interpretation to firm; no mitigation/testing/technical claims/regulated consultation by unqualified operator. Counterparty scope and lawful other obligations must be verified.",
+  "prior_direct_business_status": "Retain original direct operator certification/cap hold. Independent technician or measurement business still needs certification; prior new business rule fee $525 vs old form $450. This distinct commercial subcontract execution path removes that particular certification fee condition, not all entry cost or compliance. Not a supplier affiliate/reward program.",
+  "exception": [
+    {
+      "url": "https://www.floridahealth.gov/wp-content/uploads/2025/07/chapter-64E5-florida-administrative-code.pdf#page=5",
+      "ref": "turn245866459view0",
+      "finding": "64E-5.1203(1) preserves other occupational licensure; subsection (2) exempts commercial business subcontracting measurements to certified radon business if clients receive complete original report and certified firm supplies result interpretation. Not exemption for direct testing, mitigation or technical guidance."
+    },
+    {
+      "url": "https://flrules.org/gateway/ruleNo.asp?id=64E-5.1203",
+      "ref": "turn245866459view1",
+      "finding": "Latest final adopted rule effective Apr13 2017. Mar31 2026 notice of development, no new adopted rule shown in register. Confirm final rule/other requirements and exact role before any actual action."
+    }
+  ],
+  "buyer_trigger": {
+    "buyer": "Palm Beach International Academy, private school (Wellington, FL)",
+    "new_facility_public_address": "3280 Fairlane Farms Rd, Wellington, Florida",
+    "public_move_date": "2027-01-05",
+    "facility_advertised_area_sqft": 13500,
+    "sources": [
+      {
+        "url": "https://pbiafl.com/",
+        "ref": "turn299906452search1",
+        "finding": "Self-announced relocation and seasonal students at new campus Jan5 2027; public site claims private school and college prep programs, 13,500 sqft learning space."
+      },
+      {
+        "url": "https://www.bhsusa.com/for-sale/florida/palm-beach-county/wellington/5520/pb24/3280-fairlane-farms-road-wellington-fl/R10560191-4212907",
+        "ref": "turn299906452search5",
+        "finding": "Broker historical industrial office/warehouse listing for same address/13,500 sqft. Suggests potential use change; not current building permit or definitive structural work."
+      },
+      {
+        "url": "https://www.floridahealth.gov/community-environmental-public-health/environmental-public-health/air-quality/radon/mandatory-testing/",
+        "ref": "turn299906452search3",
+        "finding": "Private K–12 sites within required county/building classes. Palm Beach requires testing for facilities except single-family/duplex building codes; initial plus five-year follow-up; new legal facility/structural changes can trigger new testing; facility staff can self-test."
+      },
+      {
+        "url": "https://www.fldoe.org/schools/school-choice/private-schools/compliance-resources/facility-compliance-resources.stml",
+        "ref": "turn329377906view0",
+        "finding": "Private school physical move notification within 15 days; scholarship participants must pass applicable radon inspection at new premises before students attend. Do not assume scholarship status or exact applicable deadline."
+      },
+      {
+        "url": "https://pbiafl.com/tuition/",
+        "ref": "turn739463945search0",
+        "finding": "School says accepting Step-Up PEP scholarships; that does not prove enrollment in full-time private school scholarship programs or that all recipients at new site have same inspection requirements."
+      },
+      {
+        "url": "https://www.floridahealth.gov/community-environmental-public-health/environmental-public-health/air-quality/radon/mandatory-testing/radon-data/",
+        "ref": "turn437540371view0",
+        "finding": "Facility report-history lookup; absent required-site tests indicate initial testing of 20% of habitable first-floor spaces, follow-up 5% after five years; new license trigger. Square footage does not equal test device count."
+      }
+    ],
+    "history_database_url": "https://b3.caspio.com/dp.asp?AppKey=cb8a100078648e303b5a474f947e",
+    "history_query_status": "Official form requires cookies/interactive fields; read-only browser timed out loading, no result. Do NOT infer no test history or noncompliance.",
+    "unresolved": "No confirmed legal facility classification, prior test status, actual open procurement, remaining deadline, genuine buyer intent, current report insufficiency, scholarship status for applicable deadline, awarded price, purchase or clear payment. Move is a real public trigger, not proof of unmet demand. No contact or unsolicited lead action."
+  },
+  "certified_provider_options": [
+    {
+      "provider": "Radon Testing Services LLC",
+      "state_directory_url": "https://www.floridahealth.gov/wp-content/uploads/2025/08/Radon-Meas-Businesses.pdf#page=6",
+      "directory_ref": "turn534469578search26",
+      "directory_date": "2026-11-30",
+      "listed_certification_expiry": "2027-09-06",
+      "service_area": "Statewide",
+      "provider_sources": [
+        {
+          "url": "https://radontestingservices.net/radon-testing/environmental-agencies/",
+          "ref": "turn534469578search0",
+          "finding": "Advertises subcontracting specifically to environmental firms, single-to-many sites, own equipment/lab, COI/W-9 and onboarding paperwork; certified reports; free quote. Does not guarantee this operator accepted, pricing or actual deadline."
+        },
+        {
+          "url": "https://radontestingservices.net/radon-testing/schools-daycares/",
+          "ref": "turn299906452search7",
+          "finding": "Self-reported >350 schools/daycare facilities tested, offers full laboratory report and signed appropriate state form and optional submission."
+        },
+        {
+          "url": "https://radontestingservices.net/service-area/",
+          "ref": "turn764411097view1",
+          "finding": "Statewide coverage for school, commercial and large projects."
+        },
+        {
+          "url": "https://radontestingservices.net/",
+          "ref": "turn779990543view1",
+          "finding": "Provider claims certified FL measurement business RB2781 and specialist R2735. State directory corroborates business status and expiry as of report date."
+        }
+      ],
+      "private_procurement_price_usd": null,
+      "subcontract_price_usd": null,
+      "lead_time_days": null,
+      "payment_terms": null,
+      "operator_access": "Advertised real subcontract channel for environmental firms only; our firm status, qualification, and acceptance unknown. Confirm delivery of complete provider report, certified interpretation directly to customer and authority. No quote requested."
+    },
+    {
+      "provider": "Gold Coast Environmental Solutions Inc.",
+      "state_directory_url": "https://www.floridahealth.gov/wp-content/uploads/2025/08/Radon-Meas-Businesses.pdf#page=4",
+      "directory_ref": "turn764411097search2",
+      "directory_date": "2026-11-30",
+      "listed_certification_expiry": "2027-10-21",
+      "service_area": "Palm Beach plus other regions/statewide",
+      "provider_sources": [
+        {
+          "url": "https://radonsleuth.com/",
+          "ref": "turn299906452search0",
+          "finding": "Local Lake Worth firm advertises mandatory private school, childcare, healthcare testing and results as little as 48h; timing promotional low bound, not accepted formal quote."
+        },
+        {
+          "url": "https://www.fala.org/vendors-guide/gold-coast-environmental-solutions-inc",
+          "ref": "turn299906452search2",
+          "finding": "Florida Assisted Living Association listing corroborates private facility testing service specialization, not transactions."
+        }
+      ],
+      "private_procurement_price_usd": null,
+      "subcontract_price_usd": null,
+      "payment_terms": null,
+      "operator_access": "No explicit subcontract policy; local competing direct service, not our contracted supplier."
+    }
+  ],
+  "matched_economics": {
+    "matched_buyer_price": null,
+    "matched_supplier_terms": null,
+    "verified_upfront_cash_need": null,
+    "gross_spread": null,
+    "cleared_cash_date": null,
+    "actual_paid_private_buyer": false,
+    "historical_benchmark_only": "Prior receipt Lee School District $75/sample and $87.31+labor bid, not private order, transfer to private new facility prohibited. Homeowner test prices not buyer ticket. Conditional arithmetic net = collected cash minus complete certified supplier charges, other incurred costs, refunds, commitments and paid human labor; no figures invented. Preproof entry fee exception does not imply no startup or no upfront supplier cost."
+  },
+  "next_actions": [
+    "Read-only verify exact school legal classification/publicly available test history for current site, official applicable trigger and whether an open actual test requirement remains. If history unavailable, record unknown not noncompliance.",
+    "If actual opening remains appropriately in scope, obtain separate authorization for one exact nonbinding buyer procurement inquiry and one provider quote (or documented actual supplier access) with same-site protocol device count, visit schedule, complete original report and certified interpretation, accepted credentials, eligibility and all fees/payment terms. No signing/charges/contact without separately verified authorization.",
+    "If buyer already tested, self-tests or has incumbent contracted service, close that lead, retain mechanism. If provider cannot accept commercial coordination or pricing/timing not positive, park transaction not variant.",
+    "If matched scope costs, real decision authority, verified cleared customer cash timing and objective/entry cap all defensible, independently challenge and route to G2; no classification as qualified now."
+  ],
+  "status": "rank_changing_lawful_coordination_channel_contingent_unqualified",
+  "business_actions_performed": false,
+  "cost_incurred_usd": 0
+}

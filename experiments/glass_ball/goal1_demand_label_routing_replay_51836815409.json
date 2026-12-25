@@ -1,0 +1,537 @@
+{
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "raw_model_demand_established_count": 19,
+  "stored_dossier_demand_established_count": 18,
+  "current_lexical_established_count": 1,
+  "actual_next_query_changed_count": 0,
+  "actual_target_changed_count": 0,
+  "chooser_input_unchanged": true,
+  "actual_deterministic_reservations_unchanged": true,
+  "chooser_eligible_count": 128,
+  "rows": [
+    {
+      "candidate": "vehicle_emissions_testing_arrangement",
+      "stored_dossier_support_established": true,
+      "raw_self_reported_established": true,
+      "current_support_lexical_established": false,
+      "finding_ids": [],
+      "decision_targets_before": [
+        "labour_hours",
+        "published_price"
+      ],
+      "decision_targets_after_negative_control": [
+        "labour_hours",
+        "published_price"
+      ],
+      "next_query_before": {
+        "kind": "web",
+        "phrase": "vehicle emissions testing arrangement operator insurance liability obligations",
+        "to_learn": "What insurance, contract liability and responsibility apply to the actual operator and delivery role? Distinguish coverage from costs and assumptions. Scope: California vehicle owners who must pass a smog check to renew registration, typically within 30\u202fdays of the renewal deadline. One completed smog\u2011check arrangement: the concierge bo",
+        "decision_target": "dimension_liability"
+      },
+      "next_query_after_negative_control": {
+        "kind": "web",
+        "phrase": "vehicle emissions testing arrangement operator insurance liability obligations",
+        "to_learn": "What insurance, contract liability and responsibility apply to the actual operator and delivery role? Distinguish coverage from costs and assumptions. Scope: California vehicle owners who must pass a smog check to renew registration, typically within 30\u202fdays of the renewal deadline. One completed smog\u2011check arrangement: the concierge bo",
+        "decision_target": "dimension_liability"
+      }
+    },
+    {
+      "candidate": "mold_remediation",
+      "stored_dossier_support_established": true,
+      "raw_self_reported_established": true,
+      "current_support_lexical_established": false,
+      "finding_ids": [],
+      "decision_targets_before": [
+        "person_hours",
+        "permit_fee",
+        "price_per_sqft"
+      ],
+      "decision_targets_after_negative_control": [
+        "person_hours",
+        "permit_fee",
+        "price_per_sqft"
+      ],
+      "next_query_before": {
+        "kind": "web",
+        "phrase": "mold remediation operator licensing requirements",
+        "to_learn": "Which primary rules in the applicable jurisdiction govern this exact operator role, activity and eligibility? Do not infer illegality or a jurisdiction from a keyword. Scope: property managers and landlords filing insurance claims for water\u2011damage remediation remediation of a 500\u202fsq\u202fft interior wall (containment, removal, disposal, and sealing)",
+        "decision_target": "dimension_legality"
+      },
+      "next_query_after_negative_control": {
+        "kind": "web",
+        "phrase": "mold remediation operator licensing requirements",
+        "to_learn": "Which primary rules in the applicable jurisdiction govern this exact operator role, activity and eligibility? Do not infer illegality or a jurisdiction from a keyword. Scope: property managers and landlords filing insurance claims for water\u2011damage remediation remediation of a 500\u202fsq\u202fft interior wall (containment, removal, disposal, and sealing)",
+        "decision_target": "dimension_legality"
+      }
+    },
+    {
+      "candidate": "bat_removal",
+      "stored_dossier_support_established": true,
+      "raw_self_reported_established": true,
+      "current_support_lexical_established": false,
+      "finding_ids": [],
+      "decision_targets_before": [
+        "permit_fee",
+        "netting_rate",
+        "revenue_price"
+      ],
+      "decision_targets_after_negative_control": [
+        "permit_fee",
+        "netting_rate",
+        "revenue_price"
+      ],
+      "next_query_before": {
+        "kind": "web",
+        "phrase": "bat removal permit fee",
+        "to_learn": "What is permit fee (state wildlife\u2011control permit cost for a bat\u2011exclusion job) for work like this: One residential bat\u2011exclusion unit: permit acquisition, caulking the roof perimeter (estimated 30\u202fft linear), installing exclusion netting, and 3\u202fhours of labor by a two\u2011person crew.? A published figure or range for the same kind of work and unit answers. It is a cost to the operator, whoever buys.",
+        "decision_target": "permit_fee"
+      },
+      "next_query_after_negative_control": {
+        "kind": "web",
+        "phrase": "bat removal permit fee",
+        "to_learn": "What is permit fee (state wildlife\u2011control permit cost for a bat\u2011exclusion job) for work like this: One residential bat\u2011exclusion unit: permit acquisition, caulking the roof perimeter (estimated 30\u202fft linear), installing exclusion netting, and 3\u202fhours of labor by a two\u2011person crew.? A published figure or range for the same kind of work and unit answers. It is a cost to the operator, whoever buys.",
+        "decision_target": "permit_fee"
+      }
+    },
+    {
+      "candidate": "window_seal_repair",
+      "stored_dossier_support_established": true,
+      "raw_self_reported_established": true,
+      "current_support_lexical_established": false,
+      "finding_ids": [],
+      "decision_targets_before": [],
+      "decision_targets_after_negative_control": [],
+      "next_query_before": {
+        "kind": "web",
+        "phrase": "window seal repair repeat purchase retention frequency",
+        "to_learn": "What observed repeat purchases, renewals or contract commitments exist for this buyer and offer? Scope: Landlords and property\u2011management firms that maintain multiple rental units and need a reliable, repeatable window\u2011sealing solution. Seal one standard double\u2011pane window (about 8\u202ff",
+        "decision_target": "dimension_repeat_purchases"
+      },
+      "next_query_after_negative_control": {
+        "kind": "web",
+        "phrase": "window seal repair repeat purchase retention frequency",
+        "to_learn": "What observed repeat purchases, renewals or contract commitments exist for this buyer and offer? Scope: Landlords and property\u2011management firms that maintain multiple rental units and need a reliable, repeatable window\u2011sealing solution. Seal one standard double\u2011pane window (about 8\u202ff",
+        "decision_target": "dimension_repeat_purchases"
+      }
+    },
+    {
+      "candidate": "roof_snow_removal",
+      "stored_dossier_support_established": true,
+      "raw_self_reported_established": true,
+      "current_support_lexical_established": true,
+      "finding_ids": [
+        "f924871c112"
+      ],
+      "decision_targets_before": [
+        "leader_hours",
+        "helper_hours",
+        "fuel_cost",
+        "revenue"
+      ],
+      "decision_targets_after_negative_control": [
+        "leader_hours",
+        "helper_hours",
+        "fuel_cost",
+        "revenue"
+      ],
+      "next_query_before": {
+        "kind": "web",
+        "phrase": "roof snow removal labor hours",
+        "to_learn": "What is leader hours (Estimated hours the crew\u2011leader spends on the 10,000\u202fsq\u202fft roof job) for work like this: One roof\u2011snow\u2011removal visit for a 10,000\u202fsq\u202fft flat roof, performed by a two\u2011person crew with a snow\u2011blower? A published figure or range for the same kind of work and unit answers. It is a cost to the operator, whoever buys.",
+        "decision_target": "leader_hours"
+      },
+      "next_query_after_negative_control": {
+        "kind": "web",
+        "phrase": "roof snow removal labor hours",
+        "to_learn": "What is leader hours (Estimated hours the crew\u2011leader spends on the 10,000\u202fsq\u202fft roof job) for work like this: One roof\u2011snow\u2011removal visit for a 10,000\u202fsq\u202fft flat roof, performed by a two\u2011person crew with a snow\u2011blower? A published figure or range for the same kind of work and unit answers. It is a cost to the operator, whoever buys.",
+        "decision_target": "leader_hours"
+      }
+    },
+    {
+      "candidate": "security_gate_install",
+      "stored_dossier_support_established": true,
+      "raw_self_reported_established": true,
+      "current_support_lexical_established": false,
+      "finding_ids": [],
+      "decision_targets_before": [
+        "revenue"
+      ],
+      "decision_targets_after_negative_control": [
+        "revenue"
+      ],
+      "next_query_before": {
+        "kind": "web",
+        "phrase": "security gate install payment payout settlement timing",
+        "to_learn": "When does money become unrestricted cash, relative to commitments, deposits, supplier payments and possible holds? Scope: HOA board or property manager of a gated community Install one two\u2011lane automated gate system (gate, motor, control panel, wiring, and permits) on the community entrance",
+        "decision_target": "dimension_cash_timing"
+      },
+      "next_query_after_negative_control": {
+        "kind": "web",
+        "phrase": "security gate install payment payout settlement timing",
+        "to_learn": "When does money become unrestricted cash, relative to commitments, deposits, supplier payments and possible holds? Scope: HOA board or property manager of a gated community Install one two\u2011lane automated gate system (gate, motor, control panel, wiring, and permits) on the community entrance",
+        "decision_target": "dimension_cash_timing"
+      }
+    },
+    {
+      "candidate": "thermostat_install",
+      "stored_dossier_support_established": true,
+      "raw_self_reported_established": true,
+      "current_support_lexical_established": false,
+      "finding_ids": [],
+      "decision_targets_before": [
+        "permit_fee",
+        "revenue_price"
+      ],
+      "decision_targets_after_negative_control": [
+        "permit_fee",
+        "revenue_price"
+      ],
+      "next_query_before": {
+        "kind": "web",
+        "phrase": "thermostat install operator licensing requirements",
+        "to_learn": "Which primary rules in the applicable jurisdiction govern this exact operator role, activity and eligibility? Do not infer illegality or a jurisdiction from a keyword. Scope: Landlords or property\u2011management firms that maintain multifamily rental buildings. One smart\u2011thermostat installation in a single rental unit (\u22481\u202fkW of wiring work, 1\u2011hour labor).",
+        "decision_target": "dimension_legality"
+      },
+      "next_query_after_negative_control": {
+        "kind": "web",
+        "phrase": "thermostat install operator licensing requirements",
+        "to_learn": "Which primary rules in the applicable jurisdiction govern this exact operator role, activity and eligibility? Do not infer illegality or a jurisdiction from a keyword. Scope: Landlords or property\u2011management firms that maintain multifamily rental buildings. One smart\u2011thermostat installation in a single rental unit (\u22481\u202fkW of wiring work, 1\u2011hour labor).",
+        "decision_target": "dimension_legality"
+      }
+    },
+    {
+      "candidate": "chimney_sweeping",
+      "stored_dossier_support_established": true,
+      "raw_self_reported_established": true,
+      "current_support_lexical_established": false,
+      "finding_ids": [],
+      "decision_targets_before": [
+        "material_cost",
+        "equipment_wear",
+        "disposal_cost"
+      ],
+      "decision_targets_after_negative_control": [
+        "material_cost",
+        "equipment_wear",
+        "disposal_cost"
+      ],
+      "next_query_before": {
+        "kind": "web",
+        "phrase": "chimney sweeping fulfillment throughput capacity",
+        "to_learn": "What verified real capacity and bottlenecks limit simultaneous paying customers and delivery? Scope: Homeowners with a single\u2011story house (one flue) in the service area who need annual chimney safety maintenance. One residential chimney cleaning\u202f+\u202fLevel\u202f1 inspection (single flue, ",
+        "decision_target": "dimension_capacity"
+      },
+      "next_query_after_negative_control": {
+        "kind": "web",
+        "phrase": "chimney sweeping fulfillment throughput capacity",
+        "to_learn": "What verified real capacity and bottlenecks limit simultaneous paying customers and delivery? Scope: Homeowners with a single\u2011story house (one flue) in the service area who need annual chimney safety maintenance. One residential chimney cleaning\u202f+\u202fLevel\u202f1 inspection (single flue, ",
+        "decision_target": "dimension_capacity"
+      }
+    },
+    {
+      "candidate": "carpet_repair",
+      "stored_dossier_support_established": true,
+      "raw_self_reported_established": true,
+      "current_support_lexical_established": false,
+      "finding_ids": [],
+      "decision_targets_before": [],
+      "decision_targets_after_negative_control": [],
+      "next_query_before": null,
+      "next_query_after_negative_control": null
+    },
+    {
+      "candidate": "ceiling_fan_install",
+      "stored_dossier_support_established": true,
+      "raw_self_reported_established": true,
+      "current_support_lexical_established": false,
+      "finding_ids": [],
+      "decision_targets_before": [
+        "wiring_cost",
+        "revenue"
+      ],
+      "decision_targets_after_negative_control": [
+        "wiring_cost",
+        "revenue"
+      ],
+      "next_query_before": {
+        "kind": "web",
+        "phrase": "ceiling fan install independent supplier access",
+        "to_learn": "Can an independent operator actually obtain and fulfill the exact product/service? Check manufacturer or supplier authorization, availability and alternatives, not retail prices. Scope: Property\u2011management firms that oversee multifamily apartment complexes. One ceiling\u2011fan installation (including fan, limited new wiring, permit and labor) for a typical 1,200\u202fsq\u202fft",
+        "decision_target": "dimension_supplier_access"
+      },
+      "next_query_after_negative_control": {
+        "kind": "web",
+        "phrase": "ceiling fan install independent supplier access",
+        "to_learn": "Can an independent operator actually obtain and fulfill the exact product/service? Check manufacturer or supplier authorization, availability and alternatives, not retail prices. Scope: Property\u2011management firms that oversee multifamily apartment complexes. One ceiling\u2011fan installation (including fan, limited new wiring, permit and labor) for a typical 1,200\u202fsq\u202fft",
+        "decision_target": "dimension_supplier_access"
+      }
+    },
+    {
+      "candidate": "tree_trimming_service",
+      "stored_dossier_support_established": true,
+      "raw_self_reported_established": true,
+      "current_support_lexical_established": false,
+      "finding_ids": [],
+      "decision_targets_before": [
+        "published_price",
+        "person_hours",
+        "equipment_hours",
+        "travel",
+        "insurance"
+      ],
+      "decision_targets_after_negative_control": [
+        "published_price",
+        "person_hours",
+        "equipment_hours",
+        "travel",
+        "insurance"
+      ],
+      "next_query_before": {
+        "kind": "web",
+        "phrase": "tree trimming service operator insurance liability obligations",
+        "to_learn": "What insurance, contract liability and responsibility apply to the actual operator and delivery role? Distinguish coverage from costs and assumptions. Scope: HOA boards or property\u2011management companies that oversee common\u2011area landscaping. Trim a single 30\u2011foot residential tree in a common\u2011area setting (including crew labor, equipment, ",
+        "decision_target": "dimension_liability"
+      },
+      "next_query_after_negative_control": {
+        "kind": "web",
+        "phrase": "tree trimming service operator insurance liability obligations",
+        "to_learn": "What insurance, contract liability and responsibility apply to the actual operator and delivery role? Distinguish coverage from costs and assumptions. Scope: HOA boards or property\u2011management companies that oversee common\u2011area landscaping. Trim a single 30\u2011foot residential tree in a common\u2011area setting (including crew labor, equipment, ",
+        "decision_target": "dimension_liability"
+      }
+    },
+    {
+      "candidate": "radiant_barrier_install",
+      "stored_dossier_support_established": true,
+      "raw_self_reported_established": true,
+      "current_support_lexical_established": false,
+      "finding_ids": [],
+      "decision_targets_before": [
+        "material_cost_per_sqft",
+        "equipment_rental",
+        "revenue"
+      ],
+      "decision_targets_after_negative_control": [
+        "material_cost_per_sqft",
+        "equipment_rental",
+        "revenue"
+      ],
+      "next_query_before": {
+        "kind": "web",
+        "phrase": "radiant barrier install independent supplier access",
+        "to_learn": "Can an independent operator actually obtain and fulfill the exact product/service? Check manufacturer or supplier authorization, availability and alternatives, not retail prices. Scope: Homeowners of single\u2011family houses seeking energy\u2011efficiency upgrades. One installation of foil radiant barrier on a 1,200\u202fsq\u202fft attic, including material, fasteners, and standard ",
+        "decision_target": "dimension_supplier_access"
+      },
+      "next_query_after_negative_control": {
+        "kind": "web",
+        "phrase": "radiant barrier install independent supplier access",
+        "to_learn": "Can an independent operator actually obtain and fulfill the exact product/service? Check manufacturer or supplier authorization, availability and alternatives, not retail prices. Scope: Homeowners of single\u2011family houses seeking energy\u2011efficiency upgrades. One installation of foil radiant barrier on a 1,200\u202fsq\u202fft attic, including material, fasteners, and standard ",
+        "decision_target": "dimension_supplier_access"
+      }
+    },
+    {
+      "candidate": "water_heater_flush",
+      "stored_dossier_support_established": false,
+      "raw_self_reported_established": true,
+      "current_support_lexical_established": false,
+      "finding_ids": [],
+      "decision_targets_before": [
+        "published_price",
+        "person_hours",
+        "materials_cost"
+      ],
+      "decision_targets_after_negative_control": [
+        "published_price",
+        "person_hours",
+        "materials_cost"
+      ],
+      "next_query_before": {
+        "kind": "web",
+        "phrase": "water heater flush cost",
+        "to_learn": "What is the published price, or range of prices, for this job: Flush a single 50\u2011gallon water heater \u2013 includes travel to the site, hookup of flushing hose, chemical flush, rinse, and paperwork \u2013 billed as one unit.? Any published retail price counts, for the same kind of work and unit. It is a ceiling, not proof that this buyer pays it.",
+        "decision_target": "published_price"
+      },
+      "next_query_after_negative_control": {
+        "kind": "web",
+        "phrase": "water heater flush cost",
+        "to_learn": "What is the published price, or range of prices, for this job: Flush a single 50\u2011gallon water heater \u2013 includes travel to the site, hookup of flushing hose, chemical flush, rinse, and paperwork \u2013 billed as one unit.? Any published retail price counts, for the same kind of work and unit. It is a ceiling, not proof that this buyer pays it.",
+        "decision_target": "published_price"
+      }
+    },
+    {
+      "candidate": "paint_aluminum_siding",
+      "stored_dossier_support_established": true,
+      "raw_self_reported_established": true,
+      "current_support_lexical_established": false,
+      "finding_ids": [],
+      "decision_targets_before": [
+        "person_hours",
+        "paint_coverage_second_coat",
+        "permit_cost",
+        "caulking_masking_per_sqft",
+        "equipment_charge",
+        "disposal_fee_per_gallon",
+        "price_per_sqft"
+      ],
+      "decision_targets_after_negative_control": [
+        "person_hours",
+        "paint_coverage_second_coat",
+        "permit_cost",
+        "caulking_masking_per_sqft",
+        "equipment_charge",
+        "disposal_fee_per_gallon",
+        "price_per_sqft"
+      ],
+      "next_query_before": {
+        "kind": "web",
+        "phrase": "paint aluminum siding repeat purchase retention frequency",
+        "to_learn": "What observed repeat purchases, renewals or contract commitments exist for this buyer and offer? Scope: Homeowners (often through HOA approval) who need the exterior of their single\u2011family home repainted. Paint a 2,500\u202fsq\u202fft home with roughly 800\u202flinear\u202fft of aluminum siding; crew of",
+        "decision_target": "dimension_repeat_purchases"
+      },
+      "next_query_after_negative_control": {
+        "kind": "web",
+        "phrase": "paint aluminum siding repeat purchase retention frequency",
+        "to_learn": "What observed repeat purchases, renewals or contract commitments exist for this buyer and offer? Scope: Homeowners (often through HOA approval) who need the exterior of their single\u2011family home repainted. Paint a 2,500\u202fsq\u202fft home with roughly 800\u202flinear\u202fft of aluminum siding; crew of",
+        "decision_target": "dimension_repeat_purchases"
+      }
+    },
+    {
+      "candidate": "boiler_service",
+      "stored_dossier_support_established": true,
+      "raw_self_reported_established": true,
+      "current_support_lexical_established": false,
+      "finding_ids": [],
+      "decision_targets_before": [
+        "labor_hours",
+        "travel_labor",
+        "materials",
+        "revenue"
+      ],
+      "decision_targets_after_negative_control": [
+        "labor_hours",
+        "travel_labor",
+        "materials",
+        "revenue"
+      ],
+      "next_query_before": {
+        "kind": "web",
+        "phrase": "boiler service labor hours",
+        "to_learn": "What is labor hours (Typical annual tune\u2011up for a 100\u202fkBTU commercial boiler requires about 2\u202fhours of technician time.) for work like this: One unit = 1\u2011hour on\u2011site inspection, combustion analysis, pressure test, and minor adjustment of a 100,000\u2011BTU boiler; includes required safety tag and service report.? A published figure or range for the same kind of work and unit answers. It is a cost to the operator, whoever buys.",
+        "decision_target": "labor_hours"
+      },
+      "next_query_after_negative_control": {
+        "kind": "web",
+        "phrase": "boiler service labor hours",
+        "to_learn": "What is labor hours (Typical annual tune\u2011up for a 100\u202fkBTU commercial boiler requires about 2\u202fhours of technician time.) for work like this: One unit = 1\u2011hour on\u2011site inspection, combustion analysis, pressure test, and minor adjustment of a 100,000\u2011BTU boiler; includes required safety tag and service report.? A published figure or range for the same kind of work and unit answers. It is a cost to the operator, whoever buys.",
+        "decision_target": "labor_hours"
+      }
+    },
+    {
+      "candidate": "pressure_washing",
+      "stored_dossier_support_established": true,
+      "raw_self_reported_established": true,
+      "current_support_lexical_established": false,
+      "finding_ids": [],
+      "decision_targets_before": [
+        "labour_hours",
+        "published_price"
+      ],
+      "decision_targets_after_negative_control": [
+        "labour_hours",
+        "published_price"
+      ],
+      "next_query_before": {
+        "kind": "web",
+        "phrase": "pressure washing labor hours",
+        "to_learn": "What is crew hours (Base labour hours for a single\u2011person crew covering house siding; extra time for driveway/walk\u2011ways added separately.) for work like this: One complete pressure\u2011wash of a 2,000\u202fsq\u202fft residence, including siding, driveway, and walk\u2011ways.? A published figure or range for the same kind of work and unit answers. It is a cost to the operator, whoever buys.",
+        "decision_target": "crew_hours"
+      },
+      "next_query_after_negative_control": {
+        "kind": "web",
+        "phrase": "pressure washing labor hours",
+        "to_learn": "What is crew hours (Base labour hours for a single\u2011person crew covering house siding; extra time for driveway/walk\u2011ways added separately.) for work like this: One complete pressure\u2011wash of a 2,000\u202fsq\u202fft residence, including siding, driveway, and walk\u2011ways.? A published figure or range for the same kind of work and unit answers. It is a cost to the operator, whoever buys.",
+        "decision_target": "crew_hours"
+      }
+    },
+    {
+      "candidate": "ac_coil_cleaning",
+      "stored_dossier_support_established": true,
+      "raw_self_reported_established": true,
+      "current_support_lexical_established": false,
+      "finding_ids": [],
+      "decision_targets_before": [
+        "revenue_price"
+      ],
+      "decision_targets_after_negative_control": [
+        "revenue_price"
+      ],
+      "next_query_before": {
+        "kind": "web",
+        "phrase": "property-manager ac coil cleaning contract rates",
+        "to_learn": "Find actual revenue_price paid by property-manager. Do not substitute a homeowner retail price. Transaction: Clean one residential AC evaporator coil \u2013 the unit the price guide quotes (about 1.5\u202fhours of labor, one coil, typical material use)..",
+        "decision_target": "revenue_price"
+      },
+      "next_query_after_negative_control": {
+        "kind": "web",
+        "phrase": "property-manager ac coil cleaning contract rates",
+        "to_learn": "Find actual revenue_price paid by property-manager. Do not substitute a homeowner retail price. Transaction: Clean one residential AC evaporator coil \u2013 the unit the price guide quotes (about 1.5\u202fhours of labor, one coil, typical material use)..",
+        "decision_target": "revenue_price"
+      }
+    },
+    {
+      "candidate": "plumbing_emergency_service",
+      "stored_dossier_support_established": true,
+      "raw_self_reported_established": true,
+      "current_support_lexical_established": false,
+      "finding_ids": [],
+      "decision_targets_before": [
+        "labour_hours",
+        "published_price"
+      ],
+      "decision_targets_after_negative_control": [
+        "labour_hours",
+        "published_price"
+      ],
+      "next_query_before": {
+        "kind": "web",
+        "phrase": "plumbing emergency service labor hours",
+        "to_learn": "How long does this work take, in hours or days, for this kind and size of job: Repair of a 2\u2011inch burst water pipe up to 50\u202fft long (one unit).? It is a cost to the operator, whoever buys.",
+        "decision_target": "labour_hours"
+      },
+      "next_query_after_negative_control": {
+        "kind": "web",
+        "phrase": "plumbing emergency service labor hours",
+        "to_learn": "How long does this work take, in hours or days, for this kind and size of job: Repair of a 2\u2011inch burst water pipe up to 50\u202fft long (one unit).? It is a cost to the operator, whoever buys.",
+        "decision_target": "labour_hours"
+      }
+    },
+    {
+      "candidate": "garage_floor_repair",
+      "stored_dossier_support_established": true,
+      "raw_self_reported_established": true,
+      "current_support_lexical_established": false,
+      "finding_ids": [],
+      "decision_targets_before": [
+        "person_hours",
+        "revenue"
+      ],
+      "decision_targets_after_negative_control": [
+        "person_hours",
+        "revenue"
+      ],
+      "next_query_before": {
+        "kind": "web",
+        "phrase": "garage floor repair labor hours",
+        "to_learn": "What is person hours (Estimated total labor effort for repairing and sealing cracks on a 200\u202fsq\u202fft garage slab; no direct source.) for work like this: Repair and seal all visible cracks on a 200\u202fsq\u202fft garage floor (approximately a 10\u202f\u00d7\u202f20\u202fft slab).? A published figure or range for the same kind of work and unit answers. It is a cost to the operator, whoever buys.",
+        "decision_target": "person_hours"
+      },
+      "next_query_after_negative_control": {
+        "kind": "web",
+        "phrase": "garage floor repair labor hours",
+        "to_learn": "What is person hours (Estimated total labor effort for repairing and sealing cracks on a 200\u202fsq\u202fft garage slab; no direct source.) for work like this: Repair and seal all visible cracks on a 200\u202fsq\u202fft garage floor (approximately a 10\u202f\u00d7\u202f20\u202fft slab).? A published figure or range for the same kind of work and unit answers. It is a cost to the operator, whoever buys.",
+        "decision_target": "person_hours"
+      }
+    }
+  ],
+  "meaning": "Negative-control replay toggles raw model labels only; proves these labels do not change current real ledger ranking inputs or next query. Does not establish any actual paid demand, and does not certify future lexical labels."
+}

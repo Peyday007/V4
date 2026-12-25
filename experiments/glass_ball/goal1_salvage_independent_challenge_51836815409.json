@@ -1,0 +1,68 @@
+{
+  "classification": "INDEPENDENT_READ_ONLY_CHALLENGE_OF_EXPLICIT_ROOT_SCOPE_NOT_QUALIFICATION_OR_RECOMMENDATION",
+  "scope": "Authorized inventory-owner sale/consignment coordination for a specifically identified industrial spare part, Allen-Bradley 1747-L552. No purchase-before-buyer, no speculative stock.",
+  "source_checks": [
+    {
+      "url": "https://www.rockwellautomation.com/en-us/products/details.1747-L552.html",
+      "fact": "Manufacturer discontinued exact catalog number on March 31, 2024, engineering replacement category.",
+      "limit": "Discontinuation is not evidence of near-term shortage, actual paid demand, current buyer offer or entrant access."
+    },
+    {
+      "url": "https://auctions.btmindustrial.com/Allen-Bradley-1747-L552-Processor-Unit_i54025489",
+      "fact": "BTM lot 333, September 17 2024, $500 hammer, corporate inventory crib, as-is conditions, 15% wire/check or 18.5% card/PayPal premium, listed state sales tax 6%, paid within 48 hours of invoice, no lot transferred before purchaser removes it, completion on physical acceptance; narrow conditional return exceptions.",
+      "limit": "Historical auction sale status is neither receipt of cleared funds nor functioning individual part guarantee. Paid purchase/removal is different from an owner-authorized brokerage fee; do not use auction buyer terms as seller proceeds or future quote."
+    },
+    {
+      "url": "https://www.ebay.com/itm/278174036554",
+      "fact": "Sold display $1333.67, $17.62 shipping; description series D FW13 working used surplus, established seller.",
+      "limit": "Seller-description/marketplace sold display only. Not verified clearing, realized net after platform fees/refunds, warranty, condition match to historical as-is lot, or entrant demand."
+    },
+    {
+      "url": "https://www.radwell.com/Services/SellYours",
+      "fact": "Direct owner-to-dealer acquisition alternative, shipping covered; tailored offer or blind-bid liquidation without detailed initial inventory list, dealer identifies and values parts after arrival.",
+      "limit": "An owner can already use a low-admin direct alternative; exact part offer and acceptance/payment/return terms not public. Do not infer incremental agent value."
+    },
+    {
+      "url": "https://www.dosupply.com/sell",
+      "fact": "Owner provides part, condition, quantity; dealer offer and prepaid label after acceptance; evaluation/test on arrival, payment after testing, up to 30 days evaluation advertised.",
+      "limit": "This is not 30 days from owner acquisition or a guarantee of clearance; no exact SKU buy price public. Defective exchange credit is not cash and requires a purchase, not a salvage cash route."
+    },
+    {
+      "url": "https://www.dosupply.com/automation/allen-bradley-plc/slc-500/1747-L552?offer=54388",
+      "fact": "Exact model refurbished retail asking $2299, 22 in stock displayed, representative revision/series may vary, supplier warranty.",
+      "limit": "Not a dealer wholesale bid, paid demand count, future stock availability, or pricing for untested owner part. Competing established dealer stock weakens scarcity assumption."
+    }
+  ],
+  "auction_conditional_comparison_not_proposed_plan": {
+    "hammer": "500.00",
+    "wire_check_before_tax_shipping": "575.00",
+    "card_paypal_before_tax_shipping": "592.50",
+    "if_6_percent_tax_on_hammer_plus_premium": [
+      "609.50",
+      "628.05"
+    ],
+    "tax_basis_applicability_not_verified": true,
+    "shipping_testing_returns_removal_and_financing_not_included": true,
+    "disposition": "Rejected as a no-capital buy-first plan. Distinct owner-authorized agent route remains conditionally unproven."
+  },
+  "agent_unit_cash_model": {
+    "owner_direct_baseline": "Net cleared proceeds direct dealer route for exact item/condition/quantity plus documented owner staff burden.",
+    "agent_route_owner_net": "Cleared sale after all auction/dealer/platform/shipping/testing/refund/tax/contract costs minus agreed fee.",
+    "agent_net": "Actually cleared agreed fee minus all incurred acquisition, cataloging, verification, travel, shipment/testing, insurance, dispute, failed-sale and human time costs.",
+    "required_comparison": "Owner explicitly pays for measured incremental net recovery or documented service value vs direct low-admin programs; agent net and objective deadline independently checked. Neither value nor fee known.",
+    "no_public_wholesale_offer_or_repeatability_proof": true
+  },
+  "decisive_gate": [
+    "Authorized real inventory owner, documented ownership/disposal authority, current exact stock part/serial/revision/working condition and decommissioned location/custody; no assumption of access or reusable supply from one old auction.",
+    "With separate verified owner approval only: exact direct alternative quote vs agent route quote, including inspection, condition rejection, returned-item freight, valuation changes, settlement and no-sale liability. No advance purchases/charges/shipments.",
+    "Owner signs explicit fee arrangement and sales authority, responsibility for condition statements, data handling/decommissioning, rights, insurance and local applicable tax/legal obligations; do not infer jurisdiction or authority. No unauthorized handling.",
+    "Actual cleared buyer receipt and agent fee, denominator includes all eligible offers, unsuccessful units and human time, before any viability/portfolio claims. Current objective amount/deadline and acquisition capacity still unverified."
+  ],
+  "known_unverified": [
+    "Root historical 2022 $940/$810 separate auction lots not independently matched to exact URLs in this slice; not used in calculation.",
+    "Root eBay accepted-best-offer listing with undisclosed final price not used as transaction comp.",
+    "No actual owner inventory, entrustment, quote, fee, transaction, buyer settlement or cleared cash."
+  ],
+  "decision": "OPEN_CONDITIONAL_VALIDATION_ONLY; no purchase-before-buyer; no real action without separately verified owner authorization.",
+  "no_contact_charge_gpu_or_remote_changes": true
+}

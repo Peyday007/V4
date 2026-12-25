@@ -1,0 +1,1644 @@
+{
+  "counts": {
+    "unknown_inputs": 57,
+    "assumptions": 72,
+    "no_current_challenge": 28,
+    "arithmetic_refused": 16,
+    "no_model_frame": 6,
+    "wrong_buyer": 42,
+    "challenge_fingerprint_mismatch": 18,
+    "positive_worst": 1,
+    "scope_held": 5
+  },
+  "rows": [
+    {
+      "candidate": "regulatory_compliance_documentation_verification",
+      "stored": "PARKED",
+      "computed_worst": null,
+      "unknown": [
+        "payment_fixed_fee",
+        "payroll_tax_rate",
+        "working_capital",
+        "payment_count"
+      ],
+      "assumed": [
+        "billable_hours"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "cash_timing",
+        "obligations"
+      ],
+      "wrong_buyer": false
+    },
+    {
+      "candidate": "niche_data_aggregation_licensing",
+      "stored": "OPEN",
+      "computed_worst": null,
+      "unknown": [
+        "anonymization_cost",
+        "ccpa_compliance_cost",
+        "liability_insurance_cost",
+        "working_capital_need",
+        "general_overhead",
+        "price_per_dataset"
+      ],
+      "assumed": [
+        "storage_quantity_gb",
+        "gateway_months",
+        "transaction_quantity"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "cash_timing",
+        "obligations"
+      ],
+      "wrong_buyer": false
+    },
+    {
+      "candidate": "specialized_industrial_component_sourcing",
+      "stored": "OPEN",
+      "computed_worst": null,
+      "unknown": [
+        "purchase_price",
+        "audit_fee",
+        "financing_rate",
+        "overhead_rate",
+        "financing_days",
+        "days_per_year"
+      ],
+      "assumed": [],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "cash_timing",
+        "obligations"
+      ],
+      "wrong_buyer": false
+    },
+    {
+      "candidate": "consignment_risk_transfer",
+      "stored": "OPEN",
+      "computed_worst": null,
+      "unknown": [
+        "sale_price",
+        "transactions_per_month",
+        "hours_per_sale",
+        "marketing_cost_monthly"
+      ],
+      "assumed": [],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "cash_timing",
+        "obligations"
+      ],
+      "wrong_buyer": false
+    },
+    {
+      "candidate": "business_license_renewal_assistance",
+      "stored": "OPEN",
+      "computed_worst": -466.41,
+      "unknown": [],
+      "assumed": [
+        "labour_hours",
+        "city_fee",
+        "liability_insurance",
+        "acquisition_cost"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "cash_timing"
+      ],
+      "wrong_buyer": false
+    },
+    {
+      "candidate": "commercial_hvac_filter_replacement",
+      "stored": "OPEN",
+      "computed_worst": null,
+      "unknown": [
+        "revenue_price"
+      ],
+      "assumed": [
+        "person_hours",
+        "filter_cost",
+        "disposal_cost_per_filter"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "cash_timing",
+        "obligations"
+      ],
+      "wrong_buyer": true
+    },
+    {
+      "candidate": "restaurant_hood_cleaning_coordination",
+      "stored": "OPEN",
+      "computed_worst": null,
+      "unknown": [
+        "acquisition_cost_per_job",
+        "insurance_per_job"
+      ],
+      "assumed": [
+        "contractor_cost"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "cash_timing",
+        "obligations"
+      ],
+      "wrong_buyer": false
+    },
+    {
+      "candidate": "septic_system_inspection_coordination",
+      "stored": "OPEN",
+      "computed_worst": null,
+      "unknown": [
+        "revenue",
+        "adminage",
+        "professional_liability_per_job"
+      ],
+      "assumed": [
+        "admin_hours"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "cash_timing",
+        "obligations"
+      ],
+      "wrong_buyer": false
+    },
+    {
+      "candidate": "sprinkler_system_flow_test",
+      "stored": "OPEN",
+      "computed_worst": -391.74,
+      "unknown": [],
+      "assumed": [
+        "person_hours",
+        "materials",
+        "equipment",
+        "permit"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "cash_timing",
+        "obligations"
+      ],
+      "wrong_buyer": true
+    },
+    {
+      "candidate": "grease_trap_quarterly_cleaning",
+      "stored": "OPEN",
+      "computed_worst": null,
+      "unknown": [
+        "insurance_per_job"
+      ],
+      "assumed": [
+        "broker_hours"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "cash_timing",
+        "obligations"
+      ],
+      "wrong_buyer": false
+    },
+    {
+      "candidate": "emergency_generator_monthly_test",
+      "stored": "OPEN",
+      "computed_worst": -2060.33,
+      "unknown": [],
+      "assumed": [
+        "person_hours",
+        "material_cost",
+        "insurance_per_test"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "cash_timing"
+      ],
+      "wrong_buyer": false
+    },
+    {
+      "candidate": "septic_tank_pumping_service",
+      "stored": "OPEN",
+      "computed_worst": null,
+      "unknown": [
+        "travel_surcharge",
+        "digging_fee"
+      ],
+      "assumed": [
+        "person_hours",
+        "fuel_cost"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition"
+      ],
+      "wrong_buyer": false
+    },
+    {
+      "candidate": "backflow_device_testing",
+      "stored": "OPEN",
+      "computed_worst": null,
+      "unknown": [
+        "card_processing_rate"
+      ],
+      "assumed": [
+        "testing_time_hours",
+        "material_cost",
+        "acquisition_cost_per_device",
+        "card_processing_fixed"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "cash_timing",
+        "obligations"
+      ],
+      "wrong_buyer": false
+    },
+    {
+      "candidate": "fire_extinguisher_inspection_refill",
+      "stored": "OPEN",
+      "computed_worst": null,
+      "unknown": [
+        "consumable_cost_per_ext"
+      ],
+      "assumed": [
+        "hours_per_ext",
+        "permit_cost_per_job"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "cash_timing",
+        "obligations"
+      ],
+      "wrong_buyer": false
+    },
+    {
+      "candidate": "mold_remediation",
+      "stored": "PARKED",
+      "computed_worst": null,
+      "unknown": [
+        "permit_fee"
+      ],
+      "assumed": [
+        "person_hours"
+      ],
+      "support_missing": [
+        "demand",
+        "obligations"
+      ],
+      "wrong_buyer": true
+    },
+    {
+      "candidate": "ac_freon_recharge",
+      "stored": "ABANDONED",
+      "computed_worst": -761.36,
+      "unknown": [],
+      "assumed": [
+        "tonnage",
+        "disposal_cost"
+      ],
+      "support_missing": [
+        "demand"
+      ],
+      "wrong_buyer": true
+    },
+    {
+      "candidate": "security_camera_install",
+      "stored": "OPEN",
+      "computed_worst": -16285.8,
+      "unknown": [],
+      "assumed": [
+        "person_hours",
+        "other_materials"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "cash_timing",
+        "obligations"
+      ],
+      "wrong_buyer": true
+    },
+    {
+      "candidate": "lawn_dethatching",
+      "stored": "ABANDONED",
+      "computed_worst": null,
+      "unknown": [
+        "rental_daily_rate",
+        "fuel_cost_per_job"
+      ],
+      "assumed": [
+        "person_hours",
+        "rental_days",
+        "area_sqft",
+        "disposal_fee"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "cash_timing",
+        "obligations"
+      ],
+      "wrong_buyer": true
+    },
+    {
+      "candidate": "bat_removal",
+      "stored": "ABANDONED",
+      "computed_worst": null,
+      "unknown": [
+        "person_hours"
+      ],
+      "assumed": [
+        "caulking_length",
+        "netting_rate",
+        "netting_area",
+        "permit_fee"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "obligations"
+      ],
+      "wrong_buyer": true
+    },
+    {
+      "candidate": "apartment_painting",
+      "stored": "OPEN",
+      "computed_worst": null,
+      "unknown": [
+        "disposal_fee"
+      ],
+      "assumed": [
+        "labour_hours"
+      ],
+      "support_missing": [
+        "demand"
+      ],
+      "wrong_buyer": false
+    },
+    {
+      "candidate": "carpet_removal",
+      "stored": "PARKED",
+      "computed_worst": null,
+      "unknown": [
+        "revenue_per_sqft"
+      ],
+      "assumed": [
+        "room_sqft",
+        "carpet_weight_per_sqft"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "obligations"
+      ],
+      "wrong_buyer": false
+    },
+    {
+      "candidate": "window_seal_repair",
+      "stored": "ABANDONED",
+      "computed_worst": -661.69,
+      "unknown": [],
+      "assumed": [],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "obligations"
+      ],
+      "wrong_buyer": true
+    },
+    {
+      "candidate": "roof_snow_removal",
+      "stored": "PARKED",
+      "computed_worst": -226.09,
+      "unknown": [],
+      "assumed": [
+        "leader_hours",
+        "helper_hours",
+        "fuel_cost"
+      ],
+      "support_missing": [
+        "acquisition",
+        "cash_timing"
+      ],
+      "wrong_buyer": true
+    },
+    {
+      "candidate": "security_gate_install",
+      "stored": "ABANDONED",
+      "computed_worst": -10438.38,
+      "unknown": [],
+      "assumed": [
+        "electrician_share"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "cash_timing",
+        "obligations"
+      ],
+      "wrong_buyer": true
+    },
+    {
+      "candidate": "dog_poop_removal",
+      "stored": "PARKED",
+      "computed_worst": -447.41,
+      "unknown": [],
+      "assumed": [
+        "person_hours",
+        "bags_used",
+        "bag_cost",
+        "disposal_fee_per_bag"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "cash_timing",
+        "obligations"
+      ],
+      "wrong_buyer": true
+    },
+    {
+      "candidate": "sprinkler_repair",
+      "stored": "ABANDONED",
+      "computed_worst": -249.08,
+      "unknown": [],
+      "assumed": [
+        "job_hours"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "obligations"
+      ],
+      "wrong_buyer": true
+    },
+    {
+      "candidate": "chain_link_fence_install",
+      "stored": "ABANDONED",
+      "computed_worst": null,
+      "unknown": [
+        "material_total_per_foot"
+      ],
+      "assumed": [
+        "equipment_total_cost",
+        "labor_hours",
+        "overhead_percent"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "cash_timing"
+      ],
+      "wrong_buyer": true
+    },
+    {
+      "candidate": "dog_walking_service",
+      "stored": "PARKED",
+      "computed_worst": null,
+      "unknown": [
+        "hired_wage"
+      ],
+      "assumed": [
+        "person_hours"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "obligations"
+      ],
+      "wrong_buyer": false
+    },
+    {
+      "candidate": "thermostat_install",
+      "stored": "ABANDONED",
+      "computed_worst": null,
+      "unknown": [
+        "permit_fee"
+      ],
+      "assumed": [],
+      "support_missing": [
+        "demand",
+        "acquisition"
+      ],
+      "wrong_buyer": true
+    },
+    {
+      "candidate": "chimney_sweeping",
+      "stored": "ABANDONED",
+      "computed_worst": -380.94,
+      "unknown": [],
+      "assumed": [
+        "material_cost",
+        "equipment_wear",
+        "disposal_cost",
+        "permit_cost"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition"
+      ],
+      "wrong_buyer": false
+    },
+    {
+      "candidate": "outlet_repair",
+      "stored": "ABANDONED",
+      "computed_worst": -388.21,
+      "unknown": [],
+      "assumed": [
+        "person_hours",
+        "material_box",
+        "disposal_cost",
+        "permit_cost"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition"
+      ],
+      "wrong_buyer": true
+    },
+    {
+      "candidate": "garage_heater_install",
+      "stored": "ABANDONED",
+      "computed_worst": -1956.37,
+      "unknown": [],
+      "assumed": [
+        "labour_hours",
+        "heater_unit_cost",
+        "wiring_length_ft",
+        "conduit_length_ft"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "cash_timing",
+        "obligations"
+      ],
+      "wrong_buyer": false
+    },
+    {
+      "candidate": "cabinet_hardware_install",
+      "stored": "ABANDONED",
+      "computed_worst": null,
+      "unknown": [
+        "material_per_piece"
+      ],
+      "assumed": [
+        "labour_hours",
+        "number_of_pieces"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition"
+      ],
+      "wrong_buyer": true
+    },
+    {
+      "candidate": "garbage_disposal_install",
+      "stored": "PARKED",
+      "computed_worst": null,
+      "unknown": [
+        "rev_total"
+      ],
+      "assumed": [
+        "person_hours",
+        "elec_hours"
+      ],
+      "support_missing": [
+        "demand",
+        "cash_timing"
+      ],
+      "wrong_buyer": false
+    },
+    {
+      "candidate": "screen_door_install",
+      "stored": "ABANDONED",
+      "computed_worst": -671.79,
+      "unknown": [],
+      "assumed": [],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "cash_timing",
+        "obligations"
+      ],
+      "wrong_buyer": true
+    },
+    {
+      "candidate": "junk_removal",
+      "stored": "OPEN",
+      "computed_worst": -240.38,
+      "unknown": [],
+      "assumed": [
+        "load_weight_ton",
+        "labour_hours",
+        "fuel_cost_per_job"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "obligations"
+      ],
+      "wrong_buyer": true
+    },
+    {
+      "candidate": "access_control_system_install",
+      "stored": "OPEN",
+      "computed_worst": null,
+      "unknown": [
+        "material_cost_per_door",
+        "permit_fee_per_door",
+        "monthly_software_license_per_door"
+      ],
+      "assumed": [
+        "keycard_cost_per_door",
+        "labour_hours_per_door"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "cash_timing",
+        "obligations"
+      ],
+      "wrong_buyer": true
+    },
+    {
+      "candidate": "kiosk_touch_screen_installation",
+      "stored": "OPEN",
+      "computed_worst": null,
+      "unknown": [
+        "selling_price"
+      ],
+      "assumed": [
+        "electrician_hours",
+        "it_tech_hours",
+        "permit_cost",
+        "equipment_cost"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition"
+      ],
+      "wrong_buyer": false
+    },
+    {
+      "candidate": "leafguard_gutter_installation",
+      "stored": "OPEN",
+      "computed_worst": 5021.58,
+      "unknown": [],
+      "assumed": [
+        "linear_feet",
+        "installation_hours"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition"
+      ],
+      "wrong_buyer": true
+    },
+    {
+      "candidate": "bathtub_refinishing",
+      "stored": "PARKED",
+      "computed_worst": null,
+      "unknown": [
+        "disposal_fee"
+      ],
+      "assumed": [
+        "person_hours",
+        "material_cost",
+        "equipment_rental"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "obligations"
+      ],
+      "wrong_buyer": true
+    },
+    {
+      "candidate": "attic_insulation",
+      "stored": "ABANDONED",
+      "computed_worst": -2478.69,
+      "unknown": [],
+      "assumed": [
+        "crew_size"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "cash_timing"
+      ],
+      "wrong_buyer": true
+    },
+    {
+      "candidate": "carpet_repair",
+      "stored": "ABANDONED",
+      "computed_worst": -812.48,
+      "unknown": [],
+      "assumed": [],
+      "support_missing": [
+        "demand",
+        "acquisition"
+      ],
+      "wrong_buyer": true
+    },
+    {
+      "candidate": "ceiling_fan_install",
+      "stored": "ABANDONED",
+      "computed_worst": -910.87,
+      "unknown": [],
+      "assumed": [
+        "wiring_cost"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition"
+      ],
+      "wrong_buyer": true
+    },
+    {
+      "candidate": "spray_foam_insulation",
+      "stored": "ABANDONED",
+      "computed_worst": -2560.81,
+      "unknown": [],
+      "assumed": [
+        "quantity_sqft",
+        "person_hours",
+        "equipment_rental",
+        "disposal_cost"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition"
+      ],
+      "wrong_buyer": true
+    },
+    {
+      "candidate": "tree_trimming_service",
+      "stored": "OPEN",
+      "computed_worst": null,
+      "unknown": [
+        "revenue"
+      ],
+      "assumed": [
+        "person_hours",
+        "equipment_hours",
+        "insurance",
+        "travel"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition"
+      ],
+      "wrong_buyer": false
+    },
+    {
+      "candidate": "siding_repair",
+      "stored": "ABANDONED",
+      "computed_worst": -1777.03,
+      "unknown": [],
+      "assumed": [
+        "equipment_days",
+        "permit_cost"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition"
+      ],
+      "wrong_buyer": true
+    },
+    {
+      "candidate": "water_heater_installation",
+      "stored": "OPEN",
+      "computed_worst": -417.97,
+      "unknown": [],
+      "assumed": [],
+      "support_missing": [
+        "demand",
+        "acquisition"
+      ],
+      "wrong_buyer": true
+    },
+    {
+      "candidate": "home_energy_audit",
+      "stored": "PARKED",
+      "computed_worst": -774.65,
+      "unknown": [],
+      "assumed": [
+        "audit_hours",
+        "equipment_cost_per_job",
+        "report_printing"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "obligations"
+      ],
+      "wrong_buyer": true
+    },
+    {
+      "candidate": "radiant_barrier_install",
+      "stored": "PARKED",
+      "computed_worst": null,
+      "unknown": [
+        "material_cost_per_sqft"
+      ],
+      "assumed": [
+        "sqft",
+        "equipment_rental"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "obligations"
+      ],
+      "wrong_buyer": false
+    },
+    {
+      "candidate": "independent_service_delivery",
+      "stored": "OPEN",
+      "computed_worst": null,
+      "unknown": [
+        "price_per_hour",
+        "provider_payout_rate",
+        "payment_processing_fee_rate",
+        "acquisition_cost_per_booking",
+        "platform_overhead_per_booking",
+        "regulatory_obligation_rate"
+      ],
+      "assumed": [
+        "hours"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "cash_timing",
+        "obligations"
+      ],
+      "wrong_buyer": false
+    },
+    {
+      "candidate": "consignment_resale_intermediation",
+      "stored": "OPEN",
+      "computed_worst": null,
+      "unknown": [
+        "selling_price",
+        "acquisition_cost_per_buyer",
+        "fulfillment_shipping_cost",
+        "overhead_cost_per_transaction",
+        "return_obligation_cost"
+      ],
+      "assumed": [
+        "quantity"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "cash_timing",
+        "obligations"
+      ],
+      "wrong_buyer": false
+    },
+    {
+      "candidate": "freight_brokerage",
+      "stored": "OPEN",
+      "computed_worst": null,
+      "unknown": [
+        "carrier_cost_per_load",
+        "payroll_overhead_per_load",
+        "financing_cost_per_load",
+        "shipper_acquisition_cost_per_load",
+        "working_capital_cost_per_load"
+      ],
+      "assumed": [],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "cash_timing",
+        "obligations"
+      ],
+      "wrong_buyer": false
+    },
+    {
+      "candidate": "equipment_rental_intermediation",
+      "stored": "OPEN",
+      "computed_worst": null,
+      "unknown": [
+        "acquisition_cost_per_transaction",
+        "overhead_cost_per_transaction",
+        "regulatory_obligation_cost_per_transaction",
+        "working_capital_interest_rate"
+      ],
+      "assumed": [
+        "rental_price_total",
+        "fulfillment_cost_per_transaction"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "cash_timing",
+        "obligations"
+      ],
+      "wrong_buyer": false
+    },
+    {
+      "candidate": "pooled_local_advertising",
+      "stored": "OPEN",
+      "computed_worst": null,
+      "unknown": [
+        "printing_per_home",
+        "overhead_general",
+        "acquisition_cost",
+        "payment_fee_rate",
+        "capital_cost_rate",
+        "capital_factor",
+        "regulatory_obligation"
+      ],
+      "assumed": [],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "cash_timing",
+        "obligations"
+      ],
+      "wrong_buyer": false
+    },
+    {
+      "candidate": "laundry_pickup_fulfillment",
+      "stored": "OPEN",
+      "computed_worst": null,
+      "unknown": [
+        "cleaning_partner_fee",
+        "driver_fuel_cost",
+        "vehicle_wear_cost",
+        "transaction_fee",
+        "platform_overhead",
+        "protection_plan_cost",
+        "working_capital_need"
+      ],
+      "assumed": [],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "cash_timing",
+        "obligations"
+      ],
+      "wrong_buyer": false
+    },
+    {
+      "candidate": "furniture_assembly_services",
+      "stored": "OPEN",
+      "computed_worst": null,
+      "unknown": [
+        "service_fee_pct",
+        "payment_processing_fee_pct",
+        "acquisition_cost_per_booking",
+        "overhead_per_booking",
+        "liability_insurance_per_booking",
+        "tasker_labor_cost_per_booking"
+      ],
+      "assumed": [],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "cash_timing",
+        "obligations"
+      ],
+      "wrong_buyer": false
+    },
+    {
+      "candidate": "digital_download_sales",
+      "stored": "OPEN",
+      "computed_worst": null,
+      "unknown": [
+        "sale_price",
+        "acquisition_cost",
+        "hosting_cost",
+        "overhead"
+      ],
+      "assumed": [
+        "refund_fee"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "cash_timing",
+        "obligations"
+      ],
+      "wrong_buyer": false
+    },
+    {
+      "candidate": "junk_removal_coordination",
+      "stored": "OPEN",
+      "computed_worst": null,
+      "unknown": [
+        "acquisition_share",
+        "disposal_share",
+        "payroll_share",
+        "overhead_monthly",
+        "yard_rent",
+        "jobs_per_month"
+      ],
+      "assumed": [
+        "leads_per_job"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "cash_timing",
+        "obligations"
+      ],
+      "wrong_buyer": false
+    },
+    {
+      "candidate": "furniture_restoration",
+      "stored": "PARKED",
+      "computed_worst": null,
+      "unknown": [
+        "revenue"
+      ],
+      "assumed": [
+        "person_hours",
+        "materials_cost"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "obligations"
+      ],
+      "wrong_buyer": false
+    },
+    {
+      "candidate": "paid_tutoring_sessions",
+      "stored": "OPEN",
+      "computed_worst": null,
+      "unknown": [
+        "posted_hourly_rate",
+        "acquisition_cost_per_student",
+        "payment_processing_fee",
+        "fulfillment_cost",
+        "overhead",
+        "regulatory_costs",
+        "capital_costs",
+        "working_capital"
+      ],
+      "assumed": [],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "cash_timing",
+        "obligations"
+      ],
+      "wrong_buyer": false
+    },
+    {
+      "candidate": "replace_toilet_flange",
+      "stored": "ABANDONED",
+      "computed_worst": -609.69,
+      "unknown": [],
+      "assumed": [
+        "material_wax",
+        "permit_cost",
+        "disposal_cost"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "cash_timing"
+      ],
+      "wrong_buyer": true
+    },
+    {
+      "candidate": "certified_skill_transfer_platform",
+      "stored": "OPEN",
+      "computed_worst": null,
+      "unknown": [
+        "price_per_seat_annual",
+        "mentorship_hourly_rate",
+        "platform_license_fee",
+        "acquisition_cost_per_seat",
+        "implementation_fee",
+        "working_capital_needed",
+        "overhead_rate"
+      ],
+      "assumed": [
+        "mentorship_hours_per_seat_per_month"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "cash_timing",
+        "obligations"
+      ],
+      "wrong_buyer": false
+    },
+    {
+      "candidate": "niche_industrial_tool_sharing_access",
+      "stored": "PARKED",
+      "computed_worst": null,
+      "unknown": [
+        "daily_rental_fee",
+        "fixed_yard_admin_per_day",
+        "financing_cost_per_day"
+      ],
+      "assumed": [
+        "acquisition_amortization",
+        "brokerage_spread",
+        "insurance_reserve",
+        "rental_days"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "cash_timing",
+        "obligations"
+      ],
+      "wrong_buyer": false
+    },
+    {
+      "candidate": "tool_sharing_with_guaranteed_payment_for_logistics",
+      "stored": "OPEN",
+      "computed_worst": null,
+      "unknown": [
+        "damage_waiver_fee",
+        "supplier_rental_cost_weekly",
+        "driver_labor_cost_per_trip",
+        "insurance_reserve_rate",
+        "overhead_misc",
+        "cancellation_refund_reserve"
+      ],
+      "assumed": [
+        "trips_per_cycle"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "cash_timing",
+        "obligations"
+      ],
+      "wrong_buyer": false
+    },
+    {
+      "candidate": "water_heater_flush",
+      "stored": "OPEN",
+      "computed_worst": null,
+      "unknown": [
+        "revenue"
+      ],
+      "assumed": [
+        "person_hours",
+        "materials_cost",
+        "permit_cost",
+        "disposal_cost"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition"
+      ],
+      "wrong_buyer": false
+    },
+    {
+      "candidate": "deck_gazebo_build",
+      "stored": "ABANDONED",
+      "computed_worst": -11497.04,
+      "unknown": [],
+      "assumed": [],
+      "support_missing": [
+        "demand"
+      ],
+      "wrong_buyer": false
+    },
+    {
+      "candidate": "paint_aluminum_siding",
+      "stored": "OPEN",
+      "computed_worst": null,
+      "unknown": [
+        "caulking_masking_per_sqft",
+        "paint_coverage_second_coat",
+        "permit_cost"
+      ],
+      "assumed": [
+        "sq_ft",
+        "person_hours",
+        "disposal_fee_per_gallon",
+        "equipment_charge"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition"
+      ],
+      "wrong_buyer": true
+    },
+    {
+      "candidate": "wood_gate_install",
+      "stored": "ABANDONED",
+      "computed_worst": null,
+      "unknown": [
+        "permit_filing_cost"
+      ],
+      "assumed": [
+        "person_hours",
+        "equipment_rental",
+        "disposal_cost"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition"
+      ],
+      "wrong_buyer": true
+    },
+    {
+      "candidate": "metal_roof_repair",
+      "stored": "PARKED",
+      "computed_worst": null,
+      "unknown": [
+        "material_rate_per_ft",
+        "price_per_sqft_repair"
+      ],
+      "assumed": [
+        "width_ft",
+        "length_ft",
+        "hours_per_ft",
+        "disposal_cost"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "cash_timing",
+        "obligations"
+      ],
+      "wrong_buyer": false
+    },
+    {
+      "candidate": "solar_panel_cleaning",
+      "stored": "OPEN",
+      "computed_worst": null,
+      "unknown": [
+        "equipment_rental",
+        "fall_protection_cost",
+        "insurance_cost"
+      ],
+      "assumed": [
+        "panels_quantity",
+        "person_hours",
+        "material_cost_per_panel",
+        "disposal_cost"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "cash_timing",
+        "obligations"
+      ],
+      "wrong_buyer": true
+    },
+    {
+      "candidate": "drywell_installation",
+      "stored": "OPEN",
+      "computed_worst": null,
+      "unknown": [
+        "revenue_price",
+        "permit_cost",
+        "labor_hour_variance"
+      ],
+      "assumed": [
+        "person_hours",
+        "material_cost",
+        "equipment_cost",
+        "disposal_cost"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "obligations"
+      ],
+      "wrong_buyer": false
+    },
+    {
+      "candidate": "paver_walkway_installation",
+      "stored": "ABANDONED",
+      "computed_worst": -1699.3,
+      "unknown": [],
+      "assumed": [
+        "person_hours"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition"
+      ],
+      "wrong_buyer": true
+    },
+    {
+      "candidate": "hydro_jetting_service",
+      "stored": "ABANDONED",
+      "computed_worst": -833.82,
+      "unknown": [],
+      "assumed": [
+        "material_water",
+        "equipment_depr",
+        "disposal_cost"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition"
+      ],
+      "wrong_buyer": true
+    },
+    {
+      "candidate": "downspout_replacement",
+      "stored": "PARKED",
+      "computed_worst": null,
+      "unknown": [
+        "equipment_cost"
+      ],
+      "assumed": [
+        "labour_hours",
+        "material_total",
+        "disposal_fee"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "cash_timing",
+        "obligations"
+      ],
+      "wrong_buyer": true
+    },
+    {
+      "candidate": "window_replacement",
+      "stored": "OPEN",
+      "computed_worst": null,
+      "unknown": [
+        "revenue"
+      ],
+      "assumed": [
+        "permit_cost",
+        "disposal_cost",
+        "equipment_cost",
+        "ancillary_material_cost"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition"
+      ],
+      "wrong_buyer": false
+    },
+    {
+      "candidate": "boiler_service",
+      "stored": "OPEN",
+      "computed_worst": null,
+      "unknown": [
+        "travel_labor"
+      ],
+      "assumed": [
+        "labor_hours",
+        "materials"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition"
+      ],
+      "wrong_buyer": true
+    },
+    {
+      "candidate": "directional_boring",
+      "stored": "OPEN",
+      "computed_worst": null,
+      "unknown": [
+        "materials_cost"
+      ],
+      "assumed": [
+        "length_ft",
+        "crew_hours_per_person",
+        "equipment_rental_per_day",
+        "equipment_days"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition"
+      ],
+      "wrong_buyer": true
+    },
+    {
+      "candidate": "chain_link_fence_repair",
+      "stored": "OPEN",
+      "computed_worst": null,
+      "unknown": [
+        "price_total"
+      ],
+      "assumed": [
+        "length"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition"
+      ],
+      "wrong_buyer": true
+    },
+    {
+      "candidate": "ac_coil_cleaning",
+      "stored": "ABANDONED",
+      "computed_worst": null,
+      "unknown": [
+        "permit_fee"
+      ],
+      "assumed": [
+        "equipment_rental",
+        "disposal_cost"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition"
+      ],
+      "wrong_buyer": true
+    },
+    {
+      "candidate": "air_duct_cleaning",
+      "stored": "ABANDONED",
+      "computed_worst": -1378.63,
+      "unknown": [],
+      "assumed": [
+        "person_hours",
+        "materials_cost",
+        "equipment_cost",
+        "disposal_cost"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "cash_timing",
+        "obligations"
+      ],
+      "wrong_buyer": true
+    },
+    {
+      "candidate": "garage_floor_repair",
+      "stored": "PARKED",
+      "computed_worst": -422.71,
+      "unknown": [],
+      "assumed": [
+        "person_hours",
+        "area"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "cash_timing"
+      ],
+      "wrong_buyer": false
+    },
+    {
+      "candidate": "fire_extinguisher_inspection",
+      "stored": "OPEN",
+      "computed_worst": -372.69,
+      "unknown": [],
+      "assumed": [
+        "person_hours",
+        "refill_cost"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "obligations"
+      ],
+      "wrong_buyer": true
+    },
+    {
+      "candidate": "electric_meter_box_replacement",
+      "stored": "OPEN",
+      "computed_worst": -1659.67,
+      "unknown": [],
+      "assumed": [
+        "equipment_rental"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "cash_timing",
+        "obligations"
+      ],
+      "wrong_buyer": true
+    },
+    {
+      "candidate": "garage_insulation",
+      "stored": "OPEN",
+      "computed_worst": null,
+      "unknown": [
+        "disposal_cost_per_job"
+      ],
+      "assumed": [
+        "area_sqft",
+        "material_cost_per_sqft",
+        "person_hours",
+        "ppe_cost_per_job"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "cash_timing",
+        "obligations"
+      ],
+      "wrong_buyer": false
+    },
+    {
+      "candidate": "venue_rental_coordination",
+      "stored": "OPEN",
+      "computed_worst": null,
+      "unknown": [
+        "event_total_value",
+        "acquisition_cost_per_venue",
+        "platform_fee_percent",
+        "liability_insurance_cost",
+        "working_capital_needed",
+        "legal_compliance_cost",
+        "fulfillment_coordination_cost",
+        "payment_financing_cost",
+        "obligation_admin_cost"
+      ],
+      "assumed": [],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "cash_timing",
+        "obligations"
+      ],
+      "wrong_buyer": false
+    },
+    {
+      "candidate": "franchise_brokerage",
+      "stored": "OPEN",
+      "computed_worst": null,
+      "unknown": [
+        "broker_fee",
+        "acquisition_cost",
+        "broker_license_fee",
+        "compliance_cost",
+        "payment_processing_fee",
+        "overhead_cost",
+        "working_capital_need",
+        "fulfillment_cost",
+        "obligation_cost"
+      ],
+      "assumed": [],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "cash_timing",
+        "obligations"
+      ],
+      "wrong_buyer": false
+    },
+    {
+      "candidate": "recurring_residential_cleaning",
+      "stored": "OPEN",
+      "computed_worst": null,
+      "unknown": [
+        "cleaning_price",
+        "payment_processing_fee_rate",
+        "platform_fee_rate"
+      ],
+      "assumed": [],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "cash_timing",
+        "obligations"
+      ],
+      "wrong_buyer": false
+    },
+    {
+      "candidate": "lab_equipment_calibration",
+      "stored": "OPEN",
+      "computed_worst": null,
+      "unknown": [
+        "revenue_price"
+      ],
+      "assumed": [
+        "person_hours",
+        "materials_cost",
+        "equipment_rental_cost",
+        "permit_cost"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition",
+        "cash_timing"
+      ],
+      "wrong_buyer": false
+    }
+  ]
+}
