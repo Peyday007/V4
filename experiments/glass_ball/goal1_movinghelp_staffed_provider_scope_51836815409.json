@@ -1,0 +1,189 @@
+{
+  "schema": "goal1-movinghelp-staffed-provider-local-scope-cash-gate-v1",
+  "as_of": "2026-12-25",
+  "candidate_id": "independent_service_delivery",
+  "variant": "authorized direct moving labor service business using own lawful dedicated staff",
+  "run_id": "51836815409",
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "prior_correction_receipt_sha256": "e50ef580086824d35caab86d8193948ec11c5526258f79c28a242185146436fb",
+  "latest_dossier_locator": "investigations.dossiers.independent_service_delivery[4]",
+  "latest_dossier_status": "OPEN",
+  "prior_correction": "Preserve MovingHelp 15% gross marketplace deduction fbaa43b8f1d and 85% conditional provider fraction, not profit. Original $40 per hour data was TaskRabbit Yonkers, not MovingHelp; $80 and platform-owner arithmetic cannot transfer. No re-brokerage/other platform providers. Prior record remains unchanged.",
+  "platform_role_and_cash_evidence": [
+    {
+      "url": "https://www.movinghelper.com/Support/FAQ",
+      "refs": [
+        "turn542039609view2",
+        "turn542039609view3",
+        "turn355070867view5",
+        "turn542039609view1"
+      ],
+      "scope": "Official MovingHelper service provider FAQ, Who do I work for; Account Management; Payments; Fraud; Services",
+      "short_quote": "responsible for the activity of your account and your staff",
+      "facts": "Own staffed independent business recognized; multiple accounts, shared crew across provider accounts and ordering another provider forbidden. Most common order 2-person 2-hour load/unload, customer can order minimum 2h. ACH traditional checking account (no cards/online-only banks). Customer releases payment code following satisfactory job; new providers can be flagged for fraud review; 1\u20133 days from job date then 1\u20135 days bank settlement. Most temporary fraud holds resolving within a business day and general bank credit 1\u20133 business days are separate typical description, not guaranteed. Failed payment return 5\u201330 business days then check sent 10\u201314 business days after funds returned; incorrect card-account entry incurs $30 per job processing fee. Chargeback/cancellation, ranking, staffing and owner live response burdens remain. No owner nonattendance or employee enrollment assurance in exact terms."
+    },
+    {
+      "url": "https://www.movinghelper.com/Support/Agreement",
+      "refs": [
+        "turn355070867view0",
+        "turn355070867view6",
+        "turn542039609view0"
+      ],
+      "scope": "Official agreement sections 10\u201314, 18, 35\u201337",
+      "facts": "Legally authorized representative may enter contract on group/entity/corporation behalf. Code withheld if incomplete/unsatisfactory; platform may withhold/debit disputes, chargebacks, fees or costs; provider responsible indemnification; platform cancellable. Cannot divert customers/circumvent platform fee; no pre-completion code. Does not explicitly authorize non-laboring absentee owner or employment arrangement. Formal exact permitted model and provider onboarding role must be verified."
+    },
+    {
+      "url": "https://www.movinghelper.com/",
+      "ref": "turn566191295search2",
+      "scope": "Official public provider sign-up info, not application",
+      "facts": "No platform signup fee or monthly fee, government-issued ID, bank account, unique business name; labor-only excludes own supplied rental truck/trailer; service providers may operate businesses. No entry regulatory or staffing costs waived."
+    },
+    {
+      "url": "https://www.movinghelp.com/move/screens-service-providers/",
+      "ref": "turn566191295search3",
+      "scope": "Published marketplace screening",
+      "facts": "ID verification, acceptance of provider terms, verified payment, training/ongoing monitoring. No accepted provider account or individual worker credential proof; older public guide https://www.movinghelp.com/move/how-to-become-a-moving-helper/ says pass background check. Customer FAQ and provider guide differ from older customer terms on screening, no assurance all staff individually screened."
+    }
+  ],
+  "local_matched_listed_quotes": {
+    "url": "https://www.uhaul.com/MovingHelp/Miami-FL-33196/1/Results/?date=12/26/2026",
+    "ref": "turn588720965view1",
+    "observation_date": "2026-12-25",
+    "service_date": "2026-12-26",
+    "geo": "Miami FL 33196",
+    "service": "Load/Unload, 2 person crew, 2 hours, quote displayed, not booked",
+    "source_note": "Original public Dec22 search URL redirected to exact Dec26 results on open; prices recorded only at returned URL/date. Miami Load & Pack Professionals states December-only 50% promotional price and father-and-son crew; no entrant price entitlement. Compare exact job scope among listed direct competitors rather than use wrong TaskRabbit price. Miami is a worked local comparator only, not a verified intended operating jurisdiction or owner location.",
+    "provider_quotes": [
+      {
+        "provider": "Miami Load & Pack Professionals",
+        "crew_count": 2,
+        "booked_hours": 2,
+        "quoted_team_hourly_usd": "55.51",
+        "gross_two_hour_buyer_quote_excluding_other_checkout_fees": "111.02",
+        "reported_reviews": 1,
+        "provider_receipt_if_eligible_satisfactory_job_and_terms": "0.85 * 111.02",
+        "conditional_provider_receipt_before_costs_usd": "94.3670",
+        "min_worker_hours": 4,
+        "conditional_four_hours_at_standard_minimum_wage_usd": "60",
+        "conditional_residue_before_all_other_costs_usd": "34.3670",
+        "historical_10000_required_identical_cleared_events_if_no_other_costs": 291,
+        "qualified": false
+      },
+      {
+        "provider": "VnG moving solutions",
+        "crew_count": 2,
+        "booked_hours": 2,
+        "quoted_team_hourly_usd": "93.74",
+        "gross_two_hour_buyer_quote_excluding_other_checkout_fees": "187.48",
+        "reported_reviews": 774,
+        "provider_receipt_if_eligible_satisfactory_job_and_terms": "0.85 * 187.48",
+        "conditional_provider_receipt_before_costs_usd": "159.3580",
+        "min_worker_hours": 4,
+        "conditional_four_hours_at_standard_minimum_wage_usd": "60",
+        "conditional_residue_before_all_other_costs_usd": "99.3580",
+        "historical_10000_required_identical_cleared_events_if_no_other_costs": 101,
+        "qualified": false
+      },
+      {
+        "provider": "CRYSTAL MOVING",
+        "crew_count": 2,
+        "booked_hours": 2,
+        "quoted_team_hourly_usd": "116.00",
+        "gross_two_hour_buyer_quote_excluding_other_checkout_fees": "232.00",
+        "reported_reviews": 1058,
+        "provider_receipt_if_eligible_satisfactory_job_and_terms": "0.85 * 232.00",
+        "conditional_provider_receipt_before_costs_usd": "197.2000",
+        "min_worker_hours": 4,
+        "conditional_four_hours_at_standard_minimum_wage_usd": "60",
+        "conditional_residue_before_all_other_costs_usd": "137.2000",
+        "historical_10000_required_identical_cleared_events_if_no_other_costs": 73,
+        "qualified": false
+      }
+    ],
+    "supporting_paid_review_policy": {
+      "url": "https://www.movinghelp.com/customersupport/faq",
+      "ref": "turn588720965view4",
+      "short_quote": "customers who have paid to use the service and have administered a Payment Code",
+      "limit": "Customer FAQ states reviews require paid service/payment code; provider FAQ states cancelled orders can leave a review, though no rating and customer-caused cancellation reviews not shown. Therefore aggregate listing review count alone does not establish every review was paid/completed, and the single new-provider counted review is not proof of a paid specific transaction. Credible platform transaction signal only; require exact reviewed completion record and cleared receipt for stronger proof. No evidence quoted rate on actual job or entrant cash."
+    },
+    "limitations": "No actual paid customer at listed rate, no entrant booking, no supply/employment terms, no platform settlement, no equipment or travel paid hour assumptions, no acquisition volume/conversion. Computed residue before additional costs is upper arithmetic under exact displayed scenario, not observed profit; historic $10k/30day target assumption only."
+  },
+  "employee_cost_context": {
+    "url": "https://careers.twomenandatruck.com/jobs/fl/miami/driver-non-cdl-laborer-mover",
+    "ref": "turn588720965search0",
+    "facts": "Doral employer advertised movers starting $15/hour, drivers $17/hour, tips/benefits/training and extra holidays/Sunday pay separate. This is a real local competing employment offer, not workers available to us or accepted cost.",
+    "state_floor_url": "https://www.floridajobs.org/florida-minimum-wage",
+    "floor_ref": "turn607634449search0",
+    "facts_floor": "FL standard minimum wage $15/h effective Sep30 2026 to Dec31 2027. For 2 properly employed non-tipped staff working 2h each, gross base wage $60 before paid training, transit between assigned jobs/compensable waiting, minimum dispatch guarantee, payroll obligations, workers compensation where applicable, insurance, tools, transport and overhead. No assumption of tip credit or misclassification. No personal labor.",
+    "all_costs_unknown": [
+      "worker wage acceptance/availability and paid time",
+      "payroll taxes, overtime, benefits and worker comp obligations",
+      "travel, dispatch and standby, training and commercial insurance",
+      "damage/cancellations/chargebacks, customer service and taxes",
+      "owner time, hiring/QA, admin and other fixed and variable costs"
+    ]
+  },
+  "legal_funding_hold": {
+    "sources": [
+      {
+        "url": "https://flsenate.gov/Laws/Statutes/2026/0507.01",
+        "ref": "turn338499087search0",
+        "fact": "\u00a7507.01(9) explicitly defines compensated loading, transporting/shipping OR unloading household goods as mover activities. \u00a7507.01(10) moving broker includes paid arranging with or referring to registered movers."
+      },
+      {
+        "url": "https://www.flsenate.gov/Laws/Statutes/2026/507.02",
+        "ref": "turn647504468view1",
+        "fact": "\u00a7507.02 applies intrastate household moves; scope of exact self-rental truck labor-only agreement requires authoritative confirmation, not assumed blanket exemption."
+      },
+      {
+        "url": "https://www.flsenate.gov/Laws/Statutes/2026/507.03",
+        "ref": "turn647504468view2",
+        "fact": "Mover and broker registration requirement, $300/year, state registration proof and liability coverage."
+      },
+      {
+        "url": "https://www.fdacs.gov/Business-Services/Moving-Companies-FAQ",
+        "ref": "turn607634449search1",
+        "fact": "FDACS publishes 2-year registration $600 due at application/renewal, insurance requirements and local license independent."
+      },
+      {
+        "url": "https://www.flsenate.gov/Laws/Statutes/2026/Chapter507/All",
+        "ref": "turn647504468view3",
+        "fact": "\u00a7507.04 10k household goods shipment liability coverage and proof before registration. Two or fewer vehicles alternative $50k performance bond or bank certificate of deposit, broker also $50k bond or deposit; coverage amount not premium or liquidity estimate. \u00a7507.05 written estimates/contracts. Actual vehicle and other requirements determined by legally confirmed scope."
+      },
+      {
+        "url": "https://www.miamidade.gov/global/license.page?Mduid_license=lic1560259144544472",
+        "ref": "turn647504468view4",
+        "fact": "Miami-Dade mover business annual nonrefundable fee $640, business tax receipt, insurance/application, estimate/contract requirements. Principal place of business matters; scope confirmed before operation."
+      }
+    ],
+    "conditional_new_mover_fixed_fees_usd": {
+      "FDACS_biennial": 600,
+      "MiamiDade_business_annual": 640,
+      "sum": 1240
+    },
+    "historical_preproof_ceiling_usd": 300,
+    "historic_sensitivity_only": "If these state/local requirements apply to exact intended scope and starting a new Miami-Dade business, $1,240 licensing fees alone exceed historical $300 preproof cap by $940, before insurance/payroll/entity/local taxes. Historical total cap $2k not present authorization. Do not treat platform free signup as lawful zero-cost operator entry. Existing qualified licensed team or authoritative route-specific legal exception might differ, neither evidenced. Decision HOLD before incurring cost."
+  },
+  "next_gate": "If existing lawful provider entity, dedicated staff and current written platform permission for non-laboring owner are already available, verify those and current authorized funding/objective; else stop this route rather than solicit. Respect registration and local licensing even with labor-only offering unless competent authoritative determination of exact exemption. Only after gate, validate lawful staffed job terms (paid labor, quote and booking; employer insurance; buyer acceptance; escrow code post service; ACH clearance) under separate verified business authorization. No account signup, worker recruiting, customer contact or payments here. No direct subcontract brokerage outside platform rules.",
+  "decision": "CONDITIONAL HOLD, not independently qualified. Real current local same-scope quoted service rates and paid/code review evidence narrow original bad comparison, staff route recognized in FAQ, not proven actual permission for owner offsite and dedicated legally hired team. State/local registration creates material near-term cash obstacle even before payroll. No additional source searches needed without exact existing eligible entity and owner permission. No new candidate. Actual phone/email/text service workflow and live staffing/authorized access are material constraints; no confirmed intended jurisdiction.",
+  "actions": {
+    "contacts": 0,
+    "signup": false,
+    "login": false,
+    "purchases": false,
+    "new_cost_usd": 0,
+    "remote_writes": false,
+    "business_actions": false,
+    "ledger_modified": false
+  },
+  "customer_contact_and_score_gate": {
+    "url": "https://www.movinghelper.com/Support/FAQ",
+    "refs": [
+      "turn295507387view0",
+      "turn542039609view5",
+      "turn542039609view2",
+      "turn295507387view1"
+    ],
+    "facts": "Platform communication rating includes contacting customer within 24h of booking and timely answering calls, texts, emails, reconfirming details day-before, documenting contact attempts and job notes contemporaneously. Entrant must ensure authorized staffed contact, service dispatch, dispute escalation and records. Account sharing and unapproved automation not assumed; owner\u2019s personal contact barrier requires verified staff permission and labor cost. AI alone cannot be assumed to perform human coordination."
+  }
+}

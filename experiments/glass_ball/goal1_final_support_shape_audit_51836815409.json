@@ -1,0 +1,150 @@
+{
+  "authority": "CAPTURED_SUPPORT_SHAPE_AUDIT_NOT_EVIDENCE_ADMISSION_OR_QUALIFICATION",
+  "calls_sha256": "0b1b6a6545664f92fe72ab0798c5d5ca59b74f201680e6f428b90ffecaf7048c",
+  "captured_calls": 210,
+  "exact_audit_source_sha256": "3222e9704f7a06a002b2809cffc1ba7de48dbb3a7f60b3963a3f0a68ed1c6d1c",
+  "limitations": "No authenticated support inferred. False/absent support and legacy raw notes remain in original records; no remapping or new engineering required from this audit.",
+  "malformed_accepted_known_rows": [
+    {
+      "call": 26,
+      "gate": "cash_timing",
+      "result": {
+        "established": false,
+        "finding_ids": [],
+        "reads": ""
+      }
+    },
+    {
+      "call": 27,
+      "gate": "demand",
+      "result": {
+        "established": false,
+        "finding_ids": [],
+        "reads": ""
+      }
+    },
+    {
+      "call": 27,
+      "gate": "acquisition",
+      "result": {
+        "established": false,
+        "finding_ids": [],
+        "reads": ""
+      }
+    },
+    {
+      "call": 27,
+      "gate": "cash_timing",
+      "result": {
+        "established": false,
+        "finding_ids": [],
+        "reads": ""
+      }
+    },
+    {
+      "call": 27,
+      "gate": "obligations",
+      "result": {
+        "established": false,
+        "finding_ids": [],
+        "reads": ""
+      }
+    },
+    {
+      "call": 28,
+      "gate": "acquisition",
+      "result": {
+        "established": false,
+        "finding_ids": [],
+        "reads": ""
+      }
+    },
+    {
+      "call": 28,
+      "gate": "cash_timing",
+      "result": {
+        "established": false,
+        "finding_ids": [],
+        "reads": ""
+      }
+    },
+    {
+      "call": 28,
+      "gate": "obligations",
+      "result": {
+        "established": false,
+        "finding_ids": [],
+        "reads": ""
+      }
+    },
+    {
+      "call": 29,
+      "gate": "cash_timing",
+      "result": {
+        "established": false,
+        "finding_ids": [],
+        "reads": ""
+      }
+    },
+    {
+      "call": 35,
+      "gate": "cash_timing",
+      "result": {
+        "established": false,
+        "finding_ids": [],
+        "reads": ""
+      }
+    },
+    {
+      "call": 35,
+      "gate": "obligations",
+      "result": {
+        "established": false,
+        "finding_ids": [],
+        "reads": ""
+      }
+    },
+    {
+      "call": 40,
+      "gate": "acquisition",
+      "result": {
+        "established": false,
+        "finding_ids": [],
+        "reads": ""
+      }
+    },
+    {
+      "call": 42,
+      "gate": "cash_timing",
+      "result": {
+        "established": false,
+        "finding_ids": [],
+        "reads": ""
+      }
+    }
+  ],
+  "replay_counts": {
+    "malformed_gate_false": 13,
+    "rejected_patch": 8,
+    "successful_support_replays": 87
+  },
+  "shape_counts": {
+    "decode_failed": 1,
+    "full_known_malformed_object": 5,
+    "full_known_nonobject": 7,
+    "full_known_rows": 29,
+    "full_known_valid_object": 17,
+    "full_outputs": 13,
+    "full_present_support_map": 13,
+    "full_rows_total": 63,
+    "full_unknown_rows": 34,
+    "patch_known_malformed_object": 1,
+    "patch_known_nonobject": 3,
+    "patch_known_rows": 4,
+    "patch_missing_support_map": 5,
+    "patch_outputs": 87,
+    "patch_present_support_map": 82,
+    "patch_rows_total": 7,
+    "patch_unknown_rows": 3
+  }
+}
