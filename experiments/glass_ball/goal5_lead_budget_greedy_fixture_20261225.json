@@ -1,0 +1,168 @@
+{
+  "aggregate": {
+    "coverage": 12,
+    "oracle": 13,
+    "ordered": 8
+  },
+  "cases": [
+    {
+      "coverage": {
+        "covered": 3,
+        "median_cpu_ns": 963990,
+        "median_wall_ns": 960721,
+        "priority_coverage": [
+          0,
+          3,
+          0
+        ],
+        "remaining_uncovered": 0,
+        "unique_reads": 3
+      },
+      "eligible_associations": 3,
+      "fixture": "unique",
+      "max_unique_urls": 3,
+      "oracle": {
+        "covered": 3,
+        "priority_coverage": [
+          0,
+          3,
+          0
+        ],
+        "unique_reads": 3
+      },
+      "ordered": {
+        "covered": 1,
+        "median_cpu_ns": 739547,
+        "median_wall_ns": 738505,
+        "priority_coverage": [
+          0,
+          1,
+          0
+        ],
+        "remaining_uncovered": 2,
+        "unique_reads": 3
+      }
+    },
+    {
+      "coverage": {
+        "covered": 3,
+        "median_cpu_ns": 712806,
+        "median_wall_ns": 712305,
+        "priority_coverage": [
+          0,
+          3,
+          0
+        ],
+        "remaining_uncovered": 0,
+        "unique_reads": 1
+      },
+      "eligible_associations": 3,
+      "fixture": "shared",
+      "max_unique_urls": 1,
+      "oracle": {
+        "covered": 3,
+        "priority_coverage": [
+          0,
+          3,
+          0
+        ],
+        "unique_reads": 1
+      },
+      "ordered": {
+        "covered": 1,
+        "median_cpu_ns": 737534,
+        "median_wall_ns": 736512,
+        "priority_coverage": [
+          0,
+          1,
+          0
+        ],
+        "remaining_uncovered": 2,
+        "unique_reads": 1
+      }
+    },
+    {
+      "coverage": {
+        "covered": 1,
+        "median_cpu_ns": 695541,
+        "median_wall_ns": 694699,
+        "priority_coverage": [
+          1,
+          0,
+          0
+        ],
+        "remaining_uncovered": 3,
+        "unique_reads": 1
+      },
+      "eligible_associations": 4,
+      "fixture": "blocking",
+      "max_unique_urls": 1,
+      "oracle": {
+        "covered": 1,
+        "priority_coverage": [
+          1,
+          0,
+          0
+        ],
+        "unique_reads": 1
+      },
+      "ordered": {
+        "covered": 1,
+        "median_cpu_ns": 882769,
+        "median_wall_ns": 881321,
+        "priority_coverage": [
+          1,
+          0,
+          0
+        ],
+        "remaining_uncovered": 3,
+        "unique_reads": 1
+      }
+    },
+    {
+      "coverage": {
+        "covered": 5,
+        "median_cpu_ns": 1027584,
+        "median_wall_ns": 1026120,
+        "priority_coverage": [
+          0,
+          5,
+          0
+        ],
+        "remaining_uncovered": 1,
+        "unique_reads": 2
+      },
+      "eligible_associations": 6,
+      "fixture": "greedy trap",
+      "max_unique_urls": 2,
+      "oracle": {
+        "covered": 6,
+        "priority_coverage": [
+          0,
+          6,
+          0
+        ],
+        "unique_reads": 2
+      },
+      "ordered": {
+        "covered": 5,
+        "median_cpu_ns": 1235672,
+        "median_wall_ns": 1233312,
+        "priority_coverage": [
+          0,
+          5,
+          0
+        ],
+        "remaining_uncovered": 1,
+        "unique_reads": 2
+      }
+    }
+  ],
+  "execution_authorized": false,
+  "limitation": "Tiny exact oracle enumerates controlled candidate subsets with lexicographic explicit priority. Coverage is a returned safe lead, not primary evidence or relevance; no live research or human effort.",
+  "origin": "FIXTURE",
+  "protocol": "goal5_synthetic_lead_budget_fixture_v1",
+  "provider_calls": 0,
+  "real_world_improvement_proven": false,
+  "repeats": 7
+}

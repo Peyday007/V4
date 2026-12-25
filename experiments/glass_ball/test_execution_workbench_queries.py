@@ -141,3 +141,38 @@ class QueryTests(unittest.TestCase):
         self.assertNotIn(skip,resumed["query_plan"]["skip_associations"])
         with self.assertRaises(ValueError):apply_anchor_review(req,base,[dict(selections[0],anchor=dict(selections[0]["anchor"],intent="fabricated claim"))])
         with self.assertRaises(ValueError):apply_anchor_review(req,base,[selections[0],selections[0]])
+
+    def test_coverage_first_lead_budget_avoids_starving_distinct_questions(self):
+        from execution_workbench_queries import plan,search,route,route_coverage
+        from execution_workbench_cli import dispatch
+        req=request();qp=plan(req,max_queries=3)
+        class Snapshot:
+            def __init__(self,rows):self.rows=iter(rows)
+            def search(self,item):return [dict(kind="web",url="https://fixture.example/"+u) for u in next(self.rows)]
+        sr=search(req,qp,reader=Snapshot([["a","b","c"],["d","e"],["f","g"]]))
+        old=route(req,qp,sr,max_urls_per_association=3,max_unique_urls=3)
+        new=route_coverage(req,qp,sr,max_urls_per_association=3,max_unique_urls=3)
+        self.assertEqual(len(old["directives"]),1)
+        self.assertEqual(len(new["directives"]),3)
+        self.assertEqual(new["unique_urls"],3)
+        self.assertEqual(new["allocation_metrics"]["covered_associations"],3)
+        self.assertEqual(new,dispatch(dict(operation="route_leads_coverage",request=req,query_plan=qp,search_result=sr,
+            max_urls_per_association=3,max_unique_urls=3)))
+        self.assertEqual(sum(len(x["remaining_urls"]) for x in new["lead_routing"]),4)
+        self.assertFalse(new["execution_authorized"])
+        shared=search(req,qp,reader=Snapshot([["a","shared"],["b","shared"],["c","shared"]]))
+        better=route_coverage(req,qp,shared,max_urls_per_association=2,max_unique_urls=1)
+        self.assertEqual(len(better["directives"]),3)
+        self.assertEqual(better["unique_urls"],1)
+        self.assertTrue(all(d["urls"]==["https://fixture.example/shared"] for d in better["directives"]))
+        self.assertEqual(better["allocation_metrics"]["shared_source_urls"],1)
+        # A blocker dominates material coverage under a genuinely tight budget.
+        req["supplemental"]=[dict(key="block",lever="permissions",priority="BLOCKING",depends_on=[],question="Fixture binding rule",
+            alternatives=[],decision="Resolve prerequisite",evidence_needed="Primary binding rule")]
+        blocker=next(t for t in build(req)["next_tasks"] if t.get("key")=="block")
+        qp=plan(req,max_queries=4,anchors=[dict(task_id=blocker["task_id"],alternative=None,scope_anchor="Equipment rental",alternative_anchor=None,intent="Fixture binding rule")])
+        sr=search(req,qp,reader=Snapshot([["blocker"],["shared"],["shared"],["shared"]]))
+        prior=route_coverage(req,qp,sr,max_urls_per_association=2,max_unique_urls=1)
+        self.assertEqual(prior["allocation_metrics"]["priority"]["BLOCKING"]["covered"],1)
+        self.assertEqual(prior["allocation_metrics"]["priority"]["MATERIAL"]["covered"],0)
+        self.assertEqual(len(prior["unresolved_associations"]),3)

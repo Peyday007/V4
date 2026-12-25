@@ -4,6 +4,7 @@ Uses G1's existing search(request) contract, no implicit network/client,
 discovery of opportunities, semantic evidence admission or action. Search
 order is a transport heuristic, not a commercial ranking or recommendation.
 """
+from collections import defaultdict
 from datetime import datetime, timezone
 from market_sources import Sources
 
@@ -139,7 +140,7 @@ def search(request, query_plan, *, reader, capture_origin="CALLER_SUPPLIED_SEARC
     return dict(result,search_fingerprint=_fingerprint(result))
 
 
-def route(request, query_plan, search_result, *, max_urls_per_association, max_unique_urls):
+def _validated_route_candidates(request, query_plan, search_result, *, max_urls_per_association, max_unique_urls):
     _check(request,query_plan)
     if (not isinstance(search_result,dict) or
             search_result.get("search_fingerprint")!=_fingerprint({k:v for k,v in search_result.items() if k!="search_fingerprint"})
@@ -155,7 +156,7 @@ def route(request, query_plan, search_result, *, max_urls_per_association, max_u
         raise ValueError("bounded lead retrieval budget required")
     if not isinstance(search_result.get("queries"),list) or len(search_result["queries"])!=len(query_plan["queries"]):
         raise ValueError("incomplete query receipts")
-    directives=[]; selected=set(); rejected=[]; ledgers=[]; unresolved=list(query_plan["deferred_associations"])
+    candidates=[];rejected=[]
     for q,row in zip(query_plan["queries"],search_result["queries"]):
         if row["query_id"]!=q["query_id"] or row["phrase"]!=q["phrase"] or not isinstance(row["hits"],list) or len(row["hits"])>64:
             raise ValueError("search receipt query mismatch")
@@ -170,25 +171,107 @@ def route(request, query_plan, search_result, *, max_urls_per_association, max_u
                 continue
             if url not in safe:safe.append(url)
         for assoc in q["associations"]:
-            urls=[]; retained=[]
-            for url in safe:
-                if (len(urls)<max_urls_per_association and len(directives)<36 and
-                        (url in selected or len(selected)<max_unique_urls)):
-                    urls.append(url);selected.add(url)
-                else:retained.append(url)
-            ledgers.append({"query_id":q["query_id"],"task_id":assoc["task_id"],"alternative":assoc["alternative"],
-                            "selected_urls":urls,"remaining_urls":retained})
-            if urls:directives.append({"task_id":assoc["task_id"],"alternative":assoc["alternative"],"urls":urls})
-            else:
-                reason=("SEARCH_ERROR" if row["error"] else "NO_RETURNED_LEADS" if not row["hits"] else
-                        "NO_SAFE_LEADS" if not safe else "READ_BUDGET_DEFERRED")
-                unresolved.append({**assoc,"reason":reason})
+            candidates.append(dict(query=q,association=assoc,row=row,safe=safe))
+    return candidates,rejected
+
+
+def _render_routing(request,query_plan,search_result,candidates,rejected,assigned):
+    directives=[];ledgers=[];selected=set();unresolved=list(query_plan["deferred_associations"])
+    for candidate,urls in zip(candidates,assigned):
+        q=candidate["query"];assoc=candidate["association"];row=candidate["row"];safe=candidate["safe"]
+        selected.update(urls);retained=[url for url in safe if url not in urls]
+        ledgers.append({"query_id":q["query_id"],"task_id":assoc["task_id"],"alternative":assoc["alternative"],
+                        "selected_urls":urls,"remaining_urls":retained})
+        if urls:directives.append({"task_id":assoc["task_id"],"alternative":assoc["alternative"],"urls":urls})
+        else:
+            reason=("SEARCH_ERROR" if row["error"] else "NO_RETURNED_LEADS" if not row["hits"] else
+                    "NO_SAFE_LEADS" if not safe else "READ_BUDGET_DEFERRED")
+            unresolved.append({**assoc,"reason":reason})
     work=prepare(request,directives) if directives else None
     return {"protocol":"goal5_untrusted_lead_routing_v1","query_plan":query_plan,"search_result":search_result,
             "directives":directives,"prepared_source_work":work,"unique_urls":len(selected),
             "rejected_leads":rejected,"lead_routing":ledgers,"unresolved_associations":unresolved,
             "source_context_authenticated":False,"execution_authorized":False,"authority":NOT_AUTHORIZED,
             "limitation":"Retrieval order only; no relevance or semantic approval. Unread, unsafe, deferred and empty leads remain visible, no opportunity rejection."}
+
+
+def route(request,query_plan,search_result,*,max_urls_per_association,max_unique_urls):
+    """Legacy ordered routing, preserving original exact output protocol."""
+    candidates,rejected=_validated_route_candidates(request,query_plan,search_result,
+        max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls)
+    assigned=[];selected=set();count=0
+    for candidate in candidates:
+        urls=[]
+        for url in candidate["safe"]:
+            if len(urls)<max_urls_per_association and count<36 and (url in selected or len(selected)<max_unique_urls):
+                urls.append(url);selected.add(url)
+        if urls:count+=1
+        assigned.append(urls)
+    return _render_routing(request,query_plan,search_result,candidates,rejected,assigned)
+
+
+def route_coverage(request,query_plan,search_result,*,max_urls_per_association,max_unique_urls):
+    """Bounded retrieval allocation: priority first-cover, shared then additional depth.
+
+    Coverage means only that a returned safe lead is assigned. No relevance,
+    independent source, primary evidence or commercial judgment is inferred.
+    """
+    candidates,rejected=_validated_route_candidates(request,query_plan,search_result,
+        max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls)
+    by_id={t["task_id"]:t for t in query_plan["workbench"]["next_tasks"]}
+    tiers=("BLOCKING","MATERIAL","LATER")
+    tier=[tiers.index(by_id[c["association"]["task_id"]].get("priority","MATERIAL")) for c in candidates]
+    by_url=defaultdict(list)
+    for i,c in enumerate(candidates):
+        for rank,url in enumerate(c["safe"]):by_url[url].append((i,rank))
+    assigned=[set() for _ in candidates];selected=[];selected_set=set();active_count=0
+    def eligible(url,first):
+        rows=[(i,rank) for i,rank in by_url[url] if url not in assigned[i] and
+              ((not assigned[i]) if first else (0<len(assigned[i])<max_urls_per_association))]
+        rows.sort(key=lambda r:(tier[r[0]],r[0],r[1]))
+        return rows[:max(0,36-active_count)] if first else rows
+    def add(url,rows):
+        nonlocal active_count
+        for i,_ in rows:
+            if not assigned[i]:active_count+=1
+            assigned[i].add(url)
+        if rows and url not in selected_set:selected.append(url);selected_set.add(url)
+    def best_new(first):
+        best=None;best_score=None;best_rows=None
+        for url in by_url:
+            if url in selected_set:continue
+            rows=eligible(url,first)
+            if not rows:continue
+            counts=[0,0,0]
+            for i,_ in rows:counts[tier[i]]+=1
+            score=(*counts,-min(rank for _,rank in rows),-sum(rank for _,rank in rows),-min(i for i,_ in rows))
+            if best_score is None or score>best_score:
+                best=url;best_score=score;best_rows=rows
+        return best,best_rows
+    while active_count<36 and len(selected)<max_unique_urls:
+        url,rows=best_new(True)
+        if url is None:break
+        add(url,rows)
+    # Every already selected URL can support separate source review for any
+    # other covered association that returned it, without another unique read.
+    for url in selected:add(url,eligible(url,False))
+    while len(selected)<max_unique_urls:
+        url,rows=best_new(False)
+        if url is None:break
+        add(url,rows)
+    ordered=[[url for url in candidate["safe"] if url in urls] for candidate,urls in zip(candidates,assigned)]
+    result=_render_routing(request,query_plan,search_result,candidates,rejected,ordered)
+    usage=defaultdict(int)
+    priority={t:dict(associations=0,with_safe_leads=0,covered=0) for t in tiers}
+    for i,urls in enumerate(ordered):
+        p=priority[tiers[tier[i]]];p["associations"]+=1;p["with_safe_leads"]+=bool(candidates[i]["safe"]);p["covered"]+=bool(urls)
+        for url in urls:usage[url]+=1
+    result["protocol"]="goal5_priority_coverage_lead_routing_v1"
+    result["allocation_policy"]="PRIORITY_FIRST_COVER_SHARED_THEN_DEPTH"
+    result["allocation_metrics"]=dict(covered_associations=active_count,priority=priority,
+        shared_source_urls=sum(n>1 for n in usage.values()),selected_association_links=sum(usage.values()))
+    result["limitation"]="Coverage of unverified returned leads only; priority and shared retrieval do not establish relevance, equivalent decisions, evidence independence, feasibility or execution authority. All unselected/unsafe/empty leads remain visible."
+    return result
 
 
 def suggest_anchors(request,query_plan):
