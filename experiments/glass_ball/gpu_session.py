@@ -142,11 +142,11 @@ def rounds(state, endpoint, model, out, *, reserve=120):
 EFFORT = {'pick': 'low', 'read': 'low', 'frame': 'medium', 'model': 'medium', 'correct': 'medium', 'patch': 'medium', 'choose': 'medium', 'challenge': 'medium'}
 
 
-def investigations(state, endpoint, model, out, *, count=None, reserve=150, width=9, prepared=None):
+def investigations(state, endpoint, model, out, *, count=None, reserve=150, width=9, prepared=None, reviewed=None):
     """Choose, investigate and decide until the session's time is spent. Several candidates are worked at once: the
     rented GPU answers many requests together for the price of one. The ledger is saved after every dossier."""
     ledger = runtime.state_at(state)
-    sources = market_sources.Sources(prepared=prepared)
+    sources = market_sources.Sources(prepared=prepared, reviewed=reviewed)
     (out / 'source-index.json').write_text(json.dumps({'pages': len(sources.index.pages), 'errors': sources.index.errors}))
     lock, rows = threading.Lock(), []
 
@@ -293,6 +293,8 @@ def main():
     p.add_argument('--mode', choices=['evaluate', 'research'], required=True)
     p.add_argument('--prior')
     p.add_argument('--prepared',type=Path)
+    p.add_argument('--review-routing-request',type=Path)
+    p.add_argument('--review-routing-summary',type=Path)
     p.add_argument('--output', type=Path, required=True)
     a = p.parse_args()
     out = a.output
@@ -304,6 +306,13 @@ def main():
     committed = json.loads(LEDGER.read_text())
     before, origin = starting_ledger(committed, a.prior)
     prepared=load_prepared(a.prepared,before)
+    reviewed=None
+    if a.review_routing_request or a.review_routing_summary:
+        if not (prepared and a.review_routing_request and a.review_routing_summary):
+            p.error("review routing requires prepared bundle, request and protected summary")
+        from reviewed_source_priority import ReviewedSources
+        reviewed=ReviewedSources(prepared,json.loads(a.review_routing_request.read_text()),
+                                 json.loads(a.review_routing_summary.read_text()))
     state = out / 'isolated-state.json' if a.mode == 'evaluate' else LEDGER_OUT / LEDGER.name
     state.parent.mkdir(parents=True, exist_ok=True)
     state.write_text(json.dumps(before, indent=2) + '\n')
@@ -327,7 +336,7 @@ def main():
         print(json.dumps(summary['exam']), flush=True)
         save()
         save()
-    summary['investigations'] = investigations(state, endpoint, model, out, prepared=prepared)
+    summary['investigations'] = investigations(state, endpoint, model, out, prepared=prepared, reviewed=reviewed)
     after = json.loads(state.read_text())
     if not extends(after, before):
         raise SystemExit('prior research history changed; this ledger is not kept')

@@ -26,6 +26,7 @@ import re
 from datetime import datetime, timezone
 
 import unit_economics
+from reviewed_source_priority import prioritize as prioritize_reviewed_pages
 
 VERSION = 'investigation-v8'
 ROUNDS = 3
@@ -1478,6 +1479,8 @@ def deterministic_small_pool(pool, chosen, focused):
 def read_page(ask, sources, parse, page, frame, needs):
     """(note, findings kept, findings refused) for one page."""
     note = {'url': page['url'], 'kind': page['kind'], 'title': page['title']}
+    if page.get('_review_routing'):
+        note['reviewed_source_routing'] = page['_review_routing']
     try:
         text = sources.read(page, parse)
         note['sha256'] = hashlib.sha256(text.encode()).hexdigest()
@@ -1843,6 +1846,9 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
                     useful[f['url']] = useful.get(f['url'], 0) + 1
             chosen += [{'url': u, 'kind': 'guide', 'title': 'read again for what is still missing'} for u in sorted(useful, key=lambda u: -useful[u])[:2]]
         ranked = ranked_pages(pool,searches,sources)
+        reviewed = getattr(sources, "reviewed", None)
+        if focused and reviewed is not None:
+            ranked = prioritize_reviewed_pages(ranked, reviewed.matching(candidate.get("name"), searches, dossier["frame"]))
         # On a decisive question, spend model time on reading/reasoning, not
         # on an extra call that can silently choose zero pages. Otherwise
         # permit advisory selection, with the same bounded fallback.

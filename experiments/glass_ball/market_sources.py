@@ -271,11 +271,12 @@ def contracts(phrase, post=post_json, today=None):
 
 
 class Sources:
-    def __init__(self, index=None, fetch=web.fetch, post=post_json, prepared=None):
+    def __init__(self, index=None, fetch=web.fetch, post=post_json, prepared=None, reviewed=None):
         self.fetch, self.post = fetch, post
         self.index = index if index is not None else Index(fetch)
         self.lock, self.robots, self.cache, self.errors = threading.Lock(), {}, {}, []
         self.prepared_pages = {}
+        self.reviewed = reviewed
         # Read-only price-guide body snapshots for THIS Sources instance (one
         # coordinator/preflight session), never persisted across runs. The raw
         # body, not any question-specific interpretation, is reused.

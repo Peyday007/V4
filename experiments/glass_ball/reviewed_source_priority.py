@@ -1,0 +1,121 @@
+"""Bounded routing of independently reviewed source snapshots.
+
+Caller MUST verify the protected review gate separately. These files do not
+authenticate a reviewer or approve a rental, source claim, or candidate.
+"""
+import hashlib
+import json
+import re
+
+KEYS = ('candidate', 'kind', 'phrase', 'decision_target', 'url', 'text_sha256')
+DECISIONS = {'ANSWERS_QUESTION', 'CONTRADICTS_ASSUMPTION'}
+
+def digest(text):
+    return hashlib.sha256(text.encode()).hexdigest()
+
+def fingerprint(value):
+    return digest(json.dumps(value, sort_keys=True, ensure_ascii=False))
+
+def flat(s):
+    return ' '.join(str(s or '').split())
+
+def is_hash(value):
+    return isinstance(value, str) and re.fullmatch('[a-f0-9]{64}', value)
+
+class ReviewedSources:
+    def __init__(self, bundle, request, summary):
+        self.rows = []
+        if (not isinstance(bundle, dict) or not isinstance(request, dict) or not isinstance(summary, dict)
+            or bundle.get('protocol') != 'gb2_cpu_preflight_v1'
+            or request.get('protocol') != 'gb2_codex_review_request_v1'
+            or summary.get('protocol') != 'gb2_protected_codex_preflight_v2'
+            or summary.get('authority') != 'PROTECTED_AUTHENTICATED_CODEX_PREFLIGHT_ONLY_NOT_QUALIFICATION'
+            or summary.get('gate_status') != 'PASS'
+            or not request.get('context') or request['context'] != summary.get('run_context')
+            or not is_hash(bundle.get('ledger_fingerprint'))
+            or bundle['ledger_fingerprint'] != request.get('ledger_fingerprint')
+            or bundle['ledger_fingerprint'] != summary.get('ledger_fingerprint')
+            or fingerprint(bundle) != request.get('bundle_fingerprint')
+            or request['bundle_fingerprint'] != summary.get('bundle_fingerprint')):
+            raise ValueError('review routing context does not match prepared bundle')
+        questions = {}
+        for batch in request['batches']:
+            for item in batch:
+                if item.get('candidate') == '__CONTROL__' or item.get('id', '').startswith('control'):
+                    continue
+                key = tuple(item.get(k) for k in KEYS)
+                if not all(isinstance(v, str) and v for v in key):
+                    continue  # calibration item, never routable
+                ident = fingerprint(list(key))
+                if item.get('id') != ident or ident in questions:
+                    raise ValueError('ambiguous question identity')
+                questions[ident] = item
+        screen = {tuple(r.get(k) for k in KEYS) for r in bundle['question_screen_receipts']
+                  if r.get('own_question') and r.get('decision_target')}
+        candidates = {c['name']: c for c in bundle['candidates']}
+        pages = {}
+        for page in bundle['pages']:
+            key = (page['kind'], page['url'], page['text_sha256'])
+            if key in pages or not isinstance(page.get('text'), str) or digest(page['text']) != key[2]:
+                raise ValueError('ambiguous or changed prepared body')
+            pages[key] = page
+        seen = set()
+        for row in summary['accepted']:
+            ident = row.get('question_sha256')
+            q = questions.get(ident)
+            if (not q or ident in seen or row.get('candidate') != q['candidate']
+                or row.get('source_sha256') != q['text_sha256']
+                or not is_hash(row.get('quote_sha256')) or row.get('decision') not in DECISIONS):
+                raise ValueError('unbound or duplicate reviewed source')
+            seen.add(ident)
+            c = candidates.get(q['candidate'])
+            page = pages.get((q['source_kind'], q['url'], q['text_sha256']))
+            if (not c or not page or q['url'] not in bundle['candidate_pages'].get(q['candidate'], [])
+                or tuple(q[k] for k in KEYS) not in screen
+                or not any((a.get('kind'), flat(a.get('phrase')).lower(), a.get('decision_target')) ==
+                           (q['kind'], flat(q['phrase']).lower(), q['decision_target']) for a in c['queries'])
+                or flat(q.get('buyer')) != flat(c['frame'].get('customer'))
+                or flat(q.get('transaction')) != flat(c['frame'].get('job'))
+                or not flat(q.get('buyer')) or not flat(q.get('transaction'))):
+                raise ValueError('reviewed source does not bind to prepared candidate question')
+            # Bundle stores body only; recover the exact cached result title.
+            title = next((h.get('title', '') for r in bundle.get('search_cache', [])
+                          if r.get('kind') == q['kind'] and flat(r.get('phrase')).lower() == flat(q['phrase']).lower()
+                          for h in r.get('hits', []) if (h.get('kind'), h.get('url')) == (q['source_kind'], q['url'])), '')
+            self.rows.append((q, dict(page, title=title), row))
+
+    def matching(self, candidate, searches, frame):
+        scope = (flat(frame.get('customer')), flat(frame.get('job')))
+        active = {(s.get('kind'), flat(s.get('phrase')).lower(), s.get('decision_target')) for s in searches}
+        return [dict(page, _review_routing=dict(row)) for q, page, row in self.rows
+                if q['candidate'] == candidate and (flat(q['buyer']), flat(q['transaction'])) == scope
+                and (q['kind'], flat(q['phrase']).lower(), q['decision_target']) in active]
+
+
+def prioritize(ranked, reviewed, limit=3):
+    """Keep one ordinary comparison when available. Never delete fallback URLs."""
+    if not reviewed or limit < 2:
+        return ranked
+    by_url = {}
+    for page in reviewed:
+        by_url.setdefault(page['url'], page)
+    ordinary = [p for p in ranked if p['url'] not in by_url]
+    priority = list(by_url.values())[:limit-1 if ordinary else limit]
+    used = {p['url'] for p in priority}
+    initial = priority + ordinary[:limit-len(priority)]
+    used.update(p['url'] for p in initial)
+    # Keep the remaining reviewed and otherwise ranked alternatives.
+    return initial + [p for p in by_url.values() if p['url'] not in used] + [
+        p for p in ordinary if p['url'] not in used]
+
+if __name__ == '__main__':
+    # Optional pre-rental structural check; NOT the protected review assertion.
+    import argparse
+    from pathlib import Path
+    p=argparse.ArgumentParser(description='Validate source-priority routing inputs only')
+    for arg in ('bundle', 'request', 'summary'):
+        p.add_argument('--'+arg, required=True, type=Path)
+    args=p.parse_args()
+    manifest=ReviewedSources(*(json.loads(path.read_text()) for path in (args.bundle,args.request,args.summary)))
+    print(json.dumps({'routing_pairs':len(manifest.rows),
+                      'authority':'STRUCTURAL_ROUTING_ONLY_NOT_AUTHENTICATION_OR_QUALIFICATION'}))
