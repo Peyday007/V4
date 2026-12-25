@@ -23,7 +23,7 @@ class ObjectiveFitPacket(unittest.TestCase):
         self.assertEqual(request['conditional_sequence_sha256'],fingerprint(p['conditional_execution_sequence']))
         self.assertEqual(request['objective_proposal_fingerprint'],p['gb2_binding']['objective_proposal_fingerprint'])
         self.assertEqual(request['stage'],'WAITING_FOR_AUTHENTICATED_CANDIDATE_REVIEW')
-        self.assertEqual(set(request['required_proofs']),set(p['plan_defensibility']['required_receipts']))
+        self.assertEqual(set(request['required_proofs']),set(p['plan_defensibility']['required_receipts'])|{'source_contract_coherence'})
         self.assertFalse(request['independently_verified'])
         self.assertFalse(request['execution_authorized'])
         self.assertEqual(request['required_term_evidence'],p['evidence_required'])

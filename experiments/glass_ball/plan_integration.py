@@ -155,7 +155,19 @@ def source_term_manifest(model,computed,findings):
             'missing_finding_ids':[x for x in refs if x not in by_id],
             'dropped_reason':dropped.get(name),'widened_from':computed.get('widened',{}).get(name),
             'local_allocation_and_payment_timing':'NOT_ESTABLISHED'}
-    return {'protocol':'gb1_source_term_manifest_v1',
+    # Preserve the exact cited support groups as distinct source declarations.
+    # Older dossiers use a list; some generated fixtures and versions use a
+    # structured support row. Neither shape establishes contract identity.
+    support={}
+    raw_support=model.get('support')
+    for key,raw in (raw_support.items() if isinstance(raw_support,dict) else ()):
+        refs=raw.get('finding_ids',[]) if isinstance(raw,dict) else raw
+        refs=[x for x in refs if isinstance(x,str)] if isinstance(refs,list) else []
+        support[key]={'declared_support':raw,'finding_ids':refs,
+                      'retained_findings':[by_id[x] for x in refs if x in by_id],
+                      'missing_finding_ids':[x for x in refs if x not in by_id]}
+    return {'protocol':'gb1_source_term_manifest_v2','source_support':support,
+            'unparsed_source_support':raw_support if raw_support is not None and not isinstance(raw_support,dict) else None,
             'authority':'INPUT-DIAGNOSTIC ONLY; NO TRANSACTION QUALIFICATION OR LOCAL TERM PROOF',
             'unit':model.get('unit'),'original_formulas':formulas,'unreadable_or_missing_formulas':malformed,
             'terms':terms,'computed_result_present':computed_present,'source_startup_declarations':model.get('startup',[]),
@@ -167,6 +179,34 @@ def source_term_manifest(model,computed,findings):
                 'Reconcile demand/unique cohort, supplier delivery, commitment and clearing dates, taxes, fees, refunds, capital and downside.']}
 
 
+
+SOURCE_CONTRACT_COHERENCE_PROOF=(
+    'Independently reconcile all cited revenue and support terms as a coherent local transaction: '
+    'identify the exact payer, operator, supplier/program and beneficiary, eligibility, offer/unit, '
+    'first vs repeat or renewal rate, actual payment trigger/clearance, permissions and obligations. '
+    'Account for each cited finding as supportive or contrary and resolve different contracts/venues '
+    'explicitly; a matching numeric rate or total is not interchangeable scope. '
+    'Separate alternatives rather than combining incompatible terms, and identify disjoint source '
+    'cost allocations, each incurred local cash event and any overlap or non-applicability. '
+    'Require independently verified local receipts; no source-domain heuristic or generic approval.')
+
+def source_contract_binding_ids(manifest, packet_support=None):
+    """Exact candidate citations that must be addressed together, not evidence admission."""
+    ids={i for term in manifest['terms'].values() if 'revenue' in term['expression_roles']
+         for i in term['finding_ids']}
+    ids.update(i for group in manifest['source_support'].values() for i in group['finding_ids'])
+    # The canonical qualification packet can establish additional support
+    # references beyond the model-authored declaration. Keep both.
+    if isinstance(packet_support,dict):
+        for group in packet_support.values():
+            refs=group.get('finding_ids',[]) if isinstance(group,dict) else []
+            if isinstance(refs,list):ids.update(i for i in refs if isinstance(i,str))
+    return sorted(ids)
+
+
+def fit_required_proofs(audit):
+    return {**{k:v['requirement'] for k,v in audit['plan_defensibility']['required_receipts'].items()},
+            'source_contract_coherence':SOURCE_CONTRACT_COHERENCE_PROOF}
 
 def construction_worksheet(goal, result, packet, ledger_sha256):
     """Create objective-specific, inspectable partial inputs without asserting fit.
@@ -450,7 +490,7 @@ def objective_fit_request(goal, packet, proposal, audited, binding, ledger_sha25
         'validation_experiment':audited['conditional_execution_sequence']['proof_gate']['validation_experiment'],
         'required_thresholds':audited['required_thresholds'],
         'required_term_evidence':audited['evidence_required'],
-        'required_proofs':{k:v['requirement'] for k,v in audited['plan_defensibility']['required_receipts'].items()},
+        'required_proofs':fit_required_proofs(review_audit),
         'authority_requirement':{
             'candidate_review':'Authenticate independent review of the exact current GB2 packet first.',
             'fit_review':'Authenticate a separate review of this exact request, including the task and response digests, independent author/reviewer session lineage, and actual evidence references verified outside the proposal.',
@@ -527,6 +567,19 @@ def specialized_translation_proofs(audit):
     return checks
 
 
+def translation_required_checks(audit):
+    checks={
+            'identity':'Authenticate exact candidate and separate translation reviewer session, request bytes, response bytes, exact original source and counterevidence.',
+            'scope':'Reconcile buyer/operator, offer, currency, geography, dates, transaction vs per-contact, whole-batch, standing payment, finite initial/renewal cohort and settlement units.',
+            'costs':'Each source expression and local obligation must map exactly once or be explicitly non-applicable with evidence; resolve overlap, unused terms, range, tax, refund, failed contacts, timing and capital.',
+            'cash':'Verify exact dated commitments, all reserves, actual unrestricted cash, earned-but-unpaid escrow and clearing/refund. Independently reconcile opening goal/project scope, remaining target, lifetime spending cap (not peak capital), already incurred spend and held/unpaid obligations against the existing funding owner; avoid counting any amount twice. No amortization or allocated cost stands in for actual cash.',
+            'labor':'Where an owner time budget is declared, match all fixed and per-event work to net available dated time; no implicit free or duplicated owner labor.',
+            'rejection':'If a term is unsupported, contradictory or scope-mismatched, identify decisive validation or refuse; do not select or approve the plan. An authority-authenticated translation is not candidate qualification or objective fit.'}
+    checks['source_contract_coherence']=SOURCE_CONTRACT_COHERENCE_PROOF
+    checks.update(specialized_translation_proofs(audit))
+    return checks
+
+
 def source_to_local_translation_request(goal,packet,proposal,audited,binding,ledger_sha256,retained_context,terms):
     """Exact independent translation-review input, not a fit request or proof.
 
@@ -559,24 +612,17 @@ def source_to_local_translation_request(goal,packet,proposal,audited,binding,led
             for name in sorted(required_fields|set(terms))},
         'retained_source_context':{cid:retained_context[cid] for cid in ids if cid in retained_context},
         'unadmitted_context_ids':sorted(set(ids)-set(retained_context)),
-        'required_independent_checks':{
-            'identity':'Authenticate exact candidate and separate translation reviewer session, request bytes, response bytes, exact original source and counterevidence.',
-            'scope':'Reconcile buyer/operator, offer, currency, geography, dates, transaction vs per-contact, whole-batch, standing payment, finite initial/renewal cohort and settlement units.',
-            'costs':'Each source expression and local obligation must map exactly once or be explicitly non-applicable with evidence; resolve overlap, unused terms, range, tax, refund, failed contacts, timing and capital.',
-            'cash':'Verify exact dated commitments, all reserves, actual unrestricted cash, earned-but-unpaid escrow and clearing/refund. Independently reconcile opening goal/project scope, remaining target, lifetime spending cap (not peak capital), already incurred spend and held/unpaid obligations against the existing funding owner; avoid counting any amount twice. No amortization or allocated cost stands in for actual cash.',
-            'labor':'Where an owner time budget is declared, match all fixed and per-event work to net available dated time; no implicit free or duplicated owner labor.',
-            'rejection':'If a term is unsupported, contradictory or scope-mismatched, identify decisive validation or refuse; do not select or approve the plan. An authority-authenticated translation is not candidate qualification or objective fit.'},
+        'required_independent_checks':translation_required_checks(audit),
         'authority':'REVIEW INPUT ONLY; NO AUTHENTICATED REVIEW, TRANSLATION, OBJECTIVE FIT OR AUTHORIZATION',
         'independently_verified':False,'translation_verified':False,'objective_fit_verified':False,'execution_authorized':False}
-    request['required_independent_checks'].update(specialized_translation_proofs(audit))
     request['review_response_schema']=plan_review_response_schema(request)
     request['fingerprint']=fingerprint(request)
     return request
 
 
 PLAN_REVIEW_RESPONSE_PROTOCOL="gb1_plan_review_response_v1"
-FIT_REVIEW_PROTOCOL="gb1_objective_fit_review_v8"
-TRANSLATION_REVIEW_PROTOCOL="gb1_source_to_local_translation_review_v3"
+FIT_REVIEW_PROTOCOL="gb1_objective_fit_review_v9"
+TRANSLATION_REVIEW_PROTOCOL="gb1_source_to_local_translation_review_v4"
 REVIEW_RESPONSE_CHECK_STATUSES=("SUPPORTED","NOT_APPLICABLE","UNRESOLVED","CONTRADICTED")
 SHA256_HEX=re.compile(r"[0-9a-f]{64}")
 
@@ -598,7 +644,23 @@ def plan_review_response_schema(request):
         packet=dossier["candidate_packet"];retained=dossier["retained_source_context"]
         for k,v in dossier["local_term_evidence"].items():
             add("local",k,"local_term",v["proposed_value"] is None)
+        # An exact aggregate amount is not a source-to-local mapping.
+        parts=scalar_components(packet)
+        if parts is None:raise ValueError("fit requires exact scalar source components")
+        revenue,costs,_,_=parts
+        manifest=dossier["source_term_manifest"]
+        for k,v in manifest["terms"].items():
+            used=k==revenue or k in costs
+            add("source",k,"source_term",not used,v["finding_ids"])
+            if used:
+                checks["source:"+k]["allowed_local_terms"]=["price"] if k==revenue else ["cost_per_sale","fee_rate"]
+                checks["source:"+k]["require_all_candidate_findings_addressed"]=True
         for k in request["required_proofs"]:add("proof",k,"objective_proof")
+        key="proof:source_contract_coherence"
+        if key in checks:
+            checks[key]["candidate_finding_ids"]=source_contract_binding_ids(manifest,packet.get("support"))
+            checks[key]["require_all_candidate_findings_addressed"]=True
+            checks[key]["coherence_check"]=True
     elif request["protocol"]==TRANSLATION_REVIEW_PROTOCOL:
         packet=request["candidate_packet"];retained=request["retained_source_context"]
         for k,v in request["source_terms"].items():
@@ -608,8 +670,11 @@ def plan_review_response_schema(request):
         # Reviewer identity is deliberately NOT something the reviewer can
         # assert as a passing check. The authenticated authority must prove
         # it independently from exact orchestration/task/artifact lineage.
-        for k in ("scope","costs","cash",*specialized_translation_proofs(request["local_plan_audit"])):
+        for k in ("scope","costs","cash","source_contract_coherence",*specialized_translation_proofs(request["local_plan_audit"])):
             add("translation",k,"translation_proof")
+        checks["translation:source_contract_coherence"]["candidate_finding_ids"]=source_contract_binding_ids(request["source_term_manifest"],packet.get("support"))
+        checks["translation:source_contract_coherence"]["require_all_candidate_findings_addressed"]=True
+        checks["translation:source_contract_coherence"]["coherence_check"]=True
     else:raise ValueError("unsupported current plan review request protocol")
     for finding in packet["findings"]:
         ident=finding["id"]
@@ -625,7 +690,7 @@ def plan_review_response_schema(request):
                 "mapped_local_terms","decisive_next_check"],
             "reference_format":{"kind":"packet_finding|retained_excerpt|external_receipt","id":"exact source or artifact ID","sha256":"exact lowercase SHA-256 digest"},
             "rules":["A response is not independent evidence. Return all named checks, exact current request/candidate/ledger/objective digests, concrete supporting and contrary references and reason. A resolved local proof must identify an actual external receipt; packet snippets and claimed scope alone do not establish it.",
-                "Every supported source term maps to one or more modeled local terms that are themselves supported; a non-applicable term must have evidence and explicit justification. No duplicated or omitted source costs.",
+                "Every supported source term maps to one or more modeled local terms that are themselves supported; an exact fit component cannot be declared non-applicable or mapped outside its price/cost scope. All marked bound findings must be addressed as support or resolved counterevidence. A non-applicable term must have evidence and explicit justification. No duplicated or omitted source costs.",
                 "PASS requires every check supported or legitimately not applicable, with no unaddressed counterevidence. Unresolved or contradicted checks name the decisive next validation. A source reference must match the exact current manifest; external receipt IDs remain unresolved until the trusted authority recovers and verifies bytes and semantic scope.",
                 "The reviewer must not assert authority, authorization, verified identity, completed payment or blanket evidence strength. Actual author/reviewer session separation, exact task/result bytes, receipt retrieval and independent commercial adjudication belong to the existing authenticated authority outside this proposal."],
             "authority":"RESPONSE SHAPE CONTRACT ONLY; NEVER AUTHENTICATION OR PLAN APPROVAL"}
@@ -748,9 +813,7 @@ def exact_review_inputs_match(request,packet):
             if not matching_complex_plan(request['objective'],audit,proposal,request['retained_source_context'],batch=False):return False
         elif not matching_scalar_plan(request['objective'],audit,proposal):return False
         proof_descriptions=request.get('required_independent_checks')
-        if (not isinstance(proof_descriptions,dict)
-            or {k:proof_descriptions[k] for k in ('renewal','fixed_pilot','owner_time') if k in proof_descriptions}
-            !=specialized_translation_proofs(audit)):
+        if proof_descriptions!=translation_required_checks(audit):
             return False
         source=request['source_terms']
         if not isinstance(source,dict) or set(source)!=set(manifest['terms']):return False
@@ -818,7 +881,7 @@ def validate_plan_review_response(current_request,response):
                 request.get("conditional_sequence_sha256")!=fingerprint(audit["conditional_execution_sequence"]) or
                 request.get("conditional_cash")!=audit["conditional_cash"] or
                 request.get("supplied_terms")!=audit["supplied_terms"] or
-                request.get("required_proofs")!={k:v['requirement'] for k,v in audit['plan_defensibility']['required_receipts'].items()}):
+                request.get("required_proofs")!=fit_required_proofs(audit)):
                 return reject("fit admission prerequisites or exact linked audit do not match")
         packet=request["review_dossier"]["candidate_packet"] if request["protocol"]==FIT_REVIEW_PROTOCOL else request["candidate_packet"]
         packet_digest=hashlib.sha256(json.dumps({k:v for k,v in packet.items() if k!="fingerprint"},sort_keys=True,ensure_ascii=False).encode()).hexdigest()
@@ -875,8 +938,10 @@ def validate_plan_review_response(current_request,response):
                 if not any(ref.startswith("external_receipt:") for ref in positive):
                     return reject(key+": resolved check needs external receipt; context is not local proof")
                 required={"packet_finding:"+i for i in descriptor["candidate_finding_ids"]}
-                if required and not required&positive:
+                if required and not descriptor.get("coherence_check") and not required&positive:
                     return reject(key+": source mapping lacks its own current candidate finding")
+                if descriptor.get("require_all_candidate_findings_addressed") and not required<=positive|negative:
+                    return reject(key+": every bound candidate finding must be addressed")
                 if check["decisive_next_check"] is not None:
                     return reject(key+": resolved check cannot have an unresolved decisive question")
                 if negative and not explanation(check["counterevidence_resolution"]):
@@ -894,6 +959,9 @@ def validate_plan_review_response(current_request,response):
             if descriptor["item_kind"]!="source_term" and mapping:
                 return reject(key+": mapping belongs only to source-term translation")
             if descriptor["item_kind"]=="source_term":
+                allowed=descriptor.get("allowed_local_terms")
+                if allowed is not None and not set(mapping)<=set(allowed):
+                    return reject(key+": exact source component maps outside its local price/cost scope")
                 if status=="SUPPORTED" and (not mapping or any(response["checks"].get("local:"+m,{}).get("status")!="SUPPORTED" for m in mapping)):
                     return reject(key+": supported source term requires modeled, supported local mapping")
                 if status=="NOT_APPLICABLE" and mapping:

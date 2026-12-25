@@ -40,19 +40,20 @@ def synthetic_pass_shape(req):
         row.update(status='NOT_APPLICABLE' if descriptor['item_kind']=='local_term' and descriptor['allow_not_applicable'] else 'SUPPORTED',
                    reason='Controlled shape asserts receipt coverage only.',
                    decisive_next_check=None,support_evidence=[fake_receipt(key)])
-        if descriptor['item_kind']=='source_term':
+        if descriptor['item_kind']=='source_term' or descriptor.get('coherence_check'):
             ids=descriptor['candidate_finding_ids']
-            if ids:
-                r=schema['context_references']['packet_finding:'+ids[0]]
-                row['support_evidence'].append({'kind':'packet_finding','id':ids[0],'sha256':r['sha256']})
-            row['mapped_local_terms']=['price' if descriptor['term']=='price' else 'cost_per_sale']
+            for ident in (ids if descriptor.get('require_all_candidate_findings_addressed') else ids[:1]):
+                r=schema['context_references']['packet_finding:'+ident]
+                row['support_evidence'].append({'kind':'packet_finding','id':ident,'sha256':r['sha256']})
+        if descriptor['item_kind']=='source_term':
+            row['mapped_local_terms']=['price' if descriptor['term']=='price' or descriptor.get('allowed_local_terms')==['price'] else 'cost_per_sale']
     return response
 
 class PlanReviewResponse(unittest.TestCase):
     def test_exact_fit_requires_all_term_and_proof_checks_but_unauthenticated_shape_never_approves(self):
         _,_,_,req=fit_case()
         schema=req['review_response_schema']
-        self.assertEqual(set(schema['checks']),{'local:'+k for k in req['review_dossier']['local_term_evidence']}|{'proof:'+k for k in req['required_proofs']})
+        self.assertEqual(set(schema['checks']),{'local:'+k for k in req['review_dossier']['local_term_evidence']}|{'proof:'+k for k in req['required_proofs']}|{'source:'+k for k in req['review_dossier']['source_term_manifest']['terms']})
         unresolved=integration.validate_plan_review_response(req,shaped(req))
         self.assertTrue(unresolved['valid_response'])
         self.assertEqual(unresolved['claimed_decision'],'NEEDS_EVIDENCE')

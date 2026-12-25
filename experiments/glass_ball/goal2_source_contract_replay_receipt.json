@@ -1,0 +1,252 @@
+{
+  "actual_ledger_negative": {
+    "authenticated_qualified_count": 0,
+    "binding_status": "PACKET_NOT_CURRENT",
+    "execution_authorized": false,
+    "selected_plan": null
+  },
+  "authority": "ACTUAL RECORDED SOURCE DECLARATIONS AND INCONSISTENT MODEL ONLY; NO LOCAL TRANSACTION, QUALIFICATION, INDEPENDENT REVIEW OR PLAN AUTHORIZATION",
+  "bound_contract_finding_ids": [
+    "f2fb9448119",
+    "f5e6221e382",
+    "fb2910ea09a",
+    "fca4b9f12ee"
+  ],
+  "bound_contract_findings": [
+    {
+      "basis": "observed",
+      "commercial_dimensions": [
+        "cash_timing",
+        "platform_permissions"
+      ],
+      "high": null,
+      "id": "f2fb9448119",
+      "low": null,
+      "quote": "Paid promptly within 30 days after the client's event is completed and final payment is received",
+      "scope": "payment to referral partner occurs after venue receives client’s final payment for the event",
+      "source_kind": "web",
+      "supports": "cash_timing",
+      "unit": "None",
+      "url": "https://stakspace.com/event-commission/",
+      "what": "payment trigger timing"
+    },
+    {
+      "basis": "observed",
+      "commercial_dimensions": [
+        "acquisition_cost"
+      ],
+      "high": null,
+      "id": "f5e6221e382",
+      "low": null,
+      "quote": "There is no cost to join.",
+      "scope": "for any planner, vendor or local business applying to become a partner",
+      "source_kind": "web",
+      "supports": "acquisition",
+      "unit": "None",
+      "url": "https://www.thewhitebarnfl.com/pages/affiliate-partner-program",
+      "what": "no cost to join the affiliate program"
+    },
+    {
+      "basis": "observed",
+      "commercial_dimensions": [
+        "unit_margin",
+        "platform_permissions"
+      ],
+      "high": 0.1,
+      "id": "fb2910ea09a",
+      "low": 0.1,
+      "quote": "Our Affiliate Partner Program pays planners, vendors and local businesses 10% of the venue price on every event they refer.",
+      "scope": "for planners, vendors and local businesses referring events to The White Barn venue",
+      "source_kind": "web",
+      "supports": "economics",
+      "unit": "of venue price",
+      "url": "https://www.thewhitebarnfl.com/pages/affiliate-partner-program",
+      "what": "commission rate"
+    },
+    {
+      "basis": "observed",
+      "commercial_dimensions": [
+        "acquisition_cost",
+        "platform_permissions",
+        "legality"
+      ],
+      "high": 0.15,
+      "id": "fca4b9f12ee",
+      "low": 0.15,
+      "quote": "15% Commission on First-Time Booking",
+      "scope": "applies to first referral of a new corporate client to STAK Space",
+      "source_kind": "web",
+      "supports": "acquisition",
+      "unit": "percent of event total value",
+      "url": "https://stakspace.com/event-commission/",
+      "what": "commission rate for first-time booking referrals"
+    }
+  ],
+  "candidate": "venue_rental_coordination",
+  "controlled_fit_schema": {
+    "aggregate_only_claim_valid": false,
+    "aggregate_only_refusal": "all and only current source, local and proof checks are required",
+    "coherence_check": {
+      "allow_not_applicable": false,
+      "candidate_finding_ids": [
+        "acquisition_gate",
+        "cash_timing",
+        "demand",
+        "obligation_gate",
+        "price"
+      ],
+      "coherence_check": true,
+      "external_receipt_required_for_resolved_status": true,
+      "item_kind": "objective_proof",
+      "require_all_candidate_findings_addressed": true,
+      "term": "source_contract_coherence"
+    },
+    "complete_claim_fit_verified": false,
+    "complete_claim_shape_valid": true,
+    "source_checks": [
+      "source:acquisition",
+      "source:fulfillment",
+      "source:obligations",
+      "source:overhead",
+      "source:payment",
+      "source:price"
+    ]
+  },
+  "declared_commission": {
+    "computed_range": [
+      0.1,
+      0.1
+    ],
+    "coverage_categories": [],
+    "declared_input": {
+      "finding_ids": [
+        "fb2910ea09a"
+      ],
+      "high": 0.1,
+      "low": 0.1,
+      "meaning": "15% commission on first‑time booking referrals (STAK Space policy)",
+      "name": "commission_rate",
+      "role": "rate"
+    },
+    "dropped_reason": null,
+    "expression_roles": [
+      "revenue",
+      "contribution"
+    ],
+    "finding_ids": [
+      "fb2910ea09a"
+    ],
+    "local_allocation_and_payment_timing": "NOT_ESTABLISHED",
+    "missing_finding_ids": [],
+    "retained_findings": [
+      {
+        "basis": "observed",
+        "commercial_dimensions": [
+          "unit_margin",
+          "platform_permissions"
+        ],
+        "high": 0.1,
+        "id": "fb2910ea09a",
+        "low": 0.1,
+        "quote": "Our Affiliate Partner Program pays planners, vendors and local businesses 10% of the venue price on every event they refer.",
+        "scope": "for planners, vendors and local businesses referring events to The White Barn venue",
+        "source_kind": "web",
+        "supports": "economics",
+        "unit": "of venue price",
+        "url": "https://www.thewhitebarnfl.com/pages/affiliate-partner-program",
+        "what": "commission rate"
+      }
+    ],
+    "source_state": "DOSSIER_COMPUTED_RANGE_NOT_LOCAL_TERMS",
+    "widened_from": null
+  },
+  "dossier_sha256": "2167e1ac3b2257aba56e92ac76b330a0d24405a150fed76c4f85aedcc460b145",
+  "dossier_verdict": "OPEN",
+  "ledger_sha256": "60f78683cc69f4943c3168d4786090ba37df5f8e4bcd8986c90f50d855e48385",
+  "source_support_groups": {
+    "acquisition": {
+      "declared_support": [
+        "f5e6221e382"
+      ],
+      "finding_ids": [
+        "f5e6221e382"
+      ],
+      "missing_finding_ids": [],
+      "retained_findings": [
+        {
+          "basis": "observed",
+          "commercial_dimensions": [
+            "acquisition_cost"
+          ],
+          "high": null,
+          "id": "f5e6221e382",
+          "low": null,
+          "quote": "There is no cost to join.",
+          "scope": "for any planner, vendor or local business applying to become a partner",
+          "source_kind": "web",
+          "supports": "acquisition",
+          "unit": "None",
+          "url": "https://www.thewhitebarnfl.com/pages/affiliate-partner-program",
+          "what": "no cost to join the affiliate program"
+        }
+      ]
+    },
+    "cash_timing": {
+      "declared_support": [
+        "f2fb9448119"
+      ],
+      "finding_ids": [
+        "f2fb9448119"
+      ],
+      "missing_finding_ids": [],
+      "retained_findings": [
+        {
+          "basis": "observed",
+          "commercial_dimensions": [
+            "cash_timing",
+            "platform_permissions"
+          ],
+          "high": null,
+          "id": "f2fb9448119",
+          "low": null,
+          "quote": "Paid promptly within 30 days after the client's event is completed and final payment is received",
+          "scope": "payment to referral partner occurs after venue receives client’s final payment for the event",
+          "source_kind": "web",
+          "supports": "cash_timing",
+          "unit": "None",
+          "url": "https://stakspace.com/event-commission/",
+          "what": "payment trigger timing"
+        }
+      ]
+    },
+    "platform_permissions": {
+      "declared_support": [
+        "fca4b9f12ee"
+      ],
+      "finding_ids": [
+        "fca4b9f12ee"
+      ],
+      "missing_finding_ids": [],
+      "retained_findings": [
+        {
+          "basis": "observed",
+          "commercial_dimensions": [
+            "acquisition_cost",
+            "platform_permissions",
+            "legality"
+          ],
+          "high": 0.15,
+          "id": "fca4b9f12ee",
+          "low": 0.15,
+          "quote": "15% Commission on First-Time Booking",
+          "scope": "applies to first referral of a new corporate client to STAK Space",
+          "source_kind": "web",
+          "supports": "acquisition",
+          "unit": "percent of event total value",
+          "url": "https://stakspace.com/event-commission/",
+          "what": "commission rate for first-time booking referrals"
+        }
+      ]
+    }
+  }
+}
