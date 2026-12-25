@@ -20,6 +20,7 @@ from execution_workbench_cohort import design as design_cohort, compare as compa
 from execution_workbench_retention import merge_context
 from execution_workbench_archive import pack,unpack,append
 from execution_workbench_automation import prepare as prepare_automation, rehearse as rehearse_automation
+from execution_workbench_tools import prepare_tool_choice
 from execution_workbench_cache import plan_reuse, _collect_from_plan
 from execution_workbench_sources import prepare, collect, review, ingest_context
 from execution_workbench_queries import plan as plan_queries, search as search_queries, route as route_leads
@@ -47,6 +48,10 @@ def dispatch(envelope):
         _fields(envelope,("operation",)+keys+(("scenario",) if op=="rehearse_automation" else ()))
         args=[envelope[k] for k in keys]
         return rehearse_automation(*args,envelope["scenario"]) if op=="rehearse_automation" else prepare_automation(*args)
+    if op=="prepare_tool_choice":
+        keys=("request","waves","profile","implementations","mappings")
+        _fields(envelope,("operation",)+keys)
+        return prepare_tool_choice(*(envelope[k] for k in keys))
     if op == "build":
         _fields(envelope, ("operation", "request"))
         return build(envelope["request"])

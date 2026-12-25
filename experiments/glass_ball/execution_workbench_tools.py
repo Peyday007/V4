@@ -1,0 +1,141 @@
+"""Scope-bound implementation choice workbench, never provider recommendation.
+
+Explicit alternatives only. Official public terms can narrow a question but
+never establish actual authority, reliability, cost, cash or tool superiority.
+The existing exact workbench and challenge own task/evidence identities.
+"""
+import json
+import re
+from execution_intelligence import NOT_AUTHORIZED,_fingerprint,_ids,_text
+from execution_workbench import _fields,build
+from execution_workbench_decisions import criterion_task,_challenge
+from execution_workbench_retention import _validate_history,_project_history
+from execution_workbench_automation import MANDATORY
+
+PROFILE_FIELDS=("name","eligible_unit","effect_identity","additional_gates","required_output","workload","jurisdiction",
+                "data_scope","quality_basis","latency_basis","cost_basis","recovery_requirement")
+# Narrow evidence questions, not defaults for a business, service or vendor.
+PUBLIC={
+    "capability":("Supported operations and input output limits","Exact documented operation and supported version", "BLOCKING"),
+    "provider_terms":("Operator access terms privacy and restrictions","Current authoritative terms, data handling, eligibility, exact jurisdiction and scope", "BLOCKING"),
+    "quoted_pricing":("Published pricing fees and commitment terms","Exact advertised rate, included volume, period, minimums, setup, extras and commitments", "MATERIAL"),
+    "published_limits":("Published capacity quota and availability limits","Exact documented quotas, version, concurrency and availability restrictions", "MATERIAL"),
+    "integration_recovery":("Integration error retry idempotency and recovery documentation","Official versioned interface, failure ambiguity, duplicate prevention, recovery and data requirements", "MATERIAL"),
+}
+OTHER={
+    "actual_permission":("Verify actual legal and operator permission","Independent exact plan, owner/action, platform/legal/access, privacy and suppression evidence","ACTUAL_PERMISSION_RECEIPT_REQUIRED"),
+    "measured_quality":("Measure matched required output quality and reliability","Controlled same eligible population, truthful output, acceptance, errors, failures and nondelivery","CONTROLLED_MEASUREMENT_REQUIRED"),
+    "measured_latency":("Measure end to end handling latency and capacity","Controlled same workload, all assigned units, queue time, worst cases, failures and recovery","CONTROLLED_MEASUREMENT_REQUIRED"),
+    "total_cost":("Measure total incurred and committed cost","Complete actual cash, commitments, integration, unit allocation, maintenance, failures, retries, refunds and human minutes","ACTUAL_COST_RECEIPTS_REQUIRED"),
+    "exceptions":("Measure human escalation and recovery handling","Controlled ambiguity, retries, duplicate effects, safe fallback, human handling and missed work","CONTROLLED_MEASUREMENT_REQUIRED"),
+    "customer_cash":("Measure customer outcomes and cleared net cash","G3 verified matched preassigned eligible cohorts, complete cash, costs, commitments, no-sales/nondelivery, compliance, quality and customer outcomes","G3_AUTHENTICATED_OUTCOME_REQUIRED")
+}
+KINDS={"MANUAL","LOCAL","PROVIDER","HYBRID"}
+
+
+def _profile(profile):
+    _fields(profile,PROFILE_FIELDS)
+    p={k:_text(profile[k]) for k in PROFILE_FIELDS if k!="additional_gates"}
+    extra=_ids(profile["additional_gates"])
+    if (len(extra)>32 or len(set(extra))!=len(extra) or set(extra)&set(MANDATORY)
+        or any(not re.fullmatch("[a-z][a-z0-9_]{0,79}",x) for x in extra)):
+        raise ValueError("unique exact additional gates required")
+    p["additional_gates"]=extra
+    if any(len(x)>1000 for x in p.values() if isinstance(x,str)):
+        raise ValueError("bounded exact action scope text required")
+    return p
+
+
+def _implementations(implementations):
+    if not isinstance(implementations,list) or not 2<=len(implementations)<=16:
+        raise ValueError("two or more explicitly supplied competing implementations required")
+    rows=[]
+    for item in implementations:
+        _fields(item,("name","kind","identity"))
+        name,identity=_text(item["name"]),_text(item["identity"])
+        if item["kind"] not in KINDS or len(name)>160 or len(identity)>500:
+            raise ValueError("explicit bounded implementation identity and kind required")
+        rows.append(dict(name=name,kind=item["kind"],identity=identity))
+    if len({r["name"].casefold() for r in rows})!=len(rows) or len({(r["kind"],r["identity"].casefold()) for r in rows})!=len(rows):
+        raise ValueError("distinct implementation names and exact identities required")
+    return rows
+
+
+def _add(spec,specs,known):
+    if spec["key"] in known:
+        if known[spec["key"]]!=spec:raise ValueError("changed generated implementation task")
+        return True
+    if len(specs)>=32:return False
+    specs.append(spec);known[spec["key"]]=spec
+    return True
+
+
+def prepare_tool_choice(request,waves,profile,implementations,mappings):
+    return _prepare_tool_choice(request,_validate_history(waves),profile,implementations,mappings)
+
+
+def _prepare_tool_choice(request,validated,profile,implementations,mappings):
+    work=build(request); p=_profile(profile); impls=_implementations(implementations)
+    names=[a["name"] for a in impls]
+    kinds={a["name"]:a["kind"] for a in impls}
+    # Full normalized scope in identity, not a broad generic "best tool" label.
+    identity=_fingerprint({"scope":work["scope_fingerprint"],"profile":p,"implementations":impls})
+    key="g5tool_"+identity[:32]
+    specs=list(request.get("supplemental",[]));known={s["key"]:s for s in specs}
+    descriptor=json.dumps({"profile":p,"implementations":impls},sort_keys=True,ensure_ascii=False,separators=(",",":"))
+    # Complete descriptor is returned separately; exact digest binds task and
+    # criteria without putting customer/workload detail in the search phrase.
+    parent_spec=dict(key=key,lever="tooling",priority="MATERIAL",depends_on=[],
+        question="Compare explicitly supplied scoped implementation paths",alternatives=names,
+        decision="Review exact controlled implementation alternatives; never infer real permission or superiority.",
+        evidence_needed="Exact action profile and implementation manifest "+identity)
+    if not _add(parent_spec,specs,known):
+        raise ValueError("supplemental capacity exhausted; preserve original history before changing task scope")
+    expanded={**request,"supplemental":specs}
+    parent=next(t for t in build(expanded)["tasks"] if t.get("key")==key)
+    # Each criterion shares the exact same scope basis and immutable identity;
+    # criterion IDs also change if the action, workload or supplied tool changes.
+    criteria=[];links={};capacity=set()
+    for name,(question,basis,route) in (*PUBLIC.items(),*OTHER.items()):
+        c=dict(key=name,question=question,matched_basis=basis+"; exact action/workload manifest "+identity,
+               decision_consequence="Retain unknowns and challenge applicability; no real authority or winner")
+        criteria.append(c)
+        if name in PUBLIC and any(a["kind"] in ("PROVIDER","HYBRID") for a in impls):
+            spec=criterion_task(parent,c,route)
+            if _add(spec,specs,known):links[name]=spec["key"]
+            else:capacity.add(name)
+    expanded={**request,"supplemental":specs}
+    current=_project_history(expanded,validated)["next_request"] if validated[0] else expanded
+    work=build(current)
+    by_key={t.get("key"):t for t in work["tasks"]}
+    ids={name:by_key[k]["task_id"] for name,k in links.items()}
+    decision=_challenge(current,validated,parent["task_id"],criteria,mappings)
+    routes=[];public=[]
+    for cell in decision["cells"]:
+        name=cell["criterion"]["key"];a=cell["alternative"];tid=ids.get(name)
+        if name in OTHER:route=OTHER[name][2]
+        elif kinds[a] not in ("PROVIDER","HYBRID"):
+            route="LOCAL_SPEC_OR_ACTUAL_RECEIPT_REQUIRED"
+        elif name in capacity:route="SUPPLEMENTAL_CAPACITY_DEFERRED"
+        elif cell["status"]=="MISSING_ACTIVE_CONTEXT":
+            route=("MAP_RETAINED_CONTEXT" if set(cell["available_child_review_ids"])-set(cell["review_ids"])
+                   else "PUBLIC_CONTEXT_NEEDED")
+        elif cell["status"]=="CONTEXT_FOR_INDEPENDENT_REVIEW":route="INDEPENDENT_CONTEXT_REVIEW_REQUIRED"
+        else:route="RESOLVE_CONTEXT_CONFLICT_OR_SCOPE"
+        row=dict(criterion=name,alternative=a,task_id=tid,cell_id=cell["cell_id"],route=route,
+                 actual_proof="NOT_ESTABLISHED",resolved=False,nondeferrable=name in ("provider_terms","actual_permission"))
+        routes.append(row)
+        if route=="PUBLIC_CONTEXT_NEEDED":
+            public.append(dict(criterion=name,alternative=a,task_id=tid,question=cell["criterion"]["question"]))
+    allowed={(a["task_id"],a["alternative"]) for a in public}
+    deferrals=[dict(task_id=t["task_id"],alternative=a) for t in work["next_tasks"]
+              for a in t["alternatives"] or [None] if (t["task_id"],a) not in allowed]
+    action={k:p[k] for k in ("name","eligible_unit","effect_identity","additional_gates")}
+    out=dict(protocol="goal5_implementation_choice_research_v1",profile=p,implementations=impls,
+        profile_fingerprint=identity,exact_manifest_json=descriptor,request=current,workbench=work,
+        parent_task_id=parent["task_id"],criteria=criteria,criterion_links=ids,decision_challenge=decision,
+        routes=routes,public_associations=public,query_deferrals=deferrals,
+        automation_action=action,rehearsal_requirements={k:p[k] for k in PROFILE_FIELDS if k!="additional_gates"},
+        selected_alternative=None,best_proven=False,actual_outcomes_authenticated=False,execution_authorized=False,
+        authority=NOT_AUTHORIZED)
+    return dict(out,tool_choice_fingerprint=_fingerprint(out))
