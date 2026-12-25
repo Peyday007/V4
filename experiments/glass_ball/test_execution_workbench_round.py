@@ -251,3 +251,20 @@ class RoundTests(unittest.TestCase):
             self.assertLessEqual(len(used-cached),fresh)
             self.assertEqual(metrics["read_budget"]["fresh_urls"],len(used-cached))
             self.assertTrue(all(set(a)<=set(b) for a,b in zip(picked,rows)))
+
+    def test_explicit_deferral_does_not_read_direct_lead_or_drop_its_urls(self):
+        from execution_workbench_round import start,preview
+        req,ds=inputs()
+        deferred={k:ds[0][k] for k in ("task_id","alternative")}
+        for policy in ("ORDERED","GREEDY_PRIORITY_COVERAGE","BOUNDED_PRIORITY_COVERAGE"):
+            options=dict(OPTIONS,lead_policy=policy,defer_associations=[deferred],max_queries=0)
+            pre=preview(req,[],ds[:2],**options)
+            self.assertEqual(pre["directives"],ds[1:2])
+            self.assertTrue(any(x.get("directive")==ds[0] and x["reason"]=="EXPLICIT_DIRECT_LEAD_DEFERRAL_RETAINED" for x in pre["unresolved"]))
+            read=Reader({B:"Fixture B"})
+            got=start(req,[],ds[:2],**options,source_reader=read)
+            self.assertEqual(read.reads,[B])
+            self.assertEqual(got["directives"],pre["directives"])
+            none=preview(req,[],ds[:1],**options)
+            self.assertEqual(none["directives"],[])
+            self.assertEqual(none["fresh_source_urls"],[])

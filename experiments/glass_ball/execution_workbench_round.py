@@ -102,6 +102,10 @@ def _prepare(request,validated,directives,*,max_queries,max_urls_per_association
             raise ValueError("direct lead not bound to current opportunity task")
         if d["task_id"] not in pending:
             unresolved.append({"directive":d,"reason":"READY_OR_PREREQUISITE_DEFERRED"})
+        elif {"task_id":d["task_id"],"alternative":d["alternative"]} in explicit_skip:
+            # Validate the supplied lead, retain it verbatim, and never read it.
+            prepare(current,[d])
+            unresolved.append({"directive":d,"reason":"EXPLICIT_DIRECT_LEAD_DEFERRAL_RETAINED"})
         else:known.append(d)
     picked=[]; used=set();direct_allocation=None
     if known:
