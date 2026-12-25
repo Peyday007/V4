@@ -26,7 +26,7 @@ from execution_workbench_measurement import prepare_local_fixture, compare_local
 from execution_workbench_cache import plan_reuse, _collect_from_plan
 from execution_workbench_sources import prepare, collect, review, ingest_context
 from execution_workbench_queries import plan as plan_queries, search as search_queries, route as route_leads
-from execution_workbench_round import start as start_round, complete as complete_round
+from execution_workbench_round import start as start_round, complete as complete_round, preview as preview_round
 
 
 class SnapshotReader:
@@ -183,12 +183,15 @@ def dispatch(envelope):
         _fields(envelope, ("operation", "request", "query_plan", "search_result", "max_urls_per_association", "max_unique_urls"))
         return route_leads(envelope["request"],envelope["query_plan"],envelope["search_result"],
                            max_urls_per_association=envelope["max_urls_per_association"],max_unique_urls=envelope["max_unique_urls"])
+    if op=="preview_research_round":
+        _fields(envelope,("operation","request","waves","directives","options","search_result"))
+        return preview_round(envelope["request"],envelope["waves"],envelope["directives"],**envelope["options"],search_result=envelope["search_result"])
     if op in ("research_round_snapshot","priority_round_snapshot","tool_choice_round_snapshot","tool_choice_priority_round_snapshot"):
         fields=("operation", "request", "waves", "directives", "options", "search_snapshots", "source_snapshots")
         decision_fields=("task_id","criteria","mappings","measures","observations","policy")
         tool_fields=("profile","implementations","mappings")
-        extra=("terms",) if op=="tool_choice_priority_round_snapshot" else ()
-        _fields(envelope, fields + (decision_fields if op=="priority_round_snapshot" else tool_fields+extra if op in ("tool_choice_round_snapshot","tool_choice_priority_round_snapshot") else ()))
+        extra=("terms",) if op=="tool_choice_priority_round_snapshot" else ("search_result",) if op=="research_round_snapshot" and "search_result" in envelope else ()
+        _fields(envelope, fields + (decision_fields if op=="priority_round_snapshot" else tool_fields if op in ("tool_choice_round_snapshot","tool_choice_priority_round_snapshot") else ()) + extra)
         searches,sources=envelope["search_snapshots"],envelope["source_snapshots"]
         if (not isinstance(searches,dict) or not isinstance(sources,dict)
                 or any(not isinstance(v,list) for v in searches.values())
@@ -210,7 +213,7 @@ def dispatch(envelope):
             result=start_tool_choice(envelope["request"],envelope["waves"],*(envelope[k] for k in tool_fields),
                                      directives=envelope["directives"],options=envelope["options"],**{k:envelope[k] for k in extra},**readers)
         else:
-            result=start_round(envelope["request"],envelope["waves"],envelope["directives"],**envelope["options"],**readers)
+            result=start_round(envelope["request"],envelope["waves"],envelope["directives"],**envelope["options"],**readers,search_result=envelope.get("search_result"))
         if set(searches)!=used_search or set(sources)!=used_read:
             raise ValueError("snapshots must exactly match actually requested fresh search/read keys")
         return result

@@ -40,16 +40,15 @@ def _covered_associations(merged, current):
 
 def start(request,waves,directives,*,max_queries,max_urls_per_association,max_unique_urls,anchors,
           search_reader=None,source_reader=None,search_capture_origin="CALLER_SUPPLIED_SEARCH_READER",
-          source_capture_origin="CALLER_SUPPLIED_READER",defer_associations=None):
+          source_capture_origin="CALLER_SUPPLIED_READER",defer_associations=None,search_result=None):
     return _start(request,_validate_history(waves),directives,max_queries=max_queries,
         max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,anchors=anchors,
         search_reader=search_reader,source_reader=source_reader,search_capture_origin=search_capture_origin,
-        source_capture_origin=source_capture_origin,defer_associations=defer_associations)
+        source_capture_origin=source_capture_origin,defer_associations=defer_associations,search_result=search_result)
 
 
-def _start(request,validated,directives,*,max_queries,max_urls_per_association,max_unique_urls,anchors,
-          search_reader=None,source_reader=None,search_capture_origin="CALLER_SUPPLIED_SEARCH_READER",
-          source_capture_origin="CALLER_SUPPLIED_READER",defer_associations=None):
+def _prepare(request,validated,directives,*,max_queries,max_urls_per_association,max_unique_urls,anchors,
+             defer_associations=None,search_result=None):
     waves=validated[0]
     if len(waves)>=MAX_RETAINED_WAVES:
         raise ValueError("bounded retained waves; preserve full history and checkpoint before another collection")
@@ -104,7 +103,7 @@ def _start(request,validated,directives,*,max_queries,max_urls_per_association,m
             if urls:picked.append({"task_id":j["task_id"],"alternative":j["alternative"],"urls":urls})
             if deferred:unresolved.append({"task_id":j["task_id"],"alternative":j["alternative"],
                                          "urls":deferred,"reason":"DIRECT_READ_BUDGET_DEFERRED"})
-    query_plan=None; search_result=None; routed=None; collection=None; phase="NO_WORK"
+    query_plan=None; routed=None; phase="NO_WORK"
     if picked:
         phase="DIRECT_LEADS"
         # Do not pay/search for more leads before using explicit known ones.
@@ -117,16 +116,75 @@ def _start(request,validated,directives,*,max_queries,max_urls_per_association,m
         skip=_covered_associations(merged,work)
         skip+= [a for a in explicit_skip if a not in skip]
         query_plan=plan(current,max_queries=max_queries,anchors=current_anchors,skip_associations=skip)
-        if query_plan["queries"]:
-            if search_reader is None:raise ValueError("explicit scoped search reader required")
-            search_result=search(current,query_plan,reader=search_reader,capture_origin=search_capture_origin)
+        if query_plan["queries"] and search_result is not None:
             routed=route(current,query_plan,search_result,max_urls_per_association=max_urls_per_association,
                          max_unique_urls=max_unique_urls)
             picked=routed["directives"];unresolved+=routed["unresolved_associations"]
-        else:unresolved+=query_plan["deferred_associations"]
+        elif not query_plan["queries"]:unresolved+=query_plan["deferred_associations"]
     else:
         unresolved.extend({"task_id":t["task_id"],"alternative":a,"reason":"NO_SEARCH_BUDGET"}
                           for t in pending.values() for a in (t["alternatives"] or [None]))
+    if search_result is not None and routed is None:
+        raise ValueError("search receipt supplied without exact pending queries")
+    return dict(waves=waves,merged=merged,current=current,work=work,picked=picked,query_plan=query_plan,
+                search_result=search_result,routed=routed,unresolved=unresolved,phase=phase)
+
+
+def preview(request,waves,directives,*,max_queries,max_urls_per_association,max_unique_urls,anchors,
+            defer_associations=None,search_result=None):
+    """Show exact next search/read keys and every current task, without a reader."""
+    validated=_validate_history(waves)
+    p=_prepare(request,validated,directives,max_queries=max_queries,max_urls_per_association=max_urls_per_association,
+               max_unique_urls=max_unique_urls,anchors=anchors,defer_associations=defer_associations,search_result=search_result)
+    current=p["current"];work=p["work"];picked=p["picked"];qp=p["query_plan"]
+    needs_search=bool(qp and qp["queries"] and search_result is None)
+    fresh=None if needs_search else [];reused=[];changed=[]
+    if picked:
+        if p["waves"]:
+            cache=_plan_reuse(current,picked,validated,p["merged"])
+            fresh=cache["fresh_urls"];reused=[h["page"]["url"] for h in cache["hits"]];changed=cache["changed_body_urls"]
+        else:fresh=list(dict.fromkeys(url for d in picked for url in d["urls"]))
+    by_task=defaultdict(list)
+    if qp:
+        for q in qp["queries"]:
+            for a in q["associations"]:by_task[a["task_id"]].append(dict(alternative=a["alternative"],query_id=q["query_id"],phrase=q["phrase"]))
+    direct=defaultdict(list)
+    for d in picked:direct[d["task_id"]].append(dict(alternative=d["alternative"],urls=d["urls"]))
+    deferred=defaultdict(list)
+    for row in p["unresolved"]+(qp["deferred_associations"] if needs_search else []):
+        tid=row.get("task_id") or row.get("directive",{}).get("task_id") or row.get("anchor",{}).get("task_id")
+        if tid:deferred[tid].append(row)
+    worksheet=[]
+    for t in work["tasks"]:
+        tid=t["task_id"]
+        worksheet.append(dict(task_id=tid,lever=t["lever"],key=t.get("key",t["lever"]),route=t["route"],
+            blocked_by=t["blocked_by"],question=t["question"],decision=t["decision"],evidence_needed=t["evidence_needed"],
+            alternatives=t["alternatives"],query_links=by_task[tid],source_links=direct[tid],deferred=deferred[tid],
+            source_context_ids=sorted({rid for f in t["source_context"] for rid in f["source_ids"]}),
+            independent_review_required=True))
+    out=dict(protocol="goal5_research_round_preview_v1",phase=p["phase"],active_request=current,
+        query_plan=qp,search_phrases=[q["phrase"] for q in qp["queries"]] if needs_search else [],
+        search_result_fingerprint=None if search_result is None else search_result["search_fingerprint"],
+        directives=picked,lead_routing=p["routed"],fresh_source_urls=fresh,reused_source_urls=reused,changed_source_urls=changed,
+        task_worksheet=worksheet,unresolved=p["unresolved"],metrics=work["metrics"],
+        next_action=("IMPORT_EXACT_SEARCH_RESULT" if needs_search else "IMPORT_EXACT_FRESH_SOURCE_SNAPSHOTS" if fresh
+                     else "REVIEW_REUSED_SOURCE_ASSOCIATIONS" if picked else "REVIEW_DEFERRED_TASKS_AND_CONTEXT"),
+        execution_authorized=False,source_context_authenticated=False,best_proven=False,authority=NOT_AUTHORIZED)
+    return dict(out,preview_fingerprint=_fingerprint(out))
+
+
+def _start(request,validated,directives,*,max_queries,max_urls_per_association,max_unique_urls,anchors,
+          search_reader=None,source_reader=None,search_capture_origin="CALLER_SUPPLIED_SEARCH_READER",
+          source_capture_origin="CALLER_SUPPLIED_READER",defer_associations=None,search_result=None):
+    p=_prepare(request,validated,directives,max_queries=max_queries,max_urls_per_association=max_urls_per_association,
+               max_unique_urls=max_unique_urls,anchors=anchors,defer_associations=defer_associations,search_result=search_result)
+    waves=p["waves"];merged=p["merged"];current=p["current"];work=p["work"];picked=p["picked"]
+    query_plan=p["query_plan"];routed=p["routed"];unresolved=p["unresolved"];phase=p["phase"];collection=None
+    if query_plan and query_plan["queries"] and search_result is None:
+        if search_reader is None:raise ValueError("explicit scoped search reader required")
+        search_result=search(current,query_plan,reader=search_reader,capture_origin=search_capture_origin)
+        routed=route(current,query_plan,search_result,max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls)
+        picked=routed["directives"];unresolved+=routed["unresolved_associations"]
     if picked:
         if waves:
             cache=_plan_reuse(current,picked,validated,merged)

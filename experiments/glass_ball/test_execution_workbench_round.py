@@ -63,3 +63,41 @@ class RoundTests(unittest.TestCase):
         result=dispatch(dict(operation="complete_round",round=r,notes=notes(r),recheck_by="2027-01-01T00:00:00Z"))
         self.assertFalse(result["execution_authorized"])
         with self.assertRaises(ValueError):dispatch(dict(env,source_snapshots={A:"Fixture A",B:"Unrequested"}))
+
+    def test_preview_exact_next_reads_and_resume_without_duplicate_search(self):
+        from execution_workbench_round import preview,start,complete
+        from execution_workbench_queries import search as query_search
+        from execution_workbench_cli import dispatch
+        req,ds=inputs()
+        pre=preview(req,[],ds[:1],**OPTIONS)
+        self.assertEqual(pre["phase"],"DIRECT_LEADS")
+        self.assertEqual(pre["fresh_source_urls"],[A])
+        self.assertEqual(pre["search_phrases"],[])
+        self.assertEqual(len(pre["task_worksheet"]),19)
+        self.assertTrue(any(t["route"]=="DEFER_PREREQUISITES" for t in pre["task_worksheet"]))
+        self.assertFalse(pre["execution_authorized"])
+        env=dict(operation="preview_research_round",request=req,waves=[],directives=ds[:1],options=OPTIONS,search_result=None)
+        self.assertEqual(dispatch(env),pre)
+        first=start(req,[],ds[:1],**OPTIONS,source_reader=Reader({A:"Fixture A"}))
+        done=complete(first,notes(first),recheck_by="2027-01-01T00:00:00Z")
+        current=done["next_request"];waves=done["waves"]
+        upcoming=preview(current,waves,[],**OPTIONS)
+        self.assertEqual(upcoming["phase"],"SEARCH_LEADS")
+        self.assertEqual(upcoming["search_phrases"],[q["phrase"] for q in upcoming["query_plan"]["queries"]])
+        self.assertIsNone(upcoming["fresh_source_urls"])
+        sr=Search([{"kind":"web","url":A}])
+        receipt=query_search(upcoming["active_request"],upcoming["query_plan"],reader=sr)
+        after=preview(current,waves,[],**OPTIONS,search_result=receipt)
+        self.assertEqual(after["fresh_source_urls"],[])
+        self.assertEqual(after["reused_source_urls"],[A])
+        self.assertEqual(after["search_phrases"],[])
+        before_calls=len(sr.calls)
+        run=start(current,waves,[],**OPTIONS,search_result=receipt,search_reader=sr,source_reader=Reader({}))
+        self.assertEqual(len(sr.calls),before_calls)
+        self.assertEqual(run["directives"],after["directives"])
+        self.assertEqual(run["collection"]["metrics"]["reader_calls"],0)
+        snapshot=dispatch(dict(operation="research_round_snapshot",request=current,waves=waves,directives=[],options=OPTIONS,
+            search_snapshots={},source_snapshots={},search_result=receipt))
+        self.assertEqual(snapshot["directives"],run["directives"])
+        bad=copy.deepcopy(receipt);bad["queries"][0]["hits"][0]["url"]=B
+        with self.assertRaises(ValueError):preview(current,waves,[],**OPTIONS,search_result=bad)
