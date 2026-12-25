@@ -1126,6 +1126,55 @@ def protected_plan_review_receipts(targets, requested_refs, candidate_records):
     return records
 
 
+def plan_review_resolution(target, receipt):
+    """Route verified-identity claims to checks; never verify receipt semantics.
+
+    Use the current generated request and the already validated nested
+    response, not a caller-selected route or a scalar PASS. Group unresolved
+    addresses by exact ID/digest while retaining every check and evidence role.
+    A claimed contradiction is reason to hold/revise, not market truth.
+    """
+    response=receipt['review_response']['plan_review_response']
+    descriptors=target['current_request']['review_response_schema']['checks']
+    counts={status:0 for status in REVIEW_RESPONSE_CHECK_STATUSES}
+    checks={};external={}
+    for key,c in response['checks'].items():
+        status=c['status'];counts[status]+=1
+        checks[key]={'check_id':key,'descriptor':descriptors[key],'claimed_status':status,
+                     'reason':c['reason'],'decisive_next_check':c['decisive_next_check'],
+                     'support_evidence':c['support_evidence'],'counterevidence':c['counterevidence'],
+                     'counterevidence_resolution':c['counterevidence_resolution'],
+                     'mapped_local_terms':c['mapped_local_terms'],'verified':False}
+        for role in ('support_evidence','counterevidence'):
+            for ref in c[role]:
+                if ref['kind']!='external_receipt':continue
+                address=(ref['id'],ref['sha256'])
+                row=external.setdefault(address,{'id':ref['id'],'sha256':ref['sha256'],
+                    'verified':False,'check_roles':[]})
+                row['check_roles'].append({'check_id':key,'role':role})
+    decisive=sorted((c for c in checks.values() if c['claimed_status'] in ('CONTRADICTED','UNRESOLVED')),
+                    key=lambda c:(c['claimed_status']!='CONTRADICTED',c['check_id']))
+    if counts['CONTRADICTED']:
+        status='HOLD_CONTRADICTION_REVISE_OR_STOP'
+        action='Hold this plan; recover and independently challenge cited contrary receipts, revise or stop. Do not treat the claim as observed fact.'
+    elif counts['UNRESOLVED']:
+        status='HOLD_DECISIVE_EVIDENCE_REQUIRED'
+        action='Resolve the named decisive checks and obtain exact independently validated evidence before a new review. Do not execute.'
+    else:
+        status='HOLD_CLAIMED_PASS_PENDING_EXTERNAL_PROOF'
+        action='Recover exact cited receipt bytes and verify each check scope, counterevidence, original task/result and independent lineage. Comment PASS is not fit or permission.'
+    return {'status':status,'protected_request_fingerprint':target['fingerprint'],
+            'candidate_packet_fingerprint':target['current_request']['candidate_packet_fingerprint'],
+            'objective_proposal_fingerprint':target['current_request']['objective_proposal_fingerprint'],
+            'ledger_sha256':target['current_request']['ledger_sha256'],
+            'review_comment_id':receipt['comment_id'],'response_fingerprint':receipt['response_fingerprint'],
+            'claimed_decision':response['decision'],'claim_counts':counts,'checks':checks,
+            'decisive_checks':decisive,'external_receipt_requirements':[external[k] for k in sorted(external)],
+            'cheapest_real_world_test_claim':response['cheapest_real_world_test'],
+            'next_action':action,'authority':'CURRENT_IDENTITY_BOUND_UNVERIFIED_CLAIM_ROUTING_ONLY',
+            'evidence_verified':False,'independent_lineage_verified':False,'execution_authorized':False}
+
+
 def attach(goal, proposals, state, result, ledger_sha256, *, retained_context=None,candidate_review_refs=None,plan_review_refs=None):
     if result['verdict']=='OUT_OF_SCOPE':
         return result
@@ -1138,8 +1187,14 @@ def attach(goal, proposals, state, result, ledger_sha256, *, retained_context=No
         records,qualified=[{'status':'EXACT_LEDGER_REQUIRED','candidate_qualification_authenticated':False}],{}
     else:
         records,qualified=candidate_review_receipts(packets,candidate_review_refs)
+    dispositions={r['candidate_packet_fingerprint']:r for r in records
+                  if r.get('status') in ('AUTHENTICATED_PACKET_REVIEW_PASS','AUTHENTICATED_PACKET_REVIEW_REJECT','AUTHENTICATED_PACKET_REVIEW_NEEDS_EVIDENCE')}
+    rejected=sum(r['status']=='AUTHENTICATED_PACKET_REVIEW_REJECT' for r in dispositions.values())
+    need_evidence=sum(r['status']=='AUTHENTICATED_PACKET_REVIEW_NEEDS_EVIDENCE' for r in dispositions.values())
+    pending=len(packets)-len(dispositions)
     result['gb2_integration']={'protocol':PROTOCOL,'ledger_sha256':ledger_sha256,
-        'review_packets':packets,'review_pending_count':len(packets)-len(qualified),'authenticated_qualified_count':len(qualified),
+        'review_packets':packets,'review_pending_count':pending,'authenticated_qualified_count':len(qualified),
+        'authenticated_rejected_count':rejected,'authenticated_needs_evidence_count':need_evidence,
         'candidate_review_receipts':records,
         'construction_worksheets':[construction_worksheet(goal,result,p,ledger_sha256) for p in packets],
         'selected_plan':None,'status':'AUTHENTICATED_CANDIDATE_AWAITING_LOCAL_AND_WHOLE_PLAN_PROOF' if qualified else 'NO_AUTHENTICATED_QUALIFIED_CANDIDATE',
@@ -1147,11 +1202,22 @@ def attach(goal, proposals, state, result, ledger_sha256, *, retained_context=No
         'next_action':('Bind the authenticated candidate to exact current local transaction receipts, validate feasibility, and authenticate a separate whole-plan review. No plan selected.' if qualified else
         'Authenticate independent review of a current packet, then bind every proposed term to the exact local transaction and independently validate objective fit.' if packets else
         'No current review-ready GB2 packet in the supplied ledger. Do not promote a proposal or infer economics from generic knowledge.')}
+    if packets and not qualified and not pending:
+        result['gb2_integration']['next_action']='No candidate PASS. Hold reviewed candidates; stop rejected packets and obtain missing candidate evidence before reviewing changed packets. Do not request plan approval.'
     targets=[]
     if isinstance(proposals,list):
         for item in result['proposals']:
             item['gb2_binding']=binding_audit(goal,proposals[item['index']],item,by_name,ledger_sha256,retained_context=retained_context,claims=state.get('claims',{}))
             link=item['gb2_binding']
+            disposition=dispositions.get(link.get('packet_fingerprint'))
+            if disposition and disposition['status']!='AUTHENTICATED_PACKET_REVIEW_PASS' and 'objective_proposal_fingerprint' in link:
+                is_rejected=disposition['status']=='AUTHENTICATED_PACKET_REVIEW_REJECT'
+                link['plan_review_resolution']={'status':'HOLD_CANDIDATE_REJECTED' if is_rejected else 'HOLD_CANDIDATE_NEEDS_EVIDENCE',
+                    'candidate_packet_fingerprint':link['packet_fingerprint'],'candidate_review_comment_id':disposition['comment_id'],
+                    'candidate_review_receipt_sha256':fingerprint(disposition),
+                    'next_action':'Stop this candidate-bound path; preserve contrary evidence and restart only on a revised independently reviewed packet.' if is_rejected else
+                    'Recover the candidate-specific missing evidence from G1 before a new candidate review; no plan review dispatch.',
+                    'evidence_verified':False,'independent_lineage_verified':False,'execution_authorized':False}
             verified=qualified.get(link.get('packet_fingerprint'))
             if verified and 'objective_proposal_fingerprint' in link:
                 link['candidate_qualification_authenticated']=True
@@ -1164,5 +1230,13 @@ def attach(goal, proposals, state, result, ledger_sha256, *, retained_context=No
                     target=protected_plan_review_request(request,verified)
                     link['protected_plan_review_request']=target
                     targets.append(target)
-    result['gb2_integration']['plan_review_receipts']=protected_plan_review_receipts(targets,plan_review_refs,records)
+    review_records=protected_plan_review_receipts(targets,plan_review_refs,records)
+    result['gb2_integration']['plan_review_receipts']=review_records
+    by_target={r['protected_request_fingerprint']:r for r in review_records
+               if r.get('status')=='AUTHENTICATED_COMMENT_CLAIM_UNRESOLVED'}
+    for item in result.get('proposals',[]):
+        link=item.get('gb2_binding',{})
+        target=link.get('protected_plan_review_request')
+        if target and target['fingerprint'] in by_target:
+            link['plan_review_resolution']=plan_review_resolution(target,by_target[target['fingerprint']])
     return result
