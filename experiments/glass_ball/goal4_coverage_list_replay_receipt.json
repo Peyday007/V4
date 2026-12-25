@@ -1,0 +1,573 @@
+{
+  "authority": "ACTUAL_CAPTURED_COVERAGE_SHAPE_DIAGNOSTIC_NOT_COST_PROOF",
+  "calls_sha256": "0b1b6a6545664f92fe72ab0798c5d5ca59b74f201680e6f428b90ffecaf7048c",
+  "cases": 51,
+  "changed": 5,
+  "changed_calls": [
+    62,
+    95,
+    146,
+    207,
+    208
+  ],
+  "measured_live_seconds_saved": null,
+  "qualification_changed": false,
+  "rows": [
+    {
+      "call": 45,
+      "changed": false,
+      "diagnostics": [],
+      "seconds": 32.44,
+      "unchanged_refusal": {
+        "error": "\"covers\" does not say what pays for labour, or why the job needs none; \"covers\" does not say what pays for materials, or why the job needs none; \"covers\" does not say what pays for equipment, or why the job needs none; \"covers\" does not say what pays for disposal, or why the job needs none; \"covers\" does not say what pays for permit, or why the job needs none"
+      }
+    },
+    {
+      "call": 49,
+      "changed": false,
+      "diagnostics": [],
+      "seconds": 27.15,
+      "unchanged_refusal": {
+        "error": "\"covers\" does not say what pays for labour, or why the job needs none; \"covers\" does not say what pays for materials, or why the job needs none; \"covers\" does not say what pays for equipment, or why the job needs none; \"covers\" does not say what pays for disposal, or why the job needs none; \"covers\" does not say what pays for permit, or why the job needs none"
+      }
+    },
+    {
+      "call": 62,
+      "changed": true,
+      "diagnostics": [
+        {
+          "authority": "COVERAGE_SHAPE_DIAGNOSTIC_NOT_COST_NONAPPLICABILITY_PROOF",
+          "category": "equipment",
+          "refused_prose_list_items": [
+            "No equipment cost per job; required tools are owned by the contractor and not expended."
+          ]
+        },
+        {
+          "authority": "COVERAGE_SHAPE_DIAGNOSTIC_NOT_COST_NONAPPLICABILITY_PROOF",
+          "category": "disposal",
+          "refused_prose_list_items": [
+            "No disposal costs are incurred for the refill materials used in each extinguisher."
+          ]
+        },
+        {
+          "authority": "COVERAGE_SHAPE_DIAGNOSTIC_NOT_COST_NONAPPLICABILITY_PROOF",
+          "category": "permit",
+          "refused_prose_list_items": [
+            "Permit costs are not incurred on a per\u2011job basis; licensing is a fixed business expense covered elsewhere."
+          ]
+        }
+      ],
+      "seconds": 52.57,
+      "unchanged_refusal": {
+        "error": "equipment is said to be paid for by No equipment cost per job; required tools are owned by the contractor and not expended., which direct_costs does not use; disposal is said to be paid for by No disposal costs are incurred for the refill materials used in each extinguisher., which direct_costs does not use; permit is said to be paid for by Permit costs are not incurred on a per\u2011job basis; licensing is a fixed business expense covered elsewhere., which direct_costs does not use"
+      }
+    },
+    {
+      "call": 71,
+      "changed": false,
+      "diagnostics": [],
+      "seconds": 30.7,
+      "unchanged_refusal": {
+        "error": "\"covers\" does not say what pays for labour, or why the job needs none; \"covers\" does not say what pays for materials, or why the job needs none; \"covers\" does not say what pays for equipment, or why the job needs none; \"covers\" does not say what pays for disposal, or why the job needs none; \"covers\" does not say what pays for permit, or why the job needs none"
+      }
+    },
+    {
+      "call": 86,
+      "changed": false,
+      "diagnostics": [],
+      "seconds": 45.17,
+      "unchanged_refusal": {
+        "error": null
+      }
+    },
+    {
+      "call": 87,
+      "changed": false,
+      "diagnostics": [],
+      "seconds": 74.8,
+      "unchanged_refusal": {
+        "error": null
+      }
+    },
+    {
+      "call": 88,
+      "changed": false,
+      "diagnostics": [],
+      "seconds": 54.66,
+      "unchanged_refusal": {
+        "error": null
+      }
+    },
+    {
+      "call": 89,
+      "changed": false,
+      "diagnostics": [],
+      "seconds": 44.8,
+      "unchanged_refusal": {
+        "error": null
+      }
+    },
+    {
+      "call": 90,
+      "changed": false,
+      "diagnostics": [],
+      "seconds": 35.23,
+      "unchanged_refusal": {
+        "error": "\"covers\" does not say what pays for labour, or why the job needs none; \"covers\" does not say what pays for materials, or why the job needs none; \"covers\" does not say what pays for equipment, or why the job needs none; \"covers\" does not say what pays for disposal, or why the job needs none; \"covers\" does not say what pays for permit, or why the job needs none"
+      }
+    },
+    {
+      "call": 91,
+      "changed": false,
+      "diagnostics": [],
+      "seconds": 26.06,
+      "unchanged_refusal": {
+        "error": null
+      }
+    },
+    {
+      "call": 94,
+      "changed": false,
+      "diagnostics": [],
+      "seconds": 72.71,
+      "unchanged_refusal": {
+        "error": null
+      }
+    },
+    {
+      "call": 95,
+      "changed": true,
+      "diagnostics": [
+        {
+          "authority": "COVERAGE_SHAPE_DIAGNOSTIC_NOT_COST_NONAPPLICABILITY_PROOF",
+          "category": "permit",
+          "refused_prose_list_items": [
+            "Broker does not need a special permit to arrange hood\u2011cleaning services."
+          ]
+        }
+      ],
+      "seconds": 53.31,
+      "unchanged_refusal": {
+        "error": "permit is said to be paid for by Broker does not need a special permit to arrange hood\u2011cleaning services., which direct_costs does not use"
+      }
+    },
+    {
+      "call": 96,
+      "changed": false,
+      "diagnostics": [],
+      "seconds": 45.99,
+      "unchanged_refusal": {
+        "error": null
+      }
+    },
+    {
+      "call": 97,
+      "changed": false,
+      "diagnostics": [],
+      "seconds": 38.07,
+      "unchanged_refusal": {
+        "error": null
+      }
+    },
+    {
+      "call": 99,
+      "changed": false,
+      "diagnostics": [],
+      "seconds": 37.62,
+      "unchanged_refusal": {
+        "error": "equipment: being in the price is not a reason to leave it out, because the operator pays for it out of that price; add its cost (an assumption with an honest range if nothing states it)"
+      }
+    },
+    {
+      "call": 117,
+      "changed": false,
+      "diagnostics": [],
+      "seconds": 40.4,
+      "unchanged_refusal": {
+        "error": null
+      }
+    },
+    {
+      "call": 118,
+      "changed": false,
+      "diagnostics": [],
+      "seconds": 50.93,
+      "unchanged_refusal": {
+        "error": null
+      }
+    },
+    {
+      "call": 119,
+      "changed": false,
+      "diagnostics": [],
+      "seconds": 48.85,
+      "unchanged_refusal": {
+        "error": null
+      }
+    },
+    {
+      "call": 120,
+      "changed": false,
+      "diagnostics": [],
+      "seconds": 51.53,
+      "unchanged_refusal": {
+        "error": null
+      }
+    },
+    {
+      "call": 121,
+      "changed": false,
+      "diagnostics": [],
+      "seconds": 21.8,
+      "unchanged_refusal": {
+        "error": "disposal is said to be paid for by dump_fee, which direct_costs does not use"
+      }
+    },
+    {
+      "call": 122,
+      "changed": false,
+      "diagnostics": [],
+      "seconds": 45.29,
+      "unchanged_refusal": {
+        "error": null
+      }
+    },
+    {
+      "call": 123,
+      "changed": false,
+      "diagnostics": [],
+      "seconds": 33.53,
+      "unchanged_refusal": {
+        "error": null
+      }
+    },
+    {
+      "call": 126,
+      "changed": false,
+      "diagnostics": [],
+      "seconds": 64.05,
+      "unchanged_refusal": {
+        "error": null
+      }
+    },
+    {
+      "call": 128,
+      "changed": false,
+      "diagnostics": [],
+      "seconds": 69.66,
+      "unchanged_refusal": {
+        "error": null
+      }
+    },
+    {
+      "call": 129,
+      "changed": false,
+      "diagnostics": [],
+      "seconds": 40.55,
+      "unchanged_refusal": {
+        "error": null
+      }
+    },
+    {
+      "call": 140,
+      "changed": false,
+      "diagnostics": [],
+      "seconds": 82.89,
+      "unchanged_refusal": {
+        "error": null
+      }
+    },
+    {
+      "call": 142,
+      "changed": false,
+      "diagnostics": [],
+      "seconds": 33.83,
+      "unchanged_refusal": {
+        "error": "\"covers\" does not say what pays for disposal, or why the job needs none"
+      }
+    },
+    {
+      "call": 146,
+      "changed": true,
+      "diagnostics": [
+        {
+          "authority": "COVERAGE_SHAPE_DIAGNOSTIC_NOT_COST_NONAPPLICABILITY_PROOF",
+          "category": "disposal",
+          "refused_prose_list_items": [
+            "No disposal costs as the test generates no waste material."
+          ]
+        }
+      ],
+      "seconds": 13.8,
+      "unchanged_refusal": {
+        "error": "disposal is said to be paid for by No disposal costs as the test generates no waste material., which direct_costs does not use"
+      }
+    },
+    {
+      "call": 148,
+      "changed": false,
+      "diagnostics": [],
+      "seconds": 42.09,
+      "unchanged_refusal": {
+        "error": null
+      }
+    },
+    {
+      "call": 156,
+      "changed": false,
+      "diagnostics": [],
+      "seconds": 36.56,
+      "unchanged_refusal": {
+        "error": null
+      }
+    },
+    {
+      "call": 160,
+      "changed": false,
+      "diagnostics": [],
+      "seconds": 48.04,
+      "unchanged_refusal": {
+        "error": null
+      }
+    },
+    {
+      "call": 161,
+      "changed": false,
+      "diagnostics": [],
+      "seconds": 73.73,
+      "unchanged_refusal": {
+        "error": "equipment: being in the price is not a reason to leave it out, because the operator pays for it out of that price; add its cost (an assumption with an honest range if nothing states it)"
+      }
+    },
+    {
+      "call": 163,
+      "changed": false,
+      "diagnostics": [],
+      "seconds": 66.19,
+      "unchanged_refusal": {
+        "error": null
+      }
+    },
+    {
+      "call": 170,
+      "changed": false,
+      "diagnostics": [],
+      "seconds": 44.18,
+      "unchanged_refusal": {
+        "error": null
+      }
+    },
+    {
+      "call": 171,
+      "changed": false,
+      "diagnostics": [],
+      "seconds": 58.33,
+      "unchanged_refusal": {
+        "error": null
+      }
+    },
+    {
+      "call": 176,
+      "changed": false,
+      "diagnostics": [],
+      "seconds": 19.87,
+      "unchanged_refusal": {
+        "error": "disposal: being in the price is not a reason to leave it out, because the operator pays for it out of that price; add its cost (an assumption with an honest range if nothing states it)"
+      }
+    },
+    {
+      "call": 177,
+      "changed": false,
+      "diagnostics": [],
+      "seconds": 35.29,
+      "unchanged_refusal": {
+        "error": null
+      }
+    },
+    {
+      "call": 181,
+      "changed": false,
+      "diagnostics": [],
+      "seconds": 17.05,
+      "unchanged_refusal": {
+        "error": "\"covers\" does not say what pays for materials, or why the job needs none; \"covers\" does not say what pays for equipment, or why the job needs none; \"covers\" does not say what pays for permit, or why the job needs none"
+      }
+    },
+    {
+      "call": 182,
+      "changed": false,
+      "diagnostics": [],
+      "seconds": 49.96,
+      "unchanged_refusal": {
+        "error": null
+      }
+    },
+    {
+      "call": 187,
+      "changed": false,
+      "diagnostics": [],
+      "seconds": 29.27,
+      "unchanged_refusal": {
+        "error": null
+      }
+    },
+    {
+      "call": 188,
+      "changed": false,
+      "diagnostics": [],
+      "seconds": 23.74,
+      "unchanged_refusal": {
+        "error": null
+      }
+    },
+    {
+      "call": 192,
+      "changed": false,
+      "diagnostics": [],
+      "seconds": 33.2,
+      "unchanged_refusal": {
+        "error": null
+      }
+    },
+    {
+      "call": 194,
+      "changed": false,
+      "diagnostics": [],
+      "seconds": 20.55,
+      "unchanged_refusal": {
+        "error": null
+      }
+    },
+    {
+      "call": 195,
+      "changed": false,
+      "diagnostics": [],
+      "seconds": 32.97,
+      "unchanged_refusal": {
+        "error": null
+      }
+    },
+    {
+      "call": 197,
+      "changed": false,
+      "diagnostics": [],
+      "seconds": 47.94,
+      "unchanged_refusal": {
+        "error": null
+      }
+    },
+    {
+      "call": 198,
+      "changed": false,
+      "diagnostics": [],
+      "seconds": 45.44,
+      "unchanged_refusal": {
+        "error": "materials is said to be paid for by ancillary_material_cost, which direct_costs does not use; equipment is said to be paid for by equipment_cost, which direct_costs does not use"
+      }
+    },
+    {
+      "call": 201,
+      "changed": false,
+      "diagnostics": [],
+      "seconds": 30.03,
+      "unchanged_refusal": {
+        "error": null
+      }
+    },
+    {
+      "call": 203,
+      "changed": false,
+      "diagnostics": [],
+      "seconds": 26.11,
+      "unchanged_refusal": {
+        "error": "materials is said to be paid for by ancillary_material_cost, which direct_costs does not use; equipment is said to be paid for by equipment_cost, which direct_costs does not use"
+      }
+    },
+    {
+      "call": 204,
+      "changed": false,
+      "diagnostics": [],
+      "seconds": 27.97,
+      "unchanged_refusal": {
+        "error": null
+      }
+    },
+    {
+      "call": 207,
+      "changed": true,
+      "diagnostics": [
+        {
+          "authority": "COVERAGE_SHAPE_DIAGNOSTIC_NOT_COST_NONAPPLICABILITY_PROOF",
+          "category": "materials",
+          "refused_prose_list_items": [
+            "No materials are required for a pure coordination service."
+          ]
+        },
+        {
+          "authority": "COVERAGE_SHAPE_DIAGNOSTIC_NOT_COST_NONAPPLICABILITY_PROOF",
+          "category": "equipment",
+          "refused_prose_list_items": [
+            "No specialized equipment is required for coordination."
+          ]
+        },
+        {
+          "authority": "COVERAGE_SHAPE_DIAGNOSTIC_NOT_COST_NONAPPLICABILITY_PROOF",
+          "category": "disposal",
+          "refused_prose_list_items": [
+            "No disposal activities are involved."
+          ]
+        },
+        {
+          "authority": "COVERAGE_SHAPE_DIAGNOSTIC_NOT_COST_NONAPPLICABILITY_PROOF",
+          "category": "permit",
+          "refused_prose_list_items": [
+            "Coordinator does not need a permit; inspections are performed by licensed contractors."
+          ]
+        }
+      ],
+      "seconds": 22.9,
+      "unchanged_refusal": {
+        "error": "materials is said to be paid for by No materials are required for a pure coordination service., which direct_costs does not use; equipment is said to be paid for by No specialized equipment is required for coordination., which direct_costs does not use; disposal is said to be paid for by No disposal activities are involved., which direct_costs does not use; permit is said to be paid for by Coordinator does not need a permit; inspections are performed by licensed contractors., which direct_costs does not use"
+      }
+    },
+    {
+      "call": 208,
+      "changed": true,
+      "diagnostics": [
+        {
+          "authority": "COVERAGE_SHAPE_DIAGNOSTIC_NOT_COST_NONAPPLICABILITY_PROOF",
+          "category": "materials",
+          "refused_prose_list_items": [
+            "No materials are required for a pure coordination service."
+          ]
+        },
+        {
+          "authority": "COVERAGE_SHAPE_DIAGNOSTIC_NOT_COST_NONAPPLICABILITY_PROOF",
+          "category": "equipment",
+          "refused_prose_list_items": [
+            "No specialized equipment is required for coordination."
+          ]
+        },
+        {
+          "authority": "COVERAGE_SHAPE_DIAGNOSTIC_NOT_COST_NONAPPLICABILITY_PROOF",
+          "category": "disposal",
+          "refused_prose_list_items": [
+            "No disposal activities are involved."
+          ]
+        },
+        {
+          "authority": "COVERAGE_SHAPE_DIAGNOSTIC_NOT_COST_NONAPPLICABILITY_PROOF",
+          "category": "permit",
+          "refused_prose_list_items": [
+            "Coordinator does not need a permit; inspections are performed by licensed contractors."
+          ]
+        }
+      ],
+      "seconds": 18.31,
+      "unchanged_refusal": {
+        "error": "materials is said to be paid for by No materials are required for a pure coordination service., which direct_costs does not use; equipment is said to be paid for by No specialized equipment is required for coordination., which direct_costs does not use; disposal is said to be paid for by No disposal activities are involved., which direct_costs does not use; permit is said to be paid for by Coordinator does not need a permit; inspections are performed by licensed contractors., which direct_costs does not use"
+      }
+    }
+  ],
+  "sum_affected_call_seconds": 160.89
+}

@@ -1369,6 +1369,37 @@ def implausible(result):
     return None
 
 
+def coverage_list_diagnostics(model):
+    """Describe already-refused prose in a name list, without changing the
+    refusal text or cost applicability. The original coverage gate still owns
+    acceptance and every downstream error-driven repair retains its input.
+    """
+    if not isinstance(model, dict) or not isinstance(model.get('covers'), dict):
+        return []
+    try:
+        used = set(unit_economics.names_in(str(model.get('direct_costs', '')).lower()))
+    except (ValueError, TypeError, SyntaxError, RecursionError):
+        return []
+    diagnostics = []
+    for part in PARTS:
+        value = model['covers'].get(part)
+        if not isinstance(value, list):
+            continue
+        bad = []
+        for item in value:
+            if (not isinstance(item, str) or len(item.split()) < 3
+                    or coverage_names(item) <= used):
+                continue
+            try:
+                unit_economics.names_in(item.lower())
+            except (SyntaxError, ValueError, TypeError):
+                bad.append(item[:500])
+        if bad:
+            diagnostics.append({'category':part, 'refused_prose_list_items':bad,
+                'authority':'COVERAGE_SHAPE_DIAGNOSTIC_NOT_COST_NONAPPLICABILITY_PROOF'})
+    return diagnostics
+
+
 def uncovered(model, result):
     """What the sum leaves out, as a refusal the model can act on, or None."""
     covers = model.get('covers') if isinstance(model.get('covers'), dict) else {}
@@ -2235,6 +2266,9 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
                                 economic_profile='transaction_specific' if general else 'home_service')
                     if standing:
                         data['cpu_wage_evidence']=wage_prompt_evidence(patch_base,list(findings.values()))
+                        shape_issues = coverage_list_diagnostics(patch_base)
+                        if shape_issues:
+                            data['cpu_coverage_list_shape'] = shape_issues
                     coverage_error = patch_coverage_feedback(patch_base, list(findings.values()), bool(standing), error)
                     if coverage_error:
                         data['cpu_coverage_errors'] = coverage_error
@@ -2258,7 +2292,10 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
                                 ' previous_result is CPU arithmetic for the exact previous_model and current held sources, '
                                 'not accepted commercial proof. If null, current_patch_arithmetic explains the refusal; '
                                 'repair it without deleting material costs. A known number is not buyer/scope validation. '
-                                'Resolve current dropped/unknown/widened inputs using matching evidence; do not copy an older result.',
+                                'Resolve current dropped/unknown/widened inputs using matching evidence; do not copy an older result. '
+                                'For cpu_coverage_list_shape, lists contain only charged input names or formula fragments; '
+                                'a reason is a substantive sentence only when true non-applicability is independently supported. '
+                                'Do not merely unwrap refused prose or invent zero costs; keep an applicable cost unknown if needed.',
                                 data, 1300)
                     shape_feedback = shape_base = None
                     if standing and objections:
