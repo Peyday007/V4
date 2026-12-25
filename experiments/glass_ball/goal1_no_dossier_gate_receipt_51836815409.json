@@ -1,0 +1,632 @@
+{
+  "schema": "goal1-no-dossier-decision-receipt-v1",
+  "branch_head": "f3532acdee125cf9511807293c8bb9fd1d10ab36",
+  "ledger_run_id": "51836815409",
+  "artifact_id": "17868948686",
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "record_hash_encoding": "UTF-8 JSON sort_keys=True separators=(comma,colon) ensure_ascii=False",
+  "as_of": "2026-12-25",
+  "scope": "Set difference existing 140 candidate records minus 110 dossier keys; no new candidate discovery, preserve all 30, no branch changes or external actions.",
+  "authority": "Read-only triage and bound arithmetic; no qualified candidate, buyer/supplier commitments, current owner objective or funding verified. Historical $1k net/30d/$50 preproof and $10k net/30d/$300 preproof are distinct prior conditional scenarios only.",
+  "counts": {
+    "retained": 30,
+    "proposed": 24,
+    "legacy": 6,
+    "status_counts": {
+      "regulated_buyer_scope_unproven": 5,
+      "wrong_geography_price_pointer": 1,
+      "same_unit_price_and_cost_unproven": 1,
+      "specific_mandated_annual_premise_unsupported": 1,
+      "trade_access_cash_gate": 13,
+      "retained_evidence_wrong_scope_for_entrant": 2,
+      "existing_asset_conditional": 1,
+      "provider_access_and_cash_gate": 1,
+      "license_cap_block_for_new_independent_business": 1,
+      "existing_asset_conditional_delayed_cash": 1,
+      "wrong_product_price_pointer": 2,
+      "specific_product_and_access_gate": 1
+    },
+    "dossiers_added": 0,
+    "qualified_added": 0
+  },
+  "rows": [
+    {
+      "candidate_id": "asbestos_survey_compliance",
+      "retained_record_sha256": "314aa33dbf242a3d946bbf276c0903d4415745e8c41364c1771295a571901c45",
+      "origin": "proposed",
+      "dossier_count": 0,
+      "retained_price_pointer": null,
+      "retained_legacy_source_refs": [],
+      "legacy_missing_facets": [],
+      "status": "regulated_buyer_scope_unproven",
+      "free_decision_gate": "Specific survey-trigger property/project, required firm/individual qualifications and ability to delegate; matched actual paid survey, then same-scope certified provider written cost. Lee County environmental consulting bid includes asbestos but not proof of this survey or paid demand.",
+      "disposition": "retain_unqualified",
+      "paid_demand_for_operator_verified": false,
+      "net_economics_verified": false,
+      "license_or_platform_access_verified_for_operator": false
+    },
+    {
+      "candidate_id": "commercial_energy_audit",
+      "retained_record_sha256": "07f7d61467ebe776195ee09b00d5964b03a8326b953bbdb5d3bedf504040b716",
+      "origin": "proposed",
+      "dossier_count": 0,
+      "retained_price_pointer": null,
+      "retained_legacy_source_refs": [],
+      "legacy_missing_facets": [],
+      "status": "regulated_buyer_scope_unproven",
+      "free_decision_gate": "Named jurisdiction and in-scope building, exact audit trigger/frequency and permitted role; no basis for annual universal mandate or Title 24 price matching. Find one specific required audit, buyer award and eligible provider quote.",
+      "disposition": "retain_unqualified",
+      "paid_demand_for_operator_verified": false,
+      "net_economics_verified": false,
+      "license_or_platform_access_verified_for_operator": false
+    },
+    {
+      "candidate_id": "drain_cleaning_service",
+      "retained_record_sha256": "e1208b10d1a7e08db354bc87a9b8bab26172239473200be293b7798404536ce9",
+      "origin": "proposed",
+      "dossier_count": 0,
+      "retained_price_pointer": "https://homeguide.com/costs/drain-cleaning-cost-washington-dc",
+      "retained_legacy_source_refs": [],
+      "legacy_missing_facets": [],
+      "status": "wrong_geography_price_pointer",
+      "free_decision_gate": "Retained guide is explicitly Washington DC, while local entrant geography/unit unverified; $300 ticket unsupported locally. Confirm licensed direct-provider receiver/all duties and actual local single-fixture B2B ticket, written supply cost and cash terms.",
+      "disposition": "retain_unqualified",
+      "paid_demand_for_operator_verified": false,
+      "net_economics_verified": false,
+      "license_or_platform_access_verified_for_operator": false
+    },
+    {
+      "candidate_id": "fence_repair_service",
+      "retained_record_sha256": "bdaa59dc9866a85d2317d64828a7f7d4bc637e9dd0cb6ed01a078820cfe2f899",
+      "origin": "proposed",
+      "dossier_count": 0,
+      "retained_price_pointer": "https://homeguide.com/costs/fence-repair-cost",
+      "retained_legacy_source_refs": [],
+      "legacy_missing_facets": [],
+      "status": "same_unit_price_and_cost_unproven",
+      "free_decision_gate": "Distinguish 100-ft repair from entire replacement/installation; buyer invoice for exact repair and approved local supplier cost, parts, site survey, permit and subcontract responsibilities.",
+      "disposition": "retain_unqualified",
+      "paid_demand_for_operator_verified": false,
+      "net_economics_verified": false,
+      "license_or_platform_access_verified_for_operator": false
+    },
+    {
+      "candidate_id": "forklift_safety_inspection",
+      "retained_record_sha256": "5fa18a7e2332fafeec348a005a7f7cdb9e88c86a7f1189157ec813598734cdbb",
+      "origin": "proposed",
+      "dossier_count": 0,
+      "retained_price_pointer": null,
+      "retained_legacy_source_refs": [],
+      "legacy_missing_facets": [],
+      "status": "specific_mandated_annual_premise_unsupported",
+      "free_decision_gate": "OSHA required daily before-use or each-shift examinations; operators can perform pre-operation checks. Do not market annual outsourced OSHA certification solely on this premise. Reframe to buyer-specific periodic maintenance or fleet inspection only after a specific customer/manufacturer/standard requirement and paid purchase; not a universal rejection.",
+      "disposition": "retain_unqualified",
+      "paid_demand_for_operator_verified": false,
+      "net_economics_verified": false,
+      "license_or_platform_access_verified_for_operator": false
+    },
+    {
+      "candidate_id": "gas_fireplace_install",
+      "retained_record_sha256": "4bcbb02aab38e78a224f01d4f57a6752cd475ec5f6f0d6fafb7050e717f0f8c5",
+      "origin": "proposed",
+      "dossier_count": 0,
+      "retained_price_pointer": "https://www.costowl.com/home-improvement/hvac/hvac-gas-fireplace/",
+      "retained_legacy_source_refs": [],
+      "legacy_missing_facets": [],
+      "status": "trade_access_cash_gate",
+      "free_decision_gate": "Current local compliant gas appliance installation scope, exact installation-only vs unit-inclusive buyer price, approved supplier complete cost, permit, warranty and prepayment before commitments.",
+      "disposition": "retain_unqualified",
+      "paid_demand_for_operator_verified": false,
+      "net_economics_verified": false,
+      "license_or_platform_access_verified_for_operator": false
+    },
+    {
+      "candidate_id": "granite_paver_patios",
+      "retained_record_sha256": "4a0b7acfe4bf60d5b15aaf566642fd7ea6f8fcc7b6094cc9a4c413c76feaaa31",
+      "origin": "proposed",
+      "dossier_count": 0,
+      "retained_price_pointer": "https://homeguide.com/costs/granite-pavers-cost",
+      "retained_legacy_source_refs": [],
+      "legacy_missing_facets": [],
+      "status": "trade_access_cash_gate",
+      "free_decision_gate": "Actual paid 400-ft² granite patio matching excavation, drainage, base and materials, lawful subcontractor access, supplier deposit and buyer clearing; list price and labor projection do not establish margin.",
+      "disposition": "retain_unqualified",
+      "paid_demand_for_operator_verified": false,
+      "net_economics_verified": false,
+      "license_or_platform_access_verified_for_operator": false
+    },
+    {
+      "candidate_id": "hazardous_waste_manifest_filing",
+      "retained_record_sha256": "79e073026c9e4db0ad7e844fe7ce1cb69c125f19605602e144928e0b058ae875",
+      "origin": "proposed",
+      "dossier_count": 0,
+      "retained_price_pointer": null,
+      "retained_legacy_source_refs": [],
+      "legacy_missing_facets": [],
+      "status": "regulated_buyer_scope_unproven",
+      "free_decision_gate": "Verify specific generator obligation, reporting vs manifest vs transport service and actual frequency/authority; EPA fee is not customer revenue. Distinguish certified hauler and transport liability; no quarterly outsourced filing assumption.",
+      "disposition": "retain_unqualified",
+      "paid_demand_for_operator_verified": false,
+      "net_economics_verified": false,
+      "license_or_platform_access_verified_for_operator": false
+    },
+    {
+      "candidate_id": "heil_furnace_install",
+      "retained_record_sha256": "85709b5552ee1b14778d9dc059e7ca8a8be939bacce3b473de87d740befa8a17",
+      "origin": "proposed",
+      "dossier_count": 0,
+      "retained_price_pointer": "https://homeguide.com/costs/heil-furnace-prices",
+      "retained_legacy_source_refs": [],
+      "legacy_missing_facets": [],
+      "status": "trade_access_cash_gate",
+      "free_decision_gate": "Specific brand distribution and installer qualification, matched local all-in replacement quote/paid ticket, true unit/material and warranty costs, buyer deposits that actually clear before commitments.",
+      "disposition": "retain_unqualified",
+      "paid_demand_for_operator_verified": false,
+      "net_economics_verified": false,
+      "license_or_platform_access_verified_for_operator": false
+    },
+    {
+      "candidate_id": "last_mile_delivery_services",
+      "retained_record_sha256": "b87416eb3e6a14bb3f560eb739b6eb5fc5d9968e821d1b3c283e2f23cadc0a6d",
+      "origin": "existing_ledger",
+      "dossier_count": 0,
+      "retained_price_pointer": null,
+      "retained_legacy_source_refs": [
+        {
+          "source_id": "source-5e271d3445abb5d6",
+          "url": "https://www.sec.gov/Archives/edgar/data/2079000/000121390026114238/ea0250353-10.htm",
+          "retained_statement_sha256": "2f1b0b2f2abf81e1807ff52ea08fa2eecbda7d11e57b44e3878135f450b81ce2",
+          "numeric_input_ready": false,
+          "independent_verification": false
+        }
+      ],
+      "legacy_missing_facets": [
+        "acquisition",
+        "cash_timing",
+        "fulfillment_capacity",
+        "market_demand",
+        "risk_and_obligations"
+      ],
+      "status": "retained_evidence_wrong_scope_for_entrant",
+      "free_decision_gate": "One SEC filing range $15–36 for combined warehousing/last-mile service from single issuer; not independent entrant same-scope paid booking, access, labor/travel, route density or settlement. Need distinct carrier/shipper award and lawful/eligible capacity before further economics.",
+      "disposition": "retain_unqualified",
+      "paid_demand_for_operator_verified": false,
+      "net_economics_verified": false,
+      "license_or_platform_access_verified_for_operator": false
+    },
+    {
+      "candidate_id": "municipal_mosquito_larvicide_application",
+      "retained_record_sha256": "364168069ec8492540ea8740f0aa85cf9be72d6e8c3ed46862330b2810eee1d6",
+      "origin": "proposed",
+      "dossier_count": 0,
+      "retained_price_pointer": null,
+      "retained_legacy_source_refs": [],
+      "legacy_missing_facets": [],
+      "status": "regulated_buyer_scope_unproven",
+      "free_decision_gate": "Real in-scope public procurement, permitted product/service and licensed operator duties; contract award and eligible prime/subcontract access before modeling; no season/frequency assumptions.",
+      "disposition": "retain_unqualified",
+      "paid_demand_for_operator_verified": false,
+      "net_economics_verified": false,
+      "license_or_platform_access_verified_for_operator": false
+    },
+    {
+      "candidate_id": "owned_inventory_resale",
+      "retained_record_sha256": "575b0079a9bdd52800b39264643f0137e4d30510b60528aa69f88543b3be8913",
+      "origin": "existing_ledger",
+      "dossier_count": 0,
+      "retained_price_pointer": null,
+      "retained_legacy_source_refs": [],
+      "legacy_missing_facets": [
+        "acquisition",
+        "cash_timing",
+        "fulfillment_capacity",
+        "market_demand",
+        "risk_and_obligations",
+        "service_unit_economics"
+      ],
+      "status": "existing_asset_conditional",
+      "free_decision_gate": "Four empty legacy maps include this one. Need actual inventory ownership/rights, acquisition price and recent realized matched sold-price/fees/settlement, return/shipping cost. No generic inventory purchases or presumption of owner assets.",
+      "disposition": "retain_unqualified",
+      "paid_demand_for_operator_verified": false,
+      "net_economics_verified": false,
+      "license_or_platform_access_verified_for_operator": false
+    },
+    {
+      "candidate_id": "pet_care_booking",
+      "retained_record_sha256": "71177dd4d364e540e9ffb0cc6ca2d9af1b7b99987c7d5758f2d9c842e39e956f",
+      "origin": "existing_ledger",
+      "dossier_count": 0,
+      "retained_price_pointer": null,
+      "retained_legacy_source_refs": [],
+      "legacy_missing_facets": [
+        "acquisition",
+        "cash_timing",
+        "fulfillment_capacity",
+        "market_demand",
+        "risk_and_obligations",
+        "service_unit_economics"
+      ],
+      "status": "provider_access_and_cash_gate",
+      "free_decision_gate": "Empty legacy map. Select explicit direct eligible caregiver or lawful subcontract route; platform provider eligibility, worker access, liability, payout, same service completed demand and actual all-in caregiver rate first. No platform or margin assumptions.",
+      "disposition": "retain_unqualified",
+      "paid_demand_for_operator_verified": false,
+      "net_economics_verified": false,
+      "license_or_platform_access_verified_for_operator": false
+    },
+    {
+      "candidate_id": "print_on_demand_merchandise",
+      "retained_record_sha256": "045b1144871a1ba807063c6df9061aa1b3a5089a2bd0453005825ed9acae037b",
+      "origin": "existing_ledger",
+      "dossier_count": 0,
+      "retained_price_pointer": null,
+      "retained_legacy_source_refs": [
+        {
+          "source_id": "source-04e51f8d920d5637",
+          "url": "https://www.sec.gov/Archives/edgar/data/13610/000095012306004456/y17947e10vk.htm",
+          "retained_statement_sha256": "1b21b84a145fc9ff3b0ab3cb44b31d6be5bbe1fe76da5c268b17896f7b805568",
+          "numeric_input_ready": false,
+          "independent_verification": false
+        }
+      ],
+      "legacy_missing_facets": [
+        "acquisition",
+        "cash_timing",
+        "fulfillment_capacity",
+        "market_demand",
+        "risk_and_obligations"
+      ],
+      "status": "retained_evidence_wrong_scope_for_entrant",
+      "free_decision_gate": "One old corporate printing SEC risk statement about material costs; no actual product sale or fulfillment price. Only prioritize explicit product/channel with plausible paid demand and matched supplier, fee/returns and settlement timing; no assumed paid ads.",
+      "disposition": "retain_unqualified",
+      "paid_demand_for_operator_verified": false,
+      "net_economics_verified": false,
+      "license_or_platform_access_verified_for_operator": false
+    },
+    {
+      "candidate_id": "radon_testing",
+      "retained_record_sha256": "5f68989137f972438fc42a432494a5af6237293488a46ce892f0726ba1ff0c06",
+      "origin": "proposed",
+      "dossier_count": 0,
+      "retained_price_pointer": "https://homeguide.com/costs/radon-testing-cost",
+      "retained_legacy_source_refs": [],
+      "legacy_missing_facets": [],
+      "status": "license_cap_block_for_new_independent_business",
+      "free_decision_gate": "FL state-certified business and individuals required before charging; independent entry business fee above both historical preproof caps, confirmed buyers exist via bid/agenda not purchase. Existing already-certified business route contingent on lawful explicit authority, provider terms, actual buyer demand and cash terms.",
+      "disposition": "retain_unqualified",
+      "paid_demand_for_operator_verified": false,
+      "net_economics_verified": false,
+      "license_or_platform_access_verified_for_operator": false
+    },
+    {
+      "candidate_id": "rat_extermination",
+      "retained_record_sha256": "ecc49d6864ddc1b858e8bd8c0a037285a36469fabac24b437587d91016738447",
+      "origin": "proposed",
+      "dossier_count": 0,
+      "retained_price_pointer": "https://homeguide.com/costs/rat-exterminator-cost",
+      "retained_legacy_source_refs": [],
+      "legacy_missing_facets": [],
+      "status": "trade_access_cash_gate",
+      "free_decision_gate": "Exact local pest-control licence and entity role/scope first; recurring agreement differs from one-off extermination; same buyer paid price, approved provider consumables/labor, follow-up liability and cash timing.",
+      "disposition": "retain_unqualified",
+      "paid_demand_for_operator_verified": false,
+      "net_economics_verified": false,
+      "license_or_platform_access_verified_for_operator": false
+    },
+    {
+      "candidate_id": "recurring_storage_space_rental",
+      "retained_record_sha256": "72b17513b98940abcae957feb0d9f3ed14200ce9e73b168e6b5bbd998c5daa6e",
+      "origin": "existing_ledger",
+      "dossier_count": 0,
+      "retained_price_pointer": null,
+      "retained_legacy_source_refs": [],
+      "legacy_missing_facets": [
+        "acquisition",
+        "cash_timing",
+        "fulfillment_capacity",
+        "market_demand",
+        "risk_and_obligations",
+        "service_unit_economics"
+      ],
+      "status": "existing_asset_conditional_delayed_cash",
+      "free_decision_gate": "Neighbor requires own or permitted space; monthly end-period payout +3–5 business days and 4.9%+$0.30. Existing permitted space availability, local rules, capacity and actual live demand unknown; no cold start 30-day cash assumption. Not rental arbitrage.",
+      "disposition": "retain_unqualified",
+      "paid_demand_for_operator_verified": false,
+      "net_economics_verified": false,
+      "license_or_platform_access_verified_for_operator": false
+    },
+    {
+      "candidate_id": "roof_leak_repair",
+      "retained_record_sha256": "0e024d3346ed0ca5efc546813759c154a0fc6259737bc4f34efbc07ff2501775",
+      "origin": "proposed",
+      "dossier_count": 0,
+      "retained_price_pointer": "https://homeguide.com/costs/roof-leak-repair-cost",
+      "retained_legacy_source_refs": [],
+      "legacy_missing_facets": [],
+      "status": "trade_access_cash_gate",
+      "free_decision_gate": "Matched actual repair vs replacement ticket, damage scope/permit/warranty and licensed supply access; material/labor/insurance plus emergency acquisition; no $3500 ticket or deposit assumed.",
+      "disposition": "retain_unqualified",
+      "paid_demand_for_operator_verified": false,
+      "net_economics_verified": false,
+      "license_or_platform_access_verified_for_operator": false
+    },
+    {
+      "candidate_id": "shed_installation",
+      "retained_record_sha256": "117a8c759fa28d3be6d97258df6572ed7cebb6d676e24d7295c7c1dfc346789e",
+      "origin": "proposed",
+      "dossier_count": 0,
+      "retained_price_pointer": "https://homeguide.com/costs/bed-bug-heat-treatment-cost",
+      "retained_legacy_source_refs": [],
+      "legacy_missing_facets": [],
+      "status": "wrong_product_price_pointer",
+      "free_decision_gate": "Retained URL is bed-bug heat treatment, cannot support shed delivery/installation revenue. Obtain exact shed size, kit vs assembly, foundation/site/permit scope and matched paid ticket and lawful supplier costs.",
+      "disposition": "retain_unqualified",
+      "paid_demand_for_operator_verified": false,
+      "net_economics_verified": false,
+      "license_or_platform_access_verified_for_operator": false
+    },
+    {
+      "candidate_id": "skylight_repair",
+      "retained_record_sha256": "586cb293ccfd14ceabeebcf69cc8d3d209d9c30c29301397886a8762180ccde8",
+      "origin": "proposed",
+      "dossier_count": 0,
+      "retained_price_pointer": "https://homeguide.com/costs/skylight-replacement-or-repair-cost",
+      "retained_legacy_source_refs": [],
+      "legacy_missing_facets": [],
+      "status": "trade_access_cash_gate",
+      "free_decision_gate": "Guide spans repair vs replacement; exact leak diagnosis, access/safety and approved roofing supplier, paid repair price vs complete fully loaded costs; no assumed labor.",
+      "disposition": "retain_unqualified",
+      "paid_demand_for_operator_verified": false,
+      "net_economics_verified": false,
+      "license_or_platform_access_verified_for_operator": false
+    },
+    {
+      "candidate_id": "smart_thermostat_install",
+      "retained_record_sha256": "9722f83a3f7f19fc9f78b5a35637bd04c2f8cc854cf4ea682c2ce04f1d2ae59a",
+      "origin": "proposed",
+      "dossier_count": 0,
+      "retained_price_pointer": "https://homeguide.com/costs/smart-thermostat-installation-cost",
+      "retained_legacy_source_refs": [],
+      "legacy_missing_facets": [],
+      "status": "trade_access_cash_gate",
+      "free_decision_gate": "Specified thermostat and wiring/HVAC compatibility; scope of legal installer, actual property manager contract price not homeowner high-end estimate; hardware/control cost, warranty, buyer payment timing.",
+      "disposition": "retain_unqualified",
+      "paid_demand_for_operator_verified": false,
+      "net_economics_verified": false,
+      "license_or_platform_access_verified_for_operator": false
+    },
+    {
+      "candidate_id": "stucco_repair",
+      "retained_record_sha256": "aa1a280599f51e05ed65a8372110fd191ac340a68ff6eb1409cce5bfa0bceb7c",
+      "origin": "proposed",
+      "dossier_count": 0,
+      "retained_price_pointer": "https://homeguide.com/costs/stucco-repair-cost",
+      "retained_legacy_source_refs": [],
+      "legacy_missing_facets": [],
+      "status": "trade_access_cash_gate",
+      "free_decision_gate": "Exact patch/water intrusion/structural scope, licensed or otherwise lawful provider and actual buyer contract; remediation or structural costs cannot be preset to cosmetic repair.",
+      "disposition": "retain_unqualified",
+      "paid_demand_for_operator_verified": false,
+      "net_economics_verified": false,
+      "license_or_platform_access_verified_for_operator": false
+    },
+    {
+      "candidate_id": "sump_pump_installation",
+      "retained_record_sha256": "d8b93ee21610b5a5215cffdd742a98796b4ff85dd572972fc0d69a18ee7979e6",
+      "origin": "proposed",
+      "dossier_count": 0,
+      "retained_price_pointer": "https://homeguide.com/costs/sump-pump-installation-cost",
+      "retained_legacy_source_refs": [],
+      "legacy_missing_facets": [],
+      "status": "trade_access_cash_gate",
+      "free_decision_gate": "Distinguish pump capacity/device and pit/drainage vs replacement; local buyer and flood/basement context, actual permitted plumber invoice/cost and upfront cash.",
+      "disposition": "retain_unqualified",
+      "paid_demand_for_operator_verified": false,
+      "net_economics_verified": false,
+      "license_or_platform_access_verified_for_operator": false
+    },
+    {
+      "candidate_id": "trenching_service",
+      "retained_record_sha256": "7faa0d7842202175deaa44021c2859b4b5b075b5a06c121184a222e4d78c77d7",
+      "origin": "proposed",
+      "dossier_count": 0,
+      "retained_price_pointer": "https://homeguide.com/costs/trenching-cost",
+      "retained_legacy_source_refs": [],
+      "legacy_missing_facets": [],
+      "status": "trade_access_cash_gate",
+      "free_decision_gate": "Exact stroke length/depth/soil/utility clearance, permit and utility locate requirements, rented machinery/access and total disposal/restoration, matched contractor purchase and cleared cash.",
+      "disposition": "retain_unqualified",
+      "paid_demand_for_operator_verified": false,
+      "net_economics_verified": false,
+      "license_or_platform_access_verified_for_operator": false
+    },
+    {
+      "candidate_id": "ups_battery_loadbank_testing",
+      "retained_record_sha256": "15f21c1cb4d2c4f7474b4d9267bef545a9f4196e1ef73cff096c0910cf6fcb7f",
+      "origin": "proposed",
+      "dossier_count": 0,
+      "retained_price_pointer": null,
+      "retained_legacy_source_refs": [],
+      "legacy_missing_facets": [],
+      "status": "regulated_buyer_scope_unproven",
+      "free_decision_gate": "Exact buyer equipment and OEM/service contract frequency/tier requirement; do not assume quarterly or price guidelines. Confirm qualified electrically safe provider, access and actual buyer award before costs and cash timing.",
+      "disposition": "retain_unqualified",
+      "paid_demand_for_operator_verified": false,
+      "net_economics_verified": false,
+      "license_or_platform_access_verified_for_operator": false
+    },
+    {
+      "candidate_id": "wasp_nest_removal",
+      "retained_record_sha256": "257588660597848aa7a7bc58b394fe17d29d599bd0de9d26481cca0c80f120c8",
+      "origin": "proposed",
+      "dossier_count": 0,
+      "retained_price_pointer": "https://homeguide.com/costs/wasp-and-hornet-nest-removal-cost",
+      "retained_legacy_source_refs": [],
+      "legacy_missing_facets": [],
+      "status": "trade_access_cash_gate",
+      "free_decision_gate": "Exact species/location/service lawful provider requirements and actual paid order, exposure/return/rework time, provider price vs generic single-nest retail; no assumed 16-hour labor or margin.",
+      "disposition": "retain_unqualified",
+      "paid_demand_for_operator_verified": false,
+      "net_economics_verified": false,
+      "license_or_platform_access_verified_for_operator": false
+    },
+    {
+      "candidate_id": "water_heater_replacement",
+      "retained_record_sha256": "4314b7474c2011bf7d958b510b6e58263d0295933f2e23943468c862b92c77e5",
+      "origin": "proposed",
+      "dossier_count": 0,
+      "retained_price_pointer": "https://homeguide.com/costs/50-gallon-water-heater-cost",
+      "retained_legacy_source_refs": [],
+      "legacy_missing_facets": [],
+      "status": "trade_access_cash_gate",
+      "free_decision_gate": "50-gal gas/electric separate units, permitted removal/install and warranty; actual eligible installer/vendor hardware pricing and buyer invoice/clearance with upfront commitments.",
+      "disposition": "retain_unqualified",
+      "paid_demand_for_operator_verified": false,
+      "net_economics_verified": false,
+      "license_or_platform_access_verified_for_operator": false
+    },
+    {
+      "candidate_id": "wholesale_product_distribution",
+      "retained_record_sha256": "61826ce347dc554b61f5e7715368b34f494efab12aa32a290c1a3c5fdaf419da",
+      "origin": "existing_ledger",
+      "dossier_count": 0,
+      "retained_price_pointer": null,
+      "retained_legacy_source_refs": [],
+      "legacy_missing_facets": [
+        "acquisition",
+        "cash_timing",
+        "fulfillment_capacity",
+        "market_demand",
+        "risk_and_obligations",
+        "service_unit_economics"
+      ],
+      "status": "specific_product_and_access_gate",
+      "free_decision_gate": "Empty legacy map; identify lawful specific product, verifiable B2B purchase order and actual supplier authorized wholesale tier/MOQ before credit terms, freight, payment/refunds or margin. No generic bulk orders.",
+      "disposition": "retain_unqualified",
+      "paid_demand_for_operator_verified": false,
+      "net_economics_verified": false,
+      "license_or_platform_access_verified_for_operator": false
+    },
+    {
+      "candidate_id": "wood_garage_door_install",
+      "retained_record_sha256": "ccbf39938a67a5b7e90cbf8d7729d511703abc58d79277741719abfe0efe792f",
+      "origin": "proposed",
+      "dossier_count": 0,
+      "retained_price_pointer": "https://homeguide.com/costs/wood-garage-door-cost",
+      "retained_legacy_source_refs": [],
+      "legacy_missing_facets": [],
+      "status": "trade_access_cash_gate",
+      "free_decision_gate": "Exact custom specification, production lead time, approved install and door materials/warranty; signed/cleared buyer deposit vs procurement cost/cancel risk. No high-ticket margin assumption.",
+      "disposition": "retain_unqualified",
+      "paid_demand_for_operator_verified": false,
+      "net_economics_verified": false,
+      "license_or_platform_access_verified_for_operator": false
+    },
+    {
+      "candidate_id": "wood_stove_installation",
+      "retained_record_sha256": "0021c7a5b5ce3fc81406619d214b21d0e0689bded261e59e03d50929d647228a",
+      "origin": "proposed",
+      "dossier_count": 0,
+      "retained_price_pointer": "https://homeguide.com/costs/propane-furnace-cost",
+      "retained_legacy_source_refs": [],
+      "legacy_missing_facets": [],
+      "status": "wrong_product_price_pointer",
+      "free_decision_gate": "Retained URL is propane furnace, not wood-stove installation. Distinguish stove, chimney/vent and permit(s), eligible installer, current local paid buyer price and cost.",
+      "disposition": "retain_unqualified",
+      "paid_demand_for_operator_verified": false,
+      "net_economics_verified": false,
+      "license_or_platform_access_verified_for_operator": false
+    }
+  ],
+  "narrow_primary_source_gates": [
+    {
+      "candidate_id": "radon_testing",
+      "status": "park_new_uncertified_business_under_both_archived_caps_pending_authorized_existing_certified_path",
+      "sources": [
+        {
+          "url": "https://www.floridahealth.gov/community-environmental-public-health/environmental-public-health/air-quality/radon/mandatory-testing/",
+          "ref": "turn609030331search0",
+          "finding": "Certain counties/building types; K–12 schools, specified 24-hour care, licensed child day care. Two tests five years apart, no further requirement unless certain triggers; facilities may self-test with approved devices/protocols."
+        },
+        {
+          "url": "https://www.floridahealth.gov/licensing-regulations/regulated-professions/certification/",
+          "ref": "turn580904375search1",
+          "finding": "Certification before paid testing by business and individuals; technician under specialist supervision; specialist formal qualification; affiliated business/recordkeeping. Real estate disclosure distinct from universal testing requirement."
+        },
+        {
+          "url": "https://www.floridahealth.gov/wp-content/uploads/2025/07/rnrule98.pdf#page=9",
+          "ref": "turn142605187view0",
+          "finding": "DOH-hosted rule copy 64E-5.1206 says nonrefundable new measurement business application/certification after July 1 2016 $525; certified measurement specialist on staff or retained consultant. Verify current applicable amount before any application."
+        },
+        {
+          "url": "https://www.floridahealth.gov/wp-content/uploads/2025/07/1749sep15.pdf#page=1",
+          "ref": "turn203574903view0",
+          "finding": "Older DOH-linked business form DH1749 shows $450, conflicts with dated rule schedule. Both exceed archived $50/$300 limits; current fee not reconciled."
+        },
+        {
+          "url": "https://www.floridahealth.gov/wp-content/uploads/2025/08/1751oc96.pdf#page=1",
+          "ref": "turn580904375search33",
+          "finding": "Individual form DH1751 technician $300, specialist $375 before course, exam, equipment or employment; no exemption for paid independent operations."
+        },
+        {
+          "url": "https://go.boarddocs.com/fl/lee/Board.nsf/files/D5KRL86E7658/%24file/10.%20N247466LN%20Scoring%20Summary%20and%20Bid%20Tabulation.pdf#page=3",
+          "ref": "turn161997052view1",
+          "finding": "Lee County school district 2024 environmental consulting bid tabulation, radon sample collection/analysis $75 AMRC, GFA $87.31 + labor. 151 notified, 3 submitted, two recommended award. NOT purchase order, no actual paid demand or subcontract access."
+        },
+        {
+          "url": "https://www2.sdhc.k12.fl.us/BoardAgenda/shared/CoverPrint.asp?AICS_ID=2396",
+          "ref": "turn161997052view0",
+          "finding": "Hillsborough school board 2018 recommendation for two certified firms radon emergency monitoring/sampling, $500k budgeted for project; NOT actual disbursement or guarantee. Historical emergency route not current entrant access."
+        }
+      ],
+      "sensitivity": {
+        "new_business_fee_rule_usd": 525,
+        "old_form_usd": 450,
+        "both_exceed_archived_preproof_caps": true,
+        "bid_sample_usd": 75,
+        "zero_cost_minimum_illustrative_sample_count_for_1000_net": 14,
+        "zero_cost_minimum_illustrative_sample_count_for_10000_net": 134,
+        "limits": "Different original home testing variant; no matched supplier bid, current access, market timing or actual revenue. Counts are zero-cost lower bounds, not prediction."
+      },
+      "next_free_gate": "Only reopen paid delivery with current certified business authorization, exact authorized legal role, genuinely in-scope current buyer test needed (not already two tests or self-testing), supplier costs and payment. No evidence of owner certification or partner acceptance. Separate explicit authorization for contacts and no spending."
+    },
+    {
+      "candidate_id": "recurring_storage_space_rental",
+      "status": "conditional_long_horizon_if_existing_permission_and_capacity_never_assume_new_purchase_or_rental_arbitrage",
+      "sources": [
+        {
+          "url": "https://help.neighbor.com/en_us/hosting-basics-B1XBvA8RO",
+          "ref": "turn609030331search6",
+          "finding": "Host has 24h to respond; renter charged at reservation approval and monthly renewals. Host payment sent at end of each rental period, bank receipt normally 3–5 business days later; fee 4.9%+$0.30 each payout; platform payment required."
+        },
+        {
+          "url": "https://help.neighbor.com/en_us/host-processing-fee-Hy5fDRLC_",
+          "ref": "turn609030331search7",
+          "finding": "Host processing fee 4.9% + $0.30 of monthly rental payout; payout at end of rental period."
+        },
+        {
+          "url": "https://help.neighbor.com/en_us/protecting-yourself-as-a-host-Skz2IXoa",
+          "ref": "turn254937313search0",
+          "finding": "Host needs own space or owner legal permission; condo/HOA/lease rules and vehicle abandonment/damage considerations."
+        }
+      ],
+      "sensitivity": {
+        "fee_percent": 4.9,
+        "flat_fee_usd": 0.3,
+        "first_payout": "End of first monthly rental period plus 3–5 business days, not upfront funds; normal new cold-start not fit for 30-day cleared cash.",
+        "formula": "Payout before other costs = 0.951 * gross monthly rent - 0.30 per payout",
+        "illustrative_single_payout_gross_required_1000_before_other_costs_usd": "1051.85",
+        "illustrative_single_payout_gross_required_10000_before_other_costs_usd": "10515.57"
+      },
+      "next_free_gate": "Check only existing owner-authorized lawful available space, insurance and operating permissions, local actual comparable reservations and capacity; skip acquisition/subletting commitments. Owner asset/capacity, actual demand, pricing, costs, bank cleared cash unknown."
+    },
+    {
+      "candidate_id": "forklift_safety_inspection",
+      "status": "annual_third_party_universal_OSHA_certificate_sales_premise_unsubstantiated",
+      "source_url": "https://www.osha.gov/etools/powered-industrial-trucks/operating-forklift/pre-operation",
+      "ref": "turn609030331search1",
+      "finding": "29 CFR 1910.178(q)(7) examination before use, daily or every shift for round-the-clock use; operator check; preventive maintenance manufacturer schedule. Does not establish mandatory outsourced annual certificate on every forklift.",
+      "next_free_gate": "Separate documented customer/manufacturer/industry requirement and matched actual paid inspection or maintenance, eligible supplier and timing."
+    }
+  ],
+  "conclusion": "None of the 30 shows better defensible entrant economics than actual recurring buyer receipts already investigated elsewhere. Not evidence the opportunities are impossible. Two distinct potential mechanisms investigated: storage only if existing allowed spare assets and horizon permits; radon via lawful existing certified route if actual buyer and provider terms, new independent certification fails archived caps. Forklift annual certificate premise not supported. Remaining rows require precise decision-changing free gates before expensive investigation; no generic market browsing."
+}

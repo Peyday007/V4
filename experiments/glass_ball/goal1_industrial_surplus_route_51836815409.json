@@ -1,0 +1,109 @@
+{
+  "schema": "G1-existing-industrial-component-sourcing-narrow-variant-v1",
+  "ledger_run_id": "51836815409",
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "candidate": "specialized_industrial_component_sourcing",
+  "original_frame": "One unit transaction – sourcing, freight, and quality‑verification of a single obsolete 5‑inch aerospace hydraulic valve for a production line upgrade. The transaction bundles: (a) purchase price of the valve; (b) LTL freight from supplier (≈500 mi); (c) insurance for liability and cargo; (d) 2 h of avionics‑technician testing (US $40 / h) plus 1 h of AS9100‑compliant documentation review; (e) supplier’s AS9100 audit fee (audit day rate $1,400 × 2 days); (f) 30 % deposit up‑front, net‑30 balance; (g) working‑capital financing for the 45‑day cash‑conversion cycle.",
+  "exact_variant": "permissioned surplus inventory-owner liquidation coordination for obsolete non-safety-specific automation controller 1747-L552; seller-owner to professional purchaser, distinct from original aerospace valve and not a new selected opportunity",
+  "authority": "SOURCE-BOUND HISTORICAL AND PUBLISHED TERMS ONLY; NO SUPPLY/BID/CONTRACT/CONTACT/CASH OR QUALIFICATION",
+  "source_receipts": [
+    {
+      "url": "https://www.rockwellautomation.com/en-us/products/details.1747-L552.html",
+      "role": "OEM",
+      "fact": "1747-L552 32K SLC 5/05 discontinued March 31 2024; OEM suggests engineering replacement, product repairable/replaceable. Exact part and authenticity matters.",
+      "limit": "Discontinuation does not prove purchase urgency or seller profit."
+    },
+    {
+      "url": "https://auctions.btmindustrial.com/Allen-Bradley-1747-L552-Processor-Unit_i54025489",
+      "role": "auctioneer completed lot 333 2024-09-17",
+      "fact": "Muskegon MI, $500 hammer; surplus corporate inventory, as-is with limited returns; 15% wire/certified check or 18.5% card/PayPal premium, 6% sales tax listed subject to qualifying exemption, handling/shipping separately. Payment within 48 hours of invoice, no transfer before removal.",
+      "limit": "Closed historical lot, not current inventory, bank settlement or same-condition retail sale. Series/firmware, test and warranty not matched."
+    },
+    {
+      "url": "https://www.liveauctionworld.com/Allen-Bradley-CNC-Parts-12-6_as86140",
+      "role": "auctioneer historical lots 134/135",
+      "fact": "Two closed 1747-L552 module lots recorded hammer $940 and $810; separately priced.",
+      "limit": "Historical auction prices only; no premium/condition/sale timing transfer."
+    },
+    {
+      "url": "https://www.ebay.com/itm/278174036554",
+      "role": "platform indexed sold listing 1747-L552 D FW13 used",
+      "fact": "Platform search result shows sold Aug 18 and displayed $1333.67; direct open unavailable.",
+      "limit": "Displayed amount not authenticated payment or net proceeds; returned/canceled status, actual purchase amount and condition unavailable."
+    },
+    {
+      "url": "https://www.ebay.com/itm/377753881649",
+      "role": "platform indexed sold listing 1747-L552 D used",
+      "fact": "Sold Dec 22, asking $900, accepted best offer with undisclosed final price.",
+      "limit": "Never use $900 as actual sale price."
+    },
+    {
+      "url": "https://www.radwell.com/Buy/ALLEN%20BRADLEY/ALLEN%20BRADLEY/1747-L552?parentitemid=70789",
+      "role": "incumbent retail quote",
+      "fact": "Indexed advertised price $8550 with Radwell 2-year warranty, several condition options.",
+      "limit": "No price paid, dealer compensation, identical condition or warranty proven; not an achievable resale price or spread."
+    },
+    {
+      "url": "https://www.radwell.com/Services/SellYours",
+      "role": "named surplus buyer and competing direct route",
+      "fact": "Public route requests inventory list, customized offer, covers shipping; blind bid valuation/payment after receipt, conditional upfront cash offer.",
+      "limit": "No buy price, guaranteed upfront timing, acceptance of unowned inventory, broker fee or specific offer. Direct owner can avoid middleman."
+    },
+    {
+      "url": "https://www.dosupply.com/sell",
+      "role": "named secondary surplus buyer/quality evaluator",
+      "fact": "Offer after part numbers/condition, prepaid label after acceptance, verifies/test on receipt, pays at evaluation by PayPal, wire/ACH or check; up to 30 days evaluation; repeat sellers may inquire upfront options.",
+      "limit": "No firm buy quote or fixed cleared date; first cold transaction not assured under 30-day objective."
+    },
+    {
+      "url": "https://www.dosupply.com/faqs",
+      "role": "buyer stated inventory acceptance and competitor",
+      "fact": "Buys surplus stock from storerooms, canceled projects, decommissioned systems and upgrades.",
+      "limit": "No documented access for Brain to legal inventory or agency entitlement."
+    },
+    {
+      "url": "https://www.dosupply.com/automation/allen-bradley-plc/slc-500/1747-L552?offer=54388",
+      "role": "direct dealer and published resale-fulfillment alternative",
+      "fact": "Root opened exact SKU: refurbished $2409 and 43 advertised in stock; representative series/revision may vary; 2-year dealer warranty instead of OEM warranty; drop/blind/account shipping offered without additional fees. Specialist observed different snapshot ($2299, 22 in stock); dynamic values not reconciled as same quote. Firmware revision and license availability not assured.",
+      "limit": "Retail ask and inventory claims only, not verified wholesale price/access, buyer demand or captured cash. Discontinuation alone does not establish scarcity."
+    }
+  ],
+  "deterministic_historical_auction_arithmetic": {
+    "lot_333_hammer_usd": "500.00",
+    "wire_or_certified_check_before_tax_shipping_handling_usd": "575.00",
+    "card_or_paypal_before_tax_shipping_handling_usd": "592.50",
+    "if_6pct_applied_to_premium_inclusive_subtotal_wire_usd": "609.50",
+    "if_6pct_applied_to_premium_inclusive_subtotal_card_usd": "628.05",
+    "tax_qualification": "Conditional illustrative tax base and rate; exact historic invoice/tax treatment not available. No proven exemption. No margin comparison across years/condition channels."
+  },
+  "entry_alternatives": [
+    {
+      "route": "buy first then resell",
+      "decision": "HOLD for low preproof cash and nonmatched sale",
+      "why": "Historical $575/$592.50 pre-tax premium-inclusive liability; as-is and 48h full payment, reseller sale and returns uncertain. Do not acquire inventory."
+    },
+    {
+      "route": "disclosed consent-based coordination for an owner already entitled to sell",
+      "decision": "RESEARCH ONLY; could avoid inventory capital if no principal purchase/guarantee",
+      "why": "No inventory owner consent, exact part/condition, written dealer offer, compensation or repeatability; incumbent handles shipping and offers directly to owner, so intermediary value must be proved. No affiliate commission assumed."
+    },
+    {
+      "route": "disclosed dealer-fulfilled resale of exact verified product and approved warranty/firmware scope",
+      "decision": "HOLD until actual matched buyer and written reseller terms",
+      "why": "Supplier explicitly advertises drop/blind shipping, but dealer itself offers direct retail. No dealer discount, order permission, authentic buyer prepayment, settlement or liability economics established."
+    }
+  ],
+  "decisive_validation": [
+    "Confirm actual objective deadline and allowed capital in authenticated scope.",
+    "Separately authorize a bounded nonbinding validation for one identifiable legally held lot, not a fake seller or blind outreach. Obtain owner consent, part/revision/serial/condition, authenticity, written authority and actual fee arrangement; no prohibited personal data or unlicensed product verification.",
+    "Obtain written current professional buyer terms on exact lot (price, quantity, acceptable condition, evaluation, rejection, shipping, actual recipient and timing), buyer willingness to transact with authorized owner/agent, and alternative direct quote.",
+    "Independently compare actual fee minus all incurred acquisition, verification, logistics, rework, insurance and payment costs against objective and realistic repeatable volume. Require cleared payment proof before marking performed, not promised or listed.",
+    "No bid, inventory advance, purchase, shipment, account creation, vendor commitment or contacts absent separately verified authorization."
+  ],
+  "initial_cash_result": "No actual sale amount/fee, startup, margin, paid demand for Brain or delivery timeline. No ranking by advertised prices. Original candidate OPEN; retain separate variant and all other unknowns.",
+  "objective_sensitivity": "For authenticated target T and verified conservative net per completed lot C>0, required cleared lots ceil(T/C); no assumed C or cash forecast.",
+  "independent_challenge": {
+    "reviewer": "separate Codex failure_repair agent, root independently checked exact source facts",
+    "result": "consignment coordinator economically redundant unless measured incremental net recovery or actual service value versus direct incumbent; no transfer of BTM auction purchaser ownership before removal, no buy-first, no inventory entitlement; no approval or claim of independent commercial amount."
+  }
+}

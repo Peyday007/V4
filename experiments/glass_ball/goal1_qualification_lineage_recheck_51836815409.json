@@ -1,0 +1,700 @@
+{
+  "base_sha": "f3532acdee125cf9511807293c8bb9fd1d10ab36",
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "request_file_sha256": "8a796991aea36f05f871d3b52f342d67d987ddf3ccee943edf6deca0a8b32f82",
+  "review_response_body_fingerprint": "1c5f30c461b2b497f29c1e6c5d1816c571301cd98934c93c302ac628720814a4",
+  "source_summary_file_sha256": "0a4433dabb648aaff657096481dbf417812907241b5d4763853d8df92850b5a2",
+  "calls_sha256": "0b1b6a6545664f92fe72ab0798c5d5ca59b74f201680e6f428b90ffecaf7048c",
+  "historical_dossier_verdict_counts": {
+    "OPEN": 291,
+    "PARKED": 94,
+    "ABANDONED": 45,
+    "WORTH_A_CHECK": 3
+  },
+  "latest_verdict_counts": {
+    "PARKED": 17,
+    "OPEN": 64,
+    "ABANDONED": 29
+  },
+  "qualification_review_packets": 0,
+  "known_qualification_blocker": "No positive complete actual matched economics and no latest model with all four support gates; zero historically READY_TO_COMPARE.",
+  "computed_counts": {
+    "unknown_inputs": 57,
+    "assumptions": 72,
+    "no_current_challenge": 28,
+    "arithmetic_refused": 16,
+    "no_model_frame": 6,
+    "wrong_buyer": 42,
+    "challenge_fingerprint_mismatch": 18,
+    "positive_worst": 1,
+    "scope_held": 5
+  },
+  "positive_worst_rows": [
+    {
+      "candidate": "leafguard_gutter_installation",
+      "stored": "OPEN",
+      "computed_worst": 5021.58,
+      "unknown": [],
+      "assumed": [
+        "linear_feet",
+        "installation_hours"
+      ],
+      "support_missing": [
+        "demand",
+        "acquisition"
+      ],
+      "wrong_buyer": true
+    }
+  ],
+  "lineage_counts": {
+    "substring_overlap_not_semantic_proof": 17,
+    "delivered_exact_source_body": 42,
+    "different_same_url_fact": 14,
+    "exact_after_typographic_normalization": 10,
+    "no_same_url_finding": 3,
+    "not_delivered_exact_source_body": 2
+  },
+  "source_lineage": [
+    {
+      "candidate": "certified_skill_transfer_platform",
+      "question_id": "1fe1faa1dd04b020733487a67ba2827e7ecab630b05b9c3f4011a3b51e2a607a",
+      "source_sha256": "c8a3f44d232d90d5977b67a48147d4484f8de6bd0ce20f73ab8fd4d5951c4fc4",
+      "quote_sha256": "7c81a3dad59d7ff14272ee81d8eb9419ce9474f85025f93a83923aaf429ec396",
+      "url": "https://trainual.com/training-suite",
+      "quote_category": "substring_overlap_not_semantic_proof",
+      "exact_ids": [],
+      "overlap_ids": [
+        "f23530f7099"
+      ],
+      "same_url_finding_count": 1,
+      "exact_delivered": true
+    },
+    {
+      "candidate": "consignment_risk_transfer",
+      "question_id": "9185c05a4187fe1e155421fe686a1a0c8031d9a07e687af513c0dbb22c17ad80",
+      "source_sha256": "6f814f32d3b97faf7a2426291c2cbc0630ddeff2addc3740852f387977baf47b",
+      "quote_sha256": "d23017434302c80ecdfc1c78b39b1bad255c936b9cda1dd4ec795299b286dafd",
+      "url": "https://tacomafurniturestore.com/pages/consign-with-tacoma-furniture-consignment",
+      "quote_category": "substring_overlap_not_semantic_proof",
+      "exact_ids": [],
+      "overlap_ids": [
+        "f6b41609ad6"
+      ],
+      "same_url_finding_count": 4,
+      "exact_delivered": true
+    },
+    {
+      "candidate": "consignment_risk_transfer",
+      "question_id": "77f42558fa89e212cd3cd7aa6222461435dca6f5c51eedadeef22a3009feea47",
+      "source_sha256": "8edd6d47792bf84e3f53ebd87d3f50477fa1318ee43a352bea1c6899974359c4",
+      "quote_sha256": "dfe0b11d9352fcdb1667cb96af7beadab4a088afdcca3fb8b40c3ae54cc97fdf",
+      "url": "https://pastperfectdecor.com/consignment/",
+      "quote_category": "substring_overlap_not_semantic_proof",
+      "exact_ids": [],
+      "overlap_ids": [
+        "f7e4661961a"
+      ],
+      "same_url_finding_count": 2,
+      "exact_delivered": true
+    },
+    {
+      "candidate": "underutilized_specialized_equipment_sharing",
+      "question_id": "710ff362d84737d5689ac46dfb0df5bb3eb46b03b1aa5a54942efa991b8a58fc",
+      "source_sha256": "0961b193e3ee2144bcece3d782624aa5a63fcf41cb4b38692351017792cdca56",
+      "quote_sha256": "949fd46be0576239d867545403d9ebc11470d911a036a31d1b7b1190d35c48c0",
+      "url": "https://www.bigrentz.com/blog/scissor-lift-rental-cost",
+      "quote_category": "substring_overlap_not_semantic_proof",
+      "exact_ids": [],
+      "overlap_ids": [
+        "f4f668c870a"
+      ],
+      "same_url_finding_count": 2,
+      "exact_delivered": true
+    },
+    {
+      "candidate": "tool_sharing_with_guaranteed_payment_for_logistics",
+      "question_id": "f02d1e7dc08d2ea85159570521c66129d63470bd7b2ff6607d4064b3b39ca261",
+      "source_sha256": "226d900d7d2680d00b512e770cb0e40b575cc01633c701fedb3ce7b8497171a0",
+      "quote_sha256": "83603d3c27ca0408486a13f8828f3ab6727f0a07850dd5bd3b91fa757a995a9d",
+      "url": "https://www.grandrentalnola.com/product/hydraulic-breaker-skid-steer-attachment/48",
+      "quote_category": "substring_overlap_not_semantic_proof",
+      "exact_ids": [],
+      "overlap_ids": [
+        "f6f55872f8f"
+      ],
+      "same_url_finding_count": 5,
+      "exact_delivered": true
+    },
+    {
+      "candidate": "tool_sharing_with_guaranteed_payment_for_logistics",
+      "question_id": "a1c029737392b9b43ec5986dadd474c173ba65887eb5999a656ae272ccdb5761",
+      "source_sha256": "7406b2502ab4a6a7cfdc4280f8927db8822bcaf88ff421afc42728deed9e9ad2",
+      "quote_sha256": "25ce595dd8c965b90a3582efd85804d365c77860f06d6d59368a6f9a83f87bdc",
+      "url": "https://ironcoastequipment.com/hydraulic-breaker-rental",
+      "quote_category": "different_same_url_fact",
+      "exact_ids": [],
+      "overlap_ids": [],
+      "same_url_finding_count": 8,
+      "exact_delivered": true
+    },
+    {
+      "candidate": "freight_brokerage",
+      "question_id": "c18344492f151c9319f40f03b1eae0a385434294cdc39d72c4fdf5c770b8e73f",
+      "source_sha256": "d180df25f16b311c1153f14550e5f41680e189bf1e18b6602d79446a466e630a",
+      "quote_sha256": "1f7bdf562aafccad7dccc7883010040bc17b152f3a1d42c1ede0a4a78d33a17e",
+      "url": "https://www.charcap.com/industries-we-serve/freight-bill-factoring/freight-broker-factoring/",
+      "quote_category": "different_same_url_fact",
+      "exact_ids": [],
+      "overlap_ids": [],
+      "same_url_finding_count": 6,
+      "exact_delivered": true
+    },
+    {
+      "candidate": "freight_brokerage",
+      "question_id": "791253e0b8e2a5043d3d252874ef97a94daddf29eb6da0fd528b9a2932379f23",
+      "source_sha256": "6b61c3ea077a866dca716a3921a76157c42a25b361bd8c0082a82833c9dd66a4",
+      "quote_sha256": "8bc31c127b6fcfb514c950d30ec3c39d6ca0392778a95115cdac810ee2b079e0",
+      "url": "https://www.ucfactors.com/freight-broker-rates-services",
+      "quote_category": "exact_after_typographic_normalization",
+      "exact_ids": [
+        "f0012f0422a"
+      ],
+      "overlap_ids": [
+        "f0012f0422a"
+      ],
+      "same_url_finding_count": 8,
+      "exact_delivered": true
+    },
+    {
+      "candidate": "independent_service_delivery",
+      "question_id": "6963654f65ed1d0b415d937f9f685e4acec509041e7ba218ea727652e88b8e77",
+      "source_sha256": "be858902f616562b4ee2eee1d14d94c8d6f139efbcd9da11aeb285c5a8b3ac59",
+      "quote_sha256": "ec9faac8f436ce31fc2a731e1652ae2e9f5e2fd168882546833c6ebfc0664192",
+      "url": "https://www.movinghelper.com/Support/Agreement",
+      "quote_category": "exact_after_typographic_normalization",
+      "exact_ids": [
+        "fbaa43b8f1d"
+      ],
+      "overlap_ids": [
+        "fbaa43b8f1d"
+      ],
+      "same_url_finding_count": 4,
+      "exact_delivered": true
+    },
+    {
+      "candidate": "independent_service_delivery",
+      "question_id": "816475d4989b215dc99bc121637a6449b518d04b8edca1c870d5d6dafbe4d1c3",
+      "source_sha256": "225c9e8cb6e36f20cc0668fc34bc3cdd8b337f5aa4577b3c032995a0ec40dd21",
+      "quote_sha256": "1e25a426a5e33d2e4223f432a1ae78c256ee5d5e1566ec694caf2e2ed0bed137",
+      "url": "https://www.uhaul.com/FrequentlyAskedQuestions/Moving-Help/",
+      "quote_category": "different_same_url_fact",
+      "exact_ids": [],
+      "overlap_ids": [],
+      "same_url_finding_count": 3,
+      "exact_delivered": true
+    },
+    {
+      "candidate": "franchise_brokerage",
+      "question_id": "5bfbb546de1b40012ec35aca6fbbdbbd0aa089b53f4bb846043b8ea56ef1735f",
+      "source_sha256": "e9ef0a1e741d488628162ddaa667239e4710dd5c49c088b84f2531a60c62a8da",
+      "quote_sha256": "f208cecd384928a08658354756bef9ed1210fe08a227068c5aad83e04ebdac05",
+      "url": "https://frandevgroup.com/broker-referral-program",
+      "quote_category": "different_same_url_fact",
+      "exact_ids": [],
+      "overlap_ids": [],
+      "same_url_finding_count": 2,
+      "exact_delivered": true
+    },
+    {
+      "candidate": "equipment_rental_intermediation",
+      "question_id": "9fa3357fb9ad0e6555c4ccffba76bc23dbb1da5c9e65cd6805a3c47c1112a1fa",
+      "source_sha256": "d2603ceda7d7537d159232a3a145a19445324b3e9d93cce82e6d8abccd9915f0",
+      "quote_sha256": "753c465c36d0bcfeca3438900f0061ae17ffb9e2deaf52fdce91f300b503950a",
+      "url": "https://support.sharegrid.com/en/articles/733956-coverage-guidelines-for-owners-on-sharegrid",
+      "quote_category": "exact_after_typographic_normalization",
+      "exact_ids": [
+        "f457e60706c"
+      ],
+      "overlap_ids": [
+        "f457e60706c"
+      ],
+      "same_url_finding_count": 6,
+      "exact_delivered": true
+    },
+    {
+      "candidate": "equipment_rental_intermediation",
+      "question_id": "6816c74e8476fa8546613784c794ed9c902254d328cda85eadbbf44a09a65928",
+      "source_sha256": "335c2ebcbc41386047554d16b84132796bea93a599fb8987ea91d5c3b0656dfb",
+      "quote_sha256": "0b3d5f4e37450fd657c2c17f2d8320fc5a98a59c6d719a204f249700e9f1d1cf",
+      "url": "https://support.sharegrid.com/en/articles/733954-understanding-contracts-on-sharegrid",
+      "quote_category": "substring_overlap_not_semantic_proof",
+      "exact_ids": [],
+      "overlap_ids": [
+        "fc3d67ef328"
+      ],
+      "same_url_finding_count": 4,
+      "exact_delivered": true
+    },
+    {
+      "candidate": "furniture_assembly_services",
+      "question_id": "9c87b6affd52bd058749c0fa960d605a32ce1d9e11f9b1beaae840367ac6e85c",
+      "source_sha256": "b1307a5d2cca14256a6967b3ffe0c0c343b5bffa919402de509b7384f36b41a7",
+      "quote_sha256": "a240a83e2c431681fa9673dc97fb031df1c7820a95c2fd3316ce889b5f22f842",
+      "url": "https://support.taskrabbit.com/hc/en-us/articles/46260465608603-Taskrabbit-Global-Terms-of-Service",
+      "quote_category": "substring_overlap_not_semantic_proof",
+      "exact_ids": [],
+      "overlap_ids": [
+        "f3fee14b0b3"
+      ],
+      "same_url_finding_count": 4,
+      "exact_delivered": true
+    },
+    {
+      "candidate": "furniture_assembly_services",
+      "question_id": "5731ee6021c7e15074d900a6456c97ed22563338a854ec4056969569c5674645",
+      "source_sha256": "6af5d8e8b62659b714ea1ee427d9d68b3286986d9d557046ea7ea89697f44bea",
+      "quote_sha256": "088d663f08f74efb0ed9db795555dfa14d1a995df49c6eac55696b3ff3511f22",
+      "url": "https://support.taskrabbit.com/hc/en-us/articles/46260518325019-Teams-Policy",
+      "quote_category": "substring_overlap_not_semantic_proof",
+      "exact_ids": [],
+      "overlap_ids": [
+        "f9257d619d1"
+      ],
+      "same_url_finding_count": 6,
+      "exact_delivered": true
+    },
+    {
+      "candidate": "recurring_residential_cleaning",
+      "question_id": "d70b692e19811cde236a2661175e5a3bc0d3ff303d9acfe831705235732649d9",
+      "source_sha256": "31b0d3d7c42eef211e83202f26e183c716b9798af3a92e17f0489a9384d7b4c1",
+      "quote_sha256": "268d549eb0d736773d565fabb079fd8f8373dd3b4a1e97b2cd2aaa9f3defd7ca",
+      "url": "https://www.thefloridamaid.com/get-paid-for-cleaning-referrals-every-time-they-are-serviced",
+      "quote_category": "different_same_url_fact",
+      "exact_ids": [],
+      "overlap_ids": [],
+      "same_url_finding_count": 2,
+      "exact_delivered": true
+    },
+    {
+      "candidate": "fire_extinguisher_inspection_refill",
+      "question_id": "7d311cc609867181c88c23bd5479d6468181c50d345fe493c56ff93a56f8c5a1",
+      "source_sha256": "8683f49229bb638fd324ceb37012ea45996a9ddd077c08961db0e7e32a1798d9",
+      "quote_sha256": "b6ac22e51f105b21c45305ead896878bd281ec130c18b3b2c16f502d3e05d41b",
+      "url": "https://servicedfireequipment.com/fire-extinguisher-inspection-cost-in-florida-2026-pricing-guide/",
+      "quote_category": "substring_overlap_not_semantic_proof",
+      "exact_ids": [],
+      "overlap_ids": [
+        "f1f4f347376"
+      ],
+      "same_url_finding_count": 8,
+      "exact_delivered": true
+    },
+    {
+      "candidate": "access_control_system_install",
+      "question_id": "77b0b7d1f6fd0a4c7170043ce49318df866bf4e58961300560eb899804b15560",
+      "source_sha256": "86af39c53bab3f92680e2b0e1bcb990726610d500629cc3ff1b9763f150f71ea",
+      "quote_sha256": "1b6c82a9a14470116d5e155b762c1044dd927def105ded32e91a74f6ae0d1423",
+      "url": "https://action1st.com/resources/commercial-access-control-cost-guide/",
+      "quote_category": "different_same_url_fact",
+      "exact_ids": [],
+      "overlap_ids": [],
+      "same_url_finding_count": 4,
+      "exact_delivered": true
+    },
+    {
+      "candidate": "security_camera_install",
+      "question_id": "396a61da05e04798c49025aefee7dd45fe324d76c266ab31427cecf61daba4ff",
+      "source_sha256": "3472d12d0ea6114b7905d5051e3384f3b9c12a5d6c73d05624c4ce1be0affc9b",
+      "quote_sha256": "8feb225447c22aeda515f7fd2e28dac1b7603d20dd6b82442259c188b8e92e1a",
+      "url": "https://qorvantis.com/pricing/business/8-camera-system/",
+      "quote_category": "different_same_url_fact",
+      "exact_ids": [],
+      "overlap_ids": [],
+      "same_url_finding_count": 1,
+      "exact_delivered": true
+    },
+    {
+      "candidate": "security_camera_install",
+      "question_id": "d62bcc914c9cf506fd18d5bce40b5742df81557923d8211582e3553b4573c58e",
+      "source_sha256": "0f88bffc7e27c1f8a643b2f19c5d6bd1d4211a6e22a2d826ec0162a919ed5f6d",
+      "quote_sha256": "1bc94bd8d46557a52efaf9bdeb28fec2ee429fc14809335dd6ad2056a9531750",
+      "url": "https://incontrolts.com/guides/commercial-security-camera-installation-cost-florida",
+      "quote_category": "different_same_url_fact",
+      "exact_ids": [],
+      "overlap_ids": [],
+      "same_url_finding_count": 5,
+      "exact_delivered": true
+    },
+    {
+      "candidate": "restaurant_hood_cleaning_coordination",
+      "question_id": "1c8ed2fb48c527c936f802659b60cf507c7d36d3cbec42807b6b697a9349549a",
+      "source_sha256": "8c19a9038bae37a2edb51cd7928b1ebededcfd1d77cc257e46dc2106ab25e395",
+      "quote_sha256": "5a649398c4ac72048492b551dcac33304ed67312e0884f0841b0ed911ec695a3",
+      "url": "https://extremehoodcleaners.com/pricing/",
+      "quote_category": "substring_overlap_not_semantic_proof",
+      "exact_ids": [],
+      "overlap_ids": [
+        "f26908dd506",
+        "fec96015359"
+      ],
+      "same_url_finding_count": 7,
+      "exact_delivered": true
+    },
+    {
+      "candidate": "solar_panel_cleaning",
+      "question_id": "99285f8cc31045a37a7e7118af49fca078e834321627c8335ad68704c87c5fb9",
+      "source_sha256": "82a579434653dcff02860ca31a4d5243dd2decf6424b1450b6b163d96b7efd66",
+      "quote_sha256": "68011e4f8d4f96cf857662d68c95ca17298d167cfe798b0056db3a0b858b8564",
+      "url": "https://www.scsolarclean.com/commecial",
+      "quote_category": "exact_after_typographic_normalization",
+      "exact_ids": [
+        "f4ed1a8384b"
+      ],
+      "overlap_ids": [
+        "f4ed1a8384b"
+      ],
+      "same_url_finding_count": 1,
+      "exact_delivered": true
+    },
+    {
+      "candidate": "kiosk_touch_screen_installation",
+      "question_id": "1ccb06cb16e82c3603275185a489844a15e3d6ca7975170286e344fd052e156e",
+      "source_sha256": "51f9611e8a0d4c7ac720d3bfac54d03cc20b07c002c8f66b71a8262d8284610d",
+      "quote_sha256": "69d3e4e91308b852667d439c0d6065f102543c8c2f4679fc07899c6dc4601295",
+      "url": "https://shop.eye-in.com/en-us/products/55-complete-indoor-kiosk-solution",
+      "quote_category": "substring_overlap_not_semantic_proof",
+      "exact_ids": [],
+      "overlap_ids": [
+        "ff0b7b4b945"
+      ],
+      "same_url_finding_count": 5,
+      "exact_delivered": true
+    },
+    {
+      "candidate": "lab_equipment_calibration",
+      "question_id": "eee3f1b96abffaab60bdef40e8f02dff2b2b4dcd1b4f6b5ff0d154c105cda276",
+      "source_sha256": "b444e1840e48743011d390912aff845a739eb329efebe0563d2b13f8a94ae7fc",
+      "quote_sha256": "a2da6c007bbef152ee040d0548f578e8d2d71bae8dee1bcf0e2d1d16fa52df41",
+      "url": "https://www.simco.com/blogs/what-determines-calibration-costs-and-why-quotes-differ/",
+      "quote_category": "different_same_url_fact",
+      "exact_ids": [],
+      "overlap_ids": [],
+      "same_url_finding_count": 8,
+      "exact_delivered": true
+    },
+    {
+      "candidate": "backflow_device_testing",
+      "question_id": "87f81d47da97101564e1e72d70af153bff409405c289ab216f8253e38e2cbfa8",
+      "source_sha256": "7f0a1a350a19076ca53f327b8d98d642815d58075ae6e26196dc074963f997c2",
+      "quote_sha256": "0c212ff79577a6d55d5d19ec734f1c81fd385feb4eba56288e6d218bd60a0708",
+      "url": "https://www.atlasbackflow.com/hoa-property-managers",
+      "quote_category": "exact_after_typographic_normalization",
+      "exact_ids": [
+        "fd7e85e3a7b"
+      ],
+      "overlap_ids": [
+        "fd7e85e3a7b"
+      ],
+      "same_url_finding_count": 1,
+      "exact_delivered": true
+    },
+    {
+      "candidate": "grease_trap_quarterly_cleaning",
+      "question_id": "03cdb32064e2bc63d3076108bd4200cefb163e7fbf3941f1bde67d41765616a9",
+      "source_sha256": "3c79f4c7315ffda1e70761ecbef9fd8532aa585b764b8ec036d5d9cd0cb03e9a",
+      "quote_sha256": "523cae965094f5c49325635c2e2b974c377dd3d821cd602c786b5828320f3e49",
+      "url": "https://ozarkgreasepros.com/grease-trap-pumping-cost-guide/",
+      "quote_category": "different_same_url_fact",
+      "exact_ids": [],
+      "overlap_ids": [],
+      "same_url_finding_count": 5,
+      "exact_delivered": true
+    },
+    {
+      "candidate": "grease_trap_quarterly_cleaning",
+      "question_id": "36d5d4869ce09bf4c23a243919f3591a5994f5a9be615d54fff01c47883b6f97",
+      "source_sha256": "ec561da73e416c5ee58b08c2a5336325e6df20b918919d843bbbe39cdb0ae276",
+      "quote_sha256": "b16b0ee5a2cabd134ba6ae1a5dcd63bc1279a8184984076c2c0ffda873a47d5b",
+      "url": "https://macseptic.com/guides/grease-trap-pumping-austin/",
+      "quote_category": "different_same_url_fact",
+      "exact_ids": [],
+      "overlap_ids": [],
+      "same_url_finding_count": 5,
+      "exact_delivered": true
+    },
+    {
+      "candidate": "sprinkler_system_flow_test",
+      "question_id": "325594ca231b44006b22f64b7cba6a1c772f25815a2e5550d5e22c2a3943a588",
+      "source_sha256": "ab9b65ad2b5b0e6f04bfa80dd116919a5e8bc5b06f3e448d050ef1810436a21c",
+      "quote_sha256": "c3488e8a5e0b48dfde1c729cd3aa2ebe2440daf538b35889c5dbde4ff6a5d692",
+      "url": "https://forgedfireprotect.com/schedule-an-inspection",
+      "quote_category": "substring_overlap_not_semantic_proof",
+      "exact_ids": [],
+      "overlap_ids": [
+        "fc6ecdb2ff6"
+      ],
+      "same_url_finding_count": 5,
+      "exact_delivered": true
+    },
+    {
+      "candidate": "emergency_generator_monthly_test",
+      "question_id": "8debac7fc9fecd0b399635edfe8c02a7de4349e640ec113e58da54150ed24a79",
+      "source_sha256": "7ae48bc1007707a6928282cc9c624090d2e326a5cde8286c8b4e780f2dca841e",
+      "quote_sha256": "1b0d233dc4702a7163adaf4e8cc40b9aba354b90571735161a8bf052f4c6e1d1",
+      "url": "https://powergenserv.com/generator-services/generator-load-bank-testing/",
+      "quote_category": "substring_overlap_not_semantic_proof",
+      "exact_ids": [],
+      "overlap_ids": [
+        "f936d540067"
+      ],
+      "same_url_finding_count": 6,
+      "exact_delivered": true
+    },
+    {
+      "candidate": "venue_rental_coordination",
+      "question_id": "10919067f646e6809f8df1f1e17676689a949be6bb1f1a5f0511744a506f02d5",
+      "source_sha256": "3da7585cac9b9913c99de7514c599f78241c70dc77c75614e5f20fcca3b94c62",
+      "quote_sha256": "408a3065818d9730124ade09df2393574baeed906a6801d2f9be9e336e31d436",
+      "url": "https://stakspace.com/event-commission/",
+      "quote_category": "exact_after_typographic_normalization",
+      "exact_ids": [
+        "f2fb9448119",
+        "f30858b42e7"
+      ],
+      "overlap_ids": [
+        "f2fb9448119",
+        "f30858b42e7"
+      ],
+      "same_url_finding_count": 11,
+      "exact_delivered": true
+    },
+    {
+      "candidate": "venue_rental_coordination",
+      "question_id": "ea7d1287fd598b5b49f6f85ccd51e56ecc447ab99750fd52de07d7dcf7b4c0f9",
+      "source_sha256": "158126d44fd555484921625b912c64dc04c5a0b941d4ecd4af3f1a929cd4eea7",
+      "quote_sha256": "13414461c9a572e021cff536bcf22c7dd60e4d6c5435564ee0bf27a0864daf85",
+      "url": "https://www.thewhitebarnfl.com/pages/affiliate-partner-program",
+      "quote_category": "different_same_url_fact",
+      "exact_ids": [],
+      "overlap_ids": [],
+      "same_url_finding_count": 7,
+      "exact_delivered": true
+    },
+    {
+      "candidate": "junk_removal_coordination",
+      "question_id": "7d748473605135b9b9a040e383a001fa8564e052dcaf764d07ce4611b24d275a",
+      "source_sha256": "fb515f74e43e5bc77ce15618587e2b34e776986b3c83277eb9a4344c11cac394",
+      "quote_sha256": "d52dae54b83ba6502e8f0b69d1e8bf78e13c2900280aa00aa936aa373379fba8",
+      "url": "https://www.haulwerk.com/junk-removal",
+      "quote_category": "exact_after_typographic_normalization",
+      "exact_ids": [
+        "f6caf0a2db3"
+      ],
+      "overlap_ids": [
+        "f6caf0a2db3"
+      ],
+      "same_url_finding_count": 8,
+      "exact_delivered": true
+    },
+    {
+      "candidate": "junk_removal_coordination",
+      "question_id": "00dfc3980f321c50701b14715a8e268d90112e318fe2a653334008d70d05e0fc",
+      "source_sha256": "c0cb331b5778c963e45885ca4e17f843bdcff1d6e7bac03cdb354ea06991d62a",
+      "quote_sha256": "7ad7a798bb4b51d98c7f72c6db693203b0325170c82ecaf95b423cd8b0cda8cc",
+      "url": "https://goloadup.com/blog/loader-resources/how-to-start-junk-removal-business/",
+      "quote_category": "exact_after_typographic_normalization",
+      "exact_ids": [
+        "f515216bccd"
+      ],
+      "overlap_ids": [
+        "f515216bccd"
+      ],
+      "same_url_finding_count": 4,
+      "exact_delivered": true
+    },
+    {
+      "candidate": "commercial_hvac_filter_replacement",
+      "question_id": "f2c62ff728dcd3f78c0f231dfe3e6b4f33024ea4fee71c7844152b53e5a0254d",
+      "source_sha256": "158f6773409a67405765bd4be8740dc79647e9d9aa114c6f489c2cf551c79790",
+      "quote_sha256": "03e556ddca960034f71a47b5fb7647db9491e24ac92315e97f267336129e0c07",
+      "url": "https://www.commercialfilterservice.com/specials.html",
+      "quote_category": "exact_after_typographic_normalization",
+      "exact_ids": [
+        "f6d61af8e53"
+      ],
+      "overlap_ids": [
+        "f6d61af8e53"
+      ],
+      "same_url_finding_count": 2,
+      "exact_delivered": true
+    },
+    {
+      "candidate": "septic_tank_pumping_service",
+      "question_id": "6fe49dce602788e253bcffe61d086b8e1696c64b8bad4be9857b7bcbf8e54f2c",
+      "source_sha256": "70cb893c7e490ef1d2bd1213b9a3120d49b2d05a2a4e586d7534910cdf50b490",
+      "quote_sha256": "142fc21a1643575b14be56501bfed08ff47fdb87e9b6a14f345d2c47ee55cbcc",
+      "url": "https://www.allcityseptic.com/",
+      "quote_category": "different_same_url_fact",
+      "exact_ids": [],
+      "overlap_ids": [],
+      "same_url_finding_count": 1,
+      "exact_delivered": true
+    },
+    {
+      "candidate": "septic_tank_pumping_service",
+      "question_id": "6f54b02b3035b61f37a0a3a4fc42956a68e924e8a4aa457adedc07b70585cf7f",
+      "source_sha256": "2c6a05f550a19441dac3601befb073f3993a13e42914e9e5dac91965808c0cce",
+      "quote_sha256": "69187933052aed4378c6c5ac8721dd668256fe8ef3b3a7ce5e0c6a6a831021f9",
+      "url": "https://septictap.com/pricing",
+      "quote_category": "different_same_url_fact",
+      "exact_ids": [],
+      "overlap_ids": [],
+      "same_url_finding_count": 7,
+      "exact_delivered": true
+    },
+    {
+      "candidate": "septic_tank_pumping_service",
+      "question_id": "1e2b983ec7f2d50dce5dce94ad1397e9fff0ee2f2bf13ed7fa88a8a39303bb3c",
+      "source_sha256": "a207f1f48b42220e0a05ab048d3cd464bcf318a21802f97f8533f9402052037d",
+      "quote_sha256": "cfcb3821ab5b99c074c2b71d9a1596d57cd46106e13a80622cae611ec13ddd50",
+      "url": "https://www.championseptictank.com/septic-tank-pumping",
+      "quote_category": "no_same_url_finding",
+      "exact_ids": [],
+      "overlap_ids": [],
+      "same_url_finding_count": 0,
+      "exact_delivered": false
+    },
+    {
+      "candidate": "window_replacement",
+      "question_id": "f52d405c5e2dcd9330cff8c4ff69c950ed969b10b30ed54bf2ca57690b74731d",
+      "source_sha256": "b3330561080fa48d0e48079f5e951ef1b8db3dee502cddcb93295ebd38fe44cf",
+      "quote_sha256": "5952aaf259d7849204cca74e72706c358547f178c4e8cc7a6a7555750d303140",
+      "url": "https://precision-scheduling.com/services/supply-only",
+      "quote_category": "substring_overlap_not_semantic_proof",
+      "exact_ids": [],
+      "overlap_ids": [
+        "f93a887c6cb",
+        "f2cce26a3c3"
+      ],
+      "same_url_finding_count": 8,
+      "exact_delivered": true
+    },
+    {
+      "candidate": "window_replacement",
+      "question_id": "49eb1de3a82f1ac4bf2966cff0f1ae5cbba79aa6530a87840e8f499cd4ab5fde",
+      "source_sha256": "a0b5bf5125629542fb173c6759773f2498c3570f49d5c3ba62487271461f69f9",
+      "quote_sha256": "88c96e98104d5f4bfd1ae63880135f3f94a8b29749ea583cfbd5f1808a408631",
+      "url": "https://www.marvin.com/replacement",
+      "quote_category": "no_same_url_finding",
+      "exact_ids": [],
+      "overlap_ids": [],
+      "same_url_finding_count": 0,
+      "exact_delivered": true
+    },
+    {
+      "candidate": "water_heater_flush",
+      "question_id": "6a2a3dca157f4d659c1d2d1fcd257c3de91e4076f4749b34ca46627c3b0cfed6",
+      "source_sha256": "2a310c1d1b61f2e0185088aac5fc7c873c254e9b27fd5e9c343b8f1a2737ffde",
+      "quote_sha256": "44e50ec5747d80fcaea8faec16505d6f4c137c2dfb84fd9c7018ffc0d6d98806",
+      "url": "https://calltitanz.com/savings/flat-rate-pricing/",
+      "quote_category": "substring_overlap_not_semantic_proof",
+      "exact_ids": [],
+      "overlap_ids": [
+        "f929f7ea871"
+      ],
+      "same_url_finding_count": 6,
+      "exact_delivered": true
+    },
+    {
+      "candidate": "water_heater_flush",
+      "question_id": "8d5617442d70ed31a44046c3472137b7542f7e204caa3427e16c9ff97e314763",
+      "source_sha256": "d69db6f519897a7e0033177f8f6855cc25e342875d8f9a08d18a0b8330cae82a",
+      "quote_sha256": "6ea5e7245bf3c93037c6aa1284130074180c721aaaab86aa0c195b491697510b",
+      "url": "https://www.anthonybrothers.com/services/water-heater-maintenance",
+      "quote_category": "exact_after_typographic_normalization",
+      "exact_ids": [
+        "f8057437aa1"
+      ],
+      "overlap_ids": [
+        "f8057437aa1"
+      ],
+      "same_url_finding_count": 6,
+      "exact_delivered": true
+    },
+    {
+      "candidate": "water_heater_flush",
+      "question_id": "587ad8a9e8e3f4ac147addb1df5d6f69311580de3e00b8f6b183619621b40f7e",
+      "source_sha256": "dad9a8edd0bc1c70ee1f635ebe796735f2b9d361db61e8a337e849fdb049e7ef",
+      "quote_sha256": "ab4f26b8b48a8bf5d413cbb6800ffa235cfc66b2be56544335de8ef267f1d098",
+      "url": "https://hotwaterheroesplumbing.com/services/water-heater-maintenance/",
+      "quote_category": "no_same_url_finding",
+      "exact_ids": [],
+      "overlap_ids": [],
+      "same_url_finding_count": 0,
+      "exact_delivered": false
+    },
+    {
+      "candidate": "business_license_renewal_assistance",
+      "question_id": "3335f4eed59f06c165ccbdd0dee6cc905dd5e8fcc86a9670ae300057fced9e60",
+      "source_sha256": "05726d4af8b32d77543161d71cbc00ef1f529aa19f66bcc2f797e0f75988a4c2",
+      "quote_sha256": "f6238d10c869bf94a786113d841c2370eb24b26749eb9add0981a326eb5820da",
+      "url": "https://www.corpnet.com/about/pricing/",
+      "quote_category": "substring_overlap_not_semantic_proof",
+      "exact_ids": [],
+      "overlap_ids": [
+        "f04ab44cd23",
+        "f571ef8def2"
+      ],
+      "same_url_finding_count": 8,
+      "exact_delivered": true
+    },
+    {
+      "candidate": "septic_system_inspection_coordination",
+      "question_id": "c4ac895c012f944301ce5709365612362a47a376b905467e2c93ace6e301ce12",
+      "source_sha256": "a7d04c82cd7da312e543e3f1268a14b5e9373b481b149018bc0061906bf3071e",
+      "quote_sha256": "9e008353dba162ee02e1d9ab78d313d5c9be32ca4a730ae94906c263d2cf1fc4",
+      "url": "https://hazelbakerinspections.com/septic-inspection/",
+      "quote_category": "substring_overlap_not_semantic_proof",
+      "exact_ids": [],
+      "overlap_ids": [
+        "fe9c53754e2",
+        "fcf69404dea"
+      ],
+      "same_url_finding_count": 5,
+      "exact_delivered": true
+    }
+  ],
+  "withheld_literal": {
+    "recorded_call": 144,
+    "original_refusal": [
+      {
+        "url": "https://www.allcityseptic.com/",
+        "why": "the page does not contain the quote",
+        "what": "price for standard 1,000\u2011gallon septic tank pump\u2011out",
+        "quote": "PUMP OUT SEPTIC TANK Starts @ $299 ****Above Prices are for Standard sized residential 1,000 gallon tanks and systems****"
+      }
+    ],
+    "source_review_decision": "ANSWERS_QUESTION",
+    "source_review_reason": "Direct published starting pump-out pricing for standard 1000-gallon residential tanks, subject to access and scope.",
+    "exact_source_sha256": "70cb893c7e490ef1d2bd1213b9a3120d49b2d05a2a4e586d7534910cdf50b490",
+    "exact_quote_sha256": "142fc21a1643575b14be56501bfed08ff47fdb87e9b6a14f345d2c47ee55cbcc",
+    "typed_reference_fixture_only_not_ledger_write": {
+      "id": "fd7efda9257",
+      "url": "https://www.allcityseptic.com/",
+      "source_kind": "web",
+      "quote": "PUMP OUT SEPTIC TANK Starts @ $299",
+      "low": 299,
+      "high": 299,
+      "what": "competitor advertised starting septic pumping price only",
+      "unit": "USD starting advertised price; actual price/size/eligibility/access not established",
+      "scope": "AllCitySeptic public offer, not operator-specific matched scope or paid receipt",
+      "basis": "observed",
+      "supports": "economics"
+    },
+    "actual_current_compute_unchanged": true,
+    "latest_gate_reason": "unknown: travel_surcharge, digging_fee; pays only if one won customer orders at least 3 times; assumed, not found: person_hours, fuel_cost; not evidenced: demand, acquisition; the challenger's figures give -40.12",
+    "latest_verdict": "OPEN",
+    "qualification_not_created": true,
+    "unresolved": "Starting competitor price, not operator invoice, verified scope, paid demand or complete direct costs."
+  }
+}

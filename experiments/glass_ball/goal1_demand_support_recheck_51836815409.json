@@ -1,0 +1,614 @@
+{
+  "schema": "G1-actual-demand-support-recheck-v1",
+  "ledger_run_id": "51836815409",
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "candidate_count": 140,
+  "investigated_count": 110,
+  "ledger_self_report_positive": 18,
+  "guide_only": 17,
+  "mandatory_certificate_fee_only": 1,
+  "independently_verified_entrant_paid_demand_from_these_support_fields": 0,
+  "authority": "SOURCE-ROLE REVIEW OF RETAINED SUPPORT ONLY; NOT NEW PROOF OR UNIVERSAL IMPOSSIBILITY",
+  "rows": [
+    {
+      "candidate": "vehicle_emissions_testing_arrangement",
+      "verdict": "OPEN",
+      "self_report_demand_established": true,
+      "source_classification": "MANDATED_CERTIFICATE_FEE_NOT_CONCIERGE_SALE",
+      "refs": [
+        {
+          "id": "f7a12fb62f4",
+          "url": "https://bar.ca.gov/smog-check",
+          "source_kind": "web",
+          "what": "State‑mandated Smog Check certificate fee",
+          "scope": "California vehicle owners required to obtain a smog inspection",
+          "unit": "USD per inspection",
+          "low": 8.25,
+          "high": 8.25,
+          "supports": "economics",
+          "retained_quote_sha256": "cf7020cd4bbc1566f7ba310d932db80f471b9395826d2f1728f14144aaf583c8"
+        }
+      ],
+      "independent_entrant_paid_demand": false,
+      "retained_unknown": "reachable actual payer, appropriate service scope and purchase/settlement evidence; no automatic rejection"
+    },
+    {
+      "candidate": "mold_remediation",
+      "verdict": "PARKED",
+      "self_report_demand_established": true,
+      "source_classification": "GUIDE_PRICE_OR_SEASONALITY_NOT_ENTRANT_SALE",
+      "refs": [
+        {
+          "id": "f27cb7f6678",
+          "url": "https://homeguide.com/costs/mold-removal-cost",
+          "source_kind": "guide",
+          "what": "average mold remediation cost per square foot",
+          "scope": "general mold remediation projects in the United States (2026)",
+          "unit": "per square foot",
+          "low": 15,
+          "high": 30,
+          "supports": "economics",
+          "retained_quote_sha256": "55ddf0ce02838b0915222a8f2057c35d9ee70b1c06b1496edb7c2d746fdb36f3"
+        }
+      ],
+      "independent_entrant_paid_demand": false,
+      "retained_unknown": "reachable actual payer, appropriate service scope and purchase/settlement evidence; no automatic rejection"
+    },
+    {
+      "candidate": "bat_removal",
+      "verdict": "ABANDONED",
+      "self_report_demand_established": true,
+      "source_classification": "GUIDE_PRICE_OR_SEASONALITY_NOT_ENTRANT_SALE",
+      "refs": [
+        {
+          "id": "f1ae1fd3665",
+          "url": "https://homeguide.com/costs/bat-removal-cost",
+          "source_kind": "guide",
+          "what": "average customer price for bat removal (up to 5 bats)",
+          "scope": "national residential bat removal for up to 5 bats, United States",
+          "unit": "None",
+          "low": 250,
+          "high": 600,
+          "supports": "economics",
+          "retained_quote_sha256": "73ad722ee982bf33dc4742fae81443218f8db3c21040d3976d16da4c1821a415"
+        },
+        {
+          "id": "f6798a6b19c",
+          "url": "https://www.costowl.com/home-improvement/pest-control/pest-control-bat-removal-cost/",
+          "source_kind": "guide",
+          "what": "average customer price for bat removal and exclusion services",
+          "scope": "customers hiring a pest control professional for bat exclusion",
+          "unit": "USD",
+          "low": 200,
+          "high": 600,
+          "supports": "economics",
+          "retained_quote_sha256": "26f4c0cc2adb524ccbeaf82fde991de8752fbc4768d79e2718ef206da523d3dc"
+        }
+      ],
+      "independent_entrant_paid_demand": false,
+      "retained_unknown": "reachable actual payer, appropriate service scope and purchase/settlement evidence; no automatic rejection"
+    },
+    {
+      "candidate": "window_seal_repair",
+      "verdict": "ABANDONED",
+      "self_report_demand_established": true,
+      "source_classification": "GUIDE_PRICE_OR_SEASONALITY_NOT_ENTRANT_SALE",
+      "refs": [
+        {
+          "id": "f8869bff141",
+          "url": "https://homeguide.com/costs/window-repair-cost",
+          "source_kind": "guide",
+          "what": "what customers actually pay for sealing a single window",
+          "scope": "residential window repair, United States, 2026",
+          "unit": "USD",
+          "low": 175,
+          "high": 600,
+          "supports": "economics",
+          "retained_quote_sha256": "3be128f2192152326a8e6bacfaa309a8d05e81e44eb119a355dc06ea1c8914bc"
+        },
+        {
+          "id": "f4df134cbff",
+          "url": "https://homeguide.com/costs/window-frame-repair-cost",
+          "source_kind": "guide",
+          "what": "price homeowners actually pay for a professional seal job",
+          "scope": "homeowners hiring window frame repair services in the United States (as of September 2023)",
+          "unit": "per job",
+          "low": 150,
+          "high": 600,
+          "supports": "economics",
+          "retained_quote_sha256": "3de476fcb1d4299b7cc2db0ab7bc5967ff0c75fe1452210c146c12a6aa66f0b5"
+        },
+        {
+          "id": "ff914186ff5",
+          "url": "https://homeguide.com/costs/window-seal-repair-or-replacement-cost",
+          "source_kind": "guide",
+          "what": "seal repair cost for double‑pane windows",
+          "scope": "double‑pane residential windows, typical projects, as of October 2025",
+          "unit": "per window",
+          "low": 75,
+          "high": 150,
+          "supports": "economics",
+          "retained_quote_sha256": "ba361a8c4c178f75b9dae62a6bcfaca302663c4271dd7c427f045d5334e401f1"
+        }
+      ],
+      "independent_entrant_paid_demand": false,
+      "retained_unknown": "reachable actual payer, appropriate service scope and purchase/settlement evidence; no automatic rejection"
+    },
+    {
+      "candidate": "roof_snow_removal",
+      "verdict": "PARKED",
+      "self_report_demand_established": true,
+      "source_classification": "GUIDE_PRICE_AND_REPORTED_HISTORICAL_ANECDOTE_NOT_ENTRANT_SALE",
+      "refs": [
+        {
+          "id": "f911773e5a4",
+          "url": "https://www.costowl.com/home-improvement/winter/winter-snow-removal-cost/",
+          "source_kind": "guide",
+          "what": "observed price charged for a 10,000 sq ft roof‑snow‑removal visit",
+          "scope": "large commercial roofs 5,000+ sq ft in the United States, per visit",
+          "unit": "per service",
+          "low": 700,
+          "high": 1500,
+          "supports": "economics",
+          "retained_quote_sha256": "54935b450c088de38ab4e50bbf1f24bf94999a7ea67ce95d3f304ad8aeab4b99"
+        },
+        {
+          "id": "f924871c112",
+          "url": "https://www.costowl.com/home-improvement/winter/winter-roof-snow-removal-cost/",
+          "source_kind": "guide",
+          "what": "cost to clear a 10,000 sq ft flat commercial roof",
+          "scope": "large industrial warehouse roof, 10,000 sq ft, Illinois, United States",
+          "unit": "per job",
+          "low": 1200,
+          "high": 1200,
+          "supports": "economics",
+          "retained_quote_sha256": "f29b85f94c1b6554e1b5934b576d5627cedfb23bb2879cc0538cf082d4e20989"
+        },
+        {
+          "id": "f5dfd4c76f0",
+          "url": "https://homeguide.com/costs/snow-removal-cost",
+          "source_kind": "guide",
+          "what": "Roof snow removal cost per visit",
+          "scope": "commercial flat roofs, standard 10,000 sq ft job",
+          "unit": "per visit",
+          "low": 200,
+          "high": 500,
+          "supports": "economics",
+          "retained_quote_sha256": "474fac8090f260248e64475edea10f2d9955f6a26fad0086d8c9f6475f8d51a7"
+        }
+      ],
+      "independent_entrant_paid_demand": false,
+      "retained_unknown": "reachable actual payer, appropriate service scope and purchase/settlement evidence; no automatic rejection"
+    },
+    {
+      "candidate": "security_gate_install",
+      "verdict": "ABANDONED",
+      "self_report_demand_established": true,
+      "source_classification": "GUIDE_PRICE_OR_SEASONALITY_NOT_ENTRANT_SALE",
+      "refs": [
+        {
+          "id": "f61567e4436",
+          "url": "https://www.costowl.com/home-improvement/fencing/fencing-security-gate-cost/",
+          "source_kind": "guide",
+          "what": "total cost to install a driveway security gate (including hardware and labor)",
+          "scope": "U.S. residential driveway gate installations (any size, as of January 2022)",
+          "unit": "total cost per gate installation",
+          "low": 2000,
+          "high": 12000,
+          "supports": "economics",
+          "retained_quote_sha256": "39fa86e372a9e463f9a95b634412ddcf363474adac2e452b41ad80ee317be862"
+        },
+        {
+          "id": "fa9e53fe167",
+          "url": "https://www.costowl.com/home-improvement/fencing/fencing-security-gate-cost/",
+          "source_kind": "guide",
+          "what": "customer price for turnkey automated gate installation",
+          "scope": "residential driveway gate installation in the United States, as of January 2022",
+          "unit": "None",
+          "low": 2000,
+          "high": 12000,
+          "supports": "economics",
+          "retained_quote_sha256": "24f12ced4a6cf0e9a07c18c4791ad436f64c5589b3641749951182a2b8874377"
+        }
+      ],
+      "independent_entrant_paid_demand": false,
+      "retained_unknown": "reachable actual payer, appropriate service scope and purchase/settlement evidence; no automatic rejection"
+    },
+    {
+      "candidate": "thermostat_install",
+      "verdict": "ABANDONED",
+      "self_report_demand_established": true,
+      "source_classification": "GUIDE_PRICE_OR_SEASONALITY_NOT_ENTRANT_SALE",
+      "refs": [
+        {
+          "id": "f60eb91c900",
+          "url": "https://homeguide.com/costs/thermostat-installation-cost",
+          "source_kind": "guide",
+          "what": "what landlords/owners are charged per thermostat installation",
+          "scope": "U.S. residential thermostat replacement",
+          "unit": "USD",
+          "low": 80,
+          "high": 200,
+          "supports": "economics",
+          "retained_quote_sha256": "5a0dc6bf4d7d41731e2743af03edd9deb8f1be1bd9cea073b26d61bb0adcc731"
+        },
+        {
+          "id": "f39cda7d9da",
+          "url": "https://homeguide.com/costs/smart-thermostat-installation-cost",
+          "source_kind": "guide",
+          "what": "total bundled smart thermostat installation cost (hardware markup plus labor)",
+          "scope": "per single rental unit installation, United States, 2025",
+          "unit": "USD",
+          "low": 200,
+          "high": 500,
+          "supports": "economics",
+          "retained_quote_sha256": "9faff12341c3c5fceb14d04787629ef6a29e10388ff8bebe1b166b4391e5bccc"
+        },
+        {
+          "id": "ffdaf50bd11",
+          "url": "https://www.thisoldhouse.com/smart-homes/upgrading-to-smart-thermostat",
+          "source_kind": "guide",
+          "what": "labor cost and time for installing a smart thermostat",
+          "scope": "installing a smart thermostat in a single residential unit",
+          "unit": "per installation",
+          "low": 150,
+          "high": 150,
+          "supports": "economics",
+          "retained_quote_sha256": "8ffa13df346fbe2ab3d4c8d607ef37c46602765f4d6ef3b48c7a7b25a142d9f0"
+        }
+      ],
+      "independent_entrant_paid_demand": false,
+      "retained_unknown": "reachable actual payer, appropriate service scope and purchase/settlement evidence; no automatic rejection"
+    },
+    {
+      "candidate": "chimney_sweeping",
+      "verdict": "ABANDONED",
+      "self_report_demand_established": true,
+      "source_classification": "GUIDE_PRICE_OR_SEASONALITY_NOT_ENTRANT_SALE",
+      "refs": [
+        {
+          "id": "f847c2fc331",
+          "url": "https://www.housecallpro.com/resources/chimney-sweep-price-guide/",
+          "source_kind": "guide",
+          "what": "seasonal demand pattern",
+          "scope": "U.S. residential chimney‑sweep market, colder regions, annual cycle",
+          "unit": "None",
+          "low": null,
+          "high": null,
+          "supports": "demand",
+          "retained_quote_sha256": "1bc712d252bb7e984571d88a1925b7261ce97fb72907c10946e16fda0a467600"
+        }
+      ],
+      "independent_entrant_paid_demand": false,
+      "retained_unknown": "reachable actual payer, appropriate service scope and purchase/settlement evidence; no automatic rejection"
+    },
+    {
+      "candidate": "carpet_repair",
+      "verdict": "ABANDONED",
+      "self_report_demand_established": true,
+      "source_classification": "GUIDE_PRICE_OR_SEASONALITY_NOT_ENTRANT_SALE",
+      "refs": [
+        {
+          "id": "f41bb3259d0",
+          "url": "https://homeguide.com/costs/carpet-repair-cost",
+          "source_kind": "guide",
+          "what": "average total repair cost (overall job)",
+          "scope": "U.S. residential/commercial carpet repairs, 2024",
+          "unit": "total job",
+          "low": 150,
+          "high": 300,
+          "supports": "economics",
+          "retained_quote_sha256": "6657b38b3599b3ab2c2c9198137679878907f184d7eff6d1d0fbe03373d466f4"
+        },
+        {
+          "id": "f12737d3ca3",
+          "url": "https://homeguide.com/costs/carpet-repair-cost",
+          "source_kind": "guide",
+          "what": "average cost per patch for carpet patch repair",
+          "scope": "U.S. carpet patch repairs (2024)",
+          "unit": "per patch",
+          "low": 125,
+          "high": 250,
+          "supports": "economics",
+          "retained_quote_sha256": "268154715e70608a550f7c063c170d9bdf62f938ca49c3a9d3da5999b36e68b1"
+        }
+      ],
+      "independent_entrant_paid_demand": false,
+      "retained_unknown": "reachable actual payer, appropriate service scope and purchase/settlement evidence; no automatic rejection"
+    },
+    {
+      "candidate": "ceiling_fan_install",
+      "verdict": "ABANDONED",
+      "self_report_demand_established": true,
+      "source_classification": "GUIDE_PRICE_OR_SEASONALITY_NOT_ENTRANT_SALE",
+      "refs": [
+        {
+          "id": "f06c2cf78df",
+          "url": "https://homeguide.com/costs/ceiling-fan-installation-cost",
+          "source_kind": "guide",
+          "what": "price range for installing a new fan (labor, wiring, fan)",
+          "scope": "US residential installations (observed)",
+          "unit": "job",
+          "low": 400,
+          "high": 1000,
+          "supports": "economics",
+          "retained_quote_sha256": "85e0757699e8c6f203cd21af267ba87a46c552e673b0108a57b423b0f1f20b1c"
+        },
+        {
+          "id": "fb1738b5436",
+          "url": "https://homeguide.com/costs/electrical-work-pricing-guide",
+          "source_kind": "guide",
+          "what": "Ceiling fan installation cost",
+          "scope": "U.S. residential ceiling fan install",
+          "unit": "per job",
+          "low": 150,
+          "high": 500,
+          "supports": "economics",
+          "retained_quote_sha256": "ead0ebf9a275eff2ba91678c475245a2b37d7e8ffae27103f91b6c736e37b5a5"
+        }
+      ],
+      "independent_entrant_paid_demand": false,
+      "retained_unknown": "reachable actual payer, appropriate service scope and purchase/settlement evidence; no automatic rejection"
+    },
+    {
+      "candidate": "tree_trimming_service",
+      "verdict": "OPEN",
+      "self_report_demand_established": true,
+      "source_classification": "GUIDE_PRICE_OR_SEASONALITY_NOT_ENTRANT_SALE",
+      "refs": [
+        {
+          "id": "fbd1f479a60",
+          "url": "https://homeguide.com/costs/tree-trimming-cost",
+          "source_kind": "guide",
+          "what": "overall average tree trimming cost",
+          "scope": "U.S. tree trimming jobs (2026)",
+          "unit": "per tree",
+          "low": 400,
+          "high": 900,
+          "supports": "economics",
+          "retained_quote_sha256": "6706488f66cb5cdd4e81ac0780cc0d2c59cbdace656ef07484adad0193f4ac10"
+        },
+        {
+          "id": "f6f3b130f34",
+          "url": "https://homeguide.com/costs/tree-removal-cost",
+          "source_kind": "guide",
+          "what": "average contract price per 30‑foot residential tree (trimming)",
+          "scope": "U.S. residential tree trimming services (general market)",
+          "unit": "per tree",
+          "low": 400,
+          "high": 900,
+          "supports": "economics",
+          "retained_quote_sha256": "e29e7669e8c57848485e607abc5e71e9ec7f361245860e38cca7c00dd015dba4"
+        }
+      ],
+      "independent_entrant_paid_demand": false,
+      "retained_unknown": "reachable actual payer, appropriate service scope and purchase/settlement evidence; no automatic rejection"
+    },
+    {
+      "candidate": "radiant_barrier_install",
+      "verdict": "PARKED",
+      "self_report_demand_established": true,
+      "source_classification": "GUIDE_PRICE_OR_SEASONALITY_NOT_ENTRANT_SALE",
+      "refs": [
+        {
+          "id": "f7a239d3d57",
+          "url": "https://homeguide.com/costs/radiant-barrier-cost",
+          "source_kind": "guide",
+          "what": "market price charged to homeowners for complete install",
+          "scope": "homeowners installing a radiant barrier in an attic, typical projects reported to HomeGuide",
+          "unit": "total cost",
+          "low": 350,
+          "high": 2700,
+          "supports": "economics",
+          "retained_quote_sha256": "1aaebe5f16cfec65bcdf033c82c67375fd87075dc48842319d72b7bcccdf363d"
+        }
+      ],
+      "independent_entrant_paid_demand": false,
+      "retained_unknown": "reachable actual payer, appropriate service scope and purchase/settlement evidence; no automatic rejection"
+    },
+    {
+      "candidate": "paint_aluminum_siding",
+      "verdict": "OPEN",
+      "self_report_demand_established": true,
+      "source_classification": "GUIDE_PRICE_OR_SEASONALITY_NOT_ENTRANT_SALE",
+      "refs": [
+        {
+          "id": "f63e49360c4",
+          "url": "https://homeguide.com/costs/cost-to-paint-aluminum-siding",
+          "source_kind": "guide",
+          "what": "Overall cost per square foot",
+          "scope": "exterior painting of aluminum siding, United States, typical house",
+          "unit": "USD per sq ft",
+          "low": 1,
+          "high": 4,
+          "supports": "economics",
+          "retained_quote_sha256": "82040361b4691a2910eb2e5ee96dac08e1c52f27107a576859d210642e9af6d3"
+        }
+      ],
+      "independent_entrant_paid_demand": false,
+      "retained_unknown": "reachable actual payer, appropriate service scope and purchase/settlement evidence; no automatic rejection"
+    },
+    {
+      "candidate": "boiler_service",
+      "verdict": "OPEN",
+      "self_report_demand_established": true,
+      "source_classification": "GUIDE_PRICE_OR_SEASONALITY_NOT_ENTRANT_SALE",
+      "refs": [
+        {
+          "id": "fc50eeafff5",
+          "url": "https://homeguide.com/costs/boiler-service-cost",
+          "source_kind": "guide",
+          "what": "Frequency of required boiler service",
+          "scope": "commercial boilers in the United States",
+          "unit": "None",
+          "low": null,
+          "high": null,
+          "supports": "demand",
+          "retained_quote_sha256": "3eb722b103be48e80a6cf23d4b68cf72303fb2b56efd4821e1463c15a7f0a72f"
+        },
+        {
+          "id": "f7b1db9832f",
+          "url": "https://homeguide.com/costs/boiler-service-cost",
+          "source_kind": "guide",
+          "what": "Annual boiler service cost range",
+          "scope": "annual tune‑up for a commercial boiler in the United States",
+          "unit": "USD per service",
+          "low": 200,
+          "high": 500,
+          "supports": "economics",
+          "retained_quote_sha256": "d0599edea75b38a06180e5b16a199952d0d6fce5e733e6f276a14fae59869fd9"
+        }
+      ],
+      "independent_entrant_paid_demand": false,
+      "retained_unknown": "reachable actual payer, appropriate service scope and purchase/settlement evidence; no automatic rejection"
+    },
+    {
+      "candidate": "pressure_washing",
+      "verdict": "ABANDONED",
+      "self_report_demand_established": true,
+      "source_classification": "GUIDE_PRICE_OR_SEASONALITY_NOT_ENTRANT_SALE",
+      "refs": [
+        {
+          "id": "f103db3baae",
+          "url": "https://www.housecallpro.com/resources/how-to-price-pressure-washing-jobs/",
+          "source_kind": "guide",
+          "what": "whole‑house pressure washing price range",
+          "scope": "entire residential house, United States, 2026 pricing data",
+          "unit": "USD per job",
+          "low": 213,
+          "high": 449,
+          "supports": "economics",
+          "retained_quote_sha256": "8e06c6c43fb866458384f723b1a14b661d57e20d799d23a1416d436645c76679"
+        },
+        {
+          "id": "f8314140584",
+          "url": "https://www.housecallpro.com/resources/how-to-price-pressure-washing-jobs/",
+          "source_kind": "guide",
+          "what": "pressure washing cost per square foot",
+          "scope": "residential surfaces, United States, 2026 pricing data",
+          "unit": "USD per sq ft",
+          "low": 0.1,
+          "high": 0.5,
+          "supports": "economics",
+          "retained_quote_sha256": "6bde409593843fc2b802fbc3b4122ef7bbf7485df0bd43c1ed2f6be0b59f4f16"
+        },
+        {
+          "id": "f4e194f1753",
+          "url": "https://www.housecallpro.com/resources/how-to-price-pressure-washing-jobs/",
+          "source_kind": "guide",
+          "what": "driveway and concrete pressure washing price range",
+          "scope": "driveway or concrete surface, United States, 2026 pricing data",
+          "unit": "USD per job",
+          "low": 150,
+          "high": 400,
+          "supports": "economics",
+          "retained_quote_sha256": "597e84dfb7f20ebfc80c40255daf666c83eb52bfa4520c423605404663c5c117"
+        }
+      ],
+      "independent_entrant_paid_demand": false,
+      "retained_unknown": "reachable actual payer, appropriate service scope and purchase/settlement evidence; no automatic rejection"
+    },
+    {
+      "candidate": "ac_coil_cleaning",
+      "verdict": "ABANDONED",
+      "self_report_demand_established": true,
+      "source_classification": "GUIDE_PRICE_OR_SEASONALITY_NOT_ENTRANT_SALE",
+      "refs": [
+        {
+          "id": "fe067dbeb96",
+          "url": "https://homeguide.com/costs/ac-coil-cleaning-cost",
+          "source_kind": "guide",
+          "what": "average price for evaporator coil cleaning (in‑place)",
+          "scope": "U.S. residential single‑family homes, typical 3‑ton system",
+          "unit": "USD per job",
+          "low": 100,
+          "high": 400,
+          "supports": "economics",
+          "retained_quote_sha256": "5d34be20de571db1945f1726c29431dda79e329d91c837a1c742b30f584674a2"
+        },
+        {
+          "id": "f2c40dd469c",
+          "url": "https://homeguide.com/costs/ac-coil-cleaning-cost",
+          "source_kind": "guide",
+          "what": "national average cost for AC coil cleaning (all types)",
+          "scope": "U.S. residential AC coil cleaning overall",
+          "unit": "USD per job",
+          "low": 250,
+          "high": 250,
+          "supports": "economics",
+          "retained_quote_sha256": "dcc5a3539a1ecfd31e69d60a4f817a1307b83d69beee0840dbb21481ecfc12e2"
+        }
+      ],
+      "independent_entrant_paid_demand": false,
+      "retained_unknown": "reachable actual payer, appropriate service scope and purchase/settlement evidence; no automatic rejection"
+    },
+    {
+      "candidate": "plumbing_emergency_service",
+      "verdict": "OPEN",
+      "self_report_demand_established": true,
+      "source_classification": "GUIDE_PRICE_OR_SEASONALITY_NOT_ENTRANT_SALE",
+      "refs": [
+        {
+          "id": "fdcc66d98ae",
+          "url": "https://homeguide.com/costs/roto-rooter-prices",
+          "source_kind": "guide",
+          "what": "flat‑fee amount for emergency burst‑pipe repair",
+          "scope": "emergency plumbing burst‑pipe repairs in the United States",
+          "unit": "None",
+          "low": 1000,
+          "high": 3500,
+          "supports": "economics",
+          "retained_quote_sha256": "de7eb7b30f70e027e2ab4473c1b9de142ec49f14a26dfaaa37c89eb404fe8645"
+        },
+        {
+          "id": "fe732454879",
+          "url": "https://homeguide.com/costs/burst-pipe-repair-cost",
+          "source_kind": "guide",
+          "what": "typical flat‑fee amounts charged for burst‑pipe emergencies",
+          "scope": "average total repair cost",
+          "unit": "USD",
+          "low": 400,
+          "high": 2000,
+          "supports": "economics",
+          "retained_quote_sha256": "c3be763dc0f5fb418fcd6988b4cdef09daa5db5aeee283681a62f8165b0d342b"
+        },
+        {
+          "id": "f167603700e",
+          "url": "https://www.fixr.com/costs/burst-pipe-repair",
+          "source_kind": "guide",
+          "what": "typical flat‑fee amount charged for burst‑pipe emergencies",
+          "scope": "U.S. homeowners (national average, 2022)",
+          "unit": "USD per job",
+          "low": 200,
+          "high": 1000,
+          "supports": "economics",
+          "retained_quote_sha256": "157432017589944720eac4a4058c59f94cbc6e828d012a347ac3817be3a2b0e4"
+        }
+      ],
+      "independent_entrant_paid_demand": false,
+      "retained_unknown": "reachable actual payer, appropriate service scope and purchase/settlement evidence; no automatic rejection"
+    },
+    {
+      "candidate": "garage_floor_repair",
+      "verdict": "PARKED",
+      "self_report_demand_established": true,
+      "source_classification": "GUIDE_PRICE_OR_SEASONALITY_NOT_ENTRANT_SALE",
+      "refs": [
+        {
+          "id": "fc456a5b3c3",
+          "url": "https://www.fixr.com/costs/garage-floor-repair",
+          "source_kind": "guide",
+          "what": "total garage floor repair price range",
+          "scope": "U.S. residential garage floor repair (average 240 sq ft)",
+          "unit": "total",
+          "low": 500,
+          "high": 1750,
+          "supports": "economics",
+          "retained_quote_sha256": "875a6593cb750ec617f94e02286198d622bcde979a0c2fda74800a7c2031874e"
+        }
+      ],
+      "independent_entrant_paid_demand": false,
+      "retained_unknown": "reachable actual payer, appropriate service scope and purchase/settlement evidence; no automatic rejection"
+    }
+  ]
+}

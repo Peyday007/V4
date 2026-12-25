@@ -1,0 +1,247 @@
+{
+  "schema": "gb2-grease-private-buyer-scope-gate-v1",
+  "candidate": "grease_trap_quarterly_cleaning",
+  "branch_sha_read": "f3532acdee125cf9511807293c8bb9fd1d10ab36",
+  "checkpoint_read": "https://github.com/Peyday007/V4/blob/f3532acdee125cf9511807293c8bb9fd1d10ab36/experiments/glass_ball/GB2_RECOVERY_ACCEPTANCE.md",
+  "issue_comments_read": [
+    "https://github.com/Peyday007/V4/issues/2#issuecomment-8076457949",
+    "https://github.com/Peyday007/V4/issues/2#issuecomment-8076518244",
+    "https://github.com/Peyday007/V4/issues/2#issuecomment-8076548805",
+    "https://github.com/Peyday007/V4/issues/2#issuecomment-8076662544",
+    "https://github.com/Peyday007/V4/issues/2#issuecomment-8076728979"
+  ],
+  "prior_receipt_sha256": "a8a68e4500a9c0d6148b13114ca7951a86a178176e9a3be2efba58904bc8f792",
+  "original_run_id": "51836815409",
+  "original_ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "original_record_locator": "investigations.dossiers.grease_trap_quarterly_cleaning[2]",
+  "original_dossier_sha256": "bed77028935fbd231efe59f0865471e713249c5298b08dcaecec01b28d5842e7",
+  "authority": "Read-only primary evidence, no contact, accounts, requests, payments or remote or ledger edits; no qualification, buyer attribution, or new candidate discovery. Source hashes are normalized paraphrase receipts, not hashes of fetched webpages. Scenarios are conditional sensitivities, not predictions. Actual financial objective not independently authenticated; historical $10,000/30 days used only for scale/timing challenge.",
+  "sources": [
+    {
+      "source_id": "darden-route",
+      "url": "https://www.darden.com/our-company/doing-business-with-darden/",
+      "locator": "Facilities Maintenance & Restaurant Services, web lines 86–90",
+      "fact_paraphrased": "Darden provides public corporate facilities-maintenance/restaurant services business inquiry route (facilities@darden.com). Use this route only if separately owner-authorized.",
+      "limits": "Purchasing access for inquiry, not approved vendor, open order, permission to sell or guarantee response.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "f6de6a3b5cd27cbee26936d17c0784d7514918aee0cdb39cdd50822f06b0e911"
+    },
+    {
+      "source_id": "darden-buyer-actual",
+      "url": "https://cdn.ymaws.com/www.rfmaonline.com/resource/resmgr/facilitator_searchable_pdfs/2020_octnov/v.arndt_fm_profile.pdf#page=2",
+      "locator": "2020 Oct/Nov Facilitator buyer facilities interview, pages 1–2, lines 18–62",
+      "fact_paraphrased": "Yard House/Darden buyer-side facilities manager describes actual historical quarterly contracted grease-trap pumping and line jetting (more often where required), all service performed by outside vendors, corporate capital equipment purchasing team negotiates grease service contract/rates, facilities and operations select vendors, purchasing pools sites, facilities audits work, vendors schedule with operations.",
+      "limits": "Direct testimony by buyer representative published in association journal; historical purchasing practice not current vendor award or price, no signed invoices; pooled corporate purchase also weakens value of basic coordination.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "3e8e0e83e50524cd29bc4ea20dcca98be23421462d01e432e76413f1e6d6f513"
+    },
+    {
+      "source_id": "darden-local-site",
+      "url": "https://careers.yardhouse.com/search/jobdetails/food-runner/ebd8818f-3ad0-4468-9f78-d51d0696a35e",
+      "locator": "Official careers listing, posted 2026-12-09, Orlando I-Drive location",
+      "fact_paraphrased": "Yard House lists operational food-runner role at I-Drive 360 restaurant, 8367 International Dr, Orlando FL 32819.",
+      "limits": "Current official evidence of particular Orlando-area private restaurant operation, no current device size, sewer authority, grease contract, purchase intent or owner authority. Postal city is not necessarily City utility jurisdiction.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "cbcd9b7713338b3f1f6d3fddc1979c338117c6eb9e4d12975281ca4036bc36e5"
+    },
+    {
+      "source_id": "darden-service-review",
+      "url": "https://www.darden.com/sites/default/files/2023-12/People%20Experience%20-%20What%27s%20Changing%20Guide%20Design%20as%20of%2011.28.23%201_0.pdf#page=28",
+      "locator": "2023 guide, page 28 legal business functions",
+      "fact_paraphrased": "Darden legal team reviews/approves restaurant service contracts including grease traps; risk/insurance functions separate.",
+      "limits": "Historical internal-facing public guide, no public open solicitation. Do not approach named individuals; official business inquiry only after authorization.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "90fe2fa3687588ae909983f77378a3f4cf15eb53ea596421477bfe446d94a84d"
+    },
+    {
+      "source_id": "darden-code",
+      "url": "https://www.darden.com/sites/default/files/2026-02/Supplier%20Code%20of%20Conduct%20%282.17.25%29.pdf#page=1",
+      "locator": "Supplier Code legal/compliance and scope",
+      "fact_paraphrased": "Darden supplier definition includes agents, independent contractors, brokers, consultants; suppliers educate representatives/subcontractors and may need compliance evidence; anti-kickbacks, confidentiality, law adherence.",
+      "limits": "General code acknowledges intermediary roles but does not authorize a particular grease contract, subcontractor or commission arrangement.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "c780ef9127f1579beb911bca8a8260cc756d0caa1fa38eb3369b1a596317e606"
+    },
+    {
+      "source_id": "darden-template",
+      "url": "https://www.darden.com/wp-content/uploads/2021/06/Services-Agreement.pdf#page=1",
+      "locator": "Public blank Services Agreement dated 2020, sections 3–9, 29, 31 and SOW item 11, pp 1–3,12,19",
+      "fact_paraphrased": "Template net 60 from receipt of undisputed invoice subject to accepted work; invoice after completion unless SOW fixed schedule; extra work requires signed amendment; rejection/rework and offsets allowed; termination on notice. Template explicitly envisages approved subcontractors and identifies scope in SOW; vendor + subs furnish insurance evidence before work; $1m employer liability, vehicle liability if needed, CGL, professional liability; $2.5m cyber.",
+      "limits": "Generic template is heavily technology-oriented; its actual applicability, insurance endorsement, timing, fee and prior approval terms for restaurant grease service must be verified in specific current SOW. Not signed grease contract. Do not mix Darden food/distribution net30 forms with this template.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "cdfccd4bba03b4be04ae48d34a6e63798a1c982a894779b8a58784a2863bde6b"
+    },
+    {
+      "source_id": "darden-onboarding",
+      "url": "https://www.darden.com/wp-content/uploads/2021/06/New-Vendor-Process.pdf#page=1",
+      "locator": "2020 New Vendor Process, steps 01–03",
+      "fact_paraphrased": "First work invoice processed by restaurant, then invitation into vendor registration, W9 and direct-deposit information; once approved optional early payment against discount and Coupa invoice status.",
+      "limits": "Historic official local vendor process, no current eligibility, discount, payout timeline, advance, guarantee, or permission to do work without purchase authorization.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "3b2bc70d1ebae4338fec9f94d30f0f2d4e7ddbdb84020695a1eb250d5a457fc2"
+    },
+    {
+      "source_id": "orlando-city-program",
+      "url": "https://www.orlando.gov/Our-Government/Departments-Offices/Public-Works/Water-Reclamation-Division/Grease-Management-Program?lang_update=639137637239974225",
+      "locator": "City grease management program",
+      "fact_paraphrased": "Facilities discharging FOG to City sewer register for certificate and proper grease collection device.",
+      "limits": "Applies to actual City wastewater jurisdiction, do not assign solely by postal address.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "980341cdc03e7f251a12f34231471c8178c33e5bac529b0db3657c909aacbd90"
+    },
+    {
+      "source_id": "orlando-city-code",
+      "url": "https://library.municode.com/fl/orlando/codes/code_of_ordinances?nodeId=TITIICICO_CH30RESEUSRA_S30.01GEPR",
+      "locator": "Chapter 30 §30.15 oil/grease program maintenance criteria; searchable indexed official code text",
+      "fact_paraphrased": "Oil/grease interceptors require complete pump out at least every 90 days, more frequent where needed, undersink traps at least weekly, no decanting/backflush and disposal at permitted location; device cleaning includes walls and baffles.",
+      "limits": "City jurisdiction only, exact site certificate frequency and device check needed. Direct open endpoint inaccessible; indexed code retrieved.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "5c7f92ae03395b18355b995871cf91dcde7844fef450edc00fef99b3f2fa046a"
+    },
+    {
+      "source_id": "orange-county-design",
+      "url": "https://orangecountyfl.net/Portals/0/Library/Water-Garbage-Recycle/docs/GreaseInterceptorDesignGuidelines-CERT.pdf#page=1",
+      "locator": "County design guidance January 2012",
+      "fact_paraphrased": "County wastewater system monitors discharges; published interceptor design sizing guideline range 750–1250 gallons and conditional variance for low grease facilities.",
+      "limits": "Historical guideline, not current permit or actual device; reinforces why 1200–1500gal price comparator cannot automatically fit every local site.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "097cb62ba1a5cd2c0029418d6a814d4117b677b357c2bac1800614a1d1574223"
+    },
+    {
+      "source_id": "fl-dep",
+      "url": "https://floridadep.gov/waste/permitting-compliance-assistance/content/grease-waste",
+      "locator": "Updated Sept 29 2026, regulator roles/requirements lines 170–208",
+      "fact_paraphrased": "Only licensed grease haulers or originator self-cleaners within defined limit remove/transport waste. Disposal facility permitted/certified; all parties sign manifests; originator retains signed manifest, hauler records one year. Hauler license application at least 30 days before starting; renewal by March 1, expiry April 1.",
+      "limits": "Regulator state requirements; does not establish operator exemption, license validity of named company or applicability to exact permit. No primary source license record verified for named hauler.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "4c2e9459f5f43baa45bacc76ee2cf89c793cd97afa131b7589efb514beef1223"
+    },
+    {
+      "source_id": "lapin-local-service",
+      "url": "https://lapinservices.com/service/commercial-grease-trap-service-orlando/",
+      "locator": "Multi-site offering, web lines 78–134",
+      "fact_paraphrased": "Orlando incumbent already offers multi-tenant and multi-site service coordination, documentation and compliance tracking for hotels, facilities and food courts.",
+      "limits": "Strong exact local direct competitor to coordination value; marketing, not quote, license proof or subcontract availability.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "5a4426366f84b7dc3adc855e449688cf44f822bc6c57d08d16c8bec0783e9d21"
+    },
+    {
+      "source_id": "lapin-orlando-price",
+      "url": "https://lapinservices.com/grease-trap-cleaning-cost-orlando/",
+      "locator": "Cost guide, FAQ",
+      "fact_paraphrased": "Routine scheduled 1200–1500 gallon traps commonly advertised $200–350 per visit; separate line scope/documentation/inspection and agreements matter. Annual budgets broader $800–1600, not mathematical quote.",
+      "limits": "Advertised direct provider price range, not cap/paid amount or wholesale supply; Darden described line jetting in addition to pumping, no exact service scope match.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "b367b68cc3308ad081a5744d5ef94197b69ad3df254aa180b463fdbfa11ac841"
+    },
+    {
+      "source_id": "clearline-local-scope",
+      "url": "https://clear-line.com/terms",
+      "locator": "Nov 10 2026 terms, §§1A,3–7",
+      "fact_paraphrased": "All service beyond its own tri-county area including Orlando delivered by arranged independent licensed contractors, Clear Line schedules/invoices, required permit agreement direct between performing hauler and customer. Default customer invoice due upon receipt unless written terms different; check/ACH, possible suspension, limited remedy.",
+      "limits": "Actual existing operator structure, not newcomer rights, insurance, credit terms from Clear Line to us, or confirmed actual partner job at Darden.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "3a49df67e120615d94cf6ed6c1f0c31fc6c96b87faeca5d559e04e0ee92de3e0"
+    },
+    {
+      "source_id": "clearline-local-partner",
+      "url": "https://clear-line.com/partner-network",
+      "locator": "Florida partner eligibility / rates / Orlando coverage",
+      "fact_paraphrased": "Orlando Orange/Osceola/Seminole counties are targeted; licensed equipped and insured physical service providers only, rate/delivery acceptance and settlement in signed privately negotiated partner agreements. Clear Line handles buyer quote and invoicing.",
+      "limits": "No route for unequipped coordinator to enter as physical partner; no valid access or exact matched cost, acceptance, buyer or settlement. Do not register, submit request or use incumbent as wholesaler without express permission.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "f9ee58946d9685aed6125f6d181eda3e372b996924b6e30eda0349d30f21afef"
+    },
+    {
+      "source_id": "clearline-local-quote",
+      "url": "https://clear-line.com/services/grease-trap-cleaning",
+      "locator": "Kitchens and service region",
+      "fact_paraphrased": "Orlando-area commercial kitchen grease-trap work via team/partner network; quote-based service.",
+      "limits": "No public same-scope price or partner buy-rate.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "fe973c9dd44ec33abf4e18722db4c7501731682d4c6a987a9d56f225bc5ce36e"
+    }
+  ],
+  "matched_scope_status": {
+    "specific_private_buyer": "Darden / Yard House private local operation, current official inquiry path; historical buyer testimony confirms actual contracted quarter-year routine grease pumping AND line jetting need. No active solicitation/current price, consent or order.",
+    "local_supply": "Clear Line direct-to-customer coordinator via licensed independent haulers in Orlando, local direct incumbent Lapin plus alternative private quote path; no binding license verification, buy-rate, exclusivity or agreement.",
+    "same_scope_price": "Absent. Lapin published $200–350 typical standard 1200–1500gal routine, buyer contract scope includes line jetting as well, actual site device volume, utility and interval unknown. Do not use publicly advertised range as buy/sell price or ceiling.",
+    "same_scope_settlement": "Absent. Generic Darden template net60 accepted invoice, Clear Line standard customer invoices due on receipt, private partner payout terms. Illustrates plausible cash timing conflict but distinct contracts are not an exact cash-flow pair; optional early-pay discount only after approval, terms unknown.",
+    "permissions": "Darden generic Supplier Code includes broker category, but actual grease scope and approved hauler/subvendor must be agreed; Clear Line partner program only physical operators. User may act only as legally authorized coordinator with explicit written buyer/supplier agreement and no unlicensed waste handling. No supplier license proof or current exact local regulatory clearance.",
+    "competitive_challenge": "Darden already centrally consolidates contracts and facilities coordination; local incumbents like Lapin and Clear Line sell the identical documentation/scheduling benefit. Separate admin fee willingness not evidenced; no differentiated cost or risk reduction shown. Buyer might directly contract incumbent and eliminate coordinator. Thus actual historical demand is real but independent entrant demand and margin still unknown."
+  },
+  "math": {
+    "historical_target_note": "Target 10000/30 days is historical illustrative stress only, not actual objective or a promised result. Contribution excludes fixed costs and assumes all relevant variable costs, refunds and failures already accounted for; no demand/clearing assumption.",
+    "scenarios": [
+      {
+        "hypothetical_buyer_total_per_visit_usd": 300,
+        "desired_all_variable_cost_net_contribution_per_visit_usd": 25,
+        "maximum_all_variable_cost_per_visit_usd": 275,
+        "minimum_fully_cleared_visits_for_historical_10000_usd_before_fixed_costs": 400,
+        "approximate_three_month_staggered_equivalent_one_device_sites": 1200,
+        "note": "Funding term is stress if ALL variable unit costs incurred cash before receipts, not actual supplier-only priced offer. All costs may include non-supplier items; true peak funding depends timing. No assertion of actual price, volume or achievable margin.",
+        "hypothetical_variable_cost_prefunding_if_entire_unit_cost_due_before_receipts_usd": 110000
+      },
+      {
+        "hypothetical_buyer_total_per_visit_usd": 300,
+        "desired_all_variable_cost_net_contribution_per_visit_usd": 50,
+        "maximum_all_variable_cost_per_visit_usd": 250,
+        "minimum_fully_cleared_visits_for_historical_10000_usd_before_fixed_costs": 200,
+        "approximate_three_month_staggered_equivalent_one_device_sites": 600,
+        "note": "Funding term is stress if ALL variable unit costs incurred cash before receipts, not actual supplier-only priced offer. All costs may include non-supplier items; true peak funding depends timing. No assertion of actual price, volume or achievable margin.",
+        "hypothetical_variable_cost_prefunding_if_entire_unit_cost_due_before_receipts_usd": 50000
+      },
+      {
+        "hypothetical_buyer_total_per_visit_usd": 300,
+        "desired_all_variable_cost_net_contribution_per_visit_usd": 100,
+        "maximum_all_variable_cost_per_visit_usd": 200,
+        "minimum_fully_cleared_visits_for_historical_10000_usd_before_fixed_costs": 100,
+        "approximate_three_month_staggered_equivalent_one_device_sites": 300,
+        "note": "Funding term is stress if ALL variable unit costs incurred cash before receipts, not actual supplier-only priced offer. All costs may include non-supplier items; true peak funding depends timing. No assertion of actual price, volume or achievable margin.",
+        "hypothetical_variable_cost_prefunding_if_entire_unit_cost_due_before_receipts_usd": 20000
+      },
+      {
+        "hypothetical_buyer_total_per_visit_usd": 300,
+        "desired_all_variable_cost_net_contribution_per_visit_usd": 150,
+        "maximum_all_variable_cost_per_visit_usd": 150,
+        "minimum_fully_cleared_visits_for_historical_10000_usd_before_fixed_costs": 67,
+        "approximate_three_month_staggered_equivalent_one_device_sites": 201,
+        "note": "Funding term is stress if ALL variable unit costs incurred cash before receipts, not actual supplier-only priced offer. All costs may include non-supplier items; true peak funding depends timing. No assertion of actual price, volume or achievable margin.",
+        "hypothetical_variable_cost_prefunding_if_entire_unit_cost_due_before_receipts_usd": 10050
+      }
+    ],
+    "timing_gate": "If actual SOW follows generic net60 after day 0 completed accepted undisputed invoice, normal scheduled contractual due date day 60, outside day 30. Day 0 is optimistic first completion, not necessarily buyer acceptance. Amount due does not prove payment or bank clearing. Actual cash collected by day 30 may be zero; need written alternative and verified cleared settlement, not assume discount/financing available. No current scope-matched SOW.",
+    "formula": "For per-job fully collected net consideration P, all paid/incurred/committed variable costs V incl no sale allocation, refunds, rework and compliance, fixed costs K, cash objective T, N >= ceil((T+K)/(P-V)) only if P>V and fully cleared by deadline; otherwise no finite positive-unit path with same economics. For admin-only direct-pay variant unverified fee F replaces full P, underlying licensed hauler contracted and paid by buyer; fee scope/settlement/costs separate. Never double count total provider price as coordinator revenue.",
+    "administrative_fee_sensitivity": [
+      {
+        "unverified_admin_fee_per_cleared_visit": 25,
+        "minimum_visits_if_zero_other_cost": 400,
+        "approx_sites_if_one_visit_each_3_months": 1200
+      },
+      {
+        "unverified_admin_fee_per_cleared_visit": 50,
+        "minimum_visits_if_zero_other_cost": 200,
+        "approx_sites_if_one_visit_each_3_months": 600
+      },
+      {
+        "unverified_admin_fee_per_cleared_visit": 100,
+        "minimum_visits_if_zero_other_cost": 100,
+        "approx_sites_if_one_visit_each_3_months": 300
+      }
+    ]
+  },
+  "decision": "Advance only as conditional recurring/longer horizon validation route, not immediate fast cash. Publicly verifiable real buyer procurement mechanism and current local operation established; no actual availability, supplier permission, matched pricing, current terms or entrant market evidence. For historical 30-day cash goal park Darden unless short-clearing funding terms proven, rather than spend more public research. No industry-wide disqualification.",
+  "minimum_validation": {
+    "free_gate_no_external_action": [
+      "Use exact site/address, identify actual wastewater utility and permit/asset if already available or through owner-authorized read-only existing documentation; Orlando postal address not proof municipal jurisdiction; do not invent device size, line jetting or due date.",
+      "Verify current local hauler official license and insurance documentation availability, legitimate independent coordinator role and owner legal baseline. No physical operation without qualifications.",
+      "Check whether buyer/owner already has approved private vendor/service records and written provider access/quotes before outreach. No additional generic supplier search can establish non-public wholesale or settlement."
+    ],
+    "requires_new_separate_owner_authority": [
+      "Use public corporate facilities business inquiry channel once authorized, truthful role, no representation of license/do not impersonate buyer; ask only whether new independent coordinator vendors for mapped local existing grease service are considered, specific SOW approval path and exact incumbent constraints. If no or no credible differentiation, park.",
+      "Only when actual buyer scope and route confirmed, obtain matched written contractor offer for exact device, interval, complete pumping, line jetting if applicable, records, cancellation, exception handling, required coverage and explicit permission to serve under agreed contract. Ask buyer for written attributable price and payment schedule; verify liabilities, access, quote validity, insurance and actual no-unfunded-cost conditions. No commitment until those independently reviewed and authorized.",
+      "If historical fast-cash target applies, require written short settlement or separately approved funds/contract; do not infer early payment terms from old onboarding. Prefer separate fee and direct buyer-to-hauler settlement if legally allowed and payer agrees.",
+      "After permitted matching contracts and separately authorized experiment, measure all preassigned eligible units including no-sales, actual cleared cash, incurred commitments/refunds, failed delivery/rework, signed manifests, compliance, human minutes, customer outcome and repeat. No pilot or contact executed."
+    ]
+  }
+}
