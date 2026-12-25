@@ -648,6 +648,30 @@ def admit(findings, page, text):
     return kept, refused
 
 
+def literal_currency_range(quote, body):
+    """Repair only the separator of a literal two-dollar-bound range.
+
+    Do not reorder a table, infer units, expand a short quote, substitute a
+    number, or choose between distinct passages. Identical repeated page
+    headers carry the same literal span, just as in an exact quote match.
+    """
+    pattern = r'\$\d[\d,]*(?:\.\d+)?(\s*(?:to|-)\s*)\$\d[\d,]*(?:\.\d+)?'
+    ranges = list(re.finditer(pattern, quote, flags=re.I))
+    if not ranges:
+        return None
+    parts, last = [], 0
+    for match in ranges:
+        a, b = match.span(1)
+        parts.extend([re.escape(quote[last:a]), r'\s*(?:to|-)\s*'])
+        last = b
+    parts.append(re.escape(quote[last:]))
+    matches = re.finditer(''.join(parts), body, flags=re.I)
+    first = next(matches, None)
+    if first is None or any(m.group(0) != first.group(0) for m in matches):
+        return None
+    return first.group(0)
+
+
 def locate(quote, body):
     """The page's own passage for a quote copied almost exactly, or None. What is kept is always the page's text."""
     low = body.lower()
@@ -670,7 +694,7 @@ def locate(quote, body):
             if score > best[0]:
                 best = (score, (start, min(len(tokens), start + size)))
     if best[0] < 0.86:
-        return None
+        return literal_currency_range(quote, body)
     a, b = best[1]
     return body[tokens[a][1]:tokens[b - 1][2]]
 
