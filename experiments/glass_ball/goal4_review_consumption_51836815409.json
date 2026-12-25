@@ -1,0 +1,925 @@
+{
+  "authority": "EXACT_SOURCE_REVIEW_CONSUMPTION_ONLY_NOT_QUALIFICATION_OR_RENTAL",
+  "counts": {
+    "retained_findings": 190,
+    "outside_review_quote": 178,
+    "source_pages_with_additional_finding": 39,
+    "source_pages_without_additional_finding": 3,
+    "same_scope_read_calls": 43,
+    "accepted": 44,
+    "delivered_exact_snapshot_notes": 42,
+    "unconsumed": 2,
+    "raw_page_read_calls": 80
+  },
+  "delivered": [
+    {
+      "candidate": "certified_skill_transfer_platform",
+      "question_id": "1fe1faa1dd04b020733487a67ba2827e7ecab630b05b9c3f4011a3b51e2a607a",
+      "call_numbers": [
+        5
+      ],
+      "aggregate_read_seconds": 12.7,
+      "retained_finding_ids": [
+        "f23530f7099"
+      ],
+      "outside_review_quote_ids": [
+        "f23530f7099"
+      ]
+    },
+    {
+      "candidate": "consignment_risk_transfer",
+      "question_id": "9185c05a4187fe1e155421fe686a1a0c8031d9a07e687af513c0dbb22c17ad80",
+      "call_numbers": [
+        56
+      ],
+      "aggregate_read_seconds": 26.79,
+      "retained_finding_ids": [
+        "f6b41609ad6",
+        "fa65b545d23",
+        "f1205831c27",
+        "f43e5b98b7e"
+      ],
+      "outside_review_quote_ids": [
+        "f6b41609ad6",
+        "fa65b545d23",
+        "f1205831c27",
+        "f43e5b98b7e"
+      ]
+    },
+    {
+      "candidate": "consignment_risk_transfer",
+      "question_id": "77f42558fa89e212cd3cd7aa6222461435dca6f5c51eedadeef22a3009feea47",
+      "call_numbers": [
+        53
+      ],
+      "aggregate_read_seconds": 18.45,
+      "retained_finding_ids": [
+        "f7e4661961a",
+        "ff1afb35a17"
+      ],
+      "outside_review_quote_ids": [
+        "f7e4661961a",
+        "ff1afb35a17"
+      ]
+    },
+    {
+      "candidate": "underutilized_specialized_equipment_sharing",
+      "question_id": "710ff362d84737d5689ac46dfb0df5bb3eb46b03b1aa5a54942efa991b8a58fc",
+      "call_numbers": [
+        58
+      ],
+      "aggregate_read_seconds": 17.95,
+      "retained_finding_ids": [
+        "f4f668c870a",
+        "fe3aa842335"
+      ],
+      "outside_review_quote_ids": [
+        "f4f668c870a",
+        "fe3aa842335"
+      ]
+    },
+    {
+      "candidate": "tool_sharing_with_guaranteed_payment_for_logistics",
+      "question_id": "f02d1e7dc08d2ea85159570521c66129d63470bd7b2ff6607d4064b3b39ca261",
+      "call_numbers": [
+        11
+      ],
+      "aggregate_read_seconds": 26.37,
+      "retained_finding_ids": [
+        "f812fdfc550",
+        "ff4673f556f",
+        "f6f55872f8f",
+        "f92f44eb7b3",
+        "fc3f8f8cf4a"
+      ],
+      "outside_review_quote_ids": [
+        "f812fdfc550",
+        "ff4673f556f",
+        "f6f55872f8f",
+        "f92f44eb7b3",
+        "fc3f8f8cf4a"
+      ]
+    },
+    {
+      "candidate": "tool_sharing_with_guaranteed_payment_for_logistics",
+      "question_id": "a1c029737392b9b43ec5986dadd474c173ba65887eb5999a656ae272ccdb5761",
+      "call_numbers": [
+        18
+      ],
+      "aggregate_read_seconds": 34.84,
+      "retained_finding_ids": [
+        "f1118958ab1",
+        "f520cca5551",
+        "f41938ceac2",
+        "f4dda194ceb",
+        "fa6b1b95bd1",
+        "f2b98f3e4ba",
+        "f69d803e644",
+        "fb8e7868ff1"
+      ],
+      "outside_review_quote_ids": [
+        "f1118958ab1",
+        "f520cca5551",
+        "f41938ceac2",
+        "f4dda194ceb",
+        "fa6b1b95bd1",
+        "f2b98f3e4ba",
+        "f69d803e644",
+        "fb8e7868ff1"
+      ]
+    },
+    {
+      "candidate": "freight_brokerage",
+      "question_id": "c18344492f151c9319f40f03b1eae0a385434294cdc39d72c4fdf5c770b8e73f",
+      "call_numbers": [
+        16
+      ],
+      "aggregate_read_seconds": 29.38,
+      "retained_finding_ids": [
+        "f91edd549cc",
+        "fe1b1f246d3",
+        "febe3388317",
+        "f33901acd9d",
+        "f0fddd4eeff",
+        "fd6ed9f033d"
+      ],
+      "outside_review_quote_ids": [
+        "f91edd549cc",
+        "fe1b1f246d3",
+        "febe3388317",
+        "f33901acd9d",
+        "f0fddd4eeff",
+        "fd6ed9f033d"
+      ]
+    },
+    {
+      "candidate": "freight_brokerage",
+      "question_id": "791253e0b8e2a5043d3d252874ef97a94daddf29eb6da0fd528b9a2932379f23",
+      "call_numbers": [
+        14
+      ],
+      "aggregate_read_seconds": 29.04,
+      "retained_finding_ids": [
+        "f0012f0422a",
+        "f8da2fd1309",
+        "f7de691aedf",
+        "f59597a78d2",
+        "f93be27f0bf",
+        "fdb31558d58",
+        "ffdbefdd2ef",
+        "f02e59a3dff"
+      ],
+      "outside_review_quote_ids": [
+        "f8da2fd1309",
+        "f7de691aedf",
+        "f59597a78d2",
+        "f93be27f0bf",
+        "fdb31558d58",
+        "ffdbefdd2ef",
+        "f02e59a3dff"
+      ]
+    },
+    {
+      "candidate": "independent_service_delivery",
+      "question_id": "6963654f65ed1d0b415d937f9f685e4acec509041e7ba218ea727652e88b8e77",
+      "call_numbers": [
+        8
+      ],
+      "aggregate_read_seconds": 23.53,
+      "retained_finding_ids": [
+        "fbaa43b8f1d",
+        "f6921badd8c",
+        "f80bb5bba7b",
+        "f5796a39caf"
+      ],
+      "outside_review_quote_ids": [
+        "f6921badd8c",
+        "f80bb5bba7b",
+        "f5796a39caf"
+      ]
+    },
+    {
+      "candidate": "independent_service_delivery",
+      "question_id": "816475d4989b215dc99bc121637a6449b518d04b8edca1c870d5d6dafbe4d1c3",
+      "call_numbers": [
+        10
+      ],
+      "aggregate_read_seconds": 25.47,
+      "retained_finding_ids": [
+        "f3bd47a0093",
+        "fa6aed371e4",
+        "f7d14801c90"
+      ],
+      "outside_review_quote_ids": [
+        "f3bd47a0093",
+        "fa6aed371e4",
+        "f7d14801c90"
+      ]
+    },
+    {
+      "candidate": "franchise_brokerage",
+      "question_id": "5bfbb546de1b40012ec35aca6fbbdbbd0aa089b53f4bb846043b8ea56ef1735f",
+      "call_numbers": [
+        38
+      ],
+      "aggregate_read_seconds": 9.75,
+      "retained_finding_ids": [
+        "f663eeac5bb",
+        "f05f128d5de"
+      ],
+      "outside_review_quote_ids": [
+        "f663eeac5bb",
+        "f05f128d5de"
+      ]
+    },
+    {
+      "candidate": "equipment_rental_intermediation",
+      "question_id": "9fa3357fb9ad0e6555c4ccffba76bc23dbb1da5c9e65cd6805a3c47c1112a1fa",
+      "call_numbers": [
+        7
+      ],
+      "aggregate_read_seconds": 23.25,
+      "retained_finding_ids": [
+        "f457e60706c",
+        "fd70c2733e0",
+        "f2c769b1e27",
+        "f95f2474ef0",
+        "fa0998b3ce8",
+        "fdd37694afa"
+      ],
+      "outside_review_quote_ids": [
+        "fd70c2733e0",
+        "f2c769b1e27",
+        "f95f2474ef0",
+        "fa0998b3ce8",
+        "fdd37694afa"
+      ]
+    },
+    {
+      "candidate": "equipment_rental_intermediation",
+      "question_id": "6816c74e8476fa8546613784c794ed9c902254d328cda85eadbbf44a09a65928",
+      "call_numbers": [
+        15
+      ],
+      "aggregate_read_seconds": 29.07,
+      "retained_finding_ids": [
+        "fc72aa7d3ad",
+        "fc3d67ef328",
+        "f9e00ab9925",
+        "f64cf3ec8aa"
+      ],
+      "outside_review_quote_ids": [
+        "fc72aa7d3ad",
+        "fc3d67ef328",
+        "f9e00ab9925",
+        "f64cf3ec8aa"
+      ]
+    },
+    {
+      "candidate": "furniture_assembly_services",
+      "question_id": "9c87b6affd52bd058749c0fa960d605a32ce1d9e11f9b1beaae840367ac6e85c",
+      "call_numbers": [
+        13
+      ],
+      "aggregate_read_seconds": 26.85,
+      "retained_finding_ids": [
+        "f3fee14b0b3",
+        "f815901b63c",
+        "ff2921c7695",
+        "f138df393cf"
+      ],
+      "outside_review_quote_ids": [
+        "f3fee14b0b3",
+        "f815901b63c",
+        "ff2921c7695",
+        "f138df393cf"
+      ]
+    },
+    {
+      "candidate": "furniture_assembly_services",
+      "question_id": "5731ee6021c7e15074d900a6456c97ed22563338a854ec4056969569c5674645",
+      "call_numbers": [
+        17
+      ],
+      "aggregate_read_seconds": 32.89,
+      "retained_finding_ids": [
+        "f9257d619d1",
+        "fbd40847d58",
+        "fb88d4060ba",
+        "f57a3005fe2",
+        "fecb4227bc0",
+        "f593f8ee43b"
+      ],
+      "outside_review_quote_ids": [
+        "f9257d619d1",
+        "fbd40847d58",
+        "fb88d4060ba",
+        "f57a3005fe2",
+        "fecb4227bc0",
+        "f593f8ee43b"
+      ]
+    },
+    {
+      "candidate": "recurring_residential_cleaning",
+      "question_id": "d70b692e19811cde236a2661175e5a3bc0d3ff303d9acfe831705235732649d9",
+      "call_numbers": [
+        23
+      ],
+      "aggregate_read_seconds": 12.83,
+      "retained_finding_ids": [
+        "fd5f4d80210",
+        "fef3c87c7b8"
+      ],
+      "outside_review_quote_ids": [
+        "fd5f4d80210",
+        "fef3c87c7b8"
+      ]
+    },
+    {
+      "candidate": "fire_extinguisher_inspection_refill",
+      "question_id": "7d311cc609867181c88c23bd5479d6468181c50d345fe493c56ff93a56f8c5a1",
+      "call_numbers": [
+        73
+      ],
+      "aggregate_read_seconds": 31.18,
+      "retained_finding_ids": [
+        "faeca343e8e",
+        "faf6515e30f",
+        "f964c727f6e",
+        "fd822488213",
+        "f1f4f347376",
+        "fb56e2d9e8d",
+        "f8a660d3256",
+        "f224b01f3fd"
+      ],
+      "outside_review_quote_ids": [
+        "faeca343e8e",
+        "faf6515e30f",
+        "f964c727f6e",
+        "fd822488213",
+        "f1f4f347376",
+        "fb56e2d9e8d",
+        "f8a660d3256",
+        "f224b01f3fd"
+      ]
+    },
+    {
+      "candidate": "access_control_system_install",
+      "question_id": "77b0b7d1f6fd0a4c7170043ce49318df866bf4e58961300560eb899804b15560",
+      "call_numbers": [
+        69
+      ],
+      "aggregate_read_seconds": 43.28,
+      "retained_finding_ids": [
+        "f9ff931da12",
+        "f67d8e5155d",
+        "f3f74b9678e",
+        "f694ad9fcac"
+      ],
+      "outside_review_quote_ids": [
+        "f9ff931da12",
+        "f67d8e5155d",
+        "f3f74b9678e",
+        "f694ad9fcac"
+      ]
+    },
+    {
+      "candidate": "security_camera_install",
+      "question_id": "396a61da05e04798c49025aefee7dd45fe324d76c266ab31427cecf61daba4ff",
+      "call_numbers": [
+        76
+      ],
+      "aggregate_read_seconds": 9.0,
+      "retained_finding_ids": [
+        "f537fef1c32"
+      ],
+      "outside_review_quote_ids": [
+        "f537fef1c32"
+      ]
+    },
+    {
+      "candidate": "security_camera_install",
+      "question_id": "d62bcc914c9cf506fd18d5bce40b5742df81557923d8211582e3553b4573c58e",
+      "call_numbers": [
+        81
+      ],
+      "aggregate_read_seconds": 29.38,
+      "retained_finding_ids": [
+        "fb64b831af8",
+        "fce65a52988",
+        "fc37082b94c",
+        "f3924e97fcf",
+        "fd5e9b04a66"
+      ],
+      "outside_review_quote_ids": [
+        "fb64b831af8",
+        "fce65a52988",
+        "fc37082b94c",
+        "f3924e97fcf",
+        "fd5e9b04a66"
+      ]
+    },
+    {
+      "candidate": "restaurant_hood_cleaning_coordination",
+      "question_id": "1c8ed2fb48c527c936f802659b60cf507c7d36d3cbec42807b6b697a9349549a",
+      "call_numbers": [
+        74
+      ],
+      "aggregate_read_seconds": 31.3,
+      "retained_finding_ids": [
+        "f26908dd506",
+        "fec96015359",
+        "faed1dac56e",
+        "fca4db053d5",
+        "fec3a46c65b",
+        "fadbc1d8586",
+        "f69d5fd6fbf"
+      ],
+      "outside_review_quote_ids": [
+        "faed1dac56e",
+        "fca4db053d5",
+        "fec3a46c65b",
+        "fadbc1d8586",
+        "f69d5fd6fbf"
+      ]
+    },
+    {
+      "candidate": "solar_panel_cleaning",
+      "question_id": "99285f8cc31045a37a7e7118af49fca078e834321627c8335ad68704c87c5fb9",
+      "call_numbers": [
+        79
+      ],
+      "aggregate_read_seconds": 6.46,
+      "retained_finding_ids": [
+        "f4ed1a8384b"
+      ],
+      "outside_review_quote_ids": []
+    },
+    {
+      "candidate": "kiosk_touch_screen_installation",
+      "question_id": "1ccb06cb16e82c3603275185a489844a15e3d6ca7975170286e344fd052e156e",
+      "call_numbers": [
+        105
+      ],
+      "aggregate_read_seconds": 23.53,
+      "retained_finding_ids": [
+        "f32617f5787",
+        "f28f4dd6a1f",
+        "ff0b7b4b945",
+        "f5ca4c8f363",
+        "f92f1b7d853"
+      ],
+      "outside_review_quote_ids": [
+        "f32617f5787",
+        "f28f4dd6a1f",
+        "f5ca4c8f363",
+        "f92f1b7d853"
+      ]
+    },
+    {
+      "candidate": "lab_equipment_calibration",
+      "question_id": "eee3f1b96abffaab60bdef40e8f02dff2b2b4dcd1b4f6b5ff0d154c105cda276",
+      "call_numbers": [
+        102
+      ],
+      "aggregate_read_seconds": 35.68,
+      "retained_finding_ids": [
+        "f4196925163",
+        "f25720783ce",
+        "ff1805968eb",
+        "ffe87438572",
+        "f551c4e30a8",
+        "fc95bbb3e57",
+        "f2b8d4bfa5e",
+        "f9b32dfec4f"
+      ],
+      "outside_review_quote_ids": [
+        "f4196925163",
+        "f25720783ce",
+        "ff1805968eb",
+        "ffe87438572",
+        "f551c4e30a8",
+        "fc95bbb3e57",
+        "f2b8d4bfa5e",
+        "f9b32dfec4f"
+      ]
+    },
+    {
+      "candidate": "backflow_device_testing",
+      "question_id": "87f81d47da97101564e1e72d70af153bff409405c289ab216f8253e38e2cbfa8",
+      "call_numbers": [
+        101
+      ],
+      "aggregate_read_seconds": 12.67,
+      "retained_finding_ids": [
+        "fd7e85e3a7b"
+      ],
+      "outside_review_quote_ids": []
+    },
+    {
+      "candidate": "grease_trap_quarterly_cleaning",
+      "question_id": "03cdb32064e2bc63d3076108bd4200cefb163e7fbf3941f1bde67d41765616a9",
+      "call_numbers": [
+        111
+      ],
+      "aggregate_read_seconds": 36.41,
+      "retained_finding_ids": [
+        "f6b927e84b8",
+        "f14706d2919",
+        "f23139f3ceb",
+        "f13d6a6ab0b",
+        "f5f1312a554"
+      ],
+      "outside_review_quote_ids": [
+        "f6b927e84b8",
+        "f14706d2919",
+        "f23139f3ceb",
+        "f13d6a6ab0b",
+        "f5f1312a554"
+      ]
+    },
+    {
+      "candidate": "grease_trap_quarterly_cleaning",
+      "question_id": "36d5d4869ce09bf4c23a243919f3591a5994f5a9be615d54fff01c47883b6f97",
+      "call_numbers": [
+        109
+      ],
+      "aggregate_read_seconds": 31.49,
+      "retained_finding_ids": [
+        "fbff5a31f3f",
+        "f0d4f5fb145",
+        "f764400b7d9",
+        "f39a34fdb2a",
+        "f6123201641"
+      ],
+      "outside_review_quote_ids": [
+        "fbff5a31f3f",
+        "f0d4f5fb145",
+        "f764400b7d9",
+        "f39a34fdb2a",
+        "f6123201641"
+      ]
+    },
+    {
+      "candidate": "sprinkler_system_flow_test",
+      "question_id": "325594ca231b44006b22f64b7cba6a1c772f25815a2e5550d5e22c2a3943a588",
+      "call_numbers": [
+        113
+      ],
+      "aggregate_read_seconds": 29.63,
+      "retained_finding_ids": [
+        "fbc9236d362",
+        "fce538061b1",
+        "fc6ecdb2ff6",
+        "ff13ced484f",
+        "fbe0e65742a"
+      ],
+      "outside_review_quote_ids": [
+        "fbc9236d362",
+        "fce538061b1",
+        "fc6ecdb2ff6",
+        "ff13ced484f",
+        "fbe0e65742a"
+      ]
+    },
+    {
+      "candidate": "emergency_generator_monthly_test",
+      "question_id": "8debac7fc9fecd0b399635edfe8c02a7de4349e640ec113e58da54150ed24a79",
+      "call_numbers": [
+        134
+      ],
+      "aggregate_read_seconds": 39.41,
+      "retained_finding_ids": [
+        "f936d540067",
+        "f595e13a055",
+        "f84fe28258c",
+        "f91de69223f",
+        "f2fbbdb7040",
+        "f80fe4dd6ae"
+      ],
+      "outside_review_quote_ids": [
+        "f936d540067",
+        "f595e13a055",
+        "f84fe28258c",
+        "f91de69223f",
+        "f2fbbdb7040",
+        "f80fe4dd6ae"
+      ]
+    },
+    {
+      "candidate": "venue_rental_coordination",
+      "question_id": "10919067f646e6809f8df1f1e17676689a949be6bb1f1a5f0511744a506f02d5",
+      "call_numbers": [
+        131
+      ],
+      "aggregate_read_seconds": 27.23,
+      "retained_finding_ids": [
+        "f144e0108b0",
+        "f89283baf2d",
+        "f30858b42e7",
+        "fd7e1e45e22",
+        "f04c7345961",
+        "f83d8a580b6",
+        "f0d1c128625",
+        "ff327562386"
+      ],
+      "outside_review_quote_ids": [
+        "f144e0108b0",
+        "f89283baf2d",
+        "f30858b42e7",
+        "fd7e1e45e22",
+        "f04c7345961",
+        "f83d8a580b6",
+        "f0d1c128625",
+        "ff327562386"
+      ]
+    },
+    {
+      "candidate": "venue_rental_coordination",
+      "question_id": "ea7d1287fd598b5b49f6f85ccd51e56ecc447ab99750fd52de07d7dcf7b4c0f9",
+      "call_numbers": [
+        130
+      ],
+      "aggregate_read_seconds": 26.86,
+      "retained_finding_ids": [
+        "f0fe779715d",
+        "f26e417c0a5",
+        "f408d85d417",
+        "f530d48b29f"
+      ],
+      "outside_review_quote_ids": [
+        "f0fe779715d",
+        "f26e417c0a5",
+        "f408d85d417",
+        "f530d48b29f"
+      ]
+    },
+    {
+      "candidate": "junk_removal_coordination",
+      "question_id": "7d748473605135b9b9a040e383a001fa8564e052dcaf764d07ce4611b24d275a",
+      "call_numbers": [
+        145
+      ],
+      "aggregate_read_seconds": 25.49,
+      "retained_finding_ids": [
+        "fb04aad03c9",
+        "f618b49bd91",
+        "fd7678f20b6"
+      ],
+      "outside_review_quote_ids": [
+        "fb04aad03c9",
+        "f618b49bd91",
+        "fd7678f20b6"
+      ]
+    },
+    {
+      "candidate": "junk_removal_coordination",
+      "question_id": "00dfc3980f321c50701b14715a8e268d90112e318fe2a653334008d70d05e0fc",
+      "call_numbers": [
+        149
+      ],
+      "aggregate_read_seconds": 33.53,
+      "retained_finding_ids": [
+        "f515216bccd",
+        "f30d237275c",
+        "f83146dc256",
+        "f1779f520d3"
+      ],
+      "outside_review_quote_ids": [
+        "f30d237275c",
+        "f83146dc256",
+        "f1779f520d3"
+      ]
+    },
+    {
+      "candidate": "commercial_hvac_filter_replacement",
+      "question_id": "f2c62ff728dcd3f78c0f231dfe3e6b4f33024ea4fee71c7844152b53e5a0254d",
+      "call_numbers": [
+        143,
+        151
+      ],
+      "aggregate_read_seconds": 28.24,
+      "retained_finding_ids": [
+        "faa51b7cbc7",
+        "f6d61af8e53"
+      ],
+      "outside_review_quote_ids": [
+        "faa51b7cbc7"
+      ]
+    },
+    {
+      "candidate": "septic_tank_pumping_service",
+      "question_id": "6fe49dce602788e253bcffe61d086b8e1696c64b8bad4be9857b7bcbf8e54f2c",
+      "call_numbers": [
+        144
+      ],
+      "aggregate_read_seconds": 14.12,
+      "retained_finding_ids": [
+        "f7e8ce7540b"
+      ],
+      "outside_review_quote_ids": [
+        "f7e8ce7540b"
+      ]
+    },
+    {
+      "candidate": "septic_tank_pumping_service",
+      "question_id": "6f54b02b3035b61f37a0a3a4fc42956a68e924e8a4aa457adedc07b70585cf7f",
+      "call_numbers": [
+        154
+      ],
+      "aggregate_read_seconds": 31.64,
+      "retained_finding_ids": [
+        "f6749fd8178",
+        "f645e566e49",
+        "f9bbba4640d",
+        "f0fbf7abc58",
+        "f706b0c8e85",
+        "fde0ed0c353",
+        "f7239e91f99"
+      ],
+      "outside_review_quote_ids": [
+        "f6749fd8178",
+        "f645e566e49",
+        "f9bbba4640d",
+        "f0fbf7abc58",
+        "f706b0c8e85",
+        "fde0ed0c353",
+        "f7239e91f99"
+      ]
+    },
+    {
+      "candidate": "window_replacement",
+      "question_id": "f52d405c5e2dcd9330cff8c4ff69c950ed969b10b30ed54bf2ca57690b74731d",
+      "call_numbers": [
+        158
+      ],
+      "aggregate_read_seconds": 40.01,
+      "retained_finding_ids": [
+        "fdf4b2aaccc",
+        "f93a887c6cb",
+        "fd770544676",
+        "fea7356b5b8",
+        "f0f0867ac7b",
+        "fcdd5dd08f1",
+        "f2cce26a3c3",
+        "fb84274329a"
+      ],
+      "outside_review_quote_ids": [
+        "fdf4b2aaccc",
+        "f93a887c6cb",
+        "fd770544676",
+        "fea7356b5b8",
+        "f0f0867ac7b",
+        "fcdd5dd08f1",
+        "f2cce26a3c3",
+        "fb84274329a"
+      ]
+    },
+    {
+      "candidate": "window_replacement",
+      "question_id": "49eb1de3a82f1ac4bf2966cff0f1ae5cbba79aa6530a87840e8f499cd4ab5fde",
+      "call_numbers": [
+        150
+      ],
+      "aggregate_read_seconds": 3.65,
+      "retained_finding_ids": [],
+      "outside_review_quote_ids": []
+    },
+    {
+      "candidate": "water_heater_flush",
+      "question_id": "6a2a3dca157f4d659c1d2d1fcd257c3de91e4076f4749b34ca46627c3b0cfed6",
+      "call_numbers": [
+        168
+      ],
+      "aggregate_read_seconds": 28.3,
+      "retained_finding_ids": [
+        "f929f7ea871",
+        "fe18862c169",
+        "ff536f47bbc",
+        "f3c67f2627b",
+        "fec89418ed8",
+        "f96eb4aa523"
+      ],
+      "outside_review_quote_ids": [
+        "f929f7ea871",
+        "fe18862c169",
+        "ff536f47bbc",
+        "f3c67f2627b",
+        "fec89418ed8",
+        "f96eb4aa523"
+      ]
+    },
+    {
+      "candidate": "water_heater_flush",
+      "question_id": "8d5617442d70ed31a44046c3472137b7542f7e204caa3427e16c9ff97e314763",
+      "call_numbers": [
+        167
+      ],
+      "aggregate_read_seconds": 25.89,
+      "retained_finding_ids": [
+        "f8057437aa1",
+        "ff57f058fec",
+        "fcf469a09ad",
+        "fc2aa3f5397",
+        "f814fc04cf7",
+        "f02954a5a2f"
+      ],
+      "outside_review_quote_ids": [
+        "ff57f058fec",
+        "fcf469a09ad",
+        "fc2aa3f5397",
+        "f814fc04cf7",
+        "f02954a5a2f"
+      ]
+    },
+    {
+      "candidate": "business_license_renewal_assistance",
+      "question_id": "3335f4eed59f06c165ccbdd0dee6cc905dd5e8fcc86a9670ae300057fced9e60",
+      "call_numbers": [
+        174
+      ],
+      "aggregate_read_seconds": 29.17,
+      "retained_finding_ids": [
+        "f04ab44cd23",
+        "f3c87a1e183",
+        "f9e4457c27e",
+        "fda78e3250e",
+        "f1309d60a8d",
+        "f57aeeeb006",
+        "f571ef8def2",
+        "fd6765b37bb"
+      ],
+      "outside_review_quote_ids": [
+        "f04ab44cd23",
+        "f3c87a1e183",
+        "f9e4457c27e",
+        "fda78e3250e",
+        "f1309d60a8d",
+        "f57aeeeb006",
+        "f571ef8def2",
+        "fd6765b37bb"
+      ]
+    },
+    {
+      "candidate": "septic_system_inspection_coordination",
+      "question_id": "c4ac895c012f944301ce5709365612362a47a376b905467e2c93ace6e301ce12",
+      "call_numbers": [
+        175
+      ],
+      "aggregate_read_seconds": 18.52,
+      "retained_finding_ids": [
+        "fe9c53754e2",
+        "f64dc5eea41",
+        "ff73ea49adc",
+        "fd5c29d820b",
+        "fcf69404dea"
+      ],
+      "outside_review_quote_ids": [
+        "fe9c53754e2",
+        "f64dc5eea41",
+        "ff73ea49adc",
+        "fd5c29d820b"
+      ]
+    }
+  ],
+  "free_pending_review_packets": [
+    {
+      "status": "UNCONSUMED_REVIEWED_SOURCE_NOT_ADMITTED_FINDING",
+      "candidate": "septic_tank_pumping_service",
+      "question_id": "1e2b983ec7f2d50dce5dce94ad1397e9fff0ee2f2bf13ed7fa88a8a39303bb3c",
+      "question": "Compare matched residential 1,000 gallon pumping offers: actual service bundle, access and equipment, disposal included/excluded, truck route density, capital and licensed operator responsibility. Distinguish direct owner-operator versus referral/coordination, not a margin computed from unrelated labor wage. Keep unknowns.",
+      "buyer": "Rural homeowner who must comply with county health\u2011department septic\u2011tank pumping schedule.",
+      "transaction": "Pump\u2011out of a standard 1,000\u2011gallon residential septic tank (including waste haul to a licensed disposal site and issuance of a compliance certificate).",
+      "source_url": "https://www.championseptictank.com/septic-tank-pumping",
+      "source_sha256": "a207f1f48b42220e0a05ab048d3cd464bcf318a21802f97f8533f9402052037d",
+      "quote": "Our septic tank pumping starts at a flat rate of $325 depending on size, access, and condition.",
+      "quote_sha256": "cfcb3821ab5b99c074c2b71d9a1596d57cd46106e13a80622cae611ec13ddd50",
+      "decision": "ANSWERS_QUESTION",
+      "reason": "Direct provider advertises conditional starting price; need exact 1000-gallon and access scope; not a match-ready quote.",
+      "paid_ready": false
+    },
+    {
+      "status": "UNCONSUMED_REVIEWED_SOURCE_NOT_ADMITTED_FINDING",
+      "candidate": "water_heater_flush",
+      "question_id": "587ad8a9e8e3f4ac147addb1df5d6f69311580de3e00b8f6b183619621b40f7e",
+      "question": "Compare quoted tank flush and full annual preventive-maintenance alternatives for a 50-gallon unit, separate tankless pricing and extra dispatch charges. Judge whether an apartment portfolio route and contracted scope could change the prior unfavorable decision without conflating residential headline price with property-management revenue; do not impute labor or paid demand. Keep unknowns.",
+      "buyer": "Property\u2011management firms that oversee apartment complexes (typically 100+ units) and contract routine preventive\u2011maintenance services.",
+      "transaction": "Flush a single 50\u2011gallon water heater \u2013 includes travel to the site, hookup of flushing hose, chemical flush, rinse, and paperwork \u2013 billed as one unit.",
+      "source_url": "https://hotwaterheroesplumbing.com/services/water-heater-maintenance/",
+      "source_sha256": "dad9a8edd0bc1c70ee1f635ebe796735f2b9d361db61e8a337e849fdb049e7ef",
+      "quote": "Standard tank water flush & safety inspection: $99 \u2013 $150",
+      "quote_sha256": "ab4f26b8b48a8bf5d413cbb6800ffa235cfc66b2be56544335de8ef267f1d098",
+      "decision": "ANSWERS_QUESTION",
+      "reason": "Published tank-specific flush including safety inspection; property-management pricing and actual labor unknown.",
+      "paid_ready": false
+    }
+  ],
+  "limits": "A finding outside the reviewer quote is not automatically correct; dropping it is not proved safe. No full read is suppressed. Pending quotes are not numeric admissions.",
+  "controlled_tamper_refusals": [
+    "reviewer_identity",
+    "accepted_quote_hash",
+    "request_buyer",
+    "completed_finding_count",
+    "changed_page_snapshot"
+  ]
+}
