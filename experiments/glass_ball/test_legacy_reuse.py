@@ -75,7 +75,7 @@ class LegacyReuse(unittest.TestCase):
             **{f'new_{i}': {'price_page': f'https://example.com/{i}'} for i in range(12)}
         }, 'dossiers': {}, 'decisions': []}}
         def pick(*args):
-            return {'chosen': [{'name': f'new_{i}'} for i in range(9)]}
+            return {'chosen': [{'choice_id': r['choice_id']} for r in args[2]['candidates'][:args[2]['choose']]]}
         chosen = inv.choose(book, pick, 9)
         self.assertIn('old', chosen)
         self.assertEqual(len(chosen), 9)

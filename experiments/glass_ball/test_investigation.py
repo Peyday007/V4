@@ -213,11 +213,11 @@ class Loop(unittest.TestCase):
         self.assertIn(17.0,[f['low'] for f in seen[0]['new_findings']])
     def test_choice_never_returns_a_settled_candidate(self):
         led={'investigations':{'candidates':{'a_gone':{'price_page':'https://a.com/1'},'b_open':{'price_page':'https://a.com/2'},'c_nobodys_price':{}},'dossiers':{'a_gone':[{'verdict':'ABANDONED','reason':'r'}]},'decisions':[]}}
-        self.assertEqual(inv.choose(led,lambda *a:{'chosen':[{'name':'a_gone'},{'name':'c_nobodys_price'},{'name':'b_open'}]},3),['b_open'])
+        self.assertEqual(inv.choose(led,lambda *a:{'chosen':[{'choice_id':'a_gone'},{'choice_id':'c_nobodys_price'},{'choice_id':a[2]['candidates'][0]['choice_id']}]},3),['b_open'])
 
     def test_an_older_reckoning_does_not_settle_a_candidate(self):
         seen={};book={'candidates':{'old':{'price_page':'https://a.com/1'},'spent':{'price_page':'https://a.com/2'}},'dossiers':{'old':[{'version':'investigation-v3','verdict':'ABANDONED','reason':'r'}]*3,'spent':[{'version':inv.VERSION,'verdict':'OPEN','reason':'r'}]*2},'decisions':[]}
-        def ask(step,ins,data,n):seen.update(data);return {'chosen':[{'name':'old'},{'name':'spent'}]}
+        def ask(step,ins,data,n):seen.update(data);return {'chosen':[{'choice_id':data['candidates'][0]['choice_id']},{'choice_id':'spent'}]}
         self.assertEqual(inv.choose({'investigations':book},ask,2,facts={'https://a.com/1':{'price':'$900','labour':''}}),['old']);self.assertEqual(seen['candidates'][0]['price_page_says']['price'],'$900')
 
 class SourcesAndTransport(unittest.TestCase):

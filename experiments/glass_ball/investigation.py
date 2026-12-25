@@ -85,7 +85,8 @@ PROPOSE = UNTRUSTED + (
 CHOOSE = UNTRUSTED + (
     'You direct commercial research with limited time. From the candidates supplied choose which to investigate now, best first. The value of an investigation is the chance that it changes what we would do, times how much money that decision is worth. '
     'Treat retained evidence counts, freshly prepared source pages and missing facets as a head start; prepared pages are unverified leads, not proven economics; do not treat an old-format candidate without a price_page as unresearched. A candidate whose computed worst case is already good but lacks one decisive fact is worth more than a vague new one; a promising new one is worth more than a third look at one whose question went unanswered twice. Do the sum before choosing: a job won one at a time costs roughly $180 to $460 to win, reach, insure and collect, for home services only; do not apply those costs to brokerage, event access, advertising, resale or other transactions. Leave unattractive one-off jobs for last and prefer specific buyer, price and fulfillment evidence. A probe_only candidate is unverified: use one short public price/fee anchor check only if payer, transaction and economics are concrete. Defer expensive whole-candidate analysis until a source-backed anchor exists. A candidate marked WORTH_A_CHECK is already promising: look again only if a public page could settle what is left. You cannot run surveys, call anyone or buy tests: only public pages can be read, so never choose a candidate for a check of that kind. '
-    '{"chosen":[{"name":"exact name","why_now":"one sentence","what_would_change_the_decision":"one sentence"}],"passed_over":[{"name":"exact name","why":"one sentence"}]}. Choose exactly the number requested if that many deserve it.')
+    'Only entries in "candidates" carry a selectable choice_id. "already_reserved" are scheduled by code and "historical_context" is NONSELECTABLE background: use them to avoid repeating failed approaches, never choose them. Return at most "choose" DISTINCT choice_id values from candidates, fewer if fewer deserve it. Never guess an ID or use a business name as an ID. If none deserve research, return chosen=[] and a concrete nonempty stop_reason, not a fictitious selection. '
+    '{"chosen":[{"choice_id":"exact choice_id from candidates","why_now":"one sentence","what_would_change_the_decision":"one sentence"}],"passed_over":[{"choice_id":"exact choice_id from candidates","why":"one sentence"}],"stop_reason":null}.')
 
 FRAME = UNTRUSTED + (
     'Frame one candidate business so that public figures can decide it. Describe ONE concrete version of it that an independent U.S. operator could run: one kind of customer, one job of one stated size ("a 1,000 gallon tank", "a 60 stall lot") that the published prices describe, one way of reaching them. Every price, hour and cost must later be for that same size, so choose a size buyers really order. If "earlier_investigations" is not empty keep the same job and size, and search for what they left unknown, assumed or disputed. If the candidate is vague or is a platform, choose the strongest concrete version. '
@@ -1709,6 +1710,31 @@ def useful_continuation(dossiers):
     r = dossiers[-1].get('work_receipt') or {}
     return bool(r.get('decision_changed') and r.get('new_findings') and r.get('pending_searches'))
 
+def decode_choices(got, option_by_id, count):
+    """Resolve only current selectable IDs, never history, arbitrary names or
+    previously reserved slots. No numerical/qualification inference."""
+    accepted, invalid, seen = [], [], set()
+    rows = got.get('chosen') if isinstance(got,dict) else None
+    if not isinstance(rows,list):
+        return [], [{'reason':'chosen is not a list'}]
+    for row in rows:
+        key = row.get('choice_id') if isinstance(row,dict) else None
+        if not isinstance(key,str) or key not in option_by_id:
+            reason = 'not_selectable'
+        elif key in seen:
+            reason = 'duplicate'
+        elif len(accepted) >= count:
+            reason = 'over_capacity'
+        else:
+            seen.add(key)
+            accepted.append({'name':option_by_id[key]['name'],
+                             'why_now':row.get('why_now'),
+                             'what_would_change_the_decision':row.get('what_would_change_the_decision')})
+            continue
+        invalid.append({'choice_id':str(key)[:100],'reason':reason})
+    return accepted, invalid
+
+
 def choose(ledger, ask, count, busy=(), facts=None, prepared=None):
     """A verdict reached by an older way of reckoning does not settle a candidate: its findings stand and it may be
     looked at again. v3 charged every job a lead cost taken from a worked example, and dropped some for it."""
@@ -1737,9 +1763,8 @@ def choose(ledger, ask, count, busy=(), facts=None, prepared=None):
             row['prepared_source_page_count']=len(prepared[n])
         rows.append(row)
     eligible = [r for r in rows if r.get('verdict') not in ('ABANDONED', 'READY_TO_COMPARE') and (r.get('verdict') != 'PARKED' or r.get('decision_query')) and (r.get('decision_query') or r['times_investigated'] < (3 if ((r.get('computed') or {}).get('middle') or 0) > 0 else 2) or useful_continuation(compatible_dossiers(book['candidates'][r['name']], book['dossiers'].get(r['name'], [])))) and r['name'] not in busy]
-    if not eligible:
+    if not eligible or count <= 0:
         return []
-    got = ask('choose', CHOOSE, {'choose': count, 'candidates': eligible, 'settled': [r for r in rows if r not in eligible]}, 1500)
     names = {r['name'] for r in eligible}
     # Reserve a bounded share for high-evidence old candidates not yet given
     # the capable model. Slot reservation is enforced in code, not a suggestion.
@@ -1754,11 +1779,52 @@ def choose(ledger, ask, count, busy=(), facts=None, prepared=None):
     recovery_count = sum(bool(r.get('source_recovery_due')) for r in decisive_rows)
     decisive_reserved = [r['name'] for r in decisive_rows[:min(count,max(1,count//3,recovery_count))]] if count else []
     reserved = decisive_reserved + [r['name'] for r in inherited if r['name'] not in decisive_reserved][:min(max(1,count//3),max(0,count-len(decisive_reserved)))] if count else []
-    proposed = [r for r in got.get('chosen') or [] if isinstance(r, dict) and r.get('name') in names]
-    reasons = {r['name']: r for r in proposed}
-    chosen = list(dict.fromkeys(reserved + [r['name'] for r in proposed]))[:count] or sorted(names)[:count]
-    records = [{'name':n,'why_now':'unsearched computed decision pivot','what_would_change_the_decision':next(r['decision_query']['to_learn'] for r in decisive_rows if r['name']==n)} if n in decisive_reserved else reasons.get(n, {'name': n, 'why_now': 'complete previous source-backed research before shedding it' if n in reserved else 'eligible fallback', 'what_would_change_the_decision': 'decisive missing economic evidence'}) for n in chosen]
-    book['decisions'].append({'at': now(), 'eligible': sorted(names), 'chosen': records, 'reserved_prior_evidence': reserved, 'reserved_decision_pivots':decisive_reserved, 'passed_over': got.get('passed_over')})
+    # Only the unreserved choice is judgment-exclusive; reserved slots have
+    # already been decided by code. Keep historical outcomes as nonselectable
+    # context, not competing candidate identities.
+    available = [r for r in eligible if r['name'] not in reserved]
+    option_by_id = {f'c{i}': r for i,r in enumerate(available,1)}
+    option_rows = [dict(r, choice_id=k) for k,r in option_by_id.items()]
+    remaining_slots = min(count-len(reserved), len(available))
+    selection = {'requested_slots':count, 'reserved_slots':len(reserved),
+                 'offered_slots':remaining_slots, 'eligible_unreserved':len(available),
+                 'calls':[], 'status':'RESERVED_ONLY' if reserved else 'NO_SELECTABLE_WORK'}
+    proposed, passed_over = [], []
+    if remaining_slots:
+        packet = {'choose':remaining_slots, 'candidates':option_rows,
+                  'already_reserved':[r for r in eligible if r['name'] in reserved],
+                  'historical_context':[{k:v for k,v in r.items() if k!='name'} for r in rows if r['name'] not in names]}
+        for attempt in range(2):
+            got = ask('choose', CHOOSE, packet, 1500)
+            proposed, invalid = decode_choices(got, option_by_id, remaining_slots)
+            selection['calls'].append({'attempt':attempt+1,'accepted':len(proposed),
+                                       'invalid':invalid,'requested_slots':remaining_slots})
+            passed_over = []
+            if isinstance(got, dict) and isinstance(got.get('passed_over'),list):
+                for r in got['passed_over']:
+                    if isinstance(r,dict) and isinstance(r.get('choice_id'),str) and r['choice_id'] in option_by_id:
+                        passed_over.append({'name':option_by_id[r['choice_id']]['name'],'why':r.get('why')})
+            valid_stop = isinstance(got,dict) and got.get('chosen') == [] and isinstance(got.get('stop_reason'),str) and bool(got['stop_reason'].strip())
+            if proposed:
+                selection['status'] = 'SELECTED' if not invalid else 'PARTIAL_INVALID_SELECTION'
+                break
+            if valid_stop:
+                selection['status'] = 'JUDGMENT_DEFERRED'
+                selection['stop_reason'] = got['stop_reason'][:500]
+                break
+            selection['status'] = 'INVALID_NO_SELECTION'
+            # One targeted repair when no selectable judgment survived. No
+            # alphabetical fallback. If reserved work exists, preserve it
+            # instead of spending another choice call on the same batch.
+            if reserved:
+                break
+            if attempt == 0:
+                packet = dict(packet, correction='No valid choice survived. Select only exact choice_id entries, or return an empty chosen list with a concrete stop_reason.',
+                              invalid_returned_choices=invalid)
+    chosen = reserved + [r['name'] for r in proposed]
+    reasons = {r['name']:r for r in proposed}
+    records = [{'name':n,'why_now':'unsearched computed decision pivot','what_would_change_the_decision':next(r['decision_query']['to_learn'] for r in decisive_rows if r['name']==n)} if n in decisive_reserved else reasons.get(n, {'name': n, 'why_now': 'complete previous source-backed research before shedding it', 'what_would_change_the_decision': 'decisive missing economic evidence'}) for n in chosen]
+    book['decisions'].append({'at': now(), 'eligible': sorted(names), 'chosen': records, 'reserved_prior_evidence': reserved, 'reserved_decision_pivots':decisive_reserved, 'passed_over': passed_over, 'selection_receipt':selection})
     return chosen
 
 
