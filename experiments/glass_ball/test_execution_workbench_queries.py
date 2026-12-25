@@ -1,0 +1,72 @@
+"""Generic query planning with explicitly synthetic search transport."""
+import copy
+import unittest
+from test_execution_workbench import request
+from execution_workbench import build
+from execution_intelligence import _fingerprint
+
+class Search:
+    def __init__(self, hits=None):self.calls=[];self.hits=hits or []
+    def search(self,item):self.calls.append(item);return self.hits
+
+
+class QueryTests(unittest.TestCase):
+    def test_three_mechanisms_are_scoped_not_discovered_and_keep_all_unknowns(self):
+        from execution_workbench_queries import plan
+        for business,buyer,offer in [
+            ("Fixture repair membership","Maintenance buyers","Periodic repair access"),
+            ("Fixture materials distribution","Material buyers","Matched delivery"),
+            ("Fixture export service","Administrative buyers","Recurring reports")]:
+            req=request(business,buyer,offer)
+            r=plan(req,max_queries=2)
+            self.assertEqual(len(r["queries"]),2)
+            self.assertTrue(all(business in q["phrase"] for q in r["queries"]))
+            self.assertEqual(len(r["workbench"]["tasks"]),19)
+            self.assertTrue(r["deferred_associations"])
+            self.assertFalse(r["execution_authorized"])
+
+    def test_same_query_reuses_search_but_keeps_alternative_jobs(self):
+        from execution_workbench_queries import plan, search, route
+        req=request()
+        req["focus"]["permissions"]=dict(question="Compare provider rule",alternatives=["Provider plan A","Provider plan B"],decision="Review permissions")
+        task=next(t for t in build(req)["next_tasks"] if t["lever"]=="permissions")
+        anchors=[dict(task_id=task["task_id"],alternative=a,scope_anchor="Equipment rental",alternative_anchor="Provider plan",intent="provider rule")
+                 for a in task["alternatives"]]
+        r=plan(req,max_queries=3,anchors=anchors)
+        reader=Search([{"kind":"web","url":"https://one.example/terms","title":"Fixture","snippet":""},
+                       {"kind":"web","url":"https://one.local/terms","title":"Unsafe","snippet":""}])
+        receipt=search(req,r,reader=reader)
+        self.assertEqual(len(reader.calls),3)
+        self.assertEqual(len(r["queries"][-1]["associations"]),2)
+        routed=route(req,r,receipt,max_urls_per_association=1,max_unique_urls=1)
+        self.assertEqual(len(routed["directives"]),4)
+        self.assertEqual(routed["unique_urls"],1)
+        self.assertEqual(len(routed["rejected_leads"]),3)
+        self.assertFalse(routed["source_context_authenticated"])
+
+    def test_long_anchor_unresolved_and_unsafe_or_forged_scope_refused(self):
+        from execution_workbench_queries import plan,search,route
+        req=request("An exceptionally long explicit fixture business name that must not be truncated under the source provider's query limit")
+        r=plan(req,max_queries=10)
+        self.assertEqual(r["queries"],[])
+        self.assertTrue(all(x["reason"]=="NEEDS_SHORT_SCOPE_ANCHOR" for x in r["deferred_associations"]))
+        req=request(); r=plan(req,max_queries=2)
+        bad=copy.deepcopy(r);bad["queries"][0]["phrase"]="Unrelated business"
+        with self.assertRaises(ValueError):search(req,bad,reader=Search())
+        result=search(req,r,reader=Search([{"kind":"web","url":"https://one.example/terms"}]))
+        tamper=copy.deepcopy(result);tamper["queries"][0]["hits"][0]["url"]="https://two.example/terms"
+        with self.assertRaises(ValueError):route(req,r,tamper,max_urls_per_association=1,max_unique_urls=1)
+
+    def test_offline_snapshot_cli_requires_exact_queries_and_retains_empty_leads(self):
+        from execution_workbench_cli import dispatch
+        req=request()
+        r=dispatch(dict(operation="plan_queries",request=req,max_queries=2,anchors=[]))
+        snapshots={q["phrase"]:[] for q in r["queries"]}
+        receipt=dispatch(dict(operation="search_snapshot",request=req,query_plan=r,snapshots=snapshots))
+        routed=dispatch(dict(operation="route_leads",request=req,query_plan=r,search_result=receipt,
+                             max_urls_per_association=1,max_unique_urls=1))
+        self.assertEqual(routed["directives"],[])
+        self.assertEqual(len(routed["unresolved_associations"]),3)
+        self.assertEqual({x["reason"] for x in routed["unresolved_associations"]},{"NO_RETURNED_LEADS","QUERY_BUDGET_DEFERRED"})
+        with self.assertRaises(ValueError):
+            dispatch(dict(operation="search_snapshot",request=req,query_plan=r,snapshots={}))

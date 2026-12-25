@@ -1,0 +1,178 @@
+"""Scoped, bounded search-lead routing for explicitly supplied opportunities.
+
+Uses G1's existing search(request) contract, no implicit network/client,
+discovery of opportunities, semantic evidence admission or action. Search
+order is a transport heuristic, not a commercial ranking or recommendation.
+"""
+from datetime import datetime, timezone
+from market_sources import Sources
+
+from execution_dry_run import _public_urls
+from execution_intelligence import _fingerprint, _text, _time, NOT_AUTHORIZED
+from execution_workbench import build, _fields
+from execution_workbench_sources import prepare
+
+# Generic research intents, never a preferred business or execution tactic.
+INTENTS = {
+    "buyer":"buyer requirements procurement", "competitors":"alternatives prices terms",
+    "permissions":"operator eligibility rules terms", "offer":"product requirements offer terms",
+    "price":"price fees refund terms", "fulfillment":"supplier capacity service terms",
+    "positioning":"buyer requirements alternatives", "trust":"guarantee references terms",
+    "channel":"channel eligibility fees terms", "lead_quality":"eligible buyer data rules",
+    "message":"buyer objections messaging terms", "followup":"contact policy opt out",
+    "sales":"purchase process objections terms", "payment":"payment settlement fees holds",
+    "onboarding":"onboarding requirements process", "retention":"renewal cancellation terms",
+    "tooling":"official integration capabilities limits", "human_handoff":"support escalation policies",
+    "failure_recovery":"failure refund recovery terms",
+}
+
+
+def _clean(value):
+    return " ".join(_text(value).split())
+
+
+def _anchor(value, candidates):
+    text=_clean(value)
+    if len(text)<2 or not any(text.casefold() in _clean(c).casefold() for c in candidates):
+        raise ValueError("query anchor must be a literal portion of supplied scope or question")
+    return text
+
+
+def plan(request, *, max_queries, anchors=None):
+    work=build(request)
+    if type(max_queries) is not int or not 1<=max_queries<=36:
+        raise ValueError("bounded query budget required")
+    anchors=[] if anchors is None else anchors
+    current={(t["task_id"],a):t for t in work["next_tasks"] for a in (t["alternatives"] or [None])}
+    if not isinstance(anchors,list) or len(anchors)>len(current):
+        raise ValueError("bounded current task anchors required")
+    by_key={}
+    scope=work["scope"]
+    for row in anchors:
+        _fields(row,("task_id","alternative","scope_anchor","alternative_anchor","intent"))
+        key=(row["task_id"],row["alternative"])
+        if key not in current or key in by_key:
+            raise ValueError("unknown or duplicate task/alternative anchor")
+        task=current[key]
+        _anchor(row["scope_anchor"],[scope["business"],scope["offer"],scope["buyer"]])
+        if key[1] is None:
+            if row["alternative_anchor"] is not None:
+                raise ValueError("no alternative to anchor")
+        else:_anchor(row["alternative_anchor"],[key[1]])
+        _anchor(row["intent"],[task["question"],task["evidence_needed"]])
+        by_key[key]=row
+    groups={}; deferred=[]
+    for (tid,alternative),t in current.items():
+        assoc={"task_id":tid,"alternative":alternative,"lever":t["lever"],"question":t["question"],
+               "evidence_needed":t["evidence_needed"],"decision":t["decision"]}
+        a=by_key.get((tid,alternative))
+        scope_term=_clean(a["scope_anchor"] if a else scope["business"])
+        alternative_term=_clean(a["alternative_anchor"] if a else alternative) if alternative is not None else ""
+        intent=_clean(a["intent"] if a else INTENTS[t["lever"]])
+        phrase=" ".join(x for x in (scope_term,alternative_term,intent) if x)
+        # Existing G1 search silently slices at 80 characters. Do not pass
+        # overlong queries or guess a shorter identity; leave task unresolved.
+        if len(phrase)>80:
+            deferred.append({**assoc,"reason":"NEEDS_SHORT_SCOPE_ANCHOR","proposed_phrase":phrase})
+            continue
+        key=phrase.casefold()
+        if key not in groups:
+            if len(groups)>=max_queries:
+                deferred.append({**assoc,"reason":"QUERY_BUDGET_DEFERRED","proposed_phrase":phrase})
+                continue
+            groups[key]={"query_id":_fingerprint({"kind":"web","phrase":key}),"kind":"web","phrase":phrase,"associations":[]}
+        groups[key]["associations"].append(assoc)
+    result={"protocol":"goal5_explicit_execution_query_plan_v1","request_fingerprint":_fingerprint(request),
+            "scope_fingerprint":work["scope_fingerprint"],"workbench":work,"max_queries":max_queries,"anchors":anchors,
+            "queries":list(groups.values()),"deferred_associations":deferred,
+            "source_context_authenticated":False,"execution_authorized":False,"authority":NOT_AUTHORIZED,
+            "limitation":"Scope-anchored search leads only; exact buyer, geography, unit, permission, freshness and outcome still require review. No search/action automatically started."}
+    return dict(result,query_plan_fingerprint=_fingerprint(result))
+
+
+def _check(request, query_plan):
+    if query_plan!=plan(request,max_queries=query_plan["max_queries"],anchors=query_plan["anchors"]):
+        raise ValueError("changed or inconsistent scoped query plan")
+
+
+def search(request, query_plan, *, reader, capture_origin="CALLER_SUPPLIED_SEARCH_READER"):
+    _check(request,query_plan)
+    if capture_origin not in ("CALLER_SUPPLIED_SEARCH_READER", "IMPORTED_EXPLICIT_SEARCH_SNAPSHOT"):
+        raise ValueError("unknown search capture origin")
+    if request["origin"]=="FIXTURE" and isinstance(reader,Sources):
+        raise ValueError("fixtures require controlled search transport")
+    results=[]
+    for q in query_plan["queries"]:
+        try:
+            raw=reader.search({"kind":q["kind"],"phrase":q["phrase"]})
+            if not isinstance(raw,list):
+                raise ValueError("unusable search response")
+            hits=[];invalid=0
+            # Existing G1 web search/index are bounded; retain up to 64 leads
+            # with explicit overflow instead of letting an input explode.
+            for item in raw[:64]:
+                if (not isinstance(item,dict) or not all(isinstance(item.get(k,""),str) for k in ("url","kind","title","snippet"))
+                        or any(len(item.get(k,""))>4000 for k in ("url","kind","title","snippet"))):
+                    invalid+=1;continue
+                hits.append({k:item.get(k,"") for k in ("url","kind","title","snippet")})
+            results.append({"query_id":q["query_id"],"phrase":q["phrase"],"hits":hits,"invalid_row_count":invalid,
+                            "overflow_count":max(0,len(raw)-64),"error":None})
+        except (ValueError,OSError,TypeError,KeyError) as exc:
+            results.append({"query_id":q["query_id"],"phrase":q["phrase"],"hits":[],"invalid_row_count":0,
+                            "overflow_count":0,"error":str(exc)[:180]})
+    result={"protocol":"goal5_untrusted_search_leads_v1","query_plan_fingerprint":query_plan["query_plan_fingerprint"],
+            "queries":results,"captured_at":datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
+            "capture_origin":capture_origin,"search_freshness_authenticated":False,"source_context_authenticated":False,"execution_authorized":False,"authority":NOT_AUTHORIZED}
+    return dict(result,search_fingerprint=_fingerprint(result))
+
+
+def route(request, query_plan, search_result, *, max_urls_per_association, max_unique_urls):
+    _check(request,query_plan)
+    if (not isinstance(search_result,dict) or
+            search_result.get("search_fingerprint")!=_fingerprint({k:v for k,v in search_result.items() if k!="search_fingerprint"})
+            or search_result.get("protocol")!="goal5_untrusted_search_leads_v1"
+            or search_result.get("query_plan_fingerprint")!=query_plan["query_plan_fingerprint"]
+            or search_result.get("execution_authorized") is not False):
+        raise ValueError("exact untrusted search receipt required")
+    _time(search_result["captured_at"])
+    if search_result.get("capture_origin") not in ("CALLER_SUPPLIED_SEARCH_READER","IMPORTED_EXPLICIT_SEARCH_SNAPSHOT"):
+        raise ValueError("unknown search capture origin")
+    if (type(max_urls_per_association) is not int or not 1<=max_urls_per_association<=4
+            or type(max_unique_urls) is not int or not 1<=max_unique_urls<=36):
+        raise ValueError("bounded lead retrieval budget required")
+    if not isinstance(search_result.get("queries"),list) or len(search_result["queries"])!=len(query_plan["queries"]):
+        raise ValueError("incomplete query receipts")
+    directives=[]; selected=set(); rejected=[]; ledgers=[]; unresolved=list(query_plan["deferred_associations"])
+    for q,row in zip(query_plan["queries"],search_result["queries"]):
+        if row["query_id"]!=q["query_id"] or row["phrase"]!=q["phrase"] or not isinstance(row["hits"],list) or len(row["hits"])>64:
+            raise ValueError("search receipt query mismatch")
+        safe=[]
+        for hit in row["hits"]:
+            _fields(hit,("url","kind","title","snippet"))
+            try:
+                if hit["kind"] not in ("web","guide"):raise ValueError("not public page lead")
+                url=_public_urls([hit["url"]])[0]
+            except (ValueError,TypeError,AttributeError):
+                rejected.append({"query_id":q["query_id"],"lead":hit,"reason":"UNSUPPORTED_OR_UNSAFE_URL"})
+                continue
+            if url not in safe:safe.append(url)
+        for assoc in q["associations"]:
+            urls=[]; retained=[]
+            for url in safe:
+                if (len(urls)<max_urls_per_association and len(directives)<36 and
+                        (url in selected or len(selected)<max_unique_urls)):
+                    urls.append(url);selected.add(url)
+                else:retained.append(url)
+            ledgers.append({"query_id":q["query_id"],"task_id":assoc["task_id"],"alternative":assoc["alternative"],
+                            "selected_urls":urls,"remaining_urls":retained})
+            if urls:directives.append({"task_id":assoc["task_id"],"alternative":assoc["alternative"],"urls":urls})
+            else:
+                reason=("SEARCH_ERROR" if row["error"] else "NO_RETURNED_LEADS" if not row["hits"] else
+                        "NO_SAFE_LEADS" if not safe else "READ_BUDGET_DEFERRED")
+                unresolved.append({**assoc,"reason":reason})
+    work=prepare(request,directives) if directives else None
+    return {"protocol":"goal5_untrusted_lead_routing_v1","query_plan":query_plan,"search_result":search_result,
+            "directives":directives,"prepared_source_work":work,"unique_urls":len(selected),
+            "rejected_leads":rejected,"lead_routing":ledgers,"unresolved_associations":unresolved,
+            "source_context_authenticated":False,"execution_authorized":False,"authority":NOT_AUTHORIZED,
+            "limitation":"Retrieval order only; no relevance or semantic approval. Unread, unsafe, deferred and empty leads remain visible, no opportunity rejection."}

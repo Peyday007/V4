@@ -18,6 +18,7 @@ from execution_workbench_cohort import design as design_cohort, compare as compa
 from execution_workbench_retention import merge_context
 from execution_workbench_cache import plan_reuse, collect_reusing
 from execution_workbench_sources import prepare, collect, review, ingest_context
+from execution_workbench_queries import plan as plan_queries, search as search_queries, route as route_leads
 
 
 class SnapshotReader:
@@ -101,6 +102,22 @@ def dispatch(envelope):
         if any(v is not None and (not isinstance(v, str) or not v.strip()) for v in snapshots.values()):
             raise ValueError("supply nonempty text or explicit null for every fresh read")
         return collect_reusing(req, ds, waves, reader=SnapshotReader(snapshots), capture_origin="IMPORTED_EXPLICIT_SNAPSHOT")
+    if op == "plan_queries":
+        _fields(envelope, ("operation", "request", "max_queries", "anchors"))
+        return plan_queries(envelope["request"],max_queries=envelope["max_queries"],anchors=envelope["anchors"])
+    if op == "search_snapshot":
+        _fields(envelope, ("operation", "request", "query_plan", "snapshots"))
+        snapshots=envelope["snapshots"]
+        if (not isinstance(snapshots,dict) or set(snapshots)!={q["phrase"] for q in envelope["query_plan"]["queries"]}
+                or any(not isinstance(rows,list) for rows in snapshots.values())):
+            raise ValueError("explicit snapshot for every exact query required")
+        class SnapshotSearch:
+            def search(self,item):return snapshots[item["phrase"]]
+        return search_queries(envelope["request"],envelope["query_plan"],reader=SnapshotSearch(),capture_origin="IMPORTED_EXPLICIT_SEARCH_SNAPSHOT")
+    if op == "route_leads":
+        _fields(envelope, ("operation", "request", "query_plan", "search_result", "max_urls_per_association", "max_unique_urls"))
+        return route_leads(envelope["request"],envelope["query_plan"],envelope["search_result"],
+                           max_urls_per_association=envelope["max_urls_per_association"],max_unique_urls=envelope["max_unique_urls"])
     raise ValueError("unsupported offline workbench operation")
 
 
