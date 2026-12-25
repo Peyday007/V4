@@ -111,3 +111,41 @@ def compare_local_fixture(request,profile,implementations,fixture,design,records
         execution_authorized=False,authority=NOT_AUTHORIZED,
         limitation="Exact synthetic expected-output comparison and caller-supplied local timing only. Keep all attempted eligible unit-trials; no real performance, human effort, cost, independent review or superiority established.")
     return dict(out,measurement_fingerprint=_fingerprint(out))
+
+
+def review_local_fixture(request,waves,profile,implementations,mappings,fixture_request,fixture,design,records):
+    """Attach a replayed fixture diagnostic to the exact current choice.
+
+    A synthetic mirror of an explicitly supplied opportunity may be useful
+    for engineering review, but never satisfies any actual outcome check.
+    """
+    choice=prepare_tool_choice(request,waves,profile,implementations,mappings)
+    measurement=compare_local_fixture(fixture_request,profile,implementations,fixture,design,records)
+    if (design["scope_fingerprint"]!=choice["workbench"]["scope_fingerprint"] or
+        design["profile_fingerprint"]!=choice["profile_fingerprint"] or
+        design["implementation_manifest"]!=choice["implementations"]):
+        raise ValueError("fixture measurement must match current exact scope/profile/implementation identities")
+    by_path={r["implementation"]:r for r in measurement["implementations"]}
+    diagnostics=[]
+    for cell in choice["routes"]:
+        path=cell["alternative"];key=cell["criterion"]
+        if path not in by_path or key not in ("measured_quality","measured_latency","exceptions"):continue
+        r=by_path[path]
+        failure=r["correct_count"]!=r["eligible_unit_trials"]
+        if key=="measured_quality":
+            detail={k:r[k] for k in ("eligible_unit_trials","correct_count","wrong_output_count","correct_fraction")}
+            status="FIXTURE_FAILURE_REVIEW_REQUIRED" if failure else "FIXTURE_OUTPUT_REVIEW_REQUIRED"
+        elif key=="measured_latency":
+            detail={k:r[k] for k in ("eligible_unit_trials","wall_ns","cpu_ns","trial_wall_ns","trial_cpu_ns",
+                                      "median_low_trial_wall_ns","median_low_trial_cpu_ns","comparison_to_baseline")}
+            status="FIXTURE_TIMING_REVIEW_REQUIRED"
+        else:
+            detail={k:r[k] for k in ("eligible_unit_trials","error_count","handoff_count","timeout_count","wrong_output_count")}
+            status="FIXTURE_FAILURE_REVIEW_REQUIRED" if failure else "FIXTURE_EXCEPTION_COVERAGE_REVIEW_REQUIRED"
+        diagnostics.append(dict(criterion=key,alternative=path,cell_id=cell["cell_id"],fixture_status=status,
+            measurement=detail,actual_route=cell["route"],actual_proof=cell["actual_proof"],resolved=False))
+    out=dict(protocol="goal5_exact_local_fixture_review_v1",choice=choice,fixture_measurement=measurement,
+        diagnostics=diagnostics,actual_performance_authenticated=False,actual_cost_proven=False,
+        best_proven=False,selected_alternative=None,execution_authorized=False,authority=NOT_AUTHORIZED,
+        limitation="Explicit same-scope fixture rehearsal only; no actual performance, exception handling, permission, costs, human effort or independent evidence of superiority.")
+    return dict(out,fixture_review_fingerprint=_fingerprint(out))

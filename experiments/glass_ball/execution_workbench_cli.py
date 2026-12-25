@@ -21,7 +21,7 @@ from execution_workbench_retention import merge_context
 from execution_workbench_archive import pack,unpack,append
 from execution_workbench_automation import prepare as prepare_automation, rehearse as rehearse_automation
 from execution_workbench_tools import prepare_tool_choice, start_tool_choice, map_tool_choice_context, compare_tool_terms
-from execution_workbench_measurement import prepare_local_fixture, compare_local_fixture
+from execution_workbench_measurement import prepare_local_fixture, compare_local_fixture, review_local_fixture
 from execution_workbench_cache import plan_reuse, _collect_from_plan
 from execution_workbench_sources import prepare, collect, review, ingest_context
 from execution_workbench_queries import plan as plan_queries, search as search_queries, route as route_leads
@@ -49,6 +49,10 @@ def dispatch(envelope):
         _fields(envelope,("operation",)+keys+(("scenario",) if op=="rehearse_automation" else ()))
         args=[envelope[k] for k in keys]
         return rehearse_automation(*args,envelope["scenario"]) if op=="rehearse_automation" else prepare_automation(*args)
+    if op=="review_local_fixture":
+        keys=("request","waves","profile","implementations","mappings","fixture_request","fixture","design","records")
+        _fields(envelope,("operation",)+keys)
+        return review_local_fixture(*(envelope[k] for k in keys))
     if op in ("prepare_local_fixture","compare_local_fixture"):
         keys=("request","profile","implementations","fixture")+(("design","records") if op=="compare_local_fixture" else ())
         _fields(envelope,("operation",)+keys)

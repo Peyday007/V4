@@ -60,3 +60,25 @@ class MeasurementTests(unittest.TestCase):
         req,p,impls,f=fixture()
         impls[1]["kind"]="PROVIDER"
         with self.assertRaises(ValueError):prepare_local_fixture(req,p,impls,f)
+
+    def test_fixture_review_links_only_exact_profile_and_never_actual_performance(self):
+        from execution_workbench_measurement import prepare_local_fixture,review_local_fixture
+        from execution_workbench_cli import dispatch
+        fixture_req,p,impls,f=fixture(); d=prepare_local_fixture(fixture_req,p,impls,f)
+        rows=records(d);rows[-1].update(status="ERROR",output=None)
+        explicit_req=dict(fixture_req,origin="OWNER_SUPPLIED")
+        result=review_local_fixture(explicit_req,[],p,impls,[],fixture_req,f,d,rows)
+        self.assertEqual(result["choice"]["profile_fingerprint"],d["profile_fingerprint"])
+        diagnostics={(x["criterion"],x["alternative"]):x for x in result["diagnostics"]}
+        self.assertEqual(len(diagnostics),6)
+        self.assertEqual(diagnostics["measured_quality","Local parser"]["fixture_status"],"FIXTURE_FAILURE_REVIEW_REQUIRED")
+        self.assertEqual(diagnostics["measured_quality","Manual checklist"]["fixture_status"],"FIXTURE_OUTPUT_REVIEW_REQUIRED")
+        self.assertTrue(all(x["actual_proof"]=="NOT_ESTABLISHED" and x["actual_route"]=="CONTROLLED_MEASUREMENT_REQUIRED"
+                            for x in diagnostics.values()))
+        self.assertFalse(result["execution_authorized"]);self.assertFalse(result["actual_performance_authenticated"])
+        with self.assertRaises(ValueError):review_local_fixture(dict(explicit_req,scope=dict(explicit_req["scope"],offer="Different actual scope")),
+            [],p,impls,[],fixture_req,f,d,rows)
+        with self.assertRaises(ValueError):review_local_fixture(explicit_req,[],dict(p,workload="Different workload"),impls,[],fixture_req,f,d,rows)
+        env=dict(operation="review_local_fixture",request=explicit_req,waves=[],profile=p,implementations=impls,mappings=[],
+                 fixture_request=fixture_req,fixture=f,design=d,records=rows)
+        self.assertEqual(dispatch(env),result)
