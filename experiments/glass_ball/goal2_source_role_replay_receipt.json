@@ -1,0 +1,680 @@
+{
+  "actual_binding": "PACKET_NOT_CURRENT",
+  "actual_dossiers": [
+    {
+      "dossier_index": 0,
+      "dossier_sha256": "b7ee367ae12d16137116226274ebf877a3d8da9983fdf1658d0a7fc129233f63",
+      "reason": "unknown: carrier_cost_per_load, financing_cost_per_load, shipper_acquisition_cost_per_load, working_capital_cost_per_load; not evidenced: demand, acquisition, cash_timing, obligations; disputed as evidence: carrier_cost_per_load, financing_cost_per_load, shipper_acquisition_cost_per_load, working_capital_cost_per_load, carrier_payment_days, cost_of_capital; the challenger's figures give 1760.0",
+      "terms": {
+        "carrier_payment_days": {
+          "computed_range": null,
+          "declared_input": {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "meaning": "Typical days a broker pays a carrier after load acceptance (not published)",
+            "name": "carrier_payment_days",
+            "role": "rate"
+          },
+          "expression_roles": [],
+          "mapping_constraint": {
+            "allowed_local_terms": [],
+            "require_all_candidate_findings_addressed": true,
+            "source_mapping_basis": "SUPPLIER_PAYMENT_DURATION_NOT_MODELED_AS_COLLECTION"
+          },
+          "missing_finding_ids": [],
+          "retained_findings": [],
+          "source_state": "UNRESOLVED_OR_UNCOMPUTED"
+        },
+        "cash_conversion_days": {
+          "computed_range": null,
+          "declared_input": {
+            "finding_ids": [
+              "ffccd2e470a",
+              "fb1c5686ec1"
+            ],
+            "high": 30,
+            "low": 30,
+            "meaning": "Typical days between carrier payment and shipper collection",
+            "name": "cash_conversion_days",
+            "role": "rate"
+          },
+          "expression_roles": [],
+          "mapping_constraint": {
+            "allowed_local_terms": [],
+            "require_all_candidate_findings_addressed": true,
+            "source_mapping_basis": "CASH_CONVERSION_GAP_NOT_MODELED_AS_COLLECTION"
+          },
+          "missing_finding_ids": [],
+          "retained_findings": [
+            {
+              "high": 30,
+              "id": "ffccd2e470a",
+              "low": 30,
+              "quote": "Middle-market companies with up to $750 million in revenue have seen their cash conversion cycles stretch by roughly 30 days over the past few years",
+              "scope": "middle\u2011market firms (\u2264$750\u202fM revenue) over the past few years",
+              "unit": "days"
+            },
+            {
+              "high": 30,
+              "id": "fb1c5686ec1",
+              "low": 30,
+              "quote": "The model uses 30 accounts-receivable days, zero accounts-payable days and zero inventory days, with no carrier-payment float.",
+              "scope": "freight brokerage financial model example (U.S. agency\u2011only broker, Columbus Ohio, starting Jan 2026)",
+              "unit": "days"
+            }
+          ],
+          "source_state": "UNRESOLVED_OR_UNCOMPUTED"
+        },
+        "cost_of_capital": {
+          "computed_range": null,
+          "declared_input": {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "meaning": "Annual cost of capital used to compute financing and working\u2011capital costs (not published)",
+            "name": "cost_of_capital",
+            "role": "rate"
+          },
+          "expression_roles": [],
+          "mapping_constraint": {
+            "forbidden_local_terms": [
+              "acquisition_cost_per_contact",
+              "cost_per_sale",
+              "fee_rate",
+              "price",
+              "setup_cost",
+              "standing_cost_contract"
+            ],
+            "require_all_candidate_findings_addressed": true,
+            "source_mapping_basis": "RATE_OR_QUANTITY_REQUIRES_EXPLICIT_DERIVED_CONTRIBUTION"
+          },
+          "missing_finding_ids": [],
+          "retained_findings": [],
+          "source_state": "UNRESOLVED_OR_UNCOMPUTED"
+        }
+      },
+      "verdict": "OPEN"
+    },
+    {
+      "dossier_index": 1,
+      "dossier_sha256": "e6ad3a1146261da956670c80480362f9cedc88f860085312e3b54b3069bbafcf",
+      "reason": "unknown: carrier_cost_per_load, financing_cost_per_load, shipper_acquisition_cost_per_load, working_capital_cost_per_load; not evidenced: demand, acquisition, cash_timing, obligations; disputed as evidence: carrier_cost_per_load, financing_cost_per_load, shipper_acquisition_cost_per_load, cost_of_capital, carrier_payment_days, working_capital_amount_per_load; the challenger's figures give 1760.0",
+      "terms": {
+        "carrier_payment_days": {
+          "computed_range": null,
+          "declared_input": {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "meaning": "Typical number of days a broker pays a carrier after load acceptance \u2013 no source provided",
+            "name": "carrier_payment_days",
+            "role": "rate"
+          },
+          "expression_roles": [],
+          "mapping_constraint": {
+            "allowed_local_terms": [],
+            "require_all_candidate_findings_addressed": true,
+            "source_mapping_basis": "SUPPLIER_PAYMENT_DURATION_NOT_MODELED_AS_COLLECTION"
+          },
+          "missing_finding_ids": [],
+          "retained_findings": [],
+          "source_state": "UNRESOLVED_OR_UNCOMPUTED"
+        },
+        "cash_conversion_days": {
+          "computed_range": null,
+          "declared_input": {
+            "finding_ids": [
+              "ffccd2e470a",
+              "fb1c5686ec1"
+            ],
+            "high": 30,
+            "low": 30,
+            "meaning": "Typical days between carrier payment and shipper collection (net\u201130 AR)",
+            "name": "cash_conversion_days",
+            "role": "rate"
+          },
+          "expression_roles": [],
+          "mapping_constraint": {
+            "allowed_local_terms": [],
+            "require_all_candidate_findings_addressed": true,
+            "source_mapping_basis": "CASH_CONVERSION_GAP_NOT_MODELED_AS_COLLECTION"
+          },
+          "missing_finding_ids": [
+            "ffccd2e470a",
+            "fb1c5686ec1"
+          ],
+          "retained_findings": [],
+          "source_state": "UNRESOLVED_OR_UNCOMPUTED"
+        },
+        "cost_of_capital": {
+          "computed_range": null,
+          "declared_input": {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "meaning": "Annual cost of capital used to compute financing and working\u2011capital costs \u2013 not published",
+            "name": "cost_of_capital",
+            "role": "rate"
+          },
+          "expression_roles": [],
+          "mapping_constraint": {
+            "forbidden_local_terms": [
+              "acquisition_cost_per_contact",
+              "cost_per_sale",
+              "fee_rate",
+              "price",
+              "setup_cost",
+              "standing_cost_contract"
+            ],
+            "require_all_candidate_findings_addressed": true,
+            "source_mapping_basis": "RATE_OR_QUANTITY_REQUIRES_EXPLICIT_DERIVED_CONTRIBUTION"
+          },
+          "missing_finding_ids": [],
+          "retained_findings": [],
+          "source_state": "UNRESOLVED_OR_UNCOMPUTED"
+        },
+        "working_capital_amount_per_load": {
+          "computed_range": null,
+          "declared_input": {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "meaning": "Dollar amount tied up during the cash\u2011conversion gap (revenue \u00d7 days/365)",
+            "name": "working_capital_amount_per_load",
+            "role": "quantity"
+          },
+          "expression_roles": [],
+          "mapping_constraint": {
+            "allowed_local_terms": [],
+            "require_all_candidate_findings_addressed": true,
+            "source_mapping_basis": "CAPITAL_BALANCE_NOT_INCOME_OR_EXPENSE"
+          },
+          "missing_finding_ids": [],
+          "retained_findings": [],
+          "source_state": "UNRESOLVED_OR_UNCOMPUTED"
+        }
+      },
+      "verdict": "OPEN"
+    },
+    {
+      "dossier_index": 2,
+      "dossier_sha256": "3daa567b72eb60c0ecfa0b36e327d4b7aa3799826da2db54391ed1503687dbc9",
+      "reason": "unknown: carrier_cost_per_load, financing_cost_per_load, shipper_acquisition_cost_per_load, working_capital_cost_per_load; not evidenced: demand, acquisition, cash_timing, obligations; disputed as evidence: carrier_cost_per_load, financing_cost_per_load, shipper_acquisition_cost_per_load, carrier_payment_days, gross_margin_per_load, ebitda_contribution_per_load; 6 unresolved objection(s)",
+      "terms": {
+        "carrier_payment_days": {
+          "computed_range": null,
+          "declared_input": {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "meaning": "Typical number of days a broker pays a carrier after load acceptance \u2013 no source, treated as unknown.",
+            "name": "carrier_payment_days",
+            "role": "rate"
+          },
+          "expression_roles": [],
+          "mapping_constraint": {
+            "allowed_local_terms": [],
+            "require_all_candidate_findings_addressed": true,
+            "source_mapping_basis": "SUPPLIER_PAYMENT_DURATION_NOT_MODELED_AS_COLLECTION"
+          },
+          "missing_finding_ids": [],
+          "retained_findings": [],
+          "source_state": "UNRESOLVED_OR_UNCOMPUTED"
+        },
+        "cash_conversion_days": {
+          "computed_range": null,
+          "declared_input": {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "meaning": "Days between carrier payment and shipper collection \u2013 prior source was middle\u2011market firms, not broker\u2011specific; now unknown.",
+            "name": "cash_conversion_days",
+            "role": "rate"
+          },
+          "expression_roles": [],
+          "mapping_constraint": {
+            "allowed_local_terms": [],
+            "require_all_candidate_findings_addressed": true,
+            "source_mapping_basis": "CASH_CONVERSION_GAP_NOT_MODELED_AS_COLLECTION"
+          },
+          "missing_finding_ids": [],
+          "retained_findings": [],
+          "source_state": "UNRESOLVED_OR_UNCOMPUTED"
+        },
+        "cost_of_capital": {
+          "computed_range": null,
+          "declared_input": {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "meaning": "Annual cost of capital used to compute financing and working\u2011capital costs \u2013 not published",
+            "name": "cost_of_capital",
+            "role": "rate"
+          },
+          "expression_roles": [],
+          "mapping_constraint": {
+            "forbidden_local_terms": [
+              "acquisition_cost_per_contact",
+              "cost_per_sale",
+              "fee_rate",
+              "price",
+              "setup_cost",
+              "standing_cost_contract"
+            ],
+            "require_all_candidate_findings_addressed": true,
+            "source_mapping_basis": "RATE_OR_QUANTITY_REQUIRES_EXPLICIT_DERIVED_CONTRIBUTION"
+          },
+          "missing_finding_ids": [],
+          "retained_findings": [],
+          "source_state": "UNRESOLVED_OR_UNCOMPUTED"
+        },
+        "working_capital_amount_per_load": {
+          "computed_range": null,
+          "declared_input": {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "meaning": "Dollar amount tied up during the cash\u2011conversion gap (revenue \u00d7 days/365)",
+            "name": "working_capital_amount_per_load",
+            "role": "quantity"
+          },
+          "expression_roles": [],
+          "mapping_constraint": {
+            "allowed_local_terms": [],
+            "require_all_candidate_findings_addressed": true,
+            "source_mapping_basis": "CAPITAL_BALANCE_NOT_INCOME_OR_EXPENSE"
+          },
+          "missing_finding_ids": [],
+          "retained_findings": [],
+          "source_state": "UNRESOLVED_OR_UNCOMPUTED"
+        }
+      },
+      "verdict": "OPEN"
+    },
+    {
+      "dossier_index": 3,
+      "dossier_sha256": "df9fa4ed1c0fbc87036ebf82b9ca0d9d9a3aa999db69a799affde83904c651f3",
+      "reason": "Two investigations and no new figure: unknown: carrier_cost_per_load, financing_cost_per_load, shipper_acquisition_cost_per_load, working_capital_cost_per_load; not evidenced: demand, acquisition, cash_timing, obligations; disputed as evidence: carrier_cost_per_load, financing_cost_per_load, shipper_acquisition_cost_per_load, carrier_payment_days, gross_margin_per_load, ebitda_contribution_per_load; 6 unresolved objection(s)",
+      "terms": {
+        "carrier_payment_days": {
+          "computed_range": null,
+          "declared_input": {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "meaning": "Typical number of days a broker pays a carrier after load acceptance \u2013 no source, treated as unknown.",
+            "name": "carrier_payment_days",
+            "role": "rate"
+          },
+          "expression_roles": [],
+          "mapping_constraint": {
+            "allowed_local_terms": [],
+            "require_all_candidate_findings_addressed": true,
+            "source_mapping_basis": "SUPPLIER_PAYMENT_DURATION_NOT_MODELED_AS_COLLECTION"
+          },
+          "missing_finding_ids": [],
+          "retained_findings": [],
+          "source_state": "UNRESOLVED_OR_UNCOMPUTED"
+        },
+        "cash_conversion_days": {
+          "computed_range": null,
+          "declared_input": {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "meaning": "Days between carrier payment and shipper collection \u2013 prior source was middle\u2011market firms, not broker\u2011specific; now unknown.",
+            "name": "cash_conversion_days",
+            "role": "rate"
+          },
+          "expression_roles": [],
+          "mapping_constraint": {
+            "allowed_local_terms": [],
+            "require_all_candidate_findings_addressed": true,
+            "source_mapping_basis": "CASH_CONVERSION_GAP_NOT_MODELED_AS_COLLECTION"
+          },
+          "missing_finding_ids": [],
+          "retained_findings": [],
+          "source_state": "UNRESOLVED_OR_UNCOMPUTED"
+        },
+        "cost_of_capital": {
+          "computed_range": null,
+          "declared_input": {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "meaning": "Annual cost of capital used to compute financing and working\u2011capital costs \u2013 not published",
+            "name": "cost_of_capital",
+            "role": "rate"
+          },
+          "expression_roles": [],
+          "mapping_constraint": {
+            "forbidden_local_terms": [
+              "acquisition_cost_per_contact",
+              "cost_per_sale",
+              "fee_rate",
+              "price",
+              "setup_cost",
+              "standing_cost_contract"
+            ],
+            "require_all_candidate_findings_addressed": true,
+            "source_mapping_basis": "RATE_OR_QUANTITY_REQUIRES_EXPLICIT_DERIVED_CONTRIBUTION"
+          },
+          "missing_finding_ids": [],
+          "retained_findings": [],
+          "source_state": "UNRESOLVED_OR_UNCOMPUTED"
+        },
+        "working_capital_amount_per_load": {
+          "computed_range": null,
+          "declared_input": {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "meaning": "Dollar amount tied up during the cash\u2011conversion gap (revenue \u00d7 days/365)",
+            "name": "working_capital_amount_per_load",
+            "role": "quantity"
+          },
+          "expression_roles": [],
+          "mapping_constraint": {
+            "allowed_local_terms": [],
+            "require_all_candidate_findings_addressed": true,
+            "source_mapping_basis": "CAPITAL_BALANCE_NOT_INCOME_OR_EXPENSE"
+          },
+          "missing_finding_ids": [],
+          "retained_findings": [],
+          "source_state": "UNRESOLVED_OR_UNCOMPUTED"
+        }
+      },
+      "verdict": "PARKED"
+    },
+    {
+      "dossier_index": 4,
+      "dossier_sha256": "3e9fd0bde678473a599a53844ef6245cd91b930d872062c2b0c8e0657726b3e4",
+      "reason": "unknown: carrier_cost_per_load, financing_cost_per_load, shipper_acquisition_cost_per_load, working_capital_cost_per_load; not evidenced: demand, acquisition, cash_timing, obligations; disputed as evidence: shipper_acquisition_cost_per_load, entry_capital; the challenger's figures give -56.41",
+      "terms": {
+        "carrier_payment_days": {
+          "computed_range": null,
+          "declared_input": {
+            "finding_ids": [
+              "f93be27f0bf"
+            ],
+            "high": 30,
+            "low": 15,
+            "meaning": "Typical carrier payment terms offered by factoring services",
+            "name": "carrier_payment_days",
+            "role": "rate"
+          },
+          "expression_roles": [],
+          "mapping_constraint": {
+            "allowed_local_terms": [],
+            "require_all_candidate_findings_addressed": true,
+            "source_mapping_basis": "SUPPLIER_PAYMENT_DURATION_NOT_MODELED_AS_COLLECTION"
+          },
+          "missing_finding_ids": [],
+          "retained_findings": [
+            {
+              "high": null,
+              "id": "f93be27f0bf",
+              "low": null,
+              "quote": "UC Factors Pays your Carriers Directly Either by a set terms ( 15, 21, 30 Days) or by Quick Pay.",
+              "scope": "Freight brokers using UC Factors carrier\u2011payment service",
+              "unit": "None"
+            }
+          ],
+          "source_state": "UNRESOLVED_OR_UNCOMPUTED"
+        },
+        "cash_conversion_days": {
+          "computed_range": null,
+          "declared_input": {
+            "finding_ids": [
+              "f0fddd4eeff"
+            ],
+            "high": 90,
+            "low": 30,
+            "meaning": "Observed shipper payment window for freight brokers",
+            "name": "cash_conversion_days",
+            "role": "rate"
+          },
+          "expression_roles": [],
+          "mapping_constraint": {
+            "allowed_local_terms": [
+              "collection_days"
+            ],
+            "require_all_candidate_findings_addressed": true,
+            "source_mapping_basis": "CUSTOMER_COLLECTION_DURATION"
+          },
+          "missing_finding_ids": [],
+          "retained_findings": [
+            {
+              "high": 90,
+              "id": "f0fddd4eeff",
+              "low": 30,
+              "quote": "shippers take 30 to 90 days to remit payment",
+              "scope": "typical shipper payment window for freight brokers",
+              "unit": "days"
+            }
+          ],
+          "source_state": "UNRESOLVED_OR_UNCOMPUTED"
+        },
+        "cost_of_capital": {
+          "computed_range": null,
+          "declared_input": {
+            "finding_ids": [
+              "f0012f0422a"
+            ],
+            "high": 0.36,
+            "low": 0.27,
+            "meaning": "Annual cost of capital derived from factoring rate range 2.25\u20113% per 30 days",
+            "name": "cost_of_capital",
+            "role": "rate"
+          },
+          "expression_roles": [],
+          "mapping_constraint": {
+            "forbidden_local_terms": [
+              "acquisition_cost_per_contact",
+              "cost_per_sale",
+              "fee_rate",
+              "price",
+              "setup_cost",
+              "standing_cost_contract"
+            ],
+            "require_all_candidate_findings_addressed": true,
+            "source_mapping_basis": "RATE_OR_QUANTITY_REQUIRES_EXPLICIT_DERIVED_CONTRIBUTION"
+          },
+          "missing_finding_ids": [],
+          "retained_findings": [
+            {
+              "high": 0.03,
+              "id": "f0012f0422a",
+              "low": 0.0225,
+              "quote": "Rates generally range from 2.25% to 3.0% per 30 days.",
+              "scope": "Freight brokers using UC Factors factoring service",
+              "unit": "per 30 days"
+            }
+          ],
+          "source_state": "UNRESOLVED_OR_UNCOMPUTED"
+        },
+        "working_capital_amount_per_load": {
+          "computed_range": null,
+          "declared_input": {
+            "finding_ids": [
+              "f0fddd4eeff",
+              "f93be27f0bf"
+            ],
+            "high": 393.48,
+            "low": 0,
+            "meaning": "Dollar amount tied up during cash\u2011conversion gap (revenue \u00d7 (shipper_days \u2013 carrier_days) / 365)",
+            "name": "working_capital_amount_per_load",
+            "role": "quantity"
+          },
+          "expression_roles": [],
+          "mapping_constraint": {
+            "allowed_local_terms": [],
+            "require_all_candidate_findings_addressed": true,
+            "source_mapping_basis": "CAPITAL_BALANCE_NOT_INCOME_OR_EXPENSE"
+          },
+          "missing_finding_ids": [],
+          "retained_findings": [
+            {
+              "high": 90,
+              "id": "f0fddd4eeff",
+              "low": 30,
+              "quote": "shippers take 30 to 90 days to remit payment",
+              "scope": "typical shipper payment window for freight brokers",
+              "unit": "days"
+            },
+            {
+              "high": null,
+              "id": "f93be27f0bf",
+              "low": null,
+              "quote": "UC Factors Pays your Carriers Directly Either by a set terms ( 15, 21, 30 Days) or by Quick Pay.",
+              "scope": "Freight brokers using UC Factors carrier\u2011payment service",
+              "unit": "None"
+            }
+          ],
+          "source_state": "UNRESOLVED_OR_UNCOMPUTED"
+        }
+      },
+      "verdict": "OPEN"
+    }
+  ],
+  "authenticated_qualified_count": 0,
+  "classification": "Captured real failed source inputs, NOT qualified; separate controlled mapping claims, NOT receipt evidence",
+  "execution_authorized": false,
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "selected_plan": null,
+  "synthetic_controls": {
+    "gb1_objective_fit_review_v14": {
+      "checks": {
+        "carrier_payment_days -> collection_days": {
+          "evidence_verified": false,
+          "reason": "source:carrier_payment_days: source component maps outside its local financial role",
+          "valid_shape": false
+        },
+        "carrier_payment_days -> cost_per_sale": {
+          "evidence_verified": false,
+          "reason": "source:carrier_payment_days: source component maps outside its local financial role",
+          "valid_shape": false
+        },
+        "carrier_payment_days -> fee_rate": {
+          "evidence_verified": false,
+          "reason": "source:carrier_payment_days: source component maps outside its local financial role",
+          "valid_shape": false
+        },
+        "carrier_payment_days -> price": {
+          "evidence_verified": false,
+          "reason": "source:carrier_payment_days: source component maps outside its local financial role",
+          "valid_shape": false
+        },
+        "cash_conversion_days -> collection_days": {
+          "evidence_verified": false,
+          "reason": null,
+          "valid_shape": true
+        },
+        "cash_conversion_days -> cost_per_sale": {
+          "evidence_verified": false,
+          "reason": "source:cash_conversion_days: source component maps outside its local financial role",
+          "valid_shape": false
+        },
+        "cash_conversion_days -> fee_rate": {
+          "evidence_verified": false,
+          "reason": "source:cash_conversion_days: source component maps outside its local financial role",
+          "valid_shape": false
+        },
+        "cash_conversion_days -> price": {
+          "evidence_verified": false,
+          "reason": "source:cash_conversion_days: source component maps outside its local financial role",
+          "valid_shape": false
+        },
+        "working_capital_amount_per_load -> collection_days": {
+          "evidence_verified": false,
+          "reason": "source:working_capital_amount_per_load: source component maps outside its local financial role",
+          "valid_shape": false
+        },
+        "working_capital_amount_per_load -> cost_per_sale": {
+          "evidence_verified": false,
+          "reason": "source:working_capital_amount_per_load: source component maps outside its local financial role",
+          "valid_shape": false
+        },
+        "working_capital_amount_per_load -> fee_rate": {
+          "evidence_verified": false,
+          "reason": "source:working_capital_amount_per_load: source component maps outside its local financial role",
+          "valid_shape": false
+        },
+        "working_capital_amount_per_load -> price": {
+          "evidence_verified": false,
+          "reason": "source:working_capital_amount_per_load: source component maps outside its local financial role",
+          "valid_shape": false
+        }
+      },
+      "response_protocol": "gb1_plan_review_response_v6",
+      "unresolved_allowed": true
+    },
+    "gb1_source_to_local_translation_review_v9": {
+      "checks": {
+        "carrier_payment_days -> collection_days": {
+          "evidence_verified": false,
+          "reason": "source:carrier_payment_days: source component maps outside its local financial role",
+          "valid_shape": false
+        },
+        "carrier_payment_days -> cost_per_sale": {
+          "evidence_verified": false,
+          "reason": "source:carrier_payment_days: source component maps outside its local financial role",
+          "valid_shape": false
+        },
+        "carrier_payment_days -> fee_rate": {
+          "evidence_verified": false,
+          "reason": "source:carrier_payment_days: source component maps outside its local financial role",
+          "valid_shape": false
+        },
+        "carrier_payment_days -> price": {
+          "evidence_verified": false,
+          "reason": "source:carrier_payment_days: source component maps outside its local financial role",
+          "valid_shape": false
+        },
+        "cash_conversion_days -> collection_days": {
+          "evidence_verified": false,
+          "reason": null,
+          "valid_shape": true
+        },
+        "cash_conversion_days -> cost_per_sale": {
+          "evidence_verified": false,
+          "reason": "source:cash_conversion_days: source component maps outside its local financial role",
+          "valid_shape": false
+        },
+        "cash_conversion_days -> fee_rate": {
+          "evidence_verified": false,
+          "reason": "source:cash_conversion_days: source component maps outside its local financial role",
+          "valid_shape": false
+        },
+        "cash_conversion_days -> price": {
+          "evidence_verified": false,
+          "reason": "source:cash_conversion_days: source component maps outside its local financial role",
+          "valid_shape": false
+        },
+        "working_capital_amount_per_load -> collection_days": {
+          "evidence_verified": false,
+          "reason": "source:working_capital_amount_per_load: source component maps outside its local financial role",
+          "valid_shape": false
+        },
+        "working_capital_amount_per_load -> cost_per_sale": {
+          "evidence_verified": false,
+          "reason": "source:working_capital_amount_per_load: source component maps outside its local financial role",
+          "valid_shape": false
+        },
+        "working_capital_amount_per_load -> fee_rate": {
+          "evidence_verified": false,
+          "reason": "source:working_capital_amount_per_load: source component maps outside its local financial role",
+          "valid_shape": false
+        },
+        "working_capital_amount_per_load -> price": {
+          "evidence_verified": false,
+          "reason": "source:working_capital_amount_per_load: source component maps outside its local financial role",
+          "valid_shape": false
+        }
+      },
+      "response_protocol": "gb1_plan_review_response_v6",
+      "unresolved_allowed": true
+    }
+  }
+}

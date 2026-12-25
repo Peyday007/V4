@@ -4,6 +4,7 @@ The existing qualification queue is the only candidate packet source. A packet
 or a structurally valid review response is not an authenticated review. No
 caller-supplied flag, fingerprint, or numerical agreement authorizes a plan.
 """
+import ast
 import hashlib
 import json
 import re
@@ -38,6 +39,71 @@ def normalized(s):
     return ' '.join(s.split()).casefold() if isinstance(s,str) else ''
 
 
+def source_non_cash_basis(name,declared):
+    """Recognize explicit financial dimensions, not a local equivalence.
+
+    Some real dossiers label payment durations as rates and tied-up capital
+    as quantity. Neither is a receipt or a charge. Use explicit term labels
+    and declarations; do not assign a currency, amount, or loan facility.
+    """
+    meaning=normalized(declared.get("meaning")).replace("‑","-").replace("–","-")
+    if name in ("working_capital_amount","working_capital_amount_per_load","working_capital_balance","loan_principal","borrowed_principal"):
+        return "CAPITAL_BALANCE_NOT_INCOME_OR_EXPENSE"
+    if name in ("carrier_payment_days","supplier_payment_days","vendor_payment_days","accounts_payable_days"):
+        return "SUPPLIER_PAYMENT_DURATION_NOT_MODELED_AS_COLLECTION"
+    if name in ("cash_conversion_days","cash_conversion_cycle_days","cash_conversion_gap_days"):
+        # A net payment gap is not total customer collection time. Only an
+        # explicitly described remittance window may map to collection_days.
+        if ("between" not in meaning and "gap" not in meaning and "carrier" not in meaning
+                and re.search(r"\b(?:shipper|customer|buyer|payer) payment window\b",meaning)):
+            return "CUSTOMER_COLLECTION_DURATION"
+        return "CASH_CONVERSION_GAP_NOT_MODELED_AS_COLLECTION"
+    if name in ("collection_days","customer_collection_days","customer_payment_days","accounts_receivable_days"):
+        return "CUSTOMER_COLLECTION_DURATION"
+    return None
+
+
+def derived_source_contribution(name,expression):
+    """A named rate/quantity must participate in an explicit scaling operation.
+
+    This is only dimensional routing, not an assertion that the formula, unit,
+    or other operand is economically valid. Those remain independent checks.
+    """
+    try:tree=ast.parse(expression.lower(),mode="eval")
+    except (AttributeError,SyntaxError,TypeError,ValueError):return False
+    for node in ast.walk(tree):
+        if not isinstance(node,ast.BinOp) or not isinstance(node.op,(ast.Mult,ast.Div)):continue
+        left={x.id for x in ast.walk(node.left) if isinstance(x,ast.Name)}
+        right={x.id for x in ast.walk(node.right) if isinstance(x,ast.Name)}
+        if name in left and right-{name} or name in right and left-{name}:return True
+    return False
+
+
+def restrict_source_mapping(descriptor,name,source,local_cost_terms,formulas):
+    """Constrain claims, not costs; actual source/local receipts still required."""
+    declared=source.get("declared_input") or {}
+    basis=source_non_cash_basis(name,declared)
+    if basis is not None:
+        descriptor.update(source_mapping_basis=basis,
+            allowed_local_terms=["collection_days"] if basis=="CUSTOMER_COLLECTION_DURATION" else [],
+            require_all_candidate_findings_addressed=True)
+        return
+    if declared.get("role") not in ("rate","quantity"):
+        return
+    # A rate or quantity may contribute to money through an explicit source
+    # expression; its raw value is not itself a financial receipt. Preserve
+    # nonfinancial mapping options, and constrain which monetary side an
+    # independently proved derived contribution can support.
+    monetary={"price","fee_rate","cost_per_sale","setup_cost","acquisition_cost_per_contact","standing_cost_contract",*local_cost_terms}
+    roles=set(source["expression_roles"])
+    allowed=[]
+    if "revenue" in roles and derived_source_contribution(name,formulas.get("revenue")):allowed.append("price")
+    if "direct_costs" in roles and derived_source_contribution(name,formulas.get("direct_costs")):allowed.extend(local_cost_terms)
+    descriptor.update(source_mapping_basis="RATE_OR_QUANTITY_REQUIRES_EXPLICIT_DERIVED_CONTRIBUTION",
+        forbidden_local_terms=sorted(monetary-set(allowed)),
+        require_all_candidate_findings_addressed=True)
+
+
 def scalar_components(packet):
     """One comparable source arithmetic shape for construction and reconciliation.
 
@@ -58,7 +124,7 @@ def scalar_components(packet):
             or any(rows.get(name,{}).get('role')!='cost' for name in cost_names)):
         return None
     names=[price_name,*cost_names]
-    if any(name not in known or len(known[name])!=2 or known[name][0]!=known[name][1] for name in names):
+    if any(source_non_cash_basis(name,rows[name]) is not None or name not in known or len(known[name])!=2 or known[name][0]!=known[name][1] for name in names):
         return None
     vals={name:Decimal(str(known[name][0])) for name in names}
     if any(not v.is_finite() or v<0 for v in vals.values()):
@@ -641,9 +707,9 @@ def source_to_local_translation_request(goal,packet,proposal,audited,binding,led
     return request
 
 
-PLAN_REVIEW_RESPONSE_PROTOCOL="gb1_plan_review_response_v5"
-FIT_REVIEW_PROTOCOL="gb1_objective_fit_review_v13"
-TRANSLATION_REVIEW_PROTOCOL="gb1_source_to_local_translation_review_v8"
+PLAN_REVIEW_RESPONSE_PROTOCOL="gb1_plan_review_response_v6"
+FIT_REVIEW_PROTOCOL="gb1_objective_fit_review_v14"
+TRANSLATION_REVIEW_PROTOCOL="gb1_source_to_local_translation_review_v9"
 REVIEW_RESPONSE_CHECK_STATUSES=("SUPPORTED","NOT_APPLICABLE","UNRESOLVED","CONTRADICTED")
 SHA256_HEX=re.compile(r"[0-9a-f]{64}")
 
@@ -931,6 +997,7 @@ def plan_review_response_schema(request):
             if used:
                 checks["source:"+k]["allowed_local_terms"]=["price"] if k==revenue else ["cost_per_sale","fee_rate"]
                 checks["source:"+k]["require_all_candidate_findings_addressed"]=True
+            restrict_source_mapping(checks["source:"+k],k,v,["cost_per_sale","fee_rate"],manifest["original_formulas"])
         for k in request["required_proofs"]:add("proof",k,"objective_proof")
         key="proof:source_contract_coherence"
         if key in checks:
@@ -955,6 +1022,7 @@ def plan_review_response_schema(request):
                 checks["source:"+k]["require_all_candidate_findings_addressed"]=True
             if is_revenue:checks["source:"+k]["allowed_local_terms"]=["price"]
             if is_cost:checks["source:"+k]["allowed_local_terms"]=local_cost_terms
+            restrict_source_mapping(checks["source:"+k],k,source,local_cost_terms,request["source_term_manifest"]["original_formulas"])
         for k,v in request["local_terms"].items():
             add("local",k,"local_term",v["status"]=="LOCAL_TERM_NOT_SUPPLIED")
         # All source startup declarations need individual adjudication, not
@@ -1271,7 +1339,8 @@ def validate_plan_review_response(current_request,response):
                 return reject(key+": mapping belongs only to source-term or source-startup translation")
             if descriptor["item_kind"] in ("source_term","source_startup"):
                 allowed=descriptor.get("allowed_local_terms")
-                if allowed is not None and not set(mapping)<=set(allowed):
+                if (allowed is not None and not set(mapping)<=set(allowed)
+                        or set(mapping)&set(descriptor.get("forbidden_local_terms",[]))):
                     return reject(key+": source component maps outside its local financial role")
                 if status=="SUPPORTED" and (not mapping or any(response["checks"].get("local:"+m,{}).get("status")!="SUPPORTED" for m in mapping)):
                     return reject(key+": supported source term requires modeled, supported local mapping")
