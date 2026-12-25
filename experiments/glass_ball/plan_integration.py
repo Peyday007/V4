@@ -308,6 +308,17 @@ def matching_pilot_design(goal, audited):
         labor=owner_labor_terms(terms['owner_labor_contract'],L) if budget is not None else None
         p=candidate(terms,{},lambda *_:False)
         expected=pilot_design_audit(p,L,raw,budget=budget,labor=labor)
+        plan=audited['conditional_operating_plan']
+        stages={row['id']:row for row in plan['stages']}
+        joined=expected.get('joined_threshold_path')
+        if (not joined or plan['modeled_outcome'].get('joined_threshold_path')!=joined
+            or stages['pilot_design'].get('fixed_design_audit')!=expected
+            or stages['acquisition'].get('fixed_pilot_contact_schedule')!=raw['contact_schedule']
+            or stages['proof_review'].get('conditional_review_day')!=raw['review_day']
+            or stages['scale'].get('conditional_post_review_schedule')!=joined['scale_contact_schedule']
+            or 'proof_review' not in stages['scale']['depends_on']
+            or plan['execution_authorized'] is not False):
+            return False
         return (expected['fits'] and raw==expected['contract']
             and experiment.get('fixed_design_audit')==expected
             and experiment.get('predeclared_design',{}).get('sample_size')==expected['sample_size']
@@ -461,7 +472,7 @@ def source_to_local_translation_request(goal,packet,proposal,audited,binding,led
 
 
 PLAN_REVIEW_RESPONSE_PROTOCOL="gb1_plan_review_response_v1"
-FIT_REVIEW_PROTOCOL="gb1_objective_fit_review_v6"
+FIT_REVIEW_PROTOCOL="gb1_objective_fit_review_v7"
 TRANSLATION_REVIEW_PROTOCOL="gb1_source_to_local_translation_review_v2"
 REVIEW_RESPONSE_CHECK_STATUSES=("SUPPORTED","NOT_APPLICABLE","UNRESOLVED","CONTRADICTED")
 SHA256_HEX=re.compile(r"[0-9a-f]{64}")
