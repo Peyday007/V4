@@ -244,3 +244,106 @@ def suggest_anchors(request,query_plan):
         associations=options,requires_explicit_selection=True,execution_authorized=False,source_context_authenticated=False,
         authority=NOT_AUTHORIZED,limitation="Literal candidate anchors preserve exact supplied words and provider length; specificity, alternate scope fields and materiality require review. No automatic search or change to original query receipt.")
     return dict(out,anchor_options_fingerprint=_fingerprint(out))
+
+
+# Structural, language-agnostic-enough for exact English fixture text. These
+# separators only expose candidate literal spans, not semantic classifications.
+_ANCHOR_SEPARATORS=frozenset("determine whether which what who when where how is are was were be being can could should would will has have had do does did and or if then even after before under with for by at in on of to from a an the as that this these those".split())
+
+
+def _literal_intent_options(question,evidence):
+    """Bounded full phrases and short literal content-run prefixes."""
+    options=[]
+    def add(text,source,full):
+        text=_clean(text)
+        if 2<=len(text)<=80 and not any(x["text"]==text for x in options) and len(options)<16:
+            options.append(dict(text=text,source=source,full=full,requires_context_review=not full))
+    for text,source in ((question,"question"),(evidence,"evidence_needed")):
+        add(text,source,True)
+    words=_clean(question).split()
+    run=[]
+    runs=[]
+    for word in words:
+        if word.casefold().strip(".,;:!?()[]") in _ANCHOR_SEPARATORS or word in ("-","—","/"):
+            if run:runs.append(run);run=[]
+        else:run.append(word)
+        if word.endswith((".",";","?","!")) and run:runs.append(run);run=[]
+    if run:runs.append(run)
+    # Offer prefixes of exact content runs in source order; no token joining
+    # across intervening text, no guessed synonyms or omitted negation approval.
+    for run in runs:
+        for n in range(2,min(len(run),5)+1):
+            add(" ".join(run[:n]),"question",False)
+    for chunk in evidence.split(","):
+        if chunk.strip():add(chunk.strip(),"evidence_needed",chunk.strip()==evidence.strip())
+    return options
+
+
+def _literal_alternative_options(alternative,alternatives):
+    if alternative is None:return [dict(text=None,full=True,requires_context_review=False)]
+    full=_clean(alternative);peers=[_clean(a) for a in alternatives if a!=alternative]
+    options=[]
+    def add(words,whole):
+        phrase=" ".join(words)
+        if not 2<=len(phrase)<=80 or phrase.casefold() in {x["text"].casefold() for x in options}:return
+        exclusive=not any(phrase.casefold() in p.casefold() for p in peers)
+        if whole or exclusive:
+            options.append(dict(text=phrase,full=whole,not_literal_substring_of_other_alternatives=exclusive,requires_context_review=not whole))
+    words=full.split();add(words,True)
+    if not peers or len(words)<2:return options
+    peer_words=[p.split() for p in peers]
+    prefix=0;suffix=0
+    while prefix<len(words) and all(prefix<len(p) and p[prefix].casefold()==words[prefix].casefold() for p in peer_words):prefix+=1
+    while suffix<len(words)-prefix and all(suffix<len(p) and p[-suffix-1].casefold()==words[-suffix-1].casefold() for p in peer_words):suffix+=1
+    l=prefix;r=len(words)-suffix
+    if l>=r:return options
+    # Preserve the contrasting region and up to one adjacent shared token.
+    # Compact edge windows remain suggestions and need exact term review.
+    for start,end in ((l,r),(max(0,l-1),min(len(words),r+1)),(max(l,r-1),min(len(words),r+1)),
+                      (max(0,l-1),min(r,l+1))):
+        if end>start:add(words[start:end],start==0 and end==len(words))
+    for start in range(l,min(r,l+4)):
+        for n in range(2,5):
+            end=min(len(words),start+n)
+            if end>start:add(words[start:end],start==0 and end==len(words))
+            if len(options)>=12:return options
+    return options
+
+
+def suggest_anchor_components(request,query_plan):
+    """Composable literal fields for hard overlength/merged decision questions.
+
+    Split scope, alternative and intent suggestions so useful combinations are
+    not lost to a fixed list of compound options. The reviewer still must pick
+    each field, check the combined 80-character budget and specificity.
+    """
+    previous=suggest_anchors(request,query_plan)  # preserves v1 receipt semantics
+    work=query_plan["workbench"];scope=work["scope"]
+    tasks={t["task_id"]:t for t in work["next_tasks"]}
+    rows=[]
+    for row in previous["associations"]:
+        tid=row["task_id"];alt=row["alternative"];t=tasks[tid]
+        question=t["question"].split(" Business:",1)[0] if "key" not in t else t["question"]
+        scopes=[];seen=set()
+        for key in ("business","offer","buyer"):
+            literal=_clean(scope[key])
+            if 2<=len(literal)<=80 and literal.casefold() not in seen:
+                scopes.append(dict(text=literal,scope_field=key,requires_context_review=key!="business"))
+                seen.add(literal.casefold())
+        alternatives=_literal_alternative_options(alt,t["alternatives"])
+        intents=_literal_intent_options(question,t["evidence_needed"])
+        # Exact literal provenance validation, with no claim of semantic match.
+        for x in scopes:_anchor(x["text"],[scope["business"],scope["offer"],scope["buyer"]])
+        for x in alternatives:
+            if x["text"] is not None:_anchor(x["text"],[alt])
+        for x in intents:_anchor(x["text"],[t["question"],t["evidence_needed"]])
+        fit=any(len(" ".join(x for x in (s["text"],a["text"],i["text"]) if x))<=80
+                for s in scopes for a in alternatives for i in intents)
+        rows.append(dict(task_id=tid,alternative=alt,reason=row["reason"],question=t["question"],evidence_needed=t["evidence_needed"],
+            scope_options=scopes,alternative_options=alternatives,intent_options=intents,maximum_phrase_chars=80,
+            requires_explicit_selection=True,any_literal_combination_fits=fit,
+            review_route="REVIEW_EXACT_LITERAL_COMPONENTS" if fit else "SUPPLY_PRECISE_LITERAL_ANCHOR"))
+    out=dict(protocol="goal5_query_anchor_component_options_v1",query_plan_fingerprint=query_plan["query_plan_fingerprint"],
+        associations=rows,source_context_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED,
+        limitation="Literal candidate components only; some combinations exceed the query limit or omit material context. No semantic or authority inference, no automatic selection or search.")
+    return dict(out,anchor_components_fingerprint=_fingerprint(out))

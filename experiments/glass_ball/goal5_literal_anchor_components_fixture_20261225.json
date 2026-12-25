@@ -1,0 +1,68 @@
+{
+  "aggregate": {
+    "all_task_routes": 83,
+    "assisted_distinct_phrases": 8,
+    "assisted_routed": 8,
+    "component_choices_for_review": 74,
+    "exact_reference_components_available": 8,
+    "explicitly_deferred_targets": 0,
+    "target_associations": 8
+  },
+  "cases": [
+    {
+      "all_task_routes": 21,
+      "assisted_distinct_phrases": 2,
+      "assisted_routed": 2,
+      "component_choices_for_review": 12,
+      "exact_reference_components_available": 2,
+      "explicitly_deferred_targets": 0,
+      "fixture": "Calibration service",
+      "median_cpu_ns": 2891257,
+      "median_wall_ns": 2884492,
+      "target_associations": 2
+    },
+    {
+      "all_task_routes": 21,
+      "assisted_distinct_phrases": 2,
+      "assisted_routed": 2,
+      "component_choices_for_review": 16,
+      "exact_reference_components_available": 2,
+      "explicitly_deferred_targets": 0,
+      "fixture": "Replacement couplings",
+      "median_cpu_ns": 1521496,
+      "median_wall_ns": 1519027,
+      "target_associations": 2
+    },
+    {
+      "all_task_routes": 20,
+      "assisted_distinct_phrases": 2,
+      "assisted_routed": 2,
+      "component_choices_for_review": 26,
+      "exact_reference_components_available": 2,
+      "explicitly_deferred_targets": 0,
+      "fixture": "Document delivery",
+      "median_cpu_ns": 1060432,
+      "median_wall_ns": 1059144,
+      "target_associations": 2
+    },
+    {
+      "all_task_routes": 21,
+      "assisted_distinct_phrases": 2,
+      "assisted_routed": 2,
+      "component_choices_for_review": 20,
+      "exact_reference_components_available": 2,
+      "explicitly_deferred_targets": 0,
+      "fixture": "Accessibility report",
+      "median_cpu_ns": 2874932,
+      "median_wall_ns": 2867296,
+      "target_associations": 2
+    }
+  ],
+  "execution_authorized": false,
+  "limitation": "Exact predeclared reference composition only; component choices are not comparable one-for-one with full compound options, and manual review effort and semantic precision are not measured.",
+  "origin": "FIXTURE",
+  "protocol": "goal5_literal_anchor_components_fixture_v1",
+  "provider_calls": 0,
+  "real_world_improvement_proven": false,
+  "repeats": 7
+}

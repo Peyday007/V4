@@ -93,3 +93,21 @@ class QueryTests(unittest.TestCase):
         self.assertEqual(len({q["phrase"] for q in anchored["queries"] if any(a["task_id"] in [t["task_id"] for t in tasks.values()] for a in q["associations"])}),2)
         self.assertEqual(plan(req,max_queries=8),original)
         self.assertFalse(s["execution_authorized"])
+
+    def test_composable_literal_components_cover_long_question_and_alternative_without_guessing(self):
+        from execution_workbench_queries import plan,suggest_anchor_components
+        from execution_workbench_anchor_benchmark import fixtures,_expected
+        from execution_workbench_cli import dispatch
+        for fixture in fixtures():
+            req=fixture["request"];base=plan(req,max_queries=36);expected=_expected(fixture)
+            receipt=suggest_anchor_components(req,base)
+            by_key={(r["task_id"],r["alternative"]):r for r in receipt["associations"]}
+            for anchor in expected:
+                row=by_key[anchor["task_id"],anchor["alternative"]]
+                self.assertIn(anchor["scope_anchor"],[x["text"] for x in row["scope_options"]])
+                self.assertIn(anchor["alternative_anchor"],[x["text"] for x in row["alternative_options"]])
+                self.assertIn(anchor["intent"],[x["text"] for x in row["intent_options"]])
+                self.assertTrue(row["requires_explicit_selection"])
+            self.assertEqual(receipt,dispatch(dict(operation="suggest_query_anchor_components",request=req,query_plan=base)))
+            self.assertEqual(plan(req,max_queries=36),base)
+            self.assertFalse(receipt["execution_authorized"])
