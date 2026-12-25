@@ -1,0 +1,101 @@
+{
+  "authority": "ACTUAL_PUBLIC_METADATA_AND_CONTROLLED_TRANSPORT_MASK_NOT_REAL_RECOVERY_OR_QUALIFICATION",
+  "run": "51802283696",
+  "focus_sha256": "33b25d0f652e8a9390d081f8b0a4abe0defb7f83fafdef5ca4cc867d3424a35a",
+  "request_sha256": "ff57e18ecbf1b723c59ef28f3d13545d9d861bcdb786c784e43f25b447564c87",
+  "preflight_summary_sha256": "b08cd5b04431c2e17c09c27e200ac4f7faacc8cf25d92ea70aa0e26d43459a54",
+  "before_source_sha256": "ba789ddd1644c1e423e62bac50e81bd06e470c928f0c28a06adc4d8b450283e1",
+  "after_source_sha256": "6074d6e9383ff0bfc2ca8649a9ee4e2087c73a96445ec6771cd2d27826e7098f",
+  "actual": {
+    "manifest_candidates": 36,
+    "public_source_question_items": 84,
+    "distinct_review_urls": 83,
+    "direct_lead_associations": 70,
+    "review_contains_direct_associations": 53,
+    "missing_direct_associations": 17,
+    "additional_review_associations": 31,
+    "candidates_with_missing_direct_association": 12,
+    "no_direct_association_in_request": [
+      "prepaid_event_access",
+      "pet_care_booking",
+      "laundry_pickup_fulfillment",
+      "print_on_demand_merchandise",
+      "wholesale_product_distribution"
+    ],
+    "no_review_item": [
+      "wholesale_product_distribution"
+    ],
+    "missing_direct_urls": {
+      "underutilized_specialized_equipment_sharing": [
+        "https://h-lequipment.com/products/jlg-genie-1930-scissor-lift"
+      ],
+      "tool_sharing_with_guaranteed_payment_for_logistics": [
+        "https://www.siteprorentals.com/product/Backhoe-Breaker-Attachment"
+      ],
+      "prepaid_event_access": [
+        "https://www.eventbrite.com/help/en-us/articles/193833/%3B/",
+        "https://www.eventbrite.com/help/en-us/articles/640593/when-do-i-get-paid/"
+      ],
+      "pet_care_booking": [
+        "https://support.rover.com/hc/en-us/articles/203062400-Is-Rover-free",
+        "https://support.rover.com/hc/en-us/articles/205385304-What-are-the-service-fees"
+      ],
+      "laundry_pickup_fulfillment": [
+        "https://poplin-laundry-pro.zendesk.com/hc/en-us/articles/15462540883611-How-much-can-I-earn-as-a-Laundry-Pro",
+        "https://poplin-laundry-pro.zendesk.com/hc/en-us/articles/52878739544347-How-Payouts-Work"
+      ],
+      "digital_download_sales": [
+        "https://gumroad.com/help/article/66-gumroads-fees"
+      ],
+      "print_on_demand_merchandise": [
+        "https://help.printful.com/hc/en-us/articles/50262145635601-How-do-I-accept-payments-for-my-orders",
+        "https://help.printful.com/hc/en-us/articles/50264607936785-How-does-the-Printful-billing-system-work"
+      ],
+      "recurring_storage_space_rental": [
+        "https://help.neighbor.com/en_us/host-processing-fee-Hy5fDRLC_"
+      ],
+      "wholesale_product_distribution": [
+        "https://www.faire.com/brands/pricing",
+        "https://www.faire.com/tos-retailer"
+      ],
+      "osha_10_hour_training_coordination": [
+        "https://www.osha.gov/training/outreach/training-providers/"
+      ],
+      "solar_panel_cleaning": [
+        "https://soilar.tech/chapter/chapter-3-the-solution/solar-panel-cleaning-pricing/"
+      ],
+      "lab_equipment_calibration": [
+        "https://www.transcat.com/calibration-faqs"
+      ]
+    },
+    "summary_reported_retrieval_errors": 18,
+    "per_url_failure_cause_known": false
+  },
+  "controlled": {
+    "mask": "omitted direct URLs fail; captured URLs return fictional body; one fictional third failed lead and one fictional reserve added",
+    "before": {
+      "read_calls": 101,
+      "covered_candidates": 35,
+      "captured_associations_covered": 84,
+      "extra_associations": [],
+      "controlled_recovery_reads": 0,
+      "controlled_failures": 18
+    },
+    "after": {
+      "read_calls": 102,
+      "covered_candidates": 36,
+      "captured_associations_covered": 84,
+      "extra_associations": [
+        [
+          "wholesale_product_distribution",
+          "https://example.com/controlled-fallback"
+        ]
+      ],
+      "controlled_recovery_reads": 1,
+      "controlled_failures": 18
+    }
+  },
+  "actual_new_ready_candidates": 0,
+  "actual_paid_savings": null,
+  "actual_qualified_candidates": 0
+}
