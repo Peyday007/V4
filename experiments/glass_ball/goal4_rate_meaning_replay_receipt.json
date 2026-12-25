@@ -1,0 +1,129 @@
+[
+  {
+    "sha256": "f0ac8b7d13d5a7933c61a84e7941d6eb56a9506f03e34c8dd3b89c3772df2275",
+    "counts": {
+      "captured_patch_attempts": 123,
+      "MERGED->MERGED": 101,
+      "REFUSED->REFUSED": 22
+    },
+    "changed": [],
+    "authority": "Historical patch merge only; no simulated replacement answer, qualification, or measured speed benefit."
+  },
+  {
+    "sha256": "958273dda9dc488a0ef314547c663c49ec2b45ef25e8693d715704ffabfa34ea",
+    "counts": {
+      "captured_patch_attempts": 20,
+      "MERGED->MERGED": 19,
+      "REFUSED->REFUSED": 1
+    },
+    "changed": [],
+    "authority": "Historical patch merge only; no simulated replacement answer, qualification, or measured speed benefit."
+  },
+  {
+    "sha256": "43048ba64dba5177c932f6cde558a9142ee95a448c5392e45a10324df893b18f",
+    "counts": {
+      "captured_patch_attempts": 16,
+      "MERGED->MERGED": 12,
+      "MERGED->REFUSED": 1,
+      "REFUSED->REFUSED": 2,
+      "invalid_json": 1
+    },
+    "changed": [
+      {
+        "line": 34,
+        "seconds": 36.98,
+        "name": "commission_rate",
+        "business": {
+          "business": "Independent event venue referral coordination",
+          "customer": "Venue owners/managers that pay a commission for each corporate event they secure through the coordinator",
+          "job": "One completed corporate event referral that generates a commission payment to the coordinator after the venue receives the client\u2019s final payment",
+          "reached_by": "No retained quotations or prior evidence; assessment based on the candidate description and commercial\u2011dimension policy",
+          "biggest_doubt": "Whether venues are legally permitted to pay third\u2011party referral commissions in the target jurisdiction (e.g., US states with anti\u2011kickback statutes) and whether platform terms (if the coordinator uses a marketplace such as Peerspace or Eventbrite) allow commercial resale or commission\u2011based referrals."
+        },
+        "prior": {
+          "name": "commission_rate",
+          "role": "rate",
+          "low": 0.15,
+          "high": 0.15,
+          "finding_ids": [
+            "fca4b9f12ee"
+          ],
+          "meaning": "15% commission on first\u2011time booking referrals (STAK Space policy)"
+        },
+        "merged": {
+          "name": "commission_rate",
+          "role": "rate",
+          "low": 0.1,
+          "high": 0.1,
+          "finding_ids": [
+            "fb2910ea09a"
+          ],
+          "meaning": "15% commission on first\u2011time booking referrals (STAK Space policy)"
+        },
+        "prior_cited_evidence": [
+          {
+            "id": "fca4b9f12ee",
+            "what": "commission rate for first-time booking referrals",
+            "quote": "15% Commission on First-Time Booking",
+            "low": 0.15,
+            "high": 0.15,
+            "unit": "percent of event total value",
+            "scope": "applies to first referral of a new corporate client to STAK Space",
+            "basis": "observed",
+            "supports": "acquisition",
+            "source_kind": "web",
+            "url": "https://stakspace.com/event-commission/",
+            "commercial_dimensions": [
+              "acquisition_cost",
+              "platform_permissions",
+              "legality"
+            ]
+          }
+        ],
+        "new_cited_evidence": [
+          {
+            "id": "fb2910ea09a",
+            "what": "commission rate",
+            "quote": "Our Affiliate Partner Program pays planners, vendors and local businesses 10% of the venue price on every event they refer.",
+            "low": 0.1,
+            "high": 0.1,
+            "unit": "of venue price",
+            "scope": "for planners, vendors and local businesses referring events to The White Barn venue",
+            "basis": "observed",
+            "supports": "economics",
+            "source_kind": "web",
+            "url": "https://www.thewhitebarnfl.com/pages/affiliate-partner-program",
+            "commercial_dimensions": [
+              "unit_margin",
+              "platform_permissions"
+            ]
+          }
+        ],
+        "unchanged_prior_support": {
+          "acquisition": [
+            "fca4b9f12ee"
+          ],
+          "cash_timing": [
+            "f2fb9448119"
+          ],
+          "platform_permissions": [
+            "fca4b9f12ee"
+          ]
+        },
+        "merged_support": {
+          "acquisition": [
+            "f5e6221e382"
+          ],
+          "cash_timing": [
+            "f2fb9448119"
+          ],
+          "platform_permissions": [
+            "fca4b9f12ee"
+          ]
+        },
+        "error": "commission_rate: stale percentage in inherited meaning after rate and citations changed; restate the exact scope and reconcile linked payment terms and permissions, or keep separate alternatives. Do not transfer another program\u2019s terms."
+      }
+    ],
+    "authority": "Historical patch merge only; no simulated replacement answer, qualification, or measured speed benefit."
+  }
+]

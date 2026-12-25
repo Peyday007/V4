@@ -764,6 +764,31 @@ def patch_input_schema_errors(model, standing):
     return errors
 
 
+def stale_percent_patch_meaning(old, updated):
+    """Catch an inherited explicit point-rate label after replacing its evidence.
+
+    No provider inference, no arithmetic rewrite, and no treatment of other
+    percentages as the rate. Require a different point rate, disjoint nonempty
+    citations and exactly one old percentage matching the old rate. An explicit
+    revised meaning is for ordinary evidence/scope validation, not proof.
+    """
+    if old.get('role') != 'rate' or updated.get('role') != 'rate':
+        return False
+    a,b=old.get('low'),updated.get('low')
+    if (not number(a) or not number(b) or a!=old.get('high')
+            or b!=updated.get('high') or a==b):
+        return False
+    ai,bi=old.get('finding_ids'),updated.get('finding_ids')
+    if (not isinstance(ai,list) or not isinstance(bi,list) or not ai or not bi
+            or not all(isinstance(i,str) for i in ai+bi) or set(ai)&set(bi)):
+        return False
+    meaning=old.get('meaning')
+    if not isinstance(meaning,str) or updated.get('meaning')!=meaning:
+        return False
+    percentages=re.findall(r'(?<![\w.])(\d+(?:\.\d+)?)\s*%',meaning)
+    return len(percentages)==1 and math.isclose(float(percentages[0])/100,a,rel_tol=1e-12,abs_tol=1e-12)
+
+
 def apply_model_patch(previous, patch):
     """Merge explicitly named changes without touching any other decision.
     The resulting model still goes through every existing arithmetic/evidence gate."""
@@ -794,7 +819,12 @@ def apply_model_patch(previous, patch):
             raise ValueError('each input update must name one input and contain only input fields')
         n = r['name']
         seen.add(n)
-        rows[n] = dict(rows.get(n, {}), **copy.deepcopy(r))
+        updated = dict(rows.get(n, {}), **copy.deepcopy(r))
+        if stale_percent_patch_meaning(rows.get(n, {}), updated):
+            raise ValueError(f'{n}: stale percentage in inherited meaning after rate and citations changed; '
+                             'restate the exact scope and reconcile linked payment terms and permissions, '
+                             'or keep separate alternatives. Do not transfer another program’s terms.')
+        rows[n] = updated
     m['inputs'] = list(rows.values())
     for field, key, names in [('covers','cover_updates',set(PARTS) | set(GENERAL_PARTS)),('support','support_updates',set(TOPICS))]:
         changes = patch.get(key, {})
