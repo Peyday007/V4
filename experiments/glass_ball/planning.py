@@ -158,12 +158,14 @@ def funding_contract(goal, L):
 OWNER_TIME_SCOPE="REMAINING_OWNER_MINUTES_FOR_THIS_NEW_PLAN_ONLY"
 OWNER_LABOR_SCOPE="ALL_OWNER_WORK_FIXED_DATED_PLUS_DISJOINT_PER_CONTACT_BOOK_ACCEPT_CLEAR"
 OWNER_TIME_FIELDS={"scope":OWNER_TIME_SCOPE,"total_remaining_minutes":"Explicit remaining owner minutes over the full new objective window, after other commitments and prior work.",
-                   "available_minutes_by_day":"Exactly deadline_days+1 daily net available minute limits from model day zero through deadline; no assumed transfer across days."}
+                   "available_minutes_by_day":"Exactly deadline_days+1 daily net available minute limits from model day zero through deadline; no assumed transfer across days.",
+                   "weekly_windows":"Optional exact ordered nonoverlapping fixed-week windows {start_day,end_day,remaining_minutes}, covering every model day. Interior weeks exactly seven days; partial boundary windows use explicitly remaining time after outside commitments. No guessed week anchor, proration or carry-forward."}
 OWNER_LABOR_FIELDS={"owner_labor_contract":"Explicit all owner work: dated fixed minutes (setup, standing payments, pilot, reviews, reconciliation and other fixed work) plus disjoint per attempted eligible contact, booking, accepted service and clearance minutes; no unidentified or double-counted work. Conditional scalar independent unit only."}
 
 
 def owner_time_terms(raw,deadline):
-    if not isinstance(raw,dict) or set(raw)!=set(OWNER_TIME_FIELDS) or raw["scope"]!=OWNER_TIME_SCOPE:
+    required=set(OWNER_TIME_FIELDS)-{"weekly_windows"}
+    if not isinstance(raw,dict) or not required<=set(raw)<=set(OWNER_TIME_FIELDS) or raw["scope"]!=OWNER_TIME_SCOPE:
         raise ValueError("exact remaining owner time budget required")
     daily=raw["available_minutes_by_day"]
     if not isinstance(daily,list) or len(daily)!=deadline+1:
@@ -171,7 +173,25 @@ def owner_time_terms(raw,deadline):
     daily=[integer(x,"daily owner minutes") for x in daily]
     if any(x>1440 for x in daily):raise ValueError("daily owner minutes exceed one person's day")
     total=integer(raw["total_remaining_minutes"],"remaining owner minutes")
+    windows=None
+    if "weekly_windows" in raw:
+        rows=raw["weekly_windows"]
+        if not isinstance(rows,list) or not rows or len(rows)>deadline+1:
+            raise ValueError("explicit weekly windows must cover every objective day")
+        windows=[];next_day=0
+        for i,row in enumerate(rows):
+            if not isinstance(row,dict) or set(row)!={"start_day","end_day","remaining_minutes"}:
+                raise ValueError("exact weekly start/end days and remaining minutes required")
+            start=integer(row["start_day"],"weekly start day");end=integer(row["end_day"],"weekly end day")
+            minutes=integer(row["remaining_minutes"],"weekly remaining minutes")
+            length=end-start+1
+            if start!=next_day or end>deadline or not 1<=length<=7 or (0<i<len(rows)-1 and length!=7) or minutes>7*1440:
+                raise ValueError("weekly windows must partition objective days in order; full interior weeks and explicit boundary budgets required")
+            windows.append({"start_day":start,"end_day":end,"remaining_minutes":minutes})
+            next_day=end+1
+        if next_day!=deadline+1:raise ValueError("weekly windows do not cover all objective days")
     return {"scope":OWNER_TIME_SCOPE,"total_remaining_minutes":total,"available_minutes_by_day":daily,
+            "weekly_windows":windows,"weekly_constraint_status":"ASSERTED_FIXED_WEEK_REMAINING_CAP_NOT_VERIFIED" if windows is not None else "UNSPECIFIED_WEEKLY_CONSTRAINT_NOT_MODELED",
             "authority":"ASSERTED REMAINING OWNER TIME; actual window, conflicting commitments and resources require independent evidence","verified":False}
 
 
@@ -209,8 +229,10 @@ def owner_time_read(budget,labor,events,cash):
     outstanding_acceptance=(cash["booked_sales"]-cash["accepted_service_units"])*labor["minutes_per_acceptance"]
     outstanding_clearance=(cash["booked_sales"]-cash["settled_sales"])*labor["minutes_per_clearance"]
     total=sum(daily);violations=[i for i,(n,c) in enumerate(zip(daily,budget["available_minutes_by_day"])) if n>c]
-    fits=not violations and total<=budget["total_remaining_minutes"] and not outstanding_acceptance and not outstanding_clearance
-    return {"fits":fits,"total_minutes":total,"minutes_by_day":daily,"daily_limit_exceeded":violations,
+    weekly_usage=[dict(w,used_minutes=sum(daily[w["start_day"]:w["end_day"]+1])) for w in budget.get("weekly_windows") or []]
+    week_violations=[w["start_day"] for w in weekly_usage if w["used_minutes"]>w["remaining_minutes"]]
+    fits=not violations and not week_violations and total<=budget["total_remaining_minutes"] and not outstanding_acceptance and not outstanding_clearance
+    return {"fits":fits,"weekly_usage":weekly_usage,"weekly_limit_exceeded":week_violations,"weekly_constraint_status":budget["weekly_constraint_status"],"total_minutes":total,"minutes_by_day":daily,"daily_limit_exceeded":violations,
             "total_limit_exceeded":total>budget["total_remaining_minutes"],
             "outstanding_acceptance_minutes":outstanding_acceptance,"outstanding_clearance_minutes":outstanding_clearance,
             "authority":"CONDITIONAL CHECK OF THIS EXACT SCHEDULE ONLY; NO RESCHEDULING, ACTUAL LABOR PROOF OR AUTHORIZATION"}
@@ -1839,11 +1861,11 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
                           "late_clearance_no_release":owner_time_read(time_budget,labor,late["cash_events"],late)}
                 one["conditional_owner_time_audit"]={"budget":time_budget,"labor":labor,**schedule,"verified":False}
                 seq["target_reachable_under_assumed_terms_without_release"]=strict["cash"]["meets_target"] and schedule["no_proof_release"]["fits"]
-                seq["proof_gate"]["go_requires"].append("Verify complete dated owner workload and net remaining total/day capacity before any workload or commitment.")
+                seq["proof_gate"]["go_requires"].append("Verify complete dated owner workload and net remaining total/day/explicit fixed-week capacity before any workload or commitment.")
                 seq["proof_gate"]["stop"] += " Stop or revise when the owner time schedule cannot fit; no assumed extra labor."
                 one["supplied_terms"]["owner_labor_contract"]=labor
                 one["evidence_required"].update(OWNER_LABOR_FIELDS)
-                one["plan_defensibility"]["required_receipts"]["owner_time"]={"requirement":"Authenticate remaining owner time, dated net availability, all fixed and per-event owner labor, no overlapping commitments, and actual ability to complete the exact schedule including failed attempts and pending work.","verified":False}
+                one["plan_defensibility"]["required_receipts"]["owner_time"]={"requirement":"Authenticate remaining owner time, dated net availability, exact fixed-week boundary and remaining capacity if specified, all fixed and per-event owner labor, no overlapping commitments, and actual ability to complete the exact schedule including failed attempts and pending work.","verified":False}
                 if not schedule["base"]["fits"]:
                     one["verdict"]="STRUCTURAL_CORRECTION_REQUIRED"
                     one["flags"].append({"code":"OWNER_TIME_SCHEDULE_EXCEEDS_BUDGET_OR_LEAVES_WORK","reason":"Cash-feasible schedule is not owner-time feasible; revise dated workload or terms without relaxing owner constraints."})
