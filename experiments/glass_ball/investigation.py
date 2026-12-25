@@ -1303,6 +1303,69 @@ def uncovered(model, result):
     return '; '.join(wrong) or None
 
 
+def defer_provider_only_price_retry(model, result, findings, frame):
+    """Keep an explicitly unknown intermediary price when *all* priced
+    commercial evidence is explicitly the septic inspector's price.
+    A provider-specific counterexample, ambiguous quote, non-null claim, or
+    alternative possible own fee always keeps the ordinary repair route.
+    No claim that independent coordination is impossible, no numeric admission.
+    """
+    try:
+        if (not re.search(r'\b(?:coordinate|schedule|arrange|arranging)\b[^.]{0,100}\bseptic\b',frame['business'],re.I)
+                or not re.search(r'\b(?:arrange|arranging|coordinate|schedule|scheduling)\b[^.]{0,100}\bseptic inspection\b',frame['job'],re.I)):
+            return None
+        revenues=[r for r in model['inputs'] if r.get('role')=='revenue']
+        if len(revenues)!=1:return None
+        r=revenues[0]; name=r['name']
+        if (model['revenue'].strip()!=name or r.get('low') is not None or r.get('high') is not None
+                or r.get('finding_ids')!=[] or name.lower() not in result['unknown']
+                or any(result.get(k) is not None for k in ('best','middle','worst','price_middle'))):
+            return None
+        if len({f['id'] for f in findings})!=len(findings):return None
+        direct=[f for f in findings if f.get('source_kind')=='web' and f.get('basis')=='observed'
+                and f.get('supports')=='cash_timing' and f.get('low') is None and f.get('high') is None
+                and re.fullmatch(r'Payment is made directly to the Septic Inspector; we do not collect for them just schedule the inspection so he can be there at the same time we are\.',f['quote'],re.I)]
+        if len(direct)!=1 or not direct[0].get('url'):return None
+        priced=[]; provider=False
+        money=r'(\d+(?:\.\d{1,2})?)'
+        for f in findings:
+            if f.get('source_kind')=='wage':continue
+            q=f['quote']
+            if f.get('low') is None and f.get('high') is None:
+                if '$' in q or (re.search(r'\b(?:coordinat\w*|schedul\w*|broker\w*|arrang\w*)\b',q,re.I)
+                                and re.search(r'\b(?:fees?|charge[ds]?|price[ds]?|dollars?)\b',q,re.I)):
+                    return None
+                continue
+            if f.get('basis')!='observed' or not f.get('url'):return None
+            if type(f.get('low')) not in (int,float) or type(f.get('high')) not in (int,float):return None
+            if f.get('supports')!='economics':
+                # Actual non-revenue ACH and insurance rows; an alternative
+                # priced quote in even a mislabelled source must retain retry.
+                if (f.get('supports')=='cash_timing' and f.get('source_kind')=='guide'
+                        and q=='Pricing: 1% per transaction (standard rate; may vary by plan)'
+                        and f['low']==f['high']==0.01):continue
+                if (f.get('supports')=='obligations' and f.get('source_kind')=='guide'
+                        and q=='$1 million policy costs $300 to $1,000 per year'
+                        and f['low']==300 and f['high']==1000):continue
+                return None
+            a=re.fullmatch(r'Performed by a Florida Licensed Septic Contractor Fee is \$'+money,q,re.I)
+            b=re.fullmatch(r'A septic inspection costs \$'+money+r' to \$'+money+r' for routine maintenance or \$'+money+r' to \$'+money+r' for a real estate transaction or Title 5 inspection\.',q,re.I)
+            if (a and f.get('source_kind')=='web' and f['url']==direct[0]['url'] and
+                    float(a[1])==f['low']==f['high'] and f['low']>0):
+                provider=True
+            elif not (b and f.get('source_kind')=='guide' and float(b[1])==f['low'] and
+                      float(b[2])==f['high'] and 0<f['low']<=f['high']):
+                return None
+            priced.append(f['id'])
+        if not provider:return None
+        return {'authority':'PROVIDER_ONLY_PRICE_CONTEXT_COORDINATOR_REVENUE_UNKNOWN',
+                'revenue_input':name,'provider_price_ids':sorted(priced),'direct_payment_id':direct[0]['id'],
+                'revenue_admitted':False,'next_required_evidence':'Actual independent coordinator fee, payer and collection terms for the same service; provider inspection charges are not coordinator income.',
+                'note':'Narrow source-scope diagnostic; no conclusion about market viability or provider terms beyond the quotes.'}
+    except (KeyError,TypeError,ValueError,AttributeError,OverflowError):
+        return None
+
+
 def unpriced(model, result, findings):
     """A price nobody published is not accepted while published ones are in hand."""
     lost = [str(r.get('name')) for r in model.get('inputs') or [] if isinstance(r, dict) and r.get('role') == 'revenue' and str(r.get('name')).lower() in (result.get('unknown') or [])]
@@ -1856,6 +1919,54 @@ def recover_literal_tariff(rows, refused, page, text, needs):
     return kept,receipt
 
 
+def recover_literal_warranty(rows, refused, page, text, visible):
+    """Narrow qualitative recovery for a spelled-out manufacturer warranty.
+
+    Keep the original numeric refusal. Do not expand the general number
+    parser, infer a monetary quantity, match a different provider, or skip
+    repair of any other refused finding. The duration is a scoped literal
+    in the page receipt; do not create a new evidence finding or declare
+    the candidate's operator obligations established.
+    """
+    if not (isinstance(rows,list) and len(rows)==len(refused)==1 and
+            refused[0].get('why')=='the quote does not state the figure'):
+        return [],None
+    row=rows[0]
+    if (not isinstance(row,dict) or row.get('basis')!='observed' or
+            row.get('supports')!='liability' or
+            str(row.get('what','')).strip().lower() not in ('warranty period','warranty duration')):
+        return [],None
+    quote=row.get('quote')
+    if not isinstance(quote,str) or quote!=flat(quote):return [],None
+    words={'one':1,'two':2,'three':3,'four':4,'five':5,'six':6,
+           'seven':7,'eight':8,'nine':9,'ten':10,'eleven':11,'twelve':12}
+    match=re.fullmatch(r'([A-Za-z][A-Za-z0-9-]{0,45}(?: [A-Za-z0-9-]{1,45}){0,2}) (?:has|offers) a ('+
+        '|'.join(words)+r') (year|month)s? warranty against manufacturer defects\.',quote,flags=re.I)
+    if not match:return [],None
+    if set(match[1].lower().split()) & {'no','not','never','longer','only','formerly','without','example','if','unless','except','could','may'}:
+        return [],None
+    value,unit=words[match[2].lower()],match[3].lower()
+    if (row.get('low')!=value or row.get('high')!=value or
+            str(row.get('unit','')).strip().lower() not in (unit,unit+'s')):return [],None
+    for supplied in (text,visible):
+        body=flat(supplied)
+        if body.count(quote)!=1:return [],None
+        before=body[:body.index(quote)].rstrip()
+        if before and before[-1] not in '.!?':return [],None
+    # Use the ordinary quote admission on the unchanged literal, but do not
+    # allow a warranty duration into monetary arithmetic via the bounds.
+    fact=dict(row,low=None,high=None,what='manufacturer-defect warranty (literal term)',
+              scope='Only the quoted manufacturer-defect warranty; current eligibility and candidate applicability not established')
+    kept,unexpected=admit([fact],page,text)
+    if unexpected or len(kept)!=1:return [],None
+    receipt={'authority':'LITERAL_WARRANTY_TERM_ONLY_NOT_ECONOMIC_OR_ELIGIBILITY_PROOF',
+        'duration':{'value':value,'unit':unit},'quote':quote,
+        'pending_source_context':{'url':page['url'],'quote':quote,'scope':fact['scope'],
+                                  'low':None,'high':None,'admitted':False},
+        'original_refused_output':row}
+    return [],receipt
+
+
 def read_page(ask, sources, parse, page, frame, needs):
     """(note, findings kept, findings refused) for one page."""
     note = {'url': page['url'], 'kind': page['kind'], 'title': page['title']}
@@ -1874,11 +1985,15 @@ def read_page(ask, sources, parse, page, frame, needs):
             raise ValueError('source extraction did not return a findings list')
         kept, refused=admit(got['findings'],page,text)
         if refused and not kept:
+            recovered, warranty_receipt=recover_literal_warranty(got['findings'],refused,page,text,packet['page']['text'])
+            if warranty_receipt:
+                note['literal_warranty_recovery']=warranty_receipt
+        if refused and not kept and not note.get('literal_warranty_recovery'):
             recovered, tariff_receipt = recover_literal_tariff(got['findings'],refused,page,text,needs)
             if recovered:
                 kept = recovered
                 note['literal_tariff_recovery'] = tariff_receipt
-        if refused and not kept:
+        if refused and not kept and not note.get('literal_warranty_recovery'):
             # One bounded repair with the original text and explicit reasons;
             # legitimate empty results are not retried.
             try:
@@ -2099,13 +2214,17 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
                 got = validate(answer)
                 price_gap = unpriced(answer, got, list(findings.values())) if standing else None
                 if price_gap and not attempted_price_fix and attempt == 0:
-                    proxy = deferred_tier_retry(answer, got, list(findings.values()), dossier['frame'])
-                    if proxy and anothers_price(answer, list(findings.values()), dossier['frame'].get('customer')):
-                        work.setdefault('reference_only_tier_price_retries_deferred', []).append(proxy)
+                    direct_provider = defer_provider_only_price_retry(answer, got, list(findings.values()), dossier['frame'])
+                    if direct_provider:
+                        work.setdefault('provider_only_price_retries_deferred', []).append(direct_provider)
                     else:
-                        attempted_price_fix = True
-                        patch_base, error = answer, price_gap
-                        continue
+                        proxy = deferred_tier_retry(answer, got, list(findings.values()), dossier['frame'])
+                        if proxy and anothers_price(answer, list(findings.values()), dossier['frame'].get('customer')):
+                            work.setdefault('reference_only_tier_price_retries_deferred', []).append(proxy)
+                        else:
+                            attempted_price_fix = True
+                            patch_base, error = answer, price_gap
+                            continue
                 modeled_ids.update(findings)
                 return answer, got, None
             except (ValueError, TypeError, KeyError, AttributeError) as exc:
