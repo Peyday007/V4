@@ -252,6 +252,9 @@ PATCH = UNTRUSTED + (
     '"decisive_gap":"...","next_searches":[]}}. Existing input updates may contain only the changed fields. '
     'Use source-stated full bounds with matching unit and buyer; no invented figures, no treating unknown costs as zero. '
     'For covers list the exact names of cost inputs used in direct_costs, or justify genuine non-applicability. '
+    'support_updates keys are ONLY demand, acquisition, cash_timing, obligations; never input names. '
+    'A monthly fee or a different payout method is not a fee per sale. Retain such quotes separately; '
+    'leave the used per-transaction amount unknown without supported allocation and matching terms. '
     'For an arithmetic refusal fix the named defect and any independently enumerated cpu_coverage_errors in the same patch; preserve everything else (use the BLS wage findings for hired labour, multiply payroll '
     'burden when applicable, explicitly cover every cost). Use set.revenue or set.direct_costs only if the formula itself '
     'must change, with any new inputs. For challenges, a counterfactual is not evidence; keep unsupported amounts unknown '
@@ -574,6 +577,79 @@ def preserve_challenged_price_proxy(previous, delta, objections, findings, custo
     return repaired,[{'input':name,'retained_proxy':copy.deepcopy(old),'refused_update':copy.deepcopy(update),
                      'objection':copy.deepcopy(matching[0]),
                      'authority':'WRONG_BUYER_PROXY_ONLY_NOT_PRICE_PROOF_OR_CHALLENGE_RESOLUTION'}]
+
+
+def retain_unallocated_period_fee_annotation(previous, patch, findings):
+    """Separate a known unallocated monthly charge from input-name annotations.
+
+    A real rejected patch retained the monthly quote but put its two explanatory
+    notes under support_updates (reserved for the four actual gates). Its retry
+    instead treated that charge as a per-sale amount. Only preserve the precise
+    no-allocation shape; no gate, expression, used amount or authority changes.
+    Everything else goes through normal refusal. Retain the unapplied notes in
+    the work receipt, never as support or commercial evidence.
+    """
+    if not isinstance(previous,dict) or not isinstance(patch,dict):
+        return patch,[]
+    annotations=patch.get('support_updates')
+    updates=patch.get('input_updates')
+    old_support=previous.get('support')
+    fields=patch.get('set',{})
+    if (not isinstance(annotations,dict) or len(annotations)!=2 or set(annotations)&set(TOPICS)
+        or not isinstance(updates,list) or len(updates)!=2 or patch.get('input_remove') or patch.get('cover_updates')
+        or not isinstance(fields,dict) or set(fields)-{'decisive_gap','why_decisive','next_searches'}
+        or not isinstance(old_support,dict) or any(not isinstance(old_support.get(t),dict)
+            or old_support[t].get('established') is True or old_support[t].get('finding_ids') for t in TOPICS)):
+        return patch,[]
+    rows=previous.get('inputs')
+    if not isinstance(rows,list) or any(not isinstance(r,dict) or not isinstance(r.get('name'),str) for r in rows):
+        return patch,[]
+    old={r['name']:r for r in rows}
+    if len(old)!=len(rows) or any(not isinstance(r,dict) or not isinstance(r.get('name'),str) for r in updates):
+        return patch,[]
+    changes={r['name']:r for r in updates}
+    if set(changes)!=set(annotations): return patch,[]
+    existing=set(changes)&set(old)
+    if len(existing)!=1:return patch,[]
+    used_name=next(iter(existing)); period_name=next(iter(set(changes)-existing))
+    old_row=old[used_name]; unknown=changes[used_name]; monthly=changes[period_name]
+    # Preserve the existing unknown cost without changing even its meaning.
+    if (old_row.get('role')!='cost' or old_row.get('low') is not None or old_row.get('high') is not None
+        or old_row.get('finding_ids') or set(unknown)!={'name','low','high','finding_ids'}
+        or unknown.get('low') is not None or unknown.get('high') is not None or unknown.get('finding_ids')!=[]
+        or monthly.get('role')!='cost' or not number(monthly.get('low')) or monthly.get('low')!=monthly.get('high')
+        or not re.search(r'\bmonthly\b',str(monthly.get('meaning','')),re.I)):
+        return patch,[]
+    try:
+        direct=unit_economics.names_in(previous['direct_costs'].lower())
+        gross=unit_economics.names_in(previous['revenue'].lower())
+    except (KeyError,ValueError,TypeError,AttributeError,SyntaxError):
+        return patch,[]
+    if used_name not in direct or period_name in direct|gross: return patch,[]
+    ids=monthly.get('finding_ids')
+    if not isinstance(ids,list) or len(ids)!=1 or not isinstance(ids[0],str): return patch,[]
+    sources=[f for f in findings if isinstance(f,dict) and f.get('id')==ids[0]]
+    if len(sources)!=1: return patch,[]
+    source=sources[0]
+    if (source.get('basis')!='observed' or source.get('source_kind')=='wage'
+        or not re.fullmatch(r'(?:USD|\$)\s*(?:per|/)\s*month',str(source.get('unit','')),re.I)
+        or source.get('low')!=monthly['low'] or source.get('high')!=monthly['high']
+        or not unit_economics.states(str(source.get('quote','')),monthly['low'])
+        or not re.search(r'\bmonthly\b|\bper month\b',str(source.get('quote','')),re.I)):
+        return patch,[]
+    for name,note in annotations.items():
+        if (not isinstance(note,dict) or set(note)!={'reason','finding_ids'} or note.get('finding_ids')!=ids
+            or not isinstance(note.get('reason'),str) or len(note['reason'])>500):
+            return patch,[]
+        reason=flat(note['reason']).lower()
+        if not ('monthly' in reason and re.search(r'\b(?:not|cannot|without|no)\b',reason)
+                and re.search(r'allocat|apportion',reason)):
+            return patch,[]
+    clean=copy.deepcopy(patch); clean['support_updates']={}
+    return clean,[{'authority':'UNAPPLIED_INPUT_ANNOTATIONS_NOT_SUPPORT_OR_PERIOD_CONVERSION',
+                   'unapplied_support_annotations':copy.deepcopy(annotations),
+                   'unknown_cost':used_name,'unallocated_period_quote_input':period_name,
+                   'source_id':ids[0]}]
 
 
 def apply_model_patch(previous, patch):
@@ -1724,6 +1800,11 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
                             patch_base, delta, objections, list(findings.values()), dossier['frame'].get('customer'))
                         if proxy_receipts:
                             work.setdefault('challenged_price_proxy_preservations',[]).extend(proxy_receipts)
+                    if general:
+                        delta, period_receipts = retain_unallocated_period_fee_annotation(
+                            patch_base, delta, list(findings.values()))
+                        if period_receipts:
+                            work.setdefault('unapplied_period_fee_annotations',[]).extend(period_receipts)
                     delta, repairs = normalize_home_service_patch(patch_base, delta, standing)
                     if repairs:
                         work['patch_representation_repairs'].append(repairs)
