@@ -30,7 +30,9 @@ def build(request):
     A context-ready input can prevent duplicate *retrieval*, never waive
     independent review, admit a source, establish feasibility or prove a winner.
     """
-    _fields(request, ("origin", "scope", "as_of", "focus", "findings"))
+    required = {"origin", "scope", "as_of", "focus", "findings"}
+    if not isinstance(request, dict) or not required <= set(request) <= required | {"supplemental"}:
+        raise ValueError("unexpected or missing fields")
     if request["origin"] not in ORIGINS:
         raise ValueError("explicit supplied opportunity or labeled fixture required")
     now = _time(request["as_of"])
@@ -58,6 +60,38 @@ def build(request):
             "task": task, "prerequisites": [tasks[d]["task_id"] for d in row["depends_on"]],
         })
         tasks[lever] = task
+
+    # A specific decision pivot may be independent of a broad default lever.
+    # Keep the complete default map intact; a narrow question cannot by itself
+    # settle or unlock that broad lever. Explicit ordered dependencies may
+    # name default levers or earlier supplemental tasks only (no cycles).
+    supplemental = request.get("supplemental", [])
+    if not isinstance(supplemental, list) or len(supplemental) > 32:
+        raise ValueError("bounded supplemental decision questions required")
+    for item in supplemental:
+        _fields(item, ("key", "lever", "priority", "depends_on", "question",
+                       "alternatives", "decision", "evidence_needed"))
+        key = _ids([item["key"]])[0]
+        if key in tasks or item["lever"] not in lever_names:
+            raise ValueError("unique supplemental key and known execution lever required")
+        if item["priority"] not in ("BLOCKING", "MATERIAL", "LATER"):
+            raise ValueError("explicit decision priority required")
+        deps = _ids(item["depends_on"])
+        if len(set(deps)) != len(deps) or any(dep not in tasks for dep in deps):
+            raise ValueError("dependencies must name distinct earlier tasks")
+        if not isinstance(item["alternatives"], list) or not 2 <= len(item["alternatives"]) <= 32:
+            raise ValueError("name at least two credible competing alternatives")
+        alternatives = [_text(a) for a in item["alternatives"]]
+        if len(set(alternatives)) != len(alternatives):
+            raise ValueError("duplicate alternatives")
+        task = {"key": key, "lever": item["lever"], "depends_on": deps,
+                "question": _text(item["question"]), "evidence_needed": _text(item["evidence_needed"]),
+                "alternatives": alternatives, "decision": _text(item["decision"]), "proven": False}
+        task["task_id"] = _fingerprint({"origin": request["origin"], "scope": packet["scope_fingerprint"],
+                                        "task": task, "prerequisites": [tasks[d]["task_id"] for d in deps]})
+        # Priority is scheduling guidance only, not a change to evidence scope.
+        task["priority"] = item["priority"]
+        tasks[key] = task
 
     history, orphaned, seen = [], [], set()
     grouped = {r["task_id"]: [] for r in tasks.values()}
@@ -114,6 +148,8 @@ def build(request):
                              else "RETRIEVE_PRIMARY_CONTEXT")
             next_tasks.append(task)
 
+    order = {"BLOCKING": 0, "MATERIAL": 1, "LATER": 2}
+    next_tasks.sort(key=lambda task: order[task.get("priority", "MATERIAL")])
     return {
         "protocol": "goal5_execution_workbench_v1",
         "origin": request["origin"], "scope": packet["scope"],
@@ -121,7 +157,8 @@ def build(request):
         "tasks": list(tasks.values()), "next_tasks": next_tasks,
         "review_queue": reviews, "history": history, "orphaned_findings": orphaned,
         "metrics": {
-            "total_levers": len(tasks), "next_retrieval_or_conflict_tasks": len(next_tasks),
+            "total_levers": len(lever_names), "total_tasks": len(tasks),
+            "next_retrieval_or_conflict_tasks": len(next_tasks),
             "deferred_tasks": len(deferred), "reused_context_tasks": len(reviews),
             "duplicate_findings": duplicates,
         },
