@@ -1,0 +1,53 @@
+{
+  "authority": "CAPTURED_PUBLIC_METADATA_REPLAY_ONLY_NOT_GATE_PASS_OR_QUALIFICATION",
+  "run_id": "51802283696",
+  "request_sha256": "ff57e18ecbf1b723c59ef28f3d13545d9d861bcdb786c784e43f25b447564c87",
+  "ledger_sha256": "7424295dc5f62c7606e71f67f3a66b25dea55aeb9ce740f931769969b91777a8",
+  "ledger_fingerprint": "20a36575a5947ec982256f23e6a3e04096f1995299861d445bc40080f8140a77",
+  "focus_sha256": "33b25d0f652e8a9390d081f8b0a4abe0defb7f83fafdef5ca4cc867d3424a35a",
+  "comment_id": 8069214413,
+  "comment_body_fingerprint": "a31a1d92089c226bf93c8367aa07c1ed932d48d62937959dd79f5160a174b4c0",
+  "before_source_sha256": "589b2b138b3373c58c453b8217f256ef55534924874dc1cf27ea75b84665dc14",
+  "after_source_sha256": "5cda989c66ea69958816ec43cb97bb6d8cc0b38ea11c53b8fe28f17ab9bdf1d6",
+  "manifest_candidates": 36,
+  "actual_source_question_items": 84,
+  "actual_candidates": 35,
+  "actual_positive_proposal_candidates_not_ready": 30,
+  "unchanged_export_scope_items": 82,
+  "corrected_scope_items": 2,
+  "actual_changed_positive_proposals": 0,
+  "protected_gate_pass": false,
+  "new_qualified_candidates": 0,
+  "changes": [
+    {
+      "candidate": "specialized_industrial_component_sourcing",
+      "question_sha256": "4d0d735a570129634740c94153894fdba74911f765c31395788749515f3bb13b",
+      "original_decision": "INSUFFICIENT",
+      "changed_fields": {
+        "transaction": {
+          "old_chars": 500,
+          "new_chars": 569,
+          "old_sha256": "70a551f21aa287eb25d21eec69cec9ed02060462086dd9465e73a386f90b23ca",
+          "full_sha256": "fb68cbd8341987a0589f4c2a31f824add721ca6cdecdef98a74685770c44fb67"
+        }
+      },
+      "actual_scope_loss": true,
+      "requires_fresh_review": true
+    },
+    {
+      "candidate": "specialized_industrial_component_sourcing",
+      "question_sha256": "f35f385f57e0bc1f669cc54ce01f8352373941d28950fa68b2f1e178b8bf869e",
+      "original_decision": "INSUFFICIENT",
+      "changed_fields": {
+        "transaction": {
+          "old_chars": 500,
+          "new_chars": 569,
+          "old_sha256": "70a551f21aa287eb25d21eec69cec9ed02060462086dd9465e73a386f90b23ca",
+          "full_sha256": "fb68cbd8341987a0589f4c2a31f824add721ca6cdecdef98a74685770c44fb67"
+        }
+      },
+      "actual_scope_loss": true,
+      "requires_fresh_review": true
+    }
+  ]
+}

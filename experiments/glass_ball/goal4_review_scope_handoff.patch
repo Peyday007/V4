@@ -1,0 +1,36 @@
+--- a/scripts/gb2-review-gate.py
++++ b/scripts/gb2-review-gate.py
+@@ -74,6 +74,22 @@
+ def fit(value, size=500):
+     return flat(str(value or ''))[:size]
+ 
++
++# Public review metadata already contains these fields; preserve their whole
++# meaning rather than omitting the transaction tail. Keep the request bounded
++# and fail before publication if a field needs an explicitly re-scoped request.
++MAX_SCOPE_UTF8_BYTES = 4096
++
++def exact_review_scope(value):
++    if value is None:
++        return ''
++    if not isinstance(value, str):
++        raise GateError('review scope is not text')
++    text = flat(value)
++    if len(text.encode('utf-8')) > MAX_SCOPE_UTF8_BYTES:
++        raise GateError('review scope exceeds exact bounded metadata; re-scope before exporting')
++    return text
++
+ def excerpt_windows(body, question):
+     """Cheap attention allocation only; never drop a source on lexical
+     mismatch. Excerpts are contiguous and exactly checkable against its body.
+@@ -129,8 +145,8 @@
+         question=' '.join(str(x or '') for x in [row.get('phrase'),row.get('to_learn'),row.get('decision_target'),frame.get('customer'),frame.get('job')])
+         item={'id':fingerprint(list(key)),**dict(zip(KEYS,key)),
+               'source_kind':fit(page.get('kind'),80),
+-              'buyer':fit(frame.get('customer')), 'transaction':fit(frame.get('job')),
+-              'question':fit(row.get('to_learn')),'excerpts':excerpt_windows(page['text'],question)}
++              'buyer':exact_review_scope(frame.get('customer')), 'transaction':exact_review_scope(frame.get('job')),
++              'question':exact_review_scope(row.get('to_learn')),'excerpts':excerpt_windows(page['text'],question)}
+         groups[key[0]].append(item)
+     # Existing plan order is the allocation priority. Retain both lexical
+     # matches and misses. A reviewer gate is not a keyword gate.
