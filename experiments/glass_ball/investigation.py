@@ -15,6 +15,7 @@ idea instead ended, more often than not, without anybody's price for it.
 
 Dossiers are append-only: a later investigation of the same candidate adds to it and never rewrites one.
 """
+import ast
 import copy
 import json
 import difflib
@@ -27,6 +28,7 @@ from datetime import datetime, timezone
 import unit_economics
 
 VERSION = 'investigation-v8'
+HARDENING_REVISION = 'decision-integrity-v1'
 ROUNDS = 3
 PAGES_PER_ROUND = 5
 ROLES = {'revenue', 'cost', 'rate', 'quantity', 'choice', 'assumption'}
@@ -258,6 +260,208 @@ PATCH = UNTRUSTED + (
     'Code will revalidate and compute the entire updated model; no arithmetic in your reply.')
 
 
+AUTOMATIC_CHARGES = frozenset({'over_payment_rate', 'over_payment_fixed', 'over_travel',
+                               'over_insurance', 'over_winning_the_customer'})
+
+
+def normalize_automatic_charges(revenue, direct_costs):
+    """Remove only exact duplicate additive charges already subtracted by code.
+
+    An ambiguous use (e.g. travel * units, subtraction, a blended cost, or
+    payment on a different base) is not an arithmetic repair: return a targeted
+    validation refusal instead. No amounts or coverage are invented.
+    """
+    if not isinstance(revenue, str) or not isinstance(direct_costs, str):
+        return direct_costs, []
+    if not re.search(r'\bover_(?:payment_rate|payment_fixed|travel|insurance|winning_the_customer)\b',
+                     revenue + ' ' + direct_costs, re.I):
+        return direct_costs, []
+    try:
+        gross = ast.parse(revenue.lower(),mode='eval').body
+        direct = ast.parse(direct_costs.lower(),mode='eval').body
+    except SyntaxError as exc:
+        raise ValueError('automatic charges need a readable revenue and direct_costs expression') from exc
+
+    def names(node):
+        return {n.id for n in ast.walk(node) if isinstance(n,ast.Name)}
+
+    def factors(node):
+        if isinstance(node,ast.BinOp) and isinstance(node.op,ast.Mult):
+            return factors(node.left)+factors(node.right)
+        return [ast.dump(node,include_attributes=False)]
+
+    def terms(node):
+        if isinstance(node,ast.BinOp) and isinstance(node.op,ast.Add):
+            return terms(node.left)+terms(node.right)
+        return [node]
+
+    if names(gross) & AUTOMATIC_CHARGES:
+        raise ValueError('revenue cannot include a code-supplied automatic charge')
+    rate = ast.Name(id='over_payment_rate',ctx=ast.Load())
+    expected_rate = sorted(factors(gross)+factors(rate))
+    kept, removed = [], []
+    for term in terms(direct):
+        found = names(term) & AUTOMATIC_CHARGES
+        if not found:
+            kept.append(term)
+        elif isinstance(term,ast.Name) and term.id in AUTOMATIC_CHARGES-{'over_payment_rate'}:
+            removed.append(term.id)
+        elif found=={'over_payment_rate'} and sorted(factors(term))==expected_rate:
+            removed.append('over_payment_rate*revenue')
+        else:
+            raise ValueError('automatic charge is already applied by code; ambiguous direct-cost use: '+ast.unparse(term)[:160])
+    if not removed:
+        return direct_costs, []
+    if not kept:
+        raise ValueError('removing duplicate automatic charges would leave no direct-cost expression; account for fulfillment')
+    expr = kept[0]
+    for term in kept[1:]:
+        expr = ast.BinOp(left=expr,op=ast.Add(),right=term)
+    return ast.unparse(expr), removed
+
+
+def normalize_payroll_charge(model, findings):
+    """Load a cited BLS hourly wage only in an unambiguous positive labor term.
+
+    The existing coverage and economic gates are still required. Do not change
+    sold/subcontract labor, guess hours, use billed rates, or try to repair a
+    blended, partial or already-loaded formula. Never mutate the evidence.
+    """
+    if not isinstance(model, dict):
+        return model, []
+    gross, direct = model.get('revenue'), model.get('direct_costs')
+    if not isinstance(gross, str) or not isinstance(direct, str):
+        return model, []
+    try:
+        gro = ast.parse(gross.lower(), mode='eval').body
+        costs = ast.parse(direct.lower(), mode='eval').body
+    except SyntaxError:
+        return model, []
+    def names(node):
+        return {n.id for n in ast.walk(node) if isinstance(n, ast.Name)}
+    if BURDEN in names(costs) | names(gro):
+        return model, []
+    held = {f['id']: f for f in findings}
+    wages = {r['name'].lower() for r in model.get('inputs') or []
+             if isinstance(r, dict) and isinstance(r.get('name'), str)
+             and r.get('role') in ('rate', 'cost')
+             and isinstance(r.get('finding_ids'), list) and r['finding_ids']
+             and all(isinstance(i, str) and i in held and held[i].get('source_kind') == 'wage'
+                     for i in r['finding_ids'])}
+    if not wages & names(costs) or wages & names(gro):
+        return model, []
+    cover = (model.get('covers') or {}) if isinstance(model.get('covers'),dict) else {}
+    labour = cover.get('labour')
+    if not isinstance(labour,list) or not all(isinstance(n,str) for n in labour):
+        return model, []
+    covered = {n.lower() for n in labour}
+    def terms(node):
+        if isinstance(node,ast.BinOp) and isinstance(node.op,ast.Add):
+            return terms(node.left)+terms(node.right)
+        # Subtraction anywhere would make the wage allocation uncertain.
+        return [node]
+    def factors(node):
+        if isinstance(node,ast.BinOp) and isinstance(node.op,ast.Mult):
+            return factors(node.left)+factors(node.right)
+        return [node]
+    revised, changed = [], []
+    for term in terms(costs):
+        hits = names(term) & wages
+        if not hits:
+            revised.append(term)
+            continue
+        f = factors(term)
+        ns = [n.id for n in f if isinstance(n, ast.Name)]
+        if (len(hits) != 1 or len([n for n in ns if n in wages]) != 1
+                or len(set(ns)-wages) == 0 or not set(ns) <= covered
+                or not all(isinstance(n,ast.Name) or (isinstance(n,ast.Constant)
+                    and type(n.value) is int and n.value in CONVERSIONS) for n in f)):
+            return model, []
+        revised.append(ast.BinOp(left=term,op=ast.Mult(),right=ast.Name(id=BURDEN,ctx=ast.Load())))
+        changed.extend(sorted(hits))
+    if not changed:
+        return model, []
+    expr = revised[0]
+    for term in revised[1:]:
+        expr = ast.BinOp(left=expr,op=ast.Add(),right=term)
+    return dict(model,direct_costs=ast.unparse(expr)), changed
+
+
+def patch_instruction(home_service):
+    """Supply the actual patch schema for this transaction profile, not a union
+    of two incompatible accounting conventions."""
+    if home_service:
+        return PATCH + (
+            ' COVERAGE SCHEMA FOR THIS HOME-SERVICE MODEL: cover_updates is an object keyed ONLY by '
+            'labour (British spelling), materials, equipment, disposal, permit. Each value is a nonempty list '
+            'of the exact direct_costs input names or a substantive sentence explaining true non-applicability. '
+            'Never use [] for a missing cost; keep an explicit unknown input if applicable. '
+            'Example: {"cover_updates":{"labour":["person_hours","hired_wage","payroll_burden"]}}. '
+            'Wrong: {"cover_updates":{"direct_costs":["person_hours"],"labor":[],"insurance":["over_insurance"]}}. '
+            'Payment fees, travel, liability insurance and customer acquisition are supplied by code; do not '
+            'add coverage keys or charge those automatic costs again. Include a distinct nonautomatic operator '
+            'cost in direct_costs if evidence requires it. If all five coverage categories are absent in the '
+            'previous model, return all five now. Do not change unrelated evidence or scope.')
+    return PATCH + (
+        ' COVERAGE SCHEMA FOR THIS TRANSACTION-SPECIFIC MODEL: cover_updates is an object keyed ONLY by '
+        'fulfillment, acquisition, payment, overhead, obligations. Each value is a nonempty list of the '
+        'exact input names used in direct_costs, or {"reason":"a genuine reason this cost does not apply",'
+        '"finding_ids":["the actual evidence ID"]}. No automatic overheads. Unknown costs remain explicit '
+        'unknown inputs. Wrong: {"cover_updates":{"direct_costs":["a_cost"],"overhead":[]}}. '
+        'If all five categories are absent, account for all five now.')
+
+
+def normalize_home_service_patch(previous, patch, standing):
+    """Repair representation only; never infer coverage, amounts or categories.
+
+    Recognize an unambiguous spelling alias and redundant references solely to
+    overheads that this exact home-service computation already supplies. An
+    unknown or mixed category, conflicting spellings, an empty list, or a
+    nonautomatic cost is left for the normal rejection/repair path. No changes
+    to formulas or inputs; the ordinary model validator still runs afterwards.
+    """
+    if not standing or not isinstance(patch, dict) or not isinstance(patch.get('cover_updates'), dict):
+        return patch, []
+    covers = patch['cover_updates']
+    if 'labor' in covers and 'labour' in covers:
+        return patch, []
+    auto = {
+        'overheads': {'over_payment_rate', 'over_payment_fixed', 'over_travel', 'over_insurance', 'over_winning_the_customer'},
+        'insurance': {'over_insurance'},
+        'travel': {'over_travel'},
+    }
+    if not isinstance(previous, dict) or not isinstance(patch.get('set', {}), dict):
+        return patch, []
+    direct = patch.get('set', {}).get('direct_costs', previous.get('direct_costs'))
+    gross = patch.get('set', {}).get('revenue', previous.get('revenue'))
+    # Explicit charges are removable only when the exact computation can
+    # also normalize the corresponding duplicate. Anything ambiguous stays
+    # in the ordinary refusal/repair path.
+    try:
+        if not isinstance(gross, str):
+            # Metadata-only spelling repair is still safe without a revenue expression.
+            direct_names = set(unit_economics.names_in(str(direct).lower()))
+            if direct_names & AUTOMATIC_CHARGES:
+                return patch, []
+        else:
+            normalize_automatic_charges(gross, direct)
+    except (ValueError, TypeError, SyntaxError):
+        return patch, []
+    revised = dict(covers)
+    changes = []
+    if 'labor' in revised:
+        revised['labour'] = revised.pop('labor')
+        changes.append('labor->labour')
+    for key, names in auto.items():
+        value = revised.get(key)
+        if isinstance(value, list) and value and all(isinstance(n, str) and n in names for n in value):
+            del revised[key]
+            changes.append(key + ':automatic')
+    if not changes:
+        return patch, []
+    return dict(patch, cover_updates=revised), changes
+
+
 def apply_model_patch(previous, patch):
     """Merge explicitly named changes without touching any other decision.
     The resulting model still goes through every existing arithmetic/evidence gate."""
@@ -479,12 +683,23 @@ def compute(model, findings, overrides=None, extra=(0.0, 0.0), standing=None):
         if not all(isinstance(x, str) and x.strip() for x in parts):
             raise ValueError('revenue and direct_costs must each be one arithmetic expression')
         gross, direct = (x.lower() for x in parts)
+        _, duplicates = normalize_automatic_charges(gross, direct)
+        if duplicates:
+            raise ValueError('direct_costs repeats code-supplied automatic charges: ' + ', '.join(duplicates))
         shared = overheads(standing, model.get('lead_trade'))
         formula = f'({gross}) - ({direct}) - (({gross}) * over_payment_rate + over_payment_fixed) - over_travel - over_insurance - over_winning_the_customer'
         rows = [r for r in rows if not (isinstance(r, dict) and str(r.get('name')).lower() in shared)] if isinstance(rows, list) else rows
         if not re.search(r'\b' + BURDEN + r'\b', direct):
             shared.pop(BURDEN)
-            paid = [r.get('name') for r in rows or [] if isinstance(r, dict) and any(i in held and held[i]['source_kind'] == 'wage' for i in r.get('finding_ids') or [])]
+            # A retained BLS quote not used in either expression is not a
+            # payroll charge (e.g. subcontractor replaced hired labor).
+            try:
+                used_in_sum = unit_economics.names_in(gross) | unit_economics.names_in(direct)
+            except SyntaxError as exc:
+                raise ValueError('contribution is not a readable arithmetic expression') from exc
+            paid = [r.get('name') for r in rows or [] if isinstance(r, dict)
+                    and str(r.get('name','')).lower() in used_in_sum
+                    and any(i in held and held[i]['source_kind'] == 'wage' for i in r.get('finding_ids') or [])]
             if paid:
                 raise ValueError(f'{paid[0]} is pay before payroll costs: multiply it by {BURDEN}, which code supplies')
     if not isinstance(rows, list) or not 2 <= len(rows) <= 14:
@@ -721,13 +936,55 @@ def unpriced(model, result, findings):
     return None
 
 
+# These groups address only an explicit known buyer mismatch. They are a veto,
+# not positive certification of all sources or all transaction dimensions.
+BUYER_GROUPS = (
+    ('portfolio', r'property[- ]manag|landlord|\bhoas?\b|homeowners?.? association|multifamily|real[- ]estate investor|portfolio'),
+    ('construction', r'contractor|homebuilder|builder'),
+    ('public', r'municipal|government|public school|school district|county|federal|city of|state agency'),
+    ('facility', r'facilit|commercial|office building|retail|hotel|church|school|farm'),
+    ('fleet', r'\bfleet'),
+)
+
+def buyer_groups(text):
+    return {key for key, pattern in BUYER_GROUPS if re.search(pattern, str(text or ''), re.I)}
+
 def anothers_price(model, findings, customer):
-    """Whether a volume buyer is charged what a price page says somebody else pays."""
+    """Veto a known volume buyer's price when any revenue component lacks a
+    quote with compatible buyer context. Model-authored scope/what labels do
+    not prove the buyer, and a public award never establishes a private rate."""
     if not VOLUME.search(str(customer or '')):
         return False
+    target = buyer_groups(customer)
     held = {f['id']: f for f in findings}
-    cited = [held[i] for r in model.get('inputs') or [] if isinstance(r, dict) and r.get('role') == 'revenue' for i in r.get('finding_ids') or [] if i in held]
-    return bool(cited) and not any(f['source_kind'] == 'contracts' or VOLUME.search(' '.join(str(f.get(k, '')) for k in ('quote', 'what', 'scope'))) for f in cited)
+    for r in model.get('inputs') or []:
+        if not isinstance(r, dict) or r.get('role') != 'revenue':
+            continue
+        cited = [held[i] for i in r.get('finding_ids') or [] if i in held]
+        if not cited:
+            continue # unknown revenue is already a separate economics gate
+        for f in cited:
+            quote = f.get('quote', '')
+            groups = buyer_groups(quote)
+            if f.get('source_kind') == 'contracts' or 'public' in groups:
+                groups.add('public')
+                if 'public' not in target:
+                    return True
+            if not (target & groups):
+                return True
+    return False
+
+# A price sheet, a statutory obligation, projected demand, or lead count is
+# not evidence of realized buyer behavior. Independent semantic review still
+# checks the transaction; this is a necessary negative-control guard.
+OBSERVED_DEMAND = re.compile(r'\b(?:paid|purchased|bought|completed|fulfilled|sold|delivered|invoiced|booked|orders received|sales made|transactions processed|customers served|contracts executed)\b', re.I)
+DEMAND_HYPOTHETICAL = re.compile(r'\b(?:could|would|may|might|projected|forecast|expected|estimate[ds]?|potential|assuming|if you|if they|hypothetical|per lead|close rate|conversion rate|price list|asking price|advertised price)\b', re.I)
+def actual_demand(f):
+    quote = str(f.get('quote', ''))
+    return (f.get('basis') == 'observed' and not EXAMPLE.search(quote)
+            and f.get('source_kind') != 'contracts'
+            and not DEMAND_HYPOTHETICAL.search(quote)
+            and bool(OBSERVED_DEMAND.search(quote)))
 
 
 def startup_of(model, findings, result):
@@ -749,9 +1006,9 @@ def support_of(model, findings, standing=None):
     given = model.get('support') if isinstance(model.get('support'), dict) else {}
     for t in TOPICS:
         r = given.get(t) if isinstance(given.get(t), dict) else {}
-        ids = [i for i in r.get('finding_ids') or [] if i in held and (t not in SHOWS or SHOWS[t].search(held[i]['quote'])) and not (t == 'demand' and re.search(r'per lead|close rate|conversion', held[i]['quote'], re.I))]
+        ids = [i for i in r.get('finding_ids') or [] if i in held and (t not in SHOWS or SHOWS[t].search(held[i]['quote'])) and not (t == 'demand' and not actual_demand(held[i]))]
         if t == 'acquisition' and standing and model.get('lead_trade') in standing['leads']:
-            out[t] = {'established': True, 'finding_ids': ids, 'reads': f"Measured: operators in this trade buy leads at ${standing['leads'][model['lead_trade']]} each and win about one in five to eight; that cost is in the sum."}
+            out[t] = {'established': bool(ids) and r.get('established') is True and not standing.get('stale'), 'finding_ids': ids, 'reads': f"Benchmark only until scope and freshness verified: operators in this trade buy leads at ${standing['leads'][model['lead_trade']]} each and win about one in five to eight; that cost is in the sum."}
             continue
         out[t] = {'established': r.get('established') is True and bool(ids), 'finding_ids': ids, 'reads': str(r.get('reads', ''))[:500]}
     return out
@@ -768,10 +1025,12 @@ def verdict(result, support, challenge, blocker, findings, stressed=None, looks=
     """
     if result is None:
         return 'OPEN', 'No defensible arithmetic yet.'
+    if wrong_buyer:
+        return 'OPEN', 'the price is what another buyer pays, not what this buyer pays; resolve transaction scope before either qualification or rejection'
     stressed = stressed or {}
     orders = [x.get('orders_needed_per_customer') for x in (result, stressed) if x.get('middle') is not None]
     repeat = looks == 1 and bool(orders) and all(n and n <= MOST_ORDERS for n in orders)
-    if result['best'] is not None and result['best'] <= 0 and not result.get('assumed') and not repeat:
+    if result['best'] is not None and result['best'] <= 0 and not (result.get('assumed') or result.get('unknown')) and not repeat:
         return 'ABANDONED', f'Loses money even at the most favourable published figures (best case {result["best"]}).'
     ids = {f['id'] for f in findings}
     if blocker and set(blocker.get('finding_ids') or []) & ids and challenge and challenge.get('fatal') is True:
@@ -779,7 +1038,7 @@ def verdict(result, support, challenge, blocker, findings, stressed=None, looks=
     middle, hard = result.get('middle'), stressed.get('middle')
     if middle is None and hard is not None and not stressed.get('unknown'):
         middle = result.get('ceiling_before_unknown_costs') # the challenger put a figure on everything that was unknown
-    if middle is not None and hard is not None and middle <= 0 and hard <= 0 and not repeat and (looks > 1 or (stressed.get('best') or 0) <= 0):
+    if middle is not None and hard is not None and middle <= 0 and hard <= 0 and not result.get('assumed') and not stressed.get('disputed') and not repeat and (looks > 1 or (stressed.get('best') or 0) <= 0):
         return 'ABANDONED', f'An ordinary job loses money at published figures ({middle}) and at the challenger\'s ({hard}).'
     errors = (challenge or {}).get('errors') or []
     unsupported = {str(e.get('concerns', '')).lower() for e in errors if isinstance(e, dict) and e.get('kind') == 'support'}
@@ -860,8 +1119,10 @@ def decision_query(candidate, frame, model, result, findings, done, *, wrong_buy
     the measured largest swing if the candidate might cross zero. No new
     figures are inferred here. An identical attempted question is not retried.
     """
-    if not isinstance(model, dict) or not isinstance(result, dict) or not frame:
+    if not isinstance(frame, dict) or not frame:
         return None
+    model = model if isinstance(model, dict) else {}
+    result = result if isinstance(result, dict) else {}
     inputs = {r['name']:r for r in model.get('inputs') or [] if isinstance(r,dict) and isinstance(r.get('name'),str)}
     revenue = [n for n,r in inputs.items() if r.get('role') == 'revenue']
     unknown = [n for n in revenue if n in (result.get('unknown') or [])]
@@ -875,15 +1136,25 @@ def decision_query(candidate, frame, model, result, findings, done, *, wrong_buy
     elif (result.get('best') is not None and result['best'] > 0 and
           (result.get('worst') is None or result['worst'] <= 0) and pivot in inputs):
         target = pivot
+    elif not result or not revenue:
+        target = 'transaction_price'
+    elif result.get('best') is not None and result['best'] <= 0 and not (result.get('assumed') or result.get('unknown')):
+        return None # a scope-matched supported upper bound is already decisive
+    elif result.get('unknown') or result.get('assumed'):
+        unresolved = [n for n in [*(result.get('unknown') or []), *(result.get('assumed') or [])] if n in inputs]
+        target = pivot if pivot in unresolved else (unresolved[0] if unresolved else None)
+        if not target:
+            return None
     else:
-        return None
+        support = support_of(model, findings)
+        target = next(('support_' + t for t in TOPICS if not support[t]['established']), None)
     if not buyer or not target:
         return None
     # Short stable terms retain who buys and what is traded; no inferred price,
     # invented location or assumed transaction is introduced into the query.
     def words(value, limit):
         return ' '.join(w for w in re.findall(r'[A-Za-z0-9-]+', str(value).replace('_',' ')) if w.lower() not in EMPTY_WORDS).split()[:limit]
-    transaction = ' '.join(words(candidate.get('name') or frame.get('business') or frame.get('job'), 5))
+    transaction = ' '.join(words(candidate.get('test_terms') or candidate.get('name') or frame.get('business') or frame.get('job'), 5))
     payer = ' '.join(words(buyer, 4))
     if wrong_buyer:
         # A frame can name both a retail homeowner and a volume buyer. Keep
@@ -893,16 +1164,21 @@ def decision_query(candidate, frame, model, result, findings, done, *, wrong_buy
             payer = volume_buyer.group(0)
     if not transaction or not payer:
         return None
-    if target in revenue:
+    if target.startswith('support_'):
+        topic = target.removeprefix('support_')
+        suffix = {'demand':'paid completed orders','acquisition':'buyer sourcing customer acquisition','cash_timing':'payment terms invoice','obligations':'licensing insurance requirements'}[topic]
+        def render(): return ' '.join(f'{payer} {transaction} {suffix}'.split())
+        need = f'Find observed {topic.replace("_", " ")} evidence for {payer}, transaction {frame.get("job") or transaction}. Advertised prices, projections and another buyer are not observed commercial outcomes.'
+    elif target in revenue or target == 'transaction_price':
         # Distinguish multiple revenue inputs (e.g. labour charge vs hardware).
-        specific = ' '.join(w for w in target.replace('_',' ').split()[:4] if w not in {'job','revenue','price','rate','total','buyer','range'})
+        specific = ' '.join(w for w in target.replace('_',' ').split()[:4] if w not in {'job','revenue','price','rate','total','buyer','range','transaction','rev'})
         def render(): return ' '.join(f'{payer} {transaction} {specific} contract rates'.split())
         scope_warning = 'Do not substitute a homeowner retail price.' if wrong_buyer else 'Match the buyer and unit, not a supplier bill.'
         need = f'Find actual {target} paid by {payer}. {scope_warning} Transaction: {frame.get("job") or transaction}.'
     else:
         terms = ' '.join(target.replace('_',' ').split()[:4])
         def render(): return ' '.join(f'{transaction} {terms} {payer}'.split())
-        need = f'Find the transaction-specific {target} ({inputs[target].get("meaning") or terms}) for {frame.get("job") or transaction}; this is the largest computed contribution swing.'
+        need = f'Find the transaction-specific {target} ({inputs[target].get("meaning") or terms}) for {frame.get("job") or transaction}; resolve this cost or unknown assumption before concluding viability.'
     # Sources.search uses an 80-character key. Trim descriptive transaction
     # words before either the buyer or the decisive variable can be lost, and
     # keep the identical key in CPU preparation and later GPU retrieval.
@@ -915,12 +1191,27 @@ def decision_query(candidate, frame, model, result, findings, done, *, wrong_buy
     return rows[0] if rows else None
 
 
+def decision_target_resolved(target,model,result,findings,frame,standing=None):
+    """A successful read is not success on the decision. Require the exact
+    requested facet/input to be supported after source-bound computation."""
+    if not target or not isinstance(model,dict) or not isinstance(result,dict):return False
+    if target.startswith('support_'):
+        return bool(support_of(model,findings,standing).get(target.removeprefix('support_'),{}).get('established'))
+    inputs={r['name']:r for r in (model.get('inputs') or []) if isinstance(r,dict) and r.get('name')}
+    targets=[n for n,r in inputs.items() if r.get('role')=='revenue'] if target=='transaction_price' else [target]
+    held={f['id'] for f in findings}
+    if not targets or any(n not in inputs or n in result.get('unknown',[]) or n in result.get('assumed',[]) or not (set(inputs[n].get('finding_ids') or [])&held) for n in targets):
+        return False
+    return not (any(inputs[n].get('role')=='revenue' for n in targets) and anothers_price(model,findings,frame.get('customer')))
+
+
 def source_recovery_due(dossiers):
     """Old ledger reports can expose an uncompleted decision attempt."""
     if not dossiers:
         return False
-    return any(r.get('pool',0)>0 and not r.get('pages') and not r.get('source_pipeline')
-               and any(q.get('decision_target') for q in r.get('searches',[]) if isinstance(q,dict))
+    done=completed_search_keys(dossiers)
+    return any(((r.get('pool',0)>0 and not r.get('pages') and not r.get('source_pipeline')) or (r.get('source_pipeline') or {}).get('status') in ('RETRIEVAL_FAILED','EXTRACTION_FAILED'))
+               and any(q.get('decision_target') and (q['kind'],q['phrase'].lower()) not in done for q in r.get('searches',[]) if isinstance(q,dict))
                for r in dossiers[-1].get('rounds',[]))
 
 
@@ -929,15 +1220,20 @@ def completed_search_keys(dossiers):
     Give that exact query ONE repair pass; new pipeline attempts remain bounded.
     Preserve all earlier records, including unsuccessful source searches."""
     completed=set()
+    failures={}
     for d in dossiers:
-        if d.get('version', VERSION) != VERSION: # what the broken feed was asked may be asked again
+        if d.get('version', VERSION) != VERSION:
             continue
         for r in d.get('rounds', []):
-            failed_picker = (not r.get('source_pipeline') and r.get('pool',0)>0
-                             and not r.get('pages'))
+            pipeline=r.get('source_pipeline') or {}
+            failed_picker = not pipeline and r.get('pool',0)>0 and not r.get('pages')
             for q in r.get('searches', []):
-                if isinstance(q,dict) and not (failed_picker and q.get('decision_target')):
-                    completed.add((q['kind'],q['phrase'].lower()))
+                if not isinstance(q,dict):continue
+                key=(q['kind'],q['phrase'].lower())
+                if q.get('decision_target') and (failed_picker or pipeline.get('status') in ('RETRIEVAL_FAILED','EXTRACTION_FAILED')):
+                    failures[key]=failures.get(key,0)+1
+                    if failures[key]>=2:completed.add(key)
+                else:completed.add(key)
     return completed
 
 
@@ -953,8 +1249,43 @@ def ranked_pages(pool, searches, sources):
     return sorted(pool,key=rank)
 
 
-def prior_decision_query(candidate, dossiers):
-    if not dossiers or dossiers[-1].get('verdict') in ('ABANDONED','READY_TO_COMPARE'):
+def reopen_reason(candidate, dossiers, standing=None):
+    """Recheck only a specifically invalidated historic rejection, once per
+    integrity revision. A new review may still reject; never rewrite history."""
+    if not dossiers:
+        return None
+    latest = dossiers[-1]
+    if latest.get('verdict') != 'ABANDONED' or latest.get('decision_integrity_revision') == HARDENING_REVISION:
+        return None
+    model = latest.get('model') or {}
+    result = latest.get('result') or {}
+    findings = [f for d in dossiers for f in d.get('findings', [])]
+    buyer = (latest.get('frame') or {}).get('customer') or candidate.get('payer') or candidate.get('buyer')
+    if model and anothers_price(model, findings, buyer):
+        return 'previous rejection used an unverified or mismatched buyer price'
+    if result.get('assumed'):
+        return 'previous rejection depended on unverified cost or quantity assumptions'
+    if standing and latest.get('economic_profile') != 'transaction_specific' and model:
+        try:
+            _, removed = normalize_automatic_charges(model.get('revenue'), model.get('direct_costs'))
+            if removed:
+                return 'previous rejection duplicated code-supplied costs: ' + ', '.join(removed)
+        except ValueError:
+            return 'previous rejection had an ambiguous use of automatic charges'
+    return None
+
+
+def initial_query(candidate, done=()):
+    buyer = candidate.get('payer') or candidate.get('buyer')
+    if not buyer or not (candidate.get('value') or candidate.get('business')):
+        return None
+    return decision_query(candidate, {'customer':buyer,'job':candidate.get('value') or candidate.get('business')}, {}, {}, [], set(done))
+
+
+def prior_decision_query(candidate, dossiers, *, allow_reopen=False):
+    if not dossiers:
+        return initial_query(candidate)
+    if dossiers[-1].get('verdict') == 'READY_TO_COMPARE' or (dossiers[-1].get('verdict') == 'ABANDONED' and not allow_reopen):
         return None
     latest = dossiers[-1]
     done = completed_search_keys(dossiers)
@@ -1024,10 +1355,10 @@ def standing_costs(sources, parse, workers=map):
 
 def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9, workers=map, standing=None, legacy=None, max_rounds=ROUNDS):
     """One dossier. `ask(step, instruction, data, max_tokens)` is the model; `prior` is this candidate's earlier dossiers."""
-    dossier = {'version': VERSION, 'candidate': candidate, 'started_at': now(), 'rounds': []}
+    dossier = {'version': VERSION, 'decision_integrity_revision': HARDENING_REVISION, 'candidate': candidate, 'started_at': now(), 'rounds': []}
     work = dossier['work_receipt'] = {'full_model_calls': 0, 'patch_calls': 0, 'unchanged_evidence_skips': 0,
                                       'frame_reused': False, 'challenge_calls': 0, 'challenge_reused': False,
-                                      'patch_errors': 0, 'arithmetic_refusals': 0}
+                                      'patch_errors': 0, 'arithmetic_refusals': 0, 'patch_representation_repairs': []}
     findings = {f['id']: f for d in prior for f in d.get('findings', [])}
     carried = set(findings)
     # A mechanism's economics follow the transaction, not whether it already
@@ -1049,13 +1380,16 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
         dossier['refinement_only'] = legacy.get('refinement_only', False)
         dossier['economic_profile'] = 'transaction_specific'
     done = completed_search_keys(prior)
-    opened = {p['url'] for d in prior for r in d.get('rounds', []) for p in r.get('pages', []) if not p.get('unread')}
+    opened = {p['url'] for d in prior for r in d.get('rounds', []) for p in r.get('pages', []) if not (p.get('unread') or p.get('extraction_error'))}
     compatible = [d for d in prior if d.get('economic_profile') == 'transaction_specific'] if general else compatible_dossiers(candidate, prior)
     earlier = [{'verdict': d['verdict'], 'reason': d['reason'], 'business': (d.get('frame') or {}).get('business'), 'decisive_gap': (d.get('model') or {}).get('decisive_gap'),
                 'objections': [e.get('what_is_wrong') for e in (d.get('challenge') or {}).get('errors', []) if isinstance(e, dict)]} for d in compatible[-2:]]
     base = best_earlier(compatible, findings, standing)
     previous_frame = next((d.get('frame') for d in reversed(compatible) if isinstance(d.get('frame'), dict) and d['frame'].get('business') and d['frame'].get('job')), None)
-    decisive = prior_decision_query(candidate, compatible)
+    reopen = reopen_reason(candidate, compatible, standing)
+    if reopen:
+        dossier['reopened_for'] = reopen
+    decisive = prior_decision_query(candidate, compatible, allow_reopen=bool(reopen))
     if not decisive and base and previous_frame:
         decisive = decision_query(candidate, previous_frame, base['model'], base['result'], list(findings.values()), done)
     pending_searches = [decisive] if decisive else tidy_searches((base or {}).get('model', {}).get('next_searches'), set(done), 5)
@@ -1064,8 +1398,8 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
             # The unit was already selected; this is a question allocation,
             # not permission to reframe a different business.
             gaps = ask('gap', UNTRUSTED + 'Choose only the next decision-changing evidence question for this fixed business, buyer and transaction. Do not reframe it. Return {"searches":[{"kind":"web","phrase":"2-5 words","to_learn":"..."}]}; return an empty list if public data cannot settle it.', {
-                'business': previous_frame, 'result': base['result'], 'decisive_gap': base['model'].get('decisive_gap'),
-                'earlier_objections': base['objections'], 'known_evidence': [{k:f.get(k) for k in ('id','what','unit','scope')} for f in findings.values()],
+                'business': previous_frame, 'result': (base or {}).get('result'), 'decisive_gap': ((base or {}).get('model') or {}).get('decisive_gap'),
+                'earlier_objections': (base or {}).get('objections',[]), 'known_evidence': [{k:f.get(k) for k in ('id','what','unit','scope')} for f in findings.values()],
                 'searches_already_run': [f'{k}: {p}' for k,p in sorted(done)]}, 500)
             pending_searches = tidy_searches(gaps.get('searches'), set(done), 3)
         frame = dict(previous_frame, searches=pending_searches)
@@ -1073,7 +1407,9 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
     else:
         frame = ask('frame', GENERAL_FRAME if general else FRAME, {'candidate': candidate, 'already_known': [brief(f) for f in findings.values()][:40], 'earlier_investigations': earlier, 'searches_already_run': [f'{k}: {p}' for k, p in sorted(done)], **({'retained_context': {k: v for k, v in legacy.items() if k != 'evidence'}, 'retained_exact_quotes': legacy['evidence']} if general else {})}, 1500)
     dossier['frame'] = {k: frame.get(k) for k in ('business', 'customer', 'job', 'reached_by', 'biggest_doubt')}
-    searches = tidy_searches(frame.get('searches'), set(done), 9)
+    if decisive and not previous_frame:
+        decisive=decision_query(candidate,dossier['frame'],{}, {},list(findings.values()),done) or decisive
+    searches = [decisive] if decisive else tidy_searches(frame.get('searches'), set(done), 9)
     model = copy.deepcopy(base['model']) if base else None
     result = base['result'] if base else None
     challenge = stressed = None
@@ -1082,6 +1418,15 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
         dossier['continues'] = {'finished_at': base['finished_at'], 'middle': base['result'].get('middle')}
 
     def validate(answer):
+        if standing:
+            direct, removed = normalize_automatic_charges(answer.get('revenue'),answer.get('direct_costs'))
+            if removed:
+                answer['direct_costs'] = direct
+                work.setdefault('duplicate_automatic_charges_removed',[]).append(removed)
+            loaded, changed = normalize_payroll_charge(answer, list(findings.values()))
+            if changed:
+                answer['direct_costs'] = loaded['direct_costs']
+                work.setdefault('payroll_charges_loaded',[]).append(changed)
         if general:
             if not all(isinstance(answer.get(k), str) and answer[k].strip() for k in ('revenue', 'direct_costs')):
                 raise ValueError('revenue and direct_costs are required')
@@ -1122,7 +1467,10 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
                                 validation_error=error, correct_these=objections, previous_result=result,
                                 economic_profile='transaction_specific' if general else 'home_service')
                     work['patch_calls'] += 1
-                    delta = ask('patch', PATCH, data, 1300)
+                    delta = ask('patch', patch_instruction(bool(standing)), data, 1300)
+                    delta, repairs = normalize_home_service_patch(patch_base, delta, standing)
+                    if repairs:
+                        work['patch_representation_repairs'].append(repairs)
                     try:
                         answer = apply_model_patch(patch_base, delta)
                     except ValueError:
@@ -1226,6 +1574,8 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
         if focused or not chosen:
             chosen += ranked[:3]
         attempted=set()
+        targets=[q['decision_target'] for q in searches if q.get('decision_target')]
+        target_before={t:decision_target_resolved(t,model,result,list(findings.values()),dossier['frame'],standing) for t in targets}
         before_read=set(findings)
         def examine(pages):
             batch=[]
@@ -1238,7 +1588,8 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
                 if note.get('unread'):
                     receipt['retrieval_failures'] += 1
                 else:
-                    opened.add(note['url'])
+                    if not note.get('extraction_error'):
+                        opened.add(note['url'])
                     receipt['read_count'] += 1
                     if note.get('extraction_error'):
                         receipt['extraction_failures'] += 1
@@ -1270,8 +1621,10 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
                 row['result'] = got
                 if error:
                     row['arithmetic_refused'] = error
-            if result and result['best'] is not None and result['best'] <= 0 and not result['assumed']:
-                break
+        receipt['decision_targets_newly_resolved']=[t for t in targets if not target_before[t] and decision_target_resolved(t,model,result,list(findings.values()),dossier['frame'],standing)]
+        receipt['new_finding_ids']=sorted(set(findings)-before_read)
+        if result and result['best'] is not None and result['best'] <= 0 and not (result['assumed'] or result['unknown']) and not anothers_price(model or {},list(findings.values()),dossier['frame'].get('customer')):
+            break
         key_question = decision_query(candidate, dossier['frame'], model, result, list(findings.values()), done)
         searches = [key_question] if key_question else [] if focused and not (set(findings)-modeled_ids) and not any(r.get('findings',0) for r in row['pages']) else tidy_searches((model or {}).get('next_searches'), set(done), 5)
 
@@ -1282,7 +1635,7 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
         decision_worth_challenge = (result.get('middle') is not None or result.get('ceiling_before_unknown_costs') is not None and len(result['unknown']) == 1 or
             result.get('best') is not None and result['best'] <= 0 or bool(model.get('blocker')))
         fp = decision_fingerprint(model, list(findings.values()), dossier['frame'], standing)
-        same = next((d for d in reversed(prior) if d.get('challenge_fingerprint') == fp and isinstance(d.get('challenge'), dict)), None)
+        same = next((d for d in reversed(prior) if (not reopen or d.get('decision_integrity_revision') == HARDENING_REVISION) and d.get('challenge_fingerprint') == fp and isinstance(d.get('challenge'), dict)), None)
         if same:
             challenge, stressed = same['challenge'], same.get('stressed')
             work['challenge_reused'] = True
@@ -1317,7 +1670,7 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
     held = list(findings.values())
     support = support_of(model or {}, held, standing)
     blocker = (model or {}).get('blocker') if isinstance((model or {}).get('blocker'), dict) else None
-    word, reason = verdict(result, support, challenge, blocker, held, stressed, len(current(prior)) + 1, bool(model) and not general and anothers_price(model, held, dossier['frame'].get('customer')))
+    word, reason = verdict(result, support, challenge, blocker, held, stressed, len(current(prior)) + 1, bool(model) and anothers_price(model, held, dossier['frame'].get('customer')))
     if model and result:
         try:
             validate(copy.deepcopy(model))
@@ -1355,6 +1708,10 @@ def best_earlier(prior, findings, standing):
             if not (d.get('result') and ((m.get('revenue') and m.get('direct_costs')) if standing else m.get('contribution'))):
                 continue
             try:
+                if standing:
+                    direct, removed = normalize_automatic_charges(m.get('revenue'),m.get('direct_costs'))
+                    if removed:
+                        m = dict(m,direct_costs=direct)
                 got = compute(m, list(findings.values()), standing=standing)
             except (ValueError, TypeError, KeyError, AttributeError):
                 continue
@@ -1412,7 +1769,7 @@ def priced(candidate, dossiers):
              bool(candidate.get('payer')) and bool(candidate.get('value')))
     return (bool(probe) or bool(candidate.get('price_page')) or
             bool(dossiers and (dossiers[-1].get('result') or {}).get('best') is not None)
-            or useful_continuation(dossiers) or bool(candidate.get('legacy_evidence_count')
+            or useful_continuation(dossiers) or bool(dossiers and prior_decision_query(candidate,dossiers)) or bool(candidate.get('legacy_evidence_count')
                 and not any('legacy_baseline' in d or 'legacy_attempted_claim_ids' in d for d in dossiers)))
 
 
@@ -1443,7 +1800,8 @@ def choose(ledger, ask, count, busy=(), facts=None, prepared=None):
         comparable = compatible_dossiers(c, held)
         row = summary(n, c, comparable)
         row['times_investigated'] = len(current(comparable))
-        if decisive := prior_decision_query(dict(c,name=n),comparable):
+        reopen = reopen_reason(c, comparable, book.get('standing'))
+        if decisive := prior_decision_query(dict(c,name=n),comparable,allow_reopen=bool(reopen)):
             row['decision_query'] = decisive
             row['source_recovery_due'] = source_recovery_due(comparable)
             row['decisive_gap'] = decisive['to_learn']
@@ -1451,6 +1809,8 @@ def choose(ledger, ask, count, busy=(), facts=None, prepared=None):
             row.update(verdict='RECKONED_THE_OLD_WAY', reason='the prior transaction used an inapplicable economic profile; exact findings are retained', computed=None)
         elif held and not current(comparable):
             row.update(verdict='RECKONED_THE_OLD_WAY', reason='its costs were not comparable; what was found is kept', computed=row.get('computed') if held[-1].get('version') in ('investigation-v4', 'investigation-v5', 'investigation-v6', 'investigation-v7') else None)
+        if reopen:
+            row.update(verdict='RECKONED_THE_OLD_WAY', reason=reopen, integrity_recheck=True, times_investigated=0)
         if c.get('origin') == 'existing_ledger' and not comparable and not c.get('legacy_evidence_count'):
             row.update(probe_only=True, payer=c.get('payer'), value=c.get('value'), collector=c.get('collector'), anchor=c.get('anchor'))
         if (facts or {}).get(c.get('price_page')):
@@ -1476,6 +1836,9 @@ def choose(ledger, ask, count, busy=(), facts=None, prepared=None):
     recovery_count = sum(bool(r.get('source_recovery_due')) for r in decisive_rows)
     decisive_reserved = [r['name'] for r in decisive_rows[:min(count,max(1,count//3,recovery_count))]] if count else []
     reserved = decisive_reserved + [r['name'] for r in inherited if r['name'] not in decisive_reserved][:min(max(1,count//3),max(0,count-len(decisive_reserved)))] if count else []
+    repairs = [r['name'] for r in eligible if r.get('integrity_recheck') and r['name'] not in reserved]
+    if repairs and count:
+        reserved = repairs[:max(1,count//3)] + reserved
     proposed = [r for r in got.get('chosen') or [] if isinstance(r, dict) and r.get('name') in names]
     reasons = {r['name']: r for r in proposed}
     chosen = list(dict.fromkeys(reserved + [r['name'] for r in proposed]))[:count] or sorted(names)[:count]
@@ -1490,7 +1853,7 @@ def adopt(ledger, names_and_descriptions, legacy=None):
     for name, about in names_and_descriptions.items():
         candidate = book['candidates'].setdefault(name, dict(about, origin='existing_ledger', at=now()))
         if candidate.get('origin') == 'existing_ledger':
-            for key in ('payer', 'value', 'collector', 'anchor'):
+            for key in ('payer','value','collector','anchor','test_terms','falsifier','cash_capture','direct_cost','advantage','access'):
                 if about.get(key):
                     candidate.setdefault(key, about[key])
     for name, packet in (legacy or {}).items():

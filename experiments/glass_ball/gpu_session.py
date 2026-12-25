@@ -162,7 +162,7 @@ def investigations(state, endpoint, model, out, *, count=None, reserve=150, widt
         body = parser.full()
         return body if len(body) * 4 > len(everything) else everything # an <article> card is not the page's article
 
-    book_names = {name: {k:about[k] for k in ('value','payer','collector','anchor') if about.get(k)} for name, about in ledger.get('research_hypotheses', {}).items()}
+    book_names = {name: {k:about[k] for k in ('value','payer','collector','anchor','test_terms','falsifier','cash_capture','direct_cost','advantage','access') if about.get(k)} for name, about in ledger.get('research_hypotheses', {}).items()}
     maps = runtime.commercial_model_maps(ledger, json.loads(CATALOG.read_text())['sources'])
     legacy = investigation.legacy_contexts(ledger, maps)
     for name, held in maps.items():
@@ -263,6 +263,24 @@ def hypotheses(state, endpoint, model, out):
     return batches
 
 
+def bounded_discovery(state,endpoint,model,out):
+    """Reserve a small part of a sufficiently long existing session for
+    differentiated, goal-free commercial discovery, not endless guide mining.
+    Existing runtime selects strategies from recorded outcomes. A failed
+    discovery is checkpointed; it does not prevent current investigations."""
+    budget=min(180,int(remaining()*0.10))
+    if budget<100 or remaining()<1000:
+        return {'status':'DEFERRED_FOR_EXISTING_DECISIVE_WORK'}
+    args=SimpleNamespace(state=str(state),model=model,local_chat_url=endpoint,inference_timeout=budget//2)
+    before=len(runtime.state_at(state).get('discovery_batches',[]))
+    started=time.monotonic()
+    runtime.generate_hypotheses(args,json.loads(CATALOG.read_text())['sources'])
+    batches=runtime.state_at(state).get('discovery_batches',[])[before:]
+    receipt={'status':'DISCOVERY_ATTEMPTED','batch_count':len(batches),'admitted_hypotheses':sum(len(b.get('admitted',[])) for b in batches),'seconds':round(time.monotonic()-started,2),'authority':'UNVERIFIED_HYPOTHESES_ONLY'}
+    (out/'bounded-discovery.json').write_text(json.dumps(receipt,indent=2))
+    return receipt
+
+
 def load_prepared(path, ledger):
     if path is None:return None
     bundle=json.loads(Path(path).read_text())
@@ -308,6 +326,9 @@ def main():
         summary['exam'] = {k: exam[k] for k in ('by_skill', 'keyed_total', 'complete')}
         print(json.dumps(summary['exam']), flush=True)
         save()
+        save()
+    if a.mode=='research':
+        summary['bounded_discovery']=bounded_discovery(state,endpoint,model,out)
         save()
     summary['investigations'] = investigations(state, endpoint, model, out, prepared=prepared)
     after = json.loads(state.read_text())

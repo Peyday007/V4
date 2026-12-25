@@ -7,7 +7,7 @@ what they return by title:
   guide      pages listed in the sitemaps that price-guide, trade and small-business publishers offer to automated readers
   web        Bing's public feed, which is good for a short trade phrase ending in "cost" or "price"
   wage       the U.S. Bureau of Labor Statistics' own national table: hourly pay by occupation
-  contracts  USAspending's API: what public buyers actually paid, and to whom
+  contracts  USAspending's API: public award commitments (not verified payments)
   filing     SEC full-text search (public_discovery)
 
 Everything returned is an untrusted lead until its page is read. A site whose robots.txt refuses this reader is not read.
@@ -256,17 +256,26 @@ def wage(phrase, fetch=web.fetch, limit=2):
 
 
 def contracts(phrase, post=post_json, today=None):
-    """What public buyers paid for this, by award. A paid order from a named buyer, not interest."""
+    """One public award per attributable record; award amount is not proof of payment."""
     end = today or time.strftime('%Y-%m-%d', time.gmtime())
     start = f'{int(end[:4]) - 2}{end[4:]}'
     got = post('https://api.usaspending.gov/api/v2/search/spending_by_award/', {
         'filters': {'keywords': [phrase], 'award_type_codes': ['A', 'B', 'C', 'D'], 'time_period': [{'start_date': start, 'end_date': end}]},
         'fields': ['Award ID', 'Recipient Name', 'Award Amount', 'Description', 'Start Date', 'Awarding Agency'], 'limit': 10})
-    rows = [r for r in got.get('results', []) if isinstance(r.get('Award Amount'), (int, float)) and r['Award Amount'] > 0]
-    if not rows:
-        return []
-    text = ' '.join(f"{r.get('Awarding Agency')} awarded {r.get('Recipient Name')} ${r['Award Amount']:,.0f} starting {r.get('Start Date')} for: {' '.join(str(r.get('Description')).split())[:160]} (award {r.get('Award ID')})." for r in rows)
-    return [{'kind': 'contracts', 'url': 'https://www.usaspending.gov/award/' + str(rows[0].get('generated_internal_id', '')), 'title': f'Federal contract awards mentioning "{phrase}" ({len(rows)} largest since {start})', 'snippet': text[:300], 'text': text}]
+    out, seen = [], set()
+    for r in got.get('results', []):
+        identifier = r.get('generated_internal_id')
+        amount = r.get('Award Amount')
+        if not isinstance(identifier,str) or not re.fullmatch(r'[A-Za-z0-9_-]+',identifier) or identifier in seen:
+            continue
+        if type(amount) not in (int,float) or not math.isfinite(amount) or amount <= 0:
+            continue
+        if not all(r.get(k) for k in ('Awarding Agency','Recipient Name','Description','Award ID')):
+            continue
+        seen.add(identifier)
+        text = f"{r['Awarding Agency']} awarded {r['Recipient Name']} ${amount:,.2f} starting {r.get('Start Date')} for: {' '.join(str(r['Description']).split())[:500]} (award {r['Award ID']}). Award commitment, not verified payment or private buyer price."
+        out.append({'kind':'contracts','url':'https://www.usaspending.gov/award/'+identifier,'title':str(r['Award ID'])+' federal contract award','snippet':text[:300],'text':text})
+    return out
 
 
 class Sources:

@@ -33,9 +33,11 @@ class LegacyReuse(unittest.TestCase):
         # A home-service model does not settle a different kind of transaction.
         wrongly_framed = {'version': inv.VERSION, 'verdict': 'ABANDONED', 'result': {'best': -1}}
         self.assertTrue(inv.priced(candidate, [wrongly_framed]))
+        searches=[]
         class EmptySources:
             def search(self, request):
-                self.fail('no search was requested')
+                searches.append(request)
+                return []
         def ask(step, instruction, data, _):
             self.assertEqual(step, 'frame')
             self.assertIn('ONE concrete transaction', instruction)
@@ -43,6 +45,7 @@ class LegacyReuse(unittest.TestCase):
             return {'business':'training', 'customer':'employer', 'job':'one session', 'searches':[]}
         d = inv.investigate(dict(candidate, name=name), [], ask, EmptySources(), str, standing={'costs':{},'leads':{}})
         self.assertEqual(d['economic_profile'], 'transaction_specific')
+        self.assertTrue(searches and searches[0]['decision_target']=='transaction_price')
         self.assertEqual(d['verdict'], 'OPEN')
 
     def test_actual_retained_general_search_strings_are_not_lost(self):
@@ -111,9 +114,11 @@ class LegacyReuse(unittest.TestCase):
         amounts = dict(revenue=900, fulfillment=500, acquisition=50, payment=20, overhead=40, obligations=10)
         evidence = [{'id': n, 'url': 'https://example.com/' + n, 'quote': q, 'retrieved_at': '2026-12-23'} for n,q in quotes.items()]
         calls = []
+        searches=[]
         class NoSearch:
-            def search(self, _):
-                raise AssertionError('sufficient retained evidence should not require new searches')
+            def search(self, request):
+                searches.append(request)
+                return []
         def ask(step, instruction, data, _):
             calls.append(step)
             if step == 'read':
@@ -134,6 +139,7 @@ class LegacyReuse(unittest.TestCase):
         d=inv.investigate({'name':'freight','origin':'existing_ledger'},[],ask,NoSearch(),str,
                           standing={'costs':{},'leads':{}},legacy={'evidence':evidence})
         self.assertEqual(calls,['read','frame','model','challenge'])
+        self.assertTrue(searches and searches[0]['decision_target'].startswith('support_'))
         self.assertEqual(d['result']['middle'],280)
         self.assertEqual(d['legacy_reused_findings'],6)
         self.assertEqual(d['verdict'],'OPEN')  # numerical margin alone is not qualification

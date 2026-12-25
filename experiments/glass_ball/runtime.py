@@ -1120,7 +1120,7 @@ def model_economics(args,sources,target):
 def decisive_search_key(name,question):
     return 'decisive|'+name+'|'+hashlib.sha256((question+'|'+public_discovery.SEARCH_PROTOCOL).encode()).hexdigest()[:16]
 
-def status_receipt(state,sources):
+def status_receipt(state,sources,*,review_comment_ids=(),review_issue=2):
     """Read-only answer gate. Evidence coverage is not a qualification record."""
     maps=commercial_model_maps(state,sources)
     models={name:{'coverage_status':m['status'],'missing_facets':m['missing_facets'],
@@ -1143,6 +1143,19 @@ def status_receipt(state,sources):
     # A source-bound whole-mechanism review establishes comparability only.
     import qualification
     dossier_review_queue=qualification.review_packets(state)
+    verified=[]
+    if review_comment_ids:
+        from review_authority import authenticated_response
+        by_fingerprint={p['fingerprint']:p for p in dossier_review_queue}
+        for comment_id in review_comment_ids:
+            response,identity=authenticated_response(comment_id,issue_number=review_issue)
+            packet=by_fingerprint.get(response.get('fingerprint'))
+            if not packet:raise ValueError('review comment does not match an exact current candidate packet')
+            receipt=qualification.validate_review_response(packet,response)
+            if not receipt['valid_response']:raise ValueError('invalid candidate review')
+            if receipt['decision']=='PASS':
+                verified.append({'candidate':packet['candidate'],'packet_fingerprint':packet['fingerprint'],'identity':identity})
+    qualified=sorted({r['candidate'] for r in verified})
     # No downstream fit receipt exists in this ledger; green remains fail-closed.
     return {'status':'NOT_PROVEN','green_light':False,'research_frontier':frontier,
             'research_decision_count':len(state.get('research_decisions',[])),
@@ -1155,7 +1168,7 @@ def status_receipt(state,sources):
             'candidate_quality_benchmarks':state.get('candidate_quality_benchmarks',{}),
             'public_discovery_lead_count':len(state.get('public_discovery_leads',{})),
             'public_search_errors':sum(len(v.get('provider_errors',[])) for v in state.get('search_receipts',{}).values()),
-            'qualified_candidate_count':len(comparable),'same_model_reviewed_comparable_candidates':comparable,'qualification_evidence':'SOURCE_BOUND_SAME_MODEL_COMPARABILITY_REVIEW_NOT_OBJECTIVE_FIT' if comparable else 'NO_VERIFIED_CANDIDATE_QUALIFICATION_RECEIPTS',
+            'qualified_candidate_count':len(qualified),'independently_qualified_candidates':qualified,'authenticated_qualification_receipts':verified,'same_model_reviewed_comparable_count':len(comparable),'same_model_reviewed_comparable_candidates':comparable,'qualification_evidence':'AUTHENTICATED_PACKET_BOUND_INDEPENDENT_REVIEW_NOT_OBJECTIVE_FIT' if verified else 'NO_AUTHENTICATED_INDEPENDENT_QUALIFICATION_RECEIPTS',
             'unit_economics':{name:economics_of(state,name,m) for name,m in maps.items() if name in state.get('unit_economics',{})},
             'dossier_independent_review_due_count':len(dossier_review_queue),
             'dossier_review_queue':[{k:p[k] for k in ('candidate','stage','fingerprint','independently_verified')} for p in dossier_review_queue],
@@ -2038,14 +2051,14 @@ def operating_cli(args):
     if result['status']!='learned':sys.exit(1)
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('mode',choices=['gb1','gb2']);p.add_argument('--state');p.add_argument('--llama');p.add_argument('--local-chat-url');p.add_argument('--model');p.add_argument('--url');p.add_argument('--goal');p.add_argument('--proposals');p.add_argument('--legacy-index');p.add_argument('--question');p.add_argument('--discover-from');p.add_argument('--deepen',action='store_true');p.add_argument('--explore',action='store_true');p.add_argument('--operate',action='store_true');p.add_argument('--refine-established',action='store_true');p.add_argument('--status',action='store_true');p.add_argument('--assert-green',action='store_true');p.add_argument('--batch-review',action='store_true');p.add_argument('--probe',action='store_true');p.add_argument('--frontier-facet',choices=sorted(MECHANISMS));p.add_argument('--sources-file');p.add_argument('--threads',type=int,default=4);p.add_argument('--inference-timeout',type=int,default=180);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('mode',choices=['gb1','gb2']);p.add_argument('--state');p.add_argument('--llama');p.add_argument('--local-chat-url');p.add_argument('--model');p.add_argument('--url');p.add_argument('--goal');p.add_argument('--proposals');p.add_argument('--legacy-index');p.add_argument('--question');p.add_argument('--discover-from');p.add_argument('--deepen',action='store_true');p.add_argument('--explore',action='store_true');p.add_argument('--operate',action='store_true');p.add_argument('--refine-established',action='store_true');p.add_argument('--status',action='store_true');p.add_argument('--assert-green',action='store_true');p.add_argument('--batch-review',action='store_true');p.add_argument('--probe',action='store_true');p.add_argument('--frontier-facet',choices=sorted(MECHANISMS));p.add_argument('--sources-file');p.add_argument('--threads',type=int,default=4);p.add_argument('--inference-timeout',type=int,default=180);p.add_argument('--review-comment-id',action='append',type=int,default=[]);p.add_argument('--review-issue',type=int,default=2);a=p.parse_args()
     if not 1<=a.threads<=8 or not 1<=a.inference_timeout<=900:p.error('bounded local inference configuration required')
     if a.frontier_facet and not (a.mode=='gb2' and a.deepen and a.explore and a.discover_from and a.sources_file):p.error('frontier facet requires scoped source-linked deepening')
     if a.refine_established and not (a.mode=='gb2' and a.operate and a.sources_file):p.error('--refine-established requires gb2 --operate --sources-file')
     if a.status:
         if a.mode!='gb2' or not a.state or not a.sources_file:p.error('--status requires gb2 --state and --sources-file')
         if not Path(a.state).is_file() or not Path(a.sources_file).is_file():p.error('status requires actual retained ledger and source catalog')
-        receipt=status_receipt(state_at(a.state),json.loads(Path(a.sources_file).read_text())['sources'])
+        receipt=status_receipt(state_at(a.state),json.loads(Path(a.sources_file).read_text())['sources'],review_comment_ids=a.review_comment_id,review_issue=a.review_issue)
         receipt['ledger_sha256']=hashlib.sha256(Path(a.state).read_bytes()).hexdigest()
         receipt['source_catalog_sha256']=hashlib.sha256(Path(a.sources_file).read_bytes()).hexdigest()
         print(json.dumps(receipt,indent=2))
