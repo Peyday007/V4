@@ -328,23 +328,35 @@ def matching_pilot_design(goal, audited):
         return False
 
 
-def matching_batch_pilot_design(goal,audit,proposal):
-    """Recompute exact conditional joint pilot, including generic comparators
-    and stage gates. Protected original task bytes and actual review remain
+def matching_batch_plan(goal,audit,proposal):
+    """Recompute generic joint cash and any declared fixed pilot, including
+    exact stage gates. Protected original task bytes and actual review remain
     mandatory; consistency alone never admits a commercial plan."""
     try:
         L=contract(goal);peak=peak_funding_terms(goal,L)
         if peak is not None:L["peak_funding"]=peak
+        if "recurring_contract" in proposal or "delivery_contract" in proposal:return False
+        allowed={*FIELDS,*STRUCTURAL_INPUTS,*ACQUISITION_FIELDS,*STANDING_FIELDS,*LOCAL_SCOPE_FIELDS,
+                 *OWNER_LABOR_FIELDS,"evidence_ids","id","batch_contract","pilot_design_contract"}
+        if not set(proposal)<=allowed:return False
+        scoped=scope_match(L,proposal)
+        if (scoped["status"] not in ("UNSCOPED_CONDITIONAL_ONLY","ASSERTED_SCOPE_MATCH_NOT_VERIFIED")
+            or audit.get("scope_contract")!=scoped
+            or audit.get("verdict")!="BATCH_CONDITIONAL_AUDIT_NOT_FIT_VERIFIED"
+            or audit.get("plan_defensibility")!={"status":"NOT_PROVEN","numeric_evidence_binding":"NOT_ESTABLISHED","independent_review":"NOT_ESTABLISHED"}):return False
         has_owner="owner_time_budget" in goal
-        if has_owner!=("owner_labor_contract" in proposal):return False
+        fixed="pilot_design_contract" in proposal
+        if has_owner!=("owner_labor_contract" in proposal) or (has_owner and not fixed):return False
         p=candidate({k:v for k,v in proposal.items() if k!="batch_contract"},
                     {i:True for i in proposal.get("evidence_ids",[])},lambda *_:False)
         b=batch_terms(proposal["batch_contract"],p,L)
-        budget=owner_time_terms(goal["owner_time_budget"],L["deadline"]) if has_owner else None
-        labor=batch_owner_labor_terms(proposal["owner_labor_contract"],L) if has_owner else None
-        expected=batch_pilot_design_audit(p,L,b,proposal["pilot_design_contract"],budget=budget,labor=labor)
         generic=batch_audit(p,L,b)
-        if audit.get("conditional_batch_pilot_audit")!=expected or audit.get("conditional_batch_audit")!=generic:return False
+        if audit.get("conditional_batch_audit")!=generic:return False
+        if fixed:
+            budget=owner_time_terms(goal["owner_time_budget"],L["deadline"]) if has_owner else None
+            labor=batch_owner_labor_terms(proposal["owner_labor_contract"],L) if has_owner else None
+            if audit.get("conditional_batch_pilot_audit")!=batch_pilot_design_audit(p,L,b,proposal["pilot_design_contract"],budget=budget,labor=labor):return False
+        elif "conditional_batch_pilot_audit" in audit:return False
         if peak is not None:
             if audit.get("conditional_peak_funding_audit")!=peak_funding_audit(peak,L,audit,p,b):return False
         elif "conditional_peak_funding_audit" in audit:return False
@@ -678,9 +690,8 @@ def exact_review_inputs_match(request,packet):
             or request.get('translation_verified') is not False or request.get('objective_fit_verified') is not False):
             return False
         proposal=request['proposed_local_inputs']
-        if ('conditional_batch_pilot_audit' in audit or
-            ('batch_contract' in proposal and 'pilot_design_contract' in proposal)):
-            if not matching_batch_pilot_design(request['objective'],audit,proposal):return False
+        if ('conditional_batch_audit' in audit or 'conditional_batch_pilot_audit' in audit or 'batch_contract' in proposal):
+            if not matching_batch_plan(request['objective'],audit,proposal):return False
         if ('conditional_recurring_audit' in audit or 'recurring_contract' in proposal or 'conditional_recurring_pilot_audit' in audit):
             if not matching_recurring_plan(request['objective'],audit,proposal):return False
         proof_descriptions=request.get('required_independent_checks')
