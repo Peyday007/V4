@@ -1,0 +1,123 @@
+{
+  "aggregate": {
+    "baseline_status_correct": 9,
+    "competent_baseline_reads": 9,
+    "expected_successful_associations": 10,
+    "requested_associations": 12,
+    "workbench_reads": 9,
+    "workbench_status_correct": 9
+  },
+  "cases": [
+    {
+      "baseline": {
+        "association_errors": 0,
+        "median_cpu_fixture_ms": 0.0157,
+        "read_calls": 4,
+        "status_correct": 3,
+        "statuses": {
+          "buyer": "CONTEXT_READY",
+          "competitors": "CONTEXT_READY",
+          "permissions": "CONTEXT_READY"
+        },
+        "successful_associations": 4
+      },
+      "expected_statuses": {
+        "buyer": "CONTEXT_READY",
+        "competitors": "CONTEXT_READY",
+        "permissions": "CONTEXT_READY"
+      },
+      "expected_successful_associations": 4,
+      "fixture": "repair membership fixture",
+      "requested_associations": 4,
+      "workbench": {
+        "association_errors": 0,
+        "default_levers_retained": 19,
+        "median_cpu_fixture_ms": 11.889,
+        "read_calls": 4,
+        "status_correct": 3,
+        "statuses": {
+          "buyer": "CONTEXT_READY",
+          "competitors": "CONTEXT_READY",
+          "permissions": "CONTEXT_READY"
+        },
+        "successful_associations": 4
+      }
+    },
+    {
+      "baseline": {
+        "association_errors": 0,
+        "median_cpu_fixture_ms": 0.0198,
+        "read_calls": 2,
+        "status_correct": 3,
+        "statuses": {
+          "buyer": "CONTEXT_READY",
+          "competitors": "CONTEXT_READY",
+          "permissions": "UNRESOLVED"
+        },
+        "successful_associations": 4
+      },
+      "expected_statuses": {
+        "buyer": "CONTEXT_READY",
+        "competitors": "CONTEXT_READY",
+        "permissions": "UNRESOLVED"
+      },
+      "expected_successful_associations": 4,
+      "fixture": "surplus distribution fixture",
+      "requested_associations": 4,
+      "workbench": {
+        "association_errors": 0,
+        "default_levers_retained": 19,
+        "median_cpu_fixture_ms": 9.9477,
+        "read_calls": 2,
+        "status_correct": 3,
+        "statuses": {
+          "buyer": "CONTEXT_READY",
+          "competitors": "CONTEXT_READY",
+          "permissions": "UNRESOLVED"
+        },
+        "successful_associations": 4
+      }
+    },
+    {
+      "baseline": {
+        "association_errors": 0,
+        "median_cpu_fixture_ms": 0.0208,
+        "read_calls": 3,
+        "status_correct": 3,
+        "statuses": {
+          "buyer": "CONTEXT_READY",
+          "competitors": "UNRESOLVED",
+          "permissions": "CONFLICT"
+        },
+        "successful_associations": 2
+      },
+      "expected_statuses": {
+        "buyer": "CONTEXT_READY",
+        "competitors": "UNRESOLVED",
+        "permissions": "CONFLICT"
+      },
+      "expected_successful_associations": 2,
+      "fixture": "compliance export fixture",
+      "requested_associations": 4,
+      "workbench": {
+        "association_errors": 0,
+        "default_levers_retained": 19,
+        "median_cpu_fixture_ms": 10.2544,
+        "read_calls": 3,
+        "status_correct": 3,
+        "statuses": {
+          "buyer": "CONTEXT_READY",
+          "competitors": "UNRESOLVED",
+          "permissions": "CONFLICT"
+        },
+        "successful_associations": 2
+      }
+    }
+  ],
+  "execution_authorized": false,
+  "limitations": "Synthetic exact-source inputs and predeclared semantic labels. Timing measures local runtime only; no human effort, source discovery, commercial judgment, model, live research or operations measured. Baseline already caches; matching its read count is not an improvement.",
+  "origin": "FIXTURE",
+  "protocol": "goal5_controlled_cache_aware_benchmark_v1",
+  "real_world_improvement_proven": false,
+  "repeats": 9
+}
