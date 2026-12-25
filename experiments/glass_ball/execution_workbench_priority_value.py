@@ -10,7 +10,7 @@ from execution_workbench import _fields
 from execution_workbench_numeric import compare, _amount, _basis
 
 OPERATORS = {"AT_MOST", "AT_LEAST"}
-ORDER = {"PREREQUISITE_FIRST": 0, "RETRIEVE_DECISIVE_CONTEXT": 1,
+ORDER = {"PREREQUISITE_FIRST": 0, "MAP_RETAINED_CRITERION_CONTEXT": 1, "RETRIEVE_DECISIVE_CONTEXT": 1,
          "EXTRACT_DECISIVE_NUMERIC_CONTEXT": 2, "VERIFY_CONDITIONAL_BLOCKER": 3,
          "RESOLVE_DECISIVE_EVIDENCE": 4, "RETRIEVE_UNSPECIFIED_CONTEXT": 5,
          "EXTRACT_UNSPECIFIED_NUMERIC_CONTEXT": 6, "REVIEW_UNSPECIFIED_CONTEXT": 7,
@@ -79,6 +79,8 @@ def prioritize(request, waves, task_id, criteria, mappings, measures, observatio
             route="VERIFY_CONDITIONAL_BLOCKER"
         elif defer:
             route="DEFER_PENDING_BLOCKER_REVIEW"
+        elif cell["status"]=="MISSING_ACTIVE_CONTEXT" and set(cell["available_child_review_ids"])-set(cell["review_ids"]):
+            route="MAP_RETAINED_CRITERION_CONTEXT"
         elif cell["status"]=="MISSING_ACTIVE_CONTEXT":
             route="RETRIEVE_DECISIVE_CONTEXT" if tests else "RETRIEVE_UNSPECIFIED_CONTEXT"
         elif cell["status"]!="CONTEXT_FOR_INDEPENDENT_REVIEW" or "BASIS_MISMATCH" in reasons or "CONFLICTING_VALUES" in reasons:
@@ -91,7 +93,7 @@ def prioritize(request, waves, task_id, criteria, mappings, measures, observatio
             route="RESOLVE_DECISIVE_EVIDENCE" if tests else "REVIEW_UNSPECIFIED_CONTEXT"
         queue.append({"cell_id":cid,"task_id":task_id,"criterion":cell["criterion"],"alternative":cell["alternative"],
                       "route":route,"constraint_tests":tests,"source_status":cell["status"],"numeric_reasons":reasons,
-                      "source_review_ids":cell["review_ids"],"prerequisites":decision["blocked_by"],
+                      "source_review_ids":cell["review_ids"],"available_child_review_ids":cell["available_child_review_ids"],"prerequisites":decision["blocked_by"],
                       "conditional_blocker_cell_ids":related if defer else [],"conditionally_nondecisive":defer,
                       "independent_review_required":True,"resolved":False,
                       "reopen_on":"Any change, expiry, contradiction or independent rejection of a blocking quote or objective constraint." if defer else None})

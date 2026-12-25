@@ -67,9 +67,10 @@ def compare(request, waves, task_id, criteria, mappings, measures, observations)
         defined[key] = m
 
     known = {}
+    permitted = {task_id, *(c["criterion_task_id"] for c in packet["cells"] if c["criterion_task_id"])}
     for h in packet["retained_wave_history"]:
         for n in h["review"]["reviewed"]:
-            if n["task_id"] == task_id:
+            if n["task_id"] in permitted:
                 known.setdefault(n["review_id"], []).append(n)
     if not isinstance(observations, list) or len(observations) > 512:
         raise ValueError("bounded explicit observations required")
@@ -118,10 +119,11 @@ def compare(request, waves, task_id, criteria, mappings, measures, observations)
             # the original all-alternative arithmetic gate. Any task conflict
             # or contrary/partial evidence prevents even local triage.
             local_reasons = list(reasons)
-            if packet["active_counterevidence"] or packet["task_route"] in ("RESOLVE_CONFLICT", "DEFER_PREREQUISITES"):
+            if packet["active_counterevidence"] or packet["task_route"] in ("RESOLVE_CONFLICT", "DEFER_PREREQUISITES") or set(cell["evidence_task_routes"]) & {"RESOLVE_CONFLICT","DEFER_PREREQUISITES"}:
                 local_reasons.append("TASK_CONTEXT_CONFLICT_OR_PREREQUISITE")
             local_value = format(next(iter(values)), "f") if len(values) == 1 and not local_reasons else None
-            if packet["active_counterevidence"] or packet["task_route"] != "INDEPENDENT_SCOPE_AND_EVIDENCE_REVIEW":
+            if (packet["active_counterevidence"] or packet["task_route"] in ("RESOLVE_CONFLICT","DEFER_PREREQUISITES")
+                    or cell["evidence_task_routes"] != ["INDEPENDENT_SCOPE_AND_EVIDENCE_REVIEW"]):
                 reasons.append("TASK_CONTEXT_UNRESOLVED")
             rows.append({"alternative": alternative, "cell_id": cell["cell_id"], "observations": obs,
                          "local_quote_value_for_triage": local_value, "local_reasons": local_reasons,

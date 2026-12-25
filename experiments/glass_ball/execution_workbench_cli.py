@@ -14,6 +14,7 @@ from execution_workbench import _fields, build
 from execution_workbench_decisions import challenge
 from execution_workbench_numeric import compare
 from execution_workbench_priority_value import prioritize
+from execution_workbench_priority_round import prepare_priority, start_priority
 from execution_workbench_gb1 import prepare as prepare_gb1, route as route_gb1
 from execution_workbench_cohort import design as design_cohort, compare as compare_cohort
 from execution_workbench_retention import merge_context
@@ -75,10 +76,10 @@ def dispatch(envelope):
         keys = ("request", "waves", "task_id", "criteria", "mappings", "measures", "observations")
         _fields(envelope, ("operation",) + keys)
         return compare(*(envelope[k] for k in keys))
-    if op == "prioritize_decision":
+    if op in ("prioritize_decision", "prepare_priority_round"):
         keys = ("request", "waves", "task_id", "criteria", "mappings", "measures", "observations", "policy")
         _fields(envelope, ("operation",) + keys)
-        return prioritize(*(envelope[k] for k in keys))
+        return (prioritize if op=="prioritize_decision" else prepare_priority)(*(envelope[k] for k in keys))
     if op in ("prepare_gb1", "route_gb1"):
         prefix = ("operation", "gb1_request_json", "gb1_request_sha256")
         keys = (("origin", "as_of", "focus", "supplemental") if op == "prepare_gb1" else
@@ -124,8 +125,10 @@ def dispatch(envelope):
         _fields(envelope, ("operation", "request", "query_plan", "search_result", "max_urls_per_association", "max_unique_urls"))
         return route_leads(envelope["request"],envelope["query_plan"],envelope["search_result"],
                            max_urls_per_association=envelope["max_urls_per_association"],max_unique_urls=envelope["max_unique_urls"])
-    if op == "research_round_snapshot":
-        _fields(envelope, ("operation", "request", "waves", "directives", "options", "search_snapshots", "source_snapshots"))
+    if op in ("research_round_snapshot","priority_round_snapshot"):
+        fields=("operation", "request", "waves", "directives", "options", "search_snapshots", "source_snapshots")
+        decision_fields=("task_id","criteria","mappings","measures","observations","policy")
+        _fields(envelope, fields + (decision_fields if op=="priority_round_snapshot" else ()))
         searches,sources=envelope["search_snapshots"],envelope["source_snapshots"]
         if (not isinstance(searches,dict) or not isinstance(sources,dict)
                 or any(not isinstance(v,list) for v in searches.values())
@@ -138,10 +141,13 @@ def dispatch(envelope):
         class PageSnapshots(SnapshotReader):
             def read(self,item,parse):
                 used_read.add(item["url"]);return super().read(item,parse)
-        result=start_round(envelope["request"],envelope["waves"],envelope["directives"],
-                           **envelope["options"],search_reader=SearchSnapshots(),source_reader=PageSnapshots(sources),
-                           search_capture_origin="IMPORTED_EXPLICIT_SEARCH_SNAPSHOT",
-                           source_capture_origin="IMPORTED_EXPLICIT_SNAPSHOT")
+        readers=dict(search_reader=SearchSnapshots(),source_reader=PageSnapshots(sources),
+                     search_capture_origin="IMPORTED_EXPLICIT_SEARCH_SNAPSHOT",source_capture_origin="IMPORTED_EXPLICIT_SNAPSHOT")
+        if op=="priority_round_snapshot":
+            result=start_priority(envelope["request"],envelope["waves"],*(envelope[k] for k in decision_fields),
+                                  directives=envelope["directives"],options=envelope["options"],**readers)
+        else:
+            result=start_round(envelope["request"],envelope["waves"],envelope["directives"],**envelope["options"],**readers)
         if set(searches)!=used_search or set(sources)!=used_read:
             raise ValueError("snapshots must exactly match actually requested fresh search/read keys")
         return result

@@ -39,7 +39,7 @@ def _covered_associations(merged, current):
 
 def start(request,waves,directives,*,max_queries,max_urls_per_association,max_unique_urls,anchors,
           search_reader=None,source_reader=None,search_capture_origin="CALLER_SUPPLIED_SEARCH_READER",
-          source_capture_origin="CALLER_SUPPLIED_READER"):
+          source_capture_origin="CALLER_SUPPLIED_READER",defer_associations=None):
     if not isinstance(waves,list) or len(waves)>=36:
         raise ValueError("bounded retained waves; preserve full history and checkpoint before another collection")
     if (type(max_queries) is not int or not 0<=max_queries<=36 or
@@ -54,6 +54,17 @@ def start(request,waves,directives,*,max_queries,max_urls_per_association,max_un
     if not isinstance(directives,list) or len(directives)>36:
         raise ValueError("bounded explicit direct leads required")
     unresolved=[]; known=[]
+    defer_associations=[] if defer_associations is None else defer_associations
+    if not isinstance(defer_associations,list) or len(defer_associations)>1024:
+        raise ValueError("bounded research deferrals required")
+    explicit_skip=[]
+    for a in defer_associations:
+        _fields(a,("task_id","alternative"))
+        t=all_tasks.get(a["task_id"])
+        if t is None or a["alternative"] not in (t["alternatives"] or [None]):
+            raise ValueError("deferred association must match current task")
+        if a["task_id"] in pending and a not in explicit_skip:explicit_skip.append(a)
+        unresolved.append({**a,"reason":"EXPLICIT_RESEARCH_DEFERRAL_RETAINED"})
     if not isinstance(anchors,list) or len(anchors)>512:
         raise ValueError("bounded explicit query anchors required")
     current_anchors=[]
@@ -93,6 +104,7 @@ def start(request,waves,directives,*,max_queries,max_urls_per_association,max_un
     elif max_queries and pending:
         phase="SEARCH_LEADS"
         skip=_covered_associations(merged,work)
+        skip+= [a for a in explicit_skip if a not in skip]
         query_plan=plan(current,max_queries=max_queries,anchors=current_anchors,skip_associations=skip)
         if query_plan["queries"]:
             if search_reader is None:raise ValueError("explicit scoped search reader required")

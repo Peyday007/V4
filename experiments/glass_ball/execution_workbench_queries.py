@@ -80,7 +80,7 @@ def plan(request, *, max_queries, anchors=None, skip_associations=None):
         a=by_key.get((tid,alternative))
         scope_term=_clean(a["scope_anchor"] if a else scope["business"])
         alternative_term=_clean(a["alternative_anchor"] if a else alternative) if alternative is not None else ""
-        intent=_clean(a["intent"] if a else INTENTS[t["lever"]])
+        intent=_clean(a["intent"] if a else t["question"] if t.get("key","").startswith("g5criterion_") else INTENTS[t["lever"]])
         phrase=" ".join(x for x in (scope_term,alternative_term,intent) if x)
         # Existing G1 search silently slices at 80 characters. Do not pass
         # overlong queries or guess a shorter identity; leave task unresolved.
