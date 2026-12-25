@@ -1,6 +1,7 @@
 """Finite renewal capacity: controlled schedules, not observed work or sales."""
 import copy, json, os, unittest
 from pathlib import Path
+from goal2_captured_dossiers import historical_dossier
 from test_fixed_recurring_pilot import terms, g
 from test_recurring_cash import audit
 from test_plan_integration import fixture, invoke
@@ -86,7 +87,7 @@ class RecurringOwnerTime(unittest.TestCase):
     @unittest.skipUnless(os.environ.get('GOAL2_REAL_LEDGER'),'actual immutable ledger required')
     def test_actual_unpriced_renewal_cannot_become_time_feasible(self):
         path=Path(os.environ['GOAL2_REAL_LEDGER'])
-        d=json.loads(path.read_text())['investigations']['dossiers']['emergency_generator_monthly_test'][-1]
+        d=historical_dossier(json.loads(path.read_text())['investigations']['dossiers'],'emergency_generator_monthly_test')
         source=next(r for r in d['model']['inputs'] if r['name']=='rev');self.assertIsNone(source['low'])
         z=p();z['price']=source['low']
         out=invoke(path,[z],goal());self.assertEqual(out['proposals'][0]['verdict'],'MISSING_INPUTS')

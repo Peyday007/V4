@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import unittest
+from goal2_captured_dossiers import historical_dossier
 
 from plan_integration import source_term_manifest, fingerprint
 from test_acquisition_cash import terms
@@ -145,7 +146,7 @@ class RecurringCash(unittest.TestCase):
         path=Path(os.environ['GOAL2_REAL_LEDGER'])
         docs=json.loads(path.read_text())['investigations']['dossiers']
         for name,price in [('emergency_generator_monthly_test','rev'),('boiler_annual_safety_inspection','rev_price')]:
-            d=docs[name][-1];m=source_term_manifest(d['model'],d['result'],d['findings'])
+            d=historical_dossier(docs,name);m=source_term_manifest(d['model'],d['result'],d['findings'])
             self.assertIsNone(m['terms'][price]['computed_range'])
             self.assertFalse(m['local_translation_verified'])
             self.assertFalse(d['model']['support']['demand']['established'])

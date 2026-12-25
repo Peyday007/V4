@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import unittest
+from goal2_captured_dossiers import historical_prefix
 import plan_integration as p
 from test_plan_review_response import fit_case, translation_case, synthetic_pass_shape, fake_receipt
 from test_plan_integration import invoke
@@ -80,7 +81,7 @@ class SourceContractCoherence(unittest.TestCase):
     def test_actual_mixed_venue_contract_preserved_without_qualification(self):
         path=Path(os.environ['GOAL2_REAL_LEDGER'])
         book=json.loads(path.read_text())['investigations']
-        ds=book['dossiers']['venue_rental_coordination']
+        ds=historical_prefix(book['dossiers'],'venue_rental_coordination')
         d=ds[-1]
         self.assertEqual(d['verdict'],'OPEN')
         findings={f['id']:f for old in ds for f in old.get('findings',[])}

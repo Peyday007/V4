@@ -2,6 +2,7 @@
 from decimal import Decimal as D
 import os,json,unittest
 from pathlib import Path
+from goal2_captured_dossiers import historical_dossier
 import test_recurring_cash as r
 import test_fixed_recurring_pilot as f
 from test_plan_integration import fixture,invoke
@@ -72,7 +73,7 @@ class RecurringServiceRejection(unittest.TestCase):
         path=Path(os.environ['GOAL2_REAL_LEDGER'])
         docs=json.loads(path.read_text())['investigations']['dossiers']
         for name,k in [('emergency_generator_monthly_test','rev'),('boiler_annual_safety_inspection','rev_price')]:
-            d=docs[name][-1];terms={i['name']:i for i in d['model']['inputs']}
+            d=historical_dossier(docs,name);terms={i['name']:i for i in d['model']['inputs']}
             self.assertIsNone(terms[k]['low'])
             p=r.proposal(price=terms[k]['low'])
             out=invoke(path,[p],r.goal())

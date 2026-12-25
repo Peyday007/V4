@@ -1,0 +1,299 @@
+{
+  "actual_cases": {
+    "boiler_annual_safety_inspection": {
+      "binding_status": "PACKET_NOT_CURRENT",
+      "cash_timing_source_verified": false,
+      "changed": false,
+      "current_fingerprint": "732e9b5eb5124b0cafcbe436bd27bcf0dae2b9a5470c57b5aed1d022125dda26",
+      "historical_fingerprint": "732e9b5eb5124b0cafcbe436bd27bcf0dae2b9a5470c57b5aed1d022125dda26",
+      "history_retained": true,
+      "local_translation_verified": false,
+      "reason": "Two investigations and no new figure: unknown: rev_price, labor_hours, travel_miles, acquisition_cost; not evidenced: demand, acquisition, cash_timing, obligations; disputed as evidence: rev_price, travel_miles; 6 unresolved objection(s)",
+      "revenue_and_rates": {
+        "benefit_rate": {
+          "computed_range": [
+            14.22,
+            14.22
+          ],
+          "declared_input": {
+            "finding_ids": [
+              "f23bd90905a"
+            ],
+            "high": 14.22,
+            "low": 14.22,
+            "name": "benefit_rate",
+            "role": "rate"
+          },
+          "finding_ids": [
+            "f23bd90905a"
+          ],
+          "source_state": "DOSSIER_COMPUTED_RANGE_NOT_LOCAL_TERMS"
+        },
+        "processing_percent": {
+          "computed_range": [
+            0.026,
+            0.033
+          ],
+          "declared_input": {
+            "finding_ids": [
+              "fcdce1bbb22"
+            ],
+            "high": 0.033,
+            "low": 0.026,
+            "name": "processing_percent",
+            "role": "rate"
+          },
+          "finding_ids": [
+            "fcdce1bbb22"
+          ],
+          "source_state": "DOSSIER_COMPUTED_RANGE_NOT_LOCAL_TERMS"
+        },
+        "rev_price": {
+          "computed_range": null,
+          "declared_input": {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "name": "rev_price",
+            "role": "revenue"
+          },
+          "finding_ids": [],
+          "source_state": "UNRESOLVED_OR_UNCOMPUTED"
+        },
+        "travel_rate": {
+          "computed_range": [
+            0.76,
+            0.76
+          ],
+          "declared_input": {
+            "finding_ids": [
+              "f5409ce5059"
+            ],
+            "high": 0.76,
+            "low": 0.76,
+            "name": "travel_rate",
+            "role": "rate"
+          },
+          "finding_ids": [
+            "f5409ce5059"
+          ],
+          "source_state": "DOSSIER_COMPUTED_RANGE_NOT_LOCAL_TERMS"
+        },
+        "wage_rate": {
+          "computed_range": [
+            36.85,
+            36.85
+          ],
+          "declared_input": {
+            "finding_ids": [
+              "f223a3e23d2"
+            ],
+            "high": 36.85,
+            "low": 36.85,
+            "name": "wage_rate",
+            "role": "rate"
+          },
+          "finding_ids": [
+            "f223a3e23d2"
+          ],
+          "source_state": "DOSSIER_COMPUTED_RANGE_NOT_LOCAL_TERMS"
+        }
+      },
+      "revenue_expression": null,
+      "source_support": {
+        "acquisition": {
+          "established": false,
+          "finding_ids": [
+            "fc3f2ca0175"
+          ],
+          "reads": "a generic CAC range is given, but nothing specific to condo\u2011association outreach"
+        },
+        "cash_timing": {
+          "established": false,
+          "finding_ids": [],
+          "reads": "no finding describes typical payment terms or cash\u2011flow timing for this service"
+        },
+        "demand": {
+          "established": false,
+          "finding_ids": [],
+          "reads": "no finding quantifies how many condominium associations require an external boiler\u2011pressure\u2011vessel inspection"
+        },
+        "obligations": {
+          "established": false,
+          "finding_ids": [
+            "f1069cc59f2"
+          ],
+          "reads": "general\u2011liability insurance cost is known, but no finding confirms it is legally required for boiler inspectors in the relevant jurisdiction"
+        }
+      },
+      "verdict": "PARKED"
+    },
+    "emergency_generator_monthly_test": {
+      "assumed_terms": [
+        "person_hours",
+        "material_cost",
+        "insurance_per_test"
+      ],
+      "binding_status": "PACKET_NOT_CURRENT",
+      "cash_timing_source_verified": false,
+      "changed": true,
+      "current_fingerprint": "cb1c0531a1a28c8ac9dacead25e1c1a01be06b3d0d74e67d9836ea596ee2654c",
+      "historical_fingerprint": "c65f867b1dfa648000dacc3fec3ec74c73121d6bbe9b57f1b7b805341e4cae3a",
+      "history_retained": true,
+      "limitation": "Range and negative worst case are research hypotheses, not evidence of local paid/accepted service, demand, renewal or actual clearance.",
+      "local_translation_verified": false,
+      "reason": "pays only if one won customer orders at least 3 times; assumed, not found: person_hours, material_cost, insurance_per_test; worst case -2060.33 is not positive; it turns on price_per_test; not evidenced: demand, acquisition, cash_timing; disputed as evidence: demand, acquisition; the challenger's figures give -1090.15",
+      "revenue_and_rates": {
+        "price_per_test": {
+          "computed_range": [
+            500.0,
+            3000.0
+          ],
+          "declared_input": {
+            "finding_ids": [
+              "f80fe4dd6ae"
+            ],
+            "high": 3000,
+            "low": 500,
+            "meaning": "Indicative price range for commercial load\u2011bank testing (covers hospital generators).",
+            "name": "price_per_test",
+            "role": "revenue"
+          },
+          "finding_ids": [
+            "f80fe4dd6ae"
+          ],
+          "source_state": "DOSSIER_COMPUTED_RANGE_NOT_LOCAL_TERMS"
+        }
+      },
+      "revenue_expression": "price_per_test",
+      "source_support": {
+        "acquisition": {
+          "established": false,
+          "finding_ids": [],
+          "reads": "No evidence found describing how operators win hospital facilities\u2011manager contracts for load\u2011bank testing."
+        },
+        "cash_timing": {
+          "established": false,
+          "finding_ids": [],
+          "reads": "Payment terms (deposit, invoicing schedule) for hospital generator testing were not identified."
+        },
+        "obligations": {
+          "established": true,
+          "finding_ids": [
+            "f936d540067",
+            "f595e13a055",
+            "f84fe28258c",
+            "f91de69223f",
+            "f2fbbdb7040",
+            "f2fbbdb7040",
+            "f2fbbdb7040"
+          ],
+          "reads": "Findings detail required pre\u2011test checks, load steps, NFPA\u202f110 compliance, and documentation deliverables."
+        },
+        "platform_permissions": {
+          "established": false,
+          "finding_ids": [],
+          "reads": "No information on platform or software licensing restrictions for delivering the test reports."
+        }
+      },
+      "verdict": "OPEN",
+      "worst_conditional_arithmetic": -2060.33
+    },
+    "venue_rental_coordination": {
+      "binding_status": "PACKET_NOT_CURRENT",
+      "cash_timing_source_verified": false,
+      "changed": true,
+      "current_fingerprint": "d8ef0ff731cee85d9877f3ccc924f74eb1daed026f411d10208a3d965bd56dd7",
+      "historical_fingerprint": "2167e1ac3b2257aba56e92ac76b330a0d24405a150fed76c4f85aedcc460b145",
+      "history_retained": true,
+      "limitation": "First-time versus repeat schedule is distinct; retained different contract findings do not establish one matched local payment contract.",
+      "local_translation_verified": false,
+      "reason": "unknown: event_total_value, acquisition_cost_per_venue, platform_fee_percent, liability_insurance_cost, working_capital_needed, legal_compliance_cost, fulfillment_coordination_cost, payment_financing_cost, obligation_admin_cost; not evidenced: demand, acquisition, cash_timing, obligations",
+      "revenue_and_rates": {
+        "event_total_value": {
+          "computed_range": null,
+          "declared_input": {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "meaning": "Total contract value of the corporate event booked through the venue",
+            "name": "event_total_value",
+            "role": "revenue"
+          },
+          "finding_ids": [],
+          "source_state": "UNRESOLVED_OR_UNCOMPUTED"
+        },
+        "first_time_commission_rate": {
+          "computed_range": [
+            0.15,
+            0.15
+          ],
+          "declared_input": {
+            "finding_ids": [
+              "f144e0108b0"
+            ],
+            "high": 0.15,
+            "low": 0.15,
+            "meaning": "15% commission on first\u2011time booking referrals (STAK Space)",
+            "name": "first_time_commission_rate",
+            "role": "rate"
+          },
+          "finding_ids": [
+            "f144e0108b0"
+          ],
+          "source_state": "DOSSIER_COMPUTED_RANGE_NOT_LOCAL_TERMS"
+        },
+        "platform_fee_percent": {
+          "computed_range": null,
+          "declared_input": {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "meaning": "Any fee charged by the marketplace (e.g., STAK Space) on the transaction value",
+            "name": "platform_fee_percent",
+            "role": "rate"
+          },
+          "finding_ids": [],
+          "source_state": "UNRESOLVED_OR_UNCOMPUTED"
+        },
+        "repeat_commission_rate": {
+          "computed_range": null,
+          "declared_input": {
+            "finding_ids": [
+              "f89283baf2d"
+            ],
+            "high": 0.1,
+            "low": 0.1,
+            "meaning": "10% commission on repeat referrals (STAK Space)",
+            "name": "repeat_commission_rate",
+            "role": "rate"
+          },
+          "finding_ids": [
+            "f89283baf2d"
+          ],
+          "source_state": "UNRESOLVED_OR_UNCOMPUTED"
+        }
+      },
+      "revenue_expression": "event_total_value * first_time_commission_rate",
+      "source_support": {
+        "acquisition": [
+          "f5e6221e382"
+        ],
+        "cash_timing": [
+          "f2fb9448119"
+        ],
+        "platform_permissions": [
+          "fca4b9f12ee"
+        ]
+      },
+      "verdict": "OPEN"
+    }
+  },
+  "classification": "Immutable actual failed source dossier changes, not transaction or independent qualification evidence; stale proposal bindings are controlled negative probes",
+  "execution_authorized": false,
+  "historical_dossier_inputs_retained": true,
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "missing_or_duplicate_historical_capture_rejected": true,
+  "qualified_count": 0,
+  "selected_plan": null
+}

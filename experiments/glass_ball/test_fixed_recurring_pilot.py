@@ -4,6 +4,7 @@ from decimal import Decimal as D
 import json, os
 from pathlib import Path
 import unittest
+from goal2_captured_dossiers import historical_dossier
 
 from test_recurring_cash import proposal, goal, audit
 from test_plan_integration import fixture, invoke
@@ -161,7 +162,7 @@ class FixedRecurringPilot(unittest.TestCase):
     def test_real_periodic_open_dossier_cannot_fill_price_or_renewal(self):
         path=Path(os.environ['GOAL2_REAL_LEDGER'])
         docs=json.loads(path.read_text())['investigations']['dossiers']
-        d=docs['emergency_generator_monthly_test'][-1]
+        d=historical_dossier(docs,'emergency_generator_monthly_test')
         price=next(i for i in d['model']['inputs'] if i['name']=='rev')
         self.assertEqual(d['verdict'],'OPEN');self.assertIsNone(price['low'])
         self.assertFalse(d['model']['support']['demand']['established'])

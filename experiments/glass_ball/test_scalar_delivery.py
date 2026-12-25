@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import unittest
+from goal2_captured_dossiers import historical_dossier
 from test_acquisition_cash import terms
 from test_plan_integration import fixture, invoke
 from test_structural import GOAL, OLD
@@ -96,7 +97,7 @@ class ScalarDelivery(unittest.TestCase):
     @unittest.skipUnless(os.environ.get('GOAL2_REAL_LEDGER'),'Exact immutable ledger required')
     def test_real_service_dossier_no_payment_or_delivery_proof(self):
         path=Path(os.environ['GOAL2_REAL_LEDGER'])
-        d=json.loads(path.read_text())['investigations']['dossiers']['emergency_generator_monthly_test'][-1]
+        d=historical_dossier(json.loads(path.read_text())['investigations']['dossiers'],'emergency_generator_monthly_test')
         self.assertFalse(d['model']['support']['cash_timing']['established'])
         self.assertIsNone(d['result'])
         a=invoke(path,[proposal()],goal())
