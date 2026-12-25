@@ -49,7 +49,8 @@ class ReviewDossierTest(unittest.TestCase):
         path=Path(os.environ['GOAL2_REAL_LEDGER'])
         dossiers=json.loads(path.read_text())['investigations']['dossiers']
         for name in ('pooled_local_advertising','prepaid_event_access'):
-            actual=dossiers[name][-1]
+            # Replay the original failure; a later research cycle may add quotes.
+            actual=dossiers[name][0]
             manifest=source_term_manifest(actual['model'],actual['result'],actual['findings'])
             self.assertEqual(manifest['original_formulas']['direct_costs'],actual['model']['direct_costs'])
             self.assertFalse(manifest['local_translation_verified'])
@@ -71,3 +72,38 @@ class ReviewDossierTest(unittest.TestCase):
         actual=invoke(path)
         self.assertEqual(actual['gb2_integration']['construction_worksheets'],[])
         self.assertIsNone(actual['gb2_integration']['selected_plan'])
+
+    @unittest.skipUnless(os.environ.get('GOAL2_REAL_LEDGER'),'Actual immutable ledger required')
+    def test_new_postcard_quote_does_not_establish_local_unit_or_joint_cash(self):
+        from plan_integration import source_term_manifest
+        from test_batch_cash import BatchCashTest
+        from test_structural import GOAL
+        path=Path(os.environ['GOAL2_REAL_LEDGER'])
+        dossiers=json.loads(path.read_text())['investigations']['dossiers']['pooled_local_advertising']
+        target='d4bc1b7dd6f50c7064c34f5eeaa404133469e9195c8c071bfa8c70a273342592'
+        matches=[d for d in dossiers if d.get('challenge_fingerprint')==target]
+        if not matches:self.skipTest('Requires recorded dossier from run 51733240930')
+        d=matches[0];self.assertEqual(d['verdict'],'OPEN')
+        # Current packet construction draws retained finding references from
+        # dossier history. This is not authentication or local scope proof.
+        findings={f['id']:f for old in dossiers for f in old.get('findings',[])}
+        m=source_term_manifest(d['model'],d['result'],list(findings.values()))
+        price=m['terms']['ad_slot_price']
+        self.assertEqual(price['computed_range'],[397.,397.])
+        self.assertEqual(price['source_state'],'DOSSIER_COMPUTED_RANGE_NOT_LOCAL_TERMS')
+        self.assertEqual(price['finding_ids'],['f2bbbabd011'])
+        self.assertIsNone(m['terms']['printing_per_home']['computed_range'])
+        self.assertEqual(m['terms']['printing_per_home']['dropped_reason'],'no cited finding states 0.34')
+        self.assertIn('homes_in_mailing',m['original_formulas']['direct_costs'])
+        self.assertEqual(d['result']['best'],-903.)
+        self.assertFalse(m['local_translation_verified'])
+        # Even carrying the quoted slot amount, no exact joint commitment
+        # is supplied and the candidate remains unqualified.
+        p=BatchCashTest().terms(shared_fulfillment_cost=None)
+        p['price']=397
+        o=invoke(path,[p],dict(GOAL,target=300,cap=300,preproof_cap=40,starting_cash=300,deadline_days=6))
+        self.assertEqual(o['proposals'][0]['verdict'],'INVALID')
+        self.assertNotIn('conditional_batch_audit',o['proposals'][0])
+        self.assertEqual(o['gb2_integration']['construction_worksheets'],[])
+        self.assertIsNone(o['gb2_integration']['selected_plan'])
+        self.assertFalse(o['execution_authorized'])

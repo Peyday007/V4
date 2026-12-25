@@ -122,7 +122,8 @@ class BatchCashTest(unittest.TestCase):
     @unittest.skipUnless(os.environ.get('GOAL2_REAL_LEDGER'),'Actual immutable ledger required')
     def test_real_postcard_dossier_cannot_invent_slot_price_or_batch_commitment(self):
         path=Path(os.environ['GOAL2_REAL_LEDGER'])
-        d=json.loads(path.read_text())['investigations']['dossiers']['pooled_local_advertising'][-1]
+        d=json.loads(path.read_text())['investigations']['dossiers']['pooled_local_advertising'][0]
+        # Pin the original recorded failure; later dossiers append new evidence.
         self.assertEqual(d['verdict'],'OPEN')
         inputs={i['name']:i for i in d['model']['inputs']}
         self.assertIsNone(inputs['ad_slot_price']['low'])

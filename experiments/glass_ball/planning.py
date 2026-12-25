@@ -155,6 +155,97 @@ def funding_contract(goal, L):
 
 
 
+PEAK_FUNDING_SCOPE="NEW_PLAN_PEAK_UNRESTRICTED_FUNDING_PLUS_EXISTING_INFLIGHT_PEAK_NO_ASSUMED_RELEASE"
+PEAK_FUNDING_FIELDS={
+    "scope":PEAK_FUNDING_SCOPE,
+    "goal_id":"Exact reconciled goal ID.", "project_id":"Exact reconciled project ID.",
+    "currency":"Exact funding currency.", "as_of":"Exact funding snapshot date.",
+    "total_peak_funding_ceiling":"Explicit ceiling on concurrent peak own funding across existing inflight and this one new disjoint plan; NOT cumulative expenses.",
+    "existing_inflight_peak_funding":"Sum of other inflight goal allocations at their declared peak; remains reserved for the entire hypothetical plan. Not historical paid spending or an extra deduction from already reconciled deployable cash.",
+}
+PEAK_FUNDING_PROOF="Independently verify the exact current goal/project/currency/date peak ceiling and disjoint inflight peak allocations, unrestricted new-plan cash requirements and dated reserve/clearance schedule. No assumed prior release, no conversion from a cumulative cap, and no current spending authority."
+
+
+def peak_funding_terms(goal,L):
+    if "peak_funding_contract" not in goal:return None
+    raw=goal["peak_funding_contract"];funding=L["funding"]
+    if not isinstance(raw,dict) or set(raw)!=set(PEAK_FUNDING_FIELDS) or raw["scope"]!=PEAK_FUNDING_SCOPE:
+        raise ValueError("explicit peak funding scope and all terms required")
+    if funding["status"]!="ASSERTED_INCREMENTAL_FUNDING_NOT_VERIFIED" or any(raw[k]!=funding[k] for k in ("goal_id","project_id","currency","as_of")):
+        raise ValueError("peak funding must match explicit reconciled opening funding snapshot")
+    total=num(raw["total_peak_funding_ceiling"],"total peak funding ceiling")
+    existing=num(raw["existing_inflight_peak_funding"],"other inflight peak funding")
+    if existing>total:raise ValueError("existing inflight peak funding exceeds declared ceiling")
+    return {**raw,"total_peak_funding_ceiling":str(total),"existing_inflight_peak_funding":str(existing),
+            "remaining_new_plan_peak_funding":str(total-existing),"verified":False,
+            "authority":"ASSERTED STATIC CEILING; NO RELEASE OR ACTUAL FUNDING VERIFIED"}
+
+
+def peak_funding_audit(terms,L,audited,p=None,batch=None):
+    """Screen exact modeled paths, not a new optimizer or a spending grant."""
+    def row(amount):
+        peak=max(ZERO,D(amount));existing=D(terms["existing_inflight_peak_funding"])
+        total=D(terms["total_peak_funding_ceiling"]);combined=existing+peak
+        return {"new_plan_peak_funding":str(peak),"combined_peak_funding":str(combined),
+                "amount_above_ceiling":str(max(ZERO,combined-total)),"fits":combined<=total}
+    def batch_peak(scenario):
+        # Cleared refundable or held gross is unavailable. Own cash backs
+        # standing and refund fee reserves, plus booked unpaid processor
+        # fees. Subtract the standing reserve from committed-but-unpaid
+        # expenses because available_cash_after_all_reserves already nets it.
+        return max([ZERO]+[L["cash"]-D(e["available_cash_after_all_reserves"])+
+            max(ZERO,D(e["unpaid_committed_expense"])-D(e["standing_cost_outstanding"]))
+            for e in scenario["events"]])
+    if "conditional_batch_audit" in audited:
+        a=audited["conditional_batch_audit"]
+        paths={k:row(batch_peak(a[k])) for k in ("no_proof_release","if_independent_proof_and_authorization_at_cutoff",
+                                                     "full_conversion_comparator_with_hypothetical_cutoff_approval")}
+        if p is not None and batch is not None:
+            paths["zero_conversion_no_release"]=row(batch_peak(read_batch(dict(p,reply_rate=ZERO,close_rate=ZERO),L,batch)))
+    elif "conditional_recurring_audit" in audited:
+        a=audited["conditional_recurring_audit"]
+        paths={k:row(a[k]["peak_working_cash"]) for k in ("no_proof_release","if_independent_proof_and_authorization_after_first_clearance",
+                                                         "no_renewal_sensitivity","zero_conversion_no_release")}
+    else:
+        seq=audited["conditional_execution_sequence"]
+        paths={"base":row(audited["conditional_cash"]["peak_working_cash"]),
+               "no_proof_release":row(seq["no_proof_release"]["cash"]["peak_working_cash"]),
+               "stress":row(audited["simultaneous_stress"]["cash"]["peak_working_cash"])}
+        bounds=seq["proof_gate"]["validation_experiment"]["conditional_bounds"]
+        for k in ("no_release_at_full_conversion","no_release_at_zero_conversion"):
+            if k in bounds and "peak_working_cash" in bounds[k]:paths[k]=row(bounds[k]["peak_working_cash"])
+        if "late_clearance_sensitivity" in audited:
+            paths["late_clearance_no_release"]=row(audited["late_clearance_sensitivity"]["cash"]["peak_working_cash"])
+    return {"contract":terms,**paths,"verified":False,
+            "authority":"CONDITIONAL EXACT MODELED PATH SCREEN ONLY; peak unrestricted own cash and cash-backed reserves, no release of existing peak allocations. Receipts may recycle new-plan cash only when actually cleared in the model. Separate cumulative expense and preproof ceilings still apply. A failed path requires revision, not arbitrary candidate rejection or increased authority."}
+
+
+def attach_peak_funding(terms,L,audited,p=None,batch=None):
+    if terms is None:return
+    audit=peak_funding_audit(terms,L,audited,p,batch)
+    audited["conditional_peak_funding_audit"]=audit
+    audited["plan_defensibility"].setdefault("required_receipts",{})["peak_funding"]={"requirement":PEAK_FUNDING_PROOF,"verified":False}
+    if "conditional_execution_sequence" in audited:
+        seq=audited["conditional_execution_sequence"]
+        seq["target_reachable_under_assumed_terms_without_release"] &= audit["no_proof_release"]["fits"]
+        seq["proof_gate"]["go_requires"].append(PEAK_FUNDING_PROOF)
+        seq["proof_gate"]["stop"]+=" Stop or revise before exceeding verified peak funding, including existing inflight allocations."
+        experiment=seq["proof_gate"]["validation_experiment"]
+        bounds=experiment["conditional_bounds"]
+        bounds["peak_funding_contract"]=terms
+        bounds["peak_funding_fits"]={k:audit[k]["fits"] for k in ("no_proof_release","no_release_at_full_conversion","no_release_at_zero_conversion","late_clearance_no_release") if k in audit}
+        experiment["stop"]+=" The proposed pilot must also fit the verified peak funding ceiling under adverse conversion and clearance, not just cumulative preproof."
+        if not all(bounds["peak_funding_fits"].values()):
+            experiment["status"]="REVISE_MODELED_PILOT_PATH_FOR_PEAK_FUNDING"
+
+        if not audit["base"]["fits"]:
+            audited["verdict"]="STRUCTURAL_CORRECTION_REQUIRED"
+            audited["flags"].append({"code":"PEAK_FUNDING_EXCEEDS_CEILING","reason":"Modeled base path exceeds remaining concurrent peak funding; revise terms/schedule without relaxing ceiling."})
+    else:
+        key="conditional_batch_audit" if "conditional_batch_audit" in audited else "conditional_recurring_audit"
+        audited[key]["required_evidence"]["peak_funding"]=PEAK_FUNDING_PROOF
+
+
 OWNER_TIME_SCOPE="REMAINING_OWNER_MINUTES_FOR_THIS_NEW_PLAN_ONLY"
 OWNER_LABOR_SCOPE="ALL_OWNER_WORK_FIXED_DATED_PLUS_DISJOINT_PER_CONTACT_BOOK_ACCEPT_CLEAR"
 OWNER_TIME_FIELDS={"scope":OWNER_TIME_SCOPE,"total_remaining_minutes":"Explicit remaining owner minutes over the full new objective window, after other commitments and prior work.",
@@ -1104,9 +1195,11 @@ def validation_experiment_contract(p,L,traced_cash,no_release):
     lower=conversion_threshold(p,L,traced_cash,contacts)
     fraction=({"numerator":lower.numerator,"denominator":lower.denominator} if "acquisition_cost_per_contact" in p else {"numerator":required,"denominator":contacts}) if lower is not None else None
     def scenario(r):
-        return {k:r[k] for k in ('settled_sales','booked_sales','committed_spend','total_spend',
-                                  'meets_target','first_target_day','binding','contacts_modelled','acquisition_spend','standing_cost_spend','standing_cost_committed','accepted_service_units','earned_but_unpaid_cash','unpaid_committed_expense','net_cash_after_pending_expense','target_metric_basis')}
-    return {'protocol':'gb1_preproof_validation_contract_v1',
+        fields=('settled_sales','booked_sales','committed_spend','total_spend',
+                                  'meets_target','first_target_day','binding','contacts_modelled','acquisition_spend','standing_cost_spend','standing_cost_committed','accepted_service_units','earned_but_unpaid_cash','unpaid_committed_expense','net_cash_after_pending_expense','target_metric_basis')
+        if L.get("peak_funding"):fields+=("peak_working_cash",)
+        return {k:r[k] for k in fields}
+    out={'protocol':'gb1_preproof_validation_contract_v1',
             'status':'DESIGN_REQUIRED_NOT_AUTHORIZED' if full['settled_sales'] else 'NO_SETTLEMENT_IN_CONDITIONAL_FULL_CONVERSION_PATH',
             'authority':'CONDITIONAL_ARITHMETIC_ONLY_NOT_A_PILOT_RESULT_OR_APPROVAL',
             'offer':{k:p[k] for k in FIELDS},'price':str(p['price']),
@@ -1132,6 +1225,10 @@ def validation_experiment_contract(p,L,traced_cash,no_release):
             'stop':'Do not exceed preproof or available cash, or book a unit that cannot meet evidence, supplier/payment, delivery and deadline constraints. Revise or stop when the predeclared test fails; no release on first payment.',
             'go':'Review the predeclared matched cohort and actual economics, fulfillment, net cash, downside and remaining objective feasibility. Only verified independent review plus explicit owner authorization may change the proof gate.',
             'proof_released':False,'execution_authorized':False}
+    if L.get("peak_funding"):
+        zero=read(dict(p,reply_rate=ZERO,close_rate=ZERO),L,allow_assumed_proof_release=False)
+        out["conditional_bounds"]["no_release_at_zero_conversion"]=scenario(zero)
+    return out
 
 
 def conditional_execution_sequence(p,L,traced_cash):
@@ -1446,6 +1543,8 @@ def decision_exploration(p, L, original):
 
 
 def map_mechanisms(goal, raw, claims, excluded):
+    if "peak_funding_contract" in goal:
+        return {"verdict":"PEAK_FUNDING_REQUIRES_STRUCTURAL_AUDIT","candidates":[],"rejected":[],"reason":"Legacy search cannot audit explicit peak funding."}
     if "owner_time_budget" in goal:
         return {"verdict":"OWNER_TIME_REQUIRES_STRUCTURAL_AUDIT","candidates":[],"rejected":[],"reason":"Legacy search cannot audit an explicit owner time budget."}
     L = contract(goal)
@@ -1555,13 +1654,19 @@ def conditional_operating_plan(goal,p,L,audited,*,batch=None,recurring=None):
          "conditional_start_day":0,"conditional_duration_days":p["setup_days"],"assumed_setup_cost":str(p["setup_cost"]),"standing_cost_contract":p.get("standing_cost_contract"),
          "required_evidence":"Actual prerequisite completion, itemized setup/acquisition and standing commitments, dated invoices, full disjoint scope, accessible reserved cash and cancellation/renewal terms.","established":False},
     ]
+    peak=audited.get("conditional_peak_funding_audit")
+    def peak_fits(path):return peak is None or peak[path]["fits"]
+    if peak:
+        common[1]["peak_funding_contract"]=peak["contract"]
+        common[1]["required_evidence"]+=" "+PEAK_FUNDING_PROOF
     proofs=["matched_paid_fulfilled_cohort","exact_obligation_and_cash_receipts","authenticated_independent_review","explicit_owner_authorization"]
     if recurring is not None:
         a=audited["conditional_recurring_audit"]
         strict=a["no_proof_release"];approved=a["if_independent_proof_and_authorization_after_first_clearance"]
         metrics=("unique_initial_buyers","accepted_service_units","settled_service_units","collected_cash","earned_but_unpaid_cash","net_cash_after_pending_expense","committed_spend","first_target_day","meets_target")
         outcome={k:{m:a[k][m] for m in metrics} for k in ("no_proof_release","if_independent_proof_and_authorization_after_first_clearance","no_renewal_sensitivity","zero_conversion_no_release")}
-        status="CONDITIONAL_FEASIBLE_PENDING_EVIDENCE" if strict["meets_target"] and D(strict["net_cash_after_pending_expense"])>0 else "HYPOTHETICAL_RENEWAL_PROOF_APPROVAL_NEEDED" if approved["meets_target"] and D(approved["net_cash_after_pending_expense"])>0 else "CONDITIONAL_PATH_BLOCKED"
+        status="CONDITIONAL_FEASIBLE_PENDING_EVIDENCE" if strict["meets_target"] and D(strict["net_cash_after_pending_expense"])>0 and peak_fits("no_proof_release") else "HYPOTHETICAL_RENEWAL_PROOF_APPROVAL_NEEDED" if approved["meets_target"] and D(approved["net_cash_after_pending_expense"])>0 and peak_fits("if_independent_proof_and_authorization_after_first_clearance") else "CONDITIONAL_PATH_BLOCKED"
+        if peak:outcome["peak_funding_fits"]={k:v["fits"] for k,v in peak.items() if isinstance(v,dict) and "fits" in v}
         stages=common+[{"id":"acquisition","responsible_role":"acquisition operator","depends_on":["setup"],
                         "conditional_window_days":[p["setup_days"],p["setup_days"]+recurring["acquisition_days"]-1],
                         "required_evidence":"Distinct eligible initial cohort and actual dated attempt costs; do not charge renewed buyers as new contacts.",
@@ -1636,11 +1741,14 @@ def conditional_operating_plan(goal,p,L,audited,*,batch=None,recurring=None):
             outcome["accepted_service_units"]=cash["accepted_service_units"]
             outcome["late_clearance_no_release"]={k:late[k] for k in ("accepted_service_units","settled_sales","earned_but_unpaid_cash","unpaid_committed_expense","net_cash_after_pending_expense","meets_target")}
         owner_audit=audited.get("conditional_owner_time_audit")
-        strict_fits=no_release["meets_target"] and (owner_audit is None or owner_audit["no_proof_release"]["fits"])
+        strict_fits=no_release["meets_target"] and peak_fits("no_proof_release") and (owner_audit is None or owner_audit["no_proof_release"]["fits"])
         if owner_audit:
             outcome["owner_time_fits"]={k:owner_audit[k]["fits"] for k in ("base","no_proof_release","stress","late_clearance_no_release")}
             outcome["no_proof_release_meets_target"]=strict_fits
             outcome["stress_meets_target"]=stress["meets_target"] and owner_audit["stress"]["fits"]
+        if peak:
+            outcome["no_proof_release_meets_target"]=strict_fits
+            outcome["stress_meets_target"] &= peak_fits("stress")
         fit=audited["verdict"]=="CONDITIONAL_ARITHMETIC_PASS"
         status=("CONDITIONAL_FEASIBLE_PENDING_EVIDENCE" if strict_fits else "HYPOTHETICAL_PROOF_RELEASE_REQUIRED") if fit else "CONDITIONAL_PATH_BLOCKED"
     else:
@@ -1675,7 +1783,8 @@ def conditional_operating_plan(goal,p,L,audited,*,batch=None,recurring=None):
         metrics=("terminal_status","paid_units","retained_paid_units","fulfilled_units","collected_cash","net_cash","net_cash_after_pending_refund_fees","committed_spend","outstanding_refundable_cash","earned_but_unpaid_cash","refund_fee_reserve","first_target_day","meets_target")
         outcome={"no_proof_release":{k:strict[k] for k in metrics},
                  "hypothetical_cutoff_approval":{k:approved[k] for k in metrics}}
-        status="CONDITIONAL_FEASIBLE_PENDING_EVIDENCE" if strict["meets_target"] and D(strict["net_cash_after_pending_refund_fees"])>0 else "HYPOTHETICAL_CUTOFF_APPROVAL_NEEDED" if approved["meets_target"] and D(approved["net_cash_after_pending_refund_fees"])>0 else "CONDITIONAL_PATH_BLOCKED"
+        status="CONDITIONAL_FEASIBLE_PENDING_EVIDENCE" if strict["meets_target"] and D(strict["net_cash_after_pending_refund_fees"])>0 and peak_fits("no_proof_release") else "HYPOTHETICAL_CUTOFF_APPROVAL_NEEDED" if approved["meets_target"] and D(approved["net_cash_after_pending_refund_fees"])>0 and peak_fits("if_independent_proof_and_authorization_at_cutoff") else "CONDITIONAL_PATH_BLOCKED"
+    if peak:outcome["peak_funding_fits"]={k:v["fits"] for k,v in peak.items() if isinstance(v,dict) and "fits" in v}
     stages=common+body+[
         {"id":"reconcile","responsible_role":"plan owner and independent reviewer","depends_on":([] if batch_audit_result else ["fulfillment","clearance"]),
          "depends_on_any":(["payout_clearance" if "payout_contract" in batch else "accepted_delivery","refund"] if batch_audit_result else []),
@@ -1708,7 +1817,7 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
     if excluded(goal["objective"],goal.get("category")) or FORBIDDEN.search(goal["objective"]+" "+goal.get("category","")):
         return {"verdict":"OUT_OF_SCOPE","reason":"Requested mechanism outside owner commercial scope."}
     missing_goal=[k for k in ("starting_cash","preproof_cap","target_kind") if goal.get(k) is None]
-    goal_fields={'objective','target','cap','deadline_days','starting_cash','preproof_cap','target_kind','category','id','objective_scope','objective_funding_basis','owner_time_budget'}
+    goal_fields={'objective','target','cap','deadline_days','starting_cash','preproof_cap','target_kind','category','id','objective_scope','objective_funding_basis','owner_time_budget','peak_funding_contract'}
     unmodeled_goal_terms=sorted(set(goal)-goal_fields)
     scope_error=None
     if "objective_scope" in goal:
@@ -1722,6 +1831,10 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
             L=contract(dict(base_goal,objective_funding_basis=goal["objective_funding_basis"]))
         except (ValueError,InvalidOperation,TypeError,KeyError) as exc:
             funding_error=str(exc)
+    peak_error=None;peak_terms=None
+    try:peak_terms=peak_funding_terms(goal,L)
+    except (ValueError,InvalidOperation,TypeError,KeyError) as exc:peak_error=str(exc)
+    if peak_terms is not None:L["peak_funding"]=peak_terms
     time_error=None;time_budget=None
     if "owner_time_budget" in goal:
         try:time_budget=owner_time_terms(goal["owner_time_budget"],L["deadline"])
@@ -1730,7 +1843,7 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
         "objective_contract":{"target":str(L["target"]),"target_kind":goal.get("target_kind"),"spending_cap":None if funding_error else str(L["cap"]),"deadline_days":L["deadline"],
             "starting_cash":str(L["cash"]) if not (L["default_cash"] or funding_error) else None,
             "preproof_cap":str(L["preproof"]) if not (L["default_preproof"] or funding_error) else None,"scope":L["scope"],
-            "owner_time_budget":time_budget,
+            "owner_time_budget":time_budget,"peak_funding_contract":peak_terms,
             "funding_basis":{"status":"INVALID_OBJECTIVE_FUNDING_BASIS","verified":False,"error":funding_error} if funding_error else L["funding"]},
         "missing_objective_inputs":missing_goal,
         "unmodeled_goal_terms":unmodeled_goal_terms,
@@ -1744,7 +1857,7 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
             {"id":"liquidity","condition":"setup and prepayment obligations must fit preproof cap and accessible cash; supplier commitments must have cleared funds or authorized working cash"},
             {"id":"provenance","condition":"each commercially material number needs matching evidence or explicit hypothesis; a source fact does not prove paid demand"},
             {"id":"readiness","condition":"unverified permissions, dependencies, price, paid demand, capacity or settlement cannot authorize execution"}],
-        "proposals":[],"verdict":"INVALID_OWNER_TIME_BUDGET" if time_error else "INVALID_OBJECTIVE_FUNDING_BASIS" if funding_error else "INVALID_OBJECTIVE_SCOPE" if scope_error else "UNMODELED_OBJECTIVE_TERMS" if unmodeled_goal_terms else "MISSING_OBJECTIVE_INPUTS" if missing_goal else "STRUCTURAL_GUIDANCE_READY",
+        "proposals":[],"verdict":"INVALID_OBJECTIVE_PEAK_FUNDING" if peak_error else "INVALID_OWNER_TIME_BUDGET" if time_error else "INVALID_OBJECTIVE_FUNDING_BASIS" if funding_error else "INVALID_OBJECTIVE_SCOPE" if scope_error else "UNMODELED_OBJECTIVE_TERMS" if unmodeled_goal_terms else "MISSING_OBJECTIVE_INPUTS" if missing_goal else "STRUCTURAL_GUIDANCE_READY",
         "execution_authorized":False,"commercially_supported":False,
         "next_actor":"Brain supplies its own candidate terms; GB1 computes required thresholds and identifies exact structural failures."}
     result["optional_batch_contract"] = BATCH_FIELDS
@@ -1762,7 +1875,9 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
     result["optional_owner_time_budget"]=OWNER_TIME_FIELDS
     result["optional_owner_labor_terms"]=OWNER_LABOR_FIELDS
     result["owner_time_budget_error"]=time_error
-    if scope_error or funding_error or time_error:return result
+    result["optional_peak_funding_contract"]=PEAK_FUNDING_FIELDS
+    result["objective_peak_funding_error"]=peak_error
+    if scope_error or funding_error or time_error or peak_error:return result
     if proposals is None:return result
     if not isinstance(proposals,list):raise ValueError("Brain proposals must be a list")
     if missing_goal or unmodeled_goal_terms:return result
@@ -1806,6 +1921,7 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
                 one.update(verdict="RECURRING_CONDITIONAL_AUDIT_NOT_FIT_VERIFIED",
                            conditional_recurring_audit=recurring_audit(p,L,r),
                            plan_defensibility={"status":"NOT_PROVEN","numeric_evidence_binding":"NOT_ESTABLISHED","independent_review":"NOT_ESTABLISHED"})
+                attach_peak_funding(peak_terms,L,one,p)
                 one["conditional_operating_plan"]=conditional_operating_plan(goal,p,L,one,recurring=r)
                 result["proposals"].append(one);continue
             if "batch_contract" in raw:
@@ -1814,6 +1930,7 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
                 one.update(verdict="BATCH_CONDITIONAL_AUDIT_NOT_FIT_VERIFIED",
                            conditional_batch_audit=batch_audit(p,L,b),
                            plan_defensibility={"status":"NOT_PROVEN","numeric_evidence_binding":"NOT_ESTABLISHED","independent_review":"NOT_ESTABLISHED"})
+                attach_peak_funding(peak_terms,L,one,p,b)
                 one["conditional_operating_plan"]=conditional_operating_plan(goal,p,L,one,batch=b)
                 result["proposals"].append(one);continue
             p=candidate(raw,evidence,excluded)
@@ -1869,6 +1986,7 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
                 if not schedule["base"]["fits"]:
                     one["verdict"]="STRUCTURAL_CORRECTION_REQUIRED"
                     one["flags"].append({"code":"OWNER_TIME_SCHEDULE_EXCEEDS_BUDGET_OR_LEAVES_WORK","reason":"Cash-feasible schedule is not owner-time feasible; revise dated workload or terms without relaxing owner constraints."})
+            attach_peak_funding(peak_terms,L,one,p)
             one["conditional_operating_plan"]=conditional_operating_plan(goal,p,L,one)
         except (ValueError,KeyError,InvalidOperation,TypeError,OverflowError) as exc:
             one.update(verdict="INVALID",reason=str(exc))

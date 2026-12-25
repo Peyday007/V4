@@ -12,7 +12,7 @@ from datetime import date
 
 import qualification
 from unit_economics import names_in, states
-from planning import FIELDS, STRUCTURAL_INPUTS, ACQUISITION_FIELDS, STANDING_FIELDS, LOCAL_SCOPE_FIELDS, OWNER_LABOR_FIELDS, ceil, contract, scope_match
+from planning import FIELDS, STRUCTURAL_INPUTS, ACQUISITION_FIELDS, STANDING_FIELDS, LOCAL_SCOPE_FIELDS, OWNER_LABOR_FIELDS, ceil, contract, scope_match, peak_funding_terms, peak_funding_audit
 
 PROTOCOL = 'gb2_gb1_plan_binding_v1'
 FRAME_FIELDS = {'mechanism':'business', 'buyer':'customer', 'offer':'job',
@@ -199,7 +199,7 @@ def construction_worksheet(goal, result, packet, ledger_sha256):
         goal_scope=result['objective_contract'].get('scope')
         declared_currency=declared_source_currency(packet)
         if goal_scope:economy.update(declared_source_currency=declared_currency,declared_objective_currency=goal_scope['currency'],currency_authority='DECLARATION_ONLY_NOT_VERIFIED')
-        if (not result['missing_objective_inputs'] and not result['unmodeled_goal_terms'] and not result.get('objective_scope_error') and not result.get('objective_funding_basis_error') and not result.get('owner_time_budget_error')
+        if (not result['missing_objective_inputs'] and not result['unmodeled_goal_terms'] and not result.get('objective_scope_error') and not result.get('objective_funding_basis_error') and not result.get('owner_time_budget_error') and not result.get('objective_peak_funding_error')
                 and (not goal_scope or declared_currency==goal_scope['currency'])):
             L=contract(goal)
             # Fixed source arithmetic only, no invented setup cost, fee split,
@@ -310,6 +310,14 @@ def fit_admission_prerequisites(goal, audited):
     funding=L['funding']
     if funding['status']!='ASSERTED_INCREMENTAL_FUNDING_NOT_VERIFIED' or audited.get('objective_funding_basis')!=funding:
         missing.append('RECONCILED_OPENING_FUNDING')
+    if 'peak_funding_contract' in goal:
+        try:
+            peak=peak_funding_terms(goal,L)
+            expected=peak_funding_audit(peak,L,audited)
+            if audited.get('conditional_peak_funding_audit')!=expected or not expected['base']['fits']:
+                missing.append('MATCHED_PEAK_FUNDING_PATH')
+        except (ValueError,KeyError,TypeError,InvalidOperation):
+            missing.append('MATCHED_PEAK_FUNDING_PATH')
     return {'missing_declared_inputs':missing,'declared_inputs_complete':not missing,
             'candidate_qualification_authenticated':False,'objective_evidence_authenticated':False,
             'whole_plan_review_authenticated':False,'can_admit':False,
