@@ -267,6 +267,8 @@ PATCH = UNTRUSTED + (
     'cpu_coverage_errors, when present, contains existing deterministic structural refusals in the previous model. '
     'Resolve each without fabricating a cost or claiming non-applicability without justification; this list does not say the rest of the model is valid. '
     'Do not hide an unresolved objection by removing the input, formula, or coverage. Unknown facts remain unknown. '
+    'Each next_searches entry must have kind (web, wage, contracts or filing), phrase and to_learn. '
+    'Legal and cost are topics for web queries; they are not special source kinds or proof. '
     'Code will revalidate and compute the entire updated model; no arithmetic in your reply.')
 
 
@@ -1444,9 +1446,40 @@ def search_words(s):
             if target or s['kind'] == 'wage' or w.lower() not in EMPTY_WORDS]
 
 
+def public_topic_search(s):
+    """Recover two observed model topic labels as ordinary public-web queries.
+    These are topics, not source authority or privileged search adapters.
+    Keep exact scoped wording only when it fits the real 80-character adapter.
+    """
+    if not isinstance(s, dict) or s.get('kind') not in ('legal', 'cost') or s.get('decision_target'):
+        return None
+    phrase, need = s.get('phrase'), s.get('to_learn')
+    if not isinstance(phrase, str) or not isinstance(need, str) or not need.strip() or len(need) > 200:
+        return None
+    if re.search(r'https?://', phrase, re.I):
+        return None
+    words = re.findall(r"[A-Za-z0-9&'%-]+", re.sub(r'[‐-―−]', '-', phrase))
+    full = ' '.join(words)
+    if not 3 <= len(full) <= 80 or len(words) > 12:
+        return None
+    return {'kind': 'web', 'phrase': full, 'to_learn': need}
+
+
 def tidy_searches(rows, done, limit):
     out = []
-    for raw in rows if isinstance(rows, list) else []:
+    # Recover aliases only in spare slots; do not displace valid routed queries.
+    items = rows if isinstance(rows, list) else []
+    items = sorted(items, key=lambda row: public_topic_search(row) is not None)
+    for raw in items:
+        alias = public_topic_search(raw)
+        if alias:
+            key = ('web', alias['phrase'].lower())
+            if key not in done:
+                done.add(key)
+                out.append(alias)
+            if len(out) == limit:
+                break
+            continue
         s=search_row(raw)
         if not s:
             continue

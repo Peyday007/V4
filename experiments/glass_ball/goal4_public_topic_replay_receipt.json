@@ -1,0 +1,76 @@
+[
+  {
+    "ledger_sha256": "b82856fa111a555a9b18e91c0c5914f131c0ae70cafe20939e99e99064b388cd",
+    "counts": {
+      "latest_dossier_lists": 98,
+      "changed_lists": 1,
+      "added": 2,
+      "displaced": 0
+    },
+    "changes": [
+      {
+        "candidate": "venue_rental_coordination",
+        "verdict": "OPEN",
+        "recorded_pending": [],
+        "before": [],
+        "after": [
+          {
+            "kind": "web",
+            "phrase": "US state anti-kickback statutes venue referral commissions",
+            "to_learn": "whether venues can legally pay third\u2011party referral in each relevant state"
+          },
+          {
+            "kind": "web",
+            "phrase": "average customer acquisition cost for event venue referral partners",
+            "to_learn": "typical marketing cost to acquire a paying venue partner"
+          }
+        ],
+        "added": [
+          {
+            "kind": "web",
+            "phrase": "US state anti-kickback statutes venue referral commissions",
+            "to_learn": "whether venues can legally pay third\u2011party referral in each relevant state"
+          },
+          {
+            "kind": "web",
+            "phrase": "average customer acquisition cost for event venue referral partners",
+            "to_learn": "typical marketing cost to acquire a paying venue partner"
+          }
+        ],
+        "displaced": []
+      }
+    ]
+  },
+  {
+    "ledger_sha256": "60f78683cc69f4943c3168d4786090ba37df5f8e4bcd8986c90f50d855e48385",
+    "counts": {
+      "latest_dossier_lists": 98,
+      "changed_lists": 1,
+      "added": 1,
+      "displaced": 0
+    },
+    "changes": [
+      {
+        "candidate": "venue_rental_coordination",
+        "verdict": "OPEN",
+        "recorded_pending": [],
+        "before": [],
+        "after": [
+          {
+            "kind": "web",
+            "phrase": "US state anti-kickback statutes venue referral commissions",
+            "to_learn": "whether venues can legally pay third\u2011party referral in each relevant state"
+          }
+        ],
+        "added": [
+          {
+            "kind": "web",
+            "phrase": "US state anti-kickback statutes venue referral commissions",
+            "to_learn": "whether venues can legally pay third\u2011party referral in each relevant state"
+          }
+        ],
+        "displaced": []
+      }
+    ]
+  }
+]
