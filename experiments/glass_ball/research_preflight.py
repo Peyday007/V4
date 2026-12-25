@@ -33,7 +33,8 @@ def focus_entries(state, focus):
         q=row.get('question') or {}
         if (q.get('kind')!='web' or not isinstance(q.get('phrase'),str) or not 3<=len(q['phrase'])<=80
             or q.get('decision_target') not in {'dimension_'+k for k in commercial_screen.KEYS}
-            or not isinstance(q.get('to_learn'),str) or not q['to_learn'].strip()):
+            or not isinstance(q.get('to_learn'),str) or not q['to_learn'].strip()
+            or len(' '.join(q['to_learn'].split()))>500):
             raise ValueError('invalid material decision question')
         sources=row.get('sources')
         if not isinstance(sources,list) or not 1<=len(sources)<=4:raise ValueError('focus requires bounded source leads')
