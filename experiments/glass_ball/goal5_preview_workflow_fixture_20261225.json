@@ -1,0 +1,70 @@
+{
+  "aggregate": {
+    "additional_resume_search_calls": 0,
+    "association_errors": 0,
+    "baseline_fresh_reads": 4,
+    "baseline_search_calls": 9,
+    "task_routes_retained": 57,
+    "workbench_fresh_reads": 4,
+    "workbench_search_calls": 9
+  },
+  "cases": [
+    {
+      "additional_resume_search_calls": 0,
+      "association_errors": 0,
+      "baseline_fresh_reads": 3,
+      "baseline_median_cpu_ns": 47158654,
+      "baseline_median_wall_ns": 48047445,
+      "baseline_search_calls": 3,
+      "expected_associations": 3,
+      "expected_fresh_reads": 3,
+      "fixture": "Fixture specialty equipment access",
+      "task_routes_retained": 19,
+      "unresolved_associations": 0,
+      "workbench_fresh_reads": 3,
+      "workbench_median_cpu_ns": 76146424,
+      "workbench_median_wall_ns": 79150287,
+      "workbench_search_calls": 3
+    },
+    {
+      "additional_resume_search_calls": 0,
+      "association_errors": 0,
+      "baseline_fresh_reads": 1,
+      "baseline_median_cpu_ns": 20113497,
+      "baseline_median_wall_ns": 22005092,
+      "baseline_search_calls": 3,
+      "expected_associations": 3,
+      "expected_fresh_reads": 1,
+      "fixture": "Fixture inspection coordination",
+      "task_routes_retained": 19,
+      "unresolved_associations": 0,
+      "workbench_fresh_reads": 1,
+      "workbench_median_cpu_ns": 38446865,
+      "workbench_median_wall_ns": 39979314,
+      "workbench_search_calls": 3
+    },
+    {
+      "additional_resume_search_calls": 0,
+      "association_errors": 0,
+      "baseline_fresh_reads": 0,
+      "baseline_median_cpu_ns": 16440320,
+      "baseline_median_wall_ns": 16440360,
+      "baseline_search_calls": 3,
+      "expected_associations": 1,
+      "expected_fresh_reads": 0,
+      "fixture": "Fixture compatibility reporting",
+      "task_routes_retained": 19,
+      "unresolved_associations": 2,
+      "workbench_fresh_reads": 0,
+      "workbench_median_cpu_ns": 35285403,
+      "workbench_median_wall_ns": 35648605,
+      "workbench_search_calls": 3
+    }
+  ],
+  "execution_authorized": false,
+  "limitations": "Reference already reuses search receipts and exact source bodies. No baseline read-count improvement expected. Local CPU/wall medians include workflow/replay overhead and no human research, network, payment, independent judgment or commercial actions.",
+  "origin": "FIXTURE",
+  "protocol": "goal5_preview_cache_aware_workflow_fixture_comparison_v1",
+  "real_world_improvement_proven": false,
+  "repeats": 7
+}
