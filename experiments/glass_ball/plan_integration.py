@@ -476,6 +476,23 @@ def audited_translation_terms(audited):
     return terms
 
 
+def recurring_translation_proofs(audit):
+    """Extra independent commercial proofs are derived from the audited model."""
+    checks={}
+    if 'conditional_recurring_audit' in audit:
+        checks['renewal']=(
+            'Establish distinct original eligible buyers, initial paid and accepted service, and separate voluntary '
+            'renewal denominators, accepted units and cleared receipts per period for this offer, local scope and dates. '
+            'Reconcile complete per-period cost, fee, unpaid/refund obligations and actual capacity; no inference from first sale.')
+    if 'conditional_recurring_pilot_audit' in audit:
+        checks['fixed_pilot']=(
+            'Independently verify the exact fixed distinct-contact cohort and dates, per-period integer thresholds and '
+            'separate acceptance/clearance receipts, all-outcome gross own-cash funding and caps before proof, adverse '
+            'clearance and intermediate review before next commitment, final cutoff and actual stopped-cohort liabilities. '
+            'No first-clearance release, cohort replacement or transfer to scale.')
+    return checks
+
+
 def source_to_local_translation_request(goal,packet,proposal,audited,binding,ledger_sha256,retained_context,terms):
     """Exact independent translation-review input, not a fit request or proof.
 
@@ -516,6 +533,7 @@ def source_to_local_translation_request(goal,packet,proposal,audited,binding,led
             'rejection':'If a term is unsupported, contradictory or scope-mismatched, identify decisive validation or refuse; do not select or approve the plan. An authority-authenticated translation is not candidate qualification or objective fit.'},
         'authority':'REVIEW INPUT ONLY; NO AUTHENTICATED REVIEW, TRANSLATION, OBJECTIVE FIT OR AUTHORIZATION',
         'independently_verified':False,'translation_verified':False,'objective_fit_verified':False,'execution_authorized':False}
+    request['required_independent_checks'].update(recurring_translation_proofs(audit))
     request['review_response_schema']=plan_review_response_schema(request)
     request['fingerprint']=fingerprint(request)
     return request
@@ -555,7 +573,8 @@ def plan_review_response_schema(request):
         # Reviewer identity is deliberately NOT something the reviewer can
         # assert as a passing check. The authenticated authority must prove
         # it independently from exact orchestration/task/artifact lineage.
-        for k in ("scope","costs","cash"):add("translation",k,"translation_proof")
+        for k in ("scope","costs","cash",*recurring_translation_proofs(request["local_plan_audit"])):
+            add("translation",k,"translation_proof")
     else:raise ValueError("unsupported current plan review request protocol")
     for finding in packet["findings"]:
         ident=finding["id"]
@@ -635,6 +654,11 @@ def exact_review_inputs_match(request,packet):
             if not matching_batch_pilot_design(request['objective'],audit,proposal):return False
         if ('conditional_recurring_audit' in audit or 'recurring_contract' in proposal or 'conditional_recurring_pilot_audit' in audit):
             if not matching_recurring_plan(request['objective'],audit,proposal):return False
+        proof_descriptions=request.get('required_independent_checks')
+        if (not isinstance(proof_descriptions,dict)
+            or {k:proof_descriptions[k] for k in ('renewal','fixed_pilot') if k in proof_descriptions}
+            !=recurring_translation_proofs(audit)):
+            return False
         source=request['source_terms']
         if not isinstance(source,dict) or set(source)!=set(manifest['terms']):return False
         for k,term in manifest['terms'].items():

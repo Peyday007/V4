@@ -124,6 +124,27 @@ class FixedRecurringPilot(unittest.TestCase):
             bad['local_plan_audit_sha256']=integration.fingerprint(a);repack(bad)
             self.assertFalse(integration.validate_plan_review_response(bad,synthetic_pass_shape(bad))['valid_response'],change)
 
+    def test_translation_requires_explicit_renewal_and_fixed_pilot_proof(self):
+        s,_,base=fixture();p=terms()
+        p.update({k:base[k] for k in ('mechanism','buyer','offer','acquisition','fulfillment','gb2_binding')})
+        req=invoke(s,[p],g())['proposals'][0]['gb2_binding']['source_to_local_translation_request']
+        for name in ('renewal','fixed_pilot'):
+            check='translation:'+name
+            self.assertIn(name,req['required_independent_checks'])
+            flags=req['review_response_schema']['checks'][check]
+            self.assertFalse(flags['allow_not_applicable'])
+            self.assertTrue(flags['external_receipt_required_for_resolved_status'])
+            response=synthetic_pass_shape(req);response['checks'].pop(check)
+            self.assertFalse(integration.validate_plan_review_response(req,response)['valid_response'])
+            bad=copy.deepcopy(req);bad['required_independent_checks'].pop(name);repack(bad)
+            self.assertFalse(integration.validate_plan_review_response(bad,synthetic_pass_shape(bad))['valid_response'])
+            bad=copy.deepcopy(req);bad['required_independent_checks'][name]='Generic approval only';repack(bad)
+            self.assertFalse(integration.validate_plan_review_response(bad,synthetic_pass_shape(bad))['valid_response'])
+        del p['pilot_design_contract']
+        req=invoke(s,[p],g())['proposals'][0]['gb2_binding']['source_to_local_translation_request']
+        self.assertIn('translation:renewal',req['review_response_schema']['checks'])
+        self.assertNotIn('translation:fixed_pilot',req['review_response_schema']['checks'])
+
     def test_peak_funding_includes_entire_cohort_and_existing_recent_hold(self):
         from test_objective_funding import funded, scoped
         from test_peak_funding_windows import windowed
