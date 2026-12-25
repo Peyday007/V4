@@ -210,7 +210,7 @@ def construction_worksheet(goal, result, packet, ledger_sha256):
 
 
 
-def local_evidence_links(binding,proposal,terms,retained_context,claims):
+def local_evidence_links(binding,proposal,terms,retained_context,claims,*,translation=False):
     """Check exact admission digest and asserted scope; not semantic proof.
 
     This explicitly cannot certify who paid, the observed date, currency,
@@ -218,8 +218,8 @@ def local_evidence_links(binding,proposal,terms,retained_context,claims):
     excerpt is review context, even if a literal number appears in it.
     """
     if 'local_term_refs' not in binding:return {},[]
-    raw=binding['local_term_refs']; supported={*FIELDS,*STRUCTURAL_INPUTS,*ACQUISITION_FIELDS,*STANDING_FIELDS}
-    if not isinstance(raw,dict) or set(raw)-supported or set(raw)-set(terms):
+    raw=binding['local_term_refs']
+    if not isinstance(raw,dict) or set(raw)-set(terms):
         return {},['local_term_refs must map only modeled proposal terms']
     links={};errors=[];scope_pairs=set()
     for term,refs in raw.items():
@@ -237,8 +237,10 @@ def local_evidence_links(binding,proposal,terms,retained_context,claims):
                 errors.append(term+': source not currently admitted or excerpt digest stale');continue
             if not isinstance(scope,dict) or set(scope)!={'buyer','transaction_unit','currency','geography','as_of'} or any(not isinstance(v,str) or not v.strip() for v in scope.values()):
                 errors.append(term+': incomplete asserted local scope');continue
+            distinct_unit=normalized(scope['transaction_unit'])!=normalized(binding['transaction_unit'])
+            translation_cost_term=(term.startswith('batch_contract.') or term in ('acquisition_cost_per_contact','standing_cost_contract'))
             if (normalized(scope['buyer'])!=normalized(proposal['buyer']) or
-                normalized(scope['transaction_unit'])!=normalized(binding['transaction_unit'])):
+                (distinct_unit and not (translation and translation_cost_term))):
                 errors.append(term+': asserted buyer or transaction unit conflicts with bound offer');continue
             try:
                 day=date.fromisoformat(scope['as_of'])
@@ -253,6 +255,7 @@ def local_evidence_links(binding,proposal,terms,retained_context,claims):
                 except (KeyError,ValueError,TypeError,OverflowError):literal=None
             accepted.append({'source_id':cid,'source_sha256':ref['source_sha256'],
                 'asserted_scope':scope,'local_scope_verified':False,
+                'unit_relation':'DISTINCT_COST_PAYMENT_UNIT_REQUIRES_TRANSLATION' if distinct_unit else 'ASSERTED_SAME_UNIT_NOT_VERIFIED',
                 'literal_numeric_match':literal,'authority':'RETAINED_CONTEXT_ONLY; literal number, asserted scope or retrieval date cannot prove the local term'})
         links[term]=accepted
     if len(scope_pairs)>1:errors.append('conflicting asserted local currency or geography across term references')
@@ -306,6 +309,64 @@ def objective_fit_request(goal, packet, audited, binding, ledger_sha256, retaine
     return request
 
 
+def audited_translation_terms(audited):
+    """Only exact auditable inputs; batch subterms keep their own payment unit."""
+    if 'conditional_batch_audit' not in audited:
+        return audited.get('supplied_terms')
+    batch=audited['conditional_batch_audit']
+    supported={*FIELDS,*STRUCTURAL_INPUTS,*ACQUISITION_FIELDS,*STANDING_FIELDS}
+    terms={k:v for k,v in batch['supplied_unit_terms'].items() if k in supported}
+    for name,value in batch['supplied_batch_terms'].items():
+        if isinstance(value,dict):
+            terms.update({'batch_contract.'+name+'.'+k:v for k,v in value.items()})
+        else:
+            terms['batch_contract.'+name]=value
+    return terms
+
+
+def source_to_local_translation_request(goal,packet,proposal,audited,binding,ledger_sha256,retained_context,terms):
+    """Exact independent translation-review input, not a fit request or proof.
+
+    Requires a current canonical candidate review packet and auditable local
+    hypothesis. Source terms and local terms are separate; only authenticated
+    reviewer evidence from the existing authority can establish equivalence.
+    """
+    manifest=source_term_manifest(packet['model'],packet['computed'],packet['findings'])
+    audit={k:v for k,v in audited.items() if k!='gb2_binding'}
+    ids=proposal.get('evidence_ids',[])
+    required_fields={*FIELDS,*STRUCTURAL_INPUTS,*ACQUISITION_FIELDS,*STANDING_FIELDS}
+    request={
+        'protocol':'gb1_source_to_local_translation_review_v1',
+        'status':'WAITING_FOR_AUTHENTICATED_CANDIDATE_REVIEW_AND_TRANSLATION',
+        'candidate':packet['candidate'],'candidate_packet_fingerprint':packet['fingerprint'],
+        'candidate_packet':packet,'ledger_sha256':ledger_sha256,
+        'objective_proposal_fingerprint':binding['objective_proposal_fingerprint'],
+        'objective':goal,'local_plan_audit':audit,'local_plan_audit_sha256':fingerprint(audit),
+        'proposed_local_inputs':{k:v for k,v in proposal.items() if k!='gb2_binding'},
+        'numeric_reconciliation':binding['numeric_reconciliation'],
+        'source_term_manifest':manifest,
+        'source_terms':{name:{'source_term':row,'verified_local_equivalence':None,
+            'required_mapping':'Identify exact local term(s), cash event, unit and time scope or prove a non-applicable term with independent supporting and contrary evidence.',
+            'status':'TRANSLATION_REQUIRED'} for name,row in manifest['terms'].items()},
+        'local_terms':{name:{'proposed_value':terms.get(name),
+            'submitted_source_context':binding.get('local_evidence_links',{}).get(name,[]),
+            'verified_source_mapping':None,
+            'status':'TRANSLATION_REQUIRED' if name in terms else 'LOCAL_TERM_NOT_SUPPLIED'}
+            for name in sorted(required_fields|set(terms))},
+        'retained_source_context':{cid:retained_context[cid] for cid in ids if cid in retained_context},
+        'unadmitted_context_ids':sorted(set(ids)-set(retained_context)),
+        'required_independent_checks':{
+            'identity':'Authenticate exact candidate and separate translation reviewer session, request bytes, response bytes, exact original source and counterevidence.',
+            'scope':'Reconcile buyer/operator, offer, currency, geography, dates, transaction vs per-contact, whole-batch, standing payment and settlement units.',
+            'costs':'Each source expression and local obligation must map exactly once or be explicitly non-applicable with evidence; resolve overlap, unused terms, range, tax, refund, failed contacts, timing and capital.',
+            'cash':'Verify exact dated commitments, all reserves, actual unrestricted cash, earned-but-unpaid escrow and clearing/refund. No amortization or allocated cost stands in for actual cash.',
+            'rejection':'If a term is unsupported, contradictory or scope-mismatched, identify decisive validation or refuse; do not select or approve the plan. An authority-authenticated translation is not candidate qualification or objective fit.'},
+        'authority':'REVIEW INPUT ONLY; NO AUTHENTICATED REVIEW, TRANSLATION, OBJECTIVE FIT OR AUTHORIZATION',
+        'independently_verified':False,'translation_verified':False,'objective_fit_verified':False,'execution_authorized':False}
+    request['fingerprint']=fingerprint(request)
+    return request
+
+
 def binding_audit(goal, proposal, audited, by_name, ledger_sha256=None, *, retained_context=None, claims=None):
     out={'status':'NO_PACKET_BINDING','independently_verified':False,'objective_fit_verified':False,
          'economic_input_verified':False,'execution_authorized':False}
@@ -323,14 +384,18 @@ def binding_audit(goal, proposal, audited, by_name, ledger_sha256=None, *, retai
         scope_errors.append('transaction_unit')
     if scope_errors:
         return dict(out,status='SCOPE_MISMATCH',mismatched_fields=scope_errors)
-    if 'conditional_batch_audit' in audited:
-        return dict(out,status='BATCH_TRANSLATION_REQUIRED',
-                    missing=['Exact source-to-local batch scope, complete shared costs, refund and commitment structure, authenticated candidate and objective-specific fit review. Single-unit matching is not an equivalent translation.'])
-    terms=audited.get('supplied_terms')
+    batch='conditional_batch_audit' in audited
+    terms=audited_translation_terms(audited)
     if not terms:
         return dict(out,status='PROPOSAL_NOT_AUDITABLE')
     retained_context=retained_context or {}
-    links,errors=local_evidence_links(b,proposal,terms,retained_context,claims or {})
+    try:
+        numeric=({'status':'TRANSLATION_REQUIRED','authority':'BATCH_SCOPE_REQUIRES_SEPARATE_TRANSLATION',
+                  'reason':'Single-unit source arithmetic is not equivalent to a shared batch or refund and payout contract.'}
+                 if batch else reconcile(packet,terms))
+    except (ValueError,KeyError,TypeError,AttributeError,InvalidOperation):
+        return dict(out,status='TRANSLATION_REQUIRED')
+    links,errors=local_evidence_links(b,proposal,terms,retained_context,claims or {},translation=numeric['status']=='TRANSLATION_REQUIRED')
     if errors:
         return dict(out,status='LOCAL_TERM_REFERENCE_INVALID',local_reference_errors=errors)
     out['local_evidence_links']=links
@@ -340,15 +405,18 @@ def binding_audit(goal, proposal, audited, by_name, ledger_sha256=None, *, retai
             'proposal':{k:v for k,v in proposal.items() if k!='gb2_binding'},
             'candidate':b['candidate'],'packet_fingerprint':b['packet_fingerprint'],'transaction_unit':b['transaction_unit'],
             'local_term_refs':b.get('local_term_refs',{})})
-        out['numeric_reconciliation']=reconcile(packet,terms)
+        out['numeric_reconciliation']=numeric
     except (ValueError,KeyError,TypeError,AttributeError,InvalidOperation):
         return dict(out,status='TRANSLATION_REQUIRED')
     if 'review_response' in b:
         out['review_response']=qualification.validate_review_response(packet,b['review_response'])
-    out.update(status='CURRENT_PACKET_REVIEW_REQUIRED',
+    out.update(status='BATCH_TRANSLATION_REQUIRED' if batch else 'CURRENT_PACKET_REVIEW_REQUIRED',
                scope_authority='EXACT_LABEL_LINK_ONLY; currency, geography, dates, payer, provider and local fulfillment require independent validation',
                missing=['authenticated independent candidate review','offer-specific source-bound numeric mapping and cost timing',
                         'objective-specific independent fit and counterevidence review','real validation stop/go and owner authorization'])
+    if numeric['status']=='TRANSLATION_REQUIRED' and ledger_sha256:
+        out['source_to_local_translation_request']=source_to_local_translation_request(
+            goal,packet,proposal,audited,out,ledger_sha256,retained_context,terms)
     # Do not ask an independent reviewer to approve known inconsistent or
     # infeasible arithmetic. This is preparation only, not queue dispatch.
     if (out['numeric_reconciliation']['status']=='EXACT_ARITHMETIC_MATCH_ONLY'
