@@ -13,13 +13,18 @@ from execution_intelligence import _exact_json, _fingerprint, _text, _ids, NOT_A
 from execution_workbench import build, _fields
 from execution_workbench_decisions import challenge
 
-FIT = "gb1_objective_fit_review_v11"
-TRANSLATION = "gb1_source_to_local_translation_review_v6"
-RESPONSE = "gb1_plan_review_response_v3"
+FIT = "gb1_objective_fit_review_v12"
+TRANSLATION = "gb1_source_to_local_translation_review_v7"
+RESPONSE = "gb1_plan_review_response_v4"
 # Historic shapes are retained strictly for labeled fixture replay. G2's
 # current interface does not accept old response shapes for actual review.
 _LEGACY_FIXTURE = {"gb1_objective_fit_review_v8":("FIT","gb1_plan_review_response_v1"),
-                   "gb1_source_to_local_translation_review_v3":("TRANSLATION","gb1_plan_review_response_v1")}
+                   "gb1_source_to_local_translation_review_v3":("TRANSLATION","gb1_plan_review_response_v1"),
+                   "gb1_objective_fit_review_v11":("FIT","gb1_plan_review_response_v3"),
+                   "gb1_source_to_local_translation_review_v6":("TRANSLATION","gb1_plan_review_response_v3")}
+# Exact G2 v4 contract identity (8d8fd613); route it as metadata rather
+# than adding another physical-span/receipt or semantic verifier.
+_RECEIPT_LOCATOR_DIGEST = "c5e3d8a07d78880da287143445f2850a0395cb96c32cc2b3b7f5f6d58aa70644"
 _CURRENT_AND_FIXTURE = {FIT:("FIT",RESPONSE),TRANSLATION:("TRANSLATION",RESPONSE)}
 SHA = re.compile("[0-9a-f]{64}")
 
@@ -31,7 +36,7 @@ def _gb1_digest(value):
                                     allow_nan=False, separators=(",", ":")).encode("utf-8")).hexdigest()
 
 
-def _allocation_requirements(r,checks,kind):
+def _allocation_requirements(r,checks,kind,response_protocol):
     """Route exact G2 claims by check; do not implement a parallel validator.
 
     Check identities and mandatory sections, preserve upstream contracts
@@ -40,8 +45,14 @@ def _allocation_requirements(r,checks,kind):
     schema=r["review_response_schema"]
     contract=schema["cash_allocation_contract"]
     mandatory="scalar_source" if kind=="FIT" else "complex_local"
+    allowed={mandatory,"opening_funding"}
+    if response_protocol==RESPONSE:
+        allowed.add("receipt_line_locator_contract")
+        if (not isinstance(contract,dict) or
+                _gb1_digest(contract.get("receipt_line_locator_contract"))!=_RECEIPT_LOCATOR_DIGEST):
+            raise ValueError("exact current GB1 physical receipt-line contract required")
     if (not isinstance(contract,dict) or mandatory not in contract or
-            not set(contract)<={mandatory,"opening_funding"} or
+            not set(contract)<=allowed or
             "cash_allocations" not in schema["check_fields"]):
         raise ValueError("exact current GB1 cash allocation contract required")
     audit=r["review_dossier"]["objective_plan_audit"] if kind=="FIT" else r["local_plan_audit"]
@@ -54,6 +65,10 @@ def _allocation_requirements(r,checks,kind):
         if section not in by_check[cid]:by_check[cid].append(section)
     for section,row in contract.items():
         if not isinstance(row,dict):raise ValueError("invalid exact GB1 cash contract section")
+        if section=="receipt_line_locator_contract":
+            # Global contract applies to the allocation rows, not a new
+            # check, public source association or claim of recovered bytes.
+            continue
         if section=="scalar_source":
             amounts=row["source_amounts"];local=row["local_unit_amounts"]
             if not isinstance(amounts,dict) or not amounts or not isinstance(local,dict) or not local:
@@ -113,7 +128,8 @@ def _read(raw, digest, *, origin):
             if (not isinstance(check, dict) or check.get("external_receipt_required_for_resolved_status") is not True
                     or key.split(":", 1)[-1] != check.get("term")):
                 raise ValueError("expected exact unresolved external-receipt check")
-        allocations=_allocation_requirements(r,checks,kind) if response_protocol==RESPONSE else None
+        allocations=(_allocation_requirements(r,checks,kind,response_protocol)
+                     if response_protocol in (RESPONSE,"gb1_plan_review_response_v3") else None)
     except (KeyError, TypeError, AttributeError) as exc:
         raise ValueError("incomplete GB1 pending review request") from exc
     return r, checks, allocations
@@ -239,6 +255,9 @@ def prepare_checks(raw,digest,request,waves,check_ids):
                 if allocations and allocations[1][cid]:
                     requirement=(requirement if isinstance(requirement,str) else "Inspect exact G2 descriptor and source scope.")+(
                         " Public context only; preserve exact current cash-allocation contract, payment units, amount, date and receipt-line scope. Independent actual receipt review required.")
+                    if "receipt_line_locator_contract" in allocations[0]:
+                        requirement+=(" Canonical physical lines:<first>-<last> claims require authorized original exact bytes "
+                                      "and authenticated extraction lineage when applicable; public context cannot resolve receipt integrity or commercial scope.")
                 if not isinstance(requirement,str) or not requirement.strip():
                     requirement="Inspect exact original G2 descriptor and proposed terms for this check; source and external receipt semantic review required."
                 spec=dict(key=key,lever=PUBLIC_CONTEXT[cid],priority="BLOCKING",depends_on=[],
