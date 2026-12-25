@@ -1,0 +1,2735 @@
+{
+  "actual_live_seconds_saved": null,
+  "actual_qualification": false,
+  "authority": "ACTUAL_CAPTURED_PATCH_ARITHMETIC_CONTEXT_NOT_COMMERCIAL_PROOF",
+  "calls_sha256": "0b1b6a6545664f92fe72ab0798c5d5ca59b74f201680e6f428b90ffecaf7048c",
+  "cases": [
+    {
+      "call": 19,
+      "candidate": "independent_service_delivery",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "c535dc4aee86880ee6376660e2755c04198d6020613036b7e67261b6b4222953",
+      "projected_unknown": [
+        "provider_payout_rate",
+        "payment_processing_fee_rate",
+        "acquisition_cost_per_booking",
+        "platform_overhead_per_booking",
+        "regulatory_obligation_rate"
+      ],
+      "recorded_base_result_sha256": "c535dc4aee86880ee6376660e2755c04198d6020613036b7e67261b6b4222953",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "c535dc4aee86880ee6376660e2755c04198d6020613036b7e67261b6b4222953",
+      "recorded_seconds": 38.72,
+      "recorded_validation_error": null
+    },
+    {
+      "call": 20,
+      "candidate": "equipment_rental_intermediation",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "6964aa5f15799519a75e70d23b73b568fb8a7b43ad04ffdede63fef3ebf20332",
+      "projected_unknown": [
+        "acquisition_cost_per_transaction",
+        "overhead_cost_per_transaction",
+        "regulatory_obligation_cost_per_transaction",
+        "working_capital_interest_rate"
+      ],
+      "recorded_base_result_sha256": "6964aa5f15799519a75e70d23b73b568fb8a7b43ad04ffdede63fef3ebf20332",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "6964aa5f15799519a75e70d23b73b568fb8a7b43ad04ffdede63fef3ebf20332",
+      "recorded_seconds": 35.28,
+      "recorded_validation_error": null
+    },
+    {
+      "call": 22,
+      "candidate": "furniture_assembly_services",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "cb222f04f08a7db1d482ca6a08b2f610a3b96a5da5f9d04fea0af8705fbf121b",
+      "projected_unknown": [
+        "service_fee_pct",
+        "payment_processing_fee_pct",
+        "acquisition_cost_per_booking",
+        "overhead_per_booking",
+        "liability_insurance_per_booking"
+      ],
+      "recorded_base_result_sha256": "cb222f04f08a7db1d482ca6a08b2f610a3b96a5da5f9d04fea0af8705fbf121b",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "cb222f04f08a7db1d482ca6a08b2f610a3b96a5da5f9d04fea0af8705fbf121b",
+      "recorded_seconds": 38.48,
+      "recorded_validation_error": null
+    },
+    {
+      "call": 24,
+      "candidate": "freight_brokerage",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "57aee6bfa026c06088fa1655f8f1c94b38665076211d82ccd1c43d0319fa01a6",
+      "projected_unknown": [
+        "carrier_cost_per_load",
+        "financing_cost_per_load",
+        "shipper_acquisition_cost_per_load",
+        "working_capital_cost_per_load"
+      ],
+      "recorded_base_result_sha256": "57aee6bfa026c06088fa1655f8f1c94b38665076211d82ccd1c43d0319fa01a6",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "57aee6bfa026c06088fa1655f8f1c94b38665076211d82ccd1c43d0319fa01a6",
+      "recorded_seconds": 53.76,
+      "recorded_validation_error": null
+    },
+    {
+      "call": 30,
+      "candidate": "independent_service_delivery",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {
+        "provider_payout_rate": "no cited finding states 68.0",
+        "regulatory_obligation_rate": "no cited finding states 0.0"
+      },
+      "projected_result_sha256": "4fe312a93e0596e62e5f4da42422d8b3d438ab3f278462758c92b9d2a2526260",
+      "projected_unknown": [
+        "provider_payout_rate",
+        "payment_processing_fee_rate",
+        "acquisition_cost_per_booking",
+        "platform_overhead_per_booking",
+        "regulatory_obligation_rate"
+      ],
+      "recorded_base_result_sha256": "4fe312a93e0596e62e5f4da42422d8b3d438ab3f278462758c92b9d2a2526260",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": true,
+      "recorded_previous_result_equals_exact_base_arithmetic": false,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "c535dc4aee86880ee6376660e2755c04198d6020613036b7e67261b6b4222953",
+      "recorded_seconds": 38.55,
+      "recorded_validation_error": "unhashable type: 'dict'"
+    },
+    {
+      "call": 31,
+      "candidate": "furniture_assembly_services",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "cb222f04f08a7db1d482ca6a08b2f610a3b96a5da5f9d04fea0af8705fbf121b",
+      "projected_unknown": [
+        "service_fee_pct",
+        "payment_processing_fee_pct",
+        "acquisition_cost_per_booking",
+        "overhead_per_booking",
+        "liability_insurance_per_booking"
+      ],
+      "recorded_base_result_sha256": "cb222f04f08a7db1d482ca6a08b2f610a3b96a5da5f9d04fea0af8705fbf121b",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "cb222f04f08a7db1d482ca6a08b2f610a3b96a5da5f9d04fea0af8705fbf121b",
+      "recorded_seconds": 37.06,
+      "recorded_validation_error": "fulfillment: missing cost input or evidenced reason it does not apply; acquisition: missing cost input or evidenced reason it does not apply; payment: missing cost input or evidenced reason it does not apply; overhead: missing cost input or evidenced reason it does not apply"
+    },
+    {
+      "call": 32,
+      "candidate": "freight_brokerage",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {
+        "financing_cost_per_load": "no cited finding states 43.02"
+      },
+      "projected_result_sha256": "ac87736209821ae146af877d63cdd0806a7fe3386b8f503841d5a4181da3334e",
+      "projected_unknown": [
+        "carrier_cost_per_load",
+        "financing_cost_per_load",
+        "shipper_acquisition_cost_per_load"
+      ],
+      "recorded_base_result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "recorded_exact_base_refusal": "give 2 to 14 inputs",
+      "recorded_known_range_differences": {
+        "payroll_overhead_per_load": {
+          "recorded_base": null,
+          "recorded_previous": [
+            152.0,
+            152.0
+          ]
+        },
+        "revenue_per_load": {
+          "recorded_base": null,
+          "recorded_previous": [
+            1912.0,
+            1912.0
+          ]
+        }
+      },
+      "recorded_previous_result_differs_nonnull": true,
+      "recorded_previous_result_equals_exact_base_arithmetic": false,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "57aee6bfa026c06088fa1655f8f1c94b38665076211d82ccd1c43d0319fa01a6",
+      "recorded_seconds": 38.89,
+      "recorded_validation_error": "unhashable type: 'dict'"
+    },
+    {
+      "call": 33,
+      "candidate": "franchise_brokerage",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "c8f7a819372de4762306bf699323ca02de0c94f0757004a70097c7dfa7092938",
+      "projected_unknown": [
+        "acquisition_cost",
+        "broker_license_fee",
+        "compliance_cost",
+        "payment_processing_fee",
+        "overhead_cost",
+        "working_capital_need"
+      ],
+      "recorded_base_result_sha256": "c8f7a819372de4762306bf699323ca02de0c94f0757004a70097c7dfa7092938",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {
+        "broker_fee": {
+          "recorded_base": [
+            13000.0,
+            13000.0
+          ],
+          "recorded_previous": null
+        }
+      },
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": false,
+      "recorded_previous_result_present": false,
+      "recorded_previous_result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "recorded_seconds": 26.75,
+      "recorded_validation_error": "fulfillment: missing cost input or evidenced reason it does not apply; obligations: missing cost input or evidenced reason it does not apply"
+    },
+    {
+      "call": 37,
+      "candidate": "certified_skill_transfer_platform",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "671c99a961f94982bbc95f0ebc44fe6cd51826579d5baa830173f1fd6164093b",
+      "projected_unknown": [
+        "price_per_seat_annual",
+        "mentorship_hourly_rate",
+        "platform_license_fee",
+        "acquisition_cost_per_seat",
+        "implementation_fee",
+        "overhead_rate"
+      ],
+      "recorded_base_result_sha256": "671c99a961f94982bbc95f0ebc44fe6cd51826579d5baa830173f1fd6164093b",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {
+        "mentorship_hours_per_seat_per_month": {
+          "recorded_base": [
+            1.0,
+            1.0
+          ],
+          "recorded_previous": null
+        }
+      },
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": false,
+      "recorded_previous_result_present": false,
+      "recorded_previous_result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "recorded_seconds": 32.86,
+      "recorded_validation_error": "payment: cost inputs must be used in direct_costs"
+    },
+    {
+      "call": 39,
+      "candidate": "furniture_assembly_services",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "cb222f04f08a7db1d482ca6a08b2f610a3b96a5da5f9d04fea0af8705fbf121b",
+      "projected_unknown": [
+        "service_fee_pct",
+        "payment_processing_fee_pct",
+        "acquisition_cost_per_booking",
+        "overhead_per_booking",
+        "liability_insurance_per_booking"
+      ],
+      "recorded_base_result_sha256": "cb222f04f08a7db1d482ca6a08b2f610a3b96a5da5f9d04fea0af8705fbf121b",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "cb222f04f08a7db1d482ca6a08b2f610a3b96a5da5f9d04fea0af8705fbf121b",
+      "recorded_seconds": 30.45,
+      "recorded_validation_error": "fulfillment: cost inputs must be used in direct_costs"
+    },
+    {
+      "call": 41,
+      "candidate": "consignment_risk_transfer",
+      "projected_arithmetic_refusal": "invalid or repeated input startup_capital: names are snake_case and role is one of ['assumption', 'choice', 'cost', 'quantity', 'rate', 'revenue']",
+      "projected_dropped": null,
+      "projected_result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "projected_unknown": null,
+      "recorded_base_result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "recorded_exact_base_refusal": "invalid or repeated input startup_capital: names are snake_case and role is one of ['assumption', 'choice', 'cost', 'quantity', 'rate', 'revenue']",
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": false,
+      "recorded_previous_result_present": false,
+      "recorded_previous_result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "recorded_seconds": 53.97,
+      "recorded_validation_error": "acquisition: missing cost input or evidenced reason it does not apply; obligations: cost inputs must be used in direct_costs"
+    },
+    {
+      "call": 42,
+      "candidate": "independent_service_delivery",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {
+        "provider_payout_rate": "no cited finding states 68.0",
+        "regulatory_obligation_rate": "no cited finding states 0.0"
+      },
+      "projected_result_sha256": "4fe312a93e0596e62e5f4da42422d8b3d438ab3f278462758c92b9d2a2526260",
+      "projected_unknown": [
+        "provider_payout_rate",
+        "payment_processing_fee_rate",
+        "acquisition_cost_per_booking",
+        "platform_overhead_per_booking",
+        "regulatory_obligation_rate"
+      ],
+      "recorded_base_result_sha256": "4fe312a93e0596e62e5f4da42422d8b3d438ab3f278462758c92b9d2a2526260",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": true,
+      "recorded_previous_result_equals_exact_base_arithmetic": false,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "c535dc4aee86880ee6376660e2755c04198d6020613036b7e67261b6b4222953",
+      "recorded_seconds": 51.17,
+      "recorded_validation_error": "unhashable type: 'dict'"
+    },
+    {
+      "call": 43,
+      "candidate": "underutilized_specialized_equipment_sharing",
+      "projected_arithmetic_refusal": "the only literal numbers allowed in contribution are [1, 7, 12, 24, 52, 60, 100, 1000, 2000]",
+      "projected_dropped": null,
+      "projected_result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "projected_unknown": null,
+      "recorded_base_result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "recorded_exact_base_refusal": "the only literal numbers allowed in contribution are [1, 7, 12, 24, 52, 60, 100, 1000, 2000]",
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": false,
+      "recorded_previous_result_present": false,
+      "recorded_previous_result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "recorded_seconds": 65.45,
+      "recorded_validation_error": "fulfillment: missing cost input or evidenced reason it does not apply; acquisition: missing cost input or evidenced reason it does not apply; payment: missing cost input or evidenced reason it does not apply; overhead: missing cost input or evidenced reason it does not apply; obligations: missing cost input or evidenced reason it does not apply"
+    },
+    {
+      "call": 44,
+      "candidate": "freight_brokerage",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {
+        "financing_cost_per_load": "no cited finding states 38.24"
+      },
+      "projected_result_sha256": "18e6373e88b7caa45d0b5acb3413fa432ea19fc8ca7ac5efc9f0b58a22f77a20",
+      "projected_unknown": [
+        "carrier_cost_per_load",
+        "financing_cost_per_load",
+        "shipper_acquisition_cost_per_load"
+      ],
+      "recorded_base_result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "recorded_exact_base_refusal": "give 2 to 14 inputs",
+      "recorded_known_range_differences": {
+        "payroll_overhead_per_load": {
+          "recorded_base": null,
+          "recorded_previous": [
+            152.0,
+            152.0
+          ]
+        },
+        "revenue_per_load": {
+          "recorded_base": null,
+          "recorded_previous": [
+            1912.0,
+            1912.0
+          ]
+        }
+      },
+      "recorded_previous_result_differs_nonnull": true,
+      "recorded_previous_result_equals_exact_base_arithmetic": false,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "57aee6bfa026c06088fa1655f8f1c94b38665076211d82ccd1c43d0319fa01a6",
+      "recorded_seconds": 39.95,
+      "recorded_validation_error": "unhashable type: 'dict'"
+    },
+    {
+      "call": 45,
+      "candidate": "fire_extinguisher_inspection_refill",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "d949179f910a3e981586e7ac3ec041e25e9e8154e717e5d2e91952cad93a16f3",
+      "projected_unknown": [
+        "refill_fee_per_ext",
+        "consumable_cost_per_ext"
+      ],
+      "recorded_base_result_sha256": "d949179f910a3e981586e7ac3ec041e25e9e8154e717e5d2e91952cad93a16f3",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "d949179f910a3e981586e7ac3ec041e25e9e8154e717e5d2e91952cad93a16f3",
+      "recorded_seconds": 32.44,
+      "recorded_validation_error": "\"covers\" does not say what pays for labour, or why the job needs none; \"covers\" does not say what pays for materials, or why the job needs none; \"covers\" does not say what pays for equipment, or why the job needs none; \"covers\" does not say what pays for disposal, or why the job needs none; \"covers\" does not say what pays for permit, or why the job needs none"
+    },
+    {
+      "call": 46,
+      "candidate": "consignment_risk_transfer",
+      "projected_arithmetic_refusal": "invalid or repeated input startup_capital: names are snake_case and role is one of ['assumption', 'choice', 'cost', 'quantity', 'rate', 'revenue']",
+      "projected_dropped": null,
+      "projected_result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "projected_unknown": null,
+      "recorded_base_result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "recorded_exact_base_refusal": "invalid or repeated input startup_capital: names are snake_case and role is one of ['assumption', 'choice', 'cost', 'quantity', 'rate', 'revenue']",
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": false,
+      "recorded_previous_result_present": false,
+      "recorded_previous_result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "recorded_seconds": 29.01,
+      "recorded_validation_error": "invalid or repeated input startup_capital: names are snake_case and role is one of ['assumption', 'choice', 'cost', 'quantity', 'rate', 'revenue']"
+    },
+    {
+      "call": 48,
+      "candidate": "recurring_residential_cleaning",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "54982cdc76bbf8d9564718c40a5adad4455a953599bef16ca8f2b59570e7e169",
+      "projected_unknown": [
+        "cleaning_price",
+        "payment_processing_fee_rate",
+        "platform_fee_rate"
+      ],
+      "recorded_base_result_sha256": "54982cdc76bbf8d9564718c40a5adad4455a953599bef16ca8f2b59570e7e169",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {
+        "commission_rate": {
+          "recorded_base": [
+            0.1,
+            0.1
+          ],
+          "recorded_previous": null
+        }
+      },
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": false,
+      "recorded_previous_result_present": false,
+      "recorded_previous_result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "recorded_seconds": 35.25,
+      "recorded_validation_error": "fulfillment: missing cost input or evidenced reason it does not apply; acquisition: missing cost input or evidenced reason it does not apply; payment: missing cost input or evidenced reason it does not apply; overhead: missing cost input or evidenced reason it does not apply; obligations: missing cost input or evidenced reason it does not apply"
+    },
+    {
+      "call": 49,
+      "candidate": "access_control_system_install",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "98cb302a815cfc5e57df1095cd259341653633b6ae28d54bd768d763d11951d8",
+      "projected_unknown": [],
+      "recorded_base_result_sha256": "98cb302a815cfc5e57df1095cd259341653633b6ae28d54bd768d763d11951d8",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "98cb302a815cfc5e57df1095cd259341653633b6ae28d54bd768d763d11951d8",
+      "recorded_seconds": 27.15,
+      "recorded_validation_error": "\"covers\" does not say what pays for labour, or why the job needs none; \"covers\" does not say what pays for materials, or why the job needs none; \"covers\" does not say what pays for equipment, or why the job needs none; \"covers\" does not say what pays for disposal, or why the job needs none; \"covers\" does not say what pays for permit, or why the job needs none"
+    },
+    {
+      "call": 50,
+      "candidate": "underutilized_specialized_equipment_sharing",
+      "projected_arithmetic_refusal": "the only literal numbers allowed in contribution are [1, 7, 12, 24, 52, 60, 100, 1000, 2000]",
+      "projected_dropped": null,
+      "projected_result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "projected_unknown": null,
+      "recorded_base_result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "recorded_exact_base_refusal": "the only literal numbers allowed in contribution are [1, 7, 12, 24, 52, 60, 100, 1000, 2000]",
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": false,
+      "recorded_previous_result_present": false,
+      "recorded_previous_result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "recorded_seconds": 34.11,
+      "recorded_validation_error": "unhashable type: 'dict'"
+    },
+    {
+      "call": 51,
+      "candidate": "tool_sharing_with_guaranteed_payment_for_logistics",
+      "projected_arithmetic_refusal": "a larger delivery_fee_per_trip moves the contribution the wrong way",
+      "projected_dropped": null,
+      "projected_result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "projected_unknown": null,
+      "recorded_base_result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "recorded_exact_base_refusal": "a larger delivery_fee_per_trip moves the contribution the wrong way",
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": false,
+      "recorded_previous_result_present": false,
+      "recorded_previous_result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "recorded_seconds": 63.37,
+      "recorded_validation_error": "fulfillment: cost inputs must be used in direct_costs; overhead: missing cost input or evidenced reason it does not apply; obligations: missing cost input or evidenced reason it does not apply"
+    },
+    {
+      "call": 54,
+      "candidate": "franchise_brokerage",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "7b503b3f39b7aa3bab7dd0730d7d4eb60e17c01767528192d51ef74c3a54da09",
+      "projected_unknown": [
+        "acquisition_cost",
+        "broker_license_fee",
+        "compliance_cost",
+        "payment_processing_fee",
+        "overhead_cost",
+        "working_capital_need",
+        "fulfillment_cost",
+        "obligation_cost"
+      ],
+      "recorded_base_result_sha256": "7b503b3f39b7aa3bab7dd0730d7d4eb60e17c01767528192d51ef74c3a54da09",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "7b503b3f39b7aa3bab7dd0730d7d4eb60e17c01767528192d51ef74c3a54da09",
+      "recorded_seconds": 59.26,
+      "recorded_validation_error": null
+    },
+    {
+      "call": 59,
+      "candidate": "furniture_assembly_services",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "febf02b5582f8f32c63b5096cb6cd92bcad1703b00e98131a1a417f4d54dc706",
+      "projected_unknown": [
+        "service_fee_pct",
+        "payment_processing_fee_pct",
+        "acquisition_cost_per_booking",
+        "overhead_per_booking",
+        "liability_insurance_per_booking",
+        "tasker_labor_cost_per_booking"
+      ],
+      "recorded_base_result_sha256": "febf02b5582f8f32c63b5096cb6cd92bcad1703b00e98131a1a417f4d54dc706",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "febf02b5582f8f32c63b5096cb6cd92bcad1703b00e98131a1a417f4d54dc706",
+      "recorded_seconds": 16.43,
+      "recorded_validation_error": null
+    },
+    {
+      "call": 62,
+      "candidate": "fire_extinguisher_inspection_refill",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "d949179f910a3e981586e7ac3ec041e25e9e8154e717e5d2e91952cad93a16f3",
+      "projected_unknown": [
+        "refill_fee_per_ext",
+        "consumable_cost_per_ext"
+      ],
+      "recorded_base_result_sha256": "d949179f910a3e981586e7ac3ec041e25e9e8154e717e5d2e91952cad93a16f3",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "d949179f910a3e981586e7ac3ec041e25e9e8154e717e5d2e91952cad93a16f3",
+      "recorded_seconds": 52.57,
+      "recorded_validation_error": "equipment is said to be paid for by No equipment cost per job; required tools are owned by the contractor and not expended., which direct_costs does not use; disposal is said to be paid for by No disposal costs are incurred for the refill materials used in each extinguisher., which direct_costs does not use; permit is said to be paid for by Permit costs are not incurred on a per\u2011job basis; licensi"
+    },
+    {
+      "call": 63,
+      "candidate": "tool_sharing_with_guaranteed_payment_for_logistics",
+      "projected_arithmetic_refusal": "a larger delivery_fee_per_trip moves the contribution the wrong way",
+      "projected_dropped": null,
+      "projected_result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "projected_unknown": null,
+      "recorded_base_result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "recorded_exact_base_refusal": "a larger delivery_fee_per_trip moves the contribution the wrong way",
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": false,
+      "recorded_previous_result_present": false,
+      "recorded_previous_result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "recorded_seconds": 24.46,
+      "recorded_validation_error": "overhead: cost inputs must be used in direct_costs"
+    },
+    {
+      "call": 64,
+      "candidate": "recurring_residential_cleaning",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "54982cdc76bbf8d9564718c40a5adad4455a953599bef16ca8f2b59570e7e169",
+      "projected_unknown": [
+        "cleaning_price",
+        "payment_processing_fee_rate",
+        "platform_fee_rate"
+      ],
+      "recorded_base_result_sha256": "54982cdc76bbf8d9564718c40a5adad4455a953599bef16ca8f2b59570e7e169",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {
+        "commission_rate": {
+          "recorded_base": [
+            0.1,
+            0.1
+          ],
+          "recorded_previous": null
+        }
+      },
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": false,
+      "recorded_previous_result_present": false,
+      "recorded_previous_result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "recorded_seconds": 36.97,
+      "recorded_validation_error": "fulfillment: missing cost input or evidenced reason it does not apply; acquisition: missing cost input or evidenced reason it does not apply; overhead: missing cost input or evidenced reason it does not apply; obligations: missing cost input or evidenced reason it does not apply"
+    },
+    {
+      "call": 70,
+      "candidate": "underutilized_specialized_equipment_sharing",
+      "projected_arithmetic_refusal": "the only literal numbers allowed in contribution are [1, 7, 12, 24, 52, 60, 100, 1000, 2000]",
+      "projected_dropped": null,
+      "projected_result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "projected_unknown": null,
+      "recorded_base_result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "recorded_exact_base_refusal": "the only literal numbers allowed in contribution are [1, 7, 12, 24, 52, 60, 100, 1000, 2000]",
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": false,
+      "recorded_previous_result_present": false,
+      "recorded_previous_result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "recorded_seconds": 28.41,
+      "recorded_validation_error": null
+    },
+    {
+      "call": 71,
+      "candidate": "security_camera_install",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "a164893e6f8c4e4bd4822e6e9b77e6143ab0df5c4a8fa88e1b1bcd392ef289a2",
+      "projected_unknown": [],
+      "recorded_base_result_sha256": "a164893e6f8c4e4bd4822e6e9b77e6143ab0df5c4a8fa88e1b1bcd392ef289a2",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "a164893e6f8c4e4bd4822e6e9b77e6143ab0df5c4a8fa88e1b1bcd392ef289a2",
+      "recorded_seconds": 30.7,
+      "recorded_validation_error": "\"covers\" does not say what pays for labour, or why the job needs none; \"covers\" does not say what pays for materials, or why the job needs none; \"covers\" does not say what pays for equipment, or why the job needs none; \"covers\" does not say what pays for disposal, or why the job needs none; \"covers\" does not say what pays for permit, or why the job needs none"
+    },
+    {
+      "call": 77,
+      "candidate": "franchise_brokerage",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "7b503b3f39b7aa3bab7dd0730d7d4eb60e17c01767528192d51ef74c3a54da09",
+      "projected_unknown": [
+        "acquisition_cost",
+        "broker_license_fee",
+        "compliance_cost",
+        "payment_processing_fee",
+        "overhead_cost",
+        "working_capital_need",
+        "fulfillment_cost",
+        "obligation_cost"
+      ],
+      "recorded_base_result_sha256": "7b503b3f39b7aa3bab7dd0730d7d4eb60e17c01767528192d51ef74c3a54da09",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "7b503b3f39b7aa3bab7dd0730d7d4eb60e17c01767528192d51ef74c3a54da09",
+      "recorded_seconds": 57.2,
+      "recorded_validation_error": "support_updates contains an unknown category"
+    },
+    {
+      "call": 78,
+      "candidate": "underutilized_specialized_equipment_sharing",
+      "projected_arithmetic_refusal": "the only literal numbers allowed in contribution are [1, 7, 12, 24, 52, 60, 100, 1000, 2000]",
+      "projected_dropped": null,
+      "projected_result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "projected_unknown": null,
+      "recorded_base_result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "recorded_exact_base_refusal": "the only literal numbers allowed in contribution are [1, 7, 12, 24, 52, 60, 100, 1000, 2000]",
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": false,
+      "recorded_previous_result_present": false,
+      "recorded_previous_result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "recorded_seconds": 23.02,
+      "recorded_validation_error": "cover_updates contains an unknown category"
+    },
+    {
+      "call": 83,
+      "candidate": "freight_brokerage",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "57aee6bfa026c06088fa1655f8f1c94b38665076211d82ccd1c43d0319fa01a6",
+      "projected_unknown": [
+        "carrier_cost_per_load",
+        "financing_cost_per_load",
+        "shipper_acquisition_cost_per_load",
+        "working_capital_cost_per_load"
+      ],
+      "recorded_base_result_sha256": "57aee6bfa026c06088fa1655f8f1c94b38665076211d82ccd1c43d0319fa01a6",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "57aee6bfa026c06088fa1655f8f1c94b38665076211d82ccd1c43d0319fa01a6",
+      "recorded_seconds": 71.35,
+      "recorded_validation_error": null
+    },
+    {
+      "call": 84,
+      "candidate": "underutilized_specialized_equipment_sharing",
+      "projected_arithmetic_refusal": "the only literal numbers allowed in contribution are [1, 7, 12, 24, 52, 60, 100, 1000, 2000]",
+      "projected_dropped": null,
+      "projected_result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "projected_unknown": null,
+      "recorded_base_result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "recorded_exact_base_refusal": "the only literal numbers allowed in contribution are [1, 7, 12, 24, 52, 60, 100, 1000, 2000]",
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": false,
+      "recorded_previous_result_present": false,
+      "recorded_previous_result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "recorded_seconds": 26.42,
+      "recorded_validation_error": "unhashable type: 'dict'"
+    },
+    {
+      "call": 85,
+      "candidate": "consignment_risk_transfer",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "b9e09a0b20c6d591f44a858508f6c1980fa60999f7a41887a1047e44437b7883",
+      "projected_unknown": [
+        "sale_price",
+        "transactions_per_month",
+        "hours_per_sale",
+        "marketing_cost_monthly"
+      ],
+      "recorded_base_result_sha256": "b9e09a0b20c6d591f44a858508f6c1980fa60999f7a41887a1047e44437b7883",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "b9e09a0b20c6d591f44a858508f6c1980fa60999f7a41887a1047e44437b7883",
+      "recorded_seconds": 83.58,
+      "recorded_validation_error": null
+    },
+    {
+      "call": 86,
+      "candidate": "restaurant_hood_cleaning_coordination",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "d7e116e60eda732add12be7e6244ecf039940fdee49ff9db663dcdc7096b5a44",
+      "projected_unknown": [
+        "acquisition_cost_per_job",
+        "overheads"
+      ],
+      "recorded_base_result_sha256": "d7e116e60eda732add12be7e6244ecf039940fdee49ff9db663dcdc7096b5a44",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "d7e116e60eda732add12be7e6244ecf039940fdee49ff9db663dcdc7096b5a44",
+      "recorded_seconds": 45.17,
+      "recorded_validation_error": null
+    },
+    {
+      "call": 87,
+      "candidate": "access_control_system_install",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "98cb302a815cfc5e57df1095cd259341653633b6ae28d54bd768d763d11951d8",
+      "projected_unknown": [],
+      "recorded_base_result_sha256": "98cb302a815cfc5e57df1095cd259341653633b6ae28d54bd768d763d11951d8",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "98cb302a815cfc5e57df1095cd259341653633b6ae28d54bd768d763d11951d8",
+      "recorded_seconds": 74.8,
+      "recorded_validation_error": null
+    },
+    {
+      "call": 88,
+      "candidate": "fire_extinguisher_inspection_refill",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "cec96fc6bc895badc2a23087f7ea806976595867c04bbb931b94cae85e4b1bd9",
+      "projected_unknown": [
+        "refill_fee_per_ext",
+        "consumable_cost_per_ext"
+      ],
+      "recorded_base_result_sha256": "cec96fc6bc895badc2a23087f7ea806976595867c04bbb931b94cae85e4b1bd9",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "cec96fc6bc895badc2a23087f7ea806976595867c04bbb931b94cae85e4b1bd9",
+      "recorded_seconds": 54.66,
+      "recorded_validation_error": null
+    },
+    {
+      "call": 89,
+      "candidate": "solar_panel_cleaning",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {
+        "equipment_rental": "no cited finding states 90",
+        "fall_protection_cost": "no finding cited",
+        "insurance_cost": "no finding cited"
+      },
+      "projected_result_sha256": "5fd123157ba5f84e926b033e7151d80856bd401cfa9af2f139cf26076e7bd9d8",
+      "projected_unknown": [
+        "equipment_rental",
+        "fall_protection_cost",
+        "insurance_cost"
+      ],
+      "recorded_base_result_sha256": "5fd123157ba5f84e926b033e7151d80856bd401cfa9af2f139cf26076e7bd9d8",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "5fd123157ba5f84e926b033e7151d80856bd401cfa9af2f139cf26076e7bd9d8",
+      "recorded_seconds": 44.8,
+      "recorded_validation_error": null
+    },
+    {
+      "call": 90,
+      "candidate": "kiosk_touch_screen_installation",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "aaa48f303ead271a6bfd27c83ab0348d04f33ade7958547ffc468b1d4afaee46",
+      "projected_unknown": [
+        "selling_price"
+      ],
+      "recorded_base_result_sha256": "aaa48f303ead271a6bfd27c83ab0348d04f33ade7958547ffc468b1d4afaee46",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "aaa48f303ead271a6bfd27c83ab0348d04f33ade7958547ffc468b1d4afaee46",
+      "recorded_seconds": 35.23,
+      "recorded_validation_error": "\"covers\" does not say what pays for labour, or why the job needs none; \"covers\" does not say what pays for materials, or why the job needs none; \"covers\" does not say what pays for equipment, or why the job needs none; \"covers\" does not say what pays for disposal, or why the job needs none; \"covers\" does not say what pays for permit, or why the job needs none"
+    },
+    {
+      "call": 91,
+      "candidate": "access_control_system_install",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {
+        "price_per_door_total": "no cited finding states 1500"
+      },
+      "projected_result_sha256": "a44ae66fa7d76bf36fc1379c1d03368e198848464c1efedfed0ebb8330af4885",
+      "projected_unknown": [
+        "price_per_door_total"
+      ],
+      "recorded_base_result_sha256": "a44ae66fa7d76bf36fc1379c1d03368e198848464c1efedfed0ebb8330af4885",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {
+        "monthly_software_license_per_door": {
+          "recorded_base": [
+            10.0,
+            30.0
+          ],
+          "recorded_previous": null
+        },
+        "permit_fee": {
+          "recorded_base": null,
+          "recorded_previous": [
+            100.0,
+            300.0
+          ]
+        },
+        "permit_fee_per_door": {
+          "recorded_base": [
+            500.0,
+            1500.0
+          ],
+          "recorded_previous": null
+        },
+        "price_per_door_total": {
+          "recorded_base": null,
+          "recorded_previous": [
+            1500.0,
+            2500.0
+          ]
+        }
+      },
+      "recorded_previous_result_differs_nonnull": true,
+      "recorded_previous_result_equals_exact_base_arithmetic": false,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "98cb302a815cfc5e57df1095cd259341653633b6ae28d54bd768d763d11951d8",
+      "recorded_seconds": 26.06,
+      "recorded_validation_error": "price_per_door_total: the price must be the numbers one finding states, with that finding cited. Enter the published price for this job as it stands, even if it is a homeowner's, and never one of your own; if none describes this job, keep null"
+    },
+    {
+      "call": 92,
+      "candidate": "recurring_residential_cleaning",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "54982cdc76bbf8d9564718c40a5adad4455a953599bef16ca8f2b59570e7e169",
+      "projected_unknown": [
+        "cleaning_price",
+        "payment_processing_fee_rate",
+        "platform_fee_rate"
+      ],
+      "recorded_base_result_sha256": "54982cdc76bbf8d9564718c40a5adad4455a953599bef16ca8f2b59570e7e169",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "54982cdc76bbf8d9564718c40a5adad4455a953599bef16ca8f2b59570e7e169",
+      "recorded_seconds": 64.25,
+      "recorded_validation_error": null
+    },
+    {
+      "call": 93,
+      "candidate": "consignment_risk_transfer",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "5e718743eda54dc464ee1ffadf331f70ff947817bed63b542dd8322042073cab",
+      "projected_unknown": [
+        "sale_price",
+        "transactions_per_month",
+        "hours_per_sale",
+        "marketing_cost_monthly"
+      ],
+      "recorded_base_result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "recorded_exact_base_refusal": "give 2 to 14 inputs",
+      "recorded_known_range_differences": {
+        "cleaning_supplies_one_time": {
+          "recorded_base": null,
+          "recorded_previous": [
+            63.0,
+            200.0
+          ]
+        },
+        "commission_rate": {
+          "recorded_base": null,
+          "recorded_previous": [
+            0.2,
+            0.6
+          ]
+        },
+        "pos_one_time": {
+          "recorded_base": null,
+          "recorded_previous": [
+            0.0,
+            1200.0
+          ]
+        },
+        "rent_monthly": {
+          "recorded_base": null,
+          "recorded_previous": [
+            1250.0,
+            3500.0
+          ]
+        },
+        "sales_worker_wage_hourly": {
+          "recorded_base": null,
+          "recorded_previous": [
+            16.74,
+            17.46
+          ]
+        },
+        "supervisor_wage_hourly": {
+          "recorded_base": null,
+          "recorded_previous": [
+            23.33,
+            23.33
+          ]
+        },
+        "utilities_monthly": {
+          "recorded_base": null,
+          "recorded_previous": [
+            0.0,
+            1000.0
+          ]
+        }
+      },
+      "recorded_previous_result_differs_nonnull": true,
+      "recorded_previous_result_equals_exact_base_arithmetic": false,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "b9e09a0b20c6d591f44a858508f6c1980fa60999f7a41887a1047e44437b7883",
+      "recorded_seconds": 51.5,
+      "recorded_validation_error": "give 2 to 14 inputs"
+    },
+    {
+      "call": 94,
+      "candidate": "security_camera_install",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "a164893e6f8c4e4bd4822e6e9b77e6143ab0df5c4a8fa88e1b1bcd392ef289a2",
+      "projected_unknown": [],
+      "recorded_base_result_sha256": "a164893e6f8c4e4bd4822e6e9b77e6143ab0df5c4a8fa88e1b1bcd392ef289a2",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "a164893e6f8c4e4bd4822e6e9b77e6143ab0df5c4a8fa88e1b1bcd392ef289a2",
+      "recorded_seconds": 72.71,
+      "recorded_validation_error": null
+    },
+    {
+      "call": 95,
+      "candidate": "restaurant_hood_cleaning_coordination",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "805175212c98f155561116da05ad8b88ee9402c7e53e700383f9cc73e861fcba",
+      "projected_unknown": [
+        "acquisition_cost_per_job",
+        "overheads"
+      ],
+      "recorded_base_result_sha256": "805175212c98f155561116da05ad8b88ee9402c7e53e700383f9cc73e861fcba",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {
+        "contractor_cost": {
+          "recorded_base": [
+            540.0,
+            540.0
+          ],
+          "recorded_previous": [
+            200.0,
+            1000.0
+          ]
+        }
+      },
+      "recorded_previous_result_differs_nonnull": true,
+      "recorded_previous_result_equals_exact_base_arithmetic": false,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "d7e116e60eda732add12be7e6244ecf039940fdee49ff9db663dcdc7096b5a44",
+      "recorded_seconds": 53.31,
+      "recorded_validation_error": "permit is said to be paid for by Broker does not need a special permit to arrange hood\u2011cleaning services., which direct_costs does not use"
+    },
+    {
+      "call": 96,
+      "candidate": "fire_extinguisher_inspection_refill",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {
+        "refill_fee_per_ext": "no cited finding states 2.5"
+      },
+      "projected_result_sha256": "97859b055db699692de27a59cb970e52ffe25ee66cceda53b006c4e81321d994",
+      "projected_unknown": [
+        "refill_fee_per_ext",
+        "consumable_cost_per_ext"
+      ],
+      "recorded_base_result_sha256": "97859b055db699692de27a59cb970e52ffe25ee66cceda53b006c4e81321d994",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": true,
+      "recorded_previous_result_equals_exact_base_arithmetic": false,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "cec96fc6bc895badc2a23087f7ea806976595867c04bbb931b94cae85e4b1bd9",
+      "recorded_seconds": 45.99,
+      "recorded_validation_error": "refill_fee_per_ext: the price must be the numbers one finding states, with that finding cited. Enter the published price for this job as it stands, even if it is a homeowner's, and never one of your own; if none describes this job, keep null"
+    },
+    {
+      "call": 97,
+      "candidate": "solar_panel_cleaning",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {
+        "equipment_rental": "no cited finding states 90",
+        "fall_protection_cost": "no finding cited",
+        "insurance_cost": "no finding cited",
+        "price_per_panel": "no cited finding states 20"
+      },
+      "projected_result_sha256": "8d64e3566e37b9b9b219c054d752b07be2de805203c64547fa93f806d2387712",
+      "projected_unknown": [
+        "price_per_panel",
+        "equipment_rental",
+        "fall_protection_cost",
+        "insurance_cost"
+      ],
+      "recorded_base_result_sha256": "8d64e3566e37b9b9b219c054d752b07be2de805203c64547fa93f806d2387712",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {
+        "price_per_panel": {
+          "recorded_base": null,
+          "recorded_previous": [
+            10.0,
+            20.0
+          ]
+        }
+      },
+      "recorded_previous_result_differs_nonnull": true,
+      "recorded_previous_result_equals_exact_base_arithmetic": false,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "5fd123157ba5f84e926b033e7151d80856bd401cfa9af2f139cf26076e7bd9d8",
+      "recorded_seconds": 38.07,
+      "recorded_validation_error": "price_per_panel: the price must be the numbers one finding states, with that finding cited. Enter the published price for this job as it stands, even if it is a homeowner's, and never one of your own; if none describes this job, keep null"
+    },
+    {
+      "call": 99,
+      "candidate": "kiosk_touch_screen_installation",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "aaa48f303ead271a6bfd27c83ab0348d04f33ade7958547ffc468b1d4afaee46",
+      "projected_unknown": [
+        "selling_price"
+      ],
+      "recorded_base_result_sha256": "aaa48f303ead271a6bfd27c83ab0348d04f33ade7958547ffc468b1d4afaee46",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "aaa48f303ead271a6bfd27c83ab0348d04f33ade7958547ffc468b1d4afaee46",
+      "recorded_seconds": 37.62,
+      "recorded_validation_error": "equipment: being in the price is not a reason to leave it out, because the operator pays for it out of that price; add its cost (an assumption with an honest range if nothing states it)"
+    },
+    {
+      "call": 117,
+      "candidate": "grease_trap_quarterly_cleaning",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "43f03cbce6d5cd91de611e6fbabf27ed530faeaf6f6e3b815774739924c06020",
+      "projected_unknown": [
+        "insurance_per_job"
+      ],
+      "recorded_base_result_sha256": "43f03cbce6d5cd91de611e6fbabf27ed530faeaf6f6e3b815774739924c06020",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "43f03cbce6d5cd91de611e6fbabf27ed530faeaf6f6e3b815774739924c06020",
+      "recorded_seconds": 40.4,
+      "recorded_validation_error": null
+    },
+    {
+      "call": 118,
+      "candidate": "kiosk_touch_screen_installation",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "ae4d7c262bfb487e5dc3736899443bd7ddb7a3a49754174b7dee9a0b0e4806e6",
+      "projected_unknown": [
+        "selling_price"
+      ],
+      "recorded_base_result_sha256": "ae4d7c262bfb487e5dc3736899443bd7ddb7a3a49754174b7dee9a0b0e4806e6",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "ae4d7c262bfb487e5dc3736899443bd7ddb7a3a49754174b7dee9a0b0e4806e6",
+      "recorded_seconds": 50.93,
+      "recorded_validation_error": null
+    },
+    {
+      "call": 119,
+      "candidate": "backflow_device_testing",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {
+        "card_processing_rate": "no finding cited"
+      },
+      "projected_result_sha256": "0d1c934983f81306f35dbf0c468350e94eff4216d17f096d8e87694b86841765",
+      "projected_unknown": [
+        "card_processing_rate"
+      ],
+      "recorded_base_result_sha256": "0d1c934983f81306f35dbf0c468350e94eff4216d17f096d8e87694b86841765",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "0d1c934983f81306f35dbf0c468350e94eff4216d17f096d8e87694b86841765",
+      "recorded_seconds": 48.85,
+      "recorded_validation_error": null
+    },
+    {
+      "call": 120,
+      "candidate": "security_camera_install",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "03384a2963e155a5bfefb5a56a3610017b2fd7f5b489ef02dad925ba236a8ff8",
+      "projected_unknown": [],
+      "recorded_base_result_sha256": "03384a2963e155a5bfefb5a56a3610017b2fd7f5b489ef02dad925ba236a8ff8",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "03384a2963e155a5bfefb5a56a3610017b2fd7f5b489ef02dad925ba236a8ff8",
+      "recorded_seconds": 51.53,
+      "recorded_validation_error": null
+    },
+    {
+      "call": 121,
+      "candidate": "grease_trap_quarterly_cleaning",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "478ef358742e7601c7eb56d2ea60645e8550e2aa919a687c381cc582e3967858",
+      "projected_unknown": [
+        "insurance_per_job"
+      ],
+      "recorded_base_result_sha256": "478ef358742e7601c7eb56d2ea60645e8550e2aa919a687c381cc582e3967858",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {
+        "contractor_payment": {
+          "recorded_base": [
+            150.0,
+            1000.0
+          ],
+          "recorded_previous": [
+            200.0,
+            200.0
+          ]
+        }
+      },
+      "recorded_previous_result_differs_nonnull": true,
+      "recorded_previous_result_equals_exact_base_arithmetic": false,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "43f03cbce6d5cd91de611e6fbabf27ed530faeaf6f6e3b815774739924c06020",
+      "recorded_seconds": 21.8,
+      "recorded_validation_error": "disposal is said to be paid for by dump_fee, which direct_costs does not use"
+    },
+    {
+      "call": 122,
+      "candidate": "access_control_system_install",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "b3cf89087906d1e7d708264c488d55474194ba71e885073dc178e48c62b5cfc3",
+      "projected_unknown": [],
+      "recorded_base_result_sha256": "b3cf89087906d1e7d708264c488d55474194ba71e885073dc178e48c62b5cfc3",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "b3cf89087906d1e7d708264c488d55474194ba71e885073dc178e48c62b5cfc3",
+      "recorded_seconds": 45.29,
+      "recorded_validation_error": null
+    },
+    {
+      "call": 123,
+      "candidate": "kiosk_touch_screen_installation",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "d8d95c44372d8c19c1f164c1e46066d96a86e427267e1d505d24a7414e22c1b2",
+      "projected_unknown": [
+        "selling_price"
+      ],
+      "recorded_base_result_sha256": "d8d95c44372d8c19c1f164c1e46066d96a86e427267e1d505d24a7414e22c1b2",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {
+        "hardware_cost": {
+          "recorded_base": [
+            3599.1,
+            8798.0
+          ],
+          "recorded_previous": [
+            3000.0,
+            8000.0
+          ]
+        }
+      },
+      "recorded_previous_result_differs_nonnull": true,
+      "recorded_previous_result_equals_exact_base_arithmetic": false,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "ae4d7c262bfb487e5dc3736899443bd7ddb7a3a49754174b7dee9a0b0e4806e6",
+      "recorded_seconds": 33.53,
+      "recorded_validation_error": "selling_price: the price must be the numbers one finding states, with that finding cited. Enter the published price for this job as it stands, even if it is a homeowner's, and never one of your own; if none describes this job, keep null"
+    },
+    {
+      "call": 126,
+      "candidate": "fire_extinguisher_inspection_refill",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "3c91231778ea992800915a0138e8109795596f563b7206a050402301f2bde37c",
+      "projected_unknown": [],
+      "recorded_base_result_sha256": "3c91231778ea992800915a0138e8109795596f563b7206a050402301f2bde37c",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "3c91231778ea992800915a0138e8109795596f563b7206a050402301f2bde37c",
+      "recorded_seconds": 64.05,
+      "recorded_validation_error": null
+    },
+    {
+      "call": 128,
+      "candidate": "restaurant_hood_cleaning_coordination",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "805175212c98f155561116da05ad8b88ee9402c7e53e700383f9cc73e861fcba",
+      "projected_unknown": [
+        "acquisition_cost_per_job",
+        "overheads"
+      ],
+      "recorded_base_result_sha256": "805175212c98f155561116da05ad8b88ee9402c7e53e700383f9cc73e861fcba",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "805175212c98f155561116da05ad8b88ee9402c7e53e700383f9cc73e861fcba",
+      "recorded_seconds": 69.66,
+      "recorded_validation_error": null
+    },
+    {
+      "call": 129,
+      "candidate": "backflow_device_testing",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {
+        "card_processing_rate": "no finding cited"
+      },
+      "projected_result_sha256": "01168792d810d39e9c870432c635b8b53bd2a839325468e7090dd8db4de441c6",
+      "projected_unknown": [
+        "price_per_device",
+        "card_processing_rate"
+      ],
+      "recorded_base_result_sha256": "01168792d810d39e9c870432c635b8b53bd2a839325468e7090dd8db4de441c6",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {
+        "price_per_device": {
+          "recorded_base": null,
+          "recorded_previous": [
+            65.0,
+            99.0
+          ]
+        }
+      },
+      "recorded_previous_result_differs_nonnull": true,
+      "recorded_previous_result_equals_exact_base_arithmetic": false,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "0d1c934983f81306f35dbf0c468350e94eff4216d17f096d8e87694b86841765",
+      "recorded_seconds": 40.55,
+      "recorded_validation_error": "price_per_device: the price must be the numbers one finding states, with that finding cited. Enter the published price for this job as it stands, even if it is a homeowner's, and never one of your own; if none describes this job, keep null"
+    },
+    {
+      "call": 140,
+      "candidate": "security_camera_install",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {
+        "cable_cost_per_camera": "no cited finding states 0",
+        "revenue_range": "no cited finding states 2000"
+      },
+      "projected_result_sha256": "bbda2898a7b3b4da67adfea4eabfe5d3f5cdc86777c51fbbbe28526a4934a922",
+      "projected_unknown": [
+        "revenue_range",
+        "cable_cost_per_camera"
+      ],
+      "recorded_base_result_sha256": "bbda2898a7b3b4da67adfea4eabfe5d3f5cdc86777c51fbbbe28526a4934a922",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {
+        "cable_cost_per_camera": {
+          "recorded_base": null,
+          "recorded_previous": [
+            50.0,
+            120.0
+          ]
+        },
+        "permit_cost": {
+          "recorded_base": [
+            100.0,
+            300.0
+          ],
+          "recorded_previous": null
+        },
+        "person_hours": {
+          "recorded_base": [
+            8.0,
+            12.0
+          ],
+          "recorded_previous": [
+            21.3,
+            53.3
+          ]
+        },
+        "revenue_range": {
+          "recorded_base": null,
+          "recorded_previous": [
+            4800.0,
+            10000.0
+          ]
+        }
+      },
+      "recorded_previous_result_differs_nonnull": true,
+      "recorded_previous_result_equals_exact_base_arithmetic": false,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "03384a2963e155a5bfefb5a56a3610017b2fd7f5b489ef02dad925ba236a8ff8",
+      "recorded_seconds": 82.89,
+      "recorded_validation_error": "revenue_range: the price must be the numbers one finding states, with that finding cited. Enter the published price for this job as it stands, even if it is a homeowner's, and never one of your own; if none describes this job, keep null"
+    },
+    {
+      "call": 142,
+      "candidate": "sprinkler_system_flow_test",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "6819ab1c46f4ce36c2a0782c11ffc282593c8d2a2aa00c3d937c22f0546c0e65",
+      "projected_unknown": [],
+      "recorded_base_result_sha256": "6819ab1c46f4ce36c2a0782c11ffc282593c8d2a2aa00c3d937c22f0546c0e65",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {
+        "equipment": {
+          "recorded_base": [
+            0.0,
+            0.0
+          ],
+          "recorded_previous": null
+        },
+        "hired_wage": {
+          "recorded_base": [
+            22.66,
+            25.02
+          ],
+          "recorded_previous": null
+        },
+        "materials": {
+          "recorded_base": [
+            0.0,
+            0.0
+          ],
+          "recorded_previous": null
+        },
+        "over_insurance": {
+          "recorded_base": [
+            2.5,
+            26.0
+          ],
+          "recorded_previous": null
+        },
+        "over_payment_fixed": {
+          "recorded_base": [
+            0.1,
+            0.3
+          ],
+          "recorded_previous": null
+        },
+        "over_payment_rate": {
+          "recorded_base": [
+            0.026000000000000002,
+            0.033
+          ],
+          "recorded_previous": null
+        },
+        "over_travel": {
+          "recorded_base": [
+            15.2,
+            45.6
+          ],
+          "recorded_previous": null
+        },
+        "over_winning_the_customer": {
+          "recorded_base": [
+            305.58539205155745,
+            443.8377535101404
+          ],
+          "recorded_previous": null
+        },
+        "payroll_burden": {
+          "recorded_base": [
+            1.4285714285714286,
+            1.4285714285714286
+          ],
+          "recorded_previous": null
+        },
+        "permit": {
+          "recorded_base": [
+            0.0,
+            0.0
+          ],
+          "recorded_previous": null
+        },
+        "person_hours": {
+          "recorded_base": [
+            4.0,
+            6.0
+          ],
+          "recorded_previous": null
+        },
+        "revenue_price": {
+          "recorded_base": [
+            350.0,
+            350.0
+          ],
+          "recorded_previous": null
+        }
+      },
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": false,
+      "recorded_previous_result_present": false,
+      "recorded_previous_result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "recorded_seconds": 33.83,
+      "recorded_validation_error": "\"covers\" does not say what pays for disposal, or why the job needs none"
+    },
+    {
+      "call": 146,
+      "candidate": "sprinkler_system_flow_test",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "6819ab1c46f4ce36c2a0782c11ffc282593c8d2a2aa00c3d937c22f0546c0e65",
+      "projected_unknown": [],
+      "recorded_base_result_sha256": "6819ab1c46f4ce36c2a0782c11ffc282593c8d2a2aa00c3d937c22f0546c0e65",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {
+        "equipment": {
+          "recorded_base": [
+            0.0,
+            0.0
+          ],
+          "recorded_previous": null
+        },
+        "hired_wage": {
+          "recorded_base": [
+            22.66,
+            25.02
+          ],
+          "recorded_previous": null
+        },
+        "materials": {
+          "recorded_base": [
+            0.0,
+            0.0
+          ],
+          "recorded_previous": null
+        },
+        "over_insurance": {
+          "recorded_base": [
+            2.5,
+            26.0
+          ],
+          "recorded_previous": null
+        },
+        "over_payment_fixed": {
+          "recorded_base": [
+            0.1,
+            0.3
+          ],
+          "recorded_previous": null
+        },
+        "over_payment_rate": {
+          "recorded_base": [
+            0.026000000000000002,
+            0.033
+          ],
+          "recorded_previous": null
+        },
+        "over_travel": {
+          "recorded_base": [
+            15.2,
+            45.6
+          ],
+          "recorded_previous": null
+        },
+        "over_winning_the_customer": {
+          "recorded_base": [
+            305.58539205155745,
+            443.8377535101404
+          ],
+          "recorded_previous": null
+        },
+        "payroll_burden": {
+          "recorded_base": [
+            1.4285714285714286,
+            1.4285714285714286
+          ],
+          "recorded_previous": null
+        },
+        "permit": {
+          "recorded_base": [
+            0.0,
+            0.0
+          ],
+          "recorded_previous": null
+        },
+        "person_hours": {
+          "recorded_base": [
+            4.0,
+            6.0
+          ],
+          "recorded_previous": null
+        },
+        "revenue_price": {
+          "recorded_base": [
+            350.0,
+            350.0
+          ],
+          "recorded_previous": null
+        }
+      },
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": false,
+      "recorded_previous_result_present": false,
+      "recorded_previous_result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "recorded_seconds": 13.8,
+      "recorded_validation_error": "disposal is said to be paid for by No disposal costs as the test generates no waste material., which direct_costs does not use"
+    },
+    {
+      "call": 148,
+      "candidate": "grease_trap_quarterly_cleaning",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "f682aebbdde89b579506d893ddf0ebca3e31bcc84c72864b8e0a819592af0df2",
+      "projected_unknown": [
+        "insurance_per_job"
+      ],
+      "recorded_base_result_sha256": "f682aebbdde89b579506d893ddf0ebca3e31bcc84c72864b8e0a819592af0df2",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "f682aebbdde89b579506d893ddf0ebca3e31bcc84c72864b8e0a819592af0df2",
+      "recorded_seconds": 42.09,
+      "recorded_validation_error": null
+    },
+    {
+      "call": 155,
+      "candidate": "venue_rental_coordination",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "6baba8af7f6074bf637833fbb21d62fa099c72af54dfa954d74ecd080b0a8923",
+      "projected_unknown": [
+        "event_total_value",
+        "acquisition_cost_per_venue",
+        "platform_fee_percent",
+        "liability_insurance_cost",
+        "working_capital_needed",
+        "customer_access_cost",
+        "legal_compliance_cost",
+        "fulfillment_coordination_cost",
+        "payment_financing_cost",
+        "obligation_admin_cost"
+      ],
+      "recorded_base_result_sha256": "6baba8af7f6074bf637833fbb21d62fa099c72af54dfa954d74ecd080b0a8923",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "6baba8af7f6074bf637833fbb21d62fa099c72af54dfa954d74ecd080b0a8923",
+      "recorded_seconds": 67.64,
+      "recorded_validation_error": null
+    },
+    {
+      "call": 156,
+      "candidate": "backflow_device_testing",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {
+        "card_processing_rate": "no finding cited"
+      },
+      "projected_result_sha256": "4d376da19cdb9d8624d06cb4649dd20cac065f205de4bc92cbcaeedad7e56e99",
+      "projected_unknown": [
+        "card_processing_rate"
+      ],
+      "recorded_base_result_sha256": "4d376da19cdb9d8624d06cb4649dd20cac065f205de4bc92cbcaeedad7e56e99",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "4d376da19cdb9d8624d06cb4649dd20cac065f205de4bc92cbcaeedad7e56e99",
+      "recorded_seconds": 36.56,
+      "recorded_validation_error": null
+    },
+    {
+      "call": 159,
+      "candidate": "junk_removal_coordination",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "0b86754d600bcbfdfb236579eac85b1ec9dba10d4fff5ed4ce8af6785807a307",
+      "projected_unknown": [
+        "jobs_per_month"
+      ],
+      "recorded_base_result_sha256": "0b86754d600bcbfdfb236579eac85b1ec9dba10d4fff5ed4ce8af6785807a307",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "0b86754d600bcbfdfb236579eac85b1ec9dba10d4fff5ed4ce8af6785807a307",
+      "recorded_seconds": 48.65,
+      "recorded_validation_error": null
+    },
+    {
+      "call": 160,
+      "candidate": "commercial_hvac_filter_replacement",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {
+        "revenue_price": "no cited finding states 60"
+      },
+      "projected_result_sha256": "eb3158b875a08b766049f19ffcf900a52b8f52e53b487bb0714886049e019295",
+      "projected_unknown": [
+        "revenue_price"
+      ],
+      "recorded_base_result_sha256": "eb3158b875a08b766049f19ffcf900a52b8f52e53b487bb0714886049e019295",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "eb3158b875a08b766049f19ffcf900a52b8f52e53b487bb0714886049e019295",
+      "recorded_seconds": 48.04,
+      "recorded_validation_error": null
+    },
+    {
+      "call": 161,
+      "candidate": "security_camera_install",
+      "projected_arithmetic_refusal": "hired_wage must cite a BLS wage finding (source_kind \"wage\", nearest occupation): an hourly rate from a guide is what the buyer is billed, and average compensation already holds the payroll costs",
+      "projected_dropped": null,
+      "projected_result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "projected_unknown": null,
+      "recorded_base_result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "recorded_exact_base_refusal": "hired_wage must cite a BLS wage finding (source_kind \"wage\", nearest occupation): an hourly rate from a guide is what the buyer is billed, and average compensation already holds the payroll costs",
+      "recorded_known_range_differences": {
+        "cable_cost_per_camera": {
+          "recorded_base": null,
+          "recorded_previous": [
+            50.0,
+            120.0
+          ]
+        },
+        "camera_cost": {
+          "recorded_base": null,
+          "recorded_previous": [
+            500.0,
+            1000.0
+          ]
+        },
+        "camera_quantity": {
+          "recorded_base": null,
+          "recorded_previous": [
+            8.0,
+            8.0
+          ]
+        },
+        "hired_wage": {
+          "recorded_base": null,
+          "recorded_previous": [
+            30.38,
+            34.37
+          ]
+        },
+        "nvr_cost_per_channel": {
+          "recorded_base": null,
+          "recorded_previous": [
+            500.0,
+            1000.0
+          ]
+        },
+        "other_materials": {
+          "recorded_base": null,
+          "recorded_previous": [
+            500.0,
+            1000.0
+          ]
+        },
+        "over_insurance": {
+          "recorded_base": null,
+          "recorded_previous": [
+            2.5,
+            26.0
+          ]
+        },
+        "over_payment_fixed": {
+          "recorded_base": null,
+          "recorded_previous": [
+            0.1,
+            0.3
+          ]
+        },
+        "over_payment_rate": {
+          "recorded_base": null,
+          "recorded_previous": [
+            0.026000000000000002,
+            0.033
+          ]
+        },
+        "over_travel": {
+          "recorded_base": null,
+          "recorded_previous": [
+            15.2,
+            45.6
+          ]
+        },
+        "over_winning_the_customer": {
+          "recorded_base": null,
+          "recorded_previous": [
+            191.7293233082707,
+            278.4711388455538
+          ]
+        },
+        "payroll_burden": {
+          "recorded_base": null,
+          "recorded_previous": [
+            1.4285714285714286,
+            1.4285714285714286
+          ]
+        },
+        "person_hours": {
+          "recorded_base": null,
+          "recorded_previous": [
+            21.3,
+            53.3
+          ]
+        },
+        "revenue_range": {
+          "recorded_base": null,
+          "recorded_previous": [
+            4800.0,
+            10000.0
+          ]
+        }
+      },
+      "recorded_previous_result_differs_nonnull": true,
+      "recorded_previous_result_equals_exact_base_arithmetic": false,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "03384a2963e155a5bfefb5a56a3610017b2fd7f5b489ef02dad925ba236a8ff8",
+      "recorded_seconds": 73.73,
+      "recorded_validation_error": "hired_wage must cite a BLS wage finding (source_kind \"wage\", nearest occupation): an hourly rate from a guide is what the buyer is billed, and average compensation already holds the payroll costs"
+    },
+    {
+      "call": 163,
+      "candidate": "grease_trap_quarterly_cleaning",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {
+        "revenue_price": "no cited finding states 30"
+      },
+      "projected_result_sha256": "088e5e169619dc509fe047b2aa18aa5489243f7c680b7917a83beee2fc429cc0",
+      "projected_unknown": [
+        "revenue_price"
+      ],
+      "recorded_base_result_sha256": "088e5e169619dc509fe047b2aa18aa5489243f7c680b7917a83beee2fc429cc0",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {
+        "broker_hours": {
+          "recorded_base": [
+            1.0,
+            2.0
+          ],
+          "recorded_previous": [
+            4.0,
+            6.0
+          ]
+        },
+        "insurance_per_job": {
+          "recorded_base": [
+            2.5,
+            7.0
+          ],
+          "recorded_previous": null
+        },
+        "revenue_price": {
+          "recorded_base": null,
+          "recorded_previous": [
+            200.0,
+            1000.0
+          ]
+        }
+      },
+      "recorded_previous_result_differs_nonnull": true,
+      "recorded_previous_result_equals_exact_base_arithmetic": false,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "f682aebbdde89b579506d893ddf0ebca3e31bcc84c72864b8e0a819592af0df2",
+      "recorded_seconds": 66.19,
+      "recorded_validation_error": "revenue_price: the price must be the numbers one finding states, with that finding cited. Enter the published price for this job as it stands, even if it is a homeowner's, and never one of your own; if none describes this job, keep null"
+    },
+    {
+      "call": 164,
+      "candidate": "venue_rental_coordination",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "daa2a5b6556c34545573ef522238f307cb622cdf891b4aaae341984f1a151162",
+      "projected_unknown": [
+        "event_total_value",
+        "acquisition_cost_per_venue",
+        "platform_fee_percent",
+        "liability_insurance_cost",
+        "working_capital_needed",
+        "customer_access_cost",
+        "legal_compliance_cost",
+        "fulfillment_coordination_cost",
+        "payment_financing_cost",
+        "obligation_admin_cost"
+      ],
+      "recorded_base_result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "recorded_exact_base_refusal": "give 2 to 14 inputs",
+      "recorded_known_range_differences": {
+        "commission_rate": {
+          "recorded_base": null,
+          "recorded_previous": [
+            0.1,
+            0.1
+          ]
+        }
+      },
+      "recorded_previous_result_differs_nonnull": true,
+      "recorded_previous_result_equals_exact_base_arithmetic": false,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "6baba8af7f6074bf637833fbb21d62fa099c72af54dfa954d74ecd080b0a8923",
+      "recorded_seconds": 61.1,
+      "recorded_validation_error": "give 2 to 14 inputs"
+    },
+    {
+      "call": 166,
+      "candidate": "junk_removal_coordination",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "0b86754d600bcbfdfb236579eac85b1ec9dba10d4fff5ed4ce8af6785807a307",
+      "projected_unknown": [
+        "jobs_per_month"
+      ],
+      "recorded_base_result_sha256": "0b86754d600bcbfdfb236579eac85b1ec9dba10d4fff5ed4ce8af6785807a307",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "0b86754d600bcbfdfb236579eac85b1ec9dba10d4fff5ed4ce8af6785807a307",
+      "recorded_seconds": 28.07,
+      "recorded_validation_error": "overhead: missing cost input or evidenced reason it does not apply"
+    },
+    {
+      "call": 170,
+      "candidate": "commercial_hvac_filter_replacement",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {
+        "revenue_price": "no cited finding states 60"
+      },
+      "projected_result_sha256": "eb3158b875a08b766049f19ffcf900a52b8f52e53b487bb0714886049e019295",
+      "projected_unknown": [
+        "revenue_price"
+      ],
+      "recorded_base_result_sha256": "eb3158b875a08b766049f19ffcf900a52b8f52e53b487bb0714886049e019295",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "eb3158b875a08b766049f19ffcf900a52b8f52e53b487bb0714886049e019295",
+      "recorded_seconds": 44.18,
+      "recorded_validation_error": "revenue_price: the price must be the numbers one finding states, with that finding cited. Enter the published price for this job as it stands, even if it is a homeowner's, and never one of your own; if none describes this job, keep null"
+    },
+    {
+      "call": 171,
+      "candidate": "window_replacement",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "8a197759392c5905bf8a77a244daa90107ac01f58d901777d5f72ce9c266b87a",
+      "projected_unknown": [],
+      "recorded_base_result_sha256": "8a197759392c5905bf8a77a244daa90107ac01f58d901777d5f72ce9c266b87a",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "8a197759392c5905bf8a77a244daa90107ac01f58d901777d5f72ce9c266b87a",
+      "recorded_seconds": 58.33,
+      "recorded_validation_error": null
+    },
+    {
+      "call": 173,
+      "candidate": "venue_rental_coordination",
+      "projected_arithmetic_refusal": "contribution uses names that are not inputs: customer_access_cost",
+      "projected_dropped": null,
+      "projected_result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "projected_unknown": null,
+      "recorded_base_result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "recorded_exact_base_refusal": "contribution uses names that are not inputs: customer_access_cost",
+      "recorded_known_range_differences": {
+        "commission_rate": {
+          "recorded_base": null,
+          "recorded_previous": [
+            0.1,
+            0.1
+          ]
+        }
+      },
+      "recorded_previous_result_differs_nonnull": true,
+      "recorded_previous_result_equals_exact_base_arithmetic": false,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "6baba8af7f6074bf637833fbb21d62fa099c72af54dfa954d74ecd080b0a8923",
+      "recorded_seconds": 28.02,
+      "recorded_validation_error": "contribution uses names that are not inputs: customer_access_cost"
+    },
+    {
+      "call": 176,
+      "candidate": "window_replacement",
+      "projected_arithmetic_refusal": "contribution uses names that are not inputs: disposal_cost",
+      "projected_dropped": null,
+      "projected_result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "projected_unknown": null,
+      "recorded_base_result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "recorded_exact_base_refusal": "contribution uses names that are not inputs: disposal_cost",
+      "recorded_known_range_differences": {
+        "disposal_cost": {
+          "recorded_base": null,
+          "recorded_previous": [
+            30.0,
+            60.0
+          ]
+        },
+        "hired_wage": {
+          "recorded_base": null,
+          "recorded_previous": [
+            22.66,
+            25.02
+          ]
+        },
+        "material_cost": {
+          "recorded_base": null,
+          "recorded_previous": [
+            250.0,
+            1400.0
+          ]
+        },
+        "over_insurance": {
+          "recorded_base": null,
+          "recorded_previous": [
+            2.5,
+            26.0
+          ]
+        },
+        "over_payment_fixed": {
+          "recorded_base": null,
+          "recorded_previous": [
+            0.1,
+            0.3
+          ]
+        },
+        "over_payment_rate": {
+          "recorded_base": null,
+          "recorded_previous": [
+            0.026000000000000002,
+            0.033
+          ]
+        },
+        "over_travel": {
+          "recorded_base": null,
+          "recorded_previous": [
+            15.2,
+            45.6
+          ]
+        },
+        "over_winning_the_customer": {
+          "recorded_base": null,
+          "recorded_previous": [
+            269.44146079484426,
+            391.3416536661466
+          ]
+        },
+        "payroll_burden": {
+          "recorded_base": null,
+          "recorded_previous": [
+            1.4285714285714286,
+            1.4285714285714286
+          ]
+        },
+        "permit_cost": {
+          "recorded_base": null,
+          "recorded_previous": [
+            50.0,
+            200.0
+          ]
+        },
+        "person_hours": {
+          "recorded_base": null,
+          "recorded_previous": [
+            1.0,
+            3.0
+          ]
+        },
+        "revenue": {
+          "recorded_base": null,
+          "recorded_previous": [
+            300.0,
+            1500.0
+          ]
+        }
+      },
+      "recorded_previous_result_differs_nonnull": true,
+      "recorded_previous_result_equals_exact_base_arithmetic": false,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "8a197759392c5905bf8a77a244daa90107ac01f58d901777d5f72ce9c266b87a",
+      "recorded_seconds": 19.87,
+      "recorded_validation_error": "contribution uses names that are not inputs: disposal_cost"
+    },
+    {
+      "call": 177,
+      "candidate": "water_heater_flush",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "bf10bb9d47de8219ac5ed2a66990d3cd680b141020f1c6d09afd7c3a47103b46",
+      "projected_unknown": [],
+      "recorded_base_result_sha256": "bf10bb9d47de8219ac5ed2a66990d3cd680b141020f1c6d09afd7c3a47103b46",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "bf10bb9d47de8219ac5ed2a66990d3cd680b141020f1c6d09afd7c3a47103b46",
+      "recorded_seconds": 35.29,
+      "recorded_validation_error": null
+    },
+    {
+      "call": 181,
+      "candidate": "septic_tank_pumping_service",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {
+        "digging_fee": "no cited finding states 50"
+      },
+      "projected_result_sha256": "b1079d6eb00b37dc8bb1a057c6bdf132f73af01a1c40d0386d4c412e30d4d5e1",
+      "projected_unknown": [
+        "digging_fee"
+      ],
+      "recorded_base_result_sha256": "b1079d6eb00b37dc8bb1a057c6bdf132f73af01a1c40d0386d4c412e30d4d5e1",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {
+        "disposal_fee": {
+          "recorded_base": [
+            25.0,
+            75.0
+          ],
+          "recorded_previous": null
+        },
+        "over_insurance": {
+          "recorded_base": [
+            2.5,
+            26.0
+          ],
+          "recorded_previous": null
+        },
+        "over_payment_fixed": {
+          "recorded_base": [
+            0.1,
+            0.3
+          ],
+          "recorded_previous": null
+        },
+        "over_payment_rate": {
+          "recorded_base": [
+            0.026000000000000002,
+            0.033
+          ],
+          "recorded_previous": null
+        },
+        "over_travel": {
+          "recorded_base": [
+            15.2,
+            45.6
+          ],
+          "recorded_previous": null
+        },
+        "over_winning_the_customer": {
+          "recorded_base": [
+            305.58539205155745,
+            443.8377535101404
+          ],
+          "recorded_previous": null
+        },
+        "payroll_burden": {
+          "recorded_base": [
+            1.4285714285714286,
+            1.4285714285714286
+          ],
+          "recorded_previous": null
+        },
+        "person_hours": {
+          "recorded_base": [
+            0.33,
+            1.0
+          ],
+          "recorded_previous": null
+        },
+        "revenue": {
+          "recorded_base": [
+            349.0,
+            349.0
+          ],
+          "recorded_previous": null
+        },
+        "travel_surcharge": {
+          "recorded_base": [
+            50.0,
+            150.0
+          ],
+          "recorded_previous": null
+        },
+        "wage": {
+          "recorded_base": [
+            22.66,
+            25.02
+          ],
+          "recorded_previous": null
+        }
+      },
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": false,
+      "recorded_previous_result_present": false,
+      "recorded_previous_result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "recorded_seconds": 17.05,
+      "recorded_validation_error": "\"covers\" does not say what pays for materials, or why the job needs none; \"covers\" does not say what pays for equipment, or why the job needs none; \"covers\" does not say what pays for permit, or why the job needs none"
+    },
+    {
+      "call": 182,
+      "candidate": "emergency_generator_monthly_test",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "82f884fff55c16cd7e11ede2432dbf9ff474bb833ed455f0d98b8a47a3df8f2e",
+      "projected_unknown": [],
+      "recorded_base_result_sha256": "82f884fff55c16cd7e11ede2432dbf9ff474bb833ed455f0d98b8a47a3df8f2e",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "82f884fff55c16cd7e11ede2432dbf9ff474bb833ed455f0d98b8a47a3df8f2e",
+      "recorded_seconds": 49.96,
+      "recorded_validation_error": null
+    },
+    {
+      "call": 183,
+      "candidate": "junk_removal_coordination",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "0b86754d600bcbfdfb236579eac85b1ec9dba10d4fff5ed4ce8af6785807a307",
+      "projected_unknown": [
+        "jobs_per_month"
+      ],
+      "recorded_base_result_sha256": "0b86754d600bcbfdfb236579eac85b1ec9dba10d4fff5ed4ce8af6785807a307",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "0b86754d600bcbfdfb236579eac85b1ec9dba10d4fff5ed4ce8af6785807a307",
+      "recorded_seconds": 26.56,
+      "recorded_validation_error": null
+    },
+    {
+      "call": 187,
+      "candidate": "emergency_generator_monthly_test",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "82f884fff55c16cd7e11ede2432dbf9ff474bb833ed455f0d98b8a47a3df8f2e",
+      "projected_unknown": [],
+      "recorded_base_result_sha256": "82f884fff55c16cd7e11ede2432dbf9ff474bb833ed455f0d98b8a47a3df8f2e",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "82f884fff55c16cd7e11ede2432dbf9ff474bb833ed455f0d98b8a47a3df8f2e",
+      "recorded_seconds": 29.27,
+      "recorded_validation_error": "input_remove must name existing inputs"
+    },
+    {
+      "call": 188,
+      "candidate": "water_heater_flush",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "11b555f1a196d574377b26bc187c61a3ee6230c1eb27fe2dc363ad57705f5ca0",
+      "projected_unknown": [],
+      "recorded_base_result_sha256": "11b555f1a196d574377b26bc187c61a3ee6230c1eb27fe2dc363ad57705f5ca0",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "11b555f1a196d574377b26bc187c61a3ee6230c1eb27fe2dc363ad57705f5ca0",
+      "recorded_seconds": 23.74,
+      "recorded_validation_error": null
+    },
+    {
+      "call": 192,
+      "candidate": "window_replacement",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "dc2651be9fea573941eca091a9a3f8e6039ea1cb06384ac4ec0aec2c703f17d7",
+      "projected_unknown": [],
+      "recorded_base_result_sha256": "dc2651be9fea573941eca091a9a3f8e6039ea1cb06384ac4ec0aec2c703f17d7",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "dc2651be9fea573941eca091a9a3f8e6039ea1cb06384ac4ec0aec2c703f17d7",
+      "recorded_seconds": 33.2,
+      "recorded_validation_error": null
+    },
+    {
+      "call": 194,
+      "candidate": "septic_system_inspection_coordination",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "6de65cdec9cdb6a9f1a54a048dc5b6b4eb4b9d1b33357db6deee4b9952741df9",
+      "projected_unknown": [
+        "revenue"
+      ],
+      "recorded_base_result_sha256": "6de65cdec9cdb6a9f1a54a048dc5b6b4eb4b9d1b33357db6deee4b9952741df9",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {
+        "admin_hours": {
+          "recorded_base": [
+            1.0,
+            1.0
+          ],
+          "recorded_previous": null
+        },
+        "admin_wage": {
+          "recorded_base": [
+            19.05,
+            19.05
+          ],
+          "recorded_previous": null
+        },
+        "expected_jobs_per_year": {
+          "recorded_base": [
+            200.0,
+            200.0
+          ],
+          "recorded_previous": null
+        },
+        "liability_insurance_yearly": {
+          "recorded_base": [
+            300.0,
+            1000.0
+          ],
+          "recorded_previous": null
+        },
+        "over_insurance": {
+          "recorded_base": [
+            2.5,
+            26.0
+          ],
+          "recorded_previous": null
+        },
+        "over_payment_fixed": {
+          "recorded_base": [
+            0.1,
+            0.3
+          ],
+          "recorded_previous": null
+        },
+        "over_payment_rate": {
+          "recorded_base": [
+            0.026000000000000002,
+            0.033
+          ],
+          "recorded_previous": null
+        },
+        "over_travel": {
+          "recorded_base": [
+            15.2,
+            45.6
+          ],
+          "recorded_previous": null
+        },
+        "over_winning_the_customer": {
+          "recorded_base": [
+            269.44146079484426,
+            391.3416536661466
+          ],
+          "recorded_previous": null
+        },
+        "payroll_burden": {
+          "recorded_base": [
+            1.4285714285714286,
+            1.4285714285714286
+          ],
+          "recorded_previous": null
+        }
+      },
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": false,
+      "recorded_previous_result_present": false,
+      "recorded_previous_result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "recorded_seconds": 20.55,
+      "recorded_validation_error": "revenue: the price must be the numbers one finding states, with that finding cited. Enter the published price for this job as it stands, even if it is a homeowner's, and never one of your own; if none describes this job, keep null"
+    },
+    {
+      "call": 195,
+      "candidate": "water_heater_flush",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {
+        "disposal_cost": "no cited finding states 0",
+        "permit_cost": "no cited finding states 0",
+        "revenue": "no cited finding states 200"
+      },
+      "projected_result_sha256": "1550d36be2423a6f6d625ae4688465030b3bbf7fa16347f4e8daec71c87d2701",
+      "projected_unknown": [
+        "revenue",
+        "permit_cost",
+        "disposal_cost"
+      ],
+      "recorded_base_result_sha256": "1550d36be2423a6f6d625ae4688465030b3bbf7fa16347f4e8daec71c87d2701",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {
+        "disposal_cost": {
+          "recorded_base": null,
+          "recorded_previous": [
+            75.0,
+            500.0
+          ]
+        },
+        "materials_cost": {
+          "recorded_base": [
+            5.0,
+            10.0
+          ],
+          "recorded_previous": [
+            15.0,
+            30.0
+          ]
+        },
+        "permit_cost": {
+          "recorded_base": null,
+          "recorded_previous": [
+            50.0,
+            200.0
+          ]
+        },
+        "person_hours": {
+          "recorded_base": [
+            0.3,
+            0.5
+          ],
+          "recorded_previous": [
+            1.0,
+            1.5
+          ]
+        },
+        "revenue": {
+          "recorded_base": null,
+          "recorded_previous": [
+            75.0,
+            150.0
+          ]
+        }
+      },
+      "recorded_previous_result_differs_nonnull": true,
+      "recorded_previous_result_equals_exact_base_arithmetic": false,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "11b555f1a196d574377b26bc187c61a3ee6230c1eb27fe2dc363ad57705f5ca0",
+      "recorded_seconds": 32.97,
+      "recorded_validation_error": "revenue: the price must be the numbers one finding states, with that finding cited. Enter the published price for this job as it stands, even if it is a homeowner's, and never one of your own; if none describes this job, keep null"
+    },
+    {
+      "call": 197,
+      "candidate": "septic_tank_pumping_service",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {
+        "digging_fee": "no cited finding states 50"
+      },
+      "projected_result_sha256": "b1079d6eb00b37dc8bb1a057c6bdf132f73af01a1c40d0386d4c412e30d4d5e1",
+      "projected_unknown": [
+        "digging_fee"
+      ],
+      "recorded_base_result_sha256": "b1079d6eb00b37dc8bb1a057c6bdf132f73af01a1c40d0386d4c412e30d4d5e1",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "b1079d6eb00b37dc8bb1a057c6bdf132f73af01a1c40d0386d4c412e30d4d5e1",
+      "recorded_seconds": 47.94,
+      "recorded_validation_error": null
+    },
+    {
+      "call": 198,
+      "candidate": "window_replacement",
+      "projected_arithmetic_refusal": "hired_wage must cite a BLS wage finding (source_kind \"wage\", nearest occupation): an hourly rate from a guide is what the buyer is billed, and average compensation already holds the payroll costs",
+      "projected_dropped": null,
+      "projected_result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "projected_unknown": null,
+      "recorded_base_result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "recorded_exact_base_refusal": "hired_wage must cite a BLS wage finding (source_kind \"wage\", nearest occupation): an hourly rate from a guide is what the buyer is billed, and average compensation already holds the payroll costs",
+      "recorded_known_range_differences": {
+        "disposal_cost": {
+          "recorded_base": null,
+          "recorded_previous": [
+            30.0,
+            60.0
+          ]
+        },
+        "hired_wage": {
+          "recorded_base": null,
+          "recorded_previous": [
+            22.66,
+            25.02
+          ]
+        },
+        "material_cost": {
+          "recorded_base": null,
+          "recorded_previous": [
+            800.0,
+            1600.0
+          ]
+        },
+        "over_insurance": {
+          "recorded_base": null,
+          "recorded_previous": [
+            2.5,
+            26.0
+          ]
+        },
+        "over_payment_fixed": {
+          "recorded_base": null,
+          "recorded_previous": [
+            0.1,
+            0.3
+          ]
+        },
+        "over_payment_rate": {
+          "recorded_base": null,
+          "recorded_previous": [
+            0.026000000000000002,
+            0.033
+          ]
+        },
+        "over_travel": {
+          "recorded_base": null,
+          "recorded_previous": [
+            15.2,
+            45.6
+          ]
+        },
+        "over_winning_the_customer": {
+          "recorded_base": null,
+          "recorded_previous": [
+            269.44146079484426,
+            391.3416536661466
+          ]
+        },
+        "payroll_burden": {
+          "recorded_base": null,
+          "recorded_previous": [
+            1.4285714285714286,
+            1.4285714285714286
+          ]
+        },
+        "permit_cost": {
+          "recorded_base": null,
+          "recorded_previous": [
+            50.0,
+            200.0
+          ]
+        },
+        "person_hours": {
+          "recorded_base": null,
+          "recorded_previous": [
+            1.0,
+            3.0
+          ]
+        },
+        "revenue": {
+          "recorded_base": null,
+          "recorded_previous": [
+            1100.0,
+            2200.0
+          ]
+        }
+      },
+      "recorded_previous_result_differs_nonnull": true,
+      "recorded_previous_result_equals_exact_base_arithmetic": false,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "dc2651be9fea573941eca091a9a3f8e6039ea1cb06384ac4ec0aec2c703f17d7",
+      "recorded_seconds": 45.44,
+      "recorded_validation_error": "hired_wage must cite a BLS wage finding (source_kind \"wage\", nearest occupation): an hourly rate from a guide is what the buyer is billed, and average compensation already holds the payroll costs"
+    },
+    {
+      "call": 201,
+      "candidate": "business_license_renewal_assistance",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {
+        "city_fee": "a price or a wage is never assumed or chosen; it needs a finding"
+      },
+      "projected_result_sha256": "aec9abc8cbf21f64bb37a7ed71d8330cc31b794dfb8a07c819a4527cdf5db1f3",
+      "projected_unknown": [
+        "city_fee"
+      ],
+      "recorded_base_result_sha256": "aec9abc8cbf21f64bb37a7ed71d8330cc31b794dfb8a07c819a4527cdf5db1f3",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "aec9abc8cbf21f64bb37a7ed71d8330cc31b794dfb8a07c819a4527cdf5db1f3",
+      "recorded_seconds": 30.03,
+      "recorded_validation_error": null
+    },
+    {
+      "call": 203,
+      "candidate": "window_replacement",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {
+        "revenue": "no finding cited"
+      },
+      "projected_result_sha256": "c06893dac27acb2e7a55762799c841c04d106eb93b4cdde184fb380476c5efce",
+      "projected_unknown": [
+        "revenue"
+      ],
+      "recorded_base_result_sha256": "c06893dac27acb2e7a55762799c841c04d106eb93b4cdde184fb380476c5efce",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {
+        "disposal_cost": {
+          "recorded_base": [
+            100.0,
+            200.0
+          ],
+          "recorded_previous": [
+            30.0,
+            60.0
+          ]
+        },
+        "hired_wage": {
+          "recorded_base": [
+            55.28,
+            59.79
+          ],
+          "recorded_previous": [
+            22.66,
+            25.02
+          ]
+        },
+        "permit_cost": {
+          "recorded_base": [
+            200.0,
+            500.0
+          ],
+          "recorded_previous": [
+            50.0,
+            200.0
+          ]
+        },
+        "revenue": {
+          "recorded_base": null,
+          "recorded_previous": [
+            1100.0,
+            2200.0
+          ]
+        }
+      },
+      "recorded_previous_result_differs_nonnull": true,
+      "recorded_previous_result_equals_exact_base_arithmetic": false,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "dc2651be9fea573941eca091a9a3f8e6039ea1cb06384ac4ec0aec2c703f17d7",
+      "recorded_seconds": 26.11,
+      "recorded_validation_error": "materials is said to be paid for by ancillary_material_cost, which direct_costs does not use; equipment is said to be paid for by equipment_cost, which direct_costs does not use"
+    },
+    {
+      "call": 204,
+      "candidate": "septic_system_inspection_coordination",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "b469f73aa031ae85a9e2e2c48096f29628eba3af25fd74505a706811d97f912c",
+      "projected_unknown": [],
+      "recorded_base_result_sha256": "b469f73aa031ae85a9e2e2c48096f29628eba3af25fd74505a706811d97f912c",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "b469f73aa031ae85a9e2e2c48096f29628eba3af25fd74505a706811d97f912c",
+      "recorded_seconds": 27.97,
+      "recorded_validation_error": null
+    },
+    {
+      "call": 207,
+      "candidate": "septic_system_inspection_coordination",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {},
+      "projected_result_sha256": "b469f73aa031ae85a9e2e2c48096f29628eba3af25fd74505a706811d97f912c",
+      "projected_unknown": [],
+      "recorded_base_result_sha256": "b469f73aa031ae85a9e2e2c48096f29628eba3af25fd74505a706811d97f912c",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {},
+      "recorded_previous_result_differs_nonnull": false,
+      "recorded_previous_result_equals_exact_base_arithmetic": true,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "b469f73aa031ae85a9e2e2c48096f29628eba3af25fd74505a706811d97f912c",
+      "recorded_seconds": 22.9,
+      "recorded_validation_error": "materials is said to be paid for by No materials are required for a pure coordination service., which direct_costs does not use; equipment is said to be paid for by No specialized equipment is required for coordination., which direct_costs does not use; disposal is said to be paid for by No disposal activities are involved., which direct_costs does not use; permit is said to be paid for by Coordin"
+    },
+    {
+      "call": 208,
+      "candidate": "septic_system_inspection_coordination",
+      "projected_arithmetic_refusal": null,
+      "projected_dropped": {
+        "professional_liability_per_job": "no cited finding states 5",
+        "revenue": "no finding cited"
+      },
+      "projected_result_sha256": "a5b5e586b9036e46e9d7c59c0c4ccc0ddf78deb65aef4421d42f3e260c9caf1c",
+      "projected_unknown": [
+        "revenue",
+        "professional_liability_per_job"
+      ],
+      "recorded_base_result_sha256": "a5b5e586b9036e46e9d7c59c0c4ccc0ddf78deb65aef4421d42f3e260c9caf1c",
+      "recorded_exact_base_refusal": null,
+      "recorded_known_range_differences": {
+        "admin_hours": {
+          "recorded_base": [
+            0.25,
+            0.5
+          ],
+          "recorded_previous": [
+            1.0,
+            1.0
+          ]
+        },
+        "expected_jobs_per_year": {
+          "recorded_base": null,
+          "recorded_previous": [
+            200.0,
+            200.0
+          ]
+        },
+        "liability_insurance_yearly": {
+          "recorded_base": null,
+          "recorded_previous": [
+            300.0,
+            1000.0
+          ]
+        },
+        "revenue": {
+          "recorded_base": null,
+          "recorded_previous": [
+            150.0,
+            450.0
+          ]
+        }
+      },
+      "recorded_previous_result_differs_nonnull": true,
+      "recorded_previous_result_equals_exact_base_arithmetic": false,
+      "recorded_previous_result_present": true,
+      "recorded_previous_result_sha256": "b469f73aa031ae85a9e2e2c48096f29628eba3af25fd74505a706811d97f912c",
+      "recorded_seconds": 18.31,
+      "recorded_validation_error": "materials is said to be paid for by No materials are required for a pure coordination service., which direct_costs does not use; equipment is said to be paid for by No specialized equipment is required for coordination., which direct_costs does not use; disposal is said to be paid for by No disposal activities are involved., which direct_costs does not use; permit is said to be paid for by Coordin"
+    }
+  ],
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "nonnull_stale_context_count": 22,
+  "patch_packets": 87,
+  "projected_source_sha256": "c55e147ee95574f560c479e60c35572fa5fbd5c63dd15aab393ffe22c7c9ef81",
+  "recorded_source_sha256": "24ff4bac8917dcd5f8869ea5113640c5c20b8691e36439ce270e63afc08fdb96"
+}

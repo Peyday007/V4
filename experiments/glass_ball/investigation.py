@@ -467,6 +467,33 @@ def wage_prompt_evidence(model, findings):
             'retained_wage_options':options,'charged_wages_without_bls_citation':missing}
 
 
+def patch_arithmetic_context(model, findings, standing=None):
+    """Compute the exact proposed correction base against today's held evidence.
+
+    A previous accepted result belongs to a different model/evidence snapshot
+    after a rejected retry. A current arithmetic result is diagnostic only;
+    it has NOT passed coverage, buyer/scope, challenge or qualification gates.
+    No edit to the actual proposal, admitted findings or accepted result.
+    """
+    context = {'authority':'CURRENT_PATCH_BASE_ARITHMETIC_ONLY_NOT_VALIDATION',
+               'result':None, 'arithmetic_error':None}
+    try:
+        proposed = copy.deepcopy(model)
+        if standing:
+            proposed['direct_costs'], _ = normalize_automatic_charges(
+                proposed.get('revenue'), proposed.get('direct_costs'))
+            proposed, _ = normalize_payroll_charge(proposed, findings)
+        else:
+            if not all(isinstance(proposed.get(k), str) and proposed[k].strip()
+                       for k in ('revenue','direct_costs')):
+                raise ValueError('revenue and direct_costs are required')
+            proposed['contribution'] = f"({proposed['revenue']}) - ({proposed['direct_costs']})"
+        context['result'] = compute(proposed, findings, standing=standing)
+    except (ValueError, TypeError, KeyError, AttributeError, SyntaxError, RecursionError, OverflowError) as exc:
+        context['arithmetic_error'] = str(exc)[:500]
+    return context
+
+
 def patch_instruction(home_service):
     """Supply the actual patch schema for this transaction profile, not a union
     of two incompatible accounting conventions."""
@@ -2199,9 +2226,12 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
                     refs = cited_findings(patch_base)
                     fresh = [brief(f) for i,f in findings.items() if i in new_ids]
                     fixed = [brief(f) for i,f in findings.items() if i not in new_ids and (i in refs or f.get('source_kind') == 'wage')]
+                    arithmetic_context = patch_arithmetic_context(patch_base, list(findings.values()), standing)
                     data = dict(packet, previous_model=patch_base, new_findings=fresh, retained_cited_findings=fixed,
                                 other_retained_evidence=[{k:f.get(k) for k in ('id','what','quote','low','high','unit','scope','url')} for i,f in findings.items() if i not in new_ids and i not in refs and f.get('source_kind') != 'wage'],
-                                validation_error=error, correct_these=objections, previous_result=result,
+                                validation_error=error, correct_these=objections, previous_result=arithmetic_context['result'],
+                                current_patch_arithmetic={'authority':arithmetic_context['authority'],
+                                                          'arithmetic_error':arithmetic_context['arithmetic_error']},
                                 economic_profile='transaction_specific' if general else 'home_service')
                     if standing:
                         data['cpu_wage_evidence']=wage_prompt_evidence(patch_base,list(findings.values()))
@@ -2224,7 +2254,12 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
                         data['rejected_support_diagnostic']=support_feedback
                         work['support_patch_feedback_calls']=work.get('support_patch_feedback_calls',0)+1
                     work['patch_calls'] += 1
-                    delta = ask('patch', patch_instruction(bool(standing)), data, 1300)
+                    delta = ask('patch', patch_instruction(bool(standing)) +
+                                ' previous_result is CPU arithmetic for the exact previous_model and current held sources, '
+                                'not accepted commercial proof. If null, current_patch_arithmetic explains the refusal; '
+                                'repair it without deleting material costs. A known number is not buyer/scope validation. '
+                                'Resolve current dropped/unknown/widened inputs using matching evidence; do not copy an older result.',
+                                data, 1300)
                     shape_feedback = shape_base = None
                     if standing and objections:
                         delta, proxy_receipts = preserve_challenged_price_proxy(
@@ -2237,7 +2272,7 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
                         if period_receipts:
                             work.setdefault('unapplied_period_fee_annotations',[]).extend(period_receipts)
                     if standing and objections:
-                        delta, derived_receipts = preserve_derived_charge_removal(patch_base,delta,result,objections,standing)
+                        delta, derived_receipts = preserve_derived_charge_removal(patch_base,delta,arithmetic_context['result'],objections,standing)
                         if derived_receipts:
                             work.setdefault('unapplied_derived_charge_removals',[]).extend(derived_receipts)
                     delta, repairs = normalize_home_service_patch(patch_base, delta, standing)
