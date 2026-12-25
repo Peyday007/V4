@@ -69,3 +69,30 @@ class AutomationTests(unittest.TestCase):
             self.assertFalse(b["execution_authorized"])
             ids.add(b["blueprint_fingerprint"])
         self.assertEqual(len(ids),3)
+
+    def test_generic_persisted_scope_and_ambiguous_restart(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from execution_workbench_automation import prepare,rehearse_persisted
+        args,_=fixture();args=args[:5]
+        action=dict(name="Record eligible effect",eligible_unit="One assigned job",effect_identity="One logical effect",additional_gates=[])
+        b=prepare(*args,action);gates={g:"FIXTURE_PASS" for g in b["required_gates"]}
+        e=dict(event_id="fixture_e1",request_id="fixture_r1",operator_id="fixture_op",unit_id="fixture_u",
+               alternative_id=b["alternatives"][0]["id"],gates=gates,fixture_effect="AMBIGUOUS")
+        sc=dict(protocol="goal5_generic_automation_fixture_v1",blueprint_fingerprint=b["blueprint_fingerprint"],events=[e])
+        with TemporaryDirectory() as tmp:
+            path=Path(tmp)/"generic.sqlite"
+            first=rehearse_persisted(path,*args,action,sc,initialize=True)
+            self.assertEqual(first["new_fixture_attempts"],1)
+            next_event=dict(e,event_id="fixture_e2",fixture_effect="ACKNOWLEDGED")
+            second=rehearse_persisted(path,*args,action,dict(sc,events=[next_event]))
+            self.assertEqual(second["trace"][0]["status"],"RECONCILIATION_HOLD")
+            self.assertEqual(second["new_fixture_attempts"],0)
+            self.assertEqual(second["pending_ambiguous_request_ids"],["fixture_r1"])
+            self.assertFalse(second["execution_authorized"])
+            with self.assertRaises(ValueError):rehearse_persisted(path,*args,dict(action,name="Changed"),sc)
+            bad=dict(e,fixture_effect="NO_EFFECT")
+            with self.assertRaises(ValueError):rehearse_persisted(path,*args,action,dict(sc,events=[bad]))
+            after=rehearse_persisted(path,*args,action,dict(sc,events=[]))
+            self.assertEqual(after["recorded_event_count"],2)
+            self.assertEqual(after["history_fingerprint"],second["history_fingerprint"])

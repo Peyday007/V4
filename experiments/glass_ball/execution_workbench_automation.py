@@ -47,3 +47,15 @@ def rehearse(request,waves,task_id,criteria,mappings,action,scenario):
     return _reduce_fixture(b,scenario,gates_required=b["required_gates"],scenario_protocol=PROTOCOL,
                            trace_protocol="goal5_generic_automation_fixture_trace_v1",
                            cross_hold="CROSS_ALTERNATIVE_UNIT_REVIEW")
+
+
+def rehearse_persisted(path,request,waves,task_id,criteria,mappings,action,scenario,*,initialize=False):
+    """Exact generic blueprint and separate local synthetic journal per scope."""
+    from execution_dry_state import _persist_fixture
+    b=prepare(request,waves,task_id,criteria,mappings,action)
+    def reducer(blueprint,events,*,max_events):
+        return _reduce_fixture(blueprint,events,gates_required=blueprint["required_gates"],
+            scenario_protocol=PROTOCOL,trace_protocol="goal5_generic_automation_fixture_trace_v1",
+            cross_hold="CROSS_ALTERNATIVE_UNIT_REVIEW",max_events=max_events)
+    return _persist_fixture(path,b,scenario,initialize=initialize,state_protocol="goal5_generic_fixture_state_v1",
+        scenario_protocol=PROTOCOL,result_protocol="goal5_generic_persisted_fixture_trace_v1",reducer=reducer)

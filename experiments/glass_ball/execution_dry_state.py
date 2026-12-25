@@ -31,8 +31,15 @@ def rehearse_persisted(path, ledger_bytes, candidate, case, *, expected_ledger_s
     """
     p = prepare_dry_run(ledger_bytes, candidate, case, expected_ledger_sha256=expected_ledger_sha256,
                         as_of=as_of)
+    return _persist_fixture(path,p,scenario,initialize=initialize,state_protocol=PROTOCOL,
+        scenario_protocol="goal5_referral_fixture_v1",result_protocol="goal5_persisted_fixture_trace_v1",
+        reducer=_rehearse)
+
+
+def _persist_fixture(path,p,scenario,*,initialize,state_protocol,scenario_protocol,result_protocol,reducer):
+    """Private shared transactional synthetic journal, never an actual action store."""
     _exact_fields(scenario, ("protocol", "blueprint_fingerprint", "events"))
-    if (scenario["protocol"] != "goal5_referral_fixture_v1"
+    if (scenario["protocol"] != scenario_protocol
             or scenario["blueprint_fingerprint"] != p["blueprint_fingerprint"]
             or not isinstance(scenario["events"], list) or len(scenario["events"]) > LIMIT):
         raise ValueError("exact bounded synthetic scenario required")
@@ -64,11 +71,11 @@ def rehearse_persisted(path, ledger_bytes, candidate, case, *, expected_ledger_s
                 seq INTEGER PRIMARY KEY, event_id TEXT UNIQUE NOT NULL,
                 payload TEXT NOT NULL)""")
             conn.execute("INSERT INTO fixture_meta VALUES (1,?,?,0,?)",
-                         (PROTOCOL,p["blueprint_fingerprint"],_fingerprint([])))
+                         (state_protocol,p["blueprint_fingerprint"],_fingerprint([])))
         elif objects != expected:
             raise ValueError("not a dedicated initialized fixture journal")
         meta = conn.execute("SELECT singleton,protocol,blueprint,event_count,history_digest FROM fixture_meta").fetchall()
-        if (len(meta) != 1 or meta[0][:3] != (1,PROTOCOL,p["blueprint_fingerprint"])
+        if (len(meta) != 1 or meta[0][:3] != (1,state_protocol,p["blueprint_fingerprint"])
                 or type(meta[0][3]) is not int or not 0 <= meta[0][3] <= LIMIT):
             raise ValueError("fixture journal protocol or exact blueprint mismatch")
         rows = conn.execute("SELECT seq,event_id,payload FROM fixture_events ORDER BY seq LIMIT ?",(LIMIT+1,)).fetchall()
@@ -85,7 +92,7 @@ def rehearse_persisted(path, ledger_bytes, candidate, case, *, expected_ledger_s
             raise ValueError("fixture history digest mismatch")
         # Replay all retained unique events and this batch while the write lock
         # prevents a competing claim from observing stale history.
-        result = _rehearse(p,{**scenario,"events":history + scenario["events"]},max_events=2*LIMIT)
+        result = reducer(p,{**scenario,"events":history + scenario["events"]},max_events=2*LIMIT)
         old_count = len(history)
         trace = result["trace"]
         seen = {e["event_id"] for e in history}
@@ -104,7 +111,7 @@ def rehearse_persisted(path, ledger_bytes, candidate, case, *, expected_ledger_s
         conn.execute("UPDATE fixture_meta SET event_count=?,history_digest=? WHERE singleton=1",
                      (len(history),digest))
         incoming_trace = trace[old_count:]
-        receipt = {**result,"protocol": "goal5_persisted_fixture_trace_v1",
+        receipt = {**result,"protocol": result_protocol,
             "scenario_fingerprint":_fingerprint(scenario), "trace":incoming_trace,
             "new_fixture_attempts":sum(r["fixture_attempted"] for r in incoming_trace),
             "recorded_event_count":len(history),"new_recorded_events":len(history)-old_count,
