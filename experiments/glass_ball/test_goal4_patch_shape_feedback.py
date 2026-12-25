@@ -61,12 +61,17 @@ class InvestigationRecovery(unittest.TestCase):
         bad={'cover_updates':{'direct_costs':['hours','hired_wage']}}
         def ask(step,instruction,data,n):
             if step=='patch':
+                self.assertEqual(data['cpu_wage_evidence']['retained_wage_options'][0]['id'],'w1')
+                self.assertEqual(data['cpu_wage_evidence']['retained_wage_options'][0]['low'],20)
+                self.assertIn('occupation',instruction)
                 calls.append((step,copy.deepcopy(data)))
                 if len(calls)==2:
                     self.assertEqual(data['rejected_patch_diagnostic']['rejected_delta'],bad)
                     self.assertEqual(data['previous_model'],calls[0][1]['previous_model'])
                 return bad
             if step=='model':
+                self.assertEqual(data['cpu_wage_evidence']['retained_wage_options'][0]['id'],'w1')
+                self.assertIn('not occupation matches',instruction)
                 calls.append((step,copy.deepcopy(data)))
                 self.assertEqual(data['rejected_patch_diagnostic']['rejected_delta'],bad)
                 self.assertIn('your_earlier_model',data)

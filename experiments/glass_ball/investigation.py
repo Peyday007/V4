@@ -389,6 +389,34 @@ def normalize_payroll_charge(model, findings):
     return dict(model,direct_costs=ast.unparse(expr)), changed
 
 
+def wage_prompt_evidence(model, findings):
+    """CPU classification of already-retained source identities, not an
+    occupation selection or a new numeric claim. A buyer's billed labor rate
+    is never an employer wage merely because its wording contains "wage".
+    Keep the entire underlying evidence packet and original validation.
+    """
+    options=[{k:f.get(k) for k in ('id','what','low','high','unit','scope')}
+             for f in findings if f.get('source_kind')=='wage' and isinstance(f.get('id'),str)]
+    by_id={f['id']:f for f in findings if isinstance(f.get('id'),str)}
+    option_ids={f['id'] for f in options}
+    missing=[]
+    if isinstance(model,dict):
+        direct=model.get('direct_costs')
+        if isinstance(direct,str):
+            for row in model.get('inputs') or []:
+                if not isinstance(row,dict) or not isinstance(row.get('name'),str):continue
+                name=row['name'].lower()
+                if 'wage' not in name or row.get('low') is None and row.get('high') is None:continue
+                if not re.search(r'\b'+re.escape(name)+r'\b[^+-]*\b'+BURDEN+r'\b|\b'+BURDEN+r'\b[^+-]*\b'+re.escape(name)+r'\b',direct,re.I):
+                    continue
+                ids=row.get('finding_ids')
+                ids=[i for i in ids if isinstance(i,str)] if isinstance(ids,list) else []
+                if not option_ids.intersection(ids):
+                    missing.append({'name':row['name'],'cited_sources':[{'id':i,'kind':by_id.get(i,{}).get('source_kind','UNRETAINED')} for i in ids]})
+    return {'authority':'RETAINED_SOURCE_KIND_ONLY_NOT_OCCUPATION_MATCH_OR_WAGE_PROOF',
+            'retained_wage_options':options,'charged_wages_without_bls_citation':missing}
+
+
 def patch_instruction(home_service):
     """Supply the actual patch schema for this transaction profile, not a union
     of two incompatible accounting conventions."""
@@ -406,7 +434,14 @@ def patch_instruction(home_service):
             'previous model, return all five now. Do not change unrelated evidence or scope. '
             'If rejected_patch_diagnostic is provided, its patch was NEVER applied. Repair its exact structural '
             'and provisional validation errors relative to previous_model; its values are not new evidence. '
-            'Return a complete valid delta, not a coverage map alone when other changes are needed.')
+            'Return a complete valid delta, not a coverage map alone when other changes are needed. '
+            'cpu_wage_evidence lists retained BLS source IDs and their exact stated bounds, not occupation matches. '
+            'For each hired wage choose a genuinely matching occupation and cite its exact full bounds; never use a '
+            'guide billing rate or a guessed wage. Wrong: citing a pricing guide for employer payroll. Correct: '
+            'cite the relevant BLS row and use its bounds with payroll_burden; if no matching occupation exists, '
+            'leave both wage bounds unknown and ask the targeted occupation question. Do not pick an unrelated BLS '
+            'row merely because one exists. Correct charged wages without BLS citation in the same delta where '
+            'applicable; preserve every other cost and scope.')
     return PATCH + (
         ' COVERAGE SCHEMA FOR THIS TRANSACTION-SPECIFIC MODEL: cover_updates is an object keyed ONLY by '
         'fulfillment, acquisition, payment, overhead, obligations. Each value is a nonempty list of the '
@@ -1423,6 +1458,8 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
                                 other_retained_evidence=[{k:f.get(k) for k in ('id','what','quote','low','high','unit','scope','url')} for i,f in findings.items() if i not in new_ids and i not in refs and f.get('source_kind') != 'wage'],
                                 validation_error=error, correct_these=objections, previous_result=result,
                                 economic_profile='transaction_specific' if general else 'home_service')
+                    if standing:
+                        data['cpu_wage_evidence']=wage_prompt_evidence(patch_base,list(findings.values()))
                     coverage_error = patch_coverage_feedback(patch_base, list(findings.values()), bool(standing), error)
                     if coverage_error:
                         data['cpu_coverage_errors'] = coverage_error
@@ -1449,6 +1486,12 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
                     work['full_model_calls'] += 1
                     full_packet = dict(packet, findings=[brief(f) for f in findings.values()], **({'validation_error':error} if error else {}))
                     full_instruction = GENERAL_MODEL if general else MODEL
+                    if standing:
+                        full_packet['cpu_wage_evidence']=wage_prompt_evidence(None,list(findings.values()))
+                        full_instruction += (' cpu_wage_evidence classifies retained BLS source IDs, not occupation matches. '
+                            'Use only a relevant occupation with its exact full bounds for hired wages; never substitute '
+                            'a guide billing rate or guessed wage. If no occupation matches, leave both bounds unknown '
+                            'and ask for the decisive occupation evidence. Do not invent or drop costs.')
                     if shape_feedback is not None and shape_base is not None:
                         # A last-resort reconstruction still needs the exact
                         # failed delta and earlier model rather than a generic
