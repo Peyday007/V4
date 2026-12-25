@@ -208,15 +208,38 @@ def investigations(state, endpoint, model, out, *, count=None, reserve=150, widt
             print(json.dumps(row), flush=True)
 
     # A finished candidate is replaced at once: waiting for the slowest of five left the card idle.
-    queue, running, done, failures = list(focus_names), {}, 0, 0
-    if focus_names: count=len(focus_names)
+    # Exact source-ready focused questions get the first available slots.
+    # Unreviewed questions remain in the receipt and return to free review.
+    from goal4_focus_dispatch import FocusDispatch
+    focus_dispatch = FocusDispatch(focus_names, focus_rows, reviewed) if focus_names else None
+    queue, running, done, failures = ([n for n in focus_dispatch.order if focus_dispatch.ids[n]] if focus_dispatch else list(focus_names)), {}, 0, 0
+    ready_count = len(queue)
+    dispatched, focus_stop = [], None
+
+    def publish_focus():
+        if focus_dispatch:
+            with lock:
+                receipt = focus_dispatch.receipt(dispatched, rows, stop=focus_stop)
+            target = out / 'focus-dispatch.json'
+            tmp = out / 'focus-dispatch.tmp'
+            tmp.write_text(json.dumps(receipt, indent=2))
+            tmp.chmod(0o644)
+            tmp.replace(target)
+
+    publish_focus()
+    if focus_names: count=ready_count
     with ThreadPoolExecutor(width) as pool:
         while True:
             for f in [f for f in running if f.done()]:
                 f.result()
                 del running[f]
-            if left() < 420 or (count is not None and done >= count) or (len(rows) >= 2 * width and all('error' in r for r in rows[-2 * width:])):
+            available = left()
+            if available < 420 or (count is not None and done >= count) or (len(rows) >= 2 * width and all('error' in r for r in rows[-2 * width:])):
+                if focus_dispatch and focus_stop is None:
+                    focus_stop = (('ALL_DISPATCHED' if ready_count == len(focus_names) else 'NEEDS_SOURCE_REVIEW') if done >= ready_count else
+                                  'TIME_RESERVE' if available < 420 else 'ERROR_CIRCUIT_BREAKER')
                 queue = []
+                publish_focus()
                 if not running:
                     break
             elif focus_names and not queue:
@@ -253,8 +276,15 @@ def investigations(state, endpoint, model, out, *, count=None, reserve=150, widt
                 name = queue.pop(0)
                 running[pool.submit(one, name)] = name
                 done += 1
+                if focus_dispatch:
+                    dispatched.append(name)
+            publish_focus()
             if running:
                 wait(running, timeout=20, return_when=FIRST_COMPLETED)
+    if focus_dispatch:
+        if focus_stop is None:
+            focus_stop = ('ALL_DISPATCHED' if ready_count == len(focus_names) else 'NEEDS_SOURCE_REVIEW') if done == ready_count else 'QUEUE_STOPPED'
+        publish_focus()
     (out / 'source-errors.json').write_text(json.dumps(sources.errors, indent=2))
     return rows
 
@@ -305,7 +335,7 @@ def load_prepared(path, ledger):
     if bundle.get('focus'):
         names=bundle['focus'].get('names')
         listed=[c.get('name') for c in bundle.get('candidates',[])]
-        if (not isinstance(names,list) or not 1<=len(names)<=20 or len(set(names))!=len(names) or names!=listed
+        if (not isinstance(names,list) or not 1<=len(names)<=research_preflight.MAX_FOCUS or len(set(names))!=len(names) or names!=listed
             or not set(names)<=set(ledger.get('investigations',{}).get('candidates',{}))
             or any(not c.get('focus_question') for c in bundle.get('candidates',[]))):
             raise ValueError('invalid exact bounded focus scope')

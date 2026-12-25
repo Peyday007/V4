@@ -1,0 +1,1144 @@
+{
+  "protocol": "gb2_codex_focus_v1",
+  "ledger_fingerprint": "20a36575a5947ec982256f23e6a3e04096f1995299861d445bc40080f8140a77",
+  "ledger_sha256": "7424295dc5f62c7606e71f67f3a66b25dea55aeb9ce740f931769969b91777a8",
+  "indexed_count": 140,
+  "authority": "CODEX_EVIDENCE_LED_TRIAGE_ONLY_NOT_QUALIFICATION_OR_RENTAL_AUTHORITY",
+  "review_scope": "36 distinct real existing ledger candidates; new exact questions and selected public primary source leads from free Codex triage. Nothing yet independently admitted by protected preflight; remaining 104 candidates not rejected. Do not pay for self-answering single facts or duplicate scopes.",
+  "focus": {
+    "specialized_industrial_component_sourcing": {
+      "question": {
+        "kind": "web",
+        "phrase": "obsolete aerospace industrial components independent sourcing traceability",
+        "to_learn": "Which independent distributor offers obsolete parts and quality controls, and what is not established for the exact aerospace component? Assess broker responsibility from matched procurement/traceability requirements, not a generic component margin.",
+        "decision_target": "dimension_supplier_access"
+      },
+      "sources": [
+        {
+          "url": "https://www.gateway-america.com/electronic-component-sourcing",
+          "observation": "Electronic Component Sourcing | Independent Distributor"
+        },
+        {
+          "url": "https://www.gateway-america.com/about",
+          "observation": "About Gateway America | Electronic Components Distributor"
+        }
+      ],
+      "why_now": "New source lead addresses a material unanswered comparison; not accepted evidence or paid-model necessity."
+    },
+    "niche_data_aggregation_licensing": {
+      "question": {
+        "kind": "web",
+        "phrase": "AWS Data Exchange eligibility anonymized mobility datasets rights",
+        "to_learn": "For an anonymized mobility data seller, what are Data Exchange provider eligibility and relevant data-product restrictions? Distinguish allowed platform role from permission to obtain or resell the specific trip records.",
+        "decision_target": "dimension_platform_permissions"
+      },
+      "sources": [
+        {
+          "url": "https://docs.aws.amazon.com/data-exchange/latest/userguide/provider-getting-started.html",
+          "observation": "Getting started as a provider in AWS Data Exchange - AWS Data Exchange User Guide"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/marketplace/latest/userguide/data-products.html",
+          "observation": "Data products - AWS Marketplace"
+        }
+      ],
+      "why_now": "New source lead addresses a material unanswered comparison; not accepted evidence or paid-model necessity."
+    },
+    "certified_skill_transfer_platform": {
+      "question": {
+        "kind": "web",
+        "phrase": "enterprise verified training subscription per employee competing LMS",
+        "to_learn": "What does a directly sold employee training suite cost and what scope does it actually include? Challenge the proposed verified-practical-skill 100-seat subscription against this substitute without treating LMS pricing as a matched certification contract.",
+        "decision_target": "dimension_competition"
+      },
+      "sources": [
+        {
+          "url": "https://trainual.com/training-suite",
+          "observation": "Employee Training Software | Trainual"
+        }
+      ],
+      "why_now": "New source lead addresses a material unanswered comparison; not accepted evidence or paid-model necessity."
+    },
+    "consignment_risk_transfer": {
+      "question": {
+        "kind": "web",
+        "phrase": "sofa consignment boutique sale commission no upfront cash terms",
+        "to_learn": "What is the operator/consignor cash split and when is payment due under a furniture shop's actual consignment policy? Evaluate storage, unsold inventory and cash risk on a single sofa without treating displayed prices as sales.",
+        "decision_target": "dimension_cash_timing"
+      },
+      "sources": [
+        {
+          "url": "https://tacomafurniturestore.com/pages/consign-with-tacoma-furniture-consignment",
+          "observation": "Consign with Tacoma Furniture & Consignment – Tacoma Furniture Consignment"
+        },
+        {
+          "url": "https://pastperfectdecor.com/consignment/",
+          "observation": "Furniture Consignment South Florida | Past Perfect Decor"
+        }
+      ],
+      "why_now": "New source lead addresses a material unanswered comparison; not accepted evidence or paid-model necessity."
+    },
+    "underutilized_specialized_equipment_sharing": {
+      "question": {
+        "kind": "web",
+        "phrase": "19ft electric scissor lift rental delivery damage cleaning fees",
+        "to_learn": "For a 19-foot electric lift rental, which delivery, pickup, transport and minimum damage obligations are explicitly advertised? Test the three-day sharing mechanism against actual delivery/owner risk without assuming daily rental or waiver prices.",
+        "decision_target": "dimension_liability"
+      },
+      "sources": [
+        {
+          "url": "https://h-lequipment.com/products/jlg-genie-1930-scissor-lift",
+          "observation": "19-Ft Electric Scissor Lift Rental — JLG / Genie 1930 – H&L Equipment Rental, LLC"
+        },
+        {
+          "url": "https://www.tobly.com/listing/19-ft-scissor-lift-electric-miami",
+          "observation": "19 ft Scissor Lift (Electric) Rental in Miami, FL | Tobly"
+        }
+      ],
+      "why_now": "New source lead addresses a material unanswered comparison; not accepted evidence or paid-model necessity."
+    },
+    "tool_sharing_with_guaranteed_payment_for_logistics": {
+      "question": {
+        "kind": "web",
+        "phrase": "hydraulic breaker attachment rental delivery actual equipment compatibility",
+        "to_learn": "What rental equipment and pickup/delivery scope is available for a hydraulic breaker? Test whether the proposed guarantee/logistics role can be fulfilled without assuming the attachment includes the carrier machine, operator, or insurance.",
+        "decision_target": "dimension_supplier_access"
+      },
+      "sources": [
+        {
+          "url": "https://www.siteprorentals.com/product/Backhoe-Breaker-Attachment",
+          "observation": "Backhoe Breaker Attachment for Rent | SitePro Rentals"
+        },
+        {
+          "url": "https://www.grandrentalnola.com/product/hydraulic-breaker-skid-steer-attachment/48",
+          "observation": "Hydraulic breaker skid steer attachment rentals New Orleans LA | Where to rent hydraulic breaker skid steer attachment in NOLA, New Orleans, Metairie, Marrero, Terrytown, Gretna, and Harvey LA"
+        },
+        {
+          "url": "https://ironcoastequipment.com/hydraulic-breaker-rental",
+          "observation": "Hydraulic Breaker Rental North County San Diego | Pickup or Delivered | Iron Coast Equipment"
+        }
+      ],
+      "why_now": "New source lead addresses a material unanswered comparison; not accepted evidence or paid-model necessity."
+    },
+    "data_licensing_with_guaranteed_fulfillment_and_payment": {
+      "question": {
+        "kind": "web",
+        "phrase": "AWS data exchange provider monthly payout refunds private offers",
+        "to_learn": "What monthly disbursement, fee and refund terms govern a marketplace data license? Challenge the assumption that a consumer-sentiment license is escrow-guaranteed; separate provider payment terms from dataset rights and buyer payment evidence.",
+        "decision_target": "dimension_cash_timing"
+      },
+      "sources": [
+        {
+          "url": "https://docs.aws.amazon.com/data-exchange/latest/userguide/provider-financials.html",
+          "observation": "AWS Data Exchange provider financials on AWS Marketplace - AWS Data Exchange User Guide"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/data-exchange/latest/userguide/product-subscriptions.html",
+          "observation": "Product subscriptions in AWS Data Exchange - AWS Data Exchange User Guide"
+        }
+      ],
+      "why_now": "New source lead addresses a material unanswered comparison; not accepted evidence or paid-model necessity."
+    },
+    "freight_brokerage": {
+      "question": {
+        "kind": "web",
+        "phrase": "freight broker factoring quick pay actual terms carrier disbursement",
+        "to_learn": "What actual broker factoring/quick-pay offer and financing terms apply to a non-asset broker paying a carrier before a shipper? Determine which costs/recourse remain unpriced rather than treating funding as a margin or free capital.",
+        "decision_target": "dimension_cash_timing"
+      },
+      "sources": [
+        {
+          "url": "https://www.charcap.com/industries-we-serve/freight-bill-factoring/freight-broker-factoring/",
+          "observation": "Freight Broker Factoring | Quick Pay | Same-Day Payments"
+        },
+        {
+          "url": "https://www.ucfactors.com/freight-broker-rates-services",
+          "observation": "Freight Broker Rates and Services — UC Factors"
+        }
+      ],
+      "why_now": "New source lead addresses a material unanswered comparison; not accepted evidence or paid-model necessity."
+    },
+    "independent_service_delivery": {
+      "question": {
+        "kind": "web",
+        "phrase": "Moving Helper service provider contract marketplace fee payment code",
+        "to_learn": "What are the MovingHelp service-provider marketplace fee and customer release conditions? Determine which party receives the two-hour booking payment and how labor, cancellation and acquisition obligations affect independent operator economics.",
+        "decision_target": "dimension_cash_timing"
+      },
+      "sources": [
+        {
+          "url": "https://www.movinghelper.com/Support/Agreement",
+          "observation": "Agreement - Moving Help Rates"
+        },
+        {
+          "url": "https://www.uhaul.com/FrequentlyAskedQuestions/Moving-Help/",
+          "observation": "Moving Help® Frequently Asked Questions | U-Haul"
+        }
+      ],
+      "why_now": "New source lead addresses a material unanswered comparison; not accepted evidence or paid-model necessity."
+    },
+    "franchise_brokerage": {
+      "question": {
+        "kind": "web",
+        "phrase": "Fran Dev Group independent franchise broker referral payment",
+        "to_learn": "Does the actual Fran Dev Group program allow independent brokers and specify who pays and what completed transaction triggers a referral fee? Test sales-cycle, access and cash risk; amount and timing remain unknown unless specifically stated.",
+        "decision_target": "dimension_customer_access"
+      },
+      "sources": [
+        {
+          "url": "https://frandevgroup.com/broker-referral-program",
+          "observation": "Broker Referral Program"
+        },
+        {
+          "url": "https://frannet.com/franchise-broker",
+          "observation": "Franchise Broker | FranNet"
+        }
+      ],
+      "why_now": "New source lead addresses a material unanswered comparison; not accepted evidence or paid-model necessity."
+    },
+    "prepaid_event_access": {
+      "question": {
+        "kind": "web",
+        "phrase": "Eventbrite organizer ticket payout schedule reserve payment checkout",
+        "to_learn": "Which ticket checkout fees, funds disbursement schedule and payout conditions govern an organizer selling one prepaid $25 event ticket? Reconcile organizer settlement against event obligations without assuming immediate cash or participation.",
+        "decision_target": "dimension_cash_timing"
+      },
+      "sources": [
+        {
+          "url": "https://www.eventbrite.com/help/en-us/articles/640593/when-do-i-get-paid/",
+          "observation": "Get started with event payouts | Eventbrite Help Center"
+        },
+        {
+          "url": "https://www.eventbrite.com/help/en-us/articles/193833/%3B/",
+          "observation": "Eventbrite's pricing and plans | Eventbrite Help Center"
+        }
+      ],
+      "why_now": "New source lead addresses a material unanswered comparison; not accepted evidence or paid-model necessity."
+    },
+    "consignment_resale_intermediation": {
+      "question": {
+        "kind": "web",
+        "phrase": "Consignment Brooklyn handbag check store credit commission selling month",
+        "to_learn": "What is CBK's exact handbag cash commission versus store-credit split and selling-month payment rule? Do not count store credit as cleared cash or an unsold $200 listing as revenue.",
+        "decision_target": "dimension_cash_timing"
+      },
+      "sources": [
+        {
+          "url": "https://www.consignmentbrooklyn.com/pages/important-information-before-your-appointment",
+          "observation": "Important Information Before Your Appointment – Consignment Brooklyn"
+        },
+        {
+          "url": "https://www.consignmentbrooklyn.com/pages/consign",
+          "observation": "CONSIGN – Consignment Brooklyn"
+        }
+      ],
+      "why_now": "New source lead addresses a material unanswered comparison; not accepted evidence or paid-model necessity."
+    },
+    "equipment_rental_intermediation": {
+      "question": {
+        "kind": "web",
+        "phrase": "ShareGrid equipment owner guarantee insurance exclusions replacement value",
+        "to_learn": "What owner coverage is actually mandatory or optional, and what gear and transaction limits apply under ShareGrid terms? Distinguish owner risk, renter coverage and a broker's unproven rights for a three-day camera rental.",
+        "decision_target": "dimension_liability"
+      },
+      "sources": [
+        {
+          "url": "https://support.sharegrid.com/en/articles/733956-coverage-guidelines-for-owners-on-sharegrid",
+          "observation": "Coverage Guidelines for Owners on ShareGrid | ShareGrid Support"
+        },
+        {
+          "url": "https://support.sharegrid.com/en/articles/733954-understanding-contracts-on-sharegrid",
+          "observation": "Understanding Contracts on ShareGrid | ShareGrid Support"
+        }
+      ],
+      "why_now": "New source lead addresses a material unanswered comparison; not accepted evidence or paid-model necessity."
+    },
+    "pet_care_booking": {
+      "question": {
+        "kind": "web",
+        "phrase": "Rover pet care service provider fee profile approval rate",
+        "to_learn": "What U.S. Rover pet-care provider fee and owner checkout rules apply to a single paid booking? Construct a conditional booked-service cash waterfall, distinguish sitter labor, and preserve eligibility, paid demand and cost unknowns.",
+        "decision_target": "dimension_unit_margin"
+      },
+      "sources": [
+        {
+          "url": "https://support.rover.com/hc/en-us/articles/205385304-What-are-the-service-fees",
+          "observation": "What are the service fees? – Help Center"
+        },
+        {
+          "url": "https://support.rover.com/hc/en-us/articles/203062400-Is-Rover-free",
+          "observation": "Is Rover free? – Help Center"
+        }
+      ],
+      "why_now": "New source lead addresses a material unanswered comparison; not accepted evidence or paid-model necessity.",
+      "research_frame": {
+        "business": "Rover independent pet-care provider",
+        "customer": "Pet owner booking pet care via Rover",
+        "job": "One completed US pet-care booking at provider's advertised quote; duration and rate not assumed",
+        "biggest_doubt": "Actual paid bookings, service effort and operating cost unknown"
+      }
+    },
+    "paid_tutoring_sessions": {
+      "question": {
+        "kind": "web",
+        "phrase": "Wyzant independent tutor agreement referral students payment restrictions",
+        "to_learn": "What operator and student-referral terms govern an independent tutor, including permitted transactions, deductions and referral eligibility? Test ability to retain direct/referral economics without assuming an approved tutor or student demand.",
+        "decision_target": "dimension_platform_permissions"
+      },
+      "sources": [
+        {
+          "url": "https://support.wyzant.com/tutors/tutor-account/independent-tutor-agreement/",
+          "observation": "Independent Tutor Agreement - Wyzant"
+        },
+        {
+          "url": "https://support.wyzant.com/tutors/referrals-for-tutors/tutor-referrals-faqs/",
+          "observation": "Tutor Referrals FAQs - Wyzant"
+        }
+      ],
+      "why_now": "New source lead addresses a material unanswered comparison; not accepted evidence or paid-model necessity."
+    },
+    "laundry_pickup_fulfillment": {
+      "question": {
+        "kind": "web",
+        "phrase": "Poplin Express laundry pro order minimum payout earnings weekly",
+        "to_learn": "What express earnings/minimum and default payout schedule apply to a Laundry Pro? Evaluate exact 27-lb order settlement, labor, washing and pickup costs; do not count posted earnings as profit.",
+        "decision_target": "dimension_cash_timing"
+      },
+      "sources": [
+        {
+          "url": "https://poplin-laundry-pro.zendesk.com/hc/en-us/articles/15462540883611-How-much-can-I-earn-as-a-Laundry-Pro",
+          "observation": "How much can I earn as a Laundry Pro? – Poplin Laundry Pro"
+        },
+        {
+          "url": "https://poplin-laundry-pro.zendesk.com/hc/en-us/articles/52878739544347-How-Payouts-Work",
+          "observation": "How Payouts Work – Poplin Laundry Pro"
+        }
+      ],
+      "why_now": "New source lead addresses a material unanswered comparison; not accepted evidence or paid-model necessity."
+    },
+    "furniture_assembly_services": {
+      "question": {
+        "kind": "web",
+        "phrase": "Taskrabbit tasker teams approved registered assistant subcontractor rules",
+        "to_learn": "Are registered assistants allowed to perform furniture assembly and under what customer approval conditions? Assess scaling of the exact IKEA task without transferring a contractor's personal service income to an unapproved brokerage.",
+        "decision_target": "dimension_platform_permissions"
+      },
+      "sources": [
+        {
+          "url": "https://support.taskrabbit.com/hc/en-us/articles/46260465608603-Taskrabbit-Global-Terms-of-Service",
+          "observation": "Taskrabbit Global Terms of Service – Taskrabbit Support"
+        },
+        {
+          "url": "https://support.taskrabbit.com/hc/en-us/articles/46260518325019-Teams-Policy",
+          "observation": "Teams Policy – Taskrabbit Support"
+        }
+      ],
+      "why_now": "New source lead addresses a material unanswered comparison; not accepted evidence or paid-model necessity."
+    },
+    "digital_download_sales": {
+      "question": {
+        "kind": "web",
+        "phrase": "Gumroad direct sales processing discovery fee refund exact conditions",
+        "to_learn": "What current direct-download fees and additional processing/refund terms apply to the assumed $20 ebook? Distinguish direct and discovery transactions; model acquisition/content cost and paid demand as unknown.",
+        "decision_target": "dimension_unit_margin"
+      },
+      "sources": [
+        {
+          "url": "https://gumroad.com/help/article/66-gumroads-fees",
+          "observation": "Gumroad's fees - Gumroad Help Center"
+        },
+        {
+          "url": "https://gumroad.com/pricing",
+          "observation": "Gumroad pricing: 10% + 50¢ direct, 30% via Discover"
+        }
+      ],
+      "why_now": "New source lead addresses a material unanswered comparison; not accepted evidence or paid-model necessity."
+    },
+    "print_on_demand_merchandise": {
+      "question": {
+        "kind": "web",
+        "phrase": "Printful billing fulfillment seller charges customer payment separate",
+        "to_learn": "When does Printful charge the seller for production and shipping versus receipt of customer funds? Assess an independent print-on-demand store's one order cash and refund exposure; no product price or sales assumed.",
+        "decision_target": "dimension_cash_timing"
+      },
+      "sources": [
+        {
+          "url": "https://help.printful.com/hc/en-us/articles/50264607936785-How-does-the-Printful-billing-system-work",
+          "observation": "How does the Printful billing system work? – Printful Help Center"
+        },
+        {
+          "url": "https://help.printful.com/hc/en-us/articles/50262145635601-How-do-I-accept-payments-for-my-orders",
+          "observation": "How do I accept payments for my orders? – Printful Help Center"
+        }
+      ],
+      "why_now": "New source lead addresses a material unanswered comparison; not accepted evidence or paid-model necessity.",
+      "research_frame": {
+        "business": "Independent print-on-demand merchandise seller using Printful",
+        "customer": "Customer of independent online merchandise store",
+        "job": "One made-to-order merchandise sale fulfilled by Printful; exact SKU, price, shipping destination unknown",
+        "biggest_doubt": "Product-level cost and customer settlement, refunds and actual demand unknown"
+      }
+    },
+    "last_mile_delivery_services": {
+      "question": {
+        "kind": "web",
+        "phrase": "Roadie driver app terms delivery rate driver requirements payment",
+        "to_learn": "Which operator role and delivery payment conditions are permitted for Roadie independent drivers? Assess one delivery's pricing, vehicle operating costs, labor and timing; do not equate driver earnings with scalable brokerage profit.",
+        "decision_target": "dimension_platform_permissions"
+      },
+      "sources": [
+        {
+          "url": "https://www.roadie.com/terms",
+          "observation": "Terms & Conditions | Roadie"
+        },
+        {
+          "url": "https://driver.roadie.com/",
+          "observation": "Be Your Own Boss: Try the Delivery App from Roadie, A UPS Company"
+        }
+      ],
+      "why_now": "New source lead addresses a material unanswered comparison; not accepted evidence or paid-model necessity.",
+      "research_frame": {
+        "business": "Independent last-mile delivery service using Roadie",
+        "customer": "Shipper booking one delivery using Roadie",
+        "job": "One completed Roadie delivery; distance, size, listed rate and location unspecified",
+        "biggest_doubt": "Operator eligibility, route utilization, paid rate and vehicle cost unknown"
+      }
+    },
+    "recurring_residential_cleaning": {
+      "question": {
+        "kind": "web",
+        "phrase": "KLEENUP recurring cleaning referral program commission service payment",
+        "to_learn": "What exact referral compensation and repeat-service conditions actually exist in a residential cleaning provider's program? Distinguish direct cleaner customer contract from a referral alternative, so no referral percentage is assumed on the existing direct-service frame.",
+        "decision_target": "dimension_repeat_purchases"
+      },
+      "sources": [
+        {
+          "url": "https://kleenup.com/earn/",
+          "observation": "Earn Recurring Revenue | KLEENUP Cleaning Referral Program"
+        },
+        {
+          "url": "https://www.thefloridamaid.com/get-paid-for-cleaning-referrals-every-time-they-are-serviced",
+          "observation": "Get Paid for Cleaning Referrals | Earn 10% Commission | The Florida Maid"
+        }
+      ],
+      "why_now": "New source lead addresses a material unanswered comparison; not accepted evidence or paid-model necessity."
+    },
+    "recurring_storage_space_rental": {
+      "question": {
+        "kind": "web",
+        "phrase": "Neighbor storage host listing eligible owner monthly payout processing",
+        "to_learn": "What space/owner obligations and host payment fees apply to a monthly storage listing? Assess whether access to an eligible space and occupancy make the mechanism possible without assuming property ownership or utilization.",
+        "decision_target": "dimension_supplier_access"
+      },
+      "sources": [
+        {
+          "url": "https://www.neighbor.com/host",
+          "observation": "Become a Neighbor Host | Neighbor"
+        },
+        {
+          "url": "https://help.neighbor.com/en_us/host-processing-fee-Hy5fDRLC_",
+          "observation": "Processing Fee"
+        }
+      ],
+      "why_now": "New source lead addresses a material unanswered comparison; not accepted evidence or paid-model necessity.",
+      "research_frame": {
+        "business": "Independent monthly storage-space host via Neighbor",
+        "customer": "Renter seeking storage space",
+        "job": "One paid month of an eligible storage listing; dimensions, geography, price and ownership not yet established",
+        "biggest_doubt": "Access rights, insurance, occupancy and settlement unknown"
+      }
+    },
+    "wholesale_product_distribution": {
+      "question": {
+        "kind": "web",
+        "phrase": "Faire wholesale brand seller commission payout order retailer terms",
+        "to_learn": "What first/repeat order commissions and payout rules govern a wholesale brand selling to a retailer through Faire? Distinguish seller wholesale revenue from retailer resale price, purchasing commitments and payment risk.",
+        "decision_target": "dimension_cash_timing"
+      },
+      "sources": [
+        {
+          "url": "https://www.faire.com/brands/pricing",
+          "observation": "Your one-stop shop for wholesale - Faire"
+        },
+        {
+          "url": "https://www.faire.com/tos-retailer",
+          "observation": "Your one-stop shop for wholesale - Faire"
+        }
+      ],
+      "why_now": "New source lead addresses a material unanswered comparison; not accepted evidence or paid-model necessity.",
+      "research_frame": {
+        "business": "Independent wholesale brand or distributor through Faire",
+        "customer": "Retail business buying wholesale inventory",
+        "job": "One wholesale order from retailer to brand; product, units and price not yet established",
+        "biggest_doubt": "Supplier rights, product cost, repeat order demand and cash terms unknown"
+      }
+    },
+    "royalty_based_book_publishing": {
+      "question": {
+        "kind": "web",
+        "phrase": "Amazon KDP paperback royalty printing cost list price 15",
+        "to_learn": "What official royalty calculation and printing-cost deduction govern a $15 paperback sold on Amazon? Distinguish conditional unit royalties from sales, content costs, payouts or paid demand.",
+        "decision_target": "dimension_unit_margin"
+      },
+      "sources": [
+        {
+          "url": "https://kdp.amazon.com/en_US/help/topic/G201834330",
+          "observation": "Paperback Royalty"
+        },
+        {
+          "url": "https://kdp.amazon.com/en_US/help/topic/G8BKPU9AGVZSF9QF",
+          "observation": "Print Book Pricing Page"
+        }
+      ],
+      "why_now": "New source lead addresses a material unanswered comparison; not accepted evidence or paid-model necessity."
+    },
+    "osha_10_hour_training_coordination": {
+      "question": {
+        "kind": "web",
+        "phrase": "OSHA online authorized construction 10 hour provider course price",
+        "to_learn": "What exact authorized provider and course purchase price is publicly offered for a single construction worker, and what accreditation is actually included? Distinguish course cost from a third-party coordination fee and authorization.",
+        "decision_target": "dimension_supplier_access"
+      },
+      "sources": [
+        {
+          "url": "https://www.osha.gov/training/outreach/training-providers/",
+          "observation": "OSHA-Authorized Online Outreach Training Providers | Occupational Safety and Health Administration"
+        },
+        {
+          "url": "https://www.360training.com/course/osha-10-hour-construction-training",
+          "observation": "OSHA 10 Hour Construction Training Online | 360training"
+        }
+      ],
+      "why_now": "New source lead addresses a material unanswered comparison; not accepted evidence or paid-model necessity."
+    },
+    "fire_extinguisher_inspection_refill": {
+      "question": {
+        "kind": "web",
+        "phrase": "commercial 10 extinguisher inspection service call refill hydrostatic separate",
+        "to_learn": "What annual service-call/per-device charges and separately triggered refill or hydrostatic work does a licensed provider advertise for 5–10 commercial units? Test the bundled 10-device revenue assumption without assuming every extinguisher requires recharge.",
+        "decision_target": "dimension_unit_margin"
+      },
+      "sources": [
+        {
+          "url": "https://servicedfireequipment.com/fire-extinguisher-inspection-cost-in-florida-2026-pricing-guide/",
+          "observation": "Fire Extinguisher Inspection Cost Florida 2026 | Pricing Guide"
+        }
+      ],
+      "why_now": "New source lead addresses a material unanswered comparison; not accepted evidence or paid-model necessity."
+    },
+    "access_control_system_install": {
+      "question": {
+        "kind": "web",
+        "phrase": "BTI commercial access control new door hardware software installed pricing",
+        "to_learn": "What new-door installed pricing and cloud license terms differ from takeover of existing hardware? Reconcile against the proposed ten-door office installation; don't use takeover costs, a per-door guide or subscriptions as a binding project quote.",
+        "decision_target": "dimension_unit_margin"
+      },
+      "sources": [
+        {
+          "url": "https://www.btigroup.com/post/access-control-system-costs/",
+          "observation": "Access Control System Cost Per Door: 2026 Pricing Guide"
+        },
+        {
+          "url": "https://action1st.com/resources/commercial-access-control-cost-guide/",
+          "observation": "How Much Does Commercial Access Control Cost in Orange County? (2026 Guide) | Action 1st"
+        }
+      ],
+      "why_now": "New source lead addresses a material unanswered comparison; not accepted evidence or paid-model necessity."
+    },
+    "security_camera_install": {
+      "question": {
+        "kind": "web",
+        "phrase": "eight camera business installed estimate equipment new wiring exclusions",
+        "to_learn": "What equipment and installation range does an actual commercial integrator advertise for an eight-camera configuration and what extra wiring/network/subscription scope is excluded? Keep the different indoor-office configuration and buyer unknown.",
+        "decision_target": "dimension_unit_margin"
+      },
+      "sources": [
+        {
+          "url": "https://qorvantis.com/pricing/business/8-camera-system/",
+          "observation": "8-Camera Business Security System Installation Cost | Qorvantis"
+        },
+        {
+          "url": "https://incontrolts.com/guides/commercial-security-camera-installation-cost-florida",
+          "observation": "Commercial Security Camera Installation Cost in Florida (2026)"
+        }
+      ],
+      "why_now": "New source lead addresses a material unanswered comparison; not accepted evidence or paid-model necessity."
+    },
+    "restaurant_hood_cleaning_coordination": {
+      "question": {
+        "kind": "web",
+        "phrase": "VentWash commercial single hood NFPA 96 full cleaning price range",
+        "to_learn": "What price and actual scope does a direct restaurant hood cleaning contractor advertise for one visit? Challenge whether the coordinator's fee adds distinct value above direct full-scope service, without claiming the direct price is a subcontractor wholesale rate.",
+        "decision_target": "dimension_competition"
+      },
+      "sources": [
+        {
+          "url": "https://ventwash.com/pricing",
+          "observation": "Hood Cleaning Cost — Tampa & Orlando Price Guide (What Drives It) | VentWash"
+        },
+        {
+          "url": "https://extremehoodcleaners.com/pricing/",
+          "observation": "Pricing – Extreme Hood Cleaners"
+        }
+      ],
+      "why_now": "New source lead addresses a material unanswered comparison; not accepted evidence or paid-model necessity."
+    },
+    "solar_panel_cleaning": {
+      "question": {
+        "kind": "web",
+        "phrase": "utility scale solar panel cleaning mobilization water onsite bid terms",
+        "to_learn": "What utility-scale cleaning price basis and mobilization, water and site requirements are documented by an industry operator? Compare the 5,000-panel farm's scope against the actual bid conditions; retain equipment and labor gaps.",
+        "decision_target": "dimension_operating_costs"
+      },
+      "sources": [
+        {
+          "url": "https://soilar.tech/chapter/chapter-3-the-solution/solar-panel-cleaning-pricing/",
+          "observation": "Solar Panel Cleaning Pricing - Soilar Technologies"
+        },
+        {
+          "url": "https://www.scsolarclean.com/commecial",
+          "observation": "Commecial | SC SOLARCLEAN"
+        }
+      ],
+      "why_now": "New source lead addresses a material unanswered comparison; not accepted evidence or paid-model necessity."
+    },
+    "kiosk_touch_screen_installation": {
+      "question": {
+        "kind": "web",
+        "phrase": "55 inch interactive kiosk complete configured commercial bundled hardware CMS",
+        "to_learn": "What 55-inch kiosk hardware, player, enclosure and CMS scope is offered in a configured bundle? Compare against the independent turnkey retail install as an alternative, not as a proven sale or same-scope final installed price.",
+        "decision_target": "dimension_competition"
+      },
+      "sources": [
+        {
+          "url": "https://shop.eye-in.com/en-us/products/55-complete-indoor-kiosk-solution",
+          "observation": "55\" Interactive Kiosk Bundle | Commercial Touch Screen | Cloud CMS | K – Eye-In Shop"
+        },
+        {
+          "url": "https://www.anythingdisplay.com/55-inch-S-design-4K-touch-screen-computer-liosk",
+          "observation": "S-Design 4K - Touch Screen Computer Kiosk (55 Inch) | Anything Display"
+        }
+      ],
+      "why_now": "New source lead addresses a material unanswered comparison; not accepted evidence or paid-model necessity."
+    },
+    "lab_equipment_calibration": {
+      "question": {
+        "kind": "web",
+        "phrase": "Transcat accredited calibration traceability scope varying quotes instrument",
+        "to_learn": "What instrument-scope, uncertainty and quotation constraints does an established accredited lab specify? Test the clinic-device calibration coordinator's supplier and accreditation dependencies without assuming unspecified device calibration prices.",
+        "decision_target": "dimension_supplier_access"
+      },
+      "sources": [
+        {
+          "url": "https://www.transcat.com/calibration-faqs",
+          "observation": "Calibration Questions | Transcat"
+        },
+        {
+          "url": "https://www.simco.com/blogs/what-determines-calibration-costs-and-why-quotes-differ/",
+          "observation": "What Determines Calibration Costs and Why Quotes Differ  – SIMCO"
+        }
+      ],
+      "why_now": "New source lead addresses a material unanswered comparison; not accepted evidence or paid-model necessity.",
+      "research_frame": {
+        "business": "Independent coordinator of outsourced medical-clinic equipment calibration",
+        "customer": "Medical clinic purchasing device calibration",
+        "job": "One annual calibration and certification of a specified diagnostic device by an accredited lab; device model unknown",
+        "biggest_doubt": "Exact device accreditation, lab quote, coordinator access and buyer fee unknown"
+      }
+    },
+    "backflow_device_testing": {
+      "question": {
+        "kind": "web",
+        "phrase": "QRP commercial managed property backflow per device starting price exceptions",
+        "to_learn": "What commercial managed-property price is offered for a standard accessible assembly and which multiple-device, special-access and invoicing conditions require a quote? Test the single device model against the actual buyer-specific conditions without assuming volume discounts.",
+        "decision_target": "dimension_unit_margin"
+      },
+      "sources": [
+        {
+          "url": "https://qrpbackflowtesting.com/commercial-backflow-testing",
+          "observation": "Commercial Backflow Testing From $65 | QRP Backflow Testing"
+        },
+        {
+          "url": "https://www.atlasbackflow.com/hoa-property-managers",
+          "observation": "Backflow Testing for HOAs & Property Managers | Atlas Backflow"
+        }
+      ],
+      "why_now": "New source lead addresses a material unanswered comparison; not accepted evidence or paid-model necessity."
+    },
+    "grease_trap_quarterly_cleaning": {
+      "question": {
+        "kind": "web",
+        "phrase": "Ozark grease trap restaurant pumping versus B2B tipping fee actual volume",
+        "to_learn": "What restaurant pumping charge versus hauler-only tipping fee and fill-level basis is actually published? Test the broker's transaction against matched scope and prevent the disposal-only fee from being mistaken for full contractor fulfillment.",
+        "decision_target": "dimension_unit_margin"
+      },
+      "sources": [
+        {
+          "url": "https://ozarkgreasepros.com/grease-trap-pumping-cost-guide/",
+          "observation": "Grease Trap Pumping Cost Guide | Northwest Arkansas | Ozark Grease Pros"
+        },
+        {
+          "url": "https://macseptic.com/guides/grease-trap-pumping-austin/",
+          "observation": "Commercial Grease Trap Pumping in Austin | MAC Septic"
+        }
+      ],
+      "why_now": "New source lead addresses a material unanswered comparison; not accepted evidence or paid-model necessity."
+    },
+    "sprinkler_system_flow_test": {
+      "question": {
+        "kind": "web",
+        "phrase": "commercial fire sprinkler annual inspection test starting price riser count",
+        "to_learn": "What annual sprinkler inspection/testing scope, starting price and normal-hours device/riser restrictions does an actual provider advertise? Determine whether it can inform the exact complete flow-test scope without treating all NFPA tests as equivalent.",
+        "decision_target": "dimension_unit_margin"
+      },
+      "sources": [
+        {
+          "url": "https://forgedfireprotect.com/schedule-an-inspection",
+          "observation": "Forged Fire Protection | Fire Sprinkler & Backflow Inspections | Central Florida"
+        }
+      ],
+      "why_now": "New source lead addresses a material unanswered comparison; not accepted evidence or paid-model necessity."
+    },
+    "emergency_generator_monthly_test": {
+      "question": {
+        "kind": "web",
+        "phrase": "commercial generator load bank testing report scope monthly hospital requirement",
+        "to_learn": "What actual scope and equipment/tests does a provider describe for a generator load-bank service? Compare against the proposed monthly hospital task, distinguish load-bank test vs routine exercise; don't assume monthly load-bank requirement or price.",
+        "decision_target": "dimension_fulfillment"
+      },
+      "sources": [
+        {
+          "url": "https://www.megawattage.com/service/load-bank-testing",
+          "observation": "Generator Load Bank Testing in South Florida | Megawattage"
+        },
+        {
+          "url": "https://powergenserv.com/generator-services/generator-load-bank-testing/",
+          "observation": "Generator Load Bank Testing | PowerGen"
+        }
+      ],
+      "why_now": "New source lead addresses a material unanswered comparison; not accepted evidence or paid-model necessity."
+    }
+  },
+  "other_candidates": [
+    {
+      "candidate": "regulatory_compliance_documentation_verification",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "niche_industrial_tool_sharing_access",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "perishable_local_produce_distribution",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "venue_rental_coordination",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "owned_inventory_resale",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "junk_removal_coordination",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "fire_alarm_inspection_coordination",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "commercial_hvac_filter_replacement",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "vehicle_emissions_testing_arrangement",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "septic_system_inspection_coordination",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "childcare_background_check_coordination",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "business_license_renewal_assistance",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "elevator_annual_inspection",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "boiler_annual_safety_inspection",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "pest_control_quarterly_service",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "school_water_quality_testing",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "facade_inspection_compliance",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "parking_lot_sealcoat_service",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "septic_tank_pumping_service",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "refrigerant_leak_detection_recovery",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "asbestos_survey_compliance",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "municipal_mosquito_larvicide_application",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "forklift_safety_inspection",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "ups_battery_loadbank_testing",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "commercial_energy_audit",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "hazardous_waste_manifest_filing",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "window_seal_repair",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "roof_snow_removal",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "mold_remediation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "bat_removal",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "carpet_removal",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "ac_freon_recharge",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "apartment_painting",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "dog_walking_service",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "lawn_dethatching",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "chimney_sweeping",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "smoke_detector_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "cabinet_hardware_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "thermostat_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "outlet_repair",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "screen_door_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "chain_link_fence_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "security_gate_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "sprinkler_repair",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "dog_poop_removal",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "junk_removal",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "furniture_restoration",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "garage_heater_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "siding_repair",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "replace_toilet_flange",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "mold_inspection",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "water_heater_flush",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "wood_gate_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "deck_gazebo_build",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "garbage_disposal_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "carpet_repair",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "paint_aluminum_siding",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "attic_insulation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "ceiling_fan_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "garage_floor_coating",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "leafguard_gutter_installation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "bathtub_refinishing",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "spray_foam_insulation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "tree_trimming_service",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "metal_roof_repair",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "paver_walkway_installation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "drywell_installation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "hydro_jetting_service",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "window_replacement",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "downspout_replacement",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "skylight_repair",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "boiler_service",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "pressure_washing",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "rat_extermination",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "radon_testing",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "fire_extinguisher_inspection",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "ac_coil_cleaning",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "water_heater_installation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "garage_floor_repair",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "home_energy_audit",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "radiant_barrier_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "pooled_local_advertising",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "awning_installation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "directional_boring",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "plumbing_emergency_service",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "electric_meter_box_replacement",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "garage_insulation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "trenching_service",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "air_duct_cleaning",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "chain_link_fence_repair",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "stucco_repair",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "shed_installation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "wood_stove_installation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "wasp_nest_removal",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "roof_leak_repair",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "sump_pump_installation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "water_heater_replacement",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "granite_paver_patios",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "heil_furnace_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "gas_fireplace_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "drain_cleaning_service",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "smart_thermostat_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "fence_repair_service",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "wood_garage_door_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    }
+  ],
+  "counts": {
+    "selected_for_free_preparation": 36,
+    "authenticated_review_ready": 0
+  }
+}
