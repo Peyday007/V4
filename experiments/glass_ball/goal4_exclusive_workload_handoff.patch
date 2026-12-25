@@ -1,0 +1,60 @@
+--- a/experiments/glass_ball/paid_workload.py
++++ b/experiments/glass_ball/paid_workload.py
+@@ -32,3 +32,18 @@
+         'reference_runs':[51733240930,51752576246],
+         'commercial_qualification':False,'rental_authorized':False,
+     }
++
++
++def source_only_workload(source_ready, total, minutes):
++    """Source receipt readiness is not an independently admitted hard task.
++
++    This negative-only boundary holds until the existing protected owner
++    authenticates a distinct, exact prerequisite-complete exclusive task
++    queue. The arithmetic workload policy remains available on that later
++    independently verified count; do not feed it a source-only count.
++    """
++    comparator=workload_decision(source_ready,total,minutes)
++    result=workload_decision(0,total,minutes)
++    return {**result,'decision':'HOLD_MISSING_AUTHENTICATED_EXCLUSIVE_TASK_REVIEW',
++            'source_ready':source_ready,'source_only_comparator':comparator,
++            'policy':'source-ready scopes require exact task and prerequisite review; zero hard-task readiness inferred'}
+--- a/experiments/glass_ball/reviewed_source_priority.py
++++ b/experiments/glass_ball/reviewed_source_priority.py
+@@ -153,27 +153,30 @@
+                    help='paid research only: hold if exact approved queue is too short')
+     args=p.parse_args()
+     bundle,request,summary=(json.loads(path.read_text()) for path in (args.bundle,args.request,args.summary))
+-    manifest=ReviewedSources(bundle,request,summary)
++    # FocusDispatch checks the canonical class; module CLI runs as __main__.
++    from reviewed_source_priority import ReviewedSources as RoutingManifest
++    manifest=RoutingManifest(bundle,request,summary)
+     receipt={'routing_pairs':len(manifest.rows),
+              'authority':'STRUCTURAL_ROUTING_ONLY_NOT_AUTHENTICATION_OR_QUALIFICATION'}
+     if args.require_workload_minutes is not None:
+         # Existing protected assertion is mandatory before invoking this gate.
+         # Only exact reviewer-bound focus questions can become paid work.
+         from goal4_focus_dispatch import FocusDispatch
+-        from paid_workload import workload_decision
++        from paid_workload import source_only_workload
+         names=(bundle.get('focus') or {}).get('names') or []
+         if not names:
+             raise SystemExit('paid research requires a bounded reviewed focus queue')
+         rows={c['name']:c for c in bundle['candidates'] if c['name'] in names}
+         dispatch=FocusDispatch(names, rows, manifest)
+         ready=sum(bool(dispatch.ids[n]) for n in names)
+-        check=workload_decision(ready,len(names),args.require_workload_minutes)
++        check=source_only_workload(ready,len(names),args.require_workload_minutes)
+         receipt['workload']=check
+-        receipt['ready_names']=[n for n in dispatch.order if dispatch.ids[n]]
+-        receipt['deferred_names']=[n for n in dispatch.order if not dispatch.ids[n]]
++        receipt['source_ready_names']=[n for n in dispatch.order if dispatch.ids[n]]
++        receipt['ready_names']=[]  # source review does not admit exclusive tasks
++        receipt['deferred_names']=list(dispatch.order)  # retain all pending hard-task admission
+         print(json.dumps(receipt))
+         if check['decision']!='WORKLOAD_SUFFICIENT_ESTIMATE_ONLY':
+-            raise SystemExit('insufficient exact reviewed workload; continue free preparation, do not rent')
++            raise SystemExit('exclusive task review missing; continue free preparation, do not rent')
+     else:
+         print(json.dumps(receipt))
+ 
