@@ -1,0 +1,169 @@
+[
+  {
+    "run_id": "51733240930",
+    "calls_sha256": "958273dda9dc488a0ef314547c663c49ec2b45ef25e8693d715704ffabfa34ea",
+    "ledger_sha256": "b82856fa111a555a9b18e91c0c5914f131c0ae70cafe20939e99e99064b388cd",
+    "dispatch": {
+      "planned_count": 10,
+      "ready_count": 8,
+      "dispatched_count": 8,
+      "not_dispatched_count": 2
+    },
+    "withheld_for_free_review": [
+      "grease_trap_quarterly_cleaning",
+      "commercial_hvac_filter_replacement"
+    ],
+    "workload": {
+      "decision": "HOLD_INSUFFICIENT_REVIEWED_WORK",
+      "reviewed_ready": 8,
+      "prepared_total": 10,
+      "required_ready": 123,
+      "unreviewed_deferred": 2,
+      "requested_model_minutes": 90,
+      "rate_reference_tasks_per_minute": "1.9",
+      "dispatch_reserve_minutes": "9.5",
+      "policy": "three full waves and 80% of usable window at historical proxy; no guarantee of elapsed time",
+      "reference_runs": [
+        51733240930,
+        51752576246
+      ],
+      "commercial_qualification": false,
+      "rental_authorized": false
+    },
+    "patch_replay_counts": {
+      "ARITHMETIC_VALIDATED_ONLY -> ARITHMETIC_VALIDATED_ONLY": 13,
+      "REFUSED -> REFUSED": 6,
+      "REFUSED -> ARITHMETIC_VALIDATED_ONLY": 1
+    },
+    "changed_patch_diagnostics": [
+      {
+        "line": 45,
+        "before": "REFUSED",
+        "after": "ARITHMETIC_VALIDATED_ONLY",
+        "before_reason": "support_updates contains an unknown category",
+        "after_reason": null,
+        "after_repairs": [
+          "unapplied_period_fee_annotations"
+        ],
+        "unknown": [
+          "selling_price",
+          "acquisition_cost_per_buyer",
+          "fulfillment_shipping_cost",
+          "payment_processing_fee",
+          "overhead_cost_per_transaction",
+          "return_obligation_cost"
+        ],
+        "buyer_price_unverified": false
+      }
+    ]
+  },
+  {
+    "run_id": "51752576246",
+    "calls_sha256": "43048ba64dba5177c932f6cde558a9142ee95a448c5392e45a10324df893b18f",
+    "ledger_sha256": "60f78683cc69f4943c3168d4786090ba37df5f8e4bcd8986c90f50d855e48385",
+    "dispatch": {
+      "planned_count": 8,
+      "ready_count": 8,
+      "dispatched_count": 8,
+      "not_dispatched_count": 0
+    },
+    "withheld_for_free_review": [],
+    "workload": {
+      "decision": "HOLD_INSUFFICIENT_REVIEWED_WORK",
+      "reviewed_ready": 8,
+      "prepared_total": 8,
+      "required_ready": 123,
+      "unreviewed_deferred": 0,
+      "requested_model_minutes": 90,
+      "rate_reference_tasks_per_minute": "1.9",
+      "dispatch_reserve_minutes": "9.5",
+      "policy": "three full waves and 80% of usable window at historical proxy; no guarantee of elapsed time",
+      "reference_runs": [
+        51733240930,
+        51752576246
+      ],
+      "commercial_qualification": false,
+      "rental_authorized": false
+    },
+    "patch_replay_counts": {
+      "ARITHMETIC_VALIDATED_ONLY -> ARITHMETIC_VALIDATED_ONLY": 9,
+      "REFUSED -> ARITHMETIC_VALIDATED_ONLY": 4,
+      "REFUSED -> REFUSED": 2,
+      "unreplayable": 1
+    },
+    "changed_patch_diagnostics": [
+      {
+        "line": 36,
+        "before": "REFUSED",
+        "after": "ARITHMETIC_VALIDATED_ONLY",
+        "before_reason": "materials is said to be paid for by No material purchases; junk is waste., which direct_costs does not use; permit is said to be paid for by Operator must hold a commercial waste\u2011hauler license; no separate permit cost identified., which direct_costs does not use",
+        "after_reason": null,
+        "after_repairs": [
+          "unpriced_permit_carry_restorations"
+        ],
+        "unknown": [
+          "truck_rental_per_day",
+          "permit_cost_per_job"
+        ],
+        "buyer_price_unverified": true
+      },
+      {
+        "line": 43,
+        "before": "REFUSED",
+        "after": "ARITHMETIC_VALIDATED_ONLY",
+        "before_reason": "materials: being in the price is not a reason to leave it out, because the operator pays for it out of that price; add its cost (an assumption with an honest range if nothing states it)",
+        "after_reason": null,
+        "after_repairs": [
+          "duplicate_automatic_charges_removed",
+          "unpriced_bundled_cost_restorations"
+        ],
+        "unknown": [
+          "refill_cost"
+        ],
+        "buyer_price_unverified": true
+      },
+      {
+        "line": 45,
+        "before": "REFUSED",
+        "after": "ARITHMETIC_VALIDATED_ONLY",
+        "before_reason": "input_remove must name existing inputs",
+        "after_reason": null,
+        "after_repairs": [
+          "unapplied_derived_charge_removals"
+        ],
+        "unknown": [
+          "disposal_fee_per_gallon",
+          "equipment_depr"
+        ],
+        "buyer_price_unverified": true
+      },
+      {
+        "line": 49,
+        "before": "REFUSED",
+        "after": "ARITHMETIC_VALIDATED_ONLY",
+        "before_reason": "input_remove must name existing inputs",
+        "after_reason": null,
+        "after_repairs": [
+          "unapplied_derived_charge_removals"
+        ],
+        "unknown": [
+          "disposal_fee_per_gallon",
+          "equipment_depr"
+        ],
+        "buyer_price_unverified": true
+      },
+      {
+        "line": 51,
+        "before": "ARITHMETIC_VALIDATED_ONLY",
+        "after": "ARITHMETIC_VALIDATED_ONLY",
+        "before_reason": null,
+        "after_reason": null,
+        "after_repairs": [
+          "challenged_price_proxy_preservations"
+        ],
+        "unknown": [],
+        "buyer_price_unverified": true
+      }
+    ]
+  }
+]

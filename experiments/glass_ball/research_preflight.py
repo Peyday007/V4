@@ -12,6 +12,7 @@ from urllib.parse import urlsplit
 import commercial_screen
 import investigation as inv
 import market_sources
+from paid_workload import MAX_FOCUS
 
 
 def fingerprint(ledger):
@@ -25,7 +26,7 @@ def focus_entries(state, focus):
         raise ValueError('focus receipt not bound to this exact starting ledger')
     rows=focus.get('focus')
     names=state.get('investigations',{}).get('candidates',{})
-    if not isinstance(rows,dict) or not 1<=len(rows)<=20 or not set(rows)<=set(names):
+    if not isinstance(rows,dict) or not 1<=len(rows)<=MAX_FOCUS or not set(rows)<=set(names):
         raise ValueError('invalid bounded focus candidate set')
     for name,row in rows.items():
         if not isinstance(row,dict):raise ValueError('invalid focus entry')

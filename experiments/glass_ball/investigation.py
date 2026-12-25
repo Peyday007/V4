@@ -27,7 +27,10 @@ from datetime import datetime, timezone
 
 import commercial_screen
 import unit_economics
-from reviewed_source_priority import prioritize as prioritize_reviewed_pages
+from goal4_permit_carry import preserve_unpriced_permit
+from goal4_bundled_cost import restore_unpriced_bundled_cost
+from goal4_tier_proxy import deferred_tier_retry
+from reviewed_source_priority import prioritize as prioritize_reviewed_pages, prepared_focus_frame
 
 VERSION = 'investigation-v8'
 HARDENING_REVISION = 'decision-integrity-v1'
@@ -465,6 +468,55 @@ def normalize_home_service_patch(previous, patch, standing):
     return dict(patch, cover_updates=revised), changes
 
 
+def preserve_derived_charge_removal(previous, patch, result, objections, standing):
+    """A computed standing charge is not an editable model input.
+
+    Keep the exact unresolved objection and unapplied removal in a receipt.
+    Project only a nonexistent code-supplied charge with the exact current
+    computed basis; other edits still face the normal full validator and the
+    resulting model still faces the normal challenge. Never reduce a charge.
+    """
+    if not standing or not all(isinstance(x,dict) for x in (previous,patch,result)):
+        return patch,[]
+    rows=previous.get('inputs')
+    removals=patch.get('input_remove')
+    updates=patch.get('input_updates',[])
+    fields=patch.get('set',{})
+    if (not isinstance(rows,list) or not isinstance(removals,list) or len(removals)!=1
+        or not isinstance(removals[0],str) or removals[0] not in AUTOMATIC_CHARGES
+        or not isinstance(updates,list) or not isinstance(fields,dict)
+        or not isinstance(objections,list)):
+        return patch,[]
+    name=removals[0]
+    if any(not isinstance(r,dict) or not isinstance(r.get('name'),str) for r in rows+updates):
+        return patch,[]
+    # No persisted input, replacement, or change to the economic expression
+    # or trade that generates its automatic cost.
+    if any(r['name'].lower()==name for r in rows+updates) or any(
+        k in fields and fields[k]!=previous.get(k) for k in ('revenue','direct_costs','contribution','lead_trade')):
+        return patch,[]
+    try:
+        if any(name in unit_economics.names_in(previous[k].lower()) for k in ('revenue','direct_costs')):
+            return patch,[]
+        expected=overheads(standing,previous.get('lead_trade'))[name]
+        known=result['known'][name]
+        recorded=result['overheads'][name]
+        if (not isinstance(known,(list,tuple)) or tuple(known)!=tuple(expected[:2])
+            or not isinstance(recorded,(list,tuple)) or tuple(recorded)!=tuple([round(expected[0],4),round(expected[1],4),expected[2]])):
+            return patch,[]
+    except (TypeError,ValueError,KeyError,AttributeError,IndexError,SyntaxError):
+        return patch,[]
+    matches=[o for o in objections if isinstance(o,dict) and o.get('concerns')==name
+             and o.get('kind')=='wrong_value' and (o.get('low'),o.get('high'))==tuple(known)]
+    if len(matches)!=1:return patch,[]
+    # Do not label this objection resolved. The actual cost stays in code;
+    # accepting this representation change alone cannot establish support.
+    return dict(patch,input_remove=[]),[{
+        'authority':'UNAPPLIED_DERIVED_CHARGE_REMOVAL_NOT_A_RESOLVED_OBJECTION',
+        'unapplied_removal':name,'retained_automatic_bounds':list(known),
+        'objection':copy.deepcopy(matches[0])}]
+
+
 def preserve_challenged_price_proxy(previous, delta, objections, findings, customer):
     """Keep an already cited, explicitly wrong-buyer proxy as a proxy, not a
     guessed replacement price from an objection. Only exact same-source
@@ -491,8 +543,9 @@ def preserve_challenged_price_proxy(previous, delta, objections, findings, custo
     removed=delta.get('input_remove',[])
     if not isinstance(removed,list) or name in removed or not isinstance(ids,list) or len(ids)!=1:
         return delta,[]
-    if not re.search(r'homeowner|residential|consumer|retail pric',str(old.get('meaning','')),re.I):
-        return delta,[]
+    neutral_proxy_meaning='Exact guide quote range only; buyer scope not established. Do not treat it as a commercial rate.'
+    explicit_proxy=(old.get('meaning')==neutral_proxy_meaning or
+                    bool(re.search(r'homeowner|residential|consumer|retail pric',str(old.get('meaning','')),re.I)))
     if not all(number(old.get(k)) for k in ('low','high')) or old['low']>old['high']:
         return delta,[]
     sources=[f for f in findings if isinstance(f,dict) and f.get('id')==ids[0]]
@@ -519,6 +572,21 @@ def preserve_challenged_price_proxy(previous, delta, objections, findings, custo
               and (o.get('low'),o.get('high'))==new]
     if len(matching)!=1:
         return delta,[]
+    # The previous model may itself incorrectly label a generic guide as
+    # commercial. Preserve the exact quoted range as a buyer-vetoed proxy
+    # only when the challenger names that same old range and guide conflict.
+    # The challenger text is a trigger, not proof of residential scope.
+    if not explicit_proxy:
+        if not re.search(r'\b(?:national|general|published)\s+(?:price\s+)?guide\b',str(old.get('meaning','')),re.I):
+            return delta,[]
+        claimed=re.findall(r'\bprice range\s*\$([0-9][0-9,.]*)\s*[-–—‑]\s*\$([0-9][0-9,.]*)\s+is derived from residential guides\b',
+                           str(matching[0].get('what_is_wrong','')),re.I)
+        try:
+            exact_old=(len(claimed)==1 and tuple(float(v.replace(',','')) for v in claimed[0])==(old['low'],old['high']))
+        except ValueError:
+            exact_old=False
+        if not exact_old:
+            return delta,[]
     # If another retained finding could state the replacement, leave it for
     # ordinary source selection. Even a source merely stating both figures
     # (not necessarily relevant) is enough to avoid this narrow repair.
@@ -529,11 +597,91 @@ def preserve_challenged_price_proxy(previous, delta, objections, findings, custo
     if all(unit_economics.states(source['quote'],v) for v in new):
         return delta,[]
     repaired=copy.deepcopy(delta)
-    repaired['input_updates'][idx]=copy.deepcopy(old)
-    return repaired,[{'input':name,'retained_proxy':copy.deepcopy(old),'refused_update':copy.deepcopy(update),
-                     'objection':copy.deepcopy(matching[0]),
-                     'authority':'WRONG_BUYER_PROXY_ONLY_NOT_PRICE_PROOF_OR_CHALLENGE_RESOLUTION'}]
+    retained=copy.deepcopy(old)
+    if not explicit_proxy:
+        retained['meaning']=neutral_proxy_meaning
+    repaired['input_updates'][idx]=retained
+    receipt={'input':name,'retained_proxy':copy.deepcopy(retained),'refused_update':copy.deepcopy(update),
+             'objection':copy.deepcopy(matching[0]),
+             'authority':'WRONG_BUYER_PROXY_ONLY_NOT_PRICE_PROOF_OR_CHALLENGE_RESOLUTION'}
+    if not explicit_proxy:
+        receipt['prior_proxy']=copy.deepcopy(old)
+        receipt['scope_basis']='Exact source buyer veto; challenger description is not source scope proof.'
+    return repaired,[receipt]
 
+
+
+def retain_unallocated_period_fee_annotation(previous, patch, findings):
+    """Separate a known unallocated monthly charge from input-name annotations.
+
+    A real rejected patch retained the monthly quote but put its two explanatory
+    notes under support_updates (reserved for the four actual gates). Its retry
+    instead treated that charge as a per-sale amount. Only preserve the precise
+    no-allocation shape; no gate, expression, used amount or authority changes.
+    Everything else goes through normal refusal. Retain the unapplied notes in
+    the work receipt, never as support or commercial evidence.
+    """
+    if not isinstance(previous,dict) or not isinstance(patch,dict):
+        return patch,[]
+    annotations=patch.get('support_updates')
+    updates=patch.get('input_updates')
+    old_support=previous.get('support')
+    fields=patch.get('set',{})
+    if (not isinstance(annotations,dict) or len(annotations)!=2 or set(annotations)&set(TOPICS)
+        or not isinstance(updates,list) or len(updates)!=2 or patch.get('input_remove') or patch.get('cover_updates')
+        or not isinstance(fields,dict) or set(fields)-{'decisive_gap','why_decisive','next_searches'}
+        or not isinstance(old_support,dict) or any(not isinstance(old_support.get(t),dict)
+            or old_support[t].get('established') is True or old_support[t].get('finding_ids') for t in TOPICS)):
+        return patch,[]
+    rows=previous.get('inputs')
+    if not isinstance(rows,list) or any(not isinstance(r,dict) or not isinstance(r.get('name'),str) for r in rows):
+        return patch,[]
+    old={r['name']:r for r in rows}
+    if len(old)!=len(rows) or any(not isinstance(r,dict) or not isinstance(r.get('name'),str) for r in updates):
+        return patch,[]
+    changes={r['name']:r for r in updates}
+    if set(changes)!=set(annotations): return patch,[]
+    existing=set(changes)&set(old)
+    if len(existing)!=1:return patch,[]
+    used_name=next(iter(existing)); period_name=next(iter(set(changes)-existing))
+    old_row=old[used_name]; unknown=changes[used_name]; monthly=changes[period_name]
+    # Preserve the existing unknown cost without changing even its meaning.
+    if (old_row.get('role')!='cost' or old_row.get('low') is not None or old_row.get('high') is not None
+        or old_row.get('finding_ids') or set(unknown)!={'name','low','high','finding_ids'}
+        or unknown.get('low') is not None or unknown.get('high') is not None or unknown.get('finding_ids')!=[]
+        or monthly.get('role')!='cost' or not number(monthly.get('low')) or monthly.get('low')!=monthly.get('high')
+        or not re.search(r'\bmonthly\b',str(monthly.get('meaning','')),re.I)):
+        return patch,[]
+    try:
+        direct=unit_economics.names_in(previous['direct_costs'].lower())
+        gross=unit_economics.names_in(previous['revenue'].lower())
+    except (KeyError,ValueError,TypeError,AttributeError,SyntaxError):
+        return patch,[]
+    if used_name not in direct or period_name in direct|gross: return patch,[]
+    ids=monthly.get('finding_ids')
+    if not isinstance(ids,list) or len(ids)!=1 or not isinstance(ids[0],str): return patch,[]
+    sources=[f for f in findings if isinstance(f,dict) and f.get('id')==ids[0]]
+    if len(sources)!=1: return patch,[]
+    source=sources[0]
+    if (source.get('basis')!='observed' or source.get('source_kind')=='wage'
+        or not re.fullmatch(r'(?:USD|\$)\s*(?:per|/)\s*month',str(source.get('unit','')),re.I)
+        or source.get('low')!=monthly['low'] or source.get('high')!=monthly['high']
+        or not unit_economics.states(str(source.get('quote','')),monthly['low'])
+        or not re.search(r'\bmonthly\b|\bper month\b',str(source.get('quote','')),re.I)):
+        return patch,[]
+    for name,note in annotations.items():
+        if (not isinstance(note,dict) or set(note)!={'reason','finding_ids'} or note.get('finding_ids')!=ids
+            or not isinstance(note.get('reason'),str) or len(note['reason'])>500):
+            return patch,[]
+        reason=flat(note['reason']).lower()
+        if not ('monthly' in reason and re.search(r'\b(?:not|cannot|without|no)\b',reason)
+                and re.search(r'allocat|apportion',reason)):
+            return patch,[]
+    clean=copy.deepcopy(patch); clean['support_updates']={}
+    return clean,[{'authority':'UNAPPLIED_INPUT_ANNOTATIONS_NOT_SUPPORT_OR_PERIOD_CONVERSION',
+                   'unapplied_support_annotations':copy.deepcopy(annotations),
+                   'unknown_cost':used_name,'unallocated_period_quote_input':period_name,
+                   'source_id':ids[0]}]
 
 
 def apply_model_patch(previous, patch):
@@ -1091,6 +1239,34 @@ def support_of(model, findings, standing=None):
     return out
 
 
+def shared_batch_scope_gap(model):
+    """Prevent a single paid slot being judged against an entire shared batch.
+
+    Narrow, conservative guard for explicitly shared slots and batch quantity
+    inputs. An allocation expression is not proof that its quantity is real;
+    all ordinary evidence/qualification gates still apply. Never substitute an
+    assumed participant count or fabricate a margin.
+    """
+    if not isinstance(model,dict):
+        return None
+    unit=flat(str(model.get('unit') or '')).lower()
+    if not re.search(r'\b(?:one|single|per)\b',unit) or not re.search(r'\b(?:shared|pooled)\b',unit) or not re.search(r'\b(?:ad|advertis\w*|slot|seat)\b',unit):
+        return None
+    inputs={r.get('name'):r for r in model.get('inputs',[]) if isinstance(r,dict)}
+    try:
+        revenue=set(unit_economics.names_in(model.get('revenue','')))
+        costs=set(unit_economics.names_in(model.get('direct_costs','')))
+    except (ValueError,TypeError,SyntaxError,AttributeError):
+        return None
+    batch_qty={n for n,r in inputs.items() if n in costs and r.get('role')=='quantity'
+               and re.search(r'(?i)\b(?:mailing|campaign|batch|entire run)\b',str(r.get('meaning','')))}
+    slot_qty={n for n,r in inputs.items() if r.get('role') in ('quantity','choice')
+              and re.search(r'(?i)\b(?:paid|sold|paying)\s+(?:ad\s+)?(?:slots|seats|participants|units)\b',str(r.get('meaning','')))}
+    if batch_qty and not (slot_qty & (revenue|costs)):
+        return 'Shared batch scope unresolved: one paid slot is charged a complete batch quantity; verify paid slot count, total batch cost, allocation and payment timing before either qualification or rejection.'
+    return None
+
+
 def verdict(result, support, challenge, blocker, findings, stressed=None, looks=1, wrong_buyer=False):
     """Decided here, from what was computed and what survived the challenge. The model never writes this word.
 
@@ -1536,7 +1712,11 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
     if not decisive and base and previous_frame:
         decisive = decision_query(candidate, previous_frame, base['model'], base['result'], list(findings.values()), done)
     pending_searches = [decisive] if decisive else tidy_searches((base or {}).get('model', {}).get('next_searches'), set(done), 5)
-    if previous_frame and (base or decisive):
+    prepared_frame = prepared_focus_frame(candidate, focus_question, prior, getattr(sources, 'reviewed', None))
+    if prepared_frame:
+        frame, work['prepared_focus_frame'] = prepared_frame
+        work['frame_reused'] = True
+    elif previous_frame and (base or decisive):
         if not pending_searches:
             # The unit was already selected; this is a question allocation,
             # not permission to reframe a different business.
@@ -1621,11 +1801,31 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
                             patch_base, delta, objections, list(findings.values()), dossier['frame'].get('customer'))
                         if proxy_receipts:
                             work.setdefault('challenged_price_proxy_preservations',[]).extend(proxy_receipts)
+                    delta, period_receipts = retain_unallocated_period_fee_annotation(patch_base, delta, list(findings.values()))
+                    if period_receipts:
+                        work.setdefault('unapplied_period_fee_annotations', []).extend(period_receipts)
+                    if standing and objections:
+                        delta, derived_receipts = preserve_derived_charge_removal(patch_base, delta, result, objections, standing)
+                        if derived_receipts:
+                            work.setdefault('unapplied_derived_charge_removals', []).extend(derived_receipts)
                     delta, repairs = normalize_home_service_patch(patch_base, delta, standing)
                     if repairs:
                         work['patch_representation_repairs'].append(repairs)
                     try:
                         answer = apply_model_patch(patch_base, delta)
+                        if standing and isinstance(answer.get('covers'),dict) and isinstance(answer['covers'].get('permit'),list):
+                            answer, permit_receipt = preserve_unpriced_permit(
+                                patch_base, answer, list(findings.values()),
+                                anothers_price(answer, list(findings.values()), dossier['frame'].get('customer')))
+                            if permit_receipt:
+                                work.setdefault('unpriced_permit_carry_restorations', []).append(permit_receipt)
+                        if standing and objections:
+                            answer, retained = restore_unpriced_bundled_cost(
+                                patch_base, answer, objections,
+                                anothers_price(answer, list(findings.values()), dossier['frame'].get('customer')),
+                                normalize_automatic_charges)
+                            if retained:
+                                work.setdefault('unpriced_bundled_cost_restorations', []).append(retained)
                     except ValueError:
                         work['patch_errors'] += 1
                         malformed_patch = True
@@ -1636,9 +1836,13 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
                 got = validate(answer)
                 price_gap = unpriced(answer, got, list(findings.values())) if standing else None
                 if price_gap and not attempted_price_fix and attempt == 0:
-                    attempted_price_fix = True
-                    patch_base, error = answer, price_gap
-                    continue
+                    proxy = deferred_tier_retry(answer, got, list(findings.values()), dossier['frame'])
+                    if proxy and anothers_price(answer, list(findings.values()), dossier['frame'].get('customer')):
+                        work.setdefault('reference_only_tier_price_retries_deferred', []).append(proxy)
+                    else:
+                        attempted_price_fix = True
+                        patch_base, error = answer, price_gap
+                        continue
                 modeled_ids.update(findings)
                 return answer, got, None
             except (ValueError, TypeError, KeyError, AttributeError) as exc:
@@ -1829,6 +2033,11 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
     support = support_of(model or {}, held, standing)
     blocker = (model or {}).get('blocker') if isinstance((model or {}).get('blocker'), dict) else None
     word, reason = verdict(result, support, challenge, blocker, held, stressed, len(current(prior)) + 1, bool(model) and anothers_price(model, held, dossier['frame'].get('customer')))
+    scope_gap=shared_batch_scope_gap(model)
+    if scope_gap:
+        word, reason='OPEN',scope_gap
+        work['shared_batch_scope_hold']=scope_gap
+
     if model and result:
         try:
             validate(copy.deepcopy(model))

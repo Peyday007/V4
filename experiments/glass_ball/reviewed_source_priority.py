@@ -92,6 +92,40 @@ class ReviewedSources:
                 and (q['kind'], flat(q['phrase']).lower(), q['decision_target']) in active]
 
 
+def prepared_focus_frame(candidate, question, prior, reviewed):
+    """Reuse the already scoped *hypothesis* for a new, one-question focus.
+
+    This avoids buying a second framing answer that can rename the reviewed
+    buyer/unit and lose the exact source route. The protected gate must already
+    have authenticated the review; the source decision is not frame validation.
+    Never recast an existing dossier or infer a new scope from a similar phrase.
+    Downstream extraction, economics, support and challenge remain mandatory.
+    """
+    if prior or not isinstance(reviewed, ReviewedSources) or not isinstance(question, dict):
+        return None
+    if question.get('kind') != 'web' or not str(question.get('decision_target', '')).startswith('dimension_'):
+        return None
+    if not isinstance(candidate, dict) or not isinstance(candidate.get('name'), str):
+        return None
+    scope = candidate.get('focus_research_frame')
+    fields = ('business', 'customer', 'job', 'biggest_doubt')
+    if not isinstance(scope, dict) or not all(isinstance(scope.get(k), str) and flat(scope[k]) for k in fields):
+        return None
+    matches = reviewed.matching(candidate['name'], [question], scope)
+    if not matches:
+        return None
+    # Acquisition was not necessarily supplied or demonstrated by a source
+    # review. Leave it unknown instead of inventing a route or treating the
+    # review as commercial support. Preserve the explicitly hypothesized scope.
+    frame = {**{k: scope[k] for k in fields}, 'reached_by': None, 'searches': [dict(question)]}
+    receipt = {'authority': 'PREPARED_HYPOTHESIS_SCOPE_ONLY_NOT_QUALIFICATION',
+               'candidate': candidate['name'],
+               'reviewed_question_ids': sorted({p['_review_routing']['question_sha256'] for p in matches}),
+               'scope_sha256': fingerprint([candidate['name'], scope['customer'], scope['job']]),
+               'acquisition': 'UNKNOWN_REQUIRES_EVIDENCE'}
+    return frame, receipt
+
+
 def prioritize(ranked, reviewed, limit=3):
     """Keep one ordinary comparison when available. Never delete fallback URLs."""
     if not reviewed or limit < 2:
@@ -115,8 +149,31 @@ if __name__ == '__main__':
     p=argparse.ArgumentParser(description='Validate source-priority routing inputs only')
     for arg in ('bundle', 'request', 'summary'):
         p.add_argument('--'+arg, required=True, type=Path)
+    p.add_argument('--require-workload-minutes', type=int,
+                   help='paid research only: hold if exact approved queue is too short')
     args=p.parse_args()
-    manifest=ReviewedSources(*(json.loads(path.read_text()) for path in (args.bundle,args.request,args.summary)))
-    print(json.dumps({'routing_pairs':len(manifest.rows),
-                      'authority':'STRUCTURAL_ROUTING_ONLY_NOT_AUTHENTICATION_OR_QUALIFICATION'}))
+    bundle,request,summary=(json.loads(path.read_text()) for path in (args.bundle,args.request,args.summary))
+    manifest=ReviewedSources(bundle,request,summary)
+    receipt={'routing_pairs':len(manifest.rows),
+             'authority':'STRUCTURAL_ROUTING_ONLY_NOT_AUTHENTICATION_OR_QUALIFICATION'}
+    if args.require_workload_minutes is not None:
+        # Existing protected assertion is mandatory before invoking this gate.
+        # Only exact reviewer-bound focus questions can become paid work.
+        from goal4_focus_dispatch import FocusDispatch
+        from paid_workload import workload_decision
+        names=(bundle.get('focus') or {}).get('names') or []
+        if not names:
+            raise SystemExit('paid research requires a bounded reviewed focus queue')
+        rows={c['name']:c for c in bundle['candidates'] if c['name'] in names}
+        dispatch=FocusDispatch(names, rows, manifest)
+        ready=sum(bool(dispatch.ids[n]) for n in names)
+        check=workload_decision(ready,len(names),args.require_workload_minutes)
+        receipt['workload']=check
+        receipt['ready_names']=[n for n in dispatch.order if dispatch.ids[n]]
+        receipt['deferred_names']=[n for n in dispatch.order if not dispatch.ids[n]]
+        print(json.dumps(receipt))
+        if check['decision']!='WORKLOAD_SUFFICIENT_ESTIMATE_ONLY':
+            raise SystemExit('insufficient exact reviewed workload; continue free preparation, do not rent')
+    else:
+        print(json.dumps(receipt))
 

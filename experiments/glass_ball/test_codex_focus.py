@@ -39,6 +39,15 @@ class Focus(unittest.TestCase):
             self.assertEqual(gpu_session.load_prepared(path,self.state)['focus']['names'],['venue'])
             bundle['focus']['names'].append('other');path.write_text(json.dumps(bundle))
             with self.assertRaises(ValueError):gpu_session.load_prepared(path,self.state)
+    def test_wider_cpu_and_review_bounded_focus(self):
+        state=copy.deepcopy(self.state)
+        state['investigations']['candidates']={f'case{i}':{} for i in range(37)}
+        m=copy.deepcopy(self.manifest)
+        m['ledger_fingerprint']=pre.fingerprint(state)
+        m['focus']={f'case{i}':copy.deepcopy(self.manifest['focus']['venue']) for i in range(36)}
+        self.assertEqual(len(pre.focus_entries(state,m)),36)
+        m['focus']['case36']=copy.deepcopy(m['focus']['case0'])
+        with self.assertRaises(ValueError):pre.focus_entries(state,m)
     def test_unknown_name_and_nonpublic_lead_refused(self):
         m=copy.deepcopy(self.manifest);m['focus']['absent']=m['focus']['venue']
         with self.assertRaises(ValueError):pre.prepare_plan(self.state,focus=m)
