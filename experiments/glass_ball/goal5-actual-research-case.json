@@ -1,0 +1,50 @@
+{
+  "authority": "ACTUAL_HISTORICAL_DOSSIER_RESEARCH_ONLY_NOT_QUALIFICATION",
+  "source_artifact": "https://github.com/Peyday007/V5/actions/runs/51733240930",
+  "ledger_sha256": "b82856fa111a555a9b18e91c0c5914f131c0ae70cafe20939e99e99064b388cd",
+  "candidate": "venue_rental_coordination",
+  "dossier_fingerprint": "8ee4ca736c4eda71202c3ee22be5cdd6ff193dfdc7734eb7cabf45b50e26bd2d",
+  "historical_verdict": "OPEN",
+  "scope": {
+    "plan_id": "unqualified_venue_rental_coordination_8ee4ca736c4e",
+    "business": "Independent event venue referral coordination",
+    "buyer": "Venue owners/managers that pay a commission for each corporate event they secure through the coordinator",
+    "offer": "One completed corporate event referral that generates a commission payment to the coordinator after the venue receives the client’s final payment",
+    "geography": "Not yet selected or verified; research only",
+    "channel": "Not yet established; compare permitted direct referral partner and outbound channels",
+    "fulfillment": "Venue delivers event; independent coordinator refers, subject to verified written terms",
+    "payment": "Venue commission after final payment is the existing frame; alternative program terms do not transfer",
+    "objective": "No financial objective selected for this candidate; compare execution levers for research only"
+  },
+  "retained_evidence_ids": [
+    "fca4b9f12ee",
+    "fd069a37081",
+    "f2fb9448119",
+    "f6ad968bf7f",
+    "ffeb6ff0c30",
+    "fc4d1e64eb2",
+    "f7acf788dfb",
+    "f41b763715e",
+    "fd4f3e71bc9",
+    "f6c2205dc9f",
+    "f12d898c898",
+    "fe34a626347",
+    "f68040f2da7",
+    "fda7acf0af3",
+    "fb22ec0a416",
+    "fb3c014734d",
+    "f625531f9e2",
+    "f0b2bdeccce",
+    "fc789cfb4b5"
+  ],
+  "scope_fingerprint": "4176006339f00c35173f4f9790e73cfe36046e980e13356a422389b7931802e9",
+  "packet_fingerprint": "a98618e168428fc48687851649bd4ea2f2cfbbf3cda6f409e554dd9f95cee92f",
+  "lever_count": 19,
+  "next_research_levers": [
+    "buyer",
+    "competitors",
+    "permissions"
+  ],
+  "execution_authorized": false,
+  "best_proven": false
+}
