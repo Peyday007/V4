@@ -1411,7 +1411,7 @@ def standing_costs(sources, parse, workers=map):
     return out
 
 
-def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9, workers=map, standing=None, legacy=None, max_rounds=ROUNDS):
+def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9, workers=map, standing=None, legacy=None, max_rounds=ROUNDS, focus_question=None):
     """One dossier. `ask(step, instruction, data, max_tokens)` is the model; `prior` is this candidate's earlier dossiers."""
     dossier = {'version': VERSION, 'decision_integrity_revision': HARDENING_REVISION, 'candidate': candidate, 'started_at': now(), 'rounds': []}
     screen = commercial_screen.assessment(candidate, prior)
@@ -1450,6 +1450,13 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
     if reopen:
         dossier['reopened_for'] = reopen
     decisive = prior_decision_query(candidate, compatible, allow_reopen=bool(reopen), done=done)
+    if focus_question is not None:
+        if focus_question.get('decision_target') not in {'dimension_'+k for k in commercial_screen.KEYS}:
+            raise ValueError('invalid one-shot focus question')
+        normalized=tidy_searches([focus_question],set(done),1)
+        if not normalized or normalized[0]['phrase']!=focus_question['phrase']:
+            raise ValueError('focus question already attempted or changed')
+        decisive=normalized[0]
     if not decisive and base and previous_frame:
         decisive = decision_query(candidate, previous_frame, base['model'], base['result'], list(findings.values()), done)
     pending_searches = [decisive] if decisive else tidy_searches((base or {}).get('model', {}).get('next_searches'), set(done), 5)
@@ -1601,10 +1608,11 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
             break
         done.update((q['kind'], q['phrase'].lower()) for q in searches)
         row = {'searches': searches, 'pages': [], 'refused': []}
-        pool, seen = [], set(opened)
+        focused_recheck=bool(focus_question and n==0 and any(q['phrase']==focus_question['phrase'] for q in searches))
+        pool, seen = [], set() if focused_recheck else set(opened)
         for hits in workers(sources.search, searches):
             for h in hits:
-                if h['url'] in seen and not h.get('text') or h['url'] == candidate.get('price_page'):
+                if h['url'] in seen and not h.get('text') or h['url'] == candidate.get('price_page') and not focused_recheck:
                     continue
                 if h.get('text') and any(f['quote'] in flat(h['text']) for f in findings.values()):
                     continue

@@ -7,6 +7,7 @@ import json
 import re
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import commercial_screen
 import investigation as inv
@@ -17,39 +18,75 @@ def fingerprint(ledger):
     return hashlib.sha256(json.dumps(ledger, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
 
-def prepare_plan(state, facts=None):
+def focus_entries(state, focus):
+    if focus is None: return {}
+    if (not isinstance(focus,dict) or focus.get('protocol')!='gb2_codex_focus_v1'
+        or focus.get('ledger_fingerprint')!=fingerprint(state)):
+        raise ValueError('focus receipt not bound to this exact starting ledger')
+    rows=focus.get('focus')
+    names=state.get('investigations',{}).get('candidates',{})
+    if not isinstance(rows,dict) or not 1<=len(rows)<=20 or not set(rows)<=set(names):
+        raise ValueError('invalid bounded focus candidate set')
+    for name,row in rows.items():
+        if not isinstance(row,dict):raise ValueError('invalid focus entry')
+        q=row.get('question') or {}
+        if (q.get('kind')!='web' or not isinstance(q.get('phrase'),str) or not 3<=len(q['phrase'])<=80
+            or q.get('decision_target') not in {'dimension_'+k for k in commercial_screen.KEYS}
+            or not isinstance(q.get('to_learn'),str) or not q['to_learn'].strip()):
+            raise ValueError('invalid material decision question')
+        sources=row.get('sources')
+        if not isinstance(sources,list) or not 1<=len(sources)<=4:raise ValueError('focus requires bounded source leads')
+        for source in sources:
+            url=urlsplit(source.get('url','') if isinstance(source,dict) else '')
+            if url.scheme!='https' or not url.hostname or url.username or url.password or url.query or url.fragment:
+                raise ValueError('focus leads must be ordinary public HTTPS source URLs')
+    return rows
+
+
+def prepare_plan(state, facts=None, focus=None):
     book=state.get('investigations', {})
     candidates=[]
     screening = commercial_screen.inventory(book)
     facts=facts or {}
+    focused=focus_entries(state,focus)
     for name,candidate in book.get('candidates',{}).items():
+        if focused and name not in focused: continue
+        entry=focused.get(name)
         prior=book.get('dossiers',{}).get(name,[])
         valid=inv.compatible_dossiers(candidate,prior)
-        if not inv.priced(dict(candidate,name=name),prior):
+        if not entry and not inv.priced(dict(candidate,name=name),prior):
             continue
         latest=valid[-1] if valid else {}
         verdict=latest.get('verdict')
         reopen=inv.reopen_reason(candidate,valid,book.get('standing'))
         done=inv.completed_search_keys(prior)
         decisive=inv.prior_decision_query(dict(candidate,name=name),valid,allow_reopen=bool(reopen),done=done)
-        if not reopen and (verdict in ('ABANDONED','READY_TO_COMPARE') or verdict=='PARKED' and not decisive) and inv.current(valid):
+        if not reopen and (verdict in ('ABANDONED','READY_TO_COMPARE') or verdict=='PARKED' and not decisive and not entry) and inv.current(valid):
             continue
-        if not reopen and latest and len(inv.current(valid)) >= (3 if (latest.get('result') or {}).get('middle',0) and (latest['result']['middle'] or 0)>0 else 2) and not (decisive or inv.useful_continuation(valid)):
+        if not entry and not reopen and latest and len(inv.current(valid)) >= (3 if (latest.get('result') or {}).get('middle',0) and (latest['result']['middle'] or 0)>0 else 2) and not (decisive or inv.useful_continuation(valid)):
             continue
         opened={p.get('url') for d in prior for r in d.get('rounds',[]) for p in r.get('pages',[]) if not (p.get('unread') or p.get('extraction_error'))}
         # Do not claim old incompatible economic verdicts; retain exact source quotes.
         found={f['id']:inv.brief(f) for d in prior for f in d.get('findings',[]) if isinstance(f,dict) and f.get('id') and f.get('quote')}
         model=latest.get('model') or {}
         q=inv.decision_queries(decisive,lambda seen:inv.prior_decision_query(dict(candidate,name=name),valid,allow_reopen=bool(reopen),done=seen,dimension_probe=False),done) if decisive else inv.tidy_searches(model.get('next_searches'),set(done),5)
+        if entry:
+            # Explicit Codex focus remains evidence-collection only. Collect
+            # the exact question plus at most one untouched automatic pivot.
+            first=entry['question']
+            if (first['kind'],first['phrase'].lower()) in done:
+                raise ValueError('focus question already searched; refresh focus instead of repeating: '+name)
+            q=[first]+[x for x in q if x['phrase'].lower()!=first['phrase'].lower()][:1]
         price=candidate.get('price_page')
         anchor=price if price and price not in opened and not decisive else None
         if not q and not anchor and not found:
             continue
         r=inv.without_unknown_costs(dict(latest.get('result') or {}))
-        candidates.append({'name':name,'commercial_screen':commercial_screen.compact(screening[name]),'verdict':verdict or 'UNINVESTIGATED','frame':latest.get('frame'),
+        candidates.append({'name':name,'commercial_screen':commercial_screen.compact(screening[name]),'verdict':verdict or 'UNINVESTIGATED','frame':latest.get('frame') or (entry or {}).get('research_frame'),
                            'price_page':anchor,'price_page_title':candidate.get('price_page_title'),
                            'price_catalogue_lead':facts.get(price),'source_recovery_due':inv.source_recovery_due(valid),'integrity_recheck':reopen,'retained_findings':list(found.values()),
-                           'decisive_gap':decisive['to_learn'] if decisive else model.get('decisive_gap'),'queries':q,
+                           'decisive_gap':q[0]['to_learn'] if entry else decisive['to_learn'] if decisive else model.get('decisive_gap'),'queries':q,
+                           **({'focus_question':entry['question'],'focus_sources':entry['sources'],'focus_research_frame':entry.get('research_frame')} if entry else {}),
                            'stored_economics_for_scheduling_only':{k:r.get(k) for k in ('middle','worst','unknown','assumed','turns_on')}})
     # Evidence-rich candidates first; a lower-end supported contribution and
     # the existence of a question matter, not an optimistic uncosted ceiling.
@@ -79,6 +116,11 @@ def prepare_plan(state, facts=None):
         if dimensions: candidates.append(dimensions.pop(0))
         for _ in range(2):
             if ordinary: candidates.append(ordinary.pop(0))
+    if focused:
+        by={c['name']:c for c in candidates}
+        if set(by)!=set(focused):
+            raise ValueError('a focused candidate is settled or ineligible; refresh the exact focus receipt')
+        candidates=[by[n] for n in focused]
     queries={}
     # Round-robin across candidates so one uncertain candidate does not consume
     # all of the bounded source collection budget.
@@ -90,6 +132,7 @@ def prepare_plan(state, facts=None):
             if c['name'] not in row['candidates']:row['candidates'].append(c['name'])
     return {'protocol':'gb2_cpu_preflight_v1','ledger_fingerprint':fingerprint(state),
             'commercial_dimension_policy':commercial_screen.policy_packet(), 'commercial_screening':screening,
+            **({'focus':{'manifest_fingerprint':fingerprint(focus),'names':list(focused)}} if focused else {}),
             'candidates':candidates,'queries':list(queries.values()),'query_count':len(queries),
             'prepared_candidate_count':0,'transport_ready_candidate_count':0,
             'question_screened_candidate_count':0,'question_screened_packet_count':0,
@@ -191,8 +234,17 @@ def collect(plan,sources,parse,max_queries=36,pages_per_query=3,max_anchors=12):
             if error:failures.append({'query':q['phrase'],'error':error})
             # Preserve all lead choices for the model, fetch a small bounded
             # subset now. Model may still choose another page later.
+            direct=[]
+            for name in q['candidates']:
+                c=by_candidate.get(name,{})
+                fq=c.get('focus_question') or {}
+                if (fq.get('kind'),fq.get('phrase','').lower())!=(q['kind'],q['phrase'].lower()):continue
+                direct.extend({'kind':'web','url':r['url'],'title':'Codex identified public source','snippet':'Source lead; independently read and verify'} for r in c.get('focus_sources',[]))
+            direct=list({h['url']:h for h in direct}.values())
+            hits=direct+[h for h in hits if h.get('url') not in {p['url'] for p in direct}]
             rows.append({'kind':q['kind'],'phrase':q['phrase'],'hits':hits})
-            for h in inv.ranked_pages(hits,[q],sources)[:pages_per_query]:
+            selected_pages=direct+inv.ranked_pages([h for h in hits if h.get('url') not in {p['url'] for p in direct}],[q],sources)[:max(0,pages_per_query-len(direct))]
+            for h in selected_pages:
                 url=h.get('url')
                 if not url:continue
                 p=pages.setdefault((h.get('kind'),url),{'page':h,'candidates':set(),'questions':{}})
@@ -258,6 +310,7 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument('--state',type=Path,default=gpu_session.LEDGER)
     p.add_argument('--prior');p.add_argument('--output',type=Path,required=True)
+    p.add_argument('--focus',type=Path,help='exact ledger-bound Codex focus manifest; optional, not qualification')
     p.add_argument('--fetch',action='store_true');p.add_argument('--max-queries',type=int,default=36)
     p.add_argument('--min-prepared',type=int,default=0,help='minimum candidate count; rental requires verified decision-ready packets')
     p.add_argument('--transport-only',action='store_true',help='CPU-only diagnostic; explicitly NOT a rental authorization')
@@ -267,10 +320,12 @@ def main():
     p.add_argument('--min-screened',type=int,default=0,help='optional diagnostic floor for candidates with matching question text; NOT semantic evidence and not a stand-alone readiness gate')
     args=p.parse_args()
     state,_=gpu_session.starting_ledger(json.loads(args.state.read_text()),args.prior)
-    plan=prepare_plan(state,market_sources.catalogue())
+    focus=json.loads(args.focus.read_text()) if args.focus else None
+    plan=prepare_plan(state,market_sources.catalogue(),focus)
     if args.prepared_bundle:
         result=json.loads(args.prepared_bundle.read_text())
         if result.get('ledger_fingerprint')!=fingerprint(state):raise SystemExit('reviewed preparation belongs to a different starting ledger')
+        if result.get('focus')!=plan.get('focus'):raise SystemExit('prepared source packet belongs to a different focus receipt')
     else:
         result=collect(plan,market_sources.Sources(),parse_page,max_queries=min(80,max(1,args.max_queries))) if args.fetch else plan
     args.output.parent.mkdir(parents=True,exist_ok=True)

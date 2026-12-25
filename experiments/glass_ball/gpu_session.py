@@ -148,6 +148,9 @@ def investigations(state, endpoint, model, out, *, count=None, reserve=150, widt
     sources = market_sources.Sources(prepared=prepared)
     (out / 'source-index.json').write_text(json.dumps({'pages': len(sources.index.pages), 'errors': sources.index.errors}))
     lock, rows = threading.Lock(), []
+    focus_names=(prepared or {}).get('focus',{}).get('names',[])
+    focus_rows={c['name']:c for c in (prepared or {}).get('candidates',[]) if c['name'] in focus_names}
+    if focus_names and set(focus_names)!=set(focus_rows):raise ValueError('prepared focus candidate mismatch')
 
     def left():
         return remaining() - reserve
@@ -183,7 +186,13 @@ def investigations(state, endpoint, model, out, *, count=None, reserve=150, widt
         prior = book['dossiers'].get(name, [])
         with ThreadPoolExecutor(6) as pool:
             try:
-                d = investigation.investigate(dict(book['candidates'][name], name=name), prior, ask, sources, page_text, time_left=left, standing=held, legacy=legacy.get(name), max_rounds=1, workers=lambda f, xs: list(pool.map(f, xs)))
+                candidate=dict(book['candidates'][name], name=name)
+                focus_row=focus_rows.get(name,{})
+                if focus_row.get('focus_research_frame'):
+                    candidate['focus_research_frame']=focus_row['focus_research_frame']
+                    candidate.setdefault('payer',focus_row['focus_research_frame'].get('customer'))
+                    candidate.setdefault('value',focus_row['focus_research_frame'].get('job'))
+                d = investigation.investigate(candidate, prior, ask, sources, page_text, time_left=left, standing=held, legacy=legacy.get(name), max_rounds=1, workers=lambda f, xs: list(pool.map(f, xs)),focus_question=focus_row.get('focus_question'))
             except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
                 row = {'name': name, 'error': f'{type(exc).__name__}: {exc}'[:400], 'seconds': round(time.time() - started)}
             else:
@@ -199,7 +208,8 @@ def investigations(state, endpoint, model, out, *, count=None, reserve=150, widt
             print(json.dumps(row), flush=True)
 
     # A finished candidate is replaced at once: waiting for the slowest of five left the card idle.
-    queue, running, done, failures = [], {}, 0, 0
+    queue, running, done, failures = list(focus_names), {}, 0, 0
+    if focus_names: count=len(focus_names)
     with ThreadPoolExecutor(width) as pool:
         while True:
             for f in [f for f in running if f.done()]:
@@ -209,6 +219,8 @@ def investigations(state, endpoint, model, out, *, count=None, reserve=150, widt
                 queue = []
                 if not running:
                     break
+            elif focus_names and not queue:
+                if not running:break
             elif len(running) < width and not queue:
                 with lock:
                     view = copy.deepcopy(ledger)
@@ -290,6 +302,13 @@ def load_prepared(path, ledger):
     count=sum(bool(set(urls)&valid_urls) for urls in bundle.get('candidate_pages',{}).values())
     if not count or count!=bundle.get('prepared_candidate_count'):
         raise ValueError('prepared source packet is empty or invalid')
+    if bundle.get('focus'):
+        names=bundle['focus'].get('names')
+        listed=[c.get('name') for c in bundle.get('candidates',[])]
+        if (not isinstance(names,list) or not 1<=len(names)<=20 or len(set(names))!=len(names) or names!=listed
+            or not set(names)<=set(ledger.get('investigations',{}).get('candidates',{}))
+            or any(not c.get('focus_question') for c in bundle.get('candidates',[]))):
+            raise ValueError('invalid exact bounded focus scope')
     return bundle
 
 
@@ -327,9 +346,10 @@ def main():
         print(json.dumps(summary['exam']), flush=True)
         save()
         save()
-    if a.mode=='research':
+    if a.mode=='research' and not (prepared or {}).get('focus'):
         summary['bounded_discovery']=bounded_discovery(state,endpoint,model,out)
         save()
+    if (prepared or {}).get('focus'):summary['focus']=prepared['focus']
     summary['investigations'] = investigations(state, endpoint, model, out, prepared=prepared)
     after = json.loads(state.read_text())
     if not extends(after, before):
