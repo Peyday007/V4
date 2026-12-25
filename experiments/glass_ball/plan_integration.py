@@ -554,6 +554,11 @@ def specialized_translation_proofs(audit):
                 'accepted delivery, final review even on cancellation, all standing and exception work and no overlap. '
                 'Check full-cohort all-outcome capacity, not only the minimum successful scenario.')
     if 'conditional_recurring_audit' in audit:
+        checks['service_rejection']=(
+            'Independently verify exact commitment, failed or rejected service, nonrecoverable supplier cost, '
+            'contingent versus incurred fees, remedies and remaining liabilities. Check dated first and renewal '
+            'rejection paths, prior cleared receipts, no new commitment after rejection, no imputed payment, '
+            'and actual additional owner workload before reliance. No first-period success is renewal proof.')
         checks['renewal']=(
             'Establish distinct original eligible buyers, initial paid and accepted service, and separate voluntary '
             'renewal denominators, accepted units and cleared receipts per period for this offer, local scope and dates. '

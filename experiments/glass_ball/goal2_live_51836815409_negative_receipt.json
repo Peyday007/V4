@@ -1,0 +1,22 @@
+{
+  "artifact_id": 17868948686,
+  "authenticated_qualified_count": 0,
+  "authority": "ACTUAL_NEW_COMPLETED_LIVE_LEDGER_NEGATIVE_CONTROL_NOT_QUALIFICATION",
+  "candidate_review_receipt_status": "REVIEW_PACKET_NOT_CURRENT",
+  "candidates": 140,
+  "dossiers": 433,
+  "execution_authorized": false,
+  "investigated": 110,
+  "latest_stored_verdicts": {
+    "ABANDONED": 29,
+    "OPEN": 64,
+    "PARKED": 17
+  },
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "plan_review_receipt_status": "PROTECTED_PLAN_REQUEST_NOT_CURRENT_OR_CANDIDATE_NOT_QUALIFIED",
+  "protected_review_reads": 0,
+  "review_packet_count_on_owned_branch": 0,
+  "run_id": 51836815409,
+  "selected_plan": null,
+  "source_commit": "81fd879b6ce4361d859544693cddf9324a699471"
+}
