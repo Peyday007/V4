@@ -1,0 +1,74 @@
+--- a/experiments/glass_ball/investigation.py
++++ b/experiments/glass_ball/investigation.py
+@@ -1856,6 +1856,54 @@
+     return kept,receipt
+ 
+ 
++def recover_literal_warranty(rows, refused, page, text, visible):
++    """Narrow qualitative recovery for a spelled-out manufacturer warranty.
++
++    Keep the original numeric refusal. Do not expand the general number
++    parser, infer a monetary quantity, match a different provider, or skip
++    repair of any other refused finding. The duration is a scoped literal
++    in the page receipt; do not create a new evidence finding or declare
++    the candidate's operator obligations established.
++    """
++    if not (isinstance(rows,list) and len(rows)==len(refused)==1 and
++            refused[0].get('why')=='the quote does not state the figure'):
++        return [],None
++    row=rows[0]
++    if (not isinstance(row,dict) or row.get('basis')!='observed' or
++            row.get('supports')!='liability' or
++            str(row.get('what','')).strip().lower() not in ('warranty period','warranty duration')):
++        return [],None
++    quote=row.get('quote')
++    if not isinstance(quote,str) or quote!=flat(quote):return [],None
++    words={'one':1,'two':2,'three':3,'four':4,'five':5,'six':6,
++           'seven':7,'eight':8,'nine':9,'ten':10,'eleven':11,'twelve':12}
++    match=re.fullmatch(r'([A-Za-z][A-Za-z0-9-]{0,45}(?: [A-Za-z0-9-]{1,45}){0,2}) (?:has|offers) a ('+
++        '|'.join(words)+r') (year|month)s? warranty against manufacturer defects\.',quote,flags=re.I)
++    if not match:return [],None
++    if set(match[1].lower().split()) & {'no','not','never','longer','only','formerly','without','example','if','unless','except','could','may'}:
++        return [],None
++    value,unit=words[match[2].lower()],match[3].lower()
++    if (row.get('low')!=value or row.get('high')!=value or
++            str(row.get('unit','')).strip().lower() not in (unit,unit+'s')):return [],None
++    for supplied in (text,visible):
++        body=flat(supplied)
++        if body.count(quote)!=1:return [],None
++        before=body[:body.index(quote)].rstrip()
++        if before and before[-1] not in '.!?':return [],None
++    # Use the ordinary quote admission on the unchanged literal, but do not
++    # allow a warranty duration into monetary arithmetic via the bounds.
++    fact=dict(row,low=None,high=None,what='manufacturer-defect warranty (literal term)',
++              scope='Only the quoted manufacturer-defect warranty; current eligibility and candidate applicability not established')
++    kept,unexpected=admit([fact],page,text)
++    if unexpected or len(kept)!=1:return [],None
++    receipt={'authority':'LITERAL_WARRANTY_TERM_ONLY_NOT_ECONOMIC_OR_ELIGIBILITY_PROOF',
++        'duration':{'value':value,'unit':unit},'quote':quote,
++        'pending_source_context':{'url':page['url'],'quote':quote,'scope':fact['scope'],
++                                  'low':None,'high':None,'admitted':False},
++        'original_refused_output':row}
++    return [],receipt
++
++
+ def read_page(ask, sources, parse, page, frame, needs):
+     """(note, findings kept, findings refused) for one page."""
+     note = {'url': page['url'], 'kind': page['kind'], 'title': page['title']}
+@@ -1874,11 +1922,15 @@
+             raise ValueError('source extraction did not return a findings list')
+         kept, refused=admit(got['findings'],page,text)
+         if refused and not kept:
++            recovered, warranty_receipt=recover_literal_warranty(got['findings'],refused,page,text,packet['page']['text'])
++            if warranty_receipt:
++                note['literal_warranty_recovery']=warranty_receipt
++        if refused and not kept and not note.get('literal_warranty_recovery'):
+             recovered, tariff_receipt = recover_literal_tariff(got['findings'],refused,page,text,needs)
+             if recovered:
+                 kept = recovered
+                 note['literal_tariff_recovery'] = tariff_receipt
+-        if refused and not kept:
++        if refused and not kept and not note.get('literal_warranty_recovery'):
+             # One bounded repair with the original text and explicit reasons;
+             # legitimate empty results are not retried.
+             try:

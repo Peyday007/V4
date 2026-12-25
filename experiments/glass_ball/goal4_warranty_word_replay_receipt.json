@@ -1,0 +1,192 @@
+{
+  "actual_cost_saved": null,
+  "actual_live_seconds_saved": null,
+  "base_sha256": "65d6a9abf9e69ad34d865c731c6deef7ac0d76300bebc9baf7ed9446bc44382a",
+  "call_count": 210,
+  "calls_sha256": "0b1b6a6545664f92fe72ab0798c5d5ca59b74f201680e6f428b90ffecaf7048c",
+  "evidence_kind": "captured model outputs and model-visible excerpts; offline replay only",
+  "existing_g1_tariff_control": {
+    "before_and_after": {
+      "aggregate_recorded_seconds": 11.41,
+      "calls": [
+        143
+      ],
+      "kept": [
+        {
+          "basis": "observed",
+          "high": 30,
+          "id": "faa51b7cbc7",
+          "low": 30,
+          "quote": "Minimum charge: $30.00 includes up to 4 filters.",
+          "scope": "Exact published tariff reference only; matching operator, service specification, location, timing and eligibility not established.",
+          "source_kind": "web",
+          "supports": "economics",
+          "unit": "USD per minimum charge",
+          "url": "https://www.commercialfilterservice.com/specials.html",
+          "what": "minimum charge in published tariff"
+        },
+        {
+          "basis": "observed",
+          "high": 4,
+          "id": "f0a50f159bb",
+          "low": 4,
+          "quote": "Minimum charge: $30.00 includes up to 4 filters.",
+          "scope": "Exact published tariff reference only; matching operator, service specification, location, timing and eligibility not established.",
+          "source_kind": "web",
+          "supports": "economics",
+          "unit": "filters included",
+          "url": "https://www.commercialfilterservice.com/specials.html",
+          "what": "filters included in minimum charge"
+        },
+        {
+          "basis": "observed",
+          "high": 3.75,
+          "id": "f6d61af8e53",
+          "low": 3.75,
+          "quote": "Each additional filter: $3.75 Includes free inspection, labor and materials.",
+          "scope": "Exact published tariff reference only; matching operator, service specification, location, timing and eligibility not established.",
+          "source_kind": "web",
+          "supports": "economics",
+          "unit": "USD per additional filter",
+          "url": "https://www.commercialfilterservice.com/specials.html",
+          "what": "additional charge per filter"
+        }
+      ],
+      "note": {
+        "findings": 3,
+        "kind": "web",
+        "literal_tariff_recovery": {
+          "authority": "EXACT_LITERAL_TARIFF_AND_CONDITIONAL_DERIVATION_NOT_MATCHED_PRICE_OR_PAYMENT",
+          "conditional_formula": "minimum_charge + max(0, requested_quantity - included_quantity) * additional_charge",
+          "conditional_inputs": {
+            "additional_charge_USD": "3.75",
+            "included_quantity": 4,
+            "minimum_charge_USD": "30.00"
+          },
+          "conditional_total_USD": "60.00",
+          "literal_finding_ids": [
+            "faa51b7cbc7",
+            "f0a50f159bb",
+            "f6d61af8e53"
+          ],
+          "original_refused_output": {
+            "basis": "observed",
+            "commercial_dimensions": [
+              "unit_margin",
+              "operating_costs",
+              "fulfillment",
+              "supplier_access"
+            ],
+            "high": 60,
+            "low": 60,
+            "quote": "Minimum charge: $30.00 includes up to 4 filters. Each additional filter: $3.75 Includes free inspection, labor and materials.",
+            "scope": "Quarterly replacement of twelve 20\u00d720\u00d72\u2011in commercial HVAC filters for a single site",
+            "supports": "economics",
+            "unit": "per service visit (12 filters)",
+            "what": "price for 12-filter changeout service"
+          },
+          "quantity_from_question_not_observation": 12,
+          "quantity_unit": "filters",
+          "source_text_sha256": "158f6773409a67405765bd4be8740dc79647e9d9aa114c6f489c2cf551c79790",
+          "source_url": "https://www.commercialfilterservice.com/specials.html",
+          "unresolved": "Matching operator, item/service specification, location, timing, eligibility and actual paid price/cost."
+        },
+        "sha256": "158f6773409a67405765bd4be8740dc79647e9d9aa114c6f489c2cf551c79790",
+        "title": "Codex identified public source",
+        "url": "https://www.commercialfilterservice.com/specials.html"
+      },
+      "refused": [
+        {
+          "quote": "Minimum charge: $30.00 includes up to 4 filters. Each additional filter: $3.75 Includes free inspection, labor and materials.",
+          "url": "https://www.commercialfilterservice.com/specials.html",
+          "what": "price for 12-filter changeout service",
+          "why": "the quote does not state the figure"
+        }
+      ]
+    },
+    "not_a_new_goal4_repair": true
+  },
+  "legacy_page_inputs": 0,
+  "malformed_page_outputs": [],
+  "matching_initial_warranty_calls": [
+    106
+  ],
+  "new_qualified_candidates": 0,
+  "projected_sha256": "b703d1bce321479e0bbc199c306f061ad244fb9504684c78a6286ac254ba7b18",
+  "unchanged_admission_outputs": 80,
+  "warranty_pair": {
+    "after": {
+      "aggregate_recorded_seconds": 6.46,
+      "calls": [
+        106
+      ],
+      "kept": [],
+      "note": {
+        "findings": 0,
+        "kind": "guide",
+        "literal_warranty_recovery": {
+          "authority": "LITERAL_WARRANTY_TERM_ONLY_NOT_ECONOMIC_OR_ELIGIBILITY_PROOF",
+          "duration": {
+            "unit": "year",
+            "value": 1
+          },
+          "original_refused_output": {
+            "basis": "observed",
+            "high": 1,
+            "low": 1,
+            "quote": "Kap-It has a One Year warranty against manufacturer defects.",
+            "scope": "applies to purchasers of the Kap-It riser product",
+            "supports": "liability",
+            "unit": "year",
+            "what": "warranty period"
+          },
+          "pending_source_context": {
+            "admitted": false,
+            "high": null,
+            "low": null,
+            "quote": "Kap-It has a One Year warranty against manufacturer defects.",
+            "scope": "Only the quoted manufacturer-defect warranty; current eligibility and candidate applicability not established",
+            "url": "https://www.lawnandlandscape.com/product/ll-kap-it-sprinkler-riser/"
+          },
+          "quote": "Kap-It has a One Year warranty against manufacturer defects."
+        },
+        "sha256": "7c9a539208fcf841d291450ef08b58e418f39245855c2d4d950c0415e3375f74",
+        "title": "product > ll kap it sprinkler riser",
+        "url": "https://www.lawnandlandscape.com/product/ll-kap-it-sprinkler-riser/"
+      },
+      "refused": [
+        {
+          "quote": "Kap-It has a One Year warranty against manufacturer defects.",
+          "url": "https://www.lawnandlandscape.com/product/ll-kap-it-sprinkler-riser/",
+          "what": "warranty period",
+          "why": "the quote does not state the figure"
+        }
+      ]
+    },
+    "before": {
+      "aggregate_recorded_seconds": 8.23,
+      "calls": [
+        106,
+        107
+      ],
+      "kept": [],
+      "note": {
+        "findings": 0,
+        "kind": "guide",
+        "sha256": "7c9a539208fcf841d291450ef08b58e418f39245855c2d4d950c0415e3375f74",
+        "title": "product > ll kap it sprinkler riser",
+        "url": "https://www.lawnandlandscape.com/product/ll-kap-it-sprinkler-riser/"
+      },
+      "refused": [
+        {
+          "quote": "Kap-It has a One Year warranty against manufacturer defects.",
+          "url": "https://www.lawnandlandscape.com/product/ll-kap-it-sprinkler-riser/",
+          "what": "warranty period",
+          "why": "the quote does not state the figure"
+        }
+      ]
+    },
+    "net_historical_findings_lost": 0,
+    "retry_recorded_aggregate_seconds": 1.77
+  }
+}
