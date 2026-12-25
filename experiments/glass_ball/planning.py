@@ -110,10 +110,14 @@ def variant(p, name):
     return q
 
 
-def read(p, L):
+def read(p, L, *, trace=False, allow_assumed_proof_release=True):
     """Forward cash ledger, bounded by real time/capital/capacity.
     Every opening is a separate alternative, never an additive portfolio.
     All expenses reserve cap at booking; fees settle with receipts, costs precede receipts unless full customer prepayment funds them.
+    The legacy conditional scenario assumes that cleared receipts release the
+    preproof cash constraint. That is a hypothesis, never authorization.
+    The separate no-release scenario conservatively reserves all modelled
+    expenditures (including receipt-funded costs) against the preproof cap.
     """
     price, fixed = p["price"], p["setup_cost"]
     cost, fee = p["cost_per_sale"], price * p["fee_rate"]
@@ -125,6 +129,18 @@ def read(p, L):
     reached = None
     due = {}
     reasons = set()
+    events = []
+    expense_limit = L["cap"] if allow_assumed_proof_release else min(L["cap"], L["preproof"])
+
+    def event(day, action, *, receipt=ZERO, spend=ZERO, reservation=ZERO,
+              bookings=0, settlements=0):
+        if trace:
+            events.append({"day":day,"action":action,"receipt_delta":str(receipt),
+                "spend_delta":str(spend),"commitment_delta":str(reservation),
+                "booked_delta":bookings,"settled_delta":settlements,
+                "committed_spend":str(committed),"unpaid_committed_expense":str(committed-spent),
+                "available_cash":str(L["cash"]+received-spent),
+                "unsettled_sales":booked-settled})
     if fixed > min(L["preproof"], L["cap"], L["cash"]):
         reasons.add("PREPROOF_OR_STARTING_CAPITAL")
     elif p["setup_days"] > L["deadline"]:
@@ -133,12 +149,15 @@ def read(p, L):
         reasons.add("NONPOSITIVE_UNIT_CASH")
     else:
         spent = committed = peak = fixed
+        event(0,"SETUP_SPEND",spend=fixed,reservation=fixed)
         expected_before = ZERO
         for day in range(L["deadline"] + 1):
             n = due.pop(day, 0)
             settled += n
             received += price * n
             spent += (direct if p['customer_prepay'] else fee) * n
+            if n:
+                event(day,"CLEAR",receipt=price*n,spend=(direct if p['customer_prepay'] else fee)*n,settlements=n)
             metric = received if L["mode"] == "collected_cash" else received - spent
             if reached is None and metric >= L["target"]:
                 reached = day
@@ -157,7 +176,7 @@ def read(p, L):
             count = min(potential, p["capacity_per_day"], max(0, p["market_sales"] - booked))
             if count < potential:
                 reasons.add("FULFILMENT_OR_MARKET")
-            affordable = max(0, floor((L["cap"] - committed) / direct)) if direct > 0 else count
+            affordable = max(0, floor((expense_limit - committed) / direct)) if direct > 0 else count
             if not p["customer_prepay"] and cost > 0:
                 room = L["cash"] + received - spent
                 if not settled:
@@ -165,6 +184,8 @@ def read(p, L):
                 affordable = min(affordable, max(0, floor(room / cost)))
             if affordable < count:
                 reasons.add("SPENDING_OR_WORKING_CAPITAL")
+                if not allow_assumed_proof_release and direct*count > expense_limit-committed:
+                    reasons.add("PREPROOF_COMMITMENT_CAP")
             count = min(count, affordable)
             if not count:
                 continue
@@ -174,10 +195,13 @@ def read(p, L):
             if not p["customer_prepay"]:
                 spent += cost * count
                 peak = max(peak, spent - received)
+            event(day,"BOOK",spend=ZERO if p["customer_prepay"] else cost*count,
+                  reservation=direct*count,bookings=count)
             if not p["collection_days"]:
                 settled += count
                 received += price * count
                 spent += (direct if p["customer_prepay"] else fee) * count
+                event(day,"CLEAR",receipt=price*count,spend=(direct if p["customer_prepay"] else fee)*count,settlements=count)
                 metric = received if L["mode"] == "collected_cash" else received - spent
                 if metric >= L["target"]:
                     reached = day
@@ -190,7 +214,7 @@ def read(p, L):
     need = None if divisor <= 0 else ceil((L["target"] + (fixed if L["mode"] == "net_cash" else ZERO)) / divisor)
     selling_days = max(0, L["deadline"] - p["setup_days"] - p["sales_days"] - p["collection_days"] + 1)
     needed_contacts = None if need is None or rate <= 0 else ceil(D(need) / rate)
-    return {
+    output = {
         "booked_revenue": str(gross), "collected_cash": str(received), "net_cash": str(net),
         "total_spend": str(spent), "committed_spend":str(committed), "peak_working_cash": str(max(peak, ZERO)),
         "booked_sales": booked, "settled_sales": settled, "contacts_modelled": contacts,
@@ -200,6 +224,53 @@ def read(p, L):
         "available_selling_days": selling_days, "unit_cash": str(unit), "binding": sorted(reasons),
         "cash_not_counted": "No sales collected beyond deadline; booked revenue is not cash.",
     }
+    if trace:
+        output["cash_events"] = events
+    return output
+
+
+def conditional_execution_sequence(p,L,traced_cash):
+    """Expose the actual modelled event sequence without a second cash model.
+
+    A first payment is never an independently proven acquisition cohort,
+    fulfilled order, or owner approval to release the spending gate.
+    """
+    events=traced_cash["cash_events"]
+    no_release=read(p,L,trace=True,allow_assumed_proof_release=False)
+    strict_events=no_release.pop("cash_events")
+    first_clear=next((e["day"] for e in events if e["action"]=="CLEAR"),None)
+    exceeds=next((e["day"] for e in events if D(e["committed_spend"])>L["preproof"]),None)
+    limit=min(L["preproof"],L["cap"])
+    setup=p["setup_cost"]
+    return {
+        "status":"CONDITIONAL_ONLY","execution_authorized":False,
+        "cash_events":events,"first_modelled_clearance_day":first_clear,
+        "first_modelled_reservation_above_preproof_day":exceeds,
+        "requires_proof_release":exceeds is not None,
+        "target_reachable_under_assumed_terms_without_release":no_release["meets_target"],
+        "authority":"ASSUMED TERMS AND COHORT; NO EXECUTION OR PROOF RELEASE",
+        "event_meaning":{"SETUP_SPEND":"Assumed setup paid and reserved.",
+            "BOOK":"Assumed sale booked; all unit expense reserved against cap; non-prepaid supplier costs paid now.",
+            "CLEAR":"Assumed cleared receipt, with associated costs paid in the model. A prepaid order still requires verified actual fulfillment."},
+        "no_proof_release":{"cash":no_release,"cash_events":strict_events,
+            "rule":"Reserve total modelled expense against the preproof cap for the entire scenario, regardless of receipts. This is conditional arithmetic at assumed conversion, not a proof experiment or permission."},
+        "proof_gate":{"released":False,"first_clearance_is_proof":False,
+            "current_max_committed_expense":str(limit),
+            "max_incremental_commitment_over_setup":str(limit-setup if setup<=min(limit,L["cash"]) else ZERO),
+            "thresholds_for_full_objective":{
+                "required_settled_sales":traced_cash["required_settled_sales"],
+                "required_eligible_contacts_at_assumed_conversion":traced_cash["required_contacts_at_assumed_conversion"],
+                "latest_sale_booking_day":L["deadline"]-p["collection_days"] if p["collection_days"]<=L["deadline"] else None,
+                "latest_clearance_day":L["deadline"],
+                "authority":"Objective-dependent thresholds, not experiment sample size or verified success probability."},
+            "stop":"No commitments above preproof cap; stop earlier for unavailable cash, permissions, supplier or delivery, adverse economics, failed demand, or late clearance. No external action without owner authorization.",
+            "go_requires":["Verified exact local payer, collecting entity, supplier, currency, offer and terms",
+                "Independent paid-order and eligible-contact cohort evidence at the proposed offer, price and channel",
+                "Cleared cash, delivery capacity and complete cost/refund/tax/obligation reconciliation",
+                "Independent review of an objective-specific feasible plan and explicit owner authorization"]},
+        "unmodelled_sequence":["Actual prospect contact and conversion stages (booked volume is conditional)",
+            "Separate supplier delivery, customer acceptance, refund exposure and tax/payment dates",
+            "Proof experiment design and independent validation; no automated transition or owner spending consent"]}
 
 
 def actions(p, L, b):
@@ -564,7 +635,8 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
                            reason="Proposal includes terms outside this cash model; normalize only when economically equivalent, otherwise require explicit structural support before relying on the audit.")
                 result["proposals"].append(one);continue
             p=candidate(raw,evidence,excluded)
-            base=read(p,L)
+            traced_cash=read(p,L,trace=True)
+            base={k:v for k,v in traced_cash.items() if k!="cash_events"}
             review=commercial_review(p,L,base)
             unadmitted=sorted(set(p['evidence_ids'])-set(admitted_source_ids))
             if unadmitted:
@@ -585,6 +657,7 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
             one.update(verdict="CONDITIONAL_ARITHMETIC_PASS" if base["meets_target"] and not review["flags"] else "STRUCTURAL_CORRECTION_REQUIRED",
                 supplied_terms={k:str(p[k]) if isinstance(p[k],D) else p[k] for k in (*FIELDS,*STRUCTURAL_INPUTS)},
                 conditional_cash=base,required_thresholds=backward_requirements(p,L,base),
+                conditional_execution_sequence=conditional_execution_sequence(p,L,traced_cash),
                 simultaneous_stress={'authority':'CONDITIONAL_SENSITIVITY_NOT_MARKET_FORECAST','cash':stress},
                 plan_defensibility={'status':'NOT_PROVEN','required_receipts':{k:{'requirement':v,'verified':False} for k,v in required_proof.items()},'numeric_evidence_binding':'NOT_ESTABLISHED','independent_review':'NOT_ESTABLISHED',
                                      'source_context':{'admitted_reference_ids':sorted(set(p['evidence_ids'])-set(unadmitted)),'unadmitted_reference_ids':unadmitted,'authority':'CONTEXT_ONLY_NOT_OFFER_SPECIFIC_NUMERIC_PROOF'}},

@@ -69,7 +69,39 @@ def reconcile(packet, terms):
                 limitation='Combined costs alone do not match the cost breakdown, acquisition cohort, settlement dates, currency, geography, tax or obligations. Review these separately.')
 
 
-def binding_audit(goal, proposal, audited, by_name):
+def objective_fit_request(goal, packet, audited, binding, ledger_sha256):
+    """Separate review job, not a receipt or permission to execute.
+
+    Its result must come from an authenticated reviewer through a trusted
+    provenance boundary outside this proposal. Do not accept an authority
+    field or a review-shaped object supplied by the proposal author.
+    """
+    request={
+        'protocol':'gb1_objective_fit_review_v1',
+        'stage':'WAITING_FOR_AUTHENTICATED_CANDIDATE_REVIEW',
+        'candidate':packet['candidate'],
+        'candidate_packet_fingerprint':packet['fingerprint'],
+        'ledger_sha256':ledger_sha256,
+        'objective_proposal_fingerprint':binding['objective_proposal_fingerprint'],
+        'conditional_sequence_sha256':fingerprint(audited['conditional_execution_sequence']),
+        'conditional_audit_sha256':fingerprint({k:v for k,v in audited.items() if k!='gb2_binding'}),
+        'objective':goal,'supplied_terms':audited['supplied_terms'],
+        'conditional_cash':audited['conditional_cash'],
+        'required_thresholds':audited['required_thresholds'],
+        'required_term_evidence':audited['evidence_required'],
+        'required_proofs':{k:v['requirement'] for k,v in audited['plan_defensibility']['required_receipts'].items()},
+        'authority_requirement':{
+            'candidate_review':'Authenticate independent review of the exact current GB2 packet first.',
+            'fit_review':'Authenticate a separate review of this exact request, including the task and response digests, independent author/reviewer session lineage, and actual evidence references verified outside the proposal.',
+            'scope':'No cross-buyer, unit, currency, geography, date, or payment-order substitution. Verify current local observations, obligations, delivery and downside.',
+            'decision':'Return concrete supporting and contradictory evidence for each material term; reject or require decisive additional validation if missing, stale or conflicting. A candidate review PASS is not a fit PASS.'},
+        'independently_verified':False,'execution_authorized':False,
+        'limitation':'Exact arithmetic is conditional. This request cannot establish local fit, source freshness, commercial feasibility, reviewer identity, or approval.'}
+    request['fingerprint']=fingerprint(request)
+    return request
+
+
+def binding_audit(goal, proposal, audited, by_name, ledger_sha256=None):
     out={'status':'NO_PACKET_BINDING','independently_verified':False,'objective_fit_verified':False,
          'economic_input_verified':False,'execution_authorized':False}
     if not isinstance(proposal,dict) or 'gb2_binding' not in proposal:
@@ -103,6 +135,11 @@ def binding_audit(goal, proposal, audited, by_name):
                scope_authority='EXACT_LABEL_LINK_ONLY; currency, geography, dates, payer, provider and local fulfillment require independent validation',
                missing=['authenticated independent candidate review','offer-specific source-bound numeric mapping and cost timing',
                         'objective-specific independent fit and counterevidence review','real validation stop/go and owner authorization'])
+    # Do not ask an independent reviewer to approve known inconsistent or
+    # infeasible arithmetic. This is preparation only, not queue dispatch.
+    if (out['numeric_reconciliation']['status']=='EXACT_ARITHMETIC_MATCH_ONLY'
+            and audited['verdict']=='CONDITIONAL_ARITHMETIC_PASS' and ledger_sha256):
+        out['objective_fit_review_request']=objective_fit_request(goal,packet,audited,out,ledger_sha256)
     return out
 
 
@@ -118,5 +155,5 @@ def attach(goal, proposals, state, result, ledger_sha256):
         'next_action':'Authenticate independent review of a current packet, then bind every proposed term to the exact local transaction and independently validate objective fit.' if packets else 'No current review-ready GB2 packet in the supplied ledger. Do not promote a proposal or infer economics from generic knowledge.'}
     if isinstance(proposals,list):
         for item in result['proposals']:
-            item['gb2_binding']=binding_audit(goal,proposals[item['index']],item,by_name)
+            item['gb2_binding']=binding_audit(goal,proposals[item['index']],item,by_name,ledger_sha256)
     return result
