@@ -411,6 +411,97 @@ def owner_capacity_read(budget,daily,outstanding_acceptance,outstanding_clearanc
             "outstanding_acceptance_minutes":outstanding_acceptance,"outstanding_clearance_minutes":outstanding_clearance,
             "authority":"CONDITIONAL CHECK OF THIS EXACT SCHEDULE ONLY; NO RESCHEDULING, ACTUAL LABOR PROOF OR AUTHORIZATION"}
 
+PREPROOF_WORK_SCOPE="PREPROOF_WORK_AT_RISK_WITH_PER_INTAKE_REVISION_RESERVE"
+PREPROOF_WORK_FIELDS={
+    "scope":PREPROOF_WORK_SCOPE+"; isolated preproof commitment sensitivity, not a joint lifetime plan.",
+    "fixed_preproof_spend":"Complete disjoint fixed preproof cash and obligations; null if not established.",
+    "minimum_paid_orders":"Required distinct paid orders for proof, not a conversion forecast.",
+    "maximum_attempted_intakes":"Hard limit on work accepted before proof, including rejected and unpaid drafts; null if unestablished.",
+    "draft_cost_per_attempt":"Maximum drafting cost incurred even if buyer does not pay; null if unknown.",
+    "review_cost_per_attempt":"Maximum independent review cost incurred even if buyer does not pay; null if unknown.",
+    "revision_scope":"BOUNDED, UNLIMITED, or UNKNOWN. Monetary and workload obligations must be finite before reliance.",
+    "revision_round_limit":"Maximum contracted rounds per accepted intake; integer for BOUNDED, otherwise null.",
+    "revision_cost_per_round":"Maximum separate API, reviewer and other cash cost for one revision; null if unknown.",
+    "payment_fee_per_paid_order":"Maximum processing expense for a paid intake, separately reserved; null if unknown.",
+}
+
+
+def preproof_work_exposure(raw,L):
+    """Audit a conservative cash-backed work-at-risk envelope, not a sale.
+
+    This is a limited maximum exposure calculation for accepted preproof
+    intakes. No receipts are credited; all possible payment fees and bounded
+    revision costs reserve cap and backing before proof, no early release.
+    Does not model collection, postproof expansion, actual labor, damages,
+    multi-price outcomes or cancellation; never emits a whole-plan path.
+    """
+    if not isinstance(raw,dict) or set(raw)!=set(PREPROOF_WORK_FIELDS) or raw["scope"]!=PREPROOF_WORK_SCOPE:
+        raise ValueError("exact separate preproof work-at-risk contract required")
+    proof=integer(raw["minimum_paid_orders"],"minimum paid orders")
+    attempts=None if raw["maximum_attempted_intakes"] is None else integer(raw["maximum_attempted_intakes"],"maximum attempted intakes")
+    if not 1<=proof<=1000000 or attempts is not None and not 0<=attempts<=1000000:
+        raise ValueError("intake and proof bounds outside supported range")
+    revision=raw["revision_scope"]; rounds=raw["revision_round_limit"]
+    if revision not in ("BOUNDED","UNLIMITED","UNKNOWN"):raise ValueError("invalid revision scope")
+    if revision=="BOUNDED":
+        rounds=integer(rounds,"revision round limit")
+        if rounds>1000000:raise ValueError("revision round limit outside supported range")
+    elif rounds is not None:raise ValueError("unbounded or unknown revision scope cannot claim a finite limit")
+    keys=("fixed_preproof_spend","draft_cost_per_attempt","review_cost_per_attempt","revision_cost_per_round","payment_fee_per_paid_order")
+    v={k:None if raw[k] is None else num(raw[k],k) for k in keys}
+    unresolved=[k.upper() for k in keys if v[k] is None]
+    if attempts is None:unresolved.append("MAXIMUM_ATTEMPTED_INTAKES")
+    if revision!="BOUNDED":unresolved.append("FINITE_REVISION_OBLIGATION")
+    if L["default_cash"]:unresolved.append("EXPLICIT_DEPLOYABLE_STARTING_CASH")
+    if L["default_preproof"]:unresolved.append("EXPLICIT_PREPROOF_CAP")
+    fixed,draft,review,recheck,fee=(v[k] for k in keys)
+    minimum=None
+    if all(x is not None for x in (fixed,draft,review,fee)):
+        # Reserve at declared unit ceilings for the required paid intakes,
+        # excluding revisions. Not a lower bound on actual realized spend
+        # or evidence that these intakes will be accepted/paid.
+        minimum=fixed+proof*(draft+review+fee)
+    maximum=loss=None
+    if attempts is not None and revision=="BOUNDED" and all(x is not None for x in v.values()):
+        work=draft+review+rounds*recheck
+        loss=fixed+attempts*work
+        maximum=loss+attempts*fee
+    def fits(value,limit):return None if value is None or limit is None else value<=limit
+    pre_cap=None if L["default_preproof"] else L["preproof"]
+    cash=None if L["default_cash"] else L["cash"]
+    checks={"preproof_cap_fits":fits(maximum,pre_cap),"total_cap_fits":fits(maximum,L["cap"]),
+            "cash_backing_fits":fits(maximum,cash)}
+    minimum_fits=[fits(minimum,x) for x in (pre_cap,L["cap"],cash)]
+    if attempts is not None and attempts<proof:
+        status="HOLD_PROOF_THRESHOLD_EXCEEDS_INTAKE_BOUND"
+    elif False in checks.values() or False in minimum_fits:
+        status="HOLD_COMMITMENT_EXCEEDS_CAP_OR_CASH"
+    elif unresolved:
+        status="HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE"
+    else:
+        status="CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF"
+    string=lambda x:None if x is None else str(x)
+    return {"protocol":"gb1_preproof_work_exposure_v1","status":status,
+            "authority":"DECLARED WORST-CASE COMMITMENT ENVELOPE ONLY; NOT OBSERVED OUTCOMES OR A FULL PLAN",
+            "contract":raw,"required_paid_orders":proof,"maximum_attempted_intakes":attempts,
+            "required_paid_threshold_reserve_before_revisions":string(minimum),
+            "maximum_no_payment_loss":string(loss),"maximum_preproof_commitment":string(maximum),
+            "maximum_basis":"Fixed cost + all accepted drafts/reviews + all bounded revision rounds + fee reserve for every potentially paid intake; no revenue credit or early release.",
+            "remaining_preproof_cap":string(pre_cap),"remaining_total_cap":str(L["cap"]),
+            "asserted_deployable_starting_cash":string(cash),**checks,"unresolved":unresolved,
+            "whole_plan_requires_joint_cash_model":True,"source_evidence_verified":False,
+            "unassessed_constraints":["dated capacity and owner labor","peak funding allocation ceilings","postproof spend and liabilities","settlement, refund and cancellation terms","local scope, numeric provenance and paid conversion"],
+            "actual_paid_orders":None,"execution_authorized":False,
+            "next_action":"Resolve exact bounded intake, revision and payment obligations, including failed drafts; confirm disjoint costs, actual cash/authority, and jointly model dated payment, capacity, refund and postproof open liabilities. Do not flatten into settled-sale costs."}
+
+
+def preproof_work_diagnostic(raw,L):
+    return {"verdict":"PREPROOF_WORK_DIAGNOSTIC_ONLY",
+            "conditional_preproof_work_audit":preproof_work_exposure(raw["preproof_work_contract"],L),
+            "plan_defensibility":{"status":"NOT_PROVEN","numeric_evidence_binding":"NOT_ESTABLISHED",
+                                  "independent_review":"NOT_ESTABLISHED"}}
+
+
 def contract(goal):
     target, cap = num(goal["target"], "target"), num(goal["cap"], "cap")
     days = integer(goal["deadline_days"], "deadline")
@@ -2717,6 +2808,7 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
         "proposals":[],"verdict":"INVALID_OBJECTIVE_PEAK_FUNDING" if peak_error else "INVALID_OWNER_TIME_BUDGET" if time_error else "INVALID_OBJECTIVE_FUNDING_BASIS" if funding_error else "INVALID_OBJECTIVE_SCOPE" if scope_error else "UNMODELED_OBJECTIVE_TERMS" if unmodeled_goal_terms else "MISSING_OBJECTIVE_INPUTS" if missing_goal else "STRUCTURAL_GUIDANCE_READY",
         "execution_authorized":False,"commercially_supported":False,
         "next_actor":"Brain supplies its own candidate terms; GB1 computes required thresholds and identifies exact structural failures."}
+    result["optional_preproof_work_contract"] = PREPROOF_WORK_FIELDS
     result["optional_batch_contract"] = BATCH_FIELDS
     result["optional_batch_partial_refund_contract"] = PARTIAL_REFUND_FIELDS
     result["optional_batch_payout_contract"] = PAYOUT_FIELDS
@@ -2738,12 +2830,29 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
     if scope_error or funding_error or time_error or peak_error:return result
     if proposals is None:return result
     if not isinstance(proposals,list):raise ValueError("Brain proposals must be a list")
-    if missing_goal or unmodeled_goal_terms:return result
+    if unmodeled_goal_terms:return result
+    # A bounded work-at-risk envelope is useful even when the owner has not
+    # supplied opening funding; never make the default cash a backing claim.
+    if missing_goal:
+        for index,raw in enumerate(proposals):
+            if not isinstance(raw,dict) or "preproof_work_contract" not in raw:continue
+            one={"index":index,"commercially_supported":False,"execution_authorized":False,"objective_funding_basis":L["funding"]}
+            try:
+                one.update(preproof_work_diagnostic(raw,L))
+            except (ValueError,KeyError,InvalidOperation,TypeError,OverflowError) as exc:
+                one.update(verdict="INVALID",reason=str(exc))
+            result["proposals"].append(one)
+        return result
     evidence={k:v for k,v in claims.items() if not excluded(v.get("url"),v.get("quote"),v.get("statement"))}
     for index,raw in enumerate(proposals):
         one={"index":index,"commercially_supported":False,"execution_authorized":False,"objective_funding_basis":L["funding"]}
         try:
             if not isinstance(raw,dict):raise ValueError("proposal not an object")
+            if "preproof_work_contract" in raw:
+                # This distinct structure cannot be silently projected into
+                # scalar/batch/renewal successful-sale arithmetic.
+                one.update(preproof_work_diagnostic(raw,L))
+                result["proposals"].append(one);continue
             missing=[k for k in (*FIELDS,*STRUCTURAL_INPUTS) if k not in raw or raw[k] is None]
             if missing:
                 one.update(verdict="MISSING_INPUTS",missing=missing);result["proposals"].append(one);continue
