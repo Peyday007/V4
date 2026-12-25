@@ -1544,6 +1544,41 @@ def automatic_cost_profile_gap(frame, model, economic_profile=None):
     return None
 
 
+PROFILE_FRAME_FIELDS = ('business', 'customer', 'job', 'reached_by', 'biggest_doubt')
+
+
+def profile_frame(frame):
+    return {k: frame.get(k) for k in PROFILE_FRAME_FIELDS} if isinstance(frame,dict) else None
+
+
+def profile_migration_receipt(origin):
+    return {'authority':'EXACT_RETAINED_OPERATOR_PROFILE_CORRECTION_NOT_QUALIFICATION',
+            'origin_finished_at':origin.get('finished_at'),
+            'origin_sha256':hashlib.sha256(json.dumps(origin,sort_keys=True,ensure_ascii=False).encode()).hexdigest()}
+
+
+def profile_migration_origin(prior):
+    """Migrate only the existing explicitly held role and freeze its frame.
+
+    Future cycles must resolve the exact original held dossier, not a proposed
+    name, a generic subcontractor, or an unbound assertion in a model.
+    """
+    if not prior:
+        return None
+    latest=prior[-1]
+    if automatic_cost_profile_gap(latest.get('frame'),latest.get('model'),latest.get('economic_profile')):
+        return latest
+    receipt=latest.get('automatic_cost_profile_migration')
+    if latest.get('economic_profile')!='transaction_specific' or not isinstance(receipt,dict):
+        return None
+    for old in reversed(prior[:-1]):
+        if (profile_frame(old.get('frame'))==profile_frame(latest.get('frame'))
+                and automatic_cost_profile_gap(old.get('frame'),old.get('model'),old.get('economic_profile'))
+                and profile_migration_receipt(old)==receipt):
+            return old
+    return None
+
+
 def shared_batch_scope_gap(model):
     """Prevent a single paid slot being judged against an entire shared batch.
 
@@ -1866,7 +1901,7 @@ def ranked_pages(pool, searches, sources):
     return sorted(pool,key=rank)
 
 
-def reopen_reason(candidate, dossiers, standing=None):
+def reopen_reason(candidate, dossiers, standing=None, *, source_history=()):
     """Recheck only a specifically invalidated historic rejection, once per
     integrity revision. A new review may still reject; never rewrite history."""
     if not dossiers:
@@ -1876,7 +1911,8 @@ def reopen_reason(candidate, dossiers, standing=None):
         return None
     model = latest.get('model') or {}
     result = latest.get('result') or {}
-    findings = [f for d in dossiers for f in d.get('findings', [])]
+    retained_history = source_history if source_history and profile_migration_origin(source_history) is not None else dossiers
+    findings = [f for d in retained_history for f in d.get('findings', [])]
     buyer = (latest.get('frame') or {}).get('customer') or candidate.get('payer') or candidate.get('buyer')
     if model and anothers_price(model, findings, buyer):
         return 'previous rejection used an unverified or mismatched buyer price'
@@ -1902,15 +1938,16 @@ def initial_query(candidate, done=()):
 def prior_decision_query(candidate, dossiers, *, allow_reopen=False, done=(), dimension_probe=True, source_history=()):
     if dossiers and (dossiers[-1].get('verdict') == 'READY_TO_COMPARE' or (dossiers[-1].get('verdict') == 'ABANDONED' and not allow_reopen)):
         return None
-    done = completed_search_keys(dossiers) | set(done)
+    retained_history = source_history if source_history and profile_migration_origin(source_history) is not None else dossiers
+    done = completed_search_keys(retained_history) | set(done)
     if dimension_probe:
-        probe = commercial_screen.priority_probe(candidate,dossiers,done)
+        probe = commercial_screen.priority_probe(candidate,retained_history,done)
         if probe:
             return probe
     if not dossiers:
         return initial_query(candidate, done)
     latest = dossiers[-1]
-    findings = [f for d in dossiers for f in d.get('findings',[])]
+    findings = [f for d in retained_history for f in d.get('findings',[])]
     findings = with_example_context(findings,latest.get('model'),source_history)
     return decision_query(candidate, latest.get('frame'), latest.get('model'), latest.get('result'), findings, done,
                           wrong_buyer='not what this buyer pays' in latest.get('reason',''))
@@ -2149,8 +2186,13 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
     # A mechanism's economics follow the transaction, not whether it already
     # has a retained quotation. A missing quote never turns brokerage into a
     # home-service job.
-    general = bool(legacy) or candidate.get('origin') == 'existing_ledger'
+    migration = profile_migration_origin(prior)
+    if prior and prior[-1].get('automatic_cost_profile_migration') and migration is None:
+        raise ValueError('retained operator profile migration no longer matches its exact originating dossier')
+    general = bool(legacy) or candidate.get('origin') == 'existing_ledger' or migration is not None
     legacy = legacy or {'evidence': []}
+    if migration is not None:
+        dossier['automatic_cost_profile_migration'] = profile_migration_receipt(migration)
     if general:
         standing = None  # home-service acquisition and per-job overhead do not apply to other mechanisms
         attempted = {i for d in prior for i in d.get('legacy_attempted_claim_ids', [])}
@@ -2167,14 +2209,25 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
     done = completed_search_keys(prior)
     opened = {p['url'] for d in prior for r in d.get('rounds', []) for p in r.get('pages', []) if not (p.get('unread') or p.get('extraction_error'))}
     compatible = [d for d in prior if d.get('economic_profile') == 'transaction_specific'] if general else compatible_dossiers(candidate, prior)
+    if migration is not None:
+        # A first migration builds fresh from the literal findings only;
+        # never carry the invalid standing model or its challenged sum.
+        compatible = ([d for d in compatible if profile_frame(d.get('frame'))==profile_frame(migration.get('frame'))
+                       and d.get('automatic_cost_profile_migration')==dossier['automatic_cost_profile_migration']]
+                      if prior[-1].get('automatic_cost_profile_migration') else [])
+    decision_history = compatible if migration is not None else prior
     earlier = [{'verdict': d['verdict'], 'reason': d['reason'], 'business': (d.get('frame') or {}).get('business'), 'decisive_gap': (d.get('model') or {}).get('decisive_gap'),
                 'objections': [e.get('what_is_wrong') for e in (d.get('challenge') or {}).get('errors', []) if isinstance(e, dict)]} for d in compatible[-2:]]
     base = best_earlier(compatible, findings, standing)
-    previous_frame = next((d.get('frame') for d in reversed(compatible) if isinstance(d.get('frame'), dict) and d['frame'].get('business') and d['frame'].get('job')), None)
-    reopen = reopen_reason(candidate, compatible, standing)
+    previous_frame = (profile_frame(migration.get('frame')) if migration is not None else
+                      next((d.get('frame') for d in reversed(compatible) if isinstance(d.get('frame'), dict) and d['frame'].get('business') and d['frame'].get('job')), None))
+    reopen = reopen_reason(candidate, compatible, standing, source_history=prior)
     if reopen:
         dossier['reopened_for'] = reopen
-    decisive = prior_decision_query(candidate, compatible, allow_reopen=bool(reopen), done=done,source_history=prior)
+    # The old held dossier can supply its already scoped next question,
+    # not an inherited economic model. After migration use the new profile.
+    routing_history=prior if migration is not None and not compatible else compatible
+    decisive = prior_decision_query(candidate, routing_history, allow_reopen=bool(reopen), done=done,source_history=prior)
     if focus_question is not None:
         if focus_question.get('decision_target') not in {'dimension_'+k for k in commercial_screen.KEYS}:
             raise ValueError('invalid one-shot focus question')
@@ -2189,8 +2242,8 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
     if prepared_frame:
         frame, work['prepared_focus_frame'] = prepared_frame
         work['frame_reused'] = True
-    elif previous_frame and (base or decisive):
-        if not pending_searches:
+    elif previous_frame and (base or decisive or migration is not None):
+        if not pending_searches and (base or migration is None):
             # The unit was already selected; this is a question allocation,
             # not permission to reframe a different business.
             gaps = ask('gap', UNTRUSTED + commercial_screen.POLICY + ' Choose only the next decision-changing evidence question for this fixed business, buyer and transaction. Do not reframe it. Return {"searches":[{"kind":"web","phrase":"2-5 words","to_learn":"..."}]}; return an empty list if public data cannot settle it.', {
@@ -2513,7 +2566,7 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
     held = list(findings.values())
     support = support_of(model or {}, held, standing)
     blocker = (model or {}).get('blocker') if isinstance((model or {}).get('blocker'), dict) else None
-    word, reason = verdict(result, support, challenge, blocker, held, stressed, len(current(prior)) + 1, bool(model) and anothers_price(model, held, dossier['frame'].get('customer')))
+    word, reason = verdict(result, support, challenge, blocker, held, stressed, len(current(decision_history)) + 1, bool(model) and anothers_price(model, held, dossier['frame'].get('customer')))
     scope_gap=shared_batch_scope_gap(model)
     if scope_gap:
         word, reason='OPEN',scope_gap
@@ -2536,7 +2589,7 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
     work['new_findings'] = len([f for f in new if f['id'] not in given])
     work['decision_changed'] = bool(result and (not base or result != base['result'] or support != support_of(base['model'], held, standing)))
 
-    if word == 'OPEN' and current(prior) and not [f for f in new if f['id'] not in given]:
+    if word == 'OPEN' and current(decision_history) and not [f for f in new if f['id'] not in given]:
         pipeline=[r.get('source_pipeline',{}) for r in dossier['rounds']]
         status=pipeline[-1].get('status') if pipeline else None
         if status in ('RETRIEVAL_FAILED','EXTRACTION_FAILED','NO_SOURCE_RESULTS'):
@@ -2580,7 +2633,8 @@ def summary(name, candidate, dossiers, *, source_history=()):
         d = dossiers[-1]
         row.update(business=(d.get('frame') or {}).get('business'), verdict=d.get('verdict'), reason=d.get('reason'), computed={k: v for k, v in without_unknown_costs(dict(d.get('result') or {})).items() if k in ('best', 'middle', 'ceiling_before_unknown_costs', 'worst', 'unknown', 'assumed', 'turns_on', 'orders_needed_per_customer')},
                    unit=(d.get('model') or {}).get('unit'), decisive_gap=(d.get('model') or {}).get('decisive_gap'), strongest_objection=(d.get('model') or {}).get('strongest_objection'), at_the_challengers_figures=(d.get('stressed') or {}).get('middle'), startup=d.get('startup'), first_check=(d.get('challenge') or {}).get('would_you_fund_the_next_step'), legacy_reused_findings=sum(x.get('legacy_reused_findings', 0) for x in dossiers), economic_profile=d.get('economic_profile'))
-        retained = {f['id']:f for prior in dossiers for f in prior.get('findings', [])}
+        retained_history = source_history if source_history and profile_migration_origin(source_history) is not None else dossiers
+        retained = {f['id']:f for prior in retained_history for f in prior.get('findings', [])}
         buyer = (d.get('frame') or {}).get('customer') or candidate.get('payer') or candidate.get('buyer')
         if 'not what this buyer pays' in str(d.get('reason') or '') or anothers_price(d.get('model') or {}, list(retained.values()), buyer):
             # Known invalid arithmetic is not a ranking signal or a negative
@@ -2646,6 +2700,11 @@ def propose(ledger, ask, count, jobs, standing=None):
 
 
 def compatible_dossiers(candidate, dossiers):
+    migration=profile_migration_origin(dossiers)
+    if migration is not None and dossiers[-1].get('automatic_cost_profile_migration'):
+        return [d for d in dossiers if d.get('economic_profile')=='transaction_specific'
+                and profile_frame(d.get('frame'))==profile_frame(migration.get('frame'))
+                and d.get('automatic_cost_profile_migration')==dossiers[-1]['automatic_cost_profile_migration']]
     if candidate.get('origin') == 'existing_ledger':
         return [d for d in dossiers if d.get('economic_profile') == 'transaction_specific']
     return dossiers
@@ -2697,7 +2756,7 @@ def choose(ledger, ask, count, busy=(), facts=None, prepared=None):
         row = summary(n, c, comparable,source_history=held)
         row['commercial_screen'] = commercial_screen.compact(screening[n])
         row['times_investigated'] = len(current(comparable))
-        reopen = reopen_reason(c, comparable, book.get('standing'))
+        reopen = reopen_reason(c, comparable, book.get('standing'), source_history=held)
         if decisive := prior_decision_query(dict(c,name=n),comparable,allow_reopen=bool(reopen),done=completed_search_keys(held),source_history=held):
             row['decision_query'] = decisive
             row['source_recovery_due'] = source_recovery_due(comparable)

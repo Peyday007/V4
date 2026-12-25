@@ -17,6 +17,7 @@ def review_packets(state):
         d=dossiers[-1]
         if d.get('verdict')!='READY_TO_COMPARE' or d.get('version')!=inv.VERSION:continue
         if candidate.get('origin')=='existing_ledger' and d.get('economic_profile')!='transaction_specific':continue
+        if d.get('automatic_cost_profile_migration') and inv.profile_migration_origin(dossiers) is None:continue
         model,frame,challenge=d.get('model'),d.get('frame'),d.get('challenge')
         if not isinstance(model,dict) or not isinstance(frame,dict) or not isinstance(challenge,dict):continue
         if challenge.get('fatal') is not False or not isinstance(challenge.get('errors'),list):continue

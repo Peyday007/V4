@@ -60,7 +60,7 @@ def prepare_plan(state, facts=None, focus=None):
             continue
         latest=valid[-1] if valid else {}
         verdict=latest.get('verdict')
-        reopen=inv.reopen_reason(candidate,valid,book.get('standing'))
+        reopen=inv.reopen_reason(candidate,valid,book.get('standing'),source_history=prior)
         done=inv.completed_search_keys(prior)
         decisive=inv.prior_decision_query(dict(candidate,name=name),valid,allow_reopen=bool(reopen),done=done,source_history=prior)
         if not reopen and (verdict in ('ABANDONED','READY_TO_COMPARE') or verdict=='PARKED' and not decisive and not entry) and inv.current(valid):

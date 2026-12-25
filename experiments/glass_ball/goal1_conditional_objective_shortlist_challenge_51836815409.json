@@ -1,0 +1,183 @@
+{
+  "schema": "g1-conditional-objective-shortlist-challenge-v1",
+  "branch_head": "42620dfff98c27fa65df5ef23944182847eed56b",
+  "ledger_run_id": 51836815409,
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "scope": "Independent narrow comparison of existing validated receipts. No repetition of 140 census, negative arithmetic repair, or source scope checks; no discovery, new web queries, outreach, spend or edits. Existing case constraints and evidence reused.",
+  "evidence_receipts": {
+    "station": {
+      "filename": "goal1_actual_buyer_station_service_51836815409.json",
+      "sha256": "e5ec00ddf69beb844ec1636ef9e25ca0abae160a11190be6d9e5914d62043acf"
+    },
+    "station_independent": {
+      "filename": "goal1_station_service_root_challenge_51836815409.json",
+      "sha256": "ba3e5bcd6c40a07bfaae7206952c7c1b0aa85099eb6886d33d4fa94cee71cfee"
+    },
+    "laundry": {
+      "filename": "goal1_laundry_operator_receipt_51836815409.json",
+      "sha256": "4f75107701a3e61758e479e1f1551911e3ac572e5df1ea0bdc111ce6ac6c141a"
+    },
+    "grease": {
+      "filename": "goal1_grease_private_buyer_receipt_51836815409.json",
+      "sha256": "f7053997a0bcf99a3e2249166225ff083d11ac81ee95f1977094b97f09476e52"
+    },
+    "recurring": {
+      "filename": "goal1_recurring_b2b_receipts_51836815409.json",
+      "sha256": "a8a68e4500a9c0d6148b13114ca7951a86a178176e9a3be2efba58904bc8f792"
+    },
+    "industrial": {
+      "filename": "goal1_industrial_surplus_route_51836815409.json",
+      "sha256": "d663f6be0f26ed421ee13b7e61d0659a178f4ed0e371294563f69d508852a9c7"
+    },
+    "consignment": {
+      "filename": "goal1_consignment_delegated_seller_51836815409.json",
+      "sha256": "8a136ba1c58390fa2acc44806ac5c688680726ae90bb546de8e23b863df3cff3"
+    },
+    "historic_objective": {
+      "filename": "candidate-shortlist-decision-receipt.json",
+      "sha256": "b484b71256b00153ee8e2dfcd6ca59fbfc04fd0960e100ec3d36ba3c3c55aa3f"
+    }
+  },
+  "current_objective": {
+    "general": "First defensible executable plan quickly, later low-touch recurring/long-horizon portfolio",
+    "authenticated_numeric_target": null,
+    "authenticated_available_funds": null,
+    "historical_sensitivity_only": [
+      {
+        "net_cash_target_usd": 1000,
+        "deadline_days": 30,
+        "preproof_cap_usd": 50,
+        "archived_total_cap_usd": 300,
+        "reference": "https://github.com/Peyday007/V4/blob/91a6dceb46131feb382a77f719c27c828061fc52/experiments/glass_ball/test_structural.py",
+        "status": "historical GB1 benchmark, not confirmed owner financial facts"
+      },
+      {
+        "net_cash_target_usd": 10000,
+        "deadline_days": 30,
+        "preproof_cap_usd": 300,
+        "status": "alternate historical comparison requested by root, not confirmed owner objective or budget; archived E-2 plan separately used $10k and ~three weeks, so 30-day here is only comparison horizon"
+      }
+    ],
+    "formula": "Actual positive cleared net per fully serviced unit C after all incurred/committed costs, refunds, nondelivery, no-sales and human time; required unit count ceil((T+fixed costs)/C) if C>0 and genuinely settled by deadline; peak cash requirement must fit verified authorized available funds. Earlier minimum counts are before additional costs, not forecasts."
+  },
+  "minimal_conditional_routes": [
+    {
+      "candidate_id": "dog_poop_removal",
+      "variant": "community_pet_waste_station_maintenance",
+      "first_reason": "Strongest current named-historical buyer-payment documentation among compared lanes, recurring station unit; publicly verifiable issued checks not proof bank cleared or entrant cash. No federal procurement or transfer of CDD eligibility to private HOA.",
+      "actual_buyer_evidence": {
+        "distinct_check_records": 9,
+        "issued_total_usd": 1782.45,
+        "status": "issued, not bank-cleared; existing provider, not our account",
+        "source_url": "https://northboulevardcdd.com/wp-content/uploads/2025/05/nb_052025_agenda-1.pdf#page=32",
+        "detail": "Other unique check records and dates in station source receipt."
+      },
+      "conditional_comparison": {
+        "buyer_draft_14_station_monthly_base_usd": 560,
+        "buyer_draft_net_terms": "net30, also described as prepaid monthly; final terms and clearance unknown",
+        "buyer_approval_source_url": "https://pacificacecdd.net/_assets/documents/fy-2025/2025-04-17-PACDD-minutes.pdf#page=4",
+        "different_market_station_only_retail_benchmark_url": "https://scoopdedoo.com/",
+        "alternative_rate_per_station_per_week_usd": 5,
+        "min_site_months_if_entire_560_is_net_zero_cost_historical_targets": [
+          2,
+          18
+        ],
+        "four_or_five_week_conditional_base_spread_before_unused_costs": [
+          {
+            "weeks": 4,
+            "conditional_buyer_base": "560",
+            "conditional_provider_base": "280",
+            "remaining_before_all_other_costs": "280",
+            "historical_1000_min_site_equivalents": 4,
+            "historical_10000_min_site_equivalents": 36
+          },
+          {
+            "weeks": 5,
+            "conditional_buyer_base": "560",
+            "conditional_provider_base": "350",
+            "remaining_before_all_other_costs": "210",
+            "historical_1000_min_site_equivalents": 5,
+            "historical_10000_min_site_equivalents": 48
+          }
+        ],
+        "limit": "Different geography and service scope; alternative is direct retail and no subcontract/buyer permission. Neither base spread nor billed amount is observed contribution. No acquisition volume or cash in first 30 days demonstrated."
+      },
+      "actual_positive_contribution_verified": false,
+      "actual_accessible_buyer_and_provider_verified_for_entrant": false,
+      "actual_bank_cleared_for_entrant": false,
+      "decisive_gate": "One currently accessible authorized private community with real renewal or documented unmet need, a matched local insured provider price/permission covering cleanup and all costs, written lawful payment terms and actual cash timing. Stop if no differentiation from incumbent or objective fit."
+    },
+    {
+      "candidate_id": "laundry_pickup_fulfillment",
+      "variant": "direct eligible Poplin provider and authorized personnel only",
+      "first_reason": "Strongest actual published payment entitlement and schedule for a direct operator conditional on platform admission and accepted work; real completed orders but no credible entrant-specific margin or volume. Not a generic outsourced retail intermediary.",
+      "published_entitlement": {
+        "provider_share": 0.75,
+        "source_url": "https://poplin-laundry-pro.zendesk.com/hc/en-us/articles/16197025790107-Minimum-Charges-and-Earnings",
+        "payout_source_url": "https://poplin-laundry-pro.zendesk.com/hc/en-us/articles/52878739544347-How-Payouts-Work",
+        "terms_url": "https://poplin.co/terms-of-service",
+        "payment_schedule": "Usually weekly, some markets twice monthly; first cleared cash, final payment and rank-dependent order access unproved. Personnel authorized, not account-sharing or bots."
+      },
+      "historical_observation": {
+        "source_url": "https://newsday.atexcloud.io/business/wallet-watch/poplin-app-make-money-qazaoitp",
+        "status": "Company-supplied Long Island completed 17,400+ orders and $1.2m combined reported earnings; timeframe and individual bank clearance not available. Different geography.",
+        "separate_operator_source_url": "https://www.entrepreneur.com/building-a-business/im-in-the-navy-and-have-a-side-hustle-making-8000-to-11000-a-month-poplin",
+        "separate_operator_receipt_range_usd_per_month": [
+          8000,
+          11000
+        ],
+        "limit": "Incumbent California self-report gross receipts, expenses and first-month access not verified; same interview reported slow/little first-month receipts."
+      },
+      "conditional_comparison": {
+        "miami_quoted_standard_customer_minimum_usd": 30,
+        "provider_gross_before_actual_costs_usd": 22.5,
+        "minimum_30_day_cleared_orders_zero_cost_historical_targets": [
+          45,
+          445
+        ],
+        "retail_outsource_standard_23lb_at_minimum_before_travel_usd": -0.27,
+        "supplier_retail_url": "https://spinituplaundry.com/pricing",
+        "limit": "Do not transfer retail dropoff quote to legal supplier terms or matched pickup service. Standard outsource at 23lb already negative before logistics, and still worse at greater weights. Valid direct self-delivery or permissioned capacity requires costed lawful assets and eligible workers."
+      },
+      "actual_positive_contribution_verified": false,
+      "actual_accessible_buyer_and_provider_verified_for_entrant": false,
+      "actual_bank_cleared_for_entrant": false,
+      "decisive_gate": "Existing legitimate owner-approved washer/dryer/vehicle/operator and lawful workforce capacity, accepted platform access and order opportunity at actual local app rate; cost and timing. If absent park; no purchase or signup on present authority."
+    },
+    {
+      "candidate_id": "grease_trap_quarterly_cleaning",
+      "variant": "private recurring service coordination with distinct licensed hauler",
+      "first_reason": "Named private buyer Darden/Yard House documented contracted maintenance plus genuine coordinator/hauler precedent; larger recurring scope but exact current contract and price absent. Candidate better suited to longer-horizon than archived near-term cash.",
+      "prior_source_receipt": "grease",
+      "published_operator_terms_url": "https://clear-line.com/terms",
+      "source_bound_cost_gap": "Orlando direct provider typical $200–350 standard 1200–1500 gallon scheduled pumping from https://lapinservices.com/grease-trap-cleaning-cost-orlando/ is not contract scope including line jetting or wholesale rate. No transfer.",
+      "cash_timing_conflict": "Generic Darden net60 accepted invoice vs provider standard due on receipt; not same matched contract. Under net60, even day-0 accepted invoice normal due day 60, outside archived 30 days. Earlier payment terms require actual authority, not speculation.",
+      "actual_positive_contribution_verified": false,
+      "actual_accessible_buyer_and_provider_verified_for_entrant": false,
+      "actual_bank_cleared_for_entrant": false,
+      "decisive_gate": "Current exact private site/utility/volume/service scope, eligibility to offer separate coordinator fee or lawful hauler arrangement, signed/authorized payer and supplier terms, sufficient clearance/timing and funded exposure. No new generic searches before actual scope or access."
+    }
+  ],
+  "challenge_other_plausible_lanes": [
+    {
+      "candidate_id": "lab_equipment_calibration",
+      "reason": "Large actual SEC reported outsourced calibration service revenue establishes incumbent mechanism, not device-specific buyer/payee quote or positive entrant contribution. Regulated supplier scope/accreditation nontransferable. No exact device and buyer; no elevation."
+    },
+    {
+      "candidate_id": "specialized_industrial_component_sourcing",
+      "reason": "Matched OEM discontinued SKU and actual historical hammer prices but lowest examined lot $500 hammer before 15–18.5% premium and other costs exceeds both archived preproof caps for upfront buy. Closed historical auction is not current source/sale, eBay display not cleared receipt. Consignment variant could reduce cash exposure only with actual existing inventory and consent, absent."
+    },
+    {
+      "candidate_id": "consignment_resale_intermediation",
+      "reason": "Real delegated seller platform mechanics and real sold-item display not proof separately contracted agent service fee. Owner inventory, permission, existing eligible account, lawful operator role, fulfillment/refunds and actual clear fee missing. No payment from owner proven."
+    },
+    {
+      "candidate_id": "franchise_brokerage",
+      "reason": "Existing paid broker-route entry fees exceed historical caps, experience requirements or unverified onboarding; no actual commission earned or settled in 30 days. Independent route not rejected generically."
+    }
+  ],
+  "current_result": "No observed positive entrant contribution, authenticated owner cash target/funds, verified accessible buyer and provider, or entrant bank-cleared receipt in these closest cases. Neither a model estimate, issuer check, aggregate annual revenue, nor public platform terms proves user paid demand. A true named conditional route may advance after objective, scope, cost and payment gates. Technical tests/previous arithmetic do not qualify a commercial case. Procurement checks are stronger receipt evidence; direct platform entitlement shorter potential cash and existing capacity dependence; private grease contracts better long horizon. No universal rank or selected candidate.",
+  "minimal_next": "Free retrieval of existing authenticated objective, funding, owned capacity or accessible buyer/provider records if already available. Where none, further public competitor browsing cannot prove private price/access. Ask for only separately authorized one matched quote/decision after free gate passes; no contact, signup, charge or commitment on current authority. No case proceeds to GB1 yet.",
+  "new_costs_usd": 0,
+  "business_actions": false
+}

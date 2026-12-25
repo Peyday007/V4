@@ -1,0 +1,93 @@
+{
+  "schema": "g1-refrigerant-scope-and-managed-channel-challenge-v1",
+  "base_sha": "42620dfff98c27fa65df5ef23944182847eed56b",
+  "ledger_run_id": "51836815409",
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "candidate": "refrigerant_leak_detection_recovery",
+  "original_dossier_sha256": "6be18b7f5edc285064b450e99af1e6ea09c191379f4167d24b0954ccb3a424e0",
+  "original_frame": {
+    "business": "An independent HVAC contractor provides annual EPA‑mandated refrigerant leak detection and recovery services for grocery store and convenience‑store chains, delivering compliance reports for all commercial refrigeration units.",
+    "customer": "Corporate facilities/compliance managers at grocery and convenience‑store chains who must meet EPA Section 608 requirements.",
+    "job": "One site’s complete annual service – leak detection, refrigerant recovery, documentation, and filing of the compliance report.",
+    "reached_by": "Direct outreach to facilities managers via industry trade shows, targeted email campaigns, and responding to RFPs posted on corporate procurement portals.",
+    "biggest_doubt": "The need for certified technicians and high‑limits liability insurance can drive up costs and expose the operator to regulatory risk."
+  },
+  "original_verdict": "OPEN",
+  "original_reason": "unknown: rev_price, disposal_fee, payment_fee_rate, equipment_wear; assumed, not found: labour_hours, acquisition_cost, sites_per_year; not evidenced: demand, acquisition, cash_timing; 5 unresolved objection(s)",
+  "authority": "PRIMARY RULE AND PROVIDER TERMS, VENDOR CASE CLAIMS; NO OBSERVED ENTRANT INVOICE, CLEARED CASH, ORDER OR QUALIFICATION",
+  "scope_correction": [
+    {
+      "url": "https://www.epa.gov/section608/stationary-refrigeration-leak-repair-requirements",
+      "locator": "General leak repair and trigger rates",
+      "observation": "Section 608 overview applies leak-repair trigger to ozone-depleting refrigerant appliance at full charge >=50 lb, commercial refrigeration trigger 20%. Not a requirement to perform annual recovery on every unit."
+    },
+    {
+      "url": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-84/subpart-C/section-84.106",
+      "locator": "84.106(g)(1)-(4), (l)(4)-(7)",
+      "observation": "AIM leak inspections follow excess leak-rate trigger. For covered commercial/IPR refrigerated appliances, 500 lb or more quarterly, 15 to below 500 lb annual, until specified compliant leak history. Certified technicians perform inspections; compliant continuous ALD can replace covered manual inspection. Service provider supplies applicable records; owner/operator maintains records. Original indiscriminate all-unit annual service premise not supported."
+    },
+    {
+      "url": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-84/subpart-C/section-84.108",
+      "locator": "84.108(a)-(d),(f)-(i)",
+      "observation": "AIM ALD requirement is per qualifying industrial/commercial refrigeration appliance at least 1500 lb of covered refrigerant; regulated substance or qualifying substitute GWP >53. Applicable appliances installed Jan 1 2017 through Dec 31 2025 deadline Jan 1 2027; new from Jan 1 2026 at installation/within 30 days. Manufacturer instructions, applicable detection and alerts, annual audit/calibration, records. Verify exact appliance eligibility, installed date, existing system and qualified service/installer; no automatic obligation for all sites or proof outstanding."
+    }
+  ],
+  "actual_incumbent_comparators": [
+    {
+      "url": "https://carbonconnector.com/ako-refrigerant-leak-detection-case-study/",
+      "locator": "At a Glance / Deployment",
+      "observation": "Provider-reported unnamed >200-store private grocery banner, 24 locations and ~137 detection points phased 2024-26, reported fully installed cost just above $2000 each / aggregate $275k-$280k plus managed monitoring. 15 additional stores identified, unnamed; not available purchase orders, actual supplier wholesale cost, paid invoice/cleared cash, profit, or our access. Aggregate refers to equipment + install, not an annual manual inspection or coordinator fee. Provider claim not independently authenticated."
+    },
+    {
+      "url": "https://www.matelex.com/wp-content/uploads/2025/07/Matelex.-NYState-Compliance-1.pdf",
+      "locator": "June 10 2025 provider release p1-2",
+      "observation": "Provider named Tops Markets equipped about 10 stores / 24 installations before NY June 1 2025 deadline. Existing incumbent solution, no current unserved store or paid price. Different geography, solution and legal regime from above; not price join."
+    },
+    {
+      "url": "https://static1.squarespace.com/static/5c5e291c11f784494b579b44/t/64ed0b371024f83919ac503b/1693256503762/Axiom%2BCloud%2BSprouts%2BCase%2BStudy.pdf",
+      "locator": "provider case story",
+      "observation": "Named private Sprouts used Axiom notification to dispatch technician and resolve leaks in 2023; incumbent reported monetary avoided loss is not buyer purchase payment or entrant price. Software monitoring and repair are competing alternative scope, not proof current unfilled buyer demand."
+    }
+  ],
+  "shared_reusable_channel": [
+    {
+      "url": "https://servicechannel.com/services-providers/get-started/",
+      "locator": "steps 1-3",
+      "observation": "Provider registration/trade and financial profile, field techs/app, customer invitation and compliance before work orders; no guaranteed onboarding, approved customer, job or ability for unlicensed coordinator to contract."
+    },
+    {
+      "url": "https://servicechannel.com/services-providers/trade-partner-guide/",
+      "locator": "Proposals, invoices and preventive maintenance (PM)",
+      "observation": "Prior approved work order/limit, approved itemized technician rate/hours, materials and trip costs. New business fees cannot be separately listed; attach subcontractor invoices where applicable. That is not blanket permission for an arbitrary broker or undisclosed markup. Provider accepts/declines swiftly, fulfills SLA, warranty at least 30 days, site check-in/out; invoice after confirmed completion, typically 5 days customer feedback, submit within 10 days. PM bid negotiation can take weeks, accepted award and onboarding required; reactive/emergency obligations for awarded trade. No contractual cleared payment deadline published."
+    },
+    {
+      "url": "https://servicechannel.com/managed/",
+      "locator": "Trades, pricing, getting started",
+      "observation": "Existing scale competitor direct manages refrigeration and competitively sources backflow/grease/fire; specialty medical devices workflow support. Separate visible provider invoice plus managed services fee, no hidden bundled markup. 90-day on-demand and 120-day planned maintenance launch advertised for new buyer programs only, not provider payout or guaranteed delay for current network. Entrant must prove incremental value over direct certified contractor and mature managed service."
+    },
+    {
+      "url": "https://servicechannel.com/services/easypay/",
+      "locator": "How EasyPay works",
+      "observation": "EasyPay consolidates buyer-approved invoices and depends on buyer sending funds; payout method choice not proof of timing from order. Does not solve entry or preapproved purchase need."
+    },
+    {
+      "url": "https://servicechannel.com/payment-services-terms-and-conditions/",
+      "locator": "Payment Manager and EarlyPay",
+      "observation": "Early payment discounts and terms may be proposed by participating contractors, not entitlement to automatic immediate money."
+    }
+  ],
+  "decision": {
+    "original_scope": "REOPEN_EXACT_APPLICABILITY_NOT_ALL_UNITS_ANNUAL",
+    "distinct_variant": "ALD install/audit/calibration through qualified provider, only identified qualifying appliance and outstanding requirement; do not overwrite original or transfer comparator price",
+    "status": "CONDITIONAL_LONGER_HORIZON_PENDING_ACTUAL_ACCESS_AND_MATCHED_TERMS",
+    "historic_objective_sensitivity": "A fleet-scale vendor project establishes relevant commercial magnitude at incumbent, not our revenue. No numeric fee, margin, reachable quantity or cash-clearing basis verified. Cannot calculate actual $10k/30-day fit or fund procurement."
+  },
+  "next_gate": [
+    "One identified private buyer with actual appliance installed date, refrigerant/full charge and current ALD/annual audit record; confirm genuinely open scope and buyer permission.",
+    "One matched qualified/licensed/insured partner with explicit manufacturer compatibility, subcontract authorization, scope incl warranty/emergency, written itemized all-in price and cash/commitment terms.",
+    "Exact acquisition/contracting authority, buyer approved fee/order and collection terms after comparison to direct incumbent; no equipment purchase on speculation. Existing owner authorization needed for any contact or work."
+  ],
+  "new_cost_usd": 0,
+  "business_actions": [],
+  "qualification_created": false
+}

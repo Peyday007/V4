@@ -1,0 +1,142 @@
+{
+  "schema": "goal1-radon-exact-validation-gate-v1",
+  "as_of": "2026-12-25",
+  "candidate_id": "radon_testing",
+  "variant_id": "private_facility_radon_measurement_coordination",
+  "ledger_run_id": "51836815409",
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "prior_receipt": {
+    "path": "goal1_radon_subcontract_exception_addendum_51836815409.json",
+    "sha256": "f6864ca0554409e2f19618da9f92ef04dbdf01f3e1ec562a560a62cc3bb75bf0"
+  },
+  "new_primary_evidence": [
+    {
+      "url": "https://www.wellingtonfl.gov/214/Building",
+      "source": "Village of Wellington Building Division",
+      "observed": "Official building page links Self Service Portal to check permit statuses; no account required for the public search."
+    },
+    {
+      "url": "https://wellingtonfl-energovweb.tylerhost.net/apps/selfservice#/search?m=1&fm=1&ps=10&pn=1&em=true&st=3280%20Fairlane%20Farms",
+      "source": "Village of Wellington SelfService public official records",
+      "query": "3280 Fairlane Farms, exact phrase, All",
+      "observed": "Public search returned 32 matches: 4 permits, 6 plans, 18 inspections, 2 code cases and 2 licenses. Exact parcel 73414423150000110. Counts are portal search results, not evidence that any requirement is missing."
+    },
+    {
+      "url": "https://wellingtonfl-energovweb.tylerhost.net/apps/selfservice#/plan/717950a2-8267-4c09-b9c6-efa607e6da01",
+      "source": "Village of Wellington BZA-2026-0918 BTR Zoning Approval plan detail and exact address search result",
+      "exact_description": "Private Tutoring Services Inc Change of Address",
+      "status": "Issued",
+      "applied": "2026-11-23",
+      "completed": "2026-11-25",
+      "workflow": "BTR Zoning Review Passed 2026-11-24; Create Sub (BTR Task) Passed 2026-11-25",
+      "limit": "Business-tax zoning approval for a named tutoring services entity at the exact parcel; does not establish the legal occupant entity\u2019s relationship to PBIA, private-school facility/scholarship classification, certificate of occupancy, radon results or obligation. Conflicting possible business class must be resolved, not assumed."
+    },
+    {
+      "url": "https://wellingtonfl-energovweb.tylerhost.net/apps/selfservice#/plan/23896311-0296-4b89-9ddb-c9b5417ac5b0",
+      "source": "Village of Wellington address search plan listing",
+      "record": "2026-0025-ZCON Zoning Confirmation Letter",
+      "status": "Issued",
+      "applied": "2026-06-05",
+      "completed": "2026-06-11",
+      "limit": "Listing does not show occupancy classification or radon test history."
+    },
+    {
+      "url": "https://wellingtonfl-energovweb.tylerhost.net/apps/selfservice#/permit/61b4bbd5-0fef-4dc2-93b4-a8045b547ff0",
+      "source": "Village of Wellington address search permit listing",
+      "record": "BP26-5059 Fire Alarm",
+      "status": "Plan Check",
+      "applied": "2026-11-20",
+      "limit": "Unrelated permitting status; no inference of radon obligation or facility readiness. Not the basis of demand."
+    }
+  ],
+  "prior_source_links_reused": {
+    "scope_exception": [
+      "https://www.floridahealth.gov/wp-content/uploads/2025/07/chapter-64E5-florida-administrative-code.pdf#page=5",
+      "https://flrules.org/gateway/ruleNo.asp?id=64E-5.1203"
+    ],
+    "buyer_trigger": [
+      "https://pbiafl.com/",
+      "https://www.bhsusa.com/for-sale/florida/palm-beach-county/wellington/5520/pb24/3280-fairlane-farms-road-wellington-fl/R10560191-4212907",
+      "https://www.floridahealth.gov/community-environmental-public-health/environmental-public-health/air-quality/radon/mandatory-testing/",
+      "https://www.fldoe.org/schools/school-choice/private-schools/compliance-resources/facility-compliance-resources.stml",
+      "https://pbiafl.com/tuition/",
+      "https://www.floridahealth.gov/community-environmental-public-health/environmental-public-health/air-quality/radon/mandatory-testing/radon-data/"
+    ],
+    "providers": [
+      {
+        "provider": "Radon Testing Services LLC",
+        "directory": "https://www.floridahealth.gov/wp-content/uploads/2025/08/Radon-Meas-Businesses.pdf#page=6",
+        "provider_links": [
+          "https://radontestingservices.net/radon-testing/environmental-agencies/",
+          "https://radontestingservices.net/radon-testing/schools-daycares/",
+          "https://radontestingservices.net/service-area/",
+          "https://radontestingservices.net/"
+        ]
+      },
+      {
+        "provider": "Gold Coast Environmental Solutions Inc.",
+        "directory": "https://www.floridahealth.gov/wp-content/uploads/2025/08/Radon-Meas-Businesses.pdf#page=4",
+        "provider_links": [
+          "https://radonsleuth.com/",
+          "https://www.fala.org/vendors-guide/gold-coast-environmental-solutions-inc"
+        ]
+      }
+    ]
+  },
+  "gate_update": "There is positive recent official zoning evidence at exact site, but the approved record expressly describes a tutoring services business change of address, not private K\u201312 school occupancy or a radon obligation. This new distinction strengthens the need to establish exact legal facility/occupant class and testing requirements before any quote, no compliance accusation. Prior DOH history access remained unresolved; do not repeat absent records search. Public-source route stopped once the useful record was identified.",
+  "minimum_authorization_dependent_validation": [
+    {
+      "order": 1,
+      "party": "Buyer facilities/procurement decision owner and applicable building/DOH official or certified firm, as authorized",
+      "request": "Confirm exact current legal facility and approved occupancy/use classification at the new premises, relationship of the named tutoring business to applicable legal private-school entity, whether radon testing rule applies to that facility, date and coverage of most recent complete certified report and whether new facility/structural changes trigger retesting, existing testing or incumbent procurement, actual unmet requirement and due date, purchase decision authority and budget/quote readiness. No request for school/student data, building layouts, or access details. No implication that an inspection is overdue. This is a proposed validation gate, not communication already sent.",
+      "stop_if": "Not legally applicable and no paid voluntary need; valid existing report covers scope; self-test or already contracted; no unmet procurement or no buyer acceptance. Close exact lead without rejecting mechanism."
+    },
+    {
+      "order": 2,
+      "party": "Radon Testing Services LLC only if buyer gate passes and authorized",
+      "request": "Written confirmation bona fide noncertified commercial coordinator can lawfully hire its certified measurement business for exact school/facility; direct certified firm design/count and all technical work, interpretation and support to buyer; complete original report appropriate state form and responsibility for submission; confirm current credential, insurance, COI and subcontract contract/required operator qualification; quote all-in complete costs including visits/lab/equipment/retest/cancel/fees and actual turnaround/setting availability/quality and rework terms; specify deposits, cancellation liability, payment dates and terms. No false claim of environmental firm status. Preserve written procurement evidence and independently check role under 64E-5.1203 and other requirements.",
+      "stop_if": "No permission, cannot perform lawful split, insurance or local/legal obligations cannot be met, timing fails, or unacceptable unfunded commitments."
+    },
+    {
+      "order": 3,
+      "party": "Compare buyer procurement value against exact direct provider alternative if first two gates pass and authorized",
+      "request": "Gold Coast Environmental Solutions Inc local certified direct option; same facility, certified protocol, coverage, complete report, timing, rework, direct responsibility, taxes and payment terms. Use actual written buyer-approved comparator and actual willingness/authority to pay for coordinator. No use of marketing 48h lower bound as promise, no public-sector or homeowner rate transfer. Compare whether coordinator saves buyer real procurement time/cost, integrated sequencing/report handling or verified schedule risk beyond the provider\u2019s own full service. If cannot articulate and substantiate that advantage, no basis for markup."
+    }
+  ],
+  "conditional_economics": {
+    "variables": {
+      "P": "Agreed and actually cleared buyer payment for combined scope including certified service",
+      "C": "Actual all-in certified provider contracted cost",
+      "A": "All other incurred or committed costs, refunds, labor, payment fees, and contingencies due",
+      "D": "Equivalent direct certified provider written total quote for genuinely matched scope and terms",
+      "V": "Independently evidenced incremental buyer value relative to direct delivery, not assumed",
+      "F": "Agreed cleared coordinator fee if buyer pays provider directly",
+      "S": "Actual same-scope certified provider payment direct from buyer"
+    },
+    "combined_net": "P-C-A",
+    "combined_condition": "P>C+A; when direct alternative equal outcome without additional value, P<=D; if price premium then documented incremental buyer value V must justify P-D<=V and actually accepted. No positive spread inferred.",
+    "direct_payment_to_licensed_provider_variant": "If lawful, buyer pays certified provider directly, coordinator only gets separate fee: F-A>0 and S+F<=D+V, no double counting or speculative premium.",
+    "cash_gate": "Actual dates for receipt clearing, supplier commitments and payment, cancellation/refund liability, and all incurred costs must support peak cash need within verified current owner authorization and objective. Cleared buyer funds before irreversible supplier commitment or explicit funded authorized arrangement. No dollar figures assumed. Actual required deadline versus written provider promised completion verified.",
+    "objective_fit": "No current objective/caps authenticated in this receipt; even one positive transaction could not establish sufficient quantity, acquisition/retention or cash capture over objective window."
+  },
+  "unknowns": [
+    "Exact current legal facility classification and relationship of tutoring business to school entity",
+    "Scope and existence of radon test requirement or voluntary paid need",
+    "Prior complete test report and incumbent/actual unfilled procurement",
+    "Buying authority, budget, exact matched scope, acceptance, and actual cleared cash",
+    "Provider eligibility, lawful contract structure and completion terms",
+    "Direct comparator price, measurable coordination advantage and all operating obligations, independently verified"
+  ],
+  "decision": "Preserve existing variant as contingent unqualified; narrower first gate than previous. Do not promote to buyer lead outreach, qualified plan, or compliance allegation. If decisive nonbinding validation is subsequently authorized, resolve Step 1 first; no provider quote work if no unmet buyable need.",
+  "actions": {
+    "browser_public_read_only": true,
+    "contacts": 0,
+    "account_setup": false,
+    "public_record_requests_submitted": false,
+    "quotes_requested": false,
+    "business_actions_performed": false,
+    "cost_incurred_usd": 0,
+    "ledger_modified": false,
+    "remote_write": false
+  }
+}

@@ -1,0 +1,218 @@
+{
+  "schema": "g1-actual-profile-migration-route-intercept-v1",
+  "base_sha": "42620dfff98c27fa65df5ef23944182847eed56b",
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "before_git_blobs": {
+    "investigation.py": "f4b866d5216e3bb288d6524cca2497eb3f73e130",
+    "qualification.py": "3c2f9955e4f5a56ff6a98af3d023e13dc55a2d47",
+    "research_preflight.py": "efe71448e719dcfa83088c1fe2b405d83ec492d7"
+  },
+  "after_git_blobs": {
+    "investigation.py": "c4eee897bf11afa7c43777744fbad02737c7fa2f",
+    "qualification.py": "86bccac49a8456d02c0791c874f96761e6094620",
+    "research_preflight.py": "468956a550a49729ad3b69b99293c8b464ed54c2"
+  },
+  "actual_migrated_routes": [
+    {
+      "name": "restaurant_hood_cleaning_coordination",
+      "old_first_step": "source:search",
+      "new_first_step": "model:GENERAL_MODEL",
+      "packet": {
+        "first_step": "model",
+        "general_model": true,
+        "finding_ids": [
+          "f26908dd506",
+          "f4c255ee55a",
+          "f4fdd837fef",
+          "f6669332e39",
+          "f69d5fd6fbf",
+          "f709e357c9e",
+          "fa877583875",
+          "faaf8296b64",
+          "fad673a0455",
+          "fadbc1d8586",
+          "faed1dac56e",
+          "fb0bc540028",
+          "fb23e09cd36",
+          "fc0173789ea",
+          "fc48e8bd958",
+          "fca4db053d5",
+          "fd36501d90f",
+          "fdc8be0bb94",
+          "fec3a46c65b",
+          "fec96015359"
+        ],
+        "finished_queries": [
+          "web: single hood commercial restaurant cleaning per visit price",
+          "web: ventwash commercial single hood nfpa 96 full cleaning price range"
+        ],
+        "frame_unchanged": true,
+        "old_model_loaded": false,
+        "standing_loaded": false
+      },
+      "origin": {
+        "authority": "EXACT_RETAINED_OPERATOR_PROFILE_CORRECTION_NOT_QUALIFICATION",
+        "origin_finished_at": "2026-12-25T19:56:34.857715+00:00",
+        "origin_sha256": "6baf42cbddf705fe4387297e15e51e606ce935c07d122ab676c2ab31452755ec"
+      }
+    },
+    {
+      "name": "septic_system_inspection_coordination",
+      "old_first_step": "source:search",
+      "new_first_step": "model:GENERAL_MODEL",
+      "packet": {
+        "first_step": "model",
+        "general_model": true,
+        "finding_ids": [
+          "f1398075b88",
+          "f15f6079724",
+          "f4c255ee55a",
+          "f51818c50df",
+          "f5fb7fa1981",
+          "f64dc5eea41",
+          "f64f3e7c647",
+          "f709e357c9e",
+          "f7bbcacd3d4",
+          "f8010017613",
+          "f9abfb4d389",
+          "fa877583875",
+          "faacd30d159",
+          "fb0bc540028",
+          "fb48ba17e0e",
+          "fc0173789ea",
+          "fc48e8bd958",
+          "fcf69404dea",
+          "fd36501d90f",
+          "fd5c29d820b",
+          "fdbb6ec3970",
+          "fe9c53754e2",
+          "ff73ea49adc"
+        ],
+        "finished_queries": [
+          "web: septic inspection licensed third party direct payment coordination scope"
+        ],
+        "frame_unchanged": true,
+        "old_model_loaded": false,
+        "standing_loaded": false
+      },
+      "origin": {
+        "authority": "EXACT_RETAINED_OPERATOR_PROFILE_CORRECTION_NOT_QUALIFICATION",
+        "origin_finished_at": "2026-12-25T20:02:50.893127+00:00",
+        "origin_sha256": "dc294f8163e1499028e0965c77233419d4b856ffb673a15729f0009703f4591f"
+      }
+    },
+    {
+      "name": "business_license_renewal_assistance",
+      "old_first_step": "source:search",
+      "new_first_step": "model:GENERAL_MODEL",
+      "packet": {
+        "first_step": "model",
+        "general_model": true,
+        "finding_ids": [
+          "f04ab44cd23",
+          "f109c0889bd",
+          "f1309d60a8d",
+          "f140d6078e0",
+          "f276890a55b",
+          "f3c87a1e183",
+          "f4c255ee55a",
+          "f571ef8def2",
+          "f57aeeeb006",
+          "f6b25a8c245",
+          "f709e357c9e",
+          "f7289fd9380",
+          "f9e4457c27e",
+          "fa877583875",
+          "fb0bc540028",
+          "fb6fc3bcd73",
+          "fc0173789ea",
+          "fc48e8bd958",
+          "fd36501d90f",
+          "fd6765b37bb",
+          "fda78e3250e",
+          "feb4c0d798d"
+        ],
+        "finished_queries": [
+          "web: business license renewal filing service competitive per license pricing"
+        ],
+        "frame_unchanged": true,
+        "old_model_loaded": false,
+        "standing_loaded": false
+      },
+      "origin": {
+        "authority": "EXACT_RETAINED_OPERATOR_PROFILE_CORRECTION_NOT_QUALIFICATION",
+        "origin_finished_at": "2026-12-25T20:01:52.746449+00:00",
+        "origin_sha256": "ffb480af5a7ab02429ddcbfff729fd4f3c8fa1e8ac83a7d5646c3c435cf1b822"
+      }
+    },
+    {
+      "name": "grease_trap_quarterly_cleaning",
+      "old_first_step": "source:search",
+      "new_first_step": "model:GENERAL_MODEL",
+      "packet": {
+        "first_step": "model",
+        "general_model": true,
+        "finding_ids": [
+          "f0d4f5fb145",
+          "f0f1f552737",
+          "f1069cc59f2",
+          "f13d6a6ab0b",
+          "f14706d2919",
+          "f23139f3ceb",
+          "f36a167e1f2",
+          "f39a34fdb2a",
+          "f3c75971f4d",
+          "f4c255ee55a",
+          "f5f1312a554",
+          "f6123201641",
+          "f63bfb1a73e",
+          "f6622532c8d",
+          "f6669332e39",
+          "f6b927e84b8",
+          "f709e357c9e",
+          "f70af6fc131",
+          "f764400b7d9",
+          "f9625b874bd",
+          "fb0bc540028",
+          "fb23e09cd36",
+          "fbf86e9c20a",
+          "fbff5a31f3f",
+          "fc0173789ea",
+          "fc48e8bd958",
+          "fd36501d90f",
+          "fe7e70641d5",
+          "ffb1b0d3483",
+          "fff54ec1311"
+        ],
+        "finished_queries": [
+          "web: ozark grease trap restaurant pumping versus b2b tipping fee actual volume",
+          "web: restaurant grease trap under 50 gallons pump disposal price subscription"
+        ],
+        "frame_unchanged": true,
+        "old_model_loaded": false,
+        "standing_loaded": false
+      },
+      "origin": {
+        "authority": "EXACT_RETAINED_OPERATOR_PROFILE_CORRECTION_NOT_QUALIFICATION",
+        "origin_finished_at": "2026-12-25T19:59:41.647657+00:00",
+        "origin_sha256": "1e718b5fe4b3334ee2556594873818862bdb9085aea956de2766f2d649f72693"
+      }
+    }
+  ],
+  "candidate_count": 140,
+  "exact_chooser_packets_unchanged": 130,
+  "chooser_eligible_before_after": [
+    128,
+    128
+  ],
+  "exact_preflight_plan_unchanged": true,
+  "cpu_eligible_before_after": [
+    126,
+    126
+  ],
+  "inference_calls": 0,
+  "network_calls": 0,
+  "qualification_created": false,
+  "ledger_mutated": false,
+  "authority": "ACTUAL_INPUT_INTERCEPTION_AND_DRY_REPLAY_NOT_NEW_MODEL_OUTPUT_OR_QUALIFICATION"
+}
