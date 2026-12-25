@@ -403,14 +403,19 @@ def patch_instruction(home_service):
             'Payment fees, travel, liability insurance and customer acquisition are supplied by code; do not '
             'add coverage keys or charge those automatic costs again. Include a distinct nonautomatic operator '
             'cost in direct_costs if evidence requires it. If all five coverage categories are absent in the '
-            'previous model, return all five now. Do not change unrelated evidence or scope.')
+            'previous model, return all five now. Do not change unrelated evidence or scope. '
+            'If rejected_patch_diagnostic is provided, its patch was NEVER applied. Repair its exact structural '
+            'and provisional validation errors relative to previous_model; its values are not new evidence. '
+            'Return a complete valid delta, not a coverage map alone when other changes are needed.')
     return PATCH + (
         ' COVERAGE SCHEMA FOR THIS TRANSACTION-SPECIFIC MODEL: cover_updates is an object keyed ONLY by '
         'fulfillment, acquisition, payment, overhead, obligations. Each value is a nonempty list of the '
         'exact input names used in direct_costs, or {"reason":"a genuine reason this cost does not apply",'
         '"finding_ids":["the actual evidence ID"]}. No automatic overheads. Unknown costs remain explicit '
         'unknown inputs. Wrong: {"cover_updates":{"direct_costs":["a_cost"],"overhead":[]}}. '
-        'If all five categories are absent, account for all five now.')
+        'If all five categories are absent, account for all five now. If rejected_patch_diagnostic is provided, '
+        'its patch was NEVER applied and is not evidence; repair the specific errors relative to previous_model '
+        'and return a complete valid delta.')
 
 
 def normalize_home_service_patch(previous, patch, standing):
@@ -951,6 +956,46 @@ def patch_coverage_feedback(model, findings, home_service, previous_error):
     return None
 
 
+def rejected_coverage_diagnostic(previous, patch, findings, standing):
+    """Diagnose an unapplied malformed coverage delta without accepting any
+    part of it. On a copy, expose independent mechanically known errors in the
+    remaining fields. No removed category, provisional amount or finding is
+    admitted; the next response must pass the original full validator.
+    """
+    if not isinstance(patch,dict) or 'cover_updates' not in patch:
+        return None
+    covers=patch['cover_updates']
+    allowed=PARTS if standing else GENERAL_PARTS
+    info={'authority':'REJECTED_UNAPPLIED_PATCH_NOT_EVIDENCE',
+          'permitted_coverage_keys':list(allowed),
+          'invalid_coverage_keys':sorted(str(k)[:100] for k in covers if k not in allowed) if isinstance(covers,dict) else None,
+          'coverage_object_required':not isinstance(covers,dict)}
+    # Preserve the real rejected delta, not a guessed replacement. Bound the
+    # packet, and never mistake prior rejected values for admitted findings.
+    if len(json.dumps(patch,ensure_ascii=False))<=8000:
+        info['rejected_delta']=copy.deepcopy(patch)
+    try:
+        partial=apply_model_patch(previous,{k:v for k,v in patch.items() if k!='cover_updates'})
+        if standing:
+            partial['direct_costs'],_=normalize_automatic_charges(partial.get('revenue'),partial.get('direct_costs'))
+            partial,_=normalize_payroll_charge(partial,findings)
+        else:
+            if not all(isinstance(partial.get(k),str) and partial[k].strip() for k in ('revenue','direct_costs')):
+                raise ValueError('revenue and direct_costs are required')
+            partial['contribution']=f"({partial['revenue']}) - ({partial['direct_costs']})"
+        # The stale previous coverage map is not the missing proposed map.
+        # These messages refer only to the provisional model without it.
+        coverage=uncovered(partial,{}) if standing else uncovered_general(partial,findings)
+        if coverage:
+            info['provisional_coverage_errors']=coverage
+        result=compute(partial,findings,standing=standing)
+        if standing and (price_error:=unpriced(partial,result,findings)):
+            info['provisional_price_error']=price_error
+    except (ValueError,TypeError,KeyError,AttributeError,SyntaxError,RecursionError) as exc:
+        info['provisional_validation_error']=str(exc)[:500]
+    return info
+
+
 def unpriced(model, result, findings):
     """A price nobody published is not accepted while published ones are in hand."""
     lost = [str(r.get('name')) for r in model.get('inputs') or [] if isinstance(r, dict) and r.get('role') == 'revenue' and str(r.get('name')).lower() in (result.get('unknown') or [])]
@@ -1365,6 +1410,7 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
         patch_base = copy.deepcopy(previous or model) if (previous or model) else None
         error, answer = outdated if patch_base and not objections else None, None
         attempted_price_fix = False
+        shape_feedback = shape_base = None
         for attempt in range(3):
             malformed_patch = False
             try:
@@ -1381,20 +1427,39 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
                     if coverage_error:
                         data['cpu_coverage_errors'] = coverage_error
                         work['patch_cpu_coverage_feedback'] = work.get('patch_cpu_coverage_feedback', 0) + 1
+                    if shape_feedback is not None and shape_base == patch_base:
+                        data['rejected_patch_diagnostic']=shape_feedback
+                        work['patch_shape_feedback_calls']=work.get('patch_shape_feedback_calls',0)+1
                     work['patch_calls'] += 1
                     delta = ask('patch', patch_instruction(bool(standing)), data, 1300)
+                    shape_feedback = shape_base = None
                     delta, repairs = normalize_home_service_patch(patch_base, delta, standing)
                     if repairs:
                         work['patch_representation_repairs'].append(repairs)
                     try:
                         answer = apply_model_patch(patch_base, delta)
-                    except ValueError:
+                    except ValueError as exc:
                         work['patch_errors'] += 1
                         malformed_patch = True
+                        if str(exc)=='cover_updates contains an unknown category':
+                            shape_base=copy.deepcopy(patch_base)
+                            shape_feedback=rejected_coverage_diagnostic(patch_base,delta,list(findings.values()),standing)
                         raise
                 else:
                     work['full_model_calls'] += 1
-                    answer = ask(step, GENERAL_MODEL if general else MODEL, dict(packet, findings=[brief(f) for f in findings.values()], **({'validation_error':error} if error else {})), 2600)
+                    full_packet = dict(packet, findings=[brief(f) for f in findings.values()], **({'validation_error':error} if error else {}))
+                    full_instruction = GENERAL_MODEL if general else MODEL
+                    if shape_feedback is not None and shape_base is not None:
+                        # A last-resort reconstruction still needs the exact
+                        # failed delta and earlier model rather than a generic
+                        # category error. Neither is new commercial evidence.
+                        full_packet.update(your_earlier_model=shape_base, rejected_patch_diagnostic=shape_feedback)
+                        full_instruction += (' Reconstruct the complete model for this same fixed transaction. The rejected_patch_diagnostic '
+                            'delta was NEVER applied and supplies no new evidence. Address its exact structural and provisional '
+                            'validation errors. Keep source-supported terms; do not invent any missing field or price.')
+                        work['patch_shape_feedback_full_calls']=work.get('patch_shape_feedback_full_calls',0)+1
+                    answer = ask(step, full_instruction, full_packet, 2600)
+                    shape_feedback = shape_base = None
                 got = validate(answer)
                 price_gap = unpriced(answer, got, list(findings.values())) if standing else None
                 if price_gap and not attempted_price_fix and attempt == 0:
