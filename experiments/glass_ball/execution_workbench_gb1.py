@@ -407,6 +407,15 @@ def start_gb1_checks(raw,digest,request,waves,check_ids,*,directives,options,
     caller-provided mapping is needed. No whole opportunity search,
     source-to-local cash interpretation, proof or action.
     """
+    current=prepare_checks(raw,digest,request,waves,check_ids)
+    return _start_prepared_gb1_checks(current,waves,directives=directives,options=options,
+        search_reader=search_reader,source_reader=source_reader,search_capture_origin=search_capture_origin,
+        source_capture_origin=source_capture_origin)
+
+
+def _start_prepared_gb1_checks(current,waves,*,directives,options,search_reader,source_reader,
+                              search_capture_origin,source_capture_origin):
+    """Internal transport path using freshly prepared exact check associations."""
     from execution_workbench_archive import normalize
     from execution_workbench_round import start
     _fields(options,("max_queries","max_urls_per_association","max_unique_urls","anchors")+
@@ -415,7 +424,6 @@ def start_gb1_checks(raw,digest,request,waves,check_ids,*,directives,options,
     association_key=options.pop("association_key","WORKBENCH_TASK_ID")
     if association_key not in ("WORKBENCH_TASK_ID","GB1_CHECK_ID"):
         raise ValueError("explicit supported GB1 association key required")
-    current=prepare_checks(raw,digest,request,waves,check_ids)
     pending={t["task_id"] for t in current["workbench"]["next_tasks"]}
     allowed={(c["task_id"],None):cid for cid,c in current["checks"].items()
              if c["route"] in ("RETRIEVE_EXACT_PUBLIC_CONTEXT","UNRESOLVED_CONTEXT_REVIEW_OR_RETRIEVAL")

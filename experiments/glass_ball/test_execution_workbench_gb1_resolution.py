@@ -130,3 +130,100 @@ class GB1ResolutionTests(unittest.TestCase):
                       resolution_json=r.decode(),resolution_sha256=case["resolution_sha256"],**opts)
         self.assertEqual(dispatch(envelope),prepare(case,["local:price"]))
         with self.assertRaises(ValueError):dispatch(dict(envelope,auto_search=True))
+
+class GB1ResolutionRoundTests(unittest.TestCase):
+    def start(self,case,ids,*,directives=None,anchors=None,waves=None,search=None,reader=None,**extra):
+        from execution_workbench_gb1_resolution import start_resolution_checks
+        w,r=raw(case["protected_request"]),raw(case["resolution"])
+        options=dict(max_queries=36,max_urls_per_association=1,max_unique_urls=2,anchors=anchors or [],
+                     query_policy="PRIORITY_TASK_COVERAGE",lead_policy="BOUNDED_PRIORITY_COVERAGE",max_fresh_reads=2)
+        options.update(extra)
+        return start_resolution_checks(w,case["protected_request_sha256"],r,case["resolution_sha256"],
+             origin="FIXTURE",as_of="2026-12-25T23:00:00Z",focus={},check_ids=ids,waves=waves or [],
+             directives=directives or [],options=options,search_reader=search,source_reader=reader,
+             search_capture_origin="IMPORTED_EXPLICIT_SEARCH_SNAPSHOT",source_capture_origin="IMPORTED_EXPLICIT_SNAPSHOT")
+
+    def test_explicit_resolution_round_no_duplicate_preparation_or_unselected_transport(self):
+        from unittest.mock import patch
+        import execution_workbench_gb1_resolution as mod
+        from test_execution_workbench_sources import Reader,A
+        from test_execution_workbench_queries import Search
+        case=bundle()["shared_counter_and_support"]
+        ids=["local:price","startup:1","local:fee_rate"]
+        sr=Search([dict(kind="web",url=A)]);rd=Reader({A:"Controlled fee information only"})
+        with patch.object(mod,"prepare_checks",wraps=mod.prepare_checks) as calls:
+            blank=self.start(case,ids,search=sr,reader=rd)
+            self.assertEqual(calls.call_count,1)
+        self.assertEqual(blank["unanchored_public_checks"],["local:fee_rate"])
+        self.assertFalse(sr.calls);self.assertFalse(rd.reads)
+        for cid in ("local:price","startup:1","local:offer","unknown"):
+            with self.subTest(cid=cid),self.assertRaises(ValueError):
+                self.start(case,ids,directives=[dict(check_id=cid,urls=[A])],search=sr,reader=rd)
+        with self.assertRaises(ValueError):
+            self.start(case,ids,anchors=[dict(check_id="local:price",scope_anchor="Controlled anchor",intent="Read exact scope")],search=sr,reader=rd)
+        with self.assertRaises(ValueError):
+            self.start(case,ids,directives=[dict(check_id="local:fee_rate",urls=[A])],search=sr,reader=rd,association_key="WORKBENCH_TASK_ID")
+        self.assertFalse(sr.calls);self.assertFalse(rd.reads)
+        # Fixtures must use explicitly passed controlled import/reader, never
+        # a default live provider merely because the fixture contains a URL.
+        with self.assertRaises(ValueError):
+            self.start(case,ids,directives=[dict(check_id="local:fee_rate",urls=[A])])
+        with patch.object(mod,"prepare_checks",wraps=mod.prepare_checks) as calls:
+            out=self.start(case,ids,directives=[dict(check_id="local:fee_rate",urls=[A])],search=sr,reader=rd)
+            self.assertEqual(calls.call_count,1)
+        self.assertEqual(rd.reads,[A]);self.assertFalse(sr.calls)
+        self.assertEqual(out["round"]["directives"],[dict(task_id=out["checks"]["local:fee_rate"]["task_id"],alternative=None,urls=[A])])
+        self.assertEqual(out["original_resolution"],case["resolution"])
+        self.assertTrue(all(not c["resolved"] for c in out["checks"].values()))
+        self.assertFalse(out["execution_authorized"])
+
+    def test_anchored_scoped_offline_cli_and_exact_snapshots(self):
+        from datetime import datetime
+        from unittest.mock import patch
+        import execution_workbench_queries as queries
+        import execution_workbench_sources as sources
+        from execution_workbench_cli import dispatch
+        from test_execution_workbench_sources import Reader,A,B
+        from test_execution_workbench_queries import Search
+        class Frozen(datetime):
+            @classmethod
+            def now(cls,tz=None):return cls(2026,12,25,23,0,tzinfo=tz)
+        case=bundle()["shared_counter_and_support"]
+        p=prepare(case,["local:fee_rate"]);scope=p["prepared_selected_checks"]["request"]["scope"]
+        anchor=dict(check_id="local:fee_rate",scope_anchor=scope["business"],intent="Verify fee rate")
+        sr=Search([dict(kind="web",url=A)]);rd=Reader({A:"Controlled fee information only"})
+        with patch.object(queries,"datetime",Frozen),patch.object(sources,"datetime",Frozen):
+            out=self.start(case,["local:fee_rate"],anchors=[anchor],search=sr,reader=rd)
+            self.assertEqual(len(sr.calls),1);self.assertEqual(rd.reads,[A])
+            w,r=raw(case["protected_request"]),raw(case["resolution"])
+            envelope=dict(operation="gb1_resolution_round_snapshot",protected_request_json=w.decode(),
+                protected_request_sha256=case["protected_request_sha256"],resolution_json=r.decode(),
+                resolution_sha256=case["resolution_sha256"],origin="FIXTURE",as_of="2026-12-25T23:00:00Z",
+                focus={},check_ids=["local:fee_rate"],waves=[],directives=[],
+                options=dict(max_queries=36,max_urls_per_association=1,max_unique_urls=2,anchors=[anchor],
+                    query_policy="PRIORITY_TASK_COVERAGE",lead_policy="BOUNDED_PRIORITY_COVERAGE",max_fresh_reads=2),
+                search_snapshots={sr.calls[0]["phrase"]:[dict(kind="web",url=A)]},
+                source_snapshots={A:"Controlled fee information only"})
+            self.assertEqual(dispatch(envelope),out)
+            with self.assertRaises(ValueError):dispatch(dict(envelope,source_snapshots={A:"Controlled fee information only",B:"Unused"}))
+
+    def test_retained_context_and_new_claimed_pass_block_repeat_transport(self):
+        from execution_workbench_round import complete
+        from test_execution_workbench_round import notes
+        from test_execution_workbench_sources import Reader,A
+        from test_execution_workbench_queries import Search
+        cases=bundle();old=cases["complete_declarations_unresolved"];new=cases["complete_declarations_claimed_pass"]
+        self.assertEqual(old["protected_request_sha256"],new["protected_request_sha256"])
+        sr=Search([dict(kind="web",url=A)]);rd=Reader({A:"Controlled price information only"})
+        got=self.start(old,["local:price"],directives=[dict(check_id="local:price",urls=[A])],search=sr,reader=rd)
+        done=complete(got["round"],notes(got["round"]),recheck_by="2027-01-01T00:00:00Z")
+        again=self.start(old,["local:price"],waves=done["waves"],search=sr,reader=rd)
+        self.assertEqual(again["checks"]["local:price"]["route"],"UNTRUSTED_CONTEXT_FOR_REVIEW")
+        held=self.start(new,["local:price"],waves=done["waves"],search=sr,reader=rd)
+        self.assertEqual(held["checks"]["local:price"]["route"],"CLAIMED_STATUS_PENDING_EXTERNAL_PROOF")
+        self.assertEqual(held["selected_public_context_check_ids"],[])
+        self.assertTrue(held["prepared_selected_checks"]["retained_wave_history"])
+        with self.assertRaises(ValueError):
+            self.start(new,["local:price"],waves=done["waves"],directives=[dict(check_id="local:price",urls=[A])],search=sr,reader=rd)
+        self.assertEqual(rd.reads,[A]);self.assertFalse(sr.calls)
+        self.assertFalse(held["execution_authorized"])

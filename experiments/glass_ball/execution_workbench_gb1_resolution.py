@@ -10,7 +10,7 @@ import re
 
 from execution_intelligence import _exact_json, _ids, NOT_AUTHORIZED
 from execution_workbench import _fields
-from execution_workbench_gb1 import FIT, TRANSLATION, RESPONSE, SHA, _gb1_digest, prepare, prepare_checks
+from execution_workbench_gb1 import FIT, TRANSLATION, RESPONSE, SHA, _gb1_digest, prepare, prepare_checks, _start_prepared_gb1_checks
 
 _WRAPPER = "gb1_protected_plan_review_request_v2"
 _ENVELOPE = "gb1_protected_plan_review_response_v1"
@@ -229,3 +229,32 @@ def prepare_resolution(protected_raw,protected_sha256,resolution_raw,resolution_
                 "independent_review_authenticated":False,"execution_authorized":False,"authority":NOT_AUTHORIZED}
     except (KeyError,TypeError,AttributeError,OverflowError) as exc:
         raise ValueError("malformed protected review resolution input") from exc
+
+
+
+def start_resolution_checks(protected_raw,protected_sha256,resolution_raw,resolution_sha256,*,origin,as_of,focus,
+                            check_ids,waves,directives,options,search_reader=None,source_reader=None,
+                            search_capture_origin="CALLER_SUPPLIED_SEARCH_READER",
+                            source_capture_origin="CALLER_SUPPLIED_READER"):
+    """One exact selected-check round, scoped by the supplied current resolution.
+
+    No second preparation, no caller task ID translation, no implicit public
+    anchor. Only explicitly supplied public leads/anchors for still-pending
+    public context may reach the existing bounded research transport. All
+    protected receipt, conflict and claimed-verdict holds remain unchanged.
+    """
+    _require(isinstance(options,dict) and options.get("association_key","GB1_CHECK_ID")=="GB1_CHECK_ID",
+             "resolution-scoped research requires explicit check-keyed associations")
+    if origin=="FIXTURE":
+        _require(not options.get("anchors") or search_reader is not None,
+                 "fixture anchors require explicit controlled search reader")
+        _require(not (directives or options.get("anchors")) or source_reader is not None,
+                 "fixture leads require explicit controlled source reader")
+    context=prepare_resolution(protected_raw,protected_sha256,resolution_raw,resolution_sha256,
+                               origin=origin,as_of=as_of,focus=focus,check_ids=check_ids,waves=waves)
+    current=context["prepared_selected_checks"]
+    result=_start_prepared_gb1_checks(current,waves,directives=directives,
+        options={**options,"association_key":"GB1_CHECK_ID"},search_reader=search_reader,source_reader=source_reader,
+        search_capture_origin=search_capture_origin,source_capture_origin=source_capture_origin)
+    return {**context,"protocol":"goal5_gb1_resolution_scoped_round_v1","round":result["round"],
+            "unanchored_public_checks":result["unanchored_public_checks"]}
