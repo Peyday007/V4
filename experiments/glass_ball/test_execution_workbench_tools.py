@@ -239,3 +239,55 @@ class ToolChoiceTests(unittest.TestCase):
         self.assertEqual(comp["status"],"CONDITIONAL_ARITHMETIC")
         self.assertEqual(comp["differences"][1]["difference_vs_baseline"],"-3.25")
         self.assertFalse(r["actual_cost_proven"]);self.assertIsNone(r["selected_alternative"])
+
+    def test_scoped_round_consumes_recomputed_conditional_deferrals_and_reopens(self):
+        from execution_workbench_tools import prepare_tool_choice,start_tool_choice,map_tool_choice_context
+        from execution_workbench_round import complete
+        from test_execution_workbench_round import notes
+        from test_execution_workbench_sources import Reader,A,B
+        from test_execution_workbench_queries import Search
+        from test_execution_workbench_numeric import BASIS
+        from test_execution_workbench_priority_value import TIME
+        from execution_workbench_cli import dispatch
+        req,p,impls=inputs();prep=prepare_tool_choice(req,[],p,impls,[])
+        price=prep["criterion_links"]["quoted_pricing"];limit=prep["criterion_links"]["published_limits"]
+        opts=dict(max_queries=3,max_urls_per_association=1,max_unique_urls=1,anchors=[])
+        rr=start_tool_choice(req,[],p,impls,[],directives=[dict(task_id=price,alternative="Provider X",urls=[A])],
+                 options=opts,source_reader=Reader({A:"12.50 USD per eligible unit per month"}))["round"]
+        ns=notes(rr);done=complete(rr,ns,recheck_by="2027-01-01T00:00:00Z")
+        req=done["next_request"];waves=done["waves"];rid=ns[0]["review_id"]
+        mappings=map_tool_choice_context(req,waves,p,impls,[],[dict(review_id=rid,scope_match="MATCHED_CONTEXT")])["mappings"]
+        terms=dict(measures=[dict(criterion="quoted_pricing",basis=BASIS,baseline="Manual checklist"),
+                             dict(criterion="published_limits",basis=TIME,baseline="Manual checklist")],
+                   observations=[dict(criterion="quoted_pricing",alternative="Provider X",review_id=rid,basis=BASIS,value="12.50")],
+                   policy=dict(objective=req["scope"]["objective"],constraints=[
+                      dict(criterion="quoted_pricing",basis=BASIS,operator="AT_MOST",threshold="10"),
+                      dict(criterion="published_limits",basis=TIME,operator="AT_LEAST",threshold="5")]))
+        anchor=dict(task_id=limit,alternative="Provider X",scope_anchor="Fixture document processing",
+                    alternative_anchor="Provider X",intent="Published capacity")
+        direct=dict(task_id=limit,alternative="Provider X",urls=[B])
+        search=Search([{"kind":"web","url":B}]);read=Reader({B:"Fixture published capacity"})
+        def go(terms, req=req, ds=[direct], anchors=[anchor]):
+            return start_tool_choice(req,waves,p,impls,mappings,directives=ds,options=dict(opts,anchors=anchors),
+                terms=terms,search_reader=search,source_reader=read)
+        held=go(terms)
+        self.assertEqual(held["deferred_directives"],[direct])
+        self.assertEqual(held["deferred_anchors"],[anchor])
+        self.assertEqual(search.calls,[]);self.assertEqual(read.reads,[])
+        self.assertIsNone(held["round"]["collection"])
+        self.assertEqual(len(held["choice"]["routes"]),33)
+        legal=prep["criterion_links"]["provider_terms"]
+        legal_direct=dict(task_id=legal,alternative="Provider X",urls=[B])
+        allowed=go(terms,ds=[direct,legal_direct])
+        self.assertEqual(allowed["round"]["directives"],[legal_direct])
+        self.assertEqual(read.reads,[B]);self.assertEqual(search.calls,[])
+        changed=copy.deepcopy(terms);changed["policy"]["constraints"][0]["threshold"]="13"
+        resumed=go(changed)
+        self.assertEqual(resumed["deferred_directives"],[])
+        self.assertEqual(resumed["round"]["directives"],[direct])
+        expired=go(terms,req=dict(req,as_of="2027-01-01T00:00:00Z"))
+        self.assertEqual(expired["round"]["directives"],[direct])
+        env=dict(operation="tool_choice_priority_round_snapshot",request=req,waves=waves,profile=p,implementations=impls,mappings=mappings,
+            directives=[direct],options=dict(opts,anchors=[anchor]),terms=terms,search_snapshots={},source_snapshots={})
+        self.assertEqual(dispatch(env)["deferred_directives"],[direct])
+        with self.assertRaises(ValueError):dispatch(dict(env,source_snapshots={B:"Unrequested fixture"}))

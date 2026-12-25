@@ -141,7 +141,7 @@ def _prepare_tool_choice(request,validated,profile,implementations,mappings):
     return dict(out,tool_choice_fingerprint=_fingerprint(out))
 
 
-def start_tool_choice(request,waves,profile,implementations,mappings,*,directives,options,
+def start_tool_choice(request,waves,profile,implementations,mappings,*,directives,options,terms=None,
                       search_reader=None,source_reader=None,search_capture_origin="CALLER_SUPPLIED_SEARCH_READER",
                       source_capture_origin="CALLER_SUPPLIED_READER"):
     """Only exact pending public context cells and explicitly public anchors/leads.
@@ -154,7 +154,8 @@ def start_tool_choice(request,waves,profile,implementations,mappings,*,directive
     validated=_validate_history(waves)
     choice=_prepare_tool_choice(request,validated,profile,implementations,mappings)
     allowed={(a["task_id"],a["alternative"]) for a in choice["public_associations"]}
-    if not isinstance(directives,list) or not isinstance(options["anchors"],list):
+    if (not isinstance(directives,list) or len(directives)>36 or
+        not isinstance(options["anchors"],list) or len(options["anchors"])>512):
         raise ValueError("explicit scoped implementation research leads and anchors required")
     anchored=set()
     for row in options["anchors"]:
@@ -169,9 +170,21 @@ def start_tool_choice(request,waves,profile,implementations,mappings,*,directive
         if not isinstance(row["urls"],list) or not row["urls"]:
             raise ValueError("nonempty explicit public lead list required")
         key=(row["task_id"],row["alternative"])
-        if key not in allowed:
-            raise ValueError("direct lead must belong to an exact unresolved public implementation cell")
+        if key not in allowed or key in direct:
+            raise ValueError("unique direct lead must belong to an exact unresolved public implementation cell")
         direct.add(key)
+    supplied=anchored|direct
+    conditional=None;conditional_keys=set();deferred_directives=[];deferred_anchors=[]
+    if terms is not None:
+        _fields(terms,("measures","observations","policy"))
+        conditional=_compare_tool_terms(choice,terms["measures"],terms["observations"],terms["policy"])
+        conditional_keys={(r["task_id"],r["alternative"]) for r in conditional["routes"]
+                          if r["route"]=="DEFER_PENDING_BLOCKER_REVIEW"}
+        deferred_directives=[d for d in directives if (d["task_id"],d["alternative"]) in conditional_keys]
+        deferred_anchors=[a for a in options["anchors"] if (a["task_id"],a["alternative"]) in conditional_keys]
+        directives=[d for d in directives if d not in deferred_directives]
+        options={**options,"anchors":[a for a in options["anchors"] if a not in deferred_anchors]}
+        direct-=conditional_keys;anchored-=conditional_keys
     # Even allowed public cells are not queried without a supplied literal
     # public anchor. Direct lead priority and reuse remain in the shared round.
     defer=[dict(task_id=t["task_id"],alternative=a)
@@ -181,8 +194,9 @@ def start_tool_choice(request,waves,profile,implementations,mappings,*,directive
         search_reader=search_reader,source_reader=source_reader,search_capture_origin=search_capture_origin,
         source_capture_origin=source_capture_origin)
     out=dict(protocol="goal5_scoped_implementation_round_v1",choice=choice,round=round_,
+        conditional_terms=conditional,deferred_directives=deferred_directives,deferred_anchors=deferred_anchors,
         unanchored_public_associations=[r for r in choice["public_associations"]
-            if (r["task_id"],r["alternative"]) not in anchored|direct],
+            if (r["task_id"],r["alternative"]) not in supplied],
         execution_authorized=False,authority=NOT_AUTHORIZED)
     return dict(out,tool_choice_round_fingerprint=_fingerprint(out))
 
@@ -245,9 +259,12 @@ def compare_tool_terms(request,waves,profile,implementations,mappings,measures,o
     conditional breach may defer only another explicitly constrained public
     quote/limit lookup, never actual measurement, permission or unknown scope.
     """
+    return _compare_tool_terms(prepare_tool_choice(request,waves,profile,implementations,mappings),measures,observations,policy)
+
+
+def _compare_tool_terms(choice,measures,observations,policy):
     from execution_workbench_numeric import _compare,_basis
     from execution_workbench_priority_value import _prioritize
-    choice=prepare_tool_choice(request,waves,profile,implementations,mappings)
     allowed={"quoted_pricing","published_limits"}
     if not isinstance(measures,list) or not 1<=len(measures)<=2:
         raise ValueError("explicit published price or capacity measures required")
