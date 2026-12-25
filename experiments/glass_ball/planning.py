@@ -774,6 +774,120 @@ STRUCTURAL_INPUTS = {
     "inventory_required": "Whether inventory ownership is required",
 }
 
+
+def conditional_operating_plan(goal,p,L,audited,*,batch=None):
+    """Arrange the existing audit into gated work. Do not invent a delivery
+    date, supplier, buyer, empirical conversion, permission or plan score.
+    Every role is an unassigned responsibility, never a claimed engagement.
+    """
+    batch_audit_result=audited.get("conditional_batch_audit")
+    common=[
+        {"id":"scope","responsible_role":"plan owner and independent reviewer","depends_on":[],
+         "offer":{k:p[k] for k in FIELDS},"required_evidence":"Exact local payer, underlying buyer demand, currency, place/date, supplier, offer, permissions, full obligations and matched cost/price.",
+         "established":False},
+        {"id":"pilot_design","responsible_role":"plan owner and independent reviewer","depends_on":["scope"],
+         "preproof_cap":str(L["preproof"]),"starting_cash":str(L["cash"]),
+         "required_evidence":"Predeclare unique eligible cohort, experiment, adverse thresholds, sample size, budget and actual observation window; no outreach or payment yet.",
+         "established":False},
+        {"id":"pilot_authorization","responsible_role":"owner","depends_on":["scope","pilot_design"],
+         "required_evidence":"Explicit bounded authorization to run the pilot; no permission inferred from the cash model.","established":False},
+        {"id":"setup","responsible_role":"plan owner","depends_on":["pilot_authorization"],
+         "conditional_start_day":0,"conditional_duration_days":p["setup_days"],"assumed_setup_cost":str(p["setup_cost"]),
+         "required_evidence":"Actual prerequisite completion, itemized setup/acquisition costs and available cash.","established":False},
+    ]
+    proofs=["matched_paid_fulfilled_cohort","exact_obligation_and_cash_receipts","authenticated_independent_review","explicit_owner_authorization"]
+    if batch_audit_result is None:
+        cash=audited["conditional_cash"];seq=audited["conditional_execution_sequence"]
+        no_release=seq["no_proof_release"]["cash"];stress=audited["simultaneous_stress"]["cash"]
+        earliest=p["setup_days"]+p["sales_days"];latest=L["deadline"]-p["collection_days"]
+        def window(action):
+            days=[e["day"] for e in seq["cash_events"] if e["action"]==action]
+            return [min(days),max(days)] if days else None
+        body=[
+            {"id":"acquisition","responsible_role":"acquisition operator","depends_on":["setup"],
+             "assumed_booking_window_days":[earliest,latest] if earliest<=latest else None,
+             "modelled_contacts":cash["contacts_modelled"],"required_contacts_at_assumed_conversion":cash["required_contacts_at_assumed_conversion"],
+             "assumed_contacts_per_day":p["contacts_per_day"],"assumed_booking_capacity_per_day":p["capacity_per_day"],
+             "reachable_demand_ceiling":p["market_sales"],"required_evidence":"Verified acquisition channel, exact dated unique buyers and measured contact-to-order timing; bookings proxy, not actual contact records.","established":False},
+            {"id":"bookings","responsible_role":"collecting operator","depends_on":["acquisition"],"modelled_window_days":window("BOOK"),
+             "modelled_booked_units":cash["booked_sales"],"required_evidence":"Actual contract, order, payer, committed cost, refund terms and preproof cap before each booking.","established":False},
+            {"id":"fulfillment","responsible_role":"supplier and fulfillment operator","depends_on":["bookings"],"actual_delivery_deadline":None,
+             "required_evidence":"Actual supplier acceptance, delivery schedule, capacity, customer acceptance and all remediation/refund obligations. Cash clearing does NOT establish delivery.","established":False},
+            {"id":"clearance","responsible_role":"collecting operator","depends_on":["bookings"],"conditional_window_days":window("CLEAR"),
+             "actual_receipts_verified":False,"required_evidence":"Exact bank/processor clearance, supplier commitments and paid expenses; match order and delivery; no automatic proof release.","established":False},
+            {"id":"proof_review","responsible_role":"independent reviewer and owner","depends_on":["fulfillment","clearance"],"requires":proofs,
+             "established":False},
+            {"id":"scale","responsible_role":"owner","depends_on":["proof_review"],"first_modeled_reservation_above_preproof_day":seq["first_modelled_reservation_above_preproof_day"],
+             "required_evidence":"If proof fails, stop/revise, not automatic scaling. Only explicit authorized current validated plan.","established":False},
+        ]
+        # Distinguish cash-ordering from delivery/acceptance. The source
+        # must establish actual contract timing; it is not inferred here.
+        supplier={"id":"supplier_commitment","responsible_role":"owner and supplier",
+                  "depends_on":["clearance" if p["customer_prepay"] else "bookings"],
+                  "modeled_payment_order":"CLEARED_RECEIPT_BEFORE_SUPPLIER_COST" if p["customer_prepay"] else "SUPPLIER_COST_AT_BOOKING_BEFORE_OR_SAME_DAY_AS_CLEARANCE",
+                  "required_evidence":"Actual supplier commitment/payment terms, unrestricted cash and remaining refund/chargeback obligations; modeled expense timing alone does not establish actual contract.","established":False}
+        by_id={x["id"]:x for x in body}
+        by_id["fulfillment"]["depends_on"]=["supplier_commitment"]
+        order=["acquisition","bookings","clearance","supplier_commitment","fulfillment","proof_review","scale"] if p["customer_prepay"] else ["acquisition","bookings","supplier_commitment","fulfillment","clearance","proof_review","scale"]
+        by_id["supplier_commitment"]=supplier
+        body=[by_id[k] for k in order]
+        outcome={k:cash[k] for k in ("settled_sales","collected_cash","net_cash","committed_spend","first_target_day","meets_target","binding")}
+        outcome["no_proof_release_meets_target"]=no_release["meets_target"]
+        outcome["stress_meets_target"]=stress["meets_target"]
+        fit=audited["verdict"]=="CONDITIONAL_ARITHMETIC_PASS"
+        status=("CONDITIONAL_FEASIBLE_PENDING_EVIDENCE" if no_release["meets_target"] else "HYPOTHETICAL_PROOF_RELEASE_REQUIRED") if fit else "CONDITIONAL_PATH_BLOCKED"
+    else:
+        strict=batch_audit_result["no_proof_release"];approved=batch_audit_result["if_independent_proof_and_authorization_at_cutoff"]
+        cutoff=batch["booking_cutoff_day"]
+        body=[
+            {"id":"acquisition","responsible_role":"acquisition operator","depends_on":["setup"],
+             "assumed_booking_window_days":[p["setup_days"]+p["sales_days"],cutoff-p["collection_days"]] if p["setup_days"]+p["sales_days"]<=cutoff-p["collection_days"] else None,
+             "required_evidence":"Actual eligible distinct contacts, offer-specific paid orders, processing/settlement terms, supplier deadline.","established":False},
+            {"id":"refundable_deposits","responsible_role":"collecting operator","depends_on":["acquisition"],
+             "required_evidence":"Full refundable cleared gross cash remains segregated, fees paid out of accessible unrestricted capital. No proof release on deposit.","established":False},
+            {"id":"cutoff_approval","responsible_role":"owner and independent reviewer","depends_on":["refundable_deposits"],
+             "conditional_only_if_commitment_above_preproof":True,
+             "required_evidence":"Existing independently verified proof of the proposed paid AND fulfilled mechanism, local obligation/cash terms and explicit owner release. Same-batch deposits alone do not supply proof of fulfilled demand; if unavailable apply no-release path.","established":False},
+            {"id":"batch_cutoff","responsible_role":"owner and independent reviewer","depends_on":["refundable_deposits"],"conditional_dependency_if_above_preproof":"cutoff_approval","day":cutoff,
+             "required_minimum_paid_units":batch["minimum_paid_units"],"maximum_paid_units":batch["maximum_paid_units"],
+             "required_evidence":"Verify cleared paid unit threshold, exact shared supplier expense, unrestricted cash, deadline, obligations, preproof cap and any independently verified authorization. Otherwise cancel.","established":False},
+            {"id":"accepted_delivery","responsible_role":"supplier and fulfillment operator","depends_on":["batch_cutoff"],
+             "conditional_day":cutoff+batch["fulfillment_days"],"required_evidence":"Actual complete joint delivery/customer acceptance before deposits are released; verify residual obligations.","established":False},
+            {"id":"refund","responsible_role":"collecting operator","depends_on":["batch_cutoff"],"conditional_cancellation_refund_day":cutoff+batch["refund_days"],
+             "required_evidence":"Upon cancellation, refund every cleared deposit in full; retain unsettled liability until actual refund. Alternative branch to accepted delivery.","established":False},
+            {"id":"proof_review","responsible_role":"independent reviewer and owner","depends_on":["accepted_delivery"],"requires":proofs,"established":False},
+        ]
+        metrics=("terminal_status","paid_units","fulfilled_units","collected_cash","net_cash","committed_spend","outstanding_refundable_cash","first_target_day","meets_target")
+        outcome={"no_proof_release":{k:strict[k] for k in metrics},
+                 "hypothetical_cutoff_approval":{k:approved[k] for k in metrics}}
+        status="CONDITIONAL_FEASIBLE_PENDING_EVIDENCE" if strict["meets_target"] and D(strict["net_cash"])>0 else "HYPOTHETICAL_CUTOFF_APPROVAL_NEEDED" if approved["meets_target"] and D(approved["net_cash"])>0 else "CONDITIONAL_PATH_BLOCKED"
+    stages=common+body+[
+        {"id":"reconcile","responsible_role":"plan owner and independent reviewer","depends_on":([] if batch_audit_result else ["fulfillment","clearance"]),
+         "depends_on_any":(["accepted_delivery","refund"] if batch_audit_result else []),
+         "day":L["deadline"],"required_evidence":"Reconcile actual accepted delivery or cancellation, cleared/earned cash, all outstanding obligations, expenses and objective result. Distinguish unpaid/refundable balances.","established":False}]
+    return {"protocol":"gb1_conditional_operating_plan_v1","objective":goal,"status":status,
+        "authority":"OPERATING DEPENDENCIES AND CONDITIONAL MILESTONES; NOT A VERIFIED COMMERCIAL PLAN",
+        "roles_assigned":False,"stages":stages,"modeled_outcome":outcome,
+        "next_action":"REVISE_TERMS_OR_STOP; NO UNAUTHORIZED COMMITMENT" if status=="CONDITIONAL_PATH_BLOCKED" else "VALIDATE EXACT LOCAL TERMS AND BOUNDED PILOT; NO UNAUTHORIZED COMMITMENT",
+        "fallback":"If the predeclared trial, scope, cost, cash, capacity, timing or permissions fail, preserve evidence, stop new commitments and rerun the full audit on revised evidenced inputs. Do not assume better conversion or change owner constraints silently.",
+        "execution_authorized":False,"commercially_supported":False}
+
+
+def compare_conditional_approaches(items):
+    # Independent alternatives; never add cash or rank unverified hypotheses
+    # by fictional demand. Keep blocked cases alongside base-pass scenarios.
+    rows=[];unmodelled=[]
+    for a in items:
+        p=a.get("conditional_operating_plan")
+        if p:
+            rows.append({"index":a["index"],"audit_verdict":a["verdict"],"status":p["status"],
+                         "modeled_outcome":p["modeled_outcome"],"next_action":p["next_action"]})
+        else:unmodelled.append({"index":a["index"],"verdict":a["verdict"]})
+    return {"authority":"CONDITIONAL HYPOTHESES ONLY; NO COMMERCIAL RANKING",
+            "audited_approaches":rows,"not_auditable":unmodelled,"selected_approach":None,
+            "execution_authorized":False}
+
+
 def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_ids=()):
     """An objective-derived planning contract plus audit of Brain's supplied terms."""
     if excluded(goal["objective"],goal.get("category")) or FORBIDDEN.search(goal["objective"]+" "+goal.get("category","")):
@@ -830,6 +944,7 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
                 one.update(verdict="BATCH_CONDITIONAL_AUDIT_NOT_FIT_VERIFIED",
                            conditional_batch_audit=batch_audit(p,L,b),
                            plan_defensibility={"status":"NOT_PROVEN","numeric_evidence_binding":"NOT_ESTABLISHED","independent_review":"NOT_ESTABLISHED"})
+                one["conditional_operating_plan"]=conditional_operating_plan(goal,p,L,one,batch=b)
                 result["proposals"].append(one);continue
             p=candidate(raw,evidence,excluded)
             traced_cash=read(p,L,trace=True)
@@ -861,8 +976,10 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
                 conversion_requirements=conversion,flags=review["flags"],
                 evidence_required={k:STRUCTURAL_INPUTS[k] for k in STRUCTURAL_INPUTS},
                 evidence_status="UNVERIFIED_BRAIN_INPUTS; retained source IDs are context only")
+            one["conditional_operating_plan"]=conditional_operating_plan(goal,p,L,one)
         except (ValueError,KeyError,InvalidOperation,TypeError,OverflowError) as exc:
             one.update(verdict="INVALID",reason=str(exc))
         result["proposals"].append(one)
     result["verdict"]="STRUCTURAL_AUDIT_COMPLETE"
+    result["conditional_approach_comparison"]=compare_conditional_approaches(result["proposals"])
     return result
