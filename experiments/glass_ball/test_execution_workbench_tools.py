@@ -251,7 +251,8 @@ class ToolChoiceTests(unittest.TestCase):
         from execution_workbench_cli import dispatch
         req,p,impls=inputs();prep=prepare_tool_choice(req,[],p,impls,[])
         price=prep["criterion_links"]["quoted_pricing"];limit=prep["criterion_links"]["published_limits"]
-        opts=dict(max_queries=3,max_urls_per_association=1,max_unique_urls=1,anchors=[])
+        opts=dict(max_queries=3,max_urls_per_association=1,max_unique_urls=1,anchors=[],
+                  query_policy="PRIORITY_TASK_COVERAGE",lead_policy="BOUNDED_PRIORITY_COVERAGE",max_fresh_reads=1)
         rr=start_tool_choice(req,[],p,impls,[],directives=[dict(task_id=price,alternative="Provider X",urls=[A])],
                  options=opts,source_reader=Reader({A:"12.50 USD per eligible unit per month"}))["round"]
         ns=notes(rr);done=complete(rr,ns,recheck_by="2027-01-01T00:00:00Z")
@@ -291,3 +292,36 @@ class ToolChoiceTests(unittest.TestCase):
             directives=[direct],options=dict(opts,anchors=[anchor]),terms=terms,search_snapshots={},source_snapshots={})
         self.assertEqual(dispatch(env)["deferred_directives"],[direct])
         with self.assertRaises(ValueError):dispatch(dict(env,source_snapshots={B:"Unrequested fixture"}))
+
+    def test_budget_policies_are_available_without_relaxing_public_cell_gates(self):
+        from execution_workbench_tools import prepare_tool_choice,start_tool_choice
+        from execution_workbench_cli import dispatch
+        from test_execution_workbench_sources import Reader,A
+        from test_execution_workbench_queries import Search
+        req,p,impls=inputs()
+        prep=prepare_tool_choice(req,[],p,impls,[])
+        tid=prep["criterion_links"]["capability"];legal=prep["criterion_links"]["provider_terms"]
+        leads=[dict(task_id=t,alternative="Provider X",urls=[A]) for t in (tid,legal)]
+        opts=dict(max_queries=1,max_urls_per_association=1,max_unique_urls=1,anchors=[],
+                  query_policy="PRIORITY_TASK_COVERAGE",lead_policy="BOUNDED_PRIORITY_COVERAGE",max_fresh_reads=1)
+        reader=Reader({A:"Synthetic public documentation"})
+        result=start_tool_choice(req,[],p,impls,[],directives=leads,options=opts,source_reader=reader)
+        self.assertCountEqual(result["round"]["directives"],leads)
+        self.assertEqual(reader.reads,[A])
+        self.assertEqual(result["round"]["collection"]["metrics"]["unique_reads"],1)
+        zero=start_tool_choice(req,[],p,impls,[],directives=leads,options=dict(opts,max_queries=0,max_fresh_reads=0),source_reader=Reader({}))
+        self.assertIsNone(zero["round"]["collection"])
+        self.assertTrue(all(any(d["task_id"]==r.get("task_id") and A in r.get("urls",[]) for r in zero["round"]["unresolved"]) for d in leads))
+        anchor=dict(task_id=tid,alternative="Provider X",scope_anchor="Fixture document processing",
+                    alternative_anchor="Provider X",intent="Supported operations")
+        reader=Search([{"kind":"web","url":A}])
+        scoped=start_tool_choice(req,[],p,impls,[],directives=[],options=dict(opts,anchors=[anchor]),search_reader=reader,
+                                 source_reader=Reader({A:"Synthetic public documentation"}))
+        self.assertEqual(len(reader.calls),1)
+        self.assertEqual(scoped["round"]["query_plan"]["query_policy"],"PRIORITY_TASK_COVERAGE")
+        self.assertEqual(scoped["round"]["directives"],leads[:1])
+        with self.assertRaises(ValueError):start_tool_choice(req,[],p,impls,[],directives=[dict(leads[0],alternative="Manual checklist")],options=opts)
+        with self.assertRaises(ValueError):start_tool_choice(req,[],p,impls,[],directives=[],options=dict(opts,defer_associations=[]))
+        env=dict(operation="tool_choice_round_snapshot",request=req,waves=[],profile=p,implementations=impls,mappings=[],
+                 directives=leads,options=opts,search_snapshots={},source_snapshots={A:"Synthetic public documentation"})
+        self.assertEqual(dispatch(env)["round"]["directives"],result["round"]["directives"])

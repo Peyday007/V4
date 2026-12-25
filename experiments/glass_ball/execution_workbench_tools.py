@@ -150,7 +150,8 @@ def start_tool_choice(request,waves,profile,implementations,mappings,*,directive
     checks and other tool-choice profiles must not implicitly reach a reader.
     """
     from execution_workbench_round import _start
-    _fields(options,("max_queries","max_urls_per_association","max_unique_urls","anchors"))
+    _fields(options,("max_queries","max_urls_per_association","max_unique_urls","anchors")+
+            tuple(k for k in ("query_policy","lead_policy","max_fresh_reads") if k in options))
     validated=_validate_history(waves)
     choice=_prepare_tool_choice(request,validated,profile,implementations,mappings)
     allowed={(a["task_id"],a["alternative"]) for a in choice["public_associations"]}
