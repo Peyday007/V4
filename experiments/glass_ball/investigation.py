@@ -15,6 +15,7 @@ idea instead ended, more often than not, without anybody's price for it.
 
 Dossiers are append-only: a later investigation of the same candidate adds to it and never rewrites one.
 """
+import ast
 import copy
 import json
 import difflib
@@ -258,6 +259,141 @@ PATCH = UNTRUSTED + (
     'Code will revalidate and compute the entire updated model; no arithmetic in your reply.')
 
 
+AUTOMATIC_CHARGES = frozenset({'over_payment_rate', 'over_payment_fixed', 'over_travel',
+                               'over_insurance', 'over_winning_the_customer'})
+
+
+def normalize_automatic_charges(revenue, direct_costs):
+    """Remove only exact duplicate additive charges already subtracted by code.
+
+    An ambiguous use (e.g. travel * units, subtraction, a blended cost, or
+    payment on a different base) is not an arithmetic repair: return a targeted
+    validation refusal instead. No amounts or coverage are invented.
+    """
+    if not isinstance(revenue, str) or not isinstance(direct_costs, str):
+        return direct_costs, []
+    if not re.search(r'\bover_(?:payment_rate|payment_fixed|travel|insurance|winning_the_customer)\b',
+                     revenue + ' ' + direct_costs, re.I):
+        return direct_costs, []
+    try:
+        gross = ast.parse(revenue.lower(),mode='eval').body
+        direct = ast.parse(direct_costs.lower(),mode='eval').body
+    except SyntaxError as exc:
+        raise ValueError('automatic charges need a readable revenue and direct_costs expression') from exc
+
+    def names(node):
+        return {n.id for n in ast.walk(node) if isinstance(n,ast.Name)}
+
+    def factors(node):
+        if isinstance(node,ast.BinOp) and isinstance(node.op,ast.Mult):
+            return factors(node.left)+factors(node.right)
+        return [ast.dump(node,include_attributes=False)]
+
+    def terms(node):
+        if isinstance(node,ast.BinOp) and isinstance(node.op,ast.Add):
+            return terms(node.left)+terms(node.right)
+        return [node]
+
+    if names(gross) & AUTOMATIC_CHARGES:
+        raise ValueError('revenue cannot include a code-supplied automatic charge')
+    rate = ast.Name(id='over_payment_rate',ctx=ast.Load())
+    expected_rate = sorted(factors(gross)+factors(rate))
+    kept, removed = [], []
+    for term in terms(direct):
+        found = names(term) & AUTOMATIC_CHARGES
+        if not found:
+            kept.append(term)
+        elif isinstance(term,ast.Name) and term.id in AUTOMATIC_CHARGES-{'over_payment_rate'}:
+            removed.append(term.id)
+        elif found=={'over_payment_rate'} and sorted(factors(term))==expected_rate:
+            removed.append('over_payment_rate*revenue')
+        else:
+            raise ValueError('automatic charge is already applied by code; ambiguous direct-cost use: '+ast.unparse(term)[:160])
+    if not removed:
+        return direct_costs, []
+    if not kept:
+        raise ValueError('removing duplicate automatic charges would leave no direct-cost expression; account for fulfillment')
+    expr = kept[0]
+    for term in kept[1:]:
+        expr = ast.BinOp(left=expr,op=ast.Add(),right=term)
+    return ast.unparse(expr), removed
+
+
+def patch_instruction(home_service):
+    """Supply the actual patch schema for this transaction profile, not a union
+    of two incompatible accounting conventions."""
+    if home_service:
+        return PATCH + (
+            ' COVERAGE SCHEMA FOR THIS HOME-SERVICE MODEL: cover_updates is an object keyed ONLY by '
+            'labour (British spelling), materials, equipment, disposal, permit. Each value is a nonempty list '
+            'of the exact direct_costs input names or a substantive sentence explaining true non-applicability. '
+            'Never use [] for a missing cost; keep an explicit unknown input if applicable. '
+            'Example: {"cover_updates":{"labour":["person_hours","hired_wage","payroll_burden"]}}. '
+            'Wrong: {"cover_updates":{"direct_costs":["person_hours"],"labor":[],"insurance":["over_insurance"]}}. '
+            'Payment fees, travel, liability insurance and customer acquisition are supplied by code; do not '
+            'add coverage keys or charge those automatic costs again. Include a distinct nonautomatic operator '
+            'cost in direct_costs if evidence requires it. If all five coverage categories are absent in the '
+            'previous model, return all five now. Do not change unrelated evidence or scope.')
+    return PATCH + (
+        ' COVERAGE SCHEMA FOR THIS TRANSACTION-SPECIFIC MODEL: cover_updates is an object keyed ONLY by '
+        'fulfillment, acquisition, payment, overhead, obligations. Each value is a nonempty list of the '
+        'exact input names used in direct_costs, or {"reason":"a genuine reason this cost does not apply",'
+        '"finding_ids":["the actual evidence ID"]}. No automatic overheads. Unknown costs remain explicit '
+        'unknown inputs. Wrong: {"cover_updates":{"direct_costs":["a_cost"],"overhead":[]}}. '
+        'If all five categories are absent, account for all five now.')
+
+
+def normalize_home_service_patch(previous, patch, standing):
+    """Repair representation only; never infer coverage, amounts or categories.
+
+    Recognize an unambiguous spelling alias and redundant references solely to
+    overheads that this exact home-service computation already supplies. An
+    unknown or mixed category, conflicting spellings, an empty list, or a
+    nonautomatic cost is left for the normal rejection/repair path. No changes
+    to formulas or inputs; the ordinary model validator still runs afterwards.
+    """
+    if not standing or not isinstance(patch, dict) or not isinstance(patch.get('cover_updates'), dict):
+        return patch, []
+    covers = patch['cover_updates']
+    if 'labor' in covers and 'labour' in covers:
+        return patch, []
+    auto = {
+        'overheads': {'over_payment_rate', 'over_payment_fixed', 'over_travel', 'over_insurance', 'over_winning_the_customer'},
+        'insurance': {'over_insurance'},
+        'travel': {'over_travel'},
+    }
+    if not isinstance(previous, dict) or not isinstance(patch.get('set', {}), dict):
+        return patch, []
+    direct = patch.get('set', {}).get('direct_costs', previous.get('direct_costs'))
+    gross = patch.get('set', {}).get('revenue', previous.get('revenue'))
+    # Explicit charges are removable only when the exact computation can
+    # also normalize the corresponding duplicate. Anything ambiguous stays
+    # in the ordinary refusal/repair path.
+    try:
+        if not isinstance(gross, str):
+            # Metadata-only spelling repair is still safe without a revenue expression.
+            direct_names = set(unit_economics.names_in(str(direct).lower()))
+            if direct_names & AUTOMATIC_CHARGES:
+                return patch, []
+        else:
+            normalize_automatic_charges(gross, direct)
+    except (ValueError, TypeError, SyntaxError):
+        return patch, []
+    revised = dict(covers)
+    changes = []
+    if 'labor' in revised:
+        revised['labour'] = revised.pop('labor')
+        changes.append('labor->labour')
+    for key, names in auto.items():
+        value = revised.get(key)
+        if isinstance(value, list) and value and all(isinstance(n, str) and n in names for n in value):
+            del revised[key]
+            changes.append(key + ':automatic')
+    if not changes:
+        return patch, []
+    return dict(patch, cover_updates=revised), changes
+
+
 def apply_model_patch(previous, patch):
     """Merge explicitly named changes without touching any other decision.
     The resulting model still goes through every existing arithmetic/evidence gate."""
@@ -479,6 +615,9 @@ def compute(model, findings, overrides=None, extra=(0.0, 0.0), standing=None):
         if not all(isinstance(x, str) and x.strip() for x in parts):
             raise ValueError('revenue and direct_costs must each be one arithmetic expression')
         gross, direct = (x.lower() for x in parts)
+        _, duplicates = normalize_automatic_charges(gross, direct)
+        if duplicates:
+            raise ValueError('direct_costs repeats code-supplied automatic charges: ' + ', '.join(duplicates))
         shared = overheads(standing, model.get('lead_trade'))
         formula = f'({gross}) - ({direct}) - (({gross}) * over_payment_rate + over_payment_fixed) - over_travel - over_insurance - over_winning_the_customer'
         rows = [r for r in rows if not (isinstance(r, dict) and str(r.get('name')).lower() in shared)] if isinstance(rows, list) else rows
@@ -1027,7 +1166,7 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
     dossier = {'version': VERSION, 'candidate': candidate, 'started_at': now(), 'rounds': []}
     work = dossier['work_receipt'] = {'full_model_calls': 0, 'patch_calls': 0, 'unchanged_evidence_skips': 0,
                                       'frame_reused': False, 'challenge_calls': 0, 'challenge_reused': False,
-                                      'patch_errors': 0, 'arithmetic_refusals': 0}
+                                      'patch_errors': 0, 'arithmetic_refusals': 0, 'patch_representation_repairs': []}
     findings = {f['id']: f for d in prior for f in d.get('findings', [])}
     carried = set(findings)
     # A mechanism's economics follow the transaction, not whether it already
@@ -1082,6 +1221,11 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
         dossier['continues'] = {'finished_at': base['finished_at'], 'middle': base['result'].get('middle')}
 
     def validate(answer):
+        if standing:
+            direct, removed = normalize_automatic_charges(answer.get('revenue'),answer.get('direct_costs'))
+            if removed:
+                answer['direct_costs'] = direct
+                work.setdefault('duplicate_automatic_charges_removed',[]).append(removed)
         if general:
             if not all(isinstance(answer.get(k), str) and answer[k].strip() for k in ('revenue', 'direct_costs')):
                 raise ValueError('revenue and direct_costs are required')
@@ -1122,7 +1266,10 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
                                 validation_error=error, correct_these=objections, previous_result=result,
                                 economic_profile='transaction_specific' if general else 'home_service')
                     work['patch_calls'] += 1
-                    delta = ask('patch', PATCH, data, 1300)
+                    delta = ask('patch', patch_instruction(bool(standing)), data, 1300)
+                    delta, repairs = normalize_home_service_patch(patch_base, delta, standing)
+                    if repairs:
+                        work['patch_representation_repairs'].append(repairs)
                     try:
                         answer = apply_model_patch(patch_base, delta)
                     except ValueError:
@@ -1355,6 +1502,10 @@ def best_earlier(prior, findings, standing):
             if not (d.get('result') and ((m.get('revenue') and m.get('direct_costs')) if standing else m.get('contribution'))):
                 continue
             try:
+                if standing:
+                    direct, removed = normalize_automatic_charges(m.get('revenue'),m.get('direct_costs'))
+                    if removed:
+                        m = dict(m,direct_costs=direct)
                 got = compute(m, list(findings.values()), standing=standing)
             except (ValueError, TypeError, KeyError, AttributeError):
                 continue
@@ -1497,3 +1648,4 @@ def adopt(ledger, names_and_descriptions, legacy=None):
         candidate = book['candidates'].setdefault(name, {'origin': 'existing_ledger', 'at': now()})
         candidate.update(legacy_evidence_count=len(packet['evidence']), legacy_missing_facets=packet['missing_facets'],
                          legacy_publisher_count=packet['publisher_count'], refinement_only=packet['refinement_only'])
+
