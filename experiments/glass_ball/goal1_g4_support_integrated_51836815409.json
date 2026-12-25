@@ -1,0 +1,102 @@
+{
+  "actual_live_seconds_saved": null,
+  "actual_reconstruction_185_lacked_original_supplier_note": true,
+  "actual_unknown_category_cases": [
+    {
+      "actual_retry_has_earlier_model": false,
+      "actual_retry_has_previous_model": true,
+      "actual_retry_seconds": 57.2,
+      "actual_retry_type": "patch",
+      "call": 54,
+      "candidate_frame_sha256": "64a05803282762af766770ca3ed728dad46e1e8c819335e0c9438721c80c1f0b",
+      "exact_rejected_support_value": {
+        "acquisition": [
+          "f05f128d5de"
+        ],
+        "revenue": [
+          "f663eeac5bb"
+        ]
+      },
+      "input_status_before_after": "REFUSED_UNCHANGED",
+      "invalid_support_keys": [
+        "revenue"
+      ],
+      "invalid_support_rows": [
+        "acquisition"
+      ],
+      "prior_model_sha256": "3226c807d60117afa0ff7eeca4147da2f49ee087570e3246f72801a17caa8bbb",
+      "projected_routing_retains_exact_rejected_delta": true,
+      "rejected_delta_sha256": "4c922421d99a815e39f655b7315817751cf4d23c429b30a9a5831c1a7771a766",
+      "retry_call": 77
+    },
+    {
+      "actual_retry_seconds": null,
+      "call": 161,
+      "candidate_frame_sha256": "173e556370251e13acf4f80de4b6a87296656b0c564fa704856b51f4d73643b5",
+      "exact_rejected_support_value": {
+        "overheads": {
+          "established": true,
+          "finding_ids": [],
+          "reads": "Card\u2011processing fees, travel, insurance and customer\u2011acquisition costs are now incorporated into total direct costs."
+        }
+      },
+      "input_status_before_after": "REFUSED_UNCHANGED",
+      "invalid_support_keys": [
+        "overheads"
+      ],
+      "invalid_support_rows": [],
+      "prior_model_sha256": "f51a657d1c4b06de248515a8989d4e5b08cbc1dd773c1205091a6694bca8a2dd",
+      "rejected_delta_sha256": "2243b570c90913c8b21ed0a188749e80f7c4c7077779884ee500aa846457591c",
+      "retry_call": null
+    },
+    {
+      "actual_retry_has_earlier_model": false,
+      "actual_retry_has_previous_model": false,
+      "actual_retry_seconds": 94.48,
+      "actual_retry_type": "full_reconstruction",
+      "call": 163,
+      "candidate_frame_sha256": "9b005b564a346fb5dd8a1e62a4e5c0b15b3e19967811d7306ac0b42b22eff96b",
+      "exact_rejected_support_value": {
+        "supplier_access": {
+          "reads": "Only a single price point for one contractor is known; no evidence of a reliable network of multiple qualified grease\u2011trap service providers. Additional documented agreements needed."
+        }
+      },
+      "input_status_before_after": "REFUSED_UNCHANGED",
+      "invalid_support_keys": [
+        "supplier_access"
+      ],
+      "invalid_support_rows": [],
+      "prior_model_sha256": "922884b30f40bf632cb15beb72b2848ab674cb38874aca2d742a0d1d01115aa2",
+      "projected_routing_retains_exact_rejected_delta": true,
+      "rejected_delta_sha256": "25e144592db7528ad3d125f79487f454b5de7b255384388752feb5adddf89348",
+      "retry_call": 185
+    }
+  ],
+  "authority": "CAPTURED_PATCH_REPLAY_NOT_MARKET_OR_LIVE_SAVINGS",
+  "calls_sha256": "0b1b6a6545664f92fe72ab0798c5d5ca59b74f201680e6f428b90ffecaf7048c",
+  "counterfactual_model_output_replayed": false,
+  "foreground_before_sha256": "98e38517694ca2fd9654c391e63240ae00ea1bd52c9ace27b69dfac3295fb033",
+  "foreground_projection_sha256": "1e515007341492031bf2532afd86440d370a1fd7d3c6114808b300c5d17c6795",
+  "identical_original_and_projected_merge_outcomes": {
+    "merged": 81,
+    "refused": 6
+  },
+  "known_gate_nonobject_values_observed": [
+    {
+      "call": 54,
+      "key": "acquisition"
+    },
+    {
+      "call": 77,
+      "key": "acquisition"
+    },
+    {
+      "call": 159,
+      "key": "cash_timing"
+    }
+  ],
+  "paired_patch_outputs": 87,
+  "qualified_candidates": 0,
+  "recorded_followup_aggregate_seconds": 151.68,
+  "run_source_sha256": "24ff4bac8917dcd5f8869ea5113640c5c20b8691e36439ce270e63afc08fdb96"
+}

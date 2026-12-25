@@ -160,7 +160,7 @@ GENERAL_MODEL = UNTRUSTED + commercial_screen.POLICY + ' ' + (
     'Revenue and direct_costs must each be expressions over named inputs; code subtracts direct_costs from revenue. '
     'Each input is {"name","role","low","high","finding_ids","meaning"}; roles revenue,cost,rate,quantity,choice,assumption. '
     'A choice must be controllable, not a predicted buyer count. A price or wage must be evidenced; unknown bounds are null. '
-    'Use published complete ranges, no invented figures or worked examples. A different operator or scenario is reference evidence only: leave the actual input null. Use fractional rates (15% = 0.15) with the correct monetary base, never add a bare rate as a dollar cost. Derive amounts in the expression from named source inputs, not an invented literal. Up to 14 inputs and four explicitly named assumptions. '
+    'Use published complete ranges, no invented figures or worked examples. A different operator or scenario is reference evidence only: leave the actual input null. Use fractional rates (15% = 0.15) with the correct monetary base, never add a bare rate as a dollar cost. Derive amounts in the expression from named source inputs, not an invented literal. Up to 16 transaction-specific inputs and four explicitly named assumptions; retain actual material cost and cash constraints. '
     'For covers, list the exact cost input names used in direct_costs for each of fulfillment, acquisition, payment, overhead, '
     'obligations. For a genuinely zero or inapplicable category use {"reason":"why","finding_ids":["evidence"]}. '
     'An unknown cost still needs an input with null bounds; never hide it as inapplicable or as included in the price. '
@@ -289,6 +289,15 @@ PATCH = UNTRUSTED + (
     '"decisive_gap":"...","next_searches":[]}}. Existing input updates may contain only the changed fields. '
     'Use source-stated full bounds with matching unit and buyer; no invented figures, no treating unknown costs as zero. '
     'For covers list the exact names of cost inputs used in direct_costs, or justify genuine non-applicability. '
+    'support_updates is keyed ONLY by demand, acquisition, cash_timing, obligations. Every value is an object '
+    'with established (true or false), finding_ids (list of exact held IDs), reads (short source-bound explanation). '
+    'Example: {"support_updates":{"acquisition":{"established":false,"finding_ids":[],"reads":"No verified channel yet"}}}. '
+    'Wrong: {"support_updates":{"revenue":["id"],"acquisition":["id"],"supplier_access":{"reads":"gap"}}}. '
+    'Revenue and overheads belong to economic inputs, formulas or cost coverage, never support keys. Supplier access '
+    'is a material commercial dependency but not a key in this four-topic map; retain unresolved dependencies in '
+    'set.decisive_gap and targeted next_searches. Do not imply proof of another gate. If rejected_support_diagnostic '
+    'is supplied, its delta was NEVER applied and is not evidence; '
+    'repair the exact invalid keys/rows without erasing unrelated terms or unresolved material dependencies. '
     'For an arithmetic refusal fix the named defect only (use the BLS wage findings for hired labour, multiply payroll '
     'burden when applicable, explicitly cover every cost). Use set.revenue or set.direct_costs only if the formula itself '
     'must change, with any new inputs. For challenges, a counterfactual is not evidence; keep unsupported amounts unknown '
@@ -717,6 +726,40 @@ def retain_unallocated_period_fee_annotation(previous, patch, findings):
                    'source_id':ids[0]}]
 
 
+def rejected_support_diagnostic(delta):
+    """Explain the exact malformed support map without applying ANY part of it.
+
+    No gate inference or evidence admission; the rejected proposal is advisory
+    context for the bounded retry, not an extra finding or an accepted model.
+    """
+    if not isinstance(delta,dict) or 'support_updates' not in delta:
+        return None
+    rows=delta['support_updates']
+    unknown=sorted(str(k)[:100] for k in rows if k not in TOPICS) if isinstance(rows,dict) else None
+    if unknown==[]:
+        return None  # This path only diagnoses the existing unknown-category refusal.
+    invalid=[]
+    if isinstance(rows,dict):
+        for k in TOPICS:
+            if k not in rows:
+                continue
+            r=rows[k]
+            if (not isinstance(r,dict) or set(r)!={'established','finding_ids','reads'}
+                    or not isinstance(r.get('established'),bool)
+                    or not isinstance(r.get('finding_ids'),list)
+                    or not all(isinstance(v,str) for v in r['finding_ids'])
+                    or not isinstance(r.get('reads'),str)):
+                invalid.append(k)
+    info={'authority':'REJECTED_UNAPPLIED_PATCH_NOT_EVIDENCE',
+          'permitted_support_keys':list(TOPICS),'invalid_support_keys':unknown,
+          'invalid_support_rows':invalid,'support_object_required':not isinstance(rows,dict)}
+    raw=json.dumps(delta,ensure_ascii=False,sort_keys=True)
+    info['rejected_delta_sha256']=hashlib.sha256(raw.encode()).hexdigest()
+    if len(raw)<=8000:
+        info['rejected_delta']=copy.deepcopy(delta)
+    return info
+
+
 def apply_model_patch(previous, patch):
     """Merge explicitly named changes without touching any other decision.
     The resulting model still goes through every existing arithmetic/evidence gate."""
@@ -1088,8 +1131,9 @@ def compute(model, findings, overrides=None, extra=(0.0, 0.0), standing=None):
                     and any(i in held and held[i]['source_kind'] == 'wage' for i in r.get('finding_ids') or [])]
             if paid:
                 raise ValueError(f'{paid[0]} is pay before payroll costs: multiply it by {BURDEN}, which code supplies')
-    if not isinstance(rows, list) or not 2 <= len(rows) <= 14:
-        raise ValueError('give 2 to 14 inputs')
+    limit = 14 if standing else 16  # bound raw rows independently of the unchanged ranged-variable/assumption limits
+    if not isinstance(rows, list) or not 2 <= len(rows) <= limit:
+        raise ValueError(f'give 2 to {limit} inputs')
     low, high, role, assumed, dropped, widened = {}, {}, {}, [], {}, {}
     scope_issues, fractions = {}, set()
     for r in rows:
@@ -2312,6 +2356,7 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
         patch_base = copy.deepcopy(previous or model) if (previous or model) else None
         error, answer = outdated if patch_base and not objections else None, None
         attempted_price_fix = False
+        support_feedback = support_base = None
         for attempt in range(3):
             malformed_patch = False
             try:
@@ -2324,6 +2369,9 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
                                 other_retained_evidence=[{k:f.get(k) for k in ('id','what','quote','low','high','unit','scope','url')} for i,f in findings.items() if i not in new_ids and i not in refs and f.get('source_kind') != 'wage'],
                                 validation_error=error, correct_these=objections, previous_result=result,
                                 economic_profile='transaction_specific' if general else 'home_service')
+                    if support_feedback is not None and support_base == patch_base:
+                        data['rejected_support_diagnostic']=support_feedback
+                        work['support_patch_feedback_calls']=work.get('support_patch_feedback_calls',0)+1
                     work['patch_calls'] += 1
                     delta = ask('patch', patch_instruction(bool(standing)) + ' ' + commercial_screen.POLICY, data, 1300)
                     if standing and objections:
@@ -2356,13 +2404,33 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
                                 normalize_automatic_charges)
                             if retained:
                                 work.setdefault('unpriced_bundled_cost_restorations', []).append(retained)
-                    except ValueError:
+                    except ValueError as exc:
                         work['patch_errors'] += 1
                         malformed_patch = True
+                        if str(exc)=='support_updates contains an unknown category':
+                            support_base=copy.deepcopy(patch_base)
+                            support_feedback=rejected_support_diagnostic(delta)
+                            if support_feedback is not None:
+                                work.setdefault('rejected_support_patch_diagnostics',[]).append(support_feedback)
                         raise
+                    support_feedback = support_base = None
                 else:
                     work['full_model_calls'] += 1
-                    answer = ask(step, GENERAL_MODEL if general else MODEL, dict(packet, findings=[brief(f) for f in findings.values()], **({'validation_error':error} if error else {})), 2600)
+                    full_packet = dict(packet, findings=[brief(f) for f in findings.values()], **({'validation_error':error} if error else {}))
+                    full_instruction = GENERAL_MODEL if general else MODEL
+                    if support_feedback is not None and support_base is not None:
+                        # A full reconstruction is still a repair of this exact rejected proposal.
+                        full_packet['rejected_support_diagnostic']=support_feedback
+                        if 'your_earlier_model' not in full_packet:
+                            full_packet['your_earlier_model']=support_base
+                        elif full_packet['your_earlier_model'] != support_base:
+                            full_packet['rejected_support_previous_model']=support_base
+                        full_instruction += (' The rejected_support_diagnostic was NEVER applied and is not evidence. '
+                            'Reconstruct the same transaction using the earlier model and held sources; '
+                            'repair the malformed support rows, retain material unresolved dependencies, and invent no facts.')
+                        work['support_patch_feedback_full_calls']=work.get('support_patch_feedback_full_calls',0)+1
+                    answer = ask(step, full_instruction, full_packet, 2600)
+                    support_feedback = support_base = None
                 got = validate(answer)
                 price_gap = unpriced(answer, got, list(findings.values())) if standing else None
                 if price_gap and not attempted_price_fix and attempt == 0:

@@ -1,0 +1,159 @@
+{
+  "actual_live_seconds_saved": null,
+  "actual_qualification": false,
+  "after_sha256": "1e515007341492031bf2532afd86440d370a1fd7d3c6114808b300c5d17c6795",
+  "authority": "ACTUAL_CAPTURED_INPUT_CAP_ARITHMETIC_NOT_QUALIFICATION",
+  "before_sha256": "98e38517694ca2fd9654c391e63240ae00ea1bd52c9ace27b69dfac3295fb033",
+  "calls_sha256": "0b1b6a6545664f92fe72ab0798c5d5ca59b74f201680e6f428b90ffecaf7048c",
+  "cases": [
+    {
+      "actual_retry_removed_inputs": [],
+      "after": {
+        "refused": "obligations: use a list of input names or one direct evidenced reason object; never put reason objects in a list"
+      },
+      "before": {
+        "refused": "obligations: use a list of input names or one direct evidenced reason object; never put reason objects in a list"
+      },
+      "call": 32,
+      "candidate": "freight_brokerage",
+      "held_source_count": 45,
+      "input_count": 15,
+      "recorded_call_seconds": 38.89
+    },
+    {
+      "actual_retry_removed_inputs": [],
+      "after": {
+        "refused": "obligations: use a list of input names or one direct evidenced reason object; never put reason objects in a list"
+      },
+      "before": {
+        "refused": "obligations: use a list of input names or one direct evidenced reason object; never put reason objects in a list"
+      },
+      "call": 44,
+      "candidate": "freight_brokerage",
+      "held_source_count": 45,
+      "input_count": 15,
+      "recorded_call_seconds": 39.95
+    },
+    {
+      "actual_retry_removed_inputs": [
+        "startup_capital",
+        "working_capital_needed"
+      ],
+      "after": {
+        "result": {
+          "assumed": [],
+          "best": null,
+          "dropped": {},
+          "known": {
+            "cleaning_supplies_one_time": [
+              63.0,
+              200.0
+            ],
+            "commission_rate": [
+              0.35,
+              0.5
+            ],
+            "paypal_fee_monthly": [
+              0.25,
+              0.25
+            ],
+            "pos_one_time": [
+              0.0,
+              1200.0
+            ],
+            "rent_monthly": [
+              1250.0,
+              3500.0
+            ],
+            "sales_worker_wage_hourly": [
+              16.74,
+              17.46
+            ],
+            "supervisor_wage_hourly": [
+              23.33,
+              23.33
+            ],
+            "utilities_monthly": [
+              0.0,
+              1000.0
+            ]
+          },
+          "unknown": [
+            "sale_price",
+            "transactions_per_month",
+            "hours_per_sale",
+            "marketing_cost_monthly"
+          ],
+          "widened": {},
+          "worst": null
+        }
+      },
+      "before": {
+        "refused": "give 2 to 14 inputs"
+      },
+      "call": 93,
+      "candidate": "consignment_risk_transfer",
+      "held_source_count": 17,
+      "input_count": 15,
+      "recorded_call_seconds": 51.5
+    },
+    {
+      "actual_retry_removed_inputs": [],
+      "after": {
+        "refused": "hired_wage must cite a BLS wage finding (source_kind \"wage\", nearest occupation): an hourly rate from a guide is what the buyer is billed, and average compensation already holds the payroll costs"
+      },
+      "before": {
+        "refused": "hired_wage must cite a BLS wage finding (source_kind \"wage\", nearest occupation): an hourly rate from a guide is what the buyer is billed, and average compensation already holds the payroll costs"
+      },
+      "call": 161,
+      "candidate": "security_camera_install",
+      "held_source_count": 32,
+      "input_count": 15,
+      "recorded_call_seconds": 73.73
+    },
+    {
+      "actual_retry_removed_inputs": [
+        "customer_access_cost",
+        "cash_delay_days",
+        "commission_rate",
+        "assumption_exchange_rate_usd_to_local"
+      ],
+      "after": {
+        "result": {
+          "assumed": [],
+          "best": null,
+          "dropped": {},
+          "known": {
+            "first_time_commission_rate": [
+              0.15,
+              0.15
+            ]
+          },
+          "unknown": [
+            "event_total_value",
+            "acquisition_cost_per_venue",
+            "platform_fee_percent",
+            "liability_insurance_cost",
+            "working_capital_needed",
+            "customer_access_cost",
+            "legal_compliance_cost",
+            "fulfillment_coordination_cost",
+            "payment_financing_cost",
+            "obligation_admin_cost"
+          ],
+          "widened": {},
+          "worst": null
+        }
+      },
+      "before": {
+        "refused": "give 2 to 14 inputs"
+      },
+      "call": 164,
+      "candidate": "venue_rental_coordination",
+      "held_source_count": 34,
+      "input_count": 15,
+      "recorded_call_seconds": 61.1
+    }
+  ],
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295"
+}
