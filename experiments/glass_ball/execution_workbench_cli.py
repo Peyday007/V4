@@ -20,7 +20,7 @@ from execution_workbench_cohort import design as design_cohort, compare as compa
 from execution_workbench_retention import merge_context
 from execution_workbench_archive import pack,unpack,append
 from execution_workbench_automation import prepare as prepare_automation, rehearse as rehearse_automation
-from execution_workbench_tools import prepare_tool_choice
+from execution_workbench_tools import prepare_tool_choice, start_tool_choice
 from execution_workbench_cache import plan_reuse, _collect_from_plan
 from execution_workbench_sources import prepare, collect, review, ingest_context
 from execution_workbench_queries import plan as plan_queries, search as search_queries, route as route_leads
@@ -150,10 +150,11 @@ def dispatch(envelope):
         _fields(envelope, ("operation", "request", "query_plan", "search_result", "max_urls_per_association", "max_unique_urls"))
         return route_leads(envelope["request"],envelope["query_plan"],envelope["search_result"],
                            max_urls_per_association=envelope["max_urls_per_association"],max_unique_urls=envelope["max_unique_urls"])
-    if op in ("research_round_snapshot","priority_round_snapshot"):
+    if op in ("research_round_snapshot","priority_round_snapshot","tool_choice_round_snapshot"):
         fields=("operation", "request", "waves", "directives", "options", "search_snapshots", "source_snapshots")
         decision_fields=("task_id","criteria","mappings","measures","observations","policy")
-        _fields(envelope, fields + (decision_fields if op=="priority_round_snapshot" else ()))
+        tool_fields=("profile","implementations","mappings")
+        _fields(envelope, fields + (decision_fields if op=="priority_round_snapshot" else tool_fields if op=="tool_choice_round_snapshot" else ()))
         searches,sources=envelope["search_snapshots"],envelope["source_snapshots"]
         if (not isinstance(searches,dict) or not isinstance(sources,dict)
                 or any(not isinstance(v,list) for v in searches.values())
@@ -171,6 +172,9 @@ def dispatch(envelope):
         if op=="priority_round_snapshot":
             result=start_priority(envelope["request"],envelope["waves"],*(envelope[k] for k in decision_fields),
                                   directives=envelope["directives"],options=envelope["options"],**readers)
+        elif op=="tool_choice_round_snapshot":
+            result=start_tool_choice(envelope["request"],envelope["waves"],*(envelope[k] for k in tool_fields),
+                                     directives=envelope["directives"],options=envelope["options"],**readers)
         else:
             result=start_round(envelope["request"],envelope["waves"],envelope["directives"],**envelope["options"],**readers)
         if set(searches)!=used_search or set(sources)!=used_read:

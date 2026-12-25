@@ -139,3 +139,49 @@ def _prepare_tool_choice(request,validated,profile,implementations,mappings):
         selected_alternative=None,best_proven=False,actual_outcomes_authenticated=False,execution_authorized=False,
         authority=NOT_AUTHORIZED)
     return dict(out,tool_choice_fingerprint=_fingerprint(out))
+
+
+def start_tool_choice(request,waves,profile,implementations,mappings,*,directives,options,
+                      search_reader=None,source_reader=None,search_capture_origin="CALLER_SUPPLIED_SEARCH_READER",
+                      source_capture_origin="CALLER_SUPPLIED_READER"):
+    """Only exact pending public context cells and explicitly public anchors/leads.
+
+    General workbench questions, private workload details, actual outcome
+    checks and other tool-choice profiles must not implicitly reach a reader.
+    """
+    from execution_workbench_round import _start
+    _fields(options,("max_queries","max_urls_per_association","max_unique_urls","anchors"))
+    validated=_validate_history(waves)
+    choice=_prepare_tool_choice(request,validated,profile,implementations,mappings)
+    allowed={(a["task_id"],a["alternative"]) for a in choice["public_associations"]}
+    if not isinstance(directives,list) or not isinstance(options["anchors"],list):
+        raise ValueError("explicit scoped implementation research leads and anchors required")
+    anchored=set()
+    for row in options["anchors"]:
+        _fields(row,("task_id","alternative","scope_anchor","alternative_anchor","intent"))
+        key=(row["task_id"],row["alternative"])
+        if key not in allowed or key in anchored:
+            raise ValueError("query anchor must belong to an exact unresolved public implementation cell")
+        anchored.add(key)
+    direct=set()
+    for row in directives:
+        _fields(row,("task_id","alternative","urls"))
+        if not isinstance(row["urls"],list) or not row["urls"]:
+            raise ValueError("nonempty explicit public lead list required")
+        key=(row["task_id"],row["alternative"])
+        if key not in allowed:
+            raise ValueError("direct lead must belong to an exact unresolved public implementation cell")
+        direct.add(key)
+    # Even allowed public cells are not queried without a supplied literal
+    # public anchor. Direct lead priority and reuse remain in the shared round.
+    defer=[dict(task_id=t["task_id"],alternative=a)
+           for t in choice["workbench"]["next_tasks"] for a in t["alternatives"] or [None]
+           if (t["task_id"],a) not in anchored|direct]
+    round_=_start(choice["request"],validated,directives,**options,defer_associations=defer,
+        search_reader=search_reader,source_reader=source_reader,search_capture_origin=search_capture_origin,
+        source_capture_origin=source_capture_origin)
+    out=dict(protocol="goal5_scoped_implementation_round_v1",choice=choice,round=round_,
+        unanchored_public_associations=[r for r in choice["public_associations"]
+            if (r["task_id"],r["alternative"]) not in anchored|direct],
+        execution_authorized=False,authority=NOT_AUTHORIZED)
+    return dict(out,tool_choice_round_fingerprint=_fingerprint(out))

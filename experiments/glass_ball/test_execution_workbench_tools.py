@@ -67,3 +67,47 @@ class ToolChoiceTests(unittest.TestCase):
             self.assertNotEqual(rr["parent_task_id"],r["parent_task_id"])
             self.assertEqual(len(rr["routes"]),33)
             self.assertFalse(rr["execution_authorized"])
+
+    def test_only_explicit_public_matrix_cells_reach_retrieval(self):
+        from execution_workbench_tools import prepare_tool_choice,start_tool_choice
+        from execution_workbench_round import complete
+        from test_execution_workbench_round import notes
+        from test_execution_workbench_sources import Reader,A
+        from test_execution_workbench_queries import Search
+        from execution_workbench_cli import dispatch
+        req,p,impls=inputs()
+        prep=prepare_tool_choice(req,[],p,impls,[])
+        tid=prep["criterion_links"]["capability"]
+        anchor=dict(task_id=tid,alternative="Provider X",scope_anchor="Fixture document processing",
+                    alternative_anchor="Provider X",intent="Supported operations")
+        opts=dict(max_queries=3,max_urls_per_association=1,max_unique_urls=1,anchors=[])
+        search=Search([{"kind":"web","url":A}]); reader=Reader({A:"Fixture exact operation"})
+        def go(directives,options,request_=req,waves=[]):
+            return start_tool_choice(request_,waves,p,impls,[],directives=directives,options=options,
+                search_reader=search,source_reader=reader)
+        blank=go([],opts)
+        self.assertEqual(search.calls,[]);self.assertEqual(reader.reads,[])
+        self.assertEqual(len(blank["choice"]["routes"]),33)
+        self.assertIsNone(blank["round"]["collection"])
+        for bad in (dict(anchor,alternative="Manual checklist"),dict(anchor,task_id=prep["parent_task_id"]),
+                    dict(anchor,task_id=prep["workbench"]["tasks"][0]["task_id"])):
+            with self.assertRaises(ValueError):go([],dict(opts,anchors=[bad]))
+            with self.assertRaises(ValueError):go([dict(task_id=bad["task_id"],alternative=bad["alternative"],urls=[A])],opts)
+        self.assertEqual(search.calls,[]);self.assertEqual(reader.reads,[])
+        focused=go([],dict(opts,anchors=[anchor]))
+        self.assertEqual(len(search.calls),1);self.assertEqual(reader.reads,[A])
+        self.assertEqual([(r["task_id"],r["alternative"]) for r in focused["round"]["directives"]],[(tid,"Provider X")])
+        done=complete(focused["round"],notes(focused["round"]),recheck_by="2027-01-01T00:00:00Z")
+        after=prepare_tool_choice(done["next_request"],done["waves"],p,impls,[])
+        row=next(r for r in after["routes"] if r["criterion"]=="capability" and r["alternative"]=="Provider X")
+        self.assertEqual(row["route"],"MAP_RETAINED_CONTEXT")
+        self.assertFalse(row["resolved"])
+        with self.assertRaises(ValueError):go([],dict(opts,anchors=[anchor]),done["next_request"],done["waves"])
+        self.assertEqual(len(search.calls),1)
+        env=dict(operation="tool_choice_round_snapshot",request=req,waves=[],profile=p,implementations=impls,mappings=[],
+            directives=[dict(task_id=tid,alternative="Provider X",urls=[A])],options=dict(opts,anchors=[anchor]),
+            search_snapshots={},source_snapshots={A:"Fixture exact operation"})
+        result=dispatch(env)
+        self.assertEqual(result["round"]["phase"],"DIRECT_LEADS")
+        self.assertFalse(result["execution_authorized"])
+        self.assertEqual(result["round"]["collection"]["capture_origin"],"IMPORTED_EXPLICIT_SNAPSHOT")
