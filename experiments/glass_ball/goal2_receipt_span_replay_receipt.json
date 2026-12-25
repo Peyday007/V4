@@ -1,0 +1,68 @@
+{
+  "actual_freight_binding_status": "PACKET_NOT_CURRENT",
+  "actual_ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "actual_qualified_count": 0,
+  "archive_open_obligation_literal": "  open obligations on Dec 29: 2 plan(s) inside their 30-day revision window (cost already counted)",
+  "archive_review_line_literal": "  - spend: review                340.00",
+  "archive_sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+  "byte_integrity": [
+    {
+      "authority": "BYTE_INTEGRITY_ONLY; ORIGINAL_TRANSPORT_AND_COMMERCIAL_LINE_SCOPE_UNVERIFIED",
+      "exact_bytes_match": true,
+      "execution_authorized": false,
+      "first_line": 27,
+      "independent_lineage_verified": false,
+      "last_line": 27,
+      "line_locator": "lines:27-27",
+      "receipt_authenticated": false,
+      "receipt_sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+      "semantic_scope_verified": false,
+      "span_byte_count": 40,
+      "span_sha256": "2318270dc793e41b581cf46ed9843190af6c5e969daf6a9ec29803951cce55af"
+    },
+    {
+      "authority": "BYTE_INTEGRITY_ONLY; ORIGINAL_TRANSPORT_AND_COMMERCIAL_LINE_SCOPE_UNVERIFIED",
+      "exact_bytes_match": true,
+      "execution_authorized": false,
+      "first_line": 32,
+      "independent_lineage_verified": false,
+      "last_line": 32,
+      "line_locator": "lines:32-32",
+      "receipt_authenticated": false,
+      "receipt_sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+      "semantic_scope_verified": false,
+      "span_byte_count": 99,
+      "span_sha256": "11537a70a30395ca2c9646faaa79fabc60b3be0521bc4f9d4f39880d4fb1cb39"
+    },
+    {
+      "authority": "BYTE_INTEGRITY_ONLY; ORIGINAL_TRANSPORT_AND_COMMERCIAL_LINE_SCOPE_UNVERIFIED",
+      "exact_bytes_match": true,
+      "execution_authorized": false,
+      "first_line": 26,
+      "independent_lineage_verified": false,
+      "last_line": 29,
+      "line_locator": "lines:26-29",
+      "receipt_authenticated": false,
+      "receipt_sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+      "semantic_scope_verified": false,
+      "span_byte_count": 207,
+      "span_sha256": "2321d2b423a0ae5bfd25f70ea893667c95b8300c25f02a25214ea9cc92d5d78a"
+    }
+  ],
+  "changed_digest_refused": true,
+  "classification": "Preserved actual archive bytes, illustrative E2 T1 scenario not transactions; synthetic allocation claims and exact real failed GB2 input",
+  "controlled_disjoint_false_semantic_claim": {
+    "evidence_verified": false,
+    "note": "Line 32 says cost already counted; separate claimed held expense is not established by disjoint byte spans.",
+    "valid_shape": true
+  },
+  "controlled_overlapping_claim": {
+    "reason": "cash allocation reconciliation failed: overlapping receipt content line spans in monetary reconciliation",
+    "same_document_digest_distinct_address": true,
+    "valid_shape": false
+  },
+  "execution_authorized": false,
+  "old_protocol_refused": true,
+  "protected_receipt_transport_available": false,
+  "selected_plan": null
+}

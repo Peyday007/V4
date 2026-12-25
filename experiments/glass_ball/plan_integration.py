@@ -632,9 +632,9 @@ def source_to_local_translation_request(goal,packet,proposal,audited,binding,led
     return request
 
 
-PLAN_REVIEW_RESPONSE_PROTOCOL="gb1_plan_review_response_v3"
-FIT_REVIEW_PROTOCOL="gb1_objective_fit_review_v11"
-TRANSLATION_REVIEW_PROTOCOL="gb1_source_to_local_translation_review_v6"
+PLAN_REVIEW_RESPONSE_PROTOCOL="gb1_plan_review_response_v4"
+FIT_REVIEW_PROTOCOL="gb1_objective_fit_review_v12"
+TRANSLATION_REVIEW_PROTOCOL="gb1_source_to_local_translation_review_v7"
 REVIEW_RESPONSE_CHECK_STATUSES=("SUPPORTED","NOT_APPLICABLE","UNRESOLVED","CONTRADICTED")
 SHA256_HEX=re.compile(r"[0-9a-f]{64}")
 
@@ -705,7 +705,7 @@ def cash_allocation_contract(request):
     """
     fit=request["protocol"]==FIT_REVIEW_PROTOCOL
     audit=request["review_dossier"]["objective_plan_audit"] if fit else request["local_plan_audit"]
-    result={}
+    result={"receipt_line_locator_contract":RECEIPT_LINE_LOCATOR_CONTRACT}
     if fit:
         packet=request["review_dossier"]["candidate_packet"]
         rev,costs,vals,_=scalar_components(packet)
@@ -735,6 +735,54 @@ def cash_allocation_contract(request):
     return result
 
 
+RECEIPT_LINE_LOCATOR_CONTRACT={
+    "syntax":"lines:<first>-<last>",
+    "indexing":"One-based inclusive LF-delimited physical lines in exact SHA-256 UTF-8 receipt bytes. Even a single line uses lines:27-27.",
+    "limits":"Positive canonical decimal integers, maximum 10,000,000 line index and 1,000 lines per span.",
+    "overlap":"No intersecting line spans for the same receipt content digest in the same monetary reconciliation, including distinct address aliases.",
+    "recovery":"Recover original exact bytes through authorized transport. For nontext originals require separately authenticated extraction lineage to exact text artifact; do not invent lines.",
+    "authority":"Claimed physical span only; matching bytes/spans do not prove independent origin, amount, scope, date, settlement, disjoint economic postings or completeness."}
+
+
+def receipt_line_span(locator):
+    """Canonical declared line range, not a receipt or proof of payment."""
+    m=re.fullmatch(r"lines:([1-9][0-9]{0,7})-([1-9][0-9]{0,7})",locator) if isinstance(locator,str) else None
+    if not m:raise ValueError("receipt locator must be canonical lines:<first>-<last>")
+    first,last=map(int,m.groups())
+    if last<first or last>10_000_000 or last-first>=1000:
+        raise ValueError("invalid or excessive receipt line span")
+    return first,last
+
+
+def receipt_span_bytes(data,expected_sha256,locator):
+    """Pure deterministic binding on already recovered bytes. No IO/authority.
+
+    Does not authenticate a receipt transport, resolve PDF extraction lineage,
+    determine whether a line is a transaction, or interpret its economics.
+    """
+    first,last=receipt_line_span(locator)
+    if not isinstance(data,bytes) or not data or len(data)>32*1024*1024:
+        raise ValueError("exact bounded receipt bytes required")
+    if not isinstance(expected_sha256,str) or not re.fullmatch(r"[0-9a-f]{64}",expected_sha256) or hashlib.sha256(data).hexdigest()!=expected_sha256:
+        raise ValueError("receipt content digest mismatch")
+    try:data.decode("utf-8","strict")
+    except UnicodeDecodeError as exc:raise ValueError("receipt requires exact UTF-8 text artifact and extraction lineage") from exc
+    if b"\x00" in data or b"\r" in data.replace(b"\r\n",b""):
+        raise ValueError("unsupported receipt text line encoding")
+    end_lf=data.endswith(b"\n")
+    lines=data.split(b"\n")
+    if end_lf:lines.pop()
+    if last>len(lines):raise ValueError("receipt span outside recovered document")
+    chosen=b"\n".join(lines[first-1:last])
+    if last<len(lines) or end_lf:chosen+=b"\n"
+    if not chosen.strip():raise ValueError("blank receipt span")
+    return {"receipt_sha256":expected_sha256,"line_locator":locator,"first_line":first,"last_line":last,
+            "span_sha256":hashlib.sha256(chosen).hexdigest(),"span_byte_count":len(chosen),
+            "exact_bytes_match":True,"receipt_authenticated":False,"semantic_scope_verified":False,
+            "independent_lineage_verified":False,"execution_authorized":False,
+            "authority":"BYTE_INTEGRITY_ONLY; ORIGINAL_TRANSPORT_AND_COMMERCIAL_LINE_SCOPE_UNVERIFIED"}
+
+
 def validate_cash_allocations(schema,response):
     """Reconcile submitted line claims without accessing a receipt.
 
@@ -750,7 +798,7 @@ def validate_cash_allocations(schema,response):
     complex_local=contracts.get("complex_local")
     totals={k:Fraction(0) for k in scalar["local_unit_amounts"]} if scalar else {}
     opening={k:Fraction(0) for k in funding["amounts"]} if funding else {}
-    seen={"scalar":set(),"funding":set(),"complex_local":set()};postings=set()
+    seen={};postings=set()
     scalar_complete=True
     def amount(raw):
         if not isinstance(raw,str) or len(raw)>80 or not re.fullmatch(r"\d+(?:\.\d+)?",raw):
@@ -766,11 +814,10 @@ def validate_cash_allocations(schema,response):
         if (not isinstance(ref,dict) or ref.get("kind")!="external_receipt"
             or ref not in check["support_evidence"] or not exact_id(row["line_locator"])):
             raise ValueError("allocation must identify an exact supported receipt and line locator")
-        # Compare content digest, not caller address aliases; normalize only
-        # harmless locator case/whitespace, never infer different line scopes.
-        key=(ref["sha256"],normalized(row["line_locator"]))
-        if key in seen[category]:raise ValueError("same receipt content/line allocated more than once")
-        seen[category].add(key)
+        # Physical ranges declared within the same document must be disjoint
+        # in one monetary reconciliation. Distinct URLs are not distinct bytes.
+        first,last=receipt_line_span(row["line_locator"])
+        seen.setdefault((category,ref["sha256"]),[]).append((first,last))
     for key,check in response["checks"].items():
         rows=check["cash_allocations"];term=key.removeprefix("source:")
         is_source=bool(scalar and key.startswith("source:") and term in scalar["source_amounts"])
@@ -831,6 +878,10 @@ def validate_cash_allocations(schema,response):
             if order!=sorted(order):raise ValueError(key+": opening postings must be in effective-date/ID order")
             if any(v!=amount(funding["amounts"][k]) for k,v in opening.items()):
                 raise ValueError(key+": opening cash, paid and held postings do not reconcile exactly")
+    for ranges in seen.values():
+        ranges.sort()
+        if any(b[0]<=a[1] for a,b in zip(ranges,ranges[1:])):
+            raise ValueError("overlapping receipt content line spans in monetary reconciliation")
     if scalar:
         for k,v in totals.items():
             expected=amount(scalar["local_unit_amounts"][k])
@@ -922,7 +973,7 @@ def plan_review_response_schema(request):
             "reference_format":{"kind":"packet_finding|retained_excerpt|external_receipt","id":"exact source or artifact ID","sha256":"exact lowercase SHA-256 digest"},
             "rules":["A response is not independent evidence. Return all named checks, exact current request/candidate/ledger/objective digests, concrete supporting and contrary references and reason. A resolved local proof must identify an actual external receipt; packet snippets and claimed scope alone do not establish it.",
                 "Every supported source term maps to one or more modeled local terms that are themselves supported; an exact fit component cannot be declared non-applicable or mapped outside its price/cost scope. All marked bound findings must be addressed as support or resolved counterevidence. A non-applicable term must have evidence and explicit justification. No duplicated or omitted source costs.",
-                "For supported scalar FIT source terms, allocate the exact source amount in money to each mapped local term; the total must match local price, direct cost and price-times-fee. Cite the external receipt with exact line locator and current asserted scope; no duplicate content/line allocation. For opening funding (fit or translation), enumerate disjoint signed-off snapshot posting claims using the supplied fields, effective-date/ID order, exact amounts and current cash balance date. Do not count a paid posting again as held/unpaid. Unknown allocations remain unresolved; use an empty list on other or unresolved checks. Shared documents may have distinct independently verifiable lines. These are claims, not proof.",
+                "For supported scalar FIT source terms, allocate the exact source amount in money to each mapped local term; the total must match local price, direct cost and price-times-fee. Cite the external receipt with canonical physical lines:<first>-<last> locator and current asserted scope; no overlapping content/line allocation within a reconciliation. For nontext original receipts, provide authenticated extraction lineage in separate proof; no arbitrary line labels. For opening funding (fit or translation), enumerate disjoint signed-off snapshot posting claims using the supplied fields, effective-date/ID order, exact amounts and current cash balance date. Do not count a paid posting again as held/unpaid. Unknown allocations remain unresolved; use an empty list on other or unresolved checks. Shared documents may have distinct independently verifiable lines. These are claims, not proof.",
                 "PASS requires every check supported or legitimately not applicable, with no unaddressed counterevidence. Unresolved or contradicted checks name the decisive next validation. A source reference must match the exact current manifest; external receipt IDs remain unresolved until the trusted authority recovers and verifies bytes and semantic scope.",
                 "The reviewer must not assert authority, authorization, verified identity, completed payment or blanket evidence strength. Actual author/reviewer session separation, exact task/result bytes, receipt retrieval and independent commercial adjudication belong to the existing authenticated authority outside this proposal."],
             "authority":"RESPONSE SHAPE CONTRACT ONLY; NEVER AUTHENTICATION OR PLAN APPROVAL"}
@@ -1516,7 +1567,10 @@ def plan_review_resolution(target, receipt):
                 row['check_roles'].append({'check_id':key,'role':role})
                 for allocation in c['cash_allocations']:
                     if role=='support_evidence' and allocation['receipt']==ref:
-                        row.setdefault('unverified_cash_allocations',[]).append({'check_id':key,'claim':allocation})
+                        first,last=receipt_line_span(allocation['line_locator'])
+                        row.setdefault('unverified_cash_allocations',[]).append({'check_id':key,'claim':allocation,
+                            'declared_physical_line_span':{'first':first,'last':last},
+                            'receipt_byte_resolution_status':'PENDING_AUTHORIZED_ORIGINAL_BYTES_AND_LINEAGE'})
     decisive=sorted((c for c in checks.values() if c['claimed_status'] in ('CONTRADICTED','UNRESOLVED')),
                     key=lambda c:(c['claimed_status']!='CONTRADICTED',c['check_id']))
     if counts['CONTRADICTED']:

@@ -91,6 +91,10 @@ def synthetic_pass_shape(req):
             if ref not in check['support_evidence']:check['support_evidence'].append(ref)
             check['cash_allocations'].append(dict(event_id=ident,amount=event['amount'],receipt=ref,
                 line_locator='fixture-event-'+ident,event_scope=copy.deepcopy(event['event_scope'])))
+    # One canonical, disjoint line per artificial claim. Actual line bytes
+    # do not exist for these synthetic receipts.
+    for n,row in enumerate((r for c in response['checks'].values() for r in c['cash_allocations']),1):
+        row['line_locator']=f'lines:{n}-{n}'
     return response
 
 class PlanReviewResponse(unittest.TestCase):

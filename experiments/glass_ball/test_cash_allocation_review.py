@@ -33,13 +33,13 @@ def archive_line_probe():
     distinct=synthetic_pass_shape(req)
     rows=distinct['checks']['proof:opening_funding']['cash_allocations']
     paid=next(x for x in rows if x['funding_term']=='prior_goal_spent')
-    paid.update(amount='340',line_locator='review-expense',posting_id='review-paid')
+    paid.update(amount='340',line_locator='lines:27-27',posting_id='review-paid')
     # A genuine separately held obligation may share a document, but not a line.
-    rows.append(dict(paid,amount='147',line_locator='other-expenses',posting_id='other-paid'))
+    rows.append(dict(paid,amount='147',line_locator='lines:100-100',posting_id='other-paid'))
     rows.sort(key=lambda r:(r['effective_date'],r['posting_id']))
     duplicate=copy.deepcopy(distinct)
     held=next(x for x in duplicate['checks']['proof:opening_funding']['cash_allocations'] if x['funding_term']=='prior_goal_held_unpaid')
-    held.update(line_locator='REVIEW-EXPENSE')
+    held.update(line_locator='lines:26-29')
     return req,distinct,duplicate
 
 class CashAllocationReview(unittest.TestCase):

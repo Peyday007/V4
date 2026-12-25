@@ -61,7 +61,7 @@ class ComplexCashAllocationReview(unittest.TestCase):
         rows=distinct['checks']['translation:costs']['cash_allocations']
         direct=next(x for x in rows if x['event_id']=='cost_per_sale')
         direct['amount']='300'
-        rows.append(dict(direct,amount='302',line_locator='distinct-supplier-cost-line'))
+        rows.append(dict(direct,amount='302',line_locator='lines:100-100'))
         self.assertTrue(p.validate_plan_review_response(req,distinct)['valid_response'])
         # Reusing that line for a different obligation remains invalid even
         # if attached to both corresponding local check receipts.
