@@ -59,6 +59,96 @@ class CommercialScreen(unittest.TestCase):
         self.assertIsNone(cs.priority_probe(candidate,[],set()))
         self.assertTrue(all(x['status']=='UNKNOWN' for x in row['dimensions'].values()))
 
+    def test_every_dimension_can_drive_a_bounded_material_question(self):
+        doubts={
+            'entry_capital':'working capital requirements',
+            'unit_margin':'matched buyer price',
+            'operating_costs':'hidden costs',
+            'acquisition_cost':'acquisition cost',
+            'cash_timing':'cash timing',
+            'paid_demand':'verified paid orders',
+            'competition':'cheaper alternatives',
+            'customer_access':'reach decision makers',
+            'repeat_purchases':'renewal',
+            'fulfillment':'acceptance criteria',
+            'supplier_access':'authorized dealer',
+            'operational_complexity':'required skills',
+            'capacity':'throughput',
+            'platform_reliability':'account suspension',
+            'platform_permissions':'platform permissions',
+            'dependency_concentration':'single point of failure',
+            'legality':'license required',
+            'liability':'insurance coverage',
+            'refunds_disputes':'chargeback',
+            'operational_failure':'failure scenario',
+        }
+        self.assertEqual(set(doubts),set(cs.KEYS))
+        for dim,doubt in doubts.items():
+            with self.subTest(dimension=dim):
+                candidate={'name':'specific_service','origin':'existing_ledger','payer':'business','value':'specific service','biggest_doubt':doubt}
+                q=cs.priority_probe(candidate,[],set())
+                self.assertEqual(q['decision_target'],'dimension_'+dim)
+                self.assertLessEqual(len(q['phrase']),80)
+                self.assertIn(dim,cs.assessment(candidate)['material_attention'])
+                plan=pre.prepare_plan(book({'specific_service':candidate}))
+                self.assertEqual([r['decision_target'] for r in plan['queries'] if r.get('decision_target','').startswith('dimension_')],['dimension_'+dim])
+
+    def test_real_named_marketplace_and_supplier_uncertainty_are_actionable(self):
+        # Representative retained ledger shapes, not claims that an operator
+        # is authorized, that a license is required or the opportunity viable.
+        platform={'name':'equipment_rental_intermediation','origin':'existing_ledger','legacy_evidence_count':4}
+        d={'economic_profile':'transaction_specific','verdict':'PARKED','reason':'no operator economics yet','frame':{'business':'ShareGrid equipment rental marketplace','customer':'Photographer','job':'camera kit rental'},'findings':[]}
+        plan=pre.prepare_plan(book({platform['name']:platform},{platform['name']:[d]}))
+        q=plan['queries'][0]
+        self.assertEqual(q['decision_target'],'dimension_platform_permissions')
+        self.assertIn('ShareGrid',q['phrase'])
+        self.assertEqual(inv.choose(book({platform['name']:platform},{platform['name']:[d]}),lambda *args:{'chosen':[]},1),[platform['name']])
+        supplier={'name':'leafguard_gutter_installation','business':'licensed installers subcontracted','biggest_doubt':'Securing a reliable supplier for leaf-guard gutters and meeting local licensing requirements'}
+        q=cs.priority_probe(supplier,[],set())
+        self.assertEqual(q['decision_target'],'dimension_supplier_access')
+        self.assertIn('leafguard',q['phrase'])
+        legal={'name':'siding_repair','business':'a subcontracted licensed siding contractor','biggest_doubt':'Whether a non-licensed broker can legally arrange siding repairs and collect a markup'}
+        self.assertEqual(cs.priority_probe(legal,[],set())['decision_target'],'dimension_legality')
+
+    def test_bounded_mixed_queue_and_no_historical_rejection_override(self):
+        candidates={}
+        for i in range(9):
+            candidates[f'risk_{i}']={'origin':'existing_ledger','payer':'business','value':'platform resale','biggest_doubt':'platform permissions'}
+            candidates[f'ordinary_{i}']={'origin':'existing_ledger','payer':'business','value':'specific service'}
+        state=book(candidates)
+        plan=pre.prepare_plan(state)
+        first=plan['queries'][:9]
+        self.assertEqual(sum(q.get('decision_target','').startswith('dimension_') for q in first),3)
+        self.assertTrue(all(sum(q.get('decision_target','').startswith('dimension_') for q in c['queries'])<=1 for c in plan['candidates']))
+        # Missing risk evidence must never reverse a valid historic rejection.
+        c=dict(candidates['risk_0'],name='risk_0')
+        d={'verdict':'ABANDONED','economic_profile':'transaction_specific','reason':'evidenced blocker','findings':[]}
+        self.assertIsNone(inv.prior_decision_query(c,[d]))
+
+    def test_dimension_search_executes_before_economics_with_legacy_evidence(self):
+        from unittest.mock import patch
+        c={'name':'platform_resale','origin':'existing_ledger','payer':'businesses','value':'resell platform service'}
+        quote='A buyer pays $100 for a completed transaction.'
+        finding={'id':'retained1','url':'https://example.com/a','quote':quote,'source_kind':'web','what':'price','low':100,'high':100}
+        asked=[]
+        class Offline:
+            def search(self, q):
+                asked.append(q)
+                return []
+        def ask(step, prompt, packet, limit):
+            if step=='read':
+                return {'findings':[{'claim_id':'old1','what':'price','quote':quote,'low':100,'high':100,'basis':'observed'}]}
+            if step=='frame':
+                return {'business':'platform resale','customer':'businesses','job':'one resale','searches':[]}
+            return {}
+        # Force the exact old overwrite branch: a valid legacy quote initiates
+        # economic modeling, and arithmetic then proposes a different question.
+        economic={'kind':'web','phrase':'ordinary transaction price','to_learn':'price','decision_target':'published_price'}
+        with patch.object(inv,'decision_query',return_value=economic):
+            inv.investigate(c,[],ask,Offline(),str,legacy={'evidence':[{'id':'old1','url':'https://example.com/a','quote':quote}]},max_rounds=1)
+        self.assertTrue(asked)
+        self.assertEqual(asked[0]['decision_target'],'dimension_platform_permissions')
+
     def test_chooser_automatically_gets_manifest_and_candidate_screen(self):
         state=book({'fresh':{'origin':'existing_ledger','payer':'owner','value':'vacant apartment cleaning'},
                     'unpriced':{'business':'not yet priced'}})

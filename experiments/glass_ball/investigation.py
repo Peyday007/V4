@@ -1336,13 +1336,14 @@ def initial_query(candidate, done=()):
     return decision_query(candidate, {'customer':buyer,'job':candidate.get('value') or candidate.get('business')}, {}, {}, [], set(done))
 
 
-def prior_decision_query(candidate, dossiers, *, allow_reopen=False, done=()):
+def prior_decision_query(candidate, dossiers, *, allow_reopen=False, done=(), dimension_probe=True):
     if dossiers and (dossiers[-1].get('verdict') == 'READY_TO_COMPARE' or (dossiers[-1].get('verdict') == 'ABANDONED' and not allow_reopen)):
         return None
     done = completed_search_keys(dossiers) | set(done)
-    probe = commercial_screen.priority_probe(candidate,dossiers,done)
-    if probe:
-        return probe
+    if dimension_probe:
+        probe = commercial_screen.priority_probe(candidate,dossiers,done)
+        if probe:
+            return probe
     if not dossiers:
         return initial_query(candidate, done)
     latest = dossiers[-1]
@@ -1448,7 +1449,7 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
     reopen = reopen_reason(candidate, compatible, standing)
     if reopen:
         dossier['reopened_for'] = reopen
-    decisive = prior_decision_query(candidate, compatible, allow_reopen=bool(reopen))
+    decisive = prior_decision_query(candidate, compatible, allow_reopen=bool(reopen), done=done)
     if not decisive and base and previous_frame:
         decisive = decision_query(candidate, previous_frame, base['model'], base['result'], list(findings.values()), done)
     pending_searches = [decisive] if decisive else tidy_searches((base or {}).get('model', {}).get('next_searches'), set(done), 5)
@@ -1581,7 +1582,8 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
         model, result, error = build()
         dossier['legacy_baseline'] = {'computed': result, 'arithmetic_refused': error}
         key_question = decision_query(candidate, dossier['frame'], model, result, list(findings.values()), done)
-        remaining_searches = [key_question] if key_question else searches if decisive else tidy_searches((model or {}).get('next_searches'), set(done), 5)
+        # An economic baseline must not overwrite a material dependency/risk question.
+        remaining_searches = searches if decisive and decisive.get('decision_target','').startswith('dimension_') else [key_question] if key_question else searches if decisive else tidy_searches((model or {}).get('next_searches'), set(done), 5)
         if remaining_searches:
             searches = remaining_searches
         elif result and result.get('worst') is not None and result['worst'] > 0 and not result['assumed'] and all(v['established'] for v in support_of(model, list(findings.values())).values()):
@@ -1864,14 +1866,14 @@ def choose(ledger, ask, count, busy=(), facts=None, prepared=None):
     rows = []
     for n, c in book['candidates'].items():
         held = book['dossiers'].get(n, [])
-        if not priced(c, held):
+        if not priced(dict(c,name=n), held):
             continue
         comparable = compatible_dossiers(c, held)
         row = summary(n, c, comparable)
         row['commercial_screen'] = commercial_screen.compact(screening[n])
         row['times_investigated'] = len(current(comparable))
         reopen = reopen_reason(c, comparable, book.get('standing'))
-        if decisive := prior_decision_query(dict(c,name=n),comparable,allow_reopen=bool(reopen)):
+        if decisive := prior_decision_query(dict(c,name=n),comparable,allow_reopen=bool(reopen),done=completed_search_keys(held)):
             row['decision_query'] = decisive
             row['source_recovery_due'] = source_recovery_due(comparable)
             row['decisive_gap'] = decisive['to_learn']
@@ -1900,7 +1902,7 @@ def choose(ledger, ask, count, busy=(), facts=None, prepared=None):
     # Reserve a bounded slot for a concrete, not-yet-searched decision pivot.
     # Otherwise the chooser can keep preferring new work or low-value followups.
     decisive_rows = [r for r in eligible if r.get('decision_query')]
-    decisive_rows.sort(key=lambda r:(not r.get('source_recovery_due'),not bool(r.get('prepared_source_page_count')),not bool((r.get('computed') or {}).get('middle') and (r['computed']['middle'] or 0)>0),r['name']))
+    decisive_rows.sort(key=lambda r:(not r.get('source_recovery_due'),not r['decision_query'].get('decision_target','').startswith('dimension_'),not bool(r.get('prepared_source_page_count')),not bool((r.get('computed') or {}).get('middle') and (r['computed']['middle'] or 0)>0),r['name']))
     # Finish interrupted work first, instead of paying to initialise unrelated
     # new cases. A source recovery has exactly one eligible repair attempt.
     recovery_count = sum(bool(r.get('source_recovery_due')) for r in decisive_rows)
@@ -1912,7 +1914,7 @@ def choose(ledger, ask, count, busy=(), facts=None, prepared=None):
     proposed = [r for r in got.get('chosen') or [] if isinstance(r, dict) and r.get('name') in names]
     reasons = {r['name']: r for r in proposed}
     chosen = list(dict.fromkeys(reserved + [r['name'] for r in proposed]))[:count] or sorted(names)[:count]
-    records = [{'name':n,'why_now':'unsearched computed decision pivot','what_would_change_the_decision':next(r['decision_query']['to_learn'] for r in decisive_rows if r['name']==n)} if n in decisive_reserved else reasons.get(n, {'name': n, 'why_now': 'complete previous source-backed research before shedding it' if n in reserved else 'eligible fallback', 'what_would_change_the_decision': 'decisive missing economic evidence'}) for n in chosen]
+    records = [{'name':n,'why_now':'unsearched material commercial uncertainty' if next(r['decision_query'] for r in decisive_rows if r['name']==n).get('decision_target','').startswith('dimension_') else 'unsearched computed decision pivot','what_would_change_the_decision':next(r['decision_query']['to_learn'] for r in decisive_rows if r['name']==n)} if n in decisive_reserved else reasons.get(n, {'name': n, 'why_now': 'complete previous source-backed research before shedding it' if n in reserved else 'eligible fallback', 'what_would_change_the_decision': 'decisive missing economic evidence'}) for n in chosen]
     book['decisions'].append({'at': now(), 'eligible': sorted(names), 'chosen': records, 'reserved_prior_evidence': reserved, 'reserved_decision_pivots':decisive_reserved, 'passed_over': got.get('passed_over')})
     return chosen
 

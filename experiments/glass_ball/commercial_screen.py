@@ -7,7 +7,7 @@ are leads for review, never a PASS, REJECT or proof of inapplicability.
 """
 import re
 
-REVISION = 'commercial-dimensions-v1'
+REVISION = 'commercial-dimensions-v2'
 DIMENSIONS = (
     ('entry_capital', 'Economics', 'Setup cost, deposits, equipment, licensing and pre-proof working capital.'),
     ('unit_margin', 'Economics', 'Matched buyer price and fully burdened contribution per correct transaction unit.'),
@@ -73,12 +73,6 @@ _MATCH = {
     'operational_failure': r'failure|contingenc|fallback|business continuity|backup|disruption',
 }
 _MATCH = {k: re.compile(v, re.I) for k, v in _MATCH.items()}
-_CUES = (
-    (r'platform|marketplace|affiliate|api\b|app\b|resell|white.label', ('platform_permissions','platform_reliability','dependency_concentration')),
-    (r'proprietary|brand(?:ed)?|subcontract|broker|intermediat|supplier|wholesale|franchise|consignment', ('supplier_access','dependency_concentration')),
-    (r'licen[sc]|certif|compliance|regulated|inspection|medical|hazardous|fire alarm|asbestos', ('legality','liability')),
-    (r'escrow|prepaid|deposit|ticket|refund|consignment', ('cash_timing','refunds_disputes')),
-)
 
 
 def policy_packet():
@@ -111,17 +105,9 @@ def assessment(candidate, dossiers=()):
         for k in labels:
             pointers[k].append(f['id'])
     latest = dossiers[-1] if dossiers else {}
-    model = latest.get('model') or {}
-    frame = latest.get('frame') or {}
-    # Model descriptions are context cues for targeting ONLY, not evidence.
-    text = ' '.join(str(x or '') for x in (
-        candidate.get('name'), candidate.get('value'), candidate.get('business'),
-        candidate.get('anchor'), candidate.get('access'), candidate.get('falsifier'),
-        frame.get('business'), frame.get('job'), frame.get('biggest_doubt'),
-        model.get('decisive_gap'), model.get('strongest_objection')))
-    attention = {key for pattern, keys in _CUES if re.search(pattern, text, re.I) for key in keys}
-    # Always make feasibility/media permissions separate from arithmetic, but
-    # do not turn an unspecified platform into a new search on every service.
+    # Context cues are targeting signals, not evidence. The same classifier
+    # feeds both the index and the actual next-question scheduler.
+    attention, _ = attention_signals(candidate, dossiers)
     rows = {k: {'status': 'RETAINED_LEADS_REVIEW_REQUIRED' if pointers[k] else 'UNKNOWN',
                 'finding_ids': sorted(pointers[k])[:8], 'finding_count': len(pointers[k])}
             for k in KEYS}
@@ -144,44 +130,110 @@ def inventory(book):
     return {name: assessment(dict(c, name=name), book.get('dossiers',{}).get(name,[]))
             for name,c in book.get('candidates',{}).items()}
 
-# Only explicit, potentially fatal dependency cues earn a first-pass source
-# probe. This is not twenty searches or an inferred legal violation. Broad
-# platform/industry cues remain attention hints in the chooser's packet.
-_PROBES = (
-    ('platform_permissions', r'\b(?:affiliate|resell(?:er|ing)?|white.label|platform terms|platform permission|commercial use rights)\b',
-     'commercial use authorization', 'Do the actual platform or program terms permit this operator to resell, broker or deliver the stated service?'),
-    ('supplier_access', r'\b(?:proprietary|exclusive supplier|authorized dealer|supplier authorization|franchise rights)\b',
-     'independent operator authorization', 'Can an independent operator lawfully obtain and fulfill the exact branded or restricted product or service?'),
-    ('legality', r'\b(?:license required|licence required|regulatory approval|statutory certification|permit required|restricted license)\b',
-     'operator licensing requirements', 'Which primary rules in the applicable jurisdiction establish this independent operator’s eligibility and required permissions?'),
+# Material decision questions, in priority order. The broad mechanism cues
+# below are intentionally separate from explicit unresolved doubts: merely
+# mentioning a licensed subcontractor does not establish a licensing barrier.
+# Economic questions still use the existing buyer/unit/cost machinery.
+_QUESTIONS = (
+    ('platform_permissions', r'terms of (?:service|use)|platform permissions?|commercial use rights|white.label|affiliate|(?:platform|marketplace|program).{0,55}(?:resell|resale|eligib|access rights|terms|permit|prohibit)|access to.{0,20}(?:data|api)', 'independent operator terms', 'Does the actual platform, program or data owner permit the proposed operator and transaction? Verify official terms, role and any restrictions; distinguish operating a platform from using one.'),
+    ('legality', r'licen[sc]e (?:required|requirement)|regulatory approval|statutory certification|permit required|restricted license|(?:legally|lawfully).{0,45}(?:arrang|operat|broker|resell|collect)|(?:non.licensed|unlicensed)|(?:permit|licen[sc]|certificat).{0,25}(?:requirements?|approval|eligib)|(?:ccpa|gdpr|osha).{0,25}(?:compliance|certificat|requirement)', 'operator licensing requirements', 'Which primary rules in the applicable jurisdiction govern this exact operator role, activity and eligibility? Do not infer illegality or a jurisdiction from a keyword.'),
+    ('supplier_access', r'proprietary|exclusive supplier|authorized dealer|supplier authorization|franchise rights|(?:sourc|obtain|access|availability|reliable|enough|available).{0,45}(?:supplier|subcontract|installer|provider|refiner|roofer|electrician|crew)|(?:supplier|subcontract|installer|provider|crew).{0,40}(?:access|availability|authorized|available|reliable|bypass)', 'independent supplier access', 'Can an independent operator actually obtain and fulfill the exact product/service? Check manufacturer or supplier authorization, availability and alternatives, not retail prices.'),
+    ('platform_reliability', r'outage|account suspens|payout interruption|platform (?:failure|reliability|shutdown)|account (?:ban|terminat)|platform.{0,20}(?:changes|breaks|dependen)', 'account suspension payout continuity', 'Which platform failures, suspensions or payout/terms changes could interrupt this exact mechanism, and what verified alternatives exist?'),
+    ('dependency_concentration', r'sole (?:supplier|source|provider)|single (?:point of failure|supplier|platform|buyer|channel)|exclusive (?:supplier|provider)|(?:bypass|disintermediat)|dependency concentration', 'independent alternatives dependencies', 'Which named party is indispensable, can it bypass or terminate the operator, and what independent alternatives exist?'),
+    ('paid_demand', r'(?:actual|real|verified|verifiable|documented|evidence of).{0,40}(?:paid demand|paid orders|sales volume|paying customers|purchases|willing to pay)|(?:willingness|will(?:ing)?).{0,30}(?:pay|approve the premium)|(?:conversion|orders).{0,20}(?:actual|verified)', 'actual paid customer transactions', 'Find actual paid transactions or verified buyer demand for the stated buyer and offer; advertised prices are not paid demand.'),
+    ('liability', r'liability|indemnif|insurance coverage|(?:warranty|responsib).{0,35}(?:damage|injury|subcontract)|owner.guarantee', 'operator insurance liability obligations', 'What insurance, contract liability and responsibility apply to the actual operator and delivery role? Distinguish coverage from costs and assumptions.'),
+    ('refunds_disputes', r'refund|chargeback|cancellation|dispute|payment reversal|rework', 'refund cancellation dispute policy', 'What verified refund, cancellation, dispute or rework obligations and financial exposure apply to the transaction?'),
+    ('cash_timing', r'cash.flow timing|cash timing|payment timing|settlement delay|payment hold|payout (?:timing|delay|schedule)|when.{0,45}(?:receive|disburs|payment|payout)|(?:deposit|upfront).{0,25}(?:cash|payment|costs)', 'payment payout settlement timing', 'When does money become unrestricted cash, relative to commitments, deposits, supplier payments and possible holds?'),
+    ('entry_capital', r'(?:upfront|initial|start.?up|working capital).{0,25}(?:cost|capital|investment|requirements?|budget)|capital needed|entry capital', 'startup working capital requirements', 'What verified entry costs and pre-proof working capital does the exact operator need?'),
+    ('acquisition_cost', r'cost per (?:lead|acquisition|customer|student|buyer)|acquisition cost|marketing spend|advertising spend', 'actual paid customer acquisition cost', 'What measured acquisition costs and conversion to paying customers apply to this buyer/channel?'),
+    ('customer_access', r'(?:reach|access|onboard|acquire|find|source).{0,35}(?:buyers|customers|decision makers|clients|paying students)|customer access|sales channel', 'buyer access acquisition channel', 'Can an independent new entrant reach actual decision makers and acquire paying customers through the stated channel?'),
+    ('competition', r'price pressure|competit|cheaper (?:alternatives|internal|direct)|alternative providers|differentiation|(?:purchase|buy|sell).{0,45}directly|perceived value of a third', 'buyer alternatives competition', 'What are the actual buyers’ alternatives and why would they pay this operator rather than those alternatives?'),
+    ('repeat_purchases', r'repeat (?:order|purchase|customer|volume)|retention|renewal|reorder|recurring (?:demand|customer|contract)|frequency of purchase', 'repeat purchase retention frequency', 'What observed repeat purchases, renewals or contract commitments exist for this buyer and offer?'),
+    ('fulfillment', r'fulfill(?:ment)?|delivery (?:time|quality|acceptance)|turnaround|completion (?:time|quality)|quality standards|acceptance criteria', 'delivery requirements acceptance turnaround', 'What is the exact deliverable, all fulfillment activities, acceptance standard and time to deliver?'),
+    ('operational_complexity', r'coordination|training required|required skills|staffing|process exceptions|operational complexity', 'operator skills staffing coordination', 'What skills, staffing, dependencies and exception handling are required to carry out the actual service?'),
+    ('capacity', r'throughput|capacity|(?:jobs|orders|units|customers) per (?:day|week|month)|volume bottleneck', 'fulfillment throughput capacity', 'What verified real capacity and bottlenecks limit simultaneous paying customers and delivery?'),
+    ('operational_failure', r'failure scenario|contingenc|fallback|business continuity|unexpected site conditions|breakdown|spoilage|disruption', 'operational failure contingency', 'What material failure scenarios can prevent the delivery or payment, and what verified mitigation or fallback is available?'),
+    ('unit_margin', r'fully burdened|unit margin|contribution margin|gross margin|matched buyer price', 'matched transaction contribution margin', 'Find the matched buyer price and complete costs for the same transaction unit. Do not use an advertised price as realized margin.'),
+    ('operating_costs', r'hidden costs|operating costs|recurring costs|fixed costs|overhead|unaccounted costs', 'actual complete operating costs', 'What necessary direct, recurring and fixed operator costs are missing or uncertain for the exact transaction?'),
+)
+_QUERY_SPEC = {key:(re.compile(pattern,re.I),suffix,question) for key,pattern,suffix,question in _QUESTIONS}
+# Contextual admission (not proof of external dependence). Mark a marketplace
+# example for access/role verification even when the frame calls it a platform
+# business. Generic operator-owned platforms are not presumed third-party.
+_CONTEXT = (
+    (r'platform|marketplace|affiliate|\bapi\b|\bapp\b|resell|white.label', ('platform_permissions','platform_reliability','dependency_concentration')),
+    (r'proprietary|brand(?:ed)?|subcontract|broker|intermediat|supplier|wholesale|franchise|consignment', ('supplier_access','dependency_concentration')),
+    (r'licen[sc]|certif|compliance|regulated|inspection|medical|hazardous|fire alarm|asbestos', ('legality','liability')),
+    (r'escrow|prepaid|deposit|ticket|refund|consignment', ('cash_timing','refunds_disputes')),
 )
 
+def _text(*values):
+    return ' '.join(str(v or '').replace('_',' ') for v in values)
 
-def priority_probe(candidate, dossiers, done):
-    """At most one additional probe across a candidate history for an explicit
-    fatal-risk cue. It can compete with economics before deeper investigation;
-    a handled/failed probe remains unresolved, not a rejection."""
-    if any(str(q.get('decision_target','')).startswith('dimension_')
-           for d in dossiers for r in d.get('rounds',[]) for q in r.get('searches',[])
-           if isinstance(q,dict)):
-        return None
-    latest = dossiers[-1] if dossiers else {}
+def attention_signals(candidate, dossiers):
+    latest=dossiers[-1] if dossiers else {}
     frame=latest.get('frame') or {}
     model=latest.get('model') or {}
-    text=' '.join(str(candidate.get(k) or '') for k in ('name','value','business','access','falsifier','biggest_doubt'))
-    text+=' '+' '.join(str(v or '') for v in (frame.get('business'),frame.get('job'), frame.get('biggest_doubt'),model.get('blocker'),model.get('decisive_gap')))
-    topic = ' '.join(re.findall(r'[A-Za-z0-9-]+',str(candidate.get('name') or candidate.get('test_terms') or '').replace('_',' '))[:5])
-    if not topic:
-        return None  # no invented named platform or jurisdiction
+    structure=_text(*(candidate.get(k) for k in ('name','value','business','anchor','access','collector')),
+                    frame.get('business'),frame.get('job'))
+    doubt=_text(candidate.get('falsifier'),candidate.get('biggest_doubt'),frame.get('biggest_doubt'),
+                model.get('decisive_gap'),model.get('strongest_objection'),model.get('blocker'))
+    explicit={key for key,(pattern,_,_) in _QUERY_SPEC.items() if pattern.search(doubt)}
+    attention=explicit | {k for pattern,keys in _CONTEXT if re.search(pattern,structure+' '+doubt,re.I) for k in keys}
+    # Do not confuse generic sector mentions with a fatal constraint. An actual
+    # named marketplace or program, or a restricted product, earns a role probe.
+    platform = bool(re.search(r'marketplace|affiliate|white.label|resell',structure,re.I) or
+                    re.search(r'\(online[^)]*platform|\b[\w-]+\.com\b',str(frame.get('business') or ''),re.I))
+    restricted = bool(re.search(r'proprietary|exclusive supplier|authorized dealer|franchise',structure,re.I))
+    if platform: attention.add('platform_permissions')
+    if restricted: attention.add('supplier_access')
+    return attention, explicit | ({'platform_permissions'} if platform else set()) | ({'supplier_access'} if restricted else set())
+
+def priority_probe(candidate, dossiers, done):
+    """One targeted material question per visit, before ordinary arithmetic.
+    A context cue or quote pointer is never a verdict. A completed search is
+    not proof of resolution; avoid repeating it, advance only to another
+    material question. Failed transport retains the existing retry policy.
+    """
+    latest=dossiers[-1] if dossiers else {}
+    frame=latest.get('frame') or {}
     screen=assessment(candidate,dossiers)
-    for dim,pattern,suffix,question in _PROBES:
-        if not re.search(pattern,text,re.I) or screen['dimensions'][dim]['finding_count']:
-            continue  # retained lead needs semantic review, not another blind query
-        phrase=f'{topic} {suffix}'
-        if len(phrase)>80:
+    _, actionable=attention_signals(candidate,dossiers)
+    # Retained exact leads should be read and challenged; a new search is only
+    # warranted where the recorded doubt remains explicit.
+    doubt=_text(candidate.get('falsifier'),candidate.get('biggest_doubt'),frame.get('biggest_doubt'),
+                (latest.get('model') or {}).get('decisive_gap'),(latest.get('model') or {}).get('strongest_objection'),
+                (latest.get('model') or {}).get('blocker'))
+    # For actual platform terms, carry the named business from the frame
+    # rather than just a generic candidate key (e.g. ShareGrid, MovingHelp).
+    base=candidate.get('test_terms') or candidate.get('name') or frame.get('business')
+    historic={q.get('decision_target') for d in dossiers for r in d.get('rounds',[]) for q in r.get('searches',[])
+              if isinstance(q,dict) and q.get('decision_target','').startswith('dimension_')
+              and (r.get('source_pipeline') or {}).get('status') not in ('RETRIEVAL_FAILED','EXTRACTION_FAILED')
+              and not (r.get('pool',0)>0 and not r.get('pages') and not r.get('source_pipeline'))}
+    order=list(_QUERY_SPEC)
+    # A specific unresolved supplier-access question can disprove the entire
+    # mechanism before searching generic licensing costs.
+    if 'supplier_access' in actionable and _QUERY_SPEC['supplier_access'][0].search(doubt):
+        order.remove('supplier_access'); order.insert(1,'supplier_access')
+    for dim in order:
+        _,suffix,question=_QUERY_SPEC[dim]
+        if dim not in actionable or 'dimension_'+dim in historic:
             continue
-        if ('web',phrase.lower()) in done:
-            return None  # one material-risk probe, then the usual decision path
-        return {'kind':'web','phrase':phrase,'to_learn':question,
+        if screen['dimensions'][dim]['finding_count'] and not _QUERY_SPEC[dim][0].search(doubt):
+            continue
+        topic=base
+        if dim.startswith('platform_') and frame.get('business'):
+            topic=re.split(r'\s*\(|\s+[–—]\s+|\s+marketplace\b',str(frame['business']),maxsplit=1,flags=re.I)[0]
+        words=re.findall(r'[A-Za-z0-9-]+',_text(topic))[:6]
+        while words and (len(' '.join(words+[suffix]))>80 or len(words)+len(suffix.split())>12):
+            words.pop()
+        if not words: continue
+        phrase=' '.join(words+[suffix])
+        if ('web',phrase.lower()) in done: continue
+        # Keep the exact transaction and buyer in the research instruction
+        # even where the search key uses the shorter program name.
+        scope=_text(frame.get('customer') or candidate.get('payer') or candidate.get('buyer'),frame.get('job') or candidate.get('value') or candidate.get('business'))
+        return {'kind':'web','phrase':phrase,'to_learn':question+(' Scope: '+scope[:180] if scope else ''),
                 'decision_target':'dimension_'+dim}
     return None

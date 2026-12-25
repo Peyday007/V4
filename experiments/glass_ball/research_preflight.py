@@ -25,22 +25,22 @@ def prepare_plan(state, facts=None):
     for name,candidate in book.get('candidates',{}).items():
         prior=book.get('dossiers',{}).get(name,[])
         valid=inv.compatible_dossiers(candidate,prior)
-        if not inv.priced(candidate,prior):
+        if not inv.priced(dict(candidate,name=name),prior):
             continue
         latest=valid[-1] if valid else {}
         verdict=latest.get('verdict')
         reopen=inv.reopen_reason(candidate,valid,book.get('standing'))
-        decisive=inv.prior_decision_query(dict(candidate,name=name),valid,allow_reopen=bool(reopen))
+        done=inv.completed_search_keys(prior)
+        decisive=inv.prior_decision_query(dict(candidate,name=name),valid,allow_reopen=bool(reopen),done=done)
         if not reopen and (verdict in ('ABANDONED','READY_TO_COMPARE') or verdict=='PARKED' and not decisive) and inv.current(valid):
             continue
         if not reopen and latest and len(inv.current(valid)) >= (3 if (latest.get('result') or {}).get('middle',0) and (latest['result']['middle'] or 0)>0 else 2) and not (decisive or inv.useful_continuation(valid)):
             continue
-        done=inv.completed_search_keys(prior)
         opened={p.get('url') for d in prior for r in d.get('rounds',[]) for p in r.get('pages',[]) if not (p.get('unread') or p.get('extraction_error'))}
         # Do not claim old incompatible economic verdicts; retain exact source quotes.
         found={f['id']:inv.brief(f) for d in prior for f in d.get('findings',[]) if isinstance(f,dict) and f.get('id') and f.get('quote')}
         model=latest.get('model') or {}
-        q=inv.decision_queries(decisive,lambda seen:inv.prior_decision_query(dict(candidate,name=name),valid,allow_reopen=bool(reopen),done=seen),done) if decisive else inv.tidy_searches(model.get('next_searches'),set(done),5)
+        q=inv.decision_queries(decisive,lambda seen:inv.prior_decision_query(dict(candidate,name=name),valid,allow_reopen=bool(reopen),done=seen,dimension_probe=False),done) if decisive else inv.tidy_searches(model.get('next_searches'),set(done),5)
         price=candidate.get('price_page')
         anchor=price if price and price not in opened and not decisive else None
         if not q and not anchor and not found:
@@ -60,6 +60,25 @@ def prepare_plan(state, facts=None):
                 not bool(r['middle'] is not None and r['middle']>0 and not r['unknown']),
                 not bool(c['queries']),-min(len(c['retained_findings']),20),c['name'])
     candidates.sort(key=priority)
+    # Preserve existing recovery priority and a mixed evidence budget instead
+    # of flooding the first bounded CPU batch with every lexical risk cue.
+    # One in three first-pass slots is reserved for an actionable dimension;
+    # remaining slots retain the established evidence/economics ordering.
+    recovery=[c for c in candidates if c.get('source_recovery_due')]
+    def dimension(c):
+        return next((q['decision_target'] for q in c['queries'][:1] if q.get('decision_target','').startswith('dimension_')),None)
+    dimensions=[c for c in candidates if not c.get('source_recovery_due') and dimension(c)]
+    ordinary=[c for c in candidates if not c.get('source_recovery_due') and not dimension(c)]
+    fatal={'dimension_platform_permissions','dimension_supplier_access','dimension_legality','dimension_platform_reliability','dimension_dependency_concentration'}
+    # Hard dependencies precede ordinary non-financial questions, otherwise
+    # retain evidence priority and avoid a speculative numerical risk score.
+    dimensions.sort(key=lambda c:(dimension(c) not in fatal,
+                                  dimension(c) != 'dimension_platform_permissions',priority(c)))
+    candidates=recovery[:]
+    while dimensions or ordinary:
+        if dimensions: candidates.append(dimensions.pop(0))
+        for _ in range(2):
+            if ordinary: candidates.append(ordinary.pop(0))
     queries={}
     # Round-robin across candidates so one uncertain candidate does not consume
     # all of the bounded source collection budget.
