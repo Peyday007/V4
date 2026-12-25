@@ -979,18 +979,93 @@ def binding_audit(goal, proposal, audited, by_name, ledger_sha256=None, *, retai
     return out
 
 
-def attach(goal, proposals, state, result, ledger_sha256, *, retained_context=None):
+def candidate_review_receipts(packets,requested_refs):
+    """Use only G1's protected verifier, by exact CURRENT packet/comment.
+
+    The caller may specify comment addresses, never receipt bodies or
+    authority. The current G1 module/its protected environment are the
+    sole authentication owner. No request means no network. No separate
+    identity implementation or commercial fit/permission is created here.
+    """
+    if not requested_refs:return [],{}
+    denied=lambda reason:([{'status':reason,'candidate_qualification_authenticated':False}],{})
+    if not isinstance(requested_refs,list) or len(requested_refs)>64:return denied('INVALID_REVIEW_REFERENCE_SET')
+    parsed=[];seen_packets=set();seen_comments=set()
+    for ref in requested_refs:
+        match=re.fullmatch(r'([0-9a-f]{64}):([1-9][0-9]{0,19})',ref) if isinstance(ref,str) else None
+        if not match:return denied('INVALID_REVIEW_REFERENCE_SET')
+        digest=match[1];ident=int(match[2])
+        if digest in seen_packets or ident in seen_comments:return denied('DUPLICATE_OR_CONFLICTING_REVIEW_REFERENCE')
+        seen_packets.add(digest);seen_comments.add(ident);parsed.append((digest,ident))
+    by_digest={p['fingerprint']:p for p in packets}
+    if len(by_digest)!=len(packets) or any(d not in by_digest for d,_ in parsed):
+        return denied('REVIEW_PACKET_NOT_CURRENT')
+    verifier=getattr(qualification,'verify_independent_review',None)
+    records=[];qualified={}
+    for digest,ident in parsed:
+        packet=by_digest[digest]
+        row={'candidate':packet['candidate'],'candidate_packet_fingerprint':digest,'comment_id':ident,
+             'candidate_qualification_authenticated':False}
+        if not callable(verifier):
+            records.append(dict(row,status='PROTECTED_VERIFIER_UNAVAILABLE'));continue
+        try:
+            receipt=verifier(packet,ident,issue_number=2)
+        except (ValueError,TypeError,KeyError,AttributeError,OSError,ImportError,RuntimeError,OverflowError):
+            records.append(dict(row,status='PROTECTED_REVIEW_UNAVAILABLE_OR_NOT_AUTHENTICATED'));continue
+        if not isinstance(receipt,dict) or receipt.get('valid_response') is not True:
+            records.append(dict(row,status='PROTECTED_RESPONSE_NOT_VALID'));continue
+        identity=receipt.get('review_identity')
+        if (receipt.get('authority')!='AUTHENTICATED_PACKET_BOUND_INDEPENDENT_REVIEW'
+            or receipt.get('fingerprint')!=digest or not isinstance(identity,dict)
+            or type(identity.get('comment_id')) is not int or identity['comment_id']!=ident
+            or type(identity.get('issue_number')) is not int or identity['issue_number']!=2
+            or type(identity.get('reviewer_id')) is not int or identity['reviewer_id']<=0
+            or not isinstance(identity.get('created_at'),str) or not identity['created_at']):
+            records.append(dict(row,status='PROTECTED_RECEIPT_IDENTITY_OR_PACKET_MISMATCH'));continue
+        decision=receipt.get('decision')
+        if decision not in ('PASS','NEEDS_EVIDENCE','REJECT') or receipt.get('independently_verified') is not (decision=='PASS'):
+            records.append(dict(row,status='PROTECTED_RECEIPT_DECISION_INVALID'));continue
+        # Preserve G1's exact outcome and identity. This qualifies only
+        # the candidate under G1's gate; no local evidence or plan review.
+        row.update(status='AUTHENTICATED_PACKET_REVIEW_'+decision,
+                   candidate_qualification_authenticated=decision=='PASS',
+                   g1_review_receipt=receipt)
+        records.append(row)
+        if decision=='PASS':qualified[digest]=row
+    return records,qualified
+
+
+
+def attach(goal, proposals, state, result, ledger_sha256, *, retained_context=None,candidate_review_refs=None):
     if result['verdict']=='OUT_OF_SCOPE':
         return result
     packets=qualification.review_packets(state)
     by_name={p['candidate']:p for p in packets}
+    # The exact ledger digest proves which bytes were evaluated, not that
+    # they are the current protected coordinator's ledger. The coordinator
+    # owns choosing the current snapshot; do not fetch on no exact ledger.
+    if ledger_sha256 is None and candidate_review_refs:
+        records,qualified=[{'status':'EXACT_LEDGER_REQUIRED','candidate_qualification_authenticated':False}],{}
+    else:
+        records,qualified=candidate_review_receipts(packets,candidate_review_refs)
     result['gb2_integration']={'protocol':PROTOCOL,'ledger_sha256':ledger_sha256,
-        'review_packets':packets,'review_pending_count':len(packets),'authenticated_qualified_count':0,
+        'review_packets':packets,'review_pending_count':len(packets)-len(qualified),'authenticated_qualified_count':len(qualified),
+        'candidate_review_receipts':records,
         'construction_worksheets':[construction_worksheet(goal,result,p,ledger_sha256) for p in packets],
-        'selected_plan':None,'status':'NO_AUTHENTICATED_QUALIFIED_CANDIDATE',
+        'selected_plan':None,'status':'AUTHENTICATED_CANDIDATE_AWAITING_LOCAL_AND_WHOLE_PLAN_PROOF' if qualified else 'NO_AUTHENTICATED_QUALIFIED_CANDIDATE',
         'authority':'GB2 dossiers are independent money research; packets pending review are not qualified opportunities or objective fit.',
-        'next_action':'Authenticate independent review of a current packet, then bind every proposed term to the exact local transaction and independently validate objective fit.' if packets else 'No current review-ready GB2 packet in the supplied ledger. Do not promote a proposal or infer economics from generic knowledge.'}
+        'next_action':('Bind the authenticated candidate to exact current local transaction receipts, validate feasibility, and authenticate a separate whole-plan review. No plan selected.' if qualified else
+        'Authenticate independent review of a current packet, then bind every proposed term to the exact local transaction and independently validate objective fit.' if packets else
+        'No current review-ready GB2 packet in the supplied ledger. Do not promote a proposal or infer economics from generic knowledge.')}
     if isinstance(proposals,list):
         for item in result['proposals']:
             item['gb2_binding']=binding_audit(goal,proposals[item['index']],item,by_name,ledger_sha256,retained_context=retained_context,claims=state.get('claims',{}))
+            link=item['gb2_binding']
+            verified=qualified.get(link.get('packet_fingerprint'))
+            if verified and 'objective_proposal_fingerprint' in link:
+                link['candidate_qualification_authenticated']=True
+                link['authenticated_candidate_review']=verified
+                link['missing']=[x for x in link['missing'] if x!='authenticated independent candidate review']
+                # Fit-review prerequisites intentionally remain independent,
+                # source and receipt proof still absent. Never flip approval.
     return result
