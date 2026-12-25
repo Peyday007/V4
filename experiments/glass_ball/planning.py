@@ -1915,10 +1915,34 @@ def joined_pilot_threshold_path(p,L,canonical,zero,gross,*,budget=None,labor=Non
     rows=canonical["contact_schedule"]+[{"day":r["contact_day"],"contacts":r["contacts"]} for r in schedule]
     owner=fixed_cohort_owner_envelope(L,p,rows,budget,labor)
     if owner is not None and not owner["fits"]:failure.append("JOINED_OWNER_TIME_ENVELOPE")
-    # Static stress on the same path, not an executable alternate path:
-    # failed deliveries may still incur supplier costs; never count them as
-    # free in actual acceptance without independently verified accounting.
+    # Replay the identical conditional schedule with all reserved unit costs
+    # consumed, even for failed orders. Only previously reconciled failures
+    # differ from the base: pending orders are already fully reserved there.
+    # Keep the receipt timing/count unchanged; this is exposure analysis,
+    # not a new reachable schedule after a cap/cash violation.
+    failed_cost=(n-k)*direct
+    settled_index=0;stress_rows=[];stress_peak=gross
+    for row in schedule:
+        day=row["contact_day"]
+        while settled_index<len(schedule) and schedule[settled_index]["adverse_clearance_day"]<=day:
+            settled=schedule[settled_index]
+            failed_cost+=(settled["contacts"]-settled["conditional_cleared_units"])*direct
+            settled_index+=1
+        exposure=D(row["cumulative_expense_and_reservation"])+failed_cost
+        available=D(row["cash_backed_available"])-failed_cost
+        peak_needed=L["cash"]-available
+        stress_peak=max(stress_peak,peak_needed)
+        breaches=[]
+        if exposure>L["cap"]:breaches.append("CUMULATIVE_COMMITMENT_CAP")
+        if available<ZERO:breaches.append("UNRESTRICTED_CASH_BACKING")
+        if peak_needed>limit and limit<L["cash"]:breaches.append("CONSERVATIVE_PEAK_FUNDING_ENVELOPE")
+        stress_rows.append({"contact_day":day,"previous_failed_unit_costs":str(failed_cost),
+            "cumulative_expense_and_reservation":str(exposure),"cash_backed_available":str(available),
+            "peak_own_funding_required":str(max(ZERO,peak_needed)),"breached_constraints":breaches})
+    first_unsafe=next((row["contact_day"] for row in stress_rows if row["breached_constraints"]),None)
     all_cost=committed+(n-k+scale_contacts-cleared)*direct
+    stress_target=metric(received,all_cost)>=L["target"]
+    stress_ok=first_unsafe is None and all_cost<=L["cap"] and stress_peak<=limit
     return {"authority":"CONDITIONAL FIXED REVIEW THEN SCALE POLICY; NOT A PREDICTION OR PROOF OF OPTIMALITY",
             "fits":not failure,"failures":failure,"pilot":pilot,"scale_contact_schedule":schedule,
             "scale_contacts":scale_contacts,"scale_cleared_units":cleared,"cleared_units":k+cleared,
@@ -1926,8 +1950,11 @@ def joined_pilot_threshold_path(p,L,canonical,zero,gross,*,budget=None,labor=Non
             "target_metric":str(metric(received,committed)),"peak_full_reservation_exposure":str(peak),
             "owner_time":owner,"all_contact_unit_cost_sensitivity":{"committed_expense":str(all_cost),
                 "net_cash":str(received-all_cost),"fits_cumulative_cap":all_cost<=L["cap"],
-                "meets_target":metric(received,all_cost)>=L["target"],
-                "authority":"STATIC COST STRESS ON SAME CONDITIONAL SCHEDULE; NOT A CHRONOLOGICAL SAFE ALTERNATE"},
+                "meets_target":stress_target,"scale_commitment_stress":stress_rows,
+                "first_unsafe_commitment_day":first_unsafe,"chronological_commitment_fits":stress_ok,
+                "peak_full_reservation_exposure":str(stress_peak),
+                "decision":"HOLD_RECONCILE_FAILED_COSTS_OR_REVISE" if not stress_ok or not stress_target or all_cost>received else "LIMITED_STRESS_PASSES_UNVERIFIED",
+                "authority":"FULL FAILED-UNIT COST STRESS ON SAME CONDITIONAL SCHEDULE; NOT AN EXECUTABLE ALTERNATE. DOES NOT INCLUDE EXTRA FAILED-ORDER OR POST-DELIVERY OBLIGATIONS BEYOND MODELLED UNIT AND ATTEMPT COSTS."},
             "limitations":"No post-review activity before a completed review; at every actual step re-reconcile unique buyers, incurred failed-order costs, available cash, supply, commitments, owner time and observed conversion/transferability. This is one conditional schedule at the declared floor, not a guaranteed count or proof no other policy fits. All order slots are reserved until adverse reconciliation; no assumed release of real authority.",
             "proof_released":False,"execution_authorized":False,"observations_verified":False}
 
@@ -2034,6 +2061,9 @@ def attach_pilot_design(p,L,raw,audited,*,budget=None,labor=None):
     experiment["status"]="BOUNDED_DESIGN_CONDITIONAL_NOT_AUTHORIZED" if design["fits"] else "REVISE_FIXED_COHORT_PILOT"
     audited["supplied_terms"]["pilot_design_contract"]=design["contract"]
     audited["evidence_required"].update(PILOT_FIELDS)
+    audited["plan_defensibility"]["required_receipts"]["failed_order_costs_and_obligations"]={
+        "requirement":"Independently establish actual expenses and refundable or continuing obligations for failed contacts, bookings, delivery rejection, delayed settlement and post-delivery claims. Reconcile every incurred cost and outstanding liability before freeing its reserve. Compare the exact dated full failed-unit cost stress against cumulative commitment, available cash, peak funding and target; if the stress fails, substantiate a lower complete cost bound or revise/stop and recompute. Extra or unbounded obligations outside the limited delivery contract require an appropriate dated work/liability model; never assume zero cost or release based on a paid threshold alone.",
+        "verified":False}
     if not design["fits"]:
         audited["verdict"]="STRUCTURAL_CORRECTION_REQUIRED"
         audited["flags"].append({"code":"FIXED_PILOT_DESIGN_REQUIRES_REVISION","reason":"Exact declared fixed cohort does not pass the conservative design screen; revise without changing owner constraints or count definitions."})

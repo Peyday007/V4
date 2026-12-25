@@ -1,0 +1,176 @@
+{
+  "archived_execution_authorized": false,
+  "archived_maximum_commitment": null,
+  "archived_terms_hold": "HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE",
+  "authority": "CONTROLLED CONDITIONAL ECONOMIC STRESS; ACTUAL ARCHIVED PLAN TERMS AND REAL GB2 LEDGER AS NEGATIVE CONTROLS; NO MARKET OUTCOMES",
+  "controlled_stress_cases": {
+    "cap1000": {
+      "base_committed": "380.00",
+      "base_fits": true,
+      "base_net_cash": "1020.00",
+      "execution_authorized": false,
+      "objective": {
+        "cap": 1000,
+        "deadline_days": 30,
+        "objective": "Collect $1000 in net operating cash within 30 days",
+        "preproof_cap": 260,
+        "starting_cash": 260,
+        "target": 900,
+        "target_kind": "net_cash"
+      },
+      "stress": {
+        "authority": "FULL FAILED-UNIT COST STRESS ON SAME CONDITIONAL SCHEDULE; NOT AN EXECUTABLE ALTERNATE. DOES NOT INCLUDE EXTRA FAILED-ORDER OR POST-DELIVERY OBLIGATIONS BEYOND MODELLED UNIT AND ATTEMPT COSTS.",
+        "chronological_commitment_fits": true,
+        "committed_expense": "780.00",
+        "decision": "HOLD_RECONCILE_FAILED_COSTS_OR_REVISE",
+        "first_unsafe_commitment_day": null,
+        "fits_cumulative_cap": true,
+        "meets_target": false,
+        "net_cash": "620.00",
+        "peak_full_reservation_exposure": "260.00",
+        "scale_commitment_stress": [
+          {
+            "breached_constraints": [],
+            "cash_backed_available": "670.00",
+            "contact_day": 10,
+            "cumulative_expense_and_reservation": "390.00",
+            "peak_own_funding_required": "0",
+            "previous_failed_unit_costs": "50.00"
+          },
+          {
+            "breached_constraints": [],
+            "cash_backed_available": "540.00",
+            "contact_day": 11,
+            "cumulative_expense_and_reservation": "520.00",
+            "peak_own_funding_required": "0",
+            "previous_failed_unit_costs": "50.00"
+          },
+          {
+            "breached_constraints": [],
+            "cash_backed_available": "410.00",
+            "contact_day": 12,
+            "cumulative_expense_and_reservation": "650.00",
+            "peak_own_funding_required": "0",
+            "previous_failed_unit_costs": "50.00"
+          },
+          {
+            "breached_constraints": [],
+            "cash_backed_available": "280.00",
+            "contact_day": 13,
+            "cumulative_expense_and_reservation": "780.00",
+            "peak_own_funding_required": "0",
+            "previous_failed_unit_costs": "50.00"
+          }
+        ]
+      }
+    },
+    "cap500": {
+      "base_committed": "352.00",
+      "base_fits": true,
+      "base_net_cash": "948.00",
+      "execution_authorized": false,
+      "objective": {
+        "cap": 500,
+        "deadline_days": 30,
+        "objective": "Collect $1000 in net operating cash within 30 days",
+        "preproof_cap": 260,
+        "starting_cash": 260,
+        "target": 900,
+        "target_kind": "net_cash"
+      },
+      "stress": {
+        "authority": "FULL FAILED-UNIT COST STRESS ON SAME CONDITIONAL SCHEDULE; NOT AN EXECUTABLE ALTERNATE. DOES NOT INCLUDE EXTRA FAILED-ORDER OR POST-DELIVERY OBLIGATIONS BEYOND MODELLED UNIT AND ATTEMPT COSTS.",
+        "chronological_commitment_fits": false,
+        "committed_expense": "702.00",
+        "decision": "HOLD_RECONCILE_FAILED_COSTS_OR_REVISE",
+        "first_unsafe_commitment_day": 11,
+        "fits_cumulative_cap": false,
+        "meets_target": false,
+        "net_cash": "598.00",
+        "peak_full_reservation_exposure": "260.00",
+        "scale_commitment_stress": [
+          {
+            "breached_constraints": [],
+            "cash_backed_available": "670.00",
+            "contact_day": 10,
+            "cumulative_expense_and_reservation": "390.00",
+            "peak_own_funding_required": "0",
+            "previous_failed_unit_costs": "50.00"
+          },
+          {
+            "breached_constraints": [
+              "CUMULATIVE_COMMITMENT_CAP"
+            ],
+            "cash_backed_available": "540.00",
+            "contact_day": 11,
+            "cumulative_expense_and_reservation": "520.00",
+            "peak_own_funding_required": "0",
+            "previous_failed_unit_costs": "50.00"
+          },
+          {
+            "breached_constraints": [
+              "CUMULATIVE_COMMITMENT_CAP"
+            ],
+            "cash_backed_available": "514.00",
+            "contact_day": 12,
+            "cumulative_expense_and_reservation": "546.00",
+            "peak_own_funding_required": "0",
+            "previous_failed_unit_costs": "50.00"
+          },
+          {
+            "breached_constraints": [
+              "CUMULATIVE_COMMITMENT_CAP"
+            ],
+            "cash_backed_available": "510.00",
+            "contact_day": 17,
+            "cumulative_expense_and_reservation": "650.00",
+            "peak_own_funding_required": "0",
+            "previous_failed_unit_costs": "150.00"
+          },
+          {
+            "breached_constraints": [
+              "CUMULATIVE_COMMITMENT_CAP"
+            ],
+            "cash_backed_available": "658.00",
+            "contact_day": 18,
+            "cumulative_expense_and_reservation": "702.00",
+            "peak_own_funding_required": "0",
+            "previous_failed_unit_costs": "225.00"
+          }
+        ]
+      }
+    },
+    "pilot_only": {
+      "base_committed": "210.00",
+      "base_fits": true,
+      "base_net_cash": "590.00",
+      "execution_authorized": false,
+      "objective": {
+        "cap": 1000,
+        "deadline_days": 20,
+        "objective": "Collect $1000 in net operating cash within 30 days",
+        "preproof_cap": 260,
+        "starting_cash": 1000,
+        "target": 150,
+        "target_kind": "net_cash"
+      },
+      "stress": {
+        "authority": "FULL FAILED-UNIT COST STRESS ON SAME CONDITIONAL SCHEDULE; NOT AN EXECUTABLE ALTERNATE. DOES NOT INCLUDE EXTRA FAILED-ORDER OR POST-DELIVERY OBLIGATIONS BEYOND MODELLED UNIT AND ATTEMPT COSTS.",
+        "chronological_commitment_fits": true,
+        "committed_expense": "260.00",
+        "decision": "LIMITED_STRESS_PASSES_UNVERIFIED",
+        "first_unsafe_commitment_day": null,
+        "fits_cumulative_cap": true,
+        "meets_target": true,
+        "net_cash": "540.00",
+        "peak_full_reservation_exposure": "260.00",
+        "scale_commitment_stress": []
+      }
+    }
+  },
+  "prior_exact_archive_receipt_sha256": "c0d7fc372b6d00d6b0bb13b5e51f910c161197003f06112cea5f70995d195cbf",
+  "real_authenticated_qualified_count": 0,
+  "real_execution_authorized": false,
+  "real_gb2_ledger_sha256": "60f78683cc69f4943c3168d4786090ba37df5f8e4bcd8986c90f50d855e48385",
+  "real_selected_plan": null
+}

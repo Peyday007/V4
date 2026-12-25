@@ -36,6 +36,51 @@ class JoinedPilotScale(unittest.TestCase):
         self.assertTrue(integration.matching_pilot_design(g(target=900,deadline_days=30),a))
         self.assertEqual(a['conditional_operating_plan']['modeled_outcome']['joined_threshold_path'],j)
 
+    def test_failed_order_costs_expose_first_unsafe_commitment_not_just_final_net(self):
+        # Controlled schedule: two unpaid pilot orders consume unit expense.
+        # The original conditional path can otherwise commit 470 on day 11
+        # under a 500 cap, forgetting those 50 of consumed reserves.
+        a,v=get(p(),g(target=900,deadline_days=30,cap=500,starting_cash=260))
+        joined=v['fixed_design_audit']['joined_threshold_path']
+        self.assertTrue(joined['fits'])
+        stress=joined['all_contact_unit_cost_sensitivity']
+        self.assertFalse(stress['fits_cumulative_cap'])
+        self.assertFalse(stress['chronological_commitment_fits'])
+        self.assertEqual(stress['first_unsafe_commitment_day'],11)
+        day=next(r for r in stress['scale_commitment_stress'] if r['contact_day']==11)
+        self.assertEqual(D(day['previous_failed_unit_costs']),50)
+        self.assertEqual(D(day['cumulative_expense_and_reservation']),520)
+        self.assertEqual(day['breached_constraints'],['CUMULATIVE_COMMITMENT_CAP'])
+        self.assertEqual(stress['decision'],'HOLD_RECONCILE_FAILED_COSTS_OR_REVISE')
+        self.assertFalse(a['execution_authorized'])
+        self.assertIn('failed_order_costs_and_obligations',a['plan_defensibility']['required_receipts'])
+        self.assertFalse(a['plan_defensibility']['required_receipts']['failed_order_costs_and_obligations']['verified'])
+
+    def test_failed_cost_stress_carries_forward_without_double_counting(self):
+        _,v=get(p(),g(target=900,deadline_days=30,cap=1000,starting_cash=260))
+        j=v['fixed_design_audit']['joined_threshold_path']; stress=j['all_contact_unit_cost_sensitivity']
+        for row in stress['scale_commitment_stress']:
+            day=row['contact_day']
+            base=next(r for r in j['scale_contact_schedule'] if r['contact_day']==day)
+            expected=50+sum((r['contacts']-r['conditional_cleared_units'])*25 for r in j['scale_contact_schedule'] if r['adverse_clearance_day']<=day)
+            self.assertEqual(D(row['previous_failed_unit_costs']),expected)
+            self.assertEqual(D(row['cumulative_expense_and_reservation']),D(base['cumulative_expense_and_reservation'])+expected)
+            self.assertEqual(D(row['cash_backed_available']),D(base['cash_backed_available'])-expected)
+        self.assertTrue(stress['chronological_commitment_fits'])
+        self.assertFalse(stress['meets_target'])
+        self.assertEqual(stress['decision'],'HOLD_RECONCILE_FAILED_COSTS_OR_REVISE')
+
+    def test_full_cost_stress_can_pass_without_implying_permission(self):
+        a,v=get()
+        j=v['fixed_design_audit']['joined_threshold_path']; stress=j['all_contact_unit_cost_sensitivity']
+        self.assertEqual(j['scale_contact_schedule'],[])
+        self.assertEqual(D(stress['committed_expense']),260)
+        self.assertEqual(D(stress['peak_full_reservation_exposure']),260)
+        self.assertIsNone(stress['first_unsafe_commitment_day'])
+        self.assertTrue(stress['meets_target'])
+        self.assertEqual(stress['decision'],'LIMITED_STRESS_PASSES_UNVERIFIED')
+        self.assertFalse(a['execution_authorized'])
+
     def test_no_discount_or_reuse_pilot_budget_or_market_capacity(self):
         raw=p(market_sales=11)
         a,v=get(raw,g(target=750,deadline_days=30))

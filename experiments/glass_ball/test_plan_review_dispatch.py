@@ -46,6 +46,13 @@ class PlanReviewDispatch(unittest.TestCase):
         self.assertEqual(target['review_purpose'],'WHOLE_PLAN_EVIDENCE_REVIEW_INPUT_ONLY')
         self.assertTrue(target['declared_inputs_complete_for_final_fit_check'])
         self.assertEqual(target['missing_declared_inputs'],[])
+        request=target['current_request']
+        key='proof:failed_order_costs_and_obligations'
+        self.assertFalse(request['review_response_schema']['checks'][key]['allow_not_applicable'])
+        candidate_response=synthetic_pass_shape(request)
+        del candidate_response['checks'][key]
+        import plan_integration
+        self.assertFalse(plan_integration.validate_plan_review_response(request,candidate_response)['valid_response'])
         response={'protocol':'gb1_protected_plan_review_response_v1','protected_request_fingerprint':target['fingerprint'],
                   'plan_review_response':synthetic_pass_shape(target['current_request'])}
         auth=SimpleNamespace()
