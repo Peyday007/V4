@@ -197,7 +197,7 @@ def construction_worksheet(goal, result, packet, ledger_sha256):
         goal_scope=result['objective_contract'].get('scope')
         declared_currency=declared_source_currency(packet)
         if goal_scope:economy.update(declared_source_currency=declared_currency,declared_objective_currency=goal_scope['currency'],currency_authority='DECLARATION_ONLY_NOT_VERIFIED')
-        if (not result['missing_objective_inputs'] and not result['unmodeled_goal_terms'] and not result.get('objective_scope_error')
+        if (not result['missing_objective_inputs'] and not result['unmodeled_goal_terms'] and not result.get('objective_scope_error') and not result.get('objective_funding_basis_error')
                 and (not goal_scope or declared_currency==goal_scope['currency'])):
             L=contract(goal)
             # Fixed source arithmetic only, no invented setup cost, fee split,
@@ -396,7 +396,7 @@ def source_to_local_translation_request(goal,packet,proposal,audited,binding,led
             'identity':'Authenticate exact candidate and separate translation reviewer session, request bytes, response bytes, exact original source and counterevidence.',
             'scope':'Reconcile buyer/operator, offer, currency, geography, dates, transaction vs per-contact, whole-batch, standing payment, finite initial/renewal cohort and settlement units.',
             'costs':'Each source expression and local obligation must map exactly once or be explicitly non-applicable with evidence; resolve overlap, unused terms, range, tax, refund, failed contacts, timing and capital.',
-            'cash':'Verify exact dated commitments, all reserves, actual unrestricted cash, earned-but-unpaid escrow and clearing/refund. No amortization or allocated cost stands in for actual cash.',
+            'cash':'Verify exact dated commitments, all reserves, actual unrestricted cash, earned-but-unpaid escrow and clearing/refund. Independently reconcile opening goal/project scope, remaining target, lifetime spending cap (not peak capital), already incurred spend and held/unpaid obligations against the existing funding owner; avoid counting any amount twice. No amortization or allocated cost stands in for actual cash.',
             'rejection':'If a term is unsupported, contradictory or scope-mismatched, identify decisive validation or refuse; do not select or approve the plan. An authority-authenticated translation is not candidate qualification or objective fit.'},
         'authority':'REVIEW INPUT ONLY; NO AUTHENTICATED REVIEW, TRANSLATION, OBJECTIVE FIT OR AUTHORIZATION',
         'independently_verified':False,'translation_verified':False,'objective_fit_verified':False,'execution_authorized':False}

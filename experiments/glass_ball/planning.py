@@ -87,6 +87,73 @@ def scope_match(L,raw):
     return dict(out,status="OBJECTIVE_SCOPE_MISMATCH",mismatched_fields=mismatched) if mismatched else dict(out,status="ASSERTED_SCOPE_MATCH_NOT_VERIFIED")
 
 
+OBJECTIVE_FUNDING_SCOPE="NEW_DISJOINT_PLAN_REMAINING_TARGET_ORIGINAL_CUMULATIVE_SPEND_CAPS_NO_PRIOR_PROOF_RELEASE"
+GROSS_CASH_BASIS="GROSS_CURRENT_CASH_INCLUDES_RESERVES_AFTER_HISTORICAL_EXPENSES"
+NET_CASH_BASIS="NET_DEPLOYABLE_CASH_AFTER_ALL_EXISTING_RESERVES"
+OBJECTIVE_FUNDING_FIELDS={
+    "scope":OBJECTIVE_FUNDING_SCOPE+"; target is incremental remaining NEW cash, not historic cash or a prior plan leg; cap is cumulative expense, NOT a peak capital ceiling.",
+    "goal_id":"Exact owner goal ID matching the objective; no implicit cross-goal attribution.",
+    "project_id":"Exact project for the current financial snapshot; independently verify the goal/project link.",
+    "currency":"Exact objective currency; no conversion.","as_of":"Exact current objective scope date.",
+    "cash_basis":"Choose "+GROSS_CASH_BASIS+" or "+NET_CASH_BASIS+"; current cash already excludes historically paid amounts.",
+    "prior_goal_spent":"Actual already paid expense charged to original cumulative goal cap; absent from new incremental costs.",
+    "prior_goal_held_unpaid":"All existing goal HELD and unpaid obligations counted once, disjoint from paid expenses and each other; reserve against both caps without assuming prior preproof release.",
+    "other_unavailable_cash_excluding_goal_held_unpaid":"Required only for gross basis: restricted, owed or otherwise unavailable cash not already included in goal held/unpaid obligations. For net deployable basis omit it; existing cash owner already reserved all obligations.",
+}
+
+
+def funding_contract(goal, L):
+    """Interpret an explicit, limited *asserted* opening funding snapshot.
+
+    All subsequent plan arithmetic uses the remaining budgets and deployable
+    cash. Existing reservations stay separate; no payment or release occurs.
+    Legacy V5 peak capital allowance is not this cumulative spending cap.
+    """
+    if "objective_funding_basis" not in goal:
+        return {"status":"LEGACY_UNRECONCILED_CONDITIONAL_ONLY","verified":False,
+                "authority":"UNVERIFIED STARTING CASH AND CAPS; NO PRIOR SPEND, RESERVE OR PROGRESS ATTRIBUTION ESTABLISHED"}
+    raw=goal["objective_funding_basis"]
+    required=set(OBJECTIVE_FUNDING_FIELDS)-{"other_unavailable_cash_excluding_goal_held_unpaid"}
+    if not isinstance(raw,dict):
+        raise ValueError("explicit objective funding basis required")
+    mode=raw.get("cash_basis")
+    if mode==GROSS_CASH_BASIS:
+        required.add("other_unavailable_cash_excluding_goal_held_unpaid")
+    elif mode!=NET_CASH_BASIS:
+        raise ValueError("unknown current cash basis; do not guess whether already netted")
+    if set(raw)!=required or raw.get("scope")!=OBJECTIVE_FUNDING_SCOPE:
+        raise ValueError("exact cumulative spending scope and disjoint funding basis required")
+    if any(goal.get(k) is None for k in ("starting_cash","preproof_cap","target_kind")) or not L.get("scope"):
+        raise ValueError("explicit objective currency, date, target kind, cash and caps required")
+    if any(not isinstance(raw[k],str) or not raw[k].strip() or len(raw[k])>240 for k in ("goal_id","project_id")) or raw["goal_id"]!=goal.get("id"):
+        raise ValueError("exact goal/project funding identity required")
+    if raw["currency"]!=L["scope"]["currency"] or raw["as_of"]!=L["scope"]["as_of"]:
+        raise ValueError("funding snapshot currency/date does not match objective")
+    paid=num(raw["prior_goal_spent"],"prior goal spent")
+    held=num(raw["prior_goal_held_unpaid"],"prior goal held/unpaid")
+    outside=num(raw["other_unavailable_cash_excluding_goal_held_unpaid"],"other unavailable cash") if mode==GROSS_CASH_BASIS else None
+    existing=paid+held
+    if existing>L["cap"]:
+        raise ValueError("existing paid expense and retained commitments exceed original cumulative spending cap")
+    deployable=L["cash"] if outside is None else L["cash"]-held-outside
+    if deployable<ZERO:
+        raise ValueError("current gross cash cannot cover existing reservations and restrictions")
+    # All prior exposure counts toward the new preproof ceiling. Actual prior
+    # proof is not imported here. A spent preproof cap is exhausted, never
+    # negative or implicitly replenished by a new plan.
+    return {"status":"ASSERTED_INCREMENTAL_FUNDING_NOT_VERIFIED","verified":False,
+            "scope":raw["scope"],"goal_id":raw["goal_id"],"project_id":raw["project_id"],"currency":raw["currency"],"as_of":raw["as_of"],
+            "cash_basis":mode,"original_spending_cap":str(L["cap"]),"original_preproof_cap":str(L["preproof"]),
+            "supplied_current_cash":str(L["cash"]),"prior_goal_spent":str(paid),"prior_goal_held_unpaid":str(held),
+            "other_unavailable_cash_excluding_goal_held_unpaid":None if outside is None else str(outside),
+            "existing_total_goal_exposure":str(existing),"remaining_spending_cap":str(L["cap"]-existing),
+            "remaining_preproof_cap":str(max(ZERO,L["preproof"]-existing)),
+            "preproof_exhausted_by_existing_exposure":existing>=L["preproof"],
+            "deployable_starting_cash":str(deployable),
+            "target_basis":"REMAINING_INCREMENTAL_NEW_PLAN_CASH_NOT_HISTORICAL_PROGRESS",
+            "authority":"ASSERTED ONLY; verify current cash owner, goal/project attribution, disjoint paid/held/unpaid amounts and exact scope. No spend, proof release, payment or new authority."}
+
+
 def contract(goal):
     target, cap = num(goal["target"], "target"), num(goal["cap"], "cap")
     days = integer(goal["deadline_days"], "deadline")
@@ -102,9 +169,14 @@ def contract(goal):
     cash = num(goal.get("starting_cash", cap), "starting_cash")
     if preproof > cap:
         raise ValueError("preproof cap exceeds spending ceiling")
-    return {"target": target, "cap": cap, "deadline": days, "mode": mode, "preproof": preproof, "cash": cash,
-            "default_preproof": "preproof_cap" not in goal, "default_cash": "starting_cash" not in goal,
-            "scope":validate_scope(goal["objective_scope"],objective=True) if "objective_scope" in goal else None}
+    L={"target": target, "cap": cap, "deadline": days, "mode": mode, "preproof": preproof, "cash": cash,
+       "default_preproof": "preproof_cap" not in goal, "default_cash": "starting_cash" not in goal,
+       "scope":validate_scope(goal["objective_scope"],objective=True) if "objective_scope" in goal else None}
+    funding=funding_contract(goal,L)
+    if "objective_funding_basis" in goal:
+        L.update(cap=D(funding["remaining_spending_cap"]),preproof=D(funding["remaining_preproof_cap"]),cash=D(funding["deployable_starting_cash"]))
+    L["funding"]=funding
+    return L
 
 
 DELIVERY_SCOPE="CASH_BACKED_SUPPLIER_COMMITMENT_THEN_ACCEPTED_SERVICE_THEN_CLEARANCE_NO_PREPAY_OR_POST_DELIVERY_CLAIMS_IN_SCENARIO"
@@ -1345,7 +1417,7 @@ def map_mechanisms(goal, raw, claims, excluded):
                    "limitation":"Separate from original feasibility verdict and supported planning directions; obtain evidence before changing any term."}
     return {"verdict":"NEEDS_EVIDENCE" if not candidates or any(x["verdict"]=="NEEDS_EVIDENCE" for x in candidates) else "INFEASIBLE_IN_TESTED_SCENARIOS",
             "target":str(L["target"]),"target_kind":L["mode"],"cap":str(L["cap"]),"deadline_days":L["deadline"],
-            "preproof_cap":str(L["preproof"]),"starting_cash":str(L["cash"]),"directions":directions,
+            "preproof_cap":str(L["preproof"]),"starting_cash":str(L["cash"]),"objective_funding_basis":L["funding"],"directions":directions,
             "candidates":candidates,"rejected":rejected,"conditional_reconstruction":conditional,
             "commercial_verdict":"NO_COMMERCIALLY_SUPPORTED_PLAN",
             "commercial_directions":{"fastest_supported":None,"robustness_supported":None,"lowest_working_cash_supported":None},
@@ -1383,7 +1455,7 @@ def conditional_operating_plan(goal,p,L,audited,*,batch=None,recurring=None):
          "offer":{k:p[k] for k in FIELDS},"objective_scope":L.get("scope"),"local_scope":p.get("local_scope"),"required_evidence":"Exact local payer, underlying buyer demand, currency, place/date, supplier, offer, permissions, full obligations and matched cost/price.",
          "established":False},
         {"id":"pilot_design","responsible_role":"plan owner and independent reviewer","depends_on":["scope"],
-         "preproof_cap":str(L["preproof"]),"starting_cash":str(L["cash"]),
+         "preproof_cap":str(L["preproof"]),"starting_cash":str(L["cash"]),"objective_funding_basis":L["funding"],
          "required_evidence":"Predeclare unique eligible cohort, experiment, adverse thresholds, sample size, budget and actual observation window; no outreach or payment yet.",
          "established":False},
         {"id":"pilot_authorization","responsible_role":"owner","depends_on":["scope","pilot_design"],
@@ -1539,17 +1611,25 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
     if excluded(goal["objective"],goal.get("category")) or FORBIDDEN.search(goal["objective"]+" "+goal.get("category","")):
         return {"verdict":"OUT_OF_SCOPE","reason":"Requested mechanism outside owner commercial scope."}
     missing_goal=[k for k in ("starting_cash","preproof_cap","target_kind") if goal.get(k) is None]
-    goal_fields={'objective','target','cap','deadline_days','starting_cash','preproof_cap','target_kind','category','id','objective_scope'}
+    goal_fields={'objective','target','cap','deadline_days','starting_cash','preproof_cap','target_kind','category','id','objective_scope','objective_funding_basis'}
     unmodeled_goal_terms=sorted(set(goal)-goal_fields)
     scope_error=None
     if "objective_scope" in goal:
         try:validate_scope(goal["objective_scope"],objective=True)
         except ValueError as exc:scope_error=str(exc)
-    L=contract({k:v for k,v in goal.items() if k not in missing_goal and not (scope_error and k=="objective_scope")})
+    base_goal={k:v for k,v in goal.items() if k not in missing_goal and not (scope_error and k=="objective_scope") and k!="objective_funding_basis"}
+    L=contract(base_goal)
+    funding_error=None
+    if "objective_funding_basis" in goal:
+        try:
+            L=contract(dict(base_goal,objective_funding_basis=goal["objective_funding_basis"]))
+        except (ValueError,InvalidOperation,TypeError,KeyError) as exc:
+            funding_error=str(exc)
     result={"role":"GB1_STRUCTURAL_PLANNING_INTELLIGENCE",
-        "objective_contract":{"target":str(L["target"]),"target_kind":goal.get("target_kind"),"spending_cap":str(L["cap"]),"deadline_days":L["deadline"],
-            "starting_cash":str(L["cash"]) if not L["default_cash"] else None,
-            "preproof_cap":str(L["preproof"]) if not L["default_preproof"] else None,"scope":L["scope"]},
+        "objective_contract":{"target":str(L["target"]),"target_kind":goal.get("target_kind"),"spending_cap":None if funding_error else str(L["cap"]),"deadline_days":L["deadline"],
+            "starting_cash":str(L["cash"]) if not (L["default_cash"] or funding_error) else None,
+            "preproof_cap":str(L["preproof"]) if not (L["default_preproof"] or funding_error) else None,"scope":L["scope"],
+            "funding_basis":{"status":"INVALID_OBJECTIVE_FUNDING_BASIS","verified":False,"error":funding_error} if funding_error else L["funding"]},
         "missing_objective_inputs":missing_goal,
         "unmodeled_goal_terms":unmodeled_goal_terms,
         "required_inputs":STRUCTURAL_INPUTS,
@@ -1562,7 +1642,7 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
             {"id":"liquidity","condition":"setup and prepayment obligations must fit preproof cap and accessible cash; supplier commitments must have cleared funds or authorized working cash"},
             {"id":"provenance","condition":"each commercially material number needs matching evidence or explicit hypothesis; a source fact does not prove paid demand"},
             {"id":"readiness","condition":"unverified permissions, dependencies, price, paid demand, capacity or settlement cannot authorize execution"}],
-        "proposals":[],"verdict":"INVALID_OBJECTIVE_SCOPE" if scope_error else "UNMODELED_OBJECTIVE_TERMS" if unmodeled_goal_terms else "MISSING_OBJECTIVE_INPUTS" if missing_goal else "STRUCTURAL_GUIDANCE_READY",
+        "proposals":[],"verdict":"INVALID_OBJECTIVE_FUNDING_BASIS" if funding_error else "INVALID_OBJECTIVE_SCOPE" if scope_error else "UNMODELED_OBJECTIVE_TERMS" if unmodeled_goal_terms else "MISSING_OBJECTIVE_INPUTS" if missing_goal else "STRUCTURAL_GUIDANCE_READY",
         "execution_authorized":False,"commercially_supported":False,
         "next_actor":"Brain supplies its own candidate terms; GB1 computes required thresholds and identifies exact structural failures."}
     result["optional_batch_contract"] = BATCH_FIELDS
@@ -1575,13 +1655,15 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
     result["optional_local_scope"] = LOCAL_SCOPE_FIELDS
     result["optional_delivery_contract"] = DELIVERY_FIELDS
     result["objective_scope_error"] = scope_error
-    if scope_error:return result
+    result["optional_objective_funding_basis"] = OBJECTIVE_FUNDING_FIELDS
+    result["objective_funding_basis_error"] = funding_error
+    if scope_error or funding_error:return result
     if proposals is None:return result
     if not isinstance(proposals,list):raise ValueError("Brain proposals must be a list")
     if missing_goal or unmodeled_goal_terms:return result
     evidence={k:v for k,v in claims.items() if not excluded(v.get("url"),v.get("quote"),v.get("statement"))}
     for index,raw in enumerate(proposals):
-        one={"index":index,"commercially_supported":False,"execution_authorized":False}
+        one={"index":index,"commercially_supported":False,"execution_authorized":False,"objective_funding_basis":L["funding"]}
         try:
             if not isinstance(raw,dict):raise ValueError("proposal not an object")
             missing=[k for k in (*FIELDS,*STRUCTURAL_INPUTS) if k not in raw or raw[k] is None]
@@ -1638,6 +1720,7 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
                 'acquisition':'Reachable unique eligible buyers through the specified channel, paid conversion with matching offer, price, denominator and date.',
                 'capacity':'Actual supplier commitment and owner fulfillment capacity, including setup and delivery dates.',
                 'cash_sequence':'Actual processor/clearing and supplier commitment terms, deposits/holds and peak available working cash.',
+                'opening_funding':'Independently verify the opening objective/project/currency/date, remaining incremental target, original cumulative spending and preproof caps, prior paid expenses and disjoint existing reservations/obligations, actual deployable cash, and no double counting with the new plan. Unreconciled legacy terms cannot establish this proof.',
                 'permissions_and_risk':'Required permissions, contracts, refunds, liability and failure obligations; unresolved obligations cannot be silently normalized.',
                 'validation_stop_go':'Bounded preproof experiment, measurable threshold, deadline, failure trigger and safe stop before spending or committing beyond proof.',
                 'adversarial_review':'Independent challenge of all assumptions jointly for this exact objective and transaction; resolve contradictory evidence.'
