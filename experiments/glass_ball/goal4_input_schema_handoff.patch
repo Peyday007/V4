@@ -1,0 +1,62 @@
+--- a/experiments/glass_ball/investigation.py
++++ b/experiments/glass_ball/investigation.py
+@@ -252,6 +252,10 @@
+     'Return one patch: {"input_updates":[{"name":"existing or new input","low":null,"high":null,"finding_ids":[],'
+     '"role":"cost","meaning":"..."}],"input_remove":[],"cover_updates":{},"support_updates":{},"set":{'
+     '"decisive_gap":"...","next_searches":[]}}. Existing input updates may contain only the changed fields. '
++    'Input roles are revenue, cost, rate, quantity, choice or assumption; overhead is not a role. '
++    'If cpu_input_schema_errors is present, correct every listed defect in the same delta without erasing costs or changing scope. '
++    'For an existing input omit unchanged fields; never use null to mean retain role, finding_ids or meaning. '
++    'Use null for unknown bounds and [] for no source; do not restore unsupported figures. '
+     'Use source-stated full bounds with matching unit and buyer; no invented figures, no treating unknown costs as zero. '
+     'For covers list the exact names of cost inputs used in direct_costs, or justify genuine non-applicability. '
+     'For an arithmetic refusal fix the named defect only (use the BLS wage findings for hired labour, multiply payroll '
+@@ -536,6 +540,37 @@
+ 
+ 
+ 
++def patch_input_schema_errors(model, standing):
++    """Describe all identity/role defects in the exact correction base.
++    Diagnostic only: never rename, reclassify, remove or price an input.
++    Match compute's case-insensitive identity and derived-charge filtering.
++    """
++    rows = model.get('inputs')
++    if not isinstance(rows, list):
++        return []
++    shared = overheads(standing, model.get('lead_trade')) if standing else {}
++    errors, seen = [], set()
++    for index, row in enumerate(rows):
++        if not isinstance(row, dict):
++            errors.append({'index': index, 'problem': 'input must be an object'})
++            continue
++        name = row.get('name')
++        key = name.lower() if isinstance(name, str) else None
++        if key in shared:
++            continue
++        if key is None or not re.fullmatch(r'[a-z][a-z0-9_]{1,60}', key) or re.fullmatch(r'conversion_\d+', key):
++            errors.append({'index': index, 'problem': 'invalid or reserved input name'})
++        elif key in seen:
++            errors.append({'index': index, 'name': key, 'problem': 'duplicate input name (case insensitive)'})
++        if key is not None:
++            seen.add(key)
++        role = row.get('role')
++        if not isinstance(role, str) or role not in ROLES | {'rate_of_revenue'}:
++            errors.append({'index': index, 'name': key if key and re.fullmatch(r'[a-z][a-z0-9_]{1,60}', key) else None,
++                           'problem': 'input role is missing or invalid'})
++    return errors
++
++
+ def apply_model_patch(previous, patch):
+     """Merge explicitly named changes without touching any other decision.
+     The resulting model still goes through every existing arithmetic/evidence gate."""
+@@ -1614,6 +1649,10 @@
+                                 other_retained_evidence=[{k:f.get(k) for k in ('id','what','quote','low','high','unit','scope','url')} for i,f in findings.items() if i not in new_ids and i not in refs and f.get('source_kind') != 'wage'],
+                                 validation_error=error, correct_these=objections, previous_result=result,
+                                 economic_profile='transaction_specific' if general else 'home_service')
++                    if error and error.startswith('invalid or repeated input '):
++                        schema_errors = patch_input_schema_errors(patch_base, standing)
++                        if schema_errors:
++                            data['cpu_input_schema_errors'] = schema_errors
+                     work['patch_calls'] += 1
+                     delta = ask('patch', patch_instruction(bool(standing)) + ' ' + commercial_screen.POLICY, data, 1300)
+                     if standing and objections:

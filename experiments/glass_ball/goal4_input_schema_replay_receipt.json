@@ -1,0 +1,56 @@
+[
+  {
+    "calls_sha256": "958273dda9dc488a0ef314547c663c49ec2b45ef25e8693d715704ffabfa34ea",
+    "ledger_sha256": "b82856fa111a555a9b18e91c0c5914f131c0ae70cafe20939e99e99064b388cd",
+    "counts": {
+      "captured_patches": 20,
+      "accepted_unchanged": 13,
+      "refused_unchanged": 7
+    },
+    "changed_packets": [
+      {
+        "line": 63,
+        "seconds": 15.01,
+        "old_error": "invalid or repeated input acquisition_cost: names are snake_case and role is one of ['assumption', 'choice', 'cost', 'quantity', 'rate', 'revenue']",
+        "diagnostics": [
+          {
+            "index": 5,
+            "name": "acquisition_cost",
+            "problem": "input role is missing or invalid"
+          },
+          {
+            "index": 6,
+            "name": "travel_cost",
+            "problem": "input role is missing or invalid"
+          }
+        ]
+      }
+    ],
+    "actual_unchanged_schema_refusals": [
+      {
+        "line": 60,
+        "seconds": 53.48,
+        "unchanged_refusal": "invalid or repeated input acquisition_cost: names are snake_case and role is one of ['assumption', 'choice', 'cost', 'quantity', 'rate', 'revenue']",
+        "reply_sha256": "bc4c32209dc6a7958e956e3706f2e91869f849f57b07c67aa30a7eaaa7fa2fd5"
+      },
+      {
+        "line": 63,
+        "seconds": 15.01,
+        "unchanged_refusal": "invalid or repeated input price_per_device: names are snake_case and role is one of ['assumption', 'choice', 'cost', 'quantity', 'rate', 'revenue']",
+        "reply_sha256": "173d3d4f87268e7788b3418ab4426f68131c312209bbeb30f101f9a2b7c30c95"
+      }
+    ]
+  },
+  {
+    "calls_sha256": "43048ba64dba5177c932f6cde558a9142ee95a448c5392e45a10324df893b18f",
+    "ledger_sha256": "60f78683cc69f4943c3168d4786090ba37df5f8e4bcd8986c90f50d855e48385",
+    "counts": {
+      "captured_patches": 16,
+      "accepted_unchanged": 9,
+      "refused_unchanged": 6,
+      "malformed_output": 1
+    },
+    "changed_packets": [],
+    "actual_unchanged_schema_refusals": []
+  }
+]

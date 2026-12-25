@@ -250,6 +250,10 @@ PATCH = UNTRUSTED + (
     'Return one patch: {"input_updates":[{"name":"existing or new input","low":null,"high":null,"finding_ids":[],'
     '"role":"cost","meaning":"..."}],"input_remove":[],"cover_updates":{},"support_updates":{},"set":{'
     '"decisive_gap":"...","next_searches":[]}}. Existing input updates may contain only the changed fields. '
+    'Input roles are revenue, cost, rate, quantity, choice or assumption; overhead is not a role. '
+    'If cpu_input_schema_errors is present, correct every listed defect in the same delta without erasing costs or changing scope. '
+    'For an existing input omit unchanged fields; never use null to mean retain role, finding_ids or meaning. '
+    'Use null for unknown bounds and [] for no source; do not restore unsupported figures. '
     'Use source-stated full bounds with matching unit and buyer; no invented figures, no treating unknown costs as zero. '
     'For covers list the exact names of cost inputs used in direct_costs, or justify genuine non-applicability. '
     'support_updates keys are ONLY demand, acquisition, cash_timing, obligations; never input names. '
@@ -725,6 +729,37 @@ def retain_unallocated_period_fee_annotation(previous, patch, findings):
                    'unapplied_support_annotations':copy.deepcopy(annotations),
                    'unknown_cost':used_name,'unallocated_period_quote_input':period_name,
                    'source_id':ids[0]}]
+
+
+def patch_input_schema_errors(model, standing):
+    """Describe all identity/role defects in the exact correction base.
+    Diagnostic only: never rename, reclassify, remove or price an input.
+    Match compute's case-insensitive identity and derived-charge filtering.
+    """
+    rows = model.get('inputs')
+    if not isinstance(rows, list):
+        return []
+    shared = overheads(standing, model.get('lead_trade')) if standing else {}
+    errors, seen = [], set()
+    for index, row in enumerate(rows):
+        if not isinstance(row, dict):
+            errors.append({'index': index, 'problem': 'input must be an object'})
+            continue
+        name = row.get('name')
+        key = name.lower() if isinstance(name, str) else None
+        if key in shared:
+            continue
+        if key is None or not re.fullmatch(r'[a-z][a-z0-9_]{1,60}', key) or re.fullmatch(r'conversion_\d+', key):
+            errors.append({'index': index, 'problem': 'invalid or reserved input name'})
+        elif key in seen:
+            errors.append({'index': index, 'name': key, 'problem': 'duplicate input name (case insensitive)'})
+        if key is not None:
+            seen.add(key)
+        role = row.get('role')
+        if not isinstance(role, str) or role not in ROLES | {'rate_of_revenue'}:
+            errors.append({'index': index, 'name': key if key and re.fullmatch(r'[a-z][a-z0-9_]{1,60}', key) else None,
+                           'problem': 'input role is missing or invalid'})
+    return errors
 
 
 def apply_model_patch(previous, patch):
@@ -1871,6 +1906,10 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
                         from goal4_retained_cost_context import route_packet
                         data = route_packet(data, findings, compute=compute, standing=standing,
                                             states=unit_economics.states, example=EXAMPLE, brief=brief)
+                    if error and error.startswith('invalid or repeated input '):
+                        schema_errors = patch_input_schema_errors(patch_base, standing)
+                        if schema_errors:
+                            data['cpu_input_schema_errors'] = schema_errors
                     work['patch_calls'] += 1
                     delta = ask('patch', patch_instruction(bool(standing)), data, 1300)
                     shape_feedback = shape_base = None
