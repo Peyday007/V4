@@ -176,3 +176,38 @@ class QueryTests(unittest.TestCase):
         self.assertEqual(prior["allocation_metrics"]["priority"]["BLOCKING"]["covered"],1)
         self.assertEqual(prior["allocation_metrics"]["priority"]["MATERIAL"]["covered"],0)
         self.assertEqual(len(prior["unresolved_associations"]),3)
+
+    def test_bounded_exact_coverage_solves_overlap_trap_and_falls_back_cheaply(self):
+        from execution_workbench_queries import plan,search,route_coverage,route_bounded_coverage
+        from execution_workbench_lead_budget_benchmark import fixtures,Reader
+        from execution_workbench_cli import dispatch
+        req,qp,_,rows,budget=fixtures()[-1]
+        sr=search(req,qp,reader=Reader(rows))
+        greedy=route_coverage(req,qp,sr,max_urls_per_association=3,max_unique_urls=budget)
+        exact=route_bounded_coverage(req,qp,sr,max_urls_per_association=3,max_unique_urls=budget)
+        self.assertEqual(greedy["allocation_metrics"]["covered_associations"],5)
+        self.assertEqual(exact["allocation_metrics"]["covered_associations"],6)
+        self.assertEqual(exact["unique_urls"],2)
+        self.assertEqual(exact["first_cover_optimization"]["mode"],"EXACT_BOUNDED")
+        self.assertEqual(exact,dispatch(dict(operation="route_leads_bounded_coverage",request=req,query_plan=qp,search_result=sr,
+            max_urls_per_association=3,max_unique_urls=budget)))
+        req=request();qp=plan(req,max_queries=3)
+        sr=search(req,qp,reader=Reader([[str(i)+"-"+str(j) for j in range(7)] for i in range(3)]))
+        fall=route_bounded_coverage(req,qp,sr,max_urls_per_association=4,max_unique_urls=6)
+        # Equivalent incidence masks compress to only 3 first-cover choices,
+        # despite 21 distinct links; depth and every unused URL are retained.
+        self.assertEqual(fall["first_cover_optimization"]["mode"],"EXACT_BOUNDED")
+        self.assertEqual(fall["first_cover_optimization"]["distinct_incidence_masks"],3)
+        self.assertEqual(fall["allocation_metrics"]["covered_associations"],3)
+        self.assertEqual(sum(len(x["selected_urls"])+len(x["remaining_urls"]) for x in fall["lead_routing"]),21)
+        req=request()
+        req["supplemental"]=[dict(key="k"+str(i),lever="permissions",priority="MATERIAL",depends_on=[],question="Fixture distinct "+str(i),
+            alternatives=[],decision="Fixture decision "+str(i),evidence_needed="Primary terms") for i in range(15)]
+        anchors=[dict(task_id=t["task_id"],alternative=None,scope_anchor="Equipment rental",alternative_anchor=None,intent=t["question"])
+            for t in build(req)["next_tasks"] if "key" in t]
+        qp=plan(req,max_queries=36,anchors=anchors)
+        sr=search(req,qp,reader=Reader([[str(i)] for i in range(len(qp["queries"]))]))
+        large=route_bounded_coverage(req,qp,sr,max_urls_per_association=1,max_unique_urls=6)
+        self.assertEqual(large["first_cover_optimization"]["mode"],"GREEDY_FALLBACK")
+        self.assertEqual(large["allocation_metrics"]["covered_associations"],6)
+        self.assertFalse(large["execution_authorized"])

@@ -10,7 +10,7 @@ from statistics import median
 from time import perf_counter_ns,process_time_ns
 
 from execution_workbench import build
-from execution_workbench_queries import plan,search,route,route_coverage
+from execution_workbench_queries import plan,search,route,route_coverage,route_bounded_coverage
 
 
 def _case(name,business,buyer,offer,rows,budget,blocker=False,extra=0):
@@ -62,9 +62,10 @@ def evaluate(repeats=7):
         ids={t["task_id"]:t for t in qp["workbench"]["next_tasks"]}
         tiers=[("BLOCKING","MATERIAL","LATER").index(ids[q["associations"][0]["task_id"]].get("priority","MATERIAL")) for q in qp["queries"]]
         oracle,oracle_reads=_oracle(rows,tiers,budget)
-        vals={"ordered":[],"coverage":[]};cpus={"ordered":[],"coverage":[]}
+        vals={"ordered":[],"coverage":[],"bounded":[]};cpus={"ordered":[],"coverage":[],"bounded":[]}
         for j in range(repeats):
-            for label,fn in (("ordered",route),("coverage",route_coverage)) if j%2==0 else (("coverage",route_coverage),("ordered",route)):
+            arms=[("ordered",route),("coverage",route_coverage),("bounded",route_bounded_coverage)]
+            for label,fn in arms[j%3:]+arms[:j%3]:
                 t=perf_counter_ns();c=process_time_ns()
                 out=fn(request,qp,sr,max_urls_per_association=3,max_unique_urls=budget)
                 vals[label].append((perf_counter_ns()-t,out));cpus[label].append(process_time_ns()-c)
@@ -77,9 +78,9 @@ def evaluate(repeats=7):
             return dict(covered=sum(counts),priority_coverage=counts,unique_reads=r["unique_urls"],
                 remaining_uncovered=len(rows)-sum(counts),median_wall_ns=int(median(t for t,_ in vals[label])),median_cpu_ns=int(median(cpus[label])))
         results.append(dict(fixture=name,eligible_associations=len(rows),max_unique_urls=budget,
-            ordered=stats("ordered"),coverage=stats("coverage"),oracle=dict(covered=sum(oracle),priority_coverage=oracle,unique_reads=oracle_reads)))
-    return dict(protocol="goal5_synthetic_lead_budget_fixture_v1",origin="FIXTURE",repeats=repeats,cases=results,
-        aggregate={k:sum(r[k]["covered"] for r in results) for k in ("ordered","coverage","oracle")},
+            ordered=stats("ordered"),coverage=stats("coverage"),bounded=stats("bounded"),oracle=dict(covered=sum(oracle),priority_coverage=oracle,unique_reads=oracle_reads)))
+    return dict(protocol="goal5_synthetic_lead_budget_fixture_v2",origin="FIXTURE",repeats=repeats,cases=results,
+        aggregate={k:sum(r[k]["covered"] for r in results) for k in ("ordered","coverage","bounded","oracle")},
         provider_calls=0,real_world_improvement_proven=False,execution_authorized=False,
         limitation="Tiny exact oracle enumerates controlled candidate subsets with lexicographic explicit priority. Coverage is a returned safe lead, not primary evidence or relevance; no live research or human effort.")
 

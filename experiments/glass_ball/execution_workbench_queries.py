@@ -6,6 +6,8 @@ order is a transport heuristic, not a commercial ranking or recommendation.
 """
 from collections import defaultdict
 from datetime import datetime, timezone
+from itertools import combinations
+from math import comb
 from market_sources import Sources
 
 from execution_dry_run import _public_urls
@@ -210,12 +212,63 @@ def route(request,query_plan,search_result,*,max_urls_per_association,max_unique
     return _render_routing(request,query_plan,search_result,candidates,rejected,assigned)
 
 
-def route_coverage(request,query_plan,search_result,*,max_urls_per_association,max_unique_urls):
-    """Bounded retrieval allocation: priority first-cover, shared then additional depth.
+_FIRST_COVER_SUBSET_CAP=4096
 
-    Coverage means only that a returned safe lead is assigned. No relevance,
-    independent source, primary evidence or commercial judgment is inferred.
+
+def _bounded_first_cover(by_url,tier,max_unique_urls):
+    """Exact small subset on incidence bits, not semantic similarity.
+
+    Equivalent first-cover masks need only one representative during the
+    first-cover optimization; all original leads remain available for depth.
     """
+    masks=[0,0,0]
+    for i,t in enumerate(tier):masks[t]|=1<<i
+    representatives={}
+    for url,rows in by_url.items():
+        mask=0
+        for i,_ in rows:mask|=1<<i
+        rank=(sum(r for _,r in rows),min(r for _,r in rows))
+        if mask not in representatives or rank<representatives[mask][1]:representatives[mask]=(url,rank)
+    items=[(url,mask) for mask,(url,_) in representatives.items()]
+    n=len(items);maximum=min(n,max_unique_urls)
+    count=0
+    for size in range(maximum+1):
+        count+=comb(n,size)
+        if count>_FIRST_COVER_SUBSET_CAP:
+            return None,None,dict(mode="GREEDY_FALLBACK",distinct_incidence_masks=n,subsets_evaluated=0,subset_cap=_FIRST_COVER_SUBSET_CAP,
+                exact_first_cover_for_supplied_priority=False)
+    best_score=(-1,-1,-1);best_group=();best_union=0
+    for size in range(maximum+1):
+        for group in combinations(items,size):
+            union=0
+            for _,mask in group:union|=mask
+            left=36;score=[]
+            for mask in masks:
+                v=min(left,(union&mask).bit_count());score.append(v);left-=v
+            score=tuple(score)
+            # Enumeration by size picks fewer reads on an equal exact score;
+            # stable representative order is a deterministic transport tie.
+            if score>best_score:
+                best_score=score;best_group=group;best_union=union
+    target=[i for i in sorted(range(len(tier)),key=lambda i:(tier[i],i)) if best_union&(1<<i)][:36]
+    return [url for url,_ in best_group],set(target),dict(mode="EXACT_BOUNDED",distinct_incidence_masks=n,subsets_evaluated=count,
+        subset_cap=_FIRST_COVER_SUBSET_CAP,exact_first_cover_for_supplied_priority=True,first_cover_priority_counts=list(best_score))
+
+
+def route_coverage(request,query_plan,search_result,*,max_urls_per_association,max_unique_urls):
+    """Legacy greedy priority coverage, preserving its existing receipt."""
+    return _priority_route(request,query_plan,search_result,max_urls_per_association=max_urls_per_association,
+                           max_unique_urls=max_unique_urls,bounded=False)
+
+
+def route_bounded_coverage(request,query_plan,search_result,*,max_urls_per_association,max_unique_urls):
+    """Exact small first-cover allocation; explicit bounded greedy fallback."""
+    return _priority_route(request,query_plan,search_result,max_urls_per_association=max_urls_per_association,
+                           max_unique_urls=max_unique_urls,bounded=True)
+
+
+def _priority_route(request,query_plan,search_result,*,max_urls_per_association,max_unique_urls,bounded):
+    """Coverage of returned safe leads only; no evidence relevance claim."""
     candidates,rejected=_validated_route_candidates(request,query_plan,search_result,
         max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls)
     by_id={t["task_id"]:t for t in query_plan["workbench"]["next_tasks"]}
@@ -248,10 +301,16 @@ def route_coverage(request,query_plan,search_result,*,max_urls_per_association,m
             if best_score is None or score>best_score:
                 best=url;best_score=score;best_rows=rows
         return best,best_rows
-    while active_count<36 and len(selected)<max_unique_urls:
-        url,rows=best_new(True)
-        if url is None:break
-        add(url,rows)
+    optimization=None;first_urls=None;target=None
+    if bounded:first_urls,target,optimization=_bounded_first_cover(by_url,tier,max_unique_urls)
+    if first_urls is not None:
+        for url in first_urls:
+            add(url,[(i,rank) for i,rank in by_url[url] if i in target and not assigned[i]])
+    else:
+        while active_count<36 and len(selected)<max_unique_urls:
+            url,rows=best_new(True)
+            if url is None:break
+            add(url,rows)
     # Every already selected URL can support separate source review for any
     # other covered association that returned it, without another unique read.
     for url in selected:add(url,eligible(url,False))
@@ -271,6 +330,10 @@ def route_coverage(request,query_plan,search_result,*,max_urls_per_association,m
     result["allocation_metrics"]=dict(covered_associations=active_count,priority=priority,
         shared_source_urls=sum(n>1 for n in usage.values()),selected_association_links=sum(usage.values()))
     result["limitation"]="Coverage of unverified returned leads only; priority and shared retrieval do not establish relevance, equivalent decisions, evidence independence, feasibility or execution authority. All unselected/unsafe/empty leads remain visible."
+    if bounded:
+        result["protocol"]="goal5_bounded_priority_coverage_routing_v1"
+        result["allocation_policy"]="BOUNDED_EXACT_FIRST_COVER_SHARED_THEN_DEPTH"
+        result["first_cover_optimization"]=optimization
     return result
 
 
