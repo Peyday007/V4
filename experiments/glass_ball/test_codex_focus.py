@@ -48,6 +48,11 @@ class Focus(unittest.TestCase):
         self.assertEqual(len(pre.focus_entries(state,m)),36)
         m['focus']['case36']=copy.deepcopy(m['focus']['case0'])
         with self.assertRaises(ValueError):pre.focus_entries(state,m)
+    def test_review_question_fits_exact_protected_export(self):
+        self.question['to_learn']='x'*501
+        with self.assertRaisesRegex(ValueError,'invalid material decision question'):pre.focus_entries(self.state,self.manifest)
+        self.question['to_learn']='x'*500
+        self.assertEqual(len(pre.focus_entries(self.state,self.manifest)),1)
     def test_unknown_name_and_nonpublic_lead_refused(self):
         m=copy.deepcopy(self.manifest);m['focus']['absent']=m['focus']['venue']
         with self.assertRaises(ValueError):pre.prepare_plan(self.state,focus=m)
