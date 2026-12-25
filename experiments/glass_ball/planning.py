@@ -3,6 +3,7 @@ fastScore and backward evidence requirements. Model suggestions are hypotheses;
 no model call is spent on arithmetic and no synthetic probability is reported.
 """
 from decimal import Decimal, InvalidOperation, ROUND_CEILING, ROUND_FLOOR
+from datetime import date
 from fractions import Fraction
 from math import ceil as rational_ceil, floor as rational_floor
 import re
@@ -45,6 +46,47 @@ def floor(n):
     return int(n.to_integral_value(rounding=ROUND_FLOOR))
 
 
+LOCAL_SCOPE_FIELDS={"local_scope":"Explicit currency, geographic market and scope as-of date for every local monetary input; must match the declared objective. No exchange rate or area equivalence is assumed."}
+OBJECTIVE_SCOPE_FIELDS={"currency":"Explicit three-letter currency identifier for target, cap, capital and all monetary terms; no automatic conversion.",
+                        "geography":"Exact intended transaction market label; no automatic geographic equivalence.",
+                        "as_of":"Explicit local planning evidence reference date YYYY-MM-DD.",
+                        "evidence_not_before":"Owner-specified earliest acceptable date for asserted current local term evidence; not an inferred freshness threshold."}
+
+
+def validate_scope(raw,*,objective=False):
+    required=set(OBJECTIVE_SCOPE_FIELDS) if objective else {"currency","geography","as_of"}
+    if not isinstance(raw,dict) or set(raw)!=required:
+        raise ValueError("exact "+("objective" if objective else "local")+" scope fields required")
+    currency=raw["currency"];geo=raw["geography"]
+    if not isinstance(currency,str) or not re.fullmatch(r"[A-Z]{3}",currency):
+        raise ValueError("explicit uppercase three-letter currency identifier required")
+    if not isinstance(geo,str) or not geo.strip() or len(geo)>240:
+        raise ValueError("explicit geographic market required")
+    for key in ("as_of","evidence_not_before") if objective else ("as_of",):
+        try:
+            if not isinstance(raw[key],str) or date.fromisoformat(raw[key]).isoformat()!=raw[key]:
+                raise ValueError()
+        except ValueError:raise ValueError("explicit "+key+" YYYY-MM-DD date required")
+    if objective and raw["evidence_not_before"]>raw["as_of"]:
+        raise ValueError("evidence window starts after objective reference date")
+    return dict(raw)
+
+
+def scope_match(L,raw):
+    objective=L.get("scope")
+    local=validate_scope(raw["local_scope"]) if raw.get("local_scope") is not None else None
+    out={"objective_scope":objective,"local_scope":local,"verified":False,
+         "currency":objective["currency"] if objective else None,
+         "authority":"ASSERTED SCOPE ONLY; EXACT ACTUAL TRANSACTION AND SOURCE DATES REQUIRE INDEPENDENT VERIFICATION"}
+    if objective is None and local is None:return dict(out,status="UNSCOPED_CONDITIONAL_ONLY")
+    if objective is None:return dict(out,status="OBJECTIVE_SCOPE_REQUIRED")
+    if local is None:return dict(out,status="MISSING_LOCAL_SCOPE")
+    mismatched=[k for k in ("currency","geography","as_of") if (
+        " ".join(local[k].split()).casefold()!=" ".join(objective[k].split()).casefold()
+        if k=="geography" else local[k]!=objective[k])]
+    return dict(out,status="OBJECTIVE_SCOPE_MISMATCH",mismatched_fields=mismatched) if mismatched else dict(out,status="ASSERTED_SCOPE_MATCH_NOT_VERIFIED")
+
+
 def contract(goal):
     target, cap = num(goal["target"], "target"), num(goal["cap"], "cap")
     days = integer(goal["deadline_days"], "deadline")
@@ -61,7 +103,8 @@ def contract(goal):
     if preproof > cap:
         raise ValueError("preproof cap exceeds spending ceiling")
     return {"target": target, "cap": cap, "deadline": days, "mode": mode, "preproof": preproof, "cash": cash,
-            "default_preproof": "preproof_cap" not in goal, "default_cash": "starting_cash" not in goal}
+            "default_preproof": "preproof_cap" not in goal, "default_cash": "starting_cash" not in goal,
+            "scope":validate_scope(goal["objective_scope"],objective=True) if "objective_scope" in goal else None}
 
 
 def candidate(raw, evidence, excluded):
@@ -102,6 +145,7 @@ def candidate(raw, evidence, excluded):
         raise ValueError("customer_prepay must be boolean")
     p["customer_prepay"] = raw.get("customer_prepay", False)
     p["inventory_required"] = False
+    if raw.get("local_scope") is not None:p["local_scope"]=validate_scope(raw["local_scope"])
     if set(raw) & set(ACQUISITION_FIELDS):
         if raw.get("acquisition_cost_scope") != CONTACT_COST_SCOPE or raw.get("acquisition_cost_per_contact") is None:
             raise ValueError("explicit per-contact cost and disjoint acquisition cost scope required")
@@ -1202,6 +1246,9 @@ def map_mechanisms(goal, raw, claims, excluded):
     for i, one in enumerate(raw[:5]):
         try:
             p = candidate(one, evidence, excluded)
+            scoped=scope_match(L,p)
+            if scoped["status"] not in ("UNSCOPED_CONDITIONAL_ONLY","ASSERTED_SCOPE_MATCH_NOT_VERIFIED"):
+                raise ValueError(scoped["status"])
             key = re.sub(r"\W+", " ", p["mechanism"].casefold()).strip()
             if key in seen:
                 raise ValueError("duplicate mechanism")
@@ -1217,6 +1264,7 @@ def map_mechanisms(goal, raw, claims, excluded):
                 "id":"mechanism-"+str(i+1), **{k:p[k] for k in FIELDS},
                 "evidence_ids":p["evidence_ids"],
                 "evidence_status":"RETAINED_CONTEXT_ONLY" if p["evidence_ids"] else "UNSUPPORTED_HYPOTHESIS",
+                "scope_contract":scoped,
                 "numeric_assumptions":{k:str(v) if isinstance(v,D) else v for k,v in p.items() if k not in FIELDS and k not in ("evidence_ids",)},
                 "verdict":"NEEDS_EVIDENCE" if base["meets_target"] or scenarios["upside"]["meets_target"] else "INFEASIBLE_IN_TESTED_SCENARIOS",
                 "scenarios":scenarios, "decision_exploration":decision_exploration(p,L,base), "commercial_review":commercial_review(p,L,base), "missing":unmet, "actions":actions(p,L,base),
@@ -1281,7 +1329,7 @@ def conditional_operating_plan(goal,p,L,audited,*,batch=None,recurring=None):
     batch_audit_result=audited.get("conditional_batch_audit")
     common=[
         {"id":"scope","responsible_role":"plan owner and independent reviewer","depends_on":[],
-         "offer":{k:p[k] for k in FIELDS},"required_evidence":"Exact local payer, underlying buyer demand, currency, place/date, supplier, offer, permissions, full obligations and matched cost/price.",
+         "offer":{k:p[k] for k in FIELDS},"objective_scope":L.get("scope"),"local_scope":p.get("local_scope"),"required_evidence":"Exact local payer, underlying buyer demand, currency, place/date, supplier, offer, permissions, full obligations and matched cost/price.",
          "established":False},
         {"id":"pilot_design","responsible_role":"plan owner and independent reviewer","depends_on":["scope"],
          "preproof_cap":str(L["preproof"]),"starting_cash":str(L["cash"]),
@@ -1436,13 +1484,17 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
     if excluded(goal["objective"],goal.get("category")) or FORBIDDEN.search(goal["objective"]+" "+goal.get("category","")):
         return {"verdict":"OUT_OF_SCOPE","reason":"Requested mechanism outside owner commercial scope."}
     missing_goal=[k for k in ("starting_cash","preproof_cap","target_kind") if goal.get(k) is None]
-    goal_fields={'objective','target','cap','deadline_days','starting_cash','preproof_cap','target_kind','category','id'}
+    goal_fields={'objective','target','cap','deadline_days','starting_cash','preproof_cap','target_kind','category','id','objective_scope'}
     unmodeled_goal_terms=sorted(set(goal)-goal_fields)
-    L=contract({k:v for k,v in goal.items() if k not in missing_goal})
+    scope_error=None
+    if "objective_scope" in goal:
+        try:validate_scope(goal["objective_scope"],objective=True)
+        except ValueError as exc:scope_error=str(exc)
+    L=contract({k:v for k,v in goal.items() if k not in missing_goal and not (scope_error and k=="objective_scope")})
     result={"role":"GB1_STRUCTURAL_PLANNING_INTELLIGENCE",
         "objective_contract":{"target":str(L["target"]),"target_kind":goal.get("target_kind"),"spending_cap":str(L["cap"]),"deadline_days":L["deadline"],
             "starting_cash":str(L["cash"]) if not L["default_cash"] else None,
-            "preproof_cap":str(L["preproof"]) if not L["default_preproof"] else None},
+            "preproof_cap":str(L["preproof"]) if not L["default_preproof"] else None,"scope":L["scope"]},
         "missing_objective_inputs":missing_goal,
         "unmodeled_goal_terms":unmodeled_goal_terms,
         "required_inputs":STRUCTURAL_INPUTS,
@@ -1455,7 +1507,7 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
             {"id":"liquidity","condition":"setup and prepayment obligations must fit preproof cap and accessible cash; supplier commitments must have cleared funds or authorized working cash"},
             {"id":"provenance","condition":"each commercially material number needs matching evidence or explicit hypothesis; a source fact does not prove paid demand"},
             {"id":"readiness","condition":"unverified permissions, dependencies, price, paid demand, capacity or settlement cannot authorize execution"}],
-        "proposals":[],"verdict":"UNMODELED_OBJECTIVE_TERMS" if unmodeled_goal_terms else "MISSING_OBJECTIVE_INPUTS" if missing_goal else "STRUCTURAL_GUIDANCE_READY",
+        "proposals":[],"verdict":"INVALID_OBJECTIVE_SCOPE" if scope_error else "UNMODELED_OBJECTIVE_TERMS" if unmodeled_goal_terms else "MISSING_OBJECTIVE_INPUTS" if missing_goal else "STRUCTURAL_GUIDANCE_READY",
         "execution_authorized":False,"commercially_supported":False,
         "next_actor":"Brain supplies its own candidate terms; GB1 computes required thresholds and identifies exact structural failures."}
     result["optional_batch_contract"] = BATCH_FIELDS
@@ -1464,6 +1516,10 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
     result["optional_acquisition_terms"] = ACQUISITION_FIELDS
     result["optional_standing_terms"] = STANDING_FIELDS
     result["optional_recurring_contract"] = RECURRING_FIELDS
+    result["optional_objective_scope"] = OBJECTIVE_SCOPE_FIELDS
+    result["optional_local_scope"] = LOCAL_SCOPE_FIELDS
+    result["objective_scope_error"] = scope_error
+    if scope_error:return result
     if proposals is None:return result
     if not isinstance(proposals,list):raise ValueError("Brain proposals must be a list")
     if missing_goal or unmodeled_goal_terms:return result
@@ -1481,10 +1537,15 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
             # GB1 cannot assume its effect: Brain must normalize the term into
             # supported inputs when economically equivalent or obtain a model
             # that explicitly covers it. Other proposals remain independent.
-            unknown=sorted(set(raw)-set((*FIELDS,*STRUCTURAL_INPUTS,"evidence_ids","id","batch_contract","recurring_contract",*ACQUISITION_FIELDS,*STANDING_FIELDS)))
+            unknown=sorted(set(raw)-set((*FIELDS,*STRUCTURAL_INPUTS,"evidence_ids","id","batch_contract","recurring_contract",*ACQUISITION_FIELDS,*STANDING_FIELDS,*LOCAL_SCOPE_FIELDS)))
             if unknown:
                 one.update(verdict="UNMODELED_TERMS",unmodeled_terms=unknown,
                            reason="Proposal includes terms outside this cash model; normalize only when economically equivalent, otherwise require explicit structural support before relying on the audit.")
+                result["proposals"].append(one);continue
+            scoped=scope_match(L,raw)
+            one["scope_contract"]=scoped
+            if scoped["status"] not in ("UNSCOPED_CONDITIONAL_ONLY","ASSERTED_SCOPE_MATCH_NOT_VERIFIED"):
+                one.update(verdict=scoped["status"],reason="Financial terms must use one explicitly matched currency, market and reference date; scope mismatch is not a comparable monetary calculation.")
                 result["proposals"].append(one);continue
             if "recurring_contract" in raw:
                 if "batch_contract" in raw:raise ValueError("combined batch and recurring obligations require an explicit joint cash model")
@@ -1524,14 +1585,14 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
                 'adversarial_review':'Independent challenge of all assumptions jointly for this exact objective and transaction; resolve contradictory evidence.'
             }
             one.update(verdict="CONDITIONAL_ARITHMETIC_PASS" if base["meets_target"] and not review["flags"] else "STRUCTURAL_CORRECTION_REQUIRED",
-                supplied_terms={k:str(p[k]) if isinstance(p[k],D) else p[k] for k in (*FIELDS,*STRUCTURAL_INPUTS,*ACQUISITION_FIELDS,*STANDING_FIELDS) if k in p},
+                supplied_terms={k:str(p[k]) if isinstance(p[k],D) else p[k] for k in (*FIELDS,*STRUCTURAL_INPUTS,*ACQUISITION_FIELDS,*STANDING_FIELDS,*LOCAL_SCOPE_FIELDS) if k in p},
                 conditional_cash=base,required_thresholds=backward_requirements(p,L,base),
                 conditional_execution_sequence=conditional_execution_sequence(p,L,traced_cash),
                 simultaneous_stress={'authority':'CONDITIONAL_SENSITIVITY_NOT_MARKET_FORECAST','cash':stress},
                 plan_defensibility={'status':'NOT_PROVEN','required_receipts':{k:{'requirement':v,'verified':False} for k,v in required_proof.items()},'numeric_evidence_binding':'NOT_ESTABLISHED','independent_review':'NOT_ESTABLISHED',
                                      'source_context':{'admitted_reference_ids':sorted(set(p['evidence_ids'])-set(unadmitted)),'unadmitted_reference_ids':unadmitted,'authority':'CONTEXT_ONLY_NOT_OFFER_SPECIFIC_NUMERIC_PROOF'}},
                 conversion_requirements=conversion,flags=review["flags"],
-                evidence_required={**STRUCTURAL_INPUTS,**ACQUISITION_FIELDS,**STANDING_FIELDS},
+                evidence_required={**STRUCTURAL_INPUTS,**ACQUISITION_FIELDS,**STANDING_FIELDS,**LOCAL_SCOPE_FIELDS},
                 evidence_status="UNVERIFIED_BRAIN_INPUTS; retained source IDs are context only")
             one["conditional_operating_plan"]=conditional_operating_plan(goal,p,L,one)
         except (ValueError,KeyError,InvalidOperation,TypeError,OverflowError) as exc:

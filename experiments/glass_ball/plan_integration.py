@@ -12,7 +12,7 @@ from datetime import date
 
 import qualification
 from unit_economics import names_in, states
-from planning import FIELDS, STRUCTURAL_INPUTS, ACQUISITION_FIELDS, STANDING_FIELDS, ceil, contract
+from planning import FIELDS, STRUCTURAL_INPUTS, ACQUISITION_FIELDS, STANDING_FIELDS, LOCAL_SCOPE_FIELDS, ceil, contract
 
 PROTOCOL = 'gb2_gb1_plan_binding_v1'
 FRAME_FIELDS = {'mechanism':'business', 'buyer':'customer', 'offer':'job',
@@ -66,9 +66,32 @@ def scalar_components(packet):
     return price_name,cost_names,vals,findings
 
 
+# Only recognize an explicit declaration. A "$" sign or a transaction
+# label without a currency is not currency evidence. Unknown codes remain
+# unresolved; the scope checker does not claim to validate ISO membership.
+DECLARED_CURRENCY_CODES={"USD","CAD","EUR","GBP","JPY","AUD","NZD","CHF","CNY","HKD","SGD","INR","MXN","BRL","KRW","SEK","NOK","DKK","PLN","ZAR","AED","SAR","TRY","IDR","THB","MYR","PHP","VND","TWD"}
+
+
+def declared_source_currency(packet):
+    model=packet["model"]
+    raw_field=model.get("currency")
+    field=raw_field if isinstance(raw_field,str) and re.fullmatch(r"[A-Z]{3}",raw_field) else None
+    prefix=re.match(r"^\s*([A-Z]{3})\s+(?:per|for)\b",str(model.get("unit","")))
+    prefix=prefix.group(1) if prefix and prefix.group(1) in DECLARED_CURRENCY_CODES else None
+    if field and prefix and field!=prefix:return None
+    return field or prefix
+
+
 def reconcile(packet, terms):
     """Exact source arithmetic comparison is not local offer proof."""
     out={'status':'TRANSLATION_REQUIRED','authority':'DOSSIER_ARITHMETIC_ONLY_NOT_LOCAL_OFFER_PROOF'}
+    if terms.get("local_scope"):
+        local=terms["local_scope"]["currency"];source=declared_source_currency(packet)
+        if source!=local:
+            return dict(out,reason="EXPLICIT_CURRENCY_MISMATCH_OR_UNDECLARED_SOURCE_CURRENCY_REQUIRES_TRANSLATION",
+                        declared_source_currency=source,declared_local_currency=local)
+        out.update(declared_source_currency=source,declared_local_currency=local,
+                   currency_authority="MATCHED_DECLARATIONS_ONLY; NOT INDEPENDENTLY VERIFIED")
     # Additive per-settled-unit source costs are not equivalent to a charge
     # per attempted contact; actual conversion and distinct cost scope matter.
     if 'standing_cost_contract' in terms:
@@ -156,7 +179,7 @@ def construction_worksheet(goal, result, packet, ledger_sha256):
     model=packet['model']
     binding={'candidate':packet['candidate'],'packet_fingerprint':packet['fingerprint'],
              'transaction_unit':model.get('unit')}
-    template={**{k:None for k in (*FIELDS,*STRUCTURAL_INPUTS)},**frame,'gb2_binding':binding}
+    template={**{k:None for k in (*FIELDS,*STRUCTURAL_INPUTS,*LOCAL_SCOPE_FIELDS)},**frame,'gb2_binding':binding}
     economy={'status':'TRANSLATION_REQUIRED','authority':'SOURCE_DOSSIER_NOT_LOCAL_OFFER_PROOF'}
     scenario=None
     try:
@@ -171,7 +194,11 @@ def construction_worksheet(goal, result, packet, ledger_sha256):
         economy=dict(economy,status='SOURCE_POINT_ARITHMETIC_ONLY',unit_price=str(price),
                      combined_unit_cost=str(cost),unit_contribution=str(unit),
                      revenue_component=component(price_name),cost_components=[component(n) for n in cost_names])
-        if (not result['missing_objective_inputs'] and not result['unmodeled_goal_terms']):
+        goal_scope=result['objective_contract'].get('scope')
+        declared_currency=declared_source_currency(packet)
+        if goal_scope:economy.update(declared_source_currency=declared_currency,declared_objective_currency=goal_scope['currency'],currency_authority='DECLARATION_ONLY_NOT_VERIFIED')
+        if (not result['missing_objective_inputs'] and not result['unmodeled_goal_terms'] and not result.get('objective_scope_error')
+                and (not goal_scope or declared_currency==goal_scope['currency'])):
             L=contract(goal)
             # Fixed source arithmetic only, no invented setup cost, fee split,
             # expense allocation, local currency equivalence or conversion rate.
@@ -198,7 +225,7 @@ def construction_worksheet(goal, result, packet, ledger_sha256):
          'source_economics':economy,'source_arithmetic_scenario':scenario,
          'support_context':packet['support'],'source_startup_items':packet['startup']['items'],
          'findings':packet['findings'],'proposal_template':template,
-         'local_term_requirements':{**STRUCTURAL_INPUTS,**ACQUISITION_FIELDS,**STANDING_FIELDS,'fulfillment':'Exact supplier/owner arrangement and delivery obligations'},
+         'local_term_requirements':{**STRUCTURAL_INPUTS,**ACQUISITION_FIELDS,**STANDING_FIELDS,**LOCAL_SCOPE_FIELDS,'fulfillment':'Exact supplier/owner arrangement and delivery obligations'},
          'scope_requirements':['Actual payer, collecting and fulfilling entities and matched geography, currency, offer and dates.',
                                'Full acquisition/fulfillment/payment/overhead/obligation costs, each once, including startup and cost timing.',
                                'Real paid cohort, unique eligible denominator, delivery throughput, exact payment/clearance and refund terms.',
@@ -210,7 +237,7 @@ def construction_worksheet(goal, result, packet, ledger_sha256):
 
 
 
-def local_evidence_links(binding,proposal,terms,retained_context,claims,*,translation=False):
+def local_evidence_links(binding,proposal,terms,retained_context,claims,*,translation=False,objective_scope=None):
     """Check exact admission digest and asserted scope; not semantic proof.
 
     This explicitly cannot certify who paid, the observed date, currency,
@@ -248,13 +275,16 @@ def local_evidence_links(binding,proposal,terms,retained_context,claims,*,transl
                     raise ValueError('invalid scope')
             except ValueError:
                 errors.append(term+': invalid asserted date or currency identifier');continue
+            if objective_scope and (scope["currency"]!=objective_scope["currency"] or normalized(scope["geography"])!=normalized(objective_scope["geography"])
+                                    or not objective_scope["evidence_not_before"]<=scope["as_of"]<=objective_scope["as_of"]):
+                errors.append(term+": asserted currency, geography or as-of date falls outside explicit objective scope/window");continue
             scope_pairs.add((scope['currency'],normalized(scope['geography'])))
             literal=None
-            if term not in FIELDS and term not in ('customer_prepay','inventory_required','acquisition_cost_scope','standing_cost_contract'):
+            if term not in FIELDS and term not in ('customer_prepay','inventory_required','acquisition_cost_scope','standing_cost_contract','local_scope'):
                 try:literal=states(claims[cid]['quote'],float(terms[term]))
                 except (KeyError,ValueError,TypeError,OverflowError):literal=None
             accepted.append({'source_id':cid,'source_sha256':ref['source_sha256'],
-                'asserted_scope':scope,'local_scope_verified':False,
+                'asserted_scope':scope,'asserted_objective_scope_match':True if objective_scope else None,'local_scope_verified':False,
                 'unit_relation':'DISTINCT_COST_PAYMENT_UNIT_REQUIRES_TRANSLATION' if distinct_unit else 'ASSERTED_SAME_UNIT_NOT_VERIFIED',
                 'literal_numeric_match':literal,'authority':'RETAINED_CONTEXT_ONLY; literal number, asserted scope or retrieval date cannot prove the local term'})
         links[term]=accepted
@@ -314,14 +344,14 @@ def audited_translation_terms(audited):
     """Only exact auditable inputs; batch subterms keep their own payment unit."""
     if 'conditional_recurring_audit' in audited:
         cohort=audited['conditional_recurring_audit']
-        supported={*FIELDS,*STRUCTURAL_INPUTS,*ACQUISITION_FIELDS,*STANDING_FIELDS}
+        supported={*FIELDS,*STRUCTURAL_INPUTS,*ACQUISITION_FIELDS,*STANDING_FIELDS,*LOCAL_SCOPE_FIELDS}
         terms={k:v for k,v in cohort['supplied_unit_terms'].items() if k in supported}
         terms.update({'recurring_contract.'+k:v for k,v in cohort['supplied_recurring_terms'].items()})
         return terms
     if 'conditional_batch_audit' not in audited:
         return audited.get('supplied_terms')
     batch=audited['conditional_batch_audit']
-    supported={*FIELDS,*STRUCTURAL_INPUTS,*ACQUISITION_FIELDS,*STANDING_FIELDS}
+    supported={*FIELDS,*STRUCTURAL_INPUTS,*ACQUISITION_FIELDS,*STANDING_FIELDS,*LOCAL_SCOPE_FIELDS}
     terms={k:v for k,v in batch['supplied_unit_terms'].items() if k in supported}
     for name,value in batch['supplied_batch_terms'].items():
         if isinstance(value,dict):
@@ -341,7 +371,7 @@ def source_to_local_translation_request(goal,packet,proposal,audited,binding,led
     manifest=source_term_manifest(packet['model'],packet['computed'],packet['findings'])
     audit={k:v for k,v in audited.items() if k!='gb2_binding'}
     ids=proposal.get('evidence_ids',[])
-    required_fields={*FIELDS,*STRUCTURAL_INPUTS,*ACQUISITION_FIELDS,*STANDING_FIELDS}
+    required_fields={*FIELDS,*STRUCTURAL_INPUTS,*ACQUISITION_FIELDS,*STANDING_FIELDS,*LOCAL_SCOPE_FIELDS}
     request={
         'protocol':'gb1_source_to_local_translation_review_v2',
         'status':'WAITING_FOR_AUTHENTICATED_CANDIDATE_REVIEW_AND_TRANSLATION',
@@ -573,7 +603,11 @@ def binding_audit(goal, proposal, audited, by_name, ledger_sha256=None, *, retai
                  if recurring else reconcile(packet,terms))
     except (ValueError,KeyError,TypeError,AttributeError,InvalidOperation):
         return dict(out,status='TRANSLATION_REQUIRED')
-    links,errors=local_evidence_links(b,proposal,terms,retained_context,claims or {},translation=numeric['status']=='TRANSLATION_REQUIRED')
+    if (batch or recurring) and terms.get("local_scope"):
+        numeric.update(declared_source_currency=declared_source_currency(packet),
+                       declared_local_currency=terms["local_scope"]["currency"],
+                       currency_authority="DECLARATIONS ONLY; COMPLEX STRUCTURE REQUIRES EXACT SOURCE AND LOCAL TRANSLATION")
+    links,errors=local_evidence_links(b,proposal,terms,retained_context,claims or {},translation=numeric['status']=='TRANSLATION_REQUIRED',objective_scope=goal.get('objective_scope'))
     if errors:
         return dict(out,status='LOCAL_TERM_REFERENCE_INVALID',local_reference_errors=errors)
     out['local_evidence_links']=links
