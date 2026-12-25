@@ -107,6 +107,58 @@ class GB1ContextTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             prepare(b,d,origin="GB1_SUPPLIED",as_of="2026-12-25T13:00:00Z",focus={})
 
+    def test_selected_gb1_round_only_requests_explicit_scoped_public_context(self):
+        import gzip
+        from pathlib import Path
+        from execution_workbench_gb1 import prepare_checks,start_gb1_checks
+        from execution_workbench_cli import dispatch
+        from execution_workbench_round import complete
+        from test_execution_workbench_round import notes
+        from test_execution_workbench_queries import Search
+        f=json.loads(gzip.decompress(Path(__file__).with_name("goal5_g2_v11_v6_fixture_20261225.json.gz").read_bytes()))
+        r=f["cases"]["standing_and_fee"]["request"]
+        b,d=raw(r);req=prepared(r)["workbench_request"]
+        ids=["local:price","translation:costs","translation:cash"]
+        p=prepare_checks(b,d,req,[],ids)
+        price=p["checks"]["local:price"]["task_id"]
+        parent=next(t for t in p["workbench"]["next_tasks"] if t["lever"]=="permissions")
+        opts=dict(max_queries=36,max_urls_per_association=1,max_unique_urls=2,anchors=[],
+                  query_policy="PRIORITY_TASK_COVERAGE",lead_policy="BOUNDED_PRIORITY_COVERAGE")
+        sr=Search([{"kind":"web","url":A}]);pr=Reader({A:"Synthetic quote"})
+        blank=start_gb1_checks(b,d,req,[],ids,directives=[],options=opts,search_reader=sr,source_reader=pr)
+        self.assertEqual(sr.calls,[]);self.assertEqual(pr.reads,[])
+        self.assertEqual(set(blank["checks"]),set(p["checks"]))
+        self.assertEqual(len(blank["workbench"]["tasks"]),20)
+        self.assertEqual(blank["unanchored_public_checks"],["local:price"])
+        with self.assertRaises(ValueError):
+            start_gb1_checks(b,d,req,[],ids,directives=[dict(task_id=parent["task_id"],alternative=parent["alternatives"][0],urls=[A])],options=opts,search_reader=sr,source_reader=pr)
+        with self.assertRaises(ValueError):
+            start_gb1_checks(b,d,req,[],ids,directives=[],options=dict(opts,anchors=[dict(task_id=parent["task_id"],alternative=parent["alternatives"][0],scope_anchor=req["scope"]["business"],alternative_anchor=parent["alternatives"][0],intent="Compare access terms")]),search_reader=sr,source_reader=pr)
+        anchored=Search([{"kind":"web","url":A}]);anchored_reader=Reader({A:"Synthetic exact query source"})
+        actual_anchor=dict(task_id=price,alternative=None,scope_anchor=req["scope"]["business"],alternative_anchor=None,intent="Verify price")
+        searched=start_gb1_checks(b,d,req,[],ids,directives=[],options=dict(opts,anchors=[actual_anchor]),
+                    search_reader=anchored,source_reader=anchored_reader)
+        self.assertEqual(len(anchored.calls),1)
+        self.assertEqual(anchored_reader.reads,[A])
+        self.assertEqual(searched["round"]["directives"],[dict(task_id=price,alternative=None,urls=[A])])
+        direct=[dict(task_id=price,alternative=None,urls=[A])]
+        got=start_gb1_checks(b,d,req,[],ids,directives=direct,options=opts,search_reader=sr,source_reader=pr)
+        self.assertEqual(got["round"]["directives"],direct)
+        self.assertEqual(sr.calls,[]);self.assertEqual(pr.reads,[A])
+        self.assertFalse(got["execution_authorized"])
+        self.assertTrue(all(not c["resolved"] for c in got["checks"].values()))
+        done=complete(got["round"],notes(got["round"]),recheck_by="2027-01-01T00:00:00Z")
+        again=start_gb1_checks(b,d,done["next_request"],done["waves"],ids,directives=[],options=opts,search_reader=sr,source_reader=pr)
+        self.assertEqual(pr.reads,[A]);self.assertEqual(sr.calls,[])
+        self.assertEqual(again["checks"]["local:price"]["route"],"UNTRUSTED_CONTEXT_FOR_REVIEW")
+        via=dispatch(dict(operation="gb1_check_round_snapshot",gb1_request_json=b.decode(),gb1_request_sha256=d,
+            request=req,waves=[],check_ids=ids,directives=direct,options=opts,search_snapshots={},source_snapshots={A:"Synthetic quote"}))
+        self.assertEqual(via["round"]["directives"],direct)
+        self.assertFalse(via["execution_authorized"])
+        with self.assertRaises(ValueError):
+            dispatch(dict(operation="gb1_check_round_snapshot",gb1_request_json=b.decode(),gb1_request_sha256=d,
+                request=req,waves=[],check_ids=ids,directives=direct,options=opts,search_snapshots={},source_snapshots={A:"Synthetic quote",B:"Wrong unrelated quote"}))
+
     def test_changed_request_or_claimed_approval_refused(self):
         from execution_workbench_gb1 import prepare, _gb1_digest
         r = upstream()

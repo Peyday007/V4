@@ -279,3 +279,47 @@ def prepare_checks(raw,digest,request,waves,check_ids):
                 plan_approved=False,source_context_authenticated=False,
                 independent_review_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED,
                 **({"cash_allocation_contract":allocations[0]} if allocations else {}))
+
+
+def start_gb1_checks(raw,digest,request,waves,check_ids,*,directives,options,
+                     search_reader=None,source_reader=None,
+                     search_capture_origin="CALLER_SUPPLIED_SEARCH_READER",
+                     source_capture_origin="CALLER_SUPPLIED_READER"):
+    """Collect only explicitly anchored or supplied unresolved G2 public checks.
+
+    Reuse the bounded round and exact retained evidence history. No whole
+    opportunity search, source-to-local cash interpretation, proof or action.
+    """
+    from execution_workbench_archive import normalize
+    from execution_workbench_round import start
+    _fields(options,("max_queries","max_urls_per_association","max_unique_urls","anchors")+
+            tuple(k for k in ("query_policy","lead_policy","max_fresh_reads") if k in options))
+    current=prepare_checks(raw,digest,request,waves,check_ids)
+    pending={t["task_id"] for t in current["workbench"]["next_tasks"]}
+    allowed={(c["task_id"],None):cid for cid,c in current["checks"].items()
+             if c["route"] in ("RETRIEVE_EXACT_PUBLIC_CONTEXT","UNRESOLVED_CONTEXT_REVIEW_OR_RETRIEVAL")
+             and c["task_id"] in pending}
+    if (not isinstance(directives,list) or len(directives)>36 or
+            not isinstance(options["anchors"],list) or len(options["anchors"])>512):
+        raise ValueError("bounded explicit GB1 public leads and anchors required")
+    supplied=set()
+    for rows,fields in ((options["anchors"],("task_id","alternative","scope_anchor","alternative_anchor","intent")),
+                        (directives,("task_id","alternative","urls"))):
+        seen=set()
+        for row in rows:
+            _fields(row,fields)
+            key=(row["task_id"],row["alternative"])
+            if key not in allowed or key in seen:
+                raise ValueError("unique lead or anchor must belong to an exact pending selected public GB1 check")
+            if "urls" in row and (not isinstance(row["urls"],list) or not row["urls"]):
+                raise ValueError("nonempty explicit public lead list required")
+            seen.add(key);supplied.add(key)
+    deferred=[dict(task_id=t["task_id"],alternative=a)
+              for t in current["workbench"]["next_tasks"] for a in t["alternatives"] or [None]
+              if (t["task_id"],a) not in supplied]
+    rnd=start(current["request"],normalize(waves),directives,**options,
+              defer_associations=deferred,search_reader=search_reader,source_reader=source_reader,
+              search_capture_origin=search_capture_origin,source_capture_origin=source_capture_origin)
+    return {**current,"protocol":"goal5_scoped_gb1_check_round_v1","round":rnd,
+            "unanchored_public_checks":[cid for key,cid in allowed.items() if key not in supplied],
+            "execution_authorized":False,"authority":NOT_AUTHORIZED}
