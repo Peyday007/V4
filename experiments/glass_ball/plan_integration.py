@@ -12,7 +12,7 @@ from datetime import date
 
 import qualification
 from unit_economics import names_in, states
-from planning import FIELDS, STRUCTURAL_INPUTS, ACQUISITION_FIELDS, STANDING_FIELDS, LOCAL_SCOPE_FIELDS, OWNER_LABOR_FIELDS, ceil, contract
+from planning import FIELDS, STRUCTURAL_INPUTS, ACQUISITION_FIELDS, STANDING_FIELDS, LOCAL_SCOPE_FIELDS, OWNER_LABOR_FIELDS, ceil, contract, scope_match
 
 PROTOCOL = 'gb2_gb1_plan_binding_v1'
 FRAME_FIELDS = {'mechanism':'business', 'buyer':'customer', 'offer':'job',
@@ -295,6 +295,27 @@ def local_evidence_links(binding,proposal,terms,retained_context,claims,*,transl
 
 
 
+def fit_admission_prerequisites(goal, audited):
+    """Declared-input gate for a future trusted fit intake, never authentication.
+
+    Legacy unscoped or unreconciled arithmetic may be inspected, but cannot
+    become a commercial fit even if a response claims every check passed.
+    Derive from exact audited terms and objective, not a reviewer assertion.
+    """
+    L=contract(goal)
+    scoped=scope_match(L,audited['supplied_terms'])
+    missing=[]
+    if scoped['status']!='ASSERTED_SCOPE_MATCH_NOT_VERIFIED' or audited.get('scope_contract')!=scoped:
+        missing.append('MATCHED_OBJECTIVE_LOCAL_SCOPE')
+    funding=L['funding']
+    if funding['status']!='ASSERTED_INCREMENTAL_FUNDING_NOT_VERIFIED' or audited.get('objective_funding_basis')!=funding:
+        missing.append('RECONCILED_OPENING_FUNDING')
+    return {'missing_declared_inputs':missing,'declared_inputs_complete':not missing,
+            'candidate_qualification_authenticated':False,'objective_evidence_authenticated':False,
+            'whole_plan_review_authenticated':False,'can_admit':False,
+            'authority':'DECLARATIONS_ONLY; CURRENT AUTHENTICATED CANDIDATE QUALIFICATION, EXACT LOCAL/FUNDING RECEIPTS AND INDEPENDENT WHOLE-PLAN REVIEW STILL REQUIRED'}
+
+
 def objective_fit_request(goal, packet, audited, binding, ledger_sha256, retained_context):
     """Separate review job, not a receipt or permission to execute.
 
@@ -311,7 +332,7 @@ def objective_fit_request(goal, packet, audited, binding, ledger_sha256, retaine
            for k,req in {**{k:'Verify the exact local '+k+' and its transaction scope' for k in FIELDS},
                          **audited['evidence_required']}.items()}
     request={
-        'protocol':'gb1_objective_fit_review_v4','review_dossier':{
+        'protocol':FIT_REVIEW_PROTOCOL,'fit_admission_prerequisites':fit_admission_prerequisites(goal,review_audit),'review_dossier':{
             'candidate_packet':packet,'objective_plan_audit':review_audit,
             'source_term_manifest':manifest,'local_term_evidence':local,
             'retained_source_context':{cid:retained_context[cid] for cid in audited['plan_defensibility']['source_context']['admitted_reference_ids'] if cid in retained_context},
@@ -409,7 +430,7 @@ def source_to_local_translation_request(goal,packet,proposal,audited,binding,led
 
 
 PLAN_REVIEW_RESPONSE_PROTOCOL="gb1_plan_review_response_v1"
-FIT_REVIEW_PROTOCOL="gb1_objective_fit_review_v4"
+FIT_REVIEW_PROTOCOL="gb1_objective_fit_review_v5"
 TRANSLATION_REVIEW_PROTOCOL="gb1_source_to_local_translation_review_v2"
 REVIEW_RESPONSE_CHECK_STATUSES=("SUPPORTED","NOT_APPLICABLE","UNRESOLVED","CONTRADICTED")
 SHA256_HEX=re.compile(r"[0-9a-f]{64}")
@@ -488,6 +509,17 @@ def validate_plan_review_response(current_request,response):
         schema=plan_review_response_schema(request)
         if request.get("review_response_schema")!=schema:
             return reject("request schema does not match current review protocol")
+        preconditions=None
+        if request["protocol"]==FIT_REVIEW_PROTOCOL:
+            audit=request["review_dossier"]["objective_plan_audit"]
+            preconditions=fit_admission_prerequisites(request["objective"],audit)
+            if (request.get("fit_admission_prerequisites")!=preconditions or
+                request.get("conditional_audit_sha256")!=fingerprint(audit) or
+                request.get("conditional_sequence_sha256")!=fingerprint(audit["conditional_execution_sequence"]) or
+                request.get("conditional_cash")!=audit["conditional_cash"] or
+                request.get("supplied_terms")!=audit["supplied_terms"] or
+                request.get("required_proofs")!={k:v['requirement'] for k,v in audit['plan_defensibility']['required_receipts'].items()}):
+                return reject("fit admission prerequisites or exact linked audit do not match")
         packet=request["review_dossier"]["candidate_packet"] if request["protocol"]==FIT_REVIEW_PROTOCOL else request["candidate_packet"]
         packet_digest=hashlib.sha256(json.dumps({k:v for k,v in packet.items() if k!="fingerprint"},sort_keys=True,ensure_ascii=False).encode()).hexdigest()
         if packet_digest!=packet.get("fingerprint") or packet_digest!=request.get("candidate_packet_fingerprint"):
@@ -569,6 +601,7 @@ def validate_plan_review_response(current_request,response):
             return reject("decision conflicts with named check outcomes")
         return dict(denied,valid_response=True,admission_status="UNVERIFIED_RESPONSE_SHAPE_ONLY",claimed_decision=response["decision"],
                     response_fingerprint=fingerprint(response),request_fingerprint=request["fingerprint"],
+                    **({"fit_admission_prerequisites":preconditions} if preconditions is not None else {}),
                     unresolved_external_receipts=[{"id":i,"sha256":s} for i,s in sorted(external.items())],
                     authority="RESPONSE_SHAPE_AND_CURRENT_CONTEXT_ONLY; AUTHENTICATED_AUTHORITY_AND_RECEIPT_RESOLUTION_REQUIRED")
     except (ValueError,TypeError,AttributeError,KeyError,OverflowError):
