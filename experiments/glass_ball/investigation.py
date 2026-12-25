@@ -1352,6 +1352,61 @@ def standing_costs(sources, parse, workers=map):
     return out
 
 
+def fresh_numeric_update(base, model, result, findings, fresh_ids):
+    """A validated, formula-used numerical premise changed using a new quote.
+
+    This is arithmetic lineage, NOT proof of scope or commercial fit. Require
+    the new quote(s) to state the actual computed bounds, not just be cited.
+    An assumption, dropped input, unrelated quote, or identical value can't
+    displace the normal unexplained-regression fallback.
+    """
+    if not (base and model and result and fresh_ids):
+        return []
+    prior = base['result'].get('known') or {}
+    known = result.get('known') or {}
+    held = {f['id']: f for f in findings if f['id'] in fresh_ids}
+    updates = []
+    for row in model.get('inputs') or []:
+        name = str(row.get('name', '')).lower()
+        bounds = known.get(name)
+        if (row.get('role') not in ('revenue', 'cost', 'rate', 'quantity') or
+                not bounds or prior.get(name) == bounds or name in result.get('assumed', []) or
+                name in result.get('dropped', {})):
+            continue
+        refs = sorted({i for i in row.get('finding_ids', []) if i in held and
+                       held[i].get('basis') == 'observed' and not EXAMPLE.search(held[i]['quote'])})
+        if refs and all(any(unit_economics.states(held[i]['quote'], bound) for i in refs) for bound in bounds):
+            updates.append({'input': name, 'previous': prior.get(name), 'current': bounds, 'finding_ids': refs})
+    return updates
+
+
+def round_result(base, model, result, findings, fresh_ids, repaired=False):
+    """Return model, calculation and explicit fallback lineage for this round."""
+    if base and not repaired and (not result or base['result'].get('middle') is not None and
+            (result.get('middle') is None or len(result['unknown']) > len(base['result']['unknown']))):
+        updates = fresh_numeric_update(base, model, result, findings, fresh_ids)
+        if updates:
+            return model, result, {'preserved_new_evidence': updates}
+        return base['model'], base['result'], {'kept_the_earlier_sum': True}
+    return model, result, {}
+
+
+def retained_numeric_update(dossier, model, result, findings):
+    """Revalidate an actual earlier fallback exception against current inputs.
+
+    A subsequent correction may have superseded it. Ignore stale receipts,
+    with no exemption from challenge or other verdict/admission gates.
+    """
+    fresh_ids = {f['id'] for f in dossier.get('findings', [])}
+    for receipt in dossier.get('preserved_new_evidence') or []:
+        if not isinstance(receipt, dict) or not isinstance(receipt.get('input'), str):
+            continue
+        base = {'result': {'known': {receipt['input']: receipt.get('previous')}}}
+        if receipt in fresh_numeric_update(base, model, result, findings, fresh_ids):
+            return True
+    return False
+
+
 def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9, workers=map, standing=None, legacy=None, max_rounds=ROUNDS):
     """One dossier. `ask(step, instruction, data, max_tokens)` is the model; `prior` is this candidate's earlier dossiers."""
     dossier = {'version': VERSION, 'candidate': candidate, 'started_at': now(), 'rounds': []}
@@ -1412,6 +1467,8 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
         dossier['continues'] = {'finished_at': base['finished_at'], 'middle': base['result'].get('middle')}
         if base.get('preserved_challenge_uncertainty'):
             dossier['continues']['preserved_challenge_uncertainty']=True
+        if base.get('preserved_new_evidence_uncertainty'):
+            dossier['continues']['preserved_new_evidence_uncertainty']=True
 
     def validate(answer):
         if standing:
@@ -1664,9 +1721,11 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
         key_question = decision_query(candidate, dossier['frame'], model, result, list(findings.values()), done)
         searches = [key_question] if key_question else [] if focused and not (set(findings)-modeled_ids) and not any(r.get('findings',0) for r in row['pages']) else tidy_searches((model or {}).get('next_searches'), set(done), 5)
 
-    # A second look adds to the first. If it ends knowing less, the earlier sum stands, reckoned again on all findings.
-    if base and not repaired and (not result or base['result'].get('middle') is not None and (result.get('middle') is None or len(result['unknown']) > len(base['result']['unknown']))):
-        model, result, dossier['kept_the_earlier_sum'] = base['model'], base['result'], True
+    # An unexplained regression may keep earlier arithmetic. A source-linked
+    # numerical update can instead expose real uncertainty: even a negative
+    # partial middle becoming a positive ceiling must not restore stale prices.
+    model, result, lineage = round_result(base, model, result, list(findings.values()), set(findings)-carried, repaired)
+    dossier.update(lineage)
     if model and result and time_left() > 90:
         decision_worth_challenge = (result.get('middle') is not None or result.get('ceiling_before_unknown_costs') is not None and len(result['unknown']) == 1 or
             result.get('best') is not None and result['best'] <= 0 or bool(model.get('blocker')))
@@ -1759,6 +1818,9 @@ def best_earlier(prior, findings, standing):
         if fallback is None:
             fallback = candidate
         if got.get('middle') is not None:
+            return candidate
+        if fallback is candidate and retained_numeric_update(d, m, got, list(findings.values())):
+            candidate['preserved_new_evidence_uncertainty'] = True
             return candidate
         # A complete sum was explicitly challenged and superseded, with the
         # current calculation carrying unknown inputs. Do not reinstate it
