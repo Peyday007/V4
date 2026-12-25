@@ -1,0 +1,61 @@
+{
+  "authority": "ROOT_INDEPENDENT_CHALLENGE_CONDITIONAL_ONLY_NOT_QUALIFICATION",
+  "original_run_id": "51836815409",
+  "original_ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "scope": "Existing community pet-waste-station maintenance comparator. Local institutional checks and proposal approval are different buyer locations, not current private HOA opportunities. No government-contracting pursuit. No offer or work authorized.",
+  "independent_review_sources": [
+    {
+      "url": "https://pacificacecdd.net/_assets/documents/fy-2025/2025-04-17-PACDD-minutes.pdf?v=1768101972#page=4",
+      "claim": "Board approved a service agreement proposal subject to counsel final form; installation proposal separate."
+    },
+    {
+      "url": "https://pacificacecdd.net/_assets/documents/fy-2025/2025-04-17-PACDD-agenda.pdf?v=1771273163#page=29",
+      "claim": "14 stations at $40/month each; weekly service in six-foot radius; bags charged separately; prepaid and net 30 provisions ambiguous."
+    },
+    {
+      "url": "https://northboulevardcdd.com/wp-content/uploads/2025/05/nb_052025_agenda-1.pdf#page=32",
+      "claim": "March invoice NB2236, issued check 000497, $232.76."
+    },
+    {
+      "url": "https://northboulevardcdd.com/wp-content/uploads/2026/02/nb_021626.pdf#page=31",
+      "claim": "Nov invoice TL2312, issued check 000572, $232.76."
+    },
+    {
+      "url": "https://scoopdedoo.com/",
+      "claim": "Palm Beach retail $5 per station per week for >=10 stations, station-only rate excluding separately charged materials; exact site proposal required. Direct provider, no intermediary agreement."
+    }
+  ],
+  "checks_arithmetic": {
+    "distinct_check_records": 9,
+    "total_usd": "1782.45",
+    "status": "Historical issued checks not bank clearance or paid demand for proposed new entrant."
+  },
+  "conditional_scopes": [
+    {
+      "weeks": 4,
+      "conditional_buyer_base": "560",
+      "conditional_provider_base": "280",
+      "remaining_before_all_other_costs": "280",
+      "historical_1000_min_site_equivalents": 4,
+      "historical_10000_min_site_equivalents": 36
+    },
+    {
+      "weeks": 5,
+      "conditional_buyer_base": "560",
+      "conditional_provider_base": "350",
+      "remaining_before_all_other_costs": "210",
+      "historical_1000_min_site_equivalents": 5,
+      "historical_10000_min_site_equivalents": 48
+    }
+  ],
+  "material_challenge": [
+    "Comparison joins separate geographic markets and scopes. Lower retail comparator is a substitute the buyer could buy directly, not a contracted fulfillment price. No defensible competitive advantage or buyer access established; actual value of coordination must be tested separately.",
+    "No free labor; include six-foot cleanup, bags, liners, disposal, travel, insurance, supplier reliability/rework, billing, acquisition, refunds, human minutes and cash timing. All may consume the spread.",
+    "Even assuming both exact comparator base rates transfer, the lower bounds require multiple comparable fully settled contracts in the historical 30-day target window; not demonstrated. Objective is historical sensitivity only; no confirmed current financial target.",
+    "Recurring contract income does not establish acquisition by newcomer in month one. Existing site incumbents and actual procurement windows matter."
+  ],
+  "rank": "Prioritize this existing variant for bounded validation of current accessible private buyer and matched compliant fulfillment, ahead of less closely matched retail-only variants. No assertion it is globally strongest or selected.",
+  "free_next_gate": "Identify an actual accessible geographic cluster and exact service specifications; confirm supplier operates there, buyer procurement eligibility, incumbent renewal window, independent provider role and terms, evidence of meaningful buyer advantage; preserve adverse evidence.",
+  "separate_owner_authorization_required": "For one exact eligible site only after free gates, obtain a nonbinding matched provider quote and written buyer scope/price/payment decision; no signatures, paid commitments, contacts or orders on present authority. Require bank-cleared proceeds and all costs/commitments plus actual capacity/acquisition before calling model proven.",
+  "verdict": "OPEN_SCOPE_AND_ENTRY_VALIDATION_REQUIRED; do not hand to GB1 as selected qualified opportunity."
+}

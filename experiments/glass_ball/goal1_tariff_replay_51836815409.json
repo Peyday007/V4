@@ -1,0 +1,126 @@
+{
+  "base_sha": "997222295c4a397d841685c6a991e8c2c75cb0f5",
+  "calls_sha256": "0b1b6a6545664f92fe72ab0798c5d5ca59b74f201680e6f428b90ffecaf7048c",
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "calls": [
+    143,
+    151
+  ],
+  "recorded_seconds": [
+    11.41,
+    16.83
+  ],
+  "replay_no_new_model_calls": true,
+  "original_refusal": [
+    {
+      "url": "https://www.commercialfilterservice.com/specials.html",
+      "why": "the quote does not state the figure",
+      "what": "price for 12-filter changeout service",
+      "quote": "Minimum charge: $30.00 includes up to 4 filters. Each additional filter: $3.75 Includes free inspection, labor and materials."
+    }
+  ],
+  "kept": [
+    {
+      "id": "faa51b7cbc7",
+      "url": "https://www.commercialfilterservice.com/specials.html",
+      "source_kind": "web",
+      "quote": "Minimum charge: $30.00 includes up to 4 filters.",
+      "low": 30,
+      "high": 30,
+      "what": "minimum charge in published tariff",
+      "unit": "USD per minimum charge",
+      "scope": "Exact published tariff reference only; matching operator, service specification, location, timing and eligibility not established.",
+      "basis": "observed",
+      "supports": "economics"
+    },
+    {
+      "id": "f0a50f159bb",
+      "url": "https://www.commercialfilterservice.com/specials.html",
+      "source_kind": "web",
+      "quote": "Minimum charge: $30.00 includes up to 4 filters.",
+      "low": 4,
+      "high": 4,
+      "what": "filters included in minimum charge",
+      "unit": "filters included",
+      "scope": "Exact published tariff reference only; matching operator, service specification, location, timing and eligibility not established.",
+      "basis": "observed",
+      "supports": "economics"
+    },
+    {
+      "id": "f6d61af8e53",
+      "url": "https://www.commercialfilterservice.com/specials.html",
+      "source_kind": "web",
+      "quote": "Each additional filter: $3.75 Includes free inspection, labor and materials.",
+      "low": 3.75,
+      "high": 3.75,
+      "what": "additional charge per filter",
+      "unit": "USD per additional filter",
+      "scope": "Exact published tariff reference only; matching operator, service specification, location, timing and eligibility not established.",
+      "basis": "observed",
+      "supports": "economics"
+    }
+  ],
+  "local_replay_ask_count": 1,
+  "note": {
+    "url": "https://www.commercialfilterservice.com/specials.html",
+    "kind": "web",
+    "title": "Codex identified public source",
+    "sha256": "158f6773409a67405765bd4be8740dc79647e9d9aa114c6f489c2cf551c79790",
+    "literal_tariff_recovery": {
+      "authority": "EXACT_LITERAL_TARIFF_AND_CONDITIONAL_DERIVATION_NOT_MATCHED_PRICE_OR_PAYMENT",
+      "original_refused_output": {
+        "what": "price for 12-filter changeout service",
+        "quote": "Minimum charge: $30.00 includes up to 4 filters. Each additional filter: $3.75 Includes free inspection, labor and materials.",
+        "low": 60,
+        "high": 60,
+        "unit": "per service visit (12 filters)",
+        "scope": "Quarterly replacement of twelve 20\u00d720\u00d72\u2011in commercial HVAC filters for a single site",
+        "basis": "observed",
+        "supports": "economics",
+        "commercial_dimensions": [
+          "unit_margin",
+          "operating_costs",
+          "fulfillment",
+          "supplier_access"
+        ]
+      },
+      "source_url": "https://www.commercialfilterservice.com/specials.html",
+      "source_text_sha256": "158f6773409a67405765bd4be8740dc79647e9d9aa114c6f489c2cf551c79790",
+      "literal_finding_ids": [
+        "faa51b7cbc7",
+        "f0a50f159bb",
+        "f6d61af8e53"
+      ],
+      "quantity_from_question_not_observation": 12,
+      "quantity_unit": "filters",
+      "conditional_formula": "minimum_charge + max(0, requested_quantity - included_quantity) * additional_charge",
+      "conditional_inputs": {
+        "minimum_charge_USD": "30.00",
+        "included_quantity": 4,
+        "additional_charge_USD": "3.75"
+      },
+      "conditional_total_USD": "60.00",
+      "unresolved": "Matching operator, item/service specification, location, timing, eligibility and actual paid price/cost."
+    },
+    "findings": 3
+  },
+  "downstream_actual_latest_model": {
+    "candidate": "commercial_hvac_filter_replacement",
+    "finished_at": "2026-12-25T19:58:35.966238+00:00",
+    "new_literal_ids": [
+      "f0a50f159bb"
+    ],
+    "recomputed_before_equals_after": true,
+    "known_revenue_price": null,
+    "unknown": [
+      "revenue_price"
+    ],
+    "best": null,
+    "wrong_buyer": true,
+    "verdict": [
+      "OPEN",
+      "the price is what another buyer pays, not what this buyer pays; resolve transaction scope before either qualification or rejection"
+    ],
+    "explanation": "The saved model still requests a false quoted scalar $60. Current compute still refuses it; no operator/cost/buyer match proved by separate tariff facts."
+  }
+}

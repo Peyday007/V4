@@ -1,0 +1,312 @@
+{
+  "schema": "goal1-actual-buyer-demand-receipt-v1",
+  "g1_branch_head": "997222295c4a397d841685c6a991e8c2c75cb0f5",
+  "public_ledger_run_id": "51836815409",
+  "artifact_id": "17868948686",
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "read_only_research_date": "2026-12-25",
+  "operator_authentication": "Current financial objective and entry funding unconfirmed. No contact, signatures, payments, account creation, or other business action.",
+  "candidate_id": "dog_poop_removal",
+  "new_variant_id": "community_pet_waste_station_maintenance",
+  "new_variant_scope": "Independent recurring route servicing existing dog waste stations at community properties. Public CDD buyer evidenced; private HOAs and apartments separate unverified buyer segments. No affiliate/reward programs.",
+  "original_candidate_reopen_reason": {
+    "dossier_finished_at": "2026-12-24T23:17:10.941743+00:00",
+    "original_verdict": "PARKED",
+    "original_model_middle_usd": -340.29,
+    "original_stressed_middle": null,
+    "original_stressed_best_usd": 291.64,
+    "original_frame": "Weekly 10-acre HOA site, collecting up to 200 bags, no matched buyer price or time study.",
+    "wrong_price": {
+      "finding_id": "f10147e4408",
+      "url": "https://homeguide.com/costs/dog-poop-removal-cost",
+      "scope": "Homeowner single dog weekly $15–30 improperly substituted for 10-acre HOA."
+    },
+    "other_errors": [
+      "Unmatched residential junk-removal lead acquisition costs per HOA weekly visit despite recurring contract.",
+      "200 bags, labor, bag cost and disposal assumptions unproven; challenger $300–450 weekly unsupported."
+    ],
+    "disposition": "Retain original case distinct; new source-backed station-service variant. Never overwrite original model or imply exact transaction proven."
+  },
+  "buyer_case_1_north_boulevard": {
+    "name": "North Boulevard Community Development District",
+    "provider": "Poop Bandit",
+    "evidence_type": "Buyer accounts payable issued check registers",
+    "account": "330-57200-48201 (2025 rows)",
+    "check_records": [
+      {
+        "invoice": "NB2207",
+        "check_number": "000197",
+        "invoice_date": "2022-10-01",
+        "check_date": "2022-10-14",
+        "amount_usd": "138.70",
+        "invoice_to_check_days": 13,
+        "source_url": "https://northboulevardcdd.com/wp-content/uploads/2023/02/nb_021623.pdf#page=64",
+        "retrieval_ref": "turn156263315search2"
+      },
+      {
+        "invoice": "NB2208",
+        "check_number": "000201",
+        "invoice_date": "2022-11-01",
+        "check_date": "2022-11-08",
+        "amount_usd": "138.70",
+        "invoice_to_check_days": 7,
+        "source_url": "https://northboulevardcdd.com/wp-content/uploads/2023/02/nb_021623.pdf#page=64",
+        "retrieval_ref": "turn156263315search2"
+      },
+      {
+        "invoice": "NB2218",
+        "check_number": "000300",
+        "invoice_date": "2023-09-01",
+        "check_date": "2023-09-08",
+        "amount_usd": "166.25",
+        "invoice_to_check_days": 7,
+        "source_url": "https://northboulevardcdd.com/wp-content/uploads/2023/10/nb_101723.pdf#page=41",
+        "retrieval_ref": "turn156263315search4"
+      },
+      {
+        "invoice": "NB2232",
+        "check_number": "000459",
+        "invoice_date": "2024-11-01",
+        "check_date": "2024-11-18",
+        "amount_usd": "175.00",
+        "invoice_to_check_days": 17,
+        "source_url": "https://northboulevardcdd.com/wp-content/uploads/2025/01/nb_012125_agenda-2.pdf#page=27",
+        "retrieval_ref": "turn156263315search3"
+      },
+      {
+        "invoice": "NB2236",
+        "check_number": "000497",
+        "invoice_date": "2025-03-01",
+        "check_date": "2025-03-13",
+        "amount_usd": "232.76",
+        "invoice_to_check_days": 12,
+        "source_url": "https://northboulevardcdd.com/wp-content/uploads/2025/05/nb_052025_agenda-1.pdf#page=32",
+        "retrieval_ref": "turn683521851view0"
+      },
+      {
+        "invoice": "NB2238",
+        "check_number": "000516",
+        "invoice_date": "2025-05-01",
+        "check_date": "2025-05-09",
+        "amount_usd": "232.76",
+        "invoice_to_check_days": 8,
+        "source_url": "https://northboulevardcdd.com/wp-content/uploads/2025/07/nb_071525_agenda_v2.pdf#page=154",
+        "retrieval_ref": "turn133841877view3"
+      },
+      {
+        "invoice": "NB2239",
+        "check_number": "000529",
+        "invoice_date": "2025-06-01",
+        "check_date": "2025-06-23",
+        "amount_usd": "232.76",
+        "invoice_to_check_days": 22,
+        "source_url": "https://northboulevardcdd.com/wp-content/uploads/2025/08/nb_081225_agenda-1.pdf#page=118",
+        "retrieval_ref": "turn133841877view4"
+      },
+      {
+        "invoice": "NB2240",
+        "check_number": "000538",
+        "invoice_date": "2025-07-01",
+        "check_date": "2025-07-25",
+        "amount_usd": "232.76",
+        "invoice_to_check_days": 24,
+        "source_url": "https://northboulevardcdd.com/wp-content/uploads/2025/09/nb_091625_agenda_v2.pdf#page=148",
+        "retrieval_ref": "turn133841877view5"
+      },
+      {
+        "invoice": "TL2312",
+        "check_number": "000572",
+        "invoice_date": "2025-11-25",
+        "check_date": "2025-12-08",
+        "amount_usd": "232.76",
+        "invoice_to_check_days": 13,
+        "source_url": "https://northboulevardcdd.com/wp-content/uploads/2026/02/nb_021626.pdf#page=31",
+        "retrieval_ref": "turn683521851view1"
+      }
+    ],
+    "distinct_checks": 9,
+    "selected_check_total_usd": "1782.45",
+    "consecutive_may_july_2025_checks_usd": "698.28",
+    "limits": [
+      "Nine individually identified checks, one buyer, not full history or bank clearance, acceptance, operator profit, new vendor opportunity, or scope equivalence.",
+      "Invoice dates to check issuance, not service completion to cleared cash.",
+      "December 2025 expense check has invoice TL2312, not inferred same service composition."
+    ],
+    "terms_comparison": [
+      {
+        "source_url": "https://northboulevardcdd.com/wp-content/uploads/2022/02/nb_020222_agendapkg.pdf#page=27",
+        "retrieval_ref": "turn997244370search40",
+        "evidence_type": "2022 proposed terms",
+        "station_count": 2,
+        "weekly": true,
+        "station_monthly_usd": "35.00",
+        "trash_can_monthly_usd": "40.00",
+        "trash_can_count": 1,
+        "base_monthly_usd": "110.00",
+        "bag_roll_200_usd": "8.35",
+        "invoice_first_net_days": 15,
+        "executed_agreement_verified": false
+      },
+      {
+        "source_url": "https://northboulevardcdd.com/wp-content/uploads/2024/08/nb_082024_agenda-1.pdf#page=41",
+        "retrieval_ref": "turn991357495view0",
+        "evidence_type": "2025 proposed terms",
+        "station_count": 2,
+        "weekly": true,
+        "station_monthly_usd": "46.80",
+        "trash_can_count": 1,
+        "trash_can_monthly_usd": "52.00",
+        "bag_roll_count": 4,
+        "bag_roll_200_usd": "8.79",
+        "proposed_monthly_usd": "180.76",
+        "invoice_first_net_days": 30,
+        "executed_agreement_verified": false,
+        "actual_may_july_2025_exceeds_draft_by_usd": "52.00",
+        "reconciliation": "Unknown scope, charges or final agreement; do not infer extra trash can."
+      }
+    ]
+  },
+  "buyer_case_2_pacific_ace": {
+    "name": "Pacific Ace Community Development District",
+    "buyer_type": "Florida local special-purpose district, not private HOA or federal contract",
+    "provider": "Poop Bandit LLC",
+    "approval_date": "2025-04-17",
+    "agency_authority": "Unanimous Board approval of service proposal price subject to District Counsel finalizing district standard form; separate installation quote approved.",
+    "minutes_url": "https://pacificacecdd.net/_assets/documents/fy-2025/2025-04-17-PACDD-minutes.pdf#page=4",
+    "minutes_ref": "turn133841877view2",
+    "proposal_url": "https://pacificacecdd.net/_assets/documents/fy-2025/2025-04-17-PACDD-agenda.pdf#page=29",
+    "proposal_ref": "turn637104993view1",
+    "scope": "14 existing stations weekly; empty waste, remove waste within 6 feet, replenish bags, maintain supplies and working order, lubricate/tighten hardware; repairs with parts separately charged. Trash-can liners included; dispenser bags extra; not 10-acre full-site scooping.",
+    "station_count": 14,
+    "station_monthly_usd": "40.00",
+    "base_monthly_usd": "560.00",
+    "per_200_bags_usd": "8.79",
+    "payment_terms_proposed": "Invoice first monthly; net 30 via ACH/card/check; also described as prepaid monthly; clearance unknown.",
+    "term_proposed": "Apr 1 2025–Mar 31 2027 schedule versus 12-month first term and automatic 12-month renewals unless 60-day notice in main draft; final terms unresolved.",
+    "draft_requirements": "General liability, workers compensation where required, applicable permit/license compliance, own equipment and materials, independent contractor responsibility and indemnity (incl subcontractors). Exact final terms and permission to delegate unknown.",
+    "separate_installation_quote_usd": "3840.00",
+    "separate_installation_scope": "8 stations purchase/delivery/assembly/install $480 each after discount",
+    "prior_buyer_evidence": [
+      {
+        "source_url": "https://pacificacecdd.net/_assets/documents/fy-2024/2024-01-24-PACDD-agenda.pdf#page=19",
+        "retrieval_ref": "turn836248759search16",
+        "scope": "6 stations proposed weekly $40 per station/month, $8.75 per 200 bags; net15 draft."
+      },
+      {
+        "source_url": "https://pacificacecdd.net/_assets/documents/fy-2024/2024-01-24-PACDD-minutes.pdf#page=3",
+        "retrieval_ref": "turn156263315search1",
+        "scope": "Board approved separate 3 additional station quote NTE $1,440 and General Services Agreement; no bank receipt verified."
+      }
+    ],
+    "limits": [
+      "Historical named buyer approval, not final executed contract, bank payment or open solicitation.",
+      "No ability to win award, subcontract authorization or provider commitment for our operator proven."
+    ]
+  },
+  "direct_provider_benchmark": {
+    "provider": "Scoop De Doo Inc. (Palm Beach County)",
+    "evidence_type": "Direct provider advertised station-only retail service, not subcontract quote",
+    "source_url": "https://scoopdedoo.com/",
+    "retrieval_ref": "turn133841877view0",
+    "rate_usd_per_week_per_station_10_plus": "5.00",
+    "quantity_min": 10,
+    "scope": "Empty, clean/sanitize; replace bags and liners as needed, separate charges: liners $0.99 each, 200 bags $7.89 or 400 bags $16.99. Site walk-through and proposal. No whole-complex walking.",
+    "scope_limits": "Different location (Palm Beach vs Lake County), date and terms; six-foot pickup, repairs, disposal, insurance certificate and resale/subcontract terms not matched. Advertised retail benchmark only.",
+    "conditional_14_station_price_4_weeks_usd": "280.00",
+    "conditional_14_station_price_5_weeks_usd": "350.00",
+    "conditional_base_spread_vs_560_4_week_usd": "280.00",
+    "conditional_base_spread_vs_560_5_week_usd": "210.00",
+    "gross_spread_not_profit": true
+  },
+  "other_market_price": {
+    "source_url": "https://www.lakesidecdd.org/files/documents/Board%20Documents/Agendas/2023-2024/2023-12-06%20Lakeside%20CDD%20-%20Final%20Agenda.pdf#page=72",
+    "retrieval_ref": "turn485301442search51",
+    "buyer": "Lakeside CDD, Hudson FL",
+    "provider": "My Pet Waste Removal",
+    "proposed_date": "2023-11-21",
+    "scope": "Eight stations $395/month weekly service or $325 biweekly. Proposed prepay by 3rd and extra bag charges beyond cap.",
+    "proposal_only": true,
+    "weekly_monthly_usd": "395.00",
+    "per_station_monthly_usd": "49.375",
+    "limits": "Retail proposal, not actual payment or subcontract cost."
+  },
+  "supplier_material_benchmark": {
+    "source_url": "https://durbincrossingcdd.com/wp-content/uploads/2024/11/12.03.24-meeting-1.pdf#page=73",
+    "retrieval_ref": "turn509691486search47",
+    "buyer": "Durbin Crossing CDD",
+    "provider": "Dog Waste Depot",
+    "invoice": "733651",
+    "invoice_date": "2024-10-17",
+    "bag_case_count": 6000,
+    "bag_case_usd": "209.31",
+    "per_200_bag_arithmetic_usd": "6.977",
+    "liner_case_count": 200,
+    "liner_case_usd": "74.97",
+    "per_liner_arithmetic_usd": "0.37485",
+    "invoice_total_usd": "1405.80",
+    "invoice_payment_verified": false,
+    "limits": "Historical large quantity materials price; actual station fit, volume and upfront cash unknown. Separate bag charges may offset actual bag costs; do not assume."
+  },
+  "adverse_evidence": {
+    "source_url": "https://northboulevardcdd.com/wp-content/uploads/2026/01/nb_102125.pdf#page=7",
+    "retrieval_ref": "turn637104993view4",
+    "buyer": "North Boulevard CDD",
+    "date": "2025-10-21",
+    "fact": "Board declined adding 3 stations after resident input; proposed $1,476 installation and $46.80/month each.",
+    "limit": "Existing service demand does not imply incremental demand or a current procurement window."
+  },
+  "economics": {
+    "authority": "Deterministic conditional arithmetic only; not margin/clearing forecast. Monthly cost must be below revenue after all incurred costs, refunds, commitments and failures. No free owner labor or advance payment assumed.",
+    "service_month_cases": [
+      {
+        "weeks_in_service_month": 4,
+        "station_service_visits": 56,
+        "illustrative_base_revenue_usd": "560.00",
+        "break_even_all_costs_per_station_visit_usd": "10.00",
+        "break_even_all_costs_per_route_visit_usd": "140.00",
+        "base_only_benchmark_external_14_station_service_usd": "280.00",
+        "base_only_spread_before_other_costs_usd": "280.00"
+      },
+      {
+        "weeks_in_service_month": 5,
+        "station_service_visits": 70,
+        "illustrative_base_revenue_usd": "560.00",
+        "break_even_all_costs_per_station_visit_usd": "8.00",
+        "break_even_all_costs_per_route_visit_usd": "112.00",
+        "base_only_benchmark_external_14_station_service_usd": "350.00",
+        "base_only_spread_before_other_costs_usd": "210.00"
+      }
+    ],
+    "conditional_52_week_annual_base_usd": "6720.00",
+    "conditional_52_week_station_visits": 728,
+    "break_even_average_all_costs_per_station_visit_usd": "9.23",
+    "loaded_labor_hour_threshold": "H <= (560 - documented nonlabor costs - required net) / documented loaded hourly cost; include materials, travel, disposal, insurance, permits, software/payment/admin, acquisition, quality failures, refund/payroll obligations and owner time.",
+    "cash_first": "No operator quote, advance collection, order, payment date, preproof cash compliance or route density verified. Historical invoice-to-check days not operator bank clearance.",
+    "sensitivity_archived_not_owner_confirmed": [
+      {
+        "historical_30_day_net_target_usd": 1000,
+        "historical_preproof_cap_usd": 50,
+        "minimum_identical_560_receipts_in_30_days_even_at_zero_cost": 2,
+        "actual_required_count": "unknown, actual net and clearing timing unproven"
+      },
+      {
+        "historical_30_day_net_target_usd": 10000,
+        "historical_preproof_cap_usd": 300,
+        "minimum_identical_560_receipts_in_30_days_even_at_zero_cost": 18,
+        "actual_required_count": "unknown, actual net and clearing timing unproven"
+      }
+    ]
+  },
+  "decisive_next": [
+    "Identify one geographically bounded cluster or authorized procurement cycle with existing 10+ stations and actual current need; verify local buyer decision process, exact service scope and local independent provider options, not incumbent displacement assumption.",
+    "Separately authorize one same-scope nonbinding quote/terms from capable independent local provider (six-foot clean-up, materials, disposal, backup reliability, insurance, resale/subcontract permission, all costs and payout schedule) and one actual buyer decision-maker's intent, price and procurement eligibility. No signing or spend.",
+    "If costs, actual buyer entry and timing meet owner-confirmed objective and cash available, build GB1 plan and independently review. First confirm lawful disposal, permits, insurance, worker classification, subcontract rights, and customer consent; no blanket exemption.",
+    "If provider scope/price, cash exposure or buyer procurement route fails, park variant and preserve receipt; not rejection of all pet waste or recurring service."
+  ],
+  "status": "contingent_evidence_backed_shortlist_priority_not_qualified",
+  "no_unproven_claims": [
+    "No owner objective authentication, selection, bank-cleared revenue, margin, buyer award to us, provider permission, open opportunity, route density, or entry capital.",
+    "Historical buyer issuance and approved pricing justify bounded research priority only.",
+    "Root independent challenge is separate from receipt."
+  ]
+}

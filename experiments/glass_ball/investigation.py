@@ -1754,6 +1754,108 @@ def prior_decision_query(candidate, dossiers, *, allow_reopen=False, done=(), di
                           wrong_buyer='not what this buyer pays' in latest.get('reason',''))
 
 
+# Repair only an exact, explicitly quoted minimum-plus-marginal tariff
+# whose proposed derived price matches the *already requested* quantity.
+# The computed total stays separate from the three literal source findings.
+MINIMUM_MARGINAL_TARIFF = re.compile(
+    r"^(?P<minimum>Minimum charge: \$(?P<base>\d+(?:\.\d{1,2})?) includes up to "
+    r"(?P<included>[1-9]\d*) (?P<plural>[A-Za-z]+)\.) "
+    r"(?P<additional>Each additional (?P<singular>[A-Za-z]+): \$(?P<extra>\d+(?:\.\d{1,2})?)"
+    r"(?: Includes [^.!?]{5,100}\.)?)$", re.I)
+
+
+def recover_literal_tariff(rows, refused, page, text, needs):
+    """A narrow source retyping, never admission of a calculated total.
+
+    The incoming numeric output must have been refused solely as an unstated
+    figure. Use only contiguous exact source text (not fuzzy matching) and a
+    quantity corroborated by the original research question. The published
+    terms are reference facts, not proof of applicability, current price,
+    actual operator cost, buyer demand or commercial qualification.
+    """
+    from decimal import Decimal, InvalidOperation
+
+    if len(rows) != 1 or len(refused) != 1 or refused[0].get('why') != 'the quote does not state the figure':
+        return [], None
+    r = rows[0]
+    if not isinstance(r,dict) or r.get('basis') != 'observed' or r.get('supports') != 'economics':
+        return [], None
+    if page.get('kind') not in ('web','guide','legacy_quote'):
+        return [], None
+    low, high = r.get('low'), r.get('high')
+    if not (number(low) and number(high) and low == high):
+        return [], None
+    quote = flat(str(r.get('quote',''))).strip(' "')
+    # No fuzzy restoration, graph inference, multi-sentence joins or
+    # replacement of a contradictory price with a plausible calculation.
+    body = flat(text)
+    if quote not in body or EXAMPLE.search(quote) or not isinstance(needs,list):
+        return [], None
+    # Do not promote a tariff example stripped of its immediately preceding
+    # hypothetical label. This conservative check is not proof of currency
+    # or seller identity, which stay explicitly unresolved.
+    preceding = body[max(0,body.index(quote)-100):body.index(quote)]
+    if re.search(r"\b(?:hypothetical|illustrative|example)\b[^.!?]{0,60}$", preceding, re.I):
+        return [], None
+    match = MINIMUM_MARGINAL_TARIFF.fullmatch(quote)
+    if not match or match['plural'].lower() != match['singular'].lower()+'s':
+        return [], None
+    singular, plural = match['singular'].lower(), match['plural'].lower()
+    quantity = re.search(r"\b([1-9]\d*)-" + re.escape(singular) + r"\b", flat(str(r.get('what',''))),re.I)
+    unit_quantity = re.search(r"\(([1-9]\d*) " + re.escape(plural) + r"\)",flat(str(r.get('unit',''))),re.I)
+    if not quantity or not unit_quantity or quantity[1] != unit_quantity[1]:
+        return [], None
+    requested = quantity[1]
+    if not any(isinstance(q,str) and re.search(r"\b" + re.escape(requested) + r"[- ]" + re.escape(singular) + r"s?\b",flat(q),re.I) for q in needs):
+        return [], None
+    # Bound parsing of typed integers and exact decimal tariff arithmetic;
+    # preserve every literal input and never write the computed value into a
+    # source finding. Quantity originates in the question, not the source.
+    if len(requested)>6 or len(match['included'])>6 or len(match['base'])>12 or len(match['extra'])>12:
+        return [], None
+    count, included = int(requested), int(match['included'])
+    try:
+        base, extra = Decimal(match['base']),Decimal(match['extra'])
+        total = base + max(0,count-included)*extra
+        if total != Decimal(str(low)):
+            return [], None
+    except (InvalidOperation, ValueError):
+        return [], None
+    def literal_number(n):
+        return int(n) if n == n.to_integral_value() else float(n)
+    scope = 'Exact published tariff reference only; matching operator, service specification, location, timing and eligibility not established.'
+    common = {'scope':scope,'basis':'observed','supports':'economics'}
+    # Quote the exact minimum clause and contextual marginal clause. If the
+    # latter is too short for the normal admission rules, keep both clauses
+    # rather than inventing context or relaxing the quote requirement.
+    additional_quote = match['additional'] if len(match['additional'].split())>=5 else quote
+    facts = [
+        dict(common,what='minimum charge in published tariff',quote=match['minimum'],
+             low=literal_number(base),high=literal_number(base),unit='USD per minimum charge'),
+        dict(common,what=f'{plural} included in minimum charge',quote=match['minimum'],
+             low=included,high=included,unit=plural+' included'),
+        dict(common,what=f'additional charge per {singular}',quote=additional_quote,
+             low=literal_number(extra),high=literal_number(extra),unit='USD per additional '+singular),
+    ]
+    kept, errors = admit(facts,page,text)
+    if errors or len(kept)!=len(facts):
+        return [], None
+    receipt = {
+        'authority':'EXACT_LITERAL_TARIFF_AND_CONDITIONAL_DERIVATION_NOT_MATCHED_PRICE_OR_PAYMENT',
+        'original_refused_output':copy.deepcopy(r),
+        'source_url':page['url'],
+        'source_text_sha256':hashlib.sha256(text.encode()).hexdigest(),
+        'literal_finding_ids':[f['id'] for f in kept],
+        'quantity_from_question_not_observation':count,
+        'quantity_unit':plural,
+        'conditional_formula':'minimum_charge + max(0, requested_quantity - included_quantity) * additional_charge',
+        'conditional_inputs':{'minimum_charge_USD':str(base),'included_quantity':included,'additional_charge_USD':str(extra)},
+        'conditional_total_USD':str(total),
+        'unresolved':'Matching operator, item/service specification, location, timing, eligibility and actual paid price/cost.',
+    }
+    return kept,receipt
+
+
 def read_page(ask, sources, parse, page, frame, needs):
     """(note, findings kept, findings refused) for one page."""
     note = {'url': page['url'], 'kind': page['kind'], 'title': page['title']}
@@ -1771,6 +1873,11 @@ def read_page(ask, sources, parse, page, frame, needs):
         if not isinstance(got,dict) or not isinstance(got.get('findings'),list):
             raise ValueError('source extraction did not return a findings list')
         kept, refused=admit(got['findings'],page,text)
+        if refused and not kept:
+            recovered, tariff_receipt = recover_literal_tariff(got['findings'],refused,page,text,needs)
+            if recovered:
+                kept = recovered
+                note['literal_tariff_recovery'] = tariff_receipt
         if refused and not kept:
             # One bounded repair with the original text and explicit reasons;
             # legitimate empty results are not retried.

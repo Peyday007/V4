@@ -1,0 +1,72 @@
+{
+  "actual_run_id": "51836815409",
+  "calls_sha256": "0b1b6a6545664f92fe72ab0798c5d5ca59b74f201680e6f428b90ffecaf7048c",
+  "counts": {
+    "page_calls": 80,
+    "initial_page_calls": 78,
+    "initial_pages_with_refused_rows": 30,
+    "initial_pages_all_refused": 2,
+    "recorded_retries": 2
+  },
+  "eligible_tariff_recoveries": [
+    {
+      "call": 143,
+      "source_url": "https://www.commercialfilterservice.com/specials.html",
+      "recovered_finding_count": 3,
+      "derived_total": "60.00"
+    }
+  ],
+  "recorded_retry_calls": [
+    {
+      "call": 107,
+      "seconds": 1.77,
+      "page_url": "https://www.lawnandlandscape.com/product/ll-kap-it-sprinkler-riser/",
+      "refused": [
+        {
+          "url": "https://www.lawnandlandscape.com/product/ll-kap-it-sprinkler-riser/",
+          "why": "the quote does not state the figure",
+          "what": "warranty period",
+          "quote": "Kap-It has a One Year warranty against manufacturer defects."
+        }
+      ]
+    },
+    {
+      "call": 151,
+      "seconds": 16.83,
+      "page_url": "https://www.commercialfilterservice.com/specials.html",
+      "refused": [
+        {
+          "url": "https://www.commercialfilterservice.com/specials.html",
+          "why": "the quote does not state the figure",
+          "what": "price for 12-filter changeout service",
+          "quote": "Minimum charge: $30.00 includes up to 4 filters. Each additional filter: $3.75 Includes free inspection, labor and materials."
+        }
+      ]
+    }
+  ],
+  "all_refused_initial_capture_replays": [
+    {
+      "call": 106,
+      "refused": [
+        {
+          "url": "https://www.lawnandlandscape.com/product/ll-kap-it-sprinkler-riser/",
+          "why": "the quote does not state the figure",
+          "what": "warranty period",
+          "quote": "Kap-It has a One Year warranty against manufacturer defects."
+        }
+      ]
+    },
+    {
+      "call": 143,
+      "refused": [
+        {
+          "url": "https://www.commercialfilterservice.com/specials.html",
+          "why": "the quote does not state the figure",
+          "what": "price for 12-filter changeout service",
+          "quote": "Minimum charge: $30.00 includes up to 4 filters. Each additional filter: $3.75 Includes free inspection, labor and materials."
+        }
+      ]
+    }
+  ],
+  "limits": "Replays only the exact retained input excerpts, not unretrieved full-page text for truncated records. No live calls, qualification, cost, or measured wall savings."
+}

@@ -1,0 +1,446 @@
+{
+  "schema": "gb2-recurring-b2b-scope-bound-receipts-v1",
+  "original_run_id": "51836815409",
+  "original_ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "branch_scope_supplied_by_parent": "997222295c4a397d841685c6a991e8c2c75cb0f5",
+  "authority": "New source-bound read-only research of three already existing mechanisms; no remote edits, ledger modification, contact, vendor registration, pricing request, spend, bid, GPU or paid service. No affiliate/referral-reward or government-contracting opportunity work. Historical public procurement is demand/contract-price evidence for distinct scopes only; not a new target. Source receipt hashes cover normalized JSON summary, not downloaded website bytes. Prior record hashes cover canonical original ledger records. No signed private commercial quote, paid demand for operator, or qualification established.",
+  "objective_note": "Illustrative historical $10,000 gross target used only for lower-bound throughput math; actual net cash requires all costs/commitments/refunds/clearance. No assumption of customer acquisition, invoice payment, retained net or market access.",
+  "rank": "Grease trap recurring coordination is first conditional scope gate because separate legitimate independent contractor arrangement and actual institutional pricing exist; lab calibration is next when precise device inventory and non-accreditation-transfer scope exist; backflow direct local testing is low-ticket and needs certified workforce. All remain unqualified; relative rank is evidence-route priority, not opportunity profitability or selection.",
+  "cases": [
+    {
+      "candidate": "grease_trap_quarterly_cleaning",
+      "original": {
+        "record_locator": "investigations.dossiers.grease_trap_quarterly_cleaning[2]",
+        "dossier_sha256": "bed77028935fbd231efe59f0865471e713249c5298b08dcaecec01b28d5842e7",
+        "finished_at": "2026-12-25T19:59:41.647657+00:00",
+        "prior_verdict": "OPEN",
+        "prior_reason": "unknown: insurance_per_job; assumed, not found: broker_hours; not evidenced: demand, acquisition, cash_timing, obligations; the challenger's figures give -475.44",
+        "prior_frame": {
+          "business": "A broker‑service that coordinates quarterly grease‑trap cleanings for fast‑casual restaurant chains, charging a markup for compliance paperwork, scheduling and quality oversight.",
+          "customer": "Owners or operators of fast‑casual restaurant chains (e.g., a three‑location burger‑and‑salad concept).",
+          "job": "One unit = arranging, supervising and documenting a single quarterly grease‑trap cleaning at one restaurant location.",
+          "reached_by": "Direct outreach to restaurant owners/managers via industry trade shows, health‑department compliance newsletters and targeted LinkedIn ads, followed by a free compliance audit offer.",
+          "biggest_doubt": "Many restaurants already have long‑term cleaning contracts, so they may see little value in a third‑party broker."
+        },
+        "prior_model_sha256": "4c3cbf05913024c515d76c559de9553c79665306e1a58a1f84b4461c570b6a8a",
+        "prior_work_receipt_sha256": "8e5c1efea79f9bed8d391f6ee0bcc99ea0e1a7a9671c797620bf29fa99057e72"
+      },
+      "retained": [
+        {
+          "id": "f6b927e84b8",
+          "locator": "investigations.dossiers.grease_trap_quarterly_cleaning[2].findings[0]",
+          "record_sha256": "c77e3796254886422d3e79095ec65a05ceca587115f7c8c2659ea840801eb4a2",
+          "url": "https://ozarkgreasepros.com/grease-trap-pumping-cost-guide/",
+          "scope": "direct restaurant service for a 1,000‑gallon grease trap at near‑full fill level",
+          "basis": "observed"
+        },
+        {
+          "id": "fbff5a31f3f",
+          "locator": "investigations.dossiers.grease_trap_quarterly_cleaning[2].findings[5]",
+          "record_sha256": "5294e161da261673c221e01c2e753f729878c63d26861e253ba620b26dd3d17e",
+          "url": "https://macseptic.com/guides/grease-trap-pumping-austin/",
+          "scope": "Austin commercial food‑service establishments, one‑time service, trap sizes 50‑2,000 gallons",
+          "basis": "observed"
+        },
+        {
+          "id": "f764400b7d9",
+          "locator": "investigations.dossiers.grease_trap_quarterly_cleaning[2].findings[7]",
+          "record_sha256": "fd5d20e43120dea84cf4880e6819fc5299f89300f3824588cced948fe75061fb",
+          "url": "https://macseptic.com/guides/grease-trap-pumping-austin/",
+          "scope": "Austin commercial food‑service establishments on a 12‑month subscription, trap sizes 50‑2,000 gallons",
+          "basis": "observed"
+        }
+      ],
+      "sources": [
+        {
+          "source_local_id": "grease-coordinator-terms",
+          "url": "https://clear-line.com/terms",
+          "page_locator": "Service model; service agreements; payment",
+          "facts_paraphrased": "Company’s own crews perform grease-trap service within Miami-Dade, Broward and Palm Beach; partner services outside use independent licensed contractors while Clear Line schedules and invoices. Where permit requires a service agreement it must be directly between customer and hauler. Invoicing/payment follow applicable contract.",
+          "authority": "Primary commercial terms of existing operator, not a subcontract offered to us.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "7cb79a1e10b4aa3dbe4d453de0bd64144149120018ce534c1fdb6bf1af4267dd"
+        },
+        {
+          "source_local_id": "grease-partner-network",
+          "url": "https://clear-line.com/partner-network",
+          "page_locator": "Partner eligibility and operational requirements",
+          "facts_paraphrased": "Partner pathway for equipped licensed/insured contractors who accept job-specific work, document manifests; compensation, invoicing and service specifics negotiated. No public broker buy-rate.",
+          "authority": "Primary contractor terms; operation-specific, not access for an unlicensed coordinator.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "cc09ea34fe3a30dd25a0fba3616c38f6f838b63323429da6b880275e66649370"
+        },
+        {
+          "source_local_id": "grease-nelbud",
+          "url": "https://www.nelbud.com/partnerships-with-nelbud/",
+          "page_locator": "Partner process",
+          "facts_paraphrased": "Existing service partner network requires executed vendor agreement, W-9 and certificate of insurance, job quotes/invoices, before-after photos and field-service process.",
+          "authority": "Primary actual alternative coordinator pathway, not an agreement between user and Nelbud.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "074cd00fa6990485e814c6e1b77b36d45a02b6b8afe8e0bac60efc4ba95c999e"
+        },
+        {
+          "source_local_id": "grease-orlando-price",
+          "url": "https://lapinservices.com/grease-trap-cleaning-cost-orlando/",
+          "page_locator": "Cost guide for Orlando",
+          "facts_paraphrased": "Published approximate typical ranges $175–500, $200–350 for scheduled service of a 1,200–1,500 gallon trap; annual estimates are not signed contracts.",
+          "authority": "First-party provider advertisement, different operator and market from Clear Line core own-crew area; no wholesale inference.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "84a61db955177247bbe02bf091881b3764a7bbafb32fefe67ba48431e1f11478"
+        },
+        {
+          "source_local_id": "grease-regulator",
+          "url": "https://floridadep.gov/waste/permitting-compliance-assistance/content/grease-waste",
+          "page_locator": "Grease waste rules and forms",
+          "facts_paraphrased": "Florida framework includes licensed grease waste removal/disposal and service manifests. Check actual hauler vs coordinator role and generator requirements locally.",
+          "authority": "State regulatory agency; not legal clearance for user.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "45749e49f272c61fd3d75cdcb0dafe76832b5913df74d3b8dea79e35e4edec70"
+        },
+        {
+          "source_local_id": "grease-regulator-fact",
+          "url": "https://floridadep.gov/sites/default/files/Grease%20Waste%20Factsheet.pdf",
+          "page_locator": "Licensing and manifests",
+          "facts_paraphrased": "Hauler license application at least 30 days before beginning, manifest requirement per job, records retained one year. Limited self-cleaner conditions are different.",
+          "authority": "State official explanatory fact sheet, role-specific; not imply broker needs or avoids license.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "9d3e05da95f27bc0f71c324450c72214b6b305678e923b9524f164780700e80e"
+        },
+        {
+          "source_local_id": "grease-manifest",
+          "url": "https://floridadep.gov/sites/default/files/Form%2062-705.300%283%29_Service%20Manifest.pdf",
+          "page_locator": "Service manifest",
+          "facts_paraphrased": "Originator, hauler and receiving facility sections, disposal evidence, completion within required period and retention. Real signed records necessary; no self-generated completion.",
+          "authority": "State official form.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "8f84775e94881abf5279c1d5920860ae34b03616679530cfbd071c26457ccd21"
+        },
+        {
+          "source_local_id": "grease-miami-permit",
+          "url": "https://www.miamidade.gov/global/permit.page?Mduid_permit=per1731510597042250",
+          "page_locator": "FOG generator permit",
+          "facts_paraphrased": "Local generator permitting obligations exist; obtain exact municipality, permit type, trap and frequency before proposing scope.",
+          "authority": "County official page.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "99c421ca056b7a4c045291a68a1e869ceb0a7bafa8bf0d6cd9b449b30a9bd837"
+        },
+        {
+          "source_local_id": "grease-miami-freq",
+          "url": "https://www.miamidade.gov/govaction/legistarfiles/Matters/Y2026/261652.pdf",
+          "page_locator": "Staff report drainage/grease service frequency discussion",
+          "facts_paraphrased": "Historical permit categories and local requirements imply 30–90-day pump-out spacing depending trap and permit; not blanket quarterly requirement.",
+          "authority": "County staff report, role/date limited; no transfer to other cities.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "10ed23e36722b3f211a248c99e9690f35f2de352405dbbace283057bea7ad4b2"
+        },
+        {
+          "source_local_id": "grease-school-renewal",
+          "url": "https://browardschools.granicus.com/MinutesViewer.php?clip_id=497&doc_id=60e441d5-93e2-11f0-8df7-005056a89546&view_id=1#page=2",
+          "page_locator": "Oct 10, 2025 staff follow-up renewal pricing",
+          "facts_paraphrased": "Named incumbent Blerman dba Johnson Environmental renewal price $0.25 per gallon for grease, $200 hourly negotiated down from $248.50; cross-district comparisons listed. Actual institutional contracted pricing/renewal context; not payment receipt or private restaurant price.",
+          "authority": "Public purchasing record only, no government tender target.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "2b346a23f47ff553a02def51b76af4c22a3fa4317ef1aeda1623e62d4ecf9b79"
+        }
+      ],
+      "transaction_scope": {
+        "operator": "Independent administrative coordinator with separately contracted licensed hauler, not unlicensed physical grease transport. Existing third-party pattern proven; user access/authority and fee unproven.",
+        "payer": "Private restaurant or property/facilities manager; no identified consenting buyer, contract or receipt.",
+        "unit": "Specific site, permit, trap specifications, service interval, disposal/manifest obligations.",
+        "cash_timing": "Exact buyer and hauler contracts and timing required. Potential buyer-to-hauler direct payment plus separately agreed admin fee may avoid float; not established and no implied permission.",
+        "retained_mismatch": "Prior Ozark and Austin price evidence differs by geography/unit/one-time vs monthly; no same-supplier matched retail/fulfillment cost."
+      },
+      "deterministic_math": [
+        {
+          "scope": "Orlando published $200–350 gross direct provider price for 1,200–1,500gal routine service; illustrative target entirely before other costs",
+          "expression": "ceil(10000/350)=29; ceil(10000/200)=50",
+          "result": "29–50 direct-service visits gross lower-bound only, not broker earnings or demand.",
+          "sources": [
+            "grease-orlando-price"
+          ]
+        }
+      ],
+      "remaining_unknowns": [
+        "Exact licensed local hauler and binding subcontract access/price per matched specs, insurance/liability and compliance responsibility, permitted site frequency, market acquisition and actual buyer willingness to pay a separate coordinator, access to site, overflow/disposal surcharge, cash clearing/cancellation/non-delivery, scheduling and human time.",
+        "Private broker margins and unit economics remain unmeasured; do not use institutional per-gallon or Orlando retail rate as a wholesale quote. Neither direct-payment admin fee nor low-touch delivery validated."
+      ],
+      "minimal_validation_if_authorized": [
+        "Free scope gate: verify existing owner baseline permits independent negotiation, specific municipality/permit/physical handling role, exact site definition and legal license/insurance responsibilities. Park if user would need unaffordable or missing hauler authority, or no lawful coordinator fee contract.",
+        "Only with separate owner permission obtain matching written buyer and supplier offers for exact site/permit/trap/service cycle; confirm no uncovered prepayment or liability. Prefer buyer direct pay and separate clearly accepted admin fee, no supplier/payer commitments absent authorization.",
+        "After separately authorized binding experiment, measure a paid private site or multi-site invoice, cleared admin fee, all actual and committed costs, customer retention, signed real manifests and exception labor. Include all eligible non-sales."
+      ],
+      "route": "First conditional research route; exact independent subcontract coordination model and real procurement renewal established, but local incumbent own-crew pricing cannot transfer, actual user access/margin/market demand/cash unproven."
+    },
+    {
+      "candidate": "backflow_device_testing",
+      "original": {
+        "record_locator": "investigations.dossiers.backflow_device_testing[5]",
+        "dossier_sha256": "9bb2bb06e2f9dcbe846c15b8ca0e69d5f9430b09b7090d0c55325e7d8e7d992d",
+        "finished_at": "2026-12-25T19:58:16.227418+00:00",
+        "prior_verdict": "OPEN",
+        "prior_reason": "unknown: card_processing_rate; pays only if one won customer orders at least 64 times; assumed, not found: testing_time_hours, material_cost, acquisition_cost_per_device, card_processing_fixed; not evidenced: demand, acquisition, cash_timing, obligations; disputed as evidence: card_processing_rate; 6 unresolved objection(s)",
+        "prior_frame": {
+          "business": "An independent plumbing contractor offers annual testing and certification of backflow prevention assemblies for office‑building property managers.",
+          "customer": "Property manager of a commercial office building that must keep its backflow devices certified for the municipal water authority.",
+          "job": "Testing and certifying a single backflow prevention assembly (one device) on site, including paperwork submission to the water authority.",
+          "reached_by": "Targeted email and direct‑mail campaigns to property‑management firms combined with listing on the local water authority’s approved‑vendor roster.",
+          "biggest_doubt": "Many owners already have standing contracts with plumbing firms for backflow testing, reducing new‑business opportunities."
+        },
+        "prior_model_sha256": "75a6fd93317216a31953993bd43a0059a5c1bfb31ea78751ee912215df31831d",
+        "prior_work_receipt_sha256": "747fee7a29e6a89336212e1821bc5428d74ce7c8021d230f35992d807efb23e3"
+      },
+      "retained": [
+        {
+          "id": "fd7e85e3a7b",
+          "locator": "investigations.dossiers.backflow_device_testing[5].findings[0]",
+          "record_sha256": "9a52d1300f9c0d2d4d3b2b8d47e2b73ea0821c619dc341144138b1f894be1b0c",
+          "url": "https://www.atlasbackflow.com/hoa-property-managers",
+          "scope": "single backflow device testing for a commercial office building property manager",
+          "basis": "observed"
+        },
+        {
+          "id": "f0689c49f50",
+          "locator": "investigations.dossiers.backflow_device_testing[5].findings[1]",
+          "record_sha256": "a5751081907d20d08be691c66cf5f6850d2240d17031653bd448b8823ccf2d12",
+          "url": "https://qrpbackflowtesting.com/commercial-backflow-testing",
+          "scope": "commercial property managers, one standard accessible assembly, Washington state, on‑site testing",
+          "basis": "observed"
+        },
+        {
+          "id": "f188f2f085c",
+          "locator": "investigations.dossiers.backflow_device_testing[5].findings[2]",
+          "record_sha256": "ab9e92f0453c353ac136500498031ceae3b9e43ebdece9f02889e554ccadf6d9",
+          "url": "https://qrpbackflowtesting.com/commercial-backflow-testing",
+          "scope": "commercial property managers, two standard accessible assemblies at the same location, Washington state",
+          "basis": "observed"
+        }
+      ],
+      "sources": [
+        {
+          "source_local_id": "backflow-county",
+          "url": "https://www.miamidade.gov/global/service.page?Mduid_service=ser1517344068939644",
+          "page_locator": "County tester program",
+          "facts_paraphrased": "Certain assemblies require install and annual testing by certified tester. Certification requires 40h approved training and proficiency; county listing requires applicable business and contractor licensing, insurance, calibrated test kit evidence and certificate.",
+          "authority": "County program; confirm exact water utility and device type.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "7d60c1793fe88452904765a16b424ababa5ae371cf01f6e170090e5b5cb25625"
+        },
+        {
+          "source_local_id": "backflow-list",
+          "url": "https://www.miamidade.gov/resources/water/documents/instructions/certified-backflow-prevention-assembly-testers.pdf",
+          "page_locator": "June 2026 certified roster, ABC Backflow Inc p. 5",
+          "facts_paraphrased": "ABC Backflow Inc is listed as a certified testing provider.",
+          "authority": "County roster, not an offer to subcontract or verified current license for user.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "55e6ce46d4aadfe87dba75a9ab516ccfe5453c7f9740285ff73469b37d93f995"
+        },
+        {
+          "source_local_id": "backflow-abc-price",
+          "url": "https://www.abcbackflow.com/QR/",
+          "page_locator": "Miami-Dade WASD advertised prices",
+          "facts_paraphrased": "Listed provider advertises $95 standard Miami-Dade WASD backflow test and $290 fire backflow test, with testing, tagging and submission. Device and quote limitations must be confirmed.",
+          "authority": "First-party public asking prices, not paid invoice or buy-rate.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "a163fc4f8ef004f8d9bddf5a325cfab60389fc7d7cea925e71a8496afc1e86f1"
+        },
+        {
+          "source_local_id": "backflow-alpha-price",
+          "url": "https://alphabackflows.com/",
+          "page_locator": "Commercial offer",
+          "facts_paraphrased": "Separate provider $95 introductory commercial test for up to 2-inch unit, with filing fees/sizes subject to final price or quote.",
+          "authority": "Distinct seller/promotional terms; never merge with ABC fire or other prices.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "cd68da3566a70caa847555e1f4d771109a69b3c682136a1aef1ea5029908b25c"
+        },
+        {
+          "source_local_id": "backflow-provider",
+          "url": "https://backflowcertifications.com/",
+          "page_locator": "Property manager and contractor service",
+          "facts_paraphrased": "Published annual testing/documentation/filing services for property managers, plumbing contractors and similar buyers.",
+          "authority": "Actual first-party service offer, no verified broker provision or signed subcontract.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "e405e5ad1a27e622ce4768ab3589ce83185ae32b04c08e5f9c8c4ebdf4fad379"
+        }
+      ],
+      "transaction_scope": {
+        "operator": "Certified tester workforce or a separately authorized coordinator managing qualifying testers; no user certification or insurer coverage proven.",
+        "payer": "Property/facilities manager/customer under particular water utility rules, no paid demand for applicant.",
+        "unit": "One exact standard assembly test vs separate fire assembly scopes; annual repeat only for specific covered assemblies.",
+        "cash_timing": "No matched customer invoice/payment and vendor terms. Annual law-linked service does not establish immediate payment, demand capture or margin."
+      },
+      "deterministic_math": [
+        {
+          "scope": "ABC standard $95 gross before costs, hypothetical 10k gross target",
+          "expression": "ceil(10000/95)",
+          "result": "106 standard tests. User fee or broker margin would generally be lower than whole service price if subcontracted, not calculated.",
+          "sources": [
+            "backflow-abc-price"
+          ]
+        },
+        {
+          "scope": "ABC distinct $290 fire-device tariff, separate skill and unit rules",
+          "expression": "ceil(10000/290)",
+          "result": "35 fire-device tests; cannot combine with standard-device capacity/cost.",
+          "sources": [
+            "backflow-abc-price"
+          ]
+        }
+      ],
+      "remaining_unknowns": [
+        "No matched certified subcontractor route and actual quote. Actual exact device sizes, local certified workforce and license scope, equipment and insurance cost, test filing charges, failed device repair exclusion, service time/travel, acquisition volume and customer paid terms unknown.",
+        "Prior 64 orders threshold is from original model; new public direct price does not correct or prove historical margin."
+      ],
+      "minimal_validation_if_authorized": [
+        "Free scope check: specific utility, assembly type and provider certification/insurance; confirm permitted independent coordinator role and no licensing pretence. If only direct operator mechanics, no low-touch owner role yet.",
+        "After authorization obtain written same-unit multi-site volume quote from certified provider and paying private buyer, fee/terms and count of assemblies; compare all costs and timeline. No booking/contact without separate authorization.",
+        "Only after separately authorized pilot observe cleared net cash and authentic device log/filing, costs, failed assemblies and human minutes."
+      ],
+      "route": "Park low-ticket single-test mechanism unless demonstrable multi-site matched quotes and certified access; not an industry rejection."
+    },
+    {
+      "candidate": "lab_equipment_calibration",
+      "original": {
+        "record_locator": "investigations.dossiers.lab_equipment_calibration[0]",
+        "dossier_sha256": "0c4df8f244588e6c970670a59cbdb41a01dc5f7cf6313571b06c762ba0edda45",
+        "finished_at": "2026-12-25T19:55:39.475342+00:00",
+        "prior_verdict": "OPEN",
+        "prior_reason": "unknown: revenue_price; assumed, not found: person_hours, materials_cost, equipment_rental_cost, permit_cost; not evidenced: demand, acquisition, cash_timing",
+        "prior_frame": {
+          "business": "Independent coordinator of outsourced medical-clinic equipment calibration",
+          "customer": "Medical clinic purchasing device calibration",
+          "job": "One annual calibration and certification of a specified diagnostic device by an accredited lab; device model unknown",
+          "reached_by": null,
+          "biggest_doubt": "Exact device accreditation, lab quote, coordinator access and buyer fee unknown"
+        },
+        "prior_model_sha256": "a7e093a0bbbcc8751edd70923017f00b624a06ffb0f5fb1c775a536da94c2bc6",
+        "prior_work_receipt_sha256": "5065a144a01d1c6be703b1adbef2d2ddf0475b29b67399056fa33bcd1c8c0b92"
+      },
+      "retained": [
+        {
+          "id": "f4196925163",
+          "locator": "investigations.dossiers.lab_equipment_calibration[0].findings[6]",
+          "record_sha256": "e71afafbc32f92d03cf0552ddfd9d2324444037df3a380f2b02e19811d1d91aa",
+          "url": "https://www.simco.com/blogs/what-determines-calibration-costs-and-why-quotes-differ/",
+          "scope": "any buyer requesting accredited calibration, any provider offering ISO/IEC 17025 services",
+          "basis": "observed"
+        },
+        {
+          "id": "f25720783ce",
+          "locator": "investigations.dossiers.lab_equipment_calibration[0].findings[7]",
+          "record_sha256": "617812bed18860e5cde8653cc7c8ecb7d787f9d09c6feaf78f84a008a881ad83",
+          "url": "https://www.simco.com/blogs/what-determines-calibration-costs-and-why-quotes-differ/",
+          "scope": "all calibration quotes for diagnostic devices",
+          "basis": "observed"
+        },
+        {
+          "id": "f551c4e30a8",
+          "locator": "investigations.dossiers.lab_equipment_calibration[0].findings[10]",
+          "record_sha256": "44a2bcac1587f2ada5374abc3efcee8d022fa726707eb57ad4d821eb727d59f6",
+          "url": "https://www.simco.com/blogs/what-determines-calibration-costs-and-why-quotes-differ/",
+          "scope": "any calibration where equipment may be out‑of‑tolerance",
+          "basis": "observed"
+        },
+        {
+          "id": "f9b32dfec4f",
+          "locator": "investigations.dossiers.lab_equipment_calibration[0].findings[13]",
+          "record_sha256": "57d624c6f443e8ed4976cd5a090a635c35e853178cbb4757263046ba25fb5a61",
+          "url": "https://www.simco.com/blogs/what-determines-calibration-costs-and-why-quotes-differ/",
+          "scope": "calibration services involving equipment transport",
+          "basis": "observed"
+        }
+      ],
+      "sources": [
+        {
+          "source_local_id": "lab-transcat-annual",
+          "url": "https://www.sec.gov/Archives/edgar/data/99302/000114036126029373/edge20075511x3_ars.pdf",
+          "page_locator": "FY2026 annual report outsourcing revenue table, around lines 1325–1340",
+          "facts_paraphrased": "Quarterly actual recognized outsourced calibration service revenue shares 13.2%, 12.9%, 14.0%, and 14.2%; FY service revenue $217.209m. Actual commercial scale of established company demonstrates legitimate outsourced service mechanism. These are revenue recognition, not clear cash, margin or demand for this entrant.",
+          "authority": "SEC-filed issuer annual report.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "d46173049c11b2a2b85c1a6f8c724d3e6c879c4243d8a070be6a9d45d192e5fd"
+        },
+        {
+          "source_local_id": "lab-transcat-managed",
+          "url": "https://www.transcat.com/calibration-services/service-types/managed-services",
+          "page_locator": "Managed calibration services",
+          "facts_paraphrased": "Established operator offers technical oversight, approved vendor coordination, documentation and scheduling; workflow exists.",
+          "authority": "First-party established provider, no access for user or public buyer/wholesale price.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "8e0783526450f7101c04fe2ee86ed3642338bc6f09d7091d57eea53d26272081"
+        },
+        {
+          "source_local_id": "lab-transcat-terms",
+          "url": "https://www.transcat.com/terms-conditions",
+          "page_locator": "Subcontract/outsourced services; quotes",
+          "facts_paraphrased": "Outsourced provider quotes require customer prior approval absent written agreement; outsourced service is outside Transcat own accreditation. Terms quote validity/contract and customer interval responsibilities context-specific; do not generalize one annual interval.",
+          "authority": "First-party commercial terms; subcontract accreditation not transferable.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "2945c99ab3dcb36b7d772565bbf5d5029a26799bed2163b2be99ab0607596724"
+        },
+        {
+          "source_local_id": "lab-jm-outsource",
+          "url": "https://jmtest.com/outsourced-calibration/",
+          "page_locator": "Outsourced calibration service",
+          "facts_paraphrased": "Actual approved vendor selection by accreditation scope, coordinating quotations, shipments and authorizations.",
+          "authority": "Separate primary managed-service operator; no quote commitment.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "525c6962a16153ef999e7217eb5a377f4d78c38359d445b8135e2278c6896577"
+        },
+        {
+          "source_local_id": "lab-pipette-price",
+          "url": "https://www.pipettepros.com/",
+          "page_locator": "ISO17025 mail-in offer price list",
+          "facts_paraphrased": "Narrow pipette service only: $39 single-channel as-left, $49 as-found and as-left with full maintenance; return ground $20, expedited $35. Other service levels not interchangeable.",
+          "authority": "First-party lab advertised prices; not diagnostic device replacement or wholesale.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "7a99fedd97cfd1028f78aad6c8223f2801af8cfa653fd565be57af1bbf071a18"
+        },
+        {
+          "source_local_id": "lab-pipette-mail",
+          "url": "https://www.pipettepros.com/mail-in.html",
+          "page_locator": "Mail-in procedure",
+          "facts_paraphrased": "Requires proper shipment and decontamination certification, states 24–48h after receipt and repairs approval; inbound/transit not included.",
+          "authority": "First-party process; no actual service SLA or buyer contract.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "9c491ae2f6c885daa9a088e3a9f968c995d81915232652780a90b8d51bd342cf"
+        },
+        {
+          "source_local_id": "lab-clia",
+          "url": "https://www.cms.gov/files/document/qso-25-10-clia-revised-2025-06-23.pdf#page=175",
+          "page_locator": "CLIA interpretive guideline calibration verification and exceptions",
+          "facts_paraphrased": "Certain test systems require calibration verification at least every six months and trigger events subject to specified exceptions/manufacturer instructions. Distinguish test system and equipment function; not universal outsourced annual accredited calibration requirement.",
+          "authority": "CMS regulator guidance; exact device, laboratory scope and test procedure required.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "2205303802a9665c8a774aece2c8a34a82aa46de870329d14076c47da176ad95"
+        }
+      ],
+      "transaction_scope": {
+        "operator": "Technical coordination and vendor approval, not claiming supplier accreditation or performing technical service without credentials.",
+        "payer": "Private laboratory/instrument owner, actual device inventories and private fee purchases unknown.",
+        "unit": "Original diagnostic device model/SOP unknown. Narrow ISO17025 pipette mail-in example explicitly distinct; no transfer to original diagnostic target.",
+        "cash_timing": "Vendor quote approval before release, physical chain of custody/turn times, accreditation scope and likely multiple authorizations; actual incurrence/cleared terms unknown."
+      },
+      "deterministic_math": [
+        {
+          "scope": "One single-channel as-found/as-left listed pipette service and one $20 ground return before inbound/insurance/handling/other costs",
+          "expression": "49+20",
+          "result": "69 USD direct published scoped tariff; no proof matched buyer willingness or contracted buy-rate.",
+          "sources": [
+            "lab-pipette-price",
+            "lab-pipette-mail"
+          ]
+        }
+      ],
+      "remaining_unknowns": [
+        "Exact original device, model manufacturer and SOP, test requirements and accreditation scope, safety and contamination, inbound/transit/packaging/handling insurance, rework and delay liability, access to actual laboratory, authority to act as vendor manager, approved supplier quote, actual customer fee and cleared timing.",
+        "Established issuer revenue provides real outsourcing market-model evidence but neither operator’s margin nor lab-specific entrant acquisition. No low-touch capability established."
+      ],
+      "minimal_validation_if_authorized": [
+        "Free scope gate: obtain existing exact device model/accreditation scope and procedure/maintenance intervals from owner/GB1 supplied inventory or retained records; no invented pipette substitution; no generic prospect list. If no exact device cannot match technical scope or price, park.",
+        "If owner separately authorizes, request matched supplier quote directly for specific scope and instrument and buyer written pricing approval/acknowledgment; define liability, chain of custody, turnaround and no accreditation transfer.",
+        "Only after separately authorized confirmed contract evaluate actual cleared admin or service fee, all logistics and technical cost/commitments, customer outcome, failures, human minutes and non-sales."
+      ],
+      "route": "Park original unknown diagnostic-device frame until exact scope available. Strong real outsourced market-model evidence, no proof low-cash/low-touch entrant or individually paid demand."
+    }
+  ]
+}

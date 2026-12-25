@@ -1,0 +1,317 @@
+{
+  "authority": "RETAINED_CANDIDATE_SOURCE_BOUND_COMMERCIAL_RESEARCH_NOT_QUALIFICATION",
+  "candidate": "laundry_pickup_fulfillment",
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "ledger_run": 51836815409,
+  "previous_dossier_index": 0,
+  "previous_verdict": "OPEN",
+  "previous_reason": "No defensible arithmetic yet.",
+  "previous_finding_ids": [
+    "fdd42ed059c",
+    "f83e83b6dff",
+    "fc6e44c25f3",
+    "fc5967b4123"
+  ],
+  "corrections": [
+    "Distinct independent Laundry Pro owns accepted service contract/crew obligations; not Poplin platform revenue. Customer payment not guaranteed at booking; finalized after processing, Stripe clearing schedule varies.",
+    "Actual platform support permits personnel but does not permit unauthorized third-party account access, auto-claim bots, scraping, off-platform payments, misrepresentation or unsolicited platform advertising. No affiliate/referral reward revenue assessed.",
+    "Protection for customers does not establish liability coverage for operator or workers.",
+    "Specific established operator reported 8k–11k California monthly receipts after building repeat route, not net cash and not proof first-month results. Exact same published operator reports first-month slow/low earnings."
+  ],
+  "sources": [
+    {
+      "id": "terms",
+      "url": "https://poplin.co/terms-of-service",
+      "provenance": "First-party binding published terms, §§4,5,8,9,15 (verify actual agreement before acting).",
+      "observation": "Operator can engage personnel for accepted orders, with operator responsible for hiring/payment/supervision, compliance, materials, transport, insurance and liability. ID/background, accurate account, possible verification fees. Customer final service charge after processing and weighing; default/no-payment/holds possible. No off-platform payment, prohibited automated access beyond permitted software/browser, unauthorized solicitation, personal-data collection or impersonation. Tips subject to payment-processing fees. Customer protection is not pro/crew liability coverage."
+    },
+    {
+      "id": "earnings",
+      "url": "https://poplin-laundry-pro.zendesk.com/hc/en-us/articles/16197025790107-Minimum-Charges-and-Earnings",
+      "provenance": "Official Pro support; location-specific terms.",
+      "observation": "Service receipt 75% of applicable order amount, including minimum. Typical US standard minimum $30 and express $40, variable by market; actual application offer controls."
+    },
+    {
+      "id": "miami",
+      "url": "https://poplin.co/laundry-service/miami-florida",
+      "provenance": "Official city offer, local advertised prices only.",
+      "observation": "Standard $1/lb, express $2/lb, price snapshot $30 standard/$50 express minimum. Earlier paragraph describes 15-pound minimum; do not infer $15 standard flat fee. Door-to-door fulfillment included. Exact app offer governs."
+    },
+    {
+      "id": "detroit",
+      "url": "https://poplin.co/laundry-service/detroit-michigan",
+      "provenance": "Official city offer, local advertised prices only.",
+      "observation": "Same $1/lb and $2/lb advertised rates, $30/$50 price snapshot. No proven current selected market or operator."
+    },
+    {
+      "id": "payout",
+      "url": "https://poplin-laundry-pro.zendesk.com/hc/en-us/articles/52878739544347-How-Payouts-Work",
+      "provenance": "Official Pro payout support.",
+      "observation": "Stripe checking-account payout; weekly Wednesday default in most markets, twice per month in certain locales. Higher ranks unlock alternative schedules and faster transfer. No first-bank-clear promise."
+    },
+    {
+      "id": "priority",
+      "url": "https://poplin-laundry-pro.zendesk.com/hc/en-us/articles/15462487700635-How-do-order-notifications-work",
+      "provenance": "Official ranking/help.",
+      "observation": "Preferred incumbent first, then sequential eligible rank and later batches; retention, ratings, completed orders and timeliness affect exposure; no minimum orders promised."
+    },
+    {
+      "id": "badges",
+      "url": "https://poplin-laundry-pro.zendesk.com/hc/en-us/articles/15462542679835-Laundry-Pro-Badges-and-Rewards",
+      "provenance": "Official Pro rank/help.",
+      "observation": "Multiple active order capacity is a rank privilege. Do not assume newcomer can run unlimited batches."
+    },
+    {
+      "id": "operator",
+      "url": "https://poplin.co/work-from-home",
+      "provenance": "Operator marketing, not ledger or independently bank-cleared proof.",
+      "observation": "Advertised standard $0.75/lb and express $1.50/lb starting provider earnings; approximately $40 per order marketing average; equipment, vehicle, supplies and background required."
+    },
+    {
+      "id": "miami_dropoff",
+      "url": "https://spinituplaundry.com/pricing",
+      "provenance": "Independent named local competitor/supplier retail, not subcontract contract or permission.",
+      "observation": "Public retail drop-off $0.99/lb, $15 minimum, 24-hour turnaround. Pickup/delivery $1.49/lb, $30 min."
+    },
+    {
+      "id": "miami_express",
+      "url": "https://spinituplaundry.com/services/wash-and-fold",
+      "provenance": "Same named supplier service page.",
+      "observation": "Standard drop-off $0.99/lb, express surcharge +$15. No promised matching pickup/delivery window or commercial subcontract quote."
+    },
+    {
+      "id": "detroit_dropoff",
+      "url": "https://fitandfoldlaundromat.com/",
+      "provenance": "Independent named local retail comparator.",
+      "observation": "Drop-off $1/lb, separate direct pickup/delivery $1.60/lb, $25 minimum plus $5 delivery. No matched wholesale terms."
+    },
+    {
+      "id": "reported_long_island",
+      "url": "https://newsday.atexcloud.io/business/wallet-watch/poplin-app-make-money-qazaoitp",
+      "provenance": "Aug 19 2026 independent news publication, company-supplied analytics plus operator interviews.",
+      "observation": "More than 17,400 completed jobs, around 270 workers and $1.2m combined reported earnings in Long Island; no stated timeframe/startup cohort or bank statements. Specific worker earnings self-reported, geography distinct."
+    },
+    {
+      "id": "reported_broward",
+      "url": "https://www.axios.com/local/hollywood/2026/09/17/broward-poplin-laundry-side-hustle-gig-work",
+      "provenance": "Sept 17 2026 local journalism, interviewed incumbents and spokesperson.",
+      "observation": "Broward established household two-person division of work, reported repeat clients and weekly earnings; not new-operator unit net, independent contractor obligations remain. More than 1,500 local pros according to spokesperson, no total regional awarded-order denominator."
+    },
+    {
+      "id": "reported_california",
+      "url": "https://www.entrepreneur.com/building-a-business/im-in-the-navy-and-have-a-side-hustle-making-8000-to-11000-a-month-poplin",
+      "provenance": "Aug 27 2026 operator interview; self-report, no bank/expense records.",
+      "observation": "Established California operator reports ~1,200 cumulative jobs, $8k–$11k monthly receipts, two washers and route regulars, variable California price $1.53/lb and pro $1.16/lb. Reports little or no first-month money, one-order initial constraint and longer routes; not transferable to Miami/Detroit or low-touch delegated team economics."
+    }
+  ],
+  "numeric_model": {
+    "market": "Miami conditional advertised comparator, not chosen operator market",
+    "provider_revenue_formula": "0.75 * max(service minimum, per-pound customer price * exact weight), no tips, oversized items or fee share assumed. Actual accepted order and settled amount control.",
+    "supplier_retail_comparator_formula": "max($15, $0.99 * weight) + $15 express surcharge when relevant; advertised independent drop-off alternative only. No right to subcontract laundry there or matching SLA assumed.",
+    "not_in_ceiling": [
+      "pickup/dropoff travel and stops",
+      "operator/worker labor",
+      "supplies/bags, sorting and special handling",
+      "insurance and lawful labor obligations",
+      "acquisition and time",
+      "machine/asset/maintenance costs if self-delivered",
+      "refunds/canceled jobs/failed collection",
+      "tax and cash reserve"
+    ],
+    "scenarios": [
+      {
+        "service": "standard",
+        "weight_lb": 15,
+        "customer_service_charge_excluding_platform_addons_usd": "30",
+        "provider_gross_receipt_no_tips_usd": "22.50",
+        "advertised_retail_dropoff_cost_usd": "15",
+        "ceiling_before_pickup_and_delivery_own_costs_usd": "7.50",
+        "conditional": true
+      },
+      {
+        "service": "standard",
+        "weight_lb": 20,
+        "customer_service_charge_excluding_platform_addons_usd": "30",
+        "provider_gross_receipt_no_tips_usd": "22.50",
+        "advertised_retail_dropoff_cost_usd": "19.80",
+        "ceiling_before_pickup_and_delivery_own_costs_usd": "2.70",
+        "conditional": true
+      },
+      {
+        "service": "standard",
+        "weight_lb": 23,
+        "customer_service_charge_excluding_platform_addons_usd": "30",
+        "provider_gross_receipt_no_tips_usd": "22.50",
+        "advertised_retail_dropoff_cost_usd": "22.77",
+        "ceiling_before_pickup_and_delivery_own_costs_usd": "-0.27",
+        "conditional": true
+      },
+      {
+        "service": "standard",
+        "weight_lb": 25,
+        "customer_service_charge_excluding_platform_addons_usd": "30",
+        "provider_gross_receipt_no_tips_usd": "22.50",
+        "advertised_retail_dropoff_cost_usd": "24.75",
+        "ceiling_before_pickup_and_delivery_own_costs_usd": "-2.25",
+        "conditional": true
+      },
+      {
+        "service": "standard",
+        "weight_lb": 27,
+        "customer_service_charge_excluding_platform_addons_usd": "30",
+        "provider_gross_receipt_no_tips_usd": "22.50",
+        "advertised_retail_dropoff_cost_usd": "26.73",
+        "ceiling_before_pickup_and_delivery_own_costs_usd": "-4.23",
+        "conditional": true
+      },
+      {
+        "service": "standard",
+        "weight_lb": 30,
+        "customer_service_charge_excluding_platform_addons_usd": "30",
+        "provider_gross_receipt_no_tips_usd": "22.50",
+        "advertised_retail_dropoff_cost_usd": "29.70",
+        "ceiling_before_pickup_and_delivery_own_costs_usd": "-7.20",
+        "conditional": true
+      },
+      {
+        "service": "standard",
+        "weight_lb": 35,
+        "customer_service_charge_excluding_platform_addons_usd": "35",
+        "provider_gross_receipt_no_tips_usd": "26.25",
+        "advertised_retail_dropoff_cost_usd": "34.65",
+        "ceiling_before_pickup_and_delivery_own_costs_usd": "-8.40",
+        "conditional": true
+      },
+      {
+        "service": "standard",
+        "weight_lb": 40,
+        "customer_service_charge_excluding_platform_addons_usd": "40",
+        "provider_gross_receipt_no_tips_usd": "30.00",
+        "advertised_retail_dropoff_cost_usd": "39.60",
+        "ceiling_before_pickup_and_delivery_own_costs_usd": "-9.60",
+        "conditional": true
+      },
+      {
+        "service": "standard",
+        "weight_lb": 50,
+        "customer_service_charge_excluding_platform_addons_usd": "50",
+        "provider_gross_receipt_no_tips_usd": "37.50",
+        "advertised_retail_dropoff_cost_usd": "49.50",
+        "ceiling_before_pickup_and_delivery_own_costs_usd": "-12.00",
+        "conditional": true
+      },
+      {
+        "service": "express",
+        "weight_lb": 15,
+        "customer_service_charge_excluding_platform_addons_usd": "50",
+        "provider_gross_receipt_no_tips_usd": "37.50",
+        "advertised_retail_dropoff_cost_usd": "30",
+        "ceiling_before_pickup_and_delivery_own_costs_usd": "7.50",
+        "conditional": true
+      },
+      {
+        "service": "express",
+        "weight_lb": 20,
+        "customer_service_charge_excluding_platform_addons_usd": "50",
+        "provider_gross_receipt_no_tips_usd": "37.50",
+        "advertised_retail_dropoff_cost_usd": "34.80",
+        "ceiling_before_pickup_and_delivery_own_costs_usd": "2.70",
+        "conditional": true
+      },
+      {
+        "service": "express",
+        "weight_lb": 23,
+        "customer_service_charge_excluding_platform_addons_usd": "50",
+        "provider_gross_receipt_no_tips_usd": "37.50",
+        "advertised_retail_dropoff_cost_usd": "37.77",
+        "ceiling_before_pickup_and_delivery_own_costs_usd": "-0.27",
+        "conditional": true
+      },
+      {
+        "service": "express",
+        "weight_lb": 25,
+        "customer_service_charge_excluding_platform_addons_usd": "50",
+        "provider_gross_receipt_no_tips_usd": "37.50",
+        "advertised_retail_dropoff_cost_usd": "39.75",
+        "ceiling_before_pickup_and_delivery_own_costs_usd": "-2.25",
+        "conditional": true
+      },
+      {
+        "service": "express",
+        "weight_lb": 27,
+        "customer_service_charge_excluding_platform_addons_usd": "54",
+        "provider_gross_receipt_no_tips_usd": "40.50",
+        "advertised_retail_dropoff_cost_usd": "41.73",
+        "ceiling_before_pickup_and_delivery_own_costs_usd": "-1.23",
+        "conditional": true
+      },
+      {
+        "service": "express",
+        "weight_lb": 30,
+        "customer_service_charge_excluding_platform_addons_usd": "60",
+        "provider_gross_receipt_no_tips_usd": "45.00",
+        "advertised_retail_dropoff_cost_usd": "44.70",
+        "ceiling_before_pickup_and_delivery_own_costs_usd": "0.30",
+        "conditional": true
+      },
+      {
+        "service": "express",
+        "weight_lb": 35,
+        "customer_service_charge_excluding_platform_addons_usd": "70",
+        "provider_gross_receipt_no_tips_usd": "52.50",
+        "advertised_retail_dropoff_cost_usd": "49.65",
+        "ceiling_before_pickup_and_delivery_own_costs_usd": "2.85",
+        "conditional": true
+      },
+      {
+        "service": "express",
+        "weight_lb": 40,
+        "customer_service_charge_excluding_platform_addons_usd": "80",
+        "provider_gross_receipt_no_tips_usd": "60.00",
+        "advertised_retail_dropoff_cost_usd": "54.60",
+        "ceiling_before_pickup_and_delivery_own_costs_usd": "5.40",
+        "conditional": true
+      },
+      {
+        "service": "express",
+        "weight_lb": 50,
+        "customer_service_charge_excluding_platform_addons_usd": "100",
+        "provider_gross_receipt_no_tips_usd": "75.00",
+        "advertised_retail_dropoff_cost_usd": "64.50",
+        "ceiling_before_pickup_and_delivery_own_costs_usd": "10.50",
+        "conditional": true
+      }
+    ],
+    "historical_benchmarks_not_confirmed_objective": [
+      {
+        "case": "standard_minimum",
+        "provider_gross_receipt_usd": "22.50",
+        "minimum_units_before_any_cost_for_historical_1000": 45,
+        "minimum_units_before_any_cost_for_historical_10000": 445
+      },
+      {
+        "case": "express_miami_50_minimum",
+        "provider_gross_receipt_usd": "37.50",
+        "minimum_units_before_any_cost_for_historical_1000": 27,
+        "minimum_units_before_any_cost_for_historical_10000": 267
+      },
+      {
+        "case": "express_27lb_at_2",
+        "provider_gross_receipt_usd": "40.50",
+        "minimum_units_before_any_cost_for_historical_1000": 25,
+        "minimum_units_before_any_cost_for_historical_10000": 247
+      }
+    ],
+    "retail_standard_per_pound_spread_above_minimum": "-0.24 before all other costs",
+    "retail_express_spread_above_minimum": "0.51 per lb less $15 surcharge and other costs",
+    "retail_standard_max_weight_before_other_costs_at_minimum_lb": "22.72727272727272727272727273"
+  },
+  "market_proof": "Real existing operator interviews and reported platform completed order aggregates, including same-region Broward team pattern; no independent bank proof, period-normalized local eligible new seller cohort, acquired paid order or net operating economics for proposed operator. City landing-page duplicate customer testimonials/counts not treated as city paid demand.",
+  "decision": "KEEP_DIRECT_AUTHORIZED_FULFILLMENT_OPEN; HOLD_STANDARD_RETAIL_OUTSOURCE_AND_NEW_OPERATOR_FAST_CASH_ASSUMPTION",
+  "decision_reason": "Legal personnel route and evidence of actual purchases stronger than generic model. Above-minimum standard retail wash outsource loses before transport; some small minimum and express scenarios positive ceiling only, not reliable SLA/paid net. Existing asset/worker cost/access, recurring new-operator orders, actual local minimum, cash date and compliance unproved. Current first-plan numeric objective and available assets/crew not owner-authenticated.",
+  "cheapest_next_free": "Only if legitimately supplied operator assets/worker capacity exist: verify exact registration/admission and actual local quote, safely estimate lawful full cost and realistic route from actual prior evidence; no contacting or account changes. If no approved capacity, defer to stronger recurring mechanism.",
+  "smallest_separately_authorized_validation": "After operator access, insurance, lawful labor costs, target and funds are verified, explicit approval for one real order within an accepted workload and full cost ceiling; use legitimate staff with customer terms, no bots. Record actual collected bank settlement, true labor time, all costs/committed reserves, cancellation/refund and customer delivery/acceptance. Include refused/unavailable offers and waiting time. Stop on unviable net or scope breach; one completed paid order proves only one transaction.",
+  "commercial_qualification": false,
+  "rental_authorized": false,
+  "execution_authorized": false
+}
