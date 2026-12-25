@@ -1,0 +1,131 @@
+{
+  "schema": "g1_decision_gate_reconciliation_v1",
+  "branch_parent": "c8c83d97ec6af50e2efc96acafc9dfb74f84500f",
+  "run": "51836815409",
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "authority": "ROOT_INDEPENDENT_SOURCE_SCOPE_CHALLENGE_AND_CONDITIONAL_VALIDATION_PROTOCOL_NOT_QUALIFICATION",
+  "prior_verified": {
+    "candidates": 140,
+    "investigated": 110,
+    "cycles": 444,
+    "decisions": 372,
+    "qualified": 0,
+    "review_ready": 0,
+    "offline_regressions": 422
+  },
+  "specialist_receipts": [
+    {
+      "path": "goal1_arrangement_scope_receipt_51836815409.json",
+      "sha256": "e7bbbb2ee564c6ed063d67d512754ee0b26a726fd6a2b0d8d0cb8190254e3f5c"
+    },
+    {
+      "path": "goal1_license_renewal_buyer_gate_51836815409.json",
+      "sha256": "5b946590afff6e2156577b4593a208715fe09ca9208c42e641860cbae1d3f334"
+    },
+    {
+      "path": "goal1_prior_lanes_decision_only_c8c83d97.json",
+      "sha256": "013d49511a512e97abdb1d421f1cd4adc26e6bc5311af3f0b6dfc7e0bb957072"
+    }
+  ],
+  "root_independent_checks": [
+    {
+      "candidate": "fire_alarm_inspection_coordination",
+      "url": "https://www.safetycitycompliance.com/services.html",
+      "locator": "Client portal & app, lines 70–75; Alarms, sprinklers & fire doors, lines 109–115; footer line 201",
+      "observed": "Bergen County provider advertises separate quoted coordination invoices; clients directly hire/pay licensed field vendors. Scheduling and vendor report collection are offered.",
+      "limit": "Source is a provider offer only, not actual buyer payment, amount, independent price acceptance, entrant access or permission in a different jurisdiction.",
+      "decision": "Distinct separately invoiced coordination role exists as offer; no qualification or automatic preference."
+    },
+    {
+      "candidate": "vehicle_emissions_testing_arrangement",
+      "url": "https://www.bar.ca.gov/Smog-Check",
+      "locator": "Cost; Results and next steps",
+      "observed": "Official source distinguishes station inspection price from required $8.25 certificate fee. Station issues certificate to DMV.",
+      "limit": "Certificate fee is not coordinator income. $20 convenience fee remains unproven; conditional $11.75 difference only if fee actually charged and certificate borne separately, before any other obligations; no inference about actual fee or all-in cost.",
+      "decision": "Hold same-scope buyer fee and legal/operating role."
+    },
+    {
+      "candidate": "septic_system_inspection_coordination",
+      "url": "https://hazelbakerinspections.com/septic-inspection/",
+      "locator": "Septic Inspection, lines 61–68",
+      "observed": "Advertised $300 paid directly to licensed contractor. Home inspection firm synchronizes appointment.",
+      "limit": "Not a standalone intermediary fee. No independent fee published by this provider; not proof none exists anywhere.",
+      "decision": "Close bounded public gate, preserve unknown actual private terms."
+    },
+    {
+      "candidate": "business_license_renewal_assistance",
+      "url": "https://www.austintexas.gov/health/programs/fixed-food-establishments",
+      "locator": "Renewing Your Permit, lines 288–293",
+      "observed": "Annual fixed-food permit renewal; official reminder mailed 45 days before expiry, completion and return with renewal payment; public customer assistance.",
+      "limit": "Current renewal form and third-party authority not established; linked new/operational application is not the renewal form, body not retrievable. City of Inglewood receipts in specialist source excerpts establish public fee only and are not matched Austin service payments; not independently inspected full receipt by root. Existing owner geography and permissions unconfirmed.",
+      "decision": "Public gate exhausted without establishing role; park until exact actual jurisdiction/form and permission plus private same-scope buyer/payment."
+    }
+  ],
+  "archived_context": {
+    "retrieval": "Connected owner project records read-only; no identified current paid invoice, authenticated current numeric objective or available cash in scoped search. Absence from search not proof none exists.",
+    "excerpts": [
+      {
+        "id": "1Z-Az-YkHcw3meVntqv6EGg0EL1HHdj99",
+        "name": "GB2 — Commercial Findings (Current, 92 audited).md",
+        "modified": "2026-12-13",
+        "line_start": 1098,
+        "line_end": 1108,
+        "excerpt": "## 56. Case and pallet format for independent filter replenishment\n\nRemember the Filter advertises case pricing for replacement HVAC, furnace and AC filters for property managers, commercial facilities, contractors and households.\n\n> Case pricing on replacement HVAC, furnace, and AC filters for property managers, commercial facilities, HVAC contractors, and households that want to stock up.\n\n**Limits** — Seller positioning and product packaging, with no listed amount in the excerpt or verified buy-through. This is a product supply term, not evidence of acquisition for a paid filter replacement service. Identifying the customer populations permits a targeted replenishment investigation.\n\n[Original source](https://www.rememberthefilter.com/collections/bulk)\n\n**Journal reference** — `4c0f583b-ad0e-45f5-9a02-12ba035d886a/1/passage-8`"
+      },
+      {
+        "id": "1uou7wPehOoCf6swXkelXzZNrSadg2YsS",
+        "name": "GB2 accelerated money-trees.md",
+        "modified": "2026-12-14",
+        "line_start": 34,
+        "line_end": 36,
+        "excerpt": "## Controlled live source follow-up\n\nThe recaptured Factory Direct Filters wholesale page says a large-order request has no minimum order commitment and typically receives custom pricing within one business day. It also requests quantity, size, MERV rating and delivery schedule. This supplies an actionable specification-to-quote route for the filter replenishment branch. It gives no signed price, guaranteed reply time or blanket purchase minimum for all products. The Infinite HVAC Net 30 evidence remains subject to wholesale access review. Neither was an autonomous discovery in this controlled follow-up. [Factory Direct Filters](https://www.factorydirectfilters.com/pages/wholesale) · [Infinite HVAC Filters](https://infinitehvacfilters.com/pages/wholesale)"
+      }
+    ],
+    "variant": {
+      "existing_candidate": "wholesale_product_distribution",
+      "description": "Supply-only specific commercial filter replenishment from existing archived GB2 research (not new recommendation or dossier qualification). Do not substitute for commercial_hvac_filter_replacement original 20x20x2 installation/replacement service.",
+      "sources": [
+        {
+          "url": "https://dcfilters.com/product/24x24x4-pleated-air-filters/",
+          "locator": "Product description and specifications",
+          "observed": "Nominal 24x24x4, actual 23.5x23.5x3.75, 6/box or 72/pallet, MERV 8/10/11/13 and two capacities. No matched delivered price selected."
+        },
+        {
+          "url": "https://www.factorydirectfilters.com/pages/wholesale",
+          "locator": "Wholesale partner, discount, terms, application, custom quote sections",
+          "observed": "Advertises wholesale access for resellers and also direct property managers, 20% discount for wholesale customers, tier discounts, drop-shipping, auto-delivery, NET30 offer, review 1–2 business days, commercial quote typically one business day without minimum quote commitment.",
+          "limit": "Not approved account or guaranteed term, not signed exact price, no minimum quote commitment not unconditional minimum purchase; direct wholesale competitor can offer buyer same benefits."
+        },
+        {
+          "url": "https://infinitehvacfilters.com/pages/wholesale",
+          "locator": "Wholesale portal, volume pricing and terms",
+          "observed": "Trade account application reviewed; distributor, contractor and facility buyers; Net30 for approved accounts; custom pricing advertised within one business day.",
+          "limit": "No account approval, accepted SKU terms or buyer purchase."
+        },
+        {
+          "url": "https://industrialcleanairproducts.com/product/24x24x4-merv-13-pleated-air-filter-xtremeplus-case-of-6/",
+          "observed": "Case labeled quantity 6 but one case/unit price pair inconsistent and another distinct case/unit pair presented. Advertised $650 order minimum and pre-shipment full payment even on eligible PO orders. No case price used.",
+          "limit": "Do not impute lower price or use disputed price. Exact page result turn237700329search0.",
+          "locator": "Product price and terms, lines 125–136"
+        }
+      ],
+      "buyer_search": "Targeted private facility PO/invoice queries found public institutional approval/solicitation comparators and supplier-promotional evidence; no exact private matched buyer-side PO, accepted offer or paid receipt. Public December 2020 community college authorization related to emergency expenditure is not recurring cash or entrant demand; district discount authorization and quarterly RFP intent are not purchases. No pursuit of government contracts.",
+      "decision": "Specific supply-only role is now source-grounded within existing wholesale candidate, but no accepted buyer, qualified wholesale economics, differentiated direct alternative or buyer payment timing. Hold; do not add new candidate, rank or qualify."
+    }
+  },
+  "validation_protocol": {
+    "objective": "First independently challenged executable objective-fit plan; current numeric net cash amount/deadline/entry budget and actual accessible assets/role permissions are unconfirmed. Historical sensitivities not authorizations.",
+    "next_input": "Prefer owner-supplied current objective and actual buyer/vendor documentary evidence (redacted current order/quote or intent with scope/terms) read-only; if unavailable request a separate narrowly defined no-spend authorization for market validation with owner-approved geography, truthful offer, authorized channel and human exceptions. No contact, registration, charge, commitment, account creation or confidential access without explicit separate authorization.",
+    "candidate_scope": "No selected opportunity. First conditional validation route can be distinct coordination-only fire service IF local authority permits exact role and accessible buyer exists, since observed provider separates compensation from licensed fieldwork; filter supply-only is a conditional alternative IF current private demand and actual approved reseller terms exist. These are validation routes, not relative opportunity rankings; no speculative selection or profit. Other higher-demand prior routes remain preserved.",
+    "stages": [
+      "Authenticate amount, deadline, net/cleared cash basis, maximum permitted upfront cash, intended geography/entity/actual assets and permitted low-human-touch role. Reuse current verified owner statements when available; do not assume historical targets.",
+      "Before outreach or commercial offer, require authoritative source confirming exact role, platform/legal applicability, no fieldwork/signing or regulated determinations by unauthorized entrant, applicable insurance/coverage requirements and truthful disclosed responsibilities. If permission missing, hold route.",
+      "Obtain one genuinely accessible current private buyer need with direct incumbent alternative, exact deliverables, scope and a separately payable coordination fee or supply-only quote; buyer-side evidence of acceptance or comparable actual commercial transaction. Obtain at least one matched qualified fulfillment offer and its terms plus comparable direct alternative; buyer directly contracts/pays field provider when this is the role. Do not double-count pass-through or invent price/discount/credit.",
+      "Source-bound ledger: fee/order amount, all incurred or committed expenses including refunds, delivery/processing/insurance/legal/acquisition, human minutes and cost basis, dates of fulfillment, settlement, supplier payment, upfront obligations and liability. Stress cash timing, workload and objective fit; one transaction cannot establish volume or recurring repeat demand.",
+      "If privately supplied evidence or separately authorized limited validation resolves all decisive requirements, submit exact evidence for independent G1 challenge under existing protected protocol, then immediately hand qualified case to GB1 and independently challenge execution plan. If evidence fails, return to existing retained shortlist. If only prospective market validation is possible, label it as such; actual earned cleared fee and customer outcome remain distinct."
+    ],
+    "price_calculation": "Cleared net cash by deadline = earned cleared receipts excluding pass-through - incurred paid costs/refunds - unpaid nonoverlapping committed costs reserved. Record labor time and economic labor cost separately, without double-counting cash costs. Cash gap = peak cumulative obligations due minus cumulative cleared collections, floored at zero. Units required only if defensible positive per-unit net and capacity evidence. No dollar model asserted.",
+    "free_search_stop": "No further generic supplier/vendor or candidate searches justified for reviewed routes without matching actual buyer, owner access or specific role evidence; do not infer all 140 impossible. Current 55-ID reconciliation superseded on Austin gate by root check and wholesale clue by archive; no broad rejection.",
+    "status": "OPEN; no independently qualified input or executable GB1 plan. No new costs/GPU/contacts/real actions; exact existing ledger untouched."
+  }
+}

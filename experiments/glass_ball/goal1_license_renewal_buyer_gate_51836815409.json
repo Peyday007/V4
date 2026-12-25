@@ -1,0 +1,75 @@
+{
+  "schema": "g1_independent_source_scope_challenge_v1",
+  "candidate": "business_license_renewal_assistance",
+  "original_run_id": "51836815409",
+  "authority": "READ_ONLY_EVIDENCE_SCOPE_REVIEW_NOT_A_QUALIFICATION_PRICE_QUOTE_OR_PERMISSION",
+  "retained_ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "retained_dossier_canonical_json_sha256": [
+    "85b428e7959367f217a072b2def3a1fea4eb8e58bb321ea6a79c4d6033fa3f83",
+    "05947149a63b79865cbfa6f231bdfccc1230efcd7ecdc2e73fadb4c0663adf36"
+  ],
+  "retained_validation_receipt_sha256": "cc4829fcfb59118ec891d5dd941517e69b6d1ad7490ac591e0e10a0fa6e6cc04",
+  "retained_frame": {
+    "business": "A licensed filing service prepares, files, and confirms the annual city business license renewal for a single Austin coffee shop, charging a flat $150 per renewal.",
+    "customer": "Owners of small coffee shops in Austin who must renew their city business license each year.",
+    "job": "One unit equals the complete processing of one coffee shop’s annual business license renewal (form preparation, electronic filing, receipt verification).",
+    "reached_by": "Targeted Facebook/Instagram ads combined with sponsorship of the Austin Coffee Association’s monthly newsletter.",
+    "biggest_doubt": "Coffee‑shop owners may believe they can handle the renewal themselves through the city’s online portal and see the service as an unnecessary cost."
+  },
+  "retained_verdict": "OPEN",
+  "retained_reason": "assumed, not found: labour_hours, city_fee, liability_insurance, acquisition_cost; worst case -466.41 is not positive; it turns on over_winning_the_customer; not evidenced: demand, acquisition, cash_timing; disputed as evidence: over_winning_the_customer, conversion_rate; 6 unresolved objection(s)",
+  "correction": "Original generic annual Austin city business license, $150 model service value, fee, deadline/penalty and acquisition channel are model proposals rather than verified same-transaction evidence. Existing prior scope refinement is actual Austin food-enterprise operational permit renewal, not generic city license.",
+  "prior_evidence_not_researched_again": {
+    "permit_fee_schedule": "https://www.austintexas.gov/health/permit-fee-schedule",
+    "annual_renewal_and_direct_filing": "https://www.austintexas.gov/health/programs/fixed-food-establishments",
+    "older_application_signature_not_renewal_delegation_authority": "https://austintexas.gov/sites/default/files/files/Food%20Enterprise%20Permit_093021.pdf",
+    "unmatched_service_price": "https://foodpermitexperts.com/pricing",
+    "ledger_corpnet_finding_ids": [
+      "f04ab44cd23",
+      "f3c87a1e183",
+      "f9e4457c27e",
+      "fda78e3250e",
+      "f1309d60a8d",
+      "f57aeeeb006",
+      "f571ef8def2",
+      "fd6765b37bb"
+    ],
+    "limitations": "Existing authority accepts direct renewal form/fee and mails annual reminders. Provider advertised price and working draft terms are not paid renewal demand; competitor settlement timing/permission is not transferable to entrant. Government permit fees are not operator revenue."
+  },
+  "bounded_public_searches": 2,
+  "new_service_customer_payment_evidence": false,
+  "new_primary_excerpts": [
+    {
+      "url": "https://www.cityofinglewood.org/AgendaCenter/ViewFile/Agenda/_03132025-4262#page=152",
+      "web_ref": "turn265224270search43",
+      "retrieval": "search excerpt of city agenda permit documents, not independent bank statement or full document review",
+      "receipt_context": "13 January 2025 receipt 004186-0149, Casa Rios Restaurant, city license renewal, $26, check, pending",
+      "transaction_scope": "private restaurant to City of Inglewood, only government permit/renewal fee"
+    },
+    {
+      "url": "https://www.cityofinglewood.org/AgendaCenter/ViewFile/Agenda/_05282026-4523#page=194",
+      "web_ref": "turn265224270search42",
+      "retrieval": "search excerpt of city agenda permit documents",
+      "receipt_context": "27 April 2026 City of Inglewood renewal receipt, Casa Rios Restaurant, $26, check",
+      "transaction_scope": "government fee, not same verified license as prior named-trade-business receipt; separate IDs; no inference of contracted service or continuity"
+    },
+    {
+      "url": "https://www.cityofinglewood.org/AgendaCenter/ViewFile/Agenda/_01092025-4226#page=159",
+      "web_ref": "turn265224270search44",
+      "retrieval": "search excerpt of city agenda permit documents",
+      "receipt_context": "Century Restaurant LLC dba Cork & Batter, business renewal, $106, city fee receipt",
+      "transaction_scope": "government fee only, not clerical service"
+    }
+  ],
+  "new_evidence_limit": "No matching private buyer actually paying for a separate administrative service found. Different jurisdiction and fee types. City payment receipt does not prove applicant self-prepared, use of assistance, final bank clearance, entrant fee, volume/acquisition, or entrant role. Do not transfer receipts into Austin prospect lists or price economics.",
+  "adverse_alternative": "Buyer renews directly with the relevant agency after reminder; zero incremental external filing assistance fee. Existing authorized incumbent or internal manager can also handle compliance. The attainable service fee must be justified by independently observed time/error/administrative value, not mandatory government fee. No evidence yet.",
+  "smallest_remaining_free_gate": "Select actual owner-approved jurisdiction and exact simple unchanged renewal type; confirm current official renewal form and whether limited clerical preparation is permitted, accepted agent consent and signature/submission authority. Owner retains applicant responsibilities and directly submits/signs/pays agency where required, no impersonation/account credentials or unnecessary sensitive data, no legal advice/eligibility determination. If authority cannot be established, do not offer filing; obtain authoritative guidance or stop. Current precise entrant authority not established.",
+  "minimum_separately_authorized_buyer_validation": "After free authority gate, one reachable actual imminent-renewal owner who has exact eligible scope chooses paid clerical assistance over existing direct process under an explicit standalone service fee, buyer-paid government fee, scope exclusions, accepted delivery/receipt confirmation, cancellation/refund/error liability and clearing timing. Capture actual settled fee, all commitments, incurred expenses and human minutes, satisfactory completion and outcome. No wait for hypothetical volumes, and one transaction cannot establish scalable demand or objective fit. Acquire only via permissioned lawful route with separately verified authorization.",
+  "conditional_unit_economics": "Cleared standalone service fee minus acquisition, admin labor, tooling and overhead allocation, correction/refund liabilities, support and all commitments; exclude government fee paid by buyer. Neither matched service fee nor other costs, conversion or cleared timing are currently known, so no defensible unit contribution or 30-day objective forecast.",
+  "decision": "PARK_FREE_AUTHORITY_AND_ACTUAL_PRIVATE_PAID_SERVICE_DEMAND_GATE_NO_RANK_UP_NO_QUALIFICATION",
+  "new_contacts": 0,
+  "new_accounts": 0,
+  "new_spend_usd": 0,
+  "new_business_actions": false,
+  "historical_ledger_written": false
+}

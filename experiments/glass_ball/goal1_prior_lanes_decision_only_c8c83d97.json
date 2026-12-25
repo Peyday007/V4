@@ -1,0 +1,455 @@
+{
+  "schema": "g1_prior_lanes_decision_only_v1",
+  "branch_head": "c8c83d97ec6af50e2efc96acafc9dfb74f84500f",
+  "ledger_run": "51836815409",
+  "artifact_id": "17868948686",
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "scope": "Decision-only reconciliation of previously researched/retained lanes; no repeat census, comparative score, new candidate or qualification. References preserve prior 140 and the full thirty no-dossier rows, not reproduced. Source-bound holds supersede earlier provisional research priority. No claim all possible public facts exhausted; stop the specific spent search unless new decisive information appears.",
+  "objective": "Current owner-authenticated numeric amount, deadline, entry cash, existing assets/entity and permissions unconfirmed. Historic $1k/30d/$50 and $10k/30d/$300 are sensitivities only; first defensible plan remains broad intent.",
+  "public_gate_status": {
+    "remaining": 1,
+    "assigned_elsewhere": "business_license_renewal_assistance",
+    "completed_and_parked": "septic_system_inspection_coordination",
+    "third_not_justified": true
+  },
+  "septic_gate": {
+    "candidate_id": "septic_system_inspection_coordination",
+    "previous_task_id": "4e90299de995d6d29793023e592dc257f8450e0f1f90fb45a79601b227b13a2d",
+    "retained_source_sha256": "a7d04c82cd7da312e543e3f1268a14b5e9373b481b149018bc0061906bf3071e",
+    "retained_quote_sha256": "9e008353dba162ee02e1d9ab78d313d5c9be32ca4a730ae94906c263d2cf1fc4",
+    "question": "Does the named same provider publish a separately buyer-paid fee for standalone septic inspection coordination, independent of full contractor inspection or bundled home inspection?",
+    "result": "NOT ESTABLISHED; separate $300 paid to licensed contractor; named scheduler acts to synchronize own home inspection. No second coordination fee identified. Absence on examined public pages is not proof that all private agreements or schedulers have no fee. Earlier modeled admin fee unsupported, not zero.",
+    "sources": [
+      {
+        "url": "https://hazelbakerinspections.com/septic-inspection/",
+        "locator": "section Septic Inspection; lines 61–68",
+        "observation": "Customer pays licensed septic inspector directly, provider schedules concurrent visit, advertised fee $300. Not a coordinator price."
+      },
+      {
+        "url": "https://hazelbakerinspections.com/about/",
+        "locator": "Our Team, Office Manager",
+        "observation": "Licensed home inspector owner, office manager quotes/schedules and liaises with clients; existing staffed provider, not pure intermediary."
+      },
+      {
+        "url": "https://hazelbakerinspections.com/faq/",
+        "locator": "What are your standards and insurance?, lines 71–72",
+        "observation": "Own home-inspection fee is size/structure dependent. No stated independent septic scheduling fee."
+      },
+      {
+        "url": "https://hazelbakerinspections.com/request-quote/",
+        "locator": "Request a quote, lines 58–62",
+        "observation": "Quote route only; no terms/fee documented in retrieved page, no quote requested."
+      },
+      {
+        "url": "https://hazelbakerinspections.com/sitemap/",
+        "locator": "Services index, lines 58–73",
+        "observation": "No published standalone coordination service/contract in provider sitemap. Narrow search stopped."
+      }
+    ],
+    "free_public_search_status": "STOP",
+    "decision_gate": "If later separately authorized and actual buyer/site identified, require buyer-payable coordination terms, licensed provider agreement, exact compliance and positive cleared fee after costs. No new authorization implied."
+  },
+  "rows": [
+    {
+      "candidate_ids": [
+        "business_license_renewal_assistance"
+      ],
+      "route": "ONE_PUBLIC_ROLE_GATE_ASSIGNED_ELSEWHERE",
+      "decisive_gate": "Does exact current Austin fixed-food permit annual renewal allow paid non-signing clerical preparation with applicant retaining signature/submission/payment? Existing sources establish annual renewal but not this role; absent authority or actual need, park. Owner-only fee/demand remains even if role allowed.",
+      "prior_receipts": [
+        "goal1_validation_routes_51836815409.json",
+        "goal1_free_prerequisites_51836815409.json"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "septic_system_inspection_coordination"
+      ],
+      "route": "PUBLIC_GATE_COMPLETED_NO_INDEPENDENT_FEE_SHOWN",
+      "decisive_gate": "Read same-provider septic service, FAQ, about and quote/sitemap. $300 buyer payment belongs to licensed inspector. Provider has internal scheduling for simultaneous home inspections; no published separate coordinator charge, standalone service or contract found. Separate buyer contract and authorized provider terms required; not disproven, no more generic searches.",
+      "prior_receipts": [
+        "goal1_free_prerequisites_51836815409.json"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "dog_poop_removal"
+      ],
+      "route": "PRIVATE_ACCESS_GATE",
+      "decisive_gate": "Community station recurring service: latest private HOA/CAM receipt supersedes the old provisional priority; current private buyer request/authorized decision maker + matched provider route, costs and settlement needed. Old checks prove neither our selection nor bank-cleared cash.",
+      "prior_receipts": [
+        "goal1_conditional_objective_shortlist_challenge_51836815409.json",
+        "goal1_private_station_procurement_cam_scope_51836815409.json"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "laundry_pickup_fulfillment"
+      ],
+      "route": "OWNER_ASSET_ELIGIBILITY_AND_ORDER_GATE",
+      "decisive_gate": "Existing authorized direct laundry operator, eligible facilities/capacity and actual accepted order; retail outsourcing not same-scope. Do not assume owner/worker or equipment.",
+      "prior_receipts": [
+        "goal1_conditional_objective_shortlist_challenge_51836815409.json",
+        "goal1_laundry_operator_receipt_51836815409.json"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "grease_trap_quarterly_cleaning"
+      ],
+      "route": "PRIVATE_SCOPE_AND_CASH_GATE",
+      "decisive_gate": "Actual private buyer-approved scope, lawful supplier, net settlement and up-front cash terms; purchaser and vendor terms mismatched, no current opening.",
+      "prior_receipts": [
+        "goal1_conditional_objective_shortlist_challenge_51836815409.json",
+        "goal1_recurring_b2b_receipts_51836815409.json",
+        "goal1_grease_private_buyer_receipt_51836815409.json"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "backflow_device_testing",
+        "lab_equipment_calibration"
+      ],
+      "route": "QUALIFIED_SUPPLIER_AND_PRIVATE_QUOTE_GATE",
+      "decisive_gate": "Exact buyer asset/device, credentialed provider access, matched purchase/payment/cost terms. Public recurring activity and incumbent coverage do not give entrant rights.",
+      "prior_receipts": [
+        "goal1_recurring_b2b_receipts_51836815409.json",
+        "goal1_conditional_objective_shortlist_challenge_51836815409.json"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "radon_testing"
+      ],
+      "route": "EXACT_OCCUPANCY_AND_PROVIDER_GATE",
+      "decisive_gate": "Current exact site applicability, occupancy or inspection status, and authorized certified subcontract terms; no further public site history without new evidence.",
+      "prior_receipts": [
+        "goal1_no_dossier_gate_receipt_51836815409.json",
+        "goal1_no_dossier_retained_evidence_delta_51836815409.json",
+        "goal1_radon_subcontract_exception_addendum_51836815409.json",
+        "goal1_radon_exact_validation_gate_51836815409.json"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "independent_service_delivery"
+      ],
+      "route": "AUTHORIZED_ENTITY_AND_WORKFORCE_GATE",
+      "decisive_gate": "MovingHelp staffed-provider lane requires lawful existing entity/team, actual delivery/access and permission for nonperforming operator; fee and price not enough. No further paid/platform action.",
+      "prior_receipts": [
+        "goal1_free_prerequisites_51836815409.json",
+        "goal1_movinghelp_staffed_provider_scope_51836815409.json"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "venue_rental_coordination"
+      ],
+      "route": "REFERRAL_ROUTE_EXCLUDED_DIRECT_PRIVATE_CONTRACT_ONLY",
+      "decisive_gate": "Registration/referral-reward programs outside scope; only an actual private buyer/venue-authorized separate fee contract remains.",
+      "prior_receipts": [
+        "next-three-primary-receipts.json",
+        "goal1_venue_program_scope_stop_51836815409.json"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "osha_10_hour_training_coordination"
+      ],
+      "route": "PRIVATE_RESELLER_TERMS_GATE",
+      "decisive_gate": "Exact authorized B2B reseller agreement, buyer/channel, wholesale price, setup commitment and payout; public partner marketing provides no commercial terms.",
+      "prior_receipts": [
+        "goal1_validation_routes_51836815409.json",
+        "next-three-primary-receipts.json"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "furniture_assembly_services"
+      ],
+      "route": "EXISTING_PROVIDER_ELIGIBILITY_AND_ORDER_GATE",
+      "decisive_gate": "Actual registered Tasker/approved team and matched booked work. Public listing counts do not prove new access; personal trades not preferred.",
+      "prior_receipts": [
+        "candidate-shortlist-decision-receipt.json",
+        "goal1_validation_routes_51836815409.json"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "kiosk_touch_screen_installation"
+      ],
+      "route": "APPROVED_TEAM_AND_PRIVATE_SOW_GATE",
+      "decisive_gate": "Exact authorized qualified vendor/team, actual project invitation and undertaking; do not create account or rely on modeled forecast.",
+      "prior_receipts": [
+        "kiosk-private-procurement-receipt.json"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "franchise_brokerage"
+      ],
+      "route": "PUBLISHED_ROUTE_CONDITIONAL_ENTRY_ADVERSE",
+      "decisive_gate": "Specific observed entry costs or experience requirements block historical low-cap sensitivity; reward model excluded. Independent negotiated broker access and actual earned/settled commission unproven.",
+      "prior_receipts": [
+        "candidate-shortlist-decision-receipt.json",
+        "goal1_franchise_broker_entry_51836815409.json"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "consignment_resale_intermediation",
+        "consignment_risk_transfer",
+        "specialized_industrial_component_sourcing"
+      ],
+      "route": "OWNER_INVENTORY_AND_CONTRACT_GATE",
+      "decisive_gate": "Exact lawful inventory, ownership/permission, approved delegated account or buyer/consignment agreement, actual fee paid and fulfillment. Published auction prices cannot substitute for actual source or cleared sale.",
+      "prior_receipts": [
+        "goal1_conditional_objective_shortlist_challenge_51836815409.json",
+        "goal1_free_prerequisites_51836815409.json",
+        "goal1_industrial_surplus_route_51836815409.json",
+        "goal1_salvage_independent_challenge_51836815409.json",
+        "goal1_consignment_delegated_seller_51836815409.json"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "equipment_rental_intermediation",
+        "underutilized_specialized_equipment_sharing",
+        "tool_sharing_with_guaranteed_payment_for_logistics",
+        "niche_industrial_tool_sharing_access",
+        "owned_inventory_resale",
+        "recurring_storage_space_rental"
+      ],
+      "route": "EXISTING_AUTHORIZED_ASSET_GATE",
+      "decisive_gate": "Owner-verified asset/rights or executed supplier contract, platform access, customer order and actual cash/fulfillment; no assumed assets or platform fee revenue.",
+      "prior_receipts": [
+        "next-three-primary-receipts.json",
+        "goal1_free_prerequisites_51836815409.json",
+        "goal1_no_dossier_gate_receipt_51836815409.json",
+        "goal1_no_dossier_retained_evidence_delta_51836815409.json"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "refrigerant_leak_detection_recovery"
+      ],
+      "route": "EXACT_APPLIANCE_AND_BUYER_GATE",
+      "decisive_gate": "Exact qualifying equipment/refrigerant age/charge and actual buyer need, certified provider scope/cost, role authorization. Generic rule not contract.",
+      "prior_receipts": [
+        "goal1_refrigerant_scope_channel_51836815409.json"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "solar_panel_cleaning"
+      ],
+      "route": "EXACT_SITE_AND_FULFILLMENT_GATE",
+      "decisive_gate": "Commercial site and count, OEM-approved method, actual buyer/provider matched quote; residential advertised rate does not fit 1MW model.",
+      "prior_receipts": [
+        "goal1_free_prerequisites_51836815409.json",
+        "goal1_solar_scope_challenge_51836815409.json"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "regulatory_compliance_documentation_verification"
+      ],
+      "route": "ACTUAL_AUTHORIZED_SCOPE_AND_FEE_GATE",
+      "decisive_gate": "Forecast price removed; specific lawful operator scope/signatory role, buyer, real fee and delivery obligations required.",
+      "prior_receipts": [
+        "goal1_permit_scope_challenge_51836815409.json"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "digital_download_sales",
+        "print_on_demand_merchandise",
+        "wholesale_product_distribution",
+        "niche_data_aggregation_licensing",
+        "data_licensing_with_guaranteed_fulfillment_and_payment"
+      ],
+      "route": "SPECIFIC_PRODUCT_OR_DATA_RIGHTS_AND_BUYER_GATE",
+      "decisive_gate": "No actual identified lawful product/catalog, target buyer, paid demand and accessible fulfillment. No continuation on generic platform fee or addressable-market metrics.",
+      "prior_receipts": [
+        "candidate-shortlist-decision-receipt.json",
+        "goal1_validation_routes_51836815409.json",
+        "goal1_no_dossier_gate_receipt_51836815409.json",
+        "goal1_no_dossier_retained_evidence_delta_51836815409.json"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "recurring_residential_cleaning"
+      ],
+      "route": "EXACT_PROVIDER_AND_BUYER_CONTRACT_GATE",
+      "decisive_gate": "Independent customer-facing operator with lawful provider agreement, worker/insurance, buyer collection and matched recurring fulfillment. Do not treat referral fees or platform fees as service revenue.",
+      "prior_receipts": [
+        "candidate-shortlist-decision-receipt.json",
+        "goal1_free_prerequisites_51836815409.json"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "royalty_based_book_publishing",
+        "prepaid_event_access",
+        "pooled_local_advertising"
+      ],
+      "route": "HISTORICAL_CASH_OR_SCOPE_ADVERSE_RETAIN_UNKNOWN",
+      "decisive_gate": "No matched positive clear entrant cash at objective; published payout delay/event settlement or advertised slot/package arithmetic not realized cash. Require actual rights/product/customer scope and payment terms, do not rank fallback from quote.",
+      "prior_receipts": [
+        "candidate-shortlist-decision-receipt.json"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "window_seal_repair",
+        "carpet_repair",
+        "deck_gazebo_build",
+        "pressure_washing",
+        "hydro_jetting_service"
+      ],
+      "route": "CONTRADICTORY_HISTORICAL_NEGATIVES_NOT_QUALIFIED",
+      "decisive_gate": "Corrected scope/negative arithmetic retained; need matched buyer/provider work, labor/equipment cost and lawful delivery, not personal-trade assumption. No new pricing searches without actual same-scope opportunity.",
+      "prior_receipts": [
+        "candidate-shortlist-decision-receipt.json"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "freight_brokerage",
+        "certified_skill_transfer_platform",
+        "fire_extinguisher_inspection_refill",
+        "access_control_system_install",
+        "security_camera_install",
+        "restaurant_hood_cleaning_coordination",
+        "sprinkler_system_flow_test",
+        "emergency_generator_monthly_test",
+        "junk_removal_coordination",
+        "commercial_hvac_filter_replacement",
+        "septic_tank_pumping_service",
+        "window_replacement",
+        "water_heater_flush",
+        "fire_alarm_inspection_coordination"
+      ],
+      "route": "EXACT_BUYER_ROLE_FULFILLMENT_GATE",
+      "decisive_gate": "Earlier free prerequisite routes left decision-changing actual buyer/worker/provider scope, allowed role, cash/price or cost unresolved; no specific anchored public one-question remaining from reviewed receipts. Do not generalize trade/regulatory eligibility or repeat generic vendor rate search.",
+      "prior_receipts": [
+        "goal1_free_prerequisites_51836815409.json"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "pet_care_booking"
+      ],
+      "route": "PLATFORM_PROVIDER_ACCESS_AND_ACCEPTED_ORDER_GATE",
+      "decisive_gate": "Actual eligible provider and order, dates/fees/fulfillment responsibilities, cleared payout. No provider access assumed.",
+      "prior_receipts": [
+        "goal1_no_dossier_gate_receipt_51836815409.json",
+        "goal1_no_dossier_retained_evidence_delta_51836815409.json"
+      ]
+    }
+  ],
+  "unique_candidate_count_in_reconciliation": 55,
+  "prior_receipts": {
+    "goal1_free_prerequisites_51836815409.json": {
+      "sha256": "7c3b746f0e19775c2d05196e2287ca51ddc337df5f7bb077e17db631976e3205",
+      "locator": "records keyed by candidate_id"
+    },
+    "goal1_validation_routes_51836815409.json": {
+      "sha256": "cc4829fcfb59118ec891d5dd941517e69b6d1ad7490ac591e0e10a0fa6e6cc04",
+      "locator": "cases keyed by candidate"
+    },
+    "candidate-shortlist-decision-receipt.json": {
+      "sha256": "b484b71256b00153ee8e2dfcd6ca59fbfc04fd0960e100ec3d36ba3c3c55aa3f",
+      "locator": "candidates keyed by candidate"
+    },
+    "goal1_no_dossier_gate_receipt_51836815409.json": {
+      "sha256": "f02b7ce51ffb71bcc02207e1d13c43898b8708e95419eecdf12251b775936b75",
+      "locator": "all original 30 rows preserved"
+    },
+    "goal1_no_dossier_retained_evidence_delta_51836815409.json": {
+      "sha256": "83a7d06e0444624da017f6d25b70bc77228b753248113646fd8402184ebcffd2",
+      "locator": "retained claim scope"
+    },
+    "goal1_conditional_objective_shortlist_challenge_51836815409.json": {
+      "sha256": "430f58a1c134d80183fa2df731c7fd40dbaae18ae92005db565d5b277dc9e31d",
+      "locator": "minimal_conditional_routes; challenge_other_plausible_lanes"
+    },
+    "goal1_recurring_b2b_receipts_51836815409.json": {
+      "sha256": "a8a68e4500a9c0d6148b13114ca7951a86a178176e9a3be2efba58904bc8f792",
+      "locator": "cases"
+    },
+    "next-three-primary-receipts.json": {
+      "sha256": "f646e094b285c6e20bf00526c1087b38b5ebf56ea15300644840de468f54f132",
+      "locator": "cases"
+    },
+    "goal1_franchise_broker_entry_51836815409.json": {
+      "sha256": "6ce92b5370d8da5ecfd06bcb5698005b7498a51770e9acae0573788172b16940",
+      "locator": "specific route eligibility and entry"
+    },
+    "goal1_laundry_operator_receipt_51836815409.json": {
+      "sha256": "4f75107701a3e61758e479e1f1551911e3ac572e5df1ea0bdc111ce6ac6c141a",
+      "locator": "direct provider vs outsourced consumer role"
+    },
+    "goal1_private_station_procurement_cam_scope_51836815409.json": {
+      "sha256": "5ecd7210fb2eb1222bfed9c73ece88184fb98b69c74974c4c3ef492bf24a3ab5",
+      "locator": ""
+    },
+    "goal1_grease_private_buyer_receipt_51836815409.json": {
+      "sha256": "f7053997a0bcf99a3e2249166225ff083d11ac81ee95f1977094b97f09476e52",
+      "locator": ""
+    },
+    "goal1_radon_subcontract_exception_addendum_51836815409.json": {
+      "sha256": "f6864ca0554409e2f19618da9f92ef04dbdf01f3e1ec562a560a62cc3bb75bf0",
+      "locator": ""
+    },
+    "goal1_radon_exact_validation_gate_51836815409.json": {
+      "sha256": "e4f079874704ba17c34f3f4ae3beacb5e608055ecf9c99fe99e0abe1d95a60e1",
+      "locator": ""
+    },
+    "goal1_movinghelp_staffed_provider_scope_51836815409.json": {
+      "sha256": "a54b7f814ee09125a45aee86dab573f37327cc4a28176702d2176c543a1bb975",
+      "locator": ""
+    },
+    "goal1_venue_program_scope_stop_51836815409.json": {
+      "sha256": "b56b492b17d08bce9fb8798ae71bdd62ed42ce181262b4dda8db13bddf2509cf",
+      "locator": ""
+    },
+    "kiosk-private-procurement-receipt.json": {
+      "sha256": "c826a3a1b52503efe9defbda1a27d18355e23e9c60dd02be79ed8d2362aff879",
+      "locator": ""
+    },
+    "goal1_industrial_surplus_route_51836815409.json": {
+      "sha256": "d663f6be0f26ed421ee13b7e61d0659a178f4ed0e371294563f69d508852a9c7",
+      "locator": ""
+    },
+    "goal1_salvage_independent_challenge_51836815409.json": {
+      "sha256": "d56c4cc0c7ad7cd38e7a3f6deb091450a8493be296e540b8f2332c7e3c1472f2",
+      "locator": ""
+    },
+    "goal1_consignment_delegated_seller_51836815409.json": {
+      "sha256": "8a136ba1c58390fa2acc44806ac5c688680726ae90bb546de8e23b863df3cff3",
+      "locator": ""
+    },
+    "goal1_refrigerant_scope_channel_51836815409.json": {
+      "sha256": "8338b43c89c49a6d2ed76ecc3158d6fa80a7b2c17032c6695d99df4f26b4ab76",
+      "locator": ""
+    },
+    "goal1_solar_scope_challenge_51836815409.json": {
+      "sha256": "6c333052f75380c45889416b6bca643a8f7b2836575a2baceddd71414e85a697",
+      "locator": ""
+    },
+    "goal1_permit_scope_challenge_51836815409.json": {
+      "sha256": "5fbe6944a0dc1dd3c3c10449af6bee9a0d613779e4423a8e1d3e74f2ba2cc2ee",
+      "locator": ""
+    }
+  },
+  "qualification_added": 0,
+  "ranking_assigned": false,
+  "actions": {
+    "external_contact": 0,
+    "cost_usd": 0,
+    "gpu": false,
+    "remote_write": false
+  }
+}

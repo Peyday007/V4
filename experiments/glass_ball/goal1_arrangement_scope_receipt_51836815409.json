@@ -1,0 +1,697 @@
+{
+  "authority": "INDEPENDENT_PRIMARY_SOURCE_SCOPE_CHALLENGE_NOT_QUALIFICATION",
+  "cases": [
+    {
+      "authority": "FIRST_PARTY_OFFER_EXISTS_NOT_BUYER_DEMAND_OR_MARGIN",
+      "calculation": {
+        "expression": "cleared_coordinator_fee - acquisition - admin_time*bound_labor_cost - filing_and_insurance_and_processing_and_other_costs - refunds_commitments",
+        "reason": "No matched quoted fee, paid demand, actual coordination time, filing location, source-bound actual costs, or cash terms.",
+        "result": null
+      },
+      "candidate": "fire_alarm_inspection_coordination",
+      "excluded_economics": [
+        "Historical guide quotes for alarm system installed equipment, 10% annual project-cost budgeting, monitoring, and fire extinguisher inspection are not separately billed fire-alarm coordination fees.",
+        "Generic home-service leads/close rates and illustrative $100/20% are not small-retailer broker CAC. BLS admin wages and general insurance/ACH guidance are not matched labor/insurance/processing costs."
+      ],
+      "frame": {
+        "biggest_doubt": "Licensed alarm contractors already offer all‑in‑one inspection packages, so a separate broker may seem unnecessary to the store owner.",
+        "business": "A coordination service that schedules, documents, and files the required annual fire‑alarm system inspection for small retail stores, charging a flat convenience fee per inspection.",
+        "customer": "Owner or manager of a small retail store (typically <5,000 sq ft) that must maintain a certified fire‑alarm system.",
+        "job": "One coordinated annual fire‑alarm inspection – includes contacting a licensed alarm contractor, arranging the visit, obtaining the inspection report, and filing any required municipal paperwork.",
+        "reached_by": "Targeted Facebook ads and local business‑association email newsletters that promote the convenience of a single‑fee inspection coordination."
+      },
+      "historical_dossier_count": 3,
+      "hold": "OPEN; not qualified; do not price by contractor inspection/installation or assume coordination proves incremental demand.",
+      "latest_dossier_sha256": "41ee77afed24792d8d36684d74ffedb350a0fb7529782fa1593fadadf3cc3719",
+      "latest_locator": "investigations.dossiers.fire_alarm_inspection_coordination[2]",
+      "new_sources": [
+        {
+          "facts": [
+            "This operator explicitly coordinates independent licensed alarm/sprinkler/fire-door contractors and obtains their signed reports.",
+            "Customers contract and pay vendors directly; the company separately invoices coordination.",
+            "Provider offers a 12-month agreement, discloses a written fee schedule at a walkthrough, does not automatically renew, and accepts card/bank/check payment.",
+            "This is a bundled site-management offer, not an advertised per-inspection amount for the original small retailer or a paid invoice."
+          ],
+          "retrieved_date": "2026-12-25",
+          "section": "Coordination for inspections; terms; client portal; alarms, sprinklers & fire doors",
+          "url": "https://www.safetycitycompliance.com/services.html"
+        }
+      ],
+      "next_decisive_evidence": "Exact local small-retailer contract or independently verifiable paid invoice for a stand-alone one-inspection coordination fee with local authority to submit records, named licensed contractor, payer and fee terms, fulfillment and payment timing. Compare direct contractor bundle, disaggregate actual admin work, no contact without separate authorization.",
+      "original_reason": "unknown: rev; assumed, not found: adminhours, annualinspections; not evidenced: demand; 5 unresolved objection(s)",
+      "original_verdict": "OPEN",
+      "retained_findings": [
+        {
+          "basis": "observed",
+          "id": "f39eb1d31a2",
+          "locator": "investigations.dossiers.fire_alarm_inspection_coordination[0].findings[0]",
+          "scope": "commercial fire alarm systems in the United States",
+          "sha256": "7a17df218a3538cc0c50af801d7feff874b65acb7ace54cae5834121188062cf",
+          "url": "https://www.costowl.com/b2b/security/security-fire-alarm-system/",
+          "what": "Typical fire alarm system equipment cost per square foot"
+        },
+        {
+          "basis": "observed",
+          "id": "ffeb43b63af",
+          "locator": "investigations.dossiers.fire_alarm_inspection_coordination[0].findings[1]",
+          "scope": "large commercial buildings in the United States",
+          "sha256": "d57d213251634ee4426b09307c543220308182366fe5ab5e0ecf248317c67357",
+          "url": "https://www.costowl.com/b2b/security/security-fire-alarm-system/",
+          "what": "Typical fire alarm system equipment cost per square foot for complex systems"
+        },
+        {
+          "basis": "observed",
+          "id": "f910843ba92",
+          "locator": "investigations.dossiers.fire_alarm_inspection_coordination[0].findings[2]",
+          "scope": "commercial fire alarm systems in the United States",
+          "sha256": "397d2c31997c63a02cc6b86ca6050d8d42a7fb260b8ae6d024b6d45b76f7c25b",
+          "url": "https://www.costowl.com/b2b/security/security-fire-alarm-system/",
+          "what": "Monthly monitoring fee for commercial fire alarm systems"
+        },
+        {
+          "basis": "observed",
+          "id": "f6766a597e2",
+          "locator": "investigations.dossiers.fire_alarm_inspection_coordination[0].findings[3]",
+          "scope": "fire alarm systems in commercial buildings, United States",
+          "sha256": "d6750ab9ffec3b212441322774f19b42b2b3c7bd461f200a68eae64e04ec67bf",
+          "url": "https://www.costowl.com/b2b/security/security-fire-alarm-system/",
+          "what": "Typical lifespan of a fire alarm system"
+        },
+        {
+          "basis": "estimate",
+          "id": "fcde97431e5",
+          "locator": "investigations.dossiers.fire_alarm_inspection_coordination[0].findings[4]",
+          "scope": "commercial fire alarm system owners in the United States",
+          "sha256": "94832f4b0725135a17073b73333deddc74113010ade8f72d2d3924ebcc3d648a",
+          "url": "https://www.costowl.com/b2b/security/security-fire-alarm-system/",
+          "what": "Annual inspection cost guidance"
+        },
+        {
+          "basis": "observed",
+          "id": "fc3fac0ea16",
+          "locator": "investigations.dossiers.fire_alarm_inspection_coordination[0].findings[5]",
+          "scope": "U.S. commercial fire alarm installations",
+          "sha256": "39ba5ef1172df01fa5d9df7c2ccde175ff90a29d0b9f3a0d207d3271e5de6838",
+          "url": "https://www.costowl.com/b2b/security/security-fire-alarm-system/",
+          "what": "Typical fire alarm system cost per square foot overall"
+        },
+        {
+          "basis": "observed",
+          "id": "ff2cd449900",
+          "locator": "investigations.dossiers.fire_alarm_inspection_coordination[0].findings[6]",
+          "scope": "U.S. businesses requiring annual fire extinguisher inspection",
+          "sha256": "0b9946be3b479475c039ee27fae9486221961bdf5dbcd32378aa808322e675fd",
+          "url": "https://homeguide.com/costs/fire-extinguisher-inspection-cost",
+          "what": "average professional fire extinguisher inspection cost"
+        },
+        {
+          "basis": "observed",
+          "id": "ffc04a8d63b",
+          "locator": "investigations.dossiers.fire_alarm_inspection_coordination[0].findings[7]",
+          "scope": "U.S. fire extinguisher inspection services",
+          "sha256": "cc6a98c41c6fb34c18c2b271023d2ede86fc6a4f2f1d6d4fc648be9080681d21",
+          "url": "https://homeguide.com/costs/fire-extinguisher-inspection-cost",
+          "what": "per‑unit fee range for fire extinguisher inspections"
+        },
+        {
+          "basis": "observed",
+          "id": "fd7c31088a2",
+          "locator": "investigations.dossiers.fire_alarm_inspection_coordination[0].findings[8]",
+          "scope": "U.S. national, May 2025",
+          "sha256": "be8a4b9748e09c797e90e14830f1f7671dc929289765fa94f7adf230e3a02ff5",
+          "url": "https://www.bls.gov/news.release/ocwage.t01.htm",
+          "what": "Hourly wage for secretaries and administrative assistants"
+        },
+        {
+          "basis": "observed",
+          "id": "f1069cc59f2",
+          "locator": "investigations.dossiers.fire_alarm_inspection_coordination[1].findings[0]",
+          "scope": "any business purchasing $1 million general liability coverage",
+          "sha256": "8b2988c7354f53adc465df13c686886ecbf863b6662c44f0f80bba0e271d9481",
+          "url": "https://www.costowl.com/insurance/insurance-general-liability-cost/",
+          "what": "General liability insurance premium for a $1 million policy"
+        },
+        {
+          "basis": "observed",
+          "id": "fc5e6ff5772",
+          "locator": "investigations.dossiers.fire_alarm_inspection_coordination[1].findings[1]",
+          "scope": "home service businesses, 2026, United States",
+          "sha256": "4f41dd290dbfd5c20e726f931bda5ed390eae7694a99ffd2958844fb4936f9c4",
+          "url": "https://www.housecallpro.com/resources/generate-leads-googles-local-services-ads/",
+          "what": "Typical cost per lead for home service businesses"
+        },
+        {
+          "basis": "observed",
+          "id": "f1f0fbb6467",
+          "locator": "investigations.dossiers.fire_alarm_inspection_coordination[1].findings[2]",
+          "scope": "contractors responding within an hour, United States, 2026",
+          "sha256": "cb3e94cc1d62f37617647de4a9bdd70beb7e2c89f789241a7badbee0c0304f77",
+          "url": "https://www.housecallpro.com/resources/generate-leads-googles-local-services-ads/",
+          "what": "Booking rate for leads answered within an hour"
+        },
+        {
+          "basis": "estimate",
+          "id": "f41bc7aa138",
+          "locator": "investigations.dossiers.fire_alarm_inspection_coordination[1].findings[3]",
+          "scope": "home service trades using LSAs, United States, 2026",
+          "sha256": "06e26ac21af0d05d5cb08c25ba612f554c03e4d5882a511710b2e10f95d8e7e0",
+          "url": "https://www.housecallpro.com/resources/generate-leads-googles-local-services-ads/",
+          "what": "Cost per booked job using LSAs"
+        },
+        {
+          "basis": "observed",
+          "id": "f718a2ac86a",
+          "locator": "investigations.dossiers.fire_alarm_inspection_coordination[1].findings[4]",
+          "scope": "Housecall Pro users, after first year, United States",
+          "sha256": "9ea65bb5d6e352a062ebe956a5ce84897e6a5541865b5e9ec00bf898c2071744",
+          "url": "https://www.housecallpro.com/resources/generate-leads-googles-local-services-ads/",
+          "what": "Revenue increase for businesses using Housecall Pro"
+        },
+        {
+          "basis": "observed",
+          "id": "fc2fe51e5c6",
+          "locator": "investigations.dossiers.fire_alarm_inspection_coordination[1].findings[5]",
+          "scope": "electricians in the United States, 2026",
+          "sha256": "f5853173bebd01ac9f5c555205bdb43908b326a663fa326256a9753509342782",
+          "url": "https://www.housecallpro.com/resources/google-ads-for-electricians/",
+          "what": "Google Ads cost per click for electricians"
+        },
+        {
+          "basis": "observed",
+          "id": "f452c8d9c58",
+          "locator": "investigations.dossiers.fire_alarm_inspection_coordination[1].findings[6]",
+          "scope": "contractors (including electricians) in the United States, 2026",
+          "sha256": "4eb3c5443078f69e32b180bc41b41eaea8159a13ab7eaa87f42be73a705193d3",
+          "url": "https://www.housecallpro.com/resources/google-ads-for-electricians/",
+          "what": "Typical monthly Google Ads budget for contractors"
+        },
+        {
+          "basis": "observed",
+          "id": "f527d3eb796",
+          "locator": "investigations.dossiers.fire_alarm_inspection_coordination[1].findings[7]",
+          "scope": "Housecall Pro users, United States, after one year on platform",
+          "sha256": "6e64f4b8d243159bc032d39fe2586d521f3e3052952908fb16335bf98ab38dbc",
+          "url": "https://www.housecallpro.com/resources/google-ads-for-electricians/",
+          "what": "Revenue increase reported by Housecall Pro users"
+        },
+        {
+          "basis": "observed",
+          "id": "f774e47f83b",
+          "locator": "investigations.dossiers.fire_alarm_inspection_coordination[1].findings[8]",
+          "scope": "HVAC keywords in Google Ads, varies by city and competition",
+          "sha256": "14d5193752133236267c1e09db78a4ff79a8c06db0399c02e24ce962f809c92a",
+          "url": "https://www.housecallpro.com/resources/google-ads-for-hvac/",
+          "what": "average cost‑per‑click (CPC) for HVAC‑related keywords"
+        },
+        {
+          "basis": "observed",
+          "id": "f22d3b97633",
+          "locator": "investigations.dossiers.fire_alarm_inspection_coordination[1].findings[9]",
+          "scope": "small local HVAC service area, daily budget $40",
+          "sha256": "080e5eb2de91a9f9414fb36cb578d2247ed9eb29da9bc1571dd364e083a21f39",
+          "url": "https://www.housecallpro.com/resources/google-ads-for-hvac/",
+          "what": "sample daily CPC for a small local service area"
+        },
+        {
+          "basis": "observed",
+          "id": "f7e030761cd",
+          "locator": "investigations.dossiers.fire_alarm_inspection_coordination[1].findings[10]",
+          "scope": "medium metro HVAC service area, daily budget $75",
+          "sha256": "c6cf095b3e9606587574cd7c715c8fcb45928249bfbbc79ab9a3e07197f02170",
+          "url": "https://www.housecallpro.com/resources/google-ads-for-hvac/",
+          "what": "sample daily CPC for a medium metro service area"
+        },
+        {
+          "basis": "observed",
+          "id": "f14393f2fb0",
+          "locator": "investigations.dossiers.fire_alarm_inspection_coordination[1].findings[11]",
+          "scope": "large multi‑city HVAC service area, daily budget $150",
+          "sha256": "e06ca9f545b3ca07ad2e9b72a2db4b3ce39cccf28a8edcd34649bb1afee48da8",
+          "url": "https://www.housecallpro.com/resources/google-ads-for-hvac/",
+          "what": "sample daily CPC for a large multi‑city operation"
+        },
+        {
+          "basis": "observed",
+          "id": "f6bd24c6a3f",
+          "locator": "investigations.dossiers.fire_alarm_inspection_coordination[1].findings[12]",
+          "scope": "HVAC pay‑per‑click campaigns, overall lead generation",
+          "sha256": "3dbc41885347ca70bc5e1db07ecf9dbbf7a1821841edab6386970142aca1d392",
+          "url": "https://www.housecallpro.com/resources/google-ads-for-hvac/",
+          "what": "cost per lead (CPL) range for HVAC PPC"
+        },
+        {
+          "basis": "observed",
+          "id": "f1c0dda83da",
+          "locator": "investigations.dossiers.fire_alarm_inspection_coordination[1].findings[13]",
+          "scope": "Housecall Pro users after one year",
+          "sha256": "b1678f8691f8bada71cead211ed23bc3e507b9bf14ca2ad0e2a2c31cd3d9ffd6",
+          "url": "https://www.housecallpro.com/resources/google-ads-for-hvac/",
+          "what": "average revenue increase after one year on Housecall Pro"
+        },
+        {
+          "basis": "observed",
+          "id": "fd472b84a38",
+          "locator": "investigations.dossiers.fire_alarm_inspection_coordination[2].findings[0]",
+          "scope": "home service businesses, example based on a year of marketing spend",
+          "sha256": "4f03b0209287ec19842567ca72a84c01faae19465bc6ca01648033ecb355d2f3",
+          "url": "https://www.housecallpro.com/resources/home-service-lead-worth/",
+          "what": "cost per lead for home services marketing"
+        },
+        {
+          "basis": "observed",
+          "id": "fecc45d3cac",
+          "locator": "investigations.dossiers.fire_alarm_inspection_coordination[2].findings[1]",
+          "scope": "home service businesses, example scenario",
+          "sha256": "7b15db91b77763b2018b4430579a23046d64616d28cd1c4c5b82c91c4d7b5f2b",
+          "url": "https://www.housecallpro.com/resources/home-service-lead-worth/",
+          "what": "lead-to-sale conversion rate"
+        },
+        {
+          "basis": "observed",
+          "id": "fcd1d61a4d4",
+          "locator": "investigations.dossiers.fire_alarm_inspection_coordination[2].findings[2]",
+          "scope": "home service jobs, example average",
+          "sha256": "2e4133412b6f72dce4d0f4c50b11ad0953268fc291daf38511bba9b22d377e31",
+          "url": "https://www.housecallpro.com/resources/home-service-lead-worth/",
+          "what": "average revenue per new customer"
+        },
+        {
+          "basis": "observed",
+          "id": "f5080e5117c",
+          "locator": "investigations.dossiers.fire_alarm_inspection_coordination[2].findings[3]",
+          "scope": "home service businesses, derived from example revenue and conversion",
+          "sha256": "e7e88d9758fc24255c08df412928af6dae78b4d4a36c37c672a408cfb5afe31f",
+          "url": "https://www.housecallpro.com/resources/home-service-lead-worth/",
+          "what": "value of each lead"
+        },
+        {
+          "basis": "observed",
+          "id": "f454c75a0d0",
+          "locator": "investigations.dossiers.fire_alarm_inspection_coordination[2].findings[4]",
+          "scope": "home service contractors in the US using ACH payments",
+          "sha256": "a1b781294303ca98d785f33d16d89f986725294dd1fea91273638ad8e32704fc",
+          "url": "https://www.housecallpro.com/resources/payment-processing-software-for-contractors/",
+          "what": "ACH processing fee"
+        }
+      ],
+      "scope_correction": "An existing separate admin role exists commercially as an advertised coordination service, independent of licensed fieldwork. It does not establish owner or local regulatory permission for the proposed entrant, one-inspection fee, municipal filing authority, or buyer willingness to pay. Direct customer-vendor payment is a credible comparable workflow, not authority to change the candidate unilaterally.",
+      "unique_retained_finding_count": 28
+    },
+    {
+      "authority": "OFFICIAL_WORKFLOW_SCOPE_CORRECTION_NOT_BUYER_DEMAND_OR_MARGIN",
+      "candidate": "vehicle_emissions_testing_arrangement",
+      "conditional_constraint": {
+        "assumption": "Only if proposed $20 is total receipt and mandatory certificate charge is borne by coordinator. This is remaining room before inspection/labor/acquisition/payment/other expenses; not profit or measured contribution. If the station charge is reimbursed separately, gross collections/settlement/processing differ; no matched assumption permitted. Do not deduct $8.25 twice if station quote includes it.",
+        "expression": "20.00 - 8.25",
+        "result_usd": 11.75
+      },
+      "excluded_economics": [
+        "New York test price is wrong geography. CA fee is not paid entrant demand. Generic insurance/card-processing guides are not a matched concierge cost/terms. Driver report and official electronically sent certificate are distinct."
+      ],
+      "frame": {
+        "biggest_doubt": "An experienced operator will question whether a $20 fee can cover the inspection price, credit‑card fees, liability insurance, labor time and the cost of acquiring each lead.",
+        "business": "A California‑based concierge that schedules, pays for, and delivers the state‑mandated smog‑check certificate for a single vehicle owner, charging a flat $20 convenience fee per completed test.",
+        "customer": "California vehicle owners who must pass a smog check to renew registration, typically within 30 days of the renewal deadline.",
+        "job": "One completed smog‑check arrangement: the concierge books the appointment at an authorized station, pays the station’s price, collects the certificate, and emails it to the driver.",
+        "reached_by": "Targeted Google Search and Facebook ads aimed at drivers 2 weeks before their registration due date, plus local SEO landing page that captures phone/email leads."
+      },
+      "historical_dossier_count": 2,
+      "hold": "OPEN; not qualified; current proposed certificate-delivery value materially weakened; do not infer owner demand or negative viability from unmatched price.",
+      "latest_dossier_sha256": "7f6830169d44909ad2daa6a9c2d90042ab03c0d2c77887c8ea6b2d5e0b17da42",
+      "latest_locator": "investigations.dossiers.vehicle_emissions_testing_arrangement[1]",
+      "new_sources": [
+        {
+          "facts": [
+            "CA licensed stations vary in inspection price, which is not price-regulated by BAR; a separate mandatory $8.25 certificate fee is required.",
+            "Station provides estimate, requiring approval before inspection.",
+            "Station provides vehicle inspection report to customer, and passes generate a certificate transmitted electronically to DMV, valid for 90 days.",
+            "Eligible vehicles normally require renewal checks every other year, with specific exceptions and potential repairs/reinspection if failed."
+          ],
+          "retrieved_date": "2026-12-25",
+          "section": "Getting a Smog Check > Cost; Results and next steps; Model year exceptions",
+          "url": "https://www.bar.ca.gov/Smog-Check"
+        },
+        {
+          "facts": [
+            "The licensed station issues the inspection report and system transmits certificate to DMV on pass; a third-party customer email is not the certificate transmission needed for registration."
+          ],
+          "retrieved_date": "2026-12-25",
+          "section": "April 2025 Smog Check Manual §1.5.2 and §1.5.0",
+          "url": "https://www.bar.ca.gov/pdf/smog-check-manual.pdf#page=23"
+        }
+      ],
+      "next_decisive_evidence": "Actual California buyer payment or credible binding offer for incremental stand-alone concierge fee despite direct completion; exact vehicle and authorized station quote (certificate included or separate), authorized third-party estimate approval and settlement/reimbursement, refusal/fail/retest terms, actual administrative cost and cash timing. Without demand/role clarity, more station rates cannot establish margin.",
+      "original_reason": "No defensible arithmetic yet.",
+      "original_verdict": "OPEN",
+      "retained_findings": [
+        {
+          "basis": "observed",
+          "id": "f7a12fb62f4",
+          "locator": "investigations.dossiers.vehicle_emissions_testing_arrangement[0].findings[0]",
+          "scope": "California vehicle owners required to obtain a smog inspection",
+          "sha256": "ce99e3ee66adfadf49049e049cf21a047276700ae9925126c1648300b69ac16e",
+          "url": "https://bar.ca.gov/smog-check",
+          "what": "State‑mandated Smog Check certificate fee"
+        },
+        {
+          "basis": "observed",
+          "id": "f2d9c001c18",
+          "locator": "investigations.dossiers.vehicle_emissions_testing_arrangement[0].findings[1]",
+          "scope": "California vehicle owners; each licensed smog station",
+          "sha256": "e345e41a82511b29cd378eb9e7df5ec29e1b827e69c34277f24d4d7337193c64",
+          "url": "https://bar.ca.gov/smog-check",
+          "what": "Smog Check inspection cost variability"
+        },
+        {
+          "basis": "observed",
+          "id": "f2e0bedaf84",
+          "locator": "investigations.dossiers.vehicle_emissions_testing_arrangement[0].findings[2]",
+          "scope": "California vehicle owners required to have a smog check",
+          "sha256": "1823ac7c00e90713053280e8cecf76ac170ffc2d1d3707219ecc8a2004250e5f",
+          "url": "https://smogcheckmap.com/",
+          "what": "California state certificate fee for smog check"
+        },
+        {
+          "basis": "observed",
+          "id": "fea1193fbca",
+          "locator": "investigations.dossiers.vehicle_emissions_testing_arrangement[0].findings[3]",
+          "scope": "New York vehicle owners in the NYC metro area",
+          "sha256": "d1d42c39aeacade602920b5a59fbd394bdb51c63b3ec58478cbb368f072f5592",
+          "url": "https://smogcheckmap.com/",
+          "what": "Maximum test price in New York City metro area"
+        },
+        {
+          "basis": "observed",
+          "id": "f1069cc59f2",
+          "locator": "investigations.dossiers.vehicle_emissions_testing_arrangement[1].findings[0]",
+          "scope": "U.S. businesses (any type) as of 2022",
+          "sha256": "dc3281deda817c825cf94e9da366c4260e1b88eb0c0260e44a79a8508f92c2ba",
+          "url": "https://www.costowl.com/insurance/insurance-general-liability-cost/",
+          "what": "General liability insurance annual cost for $1 million coverage"
+        },
+        {
+          "basis": "observed",
+          "id": "f3c75971f4d",
+          "locator": "investigations.dossiers.vehicle_emissions_testing_arrangement[1].findings[1]",
+          "scope": "U.S. businesses (any type) as of 2022",
+          "sha256": "f0fb1795f4c03b1498e109c0d14b71f7389c5bd9ea7785fed8bafa221ddc9d70",
+          "url": "https://www.costowl.com/insurance/insurance-general-liability-cost/",
+          "what": "General liability insurance annual cost for $2 million coverage"
+        },
+        {
+          "basis": "observed",
+          "id": "fab5cf61af8",
+          "locator": "investigations.dossiers.vehicle_emissions_testing_arrangement[1].findings[2]",
+          "scope": "U.S. businesses (any type) as of 2022",
+          "sha256": "430229be6e454781952d4fcb509073bfc66f8ecc7b52f56aed74aecd3b438c4b",
+          "url": "https://www.costowl.com/insurance/insurance-general-liability-cost/",
+          "what": "General liability insurance annual cost for $5 million coverage"
+        },
+        {
+          "basis": "observed",
+          "id": "f67a691ea62",
+          "locator": "investigations.dossiers.vehicle_emissions_testing_arrangement[1].findings[3]",
+          "scope": "small businesses processing card payments",
+          "sha256": "acf72f88e77f3fa73933ce8a4a26c931ac3e186983d5a97a8823b7fec64bc8a5",
+          "url": "https://stripe.com/resources/more/credit-card-processing-a-guide-for-small-businesses",
+          "what": "card fee rate range"
+        },
+        {
+          "basis": "observed",
+          "id": "fcdce1bbb22",
+          "locator": "investigations.dossiers.vehicle_emissions_testing_arrangement[1].findings[4]",
+          "scope": "domestic credit card transactions for small businesses in 2026",
+          "sha256": "f80dda968339ddf1dec323cd2751f99845b1dcaa4f181583e8588e77bb617c8f",
+          "url": "https://www.business.com/articles/small-business-credit-card-processing/",
+          "what": "card_fee_rate"
+        },
+        {
+          "basis": "observed",
+          "id": "f99ac79c406",
+          "locator": "investigations.dossiers.vehicle_emissions_testing_arrangement[1].findings[5]",
+          "scope": "domestic credit card transactions for small businesses in 2026",
+          "sha256": "8119244ca5e6529e55cc2053255066e461871e382c8a7d183addb98db3eb3391",
+          "url": "https://www.business.com/articles/small-business-credit-card-processing/",
+          "what": "per_transaction_fee"
+        },
+        {
+          "basis": "observed",
+          "id": "f3eb0f293a2",
+          "locator": "investigations.dossiers.vehicle_emissions_testing_arrangement[1].findings[6]",
+          "scope": "all businesses using credit card processors, as of 2026",
+          "sha256": "1897f72a3db49d1f3f634933e85bb1e541b74a0419975dd146c31a56d160f9d2",
+          "url": "https://www.nerdwallet.com/business/software/best/cheapest-credit-card-processing",
+          "what": "card_fee_rate"
+        },
+        {
+          "basis": "observed",
+          "id": "ff9b939e616",
+          "locator": "investigations.dossiers.vehicle_emissions_testing_arrangement[1].findings[7]",
+          "scope": "U.S. commercial auto insurers 2024",
+          "sha256": "276ce859a05ee453571989dfaf88d94d602aa477d8899c0adffe3425f05fff0f",
+          "url": "https://www.freightwaves.com/news/atri-documents-big-jump-in-insurance-premiums-even-as-providers-in-the-red",
+          "what": "combined ratio for commercial auto insurance in 2024"
+        }
+      ],
+      "scope_correction": "Direct station customer can complete mandated workflow without buying a delivery or scheduling intermediary. The $8.25 is a charge for the underlying regulated transaction, not entrant paid demand. The proposed $20 convenience fee is an unsupported proposal; payer reimbursement of station charge and lawful authority for estimate/payment on behalf of driver are not established. No physical transport or different mechanism assumed.",
+      "unique_retained_finding_count": 12
+    },
+    {
+      "candidate": "lab_equipment_calibration",
+      "frame": {
+        "biggest_doubt": "Exact device accreditation, lab quote, coordinator access and buyer fee unknown",
+        "business": "Independent coordinator of outsourced medical-clinic equipment calibration",
+        "customer": "Medical clinic purchasing device calibration",
+        "job": "One annual calibration and certification of a specified diagnostic device by an accredited lab; device model unknown",
+        "reached_by": null
+      },
+      "historical_dossier_count": 1,
+      "hold": "OPEN; no matched arithmetic; do not repeat completed incumbent source work.",
+      "latest_dossier_sha256": "06775ebf57039bef2ca87c909719501441a6d419e1c34c4f2b256e1a2fd1b211",
+      "latest_locator": "investigations.dossiers.lab_equipment_calibration[0]",
+      "new_lookup": false,
+      "next_decisive_evidence": "Exact device/model, approved test requirement/accredited lab scope and authorized coordinator fee/contract, buyer willingness, matched lab quote, physical custody/insurance/authorization, cash terms. Incumbent actual outsourcing revenue not entrant demand and pipette tariff is not unspecified diagnostic calibration.",
+      "original_reason": "unknown: revenue_price; assumed, not found: person_hours, materials_cost, equipment_rental_cost, permit_cost; not evidenced: demand, acquisition, cash_timing",
+      "original_verdict": "OPEN",
+      "prior_source_work": {
+        "candidate_receipt_sha256": "5ae3c50663a4848010192da26e12139cf81078f83d91e50a3354eea44ba1bb80",
+        "prior_receipt": "recurring-b2b-primary-receipts.json",
+        "prior_receipt_sha256": "a8a68e4500a9c0d6148b13114ca7951a86a178176e9a3be2efba58904bc8f792",
+        "source_local_ids": [
+          "lab-transcat-annual",
+          "lab-transcat-managed",
+          "lab-transcat-terms",
+          "lab-jm-outsource",
+          "lab-pipette-price",
+          "lab-pipette-mail",
+          "lab-clia"
+        ],
+        "source_urls": [
+          "https://www.sec.gov/Archives/edgar/data/99302/000114036126029373/edge20075511x3_ars.pdf",
+          "https://www.transcat.com/calibration-services/service-types/managed-services",
+          "https://www.transcat.com/terms-conditions",
+          "https://jmtest.com/outsourced-calibration/",
+          "https://www.pipettepros.com/",
+          "https://www.pipettepros.com/mail-in.html",
+          "https://www.cms.gov/files/document/qso-25-10-clia-revised-2025-06-23.pdf#page=175"
+        ]
+      },
+      "retained_findings": [
+        {
+          "basis": "observed",
+          "id": "fc0173789ea",
+          "locator": "investigations.dossiers.lab_equipment_calibration[0].findings[0]",
+          "scope": "United States",
+          "sha256": "d7e9f3b92011de6e7074cb72c76c233826c6ae75ef83ee54f2a55686f086c5fa",
+          "url": "https://www.bls.gov/news.release/ocwage.t01.htm",
+          "what": "hourly wage: Maintenance and repair workers, general"
+        },
+        {
+          "basis": "observed",
+          "id": "f4c255ee55a",
+          "locator": "investigations.dossiers.lab_equipment_calibration[0].findings[1]",
+          "scope": "United States",
+          "sha256": "1453d7df434968f89b5da7659296d69143afe1d9a7203de469e4856f2d594a77",
+          "url": "https://www.bls.gov/news.release/ocwage.t01.htm",
+          "what": "hourly wage: Helpers--installation, maintenance, and repair workers"
+        },
+        {
+          "basis": "observed",
+          "id": "f709e357c9e",
+          "locator": "investigations.dossiers.lab_equipment_calibration[0].findings[2]",
+          "scope": "United States",
+          "sha256": "67549b69056a6987f4774e27fae84f26001bc41aaef7b39a39d5869710c53647",
+          "url": "https://www.bls.gov/news.release/ocwage.t01.htm",
+          "what": "hourly wage: Construction laborers"
+        },
+        {
+          "basis": "observed",
+          "id": "fd36501d90f",
+          "locator": "investigations.dossiers.lab_equipment_calibration[0].findings[3]",
+          "scope": "United States",
+          "sha256": "64b8a546b001a4a09496fbb6118d9c16af52a873b5986249292fdf57aa0647a4",
+          "url": "https://www.bls.gov/news.release/ocwage.t01.htm",
+          "what": "hourly wage: Construction managers"
+        },
+        {
+          "basis": "observed",
+          "id": "fb0bc540028",
+          "locator": "investigations.dossiers.lab_equipment_calibration[0].findings[4]",
+          "scope": "United States",
+          "sha256": "4021e01dc37ec093824296583b6c349e61a2ce3be32dafbcc88675f9966c747d",
+          "url": "https://www.bls.gov/news.release/ocwage.t01.htm",
+          "what": "hourly wage: Janitors and cleaners, except maids and housekeeping cleaners"
+        },
+        {
+          "basis": "observed",
+          "id": "fc48e8bd958",
+          "locator": "investigations.dossiers.lab_equipment_calibration[0].findings[5]",
+          "scope": "United States",
+          "sha256": "3b4c3b59aa6d29b94770bac351de050a135e298c92b35b30075edbdbd8553557",
+          "url": "https://www.bls.gov/news.release/ocwage.t01.htm",
+          "what": "hourly wage: Maids and housekeeping cleaners"
+        },
+        {
+          "basis": "observed",
+          "id": "f4196925163",
+          "locator": "investigations.dossiers.lab_equipment_calibration[0].findings[6]",
+          "scope": "any buyer requesting accredited calibration, any provider offering ISO/IEC 17025 services",
+          "sha256": "a0e342cca2ce914ca9c5ee83ad99eb8c3ee7f0b760dc3e237a604256b3d078e8",
+          "url": "https://www.simco.com/blogs/what-determines-calibration-costs-and-why-quotes-differ/",
+          "what": "Accreditation scope must be verified for each calibration service"
+        },
+        {
+          "basis": "observed",
+          "id": "f25720783ce",
+          "locator": "investigations.dossiers.lab_equipment_calibration[0].findings[7]",
+          "scope": "all calibration quotes for diagnostic devices",
+          "sha256": "9aede5a016ac4b9acd7ec13eb7b5f591cbad9ac2ad266e79be30a9578784ff47",
+          "url": "https://www.simco.com/blogs/what-determines-calibration-costs-and-why-quotes-differ/",
+          "what": "Calibration points and technical requirements affect price and coverage"
+        },
+        {
+          "basis": "observed",
+          "id": "ff1805968eb",
+          "locator": "investigations.dossiers.lab_equipment_calibration[0].findings[8]",
+          "scope": "any calibration order where speed is a factor",
+          "sha256": "e1b8d2ec7ec3a051f78bc1f00f4e27087ce46508537e94d372e17b0f7a8bcd3b",
+          "url": "https://www.simco.com/blogs/what-determines-calibration-costs-and-why-quotes-differ/",
+          "what": "Turnaround time influences pricing, especially for expedited service"
+        },
+        {
+          "basis": "observed",
+          "id": "ffe87438572",
+          "locator": "investigations.dossiers.lab_equipment_calibration[0].findings[9]",
+          "scope": "calibrations of large or immovable diagnostic devices",
+          "sha256": "555ff535097d265160729b40361ef5dd54c0b45d68698445113dd84f3f47a465",
+          "url": "https://www.simco.com/blogs/what-determines-calibration-costs-and-why-quotes-differ/",
+          "what": "On‑site versus in‑lab service changes cost due to travel, access, and handling"
+        },
+        {
+          "basis": "observed",
+          "id": "f551c4e30a8",
+          "locator": "investigations.dossiers.lab_equipment_calibration[0].findings[10]",
+          "scope": "any calibration where equipment may be out‑of‑tolerance",
+          "sha256": "29d27ec0aa50a926c8b359112b0b6a45b4a2b51b2589d98a7f19b448e31677ef",
+          "url": "https://www.simco.com/blogs/what-determines-calibration-costs-and-why-quotes-differ/",
+          "what": "Adjustment and repair may be separate charges and require authorization"
+        },
+        {
+          "basis": "observed",
+          "id": "fc95bbb3e57",
+          "locator": "investigations.dossiers.lab_equipment_calibration[0].findings[11]",
+          "scope": "all calibration projects requiring traceability records",
+          "sha256": "4f6174b7639bb9a6029d78ab050391cfb69ddd45d0eebb0a382798254808cca6",
+          "url": "https://www.simco.com/blogs/what-determines-calibration-costs-and-why-quotes-differ/",
+          "what": "Documentation requirements (certificates, data, portals) add to total cost"
+        },
+        {
+          "basis": "observed",
+          "id": "f2b8d4bfa5e",
+          "locator": "investigations.dossiers.lab_equipment_calibration[0].findings[12]",
+          "scope": "organizations with multiple diagnostic devices",
+          "sha256": "b65f7167f8c32dce9ad2c347a20319b36273c524c277b4cb24ac2a9f3cf5df42",
+          "url": "https://www.simco.com/blogs/what-determines-calibration-costs-and-why-quotes-differ/",
+          "what": "Quantity and asset mix affect pricing and service model"
+        },
+        {
+          "basis": "observed",
+          "id": "f9b32dfec4f",
+          "locator": "investigations.dossiers.lab_equipment_calibration[0].findings[13]",
+          "scope": "calibration services involving equipment transport",
+          "sha256": "ba5b9381616cc811cca8e6a496723682459d725caefbfea04da966a3bb234405",
+          "url": "https://www.simco.com/blogs/what-determines-calibration-costs-and-why-quotes-differ/",
+          "what": "Logistics (shipping, pickup, delivery, insurance) are part of the quote"
+        }
+      ],
+      "unique_retained_finding_count": 14
+    },
+    {
+      "candidate": "osha_10_hour_training_coordination",
+      "frame": {
+        "biggest_doubt": "Many contractors already purchase the courses directly through online platforms, reducing the perceived value of a third‑party broker.",
+        "business": "A niche coordination service that enrolls individual construction workers in OSHA 10‑hour safety courses, pays the trainer, tracks completions, and files certificates for subcontractors on commercial sites.",
+        "customer": "General contractors and subcontractors who must certify each worker for OSHA 10‑hour training on federally‑funded projects.",
+        "job": "Enroll, pay for, and file the OSHA 10‑hour certification for one worker, earning a markup over the trainer’s base fee.",
+        "reached_by": "Direct outreach to construction firms via trade‑show booths, LinkedIn advertising to project managers, and partnership referrals from safety consultants."
+      },
+      "historical_dossier_count": 1,
+      "hold": "OPEN; no retained findings in paid-run ledger and no matched reseller arithmetic in subsequent source receipt; no repeat source lookup.",
+      "latest_dossier_sha256": "b5fff041e3a5da7bccda32e2be70cafc066c4fb67e52cb70c8da42946d3e7968",
+      "latest_locator": "investigations.dossiers.osha_10_hour_training_coordination[0]",
+      "new_lookup": false,
+      "next_decisive_evidence": "Exact covered employer/project/worker need, written authorized reseller terms (eligible SKU, wholesale, LMS/setup/minimum/annual commitment, billing), actual buyer willingness/price and settlement/completion proof. Direct catalog retail not wholesale; do not substitute generic certificate product.",
+      "original_reason": "No defensible arithmetic yet.",
+      "original_verdict": "OPEN",
+      "prior_source_work": {
+        "candidate_receipt_sha256": "84fbef43fb5ce104178bbf090c5f86009ff61f1eb0886ee8a204d40dc0c4bcab",
+        "prior_receipt": "next-three-primary-receipts.json",
+        "prior_receipt_sha256": "f646e094b285c6e20bf00526c1087b38b5ebf56ea15300644840de468f54f132",
+        "source_local_ids": [
+          "osha-federal",
+          "osha-provider",
+          "osha-reseller",
+          "osha-direct-price",
+          "osha-direct-alt",
+          "osha-group-alt",
+          "osha-provider-partnership",
+          "osha-direct-pricing-alt",
+          "osha-ny-law",
+          "osha-nyc-limits",
+          "osha-target-channel",
+          "osha-advance-partner",
+          "osha-advance-direct",
+          "osha-mismatched-wholesale",
+          "osha-mismatched-provider-admission"
+        ],
+        "source_urls": [
+          "https://www.osha.gov/training/outreach",
+          "https://www.osha.gov/training/outreach/training-providers/",
+          "https://www.360training.com/partners",
+          "https://www.360training.com/course/osha-10-hour-construction-training",
+          "https://www.oshaeducationcenter.com/promo-codes/",
+          "https://www.oshaeducationcenter.com/business/",
+          "https://www.oshaeducationcenter.com/business/enterprise-solutions/",
+          "https://www.oshaeducationcenter.com/business/safety-compliance-program/",
+          "https://dol.ny.gov/provisions-law",
+          "https://www.nyc.gov/site/buildings/safety/safety.page",
+          "https://online.ogs.ny.gov/dnc/contractorConsultant/esb/ESBContracts.asp",
+          "https://www.advanceonline.com/become-a-partner",
+          "https://www.advanceonline.com/course/osha-10-construction",
+          "https://www.certifiedtrainingusa.com/resellers",
+          "https://www.certifiedtrainingusa.com/compare"
+        ]
+      },
+      "retained_findings": [],
+      "unique_retained_finding_count": 0
+    }
+  ],
+  "new_live_model_calls": 0,
+  "new_primary_sources_count": 3,
+  "new_qualified_candidates": 0,
+  "original_ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "original_run_id": "51836815409",
+  "paid_work": 0,
+  "schema": "G1_ARRANGEMENT_SCOPE_REVIEW_1",
+  "verdict_changes": 0
+}
