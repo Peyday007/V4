@@ -12,9 +12,9 @@ from execution_workbench import build, _fields
 from execution_workbench_retention import merge_context, _validate_history, _project_history
 from execution_workbench_archive import MAX_RETAINED_WAVES
 from execution_workbench_sources import prepare, collect
-from execution_workbench_cache import _plan_reuse, _collect_from_plan
+from execution_workbench_cache import _plan_reuse, _collect_from_plan, _retained_body_index
 from execution_workbench_queries import (plan, search, route, route_coverage,
-    route_bounded_coverage, _allocate_priority_coverage)
+    route_bounded_coverage, _allocate_priority_coverage, _priority_route)
 
 _LEAD_POLICIES={"ORDERED":route,"GREEDY_PRIORITY_COVERAGE":route_coverage,
                 "BOUNDED_PRIORITY_COVERAGE":route_bounded_coverage}
@@ -45,15 +45,15 @@ def _covered_associations(merged, current):
 
 def start(request,waves,directives,*,max_queries,max_urls_per_association,max_unique_urls,anchors,
           search_reader=None,source_reader=None,search_capture_origin="CALLER_SUPPLIED_SEARCH_READER",
-          source_capture_origin="CALLER_SUPPLIED_READER",defer_associations=None,search_result=None,lead_policy="ORDERED"):
+          source_capture_origin="CALLER_SUPPLIED_READER",defer_associations=None,search_result=None,lead_policy="ORDERED",max_fresh_reads=None):
     return _start(request,_validate_history(waves),directives,max_queries=max_queries,
         max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,anchors=anchors,
         search_reader=search_reader,source_reader=source_reader,search_capture_origin=search_capture_origin,
-        source_capture_origin=source_capture_origin,defer_associations=defer_associations,search_result=search_result,lead_policy=lead_policy)
+        source_capture_origin=source_capture_origin,defer_associations=defer_associations,search_result=search_result,lead_policy=lead_policy,max_fresh_reads=max_fresh_reads)
 
 
 def _prepare(request,validated,directives,*,max_queries,max_urls_per_association,max_unique_urls,anchors,
-             defer_associations=None,search_result=None,lead_policy="ORDERED"):
+             defer_associations=None,search_result=None,lead_policy="ORDERED",max_fresh_reads=None):
     if not isinstance(lead_policy,str) or lead_policy not in _LEAD_POLICIES:
         raise ValueError("explicit supported lead allocation policy required")
     waves=validated[0]
@@ -63,7 +63,12 @@ def _prepare(request,validated,directives,*,max_queries,max_urls_per_association
         type(max_urls_per_association) is not int or not 1<=max_urls_per_association<=4 or
         type(max_unique_urls) is not int or not 1<=max_unique_urls<=36):
         raise ValueError("explicit bounded search/read budgets required")
+    if max_fresh_reads is not None and (lead_policy=="ORDERED" or type(max_fresh_reads) is not int
+            or not 0<=max_fresh_reads<=max_unique_urls):
+        raise ValueError("fresh-read budget requires explicit priority policy and bounded integer budget")
     merged=_project_history(request,validated) if waves else None
+    body_index=(_retained_body_index(validated,merged) if waves else ({},set())) if max_fresh_reads is not None else None
+    cached_urls=frozenset(body_index[0]) if body_index is not None else frozenset()
     current=merged["next_request"] if merged else request
     work=build(current)
     pending={t["task_id"]:t for t in work["next_tasks"]}
@@ -106,7 +111,8 @@ def _prepare(request,validated,directives,*,max_queries,max_urls_per_association
             tiers=("BLOCKING","MATERIAL","LATER")
             tier=[tiers.index(pending[j["task_id"]].get("priority","MATERIAL")) for j in jobs]
             allocated,metrics,optimization=_allocate_priority_coverage([j["urls"] for j in jobs],tier,
-                max_urls_per_association,max_unique_urls,bounded=lead_policy=="BOUNDED_PRIORITY_COVERAGE")
+                max_urls_per_association,max_unique_urls,bounded=lead_policy=="BOUNDED_PRIORITY_COVERAGE",
+                cached_urls=cached_urls,max_fresh_reads=max_fresh_reads)
             direct_allocation=dict(metrics=metrics,first_cover_optimization=optimization,
                 limitation="Coverage of supplied unverified leads only; separate evidence review required.")
         for i,j in enumerate(jobs):
@@ -135,8 +141,8 @@ def _prepare(request,validated,directives,*,max_queries,max_urls_per_association
         skip+= [a for a in explicit_skip if a not in skip]
         query_plan=plan(current,max_queries=max_queries,anchors=current_anchors,skip_associations=skip)
         if query_plan["queries"] and search_result is not None:
-            routed=_LEAD_POLICIES[lead_policy](current,query_plan,search_result,max_urls_per_association=max_urls_per_association,
-                         max_unique_urls=max_unique_urls)
+            routed=_route_with_budget(current,query_plan,search_result,lead_policy,max_urls_per_association,
+                max_unique_urls,cached_urls,max_fresh_reads)
             picked=routed["directives"];unresolved+=routed["unresolved_associations"]
         elif not query_plan["queries"]:unresolved+=query_plan["deferred_associations"]
     else:
@@ -146,16 +152,32 @@ def _prepare(request,validated,directives,*,max_queries,max_urls_per_association
         raise ValueError("search receipt supplied without exact pending queries")
     return dict(waves=waves,merged=merged,current=current,work=work,picked=picked,query_plan=query_plan,
                 search_result=search_result,routed=routed,unresolved=unresolved,phase=phase,
-                lead_policy=lead_policy,direct_allocation=direct_allocation)
+                lead_policy=lead_policy,direct_allocation=direct_allocation,body_index=body_index,
+                cached_urls=cached_urls,max_fresh_reads=max_fresh_reads)
 
 
 def preview(request,waves,directives,*,max_queries,max_urls_per_association,max_unique_urls,anchors,
-            defer_associations=None,search_result=None,lead_policy="ORDERED"):
+            defer_associations=None,search_result=None,lead_policy="ORDERED",max_fresh_reads=None):
     """Show exact next search/read keys and every current task, without a reader."""
     validated=_validate_history(waves)
     p=_prepare(request,validated,directives,max_queries=max_queries,max_urls_per_association=max_urls_per_association,
-               max_unique_urls=max_unique_urls,anchors=anchors,defer_associations=defer_associations,search_result=search_result,lead_policy=lead_policy)
+               max_unique_urls=max_unique_urls,anchors=anchors,defer_associations=defer_associations,search_result=search_result,lead_policy=lead_policy,max_fresh_reads=max_fresh_reads)
     return _preview_prepared(p,validated)
+
+
+def _route_with_budget(current,qp,result,policy,per_assoc,total,cached_urls,fresh_budget):
+    if fresh_budget is None:
+        return _LEAD_POLICIES[policy](current,qp,result,max_urls_per_association=per_assoc,max_unique_urls=total)
+    return _priority_route(current,qp,result,max_urls_per_association=per_assoc,max_unique_urls=total,
+        bounded=policy=="BOUNDED_PRIORITY_COVERAGE",cached_urls=cached_urls,max_fresh_reads=fresh_budget)
+
+
+def _cache_plan(p,validated):
+    plan=_plan_reuse(p["current"],p["picked"],validated,p["merged"],index=p["body_index"]) if p["waves"] else None
+    fresh=len(plan["fresh_urls"]) if plan is not None else len({url for d in p["picked"] for url in d["urls"]})
+    if p["max_fresh_reads"] is not None and fresh>p["max_fresh_reads"]:
+        raise ValueError("fresh read budget exceeded after exact retained-body validation")
+    return plan
 
 
 def _preview_prepared(p,validated,cache=None):
@@ -165,9 +187,11 @@ def _preview_prepared(p,validated,cache=None):
     fresh=None if needs_search else [];reused=[];changed=[]
     if picked:
         if p["waves"]:
-            if cache is None:cache=_plan_reuse(current,picked,validated,p["merged"])
+            if cache is None:cache=_cache_plan(p,validated)
             fresh=cache["fresh_urls"];reused=[h["page"]["url"] for h in cache["hits"]];changed=cache["changed_body_urls"]
-        else:fresh=list(dict.fromkeys(url for d in picked for url in d["urls"]))
+        else:
+            _cache_plan(p,validated)
+            fresh=list(dict.fromkeys(url for d in picked for url in d["urls"]))
     by_task=defaultdict(list)
     if qp:
         for q in qp["queries"]:
@@ -195,14 +219,15 @@ def _preview_prepared(p,validated,cache=None):
                      else "REVIEW_REUSED_SOURCE_ASSOCIATIONS" if picked else "REVIEW_DEFERRED_TASKS_AND_CONTEXT"),
         execution_authorized=False,source_context_authenticated=False,best_proven=False,authority=NOT_AUTHORIZED)
     if p["lead_policy"]!="ORDERED":out.update(lead_policy=p["lead_policy"],direct_allocation=p["direct_allocation"])
+    if p["max_fresh_reads"] is not None:out["max_fresh_reads"]=p["max_fresh_reads"]
     return dict(out,preview_fingerprint=_fingerprint(out))
 
 
 def _start(request,validated,directives,*,max_queries,max_urls_per_association,max_unique_urls,anchors,
           search_reader=None,source_reader=None,search_capture_origin="CALLER_SUPPLIED_SEARCH_READER",
-          source_capture_origin="CALLER_SUPPLIED_READER",defer_associations=None,search_result=None,lead_policy="ORDERED"):
+          source_capture_origin="CALLER_SUPPLIED_READER",defer_associations=None,search_result=None,lead_policy="ORDERED",max_fresh_reads=None):
     p=_prepare(request,validated,directives,max_queries=max_queries,max_urls_per_association=max_urls_per_association,
-               max_unique_urls=max_unique_urls,anchors=anchors,defer_associations=defer_associations,search_result=search_result,lead_policy=lead_policy)
+               max_unique_urls=max_unique_urls,anchors=anchors,defer_associations=defer_associations,search_result=search_result,lead_policy=lead_policy,max_fresh_reads=max_fresh_reads)
     query_plan=p["query_plan"]
     if query_plan and query_plan["queries"] and search_result is None:
         if search_reader is None:raise ValueError("explicit scoped search reader required")
@@ -215,7 +240,8 @@ def _attach_result(p,result,max_urls_per_association,max_unique_urls):
     qp=p["query_plan"]
     if not qp or not qp["queries"] or p["search_result"] is not None:
         raise ValueError("exact pending query receipt required")
-    routed=_LEAD_POLICIES[p["lead_policy"]](p["current"],qp,result,max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls)
+    routed=_route_with_budget(p["current"],qp,result,p["lead_policy"],max_urls_per_association,
+        max_unique_urls,p["cached_urls"],p["max_fresh_reads"])
     p["search_result"]=result;p["routed"]=routed;p["picked"]=routed["directives"]
     p["unresolved"]+=routed["unresolved_associations"]
 
@@ -228,10 +254,11 @@ def _collect_prepared(p,validated,*,source_reader,source_capture_origin,cache=No
         raise ValueError("exact pending search receipt required before collection")
     if picked:
         if waves:
-            if cache is None:cache=_plan_reuse(current,picked,validated,merged)
+            if cache is None:cache=_cache_plan(p,validated)
             if cache["fresh_urls"] and source_reader is None:raise ValueError("explicit fresh source reader required")
             collection=_collect_from_plan(current,picked,cache,reader=source_reader,capture_origin=source_capture_origin)
         else:
+            _cache_plan(p,validated)
             if source_reader is None:raise ValueError("explicit source reader required")
             collection=collect(current,picked,reader=source_reader,capture_origin=source_capture_origin)
     result={"protocol":"goal5_bounded_research_round_v1","phase":phase,"active_request":current,
@@ -241,6 +268,7 @@ def _collect_prepared(p,validated,*,source_reader,source_capture_origin,cache=No
             "independent_review_authenticated":False,"execution_authorized":False,"authority":NOT_AUTHORIZED,
             "next_step":"Bind exact quote notes to every new review receipt; use complete_round with original history. No inferred semantic review."}
     if p["lead_policy"]!="ORDERED":result.update(lead_policy=p["lead_policy"],direct_allocation=p["direct_allocation"])
+    if p["max_fresh_reads"] is not None:result["max_fresh_reads"]=p["max_fresh_reads"]
     return dict(result,round_fingerprint=_fingerprint(result))
 
 
@@ -251,17 +279,17 @@ class ResearchRoundSession:
     Only internal validated history and freshly replayed exact search receipts
     are used. External serialized receipts continue to require full validation.
     """
-    def __init__(self,request,waves,directives,*,max_queries,max_urls_per_association,max_unique_urls,anchors,defer_associations=None,lead_policy="ORDERED"):
+    def __init__(self,request,waves,directives,*,max_queries,max_urls_per_association,max_unique_urls,anchors,defer_associations=None,lead_policy="ORDERED",max_fresh_reads=None):
         self.__validated=_validate_history(waves)
         self.__p=_prepare(deepcopy(request),self.__validated,deepcopy(directives),max_queries=max_queries,
             max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,anchors=deepcopy(anchors),
-            defer_associations=deepcopy(defer_associations),lead_policy=lead_policy)
+            defer_associations=deepcopy(defer_associations),lead_policy=lead_policy,max_fresh_reads=max_fresh_reads)
         self.__limits=(max_urls_per_association,max_unique_urls);self.__cache=None;self.__collected=False
 
     def __cache_plan(self):
         p=self.__p
         if self.__cache is None and p["picked"] and p["waves"]:
-            self.__cache=_plan_reuse(p["current"],p["picked"],self.__validated,p["merged"])
+            self.__cache=_cache_plan(p,self.__validated)
         return self.__cache
 
     def preview(self):

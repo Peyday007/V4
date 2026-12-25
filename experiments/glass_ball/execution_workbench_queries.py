@@ -215,7 +215,7 @@ def route(request,query_plan,search_result,*,max_urls_per_association,max_unique
 _FIRST_COVER_SUBSET_CAP=4096
 
 
-def _bounded_first_cover(by_url,tier,max_unique_urls):
+def _bounded_first_cover(by_url,tier,max_unique_urls,*,cached_urls=frozenset(),max_fresh_reads=None):
     """Exact small subset on incidence bits, not semantic similarity.
 
     Equivalent first-cover masks need only one representative during the
@@ -225,9 +225,11 @@ def _bounded_first_cover(by_url,tier,max_unique_urls):
     for i,t in enumerate(tier):masks[t]|=1<<i
     representatives={}
     for url,rows in by_url.items():
+        if max_fresh_reads==0 and url not in cached_urls:continue
         mask=0
         for i,_ in rows:mask|=1<<i
         rank=(sum(r for _,r in rows),min(r for _,r in rows))
+        if max_fresh_reads is not None:rank=(url not in cached_urls,*rank)
         if mask not in representatives or rank<representatives[mask][1]:representatives[mask]=(url,rank)
     items=[(url,mask) for mask,(url,_) in representatives.items()]
     n=len(items);maximum=min(n,max_unique_urls)
@@ -237,10 +239,12 @@ def _bounded_first_cover(by_url,tier,max_unique_urls):
         if count>_FIRST_COVER_SUBSET_CAP:
             return None,None,dict(mode="GREEDY_FALLBACK",distinct_incidence_masks=n,subsets_evaluated=0,subset_cap=_FIRST_COVER_SUBSET_CAP,
                 exact_first_cover_for_supplied_priority=False)
-    best_score=(-1,-1,-1);best_group=();best_union=0
+    best_score=(-1,-1,-1);best_group=();best_union=0;best_fresh=0;evaluated=0
     for size in range(maximum+1):
         for group in combinations(items,size):
-            union=0
+            fresh=sum(url not in cached_urls for url,_ in group) if max_fresh_reads is not None else 0
+            if max_fresh_reads is not None and fresh>max_fresh_reads:continue
+            evaluated+=1;union=0
             for _,mask in group:union|=mask
             left=36;score=[]
             for mask in masks:
@@ -248,10 +252,10 @@ def _bounded_first_cover(by_url,tier,max_unique_urls):
             score=tuple(score)
             # Enumeration by size picks fewer reads on an equal exact score;
             # stable representative order is a deterministic transport tie.
-            if score>best_score:
-                best_score=score;best_group=group;best_union=union
+            if score>best_score or (score==best_score and fresh<best_fresh):
+                best_score=score;best_group=group;best_union=union;best_fresh=fresh
     target=[i for i in sorted(range(len(tier)),key=lambda i:(tier[i],i)) if best_union&(1<<i)][:36]
-    return [url for url,_ in best_group],set(target),dict(mode="EXACT_BOUNDED",distinct_incidence_masks=n,subsets_evaluated=count,
+    return [url for url,_ in best_group],set(target),dict(mode="EXACT_BOUNDED",distinct_incidence_masks=n,subsets_evaluated=evaluated,
         subset_cap=_FIRST_COVER_SUBSET_CAP,exact_first_cover_for_supplied_priority=True,first_cover_priority_counts=list(best_score))
 
 
@@ -267,7 +271,8 @@ def route_bounded_coverage(request,query_plan,search_result,*,max_urls_per_assoc
                            max_unique_urls=max_unique_urls,bounded=True)
 
 
-def _priority_route(request,query_plan,search_result,*,max_urls_per_association,max_unique_urls,bounded):
+def _priority_route(request,query_plan,search_result,*,max_urls_per_association,max_unique_urls,bounded,
+                    cached_urls=frozenset(),max_fresh_reads=None):
     """Coverage of returned safe leads only; no evidence relevance claim."""
     candidates,rejected=_validated_route_candidates(request,query_plan,search_result,
         max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls)
@@ -275,7 +280,7 @@ def _priority_route(request,query_plan,search_result,*,max_urls_per_association,
     tiers=("BLOCKING","MATERIAL","LATER")
     tier=[tiers.index(by_id[c["association"]["task_id"]].get("priority","MATERIAL")) for c in candidates]
     ordered,metrics,optimization=_allocate_priority_coverage([c["safe"] for c in candidates],tier,
-        max_urls_per_association,max_unique_urls,bounded=bounded)
+        max_urls_per_association,max_unique_urls,bounded=bounded,cached_urls=cached_urls,max_fresh_reads=max_fresh_reads)
     result=_render_routing(request,query_plan,search_result,candidates,rejected,ordered)
     result["protocol"]="goal5_priority_coverage_lead_routing_v1"
     result["allocation_policy"]="PRIORITY_FIRST_COVER_SHARED_THEN_DEPTH"
@@ -289,38 +294,43 @@ def _priority_route(request,query_plan,search_result,*,max_urls_per_association,
 
 
 
-def _allocate_priority_coverage(url_lists,tier,max_urls_per_association,max_unique_urls,*,bounded):
+def _allocate_priority_coverage(url_lists,tier,max_urls_per_association,max_unique_urls,*,bounded,
+                                cached_urls=frozenset(),max_fresh_reads=None):
     """Shared allocation over validated public-lead lists and explicit tiers."""
     tiers=("BLOCKING","MATERIAL","LATER")
     by_url=defaultdict(list)
     for i,urls in enumerate(url_lists):
         for rank,url in enumerate(urls):by_url[url].append((i,rank))
-    assigned=[set() for _ in url_lists];selected=[];selected_set=set();active_count=0
+    assigned=[set() for _ in url_lists];selected=[];selected_set=set();active_count=0;fresh_count=0
     def eligible(url,first):
         rows=[(i,rank) for i,rank in by_url[url] if url not in assigned[i] and
               ((not assigned[i]) if first else (0<len(assigned[i])<max_urls_per_association))]
         rows.sort(key=lambda r:(tier[r[0]],r[0],r[1]))
         return rows[:max(0,36-active_count)] if first else rows
     def add(url,rows):
-        nonlocal active_count
+        nonlocal active_count,fresh_count
         for i,_ in rows:
             if not assigned[i]:active_count+=1
             assigned[i].add(url)
-        if rows and url not in selected_set:selected.append(url);selected_set.add(url)
+        if rows and url not in selected_set:
+            selected.append(url);selected_set.add(url);fresh_count+=url not in cached_urls
     def best_new(first):
         best=None;best_score=None;best_rows=None
         for url in by_url:
             if url in selected_set:continue
+            if max_fresh_reads is not None and fresh_count>=max_fresh_reads and url not in cached_urls:continue
             rows=eligible(url,first)
             if not rows:continue
             counts=[0,0,0]
             for i,_ in rows:counts[tier[i]]+=1
             score=(*counts,-min(rank for _,rank in rows),-sum(rank for _,rank in rows),-min(i for i,_ in rows))
+            if max_fresh_reads is not None:score=(*counts,int(url in cached_urls),*score[3:])
             if best_score is None or score>best_score:
                 best=url;best_score=score;best_rows=rows
         return best,best_rows
     optimization=None;first_urls=None;target=None
-    if bounded:first_urls,target,optimization=_bounded_first_cover(by_url,tier,max_unique_urls)
+    if bounded:first_urls,target,optimization=_bounded_first_cover(by_url,tier,max_unique_urls,
+        cached_urls=cached_urls,max_fresh_reads=max_fresh_reads)
     if first_urls is not None:
         for url in first_urls:
             add(url,[(i,rank) for i,rank in by_url[url] if i in target and not assigned[i]])
@@ -344,6 +354,9 @@ def _allocate_priority_coverage(url_lists,tier,max_urls_per_association,max_uniq
         for url in urls:usage[url]+=1
     metrics=dict(covered_associations=active_count,priority=priority,
         shared_source_urls=sum(n>1 for n in usage.values()),selected_association_links=sum(usage.values()))
+    if max_fresh_reads is not None:
+        metrics["read_budget"]=dict(max_fresh_reads=max_fresh_reads,fresh_urls=fresh_count,
+            retained_urls=len(selected)-fresh_count,total_urls=len(selected),max_unique_urls=max_unique_urls)
     return ordered,metrics,optimization
 
 

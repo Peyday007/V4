@@ -172,3 +172,82 @@ class RoundTests(unittest.TestCase):
         self.assertEqual(len(reader.calls),calls)
         self.assertEqual(read.reads,after["fresh_source_urls"])
         with self.assertRaises(ValueError):preview(req,[],[],**opts,lead_policy="UNREVIEWED")
+
+    def test_fresh_read_budget_uses_only_exact_active_retained_sources_and_keeps_unknowns(self):
+        from execution_workbench_round import start,preview,ResearchRoundSession
+        from execution_workbench_queries import search as query_search
+        from execution_workbench_cli import dispatch
+        from test_execution_workbench_cache import fixture,later_wave
+        from execution_workbench_sources import collect
+        req,first,desired=fixture()
+        direct=[dict(desired[0],urls=[B,A]),desired[1]]
+        for policy in ("GREEDY_PRIORITY_COVERAGE","BOUNDED_PRIORITY_COVERAGE"):
+            options=dict(OPTIONS,lead_policy=policy,max_fresh_reads=0)
+            pre=preview(req,[first],direct,**options)
+            self.assertEqual(pre["fresh_source_urls"],[])
+            self.assertEqual(pre["reused_source_urls"],[A])
+            self.assertEqual(pre["max_fresh_reads"],0)
+            self.assertEqual(len(pre["directives"]),1)
+            self.assertEqual(pre["directives"][0]["urls"],[A])
+            self.assertTrue(any(B in row.get("urls",[]) for row in pre["unresolved"]))
+            session=ResearchRoundSession(req,[first],direct,**options)
+            self.assertEqual(session.preview(),pre)
+            read=Reader({})
+            got=session.collect(source_reader=read)
+            self.assertEqual(read.reads,[])
+            self.assertEqual(got["collection"]["metrics"]["reader_calls"],0)
+            self.assertEqual(got["collection"]["metrics"]["retained_page_reuses"],1)
+            self.assertEqual(got["collection"]["reused_pages"][0]["original_collection_fingerprint"],
+                             first["collection"]["collection_fingerprint"])
+            snapshot=dispatch(dict(operation="research_round_snapshot",request=req,waves=[first],directives=direct,
+                options=options,source_snapshots={},search_snapshots={}))
+            self.assertEqual(snapshot["directives"],got["directives"])
+            two=preview(req,[first],direct,**dict(options,max_fresh_reads=1))
+            self.assertEqual(two["fresh_source_urls"],[B])
+            self.assertEqual(len(two["directives"]),2)
+            expired=preview(dict(req,as_of="2027-02-01T00:00:00Z"),[first],direct,**dict(options,max_queries=0))
+            self.assertEqual(expired["directives"],[])
+            self.assertEqual(expired["reused_source_urls"],[])
+            new=collect(req,first["directives"],reader=Reader({A:"Different fixture content"}))
+            revised=later_wave(req,first["directives"],new)
+            changed=preview(req,[first,revised],direct,**dict(options,max_queries=0))
+            self.assertEqual(changed["directives"],[])
+            self.assertEqual(changed["reused_source_urls"],[])
+            initial=preview(req,[first],[],**options)
+            receipt=query_search(initial["active_request"],initial["query_plan"],reader=Search([{"kind":"web","url":B},{"kind":"web","url":A}]))
+            after=preview(req,[first],[],**options,search_result=receipt)
+            self.assertEqual(after["fresh_source_urls"],[])
+            self.assertEqual(after["reused_source_urls"],[A])
+            self.assertTrue(after["directives"])
+            self.assertTrue(all(d["urls"]==[A] for d in after["directives"]))
+            run=start(req,[first],[],**options,search_result=receipt,source_reader=Reader({}))
+            self.assertEqual(run["directives"],after["directives"])
+            self.assertEqual(run["collection"]["metrics"]["reader_calls"],0)
+        with self.assertRaises(ValueError):preview(req,[first],direct,**OPTIONS,max_fresh_reads=0)
+        with self.assertRaises(ValueError):preview(req,[first],direct,**dict(OPTIONS,lead_policy="BOUNDED_PRIORITY_COVERAGE"),max_fresh_reads=3)
+
+    def test_bounded_fresh_allocator_matches_independent_small_subset_oracle(self):
+        from itertools import combinations
+        from random import Random
+        from execution_workbench_queries import _allocate_priority_coverage
+        rng=Random(20261225)
+        for _ in range(80):
+            names=list("abcdefg");n=rng.randint(2,8)
+            rows=[rng.sample(names,rng.randint(1,len(names))) for _ in range(n)]
+            tiers=[rng.randrange(3) for _ in rows]
+            total=rng.randint(1,4);fresh=rng.randrange(total+1)
+            cached=set(rng.sample(names,rng.randrange(len(names)+1)))
+            expected=max(tuple(sum(t==tier and bool(set(row)&set(group)) for row,t in zip(rows,tiers))
+                               for tier in range(3))
+                         for size in range(total+1) for group in combinations(names,size)
+                         if len(set(group)-cached)<=fresh)
+            picked,metrics,optim=_allocate_priority_coverage(rows,tiers,1,total,bounded=True,
+                                                            cached_urls=cached,max_fresh_reads=fresh)
+            self.assertTrue(optim["exact_first_cover_for_supplied_priority"])
+            actual=tuple(sum(t==tier and bool(row) for row,t in zip(picked,tiers)) for tier in range(3))
+            self.assertEqual(actual,expected)
+            used={u for row in picked for u in row}
+            self.assertLessEqual(len(used),total)
+            self.assertLessEqual(len(used-cached),fresh)
+            self.assertEqual(metrics["read_budget"]["fresh_urls"],len(used-cached))
+            self.assertTrue(all(set(a)<=set(b) for a,b in zip(picked,rows)))

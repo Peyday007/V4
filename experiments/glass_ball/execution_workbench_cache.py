@@ -17,10 +17,9 @@ def plan_reuse(request, directives, waves):
     return _plan_reuse(request,directives,validated,_project_history(request,validated))
 
 
-def _plan_reuse(request,directives,validated,merged):
-    work=prepare(request,directives)
+def _retained_body_index(validated,merged,*,urls=None):
+    """Exact active-body identities only; expired, mismatched and conflicting bodies excluded."""
     active = {h["wave_fingerprint"] for h in merged["history"] if h["status"] == "ACTIVE"}
-    urls = list(dict.fromkeys(u for item in work["work_items"] for u in item["urls"]))
     candidates = defaultdict(list)
     for wave,identity,*_ in validated[1]:
         if identity not in active:
@@ -29,8 +28,7 @@ def _plan_reuse(request,directives,validated,merged):
         reused = {p["url"]:p for p in c.get("reused_pages",[])}
         for p in c["pages"]:
             url = p["url"]
-            if url not in urls:
-                continue
+            if urls is not None and url not in urls:continue
             root = reused.get(url) or {
                 "url": url, "text_sha256": p["text_sha256"],
                 "original_wave_fingerprint": identity,
@@ -39,16 +37,24 @@ def _plan_reuse(request,directives,validated,merged):
                 "original_capture_origin": c.get("fresh_capture_origin",c["capture_origin"]),
                 "original_recheck_by": wave["recheck_by"]}
             candidates[url].append((p,root))
-    hits=[]; fresh=[]; changed=[]
-    for url in urls:
-        available=candidates[url]
-        if not available or len({p["text_sha256"] for p,_ in available})!=1:
-            fresh.append(url)
-            if available:changed.append(url)
+    hits={}; changed=set()
+    for url,available in candidates.items():
+        if len({p["text_sha256"] for p,_ in available})!=1:
+            changed.add(url)
             continue
         p,root=min(available,key=lambda entry:(_time(entry[1]["original_recheck_by"]),
                                                 entry[1]["original_wave_fingerprint"]))
-        hits.append({"page":p,"lineage":root})
+        hits[url]={"page":p,"lineage":root}
+    return hits,changed
+
+
+def _plan_reuse(request,directives,validated,merged,*,index=None):
+    work=prepare(request,directives)
+    urls=list(dict.fromkeys(u for item in work["work_items"] for u in item["urls"]))
+    retained,conflicts=_retained_body_index(validated,merged,urls=set(urls)) if index is None else index
+    hits=[retained[url] for url in urls if url in retained]
+    fresh=[url for url in urls if url not in retained]
+    changed=[url for url in urls if url in conflicts]
     return {"protocol":"goal5_retained_body_reuse_plan_v1","work":work,"hits":hits,
             "fresh_urls":fresh,"changed_body_urls":changed,
             "source_context_authenticated":False,"execution_authorized":False,"authority":NOT_AUTHORIZED,
