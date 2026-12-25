@@ -1,0 +1,47 @@
+--- a/experiments/glass_ball/paid_workload.py
++++ b/experiments/glass_ball/paid_workload.py
+@@ -6,7 +6,7 @@
+ Independent preflight authority, budget, approval, and commercial
+ qualification are separate and mandatory. This policy can only HOLD.
+ """
+-from decimal import Decimal, ROUND_CEILING
++from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR
+ 
+ WIDTH = 9
+ MAX_FOCUS = 36  # existing protected V5 review/CPU first-pass bound
+@@ -19,16 +19,32 @@
+ 
+ def workload_decision(ready, total, minutes):
+     if (any(type(x) is not int for x in (ready,total,minutes))
+-        or not 0 <= ready <= total <= 140 or not 10 <= minutes <= 180):
++        or not 0 <= ready <= total <= MAX_FOCUS or not 10 <= minutes <= 180):
+         raise ValueError('invalid bounded queue or time window')
+     required=max(WIDTH*MIN_WAVES, int((max(Decimal(0),Decimal(minutes)-RESERVE_MINUTES)
+                                     * RATE * MIN_USE_FRACTION).to_integral_value(rounding=ROUND_CEILING)))
++    # Three waves require the first two to finish BEFORE the existing launch
++    # cutoff. The final wave may run inside the 420s launch reserve, but must
++    # still finish inside the separate 150s shutdown reserve. At the same
++    # recorded rate proxy, a ten-minute request can never reasonably use
++    # three full waves; don't call unused queued work a sufficient window.
++    min_launch=RESERVE_MINUTES+Decimal(WIDTH*(MIN_WAVES-1))/RATE
++    min_finish=Decimal('2.5')+Decimal(WIDTH*MIN_WAVES)/RATE
++    minimum=int(max(min_launch,min_finish).to_integral_value(rounding=ROUND_CEILING))
++    maximum=min(180,int((RESERVE_MINUTES+Decimal(ready)/(RATE*MIN_USE_FRACTION))
++                        .to_integral_value(rounding=ROUND_FLOOR)))
++    supported=[minimum,maximum] if ready>=WIDTH*MIN_WAVES and maximum>=minimum else None
++    decision=('HOLD_INSUFFICIENT_REVIEWED_WORK' if ready<required else
++              'HOLD_WINDOW_TOO_SHORT_FOR_MINIMUM_WAVES' if minutes<minimum else
++              'WORKLOAD_SUFFICIENT_ESTIMATE_ONLY')
+     return {
+-        'decision':'WORKLOAD_SUFFICIENT_ESTIMATE_ONLY' if ready>=required else 'HOLD_INSUFFICIENT_REVIEWED_WORK',
++        'decision':decision,
++        'minimum_model_minutes_estimate':minimum,
++        'estimated_supported_window':supported,
+         'reviewed_ready':ready, 'prepared_total':total, 'required_ready':required,
+         'unreviewed_deferred':total-ready, 'requested_model_minutes':minutes,
+         'rate_reference_tasks_per_minute':str(RATE), 'dispatch_reserve_minutes':str(RESERVE_MINUTES),
+-        'policy':'three full waves and 80% of usable window at historical proxy; no guarantee of elapsed time',
++        'policy':'three full waves launchable and 80% of usable window at historical proxy; no guarantee of elapsed time',
+         'reference_runs':[51733240930,51752576246],
+         'commercial_qualification':False,'rental_authorized':False,
+     }

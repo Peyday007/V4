@@ -1,0 +1,486 @@
+{
+  "authority": "HISTORICAL_QUEUE_POLICY_REPLAY_NOT_LIVE_DURATION_OR_RENTAL_AUTHORITY",
+  "before_source_sha256": "88258ea4f328014d428cd3f983d299387a54488fb93ebee49dfe5fce768899c4",
+  "after_source_sha256": "7fc6fadc570fa0e190f17eddfcf04d71cd9d083a5b3e0d56fffe1f655fcc2334",
+  "historical": [
+    {
+      "run": "51733240930",
+      "classification": "ACTUAL_PREVIOUS_PROTECTED_SOURCE_READY_COUNTS",
+      "preflight_sha256": "9747bd22c322690f66c2526434c15c6c63593e15fbcdf569917f911672d48ab7",
+      "review_sha256": "f1262e408b1bb5aff9653ecf72beb3222f9f74e3e4049c3ca4cd0462b2129654",
+      "ready": 8,
+      "prepared": 10,
+      "old": {
+        "decision": "HOLD_INSUFFICIENT_REVIEWED_WORK",
+        "reviewed_ready": 8,
+        "prepared_total": 10,
+        "required_ready": 123,
+        "unreviewed_deferred": 2,
+        "requested_model_minutes": 90,
+        "rate_reference_tasks_per_minute": "1.9",
+        "dispatch_reserve_minutes": "9.5",
+        "policy": "three full waves and 80% of usable window at historical proxy; no guarantee of elapsed time",
+        "reference_runs": [
+          51733240930,
+          51752576246
+        ],
+        "commercial_qualification": false,
+        "rental_authorized": false
+      },
+      "new": {
+        "decision": "HOLD_INSUFFICIENT_REVIEWED_WORK",
+        "minimum_model_minutes_estimate": 19,
+        "estimated_supported_window": null,
+        "reviewed_ready": 8,
+        "prepared_total": 10,
+        "required_ready": 123,
+        "unreviewed_deferred": 2,
+        "requested_model_minutes": 90,
+        "rate_reference_tasks_per_minute": "1.9",
+        "dispatch_reserve_minutes": "9.5",
+        "policy": "three full waves launchable and 80% of usable window at historical proxy; no guarantee of elapsed time",
+        "reference_runs": [
+          51733240930,
+          51752576246
+        ],
+        "commercial_qualification": false,
+        "rental_authorized": false
+      }
+    },
+    {
+      "run": "51752576246",
+      "classification": "ACTUAL_PREVIOUS_PROTECTED_SOURCE_READY_COUNTS",
+      "preflight_sha256": "ae6c58d77429d40b3e3212366ad2b9b0313fc98fef9707a27773b3a5dbb04610",
+      "review_sha256": "364fc4e05cc3e7f1a98a88f0eba7b1562f734b48b2e8545b6fcdca4feea2b02a",
+      "ready": 8,
+      "prepared": 8,
+      "old": {
+        "decision": "HOLD_INSUFFICIENT_REVIEWED_WORK",
+        "reviewed_ready": 8,
+        "prepared_total": 8,
+        "required_ready": 123,
+        "unreviewed_deferred": 0,
+        "requested_model_minutes": 90,
+        "rate_reference_tasks_per_minute": "1.9",
+        "dispatch_reserve_minutes": "9.5",
+        "policy": "three full waves and 80% of usable window at historical proxy; no guarantee of elapsed time",
+        "reference_runs": [
+          51733240930,
+          51752576246
+        ],
+        "commercial_qualification": false,
+        "rental_authorized": false
+      },
+      "new": {
+        "decision": "HOLD_INSUFFICIENT_REVIEWED_WORK",
+        "minimum_model_minutes_estimate": 19,
+        "estimated_supported_window": null,
+        "reviewed_ready": 8,
+        "prepared_total": 8,
+        "required_ready": 123,
+        "unreviewed_deferred": 0,
+        "requested_model_minutes": 90,
+        "rate_reference_tasks_per_minute": "1.9",
+        "dispatch_reserve_minutes": "9.5",
+        "policy": "three full waves launchable and 80% of usable window at historical proxy; no guarantee of elapsed time",
+        "reference_runs": [
+          51733240930,
+          51752576246
+        ],
+        "commercial_qualification": false,
+        "rental_authorized": false
+      }
+    }
+  ],
+  "failed_run": {
+    "run": "51802283696",
+    "preflight_sha256": "b08cd5b04431c2e17c09c27e200ac4f7faacc8cf25d92ea70aa0e26d43459a54",
+    "requested_manifest_candidates": 36,
+    "transport_prepared": 35,
+    "lexical": 31,
+    "fresh_pages": 83,
+    "retrieval_errors": 18,
+    "protected_admitted_ready": 0,
+    "actual_configured_minutes_not_recovered": true,
+    "tested_hypothetical_durations": [
+      {
+        "minutes": 10,
+        "old": "HOLD_INSUFFICIENT_REVIEWED_WORK",
+        "new": "HOLD_INSUFFICIENT_REVIEWED_WORK"
+      },
+      {
+        "minutes": 19,
+        "old": "HOLD_INSUFFICIENT_REVIEWED_WORK",
+        "new": "HOLD_INSUFFICIENT_REVIEWED_WORK"
+      },
+      {
+        "minutes": 25,
+        "old": "HOLD_INSUFFICIENT_REVIEWED_WORK",
+        "new": "HOLD_INSUFFICIENT_REVIEWED_WORK"
+      },
+      {
+        "minutes": 33,
+        "old": "HOLD_INSUFFICIENT_REVIEWED_WORK",
+        "new": "HOLD_INSUFFICIENT_REVIEWED_WORK"
+      },
+      {
+        "minutes": 90,
+        "old": "HOLD_INSUFFICIENT_REVIEWED_WORK",
+        "new": "HOLD_INSUFFICIENT_REVIEWED_WORK"
+      }
+    ]
+  },
+  "controlled_counterfactuals": [
+    {
+      "hypothetical_ready_total_minutes": [
+        36,
+        36,
+        10
+      ],
+      "old": {
+        "decision": "WORKLOAD_SUFFICIENT_ESTIMATE_ONLY",
+        "reviewed_ready": 36,
+        "prepared_total": 36,
+        "required_ready": 27,
+        "unreviewed_deferred": 0,
+        "requested_model_minutes": 10,
+        "rate_reference_tasks_per_minute": "1.9",
+        "dispatch_reserve_minutes": "9.5",
+        "policy": "three full waves and 80% of usable window at historical proxy; no guarantee of elapsed time",
+        "reference_runs": [
+          51733240930,
+          51752576246
+        ],
+        "commercial_qualification": false,
+        "rental_authorized": false
+      },
+      "new": {
+        "decision": "HOLD_WINDOW_TOO_SHORT_FOR_MINIMUM_WAVES",
+        "minimum_model_minutes_estimate": 19,
+        "estimated_supported_window": [
+          19,
+          33
+        ],
+        "reviewed_ready": 36,
+        "prepared_total": 36,
+        "required_ready": 27,
+        "unreviewed_deferred": 0,
+        "requested_model_minutes": 10,
+        "rate_reference_tasks_per_minute": "1.9",
+        "dispatch_reserve_minutes": "9.5",
+        "policy": "three full waves launchable and 80% of usable window at historical proxy; no guarantee of elapsed time",
+        "reference_runs": [
+          51733240930,
+          51752576246
+        ],
+        "commercial_qualification": false,
+        "rental_authorized": false
+      }
+    },
+    {
+      "hypothetical_ready_total_minutes": [
+        27,
+        36,
+        15
+      ],
+      "old": {
+        "decision": "WORKLOAD_SUFFICIENT_ESTIMATE_ONLY",
+        "reviewed_ready": 27,
+        "prepared_total": 36,
+        "required_ready": 27,
+        "unreviewed_deferred": 9,
+        "requested_model_minutes": 15,
+        "rate_reference_tasks_per_minute": "1.9",
+        "dispatch_reserve_minutes": "9.5",
+        "policy": "three full waves and 80% of usable window at historical proxy; no guarantee of elapsed time",
+        "reference_runs": [
+          51733240930,
+          51752576246
+        ],
+        "commercial_qualification": false,
+        "rental_authorized": false
+      },
+      "new": {
+        "decision": "HOLD_WINDOW_TOO_SHORT_FOR_MINIMUM_WAVES",
+        "minimum_model_minutes_estimate": 19,
+        "estimated_supported_window": [
+          19,
+          27
+        ],
+        "reviewed_ready": 27,
+        "prepared_total": 36,
+        "required_ready": 27,
+        "unreviewed_deferred": 9,
+        "requested_model_minutes": 15,
+        "rate_reference_tasks_per_minute": "1.9",
+        "dispatch_reserve_minutes": "9.5",
+        "policy": "three full waves launchable and 80% of usable window at historical proxy; no guarantee of elapsed time",
+        "reference_runs": [
+          51733240930,
+          51752576246
+        ],
+        "commercial_qualification": false,
+        "rental_authorized": false
+      }
+    },
+    {
+      "hypothetical_ready_total_minutes": [
+        36,
+        36,
+        18
+      ],
+      "old": {
+        "decision": "WORKLOAD_SUFFICIENT_ESTIMATE_ONLY",
+        "reviewed_ready": 36,
+        "prepared_total": 36,
+        "required_ready": 27,
+        "unreviewed_deferred": 0,
+        "requested_model_minutes": 18,
+        "rate_reference_tasks_per_minute": "1.9",
+        "dispatch_reserve_minutes": "9.5",
+        "policy": "three full waves and 80% of usable window at historical proxy; no guarantee of elapsed time",
+        "reference_runs": [
+          51733240930,
+          51752576246
+        ],
+        "commercial_qualification": false,
+        "rental_authorized": false
+      },
+      "new": {
+        "decision": "HOLD_WINDOW_TOO_SHORT_FOR_MINIMUM_WAVES",
+        "minimum_model_minutes_estimate": 19,
+        "estimated_supported_window": [
+          19,
+          33
+        ],
+        "reviewed_ready": 36,
+        "prepared_total": 36,
+        "required_ready": 27,
+        "unreviewed_deferred": 0,
+        "requested_model_minutes": 18,
+        "rate_reference_tasks_per_minute": "1.9",
+        "dispatch_reserve_minutes": "9.5",
+        "policy": "three full waves launchable and 80% of usable window at historical proxy; no guarantee of elapsed time",
+        "reference_runs": [
+          51733240930,
+          51752576246
+        ],
+        "commercial_qualification": false,
+        "rental_authorized": false
+      }
+    },
+    {
+      "hypothetical_ready_total_minutes": [
+        36,
+        36,
+        19
+      ],
+      "old": {
+        "decision": "WORKLOAD_SUFFICIENT_ESTIMATE_ONLY",
+        "reviewed_ready": 36,
+        "prepared_total": 36,
+        "required_ready": 27,
+        "unreviewed_deferred": 0,
+        "requested_model_minutes": 19,
+        "rate_reference_tasks_per_minute": "1.9",
+        "dispatch_reserve_minutes": "9.5",
+        "policy": "three full waves and 80% of usable window at historical proxy; no guarantee of elapsed time",
+        "reference_runs": [
+          51733240930,
+          51752576246
+        ],
+        "commercial_qualification": false,
+        "rental_authorized": false
+      },
+      "new": {
+        "decision": "WORKLOAD_SUFFICIENT_ESTIMATE_ONLY",
+        "minimum_model_minutes_estimate": 19,
+        "estimated_supported_window": [
+          19,
+          33
+        ],
+        "reviewed_ready": 36,
+        "prepared_total": 36,
+        "required_ready": 27,
+        "unreviewed_deferred": 0,
+        "requested_model_minutes": 19,
+        "rate_reference_tasks_per_minute": "1.9",
+        "dispatch_reserve_minutes": "9.5",
+        "policy": "three full waves launchable and 80% of usable window at historical proxy; no guarantee of elapsed time",
+        "reference_runs": [
+          51733240930,
+          51752576246
+        ],
+        "commercial_qualification": false,
+        "rental_authorized": false
+      }
+    },
+    {
+      "hypothetical_ready_total_minutes": [
+        36,
+        36,
+        25
+      ],
+      "old": {
+        "decision": "WORKLOAD_SUFFICIENT_ESTIMATE_ONLY",
+        "reviewed_ready": 36,
+        "prepared_total": 36,
+        "required_ready": 27,
+        "unreviewed_deferred": 0,
+        "requested_model_minutes": 25,
+        "rate_reference_tasks_per_minute": "1.9",
+        "dispatch_reserve_minutes": "9.5",
+        "policy": "three full waves and 80% of usable window at historical proxy; no guarantee of elapsed time",
+        "reference_runs": [
+          51733240930,
+          51752576246
+        ],
+        "commercial_qualification": false,
+        "rental_authorized": false
+      },
+      "new": {
+        "decision": "WORKLOAD_SUFFICIENT_ESTIMATE_ONLY",
+        "minimum_model_minutes_estimate": 19,
+        "estimated_supported_window": [
+          19,
+          33
+        ],
+        "reviewed_ready": 36,
+        "prepared_total": 36,
+        "required_ready": 27,
+        "unreviewed_deferred": 0,
+        "requested_model_minutes": 25,
+        "rate_reference_tasks_per_minute": "1.9",
+        "dispatch_reserve_minutes": "9.5",
+        "policy": "three full waves launchable and 80% of usable window at historical proxy; no guarantee of elapsed time",
+        "reference_runs": [
+          51733240930,
+          51752576246
+        ],
+        "commercial_qualification": false,
+        "rental_authorized": false
+      }
+    },
+    {
+      "hypothetical_ready_total_minutes": [
+        36,
+        36,
+        33
+      ],
+      "old": {
+        "decision": "WORKLOAD_SUFFICIENT_ESTIMATE_ONLY",
+        "reviewed_ready": 36,
+        "prepared_total": 36,
+        "required_ready": 36,
+        "unreviewed_deferred": 0,
+        "requested_model_minutes": 33,
+        "rate_reference_tasks_per_minute": "1.9",
+        "dispatch_reserve_minutes": "9.5",
+        "policy": "three full waves and 80% of usable window at historical proxy; no guarantee of elapsed time",
+        "reference_runs": [
+          51733240930,
+          51752576246
+        ],
+        "commercial_qualification": false,
+        "rental_authorized": false
+      },
+      "new": {
+        "decision": "WORKLOAD_SUFFICIENT_ESTIMATE_ONLY",
+        "minimum_model_minutes_estimate": 19,
+        "estimated_supported_window": [
+          19,
+          33
+        ],
+        "reviewed_ready": 36,
+        "prepared_total": 36,
+        "required_ready": 36,
+        "unreviewed_deferred": 0,
+        "requested_model_minutes": 33,
+        "rate_reference_tasks_per_minute": "1.9",
+        "dispatch_reserve_minutes": "9.5",
+        "policy": "three full waves launchable and 80% of usable window at historical proxy; no guarantee of elapsed time",
+        "reference_runs": [
+          51733240930,
+          51752576246
+        ],
+        "commercial_qualification": false,
+        "rental_authorized": false
+      }
+    },
+    {
+      "hypothetical_ready_total_minutes": [
+        36,
+        36,
+        34
+      ],
+      "old": {
+        "decision": "HOLD_INSUFFICIENT_REVIEWED_WORK",
+        "reviewed_ready": 36,
+        "prepared_total": 36,
+        "required_ready": 38,
+        "unreviewed_deferred": 0,
+        "requested_model_minutes": 34,
+        "rate_reference_tasks_per_minute": "1.9",
+        "dispatch_reserve_minutes": "9.5",
+        "policy": "three full waves and 80% of usable window at historical proxy; no guarantee of elapsed time",
+        "reference_runs": [
+          51733240930,
+          51752576246
+        ],
+        "commercial_qualification": false,
+        "rental_authorized": false
+      },
+      "new": {
+        "decision": "HOLD_INSUFFICIENT_REVIEWED_WORK",
+        "minimum_model_minutes_estimate": 19,
+        "estimated_supported_window": [
+          19,
+          33
+        ],
+        "reviewed_ready": 36,
+        "prepared_total": 36,
+        "required_ready": 38,
+        "unreviewed_deferred": 0,
+        "requested_model_minutes": 34,
+        "rate_reference_tasks_per_minute": "1.9",
+        "dispatch_reserve_minutes": "9.5",
+        "policy": "three full waves launchable and 80% of usable window at historical proxy; no guarantee of elapsed time",
+        "reference_runs": [
+          51733240930,
+          51752576246
+        ],
+        "commercial_qualification": false,
+        "rental_authorized": false
+      }
+    },
+    {
+      "hypothetical_ready_total_minutes": [
+        123,
+        140,
+        90
+      ],
+      "old": {
+        "decision": "WORKLOAD_SUFFICIENT_ESTIMATE_ONLY",
+        "reviewed_ready": 123,
+        "prepared_total": 140,
+        "required_ready": 123,
+        "unreviewed_deferred": 17,
+        "requested_model_minutes": 90,
+        "rate_reference_tasks_per_minute": "1.9",
+        "dispatch_reserve_minutes": "9.5",
+        "policy": "three full waves and 80% of usable window at historical proxy; no guarantee of elapsed time",
+        "reference_runs": [
+          51733240930,
+          51752576246
+        ],
+        "commercial_qualification": false,
+        "rental_authorized": false
+      },
+      "new": {
+        "decision": "INVALID_UNIMPLEMENTED_QUEUE_BOUND"
+      }
+    }
+  ],
+  "verified_live_savings": null,
+  "qualified_candidates": 0
+}
