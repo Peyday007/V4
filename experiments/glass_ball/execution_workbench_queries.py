@@ -38,7 +38,7 @@ def _anchor(value, candidates):
     return text
 
 
-def plan(request, *, max_queries, anchors=None):
+def plan(request, *, max_queries, anchors=None, skip_associations=None):
     work=build(request)
     if type(max_queries) is not int or not 1<=max_queries<=36:
         raise ValueError("bounded query budget required")
@@ -46,6 +46,15 @@ def plan(request, *, max_queries, anchors=None):
     current={(t["task_id"],a):t for t in work["next_tasks"] for a in (t["alternatives"] or [None])}
     if not isinstance(anchors,list) or len(anchors)>len(current):
         raise ValueError("bounded current task anchors required")
+    skip_associations=[] if skip_associations is None else skip_associations
+    if not isinstance(skip_associations,list) or len(skip_associations)>len(current):
+        raise ValueError("bounded explicit association deferral required")
+    skipped=set()
+    for row in skip_associations:
+        _fields(row,("task_id","alternative"))
+        key=(row["task_id"],row["alternative"])
+        if key not in current or key in skipped:raise ValueError("unknown or duplicate deferred association")
+        skipped.add(key)
     by_key={}
     scope=work["scope"]
     for row in anchors:
@@ -65,6 +74,9 @@ def plan(request, *, max_queries, anchors=None):
     for (tid,alternative),t in current.items():
         assoc={"task_id":tid,"alternative":alternative,"lever":t["lever"],"question":t["question"],
                "evidence_needed":t["evidence_needed"],"decision":t["decision"]}
+        if (tid,alternative) in skipped:
+            deferred.append({**assoc,"reason":"EXPLICIT_ASSOCIATION_DEFERRED"})
+            continue
         a=by_key.get((tid,alternative))
         scope_term=_clean(a["scope_anchor"] if a else scope["business"])
         alternative_term=_clean(a["alternative_anchor"] if a else alternative) if alternative is not None else ""
@@ -84,6 +96,7 @@ def plan(request, *, max_queries, anchors=None):
         groups[key]["associations"].append(assoc)
     result={"protocol":"goal5_explicit_execution_query_plan_v1","request_fingerprint":_fingerprint(request),
             "scope_fingerprint":work["scope_fingerprint"],"workbench":work,"max_queries":max_queries,"anchors":anchors,
+            "skip_associations":skip_associations,
             "queries":list(groups.values()),"deferred_associations":deferred,
             "source_context_authenticated":False,"execution_authorized":False,"authority":NOT_AUTHORIZED,
             "limitation":"Scope-anchored search leads only; exact buyer, geography, unit, permission, freshness and outcome still require review. No search/action automatically started."}
@@ -91,7 +104,7 @@ def plan(request, *, max_queries, anchors=None):
 
 
 def _check(request, query_plan):
-    if query_plan!=plan(request,max_queries=query_plan["max_queries"],anchors=query_plan["anchors"]):
+    if query_plan!=plan(request,max_queries=query_plan["max_queries"],anchors=query_plan["anchors"],skip_associations=query_plan["skip_associations"]):
         raise ValueError("changed or inconsistent scoped query plan")
 
 

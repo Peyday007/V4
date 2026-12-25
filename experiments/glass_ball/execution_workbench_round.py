@@ -1,0 +1,135 @@
+"""Bounded read-only research round combining existing G5 tools.
+
+Use explicitly supplied leads first, then unresolved scoped associations
+through G1 search, original-body reuse, and exact review. No automatic
+semantic classification, permission, action, or commercial recommendation.
+"""
+from collections import defaultdict
+
+from execution_intelligence import _fingerprint, NOT_AUTHORIZED
+from execution_workbench import build, _fields
+from execution_workbench_retention import merge_context
+from execution_workbench_sources import prepare, collect
+from execution_workbench_cache import plan_reuse, collect_reusing
+from execution_workbench_queries import plan, search, route
+
+
+def _covered_associations(merged, current):
+    if not merged:return []
+    active=defaultdict(list)
+    for h in merged["history"]:
+        if h["status"]=="ACTIVE":
+            for n in h["review"]["reviewed"]:
+                active[n["task_id"],n["alternative"]].append(n)
+    pending={(r["task_id"],p["alternative"]) for r in merged["unresolved"] for p in r["pending"]}
+    result=[]
+    for t in current["next_tasks"]:
+        if t["route"]=="RESOLVE_CONFLICT":continue
+        for a in t["alternatives"] or [None]:
+            key=(t["task_id"],a)
+            rows=active[key]
+            if rows and all(n["classification"]=="SUPPORTS_CONTEXT" for n in rows) and key not in pending:
+                # Different active bodies on any same URL still need review.
+                versions=defaultdict(set)
+                for n in rows:versions[n["url"]].add(n["text_sha256"])
+                if all(len(v)==1 for v in versions.values()):
+                    result.append({"task_id":key[0],"alternative":key[1]})
+    return result
+
+
+def start(request,waves,directives,*,max_queries,max_urls_per_association,max_unique_urls,anchors,
+          search_reader=None,source_reader=None,search_capture_origin="CALLER_SUPPLIED_SEARCH_READER",
+          source_capture_origin="CALLER_SUPPLIED_READER"):
+    if not isinstance(waves,list) or len(waves)>=36:
+        raise ValueError("bounded retained waves; preserve full history and checkpoint before another collection")
+    if (type(max_queries) is not int or not 0<=max_queries<=36 or
+        type(max_urls_per_association) is not int or not 1<=max_urls_per_association<=4 or
+        type(max_unique_urls) is not int or not 1<=max_unique_urls<=36):
+        raise ValueError("explicit bounded search/read budgets required")
+    merged=merge_context(request,waves) if waves else None
+    current=merged["next_request"] if merged else request
+    work=build(current)
+    pending={t["task_id"]:t for t in work["next_tasks"]}
+    all_tasks={t["task_id"]:t for t in work["tasks"]}
+    if not isinstance(directives,list) or len(directives)>36:
+        raise ValueError("bounded explicit direct leads required")
+    unresolved=[]; known=[]
+    if not isinstance(anchors,list) or len(anchors)>512:
+        raise ValueError("bounded explicit query anchors required")
+    current_anchors=[]
+    for anchor in anchors:
+        _fields(anchor,("task_id","alternative","scope_anchor","alternative_anchor","intent"))
+        if anchor["task_id"] not in all_tasks:
+            raise ValueError("query anchor not bound to current opportunity task")
+        if anchor["task_id"] in pending:current_anchors.append(anchor)
+        else:unresolved.append({"anchor":anchor,"reason":"READY_OR_PREREQUISITE_DEFERRED"})
+    for d in directives:
+        _fields(d,("task_id","alternative","urls"))
+        if d["task_id"] not in all_tasks:
+            raise ValueError("direct lead not bound to current opportunity task")
+        if d["task_id"] not in pending:
+            unresolved.append({"directive":d,"reason":"READY_OR_PREREQUISITE_DEFERRED"})
+        else:known.append(d)
+    picked=[]; used=set()
+    if known:
+        prepared=prepare(current,known)
+        for j in prepared["work_items"]:
+            urls=[]; deferred=[]
+            for url in j["urls"]:
+                if len(urls)<max_urls_per_association and (url in used or len(used)<max_unique_urls):
+                    urls.append(url);used.add(url)
+                else:deferred.append(url)
+            if urls:picked.append({"task_id":j["task_id"],"alternative":j["alternative"],"urls":urls})
+            if deferred:unresolved.append({"task_id":j["task_id"],"alternative":j["alternative"],
+                                         "urls":deferred,"reason":"DIRECT_READ_BUDGET_DEFERRED"})
+    query_plan=None; search_result=None; routed=None; collection=None; phase="NO_WORK"
+    if picked:
+        phase="DIRECT_LEADS"
+        # Do not pay/search for more leads before using explicit known ones.
+        selected_keys={(d["task_id"],d["alternative"]) for d in picked}
+        unresolved.extend({"task_id":t["task_id"],"alternative":a,"reason":"DIRECT_LEADS_FIRST"}
+                          for t in pending.values() for a in (t["alternatives"] or [None])
+                          if (t["task_id"],a) not in selected_keys)
+    elif max_queries and pending:
+        phase="SEARCH_LEADS"
+        skip=_covered_associations(merged,work)
+        query_plan=plan(current,max_queries=max_queries,anchors=current_anchors,skip_associations=skip)
+        if query_plan["queries"]:
+            if search_reader is None:raise ValueError("explicit scoped search reader required")
+            search_result=search(current,query_plan,reader=search_reader,capture_origin=search_capture_origin)
+            routed=route(current,query_plan,search_result,max_urls_per_association=max_urls_per_association,
+                         max_unique_urls=max_unique_urls)
+            picked=routed["directives"];unresolved+=routed["unresolved_associations"]
+        else:unresolved+=query_plan["deferred_associations"]
+    else:
+        unresolved.extend({"task_id":t["task_id"],"alternative":a,"reason":"NO_SEARCH_BUDGET"}
+                          for t in pending.values() for a in (t["alternatives"] or [None]))
+    if picked:
+        if waves:
+            cache=plan_reuse(current,picked,waves)
+            if cache["fresh_urls"] and source_reader is None:raise ValueError("explicit fresh source reader required")
+            collection=collect_reusing(current,picked,waves,reader=source_reader,capture_origin=source_capture_origin)
+        else:
+            if source_reader is None:raise ValueError("explicit source reader required")
+            collection=collect(current,picked,reader=source_reader,capture_origin=source_capture_origin)
+    result={"protocol":"goal5_bounded_research_round_v1","phase":phase,"active_request":current,
+            "prior_waves":waves,"workbench":work,"directives":picked,"query_plan":query_plan,
+            "search_result":search_result,"lead_routing":routed,"collection":collection,
+            "unresolved":unresolved,"source_context_authenticated":False,
+            "independent_review_authenticated":False,"execution_authorized":False,"authority":NOT_AUTHORIZED,
+            "next_step":"Bind exact quote notes to every new review receipt; use complete_round with original history. No inferred semantic review."}
+    return dict(result,round_fingerprint=_fingerprint(result))
+
+
+def complete(round_,notes,*,recheck_by):
+    if (not isinstance(round_,dict) or round_.get("protocol")!="goal5_bounded_research_round_v1"
+            or round_.get("round_fingerprint")!=_fingerprint({k:v for k,v in round_.items() if k!="round_fingerprint"})
+            or round_.get("execution_authorized") is not False or round_.get("collection") is None):
+        raise ValueError("exact round with collected review context required")
+    c=round_["collection"]
+    wave={"request":round_["active_request"],"directives":round_["directives"],"collection":c,
+          "notes":notes,"expected_fingerprint":c["collection_fingerprint"],"recheck_by":recheck_by}
+    waves=[*round_["prior_waves"],wave]
+    merged=merge_context(round_["active_request"],waves)
+    return {**merged,"waves":waves,"round_fingerprint":round_["round_fingerprint"],
+            "original_unresolved":round_["unresolved"],"execution_authorized":False}
