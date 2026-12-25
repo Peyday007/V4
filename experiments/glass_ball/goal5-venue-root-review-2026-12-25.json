@@ -1,0 +1,64 @@
+{
+  "protocol": "goal5_untrusted_linked_root_public_review_v1",
+  "reviewed_at": "2026-12-25T12:17:23Z",
+  "candidate": "venue_rental_coordination",
+  "ledger_sha256": "60f78683cc69f4943c3168d4786090ba37df5f8e4bcd8986c90f50d855e48385",
+  "blueprint_fingerprint": "9485813d01357c4450403e2fdf1e96b8cc68ebb26895866f987272e24c03ab1c",
+  "source_transport": "Read-only indexed primary webpage text; no full original page body or page-byte hash in G1, no authenticated independent admission.",
+  "observations": [
+    {
+      "root_work_fingerprint": "afc55188e411899bf05cef09dac38bcde00eebaae58271a260caedb2fc694cfb",
+      "alternative_id": "white_barn",
+      "question_id": "barn_access",
+      "root_url": "https://www.thewhitebarnfl.com/pages/affiliate-partner-program",
+      "url": "https://www.thewhitebarnfl.com/pages/vendor-form",
+      "discovery": "Official program's Apply to Become a Partner link resolves to vendor directory application.",
+      "source_excerpt": "Applications are reviewed individually. Submission does not guarantee listing or approval. Approved vendors can join our Affiliate Partner Program",
+      "advertised_application_fields": [
+        "business name",
+        "vendor category",
+        "service area",
+        "business website",
+        "relevant insurance and licensing details"
+      ],
+      "scope": "Vendor applicant, Southwest Ranches venue; no evidence applicant can qualify as a pure remote non-vendor lead intermediary.",
+      "decision_consequence": "Prioritize actual vendor eligibility and approval before lead acquisition, requiring truthful business identity/service/geography and applicable insurance/licensing. No application submitted. Do not turn the approval dependency into an automatic rejection.",
+      "status": "ADVERTISED_APPROVAL_DEPENDENCY_OPERATOR_ACCESS_NOT_ESTABLISHED"
+    },
+    {
+      "root_work_fingerprint": "713a4b5e881569b6848265c7d73d98907e21f98cc8a094937cf8680fe6f94490",
+      "alternative_id": "stak",
+      "question_id": "stak_access",
+      "root_url": "https://stakspace.com/event-commission/",
+      "url": "https://stakspace.com/event-commission/",
+      "scope": "Third-party event agency corporate referral program, not member-credit program; advertised qualifying event types include recurrence.",
+      "decision_consequence": "Recurring bookings are explicitly advertised as in scope; exact first-referral versus repeat-client commission basis and actual approved partner access remain unresolved.",
+      "status": "ADVERTISED_SCOPE_ONLY",
+      "source_excerpts": [
+        "All new corporate client bookings referred by you",
+        "Both one-time corporate events and recurring bookings"
+      ],
+      "related_question_id": "stak_repeat_rate"
+    },
+    {
+      "root_work_fingerprint": "afc55188e411899bf05cef09dac38bcde00eebaae58271a260caedb2fc694cfb",
+      "alternative_id": "white_barn",
+      "question_id": "barn_accrual",
+      "root_url": "https://www.thewhitebarnfl.com/pages/affiliate-partner-program",
+      "url": "https://www.thewhitebarnfl.com/pages/affiliate-partner-program",
+      "scope": "Illustrative program revenue schedule assuming 5 new fully paid $7,500 venue bookings monthly, $1,000 reservation and 6 equal subsequent monthly installments, 10% commissions.",
+      "calculation_basis": "5 * $100 initial monthly + up to six prior cohorts at 5 * ($650/6) monthly; sum months 1–12 of the provider's own illustrative schedule.",
+      "illustrative_gross_commission_first_12_months_usd": 33625,
+      "illustrative_steady_state_annualized_gross_commission_usd": 45000,
+      "decision_consequence": "Do not use steady-state annualized marketing figure as new operator first-year collected net cash, or infer paid demand from projection. Actual remittance/refunds/costs unproved. Retain only as timing scenario alongside source terms.",
+      "status": "CONDITIONAL_ARITHMETIC_NOT_OBSERVATION",
+      "origin_root_question_id": "barn_access",
+      "scope_relationship": "Separately retained timing context discovered on same root page; not an answer to operator-access root or proof of settlement."
+    }
+  ],
+  "independent_review_authenticated": false,
+  "operator_access_established": false,
+  "actual_cleared_cash": null,
+  "actual_comparison": null,
+  "execution_authorized": false
+}

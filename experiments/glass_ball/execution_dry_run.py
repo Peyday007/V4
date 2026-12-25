@@ -132,10 +132,15 @@ def run_fixture(ledger_bytes, candidate, case, *, expected_ledger_sha256, as_of,
     result with every gate rechecked. This is not durable concurrency proof.
     """
     p = prepare_dry_run(ledger_bytes, candidate, case, expected_ledger_sha256=expected_ledger_sha256, as_of=as_of)
+    return _rehearse(p, scenario)
+
+
+def _rehearse(p, scenario, *, max_events=512):
+    """Internal reducer also used by the bounded local fixture journal."""
     _exact_fields(scenario, ("protocol", "blueprint_fingerprint", "events"))
     if (scenario["protocol"] != "goal5_referral_fixture_v1" or
             scenario["blueprint_fingerprint"] != p["blueprint_fingerprint"] or
-            not isinstance(scenario["events"], list) or len(scenario["events"]) > 512):
+            not isinstance(scenario["events"], list) or len(scenario["events"]) > max_events):
         raise ValueError("exact bounded synthetic scenario required")
     alts = {a["id"] for a in p["alternatives"]}
     requests, units, seen, trace = {}, {}, {}, []
@@ -211,8 +216,17 @@ def main():
     parser.add_argument("--case", type=Path, required=True)
     parser.add_argument("--as-of", required=True)
     parser.add_argument("--fixture", type=Path)
+    parser.add_argument("--fixture-state", type=Path, help="dedicated local synthetic journal; never production")
+    parser.add_argument("--initialize-fixture-state", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    if (args.fixture_state and not args.fixture) or (args.initialize_fixture_state and not args.fixture_state):
+        parser.error("fixture journal requires an exact fixture; initialization requires explicit journal path")
+    if args.fixture_state:
+        for inp in (args.ledger, args.case, args.fixture, args.output):
+            if inp and (inp.resolve() == args.fixture_state.resolve()
+                        or (inp.exists() and args.fixture_state.exists() and inp.samefile(args.fixture_state))):
+                parser.error("fixture journal must be separate from inputs/output")
     for path in (args.ledger, args.case, args.fixture):
         if path and (path.resolve() == args.output.resolve() or (args.output.exists() and args.output.samefile(path))):
             parser.error("output must not overwrite inputs")
@@ -222,8 +236,15 @@ def main():
     case = checked(args.case)
     b = args.ledger.read_bytes()
     kwargs = {"expected_ledger_sha256": args.ledger_sha256, "as_of": args.as_of}
-    result = (run_fixture(b, args.candidate, case, **kwargs, scenario=checked(args.fixture))
-              if args.fixture else prepare_dry_run(b, args.candidate, case, **kwargs))
+    if args.fixture_state:
+        if args.output.exists():
+            parser.error("output already exists")
+        from execution_dry_state import rehearse_persisted
+        result = rehearse_persisted(args.fixture_state, b, args.candidate, case, **kwargs,
+                                    scenario=checked(args.fixture), initialize=args.initialize_fixture_state)
+    else:
+        result = (run_fixture(b, args.candidate, case, **kwargs, scenario=checked(args.fixture))
+                  if args.fixture else prepare_dry_run(b, args.candidate, case, **kwargs))
     # Create new diagnostic output only; no overwrite of old history.
     with args.output.open("x") as f:
         json.dump(result, f, ensure_ascii=False, indent=2)
