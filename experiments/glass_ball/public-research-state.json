@@ -6839,6 +6839,260 @@
       "numeric_authority": "exact_source_quote_only",
       "cycle": "model-2026-12-24T03:04:45.488623+00:00",
       "retrieved_at": "2026-12-24T03:04:45.488649+00:00"
+    },
+    "source-d7e42919d972848c": {
+      "id": "source-d7e42919d972848c",
+      "url": "https://www.sec.gov/Archives/edgar/data/1528930/000104746911008461/a2205796zex-10_19.htm",
+      "quote": "For example, if a Broker charges Liberty $13,000 for a Candidate who becomes a Franchisee, and Area Developer receives 35% of the initial franchise fee and royalty under paragraphs 3.2 and 3.3 above, then Area Developer\u2019s share of the initial franchise fee would be reduced by 35% of $13,000 or by $4,550.",
+      "statement": "For example, if a Broker charges Liberty $13,000 for a Candidate who becomes a Franchisee, and Area Developer receives 35% of the initial franchise fee and royalty under paragraphs 3.2 and 3.3 above, then Area Developer\u2019s share of the initial franchise fee would be reduced by 35% of $13,000 or by $4,550.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 9922,
+        "end": 10227
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "Area Developer's share of the initial franchise fee is reduced by 35% of the initial franchise fee, or $4,550 in this example.",
+        "condition": "The reduction applies to the Area Developer's share of the initial franchise fee when a Broker charges $13,000 for a Candidate who becomes a Franchisee, as per paragraphs 3.2 and 3.3.",
+        "reason": "The quote and the statement are identical. The quote describes a scenario where a Broker charges $13,000, and the Area Developer receives 35% of the initial franchise fee, resulting in a reduction of $4,550 from the Area Developer's share.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-25T08:26:44.787193+00:00",
+      "retrieved_at": "2026-12-25T08:26:44.787218+00:00"
+    },
+    "source-04e51f8d920d5637": {
+      "id": "source-04e51f8d920d5637",
+      "url": "https://www.sec.gov/Archives/edgar/data/13610/000095012306004456/y17947e10vk.htm",
+      "quote": "Increases in the costs of these items may increase the Company\u2019s costs, and the Company may not be able to pass these costs on to customers through higher prices. Increases in the costs of materials may adversely impact our customers\u2019 demand for printing and related services.",
+      "statement": "Increases in the costs of these items may increase the Company\u2019s costs, and the Company may not be able to pass these costs on to customers through higher prices. Increases in the costs of materials may adversely impact our customers\u2019 demand for printing and related services.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 912,
+        "end": 1188
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "Increases in item costs may increase the Company's costs, potentially leading to a reduction in pricing margin if costs cannot be passed to customers.",
+        "condition": "Increases in the costs of these items",
+        "reason": "The quote states, \"Increases in the costs of these items may increase the Company\u2019s costs, and the Company may not be able to pass these costs on to customers through higher prices.\" This directly matches the statement's claim regarding cost increases and the inability to pass them on via higher prices.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-25T08:30:14.487995+00:00",
+      "retrieved_at": "2026-12-25T08:30:14.488029+00:00"
+    },
+    "source-92ece8fd98f30639": {
+      "id": "source-92ece8fd98f30639",
+      "url": "https://www.sec.gov/Archives/edgar/data/2053641/000110465925067770/tm254980d9_s1a.htm",
+      "quote": "For the six months ended May 31, 2025, we reported total revenue of $1,322,393 and a net loss of $312,603. During this period, 100% of our revenue was derived from our subsidiary\u2019s last-mile delivery services to our sole customer, FedEx.",
+      "statement": "For the six months ended May 31, 2025, we reported total revenue of $1,322,393 and a net loss of $312,603. During this period, 100% of our revenue was derived from our subsidiary\u2019s last-mile delivery services to our sole customer, FedEx.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 37659,
+        "end": 37896
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "distribution_intermediation",
+        "implication": "Total revenue from last-mile delivery services to FedEx was $1,322,393, resulting in a net loss of $312,603.",
+        "condition": "The revenue is derived from the subsidiary's last-mile delivery services to FedEx for the six months ended May 31, 2025.",
+        "reason": "The statement accurately reflects the quoted financial figures and the source of revenue from the subsidiary's last-mile delivery services to FedEx for the specified period.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "distribution_intermediation",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-25T08:31:50.768159+00:00",
+      "retrieved_at": "2026-12-25T08:31:50.768187+00:00"
+    },
+    "source-5e271d3445abb5d6": {
+      "id": "source-5e271d3445abb5d6",
+      "url": "https://www.sec.gov/Archives/edgar/data/2079000/000121390026114238/ea0250353-10.htm",
+      "quote": "Our warehousing and last -mile delivery services are essential for supporting cross -border e -commerce operations and meeting our customers\u2019 dynamic demands. We generate revenue by charging service fees for our warehousing and last -mile delivery services, with rates typically ranging from $15 to $36 per service.",
+      "statement": "Our warehousing and last -mile delivery services are essential for supporting cross -border e -commerce operations and meeting our customers\u2019 dynamic demands. We generate revenue by charging service fees for our warehousing and last -mile delivery services, with rates typically ranging from $15 to $36 per service.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 51481,
+        "end": 51796
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "transaction_cost",
+        "implication": "Service fees for warehousing and last-mile delivery services range from $15 to $36 per service.",
+        "condition": "Service fees for warehousing and last-mile delivery services",
+        "reason": "The statement is an exact match to the quote. The quote specifies that revenue is generated by charging service fees for warehousing and last-mile delivery services, with rates ranging from $15 to $36 per service.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "transaction_cost",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-25T08:32:32.447933+00:00",
+      "retrieved_at": "2026-12-25T08:32:32.447962+00:00"
+    },
+    "source-cb5df6f71a28eaa5": {
+      "id": "source-cb5df6f71a28eaa5",
+      "url": "https://www.sec.gov/Archives/edgar/data/1612630/000114420414056976/v389460_ex10-14.htm",
+      "quote": "You will need capital to support your on-going expenses like payroll, utilities and franchise sales advertising, to the extent that these costs are not covered by sales revenue. New businesses often generate a negative cash flow.",
+      "statement": "You will need capital to support your on-going expenses like payroll, utilities and franchise sales advertising, to the extent that these costs are not covered by sales revenue. New businesses often generate a negative cash flow.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 35522,
+        "end": 35751
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "working_capital",
+        "implication": "New businesses may require external capital to cover ongoing expenses (payroll, utilities, franchise sales advertising) if sales revenue does not cover these costs, resulting in negative cash flow.",
+        "condition": "Ongoing expenses (payroll, utilities, franchise sales advertising) are not covered by sales revenue.",
+        "reason": "The quote states that capital is needed to support ongoing expenses if they are not covered by sales revenue, and that new businesses often generate negative cash flow. The statement accurately reflects this relationship.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "working_capital",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "cycle": "model-2026-12-25T08:33:18.663160+00:00",
+      "retrieved_at": "2026-12-25T08:33:18.663190+00:00"
+    },
+    "source-587b11c9fe3903f3": {
+      "id": "source-587b11c9fe3903f3",
+      "url": "https://www.sec.gov/Archives/edgar/data/1546296/000149315218004258/form10-k.htm",
+      "quote": "In March of 2017 we began our China Operations by creating a Shared Economy summit series designed to provide education and training to Chinese business people. Our initial event was a paid event which generated revenue through paid event admission fees.",
+      "statement": "In March of 2017 we began our China Operations by creating a Shared Economy summit series designed to provide education and training to Chinese business people. Our initial event was a paid event which generated revenue through paid event admission fees.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 16055,
+        "end": 16309
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "The initial event generated revenue through paid event admission fees.",
+        "condition": "The initial event was part of the Shared Economy summit series in China Operations, beginning in March 2017.",
+        "reason": "The quote states that the initial event generated revenue through paid event admission fees, which relates to pricing/revenue, but it does not establish a specific price, cost, or operating margin. The claim is a direct restatement of the event's revenue mechanism.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-25T08:36:01.608171+00:00",
+      "retrieved_at": "2026-12-25T08:36:01.608202+00:00"
+    },
+    "source-c1e812d6c3abec5f": {
+      "id": "source-c1e812d6c3abec5f",
+      "url": "https://www.sec.gov/Archives/edgar/data/1546296/000149315218004258/form10-k.htm",
+      "quote": "Our initial event was a paid event which generated revenue through paid event admission fees. Education and training represented 100% of the revenue attributable to China Operations for the year ended December 31, 2017.",
+      "statement": "Our initial event was a paid event which generated revenue through paid event admission fees. Education and training represented 100% of the revenue attributable to China Operations for the year ended December 31, 2017.",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 16216,
+        "end": 16435
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "Education and training represented 100% of the revenue attributable to China Operations for the year ended December 31, 2017.",
+        "condition": "The revenue is attributable to China Operations for the year ended December 31, 2017.",
+        "reason": "The quote states that education and training represented 100% of the revenue attributable to China Operations for the year ended December 31, 2017. This establishes a revenue proportion (100%) but does not establish a specific price, cost, or operating margin for the prepaid event access itself.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-25T08:36:01.608171+00:00",
+      "retrieved_at": "2026-12-25T08:36:01.608202+00:00"
+    },
+    "source-fd44aa1fcf93a039": {
+      "id": "source-fd44aa1fcf93a039",
+      "url": "https://www.sec.gov/Archives/edgar/data/1546296/000149315218004258/form10-k.htm",
+      "quote": "Additionally, during the second quarter of 2017, we held a selective marketing event to introduce IAW, the PDN China women\u2019s networking business. In the third quarter of 2017, PDN China began to transact IAW memberships in China, ranging from RMB 20,000 to RMB 200,000 (Approximately $3,000 to $30,000 annual memberships).",
+      "statement": "Additionally, during the second quarter of 2017, we held a selective marketing event to introduce IAW, the PDN China women\u2019s networking business. In the third quarter of 2017, PDN China began to transact IAW memberships in China, ranging from RMB 20,000 to RMB 200,000 (Approximately $3,000 to $30,000 annual memberships).",
+      "value": null,
+      "scope": "source_statement",
+      "uses": [],
+      "evidence_span": {
+        "start": 9253,
+        "end": 9575
+      },
+      "semantic_review": {
+        "method": "separate_model_invocation_same_model",
+        "supported": true,
+        "relevant": true,
+        "dimension": "pricing_margin",
+        "implication": "IAW memberships in China ranged from RMB 20,000 to RMB 200,000 annually starting in Q3 2017.",
+        "condition": "The membership is for IAW in China, starting in the third quarter of 2017.",
+        "reason": "The quote details the transaction range for IAW memberships (RMB 20,000 to RMB 200,000) starting in Q3 2017, which establishes a price range for a membership/service, but the claim is a direct restatement of this pricing information and does not establish a cost or operating margin.",
+        "condition_status": "not_independently_verified",
+        "implication_status": "analysis_not_source_evidence",
+        "provider_independence": "not established"
+      },
+      "intelligence_status": "money_knowledge",
+      "money_dimension": "pricing_margin",
+      "statement_authority": "exact_source_quote_only",
+      "numeric_input_ready": false,
+      "numeric_authority": "exact_source_quote_only",
+      "cycle": "model-2026-12-25T08:36:01.608171+00:00",
+      "retrieved_at": "2026-12-25T08:36:01.608202+00:00"
     }
   },
   "cycles": [
@@ -21142,6 +21396,336 @@
       "research_question": "What evidence about equipment rental intermediation establishes fulfillment capacity, supplier requirements and service limits?",
       "research_mode": "operating",
       "prior_context_ids": []
+    },
+    {
+      "id": "model-2026-12-25T08:26:44.787193+00:00",
+      "accepted": [
+        "source-d7e42919d972848c"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-d7e42919d972848c"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1528930/000104746911008461/a2205796zex-10_19.htm",
+      "research_lane": "PROBE",
+      "research_question": "What evidence about franchise brokerage establishes broker fees, customer price and supplier cost?",
+      "research_mode": "directed",
+      "prior_context_ids": [],
+      "shared_reference_ids": [
+        "source-6998bd340110d6e7",
+        "source-51557f03b2c9e643",
+        "source-0859bc403055b1d7"
+      ],
+      "next_question": "What are the specific terms or conditions under paragraphs 3.2 and 3.3 that govern the distribution of the initial franchise fee and royalty between the Area Developer and the Broker?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 4,
+          "returned_claims": 1,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "model-2026-12-25T08:30:14.487995+00:00",
+      "accepted": [
+        "source-04e51f8d920d5637"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-04e51f8d920d5637"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/13610/000095012306004456/y17947e10vk.htm",
+      "research_lane": "PROBE",
+      "research_question": "What evidence about print on demand merchandise establishes prices, costs and operating margin?",
+      "research_mode": "directed",
+      "prior_context_ids": [],
+      "shared_reference_ids": [
+        "source-892914ad6886620b",
+        "source-3a39aef8bee44088",
+        "source-5b9b88b85bf51658"
+      ],
+      "next_question": "What specific factors determine the Company's ability to pass cost increases onto customers through higher prices for print on demand merchandise?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 4,
+          "returned_claims": 1,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "model-2026-12-25T08:31:19.923563+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1426209/000114420409007441/v139523_ex10-1.htm",
+      "research_question": "What evidence about franchise brokerage establishes completed paid orders, bookings or sales demand?",
+      "research_mode": "directed",
+      "discovery_question": "What evidence about franchise brokerage establishes completed paid orders, bookings or sales demand?",
+      "prior_context_ids": [],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "returned_claims": 0,
+          "outcome": "no_eligible_passages"
+        }
+      ]
+    },
+    {
+      "id": "model-2026-12-25T08:31:50.768159+00:00",
+      "accepted": [
+        "source-92ece8fd98f30639"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-92ece8fd98f30639"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/2053641/000110465925067770/tm254980d9_s1a.htm",
+      "research_lane": "PROBE",
+      "research_question": "What evidence about last mile delivery services establishes prices, costs and operating margin?",
+      "research_mode": "directed",
+      "prior_context_ids": [],
+      "shared_reference_ids": [
+        "source-04e51f8d920d5637",
+        "source-a21bb150a95a19fb",
+        "source-3a39aef8bee44088"
+      ],
+      "next_question": "How does a broker collect distribution fees?",
+      "next_question_origin": "dimension_fallback",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 4,
+          "returned_claims": 1,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "model-2026-12-25T08:32:32.447933+00:00",
+      "accepted": [
+        "source-5e271d3445abb5d6"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-5e271d3445abb5d6"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/2079000/000121390026114238/ea0250353-10.htm",
+      "research_lane": "PROBE",
+      "research_question": "What evidence about last mile delivery services establishes prices, costs and operating margin?",
+      "research_mode": "directed",
+      "prior_context_ids": [],
+      "shared_reference_ids": [
+        "source-04e51f8d920d5637",
+        "source-a21bb150a95a19fb",
+        "source-3a39aef8bee44088"
+      ],
+      "next_question": "Which transaction fees reduce the merchant\u2019s collected cash?",
+      "next_question_origin": "dimension_fallback",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 4,
+          "returned_claims": 1,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "model-2026-12-25T08:33:18.663160+00:00",
+      "accepted": [
+        "source-cb5df6f71a28eaa5"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-cb5df6f71a28eaa5"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1612630/000114420414056976/v389460_ex10-14.htm",
+      "research_lane": "PROBE",
+      "research_question": "What evidence about franchise brokerage establishes payment collection timing, deposits and working capital?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-d7e42919d972848c"
+      ],
+      "shared_reference_ids": [
+        "source-93f0cd006013363d",
+        "source-24874b59a110e4a1",
+        "source-2d94f9664758e02e"
+      ],
+      "next_question": "What specific mechanisms or agreements govern the timing of payment collection or deposit requirements for franchise brokerage operations?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 4,
+          "returned_claims": 1,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "model-2026-12-25T08:35:00.648163+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1117733/000119312513112850/d444774d10k.htm",
+      "research_question": "What evidence about print on demand merchandise establishes completed paid orders, bookings or sales demand?",
+      "research_mode": "directed",
+      "discovery_question": "What evidence about print on demand merchandise establishes completed paid orders, bookings or sales demand?",
+      "prior_context_ids": [],
+      "extraction_attempts": [
+        {
+          "attempt": 0,
+          "returned_claims": 0,
+          "outcome": "no_eligible_passages"
+        }
+      ]
+    },
+    {
+      "id": "model-2026-12-25T08:36:01.608171+00:00",
+      "accepted": [
+        "source-587b11c9fe3903f3",
+        "source-c1e812d6c3abec5f",
+        "source-fd44aa1fcf93a039"
+      ],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [
+        "source-587b11c9fe3903f3",
+        "source-c1e812d6c3abec5f",
+        "source-fd44aa1fcf93a039"
+      ],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1546296/000149315218004258/form10-k.htm",
+      "research_question": "What evidence about prepaid event access establishes prices, costs and operating margin?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-0bd8ddbd7a9bfc52",
+        "source-a712825a8438eb5d",
+        "source-1dfb1cea83b4a088"
+      ],
+      "shared_reference_ids": [
+        "source-04e51f8d920d5637",
+        "source-3a39aef8bee44088",
+        "source-5b9b88b85bf51658"
+      ],
+      "next_question": "What were the specific revenue figures or margins associated with the education and training provided in China Operations for 2017?",
+      "next_question_origin": "model_review",
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 10,
+          "returned_claims": 3,
+          "outcome": "passed_review"
+        }
+      ],
+      "verification_rejections": []
+    },
+    {
+      "id": "model-2026-12-25T08:39:57.174924+00:00",
+      "accepted": [],
+      "rejected": [],
+      "plans": [],
+      "research_kind": "money",
+      "money_knowledge_ids": [],
+      "repeat_evidence_ids": [],
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1674227/000114420416122126/v447872_s1a.htm",
+      "research_question": "What evidence about prepaid event access establishes prices, costs and operating margin?",
+      "research_mode": "directed",
+      "prior_context_ids": [
+        "source-0bd8ddbd7a9bfc52",
+        "source-a712825a8438eb5d",
+        "source-1dfb1cea83b4a088"
+      ],
+      "shared_reference_ids": [
+        "source-04e51f8d920d5637",
+        "source-3a39aef8bee44088",
+        "source-5b9b88b85bf51658"
+      ],
+      "extraction_attempts": [
+        {
+          "attempt": 1,
+          "selection": "model",
+          "evidence_count": 10,
+          "returned_claims": 2,
+          "outcome": "candidate_rejected"
+        }
+      ],
+      "verification_rejections": [
+        {
+          "id": "source-aa5715ef44f198a1",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "For the twelve months ended December 31, 2015, Shogun\u2019s promotions generated revenue totaling $537,872 with a gross profit of $165,923, reflecting a gross profit margin of 30.8%. Shogun generated substantially all of that revenue from ticket sales at its live events.",
+          "statement": "For the twelve months ended December 31, 2015, Shogun\u2019s promotions generated revenue totaling $537,872 with a gross profit of $165,923, reflecting a gross profit margin of 30.8%. Shogun generated substantially all of that revenue from ticke",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": true,
+            "relevant": false,
+            "dimension": "pricing_margin",
+            "implication": "Shogun's promotions generated $537,872 in revenue with a gross profit of $165,923, resulting in a 30.8% gross profit margin for the twelve months ended December 31, 2015.",
+            "condition": "The relationship applies to Shogun's promotions for the twelve months ended December 31, 2015.",
+            "reason": "The quote provides revenue, gross profit, and gross profit margin for Shogun's promotions for the twelve months ended December 31, 2015, which matches the statement exactly. The claim is about promotions revenue, not specifically prepaid event access establishing prices, costs, or operating margin in the context of the research question's focus on prepaid access mechanisms.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        },
+        {
+          "id": "source-46bbbc428e74a55f",
+          "reason": "separate supported commercial review required before money admission",
+          "quote": "In addition to its extensive video library, GFL uses its proprietary technology platform to offer online streaming media content, televised events and social media access to MMA fans world-wide. For the twelve months ended December 31, 2015, GFL generated revenues totaling $496,233, with a gross profit of $177,646, or 35.8%.",
+          "statement": "In addition to its extensive video library, GFL uses its proprietary technology platform to offer online streaming media content, televised events and social media access to MMA fans world-wide. For the twelve months ended December 31, 2015",
+          "review": {
+            "method": "separate_model_invocation_same_model",
+            "supported": true,
+            "relevant": false,
+            "dimension": "pricing_margin",
+            "implication": "GFL generated $496,233 in revenue with a gross profit of $177,646, resulting in a 35.8% gross profit margin for the twelve months ended December 31, 2015.",
+            "condition": "The relationship applies to GFL's offerings for the twelve months ended December 31, 2015.",
+            "reason": "The quote provides revenue, gross profit, and gross profit margin for GFL's offerings (including online streaming media content, televised events, and social media access) for the twelve months ended December 31, 2015, which matches the statement exactly. The claim is about general revenue/profitability from content access, not specifically prepaid event access establishing prices, costs, or operating margin in the context of the research question's focus on prepaid access mechanisms.",
+            "condition_status": "not_independently_verified",
+            "implication_status": "analysis_not_source_evidence",
+            "provider_independence": "not established"
+          }
+        }
+      ]
     }
   ],
   "commercial_model_maps": {
@@ -21527,23 +22111,47 @@
       "unresolved_questions": []
     },
     "franchise_brokerage": {
-      "facets": {},
-      "evidence_ids": [],
+      "facets": {
+        "brokerage_spread": {
+          "claim_ids": [
+            "source-d7e42919d972848c"
+          ],
+          "sources": [
+            "https://www.sec.gov/Archives/edgar/data/1528930/000104746911008461/a2205796zex-10_19.htm"
+          ],
+          "questions": [
+            "What evidence about franchise brokerage establishes broker fees, customer price and supplier cost?"
+          ]
+        },
+        "cash_timing": {
+          "claim_ids": [
+            "source-cb5df6f71a28eaa5"
+          ],
+          "sources": [
+            "https://www.sec.gov/Archives/edgar/data/1612630/000114420414056976/v389460_ex10-14.htm"
+          ],
+          "questions": [
+            "What evidence about franchise brokerage establishes payment collection timing, deposits and working capital?"
+          ]
+        }
+      },
+      "evidence_ids": [
+        "source-d7e42919d972848c",
+        "source-cb5df6f71a28eaa5"
+      ],
       "missing_facets": [
         "acquisition",
-        "brokerage_spread",
-        "cash_timing",
         "market_demand",
         "risk_and_obligations"
       ],
       "numeric_inputs_verified": false,
       "status": "RESEARCH_INCOMPLETE",
       "excluded_evidence_ids": [],
-      "publisher_count": 0,
+      "publisher_count": 1,
       "unresolved_questions": [
         "How do flat-fee and sale-price-based broker compensation differ in incentives for the intermediary and customer?",
-        "What evidence about franchise brokerage establishes broker fees, customer price and supplier cost?",
-        "What evidence about franchise brokerage establishes broker fees, customer price and supplier cost?"
+        "What evidence about franchise brokerage establishes completed paid orders, bookings or sales demand?",
+        "What evidence about franchise brokerage establishes completed paid orders, bookings or sales demand?"
       ]
     },
     "pooled_local_advertising": {
@@ -21719,14 +22327,18 @@
             "source-a712825a8438eb5d",
             "source-1dfb1cea83b4a088",
             "source-7d9e3989d4836a06",
-            "source-37d1c3dcf1475cdb"
+            "source-37d1c3dcf1475cdb",
+            "source-587b11c9fe3903f3",
+            "source-c1e812d6c3abec5f",
+            "source-fd44aa1fcf93a039"
           ],
           "sources": [
             "https://www.eventbrite.com/organizer/pricing/",
             "https://www.eventbrite.com/organizer/features/registration-online/",
             "https://www.eventbrite.com/organizer/features/event-payment/",
             "https://www.cityofmadison.com/parks/reserve/shelters/prices",
-            "https://www.cityofmadison.com/parks/find-a-park/james-madison/shelter"
+            "https://www.cityofmadison.com/parks/find-a-park/james-madison/shelter",
+            "https://www.sec.gov/Archives/edgar/data/1546296/000149315218004258/form10-k.htm"
           ],
           "questions": [
             "What per-ticket and per-order charges reduce net receipts when an organizer absorbs paid ticket fees?",
@@ -21802,7 +22414,10 @@
         "source-a712825a8438eb5d",
         "source-1dfb1cea83b4a088",
         "source-7d9e3989d4836a06",
-        "source-37d1c3dcf1475cdb"
+        "source-37d1c3dcf1475cdb",
+        "source-587b11c9fe3903f3",
+        "source-c1e812d6c3abec5f",
+        "source-fd44aa1fcf93a039"
       ],
       "missing_facets": [],
       "numeric_inputs_verified": false,
@@ -21813,7 +22428,7 @@
         "source-99d41dcc5599f27c",
         "source-d2727e8a1d5f0c8a"
       ],
-      "publisher_count": 4,
+      "publisher_count": 5,
       "unresolved_questions": []
     },
     "venue_rental_coordination": {
@@ -22164,24 +22779,36 @@
       ]
     },
     "print_on_demand_merchandise": {
-      "facets": {},
-      "evidence_ids": [],
+      "facets": {
+        "service_unit_economics": {
+          "claim_ids": [
+            "source-04e51f8d920d5637"
+          ],
+          "sources": [
+            "https://www.sec.gov/Archives/edgar/data/13610/000095012306004456/y17947e10vk.htm"
+          ],
+          "questions": [
+            "What evidence about print on demand merchandise establishes prices, costs and operating margin?"
+          ]
+        }
+      },
+      "evidence_ids": [
+        "source-04e51f8d920d5637"
+      ],
       "missing_facets": [
         "acquisition",
         "cash_timing",
         "fulfillment_capacity",
         "market_demand",
-        "risk_and_obligations",
-        "service_unit_economics"
+        "risk_and_obligations"
       ],
       "numeric_inputs_verified": false,
       "status": "RESEARCH_INCOMPLETE",
       "excluded_evidence_ids": [],
-      "publisher_count": 0,
+      "publisher_count": 1,
       "unresolved_questions": [
-        "Who pays the print-on-demand merchant, who pays for fulfillment, and which variable costs are charged on each order?",
-        "What evidence about print on demand merchandise establishes prices, costs and operating margin?",
-        "What evidence about print on demand merchandise establishes prices, costs and operating margin?"
+        "What evidence about print on demand merchandise establishes completed paid orders, bookings or sales demand?",
+        "What evidence about print on demand merchandise establishes completed paid orders, bookings or sales demand?"
       ]
     },
     "owned_inventory_resale": {
@@ -22204,25 +22831,38 @@
       ]
     },
     "last_mile_delivery_services": {
-      "facets": {},
-      "evidence_ids": [],
+      "facets": {
+        "service_unit_economics": {
+          "claim_ids": [
+            "source-5e271d3445abb5d6"
+          ],
+          "sources": [
+            "https://www.sec.gov/Archives/edgar/data/2079000/000121390026114238/ea0250353-10.htm"
+          ],
+          "questions": [
+            "What evidence about last mile delivery services establishes prices, costs and operating margin?"
+          ]
+        }
+      },
+      "evidence_ids": [
+        "source-5e271d3445abb5d6"
+      ],
       "missing_facets": [
         "acquisition",
         "cash_timing",
         "fulfillment_capacity",
         "market_demand",
-        "risk_and_obligations",
-        "service_unit_economics"
+        "risk_and_obligations"
       ],
       "numeric_inputs_verified": false,
       "status": "RESEARCH_INCOMPLETE",
       "excluded_evidence_ids": [
         "source-fff701d7466c7b5e",
-        "source-603c2567779f4462"
+        "source-603c2567779f4462",
+        "source-92ece8fd98f30639"
       ],
-      "publisher_count": 0,
+      "publisher_count": 1,
       "unresolved_questions": [
-        "What base payment per completed delivery offer is reported, and how do time and distance change the gross receipt before vehicle cost?",
         "What evidence about last mile delivery services establishes buyer acquisition channels, conversion and acquisition costs?"
       ]
     },
@@ -22489,11 +23129,11 @@
       "independent_provider_verification": false
     },
     "prepaid_event_access": {
-      "fingerprint": "7b556d7125b4be26af4ab42028596d44ae7df686aba9e8399c2c8204b946a803",
+      "fingerprint": "a2b4d4a1402cd90d7d821337651ef82644321622bbce2b229df2b097cb9c67f7",
       "review_protocol": "indexed_evidence_v3",
       "attempts": 1,
       "review_format": "indexed_objects",
-      "reviewed_at": "2026-12-23T20:54:45.230536+00:00",
+      "reviewed_at": "2026-12-25T08:38:59.670217+00:00",
       "model": "Gemma-4-E4B-it-Q4_K_M",
       "review": {
         "decision": "NEEDS_EVIDENCE",
@@ -22506,35 +23146,35 @@
             "evidence_ids": [
               "source-c3c30d766a0e7516"
             ],
-            "reason": "Ads campaign drove ticket sales"
+            "reason": "Eventbrite Ads Campaign drove sales"
           },
           "cash_timing": {
             "supported": true,
             "evidence_ids": [
               "source-98354ee19bab9222"
             ],
-            "reason": "Payouts delayed 7-14 days"
+            "reason": "Payouts take 7-14 days"
           },
           "fulfillment_capacity": {
             "supported": true,
             "evidence_ids": [
               "source-0bd8ddbd7a9bfc52"
             ],
-            "reason": "Capacity caps total tickets sold"
+            "reason": "Total event capacity caps sales"
           },
           "market_demand": {
             "supported": true,
             "evidence_ids": [
               "source-fdf412fe7f37263f"
             ],
-            "reason": "Reported paid tickets sold"
+            "reason": "200,000 paid tickets sold"
           },
           "risk_and_obligations": {
             "supported": true,
             "evidence_ids": [
               "source-ce077b8dbbd82bbd"
             ],
-            "reason": "Refund requires manual action"
+            "reason": "Cancelling does not auto refund"
           },
           "service_unit_economics": {
             "supported": false,
@@ -22583,12 +23223,6 @@
   "research_frontier": {
     "lead_requests": [
       {
-        "model": "prepaid_event_access",
-        "facet": "service_unit_economics",
-        "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
-        "reason": "no current scoped source action"
-      },
-      {
         "model": "independent_service_delivery",
         "facet": "acquisition",
         "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
@@ -22619,6 +23253,18 @@
         "reason": "no current scoped source action"
       },
       {
+        "model": "franchise_brokerage",
+        "facet": "acquisition",
+        "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "franchise_brokerage",
+        "facet": "risk_and_obligations",
+        "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
+        "reason": "no current scoped source action"
+      },
+      {
         "model": "freight_brokerage",
         "facet": "acquisition",
         "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
@@ -22769,6 +23415,30 @@
         "reason": "no current scoped source action"
       },
       {
+        "model": "last_mile_delivery_services",
+        "facet": "cash_timing",
+        "required_evidence": "Identify when operator cash becomes usable relative to payment or fulfillment obligations, including holds.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "last_mile_delivery_services",
+        "facet": "fulfillment_capacity",
+        "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "last_mile_delivery_services",
+        "facet": "market_demand",
+        "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "last_mile_delivery_services",
+        "facet": "risk_and_obligations",
+        "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
+        "reason": "no current scoped source action"
+      },
+      {
         "model": "paid_tutoring_sessions",
         "facet": "acquisition",
         "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
@@ -22794,6 +23464,30 @@
       },
       {
         "model": "paid_tutoring_sessions",
+        "facet": "risk_and_obligations",
+        "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "print_on_demand_merchandise",
+        "facet": "acquisition",
+        "required_evidence": "A concrete route to acquire paying buyers for this mechanism, not mere platform availability.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "print_on_demand_merchandise",
+        "facet": "cash_timing",
+        "required_evidence": "Identify when operator cash becomes usable relative to payment or fulfillment obligations, including holds.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "print_on_demand_merchandise",
+        "facet": "fulfillment_capacity",
+        "required_evidence": "Evidence of the relevant operating capacity, supply or binding throughput limit, not pricing volatility or generic availability.",
+        "reason": "no current scoped source action"
+      },
+      {
+        "model": "print_on_demand_merchandise",
         "facet": "risk_and_obligations",
         "required_evidence": "Material constraints, liabilities or permissions affecting the operator.",
         "reason": "no current scoped source action"
@@ -22835,18 +23529,6 @@
         "reason": "no current scoped source action"
       },
       {
-        "model": "franchise_brokerage",
-        "facet": "brokerage_spread",
-        "required_evidence": "Identify the paying customer, intermediary, supplier and how the spread is earned after supplier cost.",
-        "reason": "no current scoped source action"
-      },
-      {
-        "model": "last_mile_delivery_services",
-        "facet": "service_unit_economics",
-        "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
-        "reason": "no current scoped source action"
-      },
-      {
         "model": "niche_industrial_tool_sharing_access",
         "facet": "brokerage_spread",
         "required_evidence": "Identify the paying customer, intermediary, supplier and how the spread is earned after supplier cost.",
@@ -22860,12 +23542,6 @@
       },
       {
         "model": "pet_care_booking",
-        "facet": "service_unit_economics",
-        "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
-        "reason": "no current scoped source action"
-      },
-      {
-        "model": "print_on_demand_merchandise",
         "facet": "service_unit_economics",
         "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
         "reason": "no current scoped source action"
@@ -22895,7 +23571,7 @@
         "reason": "no current scoped source action"
       }
     ],
-    "completed_rounds": 227,
+    "completed_rounds": 245,
     "priority_authority": "MARGINAL_RESEARCH_VALUE_NOT_COMMERCIAL_QUALIFICATION",
     "policy_version": "marginal-action-v1",
     "focus_candidates": [],
@@ -22960,7 +23636,8 @@
         ],
         "last_attempt_cycle": 422,
         "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 2
+        "unit_economics": null,
+        "rank": 6
       },
       "independent_service_delivery": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -23031,7 +23708,9 @@
           "source-141f4e85189a0cf4"
         ],
         "last_attempt_cycle": 425,
-        "lifecycle": "EVIDENCE_ASSEMBLY"
+        "lifecycle": "EVIDENCE_ASSEMBLY",
+        "unit_economics": null,
+        "rank": 28
       },
       "general_business_economics": {
         "state": "REFERENCE_ONLY",
@@ -23076,23 +23755,54 @@
           "source-aeeab0573d47b8bb"
         ],
         "last_attempt_cycle": 214,
-        "lifecycle": "REFERENCE_ONLY"
+        "lifecycle": "REFERENCE_ONLY",
+        "unit_economics": null
       },
       "franchise_brokerage": {
-        "state": "AWAITING_SOURCE_OR_REVIEW",
+        "state": "WHITE_RESERVE",
         "priority_components": [
           0,
-          0,
-          0,
-          0
+          1,
+          2,
+          1
         ],
-        "priority_screen_current": false,
-        "priority_assessment": null,
-        "cash_anchor_verified": false,
-        "actionable_source_count": 0,
-        "evidence_ids": [],
-        "last_attempt_cycle": 390,
-        "lifecycle": "CASH_MECHANISM_DISCOVERY"
+        "priority_screen_current": true,
+        "priority_assessment": {
+          "unit_economics": {
+            "assessment": "FAVORABLE",
+            "evidence_ids": [
+              "source-d7e42919d972848c"
+            ],
+            "reason": "The mechanism allows for a defined revenue share (35% of the initial franchise fee) for the Area Developer, indicating a clear revenue stream."
+          },
+          "cash_and_capital": {
+            "assessment": "UNFAVORABLE",
+            "evidence_ids": [
+              "source-cb5df6f71a28eaa5"
+            ],
+            "reason": "New businesses often generate a negative cash flow, requiring initial capital to cover ongoing expenses."
+          },
+          "demand_and_acquisition": {
+            "assessment": "UNKNOWN",
+            "evidence_ids": [],
+            "reason": "No specific evidence regarding usable demand or acquisition rates is provided."
+          },
+          "operating_burden": {
+            "assessment": "UNKNOWN",
+            "evidence_ids": [],
+            "reason": "No specific evidence regarding fulfillment capacity or risk/obligations is provided."
+          }
+        },
+        "cash_anchor_verified": true,
+        "actionable_source_count": 1,
+        "evidence_ids": [
+          "source-d7e42919d972848c",
+          "source-cb5df6f71a28eaa5"
+        ],
+        "last_attempt_cycle": 440,
+        "lifecycle": "EVIDENCE_ASSEMBLY",
+        "unit_economics": null,
+        "rank": 3
       },
       "pooled_local_advertising": {
         "state": "REFINEMENT_ONLY",
@@ -23132,15 +23842,16 @@
           "source-332ec7931268d495"
         ],
         "last_attempt_cycle": -1,
-        "lifecycle": "ESTABLISHED_ECONOMIC_REFINEMENT"
+        "lifecycle": "ESTABLISHED_ECONOMIC_REFINEMENT",
+        "unit_economics": null
       },
       "prepaid_event_access": {
-        "state": "AWAITING_SOURCE_OR_REVIEW",
+        "state": "WHITE_RESERVE",
         "priority_components": [
           0,
           2,
           6,
-          4
+          5
         ],
         "priority_screen_current": true,
         "priority_assessment": {
@@ -23165,7 +23876,7 @@
               "source-c3c30d766a0e7516",
               "source-fdf412fe7f37263f"
             ],
-            "reason": "Evidence shows significant sales driven by the platform's marketplace and successful advertising campaigns."
+            "reason": "Evidence shows significant sales driven by the platform's marketplace and successful ad campaigns leading to sales increases."
           },
           "operating_burden": {
             "assessment": "MIXED",
@@ -23173,11 +23884,11 @@
               "source-ce077b8dbbd82bbd",
               "source-0bd8ddbd7a9bfc52"
             ],
-            "reason": "There is a defined process for refunds/cancellations, but capacity is capped by total event capacity settings."
+            "reason": "There is a defined process for refunds/cancellations, but the platform also imposes a total event capacity limit."
           }
         },
         "cash_anchor_verified": true,
-        "actionable_source_count": 0,
+        "actionable_source_count": 1,
         "evidence_ids": [
           "source-31ad52812b35de8f",
           "source-fa140009e5749144",
@@ -23190,10 +23901,29 @@
           "source-a712825a8438eb5d",
           "source-1dfb1cea83b4a088",
           "source-7d9e3989d4836a06",
-          "source-37d1c3dcf1475cdb"
+          "source-37d1c3dcf1475cdb",
+          "source-587b11c9fe3903f3",
+          "source-c1e812d6c3abec5f",
+          "source-fd44aa1fcf93a039"
         ],
-        "last_attempt_cycle": 345,
-        "lifecycle": "TARGETED_EVIDENCE_CORRECTION"
+        "last_attempt_cycle": 443,
+        "lifecycle": "TARGETED_EVIDENCE_CORRECTION",
+        "unit_economics": {
+          "version": "unit-economics-v1",
+          "known": {
+            "platform_fee_percentage": 0.037,
+            "platform_fee_per_ticket": 1.79,
+            "payment_processing_fee_percentage": 0.029
+          },
+          "unknown": [
+            "ticket_revenue"
+          ],
+          "verdict": "UNRESOLVED",
+          "decisive_unknown": "ticket_revenue",
+          "question": "What is the average selling price of a paid ticket for an event?",
+          "search_terms": "event ticket price paid event admission fees ticket sales"
+        },
+        "rank": 1
       },
       "venue_rental_coordination": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -23209,7 +23939,9 @@
         "actionable_source_count": 0,
         "evidence_ids": [],
         "last_attempt_cycle": 143,
-        "lifecycle": "CASH_MECHANISM_DISCOVERY"
+        "lifecycle": "CASH_MECHANISM_DISCOVERY",
+        "unit_economics": null,
+        "rank": 18
       },
       "consignment_resale_intermediation": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -23263,7 +23995,9 @@
           "source-89cde24938eb9df4"
         ],
         "last_attempt_cycle": 431,
-        "lifecycle": "EVIDENCE_ASSEMBLY"
+        "lifecycle": "EVIDENCE_ASSEMBLY",
+        "unit_economics": null,
+        "rank": 8
       },
       "equipment_rental_intermediation": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -23285,6 +24019,7 @@
         ],
         "last_attempt_cycle": 434,
         "lifecycle": "EVIDENCE_ASSEMBLY",
+        "unit_economics": null,
         "rank": 9
       },
       "pet_care_booking": {
@@ -23301,7 +24036,9 @@
         "actionable_source_count": 0,
         "evidence_ids": [],
         "last_attempt_cycle": 224,
-        "lifecycle": "CASH_MECHANISM_DISCOVERY"
+        "lifecycle": "CASH_MECHANISM_DISCOVERY",
+        "unit_economics": null,
+        "rank": 31
       },
       "paid_tutoring_sessions": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -23320,7 +24057,8 @@
         ],
         "last_attempt_cycle": 339,
         "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 1
+        "unit_economics": null,
+        "rank": 5
       },
       "laundry_pickup_fulfillment": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -23366,7 +24104,9 @@
           "source-8d417296af69b0e4"
         ],
         "last_attempt_cycle": 424,
-        "lifecycle": "EVIDENCE_ASSEMBLY"
+        "lifecycle": "EVIDENCE_ASSEMBLY",
+        "unit_economics": null,
+        "rank": 33
       },
       "furniture_assembly_services": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -23387,7 +24127,17 @@
         ],
         "last_attempt_cycle": 324,
         "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 14
+        "unit_economics": {
+          "version": "unit-economics-v1",
+          "known": {
+            "revenue": 164.0,
+            "minimum_booking_fee": 52.0
+          },
+          "unknown": [],
+          "contribution": 112.0,
+          "verdict": "POSITIVE_ON_PUBLISHED_FIGURES"
+        },
+        "rank": 56
       },
       "digital_download_sales": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -23429,23 +24179,28 @@
         ],
         "last_attempt_cycle": 330,
         "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 6
+        "unit_economics": null,
+        "rank": 7
       },
       "print_on_demand_merchandise": {
-        "state": "AWAITING_SOURCE_OR_REVIEW",
+        "state": "WHITE_RESERVE",
         "priority_components": [
           0,
           0,
-          0,
-          0
+          1,
+          1
         ],
         "priority_screen_current": false,
         "priority_assessment": null,
-        "cash_anchor_verified": false,
-        "actionable_source_count": 0,
-        "evidence_ids": [],
-        "last_attempt_cycle": 229,
-        "lifecycle": "CASH_MECHANISM_DISCOVERY"
+        "cash_anchor_verified": true,
+        "actionable_source_count": 1,
+        "evidence_ids": [
+          "source-04e51f8d920d5637"
+        ],
+        "last_attempt_cycle": 441,
+        "lifecycle": "EVIDENCE_ASSEMBLY",
+        "unit_economics": null,
+        "rank": 4
       },
       "owned_inventory_resale": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -23461,23 +24216,29 @@
         "actionable_source_count": 0,
         "evidence_ids": [],
         "last_attempt_cycle": 230,
-        "lifecycle": "CASH_MECHANISM_DISCOVERY"
+        "lifecycle": "CASH_MECHANISM_DISCOVERY",
+        "unit_economics": null,
+        "rank": 30
       },
       "last_mile_delivery_services": {
-        "state": "AWAITING_SOURCE_OR_REVIEW",
+        "state": "WHITE_RESERVE",
         "priority_components": [
           0,
           0,
-          0,
-          0
+          1,
+          1
         ],
         "priority_screen_current": false,
         "priority_assessment": null,
-        "cash_anchor_verified": false,
-        "actionable_source_count": 0,
-        "evidence_ids": [],
-        "last_attempt_cycle": 332,
-        "lifecycle": "CASH_MECHANISM_DISCOVERY"
+        "cash_anchor_verified": true,
+        "actionable_source_count": 1,
+        "evidence_ids": [
+          "source-5e271d3445abb5d6"
+        ],
+        "last_attempt_cycle": 439,
+        "lifecycle": "EVIDENCE_ASSEMBLY",
+        "unit_economics": null,
+        "rank": 2
       },
       "recurring_residential_cleaning": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -23493,7 +24254,9 @@
         "actionable_source_count": 0,
         "evidence_ids": [],
         "last_attempt_cycle": 232,
-        "lifecycle": "CASH_MECHANISM_DISCOVERY"
+        "lifecycle": "CASH_MECHANISM_DISCOVERY",
+        "unit_economics": null,
+        "rank": 21
       },
       "junk_removal_coordination": {
         "state": "WHITE_RESERVE",
@@ -23535,7 +24298,8 @@
         ],
         "last_attempt_cycle": 433,
         "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 7
+        "unit_economics": null,
+        "rank": 11
       },
       "recurring_storage_space_rental": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -23551,7 +24315,9 @@
         "actionable_source_count": 0,
         "evidence_ids": [],
         "last_attempt_cycle": 234,
-        "lifecycle": "CASH_MECHANISM_DISCOVERY"
+        "lifecycle": "CASH_MECHANISM_DISCOVERY",
+        "unit_economics": null,
+        "rank": 17
       },
       "wholesale_product_distribution": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -23567,7 +24333,9 @@
         "actionable_source_count": 0,
         "evidence_ids": [],
         "last_attempt_cycle": 366,
-        "lifecycle": "CASH_MECHANISM_DISCOVERY"
+        "lifecycle": "CASH_MECHANISM_DISCOVERY",
+        "unit_economics": null,
+        "rank": 19
       },
       "royalty_based_book_publishing": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -23611,7 +24379,8 @@
         ],
         "last_attempt_cycle": 381,
         "lifecycle": "EVIDENCE_ASSEMBLY",
-        "rank": 15
+        "unit_economics": null,
+        "rank": 10
       },
       "certified_skill_transfer_platform": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -23627,7 +24396,9 @@
         "actionable_source_count": 0,
         "evidence_ids": [],
         "last_attempt_cycle": 373,
-        "lifecycle": "CASH_MECHANISM_DISCOVERY"
+        "lifecycle": "CASH_MECHANISM_DISCOVERY",
+        "unit_economics": null,
+        "rank": 41
       },
       "niche_industrial_tool_sharing_access": {
         "state": "AWAITING_SOURCE_OR_REVIEW",
@@ -23643,14 +24414,19 @@
         "actionable_source_count": 0,
         "evidence_ids": [],
         "last_attempt_cycle": 377,
-        "lifecycle": "CASH_MECHANISM_DISCOVERY"
+        "lifecycle": "CASH_MECHANISM_DISCOVERY",
+        "unit_economics": null,
+        "rank": 43
       }
     },
-    "actionable_count": 24,
+    "actionable_count": 85,
     "action_kind_counts": {
-      "direct_probe": 2,
-      "hypothesis": 1,
-      "source_search": 21
+      "direct_probe": 4,
+      "linked_deep": 1,
+      "linked_probe": 1,
+      "priority_review": 2,
+      "source_search": 67,
+      "unit_economics": 10
     },
     "catalog_leads": {
       "590e58fd7370d365a4f4605608f3ddf4e1bb20c9f73e6b865da09c487a120f34": {
@@ -27298,62 +28074,331 @@
           "metadata_eligible": true
         },
         "disposition": "RETAINED_CATALOG_LEAD"
+      },
+      "2990bb4a1b089df8def59e35ff6be53eccf1625df8436d563ae8bd4dd86fd33b": {
+        "row": {
+          "url": "https://www.sec.gov/Archives/edgar/data/704508/000070450802000002/exh1036.htm",
+          "business_model": "franchise_brokerage",
+          "mechanism": "brokerage_spread",
+          "question": "What evidence about franchise brokerage establishes broker fees, customer price and supplier cost?",
+          "public_discovery": true,
+          "topic_groups": [
+            [
+              "franchise"
+            ]
+          ],
+          "metadata_eligible": true
+        },
+        "disposition": "RETAINED_CATALOG_LEAD"
+      },
+      "c723e04b3f102cf105449bcefb2e6c8ea3619eb26f83412466bec64211afd160": {
+        "row": {
+          "url": "https://www.sec.gov/Archives/edgar/data/1528930/000104746911008461/a2205796zex-10_19.htm",
+          "business_model": "franchise_brokerage",
+          "mechanism": "brokerage_spread",
+          "question": "What evidence about franchise brokerage establishes broker fees, customer price and supplier cost?",
+          "public_discovery": true,
+          "topic_groups": [
+            [
+              "franchise"
+            ]
+          ],
+          "metadata_eligible": true
+        },
+        "disposition": "RETAINED_CATALOG_LEAD"
+      },
+      "a1ec1c5aed5b2482c642f9dbd9f1bd4216b47c2c6f45713c736b7e6ce35ff9ab": {
+        "row": {
+          "url": "https://www.sec.gov/Archives/edgar/data/818813/000104746903011144/a2107055z10-k.htm",
+          "business_model": "print_on_demand_merchandise",
+          "mechanism": "service_unit_economics",
+          "question": "What evidence about print on demand merchandise establishes prices, costs and operating margin?",
+          "public_discovery": true,
+          "topic_groups": [
+            [
+              "print",
+              "printing",
+              "printed"
+            ],
+            [
+              "merchandise",
+              "shirt",
+              "apparel",
+              "demand"
+            ]
+          ],
+          "metadata_eligible": true
+        },
+        "disposition": "RETAINED_CATALOG_LEAD"
+      },
+      "b0561d29e3758672999f686c3f55252923841a7c45b02d2b242f6408190823f2": {
+        "row": {
+          "url": "https://www.sec.gov/Archives/edgar/data/13610/000095012306004456/y17947e10vk.htm",
+          "business_model": "print_on_demand_merchandise",
+          "mechanism": "service_unit_economics",
+          "question": "What evidence about print on demand merchandise establishes prices, costs and operating margin?",
+          "public_discovery": true,
+          "topic_groups": [
+            [
+              "print",
+              "printing",
+              "printed"
+            ],
+            [
+              "merchandise",
+              "shirt",
+              "apparel",
+              "demand"
+            ]
+          ],
+          "metadata_eligible": true
+        },
+        "disposition": "RETAINED_CATALOG_LEAD"
+      },
+      "3c715dc7308edd09bebb18b92418a1f220169e5719f433e12fcff025002609b9": {
+        "row": {
+          "url": "https://www.sec.gov/Archives/edgar/data/1426209/000114420409007441/v139523_ex10-1.htm",
+          "business_model": "franchise_brokerage",
+          "mechanism": "market_demand",
+          "question": "What evidence about franchise brokerage establishes completed paid orders, bookings or sales demand?",
+          "public_discovery": true,
+          "topic_groups": [
+            [
+              "franchise"
+            ]
+          ],
+          "metadata_eligible": true
+        },
+        "disposition": "RETAINED_CATALOG_LEAD"
+      },
+      "789d51fae4e841cbb84859938d923c0fea631eb6b952cc6a2b50df1fefec2405": {
+        "row": {
+          "url": "https://www.sec.gov/Archives/edgar/data/764630/000114420409032502/v152334_10k.htm",
+          "business_model": "franchise_brokerage",
+          "mechanism": "market_demand",
+          "question": "What evidence about franchise brokerage establishes completed paid orders, bookings or sales demand?",
+          "public_discovery": true,
+          "topic_groups": [
+            [
+              "franchise"
+            ]
+          ],
+          "metadata_eligible": true
+        },
+        "disposition": "RETAINED_CATALOG_LEAD"
+      },
+      "b9d14cb89b16ff61c0fefb842b2438da37e278da8d415df18b0d00e86079a775": {
+        "row": {
+          "url": "https://www.sec.gov/Archives/edgar/data/2053641/000110465925067770/tm254980d9_s1a.htm",
+          "business_model": "last_mile_delivery_services",
+          "mechanism": "service_unit_economics",
+          "question": "What evidence about last mile delivery services establishes prices, costs and operating margin?",
+          "public_discovery": true,
+          "topic_groups": [
+            [
+              "courier",
+              "delivery",
+              "deliveries",
+              "dispatch"
+            ]
+          ],
+          "metadata_eligible": true
+        },
+        "disposition": "RETAINED_CATALOG_LEAD"
+      },
+      "3b8644b1c2765d1988db0238051e63678659ca29874b6a5dd8d7a216473868c5": {
+        "row": {
+          "url": "https://www.sec.gov/Archives/edgar/data/2079000/000121390026114238/ea0250353-10.htm",
+          "business_model": "last_mile_delivery_services",
+          "mechanism": "service_unit_economics",
+          "question": "What evidence about last mile delivery services establishes prices, costs and operating margin?",
+          "public_discovery": true,
+          "topic_groups": [
+            [
+              "courier",
+              "delivery",
+              "deliveries",
+              "dispatch"
+            ]
+          ],
+          "metadata_eligible": true
+        },
+        "disposition": "RETAINED_CATALOG_LEAD"
+      },
+      "fcad4606c5c90ed7c35580351ec1eb24b673e298a750ac974c24bae2749b98f5": {
+        "row": {
+          "url": "https://www.sec.gov/Archives/edgar/data/1705012/000149315221007061/form10-k.htm",
+          "business_model": "franchise_brokerage",
+          "mechanism": "cash_timing",
+          "question": "What evidence about franchise brokerage establishes payment collection timing, deposits and working capital?",
+          "public_discovery": true,
+          "topic_groups": [
+            [
+              "franchise"
+            ]
+          ],
+          "metadata_eligible": true
+        },
+        "disposition": "RETAINED_CATALOG_LEAD"
+      },
+      "86ee01bdcac843e16f75fd6d037d7406b9eb433b6aca0f436cdd35a864b11c17": {
+        "row": {
+          "url": "https://www.sec.gov/Archives/edgar/data/1612630/000114420414056976/v389460_ex10-14.htm",
+          "business_model": "franchise_brokerage",
+          "mechanism": "cash_timing",
+          "question": "What evidence about franchise brokerage establishes payment collection timing, deposits and working capital?",
+          "public_discovery": true,
+          "topic_groups": [
+            [
+              "franchise"
+            ]
+          ],
+          "metadata_eligible": true
+        },
+        "disposition": "RETAINED_CATALOG_LEAD"
+      },
+      "a5498c4bb25538c87498708397d0671368d46e74a3477c54e18571a1c665bcad": {
+        "row": {
+          "url": "https://www.sec.gov/Archives/edgar/data/93456/000090631810000037/sr10k1310.htm",
+          "business_model": "print_on_demand_merchandise",
+          "mechanism": "market_demand",
+          "question": "What evidence about print on demand merchandise establishes completed paid orders, bookings or sales demand?",
+          "public_discovery": true,
+          "topic_groups": [
+            [
+              "print",
+              "printing",
+              "printed"
+            ],
+            [
+              "merchandise",
+              "shirt",
+              "apparel",
+              "demand"
+            ]
+          ],
+          "metadata_eligible": true
+        },
+        "disposition": "RETAINED_CATALOG_LEAD"
+      },
+      "0fc16a11e7fcb920693f237a1a9ab99d26c4d1b982152c0a57c1e90d14f9abb9": {
+        "row": {
+          "url": "https://www.sec.gov/Archives/edgar/data/1117733/000119312513112850/d444774d10k.htm",
+          "business_model": "print_on_demand_merchandise",
+          "mechanism": "market_demand",
+          "question": "What evidence about print on demand merchandise establishes completed paid orders, bookings or sales demand?",
+          "public_discovery": true,
+          "topic_groups": [
+            [
+              "print",
+              "printing",
+              "printed"
+            ],
+            [
+              "merchandise",
+              "shirt",
+              "apparel",
+              "demand"
+            ]
+          ],
+          "metadata_eligible": true
+        },
+        "disposition": "RETAINED_CATALOG_LEAD"
+      },
+      "39859cd0b1bce3189f45f0c49a08d270da0e758f4d5e947324e28b2a6103edf6": {
+        "row": {
+          "url": "https://www.sec.gov/Archives/edgar/data/1674227/000114420416122126/v447872_s1a.htm",
+          "business_model": "prepaid_event_access",
+          "mechanism": "service_unit_economics",
+          "question": "What evidence about prepaid event access establishes prices, costs and operating margin?",
+          "public_discovery": true,
+          "topic_groups": [
+            [
+              "event",
+              "ticket",
+              "venue",
+              "festival"
+            ]
+          ],
+          "metadata_eligible": true
+        },
+        "disposition": "RETAINED_CATALOG_LEAD"
+      },
+      "74c06f336f7003a6593eff8a38b179484613a11a7700f91f21521ffe89d0aa36": {
+        "row": {
+          "url": "https://www.sec.gov/Archives/edgar/data/1546296/000149315218004258/form10-k.htm",
+          "business_model": "prepaid_event_access",
+          "mechanism": "service_unit_economics",
+          "question": "What evidence about prepaid event access establishes prices, costs and operating margin?",
+          "public_discovery": true,
+          "topic_groups": [
+            [
+              "event",
+              "ticket",
+              "venue",
+              "festival"
+            ]
+          ],
+          "metadata_eligible": true
+        },
+        "disposition": "RETAINED_CATALOG_LEAD"
       }
     },
     "last_allocation": [
       {
-        "model": "royalty_based_book_publishing",
-        "kind": "source_search",
-        "facet": "cash_timing",
-        "root": null,
-        "variant": 2,
-        "question": "What evidence about royalty based book publishing establishes payment collection timing, deposits and working capital?",
+        "model": "prepaid_event_access",
         "anchored": true,
-        "missing_count": 5,
+        "missing_count": 1,
         "commercial_signal": 0,
-        "correction": false,
-        "lane": "DISCOVERY",
-        "method": "bounded_public_search",
-        "required_evidence": "Identify when operator cash becomes usable relative to payment or fulfillment obligations, including holds.",
-        "decision_id": "cdf01aa31fc82cc301fbb841",
-        "score": 0.40775,
+        "last_attempt": 443,
+        "correction": true,
+        "kind": "priority_review",
+        "facet": null,
+        "root": null,
+        "uncertain": true,
+        "fingerprint": "a2b4d4a1402cd90d7d821337651ef82644321622bbce2b229df2b097cb9c67f7",
+        "question": "Which evidence-supported advantages or constraints change research priority?",
+        "lane": "REVIEW",
+        "method": "priority_assessment",
+        "decision_id": "5f1d633666f5bd79dacac849",
+        "score": 1.131429,
         "decision_components": {
-          "gate_value": 2.535,
-          "empirical_proxy": 0.18,
-          "method_observations": 209,
-          "facet_observations": 16,
-          "relative_cost": 0.9167,
+          "gate_value": 6.6,
+          "empirical_proxy": 0.6,
+          "method_observations": 18,
+          "facet_observations": 18,
+          "relative_cost": 3.5,
           "cost_is_observed": true,
-          "exploration_multiplier": 1.3106,
-          "consecutive_target_failures": 2
+          "exploration_multiplier": 1.0,
+          "consecutive_target_failures": 0
         },
         "selection_reason": "highest marginal decision value per relative cost"
       },
       {
-        "model": "junk_removal_coordination",
-        "kind": "source_search",
-        "facet": "market_demand",
-        "root": null,
-        "variant": 2,
-        "question": "What evidence about junk removal coordination establishes completed paid orders, bookings or sales demand?",
+        "model": "prepaid_event_access",
         "anchored": true,
-        "missing_count": 5,
+        "missing_count": 1,
         "commercial_signal": 0,
-        "correction": false,
-        "lane": "DISCOVERY",
-        "method": "bounded_public_search",
-        "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
-        "decision_id": "646c76e2faeb9bca577ec172",
-        "score": 0.406126,
+        "last_attempt": 443,
+        "correction": true,
+        "kind": "unit_economics",
+        "facet": null,
+        "root": null,
+        "fingerprint": "57e1471cd530566d683217efaad23ac82a7ae547102665020ec5dc4147fa1e74",
+        "question": "What does one unit earn and cost, and which missing number decides it?",
+        "lane": "REVIEW",
+        "method": "computed_unit_economics",
+        "decision_id": "1cdae4cc743bb6faf6e3e4c6",
+        "score": 0.685714,
         "decision_components": {
-          "gate_value": 2.665,
-          "empirical_proxy": 0.18,
-          "method_observations": 210,
-          "facet_observations": 29,
-          "relative_cost": 0.9178,
+          "gate_value": 12.0,
+          "empirical_proxy": 0.2,
+          "method_observations": 13,
+          "facet_observations": 13,
+          "relative_cost": 3.5,
           "cost_is_observed": true,
-          "exploration_multiplier": 1.2432,
-          "consecutive_target_failures": 2
+          "exploration_multiplier": 1.0,
+          "consecutive_target_failures": 0
         },
         "selection_reason": "highest marginal decision value per relative cost"
       }
@@ -27550,35 +28595,12 @@
       "authority": "UNVERIFIED_RESEARCH_PRIORITY_ONLY"
     },
     "last_mile_delivery_services": {
-      "fingerprint": "b3ed162c55a28ca42b1e4ec2b9160687ade8b0de7d9f6fa988ff554277546118",
+      "fingerprint": "8d9cd4dac2b55b551b3e07d9c976218c4399deb7dd7557b973550dce424b0cd4",
       "screen": {
-        "unit_economics": {
-          "assessment": "MIXED",
-          "evidence_ids": [
-            "source-fff701d7466c7b5e"
-          ],
-          "reason": "Base pay ranges from $2-10+ per offer, suggesting variable cost structure, but no full cost/price viability is detailed."
-        },
-        "cash_and_capital": {
-          "assessment": "UNKNOWN",
-          "evidence_ids": [],
-          "reason": "No evidence provided regarding cash timing or capital exposure."
-        },
-        "demand_and_acquisition": {
-          "assessment": "MIXED",
-          "evidence_ids": [
-            "source-603c2567779f4462"
-          ],
-          "reason": "Evidence shows a subscription benefit (DashPass) which indicates potential demand/acquisition mechanism, but no overall market demand is quantified."
-        },
-        "operating_burden": {
-          "assessment": "UNKNOWN",
-          "evidence_ids": [],
-          "reason": "No evidence provided regarding fulfillment capacity or specific operational risks/obligations."
-        }
+        "error": "priority screen evidence/shape invalid"
       },
       "attempts": 1,
-      "last_cycle": 255,
+      "last_cycle": 441,
       "authority": "UNVERIFIED_RESEARCH_PRIORITY_ONLY"
     },
     "laundry_pickup_fulfillment": {
@@ -27624,7 +28646,7 @@
       "authority": "UNVERIFIED_RESEARCH_PRIORITY_ONLY"
     },
     "prepaid_event_access": {
-      "fingerprint": "7b556d7125b4be26af4ab42028596d44ae7df686aba9e8399c2c8204b946a803",
+      "fingerprint": "a2b4d4a1402cd90d7d821337651ef82644321622bbce2b229df2b097cb9c67f7",
       "screen": {
         "unit_economics": {
           "assessment": "UNFAVORABLE",
@@ -27647,7 +28669,7 @@
             "source-c3c30d766a0e7516",
             "source-fdf412fe7f37263f"
           ],
-          "reason": "Evidence shows significant sales driven by the platform's marketplace and successful advertising campaigns."
+          "reason": "Evidence shows significant sales driven by the platform's marketplace and successful ad campaigns leading to sales increases."
         },
         "operating_burden": {
           "assessment": "MIXED",
@@ -27655,11 +28677,11 @@
             "source-ce077b8dbbd82bbd",
             "source-0bd8ddbd7a9bfc52"
           ],
-          "reason": "There is a defined process for refunds/cancellations, but capacity is capped by total event capacity settings."
+          "reason": "There is a defined process for refunds/cancellations, but the platform also imposes a total event capacity limit."
         }
       },
       "attempts": 1,
-      "last_cycle": 398,
+      "last_cycle": 444,
       "authority": "UNVERIFIED_RESEARCH_PRIORITY_ONLY"
     },
     "royalty_based_book_publishing": {
@@ -27700,6 +28722,47 @@
       },
       "attempts": 1,
       "last_cycle": 357,
+      "authority": "UNVERIFIED_RESEARCH_PRIORITY_ONLY"
+    },
+    "franchise_brokerage": {
+      "fingerprint": "e61625c4d19f5e1c48963939b87210e3ddbd159c318622c5873d8847a4ea5933",
+      "screen": {
+        "unit_economics": {
+          "assessment": "FAVORABLE",
+          "evidence_ids": [
+            "source-d7e42919d972848c"
+          ],
+          "reason": "The mechanism allows for a defined revenue share (35% of the initial franchise fee) for the Area Developer, indicating a clear revenue stream."
+        },
+        "cash_and_capital": {
+          "assessment": "UNFAVORABLE",
+          "evidence_ids": [
+            "source-cb5df6f71a28eaa5"
+          ],
+          "reason": "New businesses often generate a negative cash flow, requiring initial capital to cover ongoing expenses."
+        },
+        "demand_and_acquisition": {
+          "assessment": "UNKNOWN",
+          "evidence_ids": [],
+          "reason": "No specific evidence regarding usable demand or acquisition rates is provided."
+        },
+        "operating_burden": {
+          "assessment": "UNKNOWN",
+          "evidence_ids": [],
+          "reason": "No specific evidence regarding fulfillment capacity or risk/obligations is provided."
+        }
+      },
+      "attempts": 1,
+      "last_cycle": 441,
+      "authority": "UNVERIFIED_RESEARCH_PRIORITY_ONLY"
+    },
+    "print_on_demand_merchandise": {
+      "fingerprint": "0ae0afbacafc1f570320da0754ff4a06548534ad860d021adb9addac0bbf4faf",
+      "screen": {
+        "error": "priority screen evidence/shape invalid"
+      },
+      "attempts": 1,
+      "last_cycle": 437,
       "authority": "UNVERIFIED_RESEARCH_PRIORITY_ONLY"
     }
   },
@@ -28482,6 +29545,174 @@
       "query": "junk removal hauling services transactions completed historical",
       "title": "Same-Day Junk Removal in San Rafael, CA | From $75 - LoadUp",
       "provider": "bing_rss",
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "c86295d6ea46093d0efdbff30a8ece2170e6e2bd099c33089546042d1425bad6": {
+      "row": {
+        "url": "https://www.sec.gov/Archives/edgar/data/704508/000070450802000002/exh1036.htm",
+        "business_model": "franchise_brokerage",
+        "mechanism": "brokerage_spread",
+        "question": "What evidence about franchise brokerage establishes broker fees, customer price and supplier cost?"
+      },
+      "query": "franchise brokers franchise sales broker commission supplier payment",
+      "title": "MOTO PHOTO INC 10-K 2002-04-01",
+      "provider": "sec_full_text",
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "8fead209143eb7a4dbcb1ed3e338a8b4fa4ac52c3e74085bad924d28c9622ad8": {
+      "row": {
+        "url": "https://www.sec.gov/Archives/edgar/data/1528930/000104746911008461/a2205796zex-10_19.htm",
+        "business_model": "franchise_brokerage",
+        "mechanism": "brokerage_spread",
+        "question": "What evidence about franchise brokerage establishes broker fees, customer price and supplier cost?"
+      },
+      "query": "franchise brokers franchise sales broker commission supplier payment",
+      "title": "JTH Holding, Inc. S-1/A 2011-10-13",
+      "provider": "sec_full_text",
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "b800cd535d23c814d89d0667b77008476789416521a54325d202d546c7bd915b": {
+      "row": {
+        "url": "https://www.sec.gov/Archives/edgar/data/818813/000104746903011144/a2107055z10-k.htm",
+        "business_model": "print_on_demand_merchandise",
+        "mechanism": "service_unit_economics",
+        "question": "What evidence about print on demand merchandise establishes prices, costs and operating margin?"
+      },
+      "query": "print on demand merchandise price cost to provide service",
+      "title": "BITSTREAM INC 10-K 2003-03-31",
+      "provider": "sec_full_text",
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "95a3d70a7a6dbb38106cffaeea8b838d94fca80c426fe94e7bc6bc3394f6600e": {
+      "row": {
+        "url": "https://www.sec.gov/Archives/edgar/data/13610/000095012306004456/y17947e10vk.htm",
+        "business_model": "print_on_demand_merchandise",
+        "mechanism": "service_unit_economics",
+        "question": "What evidence about print on demand merchandise establishes prices, costs and operating margin?"
+      },
+      "query": "print on demand merchandise price cost to provide service",
+      "title": "BOWNE & CO INC 10-K 2006-04-10",
+      "provider": "sec_full_text",
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "cd6c6c15a8b8c5a13667afbe58b4d870b5426ec9312da9362e2e608c39939474": {
+      "row": {
+        "url": "https://www.sec.gov/Archives/edgar/data/1426209/000114420409007441/v139523_ex10-1.htm",
+        "business_model": "franchise_brokerage",
+        "mechanism": "market_demand",
+        "question": "What evidence about franchise brokerage establishes completed paid orders, bookings or sales demand?"
+      },
+      "query": "franchise brokers franchise sales completed orders sales volume",
+      "title": "ESCO Global Realty Corp. S-1 2009-02-12",
+      "provider": "sec_full_text",
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "596eb90acf86f14f94ffd56c34ccdf9b8dfa03a5e19b57f2e453953d3adb2973": {
+      "row": {
+        "url": "https://www.sec.gov/Archives/edgar/data/764630/000114420409032502/v152334_10k.htm",
+        "business_model": "franchise_brokerage",
+        "mechanism": "market_demand",
+        "question": "What evidence about franchise brokerage establishes completed paid orders, bookings or sales demand?"
+      },
+      "query": "franchise brokers franchise sales completed orders sales volume",
+      "title": "UNITED STATES BASKETBALL LEAGUE INC  (SPEV) 10-K 2009-06-15",
+      "provider": "sec_full_text",
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "786f6ef9397912e43d934d15586f59f6e814337482bb0ae07e4538189301db2a": {
+      "row": {
+        "url": "https://www.sec.gov/Archives/edgar/data/2053641/000110465925067770/tm254980d9_s1a.htm",
+        "business_model": "last_mile_delivery_services",
+        "mechanism": "service_unit_economics",
+        "question": "What evidence about last mile delivery services establishes prices, costs and operating margin?"
+      },
+      "query": "last mile courier delivery price cost to provide service",
+      "title": "Elite Express Holding Inc.  (ETS) S-1/A 2025-07-14",
+      "provider": "sec_full_text",
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "88baf86d827c0888148dad1cefede7cfeb6760c12c2379fa373ae71dfaee16fa": {
+      "row": {
+        "url": "https://www.sec.gov/Archives/edgar/data/2079000/000121390026114238/ea0250353-10.htm",
+        "business_model": "last_mile_delivery_services",
+        "mechanism": "service_unit_economics",
+        "question": "What evidence about last mile delivery services establishes prices, costs and operating margin?"
+      },
+      "query": "last mile courier delivery price cost to provide service",
+      "title": "Duke Holding Inc. S-1/A 2026-10-30",
+      "provider": "sec_full_text",
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "33a17a39fd3c6bcd7a02c20bc1bde25f035e9c63529666bfccf499e52a83c55e": {
+      "row": {
+        "url": "https://www.sec.gov/Archives/edgar/data/1705012/000149315221007061/form10-k.htm",
+        "business_model": "franchise_brokerage",
+        "mechanism": "cash_timing",
+        "question": "What evidence about franchise brokerage establishes payment collection timing, deposits and working capital?"
+      },
+      "query": "franchise brokers franchise sales customer payment terms payout",
+      "title": "Fat Brands, Inc  (FAT, FATBB, FATBP, FATBW) 10-K 2021-03-29",
+      "provider": "sec_full_text",
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "6cfec8158d86fae8777131d683975379b4187a0bec63c69086f1c25f7d78e5e8": {
+      "row": {
+        "url": "https://www.sec.gov/Archives/edgar/data/1612630/000114420414056976/v389460_ex10-14.htm",
+        "business_model": "franchise_brokerage",
+        "mechanism": "cash_timing",
+        "question": "What evidence about franchise brokerage establishes payment collection timing, deposits and working capital?"
+      },
+      "query": "franchise brokers franchise sales customer payment terms payout",
+      "title": "JOINT Corp  (JYNT) S-1 2014-09-19",
+      "provider": "sec_full_text",
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "edcdc081b73ff192c50cff17953a287e2e0cf43b571f1c1042f2d7678ee393d2": {
+      "row": {
+        "url": "https://www.sec.gov/Archives/edgar/data/93456/000090631810000037/sr10k1310.htm",
+        "business_model": "print_on_demand_merchandise",
+        "mechanism": "market_demand",
+        "question": "What evidence about print on demand merchandise establishes completed paid orders, bookings or sales demand?"
+      },
+      "query": "print on demand merchandise completed orders sales volume",
+      "title": "STANDARD REGISTER CO 10-K 2010-03-11",
+      "provider": "sec_full_text",
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "5ced570ab06a92f4155ead8a1ce5e7a82d55c67dbcccd1313247c1d6694101b0": {
+      "row": {
+        "url": "https://www.sec.gov/Archives/edgar/data/1117733/000119312513112850/d444774d10k.htm",
+        "business_model": "print_on_demand_merchandise",
+        "mechanism": "market_demand",
+        "question": "What evidence about print on demand merchandise establishes completed paid orders, bookings or sales demand?"
+      },
+      "query": "print on demand merchandise completed orders sales volume",
+      "title": "CAFEPRESS INC. 10-K 2013-03-18",
+      "provider": "sec_full_text",
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "0a416f564074ee68f27536c36910751ee7726157c310f88a85b29880340cee7f": {
+      "row": {
+        "url": "https://www.sec.gov/Archives/edgar/data/1674227/000114420416122126/v447872_s1a.htm",
+        "business_model": "prepaid_event_access",
+        "mechanism": "service_unit_economics",
+        "question": "What evidence about prepaid event access establishes prices, costs and operating margin?"
+      },
+      "query": "paid event ticket sales venue rental price cost to provide service",
+      "title": "Alliance MMA, Inc.  (WORX) S-1/A 2016-08-30",
+      "provider": "sec_full_text",
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "d54235023ca1105ad4873601040ce6851c38e2beceb75d02a56d515d91d808e8": {
+      "row": {
+        "url": "https://www.sec.gov/Archives/edgar/data/1546296/000149315218004258/form10-k.htm",
+        "business_model": "prepaid_event_access",
+        "mechanism": "service_unit_economics",
+        "question": "What evidence about prepaid event access establishes prices, costs and operating margin?"
+      },
+      "query": "paid event ticket sales venue rental price cost to provide service",
+      "title": "Professional Diversity Network, Inc.  (IPDN) 10-K 2018-03-30",
+      "provider": "sec_full_text",
       "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
     }
   },
@@ -30910,6 +32141,104 @@
       "lead_ids": [
         "4197115fb8a48b937d7eb4169d553e326a900ca65ce34e1c0c3db2fdf525c35c",
         "10e7d1b0c355aba28858721872b9808a0ccefd5a0fce31872d8561790f0da041"
+      ],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "franchise_brokerage|brokerage_spread|0|transaction-topic-v3": {
+      "model": "franchise_brokerage",
+      "facet": "brokerage_spread",
+      "variant": 0,
+      "attempts": 1,
+      "decision_index": 341,
+      "query": "franchise brokers franchise sales broker commission supplier payment",
+      "lead_ids": [
+        "c86295d6ea46093d0efdbff30a8ece2170e6e2bd099c33089546042d1425bad6",
+        "8fead209143eb7a4dbcb1ed3e338a8b4fa4ac52c3e74085bad924d28c9622ad8"
+      ],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "print_on_demand_merchandise|service_unit_economics|0|transaction-topic-v3": {
+      "model": "print_on_demand_merchandise",
+      "facet": "service_unit_economics",
+      "variant": 0,
+      "attempts": 1,
+      "decision_index": 347,
+      "query": "print on demand merchandise price cost to provide service",
+      "lead_ids": [
+        "b800cd535d23c814d89d0667b77008476789416521a54325d202d546c7bd915b",
+        "95a3d70a7a6dbb38106cffaeea8b838d94fca80c426fe94e7bc6bc3394f6600e"
+      ],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "franchise_brokerage|market_demand|0|transaction-topic-v3": {
+      "model": "franchise_brokerage",
+      "facet": "market_demand",
+      "variant": 0,
+      "attempts": 1,
+      "decision_index": 354,
+      "query": "franchise brokers franchise sales completed orders sales volume",
+      "lead_ids": [
+        "cd6c6c15a8b8c5a13667afbe58b4d870b5426ec9312da9362e2e608c39939474",
+        "596eb90acf86f14f94ffd56c34ccdf9b8dfa03a5e19b57f2e453953d3adb2973"
+      ],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "last_mile_delivery_services|service_unit_economics|0|transaction-topic-v3": {
+      "model": "last_mile_delivery_services",
+      "facet": "service_unit_economics",
+      "variant": 0,
+      "attempts": 1,
+      "decision_index": 357,
+      "query": "last mile courier delivery price cost to provide service",
+      "lead_ids": [
+        "786f6ef9397912e43d934d15586f59f6e814337482bb0ae07e4538189301db2a",
+        "88baf86d827c0888148dad1cefede7cfeb6760c12c2379fa373ae71dfaee16fa"
+      ],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "franchise_brokerage|cash_timing|0|transaction-topic-v3": {
+      "model": "franchise_brokerage",
+      "facet": "cash_timing",
+      "variant": 0,
+      "attempts": 1,
+      "decision_index": 360,
+      "query": "franchise brokers franchise sales customer payment terms payout",
+      "lead_ids": [
+        "33a17a39fd3c6bcd7a02c20bc1bde25f035e9c63529666bfccf499e52a83c55e",
+        "6cfec8158d86fae8777131d683975379b4187a0bec63c69086f1c25f7d78e5e8"
+      ],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "print_on_demand_merchandise|market_demand|0|transaction-topic-v3": {
+      "model": "print_on_demand_merchandise",
+      "facet": "market_demand",
+      "variant": 0,
+      "attempts": 1,
+      "decision_index": 363,
+      "query": "print on demand merchandise completed orders sales volume",
+      "lead_ids": [
+        "edcdc081b73ff192c50cff17953a287e2e0cf43b571f1c1042f2d7678ee393d2",
+        "5ced570ab06a92f4155ead8a1ce5e7a82d55c67dbcccd1313247c1d6694101b0"
+      ],
+      "provider_errors": [],
+      "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+    },
+    "prepaid_event_access|service_unit_economics|0|transaction-topic-v3": {
+      "model": "prepaid_event_access",
+      "facet": "service_unit_economics",
+      "variant": 0,
+      "attempts": 1,
+      "decision_index": 366,
+      "query": "paid event ticket sales venue rental price cost to provide service",
+      "lead_ids": [
+        "0a416f564074ee68f27536c36910751ee7726157c310f88a85b29880340cee7f",
+        "d54235023ca1105ad4873601040ce6851c38e2beceb75d02a56d515d91d808e8"
       ],
       "provider_errors": [],
       "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
@@ -45317,6 +46646,1575 @@
         ],
         "new_hypotheses": [],
         "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "prepaid_event_access",
+      "anchored": true,
+      "missing_count": 1,
+      "commercial_signal": 0,
+      "last_attempt": 345,
+      "correction": true,
+      "kind": "unit_economics",
+      "facet": null,
+      "root": null,
+      "fingerprint": "37f71ec7a4e4de87502a1616d7bc96b6fef605c1eb60787a49c9bcac6bdd263b",
+      "question": "What does one unit earn and cost, and which missing number decides it?",
+      "lane": "REVIEW",
+      "method": "computed_unit_economics",
+      "decision_id": "1631f5b9c9a6bea5d9a759a3",
+      "score": 9.71687,
+      "decision_components": {
+        "gate_value": 12.0,
+        "empirical_proxy": 0.5,
+        "method_observations": 0,
+        "facet_observations": 0,
+        "relative_cost": 1.0,
+        "cost_is_observed": false,
+        "exploration_multiplier": 1.6195,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "prevent discovery-only churn",
+      "elapsed_seconds": 82.232,
+      "completed_at": "2026-12-25T08:05:05.115827+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": true,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "laundry_pickup_fulfillment",
+      "anchored": true,
+      "missing_count": 4,
+      "commercial_signal": 2,
+      "last_attempt": 424,
+      "correction": false,
+      "kind": "unit_economics",
+      "facet": null,
+      "root": null,
+      "fingerprint": "504cb23c4da860d321715c8353819571691020bcf5850678b81df52912abe485",
+      "question": "What does one unit earn and cost, and which missing number decides it?",
+      "lane": "REVIEW",
+      "method": "computed_unit_economics",
+      "decision_id": "580bf2bc45397a7b02e56aee",
+      "score": 10.916033,
+      "decision_components": {
+        "gate_value": 11.16,
+        "empirical_proxy": 0.6667,
+        "method_observations": 1,
+        "facet_observations": 1,
+        "relative_cost": 1.0,
+        "cost_is_observed": false,
+        "exploration_multiplier": 1.4672,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 140.728,
+      "completed_at": "2026-12-25T08:07:26.311381+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "independent_service_delivery",
+      "anchored": true,
+      "missing_count": 2,
+      "commercial_signal": 2,
+      "last_attempt": 425,
+      "correction": false,
+      "kind": "unit_economics",
+      "facet": null,
+      "root": null,
+      "fingerprint": "2492ee23b55345397bf354e3b37834e6772460aaa27a98b7a62b4ee4ac62b770",
+      "question": "What does one unit earn and cost, and which missing number decides it?",
+      "lane": "REVIEW",
+      "method": "computed_unit_economics",
+      "decision_id": "a8a046adb8ae4bd3b04db5ba",
+      "score": 8.135334,
+      "decision_components": {
+        "gate_value": 11.16,
+        "empirical_proxy": 0.5,
+        "method_observations": 2,
+        "facet_observations": 2,
+        "relative_cost": 1.0,
+        "cost_is_observed": false,
+        "exploration_multiplier": 1.4579,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 136.427,
+      "completed_at": "2026-12-25T08:09:44.324950+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "paid_tutoring_sessions",
+      "anchored": true,
+      "missing_count": 5,
+      "commercial_signal": 0,
+      "last_attempt": 339,
+      "correction": false,
+      "kind": "unit_economics",
+      "facet": null,
+      "root": null,
+      "fingerprint": "b9550b3d761f9d62390b0aaec8f71670bb0ff0005eff8ecdec71e11ae9c91fa7",
+      "question": "What does one unit earn and cost, and which missing number decides it?",
+      "lane": "REVIEW",
+      "method": "computed_unit_economics",
+      "decision_id": "952948a0e2a4e5e3ee260d27",
+      "score": 1.367879,
+      "decision_components": {
+        "gate_value": 9.0,
+        "empirical_proxy": 0.4,
+        "method_observations": 3,
+        "facet_observations": 3,
+        "relative_cost": 3.5,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.3299,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 113.599,
+      "completed_at": "2026-12-25T08:11:38.398063+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "freight_brokerage",
+      "anchored": true,
+      "missing_count": 3,
+      "commercial_signal": 0,
+      "last_attempt": 422,
+      "correction": false,
+      "kind": "unit_economics",
+      "facet": null,
+      "root": null,
+      "fingerprint": "e7527b93ef17d2cfd045db71371f255babd5375ac8aeaa910abd20a475e6e6b5",
+      "question": "What does one unit earn and cost, and which missing number decides it?",
+      "lane": "REVIEW",
+      "method": "computed_unit_economics",
+      "decision_id": "3332313db3420bed7d8daceb",
+      "score": 1.11406,
+      "decision_components": {
+        "gate_value": 9.0,
+        "empirical_proxy": 0.3333,
+        "method_observations": 4,
+        "facet_observations": 4,
+        "relative_cost": 3.5,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.2997,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 182.149,
+      "completed_at": "2026-12-25T08:14:42.216599+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "franchise_brokerage",
+      "kind": "source_search",
+      "facet": "brokerage_spread",
+      "root": null,
+      "variant": 0,
+      "question": "What evidence about franchise brokerage establishes broker fees, customer price and supplier cost?",
+      "anchored": false,
+      "missing_count": 5,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Identify the paying customer, intermediary, supplier and how the spread is earned after supplier cost.",
+      "decision_id": "09626c67ecc494348fc26934",
+      "score": 0.593665,
+      "decision_components": {
+        "gate_value": 4.03,
+        "empirical_proxy": 0.18,
+        "method_observations": 211,
+        "facet_observations": 38,
+        "relative_cost": 0.9155,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.6484,
+        "consecutive_target_failures": 4
+      },
+      "selection_reason": "bounded exploration debt",
+      "elapsed_seconds": 3.777,
+      "completed_at": "2026-12-25T08:14:46.442406+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [
+          "8fead209143eb7a4dbcb1ed3e338a8b4fa4ac52c3e74085bad924d28c9622ad8",
+          "c86295d6ea46093d0efdbff30a8ece2170e6e2bd099c33089546042d1425bad6"
+        ],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "digital_download_sales",
+      "anchored": true,
+      "missing_count": 5,
+      "commercial_signal": 0,
+      "last_attempt": 330,
+      "correction": false,
+      "kind": "unit_economics",
+      "facet": null,
+      "root": null,
+      "fingerprint": "a880d24c9f058d9dea605169d7dab557c7aeb1da694f6094030e35d2c83511a3",
+      "question": "What does one unit earn and cost, and which missing number decides it?",
+      "lane": "REVIEW",
+      "method": "computed_unit_economics",
+      "decision_id": "1524976b1960e70a126ddb0d",
+      "score": 0.9629,
+      "decision_components": {
+        "gate_value": 9.0,
+        "empirical_proxy": 0.2857,
+        "method_observations": 5,
+        "facet_observations": 5,
+        "relative_cost": 3.5,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.3106,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 99.565,
+      "completed_at": "2026-12-25T08:16:27.653616+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "consignment_resale_intermediation",
+      "anchored": true,
+      "missing_count": 3,
+      "commercial_signal": 0,
+      "last_attempt": 431,
+      "correction": false,
+      "kind": "unit_economics",
+      "facet": null,
+      "root": null,
+      "fingerprint": "a985bd28e3d3885b69a63f971f8e1bd3129f354bdfc8a6ee3fa44f78c0e64325",
+      "question": "What does one unit earn and cost, and which missing number decides it?",
+      "lane": "REVIEW",
+      "method": "computed_unit_economics",
+      "decision_id": "1ab29d4acbc7f9e0c8c6ff0b",
+      "score": 0.842537,
+      "decision_components": {
+        "gate_value": 9.0,
+        "empirical_proxy": 0.25,
+        "method_observations": 6,
+        "facet_observations": 6,
+        "relative_cost": 3.5,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.3106,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 141.634,
+      "completed_at": "2026-12-25T08:18:49.742599+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "equipment_rental_intermediation",
+      "anchored": true,
+      "missing_count": 4,
+      "commercial_signal": 0,
+      "last_attempt": 434,
+      "correction": false,
+      "kind": "unit_economics",
+      "facet": null,
+      "root": null,
+      "fingerprint": "e7c820d7a6055144d2f049d1c529796a59dda9466b529f6a8bb91b27835c2790",
+      "question": "What does one unit earn and cost, and which missing number decides it?",
+      "lane": "REVIEW",
+      "method": "computed_unit_economics",
+      "decision_id": "c370745e67974246e86a4c9c",
+      "score": 0.748922,
+      "decision_components": {
+        "gate_value": 9.0,
+        "empirical_proxy": 0.2222,
+        "method_observations": 7,
+        "facet_observations": 7,
+        "relative_cost": 3.5,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.3106,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 77.927,
+      "completed_at": "2026-12-25T08:20:09.310243+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "furniture_assembly_services",
+      "anchored": true,
+      "missing_count": 5,
+      "commercial_signal": 0,
+      "last_attempt": 324,
+      "correction": false,
+      "kind": "unit_economics",
+      "facet": null,
+      "root": null,
+      "fingerprint": "4847f3b8755ddbbce1436a8a0ade6c71baf76615a84730e031e38e3343c876a2",
+      "question": "What does one unit earn and cost, and which missing number decides it?",
+      "lane": "REVIEW",
+      "method": "computed_unit_economics",
+      "decision_id": "71e8dbdeeef0288ad9d37a3e",
+      "score": 0.67403,
+      "decision_components": {
+        "gate_value": 9.0,
+        "empirical_proxy": 0.2,
+        "method_observations": 8,
+        "facet_observations": 8,
+        "relative_cost": 3.5,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.3106,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 44.626,
+      "completed_at": "2026-12-25T08:20:54.406104+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": true,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "royalty_based_book_publishing",
+      "anchored": true,
+      "missing_count": 5,
+      "commercial_signal": 0,
+      "last_attempt": 381,
+      "correction": false,
+      "kind": "unit_economics",
+      "facet": null,
+      "root": null,
+      "fingerprint": "f3fedd2a6fc4ed00b3f3697008d7e5109dbaa3431b358379cb3c47e0c1d43ea2",
+      "question": "What does one unit earn and cost, and which missing number decides it?",
+      "lane": "REVIEW",
+      "method": "computed_unit_economics",
+      "decision_id": "164baa6eea20ab6b82fe9b4d",
+      "score": 0.919131,
+      "decision_components": {
+        "gate_value": 9.0,
+        "empirical_proxy": 0.2727,
+        "method_observations": 9,
+        "facet_observations": 9,
+        "relative_cost": 3.5,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.3106,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 117.4,
+      "completed_at": "2026-12-25T08:22:53.407283+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "print_on_demand_merchandise",
+      "kind": "source_search",
+      "facet": "service_unit_economics",
+      "root": null,
+      "variant": 0,
+      "question": "What evidence about print on demand merchandise establishes prices, costs and operating margin?",
+      "anchored": false,
+      "missing_count": 6,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
+      "decision_id": "8cb62ea6aa266451ec91002a",
+      "score": 0.584363,
+      "decision_components": {
+        "gate_value": 3.9542,
+        "empirical_proxy": 0.18,
+        "method_observations": 212,
+        "facet_observations": 61,
+        "relative_cost": 0.9122,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.6477,
+        "consecutive_target_failures": 4
+      },
+      "selection_reason": "bounded exploration debt",
+      "elapsed_seconds": 1.77,
+      "completed_at": "2026-12-25T08:22:55.635315+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [
+          "95a3d70a7a6dbb38106cffaeea8b838d94fca80c426fe94e7bc6bc3394f6600e",
+          "b800cd535d23c814d89d0667b77008476789416521a54325d202d546c7bd915b"
+        ],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "junk_removal_coordination",
+      "anchored": true,
+      "missing_count": 5,
+      "commercial_signal": 0,
+      "last_attempt": 433,
+      "correction": false,
+      "kind": "unit_economics",
+      "facet": null,
+      "root": null,
+      "fingerprint": "fa0e7f06a0134c710d1c5439c580d81608bf81a644f872d9b8070f3d1d07112e",
+      "question": "What does one unit earn and cost, and which missing number decides it?",
+      "lane": "REVIEW",
+      "method": "computed_unit_economics",
+      "decision_id": "0b67560fe1f272f264af01ed",
+      "score": 0.848969,
+      "decision_components": {
+        "gate_value": 9.0,
+        "empirical_proxy": 0.25,
+        "method_observations": 10,
+        "facet_observations": 10,
+        "relative_cost": 3.5,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.3206,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 70.265,
+      "completed_at": "2026-12-25T08:24:07.496582+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "laundry_pickup_fulfillment",
+      "anchored": true,
+      "missing_count": 4,
+      "commercial_signal": 2,
+      "last_attempt": 424,
+      "correction": false,
+      "kind": "unit_economics",
+      "facet": null,
+      "root": null,
+      "fingerprint": "504cb23c4da860d321715c8353819571691020bcf5850678b81df52912abe485",
+      "question": "What does one unit earn and cost, and which missing number decides it?",
+      "lane": "REVIEW",
+      "method": "computed_unit_economics",
+      "decision_id": "580bf2bc45397a7b02e56aee",
+      "score": 0.741832,
+      "decision_components": {
+        "gate_value": 11.16,
+        "empirical_proxy": 0.2308,
+        "method_observations": 11,
+        "facet_observations": 11,
+        "relative_cost": 3.5,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.3106,
+        "consecutive_target_failures": 1
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 127.712,
+      "completed_at": "2026-12-25T08:26:15.668383+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "franchise_brokerage",
+      "anchored": false,
+      "missing_count": 5,
+      "commercial_signal": 0,
+      "last_attempt": 390,
+      "correction": false,
+      "kind": "direct_probe",
+      "facet": "brokerage_spread",
+      "root": "https://www.sec.gov/Archives/edgar/data/1528930/000104746911008461/a2205796zex-10_19.htm",
+      "targets_gap": true,
+      "question": "What evidence about franchise brokerage establishes broker fees, customer price and supplier cost?",
+      "required_evidence": "Identify the paying customer, intermediary, supplier and how the spread is earned after supplier cost.",
+      "method": "direct_source",
+      "lane": "PROBE",
+      "decision_id": "63f77eeb2d59a96a5e7855be",
+      "score": 0.711207,
+      "decision_components": {
+        "gate_value": 5.7,
+        "empirical_proxy": 0.18,
+        "method_observations": 34,
+        "facet_observations": 3,
+        "relative_cost": 1.1493,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.2747,
+        "consecutive_target_failures": 2
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 63.944,
+      "completed_at": "2026-12-25T08:27:21.247220+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": true,
+        "new_facets": [
+          "brokerage_spread"
+        ],
+        "new_claim_ids": [
+          "source-d7e42919d972848c"
+        ],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "independent_service_delivery",
+      "anchored": true,
+      "missing_count": 2,
+      "commercial_signal": 2,
+      "last_attempt": 425,
+      "correction": false,
+      "kind": "unit_economics",
+      "facet": null,
+      "root": null,
+      "fingerprint": "2492ee23b55345397bf354e3b37834e6772460aaa27a98b7a62b4ee4ac62b770",
+      "question": "What does one unit earn and cost, and which missing number decides it?",
+      "lane": "REVIEW",
+      "method": "computed_unit_economics",
+      "decision_id": "a8a046adb8ae4bd3b04db5ba",
+      "score": 0.694102,
+      "decision_components": {
+        "gate_value": 11.16,
+        "empirical_proxy": 0.2143,
+        "method_observations": 12,
+        "facet_observations": 12,
+        "relative_cost": 3.5,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.3206,
+        "consecutive_target_failures": 1
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 109.761,
+      "completed_at": "2026-12-25T08:29:11.463220+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "franchise_brokerage",
+      "anchored": true,
+      "missing_count": 4,
+      "commercial_signal": 0,
+      "last_attempt": 435,
+      "correction": false,
+      "kind": "priority_review",
+      "facet": null,
+      "root": null,
+      "uncertain": true,
+      "fingerprint": "ea657cf82dcc9bb1560f12ef87b31b74616e4722ec97a1505d457d928d5386ac",
+      "question": "Which evidence-supported advantages or constraints change research priority?",
+      "lane": "REVIEW",
+      "method": "priority_assessment",
+      "decision_id": "88c575026cb9821c91949272",
+      "score": 0.698556,
+      "decision_components": {
+        "gate_value": 3.6,
+        "empirical_proxy": 0.625,
+        "method_observations": 14,
+        "facet_observations": 14,
+        "relative_cost": 3.5,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.0866,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 34.951,
+      "completed_at": "2026-12-25T08:29:48.054480+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": true,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "print_on_demand_merchandise",
+      "anchored": false,
+      "missing_count": 6,
+      "commercial_signal": 0,
+      "last_attempt": 229,
+      "correction": false,
+      "kind": "direct_probe",
+      "facet": "service_unit_economics",
+      "root": "https://www.sec.gov/Archives/edgar/data/13610/000095012306004456/y17947e10vk.htm",
+      "targets_gap": true,
+      "question": "What evidence about print on demand merchandise establishes prices, costs and operating margin?",
+      "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
+      "method": "direct_source",
+      "lane": "PROBE",
+      "decision_id": "f9f030ec74e8a72b875a5ca5",
+      "score": 0.68606,
+      "decision_components": {
+        "gate_value": 5.5833,
+        "empirical_proxy": 0.1847,
+        "method_observations": 35,
+        "facet_observations": 7,
+        "relative_cost": 1.1496,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.224,
+        "consecutive_target_failures": 2
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 47.832,
+      "completed_at": "2026-12-25T08:30:36.350773+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": true,
+        "new_facets": [
+          "service_unit_economics"
+        ],
+        "new_claim_ids": [
+          "source-04e51f8d920d5637"
+        ],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "franchise_brokerage",
+      "kind": "source_search",
+      "facet": "market_demand",
+      "root": null,
+      "variant": 0,
+      "question": "What evidence about franchise brokerage establishes completed paid orders, bookings or sales demand?",
+      "anchored": true,
+      "missing_count": 4,
+      "commercial_signal": 1,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
+      "decision_id": "30ad071581b2d98c5a1a594d",
+      "score": 0.671675,
+      "decision_components": {
+        "gate_value": 3.1122,
+        "empirical_proxy": 0.18,
+        "method_observations": 213,
+        "facet_observations": 30,
+        "relative_cost": 0.9063,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.0866,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 3.851,
+      "completed_at": "2026-12-25T08:30:41.826319+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [
+          "596eb90acf86f14f94ffd56c34ccdf9b8dfa03a5e19b57f2e453953d3adb2973",
+          "cd6c6c15a8b8c5a13667afbe58b4d870b5426ec9312da9362e2e608c39939474"
+        ],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "print_on_demand_merchandise",
+      "anchored": true,
+      "missing_count": 5,
+      "commercial_signal": 0,
+      "last_attempt": 436,
+      "correction": false,
+      "kind": "priority_review",
+      "facet": null,
+      "root": null,
+      "uncertain": true,
+      "fingerprint": "0ae0afbacafc1f570320da0754ff4a06548534ad860d021adb9addac0bbf4faf",
+      "question": "Which evidence-supported advantages or constraints change research priority?",
+      "lane": "REVIEW",
+      "method": "priority_assessment",
+      "decision_id": "3c5cff0ff76366de5827d482",
+      "score": 0.723211,
+      "decision_components": {
+        "gate_value": 3.6,
+        "empirical_proxy": 0.6471,
+        "method_observations": 15,
+        "facet_observations": 15,
+        "relative_cost": 3.5,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.0866,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 34.208,
+      "completed_at": "2026-12-25T08:31:16.608679+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "franchise_brokerage",
+      "anchored": true,
+      "missing_count": 4,
+      "commercial_signal": 1,
+      "last_attempt": 435,
+      "correction": false,
+      "kind": "direct_probe",
+      "facet": "market_demand",
+      "root": "https://www.sec.gov/Archives/edgar/data/1426209/000114420409007441/v139523_ex10-1.htm",
+      "targets_gap": true,
+      "question": "What evidence about franchise brokerage establishes completed paid orders, bookings or sales demand?",
+      "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
+      "method": "direct_source",
+      "lane": "PROBE",
+      "decision_id": "c6056e55ef7490a550586bc5",
+      "score": 0.720667,
+      "decision_components": {
+        "gate_value": 4.228,
+        "empirical_proxy": 0.18,
+        "method_observations": 36,
+        "facet_observations": 7,
+        "relative_cost": 1.1475,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.0866,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 2.017,
+      "completed_at": "2026-12-25T08:31:20.796729+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": true,
+        "error": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 2073, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 2072, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 486, in gb2\n    raise ValueError('no commercial evidence passages; abstain before inference')\nValueError: no commercial evidence passages; abstain before inference\n"
+      }
+    },
+    {
+      "model": "last_mile_delivery_services",
+      "kind": "source_search",
+      "facet": "service_unit_economics",
+      "root": null,
+      "variant": 0,
+      "question": "What evidence about last mile delivery services establishes prices, costs and operating margin?",
+      "anchored": false,
+      "missing_count": 6,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
+      "decision_id": "9a05435d9e87456cf9c46ade",
+      "score": 0.674193,
+      "decision_components": {
+        "gate_value": 3.9542,
+        "empirical_proxy": 0.18,
+        "method_observations": 214,
+        "facet_observations": 62,
+        "relative_cost": 0.9036,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.6263,
+        "consecutive_target_failures": 3
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 3.423,
+      "completed_at": "2026-12-25T08:31:24.683037+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [
+          "786f6ef9397912e43d934d15586f59f6e814337482bb0ae07e4538189301db2a",
+          "88baf86d827c0888148dad1cefede7cfeb6760c12c2379fa373ae71dfaee16fa"
+        ],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "last_mile_delivery_services",
+      "anchored": false,
+      "missing_count": 6,
+      "commercial_signal": 0,
+      "last_attempt": 332,
+      "correction": false,
+      "kind": "direct_probe",
+      "facet": "service_unit_economics",
+      "root": "https://www.sec.gov/Archives/edgar/data/2053641/000110465925067770/tm254980d9_s1a.htm",
+      "targets_gap": true,
+      "question": "What evidence about last mile delivery services establishes prices, costs and operating margin?",
+      "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
+      "method": "direct_source",
+      "lane": "PROBE",
+      "decision_id": "23885627480fc01384217deb",
+      "score": 1.198079,
+      "decision_components": {
+        "gate_value": 5.5833,
+        "empirical_proxy": 0.2462,
+        "method_observations": 37,
+        "facet_observations": 8,
+        "relative_cost": 1.1471,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.0,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 43.832,
+      "completed_at": "2026-12-25T08:32:10.143903+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [
+          "source-92ece8fd98f30639"
+        ],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "last_mile_delivery_services",
+      "anchored": false,
+      "missing_count": 6,
+      "commercial_signal": 0,
+      "last_attempt": 438,
+      "correction": false,
+      "kind": "direct_probe",
+      "facet": "service_unit_economics",
+      "root": "https://www.sec.gov/Archives/edgar/data/2079000/000121390026114238/ea0250353-10.htm",
+      "targets_gap": true,
+      "question": "What evidence about last mile delivery services establishes prices, costs and operating margin?",
+      "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
+      "method": "direct_source",
+      "lane": "PROBE",
+      "decision_id": "5bc7c6dc6ba607e394cc75ab",
+      "score": 1.185202,
+      "decision_components": {
+        "gate_value": 5.5833,
+        "empirical_proxy": 0.2445,
+        "method_observations": 38,
+        "facet_observations": 9,
+        "relative_cost": 1.1517,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.0,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 37.773,
+      "completed_at": "2026-12-25T08:32:48.379524+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": true,
+        "new_facets": [
+          "service_unit_economics"
+        ],
+        "new_claim_ids": [
+          "source-5e271d3445abb5d6"
+        ],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "franchise_brokerage",
+      "kind": "source_search",
+      "facet": "cash_timing",
+      "root": null,
+      "variant": 0,
+      "question": "What evidence about franchise brokerage establishes payment collection timing, deposits and working capital?",
+      "anchored": true,
+      "missing_count": 4,
+      "commercial_signal": 1,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Identify when operator cash becomes usable relative to payment or fulfillment obligations, including holds.",
+      "decision_id": "91b655812a3f8e34b6e2ba08",
+      "score": 0.695735,
+      "decision_components": {
+        "gate_value": 2.9666,
+        "empirical_proxy": 0.18,
+        "method_observations": 215,
+        "facet_observations": 17,
+        "relative_cost": 0.9005,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.1733,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 1.838,
+      "completed_at": "2026-12-25T08:32:51.826367+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [
+          "33a17a39fd3c6bcd7a02c20bc1bde25f035e9c63529666bfccf499e52a83c55e",
+          "6cfec8158d86fae8777131d683975379b4187a0bec63c69086f1c25f7d78e5e8"
+        ],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "franchise_brokerage",
+      "anchored": true,
+      "missing_count": 4,
+      "commercial_signal": 1,
+      "last_attempt": 437,
+      "correction": false,
+      "kind": "direct_probe",
+      "facet": "cash_timing",
+      "root": "https://www.sec.gov/Archives/edgar/data/1612630/000114420414056976/v389460_ex10-14.htm",
+      "targets_gap": true,
+      "question": "What evidence about franchise brokerage establishes payment collection timing, deposits and working capital?",
+      "required_evidence": "Identify when operator cash becomes usable relative to payment or fulfillment obligations, including holds.",
+      "method": "direct_source",
+      "lane": "PROBE",
+      "decision_id": "b1c3d824b0104e23435703be",
+      "score": 0.920219,
+      "decision_components": {
+        "gate_value": 4.004,
+        "empirical_proxy": 0.2634,
+        "method_observations": 39,
+        "facet_observations": 3,
+        "relative_cost": 1.1462,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.0,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 46.05,
+      "completed_at": "2026-12-25T08:33:38.336189+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": true,
+        "new_facets": [
+          "cash_timing"
+        ],
+        "new_claim_ids": [
+          "source-cb5df6f71a28eaa5"
+        ],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "last_mile_delivery_services",
+      "anchored": true,
+      "missing_count": 5,
+      "commercial_signal": 0,
+      "last_attempt": 439,
+      "correction": false,
+      "kind": "priority_review",
+      "facet": null,
+      "root": null,
+      "uncertain": true,
+      "fingerprint": "8d9cd4dac2b55b551b3e07d9c976218c4399deb7dd7557b973550dce424b0cd4",
+      "question": "Which evidence-supported advantages or constraints change research priority?",
+      "lane": "REVIEW",
+      "method": "priority_assessment",
+      "decision_id": "6584caa50c8b87a716c7873c",
+      "score": 0.714891,
+      "decision_components": {
+        "gate_value": 3.6,
+        "empirical_proxy": 0.6111,
+        "method_observations": 16,
+        "facet_observations": 16,
+        "relative_cost": 3.5,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.1373,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 35.729,
+      "completed_at": "2026-12-25T08:34:15.705100+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "print_on_demand_merchandise",
+      "kind": "source_search",
+      "facet": "market_demand",
+      "root": null,
+      "variant": 0,
+      "question": "What evidence about print on demand merchandise establishes completed paid orders, bookings or sales demand?",
+      "anchored": true,
+      "missing_count": 5,
+      "commercial_signal": 0,
+      "correction": false,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
+      "decision_id": "564d6a918ae59dff722d0260",
+      "score": 0.673745,
+      "decision_components": {
+        "gate_value": 2.665,
+        "empirical_proxy": 0.18,
+        "method_observations": 216,
+        "facet_observations": 31,
+        "relative_cost": 0.8971,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.2599,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 1.494,
+      "completed_at": "2026-12-25T08:34:17.673383+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [
+          "5ced570ab06a92f4155ead8a1ce5e7a82d55c67dbcccd1313247c1d6694101b0",
+          "edcdc081b73ff192c50cff17953a287e2e0cf43b571f1c1042f2d7678ee393d2"
+        ],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "franchise_brokerage",
+      "anchored": true,
+      "missing_count": 3,
+      "commercial_signal": 0,
+      "last_attempt": 440,
+      "correction": false,
+      "kind": "priority_review",
+      "facet": null,
+      "root": null,
+      "uncertain": true,
+      "fingerprint": "e61625c4d19f5e1c48963939b87210e3ddbd159c318622c5873d8847a4ea5933",
+      "question": "Which evidence-supported advantages or constraints change research priority?",
+      "lane": "REVIEW",
+      "method": "priority_assessment",
+      "decision_id": "b03d3020588d51f4a6936764",
+      "score": 0.677265,
+      "decision_components": {
+        "gate_value": 3.6,
+        "empirical_proxy": 0.5789,
+        "method_observations": 17,
+        "facet_observations": 17,
+        "relative_cost": 3.5,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.1373,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 40.018,
+      "completed_at": "2026-12-25T08:34:59.305737+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": true,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "print_on_demand_merchandise",
+      "anchored": true,
+      "missing_count": 5,
+      "commercial_signal": 0,
+      "last_attempt": 436,
+      "correction": false,
+      "kind": "direct_probe",
+      "facet": "market_demand",
+      "root": "https://www.sec.gov/Archives/edgar/data/1117733/000119312513112850/d444774d10k.htm",
+      "targets_gap": true,
+      "question": "What evidence about print on demand merchandise establishes completed paid orders, bookings or sales demand?",
+      "required_evidence": "Observed completed or paid commercial activity with its actual reported scope; not interest, traffic, or hypothetical demand.",
+      "method": "direct_source",
+      "lane": "PROBE",
+      "decision_id": "9da7bc8a7ebfa16fc200eef5",
+      "score": 0.603663,
+      "decision_components": {
+        "gate_value": 3.6,
+        "empirical_proxy": 0.18,
+        "method_observations": 40,
+        "facet_observations": 8,
+        "relative_cost": 1.1665,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.0866,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "prevent discovery-only churn",
+      "elapsed_seconds": 1.633,
+      "completed_at": "2026-12-25T08:35:01.401061+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": true,
+        "error": "Traceback (most recent call last):\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 2073, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 2072, in main\n    print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))\n                     ~~~^^^\n  File \"/home/runner/work/V4/V4/experiments/glass_ball/runtime.py\", line 486, in gb2\n    raise ValueError('no commercial evidence passages; abstain before inference')\nValueError: no commercial evidence passages; abstain before inference\n"
+      }
+    },
+    {
+      "model": "prepaid_event_access",
+      "kind": "source_search",
+      "facet": "service_unit_economics",
+      "root": null,
+      "variant": 0,
+      "question": "What evidence about prepaid event access establishes prices, costs and operating margin?",
+      "anchored": true,
+      "missing_count": 1,
+      "commercial_signal": 0,
+      "correction": true,
+      "lane": "DISCOVERY",
+      "method": "bounded_public_search",
+      "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
+      "decision_id": "ac11e0edf11eaa43b00ec0d0",
+      "score": 0.664498,
+      "decision_components": {
+        "gate_value": 6.5,
+        "empirical_proxy": 0.18,
+        "method_observations": 217,
+        "facet_observations": 63,
+        "relative_cost": 0.8962,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.4251,
+        "consecutive_target_failures": 6
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 2.86,
+      "completed_at": "2026-12-25T08:35:05.893581+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [
+          "0a416f564074ee68f27536c36910751ee7726157c310f88a85b29880340cee7f",
+          "d54235023ca1105ad4873601040ce6851c38e2beceb75d02a56d515d91d808e8"
+        ],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "prepaid_event_access",
+      "anchored": true,
+      "missing_count": 1,
+      "commercial_signal": 0,
+      "last_attempt": 345,
+      "correction": true,
+      "kind": "direct_deep",
+      "facet": "service_unit_economics",
+      "root": "https://www.sec.gov/Archives/edgar/data/1546296/000149315218004258/form10-k.htm",
+      "targets_gap": true,
+      "question": "What evidence about prepaid event access establishes prices, costs and operating margin?",
+      "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
+      "method": "direct_source",
+      "lane": "FOCUS",
+      "decision_id": "7960c44fceeb09a785231508",
+      "score": 1.260904,
+      "decision_components": {
+        "gate_value": 9.5,
+        "empirical_proxy": 0.2356,
+        "method_observations": 27,
+        "facet_observations": 2,
+        "relative_cost": 1.7753,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.0,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 155.691,
+      "completed_at": "2026-12-25T08:37:42.043642+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": true,
+        "new_facets": [],
+        "new_claim_ids": [
+          "source-587b11c9fe3903f3",
+          "source-c1e812d6c3abec5f",
+          "source-fd44aa1fcf93a039"
+        ],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "prepaid_event_access",
+      "anchored": true,
+      "missing_count": 1,
+      "commercial_signal": 0,
+      "last_attempt": 442,
+      "correction": false,
+      "kind": "candidate_review",
+      "facet": null,
+      "root": null,
+      "fingerprint": "a2b4d4a1402cd90d7d821337651ef82644321622bbce2b229df2b097cb9c67f7",
+      "question": "Does the whole mechanism satisfy the commercial evidence gates?",
+      "lane": "REVIEW",
+      "method": "independent_candidate_review",
+      "decision_id": "d578a159cee0c7782dd9da01",
+      "score": 2.4,
+      "decision_components": {
+        "gate_value": 12.0,
+        "empirical_proxy": 0.8,
+        "method_observations": 3,
+        "facet_observations": 3,
+        "relative_cost": 4.0,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.0,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 76.506,
+      "completed_at": "2026-12-25T08:39:00.213835+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": true,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "prepaid_event_access",
+      "anchored": true,
+      "missing_count": 1,
+      "commercial_signal": 0,
+      "last_attempt": 442,
+      "correction": true,
+      "kind": "direct_deep",
+      "facet": "service_unit_economics",
+      "root": "https://www.sec.gov/Archives/edgar/data/1674227/000114420416122126/v447872_s1a.htm",
+      "targets_gap": true,
+      "question": "What evidence about prepaid event access establishes prices, costs and operating margin?",
+      "required_evidence": "Identify the paying buyer, delivered value, price received and direct/operator cost; a fee or revenue alone is insufficient.",
+      "method": "direct_source",
+      "lane": "FOCUS",
+      "decision_id": "958d2846abe314da2d0dd7f9",
+      "score": 1.759135,
+      "decision_components": {
+        "gate_value": 9.5,
+        "empirical_proxy": 0.3333,
+        "method_observations": 28,
+        "facet_observations": 3,
+        "relative_cost": 1.8001,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.0,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 120.19,
+      "completed_at": "2026-12-25T08:41:00.871616+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": false,
+        "scoped_reuse": false,
+        "failed": true,
+        "error": "pported\": true, \"relevant\": false, \"dimension\": \"pricing_margin\", \"implication\": \"GFL generated $496,233 in revenue with a gross profit of $177,646, resulting in a 35.8% gross profit margin for the twelve months ended December 31, 2015.\", \"condition\": \"The relationship applies to GFL's offerings for the twelve months ended December 31, 2015.\", \"reason\": \"The quote provides revenue, gross profit, and gross profit margin for GFL's offerings (including online streaming media content, televised events, and social media access) for the twelve months ended December 31, 2015, which matches the statement exactly. The claim is about general revenue/profitability from content access, not specifically prepaid event access establishing prices, costs, or operating margin in the context of the research question's focus on prepaid access mechanisms.\", \"condition_status\": \"not_independently_verified\", \"implication_status\": \"analysis_not_source_evidence\", \"provider_independence\": \"not established\"}}]}\n"
+      }
+    },
+    {
+      "model": "prepaid_event_access",
+      "anchored": true,
+      "missing_count": 1,
+      "commercial_signal": 0,
+      "last_attempt": 443,
+      "correction": true,
+      "kind": "priority_review",
+      "facet": null,
+      "root": null,
+      "uncertain": true,
+      "fingerprint": "a2b4d4a1402cd90d7d821337651ef82644321622bbce2b229df2b097cb9c67f7",
+      "question": "Which evidence-supported advantages or constraints change research priority?",
+      "lane": "REVIEW",
+      "method": "priority_assessment",
+      "decision_id": "5f1d633666f5bd79dacac849",
+      "score": 1.131429,
+      "decision_components": {
+        "gate_value": 6.6,
+        "empirical_proxy": 0.6,
+        "method_observations": 18,
+        "facet_observations": 18,
+        "relative_cost": 3.5,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.0,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 63.686,
+      "completed_at": "2026-12-25T08:42:06.157032+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": true,
+        "scoped_reuse": false,
+        "failed": false,
+        "error": null
+      }
+    },
+    {
+      "model": "prepaid_event_access",
+      "anchored": true,
+      "missing_count": 1,
+      "commercial_signal": 0,
+      "last_attempt": 443,
+      "correction": true,
+      "kind": "unit_economics",
+      "facet": null,
+      "root": null,
+      "fingerprint": "57e1471cd530566d683217efaad23ac82a7ae547102665020ec5dc4147fa1e74",
+      "question": "What does one unit earn and cost, and which missing number decides it?",
+      "lane": "REVIEW",
+      "method": "computed_unit_economics",
+      "decision_id": "1cdae4cc743bb6faf6e3e4c6",
+      "score": 0.685714,
+      "decision_components": {
+        "gate_value": 12.0,
+        "empirical_proxy": 0.2,
+        "method_observations": 13,
+        "facet_observations": 13,
+        "relative_cost": 3.5,
+        "cost_is_observed": true,
+        "exploration_multiplier": 1.0,
+        "consecutive_target_failures": 0
+      },
+      "selection_reason": "highest marginal decision value per relative cost",
+      "elapsed_seconds": 84.643,
+      "completed_at": "2026-12-25T08:43:31.266912+00:00",
+      "outcome": {
+        "refinement_progress": false,
+        "facet_progress": false,
+        "new_facets": [],
+        "new_claim_ids": [],
+        "new_lead_ids": [],
+        "new_hypotheses": [],
+        "review_resolved": true,
         "scoped_reuse": false,
         "failed": false,
         "error": null
@@ -389527,6 +392425,707 @@
         "General Contracting": 50.17,
         "Damage Restoration": 194.0
       }
+    }
+  },
+  "unit_economics": {
+    "prepaid_event_access": {
+      "fingerprint": "57e1471cd530566d683217efaad23ac82a7ae547102665020ec5dc4147fa1e74",
+      "model": {
+        "operator": "The operator is the event organizer, and the payer is the ticket purchaser.",
+        "unit": "One paid ticket.",
+        "inputs": [
+          {
+            "name": "ticket_revenue",
+            "role": "revenue",
+            "value": null,
+            "evidence_id": null,
+            "meaning": "The price of one paid ticket."
+          },
+          {
+            "name": "platform_fee_percentage",
+            "role": "cost",
+            "value": 0.037,
+            "evidence_id": "source-31ad52812b35de8f",
+            "meaning": "The percentage fee charged by the platform on paid tickets."
+          },
+          {
+            "name": "platform_fee_per_ticket",
+            "role": "cost",
+            "value": 1.79,
+            "evidence_id": "source-31ad52812b35de8f",
+            "meaning": "The fixed service fee charged by the platform per ticket."
+          },
+          {
+            "name": "payment_processing_fee_percentage",
+            "role": "cost",
+            "value": 0.029,
+            "evidence_id": "source-fa140009e5749144",
+            "meaning": "The payment processing fee percentage per order."
+          }
+        ],
+        "contribution": "ticket_revenue - (ticket_revenue * platform_fee_percentage) - platform_fee_per_ticket - (ticket_revenue * payment_processing_fee_percentage)",
+        "decisive_unknown": "ticket_revenue",
+        "question": "What is the average selling price of a paid ticket for an event?",
+        "search_terms": [
+          "event ticket price",
+          "paid event admission fees",
+          "ticket sales"
+        ],
+        "why_decisive": "The selling price of the ticket is the primary determinant of profitability.",
+        "strongest_objection": "The platform charges multiple fees (percentage, fixed, and processing) which significantly erode the revenue per ticket."
+      },
+      "result": {
+        "version": "unit-economics-v1",
+        "known": {
+          "platform_fee_percentage": 0.037,
+          "platform_fee_per_ticket": 1.79,
+          "payment_processing_fee_percentage": 0.029
+        },
+        "unknown": [
+          "ticket_revenue"
+        ],
+        "verdict": "UNRESOLVED",
+        "decisive_unknown": "ticket_revenue",
+        "question": "What is the average selling price of a paid ticket for an event?",
+        "search_terms": "event ticket price paid event admission fees ticket sales"
+      },
+      "error": null,
+      "at": "2026-12-25T08:43:30.796015+00:00",
+      "attempts": 1,
+      "reasoner": "Gemma-4-E4B-it-Q4_K_M",
+      "history": [
+        {
+          "fingerprint": "37f71ec7a4e4de87502a1616d7bc96b6fef605c1eb60787a49c9bcac6bdd263b",
+          "model": {
+            "operator": "The operator is the event organizer, and the payer is the ticket buyer.",
+            "unit": "One ticket sold.",
+            "inputs": [
+              {
+                "name": "ticket_revenue",
+                "role": "revenue",
+                "value": null,
+                "evidence_id": null,
+                "meaning": "The price of one ticket."
+              },
+              {
+                "name": "platform_fee_percentage",
+                "role": "cost",
+                "value": 0.037,
+                "evidence_id": "source-31ad52812b35de8f",
+                "meaning": "The percentage fee charged by the platform on paid tickets."
+              },
+              {
+                "name": "platform_fee_per_ticket",
+                "role": "cost",
+                "value": 1.79,
+                "evidence_id": "source-31ad52812b35de8f",
+                "meaning": "The fixed service fee charged by the platform per ticket."
+              },
+              {
+                "name": "payment_processing_fee_percentage",
+                "role": "cost",
+                "value": 0.029,
+                "evidence_id": "source-fa140009e5749144",
+                "meaning": "The percentage fee charged for payment processing."
+              }
+            ],
+            "contribution": "ticket_revenue - (platform_fee_percentage * ticket_revenue) - platform_fee_per_ticket - (payment_processing_fee_percentage * ticket_revenue)",
+            "decisive_unknown": "ticket_revenue",
+            "question": "What is the average ticket price for an event in the ticketing market?",
+            "search_terms": [
+              "event ticket price",
+              "ticketing platform fees",
+              "event revenue"
+            ],
+            "why_decisive": "The ticket revenue is the primary determinant of profitability, and no value for it is provided.",
+            "strongest_objection": "The operator must bear multiple fees (platform service fee, payment processing fee) which directly reduce the net revenue from each ticket sold."
+          },
+          "result": {
+            "version": "unit-economics-v1",
+            "known": {
+              "platform_fee_percentage": 0.037,
+              "platform_fee_per_ticket": 1.79,
+              "payment_processing_fee_percentage": 0.029
+            },
+            "unknown": [
+              "ticket_revenue"
+            ],
+            "verdict": "UNRESOLVED",
+            "decisive_unknown": "ticket_revenue",
+            "question": "What is the average ticket price for an event in the ticketing market?",
+            "search_terms": "event ticket price ticketing platform fees event revenue"
+          },
+          "error": null,
+          "at": "2026-12-25T08:05:04.681379+00:00"
+        }
+      ],
+      "authority": "ARITHMETIC_ON_PUBLISHED_FIGURES_NOT_A_FORECAST"
+    },
+    "laundry_pickup_fulfillment": {
+      "fingerprint": "504cb23c4da860d321715c8353819571691020bcf5850678b81df52912abe485",
+      "model": {
+        "operator": "The laundry service provider is the operator, and the customer pays them.",
+        "unit": "One unit is one order of laundry.",
+        "inputs": [
+          {
+            "name": "revenue_express_per_lb",
+            "role": "rate_of_revenue",
+            "value": 1.5,
+            "evidence_id": "source-97a6f33534c4fe9e",
+            "meaning": "Earnings per pound for Express service."
+          },
+          {
+            "name": "revenue_standard_per_lb",
+            "role": "rate_of_revenue",
+            "value": 0.75,
+            "evidence_id": "source-97a6f33534c4fe9e",
+            "meaning": "Earnings per pound for Standard service."
+          },
+          {
+            "name": "revenue_average_per_order",
+            "role": "revenue",
+            "value": 40,
+            "evidence_id": "source-b78867c2652bff12",
+            "meaning": "Average earnings per order."
+          },
+          {
+            "name": "cost_poplin_protection_plan",
+            "role": "cost",
+            "value": null,
+            "evidence_id": "source-8d417296af69b0e4",
+            "meaning": "Maximum coverage for loss or damage per order."
+          }
+        ],
+        "contribution": "revenue_average_per_order",
+        "decisive_unknown": "cost_poplin_protection_plan",
+        "question": "What is the cost of the Poplin Protection Plan per order for laundry services?",
+        "search_terms": [
+          "laundry protection plan cost",
+          "laundry insurance per order",
+          "laundry damage coverage fee"
+        ],
+        "why_decisive": "The cost of the protection plan is the only potential cost mentioned that is not directly tied to the revenue calculation, making it critical for determining net profitability.",
+        "strongest_objection": "The quoted earnings are based on averages and starting rates, and the actual cost of labor, supplies, and operational overhead is not provided."
+      },
+      "result": null,
+      "error": "formula and inputs differ: cost_poplin_protection_plan, revenue_express_per_lb, revenue_standard_per_lb",
+      "at": "2026-12-25T08:26:15.143723+00:00",
+      "attempts": 2,
+      "reasoner": "Gemma-4-E4B-it-Q4_K_M",
+      "history": [
+        {
+          "fingerprint": "504cb23c4da860d321715c8353819571691020bcf5850678b81df52912abe485",
+          "model": {
+            "operator": "The laundry service provider is the operator, and the customer pays them.",
+            "unit": "One unit is one order of laundry.",
+            "inputs": [
+              {
+                "name": "revenue_express_per_lb",
+                "role": "rate_of_revenue",
+                "value": 1.5,
+                "evidence_id": "source-97a6f33534c4fe9e",
+                "meaning": "Earnings per pound for Express service."
+              },
+              {
+                "name": "revenue_standard_per_lb",
+                "role": "rate_of_revenue",
+                "value": 0.75,
+                "evidence_id": "source-97a6f33534c4fe9e",
+                "meaning": "Earnings per pound for Standard service."
+              },
+              {
+                "name": "revenue_average_per_order",
+                "role": "revenue",
+                "value": 40,
+                "evidence_id": "source-b78867c2652bff12",
+                "meaning": "Average earnings per order."
+              },
+              {
+                "name": "cost_poplin_protection_plan",
+                "role": "cost",
+                "value": null,
+                "evidence_id": "source-8d417296af69b0e4",
+                "meaning": "Maximum coverage for loss or damage per order."
+              }
+            ],
+            "contribution": "revenue_average_per_order",
+            "decisive_unknown": "cost_poplin_protection_plan",
+            "question": "What is the cost of the Poplin Protection Plan per order for laundry services?",
+            "search_terms": [
+              "laundry protection plan cost",
+              "laundry insurance per order",
+              "laundry damage coverage fee"
+            ],
+            "why_decisive": "The cost of the protection plan is the only potential cost mentioned that is not directly tied to the revenue calculation, making it critical for determining net profitability.",
+            "strongest_objection": "The quoted earnings are based on averages and starting rates, and the actual cost of labor, supplies, and operational overhead is not provided."
+          },
+          "result": null,
+          "error": "formula and inputs differ: cost_poplin_protection_plan, revenue_express_per_lb, revenue_standard_per_lb",
+          "at": "2026-12-25T08:07:25.749525+00:00"
+        }
+      ],
+      "authority": "ARITHMETIC_ON_PUBLISHED_FIGURES_NOT_A_FORECAST"
+    },
+    "independent_service_delivery": {
+      "fingerprint": "2492ee23b55345397bf354e3b37834e6772460aaa27a98b7a62b4ee4ac62b770",
+      "model": {
+        "operator": "Service Providers are paid by the customer who uses the service.",
+        "unit": "One hour of service.",
+        "inputs": [
+          {
+            "name": "revenue",
+            "role": "revenue",
+            "value": 0.4,
+            "evidence_id": "source-d3879172084885d3",
+            "meaning": "The starting hourly rate for service providers."
+          },
+          {
+            "name": "cost",
+            "role": "cost",
+            "value": null,
+            "evidence_id": null,
+            "meaning": "Costs associated with the operator delivering one unit of service."
+          },
+          {
+            "name": "payment_processing_fee",
+            "role": "cost",
+            "value": 0.03,
+            "evidence_id": "source-043bf859827b486f",
+            "meaning": "Fee applied if payment is made by check after direct deposit failure."
+          }
+        ],
+        "contribution": "revenue - cost - payment_processing_fee",
+        "decisive_unknown": "cost",
+        "question": "What are the operational costs for a Service Provider to deliver one hour of moving help in a specific market?",
+        "search_terms": [
+          "moving service provider costs",
+          "labor costs moving help",
+          "independent contractor moving expenses"
+        ],
+        "why_decisive": "The operator's total cost to deliver the service is unknown, making profitability impossible to determine.",
+        "strongest_objection": "The operator must bear the responsibility for all operational costs, which are not provided in the quotes."
+      },
+      "result": null,
+      "error": "the cited quote does not state 0.4 for revenue",
+      "at": "2026-12-25T08:29:10.953253+00:00",
+      "attempts": 2,
+      "reasoner": "Gemma-4-E4B-it-Q4_K_M",
+      "history": [
+        {
+          "fingerprint": "2492ee23b55345397bf354e3b37834e6772460aaa27a98b7a62b4ee4ac62b770",
+          "model": {
+            "operator": "Service Providers are paid by the customer who uses the service.",
+            "unit": "One hour of service.",
+            "inputs": [
+              {
+                "name": "revenue",
+                "role": "revenue",
+                "value": 0.4,
+                "evidence_id": "source-d3879172084885d3",
+                "meaning": "The starting hourly rate for service providers."
+              },
+              {
+                "name": "cost",
+                "role": "cost",
+                "value": null,
+                "evidence_id": null,
+                "meaning": "Costs associated with the operator delivering one unit of service."
+              },
+              {
+                "name": "payment_processing_fee",
+                "role": "cost",
+                "value": 0.03,
+                "evidence_id": "source-043bf859827b486f",
+                "meaning": "Fee applied when payment is made by check due to direct deposit failure."
+              }
+            ],
+            "contribution": "revenue - cost - payment_processing_fee",
+            "decisive_unknown": "cost",
+            "question": "What are the operational costs for a Service Provider to deliver one hour of moving help in a specific market?",
+            "search_terms": [
+              "moving service provider costs",
+              "labor costs moving help",
+              "independent contractor moving expenses"
+            ],
+            "why_decisive": "The operator's actual costs to deliver the service are completely unknown, making profitability impossible to determine.",
+            "strongest_objection": "The operator must bear the full burden of all operational costs, which are not provided, against a variable revenue stream."
+          },
+          "result": null,
+          "error": "the cited quote does not state 0.4 for revenue",
+          "at": "2026-12-25T08:09:43.903877+00:00"
+        }
+      ],
+      "authority": "ARITHMETIC_ON_PUBLISHED_FIGURES_NOT_A_FORECAST"
+    },
+    "paid_tutoring_sessions": {
+      "fingerprint": "b9550b3d761f9d62390b0aaec8f71670bb0ff0005eff8ecdec71e11ae9c91fa7",
+      "model": {
+        "operator": "Tutors are the operators and they are paid by students.",
+        "unit": "one tutoring session",
+        "inputs": [
+          {
+            "name": "hourly_rate",
+            "role": "rate_of_revenue",
+            "value": null,
+            "evidence_id": "source-30454885a7cb7b6c",
+            "meaning": "The posted hourly rate for lessons with students"
+          },
+          {
+            "name": "tutor_revenue_share",
+            "role": "revenue",
+            "value": 0.75,
+            "evidence_id": "source-30454885a7cb7b6c",
+            "meaning": "The percentage of the hourly rate retained by the tutor"
+          },
+          {
+            "name": "wyzant_platform_fee",
+            "role": "cost",
+            "value": 0.25,
+            "evidence_id": "source-30454885a7cb7b6c",
+            "meaning": "The percentage retained by Wyzant as a Platform Fee"
+          }
+        ],
+        "contribution": "(hourly_rate * tutor_revenue_share) - (hourly_rate * wyzant_platform_fee)",
+        "decisive_unknown": "hourly_rate",
+        "question": "What is the average hourly rate for tutoring sessions on Wyzant?",
+        "search_terms": [
+          "Wyzant tutor hourly rate",
+          "tutoring session pricing",
+          "online tutor fees"
+        ],
+        "why_decisive": "The hourly rate is the primary determinant of the revenue generated per unit.",
+        "strongest_objection": "The quote mentions 'minus any applicable taxes,' which introduces an unknown variable that could significantly reduce the net revenue."
+      },
+      "result": null,
+      "error": "formula has the wrong sign for hourly_rate",
+      "at": "2026-12-25T08:11:37.569275+00:00",
+      "attempts": 1,
+      "reasoner": "Gemma-4-E4B-it-Q4_K_M",
+      "history": [],
+      "authority": "ARITHMETIC_ON_PUBLISHED_FIGURES_NOT_A_FORECAST"
+    },
+    "freight_brokerage": {
+      "fingerprint": "e7527b93ef17d2cfd045db71371f255babd5375ac8aeaa910abd20a475e6e6b5",
+      "model": {
+        "operator": "A freight broker earns revenue by charging shippers and paying carriers.",
+        "unit": "One freight shipment/load.",
+        "inputs": [
+          {
+            "name": "revenue",
+            "role": "revenue",
+            "value": 1.912,
+            "evidence_id": "source-a291f4fb1abe26d2",
+            "meaning": "Average revenue charged to shippers per load."
+          },
+          {
+            "name": "cost_of_purchased_transportation",
+            "role": "cost",
+            "value": null,
+            "evidence_id": null,
+            "meaning": "The amount paid to the carrier for transportation."
+          },
+          {
+            "name": "payroll_cost",
+            "role": "cost",
+            "value": 150,
+            "evidence_id": "source-5b9b88b85bf51658",
+            "meaning": "Estimated payroll cost per load to cover break-even."
+          },
+          {
+            "name": "tech_and_overhead_cost",
+            "role": "cost",
+            "value": 55,
+            "evidence_id": "source-5b9b88b85bf51658",
+            "meaning": "Estimated tech and overhead cost per load to cover break-even."
+          },
+          {
+            "name": "financing_costs",
+            "role": "cost",
+            "value": 4,
+            "evidence_id": "source-5b9b88b85bf51658",
+            "meaning": "Estimated financing costs per load to cover break-even."
+          }
+        ],
+        "contribution": "revenue - cost_of_purchased_transportation - payroll_cost - tech_and_overhead_cost - financing_costs",
+        "decisive_unknown": "cost_of_purchased_transportation",
+        "question": "What is the average price paid to a carrier for transportation on a freight shipment/load?",
+        "search_terms": [
+          "freight broker carrier payment rate",
+          "average cost of freight load",
+          "carrier payment rates"
+        ],
+        "why_decisive": "The cost of purchased transportation is the primary variable determining the gross margin, as it is the direct cost of the service being brokered.",
+        "strongest_objection": "The margin is not standardized, and the true cost of purchased transportation varies significantly based on the specific lane, equipment type, and market conditions."
+      },
+      "result": null,
+      "error": "the cited quote does not state 1.912 for revenue",
+      "at": "2026-12-25T08:14:41.660037+00:00",
+      "attempts": 1,
+      "reasoner": "Gemma-4-E4B-it-Q4_K_M",
+      "history": [],
+      "authority": "ARITHMETIC_ON_PUBLISHED_FIGURES_NOT_A_FORECAST"
+    },
+    "digital_download_sales": {
+      "fingerprint": "a880d24c9f058d9dea605169d7dab557c7aeb1da694f6094030e35d2c83511a3",
+      "model": {
+        "operator": "The operator is the seller, and the customer pays them.",
+        "unit": "One sale transaction.",
+        "inputs": [
+          {
+            "name": "transaction_fee_direct",
+            "role": "cost",
+            "value": 0.1,
+            "evidence_id": "source-f2a32b8133807053",
+            "meaning": "Transaction fee for sales through the operator's profile or direct links."
+          },
+          {
+            "name": "fixed_fee_direct",
+            "role": "cost",
+            "value": 0.5,
+            "evidence_id": "source-f2a32b8133807053",
+            "meaning": "Fixed fee per transaction for sales through the operator's profile or direct links."
+          },
+          {
+            "name": "transaction_fee_marketplace",
+            "role": "cost",
+            "value": 0.3,
+            "evidence_id": "source-f2a32b8133807053",
+            "meaning": "Transaction fee for sales through the discover marketplace when the customer is new."
+          }
+        ],
+        "contribution": "null",
+        "decisive_unknown": null,
+        "question": null,
+        "search_terms": null,
+        "why_decisive": "The quote only provides fees, not the revenue generated per unit, making profitability impossible to determine.",
+        "strongest_objection": "The quote only provides fees, not the revenue generated per unit, making profitability impossible to determine."
+      },
+      "result": null,
+      "error": "formula and inputs differ: fixed_fee_direct, null, transaction_fee_direct, transaction_fee_marketplace",
+      "at": "2026-12-25T08:16:27.182091+00:00",
+      "attempts": 1,
+      "reasoner": "Gemma-4-E4B-it-Q4_K_M",
+      "history": [],
+      "authority": "ARITHMETIC_ON_PUBLISHED_FIGURES_NOT_A_FORECAST"
+    },
+    "consignment_resale_intermediation": {
+      "fingerprint": "a985bd28e3d3885b69a63f971f8e1bd3129f354bdfc8a6ee3fa44f78c0e64325",
+      "model": {
+        "operator": "The consignor is the operator and the store/buyer pays them.",
+        "unit": "One item sold through consignment.",
+        "inputs": [
+          {
+            "name": "selling_price",
+            "role": "revenue",
+            "value": null,
+            "evidence_id": null,
+            "meaning": "The final selling price of the item."
+          },
+          {
+            "name": "commission_handbags_jewelry",
+            "role": "revenue",
+            "value": 0.5,
+            "evidence_id": "source-d4a01d5d3930e1c9",
+            "meaning": "Commission rate for handbags and jewelry when paid via mailed check."
+          },
+          {
+            "name": "commission_clothing_shoes_accessories",
+            "role": "revenue",
+            "value": 0.4,
+            "evidence_id": "source-d4a01d5d3930e1c9",
+            "meaning": "Commission rate for clothing, shoes, and accessories when paid via mailed check."
+          },
+          {
+            "name": "commission_store_credit",
+            "role": "revenue",
+            "value": 0.5,
+            "evidence_id": "source-86954edf349b9f82",
+            "meaning": "Commission rate for items when paid via store credit."
+          }
+        ],
+        "contribution": "selling_price * (commission_handbags_jewelry / 1) + selling_price * (commission_clothing_shoes_accessories / 1) + selling_price * (commission_store_credit / 1)",
+        "decisive_unknown": "selling_price",
+        "question": "What is the average selling price of an item in the consignment resale market?",
+        "search_terms": [
+          "consignment resale commission rates",
+          "clothing consignment payment structure",
+          "handbag consignment commission"
+        ],
+        "why_decisive": "The selling price is the primary determinant of the revenue generated per unit.",
+        "strongest_objection": "The operator must wait for the buyer's payment to clear before receiving any funds."
+      },
+      "result": null,
+      "error": "a unit model needs both what is earned and what is spent",
+      "at": "2026-12-25T08:18:49.278550+00:00",
+      "attempts": 1,
+      "reasoner": "Gemma-4-E4B-it-Q4_K_M",
+      "history": [],
+      "authority": "ARITHMETIC_ON_PUBLISHED_FIGURES_NOT_A_FORECAST"
+    },
+    "equipment_rental_intermediation": {
+      "fingerprint": "e7c820d7a6055144d2f049d1c529796a59dda9466b529f6a8bb91b27835c2790",
+      "model": {
+        "operator": "The operator is an equipment rental intermediary, and the renter pays them.",
+        "unit": "One equipment rental booking.",
+        "inputs": [
+          {
+            "name": "owner_fee",
+            "role": "cost",
+            "value": 0.15,
+            "evidence_id": "source-ffe821cabc3c038a",
+            "meaning": "Fixed service fee charged to the owner."
+          },
+          {
+            "name": "renter_fee",
+            "role": "cost",
+            "value": 0.1,
+            "evidence_id": "source-ffe821cabc3c038a",
+            "meaning": "Typical dynamic community fee charged to the renter."
+          }
+        ],
+        "contribution": "null",
+        "decisive_unknown": null,
+        "question": null,
+        "search_terms": null,
+        "why_decisive": "The quotes provide fixed percentages for the fees, but do not specify the base value of the rental or the operator's revenue.",
+        "strongest_objection": "The operator's revenue is not specified, only the fees charged to the owner and renter."
+      },
+      "result": null,
+      "error": "formula and inputs differ: null, owner_fee, renter_fee",
+      "at": "2026-12-25T08:20:08.904921+00:00",
+      "attempts": 1,
+      "reasoner": "Gemma-4-E4B-it-Q4_K_M",
+      "history": [],
+      "authority": "ARITHMETIC_ON_PUBLISHED_FIGURES_NOT_A_FORECAST"
+    },
+    "furniture_assembly_services": {
+      "fingerprint": "4847f3b8755ddbbce1436a8a0ade6c71baf76615a84730e031e38e3343c876a2",
+      "model": {
+        "operator": "Independent furniture assembly operators are paid by customers.",
+        "unit": "One IKEA assembly booking.",
+        "inputs": [
+          {
+            "name": "revenue",
+            "role": "revenue",
+            "value": 164,
+            "evidence_id": "source-bd4c9e216d7aa201",
+            "meaning": "Average customer spend per IKEA assembly booking in the US."
+          },
+          {
+            "name": "minimum_booking_fee",
+            "role": "cost",
+            "value": 52,
+            "evidence_id": "source-f85ccb9a92dedde4",
+            "meaning": "Minimum charge per booking."
+          }
+        ],
+        "contribution": "revenue - minimum_booking_fee",
+        "decisive_unknown": null,
+        "question": null,
+        "search_terms": [
+          "IKEA assembly cost Taskrabbit",
+          "furniture assembly pricing",
+          "Taskrabbit IKEA booking fee"
+        ],
+        "why_decisive": "The provided evidence only gives an average revenue and a minimum fee, leaving the actual variable costs of labor and overhead unknown.",
+        "strongest_objection": "The evidence only provides an average revenue and a minimum fee, but no information on the actual labor costs or operational expenses required to complete the assembly."
+      },
+      "result": {
+        "version": "unit-economics-v1",
+        "known": {
+          "revenue": 164.0,
+          "minimum_booking_fee": 52.0
+        },
+        "unknown": [],
+        "contribution": 112.0,
+        "verdict": "POSITIVE_ON_PUBLISHED_FIGURES"
+      },
+      "error": null,
+      "at": "2026-12-25T08:20:53.889320+00:00",
+      "attempts": 1,
+      "reasoner": "Gemma-4-E4B-it-Q4_K_M",
+      "history": [],
+      "authority": "ARITHMETIC_ON_PUBLISHED_FIGURES_NOT_A_FORECAST"
+    },
+    "royalty_based_book_publishing": {
+      "fingerprint": "f3fedd2a6fc4ed00b3f3697008d7e5109dbaa3431b358379cb3c47e0c1d43ea2",
+      "model": {
+        "operator": "The publisher is the operator, and the author/rights holder pays them (implied by royalty structure).",
+        "unit": "One book sale.",
+        "inputs": [
+          {
+            "name": "list_price",
+            "role": "revenue",
+            "value": 15,
+            "evidence_id": "source-6e15f4d5c80b2569",
+            "meaning": "The selling price of the book."
+          },
+          {
+            "name": "royalty_rate",
+            "role": "rate_of_revenue",
+            "value": null,
+            "evidence_id": "source-031510064ba1c488",
+            "meaning": "The percentage rate used to calculate the royalty."
+          },
+          {
+            "name": "printing_costs",
+            "role": "cost",
+            "value": null,
+            "evidence_id": "source-031510064ba1c488",
+            "meaning": "The cost associated with printing the book, dependent on various factors."
+          }
+        ],
+        "contribution": "(list_price * royalty_rate) - printing_costs",
+        "decisive_unknown": "royalty_rate",
+        "question": "What is the royalty rate for a book in the royalty-based book publishing market?",
+        "search_terms": [
+          "royalty rate book publishing",
+          "royalty calculation list price",
+          "book printing costs"
+        ],
+        "why_decisive": "The royalty rate directly determines the revenue generated per unit, making it critical to profitability.",
+        "strongest_objection": "The printing costs are highly variable based on physical specifications (trim size, page count, ink type) which are not defined."
+      },
+      "result": null,
+      "error": "formula has the wrong sign for royalty_rate",
+      "at": "2026-12-25T08:22:52.994073+00:00",
+      "attempts": 1,
+      "reasoner": "Gemma-4-E4B-it-Q4_K_M",
+      "history": [],
+      "authority": "ARITHMETIC_ON_PUBLISHED_FIGURES_NOT_A_FORECAST"
+    },
+    "junk_removal_coordination": {
+      "fingerprint": "fa0e7f06a0134c710d1c5439c580d81608bf81a644f872d9b8070f3d1d07112e",
+      "model": {
+        "operator": "The operator is not specified, and the payer is not specified.",
+        "unit": "A single item to remove.",
+        "inputs": [
+          {
+            "name": "item_removal_cost",
+            "role": "cost",
+            "value": null,
+            "evidence_id": "source-33abcf4a8dfb6cf4",
+            "meaning": "The price for removing a single item, which varies by size."
+          }
+        ],
+        "contribution": "item_removal_cost",
+        "decisive_unknown": "item_removal_cost",
+        "question": "What is the price to remove a single item in the junk removal market?",
+        "search_terms": [
+          "junk removal pricing",
+          "single item removal cost",
+          "item size pricing"
+        ],
+        "why_decisive": "The cost of removing a single item is the only variable that determines the profitability of this operation.",
+        "strongest_objection": "The pricing structure is too vague, as the cost depends entirely on the size of the item, which is not quantified."
+      },
+      "result": null,
+      "error": "unit model needs 2 to 20 inputs",
+      "at": "2026-12-25T08:24:07.085865+00:00",
+      "attempts": 1,
+      "reasoner": "Gemma-4-E4B-it-Q4_K_M",
+      "history": [],
+      "authority": "ARITHMETIC_ON_PUBLISHED_FIGURES_NOT_A_FORECAST"
     }
   }
 }
