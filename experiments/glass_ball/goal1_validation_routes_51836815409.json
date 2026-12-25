@@ -1,0 +1,58 @@
+{
+  "authority":"READ_ONLY_CONDITIONAL_VALIDATION_OPTIONS_NOT_SELECTED_PLAN_OR_PERMISSION",
+  "confirmed_objective":"First defensible executable commercial plan promptly; current numeric target, time horizon and available/preproof funding not owner authenticated.",
+  "historical_sensitivity":[{"net_cash_usd":1000,"days":30,"preproof_usd":50},{"net_cash_usd":10000,"days":30,"preproof_usd":300}],
+  "cases":[
+    {
+      "candidate":"business_license_renewal_assistance",
+      "scope":"Potential clerical assistance for Austin food enterprise operating permit renewal; customer retains applicant responsibilities and pays government fee directly.",
+      "new_source":"https://www.austintexas.gov/health/permit-fee-schedule",
+      "source_terms":"City/ILA food service operating permit schedule effective Nov 1 2026: risk class/sales dependent, $309 to $927 (distinct county pricing). Government permit fee not operator revenue.",
+      "renewal_source":"https://www.austintexas.gov/health/programs/fixed-food-establishments",
+      "renewal_terms":"Annual renewal, city mails reminder 45 days before expiration; completed form and fee returned; self-service is existing substitute.",
+      "application_form_source":"https://austintexas.gov/sites/default/files/files/Food%20Enterprise%20Permit_093021.pdf",
+      "application_form_limit":"Older initial operational-permit form requires applicant signature, ownership and sensitive identity fields, not evidence a third party may sign or access renewal portal. Current renewal form/agent permission not established; no identity data collection.",
+      "comparable_provider":"https://foodpermitexperts.com/pricing",
+      "comparable_provider_limit":"Advertised $250 permit assistance is a separate provider's scope, not proven price or same annual renewal. Terms described as working draft. Clear and short cash collection not proven.",
+      "decision":"FREE_ROLE_GATE_THEN_CONDITIONAL_VALIDATION",
+      "preflight_no_external_action":"Verify current renewal-specific form/authority; if permitted, define narrow administrative prep/checklist/not legal advice, owner signs and submits directly and pays fee; model actual expense, correction, refund and private-document handling separately. Do not imply government affiliation/guaranteed permit. Need reachable actual imminent-expiry businesses; open data search did not establish an expiry-list acquisition channel.",
+      "smallest_separately_authorized_validation":"After authority and actual buyer scope are established, test a single genuine eligible owner choosing transparent paid clerical help vs direct self-file, under exact fee, refund and deadline terms. Count cleared fee only after incurred costs, commitments and refund exposure; require satisfactory delivered work and actual payment receipt. One sale proves a transaction, not scale or objective fit.",
+      "sensitivity":"At the competitor's $250 advertised fee, even zero omitted costs and fully cleared pay require at least 4 or 40 paid completed units for the historical $1k/$10k goals. This is not our verified attainable price; actual necessary volume is higher with positive costs/refunds."
+    },
+    {
+      "candidate":"furniture_assembly_services",
+      "scope":"General hourly assembly legitimate registered Tasker with disclosed, approved registered team member where needed, not fixed-item IKEA price or unapproved brokerage.",
+      "market_source":"https://www.taskrabbit.com/locations/miami/assemble-furniture",
+      "market_observation":"Miami page shows 4,150 featured Taskers and six established profiles' category task counts totaling 5,582. Neither dates, newcomer assignment rate nor realized hourly charges established. Strong incumbent competition; conditional comparison market only, user target location unconfirmed.",
+      "admission_source":"https://support.taskrabbit.com/hc/en-us/articles/46260465970459-When-Will-My-Registration-Be-Processed",
+      "admission_constraint":"Rolling processing tied to demand; no guaranteed calendar timeline. Registration conditions include US SSN, ID/background, age >=18, active city, checking account, and $25 nonrefundable processed registration fee. https://support.taskrabbit.com/hc/en-us/articles/46260520394651-What-s-Required-to-Become-a-Tasker",
+      "team_source":"https://support.taskrabbit.com/hc/en-us/articles/46260518325019-Teams-Policy",
+      "decision":"HOLD_IF_NO_ALREADY_ELIGIBLE_OPERATOR_OTHERWISE_CHECK_TEAM_ECONOMICS",
+      "preflight_no_external_action":"Confirm actual available registered worker, client approval requirement, liability/insurance, actual pricing basis, tools/travel and the worker's separately committed compensation. Need user authorized capacity, not account access or impersonation.",
+      "smallest_separately_authorized_validation":"Only if actual eligible labor/permission exists, run one ordinary safe paid task with transparent identities and approved team terms; verify full payout cleared and all acquisition, time, worker pay, tool/travel, tax/insurance, rework and refunds. No account creation, charges or booking now.",
+      "sensitivity":"Published $41/hour general-market reference (not actual rate) yields minimum 25 or 244 cleared billable hours even with zero operator costs. Real retained profit per hour and calendar capacity decide fit."
+    },
+    {
+      "candidate":"osha_10_hour_training_coordination",
+      "scope":"Genuine B2B authorized safety education reseller, not affiliate rewards or unofficial course substituted for authorized DOL card.",
+      "reseller_source":"https://www.360training.com/partners",
+      "alternative_source":"https://www.advanceonline.com/become-a-partner",
+      "decision":"PRIVATE_MATCHED_CONTRACT_TERMS_REQUIRED_BEFORE_BUYER_TEST",
+      "preflight_no_external_action":"Public terms establish reseller pathway but not numeric wholesale, LMS/setup/annual minimum, competent authorized course, refunds or cleared settlement. Direct competing prices and group tools limit differentiated fee. Need exact quote under approved reseller agreement; no payment, account registration or contact.",
+      "smallest_separately_authorized_validation":"If owner authorizes narrowly scoped information request, request written all-in setup/commitment/wholesale, course/credential eligibility and cancellation/settlement terms from one named authorized reseller; no sign-up or commitment. Only if objective economics survive, separately approve one buyer-controlled paid seat cohort; record delivered official course/card and cleared net."
+    },
+    {
+      "candidate":"digital_download_sales",
+      "scope":"Original, lawfully owned explicit digital product sold through direct links; no demonstrated product/buyer in ledger.",
+      "fee_source":"https://gumroad.com/help/article/66-gumroads-fees",
+      "payout_source":"https://gumroad.com/help/article/13-getting-paid",
+      "decision":"NO_OFFER_WITHOUT_SPECIFIC_PRODUCT_AND_BUYER",
+      "preflight_no_external_action":"Find actual candidate-specific product rights, independently evidenced buyer need and reachable eligible buyer group before optimizing sales page. Payout/account-review hold and min threshold matter.",
+      "smallest_separately_authorized_validation":"Only when an explicit eligible product and buyer need have been evidenced, offer a truthful limited pilot under approved price, delivery and refund terms; observe actual paid, settled sale and all costs. No volume forecast from one sale."
+    }
+  ],
+  "selection":null,
+  "no_qualification_reason":"Different routes still fail distinct actual prerequisites: legal/role, existing eligible team and true retained labor margin, private reseller terms, or missing explicit product. No paid newcomer conversion, objective-fit cleared cash proof or full independent qualification. Do not submit a fabricated PASS packet or choose merely to meet a deadline.",
+  "action_authorized":false,
+  "new_spend_usd":0
+}

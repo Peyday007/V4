@@ -1,0 +1,367 @@
+{
+  "independent_service_delivery": [
+    {
+      "finished_at": "2026-12-24T16:35:36.760076+00:00",
+      "result": {
+        "known": {
+          "price_per_hour": [
+            40.0,
+            40.0
+          ]
+        },
+        "unknown": [
+          "provider_payout_rate",
+          "payment_processing_fee_rate",
+          "acquisition_cost_per_booking",
+          "platform_overhead_per_booking",
+          "regulatory_obligation_rate"
+        ],
+        "assumed": [],
+        "dropped": {},
+        "widened": {},
+        "best": 40.0,
+        "worst": null,
+        "middle": null,
+        "unknown_must_stay_below": {
+          "provider_payout_rate": 40.0,
+          "payment_processing_fee_rate": 40.0,
+          "acquisition_cost_per_booking": 40.0,
+          "platform_overhead_per_booking": 40.0,
+          "regulatory_obligation_rate": 40.0
+        },
+        "ceiling_before_unknown_costs": 40.0
+      }
+    },
+    {
+      "finished_at": "2026-12-24T16:47:56.833959+00:00",
+      "result": {
+        "known": {
+          "price_per_hour": [
+            40.0,
+            40.0
+          ],
+          "hours": [
+            2.0,
+            2.0
+          ]
+        },
+        "unknown": [
+          "provider_payout_rate",
+          "payment_processing_fee_rate",
+          "acquisition_cost_per_booking",
+          "platform_overhead_per_booking",
+          "regulatory_obligation_rate"
+        ],
+        "assumed": [
+          "hours"
+        ],
+        "dropped": {},
+        "widened": {},
+        "best": 80.0,
+        "worst": null,
+        "middle": null,
+        "unknown_must_stay_below": {
+          "provider_payout_rate": 80.0,
+          "payment_processing_fee_rate": 80.0,
+          "acquisition_cost_per_booking": 80.0,
+          "platform_overhead_per_booking": 80.0,
+          "regulatory_obligation_rate": 80.0
+        },
+        "ceiling_before_unknown_costs": 80.0
+      }
+    },
+    {
+      "finished_at": "2026-12-24T22:52:22.057230+00:00",
+      "result": {
+        "known": {
+          "price_per_hour": [
+            40.0,
+            40.0
+          ],
+          "hours": [
+            2.0,
+            2.0
+          ]
+        },
+        "unknown": [
+          "provider_payout_rate",
+          "payment_processing_fee_rate",
+          "acquisition_cost_per_booking",
+          "platform_overhead_per_booking",
+          "regulatory_obligation_rate"
+        ],
+        "assumed": [
+          "hours"
+        ],
+        "dropped": {},
+        "widened": {},
+        "best": 80.0,
+        "worst": null,
+        "middle": null,
+        "unknown_must_stay_below": {
+          "provider_payout_rate": 80.0,
+          "payment_processing_fee_rate": 80.0,
+          "acquisition_cost_per_booking": 80.0,
+          "platform_overhead_per_booking": 80.0,
+          "regulatory_obligation_rate": 80.0
+        },
+        "ceiling_before_unknown_costs": 80.0
+      }
+    },
+    {
+      "finished_at": "2026-12-24T22:57:05.954141+00:00",
+      "result": {
+        "known": {
+          "price_per_hour": [
+            40.0,
+            40.0
+          ],
+          "hours": [
+            2.0,
+            2.0
+          ]
+        },
+        "unknown": [
+          "provider_payout_rate",
+          "payment_processing_fee_rate",
+          "acquisition_cost_per_booking",
+          "platform_overhead_per_booking",
+          "regulatory_obligation_rate"
+        ],
+        "assumed": [
+          "hours"
+        ],
+        "dropped": {},
+        "widened": {},
+        "best": 80.0,
+        "worst": null,
+        "middle": null,
+        "unknown_must_stay_below": {
+          "provider_payout_rate": 80.0,
+          "payment_processing_fee_rate": 80.0,
+          "acquisition_cost_per_booking": 80.0,
+          "platform_overhead_per_booking": 80.0,
+          "regulatory_obligation_rate": 80.0
+        },
+        "ceiling_before_unknown_costs": 80.0
+      }
+    },
+    {
+      "finished_at": "2026-12-25T19:50:22.975469+00:00",
+      "result": {
+        "known": {
+          "price_per_hour": [
+            40.0,
+            40.0
+          ],
+          "hours": [
+            2.0,
+            2.0
+          ]
+        },
+        "unknown": [
+          "provider_payout_rate",
+          "payment_processing_fee_rate",
+          "acquisition_cost_per_booking",
+          "platform_overhead_per_booking",
+          "regulatory_obligation_rate"
+        ],
+        "assumed": [
+          "hours"
+        ],
+        "dropped": {},
+        "widened": {},
+        "best": 80.0,
+        "worst": null,
+        "middle": null,
+        "unknown_must_stay_below": {
+          "provider_payout_rate": 80.0,
+          "payment_processing_fee_rate": 80.0,
+          "acquisition_cost_per_booking": 80.0,
+          "platform_overhead_per_booking": 80.0,
+          "regulatory_obligation_rate": 80.0
+        },
+        "ceiling_before_unknown_costs": 80.0
+      }
+    }
+  ],
+  "freight_brokerage": [
+    {
+      "finished_at": "2026-12-24T16:43:06.480380+00:00",
+      "result": {
+        "known": {
+          "revenue_per_load": [
+            1912.0,
+            1912.0
+          ],
+          "payroll_overhead_per_load": [
+            152.0,
+            152.0
+          ]
+        },
+        "unknown": [
+          "carrier_cost_per_load",
+          "financing_cost_per_load",
+          "shipper_acquisition_cost_per_load",
+          "working_capital_cost_per_load"
+        ],
+        "assumed": [],
+        "dropped": {
+          "carrier_cost_per_load": "no cited finding states 1434"
+        },
+        "widened": {},
+        "best": 1760.0,
+        "worst": null,
+        "middle": null,
+        "unknown_must_stay_below": {
+          "carrier_cost_per_load": 1760.0,
+          "financing_cost_per_load": 1760.0,
+          "shipper_acquisition_cost_per_load": 1760.0,
+          "working_capital_cost_per_load": 1760.0
+        },
+        "ceiling_before_unknown_costs": 1760.0
+      }
+    },
+    {
+      "finished_at": "2026-12-24T17:08:20.463690+00:00",
+      "result": {
+        "known": {
+          "revenue_per_load": [
+            1912.0,
+            1912.0
+          ],
+          "payroll_overhead_per_load": [
+            152.0,
+            152.0
+          ]
+        },
+        "unknown": [
+          "carrier_cost_per_load",
+          "financing_cost_per_load",
+          "shipper_acquisition_cost_per_load",
+          "working_capital_cost_per_load"
+        ],
+        "assumed": [],
+        "dropped": {
+          "carrier_cost_per_load": "no cited finding states 1434"
+        },
+        "widened": {},
+        "best": 1760.0,
+        "worst": null,
+        "middle": null,
+        "unknown_must_stay_below": {
+          "carrier_cost_per_load": 1760.0,
+          "financing_cost_per_load": 1760.0,
+          "shipper_acquisition_cost_per_load": 1760.0,
+          "working_capital_cost_per_load": 1760.0
+        },
+        "ceiling_before_unknown_costs": 1760.0
+      }
+    },
+    {
+      "finished_at": "2026-12-24T22:55:24.296600+00:00",
+      "result": {
+        "known": {
+          "revenue_per_load": [
+            1912.0,
+            1912.0
+          ],
+          "payroll_overhead_per_load": [
+            152.0,
+            152.0
+          ]
+        },
+        "unknown": [
+          "carrier_cost_per_load",
+          "financing_cost_per_load",
+          "shipper_acquisition_cost_per_load",
+          "working_capital_cost_per_load"
+        ],
+        "assumed": [],
+        "dropped": {},
+        "widened": {},
+        "best": 1760.0,
+        "worst": null,
+        "middle": null,
+        "unknown_must_stay_below": {
+          "carrier_cost_per_load": 1760.0,
+          "financing_cost_per_load": 1760.0,
+          "shipper_acquisition_cost_per_load": 1760.0,
+          "working_capital_cost_per_load": 1760.0
+        },
+        "ceiling_before_unknown_costs": 1760.0
+      }
+    },
+    {
+      "finished_at": "2026-12-24T22:58:41.092541+00:00",
+      "result": {
+        "known": {
+          "revenue_per_load": [
+            1912.0,
+            1912.0
+          ],
+          "payroll_overhead_per_load": [
+            152.0,
+            152.0
+          ]
+        },
+        "unknown": [
+          "carrier_cost_per_load",
+          "financing_cost_per_load",
+          "shipper_acquisition_cost_per_load",
+          "working_capital_cost_per_load"
+        ],
+        "assumed": [],
+        "dropped": {},
+        "widened": {},
+        "best": 1760.0,
+        "worst": null,
+        "middle": null,
+        "unknown_must_stay_below": {
+          "carrier_cost_per_load": 1760.0,
+          "financing_cost_per_load": 1760.0,
+          "shipper_acquisition_cost_per_load": 1760.0,
+          "working_capital_cost_per_load": 1760.0
+        },
+        "ceiling_before_unknown_costs": 1760.0
+      }
+    },
+    {
+      "finished_at": "2026-12-25T19:53:46.176575+00:00",
+      "result": {
+        "known": {
+          "revenue_per_load": [
+            1912.0,
+            1912.0
+          ],
+          "payroll_overhead_per_load": [
+            152.0,
+            152.0
+          ]
+        },
+        "unknown": [
+          "carrier_cost_per_load",
+          "financing_cost_per_load",
+          "shipper_acquisition_cost_per_load",
+          "working_capital_cost_per_load"
+        ],
+        "assumed": [],
+        "dropped": {
+          "financing_cost_per_load": "no cited finding states 38.24",
+          "working_capital_cost_per_load": "no cited finding states 0"
+        },
+        "widened": {},
+        "best": 1760.0,
+        "worst": null,
+        "middle": null,
+        "unknown_must_stay_below": {
+          "carrier_cost_per_load": 1760.0,
+          "financing_cost_per_load": 1760.0,
+          "shipper_acquisition_cost_per_load": 1760.0,
+          "working_capital_cost_per_load": 1760.0
+        },
+        "ceiling_before_unknown_costs": 1760.0
+      }
+    }
+  ]
+}

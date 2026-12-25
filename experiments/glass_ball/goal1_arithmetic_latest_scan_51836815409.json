@@ -1,0 +1,57 @@
+{
+  "counts": {
+    "latest_transaction_models": 22,
+    "ordinary_path": 15,
+    "existing_or_new_refusal": 2,
+    "scope_held": 5
+  },
+  "scope_held": [
+    {
+      "candidate": "independent_service_delivery",
+      "old_best": 80.0,
+      "old_middle": null,
+      "scope_issues": {
+        "price_per_hour": "explicit other-scope price proxy; same operator, buyer and unit not established",
+        "provider_payout_rate": "fraction must be combined with its monetary base, not added/subtracted as money"
+      }
+    },
+    {
+      "candidate": "freight_brokerage",
+      "old_best": 1760.0,
+      "old_middle": null,
+      "scope_issues": {
+        "payroll_overhead_per_load": "only projected scenario citations; actual transaction input not established",
+        "financing_cost_per_load": "fraction must be combined with its monetary base, not added/subtracted as money"
+      }
+    },
+    {
+      "candidate": "junk_removal_coordination",
+      "old_best": null,
+      "old_middle": null,
+      "scope_issues": {
+        "acquisition_share": "only projected scenario citations; actual transaction input not established",
+        "disposal_share": "only projected scenario citations; actual transaction input not established",
+        "payroll_share": "only projected scenario citations; actual transaction input not established",
+        "overhead_monthly": "only projected scenario citations; actual transaction input not established",
+        "yard_rent": "only projected scenario citations; actual transaction input not established"
+      }
+    },
+    {
+      "candidate": "tool_sharing_with_guaranteed_payment_for_logistics",
+      "old_best": null,
+      "old_middle": null,
+      "scope_issues": {
+        "damage_waiver_fee": "fraction must be combined with its monetary base, not added/subtracted as money"
+      }
+    },
+    {
+      "candidate": "franchise_brokerage",
+      "old_best": 13000.0,
+      "old_middle": null,
+      "scope_issues": {
+        "broker_fee": "only projected scenario citations; actual transaction input not established"
+      }
+    }
+  ],
+  "note": "Latest transaction-specific dossier replays; not new source investigation/qualification or candidate ranking."
+}

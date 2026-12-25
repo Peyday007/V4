@@ -1,0 +1,19 @@
+{
+  "authority": "READ_ONLY_PRIMARY_COMMERCIAL_TERMS_NOT_INDEPENDENT_QUALIFICATION",
+  "candidate": "franchise_brokerage",
+  "retrieved_date": "2026-12-25",
+  "ledger_run": 51836815409,
+  "scope": "Genuine independent broker access, not provider affiliate/referral-reward opportunity",
+  "sources": [
+    {"url": "https://www.franchiseba.com/consulting-franchise-or-independent-franchise-broker/", "operator":"FBA / FTI", "observation":"Advertised FTI Agent entry $9,997 plus $197 monthly membership after signup; agent supervised by FBA broker. Advertised FTI Broker entry $44,997 including first 12 months of membership and broker system. Separate agent travel/optional tool expenses; actual contract terms not signed.", "entry_agent_usd":9997,"agent_monthly_membership_usd":197,"entry_broker_usd":44997},
+    {"url":"https://broker.businessallianceinc.com/faq/","operator":"Business Alliance Inc.","observation":"Advertises $24,900 total investment to enter via its registered franchise consultant path; no membership fee stated. Commission amount and realized settlement not established by FAQ.","entry_usd":24900},
+    {"url":"https://freefranchisebroker.com/become-a-consultant","operator":"Free Franchise Broker","observation":"Advertises no entry fee but requires at least two years of actual franchise experience; describes CRM activity, consultant role and selling/relationship responsibilities. No evidence current operator meets experience requirement. No compensation or collected-cash term found.","entry_fee_usd":0,"minimum_franchise_experience_years":2},
+    {"url":"https://frandevgroup.com/broker-referral-program","operator":"Fran Dev Group","observation":"Accepts introductions from independent franchise brokers/consultants via a non-exclusive arrangement, franchisor pays on awarded franchise. No public numeric commission, settlement term, new-broker access or eligibility guarantee. This is an existing-broker route, not proof a novice obtains independent authority."},
+    {"url":"https://consumer.ftc.gov/consumer-alerts/2023/05/franchise-fundamentals-taking-deep-dive-franchise-disclosure-document","operator":"FTC","observation":"Prospective franchisee must receive FDD at least 14 days before signing or payment to franchisor or affiliate. Federal disclosure interval is not complete time-to-sale or broker payout; applicable state obligations and role remain to verify.","minimum_disclosure_days":14}
+  ],
+  "decision":"PARK_NAMED_ENTRY_PATHS_FOR_HISTORICAL_FAST_CASH_BENCHMARKS",
+  "why":"Concrete advertised paid paths exceed historical low-entry spending caps. No-fee named path requires experience not proved for current operator. Existing-broker route leaves access, commission, payout and acquisition unpriced. Mandatory disclosure period plus unknown sales cycle and payout obstruct a reliable near-term cleared-cash plan. Do not infer impossibility for all independent franchise brokers.",
+  "smallest_next_work":"Only if genuine independent broker arrangement already accessible: verify exact written eligibility, compensation/recourse, actual settlement and applicable jurisdiction/disclosure responsibilities. Independently verify acquisition and authorized prospect workflow before proposing separately approved market test.",
+  "commercial_qualification":false,
+  "execution_authorized":false
+}

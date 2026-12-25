@@ -1,0 +1,840 @@
+{
+  "authority": "READ_ONLY_PROVISIONAL_DECISION_ROUTES_NO_QUALIFICATION_NO_BUSINESS_ACTION",
+  "head_observed": "91a6dceb46131feb382a77f719c27c828061fc52",
+  "ledger_run": "51836815409",
+  "ledger_artifact": "17868948686",
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "existing_screen_compact_sha256": "d9944c6239c6b500148ed73132b36de46ecfc079ee0005751df0c3e4377bd07f",
+  "target_objective": {
+    "current_owner_authenticated_numeric_target": null,
+    "current_actual_available_funding": null,
+    "confirmed_general_objective": "First genuinely commercially defensible executable plan quickly, then parallel portfolio including low-touch recurring and longer growth.",
+    "historical_sensitivity_only": [
+      {
+        "net_cash_target_usd": 1000,
+        "deadline_days": 30,
+        "preproof_cap_usd": 50,
+        "archived_total_cap_usd": 300,
+        "reference": "https://github.com/Peyday007/V4/blob/91a6dceb46131feb382a77f719c27c828061fc52/experiments/glass_ball/test_structural.py",
+        "status": "historical GB1 benchmark, not confirmed owner financial facts"
+      },
+      {
+        "net_cash_target_usd": 10000,
+        "deadline_days": 30,
+        "preproof_cap_usd": 300,
+        "status": "alternate historical comparison requested by root, not confirmed owner objective or budget; archived E-2 plan separately used $10k and ~three weeks, so 30-day here is only comparison horizon"
+      }
+    ]
+  },
+  "current_scope_gate": {
+    "source": "https://github.com/Peyday007/V4/blob/91a6dceb46131feb382a77f719c27c828061fc52/experiments/glass_ball/baseline.py#L15-L18",
+    "blob_sha": "6e3ba6db9d814472736336c5b44af9480c474f22",
+    "policy": "Provider affiliate and referral-reward programs excluded, independent brokerage distinct; no policy override."
+  },
+  "scope_exclusion_notes": [
+    {
+      "candidate_id": "venue_rental_coordination",
+      "route": "White Barn affiliate program excluded, STAK agency referral program must establish genuine independent buyer/venue contract distinct from rewards before any direct shortlist. Current terms alone do not prove scope or award."
+    },
+    {
+      "candidate_id": "independent_service_delivery",
+      "route": "Retain sibling exact MovingHelp correction: historical $40/h TaskRabbit quote wrong provider, fee is 15% of service; cannot re-broker across providers. Direct-provider actual local worker plan remains separate, no duplicated research."
+    },
+    {
+      "candidate_id": "freight_brokerage",
+      "route": "Retain sibling scope-bound correction only; established incumbent example loss, working capital and different models cannot be merged. No duplicated research."
+    }
+  ],
+  "selection_method": "No score or opportunity ranking. Existing evidence narrows routes based on cash, scope, role, omitted costs and feasibility. Only same-scope conditional ceilings and lower bounds before omitted costs are calculated, never forecast. The other 129 candidate records stay retained in prior inventory; additional scope notes reuse sibling results without re-auditing. The 11 rows here are targeted evidence routes, not the whole population or selected plan.",
+  "fastest_next_scope_checks": [
+    "business_license_renewal_assistance: confirm exact agency allowed role and externally paid local fee separate from government fee",
+    "furniture_assembly_services: actual independent Tasker delegation terms/cost and safe preproof funding",
+    "digital_download_sales: explicit buyer/product/demand first; payout delay known",
+    "carpet_repair and window_seal_repair: scope correction before paid quote or labor assumptions"
+  ],
+  "selection_and_qualification": {
+    "selected": null,
+    "qualified": 0,
+    "reason": "No exact current financial objective, complete matched economics and paid buyer evidence. Continue reversible read-only gating; a separately authorized prospective validation may be necessary. No commission reward workaround; no spend or external action."
+  },
+  "candidates": [
+    {
+      "candidate_id": "business_license_renewal_assistance",
+      "dossier_index": 1,
+      "ledger_verdict": "OPEN",
+      "best_not_proof": -103.86,
+      "middle_not_proof": -285.19,
+      "stressed_middle_not_proof": null,
+      "candidate_independently_qualified": false,
+      "route": "REPAIR_ROLE_AND_DIRECT_ADMIN_FEE_FIRST",
+      "why_priority": "Direct buyer-paid admin service, potentially low-touch and low commitments if the owner pays the actual permit fee directly. Specific incumbent service fee and real legal renewal task exist; neither proves a local gap.",
+      "entry_and_cash": "Unknown actual upfront cost, role, software/support, liability and payment terms. Keep pass-through permit cash separately. No assumed city fee or owner authority.",
+      "sustainable_net": "CorpNet published $169–199 renewal service price excludes government charges. Not a matched Austin quote or realized net. Historical model subtracted $100–120 hypothetical city fee, $5–15 hypothetical CAC, and generic CAC; both payer and overlap unresolved. Separate Texas Food Permit Experts advertises $250 per permit-assistance order for fixed-location food businesses, government fees paid directly; includes submission, corrections and conditional refund. Public terms are working draft, not independently verified operation, actual renewal price or conversion.",
+      "buyer_access_and_demand": "Owner of Austin food enterprise may renew directly through City portal. No documented paid demand for separate coordination. Buyer time saved/filing error reduction and scope must be evidence-backed rather than extrapolated from incumbent menu.",
+      "benchmark_sensitivity": {
+        "optimistic_fee_only_max_not_net": [
+          169,
+          199
+        ],
+        "1000_fee_only_sales_needed": [
+          6,
+          6
+        ],
+        "10000_fee_only_sales_needed": [
+          51,
+          60
+        ],
+        "scope_limit": "Illustrative incumbent fee, no matching quote, not realistic buyer conversion or operator cash.",
+        "texas_food_permit_assistance_distinct_advertised_fee_usd": 250,
+        "texas_food_permit_assistance_1000_gross_fee_only_count": 4,
+        "texas_food_permit_assistance_10000_gross_fee_only_count": 40,
+        "texas_variant_cash_caveat": "Provider advertises conditional fee refund and ~30-day or longer authority processing; no proof cleared, earned, unrestricted cash by day 30. Distinct from simple annual renewal."
+      },
+      "sources": [
+        {
+          "id": "f04ab44cd23",
+          "url": "https://www.corpnet.com/about/pricing/",
+          "exact_retained_quote_sha256": "74b94817e4c931deeeca94d3aea33149f6b9afe6c468427683e03fcb23815790",
+          "status": "retained_context_not_independent_market_proof"
+        },
+        {
+          "id": "f9e4457c27e",
+          "url": "https://www.corpnet.com/about/pricing/",
+          "exact_retained_quote_sha256": "e08accb0f09100153ebf9dba5f527842512089cbe6c85a5e02e69d4a5ee2362f",
+          "status": "retained_context_not_independent_market_proof"
+        },
+        {
+          "id": "f3c87a1e183",
+          "url": "https://www.corpnet.com/about/pricing/",
+          "exact_retained_quote_sha256": "a323ca7732115d822e07c0d3369a7749c27aaa09ba7bf6c4b9e60c312112753c",
+          "status": "retained_context_not_independent_market_proof"
+        },
+        {
+          "id": "fda78e3250e",
+          "url": "https://www.corpnet.com/about/pricing/",
+          "exact_retained_quote_sha256": "cf38f5bd809a25b9808293f4f9e844af5b89e915e946412167ccf823f83f397e",
+          "status": "retained_context_not_independent_market_proof"
+        },
+        {
+          "url": "https://www.austintexas.gov/health/programs/fixed-food-establishments",
+          "web_capture_ref": "turn618964686search7",
+          "retrieved_date": "2026-12-25",
+          "excerpt_sha256": "3e0b1c29b9592546d436bdebf17a0ab3243ee400ac028c3f7f3a5d7fd96fd964",
+          "excerpt_hash_scope": "exact quoted snippet from search retrieval, not full source bytes",
+          "observation": "Official Austin food enterprise operational permit renewed yearly, direct application exists.",
+          "status": "first_party_advertised_terms_or_primary_rule_not_actual_operator_outcome_or_protected_review"
+        },
+        {
+          "url": "https://www.austintexas.gov/health/permit-fee-schedule",
+          "web_capture_ref": "turn618964686search4",
+          "retrieved_date": "2026-12-25",
+          "excerpt_sha256": "d37efc6711084f3f9fe13e6fff72e28c26db65044302d8282a4d484c0036ddf6",
+          "excerpt_hash_scope": "exact quoted snippet from search retrieval, not full source bytes",
+          "observation": "City operating permit fee depends on risk and annual sales class. Listed risk 1C $309, 1B $515, 1A $541, not generic $100–120. Do not select a category without actual business facts.",
+          "status": "first_party_advertised_terms_or_primary_rule_not_actual_operator_outcome_or_protected_review"
+        },
+        {
+          "url": "https://foodpermitexperts.com/pricing",
+          "web_capture_ref": "turn902861474search1",
+          "retrieved_date": "2026-12-25",
+          "excerpt_sha256": "af31c4b92336cdfbf6e8e4b2cbd412f08542deb351d00081eb07ec0515a8521c",
+          "excerpt_hash_scope": "exact quoted snippet from search retrieval, not full source bytes",
+          "observation": "Advertised Texas food permit assistance $250 service fee, government fees direct, preparation/submission/corrections/inspection guidance and conditional service-fee guarantee.",
+          "status": "first_party_advertised_terms_or_primary_rule_not_actual_operator_outcome_or_protected_review"
+        },
+        {
+          "url": "https://foodpermitexperts.com/services",
+          "web_capture_ref": "turn297517019search0",
+          "retrieved_date": "2026-12-25",
+          "excerpt_sha256": "898caec5ba35e02a479d34331ce9225a572b60dbbaf026eb18735c38d8a38fc1",
+          "excerpt_hash_scope": "exact quoted snippet from search retrieval, not full source bytes",
+          "observation": "Texas fixed-location food business permit assistance advertised at $250. Exact Austin renewal scope/real purchases not demonstrated.",
+          "status": "first_party_advertised_terms_or_primary_rule_not_actual_operator_outcome_or_protected_review"
+        },
+        {
+          "url": "https://foodpermitexperts.com/how-it-works",
+          "web_capture_ref": "turn297517019search9",
+          "retrieved_date": "2026-12-25",
+          "excerpt_sha256": "a956576304131740b0fb4401cb5d510f7cff7a87dd67d6db1686c2774a7b9e29",
+          "excerpt_hash_scope": "exact quoted snippet from search retrieval, not full source bytes",
+          "observation": "Incumbent says agency review/issuance can take ~30 days or longer. It cannot guarantee agency processing; not a matched local renewal time outcome.",
+          "status": "first_party_advertised_terms_or_primary_rule_not_actual_operator_outcome_or_protected_review"
+        },
+        {
+          "url": "https://foodpermitexperts.com/terms",
+          "web_capture_ref": "turn297517019search5",
+          "retrieved_date": "2026-12-25",
+          "excerpt_sha256": "6b3c0758abda9c5b84b885cba6ca1fb709405fae64378951ce708427996b30ef",
+          "excerpt_hash_scope": "exact quoted snippet from search retrieval, not full source bytes",
+          "observation": "Public terms explicitly identify themselves as working draft needing counsel review. Treat provider price as advertised only, no proven business operation or finalized refund/contract.",
+          "status": "first_party_advertised_terms_or_primary_rule_not_actual_operator_outcome_or_protected_review"
+        },
+        {
+          "url": "https://www.austintexas.gov/health/programs/fixed-food-establishments",
+          "web_capture_ref": "turn967073798view1",
+          "retrieved_date": "2026-12-25",
+          "excerpt_sha256": "3f636c617ebb9a1685eb3dea710302583049249faf74e72577cb510c58173114",
+          "excerpt_hash_scope": "exact quoted snippet from search retrieval, not full source bytes",
+          "observation": "City renewal notice mailed 45 days before expiry; owner returns renewal form and fee. Direct self-service alternative; potential timing cue not observed willingness to pay.",
+          "status": "first_party_advertised_terms_or_primary_rule_not_actual_operator_outcome_or_protected_review"
+        },
+        {
+          "url": "https://www.traviscountytx.gov/images/commissioners_court/Doc/county-code/subtitle13/chap247.pdf#page=11",
+          "web_capture_ref": "turn902861474search34",
+          "retrieved_date": "2026-12-25",
+          "excerpt_sha256": "5fa4b021b7eb2d3535baff99e8c35a6caa9846bb7e435d1d1a96b67684fba75e",
+          "excerpt_hash_scope": "exact quoted snippet from search retrieval, not full source bytes",
+          "observation": "Separate Travis County code specifies applicant signature; corporate officer/partnership signatory. Do not transfer to City-of-Austin jurisdiction; investigate current applicable role rather than assume filing authority.",
+          "status": "first_party_advertised_terms_or_primary_rule_not_actual_operator_outcome_or_protected_review"
+        },
+        {
+          "url": "https://austin.widen.net/view/pdf/2smzwfvayk/10125FP-v2-Gross-Annual-Sales-(1).pdf?t.download=true",
+          "web_capture_ref": "turn810945015view0",
+          "status": "current linked city form viewer did not return PDF body; current applicant/agent signature permission remains unresolved. Older 2021 form not current proof."
+        }
+      ],
+      "decisive_next": "Publicly verify signed form/agent permission, precise permit class, who owes agency fee, and exact local buyer-paid scope/price alternative. No third-party filing or unauthorized portal access. Current City form body not retrieved; County applicant-signature rule is separate jurisdiction. Exact owner-signed assistance versus third-party filing/privacy, refund eligibility, actual buyer fee and deadline must be resolved.",
+      "separately_authorized_minimum_validation": "If legitimate role and permitted terms established: one predefined eligible merchant segment, exact offer excluding pass-through, separate owner approval for compliant contact and actual first paid/delivered/reconciled admin service. Capture zero-sales and time. No fixed contact count claimed adequate."
+    },
+    {
+      "candidate_id": "digital_download_sales",
+      "dossier_index": 0,
+      "ledger_verdict": "OPEN",
+      "best_not_proof": null,
+      "middle_not_proof": null,
+      "stressed_middle_not_proof": null,
+      "candidate_independently_qualified": false,
+      "route": "PRODUCT_AND_BUYER_GATE_BEFORE_PLATFORM_OPTIMIZATION",
+      "why_priority": "Digital delivery can reduce personal-contact and fulfillment exposure; exact low fixed-fee platform terms and sale cash sequence now known. No valid product yet.",
+      "entry_and_cash": "No published Gumroad monthly fee, but actual product creation labor, licenses, refunds and acquisition unknown. Ordinary payouts have at least 7-day hold; new seller review may take 1–3 weeks; instant payout not new-seller path, minimum account-specific.",
+      "sustainable_net": "For ledger hypothetical $20 price, card direct fee 10%+$0.50 plus 2.9%+$0.30 => $16.62 before omitted costs. Discover 30% includes processing => $14 before omitted costs; refund processing fee retained. No assumption of actual demand or price.",
+      "buyer_access_and_demand": "Exact paid buyer/product/problem absent; no product selection inferred from platform availability.",
+      "benchmark_sensitivity": {
+        "hypothetical_gross_price_usd": 20,
+        "conditional_receipt_before_omitted_costs_direct": 16.62,
+        "conditional_receipt_before_omitted_costs_discover": 14,
+        "1000_min_cleared_sales_before_omitted_costs_direct": 61,
+        "10000_min_cleared_sales_before_omitted_costs_direct": 602,
+        "1000_min_cleared_sales_before_omitted_costs_discover": 72,
+        "10000_min_cleared_sales_before_omitted_costs_discover": 715,
+        "adverse_clearance": "30-day target at risk from new account review and weekly hold; no instant-payout assumption."
+      },
+      "sources": [
+        {
+          "id": "fd85aeaac21",
+          "url": "https://gumroad.com/pricing",
+          "exact_retained_quote_sha256": "89a9e49ece5dc115c0427f6e6554ecd0358c16690ea84401020d8ddec0d8c9bc",
+          "status": "retained_context_not_independent_market_proof"
+        },
+        {
+          "id": "faa436368da",
+          "url": "https://gumroad.com/pricing",
+          "exact_retained_quote_sha256": "89a9e49ece5dc115c0427f6e6554ecd0358c16690ea84401020d8ddec0d8c9bc",
+          "status": "retained_context_not_independent_market_proof"
+        },
+        {
+          "id": "f930adcdceb",
+          "url": "https://gumroad.com/pricing",
+          "exact_retained_quote_sha256": "26bd755c65c6382a863fbc7fbf8fb197eab54d3410fed226c45d53322a746fef",
+          "status": "retained_context_not_independent_market_proof"
+        },
+        {
+          "id": "f962a35d5a5",
+          "url": "https://gumroad.com/features",
+          "exact_retained_quote_sha256": "94961e3adcf5f8f68996a7d363775d6b18ca4ee611971d8d45337837c9461053",
+          "status": "retained_context_not_independent_market_proof"
+        },
+        {
+          "url": "https://gumroad.com/help/article/66-gumroads-fees",
+          "web_capture_ref": "turn618964686search1",
+          "retrieved_date": "2026-12-25",
+          "excerpt_sha256": "9fdf7e37433935e6e95a9258b67fa6dee4a8badc5f2468955a30e486c6f93f22",
+          "excerpt_hash_scope": "exact quoted snippet from search retrieval, not full source bytes",
+          "observation": "Direct fee does not include separate processing; Discover includes processing; no monthly fees.Refund processing fees retained; connected accounts differ.",
+          "status": "first_party_advertised_terms_or_primary_rule_not_actual_operator_outcome_or_protected_review"
+        },
+        {
+          "url": "https://gumroad.com/help/article/269-balance-page",
+          "web_capture_ref": "turn618964686search2",
+          "retrieved_date": "2026-12-25",
+          "excerpt_sha256": "5a6073c1de66a5a286a3c7bd3f807a497a6969aaab906a9aebcff79e65f74af2",
+          "excerpt_hash_scope": "exact quoted snippet from search retrieval, not full source bytes",
+          "observation": "Ordinary weekly settlement eligibility has >=7 day hold; pending account review holds schedule.",
+          "status": "first_party_advertised_terms_or_primary_rule_not_actual_operator_outcome_or_protected_review"
+        },
+        {
+          "url": "https://gumroad.com/help/article/13-getting-paid",
+          "web_capture_ref": "turn618964686search3",
+          "retrieved_date": "2026-12-25",
+          "excerpt_sha256": "9a5f46b0cc514dee979893e694e94a178af06635b27a056a397ffcbe1a024c86",
+          "excerpt_hash_scope": "exact quoted snippet from search retrieval, not full source bytes",
+          "observation": "New-seller review may take 1–3 weeks, typical $100 minimum subject to account local settings, instant payout requires US prior payout and 60 days processing.",
+          "status": "first_party_advertised_terms_or_primary_rule_not_actual_operator_outcome_or_protected_review"
+        }
+      ],
+      "decisive_next": "Identify one explicitly supplied product/buyer with evidence of actual demand, defensible differentiated offer, ownership/licensing and acquisition channel. Then source-bound exact transaction cost, refund obligations and cash-date scenario.",
+      "separately_authorized_minimum_validation": "If owner selects a product and approves actual sales test, compare preassigned eligible buyer units on cleared net incl. no-sales, work/refunds/cost. Test-purchase feature for dry run only; never self-pay to manipulate review."
+    },
+    {
+      "candidate_id": "furniture_assembly_services",
+      "dossier_index": 1,
+      "ledger_verdict": "OPEN",
+      "best_not_proof": null,
+      "middle_not_proof": null,
+      "stressed_middle_not_proof": null,
+      "candidate_independently_qualified": false,
+      "route": "SEPARATE_HOURLY_PROVIDER_FROM_FIXED_IKEA_AND_VALIDATE_PERMITTED_TEAM",
+      "why_priority": "Known platform rules permit delegated work by a registered Tasker, unlike an unapproved subcontracting assumption. Concrete ordinary Miami rate, entry fee and short processing window allow cheap gating. Still personal-service economics and operator responsibility.",
+      "entry_and_cash": "US $25 nonrefundable registration per newly registered Tasker with approval not guaranteed; two genuinely new accounts would use all $50 historical preproof envelope. Tools, travel, identity eligibility and assistant wages/commitments extra unknown. After work and invoicing processing usually 2–4 business days, not guarantee. Onboarding has no exact processing timeline and rolls as demand grows; SSN/background/identity, age, qualifying checking account, active city, payment card and phone required. Current actual operator access is unknown. If neither eligible Tasker already exists, 30-day access not established.",
+      "sustainable_net": "General Miami average advertised $41/hr; fixed IKEA item price distinct. At $41 conditional provider hourly proceeds gross, subtract lawful assistant compensation, travel/time/equipment, cancellations, liability/fees. Actual provider hourly rate, demand and margin unknown.",
+      "buyer_access_and_demand": "Verified published platform route and rules but not new entrant access or observed task award rate. Platform readiness cannot be inferred from advertised service. Root observed six local featured established Taskers' category counts totaling 5,582 and 4,150 featured Taskers advertised; indicator of established channel activity/competition only, no date, buyer paid price or new-account award rate.",
+      "benchmark_sensitivity": {
+        "1000_min_gross_billable_hours_before_costs_at_41": 25,
+        "10000_min_gross_billable_hours_before_costs_at_41": 244,
+        "two_new_registrations_cost_usd": 50,
+        "matched_item_examples_not_paid_sales_or_guaranteed_tasker_receipt": {
+          "HEMNES_903.186.07": 114.4,
+          "FRIHETEN_692.167.57": 57.2
+        }
+      },
+      "sources": [
+        {
+          "id": "f9257d619d1",
+          "url": "https://support.taskrabbit.com/hc/en-us/articles/46260518325019-Teams-Policy",
+          "exact_retained_quote_sha256": "20e29ec0d9f9a1e0783beb5bd5a31f4c9c45cccfb1bac9c002be2248470cca4d",
+          "status": "retained_context_not_independent_market_proof"
+        },
+        {
+          "id": "fbd40847d58",
+          "url": "https://support.taskrabbit.com/hc/en-us/articles/46260518325019-Teams-Policy",
+          "exact_retained_quote_sha256": "a03ed0c66d8555af47170644682bcb21387646c0ba70ee3db60b8476301470bf",
+          "status": "retained_context_not_independent_market_proof"
+        },
+        {
+          "id": "fb88d4060ba",
+          "url": "https://support.taskrabbit.com/hc/en-us/articles/46260518325019-Teams-Policy",
+          "exact_retained_quote_sha256": "0ec25e2dba7c8446ec44b9ecd4e3c318ffc9168faf3c82692752a74cb37a258c",
+          "status": "retained_context_not_independent_market_proof"
+        },
+        {
+          "id": "fecb4227bc0",
+          "url": "https://support.taskrabbit.com/hc/en-us/articles/46260518325019-Teams-Policy",
+          "exact_retained_quote_sha256": "517a0a8d5008593618634cbc4982004d880b6c5890a256dc19df76b1389ec1e3",
+          "status": "retained_context_not_independent_market_proof"
+        },
+        {
+          "id": "f593f8ee43b",
+          "url": "https://support.taskrabbit.com/hc/en-us/articles/46260518325019-Teams-Policy",
+          "exact_retained_quote_sha256": "15c531865cb96cbf065679bf66cb6f5b3eff25cf9e9adddd30249002c924b5c9",
+          "status": "retained_context_not_independent_market_proof"
+        },
+        {
+          "url": "https://www.taskrabbit.com/locations/miami/assemble-furniture",
+          "web_capture_ref": "turn487256998search0",
+          "retrieved_date": "2026-12-25",
+          "excerpt_sha256": "d9856bf3631af62da32fd3a7540a2f319e242e4030731b570be0ddd034f8b451",
+          "excerpt_hash_scope": "exact quoted snippet from search retrieval, not full source bytes",
+          "observation": "Miami general assembly advertised average; Taskers set own rates.",
+          "status": "first_party_advertised_terms_or_primary_rule_not_actual_operator_outcome_or_protected_review"
+        },
+        {
+          "url": "https://support.taskrabbit.com/hc/en-us/articles/46260480151579-What-s-the-Registration-Fee",
+          "web_capture_ref": "turn405717007search0",
+          "retrieved_date": "2026-12-25",
+          "excerpt_sha256": "23b491e4881969b4c6eaf4f3b937fcb4ad908cf277cc41af5ba2e9dd814f8952",
+          "excerpt_hash_scope": "exact quoted snippet from search retrieval, not full source bytes",
+          "observation": "US Tasker registration fee $25 and no acceptance guarantee.",
+          "status": "first_party_advertised_terms_or_primary_rule_not_actual_operator_outcome_or_protected_review"
+        },
+        {
+          "url": "https://support.taskrabbit.com/hc/en-us/articles/46260518325019-Teams-Policy",
+          "web_capture_ref": "turn737097589view0",
+          "retrieved_date": "2026-12-25",
+          "excerpt_sha256": "f90fd29b3c917d4ce93d3fd547d9d78d6a19b00d5ae1384e5bb855cfe95903e2",
+          "excerpt_hash_scope": "exact quoted snippet from search retrieval, not full source bytes",
+          "observation": "Registered assistant identity/profile notice, client approval under global terms, and operator responsibility for lawful pay/benefits/tax/liability.",
+          "status": "first_party_advertised_terms_or_primary_rule_not_actual_operator_outcome_or_protected_review"
+        },
+        {
+          "url": "https://support.taskrabbit.com/hc/en-us/articles/46260452832411-What-Is-Stripe-and-How-Does-It-Work",
+          "web_capture_ref": "turn737097589search0",
+          "retrieved_date": "2026-12-25",
+          "excerpt_sha256": "568bf7c2320e3ffe8ad99d1535ea2e8016388966c339a7b1ed2406114d3d91c9",
+          "excerpt_hash_scope": "exact quoted snippet from search retrieval, not full source bytes",
+          "observation": "Ordinary processing duration, not guaranteed clear receipt.",
+          "status": "first_party_advertised_terms_or_primary_rule_not_actual_operator_outcome_or_protected_review"
+        },
+        {
+          "url": "https://support.taskrabbit.com/hc/en-us/articles/46260451811867-What-Are-Examples-of-IKEA-Assembly-Task-Based-Pricing",
+          "web_capture_ref": "turn737097589view1",
+          "retrieved_date": "2026-12-25",
+          "excerpt_sha256": "be9f1b53e0791644eb86d920a8e80246982f70dcefb5e6bd4ba74c8e03dfe6e1",
+          "excerpt_hash_scope": "exact quoted snippet from search retrieval, not full source bytes",
+          "observation": "Fixed IKEA item-specific assembly fees, examples HEMNES $114.40, FRIHETEN $57.20; may change, not same as general hourly fee.",
+          "status": "first_party_advertised_terms_or_primary_rule_not_actual_operator_outcome_or_protected_review"
+        },
+        {
+          "url": "https://support.taskrabbit.com/hc/en-us/articles/46260465970459-When-Will-My-Registration-Be-Processed",
+          "retrieved_date": "2026-12-25",
+          "status": "separate root public source verification",
+          "observation": "No guaranteed exact onboarding timeline; registrations opened according to customer demand. Distinguish payment processing after completion from time before new seller can accept jobs."
+        },
+        {
+          "url": "https://support.taskrabbit.com/hc/en-us/articles/46260520394651-What-s-Required-to-Become-a-Tasker",
+          "retrieved_date": "2026-12-25",
+          "status": "separate root public source verification",
+          "observation": "US SSN, 18+, active city, background/ID check, eligible checking account and valid card/smartphone required; processed registration $25."
+        },
+        {
+          "url": "https://www.taskrabbit.com/locations/miami/assemble-furniture",
+          "retrieved_date": "2026-12-25",
+          "status": "separate root public source verification",
+          "observation": "Six featured established Taskers' category counts total 5,582; page advertises 4,150 featured Taskers. No date, matched paid price, unique buyer denominator or new entrant award evidence. Activity and competition only."
+        }
+      ],
+      "decisive_next": "Before spending, verify the actual chosen provider/scope eligibility, assistant role and separate genuine registered worker compensation/coverage, payment and fixed-item versus hourly terms. If full obligation exceeds preproof, hold or require already authorized existing capacity/evidence; do not assume. First verify already eligible Tasker(s); if absent, hold finite-deadline candidate pending verified admission and actual open onboarding, not an assumption that paying $25 grants immediate access.",
+      "separately_authorized_minimum_validation": "Only after exact provider and legally compliant worker agreement: one completed permitted client-approved task at declared quote, declared acquisition denominator, actual cleared receipts, all incurred cost/time. Not general demand proof."
+    },
+    {
+      "candidate_id": "franchise_brokerage",
+      "dossier_index": 1,
+      "ledger_verdict": "OPEN",
+      "best_not_proof": 13000.0,
+      "middle_not_proof": null,
+      "stressed_middle_not_proof": null,
+      "candidate_independently_qualified": false,
+      "route": "PARK_VERIFIED_ENTRY_CHANNELS_FOR_HISTORICAL_CAPS_KEEP_DISTINCT_BROKER_SCOPE",
+      "why_priority": "Potential larger buyer transaction with independent professional broker role, no speculative inventory necessary but slower/complex sale. Actual contract is unproved. Ordinary affiliate reward variants expressly excluded by existing scope.",
+      "entry_and_cash": "Root independently inspected FBA agent $9,997 + $197/mo, broker $44,997, BAI $24,900; no-fee Free Franchise Broker advertises >=2 years franchise experience. Fran Dev allows existing brokers but exact beginner entry, fee and payout terms unknown. FTC FDD at least 14 days before binding agreement or franchisor/affiliate payment; no 30-day cleared cash proof. These are distinct channels, do not infer industry-wide exclusion.",
+      "sustainable_net": "Actual independent broker negotiated fee unknown. Separate Sidekick and Gyro referral reward schedules excluded from direct shortlist, not usable as broker fee or evidence of fast collection.",
+      "buyer_access_and_demand": "Need broker acceptance, legitimate qualified prospective franchise buyer source, actual awarded franchise with same-scope payout and timing. No such receipts.",
+      "sources": [
+        {
+          "id": "feb3488d479",
+          "url": "https://www.sec.gov/Archives/edgar/data/1528930/000104746911008461/a2205796zex-10_19.htm",
+          "exact_retained_quote_sha256": "7aa07e233b87058b3758452c2e88c98b260319f1024adb5c27a5be937a5d641b",
+          "status": "retained_context_not_independent_market_proof"
+        },
+        {
+          "id": "fecc19ef3d9",
+          "url": "https://www.sec.gov/Archives/edgar/data/1612630/000114420414056976/v389460_ex10-14.htm",
+          "exact_retained_quote_sha256": "864c5e88082265f6b08145675891b276782bbb5d8ffa9055d059ea8712230b1e",
+          "status": "retained_context_not_independent_market_proof"
+        },
+        {
+          "reference": "https://github.com/Peyday007/V4/blob/8dc28d5cb2d0acf68232bb688182495a442d190d/experiments/glass_ball/goal1_commercial_recovery_51836815409.md",
+          "status": "prior sibling scope correction; do not reretrieve"
+        },
+        {
+          "source_receipt": "goal1_franchise_broker_entry_51836815409.json",
+          "sha256": "6ce92b5370d8da5ecfd06bcb5698005b7498a51770e9acae0573788172b16940",
+          "status": "separate root independent primary read-only evidence with exact links; no duplicate search"
+        }
+      ],
+      "benchmark_sensitivity": {
+        "status": "not calculable until matched actual broker fee/volume/time/obligations; third-party referral terms cannot substitute",
+        "currently_observed_entry_channel_fit": "FBA/BAI advertised entry expenses exceed both historical preproof caps; zero-fee experienced channel cannot establish beginner access; unknown Fran Dev not proven impossible; no confirmed qualified role or collected cash."
+      },
+      "decisive_next": "Do not spend researching verified high-entry channels for historical cap. Preserve exact independent-broker contract and beginner low-entry route unknown; assess later on explicitly chosen objective when matching operator permissions, fee and clearance become available.",
+      "separately_authorized_minimum_validation": "Only when independent contract/eligibility and financial objective confirmed, one predeclared qualified buyer flow under permitted terms, separate authorization needed for application/contact. Need actual award and cleared funds; interest not cash."
+    },
+    {
+      "candidate_id": "recurring_residential_cleaning",
+      "dossier_index": 1,
+      "ledger_verdict": "OPEN",
+      "best_not_proof": 0.0,
+      "middle_not_proof": 0.0,
+      "stressed_middle_not_proof": 0.0,
+      "candidate_independently_qualified": false,
+      "route": "EXCLUDED_PROVIDER_REFERRAL_VARIANT_KEEP_DISTINCT_DIRECT_CLEANING_SCOPE",
+      "why_priority": "Same-provider referral economics and geographic service scope now documented; this is an explicit negative scope comparator, not shortlist recommendation.",
+      "entry_and_cash": "The provider advertises no referral fee, link attribution and payout after completed visit via Zelle/Apple Cash, no actual attribution rights for commercial automated outreach, exact payout deadline or cleared proof.",
+      "sustainable_net": "Same provider two-hour one-cleaner weekly scenario: $49/hr customer supplies 10% discount => $88.20 cleaning bill and $8.82 referral fee; $59/hr included supplies 20% discount => $94.40 bill and $9.44 referral fee. Before any costs, not observed paid visits. Direct buyer-paid cleaning agency is separate scope; fee cannot transfer.",
+      "buyer_access_and_demand": "Florida local service area listed; no trial or customer conversion record. Existing baseline explicitly excludes provider affiliate/referral-reward programs.",
+      "benchmark_sensitivity": {
+        "excluded_variant_diagnostic_only": true,
+        "conditional_commission_per_completed_visit": [
+          8.82,
+          9.44
+        ],
+        "1000_min_visits": [
+          114,
+          106
+        ],
+        "10000_min_visits": [
+          1134,
+          1060
+        ],
+        "1000_min_new_customers_if_4_cleared_visits_each": [
+          29,
+          27
+        ],
+        "10000_min_new_customers_if_4_cleared_visits_each": [
+          284,
+          265
+        ]
+      },
+      "sources": [
+        {
+          "id": "fd5f4d80210",
+          "url": "https://www.thefloridamaid.com/get-paid-for-cleaning-referrals-every-time-they-are-serviced",
+          "exact_retained_quote_sha256": "244159ff60b755b48cab5841dd9e1113dcc12ea6ea92580f1f6bd2da8f75639a",
+          "status": "retained_context_not_independent_market_proof"
+        },
+        {
+          "id": "fef3c87c7b8",
+          "url": "https://www.thefloridamaid.com/get-paid-for-cleaning-referrals-every-time-they-are-serviced",
+          "exact_retained_quote_sha256": "8a2eda3c0adf47c6c5c6ba9048f978cfa6e5362324b71f7b19c307fc9a90aa93",
+          "status": "retained_context_not_independent_market_proof"
+        },
+        {
+          "url": "https://www.thefloridamaid.com/get-paid-for-cleaning-referrals-every-time-they-are-serviced",
+          "web_capture_ref": "turn845026875view0",
+          "retrieved_date": "2026-12-25",
+          "excerpt_sha256": "268d549eb0d736773d565fabb079fd8f8373dd3b4a1e97b2cd2aaa9f3defd7ca",
+          "excerpt_hash_scope": "exact quoted snippet from search retrieval, not full source bytes",
+          "observation": "Program is referral link/key attribution, 10% per completed job, advertised no cost, payment methods Zelle and Apple Cash.",
+          "status": "first_party_advertised_terms_or_primary_rule_not_actual_operator_outcome_or_protected_review"
+        },
+        {
+          "url": "https://www.thefloridamaid.com/updated-florida-maid-service-industry-pricing",
+          "web_capture_ref": "turn845026875view1",
+          "retrieved_date": "2026-12-25",
+          "excerpt_sha256": "14fb0a19f493b8440fc5dfb86e528017cff4ac58b81758d17e1643d20859c4c1",
+          "excerpt_hash_scope": "exact quoted snippet from search retrieval, not full source bytes",
+          "observation": "One cleaner rate $49 with customer supplies, $59 with supplies included; eligible weekly discounts 10% and 20% respectively; actual estimate/discount must be confirmed.",
+          "status": "first_party_advertised_terms_or_primary_rule_not_actual_operator_outcome_or_protected_review"
+        },
+        {
+          "url": "https://www.thefloridamaid.com/terms-conditions",
+          "web_capture_ref": "turn862991826view0",
+          "retrieved_date": "2026-12-25",
+          "excerpt_sha256": "6ab4aa63c93db23834c0fa53bef160db4ef241f1ae6ac6f085f920f3cfc1e305",
+          "excerpt_hash_scope": "exact quoted snippet from search retrieval, not full source bytes",
+          "observation": "Customer service terms include availability, actual agreed scope, cancellation and payment; not commercial-referrer outreach permission.",
+          "status": "first_party_advertised_terms_or_primary_rule_not_actual_operator_outcome_or_protected_review"
+        }
+      ],
+      "decisive_next": "No further study of excluded referral reward program. Reframe separate independent cleaning service only if buyer pays operator and operator has matched authorized fulfillment/insurance and price.",
+      "separately_authorized_minimum_validation": "None for excluded referral path; no override sought."
+    },
+    {
+      "candidate_id": "royalty_based_book_publishing",
+      "dossier_index": 0,
+      "ledger_verdict": "OPEN",
+      "best_not_proof": null,
+      "middle_not_proof": null,
+      "stressed_middle_not_proof": null,
+      "candidate_independently_qualified": false,
+      "route": "DEFER_TO_LONG_HORIZON_NOT_30_DAY_CLEARED_CASH",
+      "why_priority": "Decisive cash-timing mismatch for both historical 30-day objectives; no need to research book economics for immediate cash objective.",
+      "entry_and_cash": "Actual setup cost unknown. Standard KDP sales pay royalties approximately 60 days after reporting month end; Expanded Distribution 90 days, minimum thresholds/bank settlement extra.",
+      "sustainable_net": "No specific title, demand, production quality/cost or actual royalty established.",
+      "buyer_access_and_demand": "Unverified.",
+      "sources": [
+        {
+          "url": "https://kdp.amazon.com/en_US/help/topic/G8BKPU9AGVZSF9QF",
+          "web_capture_ref": "turn405717007search3",
+          "retrieved_date": "2026-12-25",
+          "excerpt_sha256": "fa76ce815015e72db747470ce1efba4151b860af80cddaf88e65f50384095118",
+          "excerpt_hash_scope": "exact quoted snippet from search retrieval, not full source bytes",
+          "observation": "Official print terms require royalty schedule ~60 days month-end standard; ~90 expanded. No new sales within 30 days can pay via ordinary standard schedule.",
+          "status": "first_party_advertised_terms_or_primary_rule_not_actual_operator_outcome_or_protected_review"
+        }
+      ],
+      "benchmark_sensitivity": {
+        "new_sales_ordinary_schedule_30_day_objective_fit": "NO_TIME_FIT_FOR_NEW_SALES_NOT_GENERAL_UNVIABILITY"
+      },
+      "decisive_next": "Preserve long-horizon record; do not route immediate plan research to content production merely because hosting/printing automated.",
+      "separately_authorized_minimum_validation": "Not for immediate 30-day cash; if separately selected long-term product, confirm scope and royalties first."
+    },
+    {
+      "candidate_id": "prepaid_event_access",
+      "dossier_index": 0,
+      "ledger_verdict": "OPEN",
+      "best_not_proof": null,
+      "middle_not_proof": null,
+      "stressed_middle_not_proof": null,
+      "candidate_independently_qualified": false,
+      "route": "CORRECT_WEEKEND_VENUE_AND_JOINT_BATCH_CASH_THEN_DEFER_IF_CAP_FAILS",
+      "why_priority": "Actual venue and ticketing terms expose wrong day and payment-batch assumption; no invented demand, time or refund.",
+      "entry_and_cash": "Retained specific James Madison shelter $145 Fri–Sun half-day, $200 full-day; prior Saturday full-day $100 was weekday. $50 preproof cap would not fund venue fee if due before proof; $300 benchmark might cover fee but other commitments and actual payout unknown.",
+      "sustainable_net": "Eventbrite fee references are provider terms; $25 ticket in model unverified. Performer, event rights, insurance, cleanup, refund/settlement and batch minimum unknown. Treat held ticket receipts separately.",
+      "buyer_access_and_demand": "Not demonstrated; one event with no actual paid audience evidence.",
+      "sources": [
+        {
+          "id": "fe5dc136d9e",
+          "url": "https://www.cityofmadison.com/parks/find-a-park/james-madison/shelter",
+          "exact_retained_quote_sha256": "0c0eb33f57a8e23363d4c4215955f21262c4692034e461a4a89569d9f9fad5a1",
+          "status": "retained_context_not_independent_market_proof"
+        },
+        {
+          "id": "fb0369a1d90",
+          "url": "https://www.cityofmadison.com/parks/find-a-park/james-madison/shelter",
+          "exact_retained_quote_sha256": "0c0eb33f57a8e23363d4c4215955f21262c4692034e461a4a89569d9f9fad5a1",
+          "status": "retained_context_not_independent_market_proof"
+        },
+        {
+          "id": "ff2db7c35c2",
+          "url": "https://www.eventbrite.com/organizer/pricing/",
+          "exact_retained_quote_sha256": "1516ae3a34e91cfa6dc3ea01ab9f4f2832d4af5fbcbae8e37a7b81923a260bfa",
+          "status": "retained_context_not_independent_market_proof"
+        },
+        {
+          "id": "f8eb033aad5",
+          "url": "https://www.eventbrite.com/organizer/pricing/",
+          "exact_retained_quote_sha256": "a9c2d1a08c87d5c1727c372e238983dad6a5979c8c3503ce95b243197cc10ccb",
+          "status": "retained_context_not_independent_market_proof"
+        }
+      ],
+      "benchmark_sensitivity": {
+        "specific_retained_weekend_half_full_venue_usd": [
+          145,
+          200
+        ],
+        "preproof_50_cap": "fails if fee committed before proof",
+        "preproof_300_cap": "fee alone fits but total commitment unknown"
+      },
+      "decisive_next": "Exact chosen venue/day, permit/insurance/events rules, binding venue cancellation/refund and platform settlement; recover actual paid audience and minimum viable all-outcome batch before any reservation.",
+      "separately_authorized_minimum_validation": "No event booking/sales authorization. If scope and budget ever pass, design a joint-batch pilot with protected customer deposits, full refund backing, independent proof not simulated."
+    },
+    {
+      "candidate_id": "pooled_local_advertising",
+      "dossier_index": 1,
+      "ledger_verdict": "OPEN",
+      "best_not_proof": -903.0,
+      "middle_not_proof": -903.0,
+      "stressed_middle_not_proof": -903.0,
+      "candidate_independently_qualified": false,
+      "route": "RETAIN_AS_BATCH_COMPARATOR_NOT_DEFAULT",
+      "why_priority": "Historical provider advertised $397 slot and $2,999 campaign; some incumbent self-reported campaigns exist, but not new entrant matched paid proof.",
+      "entry_and_cash": "Conditional supplier commitment $2,999, much larger than both historical preproof caps; customer refund backing and cancellation/acceptance/clearance unknown. No unsafe release of deposits as proof.",
+      "sustainable_net": "8 hypothetical slots at $397 => $3,176 gross, $177 before other costs. Different providers; no profit assertion. Earlier actual GB1 replay negative on joint delivery rejection.",
+      "buyer_access_and_demand": "Named incumbent case self-reports only; actual owner-paid acquisition and successful fulfillment not established.",
+      "sources": [
+        {
+          "id": "ff0f38e068c",
+          "url": "https://9x12method.com/9x12-postcard-printing/",
+          "exact_retained_quote_sha256": "9790cdffd0123eebdfda248b62a6a7e23bd432917e0314fd23c344b89ed6b598",
+          "status": "retained_context_not_independent_market_proof"
+        },
+        {
+          "id": "f2bbbabd011",
+          "url": "https://localbizmail.com/home--postcards-and-promotions-page-6286-9744-706438",
+          "exact_retained_quote_sha256": "e04eb6fc718a3f0f54bf22eb1ed7ed6a37c54640305f7fc6531b0b57ce434a9b",
+          "status": "retained_context_not_independent_market_proof"
+        },
+        {
+          "id": "fb204af498c",
+          "url": "https://www.usps.com/business/every-door-direct-mail.htm",
+          "exact_retained_quote_sha256": "707150d675d8fd02118d54dfc9c14d97a4b3b2bc4523812e9a6bc18a553d7e81",
+          "status": "retained_context_not_independent_market_proof"
+        },
+        {
+          "reference": "https://github.com/Peyday007/V4/issues/2#issuecomment-8055008119",
+          "status": "historical reported operator cases, not audited cohort"
+        }
+      ],
+      "benchmark_sensitivity": {
+        "supplier_commitment_if_before_proof": 2999,
+        "preproof_50_300_caps": "both fail if self-funded prior to proof; conditional alternative structure not authenticated",
+        "eight_slot_cost_only_remainder": 177
+      },
+      "decisive_next": "No default investigation; compare alternative authorized low-risk batch design only if genuine paid cohort path and fully reserved refunds support capital timeline.",
+      "separately_authorized_minimum_validation": "None until capital/obligation gates are independently resolved."
+    },
+    {
+      "candidate_id": "window_seal_repair",
+      "dossier_index": 4,
+      "ledger_verdict": "ABANDONED",
+      "best_not_proof": -290.86,
+      "middle_not_proof": -474.96,
+      "stressed_middle_not_proof": 176.46,
+      "candidate_independently_qualified": false,
+      "route": "REOPEN_HISTORICAL_REJECTION_WITH_MATCHED_DRAFT_SEAL_SCOPE_NOT_IGU_OR_FRAME_REPAIR",
+      "why_priority": "Original frame says perimeter weather-stripping/caulk; inputs used double-pane failed seal repair, frame-repair labor and frame caulking retail charge as material cost. Challenged +176.46 uses unrelated generic window repair $150–600 and unsourced labor/CAC.",
+      "entry_and_cash": "Actual tools, authorization, materials and wage commitments before payment unknown. Can investigate multi-window same property maintenance separately; do not assume immediate repeated demand.",
+      "sustainable_net": "Same-scope historical quote for installed weatherproofing $1–5/linear ft, 8-ft conditional $8–40, not original $75–150 glass seal scope. One secondary reported residential transaction $210 for 15 windows+2 doors over ~5 hours gives $42 gross per labor hour, not independent local proof or provider net. BLS wage reference alone cannot settle margin.",
+      "buyer_access_and_demand": "Residential example not a property-manager recurring cohort. Exact buyer-approved batch premium, labor, materials, job minimum and CAC unknown.",
+      "sources": [
+        {
+          "id": "ff914186ff5",
+          "url": "https://homeguide.com/costs/window-seal-repair-or-replacement-cost",
+          "exact_retained_quote_sha256": "ba361a8c4c178f75b9dae62a6bcfaca302663c4271dd7c427f045d5334e401f1",
+          "status": "retained_context_not_independent_market_proof"
+        },
+        {
+          "id": "faaec747b13",
+          "url": "https://homeguide.com/costs/window-frame-repair-cost",
+          "exact_retained_quote_sha256": "50d5b359defd61bf54773f52c972dd648015c5bdce2eaa831570c3a914fbbb5c",
+          "status": "retained_context_not_independent_market_proof"
+        },
+        {
+          "id": "f4e0619738b",
+          "url": "https://homeguide.com/costs/window-frame-repair-cost",
+          "exact_retained_quote_sha256": "b8ac8160bbb5f9bd524782591541b28ba4c665dbfc7efef31a9e6db93e9dc4f6",
+          "status": "retained_context_not_independent_market_proof"
+        },
+        {
+          "id": "f4df134cbff",
+          "url": "https://homeguide.com/costs/window-frame-repair-cost",
+          "exact_retained_quote_sha256": "3de476fcb1d4299b7cc2db0ab7bc5967ff0c75fe1452210c146c12a6aa66f0b5",
+          "status": "retained_context_not_independent_market_proof"
+        },
+        {
+          "id": "facdb828dac",
+          "url": "https://homeguide.com/costs/weather-stripping-installation-cost",
+          "exact_retained_quote_sha256": "6679a27f81b439f24da9679a6391518d421708107921160022dbf8dea2f177f0",
+          "status": "retained_context_not_independent_market_proof"
+        },
+        {
+          "id": "f9d5c659031",
+          "url": "https://homeguide.com/costs/weather-stripping-installation-cost",
+          "exact_retained_quote_sha256": "815f0b23419ca6328bd4ca46db5c1817c2c2b23d58db69c72eb7a0a634135168",
+          "status": "retained_context_not_independent_market_proof"
+        },
+        {
+          "id": "f4cdb54e25e",
+          "url": "https://homeguide.com/costs/weather-stripping-installation-cost",
+          "exact_retained_quote_sha256": "cc7496460c42b86882f3830a34037ffc2157c9148cfdaf93eb7b8f97297c74ed",
+          "status": "retained_context_not_independent_market_proof"
+        },
+        {
+          "id": "f822ef30038",
+          "url": "https://www.costowl.com/home-improvement/winter/winter-install-weather-stripping-cost/",
+          "exact_retained_quote_sha256": "7d7c7f685e4686732ed11cd4c1f50a21784904c16588effe046aef9dfda5cd61",
+          "status": "retained_context_not_independent_market_proof"
+        },
+        {
+          "id": "fc0173789ea",
+          "url": "https://www.bls.gov/news.release/ocwage.t01.htm",
+          "exact_retained_quote_sha256": "a46c918394677893919e6fcf85ffe2fd28e9632a34ba72eebcddc3e103fd3092",
+          "status": "retained_context_not_independent_market_proof"
+        }
+      ],
+      "benchmark_sensitivity": {
+        "original_best": -290.86,
+        "challenger_middle": 176.46,
+        "status": "Both unfit for same-scope objective comparison"
+      },
+      "decisive_next": "Exact scoped landlord offer for draft/weatherstrip work with same-transaction price/labor/materials and repeat-visit terms from actual permitted provider; no IGU replacement prices. Preserve abandonment history but route for reconsideration.",
+      "separately_authorized_minimum_validation": "Only after supplier access, pricing/cash and requirements confirmed: one defined multi-window work order, upfront costs capped and real labor/material/time/paid acceptance. No unauthorized contact."
+    },
+    {
+      "candidate_id": "carpet_repair",
+      "dossier_index": 2,
+      "ledger_verdict": "ABANDONED",
+      "best_not_proof": -114.97,
+      "middle_not_proof": -463.22,
+      "stressed_middle_not_proof": 26.37,
+      "candidate_independently_qualified": false,
+      "route": "REOPEN_SMALL_PATCH_VS_FULL_100_SQFT_REPLACEMENT_MISMATCH",
+      "why_priority": "Original service says small tears/burns but model used 100 sqft full material multiplication and generic $125–250 patch price. Challenge shrinks patch to 5–10 sqft with unsupported consumable and acquisition assumptions; it changed scope.",
+      "entry_and_cash": "DIY repair kit reference ~$40, not full independent technician startup cost or certified industrial service requirement. Matched actual tools, tech quote and payment unknown.",
+      "sustainable_net": "Separate small patch, full panel replacement and commercial maintenance scope; do not charge bare carpet full-area material against tiny repair, or transfer generic residential price to commercial buyer. Positive challenged $26.37 is not verified.",
+      "buyer_access_and_demand": "Commercial property buyer fee and paid volume not established; generic consumer cost guide is not paid cohort.",
+      "sources": [
+        {
+          "id": "f12737d3ca3",
+          "url": "https://homeguide.com/costs/carpet-repair-cost",
+          "exact_retained_quote_sha256": "268154715e70608a550f7c063c170d9bdf62f938ca49c3a9d3da5999b36e68b1",
+          "status": "retained_context_not_independent_market_proof"
+        },
+        {
+          "id": "f1463561105",
+          "url": "https://homeguide.com/costs/carpet-repair-cost",
+          "exact_retained_quote_sha256": "96a4922da47a9060e144daf66be76604a038377cc139fad8b0f0d1bd5a0eb9d9",
+          "status": "retained_context_not_independent_market_proof"
+        },
+        {
+          "id": "f574ef47cce",
+          "url": "https://homeguide.com/costs/carpet-prices-per-square-foot",
+          "exact_retained_quote_sha256": "13c6d3f0a84b27d22865bea5796f5edddf4bd8615997e2f309594c9e04e35a28",
+          "status": "retained_context_not_independent_market_proof"
+        },
+        {
+          "id": "fb49075a74f",
+          "url": "https://www.thisoldhouse.com/flooring/how-to-patch-a-carpet",
+          "exact_retained_quote_sha256": "06014864bcdde0cb017d872d6555046b573414463361f5d2457449de60afa661",
+          "status": "retained_context_not_independent_market_proof"
+        },
+        {
+          "id": "f41bb3259d0",
+          "url": "https://homeguide.com/costs/carpet-repair-cost",
+          "exact_retained_quote_sha256": "6657b38b3599b3ab2c2c9198137679878907f184d7eff6d1d0fbe03373d466f4",
+          "status": "retained_context_not_independent_market_proof"
+        },
+        {
+          "id": "fc0173789ea",
+          "url": "https://www.bls.gov/news.release/ocwage.t01.htm",
+          "exact_retained_quote_sha256": "a46c918394677893919e6fcf85ffe2fd28e9632a34ba72eebcddc3e103fd3092",
+          "status": "retained_context_not_independent_market_proof"
+        }
+      ],
+      "benchmark_sensitivity": {
+        "original_best": -114.97,
+        "challenger_middle": 26.37,
+        "status": "Both incomparable until small patch scope fixed"
+      },
+      "decisive_next": "Same commercial buyer small-patch size/repair method, matching licensed/certified supplier quote or cost basis, payment + repeated property-manager jobs; actual acquisition not invented.",
+      "separately_authorized_minimum_validation": "If permitted matched commercial service and bounded preproof cost: one specific approved small repair, actual price, tech hours/material, delivery acceptance and cleared cash. Not proof of sustained demand."
+    },
+    {
+      "candidate_id": "deck_gazebo_build",
+      "dossier_index": 5,
+      "ledger_verdict": "ABANDONED",
+      "best_not_proof": -121.64,
+      "middle_not_proof": -5819.49,
+      "stressed_middle_not_proof": 836.56,
+      "candidate_independently_qualified": false,
+      "route": "REOPEN_COST_DOUBLE_COUNTING_BUT_DEFER_FAST_CASH_UNTIL_FUNDING",
+      "why_priority": "Original custom 10x12 job used 12x12 installed price and Fixr total project price $75–100/sqft as materials, in addition to $40–60 labor. Challenger shrank price via area but invented replacement labor/material estimates; +$836.56 is not validated.",
+      "entry_and_cash": "Original retained installed rate quote $60–100/sqft implies $7,200–12,000 for chosen 120 sqft as a conditional area calculation; labor quote $40–60/sqft implies $4,800–7,200 before supplies/permit. Actual deposit commitments, supplier schedule, license, liability unknown. High possible preproof exposure.",
+      "sustainable_net": "Reconcile supplier complete quote and exact labor/permit/material treatment, not total project price used as cost component. Difference $0–7,200 before materials/permit/other expenses by independent endpoint arithmetic only; not margin range.",
+      "buyer_access_and_demand": "Generic price guide homeowner market not actual customers; permit and delivery cycle unverified.",
+      "sources": [
+        {
+          "id": "fcfa9afc352",
+          "url": "https://homeguide.com/costs/gazebo-cost",
+          "exact_retained_quote_sha256": "be228bcc7712c7b99d0f0dbbc7ff83fd5723daf7d3e71eb9aa8c1a1b04de16f8",
+          "status": "retained_context_not_independent_market_proof"
+        },
+        {
+          "id": "f0cd6422d9f",
+          "url": "https://homeguide.com/costs/gazebo-cost",
+          "exact_retained_quote_sha256": "3b3ae889db9a06702f050d24970be85d4b665028d09861571ad1bdc4da4c3da4",
+          "status": "retained_context_not_independent_market_proof"
+        },
+        {
+          "id": "f627d2b0b04",
+          "url": "https://www.fixr.com/costs/build-gazebo",
+          "exact_retained_quote_sha256": "d0de3debcace00db1868b11eb1a6dc45413ea9efcfb67daf566841a939e15abe",
+          "status": "retained_context_not_independent_market_proof"
+        },
+        {
+          "id": "f66d2de4481",
+          "url": "https://homeguide.com/costs/gazebo-cost",
+          "exact_retained_quote_sha256": "9c83f9b92adc5627c0c2c79cb098742d39eafb57142aefd6d2d052e1309933bc",
+          "status": "retained_context_not_independent_market_proof"
+        },
+        {
+          "id": "fb5f3de4b90",
+          "url": "https://homeguide.com/costs/gazebo-cost",
+          "exact_retained_quote_sha256": "e5df59f884d8272bcc0fab8c5fbe67a3ab666451a262f3698e08372c81c057d1",
+          "status": "retained_context_not_independent_market_proof"
+        }
+      ],
+      "benchmark_sensitivity": {
+        "original_best": -121.64,
+        "challenger_middle": 836.56,
+        "conditional_labor_rate_x_area": [
+          4800,
+          7200
+        ],
+        "preproof_fit": "no proof of permitted funded commitment under either historical benchmark"
+      },
+      "decisive_next": "Retain correction. Prioritize smaller low-commitment case; revisit gazebo only with exact signed subcontract quote, jurisdiction/permit scope, local homeowner demand and matched safe payment schedule.",
+      "separately_authorized_minimum_validation": "None until exact funded scope and permit/contract constraints; no deposit or site visit authorized."
+    }
+  ]
+}

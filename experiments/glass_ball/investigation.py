@@ -144,7 +144,7 @@ LEGACY_READ = READ + (' These are retained exact source quotations, not fresh pa
 GENERAL_FRAME = UNTRUSTED + commercial_screen.POLICY + " " + (
     'Frame ONE concrete transaction or recurring unit of this money mechanism. Use the retained quotations and their scope, '
     'earlier work and missing facets. Identify payer, value, actual collection and fulfillment, acquisition, all costs, '
-    'working capital, obligations, and the most decisive unresolved evidence. Do not assume a home-service job or a hired crew. '
+    'working capital, obligations, and the most decisive unresolved evidence. Explicitly distinguish the accessible independent operator from an existing platform or supplier: whose money is received and whose costs are incurred? Do not assume a home-service job or a hired crew. '
     'Research only gaps that could change the commercial decision; reuse evidence rather than search for the same fact. '
     'Searches are 2-5 word phrases, kind web/wage/contracts/filing. No fixed requirement for construction wages or contracts. '
     '{"business":"...","customer":"...","job":"one comparable transaction or recurring unit","reached_by":"...",'
@@ -159,7 +159,7 @@ GENERAL_MODEL = UNTRUSTED + commercial_screen.POLICY + ' ' + (
     'Revenue and direct_costs must each be expressions over named inputs; code subtracts direct_costs from revenue. '
     'Each input is {"name","role","low","high","finding_ids","meaning"}; roles revenue,cost,rate,quantity,choice,assumption. '
     'A choice must be controllable, not a predicted buyer count. A price or wage must be evidenced; unknown bounds are null. '
-    'Use published complete ranges, no invented figures or worked examples. Up to 14 inputs and four explicitly named assumptions. '
+    'Use published complete ranges, no invented figures or worked examples. A different operator or scenario is reference evidence only: leave the actual input null. Use fractional rates (15% = 0.15) with the correct monetary base, never add a bare rate as a dollar cost. Derive amounts in the expression from named source inputs, not an invented literal. Up to 14 inputs and four explicitly named assumptions. '
     'For covers, list the exact cost input names used in direct_costs for each of fulfillment, acquisition, payment, overhead, '
     'obligations. For a genuinely zero or inapplicable category use {"reason":"why","finding_ids":["evidence"]}. '
     'An unknown cost still needs an input with null bounds; never hide it as inapplicable or as included in the price. '
@@ -929,6 +929,84 @@ def one_job_overhead(standing):
     return {'low': round(sum(rows[k][0] for k in OVERHEADS[1:])), 'high': round(sum(rows[k][1] for k in OVERHEADS[1:])), 'plus': 'about 3% of the price for the card payment'}
 
 
+# Negative semantic checks, not a certification of source scope. A model may
+# explicitly identify a reference-price proxy or a projected scenario; do not
+# turn that disclosure into an operator-specific published input. Keep raw
+# findings and model rows intact for a scoped repair.
+EXPLICIT_PRICE_PROXY = re.compile(r"\b(?:used as (?:a )?proxy|proxy for|buyer scope not established)\b", re.I)
+FRACTION_MEANING = re.compile(r"\b(?:fraction|portion|share|percentage)\s+of\b", re.I)
+FRACTION_UNIT = re.compile(r"\b(?:fraction|ratio|percentage|percent)\b|%|^of (?:invoice|payment|revenue|price|total)", re.I)
+
+
+def fraction_input(row, citations):
+    """Only identify an explicitly represented proportion; never guess from a
+    small number or from 'rate' alone (which can mean e.g. dollars per hour)."""
+    name = str(row.get('name', ''))
+    if (row.get('role') in ('rate', 'rate_of_revenue') or
+            re.search(r'\b(?:rate|fraction|share|percent(?:age)?)\b', name.replace('_', ' '))):
+        if FRACTION_MEANING.search(str(row.get('meaning', ''))):
+            return True
+    return bool(citations) and all(
+        FRACTION_UNIT.search(str(f.get('unit', ''))) and
+        re.search(r'\d\s*(?:%|percent\b)', str(f.get('quote', '')), re.I)
+        for f in citations)
+
+
+def fraction_scale_conflict(bounds, citations):
+    """Percent points from a quote are not the fractional input the formula
+    contract requires. Reject only an explicit raw-vs-normalized conflict; do
+    not assume all valid fractions are at most one (e.g. a 150% surcharge)."""
+    percent_numbers = set()
+    for f in citations:
+        quote = str(f.get('quote', ''))
+        percent_numbers.update(float(m.group(1)) for m in re.finditer(
+            r'(?<![\w.])(\d+(?:\.\d+)?)\s*(?:%|percent\b)', quote, re.I))
+        percent_numbers.update(float(m.group(1)) for m in re.finditer(
+            r'(?<![\w.])(\d+(?:\.\d+)?)\s*(?:%\s*)?(?:-|–|—|to|and)\s*\d+(?:\.\d+)?\s*(?:%|percent\b)', quote, re.I))
+    normalized = {n/100 for n in percent_numbers}
+    return any(v in percent_numbers and v not in normalized for v in bounds)
+
+
+def fraction_expression_conflicts(expression, fractions):
+    """A known fraction can be used as a multiplier or complement, not added
+    bare to an amount. Check only this explicit mismatch; full dimensional and
+    transaction-scope review still belongs to the independent reviewer."""
+    conflicts = set()
+    def walk(node):
+        if isinstance(node, ast.Name):
+            return {node.id} if node.id in fractions else set()
+        if isinstance(node, ast.Constant):
+            # 1 and the permitted numeric conversions are dimensionless.
+            return set()
+        if isinstance(node, ast.UnaryOp):
+            return walk(node.operand)
+        if isinstance(node, ast.BinOp):
+            a, b = walk(node.left), walk(node.right)
+            if isinstance(node.op, (ast.Add, ast.Sub)):
+                if a and not b and unit_economics.names_in(ast.unparse(node.right)):
+                    conflicts.update(a)
+                if b and not a and unit_economics.names_in(ast.unparse(node.left)):
+                    conflicts.update(b)
+                return a | b
+            if isinstance(node.op, ast.Mult):
+                # A fraction times an amount is an amount; a product of
+                # fractions or a literal conversion remains a fraction.
+                if a and b:
+                    return a | b
+                if a and not unit_economics.names_in(ast.unparse(node.right)):
+                    return a
+                if b and not unit_economics.names_in(ast.unparse(node.left)):
+                    return b
+                return set()
+            if isinstance(node.op, ast.Div):
+                if a and not b and not unit_economics.names_in(ast.unparse(node.right)):
+                    return a
+                return set()
+        return set()
+    conflicts.update(walk(ast.parse(expression, mode='eval').body))
+    return conflicts
+
+
 def compute(model, findings, overrides=None, extra=(0.0, 0.0), standing=None):
     """The contribution of one unit over the published ranges. A figure the findings do not carry becomes unknown and
     is named in `dropped`; only a formula that cannot be read is refused. `overrides` {input: (low, high) or None} and
@@ -962,6 +1040,7 @@ def compute(model, findings, overrides=None, extra=(0.0, 0.0), standing=None):
     if not isinstance(rows, list) or not 2 <= len(rows) <= 14:
         raise ValueError('give 2 to 14 inputs')
     low, high, role, assumed, dropped, widened = {}, {}, {}, [], {}, {}
+    scope_issues, fractions = {}, set()
     for r in rows:
         name = r.get('name') if isinstance(r, dict) else None
         if isinstance(name, str):
@@ -978,10 +1057,29 @@ def compute(model, findings, overrides=None, extra=(0.0, 0.0), standing=None):
                 dropped[name] = 'a price or a wage is never assumed or chosen; it needs a finding'
                 a = b = None
         role[name] = kind
+        # Transaction-specific models must not claim an explicitly different
+        # provider's reference price as their own. Preserve home-service
+        # wrong-buyer proxy handling (its separate verdict veto remains).
+        raw_ids = [i for i in ids if i in held] if isinstance(ids, list) else []
+        raw_sources = [held[i] for i in raw_ids]
+        if standing is None and fraction_input(r, raw_sources):
+            fractions.add(name)
         if a is None and b is None:
             continue
         if not (number(a) and number(b) and a <= b):
             raise ValueError(f'{name}: low and high must be non-negative numbers with low <= high')
+        if name in fractions and fraction_scale_conflict((a,b), raw_sources):
+            scope_issues[name] = 'percent-point value where formula requires a normalized fraction'
+            dropped[name] = scope_issues[name]
+            continue
+        if standing is None and kind == 'revenue' and EXPLICIT_PRICE_PROXY.search(str(r.get('meaning',''))):
+            scope_issues[name] = 'explicit other-scope price proxy; same operator, buyer and unit not established'
+            dropped[name] = scope_issues[name]
+            continue
+        if standing is None and raw_sources and all(f.get('basis') == 'projection' for f in raw_sources):
+            scope_issues[name] = 'only projected scenario citations; actual transaction input not established'
+            dropped[name] = scope_issues[name]
+            continue
         if kind in ('choice', 'assumption'):
             if kind == 'assumption':
                 if len(assumed) == MOST_ASSUMPTIONS:
@@ -989,7 +1087,16 @@ def compute(model, findings, overrides=None, extra=(0.0, 0.0), standing=None):
                     continue
                 assumed.append(name)
         else:
-            ids = [i for i in ids if i in held] if isinstance(ids, list) else []
+            ids = raw_ids
+            # A projected source cannot supply a missing bound while a
+            # non-projected citation lends the combined set credibility.
+            if standing is None and any(held[i].get('basis') == 'projection' for i in ids):
+                actual_ids = [i for i in ids if held[i].get('basis') != 'projection']
+                if not all(any(unit_economics.states(held[i]['quote'], v) for i in actual_ids) for v in (a,b)):
+                    scope_issues[name] = 'projected scenario is required for cited numeric bounds'
+                    dropped[name] = scope_issues[name]
+                    continue
+                ids = actual_ids
             examples = ids and all(EXAMPLE.search(held[i]['quote']) for i in ids)
             if 'wage' in name and not any(held[i]['source_kind'] == 'wage' for i in ids):
                 if re.search(r'\b' + re.escape(name) + r'\b[^+-]*\b' + BURDEN + r'\b|\b' + BURDEN + r'\b[^+-]*\b' + re.escape(name) + r'\b', str(model.get('direct_costs')), re.I):
@@ -1035,6 +1142,17 @@ def compute(model, findings, overrides=None, extra=(0.0, 0.0), standing=None):
     if 'revenue' not in role.values() or not {'cost', 'rate'} & set(role.values()):
         raise ValueError('at least one input must have the role revenue (the price paid) and at least one the role cost')
     unknown = [n for n in role if n not in low]
+    if standing is None:
+        # Do not let an invalid unit expression produce a ceiling, a threshold,
+        # or a positive/negative decision from a fractional number treated as
+        # a dollar cost. Unknown fractions require the same expression check.
+        for n in sorted(fraction_expression_conflicts(formula, fractions & used)):
+            scope_issues[n] = 'fraction must be combined with its monetary base, not added/subtracted as money'
+        scope_issues = {n: why for n, why in scope_issues.items() if n in used}
+        if scope_issues:
+            return {'known': {n:[low[n],high[n]] for n in low if n not in scope_issues}, 'unknown': list(dict.fromkeys(unknown + list(scope_issues))),
+                    'assumed': assumed, 'dropped': dropped, 'widened': widened, 'best': None, 'worst': None, 'middle': None,
+                    'scope_issues': scope_issues, 'authority': 'HOLD_SCOPE_OR_UNIT_NOT_A_COMMERCIAL_CONCLUSION'}
 
     def at(values):
         try:
@@ -1310,6 +1428,8 @@ def verdict(result, support, challenge, blocker, findings, stressed=None, looks=
     """
     if result is None:
         return 'OPEN', 'No defensible arithmetic yet.'
+    if result.get('scope_issues'):
+        return 'OPEN', 'Transaction scope or unit unresolved: ' + '; '.join(f'{n}: {why}' for n,why in result['scope_issues'].items())
     if wrong_buyer:
         return 'OPEN', 'the price is what another buyer pays, not what this buyer pays; resolve transaction scope before either qualification or rejection'
     stressed = stressed or {}
@@ -2132,6 +2252,22 @@ def summary(name, candidate, dossiers):
         d = dossiers[-1]
         row.update(business=(d.get('frame') or {}).get('business'), verdict=d['verdict'], reason=d['reason'], computed={k: v for k, v in without_unknown_costs(dict(d.get('result') or {})).items() if k in ('best', 'middle', 'ceiling_before_unknown_costs', 'worst', 'unknown', 'assumed', 'turns_on', 'orders_needed_per_customer')},
                    unit=(d.get('model') or {}).get('unit'), decisive_gap=(d.get('model') or {}).get('decisive_gap'), strongest_objection=(d.get('model') or {}).get('strongest_objection'), at_the_challengers_figures=(d.get('stressed') or {}).get('middle'), startup=d.get('startup'), first_check=(d.get('challenge') or {}).get('would_you_fund_the_next_step'), legacy_reused_findings=sum(x.get('legacy_reused_findings', 0) for x in dossiers), economic_profile=d.get('economic_profile'))
+        if d.get('economic_profile') == 'transaction_specific' and (d.get('model') or {}).get('contribution'):
+            # A retained obsolete result is history, not authority for today's
+            # selection. Recompute only to expose newly recognized negative
+            # scope controls, not to certify a different case or mutate history.
+            retained = {f['id']:f for prior in dossiers for f in prior.get('findings', [])}
+            try:
+                check = compute(d['model'], list(retained.values()))
+            except (ValueError, TypeError, KeyError, AttributeError):
+                check = {}
+            if check.get('scope_issues'):
+                row.update(verdict='OPEN',
+                           reason='Transaction scope or unit unresolved: ' + '; '.join(f'{n}: {why}' for n,why in check['scope_issues'].items()),
+                           computed={k:check[k] for k in ('best','worst','middle','unknown','assumed')},
+                           scope_hold=check['scope_issues'], at_the_challengers_figures=None, first_check=None)
+                if isinstance(row.get('startup'), dict):
+                    row['startup'] = {k:v for k,v in row['startup'].items() if k!='jobs_to_recover'}
     elif candidate.get('biggest_doubt'):
         row.update({k: candidate[k] for k in ('biggest_doubt', 'why_the_margin_survives', 'buyer', 'expected_crew_hours', 'expected_sum', 'price_page') if k in candidate})
     return row

@@ -1,0 +1,469 @@
+{
+  "base_sha": "91a6dceb46131feb382a77f719c27c828061fc52",
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "actual_retained_replay_no_new_evidence": true,
+  "cases": {
+    "independent_service_delivery": {
+      "replay": [
+        {
+          "finished_at": "2026-12-24T16:35:36.760076+00:00",
+          "result": {
+            "known": {},
+            "unknown": [
+              "price_per_hour",
+              "provider_payout_rate",
+              "payment_processing_fee_rate",
+              "acquisition_cost_per_booking",
+              "platform_overhead_per_booking",
+              "regulatory_obligation_rate"
+            ],
+            "assumed": [],
+            "dropped": {
+              "price_per_hour": "explicit other-scope price proxy; same operator, buyer and unit not established"
+            },
+            "widened": {},
+            "best": null,
+            "worst": null,
+            "middle": null,
+            "scope_issues": {
+              "price_per_hour": "explicit other-scope price proxy; same operator, buyer and unit not established",
+              "provider_payout_rate": "fraction must be combined with its monetary base, not added/subtracted as money"
+            },
+            "authority": "HOLD_SCOPE_OR_UNIT_NOT_A_COMMERCIAL_CONCLUSION"
+          },
+          "scope_issues": {
+            "price_per_hour": "explicit other-scope price proxy; same operator, buyer and unit not established",
+            "provider_payout_rate": "fraction must be combined with its monetary base, not added/subtracted as money"
+          },
+          "original_model_sha256": "4c39c7260be1411736447077f3947f5a0e0ece0cb1590208eb7c78773e96160b"
+        },
+        {
+          "finished_at": "2026-12-24T16:47:56.833959+00:00",
+          "result": {
+            "known": {
+              "hours": [
+                2.0,
+                2.0
+              ]
+            },
+            "unknown": [
+              "price_per_hour",
+              "provider_payout_rate",
+              "payment_processing_fee_rate",
+              "acquisition_cost_per_booking",
+              "platform_overhead_per_booking",
+              "regulatory_obligation_rate"
+            ],
+            "assumed": [
+              "hours"
+            ],
+            "dropped": {
+              "price_per_hour": "explicit other-scope price proxy; same operator, buyer and unit not established"
+            },
+            "widened": {},
+            "best": null,
+            "worst": null,
+            "middle": null,
+            "scope_issues": {
+              "price_per_hour": "explicit other-scope price proxy; same operator, buyer and unit not established",
+              "provider_payout_rate": "fraction must be combined with its monetary base, not added/subtracted as money"
+            },
+            "authority": "HOLD_SCOPE_OR_UNIT_NOT_A_COMMERCIAL_CONCLUSION"
+          },
+          "scope_issues": {
+            "price_per_hour": "explicit other-scope price proxy; same operator, buyer and unit not established",
+            "provider_payout_rate": "fraction must be combined with its monetary base, not added/subtracted as money"
+          },
+          "original_model_sha256": "bb6086e1004f1a86ac8fb8b551c6e5dd0944ed756012b11217a22bcddbe82810"
+        },
+        {
+          "finished_at": "2026-12-24T22:52:22.057230+00:00",
+          "result": {
+            "known": {
+              "hours": [
+                2.0,
+                2.0
+              ]
+            },
+            "unknown": [
+              "price_per_hour",
+              "provider_payout_rate",
+              "payment_processing_fee_rate",
+              "acquisition_cost_per_booking",
+              "platform_overhead_per_booking",
+              "regulatory_obligation_rate"
+            ],
+            "assumed": [
+              "hours"
+            ],
+            "dropped": {
+              "price_per_hour": "explicit other-scope price proxy; same operator, buyer and unit not established"
+            },
+            "widened": {},
+            "best": null,
+            "worst": null,
+            "middle": null,
+            "scope_issues": {
+              "price_per_hour": "explicit other-scope price proxy; same operator, buyer and unit not established",
+              "provider_payout_rate": "fraction must be combined with its monetary base, not added/subtracted as money"
+            },
+            "authority": "HOLD_SCOPE_OR_UNIT_NOT_A_COMMERCIAL_CONCLUSION"
+          },
+          "scope_issues": {
+            "price_per_hour": "explicit other-scope price proxy; same operator, buyer and unit not established",
+            "provider_payout_rate": "fraction must be combined with its monetary base, not added/subtracted as money"
+          },
+          "original_model_sha256": "bb6086e1004f1a86ac8fb8b551c6e5dd0944ed756012b11217a22bcddbe82810"
+        },
+        {
+          "finished_at": "2026-12-24T22:57:05.954141+00:00",
+          "result": {
+            "known": {
+              "hours": [
+                2.0,
+                2.0
+              ]
+            },
+            "unknown": [
+              "price_per_hour",
+              "provider_payout_rate",
+              "payment_processing_fee_rate",
+              "acquisition_cost_per_booking",
+              "platform_overhead_per_booking",
+              "regulatory_obligation_rate"
+            ],
+            "assumed": [
+              "hours"
+            ],
+            "dropped": {
+              "price_per_hour": "explicit other-scope price proxy; same operator, buyer and unit not established"
+            },
+            "widened": {},
+            "best": null,
+            "worst": null,
+            "middle": null,
+            "scope_issues": {
+              "price_per_hour": "explicit other-scope price proxy; same operator, buyer and unit not established",
+              "provider_payout_rate": "fraction must be combined with its monetary base, not added/subtracted as money"
+            },
+            "authority": "HOLD_SCOPE_OR_UNIT_NOT_A_COMMERCIAL_CONCLUSION"
+          },
+          "scope_issues": {
+            "price_per_hour": "explicit other-scope price proxy; same operator, buyer and unit not established",
+            "provider_payout_rate": "fraction must be combined with its monetary base, not added/subtracted as money"
+          },
+          "original_model_sha256": "bb6086e1004f1a86ac8fb8b551c6e5dd0944ed756012b11217a22bcddbe82810"
+        },
+        {
+          "finished_at": "2026-12-25T19:50:22.975469+00:00",
+          "result": {
+            "known": {
+              "hours": [
+                2.0,
+                2.0
+              ]
+            },
+            "unknown": [
+              "price_per_hour",
+              "provider_payout_rate",
+              "payment_processing_fee_rate",
+              "acquisition_cost_per_booking",
+              "platform_overhead_per_booking",
+              "regulatory_obligation_rate"
+            ],
+            "assumed": [
+              "hours"
+            ],
+            "dropped": {
+              "price_per_hour": "explicit other-scope price proxy; same operator, buyer and unit not established"
+            },
+            "widened": {},
+            "best": null,
+            "worst": null,
+            "middle": null,
+            "scope_issues": {
+              "price_per_hour": "explicit other-scope price proxy; same operator, buyer and unit not established",
+              "provider_payout_rate": "fraction must be combined with its monetary base, not added/subtracted as money"
+            },
+            "authority": "HOLD_SCOPE_OR_UNIT_NOT_A_COMMERCIAL_CONCLUSION"
+          },
+          "scope_issues": {
+            "price_per_hour": "explicit other-scope price proxy; same operator, buyer and unit not established",
+            "provider_payout_rate": "fraction must be combined with its monetary base, not added/subtracted as money"
+          },
+          "original_model_sha256": "bb6086e1004f1a86ac8fb8b551c6e5dd0944ed756012b11217a22bcddbe82810"
+        }
+      ],
+      "selection_summary": {
+        "name": "independent_service_delivery",
+        "business": "MovingHelp (movinghelp.com) \u2013 online marketplace that connects independent moving\u2011labor providers with individual customers",
+        "times_investigated": 5,
+        "legacy_evidence_count": 23,
+        "legacy_missing_facets": [
+          "acquisition",
+          "fulfillment_capacity"
+        ],
+        "legacy_publisher_count": 4,
+        "refinement_only": false,
+        "verdict": "OPEN",
+        "reason": "Transaction scope or unit unresolved: price_per_hour: explicit other-scope price proxy; same operator, buyer and unit not established; provider_payout_rate: fraction must be combined with its monetary base, not added/subtracted as money",
+        "computed": {
+          "best": null,
+          "worst": null,
+          "middle": null,
+          "unknown": [
+            "price_per_hour",
+            "provider_payout_rate",
+            "payment_processing_fee_rate",
+            "acquisition_cost_per_booking",
+            "platform_overhead_per_booking",
+            "regulatory_obligation_rate"
+          ],
+          "assumed": [
+            "hours"
+          ]
+        },
+        "unit": "1\u202fbooking of 2\u202fhours moving\u2011labor on MovingHelp (Yonkers, NY)",
+        "decisive_gap": "Missing published provider payout rate for MovingHelp \u2013 without this the platform\u2019s gross margin cannot be quantified.",
+        "strongest_objection": "The model lacks any evidence for the share of revenue paid to independent movers; this omission makes any profit estimate speculative.",
+        "at_the_challengers_figures": null,
+        "startup": {
+          "items": [],
+          "low": 0,
+          "high": 0
+        },
+        "first_check": null,
+        "legacy_reused_findings": 8,
+        "economic_profile": "transaction_specific",
+        "scope_hold": {
+          "price_per_hour": "explicit other-scope price proxy; same operator, buyer and unit not established",
+          "provider_payout_rate": "fraction must be combined with its monetary base, not added/subtracted as money"
+        }
+      }
+    },
+    "freight_brokerage": {
+      "replay": [
+        {
+          "finished_at": "2026-12-24T16:43:06.480380+00:00",
+          "result": {
+            "known": {
+              "revenue_per_load": [
+                1912.0,
+                1912.0
+              ]
+            },
+            "unknown": [
+              "carrier_cost_per_load",
+              "payroll_overhead_per_load",
+              "financing_cost_per_load",
+              "shipper_acquisition_cost_per_load",
+              "working_capital_cost_per_load"
+            ],
+            "assumed": [],
+            "dropped": {
+              "carrier_cost_per_load": "no cited finding states 1434",
+              "payroll_overhead_per_load": "only projected scenario citations; actual transaction input not established"
+            },
+            "widened": {},
+            "best": null,
+            "worst": null,
+            "middle": null,
+            "scope_issues": {
+              "payroll_overhead_per_load": "only projected scenario citations; actual transaction input not established"
+            },
+            "authority": "HOLD_SCOPE_OR_UNIT_NOT_A_COMMERCIAL_CONCLUSION"
+          },
+          "scope_issues": {
+            "payroll_overhead_per_load": "only projected scenario citations; actual transaction input not established"
+          },
+          "original_model_sha256": "2ffe7f1efbb7101bf00a136913f16c74fe89a76cbe66a3c8075b12b564429150"
+        },
+        {
+          "finished_at": "2026-12-24T17:08:20.463690+00:00",
+          "result": {
+            "known": {
+              "revenue_per_load": [
+                1912.0,
+                1912.0
+              ]
+            },
+            "unknown": [
+              "carrier_cost_per_load",
+              "payroll_overhead_per_load",
+              "financing_cost_per_load",
+              "shipper_acquisition_cost_per_load",
+              "working_capital_cost_per_load"
+            ],
+            "assumed": [],
+            "dropped": {
+              "carrier_cost_per_load": "no cited finding states 1434",
+              "payroll_overhead_per_load": "only projected scenario citations; actual transaction input not established"
+            },
+            "widened": {},
+            "best": null,
+            "worst": null,
+            "middle": null,
+            "scope_issues": {
+              "payroll_overhead_per_load": "only projected scenario citations; actual transaction input not established"
+            },
+            "authority": "HOLD_SCOPE_OR_UNIT_NOT_A_COMMERCIAL_CONCLUSION"
+          },
+          "scope_issues": {
+            "payroll_overhead_per_load": "only projected scenario citations; actual transaction input not established"
+          },
+          "original_model_sha256": "934a2a4f933f662626ec5686e22d387a1f749b82b827008407cc337239c180f7"
+        },
+        {
+          "finished_at": "2026-12-24T22:55:24.296600+00:00",
+          "result": {
+            "known": {
+              "revenue_per_load": [
+                1912.0,
+                1912.0
+              ]
+            },
+            "unknown": [
+              "carrier_cost_per_load",
+              "payroll_overhead_per_load",
+              "financing_cost_per_load",
+              "shipper_acquisition_cost_per_load",
+              "working_capital_cost_per_load"
+            ],
+            "assumed": [],
+            "dropped": {
+              "payroll_overhead_per_load": "only projected scenario citations; actual transaction input not established"
+            },
+            "widened": {},
+            "best": null,
+            "worst": null,
+            "middle": null,
+            "scope_issues": {
+              "payroll_overhead_per_load": "only projected scenario citations; actual transaction input not established"
+            },
+            "authority": "HOLD_SCOPE_OR_UNIT_NOT_A_COMMERCIAL_CONCLUSION"
+          },
+          "scope_issues": {
+            "payroll_overhead_per_load": "only projected scenario citations; actual transaction input not established"
+          },
+          "original_model_sha256": "76d742622a6e310cc4734a892b2181304aaec5ece3787aae6728a422d38c5e9d"
+        },
+        {
+          "finished_at": "2026-12-24T22:58:41.092541+00:00",
+          "result": {
+            "known": {
+              "revenue_per_load": [
+                1912.0,
+                1912.0
+              ]
+            },
+            "unknown": [
+              "carrier_cost_per_load",
+              "payroll_overhead_per_load",
+              "financing_cost_per_load",
+              "shipper_acquisition_cost_per_load",
+              "working_capital_cost_per_load"
+            ],
+            "assumed": [],
+            "dropped": {
+              "payroll_overhead_per_load": "only projected scenario citations; actual transaction input not established"
+            },
+            "widened": {},
+            "best": null,
+            "worst": null,
+            "middle": null,
+            "scope_issues": {
+              "payroll_overhead_per_load": "only projected scenario citations; actual transaction input not established"
+            },
+            "authority": "HOLD_SCOPE_OR_UNIT_NOT_A_COMMERCIAL_CONCLUSION"
+          },
+          "scope_issues": {
+            "payroll_overhead_per_load": "only projected scenario citations; actual transaction input not established"
+          },
+          "original_model_sha256": "76d742622a6e310cc4734a892b2181304aaec5ece3787aae6728a422d38c5e9d"
+        },
+        {
+          "finished_at": "2026-12-25T19:53:46.176575+00:00",
+          "result": {
+            "known": {
+              "revenue_per_load": [
+                1912.0,
+                1912.0
+              ]
+            },
+            "unknown": [
+              "carrier_cost_per_load",
+              "payroll_overhead_per_load",
+              "financing_cost_per_load",
+              "shipper_acquisition_cost_per_load",
+              "working_capital_cost_per_load"
+            ],
+            "assumed": [],
+            "dropped": {
+              "payroll_overhead_per_load": "only projected scenario citations; actual transaction input not established",
+              "financing_cost_per_load": "only projected scenario citations; actual transaction input not established",
+              "working_capital_cost_per_load": "no cited finding states 0"
+            },
+            "widened": {},
+            "best": null,
+            "worst": null,
+            "middle": null,
+            "scope_issues": {
+              "payroll_overhead_per_load": "only projected scenario citations; actual transaction input not established",
+              "financing_cost_per_load": "fraction must be combined with its monetary base, not added/subtracted as money"
+            },
+            "authority": "HOLD_SCOPE_OR_UNIT_NOT_A_COMMERCIAL_CONCLUSION"
+          },
+          "scope_issues": {
+            "payroll_overhead_per_load": "only projected scenario citations; actual transaction input not established",
+            "financing_cost_per_load": "fraction must be combined with its monetary base, not added/subtracted as money"
+          },
+          "original_model_sha256": "fc16fe65aaf20183266302a5950faddf33ecd808ca4d627d03bf118f4b983e7c"
+        }
+      ],
+      "selection_summary": {
+        "name": "freight_brokerage",
+        "business": "Freight brokerage (non\u2011asset broker)",
+        "times_investigated": 5,
+        "legacy_evidence_count": 15,
+        "legacy_missing_facets": [
+          "acquisition",
+          "fulfillment_capacity",
+          "market_demand"
+        ],
+        "legacy_publisher_count": 4,
+        "refinement_only": false,
+        "verdict": "OPEN",
+        "reason": "Transaction scope or unit unresolved: payroll_overhead_per_load: only projected scenario citations; actual transaction input not established; financing_cost_per_load: fraction must be combined with its monetary base, not added/subtracted as money",
+        "computed": {
+          "best": null,
+          "worst": null,
+          "middle": null,
+          "unknown": [
+            "carrier_cost_per_load",
+            "payroll_overhead_per_load",
+            "financing_cost_per_load",
+            "shipper_acquisition_cost_per_load",
+            "working_capital_cost_per_load"
+          ],
+          "assumed": []
+        },
+        "unit": "one load transaction (mid\u2011market non\u2011asset freight broker)",
+        "decisive_gap": "Carrier payment per load lacks direct evidence; shipper acquisition cost per load remains undocumented; entry capital still unknown.",
+        "strongest_objection": "Financing_cost_per_load is asserted ($4) but no source is provided; likewise working_capital_cost_per_load depends on an unknown cost_of_capital, making the EBITDA contribution estimate unreliable.",
+        "at_the_challengers_figures": null,
+        "startup": {
+          "items": [],
+          "low": 0,
+          "high": 0
+        },
+        "first_check": null,
+        "legacy_reused_findings": 5,
+        "economic_profile": "transaction_specific",
+        "scope_hold": {
+          "payroll_overhead_per_load": "only projected scenario citations; actual transaction input not established",
+          "financing_cost_per_load": "fraction must be combined with its monetary base, not added/subtracted as money"
+        }
+      }
+    }
+  }
+}

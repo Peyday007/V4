@@ -1,0 +1,646 @@
+{
+  "schema": "gb2-next-slice-scope-bound-primary-receipts-v1",
+  "original_run_id": "51836815409",
+  "original_ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "issue_checkpoints_read": [
+    "https://github.com/Peyday007/V4/issues/2#issuecomment-8075706788",
+    "https://github.com/Peyday007/V4/issues/2#issuecomment-8075766261",
+    "https://github.com/Peyday007/V4/issues/2#issuecomment-8076087130",
+    "https://github.com/Peyday007/V4/issues/2#issuecomment-8076108767"
+  ],
+  "authority": "Read-only independent commercial investigation of pre-existing candidate mechanisms. Primary advertisements and terms, regulatory conditions, and deterministic scenario arithmetic only. No qualification or actual paid demand/receipts claimed; no guarantee a published offer is available to operator. No changes to ledger or remote repository. No contact, signup, listing, charges, outreach, GPU or purchase. All proposed real-world work requires separate authorization. New receipt hashes cover normalized JSON evidence summaries, not raw webpage bytes. Retained record hashes cover original canonical record JSON. Owner scope gate prohibits promotion of venue and storefront referral-reward variants.",
+  "objective_note": "$10,000 over 30 days is used only as the historical/illustrative target stress, not asserted as currently authorized spending or newly supplied objective. All objective comparisons are upper bounds before costs, commitments and clearance.",
+  "cases": [
+    {
+      "candidate": "venue_rental_coordination",
+      "original": {
+        "record_locator": "investigations.dossiers.venue_rental_coordination[2]",
+        "dossier_sha256": "d8ef0ff731cee85d9877f3ccc924f74eb1daed026f411d10208a3d965bd56dd7",
+        "finished_at": "2026-12-25T19:58:43.974908+00:00",
+        "prior_verdict": "OPEN",
+        "prior_reason": "unknown: event_total_value, acquisition_cost_per_venue, platform_fee_percent, liability_insurance_cost, working_capital_needed, legal_compliance_cost, fulfillment_coordination_cost, payment_financing_cost, obligation_admin_cost; not evidenced: demand, acquisition, cash_timing, obligations",
+        "prior_frame": {
+          "business": "Independent event venue referral coordination",
+          "customer": "Venue owners/managers that pay a commission for each corporate event they secure through the coordinator",
+          "job": "One completed corporate event referral that generates a commission payment to the coordinator after the venue receives the client’s final payment",
+          "reached_by": "No retained quotations or prior evidence; assessment based on the candidate description and commercial‑dimension policy",
+          "biggest_doubt": "Whether venues are legally permitted to pay third‑party referral commissions in the target jurisdiction (e.g., US states with anti‑kickback statutes) and whether platform terms (if the coordinator uses a marketplace such as Peerspace or Eventbrite) allow commercial resale or commission‑based referrals."
+        },
+        "prior_model_sha256": "8eb763acaaea15b4f4a3ed76d52fe821dfe2e99f05f09a6cc0fc96326aac7565",
+        "prior_work_receipt_sha256": "fe58d95e8d6f9ca555027368d2e38cdc6912aca15dd8b53f5ad128fcd48bd916"
+      },
+      "retained": [
+        {
+          "id": "f0fe779715d",
+          "locator": "investigations.dossiers.venue_rental_coordination[2].findings[8]",
+          "record_sha256": "321bb67c5ac41ce19459eabdf4fd0afc7ced6da96dd5f128265bc4088efdab60",
+          "url": "https://www.thewhitebarnfl.com/pages/affiliate-partner-program",
+          "scope": "commission paid on each client payment receipt, from reservation day onward",
+          "basis": "observed"
+        },
+        {
+          "id": "f26e417c0a5",
+          "locator": "investigations.dossiers.venue_rental_coordination[2].findings[9]",
+          "record_sha256": "20cb974cdf82cc08428b1169515891f8f81c94e08a9154828a2147b3337cbbd5",
+          "url": "https://www.thewhitebarnfl.com/pages/affiliate-partner-program",
+          "scope": "payments spread over several months, zero‑interest plan",
+          "basis": "observed"
+        },
+        {
+          "id": "f408d85d417",
+          "locator": "investigations.dossiers.venue_rental_coordination[2].findings[10]",
+          "record_sha256": "462bb903533767dc94dc6af525d45d271b1372c7c1c31b21cd13df4a196ed85d",
+          "url": "https://www.thewhitebarnfl.com/pages/affiliate-partner-program",
+          "scope": "registration must occur prior to reservation for commission eligibility",
+          "basis": "observed"
+        },
+        {
+          "id": "f530d48b29f",
+          "locator": "investigations.dossiers.venue_rental_coordination[2].findings[11]",
+          "record_sha256": "258462236dbf8ba57789a9feb9301f85d91a95fca7fb1d44b414361901476ecc",
+          "url": "https://www.thewhitebarnfl.com/pages/affiliate-partner-program",
+          "scope": "commission does not cover event insurance costs",
+          "basis": "observed"
+        },
+        {
+          "id": "f144e0108b0",
+          "locator": "investigations.dossiers.venue_rental_coordination[2].findings[0]",
+          "record_sha256": "384906f429ccc87e893df6386815bfb783b54910854e4b0837f3686061a3d05c",
+          "url": "https://stakspace.com/event-commission/",
+          "scope": "applies to first-time corporate client bookings referred to STAK Space",
+          "basis": "observed"
+        },
+        {
+          "id": "f89283baf2d",
+          "locator": "investigations.dossiers.venue_rental_coordination[2].findings[1]",
+          "record_sha256": "d883cd1d5117a3eb095b3c0c7b8b9fd09391b6518a96599795a0a14f5d7bf601",
+          "url": "https://stakspace.com/event-commission/",
+          "scope": "applies to repeat corporate client bookings referred to STAK Space",
+          "basis": "observed"
+        },
+        {
+          "id": "f30858b42e7",
+          "locator": "investigations.dossiers.venue_rental_coordination[2].findings[2]",
+          "record_sha256": "4fa16559b03e579150235f9f2ac6d91d1da4fbafff73a0b822b46ef73b74b1fa",
+          "url": "https://stakspace.com/event-commission/",
+          "scope": "applies to all commission payments to referral partners",
+          "basis": "observed"
+        }
+      ],
+      "sources": [
+        {
+          "source_local_id": "venue-affiliate",
+          "url": "https://www.thewhitebarnfl.com/pages/affiliate-partner-program",
+          "page_locator": "How it works, Program terms",
+          "facts_paraphrased": "Venue offers registered planners/vendors/local businesses commission of 10% of qualifying venue-price payments; customer pays venue. $1,000 reservation pays $100 nominal commission. Commission paid as each client payment is collected; registration before reservation, one credited partner per event, booking attribution confirmed in writing, no joining fee. Insurance excluded from commission. Any future-volume illustration is explicitly conditional.",
+          "authority": "First-party published program terms; not signed partner consent, paid transactions or independently verified bank clearing.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "1a5cdafd930d718f8e37db72e6643d9c80b300aee34c052557efc7eb674b70bb"
+        },
+        {
+          "source_local_id": "venue-price",
+          "url": "https://www.thewhitebarnfl.com/pages/pricing",
+          "page_locator": "Pricing grid; reservation/payment section",
+          "facts_paraphrased": "Same venue serves corporate events; six-hour base rental $2,000–$9,000 depending day, hours and guest count. A $2,000 weekday daytime up to 50 guests and $9,000 Saturday evening 176–200 guests are precise grid rows. A $4,000 Saturday evening 76–100 guests is another row. For event over 30 days away, $1,000 reserve with balance due ≥30 days prior to event. For event within 30 days at signing, full venue price due at signing. Prices subject to change until agreement signed, available dates not established; parking and additional services separate. Client buys liability coverage.",
+          "authority": "First-party published price and buyer payment schedule; no actual customer invoice, calendar availability or confirmed commission bank date.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "a810ce67eb773c6a8ea41f14348ad210372ba5965942623be676c71bf413e7c7"
+        },
+        {
+          "source_local_id": "venue-corporate-scope",
+          "url": "https://www.thewhitebarnfl.com/pages/corporate-event-venue-fort-lauderdale",
+          "page_locator": "Corporate & Educational; gallery; six-hour rental",
+          "facts_paraphrased": "Venue explicitly markets business presentations, networking and education events, links to same pricing grid, provides nine corporate/community event gallery images. Gallery cannot prove paid amounts or referral conversion.",
+          "authority": "First-party inventory and past-event marketing signal only.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "d75a493199fb83e06f5a568b7dadb517ee94ebd89f79a6d29fa94d7a373a3e77"
+        },
+        {
+          "source_local_id": "venue-other-scope",
+          "url": "https://stakspace.com/event-commission/",
+          "page_locator": "Commission Structure; How it works; example chart",
+          "facts_paraphrased": "Separate Oakland venue advertises 15% on first referral and 10% additional with payment within 30 days after event completion and client final payment. Corporate event values in their example chart are illustrative, not actual event prices or commission receipts.",
+          "authority": "First party separate payer; never transfer STAK rates/prices to White Barn.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "b3a50efd341add63bfba67fa34b729a14f2f137267e7e5f215821dc7e2b1ac3a"
+        },
+        {
+          "source_local_id": "affiliate-compliance",
+          "url": "https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides-what-people-are-asking",
+          "page_locator": "Affiliate marketing guidance",
+          "facts_paraphrased": "Paid recommendation material connection should be made clearly/conspicuously visible when applicable; avoid deceptive claims and undisclosed incentives.",
+          "authority": "Regulatory guidance, not exhaustive Florida/contract/company gift or conflict review.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "04694863135ac9f3d57f01e4a3bd9a24a51d749d3ce01268a4720fd1b7254ed2"
+        },
+        {
+          "source_local_id": "commercial-email",
+          "url": "https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business",
+          "page_locator": "Scope of commercial messages",
+          "facts_paraphrased": "Commercial B2B email not exempt; accurate sender/subjects, applicable identification/address and opt-out obligations.",
+          "authority": "Federal regulatory guidance; no authorization to communicate; provider terms and other laws also apply.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "2a0b00b2bf278d6a1b6848b7e3a49aaaf2c110e90fe20fa42d761eee7314cc65"
+        }
+      ],
+      "transaction_scope": {
+        "operator": "Independent permissioned referral partner, not venue operator or agent holding customer money",
+        "payer": "White Barn at Cielo Farms Nursery",
+        "buyer": "Eligible corporate/educational event customer, authorized booking contact",
+        "goods_services": "Attributed new event referral; venue fulfills event and bills client; base venue rental not total catering/event value.",
+        "location": "Southwest Ranches FL; date/day/guest/time grid scope",
+        "entry_access": "Program advertises no fee to join; written eligibility/registration and permission not yet obtained. No venue cost paid by operator in published referral model.",
+        "cash_timing": "Commission accrued on eligible payment per terms; actual partner settlement method/timing, holds, clawbacks and bank receipt not proven."
+      },
+      "deterministic_math": [
+        {
+          "scope": "paid initial reserve eligible, event >30 days",
+          "expression": "1000 * 0.10",
+          "result": "100 USD gross commission",
+          "sources": [
+            "venue-affiliate",
+            "venue-price"
+          ]
+        },
+        {
+          "scope": "eligible fully paid weekday daytime up to 50 guests",
+          "expression": "2000 * 0.10",
+          "result": "200 USD gross commission",
+          "sources": [
+            "venue-affiliate",
+            "venue-price"
+          ]
+        },
+        {
+          "scope": "eligible fully paid Saturday evening 76–100 guests",
+          "expression": "4000 * 0.10",
+          "result": "400 USD gross commission",
+          "sources": [
+            "venue-affiliate",
+            "venue-price"
+          ]
+        },
+        {
+          "scope": "eligible fully paid Saturday evening 176–200 guests",
+          "expression": "9000 * 0.10",
+          "result": "900 USD gross commission",
+          "sources": [
+            "venue-affiliate",
+            "venue-price"
+          ]
+        },
+        {
+          "scope": "illustrative $10k gross target, one $900 commission per event and no cost",
+          "expression": "ceil(10000 / 900)",
+          "result": "12 fully paid events minimum; not proven dates/volume or achievable",
+          "sources": [
+            "venue-affiliate",
+            "venue-price"
+          ]
+        },
+        {
+          "scope": "illustrative $10k gross target, initial $100 reserve-only",
+          "expression": "ceil(10000 / 100)",
+          "result": "100 initial reservations minimum before costs",
+          "sources": [
+            "venue-affiliate",
+            "venue-price"
+          ]
+        },
+        {
+          "scope": "illustrative $10k gross target, 10% eligible fee",
+          "expression": "10000 / 0.10",
+          "result": "100000 USD in eligible cleared venue client payments needed before costs/refund/settlement deductions",
+          "sources": [
+            "venue-affiliate"
+          ]
+        }
+      ],
+      "remaining_unknowns": [
+        "Partner application acceptance; written commission protection, refund/clawback, dates, market scope, payout banking and tax terms; exact date-specific eligible price and venue availability; permitted acquisition method, real buyer access, paid bookings, cleared commission and acquisition cost; actual operator human time, marketing, administration, refunds/commitments/liability, customer procurement gift/conflict policies and legal/operating eligibility.",
+        "No verified actual paid cohort or expected conversion; a single venue may be unable to host the required concurrent/near-term dates. Broad Federal affiliate/marketing guidance does not prove local legal compliance."
+      ],
+      "minimal_validation_if_authorized": [
+        "None for these program variants: outside current owner scope. Only an independently negotiated venue-sourcing/coordination contract offering genuine standalone value, with direct authorized buyer compensation and separate permission/terms, could be considered; no such evidence established here. No actual contact or work authorized."
+      ],
+      "route": "EXCLUDED provider reward program variants; no promotion. Original independent venue brokerage remains OPEN only if lawful independently negotiated scope is established. Do not use these commission economics as evidence for it.",
+      "scope_disposition": "EXCLUDED_PROVIDER_REFERRAL_REWARD_VARIANTS: White Barn and STAK are publicly advertised vendor referral/affiliate programs, not independent brokerage contracts. Retain factual receipts solely as exclusion evidence.",
+      "deterministic_math_authority": "Historical scope exclusion illustration only; no shortlist, ranking, or validation. No commercial recommendation."
+    },
+    {
+      "candidate": "osha_10_hour_training_coordination",
+      "original": {
+        "record_locator": "investigations.dossiers.osha_10_hour_training_coordination[0]",
+        "dossier_sha256": "15d2a550ad2ba61b252b9bc1a64c87814e98eb5482d82d5336c5bca9b69a1055",
+        "finished_at": "2026-12-24T09:55:52.021867+00:00",
+        "prior_verdict": "OPEN",
+        "prior_reason": "No defensible arithmetic yet.",
+        "prior_frame": {
+          "business": "A niche coordination service that enrolls individual construction workers in OSHA 10‑hour safety courses, pays the trainer, tracks completions, and files certificates for subcontractors on commercial sites.",
+          "customer": "General contractors and subcontractors who must certify each worker for OSHA 10‑hour training on federally‑funded projects.",
+          "job": "Enroll, pay for, and file the OSHA 10‑hour certification for one worker, earning a markup over the trainer’s base fee.",
+          "reached_by": "Direct outreach to construction firms via trade‑show booths, LinkedIn advertising to project managers, and partnership referrals from safety consultants.",
+          "biggest_doubt": "Many contractors already purchase the courses directly through online platforms, reducing the perceived value of a third‑party broker."
+        },
+        "prior_model_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "prior_work_receipt_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+      },
+      "retained": [],
+      "sources": [
+        {
+          "source_local_id": "osha-federal",
+          "url": "https://www.osha.gov/training/outreach",
+          "page_locator": "Outreach Training Program; construction; card issue",
+          "facts_paraphrased": "Outreach training is voluntary federally; completion card is not OSHA certification and does not replace training under specific OSHA standards. State/local/employer conditions may exist. Authorized trainers issue cards; general issuance window can be 90 days after completion.",
+          "authority": "Federal primary regulator; no claim all federal projects require course.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "f53f519a75bef2c11fef84863d03f6b01da3766364521a461e31580efaaa16f8"
+        },
+        {
+          "source_local_id": "osha-provider",
+          "url": "https://www.osha.gov/training/outreach/training-providers/",
+          "page_locator": "Construction 10-hour list",
+          "facts_paraphrased": "OSHA lists 360training, ClickSafety, University of South Florida and other authorized online Outreach providers.",
+          "authority": "Federal primary regulator.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "ce85801faa9bd1adfc5f061053c0235b9cf9faef4105097dc8ef6f156f402e08"
+        },
+        {
+          "source_local_id": "osha-reseller",
+          "url": "https://www.360training.com/partners",
+          "page_locator": "Resellers; storefront affiliates",
+          "facts_paraphrased": "B2B reseller route contract required, own LMS, wholesale cost per licensed sold course, monthly billing in arrears, setup fee, annual gross commitment/license threshold and possible license fee. Separate storefront affiliate route requires existing website, marketing/business experience, setup fee, annual minimum and no PPC; advertised tiered 20–45% commission depends on gross sales. The wholesale/setup/license amounts and actual terms are not public here.",
+          "authority": "First-party permission pathway; no executed contract, blanket permission, free entry or quote. Rates for separate storefront program not reseller margins.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "de5d944e43bd4e0922dc42ef44d87f437073f27b6dce6b799cd41cb1a99386b6"
+        },
+        {
+          "source_local_id": "osha-direct-price",
+          "url": "https://www.360training.com/course/osha-10-hour-construction-training",
+          "page_locator": "Exact OSHA 10-hour Construction DOL card course",
+          "facts_paraphrased": "Current advertised direct retail sale $59.99 (crossed list $89); self-paced authorized course includes completion card.",
+          "authority": "First-party direct purchase alternative, not reseller buy price or B2B signed price.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "9617f9f2a40c97ae896f00cb646ce0f3fa2de9551908a2e1cf7b795cfae388a7"
+        },
+        {
+          "source_local_id": "osha-direct-alt",
+          "url": "https://www.oshaeducationcenter.com/promo-codes/",
+          "page_locator": "OSHA 10-Hour Outreach Training for Construction",
+          "facts_paraphrased": "Advertised $49 promotional/$59 list direct course via partner authorized University of South Florida. Separate supplier/conditional promotion; no price guarantee.",
+          "authority": "First-party direct alternative, not reseller wholesale or confirmed employer quote.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "2df30844951279fa4a08275dd4b70f69adf8f995c90342a2cfc390a75be6d80f"
+        },
+        {
+          "source_local_id": "osha-group-alt",
+          "url": "https://www.oshaeducationcenter.com/business/",
+          "page_locator": "Bulk course and custom quote sections",
+          "facts_paraphrased": "Employers can directly purchase bulk seats, send course invitations and track progress; discount applied automatically; custom quotes available.",
+          "authority": "First-party direct substitute to proposed buyer admin service, not demand proof.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "a82e4a30c82fe33fa2edd85afbb2a1b2b1181470809f1392b0d4cb903084822c"
+        },
+        {
+          "source_local_id": "osha-provider-partnership",
+          "url": "https://www.oshaeducationcenter.com/business/enterprise-solutions/",
+          "page_locator": "FAQ",
+          "facts_paraphrased": "USF authorization partnership and employer self-service bulk discounts; no minimum enterprise team size advertised.",
+          "authority": "First-party alternative with different supplier.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "9c77a22aa168b66a0a1bba637f12eb2133e1a1b561cd75c07c66dda09b70c3cd"
+        },
+        {
+          "source_local_id": "osha-direct-pricing-alt",
+          "url": "https://www.oshaeducationcenter.com/business/safety-compliance-program/",
+          "page_locator": "Specialist license",
+          "facts_paraphrased": "Annual employer specialist package starts at $99/seat; includes OSHA 10 as part of broader training platform, records and learning management.",
+          "authority": "First-party substitute package only; not same delivered unit.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "2b75772af16e3227bd2815df33f40aeff06e8cd4e437ca4655f56efe37002ad3"
+        },
+        {
+          "source_local_id": "osha-ny-law",
+          "url": "https://dol.ny.gov/provisions-law",
+          "page_locator": "OSHA 10 compliance Article 8 §220-h",
+          "facts_paraphrased": "NY DOL guidance identifies qualifying prevailing-wage public works contracts at $250,000+; required training proof before work and attached to applicable first/payroll additions. Existing completion does not generally require renewal under NYS Article 8; separate NYC requirements.",
+          "authority": "Official jurisdiction-specific actual requirement; verify exact contract/worker and current DOL guidance, no universal demand.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "9c38ab00adaa7c4dbd4749c1f77df468688cea0bf98f2ea82b37da8efdd7bc60"
+        },
+        {
+          "source_local_id": "osha-nyc-limits",
+          "url": "https://www.nyc.gov/site/buildings/safety/safety.page",
+          "page_locator": "Site Safety Training",
+          "facts_paraphrased": "Covered worksites may need 40-hour SST and card; 10-hour Outreach alone is not sufficient for all NYC work.",
+          "authority": "Official NYC requirement; site-specific and not universal.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "4732a456d5202f2d0cccd13fceeed1aaf8b58d3be0dfcda26c61688e28b4be6a"
+        },
+        {
+          "source_local_id": "osha-target-channel",
+          "url": "https://online.ogs.ny.gov/dnc/contractorConsultant/esb/ESBContracts.asp",
+          "page_locator": "Design & Construction Contracts Awarded",
+          "facts_paraphrased": "Public list provides award date, contractor and amount for awarded state construction contracts. Candidate buyer discovery can use aggregate legally permitted exact award scope; contract award is not evidence of untrained employees or training purchase.",
+          "authority": "Official public acquisition research source; no outreach, harvesting private worker data, contact, customer interest or paid demand.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "a8a909ef7bb8a43fbc329d9ba03fd808951cb56cc22445cd6ea8aeb863663078"
+        },
+        {
+          "source_local_id": "osha-advance-partner",
+          "url": "https://www.advanceonline.com/become-a-partner",
+          "page_locator": "Resellers subsection",
+          "facts_paraphrased": "Another authorized provider AdvanceOnline advertises reseller monthly billing in arrears, wholesale payable to 360training, one-time setup fee, LMS license, annual dollar commitment/fee threshold. Same actual payer/contract family; no distinct competitive wholesale amount disclosed. Separate affiliate excluded.",
+          "authority": "First-party contract pathway; same 360training-related cost structure and unknown thresholds, not independent price quotes.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "d936541a1bbf87dff526f40b6c95ee176b451faf23f03d8e123b0ec6591f7bef"
+        },
+        {
+          "source_local_id": "osha-advance-direct",
+          "url": "https://www.advanceonline.com/course/osha-10-construction",
+          "page_locator": "Exact direct course product",
+          "facts_paraphrased": "Current catalog advertised $59.99 direct price; course has legitimate completion evidence, OSHA conditions apply.",
+          "authority": "First-party direct alternative, not wholesale cost.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "926454169a9f2cee45bd3bb7912458d436055f341759723824db116c0cd61560"
+        },
+        {
+          "source_local_id": "osha-mismatched-wholesale",
+          "url": "https://www.certifiedtrainingusa.com/resellers",
+          "page_locator": "Wholesale discount table",
+          "facts_paraphrased": "Published wholesale course credits $34.30 at 25+ seats, $31.85 at 50+, $29.40 at 100+, $26.95 at 250+, each based on $49 seat credit unit; no setup fee advertised. This is a different product and provider and not valid for the official DOL 10-hour card case.",
+          "authority": "Excluded as exact supplier cost for OSHA Outreach card; retained only as negative control.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "59b9442c67edaed9a947d9d2ef4c4791d1ebcfdef77d1e1617c4e7a72c136f9f"
+        },
+        {
+          "source_local_id": "osha-mismatched-provider-admission",
+          "url": "https://www.certifiedtrainingusa.com/compare",
+          "page_locator": "Comparison of official Outreach providers",
+          "facts_paraphrased": "This provider explicitly distinguishes itself from official OSHA DOL 10/30 card providers and states it is not the appropriate category when a contract requires that card.",
+          "authority": "First-party admission confirms product/authority mismatch; cannot use published cheap course credits to reduce official OSHA 10 fulfillment cost.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "a78dd166fa0579c87664f8b601d679c00fa20805ba94daee48bd6d7d4b7d06a0"
+        }
+      ],
+      "transaction_scope": {
+        "operator": "Permissioned reseller/independent training admin, not OSHA trainer or card issuer",
+        "payer": "Employer/general contractor/subcontractor who has actual covered worker training gap and authorizes bill",
+        "supplier": "360training if executed appropriate B2B reseller contract covers exact course and terms; alternatively customer buys course directly from authorized provider and pays independent coordinator only for demonstrable contracted admin increment",
+        "unit": "One covered employer seat successfully enrolled and actual worker finishes legitimate Outreach course with evidence/reporting; course completion not sold as guaranteeing broad OSHA compliance.",
+        "entry_access": "Contract, own LMS, annual minimum and setup fee for reseller; unknown amounts, not zero-cost. Direct-buyer administrative scope not assumed permitted or wanted.",
+        "cash_timing": "Supplier monthly billed in arrears only with reseller contract; employer prepayment/credit/refunds and cleared cash unknown. Work proof depends on learner actually finishing; completion card timing varies."
+      },
+      "deterministic_math": [
+        {
+          "scope": "actual direct alternatives only",
+          "expression": "59.99 - 49",
+          "result": "10.99 USD difference between advertised separate supplier direct offers; NOT broker spread",
+          "sources": [
+            "osha-direct-price",
+            "osha-direct-alt"
+          ]
+        },
+        {
+          "scope": "B2B reseller",
+          "expression": "employer_cleared_price - contracted_wholesale_cost - lms/setup/license/minimum allocation - acquisition - admin - payment fees - refunds/commitments",
+          "result": null,
+          "reason": "No matched employer price, actual negotiated wholesale or commitments; no numerical margin admitted. Direct retail price or conditional affiliate tier is not wholesale."
+        },
+        {
+          "scope": "pure illustrative direct retail benchmark of $59.99 per seat and zero cost; not reseller price cap",
+          "expression": "ceil(10000/59.99)",
+          "result": "167 paid seats minimum at this hypothetical benchmark before costs; actual reseller unit contribution would be lower if same price and positive costs",
+          "sources": [
+            "osha-direct-price"
+          ]
+        },
+        {
+          "scope": "pure hypothetical $49 direct price and zero cost; not reseller price cap",
+          "expression": "ceil(10000/49)",
+          "result": "205 paid seats before costs; incremental employer admin value or premium not proven",
+          "sources": [
+            "osha-direct-alt"
+          ]
+        }
+      ],
+      "remaining_unknowns": [
+        "Exact eligible reseller product SKU and wholesale/support terms, setup and annual license/minimum, LMS compatibility and cost, bound employer price and cash collection, actual seat demand/covered workers yet untrained, acquisition and competition including free/discount alternatives, worker records consent/retention and privacy, refund/nondelivery and legally accurate scope.",
+        "Provider monthly billing in arrears is not free credit; unknown commitment amounts and due dates mean no cash safety threshold; absence of blanket OSHA requirement changes buyer definition.",
+        "Targeted free lookup of exact authorized reseller cost schedule found 360training/AdvanceOnline contract paths but no actual numeric wholesale/setup/annual commitment. Do not substitute generic safety training credits or affiliate reward rates. Written private commercial quote of the exact authorized course is required next."
+      ],
+      "minimal_validation_if_authorized": [
+        "Do not sign reseller contract or spend. Obtain complete written offer including setup fee, wholesale price for exact DOL-card SKU, annual commitment/shortfall, billing/credit, allowed marketing, refund, data and record/credential responsibilities; test budget and downstream rules first.",
+        "If low-commitment access not available, evaluate only an explicitly employer-funded standalone admin service with direct authorized provider purchase and worker data minimization; requires both lawful provider access and real willing payer.",
+        "A small scoped tranche of qualifying public contract employer organizations can validate genuine unmet trainee counts and whether admin savings beyond included provider tools warrant a separately agreed fee; no outreach before authorization, no employee personal info or fake course completions. Count all eligible units, including no-sales, costs/time, and actual receipt/worker success."
+      ],
+      "route": "Priority read-only research candidate only: resolve independently contracted B2B reseller commitment, wholesale and actual purchaser need. Storefront affiliate excluded. OPEN; no qualification.",
+      "scope_disposition": "Independent B2B product resale is distinct from provider affiliate. Storefront affiliate program excluded and recorded merely to prevent scope transfer."
+    },
+    {
+      "candidate": "equipment_rental_intermediation",
+      "original": {
+        "record_locator": "investigations.dossiers.equipment_rental_intermediation[4]",
+        "dossier_sha256": "7d6dea0537a1934577084b65943aa1c9f3af7db3fcddae748e0070b27468eb2d",
+        "finished_at": "2026-12-25T19:48:53.432352+00:00",
+        "prior_verdict": "OPEN",
+        "prior_reason": "unknown: acquisition_cost_per_transaction, overhead_cost_per_transaction, regulatory_obligation_cost_per_transaction, working_capital_interest_rate; assumed, not found: rental_price_total, fulfillment_cost_per_transaction; not evidenced: demand, acquisition, cash_timing, obligations",
+        "prior_frame": {
+          "business": "ShareGrid equipment rental marketplace",
+          "customer": "Photographer (renter) seeking a 3‑day camera kit rental",
+          "job": "One comparable transaction: renter books a $300‑per‑day camera kit for 3 days (total rental price $900). ShareGrid applies a 10% renter community fee ($90) and a 15% owner service fee ($135). The renter pays $1,025 at checkout; the owner receives $765 after fees and after marking the rental complete.",
+          "reached_by": "legacy support articles quoting the 15% owner fee and 10% renter fee, and the payout‑completion flow that defines cash timing.",
+          "biggest_doubt": "Regulatory obligation cost per transaction – specifically the cost of the owner‑guarantee insurance, any required compliance fees, and the associated risk exposure – is not quantified, leaving a key cost component unknown."
+        },
+        "prior_model_sha256": "32cc8f1c61a70d3839585271e871ee48884de68e64bb60091bde23dd4656d0be",
+        "prior_work_receipt_sha256": "87e6c289ea7068eb119a7e6b41ffe4fb551b936e304dc3af970da93a7ca38f87"
+      },
+      "retained": [
+        {
+          "id": "f457e60706c",
+          "locator": "investigations.dossiers.equipment_rental_intermediation[4].findings[0]",
+          "record_sha256": "b7337cb7f5397d4b6aa5b5eb72a8931b6158c6904dbb930a1b78aaedb8cc6f12",
+          "url": "https://support.sharegrid.com/en/articles/733956-coverage-guidelines-for-owners-on-sharegrid",
+          "scope": "All owners listing gear on ShareGrid, at any time",
+          "basis": "observed"
+        },
+        {
+          "id": "fd70c2733e0",
+          "locator": "investigations.dossiers.equipment_rental_intermediation[4].findings[1]",
+          "record_sha256": "4fd92892642dcc6d5f80c28e13aab5a889488c0ed96d8eb5677debfc19e8bf8e",
+          "url": "https://support.sharegrid.com/en/articles/733956-coverage-guidelines-for-owners-on-sharegrid",
+          "scope": "Owners who choose to add coverage, for any rental transaction",
+          "basis": "observed"
+        },
+        {
+          "id": "fa0998b3ce8",
+          "locator": "investigations.dossiers.equipment_rental_intermediation[4].findings[4]",
+          "record_sha256": "11e24b3f24b0b250b9661db945cc11dc28760c62647f06531a8cabc1fbc7f85d",
+          "url": "https://support.sharegrid.com/en/articles/733956-coverage-guidelines-for-owners-on-sharegrid",
+          "scope": "Every rental transaction on ShareGrid",
+          "basis": "observed"
+        },
+        {
+          "id": "fc3d67ef328",
+          "locator": "investigations.dossiers.equipment_rental_intermediation[4].findings[7]",
+          "record_sha256": "97340187f492f5998d14fdda5c579ff197972257a3840b0230eae39aed334e75",
+          "url": "https://support.sharegrid.com/en/articles/733954-understanding-contracts-on-sharegrid",
+          "scope": "Owners and renters for each rental transaction",
+          "basis": "observed"
+        }
+      ],
+      "sources": [
+        {
+          "source_local_id": "sg-fees",
+          "url": "https://support.sharegrid.com/en/articles/733957-understanding-sharegrid-fees",
+          "page_locator": "Rentals",
+          "facts_paraphrased": "Standard owner service fee 15%; renter fee dynamic normally 10%, separate from owner payout.",
+          "authority": "First-party fee terms; no payment receipt.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "6459b8e3102e7247929127f962af5f6e7ce7c65a53ca5af53633728a347c5a60"
+        },
+        {
+          "source_local_id": "sg-fee-renter",
+          "url": "https://support.sharegrid.com/en/articles/734013-understanding-the-community-fee",
+          "page_locator": "Community Fee",
+          "facts_paraphrased": "Renter platform community fee commonly 10–15%, exact checkout varies with dates/coverage/lead time.",
+          "authority": "First-party renter amount, not owner revenue.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "c166f8f47a8adb819ba449186a4408fc202efc7c03be6bb74982b6d1a805249b"
+        },
+        {
+          "source_local_id": "sg-exact-kit",
+          "url": "https://www.sharegrid.com/miami/l/247213",
+          "page_locator": "Sony FX3 Camera kit price and booking rules",
+          "facts_paraphrased": "This Miami listing advertises $295 per billed day or weekend and $885 per week. Pickup/return days free, weekends one billed day, 6–7 days billed as three.",
+          "authority": "Actual platform listing, asking price and date rules—not our asset, access or realized bookings.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "26dfc3fb3da4d605e525c594136bfb2c839a379d86f1bd7611aac33429c3f818"
+        },
+        {
+          "source_local_id": "sg-other-kit",
+          "url": "https://www.sharegrid.com/miami/l/250724",
+          "page_locator": "Sony FX6 with 3 lenses",
+          "facts_paraphrased": "Separate Miami listing $345/day, $1035/week and $15000 listed replacement value; 94% acceptance, 100% positive owner metrics. Those are owner/listing marketing indicators, not this operator demand, asset purchase price or weekly utilization.",
+          "authority": "Separate exact ask scope only; never blend camera models.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "130917b2539a5ccbe1e47353175ef9ca117f0dc80816bddc55a9b18697aa97c1"
+        },
+        {
+          "source_local_id": "sg-owner-guarantee",
+          "url": "https://support.sharegrid.com/en/articles/3282176-sharegrid-owner-guarantee",
+          "page_locator": "Eligibility, exclusions and limits",
+          "facts_paraphrased": "Verified person/business claimant must own listing; voluntary parting guarantee subject to $20k aggregate in-person or $7500 shipped integrated coverage, excludes numerous cases including many external shipments, eligible claims limited to twice per year. Existing voluntary parting insurance may supersede guarantee. Not general insurance.",
+          "authority": "First-party eligibility, not blanket permission, no assumed reimbursement or zero risk.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "8b40e9101f37bd21bb7321b5f3d048a95e35afe0e981ab91ebbf47e3cc075898"
+        },
+        {
+          "source_local_id": "sg-payout",
+          "url": "https://support.sharegrid.com/en/articles/734011-navigating-payouts-a-comprehensive-guide-to-getting-paid-on-sharegrid",
+          "page_locator": "Rental payout workflow",
+          "facts_paraphrased": "Free standard payout process starts after returned gear and completion marked, system auto completes in 2–3 days otherwise; transfer to Stripe within 3 business days, new Stripe first payout may take 7 business days.",
+          "authority": "First party process, not guaranteed cleared bank date.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "daa2f2385332485a109c922597677c3e35714de2057240e5db1ff30cebe549ec"
+        },
+        {
+          "source_local_id": "sg-coverage",
+          "url": "https://support.sharegrid.com/en/articles/733956-coverage-guidelines-for-owners-on-sharegrid",
+          "page_locator": "Owners coverage",
+          "facts_paraphrased": "Owner insurance optional for listing, renter must have coverage; guarantee exclusions and legal liability remain.",
+          "authority": "First-party standard terms, not costless liability.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "2793b678cc26bc24c59f2f3efd0df356849caaf7b57a486d53a4cee04452524c"
+        },
+        {
+          "source_local_id": "sg-duplicate",
+          "url": "https://support.sharegrid.com/en/articles/13642787-duplicate-listings-package-guidelines",
+          "page_locator": "Core Item Rule",
+          "facts_paraphrased": "Single physical core item only one listing/package; cannot multiply inventory using duplicate packages; platform may remove overlaps.",
+          "authority": "First-party marketplace rule.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "f15683c61a835dd69d88690ce1c66b354d4951f181c538ebb18544030efe8a8f"
+        },
+        {
+          "source_local_id": "sg-plan",
+          "url": "https://support.sharegrid.com/en/articles/17508690-sharegrid-owner-plans-plus-vs-elite",
+          "page_locator": "Plan Comparison",
+          "facts_paraphrased": "Free standard after-gear-return payout with 15% fee. Optional $49/month and $199/month paid plans advertise early payout at rental start; Elite+ 11% repeat-renter fee, standard 15% elsewhere. No purchase authorized; paid plans do not solve capacity or demand.",
+          "authority": "First-party paid options, not default or proposed expense.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "b351c5939aa524986604fff03eeffdcf61807847e05762cf3692106185915cf2"
+        },
+        {
+          "source_local_id": "sg-terms-limit",
+          "url": "https://ws.sharegrid.com/terms-of-service",
+          "page_locator": "Full current terms attempted",
+          "facts_paraphrased": "Search index contains partial terms, independent open returned JS-only 13 lines; no definitive sublease/subrent permission established. Ownership requirement for Guarantee is not a blanket platform ban on all authorized arrangements; cannot infer non-owner rights.",
+          "authority": "Explicit access/verification limitation.",
+          "rechecked_date": "2026-12-25",
+          "receipt_sha256": "f5d6fd054438babec961c0335899100592aac8853bf129090970ff225534a3c6"
+        }
+      ],
+      "transaction_scope": {
+        "operator": "Owner of approved gear/listing, not ShareGrid marketplace or unapproved middleman",
+        "payer": "Rental customer through ShareGrid; platform remits less owner fee after qualifying return",
+        "unit": "One Sony FX3 kit rental at actual published reference booking tariff",
+        "access": "Would need ownership or other explicitly platform/owner/insurer-authorized scope, actual inventory and listing eligibility; currently none proven. No asset purchase or rental relisting authorized.",
+        "cash_timing": "Standard payout after return, completion and payment processing; new bank profile risk; no early cash assumption."
+      },
+      "deterministic_math": [
+        {
+          "scope": "reference Sony FX3 kit billed one day, standard owner",
+          "expression": "295*(1-.15)",
+          "result": "250.75 USD owner receipts before other costs",
+          "sources": [
+            "sg-fees",
+            "sg-exact-kit"
+          ]
+        },
+        {
+          "scope": "reference Sony FX3 kit three billed days/weekly tariff",
+          "expression": "885*(1-.15)",
+          "result": "752.25 USD owner receipts before other costs",
+          "sources": [
+            "sg-fees",
+            "sg-exact-kit"
+          ]
+        },
+        {
+          "scope": "one kit, deliberately optimistic upper bound 30 billed days within 30 calendar days at daily tariff, no discounts/downtime",
+          "expression": "30*295*(1-.15)",
+          "result": "7522.50 USD pre-cost; actual booking rules and timing lower ceiling",
+          "sources": [
+            "sg-fees",
+            "sg-exact-kit"
+          ]
+        },
+        {
+          "scope": "illustrative 10k gross target at same reference daily rate",
+          "expression": "ceil(10000/250.75)",
+          "result": "40 billable days required, impossible for one specific kit within 30 calendar days without additional verified inventory/price/charges",
+          "sources": [
+            "sg-fees",
+            "sg-exact-kit"
+          ]
+        }
+      ],
+      "remaining_unknowns": [
+        "Actual owner asset inventory and binding rights including any sublease, replacement value and acquisition price, risk coverage and claims, local liability/tax/legal/operations, pickup/return and inspection labor, platform access/verified identity, exact customer quote including variable coverage/discount, utilization and real paid demand, cancellation/refunds, repairs/depreciation and banking clearance.",
+        "Reference asking price belongs to different owner; cannot count as booked operator revenue or quote access. Historical price plus current confirmed owner fee cannot produce exact operating margin."
+      ],
+      "minimal_validation_if_authorized": [
+        "If owner already holds suitable spare gear with verified exact title and replacement/coverage eligibility, obtain signed terms and validate listing-specific permitted workflow with no purchase; do not rent from another user to re-list or pretend inventory. If not, park rather than finance unproven asset.",
+        "Only after rights, actual gear capacity, risk and costs verified and owner approves, validate a single permitted existing asset listing and observe one real booked/cleared payout, full expenses excluding no-sales, cancellation and customer outcome. No fake listing, simulated payout or commitments."
+      ],
+      "route": "Park existing intermediary frame: non-owner access unproven; exact one-kit ceiling misses illustrative 30-day target even under unrealistic full utilization. Keep honest owned-inventory asset monetization variant separate; no rejection of industry or qualification.",
+      "scope_disposition": "Owned-inventory marketplace resale is a direct owner-operated business, not affiliate referral; intermediary rights still unproven."
+    }
+  ],
+  "owner_scope_gate": {
+    "source": "V4 baseline.py lines 15-18 from contemporaneous checked branch copy",
+    "file_sha256": "9b564f3725b398a5b72d62aea7c5fa37cdb56d64292691f1e97dc50acadc87bd",
+    "rule": "Owner excludes provider affiliate/referral-reward programs, not independently negotiated brokerage. Marketing/volume evidence cannot waive this constraint. Affiliate/commission/referral program records retained as negative scope checks only, not shortlist/qualification/market validation. The earlier direct franchise reward variants are likewise outside current owner scope; preserve separate independent brokerage as unknown."
+  }
+}
