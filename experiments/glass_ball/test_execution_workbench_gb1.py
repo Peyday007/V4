@@ -56,6 +56,57 @@ class GB1ContextTests(unittest.TestCase):
             self.assertFalse(p["execution_authorized"])
             self.assertFalse(p["plan_approved"])
 
+    def test_current_exact_upstream_cash_contracts_all_checks_and_no_authority(self):
+        import gzip
+        from pathlib import Path
+        from execution_workbench_gb1 import prepare,prepare_checks,_gb1_digest
+        fixture=json.loads(gzip.decompress(Path(__file__).with_name("goal5_g2_v11_v6_fixture_20261225.json.gz").read_bytes()))
+        self.assertEqual(fixture["source_sha"],"851ace0104a4a11ba28353c52172bbe251a2d3e5")
+        for name,case in fixture["cases"].items():
+            with self.subTest(case=name):
+                r=case["request"]
+                b=json.dumps(r,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode()
+                d=hashlib.sha256(b).hexdigest();self.assertEqual(d,case["exact_bytes_sha256"])
+                schema=r["review_response_schema"]
+                p=prepare(b,d,origin="FIXTURE",as_of="2026-12-25T13:00:00Z",focus={})
+                self.assertEqual(p["original_gb1_request"],r)
+                self.assertEqual(p["check_catalog"],schema["checks"])
+                self.assertEqual(p["cash_allocation_contract"],schema["cash_allocation_contract"])
+                both=prepare_checks(b,d,p["workbench_request"],[],list(schema["checks"]))
+                self.assertEqual(set(both["checks"]),set(schema["checks"]))
+                for cid,check in both["checks"].items():
+                    self.assertEqual(check["original_check"],schema["checks"][cid])
+                    self.assertFalse(check["resolved"])
+                    self.assertTrue(check["external_receipt_required"])
+                self.assertEqual(both["cash_allocation_contract"],schema["cash_allocation_contract"])
+                for section,contract in schema["cash_allocation_contract"].items():
+                    if section=="scalar_source":
+                        for term in contract["source_amounts"]:
+                            self.assertIn("scalar_source",both["checks"]["source:"+term]["cash_allocation_requirements"])
+                    else:
+                        item=both["checks"][contract["check_id"]]
+                        self.assertIn(section,item["cash_allocation_requirements"])
+                        self.assertEqual(item["route"],"ACTUAL_RECEIPT_LINE_AND_SCOPE_REVIEW_REQUIRED")
+                        self.assertIsNone(item["task_id"])
+                self.assertFalse(both["execution_authorized"])
+                self.assertFalse(both["plan_approved"])
+                for change in ("wrong_version","missing_contract","dangling_allocation_check"):
+                    bad=copy.deepcopy(r)
+                    if change=="wrong_version":
+                        bad["review_response_schema"]["response_protocol"]="gb1_plan_review_response_v1"
+                    elif change=="missing_contract":
+                        del bad["review_response_schema"]["cash_allocation_contract"]
+                    elif "complex_local" in bad["review_response_schema"]["cash_allocation_contract"]:
+                        bad["review_response_schema"]["cash_allocation_contract"]["complex_local"]["check_id"]="translation:fictional"
+                    else:
+                        bad["review_response_schema"]["cash_allocation_contract"]["scalar_source"]["source_amounts"]["fake"]="1"
+                    bad["fingerprint"]=_gb1_digest({k:v for k,v in bad.items() if k!="fingerprint"})
+                    x,y=raw(bad)
+                    with self.assertRaises(ValueError):prepare(x,y,origin="FIXTURE",as_of="2026-12-25T13:00:00Z",focus={})
+        old=upstream(); b,d=raw(old)
+        with self.assertRaises(ValueError):
+            prepare(b,d,origin="GB1_SUPPLIED",as_of="2026-12-25T13:00:00Z",focus={})
+
     def test_changed_request_or_claimed_approval_refused(self):
         from execution_workbench_gb1 import prepare, _gb1_digest
         r = upstream()

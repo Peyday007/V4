@@ -13,8 +13,14 @@ from execution_intelligence import _exact_json, _fingerprint, _text, _ids, NOT_A
 from execution_workbench import build, _fields
 from execution_workbench_decisions import challenge
 
-FIT = "gb1_objective_fit_review_v8"
-TRANSLATION = "gb1_source_to_local_translation_review_v3"
+FIT = "gb1_objective_fit_review_v11"
+TRANSLATION = "gb1_source_to_local_translation_review_v6"
+RESPONSE = "gb1_plan_review_response_v3"
+# Historic shapes are retained strictly for labeled fixture replay. G2's
+# current interface does not accept old response shapes for actual review.
+_LEGACY_FIXTURE = {"gb1_objective_fit_review_v8":("FIT","gb1_plan_review_response_v1"),
+                   "gb1_source_to_local_translation_review_v3":("TRANSLATION","gb1_plan_review_response_v1")}
+_CURRENT_AND_FIXTURE = {FIT:("FIT",RESPONSE),TRANSLATION:("TRANSLATION",RESPONSE)}
 SHA = re.compile("[0-9a-f]{64}")
 
 
@@ -25,7 +31,50 @@ def _gb1_digest(value):
                                     allow_nan=False, separators=(",", ":")).encode("utf-8")).hexdigest()
 
 
-def _read(raw, digest):
+def _allocation_requirements(r,checks,kind):
+    """Route exact G2 claims by check; do not implement a parallel validator.
+
+    Check identities and mandatory sections, preserve upstream contracts
+    verbatim, and keep all receipt verification with the existing G2 owner.
+    """
+    schema=r["review_response_schema"]
+    contract=schema["cash_allocation_contract"]
+    mandatory="scalar_source" if kind=="FIT" else "complex_local"
+    if (not isinstance(contract,dict) or mandatory not in contract or
+            not set(contract)<={mandatory,"opening_funding"} or
+            "cash_allocations" not in schema["check_fields"]):
+        raise ValueError("exact current GB1 cash allocation contract required")
+    audit=r["review_dossier"]["objective_plan_audit"] if kind=="FIT" else r["local_plan_audit"]
+    needs_opening=(audit.get("objective_funding_basis") or {}).get("status")=="ASSERTED_INCREMENTAL_FUNDING_NOT_VERIFIED"
+    if needs_opening!=("opening_funding" in contract):
+        raise ValueError("opening funding contract must match exact asserted objective scope")
+    by_check={k:[] for k in checks}
+    def associate(cid,section):
+        if cid not in by_check:raise ValueError("cash contract references unknown GB1 check")
+        if section not in by_check[cid]:by_check[cid].append(section)
+    for section,row in contract.items():
+        if not isinstance(row,dict):raise ValueError("invalid exact GB1 cash contract section")
+        if section=="scalar_source":
+            amounts=row["source_amounts"];local=row["local_unit_amounts"]
+            if not isinstance(amounts,dict) or not amounts or not isinstance(local,dict) or not local:
+                raise ValueError("scalar source/local cash basis must remain explicit")
+            for term in amounts:associate("source:"+term,section)
+            for term in local:associate("local:"+term,section)
+        elif section=="complex_local":
+            if row.get("check_id")!="translation:costs" or not isinstance(row.get("events"),dict) or not row["events"]:
+                raise ValueError("complex local cash-event contract check required")
+            associate(row["check_id"],section)
+            for event in row["events"].values():associate("local:"+event["local_term"],section)
+        elif section=="opening_funding":
+            if row.get("check_id")!=("proof:opening_funding" if kind=="FIT" else "translation:cash"):
+                raise ValueError("opening funding contract check mismatch")
+            associate(row["check_id"],section)
+    return contract,by_check
+
+
+def _read(raw, digest, *, origin):
+    if origin not in ("GB1_SUPPLIED","FIXTURE"):
+        raise ValueError("explicit GB1-provided request or labeled fixture required")
     r = _exact_json(raw, digest)
     if not isinstance(r, dict):
         raise ValueError("expected pending GB1 request")
@@ -33,9 +82,12 @@ def _read(raw, digest):
             or r.get("independently_verified") is not False or r.get("execution_authorized") is not False):
         raise ValueError("exact unapproved GB1 request fingerprint required")
     try:
-        if r["protocol"] == FIT and r["stage"] == "WAITING_FOR_AUTHENTICATED_CANDIDATE_REVIEW":
+        supported=dict(_CURRENT_AND_FIXTURE)
+        if origin=="FIXTURE":supported.update(_LEGACY_FIXTURE)
+        kind,response_protocol=supported.get(r["protocol"],(None,None))
+        if kind == "FIT" and r["stage"] == "WAITING_FOR_AUTHENTICATED_CANDIDATE_REVIEW":
             packet = r["review_dossier"]["candidate_packet"]
-        elif (r["protocol"] == TRANSLATION
+        elif (kind == "TRANSLATION"
               and r["status"] == "WAITING_FOR_AUTHENTICATED_CANDIDATE_REVIEW_AND_TRANSLATION"
               and r["translation_verified"] is False and r["objective_fit_verified"] is False):
             packet = r["candidate_packet"]
@@ -53,7 +105,7 @@ def _read(raw, digest):
             raise ValueError("exact proposed local inputs and objective required")
         schema = r["review_response_schema"]
         checks = schema["checks"]
-        if (schema["response_protocol"] != "gb1_plan_review_response_v1" or not isinstance(checks, dict)
+        if (schema["response_protocol"] != response_protocol or not isinstance(checks, dict)
                 or not 1 <= len(checks) <= 512):
             raise ValueError("unsupported GB1 check catalog")
         for key, check in checks.items():
@@ -61,9 +113,10 @@ def _read(raw, digest):
             if (not isinstance(check, dict) or check.get("external_receipt_required_for_resolved_status") is not True
                     or key.split(":", 1)[-1] != check.get("term")):
                 raise ValueError("expected exact unresolved external-receipt check")
+        allocations=_allocation_requirements(r,checks,kind) if response_protocol==RESPONSE else None
     except (KeyError, TypeError, AttributeError) as exc:
         raise ValueError("incomplete GB1 pending review request") from exc
-    return r, checks
+    return r, checks, allocations
 
 
 def _scope(r):
@@ -83,9 +136,7 @@ def _scope(r):
 
 
 def prepare(raw, digest, *, origin, as_of, focus, supplemental=None):
-    r, checks = _read(raw, digest)
-    if origin not in ("GB1_SUPPLIED", "FIXTURE"):
-        raise ValueError("explicit GB1-provided request or labeled fixture required")
+    r, checks, allocations = _read(raw,digest,origin=origin)
     request = {"origin": origin, "scope": _scope(r), "as_of": as_of, "focus": focus, "findings": []}
     if supplemental is not None:
         request["supplemental"] = supplemental
@@ -93,11 +144,12 @@ def prepare(raw, digest, *, origin, as_of, focus, supplemental=None):
             "gb1_request_fingerprint": r["fingerprint"], "original_gb1_request": r,
             "workbench_request": request, "workbench": build(request), "check_catalog": checks,
             "plan_approved": False, "source_context_authenticated": False,
-            "independent_review_authenticated": False, "execution_authorized": False, "authority": NOT_AUTHORIZED}
+            "independent_review_authenticated": False, "execution_authorized": False, "authority": NOT_AUTHORIZED,
+            **({"cash_allocation_contract":allocations[0]} if allocations else {})}
 
 
 def route(raw, digest, request, waves, task_id, criteria, mappings, links):
-    r, checks = _read(raw, digest)
+    r, checks, allocations = _read(raw,digest,origin=request.get("origin"))
     if request.get("origin") not in ("GB1_SUPPLIED", "FIXTURE") or request.get("scope") != _scope(r):
         raise ValueError("workbench must match exact current GB1 request scope")
     packet = challenge(request, waves, task_id, criteria, mappings)
@@ -117,11 +169,13 @@ def route(raw, digest, request, waves, task_id, criteria, mappings, links):
             "gb1_request_fingerprint": r["fingerprint"], "original_gb1_request": r,
             "checks": {key: {"original_check": check, "context_cells": [cells[i] for i in assigned.get(key, [])],
                              "status": "UNTRUSTED_CONTEXT_FOR_REVIEW" if key in assigned else "NO_CONTEXT_ASSIGNED",
-                             "external_receipt_required": True, "resolved": False}
+                             "external_receipt_required": True, "resolved": False,
+                             **({"cash_allocation_requirements":allocations[1][key]} if allocations else {})}
                        for key,check in checks.items()},
             "decision_challenge": packet, "plan_approved": False, "independent_review_authenticated": False,
             "execution_authorized": False, "source_context_authenticated": False, "authority": NOT_AUTHORIZED,
-            "limitation": "No protected response or external receipt produced. G2 must independently validate the original current task, semantic relevance, actual receipt and review provenance."}
+            "limitation": "No protected response or external receipt produced. G2 must independently validate the original current task, semantic relevance, actual receipt and review provenance.",
+            **({"cash_allocation_contract":allocations[0]} if allocations else {})}
 
 
 # Exact G2 term mappings describe where public context may help, not what
@@ -149,7 +203,7 @@ def prepare_checks(raw,digest,request,waves,check_ids):
     """
     from execution_workbench_archive import normalize
     from execution_workbench_retention import merge_context
-    r,checks=_read(raw,digest)
+    r,checks,allocations=_read(raw,digest,origin=request.get("origin"))
     if request.get("origin") not in ("GB1_SUPPLIED","FIXTURE") or request.get("scope")!=_scope(r):
         raise ValueError("workbench must match exact current GB1 request scope")
     build(request)
@@ -171,6 +225,10 @@ def prepare_checks(raw,digest,request,waves,check_ids):
             if expected_kind.get(cid.split(":",1)[0])!=descriptor.get("item_kind"):
                 route="ACTUAL_RECEIPT_OR_SCOPE_REVIEW_REQUIRED"
             elif cid in INDEPENDENT:route="INDEPENDENT_AUTHORITY_REQUIRED"
+            elif allocations and any(row.get("check_id")==cid for row in allocations[0].values()):
+                # Exact opening and aggregate complex receipt-line obligations
+                # are not satisfied by public prices or speculative research.
+                route="ACTUAL_RECEIPT_LINE_AND_SCOPE_REVIEW_REQUIRED"
             elif cid not in PUBLIC_CONTEXT:route="ACTUAL_RECEIPT_OR_SCOPE_REVIEW_REQUIRED"
             else:
                 key=generated_key(cid,descriptor)
@@ -178,6 +236,9 @@ def prepare_checks(raw,digest,request,waves,check_ids):
                 requirement=r.get("required_term_evidence",{}).get(term) if descriptor.get("item_kind")=="local_term" else r.get("required_proofs",{}).get(term)
                 if descriptor.get("item_kind")=="source_term":
                     requirement=r.get("source_terms",{}).get(term,{}).get("required_mapping")
+                if allocations and allocations[1][cid]:
+                    requirement=(requirement if isinstance(requirement,str) else "Inspect exact G2 descriptor and source scope.")+(
+                        " Public context only; preserve exact current cash-allocation contract, payment units, amount, date and receipt-line scope. Independent actual receipt review required.")
                 if not isinstance(requirement,str) or not requirement.strip():
                     requirement="Inspect exact original G2 descriptor and proposed terms for this check; source and external receipt semantic review required."
                 spec=dict(key=key,lever=PUBLIC_CONTEXT[cid],priority="BLOCKING",depends_on=[],
@@ -210,9 +271,11 @@ def prepare_checks(raw,digest,request,waves,check_ids):
             route=("UNTRUSTED_CONTEXT_FOR_REVIEW" if task["route"]=="INDEPENDENT_SCOPE_AND_EVIDENCE_REVIEW"
                    else "UNRESOLVED_CONTEXT_REVIEW_OR_RETRIEVAL")
         results[cid]=dict(original_check=descriptor,route=route,task_id=task["task_id"] if task else None,
-                          active_context=rows,inactive_context=inactive,external_receipt_required=True,resolved=False)
+                          active_context=rows,inactive_context=inactive,external_receipt_required=True,resolved=False,
+                          **({"cash_allocation_requirements":allocations[1][cid]} if allocations else {}))
     return dict(protocol="goal5_gb1_selected_check_tasks_v1",gb1_request_sha256=digest,
                 gb1_request_fingerprint=r["fingerprint"],original_gb1_request=r,request=current,workbench=work,
                 checks=results,retained_wave_history=merged["history"] if merged else [],
                 plan_approved=False,source_context_authenticated=False,
-                independent_review_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED)
+                independent_review_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED,
+                **({"cash_allocation_contract":allocations[0]} if allocations else {}))

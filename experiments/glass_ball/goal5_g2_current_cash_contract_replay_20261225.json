@@ -1,0 +1,76 @@
+{
+  "actual_market_research_calls": 0,
+  "authority": "CURRENT_G2_GENERATED_SYNTHETIC_FIXTURES_ONLY",
+  "cases": [
+    {
+      "all_checks": 45,
+      "all_original_descriptors_preserved": true,
+      "allocation_bound_checks": 7,
+      "allocation_contract_sha256": "63f7fda30f020798624aca8c2c951f4f731c5f4e00f7dc072ea7e2da89346c49",
+      "counts": {
+        "ACTUAL_RECEIPT_LINE_AND_SCOPE_REVIEW_REQUIRED": 1,
+        "ACTUAL_RECEIPT_OR_SCOPE_REVIEW_REQUIRED": 23,
+        "RETRIEVE_EXACT_PUBLIC_CONTEXT": 21
+      },
+      "execution_authorized": false,
+      "fixture": "joint_batch_refund",
+      "protocol": "gb1_source_to_local_translation_review_v6",
+      "request_sha256": "a17fbd8b9aa4f5d6a1f7d73bfbfb81392251706ee46d5f8fdc66c35c691a1ecc",
+      "resolved": 0
+    },
+    {
+      "all_checks": 38,
+      "all_original_descriptors_preserved": true,
+      "allocation_bound_checks": 6,
+      "allocation_contract_sha256": "fce6a750790e78189ca2684cb8cd31b34169420b008edfb6d5e7f6a60dde8c35",
+      "counts": {
+        "ACTUAL_RECEIPT_LINE_AND_SCOPE_REVIEW_REQUIRED": 1,
+        "ACTUAL_RECEIPT_OR_SCOPE_REVIEW_REQUIRED": 16,
+        "RETRIEVE_EXACT_PUBLIC_CONTEXT": 21
+      },
+      "execution_authorized": false,
+      "fixture": "recurring_service_period",
+      "protocol": "gb1_source_to_local_translation_review_v6",
+      "request_sha256": "2a4d9379e9e9308271c4d67d90ebbb58020993ecc3dce5f9a040204a00a54666",
+      "resolved": 0
+    },
+    {
+      "all_checks": 40,
+      "all_original_descriptors_preserved": true,
+      "allocation_bound_checks": 10,
+      "allocation_contract_sha256": "7e4e374b96d86bf1d724ad21b12ee75cfb5c95d4ba5915a8600b0b192377018d",
+      "counts": {
+        "ACTUAL_RECEIPT_LINE_AND_SCOPE_REVIEW_REQUIRED": 1,
+        "ACTUAL_RECEIPT_OR_SCOPE_REVIEW_REQUIRED": 15,
+        "INDEPENDENT_AUTHORITY_REQUIRED": 1,
+        "RETRIEVE_EXACT_PUBLIC_CONTEXT": 23
+      },
+      "execution_authorized": false,
+      "fixture": "scalar_opening_funding",
+      "protocol": "gb1_objective_fit_review_v11",
+      "request_sha256": "d77c98848426d6425f7d6e2f63c8c5633a69c849cb02e6218c28e3413b0365d3",
+      "resolved": 0
+    },
+    {
+      "all_checks": 33,
+      "all_original_descriptors_preserved": true,
+      "allocation_bound_checks": 8,
+      "allocation_contract_sha256": "c90ffb382c207406d6038e445d56a3676257bec432dea9bfcdbb9d2b3d435195",
+      "counts": {
+        "ACTUAL_RECEIPT_LINE_AND_SCOPE_REVIEW_REQUIRED": 2,
+        "ACTUAL_RECEIPT_OR_SCOPE_REVIEW_REQUIRED": 10,
+        "RETRIEVE_EXACT_PUBLIC_CONTEXT": 21
+      },
+      "execution_authorized": false,
+      "fixture": "standing_and_fee",
+      "protocol": "gb1_source_to_local_translation_review_v6",
+      "request_sha256": "0b5674a05f8e0708302db7deeaa4ae0903888650b4e8fa994c18d79426c1360d",
+      "resolved": 0
+    }
+  ],
+  "execution_authorized": false,
+  "fixture_sha256": "f9af29f51db9debfc55e78b939535583f8b5e87e654529849e896b42aca68965",
+  "total_checks": 156,
+  "total_resolved": 0,
+  "upstream_commit": "851ace0104a4a11ba28353c52172bbe251a2d3e5"
+}
