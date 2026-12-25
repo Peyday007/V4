@@ -1148,13 +1148,23 @@ def recurring_terms(raw,p,L):
     return {"scope":RECURRING_SCOPE,"acquisition_days":days,"periods":periods}
 
 
-def read_recurring(p,L,r,*,assume_authorized_after_first_clearance=False,no_renewal=False,zero_conversion=False):
+def read_recurring(p,L,r,*,assume_authorized_after_first_clearance=False,no_renewal=False,zero_conversion=False,
+                   fixed_contacts=None,fixed_period_units=None):
     """Use existing cash/cap and contact/standing owners for one cohort.
     Conditional only: each service is separately opted in, committed in
     unrestricted cash, accepted and then paid. Declined/non-renewing buyers
     have no service obligation; no future recurring cash is inferred.
     """
-    flow=ContactFlow(dict(p,reply_rate=ZERO) if zero_conversion else p)
+    if (fixed_contacts is None)!=(fixed_period_units is None):
+        raise ValueError("fixed recurring path requires both exact contact and period-unit counts")
+    fixed_path=fixed_contacts is not None
+    if fixed_path and (assume_authorized_after_first_clearance or no_renewal or zero_conversion
+        or "acquisition_cost_per_contact" not in p or len(fixed_period_units)!=len(r["periods"])
+        or any(type(n) is not int or n<0 for n in fixed_period_units)
+        or fixed_period_units[0]>sum(fixed_contacts.values())
+        or any(b>a for a,b in zip(fixed_period_units,fixed_period_units[1:]))):
+        raise ValueError("fixed recurring path requires disjoint declining exact cohort counts and no proof release")
+    flow=ContactFlow(dict(p,reply_rate=ZERO) if zero_conversion or fixed_path else p)
     standing=StandingFlow(p,L)
     fixed=p["setup_cost"];price=p["price"];cost=p["cost_per_sale"];fee=price*p["fee_rate"];direct=cost+fee
     spent=committed=received=earned=peak=ZERO
@@ -1200,20 +1210,25 @@ def read_recurring(p,L,r,*,assume_authorized_after_first_clearance=False,no_rene
             ai=acceptance_dates.get(day);ci=clearing_dates.get(day);bi=commitments.get(day)
             if ai is not None and ai!=bi:accept(day,rows[ai])
             if ci is not None and ci!=bi:clear(day,rows[ci])
-            if p["setup_days"]<=day<p["setup_days"]+r["acquisition_days"]:
-                count,charge=flow.attempt(day,p["contacts_per_day"],p["sales_days"],
+            scheduled=(fixed_contacts.get(day,0) if fixed_path else p["contacts_per_day"]) if p["setup_days"]<=day<p["setup_days"]+r["acquisition_days"] else 0
+            if scheduled:
+                count,charge=flow.attempt(day,scheduled,p["sales_days"],
                     min(L["preproof"]-committed,L["cash"]+received-spent-standing.reserve))
                 spent+=charge;committed+=charge;peak=max(peak,spent+standing.reserve-received)
                 if count:
                     snapshot(day,"ACQUIRE_CONTACTS",spend=charge,reservation=charge,contact_count=count)
-                if count<p["contacts_per_day"]:reasons.add("ACQUISITION_PREPROOF_OR_WORKING_CAPITAL")
+                if count<scheduled:reasons.add("ACQUISITION_PREPROOF_OR_WORKING_CAPITAL")
             if bi is not None:
                 row=rows[bi]
                 # Every purchased contact has matured by initial commitment;
                 # renewals are limited to prior *cleared* buyers, not a new
                 # lead cohort or automatic billing. Fractions are hypotheses.
-                requested=min(floor(flow.expected),p["market_sales"]) if bi==0 else floor(
-                    D(rows[bi-1]["cleared_units"])*(ZERO if no_renewal else D(row["renewal_fraction"])))
+                if fixed_path:
+                    requested=min(fixed_period_units[bi],flow.contacts,p["market_sales"]) if bi==0 else min(
+                        fixed_period_units[bi],rows[bi-1]["cleared_units"])
+                else:
+                    requested=min(floor(flow.expected),p["market_sales"]) if bi==0 else floor(
+                        D(rows[bi-1]["cleared_units"])*(ZERO if no_renewal else D(row["renewal_fraction"])))
                 approved=assume_authorized_after_first_clearance and bool(rows[0]["cleared_units"])
                 active_limit=L["cap"] if approved else L["preproof"]
                 room=L["cash"]+received-spent-standing.reserve
@@ -1262,6 +1277,142 @@ def recurring_audit(p,L,r):
                 "authorization":"Independent challenge and explicit owner authorization before any above-preproof commitment; conditional first clearance releases nothing."},
             "limitations":"One finite distinct acquisition cohort; same price, supplier cost and fee in each accepted period. Each period is separately voluntarily opted into, fully funded before service, accepted and paid afterward. No prepaid balance, automatic renewal, overlapping periods, post-delivery claims, unmodeled mandatory future service, extra fees or price changes. A different contract needs explicit modeling. No extrapolation after the final supplied period.",
             "independently_verified":False,"execution_authorized":False}
+
+
+RECURRING_PILOT_SCOPE="FIXED_VOLUNTARY_RENEWAL_COHORT_NO_PROOF_RELEASE"
+
+
+def recurring_pilot_design_audit(p,L,r,raw):
+    """Exact finite voluntary cohort, no IID or revenue transfer assumption.
+    Screen the whole declared envelope before simulating dated outcomes using
+    the same recurring ledger. Initial service is not renewal proof.
+    """
+    keys={"scope","sample_size","contact_schedule","observation_cutoff_day","review_day",
+          "max_committed_expense","minimum_paid_delivered_cleared_by_period",
+          "late_acceptance_days","late_clearance_days","inter_period_review_days"}
+    if not isinstance(raw,dict) or set(raw)!=keys or raw["scope"]!=RECURRING_PILOT_SCOPE:
+        raise ValueError("exact fixed voluntary-renewal cohort design required")
+    n=integer(raw["sample_size"],"recurring sample size")
+    periods=r["periods"]
+    if not 1<=n<=512 or not 2<=len(periods)<=12:
+        raise ValueError("fixed recurring pilot requires 1–512 eligible contacts and 2–12 explicitly bounded service periods")
+    thresholds=raw["minimum_paid_delivered_cleared_by_period"]
+    if not isinstance(thresholds,list) or len(thresholds)!=len(periods):
+        raise ValueError("separate exact acceptance and cleared-payment threshold required for each period")
+    counts=[];previous=n
+    for threshold,period in zip(thresholds,periods):
+        if (not isinstance(threshold,dict) or set(threshold)!={"period_id","units"}
+            or threshold["period_id"]!=period["id"]):
+            raise ValueError("renewal thresholds must match exact ordered period identity")
+        units=integer(threshold["units"],"period minimum accepted and cleared units")
+        if not 1<=units<=previous:
+            raise ValueError("period minimum must be positive, cannot exceed preceding cleared cohort")
+        counts.append(units);previous=units
+    schedule=raw["contact_schedule"]
+    if not isinstance(schedule,list) or not 1<=len(schedule)<=n:
+        raise ValueError("explicit finite initial contact schedule required")
+    contacts=[];last=-1
+    for row in schedule:
+        if not isinstance(row,dict) or set(row)!={"day","contacts"}:
+            raise ValueError("exact contact day and count required")
+        day=integer(row["day"],"contact day");count=integer(row["contacts"],"eligible contact count")
+        if not last<day<=L["deadline"] or not 1<=count<=n:
+            raise ValueError("invalid fixed recurring contact day or count")
+        contacts.append({"day":day,"contacts":count});last=day
+    if sum(row["contacts"] for row in contacts)!=n:
+        raise ValueError("fixed contact schedule must cover the entire initial cohort")
+    observation=integer(raw["observation_cutoff_day"],"observation cutoff")
+    review=integer(raw["review_day"],"review day")
+    if not last<=observation<=review<=L["deadline"]:
+        raise ValueError("fixed recurring review dates not chronological")
+    cap=num(raw["max_committed_expense"],"recurring pilot cap")
+    delays={key:integer(raw[key],key) for key in ("late_acceptance_days","late_clearance_days","inter_period_review_days")}
+    if any(v>3660 for v in delays.values()) or delays["inter_period_review_days"]<1:
+        raise ValueError("explicit positive inter-period review time and bounded adverse delays required")
+    failures=[]
+    if contacts[0]["day"]<p["setup_days"] or last>=p["setup_days"]+r["acquisition_days"]:
+        failures.append("CONTACT_OUTSIDE_DECLARED_ACQUISITION_WINDOW")
+    if last+p["sales_days"]>periods[0]["commit_day"]:
+        failures.append("INITIAL_COMMITMENT_CENSORS_CONTACT_MATURITY")
+    if any(row["contacts"]>p["contacts_per_day"] for row in contacts):
+        failures.append("DAILY_CONTACT_CAPACITY")
+    if n>p["capacity_per_day"] or n>p["market_sales"]:
+        failures.append("ALL_CONVERSION_AND_RENEWAL_CAPACITY_OR_MARKET_BOUND")
+    pp=dict(p,collection_days=p["collection_days"]+delays["late_clearance_days"])
+    adverse=[];prior_review=None
+    for i,row in enumerate(periods):
+        accepted=row["acceptance_day"]+delays["late_acceptance_days"]
+        clear=accepted+pp["collection_days"]
+        # No next commitment on the same calendar day as the previous
+        # evidence reconciliation. A date-only audit cannot prove the order.
+        check=clear+delays["inter_period_review_days"] if i<len(periods)-1 else None
+        if prior_review is not None and row["commit_day"]<=prior_review:
+            failures.append("RENEWAL_BEFORE_PRIOR_ADVERSE_CLEARANCE_AND_REVIEW:"+row["id"])
+        if clear>observation:failures.append("OBSERVATION_CUTOFF_CENSORS_PERIOD:"+row["id"])
+        adverse.append(dict(row,acceptance_lag_days=row["acceptance_lag_days"]+delays["late_acceptance_days"],
+            acceptance_day=accepted,clearance_day=clear,inter_period_review_day=check))
+        prior_review=check
+    # Full possible initial and recurring obligations, fees, all attempts
+    # and standing costs are backed before the pilot; no recycling a first
+    # receipt or releasing a reserve on a hypothetical renewal.
+    unit=p["cost_per_sale"]+p["price"]*p["fee_rate"]
+    gross=p["setup_cost"]+StandingFlow(p,L).total+n*p["acquisition_cost_per_contact"]+n*len(periods)*unit
+    if gross>min(cap,L["preproof"],L["cap"]):failures.append("ALL_OUTCOME_COMMITMENT_CAP")
+    if gross>L["cash"]:failures.append("ALL_OUTCOME_CASH_BACKING_WITHOUT_RECEIPTS")
+    peak=L.get("peak_funding");peak_checks={}
+    if peak:
+        existing=D(peak["existing_inflight_peak_funding"])
+        for key,prior in (("total_peak_funding_ceiling",existing),("before_proof_peak_funding_ceiling",existing),
+                          ("rolling_seven_day_new_peak_ceiling",peak.get("existing_recent_inflight_peak_funding"))):
+            ceiling=peak.get(key)
+            if ceiling is not None:
+                required=D(prior)+gross;fits=required<=D(ceiling)
+                peak_checks[key]={"ceiling":ceiling,"required":str(required),"fits":fits}
+                if not fits:failures.append("PILOT_"+key.upper())
+    scenarios={}
+    if not failures:
+        fixed={row["day"]:row["contacts"] for row in contacts}
+        rr=dict(r,periods=[{k:v for k,v in row.items() if k!="inter_period_review_day"} for row in adverse])
+        cases={"threshold":counts,"all_conversion_all_renewal":[n]*len(periods),
+            "zero_conversion":[0]*len(periods),"initial_only":[counts[0]]+[0]*(len(periods)-1)}
+        # A failure of any one period is not made a pass by success in a
+        # different period, including cases where the cash target is met.
+        for i,minimum in enumerate(counts):
+            lower=minimum-1
+            # Do not undertake another voluntary service once a threshold
+            # has failed. Previously incurred standing payments still run.
+            cases["below_threshold_period_"+str(i)]=counts[:i]+[lower]+[0]*(len(periods)-i-1)
+        for name,units in cases.items():
+            cash=read_recurring(pp,L,rr,fixed_contacts=fixed,fixed_period_units=units)
+            cleared=[row["cleared_units"] for row in cash["periods"]]
+            failed=next((i for i,(a,b) in enumerate(zip(cleared,counts)) if a<b),None)
+            cash["meets_fixed_thresholds"]=failed is None
+            cash["stopped_after_period_id"]=periods[failed]["id"] if failed is not None else None
+            cash["expected_scenario_units"]=units
+            scenarios[name]=cash
+            if (cash["contacts_modelled"]!=n or cleared!=units
+                or any(row["committed_units"]!=u or row["accepted_units"]!=u for row,u in zip(cash["periods"],units))
+                or (failed is not None and any(row["committed_units"] for row in cash["periods"][failed+1:]))
+                or D(cash["earned_but_unpaid_cash"]) or D(cash["unpaid_committed_expense"])
+                or D(cash["committed_spend"])>gross
+                or D(cash["collected_cash"])!=p["price"]*sum(units)
+                or any(D(e["available_cash_after_standing_reserve"])<0 for e in cash["events"])):
+                failures.append("INCOMPLETE_OR_UNFUNDED_"+name.upper())
+        if not scenarios["threshold"]["meets_fixed_thresholds"]:
+            failures.append("THRESHOLD_NOT_ACCEPTED_AND_CLEARED")
+    fits=not failures
+    objective=fits and scenarios["threshold"]["meets_target"] and D(scenarios["threshold"]["net_cash_after_pending_expense"])>0
+    return {"protocol":"gb1_fixed_voluntary_renewal_pilot_v1",
+        "authority":"CONTROLLED CONDITIONAL FINITE COHORT; NOT OBSERVED RENEWAL, PROOF RELEASE OR AUTHORIZATION",
+        "contract":{"scope":RECURRING_PILOT_SCOPE,"sample_size":n,"contact_schedule":contacts,
+            "observation_cutoff_day":observation,"review_day":review,"max_committed_expense":str(cap),
+            "minimum_paid_delivered_cleared_by_period":[{"period_id":row["id"],"units":k} for row,k in zip(periods,counts)],**delays},
+        "all_outcome_own_cash_envelope":str(gross),"peak_funding_checks":peak_checks,"fits":fits,
+        "objective_path_fits":bool(objective),"failures":failures,"scenarios":scenarios,
+        "adverse_timeline":adverse,
+        "proof_rule":"At every period check separately opted-in prior cleared buyer identities, accepted service, unrestricted cash, disjoint fees/costs, failed attempts and all obligations. Reconcile previous clearance before next renewal; no automatic billing, authority release or replacements. After fixed cohort review require every declared threshold and independently verified cash, risks and remaining objective. No higher-rate extrapolation, new cohort or further periods; revise or stop if any threshold or objective fails even when initial receipts were positive.",
+        "limitations":"One declared finite distinct acquisition cohort; uniform per-period price/cost/fee, individually voluntary service, adverse acceptance and settlement delays. No prepaid or post-delivery claims, automatic mandatory commitments, failed-order costs beyond charged attempt costs or unmodeled price/timing shifts. No statistical independence, empirical renewal rate or transfer across cohorts inferred. Whole-cohort conservative funding screen, not an optimized pilot or proof every alternative infeasible.",
+        "independently_verified":False,"execution_authorized":False}
 
 
 BATCH_PILOT_SCOPE="FIXED_REFUNDABLE_JOINT_BATCH_COHORT_NO_PROOF_RELEASE"
@@ -1369,7 +1520,7 @@ def batch_pilot_design_audit(p,L,b,raw):
 
 
 PILOT_SCOPE="FIXED_ELIGIBLE_COHORT_NO_REPLACEMENT_NO_RECEIPT_REUSE_NO_EARLY_GO"
-PILOT_FIELDS={"pilot_design_contract":"Fixed preproof cohort: for joint refundable batch use FIXED_REFUNDABLE_JOINT_BATCH_COHORT_NO_PROOF_RELEASE and exact sample_size, contact_schedule, observation_cutoff_day, review_day, max_committed_expense, minimum_paid_delivered_cleared, late_deposit_clearance_days, late_payout_days, late_refund_days; no independent-unit probabilities. For independent-unit cohort: scope, sample_size (1–512), exact [{day,contacts}] schedule, observation_cutoff_day, review_day, max_committed_expense, minimum_paid_delivered_cleared, conversion_floor, one_sided_alpha, design_alternative_rate, minimum_power. Explicit delivery and attempted-contact cost; no cohort replacement, no early success release, no reliance on pilot receipts for funding."}
+PILOT_FIELDS={"pilot_design_contract":"Fixed preproof cohort: for a finite voluntary renewal pilot use FIXED_VOLUNTARY_RENEWAL_COHORT_NO_PROOF_RELEASE with sample_size, contact_schedule, observation_cutoff_day, review_day, max_committed_expense, minimum_paid_delivered_cleared_by_period [{period_id,units}], late_acceptance_days, late_clearance_days, inter_period_review_days; no first-sale or cohort transfer. For joint refundable batch use FIXED_REFUNDABLE_JOINT_BATCH_COHORT_NO_PROOF_RELEASE and exact sample_size, contact_schedule, observation_cutoff_day, review_day, max_committed_expense, minimum_paid_delivered_cleared, late_deposit_clearance_days, late_payout_days, late_refund_days; no independent-unit probabilities. For independent-unit cohort: scope, sample_size (1–512), exact [{day,contacts}] schedule, observation_cutoff_day, review_day, max_committed_expense, minimum_paid_delivered_cleared, conversion_floor, one_sided_alpha, design_alternative_rate, minimum_power. Explicit delivery and attempted-contact cost; no cohort replacement, no early success release, no reliance on pilot receipts for funding."}
 
 
 def pilot_rate(v,name):
@@ -2101,13 +2252,26 @@ def conditional_operating_plan(goal,p,L,audited,*,batch=None,recurring=None):
         outcome={k:{m:a[k][m] for m in metrics} for k in ("no_proof_release","if_independent_proof_and_authorization_after_first_clearance","no_renewal_sensitivity","zero_conversion_no_release")}
         status="CONDITIONAL_FEASIBLE_PENDING_EVIDENCE" if strict["meets_target"] and D(strict["net_cash_after_pending_expense"])>0 and peak_fits("no_proof_release") else "HYPOTHETICAL_RENEWAL_PROOF_APPROVAL_NEEDED" if approved["meets_target"] and D(approved["net_cash_after_pending_expense"])>0 and peak_fits("if_independent_proof_and_authorization_after_first_clearance") else "CONDITIONAL_PATH_BLOCKED"
         if peak:outcome["peak_funding_fits"]={k:v["fits"] for k,v in peak.items() if isinstance(v,dict) and "fits" in v}
+        fixed=audited.get("conditional_recurring_pilot_audit")
+        timeline=recurring["periods"]
+        if fixed is not None:
+            common[1]["fixed_design_audit"]=fixed
+            timeline=fixed["adverse_timeline"]
+            outcome={"fixed_recurring_threshold":{m:fixed["scenarios"]["threshold"][m] for m in metrics} if fixed["scenarios"] else None,
+                     "fixed_recurring_design_fits":fixed["fits"],"fixed_recurring_objective_path_fits":fixed["objective_path_fits"],
+                     "fixed_recurring_peak_funding_checks":fixed["peak_funding_checks"],
+                     "generic_comparators_not_fixed_plan":outcome}
+            status="CONDITIONAL_FEASIBLE_PENDING_EVIDENCE" if fixed["objective_path_fits"] else "CONDITIONAL_PATH_BLOCKED"
         stages=common+[{"id":"acquisition","responsible_role":"acquisition operator","depends_on":["setup"],
                         "conditional_window_days":[p["setup_days"],p["setup_days"]+recurring["acquisition_days"]-1],
                         "required_evidence":"Distinct eligible initial cohort and actual dated attempt costs; do not charge renewed buyers as new contacts.",
                         "established":False}]
+        if fixed is not None:
+            stages[-1]["fixed_pilot_contact_schedule"]=fixed["contract"]["contact_schedule"]
+            stages[-1]["no_release_modelled_acquisition_spend"]=fixed["scenarios"].get("threshold",{}).get("acquisition_spend")
         prior="acquisition";proof=None
         all_clearances=[]
-        for index,row in enumerate(recurring["periods"]):
+        for index,row in enumerate(timeline):
             # Index-based stage IDs cannot collide with free-form period IDs.
             commit=f"period_{index}_commit";accept=f"period_{index}_accept";clear=f"period_{index}_clear"
             dependencies=[prior] if proof is None else [prior,proof]
@@ -2120,11 +2284,29 @@ def conditional_operating_plan(goal,p,L,audited,*,batch=None,recurring=None):
                 {"id":clear,"period_id":row["id"],"responsible_role":"collecting operator","depends_on":[accept],
                  "conditional_day":row["clearance_day"],"required_evidence":"Actual unrestricted cleared payment, exact transaction, fee, acceptance and cohort link; pending earned cash does not count.","established":False}])
             prior=clear;all_clearances.append(clear)
-            if index==0:
+            if fixed is not None:
+                commit_stage=stages[-3]
+                commit_stage.pop("conditional_renewal_fraction")
+                commit_stage["minimum_paid_delivered_cleared"]=fixed["contract"]["minimum_paid_delivered_cleared_by_period"][index]["units"]
+                commit_stage["maximum_fixed_pilot_committed_expense"]=fixed["contract"]["max_committed_expense"]
+                commit_stage["on_prior_hold"]="DO_NOT_COMMIT; RECORD_NOT_RUN_AND_RECONCILE"
+                stages[-1]["resolution_rule"]="RECORD_CLEARED_OR_UNCLEARED_OR_NOT_RUN; NO_IMPUTED_PAYMENT"
+                commit_stage["required_evidence"]="Check separate opt-in and prior cleared cohort identities before commitment, actual costs, permissions and funding. No commitment above the original preproof/whole-cohort limits; no replacement or first-receipt release."
+                if index<len(timeline)-1:
+                    prior=f"period_{index}_review"
+                    stages.append({"id":prior,"period_id":row["id"],"responsible_role":"collecting operator and independent reviewer",
+                        "depends_on":[clear],"conditional_review_day":row["inter_period_review_day"],
+                        "on_threshold_failure":"STOP_NEW_COMMITMENTS_RECONCILE_PRIOR_LIABILITIES",
+                        "required_evidence":"Reconcile exact accepted and cleared units, fees, liabilities and buyer identities; verify new separate renewal opt-in before subsequent commitment. If threshold or adverse constraints fail, stop new commitments and retain existing obligations; no proof or authority release.","established":False})
+            elif index==0:
                 proof="initial_proof_review"
                 stages.append({"id":proof,"responsible_role":"independent reviewer and owner","depends_on":[clear],
                                "required_evidence":"Validate initial cohort and all obligations; separately authorize any scale or above-preproof renewal. Initial cleared receipts alone do not prove renewal.","requires":proofs,"established":False})
-        stages.append({"id":"reconcile","responsible_role":"plan owner and independent reviewer","depends_on":all_clearances,
+        if fixed is not None:
+            stages.append({"id":"proof_review","responsible_role":"independent reviewer and owner","depends_on":all_clearances,
+                "conditional_review_day":fixed["contract"]["review_day"],"required_evidence":fixed["proof_rule"],"requires":proofs,
+                "resolution_rule":"REVIEW_EVEN_IF_STOPPED_OR_NO_PAYMENT; NO_SUCCESS_PREREQUISITE","established":False})
+        stages.append({"id":"reconcile","responsible_role":"plan owner and independent reviewer","depends_on":["proof_review"] if fixed is not None else all_clearances,
                        "day":L["deadline"],"required_evidence":"Reconcile every period's accepted/cleared cohort, acquisition, incurred costs, unpaid fees and standing liability; preserve late payouts and missing or cancelled renewals.","established":False})
         return {"protocol":"gb1_conditional_operating_plan_v1","objective":goal,"status":status,
                 "authority":"OPERATING DEPENDENCIES AND CONDITIONAL MILESTONES; NOT A VERIFIED COMMERCIAL PLAN",
@@ -2394,8 +2576,6 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
                 one.update(verdict=scoped["status"],reason="Financial terms must use one explicitly matched currency, market and reference date; scope mismatch is not a comparable monetary calculation.")
                 result["proposals"].append(one);continue
             labor=None
-            if "pilot_design_contract" in raw and "recurring_contract" in raw:
-                raise ValueError("fixed pilot cannot stand for renewal cohort without explicit renewal design")
             if time_budget is not None or "owner_labor_contract" in raw:
                 if time_budget is None or "owner_labor_contract" not in raw:
                     raise ValueError("matched objective owner time budget and complete labor contract required")
@@ -2412,6 +2592,8 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
                            conditional_recurring_audit=recurring_audit(p,L,r),
                            plan_defensibility={"status":"NOT_PROVEN","numeric_evidence_binding":"NOT_ESTABLISHED","independent_review":"NOT_ESTABLISHED"})
                 attach_peak_funding(peak_terms,L,one,p)
+                if "pilot_design_contract" in raw:
+                    one["conditional_recurring_pilot_audit"]=recurring_pilot_design_audit(p,L,r,raw["pilot_design_contract"])
                 one["conditional_operating_plan"]=conditional_operating_plan(goal,p,L,one,recurring=r)
                 result["proposals"].append(one);continue
             if "batch_contract" in raw:

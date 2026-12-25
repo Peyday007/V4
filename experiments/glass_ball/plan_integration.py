@@ -12,7 +12,7 @@ from datetime import date
 
 import qualification
 from unit_economics import names_in, states
-from planning import FIELDS, STRUCTURAL_INPUTS, ACQUISITION_FIELDS, STANDING_FIELDS, LOCAL_SCOPE_FIELDS, OWNER_LABOR_FIELDS, ceil, contract, scope_match, peak_funding_terms, peak_funding_audit, candidate, pilot_design_audit, owner_time_terms, owner_labor_terms, batch_terms, batch_audit, batch_pilot_design_audit, conditional_operating_plan
+from planning import FIELDS, STRUCTURAL_INPUTS, ACQUISITION_FIELDS, STANDING_FIELDS, LOCAL_SCOPE_FIELDS, OWNER_LABOR_FIELDS, ceil, contract, scope_match, peak_funding_terms, peak_funding_audit, candidate, pilot_design_audit, owner_time_terms, owner_labor_terms, batch_terms, batch_audit, batch_pilot_design_audit, recurring_terms, recurring_audit, recurring_pilot_design_audit, conditional_operating_plan
 
 PROTOCOL = 'gb2_gb1_plan_binding_v1'
 FRAME_FIELDS = {'mechanism':'business', 'buyer':'customer', 'offer':'job',
@@ -351,6 +351,31 @@ def matching_batch_pilot_design(goal,audit,proposal):
         return False
 
 
+def matching_recurring_plan(goal,audit,proposal):
+    """Recompute the original and exact fixed conditional recurring plan.
+    This only authenticates internal consistency, not source or reviewer.
+    """
+    try:
+        L=contract(goal);peak=peak_funding_terms(goal,L)
+        if peak is not None:L["peak_funding"]=peak
+        if ("owner_time_budget" in goal or "owner_labor_contract" in proposal
+            or "batch_contract" in proposal or "delivery_contract" in proposal):return False
+        p=candidate({k:v for k,v in proposal.items() if k!="recurring_contract"},
+                    {i:True for i in proposal.get("evidence_ids",[])},lambda *_:False)
+        r=recurring_terms(proposal["recurring_contract"],p,L)
+        if audit.get("conditional_recurring_audit")!=recurring_audit(p,L,r):return False
+        if "pilot_design_contract" in proposal:
+            if audit.get("conditional_recurring_pilot_audit")!=recurring_pilot_design_audit(p,L,r,proposal["pilot_design_contract"]):
+                return False
+        elif "conditional_recurring_pilot_audit" in audit:return False
+        if peak is not None:
+            if audit.get("conditional_peak_funding_audit")!=peak_funding_audit(peak,L,audit,p):return False
+        elif "conditional_peak_funding_audit" in audit:return False
+        return audit.get("conditional_operating_plan")==conditional_operating_plan(goal,p,L,audit,recurring=r)
+    except (ValueError,KeyError,TypeError,InvalidOperation,OverflowError):
+        return False
+
+
 def fit_admission_prerequisites(goal, audited):
     """Declared-input gate for a future trusted fit intake, never authentication.
 
@@ -435,6 +460,8 @@ def audited_translation_terms(audited):
         supported={*FIELDS,*STRUCTURAL_INPUTS,*ACQUISITION_FIELDS,*STANDING_FIELDS,*LOCAL_SCOPE_FIELDS}
         terms={k:v for k,v in cohort['supplied_unit_terms'].items() if k in supported}
         terms.update({'recurring_contract.'+k:v for k,v in cohort['supplied_recurring_terms'].items()})
+        if 'conditional_recurring_pilot_audit' in audited:
+            terms['pilot_design_contract']=audited['conditional_recurring_pilot_audit']['contract']
         return terms
     if 'conditional_batch_audit' not in audited:
         return audited.get('supplied_terms')
@@ -606,6 +633,8 @@ def exact_review_inputs_match(request,packet):
         if ('conditional_batch_pilot_audit' in audit or
             ('batch_contract' in proposal and 'pilot_design_contract' in proposal)):
             if not matching_batch_pilot_design(request['objective'],audit,proposal):return False
+        if ('conditional_recurring_audit' in audit or 'recurring_contract' in proposal or 'conditional_recurring_pilot_audit' in audit):
+            if not matching_recurring_plan(request['objective'],audit,proposal):return False
         source=request['source_terms']
         if not isinstance(source,dict) or set(source)!=set(manifest['terms']):return False
         for k,term in manifest['terms'].items():
