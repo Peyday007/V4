@@ -1,0 +1,174 @@
+{
+  "aggregate": {
+    "reference": {
+      "additional_retained_reads": 0,
+      "all_checks": 156,
+      "fresh_reads": 4,
+      "independent_gates": 1,
+      "out_of_scope_calls": 0,
+      "receipt_line_gates": 5,
+      "retained_context_checks": 12,
+      "search_calls": 8,
+      "selected_context_checks": 12,
+      "unresolved_checks": 156
+    },
+    "workbench": {
+      "additional_retained_reads": 0,
+      "all_checks": 156,
+      "fresh_reads": 4,
+      "independent_gates": 1,
+      "out_of_scope_calls": 0,
+      "receipt_line_gates": 5,
+      "retained_context_checks": 12,
+      "search_calls": 8,
+      "selected_context_checks": 12,
+      "unresolved_checks": 156
+    }
+  },
+  "cases": [
+    {
+      "arms": {
+        "reference": {
+          "additional_retained_reads": 0,
+          "all_checks": 45,
+          "context_digest": "df2416059f14717bb4eb23ac21bd942214613ab3fe6e7c2b2a57640210ca059c",
+          "fresh_reads": 1,
+          "independent_gates": 0,
+          "median_cpu_ns": 59889,
+          "out_of_scope_calls": 0,
+          "receipt_line_gates": 1,
+          "retained_context_checks": 3,
+          "search_calls": 2,
+          "selected_context_checks": 3,
+          "unresolved_checks": 45
+        },
+        "workbench": {
+          "additional_retained_reads": 0,
+          "all_checks": 45,
+          "context_digest": "df2416059f14717bb4eb23ac21bd942214613ab3fe6e7c2b2a57640210ca059c",
+          "fresh_reads": 1,
+          "independent_gates": 0,
+          "median_cpu_ns": 171272164,
+          "out_of_scope_calls": 0,
+          "receipt_line_gates": 1,
+          "retained_context_checks": 3,
+          "search_calls": 2,
+          "selected_context_checks": 3,
+          "unresolved_checks": 45
+        }
+      },
+      "fixture": "joint_batch_refund",
+      "request_sha256": "f650a7f1c775d3641723c16009aa75ebe19acc72eecd27f284ee9cac2b79f63f"
+    },
+    {
+      "arms": {
+        "reference": {
+          "additional_retained_reads": 0,
+          "all_checks": 38,
+          "context_digest": "df2416059f14717bb4eb23ac21bd942214613ab3fe6e7c2b2a57640210ca059c",
+          "fresh_reads": 1,
+          "independent_gates": 0,
+          "median_cpu_ns": 41512,
+          "out_of_scope_calls": 0,
+          "receipt_line_gates": 1,
+          "retained_context_checks": 3,
+          "search_calls": 2,
+          "selected_context_checks": 3,
+          "unresolved_checks": 38
+        },
+        "workbench": {
+          "additional_retained_reads": 0,
+          "all_checks": 38,
+          "context_digest": "df2416059f14717bb4eb23ac21bd942214613ab3fe6e7c2b2a57640210ca059c",
+          "fresh_reads": 1,
+          "independent_gates": 0,
+          "median_cpu_ns": 256309049,
+          "out_of_scope_calls": 0,
+          "receipt_line_gates": 1,
+          "retained_context_checks": 3,
+          "search_calls": 2,
+          "selected_context_checks": 3,
+          "unresolved_checks": 38
+        }
+      },
+      "fixture": "recurring_service_period",
+      "request_sha256": "f1d97d5b49d511c75358fb300e6b6e2ddcfffe0322e5c36e1ca846654bd5c8de"
+    },
+    {
+      "arms": {
+        "reference": {
+          "additional_retained_reads": 0,
+          "all_checks": 40,
+          "context_digest": "df2416059f14717bb4eb23ac21bd942214613ab3fe6e7c2b2a57640210ca059c",
+          "fresh_reads": 1,
+          "independent_gates": 1,
+          "median_cpu_ns": 35233,
+          "out_of_scope_calls": 0,
+          "receipt_line_gates": 1,
+          "retained_context_checks": 3,
+          "search_calls": 2,
+          "selected_context_checks": 3,
+          "unresolved_checks": 40
+        },
+        "workbench": {
+          "additional_retained_reads": 0,
+          "all_checks": 40,
+          "context_digest": "df2416059f14717bb4eb23ac21bd942214613ab3fe6e7c2b2a57640210ca059c",
+          "fresh_reads": 1,
+          "independent_gates": 1,
+          "median_cpu_ns": 338671058,
+          "out_of_scope_calls": 0,
+          "receipt_line_gates": 1,
+          "retained_context_checks": 3,
+          "search_calls": 2,
+          "selected_context_checks": 3,
+          "unresolved_checks": 40
+        }
+      },
+      "fixture": "scalar_opening_funding",
+      "request_sha256": "204753dcabf147766fb3272162203eeb617f416f2ad1c66122310dccc901c699"
+    },
+    {
+      "arms": {
+        "reference": {
+          "additional_retained_reads": 0,
+          "all_checks": 33,
+          "context_digest": "df2416059f14717bb4eb23ac21bd942214613ab3fe6e7c2b2a57640210ca059c",
+          "fresh_reads": 1,
+          "independent_gates": 0,
+          "median_cpu_ns": 37025,
+          "out_of_scope_calls": 0,
+          "receipt_line_gates": 2,
+          "retained_context_checks": 3,
+          "search_calls": 2,
+          "selected_context_checks": 3,
+          "unresolved_checks": 33
+        },
+        "workbench": {
+          "additional_retained_reads": 0,
+          "all_checks": 33,
+          "context_digest": "df2416059f14717bb4eb23ac21bd942214613ab3fe6e7c2b2a57640210ca059c",
+          "fresh_reads": 1,
+          "independent_gates": 0,
+          "median_cpu_ns": 115461123,
+          "out_of_scope_calls": 0,
+          "receipt_line_gates": 2,
+          "retained_context_checks": 3,
+          "search_calls": 2,
+          "selected_context_checks": 3,
+          "unresolved_checks": 33
+        }
+      },
+      "fixture": "standing_and_fee",
+      "request_sha256": "b27d8f762d05dc191b169da7d4420a575551db467bbbedcf9995c588cd14a0e3"
+    }
+  ],
+  "execution_authorized": false,
+  "external_provider_calls": 0,
+  "g2_source_sha": "8d8fd613ffc53d722b7847d2c0c18065c2ad404c",
+  "limitation": "Matched explicit selected-check transport, exact body cache and unresolved check retention. Manual reference uses a minimal in-memory checklist, no validation/archive/CLI integrity equivalence; CPU times show local overhead, not measured human or live research time. All reviewed context remains unauthenticated; no actual comparative commercial evidence.",
+  "origin": "FIXTURE",
+  "protocol": "goal5_controlled_scoped_gb1_benchmark_v1",
+  "real_world_improvement_proven": false,
+  "repeats": 7
+}

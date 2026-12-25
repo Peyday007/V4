@@ -1,0 +1,168 @@
+"""Controlled G2 selected-check research versus an explicit competent checklist.
+
+No actual plan, market evidence, source authenticity or execution. Exact G2
+synthetic request bytes are input; only synthetic search/read transports.
+"""
+from collections import Counter
+from hashlib import sha256
+import gzip
+import json
+from pathlib import Path
+from statistics import median
+from time import process_time_ns
+
+from execution_workbench_gb1 import prepare, prepare_checks, start_gb1_checks
+from execution_workbench_round import complete
+
+SOURCE_SHA="8d8fd613ffc53d722b7847d2c0c18065c2ad404c"
+FIXTURE="goal5_g2_v12_v7_fixture_20261225.json.gz"
+PUBLIC=("local:price","local:cost_per_sale","local:offer")
+# Independent explicit selection for these controlled inputs: not derived
+# from the workbench allocator or treated as a universal mapping of checks.
+RECEIPT={
+    "joint_batch_refund":("translation:costs",),
+    "recurring_service_period":("translation:costs",),
+    "scalar_opening_funding":("proof:opening_funding",),
+    "standing_and_fee":("translation:costs","translation:cash"),
+}
+INDEPENDENT={"scalar_opening_funding":("proof:adversarial_review",)}
+SHARED="https://fixture.example/selected-context"
+WRONG="https://fixture.example/unselected-context"
+AS_OF="2026-12-25T13:00:00Z"
+CUTOFF="2027-01-01T00:00:00Z"
+
+def canonical(value):
+    return json.dumps(value,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode()
+
+class Transport:
+    def __init__(self):
+        self.searches=[];self.reads=[]
+    def search(self,item):
+        self.searches.append(item["phrase"])
+        # Deterministic controlled hits, no real search.
+        return [{"kind":"web","url":SHARED}]
+    def read(self,item,parse):
+        self.reads.append(item["url"])
+        if item["url"]!=SHARED:raise AssertionError("out-of-scope transport")
+        return "Synthetic shared source context. No receipt or commercial claim."
+
+def receipt_gate_ids(name):
+    return (*RECEIPT[name],*INDEPENDENT.get(name,()))
+
+def reference(name,r):
+    """Competent manual check list, exact shared URL cache and per-check review."""
+    tr=Transport()
+    checks=r["review_response_schema"]["checks"]
+    all_status={cid:"PENDING" for cid in checks}
+    selected=(*PUBLIC,*receipt_gate_ids(name))
+    assert set(selected)<=set(checks)
+    urls={cid:tr.search({"phrase":r["proposed_local_inputs"]["mechanism"]+" Verify "+cid.split(":")[1].replace("_"," ")})[0]["url"] for cid in PUBLIC[:2]}
+    # The third check is explicitly supplied with the same URL in wave two.
+    urls[PUBLIC[2]]=SHARED
+    cache={};contexts={}
+    for cid,url in urls.items():
+        if url not in cache:cache[url]=sha256(tr.read({"url":url},None).encode()).hexdigest()
+        contexts[cid]=cache[url] # separate association, never a verified receipt
+    assert len(set(contexts.values()))==1
+    # Explicitly retain all other checks, preserve independent and receipt
+    # constraints, and decline an unrelated lead without a read.
+    return dict(search_calls=len(tr.searches),fresh_reads=len(tr.reads),
+                selected_context_checks=len(contexts),additional_retained_reads=0,
+                retained_context_checks=len(contexts),all_checks=len(all_status),
+                unresolved_checks=len(all_status),receipt_line_gates=len(RECEIPT[name]),
+                independent_gates=len(INDEPENDENT.get(name,())),out_of_scope_calls=0,
+                context_digest=next(iter(contexts.values())))
+
+def workbench(name,r,raw,digest):
+    tr=Transport(); checks=r["review_response_schema"]["checks"]
+    p=prepare(raw,digest,origin="FIXTURE",as_of=AS_OF,focus={})
+    req=p["workbench_request"]; first_ids=[*PUBLIC[:2],*receipt_gate_ids(name)]
+    exact_contract=r["review_response_schema"]["cash_allocation_contract"]
+    p1=prepare_checks(raw,digest,req,[],first_ids)
+    anchors=[dict(task_id=p1["checks"][cid]["task_id"],alternative=None,
+             scope_anchor=req["scope"]["business"],alternative_anchor=None,
+             intent="Verify "+cid.split(":")[1].replace("_"," ")) for cid in PUBLIC[:2]]
+    opts=dict(max_queries=2,max_urls_per_association=1,max_unique_urls=1,anchors=anchors,
+              query_policy="PRIORITY_TASK_COVERAGE",lead_policy="BOUNDED_PRIORITY_COVERAGE",max_fresh_reads=1)
+    unrelated=next(t for t in p1["workbench"]["next_tasks"] if t["lever"]=="permissions" and not t.get("key","").startswith("g5gb1_"))
+    bad=[dict(task_id=unrelated["task_id"],alternative=None,urls=[WRONG])]
+    try:start_gb1_checks(raw,digest,req,[],first_ids,directives=bad,options=opts,search_reader=tr,source_reader=tr)
+    except ValueError:pass
+    else:raise AssertionError("unselected lead accepted")
+    assert not tr.searches and not tr.reads
+    def route(req,waves,ids,directives,options):
+        row=start_gb1_checks(raw,digest,req,waves,ids,directives=directives,options=options,search_reader=tr,source_reader=tr)
+        assert row["cash_allocation_contract"]==exact_contract
+        assert {cid:x["original_check"] for cid,x in row["checks"].items()}==checks
+        assert all(x["external_receipt_required"] and not x["resolved"] for x in row["checks"].values())
+        assert not row["execution_authorized"] and not row["plan_approved"] and not row["source_context_authenticated"]
+        for cid in RECEIPT[name]:
+            assert row["checks"][cid]["route"]=="ACTUAL_RECEIPT_LINE_AND_SCOPE_REVIEW_REQUIRED"
+            assert row["checks"][cid]["task_id"] is None
+        for cid in INDEPENDENT.get(name,()):
+            assert row["checks"][cid]["route"]=="INDEPENDENT_AUTHORITY_REQUIRED"
+        return row
+    def finish(row):
+        rnd=row["round"]; c=rnd["collection"]
+        notes=[dict(review_id=x["review_id"],quote=next(p["text"] for p in c["pages"] if p["url"]==x["url"]),
+                    classification="SUPPORTS_CONTEXT",claim="Synthetic context only",
+                    decision_effect="Independently verify exact commercial applicability") for x in c["review_items"]]
+        return complete(rnd,notes,recheck_by=CUTOFF)
+    first=route(req,[],first_ids,[],opts)
+    c=first["round"]["collection"]
+    assert len(c["pages"])==1 and len(c["review_items"])==2
+    assert {x["task_id"] for x in c["review_items"]}=={first["checks"][cid]["task_id"] for cid in PUBLIC[:2]}
+    assert len(tr.searches)==2 and tr.reads==[SHARED]
+    done=finish(first)
+    second_ids=[PUBLIC[2],*receipt_gate_ids(name)]
+    p2=prepare_checks(raw,digest,done["next_request"],done["waves"],second_ids)
+    direct=[dict(task_id=p2["checks"][PUBLIC[2]]["task_id"],alternative=None,urls=[SHARED])]
+    second=route(done["next_request"],done["waves"],second_ids,direct,dict(opts,anchors=[],max_fresh_reads=0))
+    c2=second["round"]["collection"]
+    assert c2["metrics"]["retained_page_reuses"]==1 and c2["metrics"]["reader_calls"]==0
+    assert len(c2["review_items"])==1 and c2["review_items"][0]["task_id"]==p2["checks"][PUBLIC[2]]["task_id"]
+    assert c["pages"][0]["text_sha256"]==c2["pages"][0]["text_sha256"]
+    done2=finish(second)
+    # Reselect every reviewed check with no leads. Same-scope active context
+    # may be reused, never treated as an externally resolved G2 check.
+    both=route(done2["next_request"],done2["waves"],[*PUBLIC,*receipt_gate_ids(name)],[],dict(opts,anchors=[],max_fresh_reads=0))
+    assert len(both["retained_wave_history"])==2
+    assert all(both["checks"][cid]["route"]=="UNTRUSTED_CONTEXT_FOR_REVIEW" for cid in PUBLIC)
+    assert all(both["checks"][cid]["active_context"] for cid in PUBLIC)
+    assert len(tr.searches)==2 and tr.reads==[SHARED]
+    return dict(search_calls=len(tr.searches),fresh_reads=len(tr.reads),
+                selected_context_checks=len(c["review_items"])+len(c2["review_items"]),additional_retained_reads=0,
+                retained_context_checks=sum(bool(both["checks"][cid]["active_context"]) for cid in PUBLIC),all_checks=len(checks),
+                unresolved_checks=sum(not x["resolved"] for x in both["checks"].values()),receipt_line_gates=len(RECEIPT[name]),
+                independent_gates=len(INDEPENDENT.get(name,())),out_of_scope_calls=sum(u!=SHARED for u in tr.reads),
+                context_digest=c["pages"][0]["text_sha256"])
+
+def evaluate(repeats=7):
+    if type(repeats) is not int or not 1<=repeats<=30:raise ValueError("bounded repeat count required")
+    fixture=json.loads(gzip.decompress(Path(__file__).with_name(FIXTURE).read_bytes()))
+    assert fixture["source_sha"]==SOURCE_SHA
+    assert set(fixture["cases"])==set(RECEIPT)
+    cases=[]
+    for name,case in fixture["cases"].items():
+        r=case["request"];raw=canonical(r);digest=sha256(raw).hexdigest()
+        assert digest==case["exact_bytes_sha256"]
+        timings={"reference":[],"workbench":[]}; arms={}
+        for i in range(repeats):
+            order=("reference","workbench") if i%2==0 else ("workbench","reference")
+            for arm in order:
+                start=process_time_ns()
+                result=reference(name,r) if arm=="reference" else workbench(name,r,raw,digest)
+                timings[arm].append(process_time_ns()-start)
+                if arm in arms:assert arms[arm]==result
+                arms[arm]=result
+            assert arms["reference"]==arms["workbench"]
+        for arm in arms:arms[arm]["median_cpu_ns"]=int(median(timings[arm]))
+        cases.append(dict(fixture=name,request_sha256=digest,arms=arms))
+    fields=[k for k,v in cases[0]["arms"]["reference"].items() if type(v) is int and k!="median_cpu_ns"]
+    return dict(protocol="goal5_controlled_scoped_gb1_benchmark_v1",origin="FIXTURE",g2_source_sha=SOURCE_SHA,
+                repeats=repeats,cases=cases,aggregate={arm:{k:sum(c["arms"][arm][k] for c in cases) for k in fields}
+                  for arm in ("reference","workbench")},external_provider_calls=0,execution_authorized=False,
+                real_world_improvement_proven=False,
+                limitation="Matched explicit selected-check transport, exact body cache and unresolved check retention. Manual reference uses a minimal in-memory checklist, no validation/archive/CLI integrity equivalence; CPU times show local overhead, not measured human or live research time. All reviewed context remains unauthenticated; no actual comparative commercial evidence.")
+
+if __name__=="__main__":print(json.dumps(evaluate(),sort_keys=True,indent=2))
