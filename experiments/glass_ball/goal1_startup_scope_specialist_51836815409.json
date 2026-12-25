@@ -1,0 +1,461 @@
+{
+  "schema": "g1-startup-source-scope-exact-replay-v1",
+  "exact_parent": "c990ed2b16c3a8dff4b39230c7218da1e82f1506",
+  "original_run_id": 51836815409,
+  "original_ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "before_source_sha256": "844375611409a40867a20c26ac8741a9f48f069eed1efc57a68dc9d857d975bd",
+  "initial_patch_source_sha256": "47828150abcd939ca88cc06e05e2c096806072ef571f6e855cfb24dda58fb3e6",
+  "after_source_sha256": "dc976bed174e2004f0cfe7bb7659c94f6ace33d643ec65dce2b92f706d427d5e",
+  "final_patch_sha256": "e6ec5597ee2bed7759899e34a71f3b62f88e9dc6fb3122988cc378b0a3c436db",
+  "original_independent_audit_receipt_sha256": "94f0d78174558b28d62241cbf45c7b5e17d2593593ca63a4435cd9733eeb86d7",
+  "verified_twelve": [
+    {
+      "candidate": "ac_freon_recharge",
+      "before_declared_outlay": [
+        200,
+        280
+      ],
+      "after_declared_outlay": [
+        200,
+        280
+      ],
+      "original_declarations": [
+        {
+          "finding_ids": [
+            "fce77ac46a6"
+          ],
+          "high": 280,
+          "low": 200,
+          "what": "25‑lb R‑410A cylinder"
+        }
+      ],
+      "after_authority": "PRICED_DECLARATIONS_ONLY_NOT_COMPLETE_FUNDING_OR_GOAL_FIT",
+      "remaining_priced_items": [
+        {
+          "finding_ids": [
+            "fce77ac46a6"
+          ],
+          "high": 280,
+          "low": 200,
+          "what": "25‑lb R‑410A cylinder"
+        }
+      ],
+      "provisional_context": []
+    },
+    {
+      "candidate": "bat_removal",
+      "before_declared_outlay": [
+        50,
+        50
+      ],
+      "after_declared_outlay": [
+        null,
+        null
+      ],
+      "original_declarations": [
+        {
+          "finding_ids": [
+            "f1bb6c4b2b0"
+          ],
+          "high": 50,
+          "low": 50,
+          "what": "pest control business license application fee"
+        }
+      ],
+      "after_authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+      "remaining_priced_items": [],
+      "provisional_context": [
+        {
+          "finding_id": "f1bb6c4b2b0",
+          "url": "https://www.housecallpro.com/resources/pest-control-business-license/",
+          "reason": "quoted lower bound is not an exact amount or upper bound",
+          "quote_sha256": "7e0be14bc930f7b3d8e6eec7cdbcef1fc00d1acb0c126caa69afadbb4873ad3a",
+          "source_context_sha256": "14bf307d60b7728c2dc6243c87bb54e13521ca1a4e6fa7656a0509653bddd5c1"
+        }
+      ]
+    },
+    {
+      "candidate": "carpet_removal",
+      "before_declared_outlay": [
+        100,
+        100
+      ],
+      "after_declared_outlay": [
+        null,
+        null
+      ],
+      "original_declarations": [
+        {
+          "finding_ids": [
+            "f0a027e05cd"
+          ],
+          "high": 100,
+          "low": 100,
+          "what": "initial cargo van purchase"
+        }
+      ],
+      "after_authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+      "remaining_priced_items": [],
+      "provisional_context": [
+        {
+          "finding_id": "f0a027e05cd",
+          "url": "https://www.starterstory.com/cargo-van-business-ideas",
+          "reason": "general cost-to-start statement does not quote a specific asset purchase",
+          "quote_sha256": "fb5eeb01469a7dc07ca143c1fdcf09a636e90b00e1e04f9b269a92308feabece",
+          "source_context_sha256": "142ad96c5b99779f5bbe4d76ef4092e2f6108ff2b7562a8adcca83762b47b4c8"
+        }
+      ]
+    },
+    {
+      "candidate": "carpet_repair",
+      "before_declared_outlay": [
+        40,
+        40
+      ],
+      "after_declared_outlay": [
+        null,
+        null
+      ],
+      "original_declarations": [
+        {
+          "finding_ids": [
+            "fb49075a74f"
+          ],
+          "high": 40,
+          "low": 40,
+          "what": "carpet‑patch kit (glue, roller, etc.)"
+        }
+      ],
+      "after_authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+      "remaining_priced_items": [],
+      "provisional_context": [
+        {
+          "finding_id": "fb49075a74f",
+          "url": "https://www.thisoldhouse.com/flooring/how-to-patch-a-carpet",
+          "reason": "DIY tool/kit quote does not establish operator-funded startup in a subcontracted fulfillment frame",
+          "quote_sha256": "06014864bcdde0cb017d872d6555046b573414463361f5d2457449de60afa661",
+          "source_context_sha256": "c029fb40a1ded1cc861709ba0b5dd69532e18940ac86391795bc2fdfd8bf2d6b"
+        }
+      ]
+    },
+    {
+      "candidate": "ceiling_fan_install",
+      "before_declared_outlay": [
+        50,
+        300
+      ],
+      "after_declared_outlay": [
+        50,
+        300
+      ],
+      "original_declarations": [
+        {
+          "finding_ids": [
+            "f607b0e2c57"
+          ],
+          "high": 300,
+          "low": 50,
+          "what": "fan inventory purchase"
+        }
+      ],
+      "after_authority": "PRICED_DECLARATIONS_ONLY_NOT_COMPLETE_FUNDING_OR_GOAL_FIT",
+      "remaining_priced_items": [
+        {
+          "finding_ids": [
+            "f607b0e2c57"
+          ],
+          "high": 300,
+          "low": 50,
+          "what": "fan inventory purchase"
+        }
+      ],
+      "provisional_context": []
+    },
+    {
+      "candidate": "dog_poop_removal",
+      "before_declared_outlay": [
+        62,
+        35923
+      ],
+      "after_declared_outlay": [
+        null,
+        null
+      ],
+      "original_declarations": [
+        {
+          "finding_ids": [
+            "fed81784f0d"
+          ],
+          "high": 35923,
+          "low": 62,
+          "what": "startup_cost"
+        }
+      ],
+      "after_authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+      "remaining_priced_items": [],
+      "provisional_context": [
+        {
+          "finding_id": "fed81784f0d",
+          "url": "https://www.starterstory.com/ideas/dog-waste-removal-business/pros-and-cons",
+          "reason": "general startup estimate, not itemized exact operator requirements",
+          "quote_sha256": "282cf5bb7e013e3854cdb5da4ba356de3f31a96ff8071c61fbb7b5ba87a45a58",
+          "source_context_sha256": "5ddb0ac6c1d1ce32a4ff28bae2418b34727eacfc3fd0eef81dff29e85ae45746"
+        }
+      ]
+    },
+    {
+      "candidate": "garage_insulation",
+      "before_declared_outlay": [
+        250,
+        350
+      ],
+      "after_declared_outlay": [
+        null,
+        null
+      ],
+      "original_declarations": [
+        {
+          "finding_ids": [
+            "f34dc1ea8d8"
+          ],
+          "high": 350,
+          "low": 250,
+          "what": "Residential unlimited contractor license fee"
+        }
+      ],
+      "after_authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+      "remaining_priced_items": [],
+      "provisional_context": [
+        {
+          "finding_id": "f34dc1ea8d8",
+          "url": "https://www.levelset.com/blog/alabama-contractor-licenses-rules-requirements-penalties/",
+          "reason": "new and renewal charges are different payment events, not a startup range",
+          "quote_sha256": "1beb420a86cacf7edf41131e21850e5c865cd1e367c7cbb5fb911beaca92c359",
+          "source_context_sha256": "d2754ab30f195af2d03193f1a00814de7c13957017fbeda46df93792b6fb8239"
+        }
+      ]
+    },
+    {
+      "candidate": "home_energy_audit",
+      "before_declared_outlay": [
+        500,
+        1000
+      ],
+      "after_declared_outlay": [
+        null,
+        null
+      ],
+      "original_declarations": [
+        {
+          "finding_ids": [
+            "f9068ed695b"
+          ],
+          "high": 1000,
+          "low": 500,
+          "what": "energy‑audit equipment (blower‑door fan, infrared camera, software)"
+        }
+      ],
+      "after_authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+      "remaining_priced_items": [],
+      "provisional_context": [
+        {
+          "finding_id": "f9068ed695b",
+          "url": "https://www.thisoldhouse.com/inspections/how-to-perform-a-home-energy-audit",
+          "reason": "cost and duration/performance snippet does not identify the declared equipment acquisition",
+          "quote_sha256": "c588c8f8b75e92b7e5584aa6c21ee3cc4e6a00d0ad91bb2c173db9ca7e6a57f5",
+          "source_context_sha256": "8122528f9fccb681cda0bc591a302d0a4426a706793c44d1c36d757e3732d73f"
+        }
+      ]
+    },
+    {
+      "candidate": "hydro_jetting_service",
+      "before_declared_outlay": [
+        1000,
+        3000
+      ],
+      "after_declared_outlay": [
+        null,
+        null
+      ],
+      "original_declarations": [
+        {
+          "finding_ids": [
+            "f77e3eb736c"
+          ],
+          "high": 3000,
+          "low": 1000,
+          "meaning": "capital cost of a new industrial‑grade hydro‑jetting truck",
+          "what": "hydro‑jetting truck purchase"
+        }
+      ],
+      "after_authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+      "remaining_priced_items": [],
+      "provisional_context": [
+        {
+          "finding_id": "f77e3eb736c",
+          "url": "https://homeguide.com/costs/hydro-jetting-cost-chicago",
+          "reason": "cost and duration/performance snippet does not identify the declared equipment acquisition",
+          "quote_sha256": "f8c3334322cd40d358bf1a3880e26cc739837040bce200f5e85744c0b1e36266",
+          "source_context_sha256": "86bf5da5afcb9e5b8b1c853a01b32fbc87b648be9176ba938d17a77df803b0d2"
+        }
+      ]
+    },
+    {
+      "candidate": "restaurant_hood_cleaning_coordination",
+      "before_declared_outlay": [
+        350,
+        1400
+      ],
+      "after_declared_outlay": [
+        null,
+        null
+      ],
+      "original_declarations": [
+        {
+          "finding_ids": [
+            "f4fdd837fef"
+          ],
+          "high": 400,
+          "low": 50,
+          "what": "Business license"
+        },
+        {
+          "finding_ids": [
+            "fa877583875"
+          ],
+          "high": 1000,
+          "low": 300,
+          "what": "General liability insurance (annual)"
+        }
+      ],
+      "after_authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+      "remaining_priced_items": [],
+      "provisional_context": [
+        {
+          "finding_id": "f4fdd837fef",
+          "url": "https://www.housecallpro.com/resources/what-licenses-permits-are-needed-to-start-a-cleaning-business/",
+          "reason": "generic location-dependent license range, exact role/jurisdiction unresolved",
+          "quote_sha256": "6f3e09f618db16e2c501097a2babb045c1fc39f140c9c008b6e65705b4955a53",
+          "source_context_sha256": "9c868542e2a3b53181ffb8083a78f7fd1cd0f47441de0258816528ddc9a3a9e1"
+        },
+        {
+          "finding_id": "fa877583875",
+          "url": "https://www.costowl.com/insurance/insurance-general-liability-cost/",
+          "reason": "annual premium is not an evidenced pre-first-job cash payment schedule",
+          "quote_sha256": "b117fcc5ccc90d78bc8df4ec60ccba01a2408ed6203ee18168b84060932c81ab",
+          "source_context_sha256": "86d0662be946be23e616483e00f6bf9d552a5123bbc160bb37f7264b8fc693b7"
+        }
+      ]
+    },
+    {
+      "candidate": "roof_snow_removal",
+      "before_declared_outlay": [
+        400,
+        1200
+      ],
+      "after_declared_outlay": [
+        null,
+        null
+      ],
+      "original_declarations": [
+        {
+          "finding_ids": [
+            "f0eb1c1a47c"
+          ],
+          "high": 1200,
+          "low": 400,
+          "what": "Commercial snow blower"
+        }
+      ],
+      "after_authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+      "remaining_priced_items": [],
+      "provisional_context": [
+        {
+          "finding_id": "f0eb1c1a47c",
+          "url": "https://homeguide.com/costs/snow-removal-cost",
+          "reason": "purchase and used rental are unresolved alternative funding routes for the same cited equipment",
+          "quote_sha256": "7dd38f8d8ebae4edad90db68b6f5f49df78a8935d084460e351197f2c7beaf45",
+          "source_context_sha256": "596adb367d43fed3f263130c26a75e606d8b1c3c7dc0e46586d8cead33f2d1e5"
+        }
+      ]
+    },
+    {
+      "candidate": "solar_panel_cleaning",
+      "before_declared_outlay": [
+        62,
+        35923
+      ],
+      "after_declared_outlay": [
+        null,
+        null
+      ],
+      "original_declarations": [
+        {
+          "finding_ids": [
+            "f80140fd0ba"
+          ],
+          "high": 35923,
+          "low": 62,
+          "what": "startup_cost"
+        }
+      ],
+      "after_authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+      "remaining_priced_items": [],
+      "provisional_context": [
+        {
+          "finding_id": "f80140fd0ba",
+          "url": "https://www.starterstory.com/ideas/solar-panel-cleaning-business/pros-and-cons",
+          "reason": "general startup estimate, not itemized exact operator requirements",
+          "quote_sha256": "38afdede6c9d80f0ced302b9092a925d5e0375ac6933c653d6ca2c08c74ddbd7",
+          "source_context_sha256": "d375beb02d70cce2265fb17c735d3bdc9fe56726d34b6ecbcb11be30c481262a"
+        }
+      ]
+    }
+  ],
+  "counts_before": {
+    "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO": 79,
+    "PRICED_DECLARATIONS_ONLY_NOT_COMPLETE_FUNDING_OR_GOAL_FIT": 12,
+    "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED": 19
+  },
+  "counts_after": {
+    "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO": 79,
+    "PRICED_DECLARATIONS_ONLY_NOT_COMPLETE_FUNDING_OR_GOAL_FIT": 2,
+    "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED": 29
+  },
+  "changed_to_unknown_count": 10,
+  "new_provisional_contexts": 11,
+  "invariants": {
+    "same_chooser_eligible_count": 128,
+    "same_chooser_settled_count": 2,
+    "same_non_startup_eligible_sha256": "6cb3a1bf712f5ab1a83ebf62fc830e6890976986807e28a4564058619ecc621a",
+    "same_non_startup_settled_sha256": "e7560552753ef2323ef0577569a0acdb1c039ae4d96b334683cc6f6d0b131532",
+    "same_deterministic_chosen": [
+      "parking_lot_sealcoat_service",
+      "window_seal_repair",
+      "bat_removal",
+      "lawn_dethatching",
+      "ac_freon_recharge",
+      "attic_insulation",
+      "bathtub_refinishing",
+      "business_license_renewal_assistance",
+      "last_mile_delivery_services",
+      "print_on_demand_merchandise"
+    ],
+    "same_cpu_preflight_candidate_count": 126,
+    "same_cpu_preflight_query_count": 332,
+    "same_cpu_preflight_sha256": "54b83b0e124b65df5cbc6ddb7ac033221d31ce4d10f279aeeb8ed90471e36c40",
+    "review_packets_before_after": [
+      0,
+      0
+    ],
+    "revised_asset_named_exception_replay_equals_initial_output_except_source_sha": true
+  },
+  "tests": {
+    "initial_variant_full_discovery_passed": 419,
+    "final_refinement_focused_passed": 84,
+    "new_test_methods": 10,
+    "additional_valid_listing_check_in_final_refinement": true,
+    "initial_full_log_sha256": "4dbbb0bffcb3c909c2239f0a02cb0bdd2c2aa786d94c766166b62be27280c7f9"
+  },
+  "authority": "No new evidence of actual financial objective fit or commercial qualification. Guard is a narrow negative scope/period/measure control; genuine quoted inventory items remain conditional context only. No blanket blacklist, no inferred substitute prices. Existing research history remains unchanged. No remote edits, costs or actions."
+}

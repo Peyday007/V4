@@ -63,7 +63,7 @@ class StartupAuthority(unittest.TestCase):
         d = dict(SEPTIC[1],what='surety bond premium')
         self.assertIsNone(inv.startup_of({'startup':[d]},[BOND],{})['low'])
         premium = dict(BOND,id='premium',what='actual surety bond premium',
-                       quote='The annual surety bond premium is $250.',low=250,high=250)
+                       quote='The annual surety bond premium is $250, paid upfront.',low=250,high=250)
         d.update(low=250,high=250,finding_ids=[BOND['id'],'premium'])
         x = inv.startup_of({'startup':[d]},[BOND,premium],{})
         self.assertEqual(x['low'],250)

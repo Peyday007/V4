@@ -1536,7 +1536,72 @@ def actual_demand(f):
             and bool(OBSERVED_DEMAND.search(quote)))
 
 
-def startup_of(model, findings, result):
+def startup_source_scope_issue(row, finding, model, frame=None):
+    """Narrow, explicit quote/transaction negative controls.
+
+    A matched numeral alone cannot turn an example/project, aggregate,
+    alternative funding route or lower bound into an exact upfront amount.
+    Hold ambiguous declarations, keep the quoted context and independent
+    review requirement. Never infer substitute prices.
+    """
+    normalize = lambda x: re.sub(r'[_\-\u2010-\u2015]+',' ',str(x or '')).lower()
+    label = normalize(row.get('what'))
+    quote = str(finding.get('quote',''))
+    q = normalize(quote)
+    what, scope = normalize(finding.get('what')), normalize(finding.get('scope'))
+    low, high = row.get('low'), row.get('high')
+    # Exact lower-only money statements cannot establish an equal upper bound.
+    lower = re.search(r'\b(?:at least|starting at|minimum of)\s*\$\s*([\d,]+(?:\.\d+)?)\b',q)
+    if lower and number(low) and low == high and float(lower.group(1).replace(',','')) == high:
+        return 'quoted lower bound is not an exact amount or upper bound'
+    if re.search(r'\bnew\s*/\s*renewal\b',q) and 'license' in label and number(low) and number(high) and low != high:
+        return 'new and renewal charges are different payment events, not a startup range'
+    # General licenses expressly vary by location; a guide is not the actual
+    # applicable fee for the proposed operator or jurisdiction.
+    if 'license' in label and re.search(r'\bset locally\b|\bvary by jurisdiction\b',q):
+        return 'generic location-dependent license range, exact role/jurisdiction unresolved'
+    if (re.search(r'\b(?:insurance|premium|policy)\b',label)
+            and re.search(r'\bper year\b|\bannually\b|\bannual\b',q)
+            and not re.search(r'\b(?:paid|payable|due)\s+(?:upfront|in advance)\b|\bbefore (?:the )?first (?:job|work)\b|\bon binding\b',q)):
+        return 'annual premium is not an evidenced pre-first-job cash payment schedule'
+    acquisition = bool(re.search(r'\b(?:purchase|acquisition|equipment|inventory)\b',label))
+    explicit_asset_purchase = bool(re.search(r'\b(?:buy|purchase|acquire|acquisition|equipment price|cost to own)\b',q))
+    if acquisition and re.search(r'\b(?:costs?|cost of|cost to)\s+(?:to\s+)?start\b|\bhow much does it cost to start\b',q) and not explicit_asset_purchase:
+        return 'general cost-to-start statement does not quote a specific asset purchase'
+    # A real product listing can name its asset and performance without
+    # using the word purchase. Exclude generic acquisition terms, and require
+    # at least the declared asset's terminal identifying noun before allowing
+    # the amount as conditional product context rather than a naked snippet.
+    tokens = [t for t in re.findall(r'[a-z0-9]+',label)
+              if len(t)>2 and t not in {'initial','startup','new','equipment','purchase','acquisition','inventory','cost',
+                                         'asset','commercial','industrial','residential','model','for','the','and','with'}]
+    named_asset = bool(tokens and re.search(r'\b'+re.escape(tokens[-1])+r'\b',q))
+    if acquisition and re.search(r'\d\s*(?:hours?|hrs?|psi)\b',q) and not explicit_asset_purchase and not named_asset:
+        return 'cost and duration/performance snippet does not identify the declared equipment acquisition'
+    if re.fullmatch(r'(?:initial |business )?startup cost(?:s)?',label) and finding.get('basis') == 'estimate' and (
+            'general estimate' in scope or re.search(r'\bcosts? to start\b|\branging anywhere\b',q)):
+        return 'general startup estimate, not itemized exact operator requirements'
+    if re.search(r'\b(?:buy|purchase)\b',q) and re.search(r'\brent(?:al)?\b',q):
+        # A used rental input citing the same buy/rent quote is a competing
+        # route. Do not assume capital purchase is additionally required.
+        formula = str(model.get('contribution') or model.get('direct_costs') or '')
+        try:
+            used = unit_economics.names_in(formula)
+        except SyntaxError:
+            used = set()
+        for r in model.get('inputs') or []:
+            if (isinstance(r,dict) and r.get('name') in used and finding.get('id') in (r.get('finding_ids') or [])
+                    and re.search(r'\brent(?:al)?\b',normalize(r.get('name'))+' '+normalize(r.get('meaning')))):
+                return 'purchase and used rental are unresolved alternative funding routes for the same cited equipment'
+    business = normalize(frame.get('business') if isinstance(frame,dict) else '')
+    if (re.search(r'\bsubcontract(?:ed|or|ors|ing)?\b',business)
+            and re.search(r'\b(?:kit|tool)\b',label) and re.search(r'\byou can (?:make|repair|install|fix)\b',q)
+            and not re.search(r'\b(?:operator|we)\s+(?:buys?|purchases?|provides?|supplies?)\b',business)):
+        return 'DIY tool/kit quote does not establish operator-funded startup in a subcontracted fulfillment frame'
+    return None
+
+
+def startup_of(model, findings, result, *, frame=None):
     """Quoted upfront outlays are not the complete funding requirement.
 
     Preserve every declaration, including missing prices and separately
@@ -1547,7 +1612,7 @@ def startup_of(model, findings, result):
     raw = model.get('startup')
     declarations = copy.deepcopy(raw)
     held = {f['id']: f for f in findings}
-    items, unresolved, financing = [], [], []
+    items, unresolved, financing, provisional = [], [], [], []
     if raw is not None and not isinstance(raw,list):
         unresolved.append({'declaration_index':None,'reason':'startup declarations must be a list'})
     for index, r in enumerate(raw if isinstance(raw, list) else []):
@@ -1585,18 +1650,27 @@ def startup_of(model, findings, result):
             financing.append({'declaration_index':index,'kind':kind})
             unresolved.append({'declaration_index':index,'reason':'actual applicable upfront cash/outlay and payment terms unresolved'})
             continue
-        if label and stated(priced_actual):
+        scoped = []
+        for f in priced_actual:
+            issue = startup_source_scope_issue(r,f,model,frame)
+            if issue:
+                provisional.append({'declaration_index':index,'reason':issue,
+                                    'finding_id':f['id'],'quote':f.get('quote'),'url':f.get('url'),
+                                    'basis':f.get('basis'),'scope':f.get('scope'),'what':f.get('what')})
+            else:
+                scoped.append(f)
+        if label and stated(scoped):
             # Raw declaration retains any rejected/irrelevant citations;
             # the priced subset references only predicates stating a bound.
-            contributing = [f['id'] for f in priced_actual if any(
+            contributing = [f['id'] for f in scoped if any(
                 unit_economics.states(str(f.get('quote','')),v) for v in (a,b))]
             items.append({'what':r['what'],'low':a,'high':b,'finding_ids':contributing})
         else:
-            unresolved.append({'declaration_index':index,'reason':'upfront outlay missing or not stated in admissible source bounds'})
+            unresolved.append({'declaration_index':index,'reason':'upfront outlay has unresolved source scope or bounds' if any(r['declaration_index']==index for r in provisional) else 'upfront outlay missing or not stated in admissible source bounds'})
     known = {k:sum(i[k] for i in items) if items else None for k in ('low','high')}
     fully_priced = bool(items) and not unresolved and isinstance(raw,list)
     out = {'items':items,'raw_declarations':declarations,'unresolved_declarations':unresolved,
-           'separate_funding_or_rate_declarations':financing,'priced_outlay_subtotal':known,
+           'separate_funding_or_rate_declarations':financing,'provisional_source_context':provisional,'priced_outlay_subtotal':known,
            'low':known['low'] if fully_priced else None,'high':known['high'] if fully_priced else None,
            'authority':('PRICED_DECLARATIONS_ONLY_NOT_COMPLETE_FUNDING_OR_GOAL_FIT' if fully_priced else
                         'DECLARED_STARTUP_OR_FUNDING_UNRESOLVED' if raw else 'NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO')}
@@ -2750,7 +2824,7 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
             word, reason = 'PARKED', f'Source evidence unavailable ({status}); no commercial conclusion from this attempt: ' + reason
         else:
             word, reason = 'PARKED', 'Two investigations and no new figure: ' + reason
-    dossier.update(findings=new, model=model, result=result, support=support, challenge=challenge, stressed=stressed, startup=startup_of(model or {}, held, result), verdict=word, reason=reason, finished_at=now(),
+    dossier.update(findings=new, model=model, result=result, support=support, challenge=challenge, stressed=stressed, startup=startup_of(model or {}, held, result, frame=frame), verdict=word, reason=reason, finished_at=now(),
                    authority='PUBLISHED_FIGURES_AND_ARITHMETIC_NOT_A_FORECAST_OR_A_SALE')
     dossier['commercial_screen'] = commercial_screen.assessment(candidate, [*prior,dossier])
     return dossier
@@ -2792,7 +2866,7 @@ def summary(name, candidate, dossiers, *, source_history=()):
         # Historical priced-only aggregates silently omitted unpriced startup and
         # conflated bond face value with outlay. Recompute the authority display
         # from raw declarations without changing the append-only dossier.
-        row['startup'] = startup_of(d.get('model') or {}, list(retained.values()), row['computed'])
+        row['startup'] = startup_of(d.get('model') or {}, list(retained.values()), row['computed'], frame=d.get('frame'))
         buyer = (d.get('frame') or {}).get('customer') or candidate.get('payer') or candidate.get('buyer')
         if 'not what this buyer pays' in str(d.get('reason') or '') or anothers_price(d.get('model') or {}, list(retained.values()), buyer):
             # Known invalid arithmetic is not a ranking signal or a negative

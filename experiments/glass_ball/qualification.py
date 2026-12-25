@@ -42,7 +42,7 @@ def review_packets(state):
             verdict,_=inv.verdict(result,support,challenge,model.get('blocker'),held,stressed,len(dossiers),
                                   wrong_buyer=inv.anothers_price(model,held,frame['customer']))
             if verdict!='READY_TO_COMPARE':continue
-            startup=inv.startup_of(model,held,result)
+            startup=inv.startup_of(model,held,result,frame=frame)
         except (ValueError,TypeError,KeyError,AttributeError,SyntaxError):continue
         packet={'candidate':name,'frame':frame,'model':model,'computed':result,'stressed':stressed,
                 'support':support,'startup':startup,'standing':standing,'findings':[inv.brief(f) for f in held],

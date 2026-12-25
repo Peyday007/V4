@@ -1,0 +1,1053 @@
+{
+  "authority": "ACTUAL RETAINED STARTUP SCOPE HOLD; NOT VERIFIED COMPLETE FUNDING OR QUALIFICATION",
+  "parent": "fb7979d2f99eecaedf991b21ee28368d43d099e7",
+  "before_source_sha256": "3222e9704f7a06a002b2809cffc1ba7de48dbb3a7f60b3963a3f0a68ed1c6d1c",
+  "after_source_sha256": "0704c88b5c15bcc82f731585a3de5181d3b1b0afd2fba8f3305f83b1065a16d5",
+  "unchanged": {
+    "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+    "deterministic_chosen": [
+      "parking_lot_sealcoat_service",
+      "window_seal_repair",
+      "bat_removal",
+      "lawn_dethatching",
+      "ac_freon_recharge",
+      "attic_insulation",
+      "bathtub_refinishing",
+      "business_license_renewal_assistance",
+      "last_mile_delivery_services",
+      "print_on_demand_merchandise"
+    ],
+    "preflight_candidates": [
+      "venue_rental_coordination",
+      "garage_floor_repair",
+      "ac_coil_cleaning",
+      "digital_download_sales",
+      "apartment_painting",
+      "backflow_device_testing",
+      "laundry_pickup_fulfillment",
+      "cabinet_hardware_install",
+      "carpet_removal",
+      "paid_tutoring_sessions",
+      "carpet_repair",
+      "chain_link_fence_install",
+      "ceiling_fan_install",
+      "chain_link_fence_repair",
+      "directional_boring",
+      "leafguard_gutter_installation",
+      "emergency_generator_monthly_test",
+      "fire_alarm_inspection_coordination",
+      "mold_remediation",
+      "fire_extinguisher_inspection",
+      "garage_insulation",
+      "radiant_barrier_install",
+      "garbage_disposal_install",
+      "grease_trap_quarterly_cleaning",
+      "security_camera_install",
+      "home_energy_audit",
+      "kiosk_touch_screen_installation",
+      "siding_repair",
+      "paver_walkway_installation",
+      "plumbing_emergency_service",
+      "spray_foam_insulation",
+      "pressure_washing",
+      "regulatory_compliance_documentation_verification",
+      "thermostat_install",
+      "restaurant_hood_cleaning_coordination",
+      "roof_snow_removal",
+      "window_replacement",
+      "septic_tank_pumping_service",
+      "smoke_detector_install",
+      "furniture_restoration",
+      "solar_panel_cleaning",
+      "specialized_industrial_component_sourcing",
+      "niche_data_aggregation_licensing",
+      "underutilized_specialized_equipment_sharing",
+      "water_heater_flush",
+      "replace_toilet_flange",
+      "wood_gate_install",
+      "lawn_dethatching",
+      "metal_roof_repair",
+      "bat_removal",
+      "boiler_service",
+      "franchise_brokerage",
+      "mold_inspection",
+      "niche_industrial_tool_sharing_access",
+      "data_licensing_with_guaranteed_fulfillment_and_payment",
+      "air_duct_cleaning",
+      "awning_installation",
+      "rat_extermination",
+      "electric_meter_box_replacement",
+      "lab_equipment_calibration",
+      "ac_freon_recharge",
+      "sprinkler_system_flow_test",
+      "boiler_annual_safety_inspection",
+      "attic_insulation",
+      "parking_lot_sealcoat_service",
+      "drain_cleaning_service",
+      "business_license_renewal_assistance",
+      "fence_repair_service",
+      "gas_fireplace_install",
+      "chimney_sweeping",
+      "granite_paver_patios",
+      "heil_furnace_install",
+      "commercial_hvac_filter_replacement",
+      "radon_testing",
+      "roof_leak_repair",
+      "dog_poop_removal",
+      "school_water_quality_testing",
+      "shed_installation",
+      "dog_walking_service",
+      "skylight_repair",
+      "smart_thermostat_install",
+      "fire_extinguisher_inspection_refill",
+      "stucco_repair",
+      "sump_pump_installation",
+      "freight_brokerage",
+      "trenching_service",
+      "wasp_nest_removal",
+      "garage_heater_install",
+      "wood_garage_door_install",
+      "wood_stove_installation",
+      "hydro_jetting_service",
+      "water_heater_installation",
+      "junk_removal",
+      "junk_removal_coordination",
+      "outlet_repair",
+      "paint_aluminum_siding",
+      "pest_control_quarterly_service",
+      "screen_door_install",
+      "security_gate_install",
+      "septic_system_inspection_coordination",
+      "sprinkler_repair",
+      "tree_trimming_service",
+      "window_seal_repair",
+      "garage_floor_coating",
+      "bathtub_refinishing",
+      "equipment_rental_intermediation",
+      "furniture_assembly_services",
+      "consignment_risk_transfer",
+      "drywell_installation",
+      "independent_service_delivery",
+      "tool_sharing_with_guaranteed_payment_for_logistics",
+      "vehicle_emissions_testing_arrangement",
+      "downspout_replacement",
+      "refrigerant_leak_detection_recovery",
+      "pooled_local_advertising",
+      "prepaid_event_access",
+      "recurring_residential_cleaning",
+      "childcare_background_check_coordination",
+      "consignment_resale_intermediation",
+      "facade_inspection_compliance",
+      "certified_skill_transfer_platform",
+      "elevator_annual_inspection",
+      "osha_10_hour_training_coordination",
+      "perishable_local_produce_distribution",
+      "royalty_based_book_publishing",
+      "water_heater_replacement"
+    ],
+    "preflight_query_count": 332,
+    "preflight_sha256": "54b83b0e124b65df5cbc6ddb7ac033221d31ce4d10f279aeeb8ed90471e36c40",
+    "review_packet_count": 0
+  },
+  "chooser_order_and_nonstartup_fields_unchanged": true,
+  "chooser_candidates": 128,
+  "chooser_settled": 2,
+  "holds": {
+    "bat_removal": {
+      "before": {
+        "authority": "PRICED_DECLARATIONS_ONLY_NOT_COMPLETE_FUNDING_OR_GOAL_FIT",
+        "high": 50,
+        "items": [
+          {
+            "finding_ids": [
+              "f1bb6c4b2b0"
+            ],
+            "high": 50,
+            "low": 50,
+            "what": "pest control business license application fee"
+          }
+        ],
+        "low": 50,
+        "priced_outlay_subtotal": {
+          "high": 50,
+          "low": 50
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [
+              "f1bb6c4b2b0"
+            ],
+            "high": 50,
+            "low": 50,
+            "what": "pest control business license application fee"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      },
+      "after": {
+        "authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "provisional_source_context": [
+          {
+            "basis": "observed",
+            "declaration_index": 0,
+            "finding_id": "f1bb6c4b2b0",
+            "quote": "Expect to budget at least $50 for initial applications.",
+            "reason": "quoted lower bound is not an exact amount or upper bound",
+            "scope": "businesses applying for a pest control license in the United States",
+            "url": "https://www.housecallpro.com/resources/pest-control-business-license/",
+            "what": "application fee for pest control business license"
+          }
+        ],
+        "raw_declarations": [
+          {
+            "finding_ids": [
+              "f1bb6c4b2b0"
+            ],
+            "high": 50,
+            "low": 50,
+            "what": "pest control business license application fee"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": [
+          {
+            "declaration_index": 0,
+            "reason": "upfront outlay has unresolved source scope or bounds"
+          }
+        ]
+      }
+    },
+    "carpet_removal": {
+      "before": {
+        "authority": "PRICED_DECLARATIONS_ONLY_NOT_COMPLETE_FUNDING_OR_GOAL_FIT",
+        "high": 100,
+        "items": [
+          {
+            "finding_ids": [
+              "f0a027e05cd"
+            ],
+            "high": 100,
+            "low": 100,
+            "what": "initial cargo van purchase"
+          }
+        ],
+        "low": 100,
+        "priced_outlay_subtotal": {
+          "high": 100,
+          "low": 100
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [
+              "f0a027e05cd"
+            ],
+            "high": 100,
+            "low": 100,
+            "what": "initial cargo van purchase"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      },
+      "after": {
+        "authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "provisional_source_context": [
+          {
+            "basis": "estimate",
+            "declaration_index": 0,
+            "finding_id": "f0a027e05cd",
+            "quote": "How much does it cost to start: $100 (?)",
+            "reason": "general cost-to-start statement does not quote a specific asset purchase",
+            "scope": "for starting a cargo van business",
+            "url": "https://www.starterstory.com/cargo-van-business-ideas",
+            "what": "startup capital needed for vehicle acquisition"
+          }
+        ],
+        "raw_declarations": [
+          {
+            "finding_ids": [
+              "f0a027e05cd"
+            ],
+            "high": 100,
+            "low": 100,
+            "what": "initial cargo van purchase"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": [
+          {
+            "declaration_index": 0,
+            "reason": "upfront outlay has unresolved source scope or bounds"
+          }
+        ]
+      }
+    },
+    "carpet_repair": {
+      "before": {
+        "authority": "PRICED_DECLARATIONS_ONLY_NOT_COMPLETE_FUNDING_OR_GOAL_FIT",
+        "high": 40,
+        "items": [
+          {
+            "finding_ids": [
+              "fb49075a74f"
+            ],
+            "high": 40,
+            "low": 40,
+            "what": "carpet‑patch kit (glue, roller, etc.)"
+          }
+        ],
+        "low": 40,
+        "priced_outlay_subtotal": {
+          "high": 40,
+          "low": 40
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [
+              "fb49075a74f"
+            ],
+            "high": 40,
+            "low": 40,
+            "what": "carpet‑patch kit (glue, roller, etc.)"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      },
+      "after": {
+        "authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "provisional_source_context": [
+          {
+            "basis": "observed",
+            "declaration_index": 0,
+            "finding_id": "fb49075a74f",
+            "quote": "For the price of a patch kit, some glue, and a star roller-about $40 total-you can make an invisible repair",
+            "reason": "DIY tool/kit quote does not establish operator-funded startup in a subcontracted fulfillment frame",
+            "scope": "per patch job (approximately 100 sq ft)",
+            "url": "https://www.thisoldhouse.com/flooring/how-to-patch-a-carpet",
+            "what": "material cost per 100 sq ft carpet patch"
+          }
+        ],
+        "raw_declarations": [
+          {
+            "finding_ids": [
+              "fb49075a74f"
+            ],
+            "high": 40,
+            "low": 40,
+            "what": "carpet‑patch kit (glue, roller, etc.)"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": [
+          {
+            "declaration_index": 0,
+            "reason": "upfront outlay has unresolved source scope or bounds"
+          }
+        ]
+      }
+    },
+    "dog_poop_removal": {
+      "before": {
+        "authority": "PRICED_DECLARATIONS_ONLY_NOT_COMPLETE_FUNDING_OR_GOAL_FIT",
+        "high": 35923,
+        "items": [
+          {
+            "finding_ids": [
+              "fed81784f0d"
+            ],
+            "high": 35923,
+            "low": 62,
+            "what": "startup_cost"
+          }
+        ],
+        "low": 62,
+        "priced_outlay_subtotal": {
+          "high": 35923,
+          "low": 62
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [
+              "fed81784f0d"
+            ],
+            "high": 35923,
+            "low": 62,
+            "what": "startup_cost"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      },
+      "after": {
+        "authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "provisional_source_context": [
+          {
+            "basis": "estimate",
+            "declaration_index": 0,
+            "finding_id": "fed81784f0d",
+            "quote": "The cost to start a dog waste removal business costs significantly less money than most businesses, ranging anywhere from 62 to 35,923.",
+            "reason": "general startup estimate, not itemized exact operator requirements",
+            "scope": "general estimate for starting the business",
+            "url": "https://www.starterstory.com/ideas/dog-waste-removal-business/pros-and-cons",
+            "what": "startup cost range for a dog waste removal business"
+          }
+        ],
+        "raw_declarations": [
+          {
+            "finding_ids": [
+              "fed81784f0d"
+            ],
+            "high": 35923,
+            "low": 62,
+            "what": "startup_cost"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": [
+          {
+            "declaration_index": 0,
+            "reason": "upfront outlay has unresolved source scope or bounds"
+          }
+        ]
+      }
+    },
+    "garage_insulation": {
+      "before": {
+        "authority": "PRICED_DECLARATIONS_ONLY_NOT_COMPLETE_FUNDING_OR_GOAL_FIT",
+        "high": 350,
+        "items": [
+          {
+            "finding_ids": [
+              "f34dc1ea8d8"
+            ],
+            "high": 350,
+            "low": 250,
+            "what": "Residential unlimited contractor license fee"
+          }
+        ],
+        "low": 250,
+        "priced_outlay_subtotal": {
+          "high": 350,
+          "low": 250
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [
+              "f34dc1ea8d8"
+            ],
+            "high": 350,
+            "low": 250,
+            "what": "Residential unlimited contractor license fee"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      },
+      "after": {
+        "authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "provisional_source_context": [
+          {
+            "basis": "observed",
+            "declaration_index": 0,
+            "finding_id": "f34dc1ea8d8",
+            "quote": "Residential contractors Fees (new / renewal): Unlimited: $350 / $250 Limited: $350 / $250 Roofers: $250 / $150",
+            "reason": "new and renewal charges are different payment events, not a startup range",
+            "scope": "Alabama residential contractors applying for an unlimited license (2025)",
+            "url": "https://www.levelset.com/blog/alabama-contractor-licenses-rules-requirements-penalties/",
+            "what": "Residential unlimited contractor license fee"
+          }
+        ],
+        "raw_declarations": [
+          {
+            "finding_ids": [
+              "f34dc1ea8d8"
+            ],
+            "high": 350,
+            "low": 250,
+            "what": "Residential unlimited contractor license fee"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": [
+          {
+            "declaration_index": 0,
+            "reason": "upfront outlay has unresolved source scope or bounds"
+          }
+        ]
+      }
+    },
+    "home_energy_audit": {
+      "before": {
+        "authority": "PRICED_DECLARATIONS_ONLY_NOT_COMPLETE_FUNDING_OR_GOAL_FIT",
+        "high": 1000,
+        "items": [
+          {
+            "finding_ids": [
+              "f9068ed695b"
+            ],
+            "high": 1000,
+            "low": 500,
+            "what": "energy‑audit equipment (blower‑door fan, infrared camera, software)"
+          }
+        ],
+        "low": 500,
+        "priced_outlay_subtotal": {
+          "high": 1000,
+          "low": 500
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [
+              "f9068ed695b"
+            ],
+            "high": 1000,
+            "low": 500,
+            "what": "energy‑audit equipment (blower‑door fan, infrared camera, software)"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      },
+      "after": {
+        "authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "provisional_source_context": [
+          {
+            "basis": "observed",
+            "declaration_index": 0,
+            "finding_id": "f9068ed695b",
+            "quote": "$500 to $1,000 on average 2 to 4 hours",
+            "reason": "cost and duration/performance snippet does not identify the declared equipment acquisition",
+            "scope": "average purchase cost for the special equipment required for a home‑energy audit",
+            "url": "https://www.thisoldhouse.com/inspections/how-to-perform-a-home-energy-audit",
+            "what": "cost of equipment needed per audit (blower‑door fan, infrared camera, software)"
+          }
+        ],
+        "raw_declarations": [
+          {
+            "finding_ids": [
+              "f9068ed695b"
+            ],
+            "high": 1000,
+            "low": 500,
+            "what": "energy‑audit equipment (blower‑door fan, infrared camera, software)"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": [
+          {
+            "declaration_index": 0,
+            "reason": "upfront outlay has unresolved source scope or bounds"
+          }
+        ]
+      }
+    },
+    "hydro_jetting_service": {
+      "before": {
+        "authority": "PRICED_DECLARATIONS_ONLY_NOT_COMPLETE_FUNDING_OR_GOAL_FIT",
+        "high": 3000,
+        "items": [
+          {
+            "finding_ids": [
+              "f77e3eb736c"
+            ],
+            "high": 3000,
+            "low": 1000,
+            "what": "hydro‑jetting truck purchase"
+          }
+        ],
+        "low": 1000,
+        "priced_outlay_subtotal": {
+          "high": 3000,
+          "low": 1000
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [
+              "f77e3eb736c"
+            ],
+            "high": 3000,
+            "low": 1000,
+            "meaning": "capital cost of a new industrial‑grade hydro‑jetting truck",
+            "what": "hydro‑jetting truck purchase"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      },
+      "after": {
+        "authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "provisional_source_context": [
+          {
+            "basis": "observed",
+            "declaration_index": 0,
+            "finding_id": "f77e3eb736c",
+            "quote": "Industrial or municipal $1,000 - $3,000+ 10,000 - 35,000 PSI",
+            "reason": "cost and duration/performance snippet does not identify the declared equipment acquisition",
+            "scope": "industrial-grade hydro‑jetting equipment, 2026",
+            "url": "https://homeguide.com/costs/hydro-jetting-cost-chicago",
+            "what": "capital cost of a new hydro‑jetting truck and typical financing terms"
+          }
+        ],
+        "raw_declarations": [
+          {
+            "finding_ids": [
+              "f77e3eb736c"
+            ],
+            "high": 3000,
+            "low": 1000,
+            "meaning": "capital cost of a new industrial‑grade hydro‑jetting truck",
+            "what": "hydro‑jetting truck purchase"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": [
+          {
+            "declaration_index": 0,
+            "reason": "upfront outlay has unresolved source scope or bounds"
+          }
+        ]
+      }
+    },
+    "restaurant_hood_cleaning_coordination": {
+      "before": {
+        "authority": "PRICED_DECLARATIONS_ONLY_NOT_COMPLETE_FUNDING_OR_GOAL_FIT",
+        "high": 1400,
+        "items": [
+          {
+            "finding_ids": [
+              "f4fdd837fef"
+            ],
+            "high": 400,
+            "low": 50,
+            "what": "Business license"
+          },
+          {
+            "finding_ids": [
+              "fa877583875"
+            ],
+            "high": 1000,
+            "low": 300,
+            "what": "General liability insurance (annual)"
+          }
+        ],
+        "low": 350,
+        "priced_outlay_subtotal": {
+          "high": 1400,
+          "low": 350
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [
+              "f4fdd837fef"
+            ],
+            "high": 400,
+            "low": 50,
+            "what": "Business license"
+          },
+          {
+            "finding_ids": [
+              "fa877583875"
+            ],
+            "high": 1000,
+            "low": 300,
+            "what": "General liability insurance (annual)"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      },
+      "after": {
+        "authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "provisional_source_context": [
+          {
+            "basis": "observed",
+            "declaration_index": 0,
+            "finding_id": "f4fdd837fef",
+            "quote": "As of 2026, basic license fees typically cost $50-$400. This range reflects common U.S. city and state business license fees, which are set locally and vary by jurisdiction.",
+            "reason": "generic location-dependent license range, exact role/jurisdiction unresolved",
+            "scope": "U.S. cities and states, 2026",
+            "url": "https://www.housecallpro.com/resources/what-licenses-permits-are-needed-to-start-a-cleaning-business/",
+            "what": "Typical cleaning business license cost"
+          },
+          {
+            "basis": "observed",
+            "declaration_index": 1,
+            "finding_id": "fa877583875",
+            "quote": "$1 million policy costs $300 to $1,000 per year",
+            "reason": "annual premium is not an evidenced pre-first-job cash payment schedule",
+            "scope": "U.S. businesses (including compliance‑broker) as of 2022",
+            "url": "https://www.costowl.com/insurance/insurance-general-liability-cost/",
+            "what": "Annual premium for a $1 million general liability policy"
+          }
+        ],
+        "raw_declarations": [
+          {
+            "finding_ids": [
+              "f4fdd837fef"
+            ],
+            "high": 400,
+            "low": 50,
+            "what": "Business license"
+          },
+          {
+            "finding_ids": [
+              "fa877583875"
+            ],
+            "high": 1000,
+            "low": 300,
+            "what": "General liability insurance (annual)"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": [
+          {
+            "declaration_index": 0,
+            "reason": "upfront outlay has unresolved source scope or bounds"
+          },
+          {
+            "declaration_index": 1,
+            "reason": "upfront outlay has unresolved source scope or bounds"
+          }
+        ]
+      }
+    },
+    "roof_snow_removal": {
+      "before": {
+        "authority": "PRICED_DECLARATIONS_ONLY_NOT_COMPLETE_FUNDING_OR_GOAL_FIT",
+        "high": 1200,
+        "items": [
+          {
+            "finding_ids": [
+              "f0eb1c1a47c"
+            ],
+            "high": 1200,
+            "low": 400,
+            "what": "Commercial snow blower"
+          }
+        ],
+        "low": 400,
+        "priced_outlay_subtotal": {
+          "high": 1200,
+          "low": 400
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [
+              "f0eb1c1a47c"
+            ],
+            "high": 1200,
+            "low": 400,
+            "what": "Commercial snow blower"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      },
+      "after": {
+        "authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "provisional_source_context": [
+          {
+            "basis": "observed",
+            "declaration_index": 0,
+            "finding_id": "f0eb1c1a47c",
+            "quote": "A gas-powered snow blower costs $400 to $1,200 to buy or around $75 per day to rent.",
+            "reason": "purchase and used rental are unresolved alternative funding routes for the same cited equipment",
+            "scope": "equipment for commercial roof snow removal, United States, 2024",
+            "url": "https://homeguide.com/costs/snow-removal-cost",
+            "what": "Snow‑blower purchase cost"
+          }
+        ],
+        "raw_declarations": [
+          {
+            "finding_ids": [
+              "f0eb1c1a47c"
+            ],
+            "high": 1200,
+            "low": 400,
+            "what": "Commercial snow blower"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": [
+          {
+            "declaration_index": 0,
+            "reason": "upfront outlay has unresolved source scope or bounds"
+          }
+        ]
+      }
+    },
+    "solar_panel_cleaning": {
+      "before": {
+        "authority": "PRICED_DECLARATIONS_ONLY_NOT_COMPLETE_FUNDING_OR_GOAL_FIT",
+        "high": 35923,
+        "items": [
+          {
+            "finding_ids": [
+              "f80140fd0ba"
+            ],
+            "high": 35923,
+            "low": 62,
+            "what": "startup_cost"
+          }
+        ],
+        "low": 62,
+        "priced_outlay_subtotal": {
+          "high": 35923,
+          "low": 62
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [
+              "f80140fd0ba"
+            ],
+            "high": 35923,
+            "low": 62,
+            "what": "startup_cost"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      },
+      "after": {
+        "authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "provisional_source_context": [
+          {
+            "basis": "estimate",
+            "declaration_index": 0,
+            "finding_id": "f80140fd0ba",
+            "quote": "ranging anywhere from 62 to 35,923.",
+            "reason": "general startup estimate, not itemized exact operator requirements",
+            "scope": "U.S. solar panel cleaning business startups (general estimate)",
+            "url": "https://www.starterstory.com/ideas/solar-panel-cleaning-business/pros-and-cons",
+            "what": "startup cost range for a solar panel cleaning business"
+          }
+        ],
+        "raw_declarations": [
+          {
+            "finding_ids": [
+              "f80140fd0ba"
+            ],
+            "high": 35923,
+            "low": 62,
+            "what": "startup_cost"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": [
+          {
+            "declaration_index": 0,
+            "reason": "upfront outlay has unresolved source scope or bounds"
+          }
+        ]
+      }
+    }
+  },
+  "inventory_context_only": {
+    "ac_freon_recharge": {
+      "before": {
+        "authority": "PRICED_DECLARATIONS_ONLY_NOT_COMPLETE_FUNDING_OR_GOAL_FIT",
+        "high": 280,
+        "items": [
+          {
+            "finding_ids": [
+              "fce77ac46a6"
+            ],
+            "high": 280,
+            "low": 200,
+            "what": "25‑lb R‑410A cylinder"
+          }
+        ],
+        "low": 200,
+        "priced_outlay_subtotal": {
+          "high": 280,
+          "low": 200
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [
+              "fce77ac46a6"
+            ],
+            "high": 280,
+            "low": 200,
+            "what": "25‑lb R‑410A cylinder"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      },
+      "after": {
+        "authority": "PRICED_DECLARATIONS_ONLY_NOT_COMPLETE_FUNDING_OR_GOAL_FIT",
+        "high": 280,
+        "items": [
+          {
+            "finding_ids": [
+              "fce77ac46a6"
+            ],
+            "high": 280,
+            "low": 200,
+            "what": "25‑lb R‑410A cylinder"
+          }
+        ],
+        "low": 200,
+        "priced_outlay_subtotal": {
+          "high": 280,
+          "low": 200
+        },
+        "provisional_source_context": [],
+        "raw_declarations": [
+          {
+            "finding_ids": [
+              "fce77ac46a6"
+            ],
+            "high": 280,
+            "low": 200,
+            "what": "25‑lb R‑410A cylinder"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "ceiling_fan_install": {
+      "before": {
+        "authority": "PRICED_DECLARATIONS_ONLY_NOT_COMPLETE_FUNDING_OR_GOAL_FIT",
+        "high": 300,
+        "items": [
+          {
+            "finding_ids": [
+              "f607b0e2c57"
+            ],
+            "high": 300,
+            "low": 50,
+            "what": "fan inventory purchase"
+          }
+        ],
+        "low": 50,
+        "priced_outlay_subtotal": {
+          "high": 300,
+          "low": 50
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [
+              "f607b0e2c57"
+            ],
+            "high": 300,
+            "low": 50,
+            "what": "fan inventory purchase"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      },
+      "after": {
+        "authority": "PRICED_DECLARATIONS_ONLY_NOT_COMPLETE_FUNDING_OR_GOAL_FIT",
+        "high": 300,
+        "items": [
+          {
+            "finding_ids": [
+              "f607b0e2c57"
+            ],
+            "high": 300,
+            "low": 50,
+            "what": "fan inventory purchase"
+          }
+        ],
+        "low": 50,
+        "priced_outlay_subtotal": {
+          "high": 300,
+          "low": 50
+        },
+        "provisional_source_context": [],
+        "raw_declarations": [
+          {
+            "finding_ids": [
+              "f607b0e2c57"
+            ],
+            "high": 300,
+            "low": 50,
+            "what": "fan inventory purchase"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    }
+  },
+  "raw_history_and_declarations_unchanged": true,
+  "new_model_calls": 0,
+  "new_cost_usd": 0,
+  "new_qualified_candidates": 0
+}
