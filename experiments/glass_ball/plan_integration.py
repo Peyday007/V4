@@ -12,7 +12,7 @@ from datetime import date
 
 import qualification
 from unit_economics import names_in, states
-from planning import FIELDS, STRUCTURAL_INPUTS, ACQUISITION_FIELDS, STANDING_FIELDS, LOCAL_SCOPE_FIELDS, OWNER_LABOR_FIELDS, ceil, contract, scope_match, peak_funding_terms, peak_funding_audit, candidate, pilot_design_audit, owner_time_terms, owner_labor_terms, batch_terms, batch_audit, batch_pilot_design_audit, recurring_terms, recurring_audit, recurring_pilot_design_audit, conditional_operating_plan
+from planning import FIELDS, STRUCTURAL_INPUTS, ACQUISITION_FIELDS, STANDING_FIELDS, LOCAL_SCOPE_FIELDS, OWNER_LABOR_FIELDS, ceil, contract, scope_match, peak_funding_terms, peak_funding_audit, candidate, pilot_design_audit, owner_time_terms, owner_labor_terms, batch_terms, batch_audit, batch_pilot_design_audit, recurring_terms, recurring_audit, recurring_pilot_design_audit, recurring_owner_labor_terms, conditional_operating_plan
 
 PROTOCOL = 'gb2_gb1_plan_binding_v1'
 FRAME_FIELDS = {'mechanism':'business', 'buyer':'customer', 'offer':'job',
@@ -358,14 +358,17 @@ def matching_recurring_plan(goal,audit,proposal):
     try:
         L=contract(goal);peak=peak_funding_terms(goal,L)
         if peak is not None:L["peak_funding"]=peak
-        if ("owner_time_budget" in goal or "owner_labor_contract" in proposal
-            or "batch_contract" in proposal or "delivery_contract" in proposal):return False
+        if "batch_contract" in proposal or "delivery_contract" in proposal:return False
+        has_owner="owner_time_budget" in goal
+        if has_owner!=("owner_labor_contract" in proposal) or (has_owner and "pilot_design_contract" not in proposal):return False
         p=candidate({k:v for k,v in proposal.items() if k!="recurring_contract"},
                     {i:True for i in proposal.get("evidence_ids",[])},lambda *_:False)
         r=recurring_terms(proposal["recurring_contract"],p,L)
         if audit.get("conditional_recurring_audit")!=recurring_audit(p,L,r):return False
         if "pilot_design_contract" in proposal:
-            if audit.get("conditional_recurring_pilot_audit")!=recurring_pilot_design_audit(p,L,r,proposal["pilot_design_contract"]):
+            budget=owner_time_terms(goal["owner_time_budget"],L["deadline"]) if has_owner else None
+            labor=recurring_owner_labor_terms(proposal["owner_labor_contract"],L,r) if has_owner else None
+            if audit.get("conditional_recurring_pilot_audit")!=recurring_pilot_design_audit(p,L,r,proposal["pilot_design_contract"],budget=budget,labor=labor):
                 return False
         elif "conditional_recurring_pilot_audit" in audit:return False
         if peak is not None:
@@ -461,7 +464,9 @@ def audited_translation_terms(audited):
         terms={k:v for k,v in cohort['supplied_unit_terms'].items() if k in supported}
         terms.update({'recurring_contract.'+k:v for k,v in cohort['supplied_recurring_terms'].items()})
         if 'conditional_recurring_pilot_audit' in audited:
-            terms['pilot_design_contract']=audited['conditional_recurring_pilot_audit']['contract']
+            fixed=audited['conditional_recurring_pilot_audit']
+            terms['pilot_design_contract']=fixed['contract']
+            if 'owner_time' in fixed:terms['owner_labor_contract']=fixed['owner_time']['labor']
         return terms
     if 'conditional_batch_audit' not in audited:
         return audited.get('supplied_terms')
@@ -490,6 +495,12 @@ def recurring_translation_proofs(audit):
             'separate acceptance/clearance receipts, all-outcome gross own-cash funding and caps before proof, adverse '
             'clearance and intermediate review before next commitment, final cutoff and actual stopped-cohort liabilities. '
             'No first-clearance release, cohort replacement or transfer to scale.')
+        if 'owner_time' in audit['conditional_recurring_pilot_audit']:
+            checks['owner_time']=(
+                'Authenticate exact net total, dated daily and supplied weekly remaining owner capacity and disjoint fixed, '
+                'every attempted contact, each period commitment, acceptance and clearance, review and every previous '
+                'cleared buyer eligibility check. Verify all-outcome capacity including failed/no-renewal attempts, '
+                'reserved review work even on stop, actual exception/standing/reconciliation obligations and no overlapping owner time.')
     return checks
 
 
@@ -656,7 +667,7 @@ def exact_review_inputs_match(request,packet):
             if not matching_recurring_plan(request['objective'],audit,proposal):return False
         proof_descriptions=request.get('required_independent_checks')
         if (not isinstance(proof_descriptions,dict)
-            or {k:proof_descriptions[k] for k in ('renewal','fixed_pilot') if k in proof_descriptions}
+            or {k:proof_descriptions[k] for k in ('renewal','fixed_pilot','owner_time') if k in proof_descriptions}
             !=recurring_translation_proofs(audit)):
             return False
         source=request['source_terms']

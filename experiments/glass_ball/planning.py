@@ -324,7 +324,8 @@ OWNER_LABOR_SCOPE="ALL_OWNER_WORK_FIXED_DATED_PLUS_DISJOINT_PER_CONTACT_BOOK_ACC
 OWNER_TIME_FIELDS={"scope":OWNER_TIME_SCOPE,"total_remaining_minutes":"Explicit remaining owner minutes over the full new objective window, after other commitments and prior work.",
                    "available_minutes_by_day":"Exactly deadline_days+1 daily net available minute limits from model day zero through deadline; no assumed transfer across days.",
                    "weekly_windows":"Optional exact ordered nonoverlapping fixed-week windows {start_day,end_day,remaining_minutes}, covering every model day. Interior weeks exactly seven days; partial boundary windows use explicitly remaining time after outside commitments. No guessed week anchor, proration or carry-forward."}
-OWNER_LABOR_FIELDS={"owner_labor_contract":"Explicit all owner work: dated fixed minutes (setup, standing payments, pilot, reviews, reconciliation and other fixed work) plus disjoint per attempted eligible contact, booking, accepted service and clearance minutes; no unidentified or double-counted work. Conditional scalar independent unit only."}
+RECURRING_OWNER_LABOR_SCOPE="ALL_RECURRING_OWNER_WORK_DATED_FIXED_AND_DISJOINT_CONTACT_COMMIT_ACCEPT_CLEAR_REVIEW"
+OWNER_LABOR_FIELDS={"owner_labor_contract":"Explicit all owner work: dated fixed minutes plus disjoint per attempted eligible contact, booking, accepted service and clearance minutes; no unidentified or double-counted work. Scalar independent unit or exact fixed voluntary-renewal cohort with distinct dated period reviews, review of all previously cleared buyer eligibility and final review. No generic recurring or batch labor assumption."}
 
 
 def owner_time_terms(raw,deadline):
@@ -392,6 +393,11 @@ def owner_time_read(budget,labor,events,cash):
             field,term=changes[e["action"]];daily[e["day"]]+=e[field]*labor[term]
     outstanding_acceptance=(cash["booked_sales"]-cash["accepted_service_units"])*labor["minutes_per_acceptance"]
     outstanding_clearance=(cash["booked_sales"]-cash["settled_sales"])*labor["minutes_per_clearance"]
+    return owner_capacity_read(budget,daily,outstanding_acceptance,outstanding_clearance)
+
+
+def owner_capacity_read(budget,daily,outstanding_acceptance,outstanding_clearance):
+    """One owner capacity constraint for all disjoint dated work."""
     total=sum(daily);violations=[i for i,(n,c) in enumerate(zip(daily,budget["available_minutes_by_day"])) if n>c]
     weekly_usage=[dict(w,used_minutes=sum(daily[w["start_day"]:w["end_day"]+1])) for w in budget.get("weekly_windows") or []]
     week_violations=[w["start_day"] for w in weekly_usage if w["used_minutes"]>w["remaining_minutes"]]
@@ -1148,6 +1154,58 @@ def recurring_terms(raw,p,L):
     return {"scope":RECURRING_SCOPE,"acquisition_days":days,"periods":periods}
 
 
+def recurring_owner_labor_terms(raw,L,r):
+    """All fixed-cohort owner work; per-period review/eligibility is separate.
+    Fixed minutes exclude these per-event and review tasks, and include
+    setup, standing payments, exception/reconciliation and other fixed work.
+    No generic recurring first-proof release labor schedule is inferred.
+    """
+    keys={"minutes_per_renewal_eligibility_check","inter_period_review_minutes","final_review_minutes"}
+    if not isinstance(raw,dict) or raw.get("scope")!=RECURRING_OWNER_LABOR_SCOPE or not keys<=set(raw):
+        raise ValueError("complete disjoint fixed-recurring owner work required")
+    labor=owner_labor_terms(dict({k:v for k,v in raw.items() if k not in keys},scope=OWNER_LABOR_SCOPE),L)
+    reviews=raw["inter_period_review_minutes"]
+    if not isinstance(reviews,list) or len(reviews)!=len(r["periods"])-1:
+        raise ValueError("one explicit owner review duration per inter-period review required")
+    checked=[]
+    for row,period in zip(reviews,r["periods"][:-1]):
+        if not isinstance(row,dict) or set(row)!={"period_id","minutes"} or row["period_id"]!=period["id"]:
+            raise ValueError("owner review duration must match exact ordered recurring period ID")
+        checked.append({"period_id":row["period_id"],"minutes":integer(row["minutes"],"period review minutes")})
+    return dict(labor,scope=RECURRING_OWNER_LABOR_SCOPE,inter_period_review_minutes=checked,
+                minutes_per_renewal_eligibility_check=integer(raw["minutes_per_renewal_eligibility_check"],"renewal eligibility minutes per previously cleared buyer"),
+                final_review_minutes=integer(raw["final_review_minutes"],"final review minutes"))
+
+
+def recurring_owner_time_read(budget,labor,adverse,review_day,cash):
+    daily=[0]*len(budget["available_minutes_by_day"])
+    for row in labor["fixed_minutes_by_day"]:daily[row["day"]]+=row["minutes"]
+    changes={"ACQUIRE_CONTACTS":("contact_delta","minutes_per_contact"),
+             "COMMIT_PERIOD":("units","minutes_per_booking"),
+             "ACCEPT_SERVICE":("units","minutes_per_acceptance"),
+             "CLEAR_PERIOD":("units","minutes_per_clearance")}
+    for e in cash["events"]:
+        if e["action"] in changes:
+            field,term=changes[e["action"]];daily[e["day"]]+=e[field]*labor[term]
+    # Reserve every scheduled review, even if a later period is stopped.
+    # Check every preceding cleared buyer for eligibility; never count only
+    # the ones who renew. This is conservative, not a count of observed calls.
+    review_work=[]
+    for row,period,receipt in zip(labor["inter_period_review_minutes"],adverse[:-1],cash["periods"][:-1]):
+        day=period["inter_period_review_day"]
+        eligibility=receipt["cleared_units"]*labor["minutes_per_renewal_eligibility_check"]
+        daily[day]+=row["minutes"]+eligibility
+        review_work.append({"period_id":row["period_id"],"day":day,"fixed_review_minutes":row["minutes"],
+                            "previously_cleared_buyers_checked":receipt["cleared_units"],"eligibility_minutes":eligibility})
+    daily[review_day]+=labor["final_review_minutes"]
+    committed=sum(row["committed_units"] for row in cash["periods"])
+    outstanding_acceptance=(committed-cash["accepted_service_units"])*labor["minutes_per_acceptance"]
+    outstanding_clearance=(committed-cash["settled_service_units"])*labor["minutes_per_clearance"]
+    return dict(owner_capacity_read(budget,daily,outstanding_acceptance,outstanding_clearance),
+        reserved_inter_period_reviews=review_work,final_review_day=review_day,
+        final_review_minutes=labor["final_review_minutes"])
+
+
 def read_recurring(p,L,r,*,assume_authorized_after_first_clearance=False,no_renewal=False,zero_conversion=False,
                    fixed_contacts=None,fixed_period_units=None):
     """Use existing cash/cap and contact/standing owners for one cohort.
@@ -1282,7 +1340,7 @@ def recurring_audit(p,L,r):
 RECURRING_PILOT_SCOPE="FIXED_VOLUNTARY_RENEWAL_COHORT_NO_PROOF_RELEASE"
 
 
-def recurring_pilot_design_audit(p,L,r,raw):
+def recurring_pilot_design_audit(p,L,r,raw,*,budget=None,labor=None):
     """Exact finite voluntary cohort, no IID or revenue transfer assumption.
     Screen the whole declared envelope before simulating dated outcomes using
     the same recurring ledger. Initial service is not renewal proof.
@@ -1400,9 +1458,21 @@ def recurring_pilot_design_audit(p,L,r,raw):
                 failures.append("INCOMPLETE_OR_UNFUNDED_"+name.upper())
         if not scenarios["threshold"]["meets_fixed_thresholds"]:
             failures.append("THRESHOLD_NOT_ACCEPTED_AND_CLEARED")
+    cash_fits=not failures
+    owner=None
+    if (budget is None)!=(labor is None):raise ValueError("matched recurring owner budget and labor required")
+    if budget is not None:
+        # A cash-infeasible or incomplete scenario is not schedulable proof.
+        schedules={name:recurring_owner_time_read(budget,labor,adverse,review,cash)
+                   for name,cash in scenarios.items()} if cash_fits else {}
+        owner={"budget":budget,"labor":labor,"fits":bool(schedules) and all(x["fits"] for x in schedules.values()),
+               "scenarios":schedules,"verified":False,
+               "authority":"RESERVE ALL FIXED WORK AND REVIEW TIMES; DISTINCT ALL-CONTACT AND PER-PERIOD WORK; NO LABOR EVIDENCE OR AUTHORIZATION"}
+        if not owner["fits"]:failures.append("OWNER_TIME_FULL_COHORT_OR_SCHEDULE_UNRESOLVED")
     fits=not failures
     objective=fits and scenarios["threshold"]["meets_target"] and D(scenarios["threshold"]["net_cash_after_pending_expense"])>0
     return {"protocol":"gb1_fixed_voluntary_renewal_pilot_v1",
+        **({"cash_design_fits":cash_fits,"owner_time":owner} if owner is not None else {}),
         "authority":"CONTROLLED CONDITIONAL FINITE COHORT; NOT OBSERVED RENEWAL, PROOF RELEASE OR AUTHORIZATION",
         "contract":{"scope":RECURRING_PILOT_SCOPE,"sample_size":n,"contact_schedule":contacts,
             "observation_cutoff_day":observation,"review_day":review,"max_committed_expense":str(cap),
@@ -2262,6 +2332,10 @@ def conditional_operating_plan(goal,p,L,audited,*,batch=None,recurring=None):
                      "fixed_recurring_peak_funding_checks":fixed["peak_funding_checks"],
                      "generic_comparators_not_fixed_plan":outcome}
             status="CONDITIONAL_FEASIBLE_PENDING_EVIDENCE" if fixed["objective_path_fits"] else "CONDITIONAL_PATH_BLOCKED"
+            if "owner_time" in fixed:
+                common[1]["required_evidence"]+=" Independently verify net dated owner capacity and all-outcome workload, including every contact, period commitment, acceptance, clearance, renewal eligibility and reserved review/reconciliation work without overlap."
+                outcome["fixed_recurring_owner_time_fits"]=fixed["owner_time"]["fits"]
+                outcome["fixed_recurring_cash_design_fits"]=fixed["cash_design_fits"]
         stages=common+[{"id":"acquisition","responsible_role":"acquisition operator","depends_on":["setup"],
                         "conditional_window_days":[p["setup_days"],p["setup_days"]+recurring["acquisition_days"]-1],
                         "required_evidence":"Distinct eligible initial cohort and actual dated attempt costs; do not charge renewed buyers as new contacts.",
@@ -2298,6 +2372,10 @@ def conditional_operating_plan(goal,p,L,audited,*,batch=None,recurring=None):
                         "depends_on":[clear],"conditional_review_day":row["inter_period_review_day"],
                         "on_threshold_failure":"STOP_NEW_COMMITMENTS_RECONCILE_PRIOR_LIABILITIES",
                         "required_evidence":"Reconcile exact accepted and cleared units, fees, liabilities and buyer identities; verify new separate renewal opt-in before subsequent commitment. If threshold or adverse constraints fail, stop new commitments and retain existing obligations; no proof or authority release.","established":False})
+                    if "owner_time" in fixed:
+                        labor=fixed["owner_time"]["labor"]
+                        stages[-1]["conditional_owner_review_minutes"]=labor["inter_period_review_minutes"][index]["minutes"]
+                        stages[-1]["conditional_owner_eligibility_minutes_per_previously_cleared_buyer"]=labor["minutes_per_renewal_eligibility_check"]
             elif index==0:
                 proof="initial_proof_review"
                 stages.append({"id":proof,"responsible_role":"independent reviewer and owner","depends_on":[clear],
@@ -2306,6 +2384,7 @@ def conditional_operating_plan(goal,p,L,audited,*,batch=None,recurring=None):
             stages.append({"id":"proof_review","responsible_role":"independent reviewer and owner","depends_on":all_clearances,
                 "conditional_review_day":fixed["contract"]["review_day"],"required_evidence":fixed["proof_rule"],"requires":proofs,
                 "resolution_rule":"REVIEW_EVEN_IF_STOPPED_OR_NO_PAYMENT; NO_SUCCESS_PREREQUISITE","established":False})
+            if "owner_time" in fixed:stages[-1]["conditional_owner_final_review_minutes"]=fixed["owner_time"]["labor"]["final_review_minutes"]
         stages.append({"id":"reconcile","responsible_role":"plan owner and independent reviewer","depends_on":["proof_review"] if fixed is not None else all_clearances,
                        "day":L["deadline"],"required_evidence":"Reconcile every period's accepted/cleared cohort, acquisition, incurred costs, unpaid fees and standing liability; preserve late payouts and missing or cancelled renewals.","established":False})
         return {"protocol":"gb1_conditional_operating_plan_v1","objective":goal,"status":status,
@@ -2579,9 +2658,13 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
             if time_budget is not None or "owner_labor_contract" in raw:
                 if time_budget is None or "owner_labor_contract" not in raw:
                     raise ValueError("matched objective owner time budget and complete labor contract required")
-                if "delivery_contract" not in raw or "batch_contract" in raw or "recurring_contract" in raw or not set(ACQUISITION_FIELDS)<=set(raw):
-                    raise ValueError("owner labor currently requires explicit scalar delivery and acquisition contact dates; no batch/recurring time model")
-                labor=owner_labor_terms(raw["owner_labor_contract"],L)
+                if "recurring_contract" in raw:
+                    if "batch_contract" in raw or "delivery_contract" in raw or "pilot_design_contract" not in raw:
+                        raise ValueError("owner labor for recurring requires fixed cohort and dated reviews, not generic or overlapping model")
+                else:
+                    if "delivery_contract" not in raw or "batch_contract" in raw or not set(ACQUISITION_FIELDS)<=set(raw):
+                        raise ValueError("owner labor requires explicit scalar delivery or fixed recurring cohort; no batch time model")
+                    labor=owner_labor_terms(raw["owner_labor_contract"],L)
             if "delivery_contract" in raw and ("batch_contract" in raw or "recurring_contract" in raw):
                 raise ValueError("scalar delivery cannot overlap batch or recurring cash structures")
             if "recurring_contract" in raw:
@@ -2593,7 +2676,8 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
                            plan_defensibility={"status":"NOT_PROVEN","numeric_evidence_binding":"NOT_ESTABLISHED","independent_review":"NOT_ESTABLISHED"})
                 attach_peak_funding(peak_terms,L,one,p)
                 if "pilot_design_contract" in raw:
-                    one["conditional_recurring_pilot_audit"]=recurring_pilot_design_audit(p,L,r,raw["pilot_design_contract"])
+                    if time_budget is not None:labor=recurring_owner_labor_terms(raw["owner_labor_contract"],L,r)
+                    one["conditional_recurring_pilot_audit"]=recurring_pilot_design_audit(p,L,r,raw["pilot_design_contract"],budget=time_budget,labor=labor)
                 one["conditional_operating_plan"]=conditional_operating_plan(goal,p,L,one,recurring=r)
                 result["proposals"].append(one);continue
             if "batch_contract" in raw:
