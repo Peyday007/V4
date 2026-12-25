@@ -475,6 +475,7 @@ def read(p, L, *, trace=False, allow_assumed_proof_release=True, clearance_delay
                 "booked_delta":bookings,"settled_delta":settlements,"accepted_delta":acceptances if delivery else None,"contact_delta":contact_count,
                 "accepted_service_units":accepted if delivery else None,"earned_but_unpaid_cash":str(price*accepted-received) if delivery else None,
                 "committed_spend":str(committed),"unpaid_committed_expense":str(committed-spent),
+                "net_cash_after_pending_expense":str(received-committed),
                 "available_cash":str(L["cash"]+received-spent),
                 "available_cash_after_standing_reserve":str(L["cash"]+received-spent-standing.reserve),
                 "standing_cost_outstanding":str(standing.reserve),"standing_payment_id":standing_payment_id,
@@ -485,7 +486,10 @@ def read(p, L, *, trace=False, allow_assumed_proof_release=True, clearance_delay
             accepted+=count
             event(day,"ACCEPT_SERVICE",acceptances=count)
     def target_metric():
-        return received if L["mode"]=="collected_cash" else received-(committed if delivery else spent+standing.reserve)
+        # Every irrevocably booked expense is already owed in the cash
+        # model, even when a supplier or fee will be paid from later receipts.
+        # Do not mark a net target reached using a temporary cash surplus.
+        return received if L["mode"]=="collected_cash" else received-committed
 
     if fixed > min(L["preproof"], L["cap"], L["cash"]):
         reasons.add("PREPROOF_OR_STARTING_CAPITAL")
@@ -620,7 +624,8 @@ def read(p, L, *, trace=False, allow_assumed_proof_release=True, clearance_delay
         "accepted_service_units":accepted if delivery else None,
         "earned_but_unpaid_cash":str(price*accepted-received) if delivery else None,
         "unpaid_committed_expense":str(committed-spent),
-        "net_cash_after_pending_expense":str(received-committed) if delivery else None,
+        "net_cash_after_pending_expense":str(received-committed),
+        "target_metric_basis":"CLEARED_GROSS_RECEIPTS" if L["mode"]=="collected_cash" else "CLEARED_RECEIPTS_LESS_ALL_INCURRED_COMMITMENTS",
         "clearance_delay_sensitivity_days":clearance_delay if delivery else None,
         "cash_not_counted": "No sales collected beyond deadline; booked revenue is not cash.",
     }
@@ -1078,7 +1083,7 @@ def validation_experiment_contract(p,L,traced_cash,no_release):
     fraction=({"numerator":lower.numerator,"denominator":lower.denominator} if "acquisition_cost_per_contact" in p else {"numerator":required,"denominator":contacts}) if lower is not None else None
     def scenario(r):
         return {k:r[k] for k in ('settled_sales','booked_sales','committed_spend','total_spend',
-                                  'meets_target','first_target_day','binding','contacts_modelled','acquisition_spend','standing_cost_spend','standing_cost_committed','accepted_service_units','earned_but_unpaid_cash','unpaid_committed_expense')}
+                                  'meets_target','first_target_day','binding','contacts_modelled','acquisition_spend','standing_cost_spend','standing_cost_committed','accepted_service_units','earned_but_unpaid_cash','unpaid_committed_expense','net_cash_after_pending_expense','target_metric_basis')}
     return {'protocol':'gb1_preproof_validation_contract_v1',
             'status':'DESIGN_REQUIRED_NOT_AUTHORIZED' if full['settled_sales'] else 'NO_SETTLEMENT_IN_CONDITIONAL_FULL_CONVERSION_PATH',
             'authority':'CONDITIONAL_ARITHMETIC_ONLY_NOT_A_PILOT_RESULT_OR_APPROVAL',
@@ -1188,7 +1193,7 @@ def _serialize(value):
 
 
 def _metric(reading, L):
-    return D(reading["collected_cash"] if L["mode"] == "collected_cash" else reading["net_cash"])
+    return D(reading["collected_cash"] if L["mode"] == "collected_cash" else reading["net_cash_after_pending_expense"])
 
 
 def backward_requirements(p, L, reading):
@@ -1324,7 +1329,7 @@ def commercial_review(p,L,base):
     flags=[]
     # Even an explicit gross-collection target is not a commercially
     # attractive direction if achieving it consumes more than it collects.
-    if base['meets_target'] and (D(base['unit_cash'])<=ZERO or D(base['net_cash'])<ZERO):
+    if base['meets_target'] and (D(base['unit_cash'])<=ZERO or D(base['net_cash_after_pending_expense'])<ZERO):
         flags.append({'code':'LOSS_MAKING_COLLECTIONS','reason':'Gross receipts meet the objective only with nonpositive unit economics or an operating cash loss. Do not present this as a defensible profit mechanism.'})
     if "acquisition_cost_per_contact" in p:
         adjusted=contact_unit_after_acquisition(p)
@@ -1465,7 +1470,7 @@ def map_mechanisms(goal, raw, claims, excluded):
                 D(b["peak_working_cash"]), -D(b["collected_cash"]), x["id"])
     candidates.sort(key=speed)
     possible=[x for x in candidates if x["commercial_review"]["conditional_rank_eligible"] and x["scenarios"]["base"]["meets_target"]]
-    robustness=sorted(possible,key=lambda x:(not x["scenarios"]["stress"]["meets_target"],-D(x["scenarios"]["stress"]["net_cash"]),speed(x)))
+    robustness=sorted(possible,key=lambda x:(not x["scenarios"]["stress"]["meets_target"],-D(x["scenarios"]["stress"]["net_cash_after_pending_expense"]),speed(x)))
     lowcap=sorted(possible,key=lambda x:(D(x["scenarios"]["base"]["peak_working_cash"]),speed(x)))
     directions={"fastest_conditional":possible[0]["id"] if possible else None,
                 "robustness":robustness[0]["id"] if robustness else None,
@@ -1601,7 +1606,7 @@ def conditional_operating_plan(goal,p,L,audited,*,batch=None,recurring=None):
         order=["acquisition","bookings","clearance","supplier_commitment","fulfillment","proof_review","scale"] if p["customer_prepay"] else ["acquisition","bookings","supplier_commitment","fulfillment","clearance","proof_review","scale"]
         by_id["supplier_commitment"]=supplier
         body=[by_id[k] for k in order]
-        outcome={k:cash[k] for k in ("settled_sales","collected_cash","net_cash","committed_spend","first_target_day","meets_target","binding")}
+        outcome={k:cash[k] for k in ("settled_sales","collected_cash","net_cash","net_cash_after_pending_expense","unpaid_committed_expense","target_metric_basis","committed_spend","first_target_day","meets_target","binding")}
         outcome["no_proof_release_meets_target"]=no_release["meets_target"]
         outcome["stress_meets_target"]=stress["meets_target"]
         if "delivery_contract" in p:
