@@ -279,7 +279,7 @@ def objective_fit_request(goal, packet, audited, binding, ledger_sha256, retaine
            for k,req in {**{k:'Verify the exact local '+k+' and its transaction scope' for k in FIELDS},
                          **audited['evidence_required']}.items()}
     request={
-        'protocol':'gb1_objective_fit_review_v3','review_dossier':{
+        'protocol':'gb1_objective_fit_review_v4','review_dossier':{
             'candidate_packet':packet,'objective_plan_audit':review_audit,
             'source_term_manifest':manifest,'local_term_evidence':local,
             'retained_source_context':{cid:retained_context[cid] for cid in audited['plan_defensibility']['source_context']['admitted_reference_ids'] if cid in retained_context},
@@ -305,6 +305,7 @@ def objective_fit_request(goal, packet, audited, binding, ledger_sha256, retaine
             'decision':'Return concrete supporting and contradictory evidence for each material term; reject or require decisive additional validation if missing, stale or conflicting. A candidate review PASS is not a fit PASS.'},
         'independently_verified':False,'execution_authorized':False,
         'limitation':'Exact arithmetic is conditional. This request cannot establish local fit, source freshness, commercial feasibility, reviewer identity, or approval.'}
+    request['review_response_schema']=plan_review_response_schema(request)
     request['fingerprint']=fingerprint(request)
     return request
 
@@ -342,7 +343,7 @@ def source_to_local_translation_request(goal,packet,proposal,audited,binding,led
     ids=proposal.get('evidence_ids',[])
     required_fields={*FIELDS,*STRUCTURAL_INPUTS,*ACQUISITION_FIELDS,*STANDING_FIELDS}
     request={
-        'protocol':'gb1_source_to_local_translation_review_v1',
+        'protocol':'gb1_source_to_local_translation_review_v2',
         'status':'WAITING_FOR_AUTHENTICATED_CANDIDATE_REVIEW_AND_TRANSLATION',
         'candidate':packet['candidate'],'candidate_packet_fingerprint':packet['fingerprint'],
         'candidate_packet':packet,'ledger_sha256':ledger_sha256,
@@ -369,8 +370,176 @@ def source_to_local_translation_request(goal,packet,proposal,audited,binding,led
             'rejection':'If a term is unsupported, contradictory or scope-mismatched, identify decisive validation or refuse; do not select or approve the plan. An authority-authenticated translation is not candidate qualification or objective fit.'},
         'authority':'REVIEW INPUT ONLY; NO AUTHENTICATED REVIEW, TRANSLATION, OBJECTIVE FIT OR AUTHORIZATION',
         'independently_verified':False,'translation_verified':False,'objective_fit_verified':False,'execution_authorized':False}
+    request['review_response_schema']=plan_review_response_schema(request)
     request['fingerprint']=fingerprint(request)
     return request
+
+
+PLAN_REVIEW_RESPONSE_PROTOCOL="gb1_plan_review_response_v1"
+FIT_REVIEW_PROTOCOL="gb1_objective_fit_review_v4"
+TRANSLATION_REVIEW_PROTOCOL="gb1_source_to_local_translation_review_v2"
+REVIEW_RESPONSE_CHECK_STATUSES=("SUPPORTED","NOT_APPLICABLE","UNRESOLVED","CONTRADICTED")
+SHA256_HEX=re.compile(r"[0-9a-f]{64}")
+
+
+def plan_review_response_schema(request):
+    """Enumerate exact check IDs and source context available to a reviewer.
+
+    External receipts are deliberately NOT admitted here. A local proof or
+    source-to-local equivalence needs actual receipt bytes recovered and
+    verified by the existing independent authority, not a quote or ID pasted
+    by a response author.
+    """
+    checks={};context={}
+    def add(prefix,term,kind,allow_na=False,ids=()):
+        checks[prefix+":"+term]={"item_kind":kind,"term":term,"allow_not_applicable":allow_na,
+            "candidate_finding_ids":sorted(set(ids)),"external_receipt_required_for_resolved_status":True}
+    if request["protocol"]==FIT_REVIEW_PROTOCOL:
+        dossier=request["review_dossier"]
+        packet=dossier["candidate_packet"];retained=dossier["retained_source_context"]
+        for k,v in dossier["local_term_evidence"].items():
+            add("local",k,"local_term",v["proposed_value"] is None)
+        for k in request["required_proofs"]:add("proof",k,"objective_proof")
+    elif request["protocol"]==TRANSLATION_REVIEW_PROTOCOL:
+        packet=request["candidate_packet"];retained=request["retained_source_context"]
+        for k,v in request["source_terms"].items():
+            add("source",k,"source_term",True,v["source_term"]["finding_ids"])
+        for k,v in request["local_terms"].items():
+            add("local",k,"local_term",v["status"]=="LOCAL_TERM_NOT_SUPPLIED")
+        # Reviewer identity is deliberately NOT something the reviewer can
+        # assert as a passing check. The authenticated authority must prove
+        # it independently from exact orchestration/task/artifact lineage.
+        for k in ("scope","costs","cash"):add("translation",k,"translation_proof")
+    else:raise ValueError("unsupported current plan review request protocol")
+    for finding in packet["findings"]:
+        ident=finding["id"]
+        context["packet_finding:"+ident]={"sha256":fingerprint(finding),"authority":"CURRENT_CANDIDATE_CONTEXT_ONLY"}
+    for ident,row in retained.items():
+        context["retained_excerpt:"+ident]={"sha256":row["admission_manifest"]["sha256"],"authority":"CURRENT_ADMITTED_CONTEXT_ONLY"}
+    return {"response_protocol":PLAN_REVIEW_RESPONSE_PROTOCOL,"checks":checks,
+            "context_references":context,
+            "decisions":["PASS","NEEDS_EVIDENCE","REJECT"],"check_statuses":list(REVIEW_RESPONSE_CHECK_STATUSES),
+            "response_fields":["protocol","request_fingerprint","candidate_packet_fingerprint","ledger_sha256",
+                "objective_proposal_fingerprint","decision","checks","cheapest_real_world_test"],
+            "check_fields":["status","reason","support_evidence","counterevidence","counterevidence_resolution",
+                "mapped_local_terms","decisive_next_check"],
+            "reference_format":{"kind":"packet_finding|retained_excerpt|external_receipt","id":"exact source or artifact ID","sha256":"exact lowercase SHA-256 digest"},
+            "rules":["A response is not independent evidence. Return all named checks, exact current request/candidate/ledger/objective digests, concrete supporting and contrary references and reason. A resolved local proof must identify an actual external receipt; packet snippets and claimed scope alone do not establish it.",
+                "Every supported source term maps to one or more modeled local terms that are themselves supported; a non-applicable term must have evidence and explicit justification. No duplicated or omitted source costs.",
+                "PASS requires every check supported or legitimately not applicable, with no unaddressed counterevidence. Unresolved or contradicted checks name the decisive next validation. A source reference must match the exact current manifest; external receipt IDs remain unresolved until the trusted authority recovers and verifies bytes and semantic scope.",
+                "The reviewer must not assert authority, authorization, verified identity, completed payment or blanket evidence strength. Actual author/reviewer session separation, exact task/result bytes, receipt retrieval and independent commercial adjudication belong to the existing authenticated authority outside this proposal."],
+            "authority":"RESPONSE SHAPE CONTRACT ONLY; NEVER AUTHENTICATION OR PLAN APPROVAL"}
+
+
+def validate_plan_review_response(current_request,response):
+    """Fail-closed response-format check for the *current generated request*.
+
+    This is not an intake path from a proposal and confers no authority,
+    even for a complete claimed PASS. No external receipt is verified by
+    accepting its ID/digest; the authenticated review authority must resolve
+    it, bind request/result bytes and verify actual independent lineage.
+    """
+    denied={"valid_response":False,"independently_verified":False,"evidence_verified":False,
+            "objective_fit_verified":False,"translation_verified":False,"execution_authorized":False}
+    def reject(detail):return dict(denied,reason=detail)
+    def explanation(v):return isinstance(v,str) and 3<=len(v.split()) and len(v)<=12000
+    def digest(v):return isinstance(v,str) and SHA256_HEX.fullmatch(v) is not None
+    try:
+        if not isinstance(current_request,dict) or not isinstance(response,dict):
+            return reject("current generated request and structured response required")
+        request=current_request
+        if request.get("independently_verified") is not False or request.get("execution_authorized") is not False:
+            return reject("review request cannot contain authority or approval")
+        if request.get("fingerprint")!=fingerprint({k:v for k,v in request.items() if k!="fingerprint"}):
+            return reject("request content digest is stale or invalid")
+        schema=plan_review_response_schema(request)
+        if request.get("review_response_schema")!=schema:
+            return reject("request schema does not match current review protocol")
+        packet=request["review_dossier"]["candidate_packet"] if request["protocol"]==FIT_REVIEW_PROTOCOL else request["candidate_packet"]
+        packet_digest=hashlib.sha256(json.dumps({k:v for k,v in packet.items() if k!="fingerprint"},sort_keys=True,ensure_ascii=False).encode()).hexdigest()
+        if packet_digest!=packet.get("fingerprint") or packet_digest!=request.get("candidate_packet_fingerprint"):
+            return reject("candidate packet digest mismatch")
+        keys=("candidate_packet_fingerprint","ledger_sha256","objective_proposal_fingerprint")
+        if not all(digest(request.get(k)) for k in keys):
+            return reject("current candidate, ledger and objective digests required")
+        if set(response)!=set(schema["response_fields"]) or response["protocol"]!=schema["response_protocol"]:
+            return reject("response has missing, extra or unsupported fields")
+        if response["request_fingerprint"]!=request["fingerprint"] or any(response[k]!=request[k] for k in keys):
+            return reject("response references a different or stale request, candidate, ledger or objective")
+        if response["decision"] not in schema["decisions"] or not explanation(response["cheapest_real_world_test"]):
+            return reject("explicit decision and concrete cheapest validation required")
+        if not isinstance(response["checks"],dict) or set(response["checks"])!=set(schema["checks"]):
+            return reject("all and only current source, local and proof checks are required")
+        external={}
+        def refs(items):
+            if not isinstance(items,list) or len(items)>64:raise ValueError("malformed or excessive evidence references")
+            seen=set()
+            for ref in items:
+                if not isinstance(ref,dict) or set(ref)!={"kind","id","sha256"}:raise ValueError("malformed evidence reference")
+                kind,ident,sha=ref["kind"],ref["id"],ref["sha256"]
+                if not isinstance(kind,str) or not isinstance(ident,str) or not ident.strip() or len(ident)>256 or not digest(sha):
+                    raise ValueError("invalid evidence identity or digest")
+                key=kind+":"+ident
+                if key in seen:raise ValueError("duplicate evidence reference")
+                seen.add(key)
+                if kind=="external_receipt":
+                    # Record only unresolved content addresses; do not read
+                    # arbitrary paths/URLs or equate a claimed digest with bytes.
+                    if ident in external and external[ident]!=sha:raise ValueError("conflicting receipt digests")
+                    external[ident]=sha
+                elif schema["context_references"].get(key,{}).get("sha256")!=sha:
+                    raise ValueError("unknown or stale exact source context reference")
+            return seen
+        local={v["term"] for v in schema["checks"].values() if v["item_kind"]=="local_term"}
+        statuses=[]
+        for key,descriptor in schema["checks"].items():
+            check=response["checks"][key]
+            if not isinstance(check,dict) or set(check)!=set(schema["check_fields"]):
+                return reject(key+": malformed result fields")
+            status=check["status"];statuses.append(status)
+            if status not in REVIEW_RESPONSE_CHECK_STATUSES or not explanation(check["reason"]):
+                return reject(key+": invalid check status or reason")
+            if status=="NOT_APPLICABLE" and not descriptor["allow_not_applicable"]:
+                return reject(key+": supplied material term or proof cannot be declared non-applicable")
+            positive=refs(check["support_evidence"]);negative=refs(check["counterevidence"])
+            if positive&negative:return reject(key+": same evidence presented as both support and counterevidence")
+            resolved=status in ("SUPPORTED","NOT_APPLICABLE")
+            if resolved:
+                if not any(ref.startswith("external_receipt:") for ref in positive):
+                    return reject(key+": resolved check needs external receipt; context is not local proof")
+                required={"packet_finding:"+i for i in descriptor["candidate_finding_ids"]}
+                if required and not required&positive:
+                    return reject(key+": source mapping lacks its own current candidate finding")
+                if check["decisive_next_check"] is not None:
+                    return reject(key+": resolved check cannot have an unresolved decisive question")
+                if negative and not explanation(check["counterevidence_resolution"]):
+                    return reject(key+": counterevidence is not addressed")
+                if not negative and check["counterevidence_resolution"] is not None:
+                    return reject(key+": counterevidence resolution has no cited counterevidence")
+            else:
+                if not explanation(check["decisive_next_check"]) or check["counterevidence_resolution"] is not None:
+                    return reject(key+": unresolved or contradicted check must name the decisive question")
+                if status=="CONTRADICTED" and not negative:
+                    return reject(key+": contradiction needs a cited contrary reference")
+            mapping=check["mapped_local_terms"]
+            if not isinstance(mapping,list) or any(not isinstance(x,str) or x not in local for x in mapping) or len(mapping)!=len(set(mapping)):
+                return reject(key+": invalid local term mapping")
+            if descriptor["item_kind"]!="source_term" and mapping:
+                return reject(key+": mapping belongs only to source-term translation")
+            if descriptor["item_kind"]=="source_term":
+                if status=="SUPPORTED" and (not mapping or any(response["checks"].get("local:"+m,{}).get("status")!="SUPPORTED" for m in mapping)):
+                    return reject(key+": supported source term requires modeled, supported local mapping")
+                if status=="NOT_APPLICABLE" and mapping:
+                    return reject(key+": non-applicable source term cannot also assert local equivalence")
+        all_resolved=all(s in ("SUPPORTED","NOT_APPLICABLE") for s in statuses)
+        if (response["decision"]=="PASS")!=all_resolved or response["decision"]=="REJECT" and "CONTRADICTED" not in statuses:
+            return reject("decision conflicts with named check outcomes")
+        return dict(denied,valid_response=True,admission_status="UNVERIFIED_RESPONSE_SHAPE_ONLY",claimed_decision=response["decision"],
+                    response_fingerprint=fingerprint(response),request_fingerprint=request["fingerprint"],
+                    unresolved_external_receipts=[{"id":i,"sha256":s} for i,s in sorted(external.items())],
+                    authority="RESPONSE_SHAPE_AND_CURRENT_CONTEXT_ONLY; AUTHENTICATED_AUTHORITY_AND_RECEIPT_RESOLUTION_REQUIRED")
+    except (ValueError,TypeError,AttributeError,KeyError,OverflowError):
+        return reject("invalid request, check or evidence reference")
 
 
 def binding_audit(goal, proposal, audited, by_name, ledger_sha256=None, *, retained_context=None, claims=None):
