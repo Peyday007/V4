@@ -325,7 +325,11 @@ OWNER_TIME_FIELDS={"scope":OWNER_TIME_SCOPE,"total_remaining_minutes":"Explicit 
                    "available_minutes_by_day":"Exactly deadline_days+1 daily net available minute limits from model day zero through deadline; no assumed transfer across days.",
                    "weekly_windows":"Optional exact ordered nonoverlapping fixed-week windows {start_day,end_day,remaining_minutes}, covering every model day. Interior weeks exactly seven days; partial boundary windows use explicitly remaining time after outside commitments. No guessed week anchor, proration or carry-forward."}
 RECURRING_OWNER_LABOR_SCOPE="ALL_RECURRING_OWNER_WORK_DATED_FIXED_AND_DISJOINT_CONTACT_COMMIT_ACCEPT_CLEAR_REVIEW"
-OWNER_LABOR_FIELDS={"owner_labor_contract":"Explicit all owner work: dated fixed minutes plus disjoint per attempted eligible contact, booking, accepted service and clearance minutes; no unidentified or double-counted work. Scalar independent unit or exact fixed voluntary-renewal cohort with distinct dated period reviews, review of all previously cleared buyer eligibility and final review. No generic recurring or batch labor assumption."}
+BATCH_OWNER_LABOR_SCOPE="ALL_FIXED_JOINT_BATCH_OWNER_WORK_DATED_AND_DISJOINT_SHARED_AND_PER_UNIT"
+BATCH_OWNER_WORK_KEYS={"minutes_per_contact","minutes_per_booking","minutes_per_deposit_clearance",
+    "cutoff_review_minutes","batch_commit_minutes","batch_cancel_minutes","joint_acceptance_minutes",
+    "minutes_per_accepted_unit","joint_payout_minutes","minutes_per_payout_unit","minutes_per_refunded_unit","final_review_minutes"}
+OWNER_LABOR_FIELDS={"owner_labor_contract":"Explicit all owner work: dated fixed minutes plus disjoint per attempted eligible contact, booking, accepted service and clearance minutes; no unidentified or double-counted work. Scalar independent unit, exact fixed voluntary-renewal cohort with distinct dated period reviews, prior cleared buyer eligibility and final review, or exact fixed refundable joint cohort with scope ALL_FIXED_JOINT_BATCH_OWNER_WORK_DATED_AND_DISJOINT_SHARED_AND_PER_UNIT, fixed_minutes_by_day, separate contact/booking/deposit/accepted-unit/payout-unit/refunded-unit minutes and once-per-batch cutoff review/commit/cancel/joint acceptance/joint payout/final review minutes. No generic recurring or batch labor assumption."}
 
 
 def owner_time_terms(raw,deadline):
@@ -1488,7 +1492,86 @@ def recurring_pilot_design_audit(p,L,r,raw,*,budget=None,labor=None):
 BATCH_PILOT_SCOPE="FIXED_REFUNDABLE_JOINT_BATCH_COHORT_NO_PROOF_RELEASE"
 
 
-def batch_pilot_design_audit(p,L,b,raw):
+def batch_owner_labor_terms(raw,L):
+    """Disjoint fixed work (including setup, standing and exceptions), shared
+    batch operations, and per-unit tasks for one finite refundable cohort."""
+    if not isinstance(raw,dict) or set(raw)!={"scope","fixed_minutes_by_day",*BATCH_OWNER_WORK_KEYS} or raw["scope"]!=BATCH_OWNER_LABOR_SCOPE:
+        raise ValueError("complete disjoint fixed batch owner labor required")
+    fixed=owner_labor_terms({"scope":OWNER_LABOR_SCOPE,"fixed_minutes_by_day":raw["fixed_minutes_by_day"],
+        "minutes_per_contact":0,"minutes_per_booking":0,"minutes_per_acceptance":0,"minutes_per_clearance":0},L)["fixed_minutes_by_day"]
+    return {"scope":BATCH_OWNER_LABOR_SCOPE,"fixed_minutes_by_day":fixed,
+            **{k:integer(raw[k],k) for k in sorted(BATCH_OWNER_WORK_KEYS)}}
+
+
+def batch_owner_time_read(budget,labor,cash,cutoff,review):
+    """Actual modeled event counts, not inferred labor or paid observations."""
+    daily=[0]*len(budget["available_minutes_by_day"])
+    for row in labor["fixed_minutes_by_day"]:daily[row["day"]]+=row["minutes"]
+    daily[cutoff]+=labor["cutoff_review_minutes"]
+    daily[review]+=labor["final_review_minutes"]
+    prior={"modelled_contacts":0,"booked_units":0,"paid_units":0,"refunded_units":0}
+    unit_actions={"ACQUIRE_CONTACTS":("modelled_contacts","minutes_per_contact"),
+        "BOOK_REFUNDABLE_ORDER":("booked_units","minutes_per_booking"),
+        "CLEAR_REFUNDABLE_DEPOSIT":("paid_units","minutes_per_deposit_clearance"),
+        "FULL_REFUND":("refunded_units","minutes_per_refunded_unit"),
+        "PARTIAL_REFUND":("refunded_units","minutes_per_refunded_unit")}
+    for e in cash["events"]:
+        action=e["action"];day=e["day"]
+        if action in unit_actions:
+            field,key=unit_actions[action];daily[day]+=(e[field]-prior[field])*labor[key]
+        elif action=="COMMIT_BATCH":daily[day]+=labor["batch_commit_minutes"]
+        elif action=="CANCEL_BATCH":daily[day]+=labor["batch_cancel_minutes"]
+        elif action=="ACCEPTED_JOINT_DELIVERY":
+            daily[day]+=labor["joint_acceptance_minutes"]+e["fulfilled_units"]*labor["minutes_per_accepted_unit"]
+        elif action=="PAYOUT_CLEARED":
+            daily[day]+=labor["joint_payout_minutes"]+e["fulfilled_units"]*labor["minutes_per_payout_unit"]
+        prior={k:e[k] for k in prior}
+    # Cash audit already requires all deposits reconciled before the review.
+    return owner_capacity_read(budget,daily,0,0)
+
+
+def batch_owner_envelope(p,L,b,rows,budget,labor,review,delays):
+    """Upper bound for every declared date window and either cutoff branch.
+    Contacts all attempted, up to all can pay, mixed deposit/refund/payout
+    delays in the stated ranges. Within a window, each paid unit is either
+    retained or refunded; do not count it as both. Shared work once.
+    Bounds for different windows need not occur in the same realization."""
+    n=sum(r["contacts"] for r in rows);cutoff=b["booking_cutoff_day"]
+    finish=cutoff+b["fulfillment_days"];minimum=b["minimum_paid_units"]
+    common=[(r["day"],r["day"],r["minutes"]) for r in labor["fixed_minutes_by_day"]]
+    common.extend([(cutoff,cutoff,labor["cutoff_review_minutes"]),(review,review,labor["final_review_minutes"])])
+    for row in rows:
+        day,count=row["day"],row["contacts"];book=day+p["sales_days"];deposit=book+p["collection_days"]
+        common.extend([(day,day,count*labor["minutes_per_contact"]),(book,book,count*labor["minutes_per_booking"]),
+                       (deposit,deposit+delays["late_deposit_clearance_days"],count*labor["minutes_per_deposit_clearance"])])
+    payout=finish+b["payout_contract"]["post_acceptance_payout_days"]
+    partial=cutoff+b["partial_refund_contract"]["partial_refund_days"];full=cutoff+b["refund_days"]
+    accepted=[(finish,finish,labor["minutes_per_accepted_unit"]),
+              (payout,payout+delays["late_payout_days"],labor["minutes_per_payout_unit"])]
+    refunded=[(partial,partial+delays["late_refund_days"],labor["minutes_per_refunded_unit"])]
+    cancel_refunded=[(full,full+delays["late_refund_days"],labor["minutes_per_refunded_unit"])]
+    shared=[(cutoff,cutoff,labor["batch_commit_minutes"]),(finish,finish,labor["joint_acceptance_minutes"]),
+            (payout,payout+delays["late_payout_days"],labor["joint_payout_minutes"])]
+    def upper(lo,hi):
+        def work(tasks):return sum(m for a,b,m in tasks if a<=hi and b>=lo)
+        a=work(accepted);r=work(refunded)
+        success=work(shared)+max(n*a,minimum*a+(n-minimum)*r)
+        failure=work([(cutoff,cutoff,labor["batch_cancel_minutes"])])+n*work(cancel_refunded)
+        return work(common)+max(success,failure)
+    horizon=L["deadline"]
+    daily=[upper(i,i) for i in range(horizon+1)]
+    weeks=[dict(w,upper_minutes=upper(w["start_day"],w["end_day"])) for w in budget.get("weekly_windows") or []]
+    total=upper(0,horizon)
+    violations=[i for i,(a,c) in enumerate(zip(daily,budget["available_minutes_by_day"])) if a>c]
+    week_violations=[w["start_day"] for w in weeks if w["upper_minutes"]>w["remaining_minutes"]]
+    return {"fits":not violations and not week_violations and total<=budget["total_remaining_minutes"],
+            "total_minutes":total,"daily_upper_minutes":daily,"weekly_upper_minutes":weeks,
+            "daily_limit_exceeded":violations,"weekly_limit_exceeded":week_violations,
+            "total_limit_exceeded":total>budget["total_remaining_minutes"],
+            "authority":"CONSERVATIVE ALL-OUTCOME WINDOW BOUNDS; ONE CUTOFF BRANCH; DISTINCT RETAINED OR REFUNDED UNITS; NO LABOR PROOF"}
+
+
+def batch_pilot_design_audit(p,L,b,raw,*,budget=None,labor=None):
     """One fixed jointly accepted batch. No IID assumption, no extrapolation
     to a second batch, no use of deposits or hypothetical proof release."""
     keys={"scope","sample_size","contact_schedule","observation_cutoff_day","review_day",
@@ -1573,9 +1656,21 @@ def batch_pilot_design_audit(p,L,b,raw):
             failures.append("THRESHOLD_NOT_ACCEPTED_AND_CLEARED")
         if scenarios["cutoff_failure"]["fulfilled_units"] or D(scenarios["cutoff_failure"]["collected_cash"]):
             failures.append("CUTOFF_FAILURE_NOT_CANCELLED")
+    cash_fits=not failures
+    owner=None
+    if (budget is None)!=(labor is None):raise ValueError("matched fixed batch owner budget and labor required")
+    if budget is not None:
+        schedules={name:batch_owner_time_read(budget,labor,cash,cutoff,review)
+                   for name,cash in scenarios.items()} if cash_fits else {}
+        envelope=batch_owner_envelope(p,L,b,rows,budget,labor,review,delays) if cash_fits else None
+        owner={"budget":budget,"labor":labor,"scenarios":schedules,"all_outcome_envelope":envelope,
+               "fits":bool(envelope and envelope["fits"] and all(v["fits"] for v in schedules.values())),
+               "verified":False,"authority":"MODELED WORK AND CONSERVATIVE ALL-OUTCOME CAPACITY; NO ACTUAL WORK OR AUTHORIZATION"}
+        if not owner["fits"]:failures.append("OWNER_TIME_FULL_COHORT_OR_SCHEDULE_UNRESOLVED")
     fits=not failures
     objective=fits and scenarios["threshold"]["meets_target"] and D(scenarios["threshold"]["net_cash_after_pending_refund_fees"])>0
     return {"protocol":"gb1_fixed_joint_batch_pilot_v1",
+        **({"cash_design_fits":cash_fits,"owner_time":owner} if owner is not None else {}),
         "authority":"CONTROLLED CONDITIONAL JOINT COHORT; NO INDEPENDENT DEMAND OR CONVERSION PROBABILITY, NO PROOF RELEASE",
         "contract":{"scope":BATCH_PILOT_SCOPE,"sample_size":n,"contact_schedule":rows,
             "observation_cutoff_day":observation,"review_day":review,"max_committed_expense":str(cap),
@@ -2520,6 +2615,12 @@ def conditional_operating_plan(goal,p,L,audited,*,batch=None,recurring=None):
             body.remove(by_id["cutoff_approval"])
             by_id["proof_review"]["conditional_review_day"]=fixed["contract"]["review_day"]
             by_id["proof_review"]["required_evidence"]=fixed["proof_rule"]
+            by_id["proof_review"]["depends_on"]=["batch_cutoff"]
+            by_id["proof_review"].pop("conditional_dependency_if_partial_refunds",None)
+            by_id["proof_review"]["required_resolutions_by_cutoff_branch"]={
+                "COMMITTED":["accepted_delivery","payout_clearance","refund_if_applicable"],
+                "CANCELLED":["refund_all_deposits_or_record_none","delivery_and_payout_not_applicable"]}
+            by_id["proof_review"]["resolution_rule"]="RECORD_REVIEW_EVEN_IF_CANCELLED_OR_NO_PAYMENT; MARK_HOLD_ON_UNRECONCILED_LIABILITY; NO_SUCCESS_PREREQUISITE"
             by_id["payout_clearance"]["conditional_day"]=fixed["adverse_timeline"]["payout_day"]
             by_id["refund"]["conditional_cancellation_refund_day"]=fixed["adverse_timeline"]["full_refund_day"]
             by_id["refund"]["conditional_partial_refund_day"]=fixed["adverse_timeline"]["partial_refund_day"]
@@ -2527,6 +2628,11 @@ def conditional_operating_plan(goal,p,L,audited,*,batch=None,recurring=None):
                      "fixed_batch_design_fits":fixed["fits"],"fixed_batch_objective_path_fits":fixed["objective_path_fits"],
                      "generic_comparators_not_fixed_plan":outcome}
             status="CONDITIONAL_FEASIBLE_PENDING_EVIDENCE" if fixed["objective_path_fits"] else "CONDITIONAL_PATH_BLOCKED"
+            if "owner_time" in fixed:
+                common[1]["required_evidence"]+=" Independently verify complete disjoint dated owner work and all-outcome capacity for either cutoff branch, mixed clearances, per-unit and shared tasks, fixed review and reconciliation."
+                outcome["fixed_batch_owner_time_fits"]=fixed["owner_time"]["fits"]
+                outcome["fixed_batch_cash_design_fits"]=fixed["cash_design_fits"]
+                by_id["proof_review"]["conditional_owner_final_review_minutes"]=fixed["owner_time"]["labor"]["final_review_minutes"]
     if peak:
         if batch_audit_result is not None and audited.get("conditional_batch_pilot_audit") is not None:
             outcome["fixed_batch_peak_funding_checks"]=audited["conditional_batch_pilot_audit"]["peak_funding_checks"]
@@ -2535,6 +2641,9 @@ def conditional_operating_plan(goal,p,L,audited,*,batch=None,recurring=None):
         {"id":"reconcile","responsible_role":"plan owner and independent reviewer","depends_on":([] if batch_audit_result else ["fulfillment","clearance"]),
          "depends_on_any":(["payout_clearance" if "payout_contract" in batch else "accepted_delivery","refund"] if batch_audit_result else []),
          "day":L["deadline"],"required_evidence":"Reconcile actual accepted delivery or cancellation, cleared/earned cash, all outstanding obligations, expenses and objective result. Distinguish unpaid/refundable balances.","established":False}]
+    if batch_audit_result is not None and audited.get("conditional_batch_pilot_audit") is not None:
+        stages[-1]["depends_on"]=["proof_review"]
+        stages[-1]["depends_on_any"]=[]
     if batch_audit_result is None and outcome.get("joined_threshold_path") and outcome["joined_threshold_path"]["scale_contact_schedule"]:
         stages[-1]["depends_on"].append("scale")
     return {"protocol":"gb1_conditional_operating_plan_v1","objective":goal,"status":status,
@@ -2661,9 +2770,13 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
                 if "recurring_contract" in raw:
                     if "batch_contract" in raw or "delivery_contract" in raw or "pilot_design_contract" not in raw:
                         raise ValueError("owner labor for recurring requires fixed cohort and dated reviews, not generic or overlapping model")
+                elif "batch_contract" in raw:
+                    if "delivery_contract" in raw or "pilot_design_contract" not in raw or not set(ACQUISITION_FIELDS)<=set(raw):
+                        raise ValueError("owner labor requires exact fixed joint cohort, not generic or overlapping model")
+                    labor=batch_owner_labor_terms(raw["owner_labor_contract"],L)
                 else:
-                    if "delivery_contract" not in raw or "batch_contract" in raw or not set(ACQUISITION_FIELDS)<=set(raw):
-                        raise ValueError("owner labor requires explicit scalar delivery or fixed recurring cohort; no batch time model")
+                    if "delivery_contract" not in raw or not set(ACQUISITION_FIELDS)<=set(raw):
+                        raise ValueError("owner labor requires explicit scalar delivery or exact fixed cohort")
                     labor=owner_labor_terms(raw["owner_labor_contract"],L)
             if "delivery_contract" in raw and ("batch_contract" in raw or "recurring_contract" in raw):
                 raise ValueError("scalar delivery cannot overlap batch or recurring cash structures")
@@ -2683,7 +2796,7 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
             if "batch_contract" in raw:
                 p=candidate({k:v for k,v in raw.items() if k!="batch_contract"},evidence,excluded)
                 b=batch_terms(raw["batch_contract"],p,L)
-                fixed=batch_pilot_design_audit(p,L,b,raw["pilot_design_contract"]) if "pilot_design_contract" in raw else None
+                fixed=batch_pilot_design_audit(p,L,b,raw["pilot_design_contract"],budget=time_budget,labor=labor) if "pilot_design_contract" in raw else None
                 one.update(verdict="BATCH_CONDITIONAL_AUDIT_NOT_FIT_VERIFIED",
                            conditional_batch_audit=batch_audit(p,L,b),
                            plan_defensibility={"status":"NOT_PROVEN","numeric_evidence_binding":"NOT_ESTABLISHED","independent_review":"NOT_ESTABLISHED"})

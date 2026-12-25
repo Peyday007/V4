@@ -12,7 +12,7 @@ from datetime import date
 
 import qualification
 from unit_economics import names_in, states
-from planning import FIELDS, STRUCTURAL_INPUTS, ACQUISITION_FIELDS, STANDING_FIELDS, LOCAL_SCOPE_FIELDS, OWNER_LABOR_FIELDS, ceil, contract, scope_match, peak_funding_terms, peak_funding_audit, candidate, pilot_design_audit, owner_time_terms, owner_labor_terms, batch_terms, batch_audit, batch_pilot_design_audit, recurring_terms, recurring_audit, recurring_pilot_design_audit, recurring_owner_labor_terms, conditional_operating_plan
+from planning import FIELDS, STRUCTURAL_INPUTS, ACQUISITION_FIELDS, STANDING_FIELDS, LOCAL_SCOPE_FIELDS, OWNER_LABOR_FIELDS, ceil, contract, scope_match, peak_funding_terms, peak_funding_audit, candidate, pilot_design_audit, owner_time_terms, owner_labor_terms, batch_terms, batch_audit, batch_pilot_design_audit, recurring_terms, recurring_audit, recurring_pilot_design_audit, recurring_owner_labor_terms, batch_owner_labor_terms, conditional_operating_plan
 
 PROTOCOL = 'gb2_gb1_plan_binding_v1'
 FRAME_FIELDS = {'mechanism':'business', 'buyer':'customer', 'offer':'job',
@@ -335,12 +335,14 @@ def matching_batch_pilot_design(goal,audit,proposal):
     try:
         L=contract(goal);peak=peak_funding_terms(goal,L)
         if peak is not None:L["peak_funding"]=peak
-        # No independent owner-time model exists for this joint batch.
-        if "owner_time_budget" in goal or "owner_labor_contract" in proposal:return False
+        has_owner="owner_time_budget" in goal
+        if has_owner!=("owner_labor_contract" in proposal):return False
         p=candidate({k:v for k,v in proposal.items() if k!="batch_contract"},
                     {i:True for i in proposal.get("evidence_ids",[])},lambda *_:False)
         b=batch_terms(proposal["batch_contract"],p,L)
-        expected=batch_pilot_design_audit(p,L,b,proposal["pilot_design_contract"])
+        budget=owner_time_terms(goal["owner_time_budget"],L["deadline"]) if has_owner else None
+        labor=batch_owner_labor_terms(proposal["owner_labor_contract"],L) if has_owner else None
+        expected=batch_pilot_design_audit(p,L,b,proposal["pilot_design_contract"],budget=budget,labor=labor)
         generic=batch_audit(p,L,b)
         if audit.get("conditional_batch_pilot_audit")!=expected or audit.get("conditional_batch_audit")!=generic:return False
         if peak is not None:
@@ -479,7 +481,9 @@ def audited_translation_terms(audited):
         else:
             terms['batch_contract.'+name]=value
     if 'conditional_batch_pilot_audit' in audited:
-        terms['pilot_design_contract']=audited['conditional_batch_pilot_audit']['contract']
+        fixed=audited['conditional_batch_pilot_audit']
+        terms['pilot_design_contract']=fixed['contract']
+        if 'owner_time' in fixed:terms['owner_labor_contract']=fixed['owner_time']['labor']
     return terms
 
 
@@ -492,6 +496,12 @@ def specialized_translation_proofs(audit):
             'and full all-outcome preproof own-cash envelope; distinguish gross refundable escrow, cancellation and '
             'partial/full refunds, accepted joint delivery, unrestricted post-acceptance payout, actual fees and '
             'failed-order and standing liabilities. No deposit-only proof, cross-cohort transfer or second batch.')
+        if 'owner_time' in audit['conditional_batch_pilot_audit']:
+            checks['owner_time']=(
+                'Independently authenticate net dated daily, total and supplied weekly remaining owner time and all disjoint '
+                'fixed, per-unit and once-per-batch work for both cutoff branches, mixed deposit/refund/payout delays, '
+                'accepted delivery, final review even on cancellation, all standing and exception work and no overlap. '
+                'Check full-cohort all-outcome capacity, not only the minimum successful scenario.')
     if 'conditional_recurring_audit' in audit:
         checks['renewal']=(
             'Establish distinct original eligible buyers, initial paid and accepted service, and separate voluntary '
