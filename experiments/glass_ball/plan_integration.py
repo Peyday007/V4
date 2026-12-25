@@ -8,7 +8,7 @@ import hashlib
 import json
 import re
 from decimal import Decimal, InvalidOperation
-from datetime import date
+from datetime import date, datetime
 from urllib.parse import urlsplit
 
 import qualification
@@ -1036,7 +1036,97 @@ def candidate_review_receipts(packets,requested_refs):
 
 
 
-def attach(goal, proposals, state, result, ledger_sha256, *, retained_context=None,candidate_review_refs=None):
+def protected_plan_review_request(request, candidate_receipt):
+    """Bind the generated diagnostic request to the exact authenticated G1 result.
+
+    Only attach's internally recovered candidate receipt is used here. Neither
+    this wrapper nor a comment on it proves the external evidence or V5
+    independent task/artifact lineage. Any candidate approval revision changes
+    the wrapper digest, even if the underlying proposal is unchanged.
+    """
+    receipt=candidate_receipt['g1_review_receipt']
+    identity=receipt['review_identity']
+    envelope={
+        'protocol':'gb1_protected_plan_review_request_v1',
+        'candidate_review_comment_id':candidate_receipt['comment_id'],
+        'candidate_review_receipt_sha256':fingerprint(candidate_receipt),
+        'candidate_review_identity':identity,
+        'current_request':request,
+        'response_fields':['protocol','protected_request_fingerprint','plan_review_response'],
+        'response_protocol':'gb1_protected_plan_review_response_v1',
+        'authority':'EXACT_GENERATED_REQUEST_AND_G1_RECEIPT_BINDING_ONLY; EXTERNAL_RECEIPTS_AND_INDEPENDENT_LINEAGE_REQUIRED',
+        'evidence_verified':False,'execution_authorized':False}
+    envelope['fingerprint']=fingerprint(envelope)
+    return envelope
+
+
+def protected_plan_review_receipts(targets, requested_refs, candidate_records):
+    """Re-use G1's read-only authority, never a proposal-supplied response.
+
+    Retain a current identity-bound *claim*, not an independent plan decision.
+    Validate every address before any plan-review read. The canonical response
+    digest is not a digest of the original comment bytes or a V5 artifact.
+    """
+    if not requested_refs:return []
+    denied={'review_identity_authenticated':False,'independent_lineage_verified':False,
+            'evidence_verified':False,'translation_verified':False,
+            'objective_fit_verified':False,'execution_authorized':False}
+    def reject(reason):return [dict(denied,status=reason)]
+    if not isinstance(requested_refs,list) or len(requested_refs)>64:
+        return reject('INVALID_PLAN_REVIEW_REFERENCE_SET')
+    by_digest={t['fingerprint']:t for t in targets}
+    if len(by_digest)!=len(targets):return reject('AMBIGUOUS_PLAN_REVIEW_TARGET')
+    candidate_comments={r.get('comment_id') for r in candidate_records}
+    seen_requests=set();seen_comments=set();parsed=[]
+    for ref in requested_refs:
+        match=re.fullmatch(r'([0-9a-f]{64}):([1-9][0-9]{0,19})',ref) if isinstance(ref,str) else None
+        if not match:return reject('INVALID_PLAN_REVIEW_REFERENCE_SET')
+        digest,ident=match[1],int(match[2])
+        if digest in seen_requests or ident in seen_comments or ident in candidate_comments:
+            return reject('DUPLICATE_OR_CANDIDATE_PLAN_REVIEW_REFERENCE')
+        if digest not in by_digest:return reject('PROTECTED_PLAN_REQUEST_NOT_CURRENT_OR_CANDIDATE_NOT_QUALIFIED')
+        seen_requests.add(digest);seen_comments.add(ident);parsed.append((digest,ident))
+    try:
+        from review_authority import authenticated_response
+    except (ImportError,AttributeError):
+        return reject('PROTECTED_REVIEW_AUTHORITY_UNAVAILABLE')
+    def timestamp(value):
+        # GitHub returns UTC timestamps at second precision. Require review
+        # strictly after candidate approval; same-second claims need reissue.
+        if not isinstance(value,str) or not re.fullmatch(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z',value):
+            raise ValueError('invalid review timestamp')
+        return datetime.fromisoformat(value[:-1]+'+00:00')
+    records=[]
+    for digest,ident in parsed:
+        target=by_digest[digest]
+        row=dict(denied,protected_request_fingerprint=digest,comment_id=ident,
+                 candidate_review_comment_id=target['candidate_review_comment_id'],
+                 request_protocol=target['current_request']['protocol'])
+        try:
+            response,identity=authenticated_response(ident,issue_number=2)
+            if (not isinstance(identity,dict) or type(identity.get('comment_id')) is not int or identity['comment_id']!=ident
+                or type(identity.get('issue_number')) is not int or identity['issue_number']!=2
+                or type(identity.get('reviewer_id')) is not int or identity['reviewer_id']<=0
+                or timestamp(identity.get('created_at'))<=timestamp(target['candidate_review_identity'].get('created_at'))):
+                raise ValueError('review identity or chronology mismatch')
+        except (ValueError,TypeError,KeyError,AttributeError,OSError,ImportError,RuntimeError,OverflowError):
+            records.append(dict(row,status='PROTECTED_PLAN_REVIEW_UNAVAILABLE_OR_NOT_AUTHENTICATED'));continue
+        if (not isinstance(response,dict) or set(response)!=set(target['response_fields'])
+            or response.get('protocol')!=target['response_protocol']
+            or response.get('protected_request_fingerprint')!=digest):
+            records.append(dict(row,status='PROTECTED_PLAN_RESPONSE_NOT_BOUND'));continue
+        validation=validate_plan_review_response(target['current_request'],response['plan_review_response'])
+        if validation.get('valid_response') is not True:
+            records.append(dict(row,status='PROTECTED_PLAN_RESPONSE_NOT_VALID',validation=validation));continue
+        records.append(dict(row,status='AUTHENTICATED_COMMENT_CLAIM_UNRESOLVED',
+            review_identity_authenticated=True,review_identity=identity,
+            review_response=response,response_fingerprint=fingerprint(response),
+            claimed_decision=validation['claimed_decision'],validation=validation,
+            authority='COMMENT_IDENTITY_AND_CURRENT_REQUEST_BINDING_ONLY; EXACT_ORIGINAL_BYTES_EXTERNAL_RECEIPTS_AND_INDEPENDENT_LINEAGE_REQUIRE_SEPARATE_PROOF'))
+    return records
+
+
+def attach(goal, proposals, state, result, ledger_sha256, *, retained_context=None,candidate_review_refs=None,plan_review_refs=None):
     if result['verdict']=='OUT_OF_SCOPE':
         return result
     packets=qualification.review_packets(state)
@@ -1057,6 +1147,7 @@ def attach(goal, proposals, state, result, ledger_sha256, *, retained_context=No
         'next_action':('Bind the authenticated candidate to exact current local transaction receipts, validate feasibility, and authenticate a separate whole-plan review. No plan selected.' if qualified else
         'Authenticate independent review of a current packet, then bind every proposed term to the exact local transaction and independently validate objective fit.' if packets else
         'No current review-ready GB2 packet in the supplied ledger. Do not promote a proposal or infer economics from generic knowledge.')}
+    targets=[]
     if isinstance(proposals,list):
         for item in result['proposals']:
             item['gb2_binding']=binding_audit(goal,proposals[item['index']],item,by_name,ledger_sha256,retained_context=retained_context,claims=state.get('claims',{}))
@@ -1068,4 +1159,10 @@ def attach(goal, proposals, state, result, ledger_sha256, *, retained_context=No
                 link['missing']=[x for x in link['missing'] if x!='authenticated independent candidate review']
                 # Fit-review prerequisites intentionally remain independent,
                 # source and receipt proof still absent. Never flip approval.
+                request=link.get('objective_fit_review_request') or link.get('source_to_local_translation_request')
+                if request:
+                    target=protected_plan_review_request(request,verified)
+                    link['protected_plan_review_request']=target
+                    targets.append(target)
+    result['gb2_integration']['plan_review_receipts']=protected_plan_review_receipts(targets,plan_review_refs,records)
     return result

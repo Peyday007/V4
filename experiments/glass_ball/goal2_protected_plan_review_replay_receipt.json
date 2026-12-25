@@ -1,0 +1,155 @@
+{
+  "authority": "CONTROLLED_MOCKED_TRANSPORT_NOT_AUTHENTIC_REVIEW",
+  "g1_commit": "58e7bbe7a81121a13f4133a727e4b3241e285d61",
+  "g1_exact_blobs": {
+    "qualification": "6a657681cb401424fbe70f67a2f75f4db7484254",
+    "review_authority": "3fc43d83aaa9ac8ef2c53934fafee8a7e850dec1"
+  },
+  "actual_negative_ledger_sha256": "60f78683cc69f4943c3168d4786090ba37df5f8e4bcd8986c90f50d855e48385",
+  "cases": [
+    {
+      "kind": "fit",
+      "case": "pass_shape",
+      "status": "AUTHENTICATED_COMMENT_CLAIM_UNRESOLVED",
+      "controlled_identity_claim": true,
+      "mocked_reads": 2,
+      "selected_plan": null,
+      "execution_authorized": false
+    },
+    {
+      "kind": "fit",
+      "case": "wrong_author",
+      "status": "PROTECTED_PLAN_REVIEW_UNAVAILABLE_OR_NOT_AUTHENTICATED",
+      "controlled_identity_claim": false,
+      "mocked_reads": 2,
+      "selected_plan": null,
+      "execution_authorized": false
+    },
+    {
+      "kind": "fit",
+      "case": "edited",
+      "status": "PROTECTED_PLAN_REVIEW_UNAVAILABLE_OR_NOT_AUTHENTICATED",
+      "controlled_identity_claim": false,
+      "mocked_reads": 2,
+      "selected_plan": null,
+      "execution_authorized": false
+    },
+    {
+      "kind": "fit",
+      "case": "wrong_issue",
+      "status": "PROTECTED_PLAN_REVIEW_UNAVAILABLE_OR_NOT_AUTHENTICATED",
+      "controlled_identity_claim": false,
+      "mocked_reads": 2,
+      "selected_plan": null,
+      "execution_authorized": false
+    },
+    {
+      "kind": "fit",
+      "case": "stale_request",
+      "status": "PROTECTED_PLAN_RESPONSE_NOT_BOUND",
+      "controlled_identity_claim": false,
+      "mocked_reads": 2,
+      "selected_plan": null,
+      "execution_authorized": false
+    },
+    {
+      "kind": "fit",
+      "case": "early_comment",
+      "status": "PROTECTED_PLAN_REVIEW_UNAVAILABLE_OR_NOT_AUTHENTICATED",
+      "controlled_identity_claim": false,
+      "mocked_reads": 2,
+      "selected_plan": null,
+      "execution_authorized": false
+    },
+    {
+      "kind": "fit",
+      "case": "candidate_overlap",
+      "status": "DUPLICATE_OR_CANDIDATE_PLAN_REVIEW_REFERENCE",
+      "controlled_identity_claim": false,
+      "mocked_reads": 1,
+      "selected_plan": null,
+      "execution_authorized": false
+    },
+    {
+      "kind": "fit",
+      "case": "actual_ledger",
+      "status": "PROTECTED_PLAN_REQUEST_NOT_CURRENT_OR_CANDIDATE_NOT_QUALIFIED",
+      "controlled_identity_claim": false,
+      "mocked_reads": 0,
+      "selected_plan": null,
+      "execution_authorized": false
+    },
+    {
+      "kind": "translation",
+      "case": "pass_shape",
+      "status": "AUTHENTICATED_COMMENT_CLAIM_UNRESOLVED",
+      "controlled_identity_claim": true,
+      "mocked_reads": 2,
+      "selected_plan": null,
+      "execution_authorized": false
+    },
+    {
+      "kind": "translation",
+      "case": "wrong_author",
+      "status": "PROTECTED_PLAN_REVIEW_UNAVAILABLE_OR_NOT_AUTHENTICATED",
+      "controlled_identity_claim": false,
+      "mocked_reads": 2,
+      "selected_plan": null,
+      "execution_authorized": false
+    },
+    {
+      "kind": "translation",
+      "case": "edited",
+      "status": "PROTECTED_PLAN_REVIEW_UNAVAILABLE_OR_NOT_AUTHENTICATED",
+      "controlled_identity_claim": false,
+      "mocked_reads": 2,
+      "selected_plan": null,
+      "execution_authorized": false
+    },
+    {
+      "kind": "translation",
+      "case": "wrong_issue",
+      "status": "PROTECTED_PLAN_REVIEW_UNAVAILABLE_OR_NOT_AUTHENTICATED",
+      "controlled_identity_claim": false,
+      "mocked_reads": 2,
+      "selected_plan": null,
+      "execution_authorized": false
+    },
+    {
+      "kind": "translation",
+      "case": "stale_request",
+      "status": "PROTECTED_PLAN_RESPONSE_NOT_BOUND",
+      "controlled_identity_claim": false,
+      "mocked_reads": 2,
+      "selected_plan": null,
+      "execution_authorized": false
+    },
+    {
+      "kind": "translation",
+      "case": "early_comment",
+      "status": "PROTECTED_PLAN_REVIEW_UNAVAILABLE_OR_NOT_AUTHENTICATED",
+      "controlled_identity_claim": false,
+      "mocked_reads": 2,
+      "selected_plan": null,
+      "execution_authorized": false
+    },
+    {
+      "kind": "translation",
+      "case": "candidate_overlap",
+      "status": "DUPLICATE_OR_CANDIDATE_PLAN_REVIEW_REFERENCE",
+      "controlled_identity_claim": false,
+      "mocked_reads": 1,
+      "selected_plan": null,
+      "execution_authorized": false
+    },
+    {
+      "kind": "translation",
+      "case": "actual_ledger",
+      "status": "PROTECTED_PLAN_REQUEST_NOT_CURRENT_OR_CANDIDATE_NOT_QUALIFIED",
+      "controlled_identity_claim": false,
+      "mocked_reads": 0,
+      "selected_plan": null,
+      "execution_authorized": false
+    }
+  ]
+}

@@ -664,7 +664,8 @@ def gb1(args):
         admitted[cid]={'excerpt':body,'admission_manifest':manifest}
     audit=structural_guidance(goal,ledger_proposals(proposals),claims,excluded_affiliate,admitted_source_ids=admitted)
     return attach(goal,proposals,state,audit,ledger_sha256,retained_context=admitted,
-                  candidate_review_refs=getattr(args,'gb1_candidate_review',None))
+                  candidate_review_refs=getattr(args,'gb1_candidate_review',None),
+                  plan_review_refs=getattr(args,'gb1_plan_review',None))
 
 
 # These are initial entry points, not the research frontier. Once knowledge
@@ -2044,7 +2045,7 @@ def operating_cli(args):
     if result['status']!='learned':sys.exit(1)
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('mode',choices=['gb1','gb2']);p.add_argument('--state');p.add_argument('--llama');p.add_argument('--local-chat-url');p.add_argument('--model');p.add_argument('--url');p.add_argument('--goal');p.add_argument('--proposals');p.add_argument('--legacy-index');p.add_argument('--question');p.add_argument('--discover-from');p.add_argument('--deepen',action='store_true');p.add_argument('--explore',action='store_true');p.add_argument('--operate',action='store_true');p.add_argument('--refine-established',action='store_true');p.add_argument('--status',action='store_true');p.add_argument('--assert-green',action='store_true');p.add_argument('--batch-review',action='store_true');p.add_argument('--probe',action='store_true');p.add_argument('--frontier-facet',choices=sorted(MECHANISMS));p.add_argument('--sources-file');p.add_argument('--threads',type=int,default=4);p.add_argument('--inference-timeout',type=int,default=180);p.add_argument('--gb1-candidate-review',action='append',metavar='PACKET_SHA256:COMMENT_ID',help='Protected coordinator only: exact G1 review address on shared issue 2, not a proposal receipt');a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('mode',choices=['gb1','gb2']);p.add_argument('--state');p.add_argument('--llama');p.add_argument('--local-chat-url');p.add_argument('--model');p.add_argument('--url');p.add_argument('--goal');p.add_argument('--proposals');p.add_argument('--legacy-index');p.add_argument('--question');p.add_argument('--discover-from');p.add_argument('--deepen',action='store_true');p.add_argument('--explore',action='store_true');p.add_argument('--operate',action='store_true');p.add_argument('--refine-established',action='store_true');p.add_argument('--status',action='store_true');p.add_argument('--assert-green',action='store_true');p.add_argument('--batch-review',action='store_true');p.add_argument('--probe',action='store_true');p.add_argument('--frontier-facet',choices=sorted(MECHANISMS));p.add_argument('--sources-file');p.add_argument('--threads',type=int,default=4);p.add_argument('--inference-timeout',type=int,default=180);p.add_argument('--gb1-candidate-review',action='append',metavar='PACKET_SHA256:COMMENT_ID',help='Protected coordinator only: exact G1 review address on shared issue 2, not a proposal receipt');p.add_argument('--gb1-plan-review',action='append',metavar='PROTECTED_REQUEST_SHA256:COMMENT_ID',help='Protected coordinator only: separate exact plan review comment; not plan approval');a=p.parse_args()
     if not 1<=a.threads<=8 or not 1<=a.inference_timeout<=900:p.error('bounded local inference configuration required')
     if a.frontier_facet and not (a.mode=='gb2' and a.deepen and a.explore and a.discover_from and a.sources_file):p.error('frontier facet requires scoped source-linked deepening')
     if a.refine_established and not (a.mode=='gb2' and a.operate and a.sources_file):p.error('--refine-established requires gb2 --operate --sources-file')
@@ -2061,6 +2062,7 @@ def main():
     if a.mode=='gb2' and not (a.state and a.model and (a.llama or a.local_chat_url)):p.error('GB2 requires --state, --model and one local inference transport')
     if a.mode=='gb2' and not a.url and not (a.question or a.deepen or a.explore or a.operate):p.error('provide --url for a source test or --question/--deepen for discovery')
     if a.gb1_candidate_review and not (a.mode=='gb1' and a.state):p.error('--gb1-candidate-review requires gb1 and an exact retained state')
+    if a.gb1_plan_review and not (a.mode=='gb1' and a.state and a.gb1_candidate_review and a.proposals):p.error('--gb1-plan-review requires exact retained state, candidate review and proposals')
     if a.mode=='gb1' and not a.goal:p.error('--goal required')
     if a.mode=='gb2' and a.operate:return operating_cli(a)
     print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))
