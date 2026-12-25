@@ -229,6 +229,36 @@ def extract_legacy(ask, evidence, name):
     return kept, refused
 
 
+def general_coverage_reason(value, ids):
+    """The documented direct reason object. A citation is not semantic proof."""
+    if not isinstance(value, dict) or not isinstance(value.get('reason'), str):
+        return False
+    refs = value.get('finding_ids')
+    return (len(value['reason'].split()) >= 3 and isinstance(refs, list) and bool(refs)
+            and all(isinstance(ref, str) and ref in ids for ref in refs))
+
+
+def normalize_general_coverage_shape(model, findings):
+    """Unwrap one explicit, otherwise valid reason object from its redundant
+    list wrapper. Do not infer a waiver, modify any reason or citation, convert
+    mixed lists, add costs, or use this as independent evidence admission.
+    Preserve the raw representation for the work receipt. Normal coverage,
+    arithmetic, source-scope and challenger gates still apply.
+    """
+    covers = model.get('covers') if isinstance(model.get('covers'), dict) else {}
+    ids = {f['id'] for f in findings}
+    changes = {}
+    receipts = []
+    for part in GENERAL_PARTS:
+        value = covers.get(part)
+        if (isinstance(value, list) and len(value) == 1 and isinstance(value[0], dict)
+                and set(value[0]) == {'reason', 'finding_ids'}
+                and general_coverage_reason(value[0], ids)):
+            changes[part] = copy.deepcopy(value[0])
+            receipts.append({'category': part, 'original': copy.deepcopy(value)})
+    return (dict(model, covers=dict(covers, **changes)), receipts) if changes else (model, [])
+
+
 def uncovered_general(model, findings):
     """Non-service mechanisms must explicitly price all cost categories or cite
     why one does not apply. Unknowns stay in the arithmetic, not in prose."""
@@ -240,10 +270,11 @@ def uncovered_general(model, findings):
     for part in GENERAL_PARTS:
         val = covers.get(part)
         if isinstance(val, list) and val:
-            if any(n not in used or n not in inputs or inputs[n].get('role') not in ('cost','rate','quantity','assumption') for n in val):
+            if not all(isinstance(n, str) for n in val):
+                errors.append(part + ': use a list of input names or one direct evidenced reason object; never put reason objects in a list')
+            elif any(n not in used or n not in inputs or inputs[n].get('role') not in ('cost','rate','quantity','assumption') for n in val):
                 errors.append(part + ': cost inputs must be used in direct_costs')
-        elif not (isinstance(val, dict) and len(str(val.get('reason', '')).split()) >= 3
-                  and val.get('finding_ids') and set(val['finding_ids']) <= ids):
+        elif not general_coverage_reason(val, ids):
             errors.append(part + ': missing cost input or evidenced reason it does not apply')
     return '; '.join(errors) or None
 
@@ -413,7 +444,8 @@ def patch_instruction(home_service):
         'fulfillment, acquisition, payment, overhead, obligations. Each value is a nonempty list of the '
         'exact input names used in direct_costs, or {"reason":"a genuine reason this cost does not apply",'
         '"finding_ids":["the actual evidence ID"]}. No automatic overheads. Unknown costs remain explicit '
-        'unknown inputs. Wrong: {"cover_updates":{"direct_costs":["a_cost"],"overhead":[]}}. '
+        'unknown inputs. A reason object is the category value itself, NOT an item in a list. '
+        'Wrong: {"cover_updates":{"direct_costs":["a_cost"],"overhead":[]}}. '
         'If all five categories are absent, account for all five now.')
 
 
@@ -1754,6 +1786,10 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
             if not all(isinstance(answer.get(k), str) and answer[k].strip() for k in ('revenue', 'direct_costs')):
                 raise ValueError('revenue and direct_costs are required')
             answer['contribution'] = f"({answer['revenue']}) - ({answer['direct_costs']})"
+            normalized, shape_repairs = normalize_general_coverage_shape(answer, list(findings.values()))
+            if shape_repairs:
+                answer['covers'] = normalized['covers']
+                work.setdefault('general_coverage_shape_repairs', []).extend(shape_repairs)
             if omitted := uncovered_general(answer, list(findings.values())):
                 raise ValueError(omitted)
         got = compute(answer, list(findings.values()), standing=standing)

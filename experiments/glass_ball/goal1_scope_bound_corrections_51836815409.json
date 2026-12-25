@@ -1,0 +1,550 @@
+{
+  "schema": "independent-retained-commercial-correction-v1",
+  "source_run_id": "51836815409",
+  "source_ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "ledger_basename": "public-research-state.json",
+  "hash_definition": "sha256 raw bytes for source_ledger_sha256; all record/model/dossier sha256 are canonical JSON UTF-8 ensure_ascii=false sorted keys compact separators, not raw web-page hashes.",
+  "authority": "read-only independent source and deterministic arithmetic checks; not a qualification, a rejection, an actual transaction, a current numeric input approval, or a production ledger mutation.",
+  "side_effects": {
+    "ledger_modified": false,
+    "repository_modified": false,
+    "spending": 0,
+    "outreach": false,
+    "model_gpu_used": false
+  },
+  "corrections": [
+    {
+      "candidate": "independent_service_delivery",
+      "retained": {
+        "locator": "investigations.dossiers.independent_service_delivery[4]",
+        "dossier_sha256": "7516bafb629ffae8ddb38c0def937c0e68ffdafe9e40ef4bc8252fd1dcf69b3b",
+        "model_sha256": "83d788c801209490041f4457c7cbc6fb3295e8e432816d1c8294a18255a5cca0",
+        "result_sha256": "a9311c6950804b56f571dd4f9e472a488223c7e3024e205086f38df6071aef26",
+        "work_receipt_sha256": "204f3679b986e7b4f6fba4449eb5bf59372d80d8957d5e373f8f6d0a02842cc6",
+        "challenge_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "stressed_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "finished_at": "2026-12-25T19:50:22.975469+00:00",
+        "version": "investigation-v8",
+        "verdict": "OPEN",
+        "formula": {
+          "revenue": "price_per_hour * hours",
+          "direct_costs": "provider_payout_rate + payment_processing_fee_rate + acquisition_cost_per_booking + platform_overhead_per_booking + regulatory_obligation_rate",
+          "contribution": "(price_per_hour * hours) - (provider_payout_rate + payment_processing_fee_rate + acquisition_cost_per_booking + platform_overhead_per_booking + regulatory_obligation_rate)"
+        },
+        "original_unknowns": [
+          "provider_payout_rate",
+          "payment_processing_fee_rate",
+          "acquisition_cost_per_booking",
+          "platform_overhead_per_booking",
+          "regulatory_obligation_rate"
+        ],
+        "original_assumed": [
+          "hours"
+        ],
+        "original_dropped": {},
+        "original_best": 80.0,
+        "original_ceiling_before_unknown_costs": 80.0,
+        "work_receipt": {
+          "arithmetic_refusals": 3,
+          "patch_calls": 3,
+          "challenge_calls": 0,
+          "new_findings": 7
+        },
+        "original_support_established": {
+          "demand": false,
+          "acquisition": false,
+          "cash_timing": false,
+          "obligations": false
+        }
+      },
+      "sources": [
+        {
+          "id": "fbaa43b8f1d",
+          "locator": "investigations.dossiers.independent_service_delivery[4].findings[0]",
+          "record_sha256": "695abe7e7e83777084101133321f4d5ba1cadd22dddef4ed4c2f97035b94c705",
+          "url": "https://www.movinghelper.com/Support/Agreement",
+          "basis_in_ledger": "observed",
+          "source_kind": "web",
+          "scope_in_ledger": "All services booked through the Moving Help Marketplace, paid by the Customer",
+          "value": 0.15,
+          "unit": "fraction of total payment",
+          "legacy_claim_id": null
+        },
+        {
+          "id": "f3ec16b0d55",
+          "locator": "investigations.dossiers.independent_service_delivery[0].findings[0]",
+          "record_sha256": "e557a0b6bc41d6299c7dabd6c9cc8391502c50b1b9d14e33829e95665ed8927c",
+          "url": "https://www.taskrabbit.com/locations/yonkers/help-moving",
+          "basis_in_ledger": "observed",
+          "source_kind": "legacy_quote",
+          "scope_in_ledger": "Yonkers, NY (US) – current pricing shown on TaskRabbit site",
+          "value": 40,
+          "unit": "hour",
+          "legacy_claim_id": "source-f11aa6ad3f5823a0"
+        },
+        {
+          "id": "f6921badd8c",
+          "locator": "investigations.dossiers.independent_service_delivery[4].findings[1]",
+          "record_sha256": "1d410579f3035c37c6515d2979a878d47d671f2fe95bf8498189b2693bd3b6fb",
+          "url": "https://www.movinghelper.com/Support/Agreement",
+          "basis_in_ledger": "observed",
+          "source_kind": "web",
+          "scope_in_ledger": "When the Service Provider enters the Customer‑provided Payment Authorization Code after work is completed",
+          "value": null,
+          "unit": "None",
+          "legacy_claim_id": null
+        },
+        {
+          "id": "f80bb5bba7b",
+          "locator": "investigations.dossiers.independent_service_delivery[4].findings[2]",
+          "record_sha256": "3f4c1d99f64d69f50aeb8b2713e75e8994bae017dd60b5c738d5c31253e39c9e",
+          "url": "https://www.movinghelper.com/Support/Agreement",
+          "basis_in_ledger": "observed",
+          "source_kind": "web",
+          "scope_in_ledger": "If work is incomplete or unsatisfactory, the Customer can withhold the Payment Code",
+          "value": null,
+          "unit": "None",
+          "legacy_claim_id": null
+        },
+        {
+          "id": "f3bd47a0093",
+          "locator": "investigations.dossiers.independent_service_delivery[4].findings[4]",
+          "record_sha256": "c814880bea1f110d94051eea13da8febccf97147da8e29fc46e7adadaa0a77d5",
+          "url": "https://www.uhaul.com/FrequentlyAskedQuestions/Moving-Help/",
+          "basis_in_ledger": "observed",
+          "source_kind": "web",
+          "scope_in_ledger": "All MovingHelp bookings; funds held in escrow until customer provides 6‑digit Payment Code after job completion",
+          "value": null,
+          "unit": "None",
+          "legacy_claim_id": null
+        }
+      ],
+      "independent_recheck": [
+        {
+          "url": "https://www.movinghelper.com/Support/Agreement",
+          "locator": "marketplace fee and payment release sections",
+          "meaning": "15% marketplace fee on customer payment for service; provider release upon customer code; customer may withhold code for unsatisfactory/incomplete work."
+        },
+        {
+          "url": "https://www.movinghelper.com/Support/FAQ",
+          "locator": "provider FAQ",
+          "meaning": "Provider pays 15% fee. A common loading/unloading booking requires two workers for two hours. Providers cannot order from a different MovingHelp provider or share crews between providers."
+        }
+      ],
+      "expressions": [
+        {
+          "name": "provider_receipt_fraction_before_other_deductions",
+          "scope_id": "movinghelp_customer_paid_service_fee_policy",
+          "operator": "independent MovingHelp service provider (not marketplace owner)",
+          "expression": "1 - 0.15",
+          "inputs": [
+            {
+              "value": "1",
+              "unit": "fraction of same customer service payment",
+              "authority": "mathematical complement"
+            },
+            {
+              "value": "0.15",
+              "unit": "fraction of same customer service payment",
+              "source_ids": [
+                "fbaa43b8f1d"
+              ]
+            }
+          ],
+          "result": "0.85",
+          "result_unit": "fraction of customer service payment",
+          "classification": "conditional policy fraction, not cleared payout",
+          "requires": [
+            "same MovingHelp service booking; relevant platform fee actually applies; no other deductions included; customer releases payment code"
+          ]
+        },
+        {
+          "name": "illustrative_provider_receipt",
+          "scope_id": "movinghelp_hypothetical_80_total",
+          "expression": "80 * (1 - 0.15)",
+          "inputs": [
+            {
+              "value": "80",
+              "unit": "USD per booking",
+              "authority": "unverified hypothetical from frame whose price is a distinct marketplace proxy"
+            },
+            {
+              "value": "0.15",
+              "unit": "fraction of same price",
+              "source_ids": [
+                "fbaa43b8f1d"
+              ]
+            }
+          ],
+          "result": "68",
+          "result_unit": "USD per booking before other deductions",
+          "classification": "illustration only, not an evidence-backed actual price",
+          "requires": [
+            "if actual total booked MovingHelp service is exactly $80, not a per-worker charge; customer releases code; no other deductions included"
+          ]
+        },
+        {
+          "name": "illustrative_worker_hour_revenue_upper_bound",
+          "scope_id": "movinghelp_hypothetical_80_total",
+          "expression": "68 / (2 * 2)",
+          "result": "17",
+          "result_unit": "USD per worker-hour before labor/other costs",
+          "inputs": [
+            {
+              "value": "68",
+              "unit": "USD per booking before costs",
+              "depends_on": "illustrative_provider_receipt"
+            },
+            {
+              "value": "2",
+              "unit": "workers",
+              "authority": "FAQ common booking, not exact job verified"
+            },
+            {
+              "value": "2",
+              "unit": "hours per worker",
+              "authority": "FAQ common booking/frame assumption, not exact job verified"
+            }
+          ],
+          "classification": "illustration only; not worker earnings or margin"
+        }
+      ],
+      "contradictions": [
+        "The actual $40/hour original source f3ec16b0d55 is TaskRabbit, not MovingHelp; cannot import price across marketplace or assert exact customer total.",
+        "Original direct_costs adds provider_payout_rate, payment_processing_fee_rate and regulatory_obligation_rate to dollar costs without rate bases or multiplication; dimensional inconsistency.",
+        "Original operator narrative treats the marketplace as revenue owner, paying a moving contractor; independently accessible business is a service-provider role, not ownership of MovingHelp. Rate 0.85 is not provider payroll cost or a standalone USD input.",
+        "Zero startup entries and conditional fee do not demonstrate zero entry costs, permission, paid demand or settlement."
+      ],
+      "safe_use": "Keep original model unmodified. Record policy-rate complement as separate derived evidence, scoped to provider perspective. In a future explicitly scoped, source-validated provider model, revenue_after_fee = booking_service_total * provider_receipt_fraction; do not subtract provider receipts or the same marketplace fee again. All cost/risk inputs remain pending.",
+      "remaining_unknowns": [
+        "actual MovingHelp price, purchaser conversion and paid booking frequency, customer-access rights, provider application/access and exact operating role, actual operation jurisdiction/legal obligations, crew cost and staffing/fulfillment capacity, insurance/bonding and liability, transport/equipment/overhead, other fees and clear settlement timing, customer code release and cancellation/disputes",
+        "all original unknown rate/cost fields remain unresolved for the original platform-owner model; any provider model requires a new scope and evidence; no actual cleared payment",
+        "no validated acquisition cost, paid demand, operating costs or financial objective fit"
+      ],
+      "qualification": "OPEN; no qualification or rejection; retain uncertainty."
+    },
+    {
+      "candidate": "freight_brokerage",
+      "retained": {
+        "locator": "investigations.dossiers.freight_brokerage[4]",
+        "dossier_sha256": "3e9fd0bde678473a599a53844ef6245cd91b930d872062c2b0c8e0657726b3e4",
+        "model_sha256": "cf000409dcc232f0f0fcf6082f4be2c9dbc82aa6c7a1f910206dbf625fca4547",
+        "result_sha256": "5d1d71b54ce238d83a512509ca8c9d4f8678a968f04ba616dba2decef8237f89",
+        "work_receipt_sha256": "4352f768928dc9eee90e58220483754f0f814cc374633ccbfc8c68b154373c0e",
+        "challenge_sha256": "933f6166184ecd42e23d594d1afd6d2c733602591b29bbeba66c7edb843af0d2",
+        "stressed_sha256": "876e67cfbbe537ce3ac1e3b35e0354f0ac6ac7f3febe2c277a48c7c300c2a929",
+        "finished_at": "2026-12-25T19:53:46.176575+00:00",
+        "version": "investigation-v8",
+        "verdict": "OPEN",
+        "formula": {
+          "revenue": "revenue_per_load",
+          "direct_costs": "carrier_cost_per_load + payroll_overhead_per_load + financing_cost_per_load + shipper_acquisition_cost_per_load + working_capital_cost_per_load",
+          "contribution": "(revenue_per_load) - (carrier_cost_per_load + payroll_overhead_per_load + financing_cost_per_load + shipper_acquisition_cost_per_load + working_capital_cost_per_load)"
+        },
+        "original_unknowns": [
+          "carrier_cost_per_load",
+          "financing_cost_per_load",
+          "shipper_acquisition_cost_per_load",
+          "working_capital_cost_per_load"
+        ],
+        "original_assumed": [],
+        "original_dropped": {
+          "financing_cost_per_load": "no cited finding states 38.24",
+          "working_capital_cost_per_load": "no cited finding states 0"
+        },
+        "original_best": 1760.0,
+        "original_ceiling_before_unknown_costs": 1760.0,
+        "work_receipt": {
+          "arithmetic_refusals": 3,
+          "patch_calls": 4,
+          "challenge_calls": 2,
+          "new_findings": 18
+        },
+        "original_support_established": {
+          "demand": false,
+          "acquisition": false,
+          "cash_timing": false,
+          "obligations": false
+        }
+      },
+      "sources": [
+        {
+          "id": "fdec34c09e4",
+          "locator": "investigations.dossiers.freight_brokerage[0].findings[0]",
+          "record_sha256": "6c6dd96e2197c7c5cb1ce23d44902ac94777c1d1fed1e3142b233c7d09bdf3d9",
+          "url": "https://gosonar.com/freight-market-blog/why-so-many-freight-brokers-are-struggling-to-stay-afloat",
+          "basis_in_ledger": "observed",
+          "source_kind": "legacy_quote",
+          "scope_in_ledger": "mid‑market, non‑asset brokerage operating in today’s loose freight environment",
+          "value": 1912,
+          "unit": "dollars per load",
+          "legacy_claim_id": "source-a291f4fb1abe26d2"
+        },
+        {
+          "id": "ffc10e8af25",
+          "locator": "investigations.dossiers.freight_brokerage[0].findings[1]",
+          "record_sha256": "679b39a29e4b9cd896f55eb613ff0e059d9ef3de9cbe471cade387e6072cbcbd",
+          "url": "https://gosonar.com/freight-market-blog/why-so-many-freight-brokers-are-struggling-to-stay-afloat",
+          "basis_in_ledger": "observed",
+          "source_kind": "legacy_quote",
+          "scope_in_ledger": "mid‑market, non‑asset brokerage operating in today’s loose freight environment",
+          "value": 189,
+          "unit": "dollars per load",
+          "legacy_claim_id": "source-a291f4fb1abe26d2"
+        },
+        {
+          "id": "fa1bb705e64",
+          "locator": "investigations.dossiers.freight_brokerage[0].findings[2]",
+          "record_sha256": "dc1dbd7b02530eb99be02c67fd40c3201c926f68c02fe21c5c0b469b29cea9b1",
+          "url": "https://gosonar.com/freight-market-blog/why-so-many-freight-brokers-are-struggling-to-stay-afloat",
+          "basis_in_ledger": "observed",
+          "source_kind": "legacy_quote",
+          "scope_in_ledger": "mid‑market, non‑asset brokerage scenario",
+          "value": 150,
+          "unit": "dollars per load",
+          "legacy_claim_id": "source-5b9b88b85bf51658"
+        },
+        {
+          "id": "f69bc008c70",
+          "locator": "investigations.dossiers.freight_brokerage[0].findings[3]",
+          "record_sha256": "c471070e607f9acf8b9c5df9f302b713f3892663c8c58105067ee2482f34c341",
+          "url": "https://gosonar.com/freight-market-blog/why-so-many-freight-brokers-are-struggling-to-stay-afloat",
+          "basis_in_ledger": "observed",
+          "source_kind": "legacy_quote",
+          "scope_in_ledger": "mid‑market, non‑asset brokerage scenario",
+          "value": [
+            210,
+            215
+          ],
+          "unit": "dollars per load",
+          "legacy_claim_id": "source-5b9b88b85bf51658"
+        },
+        {
+          "id": "f386fbbdeed",
+          "locator": "investigations.dossiers.freight_brokerage[0].findings[18]",
+          "record_sha256": "f23835c67fb1ca4cbbe494a5aa05b595ac0f6b045dbe17fa36178d578fcb8078",
+          "url": "https://financialmodelslab.com/guides/freight-brokerage-owner-income",
+          "basis_in_ledger": "projection",
+          "source_kind": "guide",
+          "scope_in_ledger": "year‑one, 160 loads/month brokerage",
+          "value": 152,
+          "unit": "dollars per load",
+          "legacy_claim_id": null
+        },
+        {
+          "id": "fbbdc880445",
+          "locator": "investigations.dossiers.freight_brokerage[0].findings[19]",
+          "record_sha256": "9876d72b6c3269949502f31c242de1e853414602a3f203884218c2b88b9a0129",
+          "url": "https://financialmodelslab.com/guides/freight-brokerage-owner-income",
+          "basis_in_ledger": "projection",
+          "source_kind": "guide",
+          "scope_in_ledger": "year‑one, 160 loads/month brokerage",
+          "value": 53,
+          "unit": "dollars per load",
+          "legacy_claim_id": null
+        },
+        {
+          "id": "febe3388317",
+          "locator": "investigations.dossiers.freight_brokerage[4].findings[2]",
+          "record_sha256": "a903554ca9ff9517aed8b30fe28e2cc5d3996fe9b412bc76ee8eb293a623ff8f",
+          "url": "https://www.charcap.com/industries-we-serve/freight-bill-factoring/freight-broker-factoring/",
+          "basis_in_ledger": "projection",
+          "source_kind": "web",
+          "scope_in_ledger": "illustrative example for a $5,000 freight bill",
+          "value": 0.02,
+          "unit": "of invoice value",
+          "legacy_claim_id": null
+        },
+        {
+          "id": "f0fddd4eeff",
+          "locator": "investigations.dossiers.freight_brokerage[4].findings[4]",
+          "record_sha256": "c08e892ee48a6136564108338a77adb260cdd8354cabe7d7acb43147f3e8f727",
+          "url": "https://www.charcap.com/industries-we-serve/freight-bill-factoring/freight-broker-factoring/",
+          "basis_in_ledger": "observed",
+          "source_kind": "web",
+          "scope_in_ledger": "typical shipper payment window for freight brokers",
+          "value": [
+            30,
+            90
+          ],
+          "unit": "days",
+          "legacy_claim_id": null
+        },
+        {
+          "id": "f0012f0422a",
+          "locator": "investigations.dossiers.freight_brokerage[4].findings[6]",
+          "record_sha256": "9111a7c857a593f61354dd72a542032f192c534891246ab56a831380a93c33a6",
+          "url": "https://www.ucfactors.com/freight-broker-rates-services",
+          "basis_in_ledger": "observed",
+          "source_kind": "web",
+          "scope_in_ledger": "Freight brokers using UC Factors factoring service",
+          "value": [
+            0.0225,
+            0.03
+          ],
+          "unit": "per 30 days",
+          "legacy_claim_id": null
+        },
+        {
+          "id": "f93be27f0bf",
+          "locator": "investigations.dossiers.freight_brokerage[4].findings[10]",
+          "record_sha256": "2007f4018ca052f9f8d5bd6c425feaa80be2a75aba29846a0f9bcca2be46c797",
+          "url": "https://www.ucfactors.com/freight-broker-rates-services",
+          "basis_in_ledger": "observed",
+          "source_kind": "web",
+          "scope_in_ledger": "Freight brokers using UC Factors carrier‑payment service",
+          "value": null,
+          "unit": "None",
+          "legacy_claim_id": null
+        },
+        {
+          "id": "source-a291f4fb1abe26d2",
+          "locator": "claims.source-a291f4fb1abe26d2",
+          "record_sha256": "c004e85ed874074ebc4d81a797667fb4718b25e273c6ec2e7437604978889d0b",
+          "url": "https://gosonar.com/freight-market-blog/why-so-many-freight-brokers-are-struggling-to-stay-afloat",
+          "basis_in_ledger": "exact_source_quote_only",
+          "scope_in_ledger": "source_statement",
+          "numeric_input_ready_in_ledger": false,
+          "retrieved_at": "2026-12-22T10:03:55.710159+00:00"
+        },
+        {
+          "id": "source-5b9b88b85bf51658",
+          "locator": "claims.source-5b9b88b85bf51658",
+          "record_sha256": "e06586d73551be2a201a5f32ce5de0949b636dbe7b5aed5eb6cddadbf06f3646",
+          "url": "https://gosonar.com/freight-market-blog/why-so-many-freight-brokers-are-struggling-to-stay-afloat",
+          "basis_in_ledger": "exact_source_quote_only",
+          "scope_in_ledger": "source_statement",
+          "numeric_input_ready_in_ledger": false,
+          "retrieved_at": "2026-12-22T10:03:55.710159+00:00"
+        }
+      ],
+      "independent_recheck": [
+        {
+          "url": "https://gosonar.com/freight-market-blog/why-so-many-freight-brokers-are-struggling-to-stay-afloat",
+          "locator": "Jan 6 2026 article lines 247–308 (break-even scenario)",
+          "meaning": "Representative established non-asset midmarket brokerage $30m annual revenue, ~15700 loads/yr; $1912 revenue/189 gross per load, about $150 payroll, $55 tech/overhead, $4 finance. Shipper 40 days/carrier 30 days; 7% capital, about $820k working capital. Author describes approximately $19 loss/load. Approximate figures; not audited transaction or startup forecast."
+        },
+        {
+          "url": "https://financialmodelslab.com/guides/freight-brokerage-owner-income",
+          "locator": "earlier retained findings f386fbbdeed and fbbdc880445",
+          "meaning": "Latest independent re-open unavailable; older retained guide represents separate year-one scenario at 160 loads/month, not SONAR. Do not use as fresh verification."
+        }
+      ],
+      "expressions": [
+        {
+          "name": "sonar_representative_implied_carrier_expense",
+          "scope_id": "sonar_2026_01_06_midmarket_reference_scenario",
+          "expression": "1912 - 189",
+          "inputs": [
+            {
+              "value": "1912",
+              "unit": "USD/load",
+              "source_ids": [
+                "fdec34c09e4",
+                "source-a291f4fb1abe26d2"
+              ]
+            },
+            {
+              "value": "189",
+              "unit": "USD/load",
+              "source_ids": [
+                "ffc10e8af25",
+                "source-a291f4fb1abe26d2"
+              ],
+              "precision": "approximate"
+            }
+          ],
+          "result": "1723",
+          "result_unit": "USD/load approximate",
+          "classification": "implied revenue-minus-gross cost; transport-only classification conditional on definition of gross margin; not direct carrier invoice evidence",
+          "requires": [
+            "same SONAR illustrative scenario; gross margin represents revenue less carrier cost if naming output carrier expense; rounded quantities"
+          ]
+        },
+        {
+          "name": "sonar_representative_contribution_after_financing",
+          "scope_id": "sonar_2026_01_06_midmarket_reference_scenario",
+          "expression": "189 - 150 - 55 - 4",
+          "inputs": [
+            {
+              "value": "189",
+              "unit": "USD/load",
+              "source_ids": [
+                "ffc10e8af25",
+                "source-a291f4fb1abe26d2"
+              ],
+              "precision": "approximate"
+            },
+            {
+              "value": "150",
+              "unit": "USD/load",
+              "source_ids": [
+                "fa1bb705e64",
+                "source-5b9b88b85bf51658"
+              ],
+              "precision": "approximate"
+            },
+            {
+              "value": "55",
+              "unit": "USD/load",
+              "source_ids": [
+                "source-5b9b88b85bf51658"
+              ],
+              "precision": "approximate; original legacy extraction refused malformed prefix; source and retained full quote confirm"
+            },
+            {
+              "value": "4",
+              "unit": "USD/load",
+              "source_ids": [
+                "source-5b9b88b85bf51658"
+              ],
+              "precision": "approximate; original legacy extraction refused malformed prefix; source and retained full quote confirm"
+            }
+          ],
+          "result": "-20",
+          "result_unit": "USD/load rounded",
+          "classification": "loss after stated costs in one illustrative reference scenario; not EBITDA (finance deducted), not actual cash, not whole industry",
+          "requires": [
+            "match exact same established midmarket scenario; use approximate input precision; no imported year-one costs/fees or double-counted financing; acquisition and omitted costs and current operator remain unverified"
+          ]
+        },
+        {
+          "name": "audit_original_challenger_arithmetic_only",
+          "scope_id": "mixed_scope_original_challenger_NOT_VALIDATED",
+          "expression": "1912 - 1723 - 152 - 55 - 38.24 - 0.17",
+          "result": "-56.41",
+          "result_unit": "USD/load mathematical only",
+          "classification": "reproduces stressed middle; narrative says +43.39, inconsistent; none of these mixed inputs are being approved together",
+          "source_ids": [
+            "fdec34c09e4",
+            "ffc10e8af25",
+            "f386fbbdeed",
+            "source-5b9b88b85bf51658",
+            "febe3388317",
+            "f0012f0422a",
+            "f0fddd4eeff",
+            "f93be27f0bf"
+          ]
+        }
+      ],
+      "legacy_extraction_failure": {
+        "locator": "investigations.dossiers.freight_brokerage[0].legacy_refused",
+        "sha256": "867ff2189924d1aff18caecc4433aff4c5c32fb6f7cf7864df38403273f83977",
+        "why": "The earlier extraction appended noncontiguous prefix To cover: to $55 and $4 cost bullets. Original source/retained source-5b9b88b85bf51658 supports bullet-specific figures; keep original refused entries unchanged."
+      },
+      "contradictions": [
+        "Frame +$53 EBITDA from FinancialModelsLab year-one example cannot be joined to SONAR gross and cost assumptions. Frame net30/7d conflicts with SONAR 40/30 days.",
+        "Current model $152 combined payroll/office cost is from separate FinancialModelsLab 160 loads/month case. Adding SONAR $55 overhead on top without confirming distinct categories risks double-counting.",
+        "2% factoring rate is explicitly illustrative $5000 invoice, not current operator contract; $38.24 is conditional multiplication, not an observed finance cost. Mixing separate factoring providers, assumed payment terms and annualized costs cannot substantiate $.17 working capital cost; possible overlapping financing costs.",
+        "Challenge best_reason_it_could_work reports +$43.39 for a written expression that actually yields −$56.41 (the stress result). Correct arithmetic does not make its mixed scope valid.",
+        "Original result best/ceiling $1760 before unknown carrier/financing/acquisition/working capital is not plausible earned margin or ranking evidence; even known payroll overhead has mismatched scope."
+      ],
+      "safe_use": "Maintain a fresh scope-separated scenario receipt; no modification of original raw findings or verdict. Source-supported arithmetic from SONAR can be used to warn about this established reference scenario; source-specific ancillary conditions must remain attached. Do not patch cross-scope model with numeric inputs or use as startup economics; resolve actual allowed operator, transaction terms and cost model first.",
+      "remaining_unknowns": [
+        "actual transaction carrier cost and margin definition, operator-specific acquisition/demand/channel/conversion and legal/access requirements, actual payment terms and finance quote/funding eligibility, initial capital and working capital, operating costs and delivery/claims/fraud/weather/other risk, actual clearance and realized profit",
+        "all original result unknowns preserved for exact operator; missing assumptions and disputed finance/capital cannot be filled from mixed scenario"
+      ],
+      "qualification": "OPEN; one adverse illustrative reference scenario only, no whole-candidate rejection or qualification."
+    }
+  ]
+}

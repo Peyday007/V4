@@ -158,22 +158,24 @@ def main():
              'authority':'STRUCTURAL_ROUTING_ONLY_NOT_AUTHENTICATION_OR_QUALIFICATION'}
     if args.require_workload_minutes is not None:
         # Existing protected assertion is mandatory before invoking this gate.
-        # Only exact reviewer-bound focus questions can become paid work.
+        # Exact reviewer-bound source questions establish routing only;
+        # they cannot establish task-level admission.
         from goal4_focus_dispatch import FocusDispatch
-        from paid_workload import workload_decision
+        from paid_workload import source_only_workload
         names=(bundle.get('focus') or {}).get('names') or []
         if not names:
             raise SystemExit('paid research requires a bounded reviewed focus queue')
         rows={c['name']:c for c in bundle['candidates'] if c['name'] in names}
         dispatch=FocusDispatch(names, rows, manifest)
         ready=sum(bool(dispatch.ids[n]) for n in names)
-        check=workload_decision(ready,len(names),args.require_workload_minutes)
+        check=source_only_workload(ready,len(names),args.require_workload_minutes)
         receipt['workload']=check
-        receipt['ready_names']=[n for n in dispatch.order if dispatch.ids[n]]
-        receipt['deferred_names']=[n for n in dispatch.order if not dispatch.ids[n]]
+        receipt['source_ready_names']=[n for n in dispatch.order if dispatch.ids[n]]
+        receipt['ready_names']=[]
+        receipt['deferred_names']=list(dispatch.order)
         print(json.dumps(receipt))
         if check['decision']!='WORKLOAD_SUFFICIENT_ESTIMATE_ONLY':
-            raise SystemExit('insufficient exact reviewed workload; continue free preparation, do not rent')
+            raise SystemExit('exclusive task review missing; continue free preparation, do not rent')
     else:
         print(json.dumps(receipt))
 

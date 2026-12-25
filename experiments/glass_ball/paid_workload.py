@@ -32,3 +32,17 @@ def workload_decision(ready, total, minutes):
         'reference_runs':[51733240930,51752576246],
         'commercial_qualification':False,'rental_authorized':False,
     }
+
+
+def source_only_workload(source_ready, total, minutes):
+    """Source-reviewed scopes are not independently admitted difficult tasks.
+
+    Keep the original arithmetic comparator for diagnostic planning until a
+    protected, prerequisite-complete exclusive-task review exists. No hard
+    task readiness can be inferred solely from source review.
+    """
+    comparator = workload_decision(source_ready, total, minutes)
+    result = workload_decision(0, total, minutes)
+    return {**result, 'decision': 'HOLD_MISSING_AUTHENTICATED_EXCLUSIVE_TASK_REVIEW',
+            'source_ready': source_ready, 'source_only_comparator': comparator,
+            'policy': 'source-ready scopes require exact task and prerequisite review; zero hard-task readiness inferred'}

@@ -4,7 +4,7 @@ from pathlib import Path
 from reviewed_source_priority import fingerprint,digest,KEYS
 
 class WorkloadCLI(unittest.TestCase):
- def test_real_cli_counts_verified_exact_candidates_and_refuses_changed_question(self):
+ def test_real_cli_preserves_exact_source_count_but_never_admits_hard_task(self):
   names=['case'+str(i) for i in range(28)]
   question={'kind':'web','phrase':'scoped commercial purchase','decision_target':'dimension_competition','to_learn':'Compare equivalent supplier terms and buyer scope.'}
   frame={'customer':'business buyer','job':'one matched unit'}
@@ -22,8 +22,10 @@ class WorkloadCLI(unittest.TestCase):
    for name,obj in [('bundle',b),('request',r),('summary',s)]:
     path=Path(tmp)/f'{name}.json';path.write_text(json.dumps(obj));args.extend(['--'+name,str(path)])
    run=subprocess.run([sys.executable,'-m','reviewed_source_priority',*args,'--require-workload-minutes','25'],cwd=Path(__file__).parent,capture_output=True,text=True)
-   self.assertEqual(run.returncode,0,run.stdout+run.stderr)
-   out=json.loads(run.stdout);self.assertEqual(out['workload']['reviewed_ready'],27);self.assertEqual(out['deferred_names'],['case27']);self.assertFalse(out['workload']['rental_authorized'])
-   # Exact receipt mutation drops below the unchanged cutoff and fails closed.
+   self.assertNotEqual(run.returncode,0,run.stdout+run.stderr)
+   out=json.loads(run.stdout);self.assertEqual(out['workload']['source_ready'],27);self.assertEqual(out['workload']['reviewed_ready'],0);self.assertEqual(out['ready_names'],[]);self.assertEqual(set(out['deferred_names']),set(names));self.assertEqual(set(out['source_ready_names']),set(names)-{'case27'});self.assertFalse(out['workload']['rental_authorized'])
+   self.assertEqual(out['workload']['decision'],'HOLD_MISSING_AUTHENTICATED_EXCLUSIVE_TASK_REVIEW')
+   self.assertEqual(out['workload']['source_only_comparator']['decision'],'WORKLOAD_SUFFICIENT_ESTIMATE_ONLY')
+   # Exact receipt mutation changes the diagnostic source count, never the hard-task count.
    s['accepted'].pop(0);(Path(tmp)/'summary.json').write_text(json.dumps(s));run=subprocess.run([sys.executable,'-m','reviewed_source_priority',*args,'--require-workload-minutes','25'],cwd=Path(__file__).parent,capture_output=True,text=True)
-   self.assertNotEqual(run.returncode,0);self.assertEqual(json.loads(run.stdout)['workload']['reviewed_ready'],26)
+   self.assertNotEqual(run.returncode,0);out=json.loads(run.stdout);self.assertEqual(out['workload']['source_ready'],26);self.assertEqual(out['workload']['reviewed_ready'],0);self.assertEqual(out['ready_names'],[])

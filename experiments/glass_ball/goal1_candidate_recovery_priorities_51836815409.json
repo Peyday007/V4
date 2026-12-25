@@ -1,0 +1,214 @@
+{
+  "authority": "PROVISIONAL_RESEARCH_PRIORITIES_NOT_RANKING_OR_QUALIFICATION",
+  "selection_basis": "Narrow accepted primary-provider facts that can collapse an operator/payer/supplier/settlement ambiguity, favor low-cost questions and explicitly preserve user goal unknown. Not a claim of strongest opportunity versus unresearched cases. Do not reretrieve existing exact evidence; carry receipts as leads and respect separate authorization for field work.",
+  "candidate_worklist": [
+    {
+      "candidate": "recurring_residential_cleaning",
+      "reason_for_research_priority": "Short recurring referral experiment, candidate may need role rewrite rather than extending wrong direct-cleaner scope.",
+      "decisive_next_question": "Confirm actual Florida Maid eligibility, geographic/service limits, payout terms and local reachable buyer channel. Obtain matched service price and measured acquisition/retention; separate prospective test approval needed.",
+      "limitations": "Provider quote establishes advertised referral percentage on completed visits; not observed referral sales. A direct-cleaner cost model is not applicable to referral-only role.",
+      "existing_review_receipts": [
+        {
+          "id": "d70b692e19811cde236a2661175e5a3bc0d3ff303d9acfe831705235732649d9",
+          "candidate": "recurring_residential_cleaning",
+          "dimension": "repeat_purchases",
+          "buyer": "Residential household purchasing a recurring weekly cleaning from an independent cleaner",
+          "transaction": "One completed recurring home cleaning job where the household pays the cleaner directly and the cleaner pays the agency acquisition fee for referred clients",
+          "question": "What exact referral compensation and repeat-service conditions actually exist in a residential cleaning provider's program? Distinguish direct cleaner customer contract from a referral alternative, so no referral percentage is assumed on the existing direct-service frame. Judge household-pay vs repeat referral; retained commission, acquisition and low-touch operation. Keep unresolved terms unknown.",
+          "url": "https://www.thefloridamaid.com/get-paid-for-cleaning-referrals-every-time-they-are-serviced",
+          "source_sha256": "31b0d3d7c42eef211e83202f26e183c716b9798af3a92e17f0489a9384d7b4c1",
+          "quote_sha256": "268d549eb0d736773d565fabb079fd8f8373dd3b4a1e97b2cd2aaa9f3defd7ca",
+          "reason": "Provider explicitly advertises repeat referral fees only after completed cleaning. Different role from direct cleaner; exact actual acquisition, retention and payment evidence remain unknown.",
+          "status": "ACCEPTED_NARROW_QUESTION_ONLY_CANDIDATE_NOT_QUALIFIED"
+        }
+      ],
+      "current_scope_verdict": "OPEN",
+      "candidate_qualified": false
+    },
+    {
+      "candidate": "franchise_brokerage",
+      "reason_for_research_priority": "Capital-light referral mechanism with independently named payer and trigger; potentially long collection cycle, not ranked highest simply because fee proxy is high.",
+      "decisive_next_question": "Find exact same-program commission or approved broker terms, licensing/disclosure by jurisdiction, clawbacks, eligibility, actual time to awarded transaction and realized collection.",
+      "limitations": "Franchisor pays on award, but timing and access unknown. Different plans cannot combine quoted rates. No $13,000 earnings asserted.",
+      "existing_review_receipts": [
+        {
+          "id": "5bfbb546de1b40012ec35aca6fbbdbbd0aa089b53f4bb846043b8ea56ef1735f",
+          "candidate": "franchise_brokerage",
+          "dimension": "customer_access",
+          "buyer": "Franchisor paying a referral fee for an awarded franchise",
+          "transaction": "Referral of one franchise candidate through an established franchise development organization, earning a fee when the candidate is awarded a franchise",
+          "question": "Does the actual Fran Dev Group program allow independent brokers and specify who pays and what completed transaction triggers a referral fee? Test sales-cycle, access and cash risk; amount and timing remain unknown unless specifically stated. Judge referral vs direct franchisor; eligibility, fee, payment and pipeline lag. Keep unresolved terms unknown.",
+          "url": "https://frandevgroup.com/broker-referral-program",
+          "source_sha256": "e9ef0a1e741d488628162ddaa667239e4710dd5c49c088b84f2531a60c62a8da",
+          "quote_sha256": "f208cecd384928a08658354756bef9ed1210fe08a227068c5aad83e04ebdac05",
+          "reason": "Specific independent referral program identifies payer and triggering event. Fee, eligibility, time to sale, payment delay and actual buyer conversion remain unknown.",
+          "status": "ACCEPTED_NARROW_QUESTION_ONLY_CANDIDATE_NOT_QUALIFIED"
+        }
+      ],
+      "current_scope_verdict": "OPEN",
+      "candidate_qualified": false
+    },
+    {
+      "candidate": "venue_rental_coordination",
+      "reason_for_research_priority": "Potentially distinct, lower-hold referral payment structure. Compare only same-program buyer and venue.",
+      "decisive_next_question": "Identify one eligible referral program, actual eligible event package price, exact affiliate commission and settlement/clawback policy; real paid referrals and time to close separately.",
+      "limitations": "Stakspace and White Barn settlement quotes are different operators. Do not combine dependencies. Event completion/final collection can delay payout.",
+      "existing_review_receipts": [
+        {
+          "id": "10919067f646e6809f8df1f1e17676689a949be6bb1f1a5f0511744a506f02d5",
+          "candidate": "venue_rental_coordination",
+          "dimension": "cash_timing",
+          "buyer": "Venue owners/managers that pay a commission for each corporate event they secure through the coordinator",
+          "transaction": "One completed corporate event referral that generates a commission payment to the coordinator after the venue receives the client’s final payment",
+          "question": "Compare STAK first/repeat corporate agency and White Barn venue referral commission separately, including registration, venue price basis, event completion versus installment collection and cancellation. Judge which contract is actually a plausible operator mechanism and why its sourcing/eligibility/cash timing interaction matters, without transferring rate or timing across venues. Keep unknowns.",
+          "url": "https://stakspace.com/event-commission/",
+          "source_sha256": "3da7585cac9b9913c99de7514c599f78241c70dc77c75614e5f20fcca3b94c62",
+          "quote_sha256": "408a3065818d9730124ade09df2393574baeed906a6801d2f9be9e336e31d436",
+          "reason": "Corporate agency referral payment is contingent on final receipt after completion. Separate contract from White Barn; partner access and acquisition not established.",
+          "status": "ACCEPTED_NARROW_QUESTION_ONLY_CANDIDATE_NOT_QUALIFIED"
+        },
+        {
+          "id": "ea7d1287fd598b5b49f6f85ccd51e56ecc447ab99750fd52de07d7dcf7b4c0f9",
+          "candidate": "venue_rental_coordination",
+          "dimension": "cash_timing",
+          "buyer": "Venue owners/managers that pay a commission for each corporate event they secure through the coordinator",
+          "transaction": "One completed corporate event referral that generates a commission payment to the coordinator after the venue receives the client’s final payment",
+          "question": "Compare STAK first/repeat corporate agency and White Barn venue referral commission separately, including registration, venue price basis, event completion versus installment collection and cancellation. Judge which contract is actually a plausible operator mechanism and why its sourcing/eligibility/cash timing interaction matters, without transferring rate or timing across venues. Keep unknowns.",
+          "url": "https://www.thewhitebarnfl.com/pages/affiliate-partner-program",
+          "source_sha256": "158126d44fd555484921625b912c64dc04c5a0b941d4ecd4af3f1a929cd4eea7",
+          "quote_sha256": "13414461c9a572e021cff536bcf22c7dd60e4d6c5435564ee0bf27a0864daf85",
+          "reason": "The White Barn installment-based commission is payable on actual receipts; website advertises distinct 10% rate. Corporate scope and acceptance not established.",
+          "status": "ACCEPTED_NARROW_QUESTION_ONLY_CANDIDATE_NOT_QUALIFIED"
+        }
+      ],
+      "current_scope_verdict": "OPEN",
+      "candidate_qualified": false
+    },
+    {
+      "candidate": "independent_service_delivery",
+      "reason_for_research_priority": "Source-supported payout percentage and release terms; strong information-value scope correction, not a brokerage recommendation.",
+      "decisive_next_question": "Check whether exact operator role is direct provider versus authorized crew/employer; reconcile same-provider fees, worker pay, insurance, gas if needed, claims and real booking demand.",
+      "limitations": "15% is platform fee deducted from provider proceeds; conditional payment release is not unrestricted advance cash. No assumption of right to subcontract.",
+      "existing_review_receipts": [
+        {
+          "id": "6963654f65ed1d0b415d937f9f685e4acec509041e7ba218ea727652e88b8e77",
+          "candidate": "independent_service_delivery",
+          "dimension": "cash_timing",
+          "buyer": "Homeowner in Yonkers, NY who books moving help for a 2‑hour job",
+          "transaction": "One booking of 2 hours of moving assistance at the platform’s listed rate of $40 / hour (total revenue $80)",
+          "question": "What are the MovingHelp service-provider marketplace fee and customer release conditions? Determine which party receives the two-hour booking payment and how labor, cancellation and acquisition obligations affect independent operator economics. Judge independent labor operator vs coordinator; platform release/fees, cancellations and capacity. Keep unresolved terms unknown.",
+          "url": "https://www.movinghelper.com/Support/Agreement",
+          "source_sha256": "be858902f616562b4ee2eee1d14d94c8d6f139efbcd9da11aeb285c5a8b3ac59",
+          "quote_sha256": "ec9faac8f436ce31fc2a731e1652ae2e9f5e2fd168882546833c6ebfc0664192",
+          "reason": "MovingHelp service provider agreement specifies fee deducted from the service amount, not a separate customer charge; code release and disputes can withhold settlement. No labor cost or bookings guaranteed.",
+          "status": "ACCEPTED_NARROW_QUESTION_ONLY_CANDIDATE_NOT_QUALIFIED"
+        },
+        {
+          "id": "816475d4989b215dc99bc121637a6449b518d04b8edca1c870d5d6dafbe4d1c3",
+          "candidate": "independent_service_delivery",
+          "dimension": "cash_timing",
+          "buyer": "Homeowner in Yonkers, NY who books moving help for a 2‑hour job",
+          "transaction": "One booking of 2 hours of moving assistance at the platform’s listed rate of $40 / hour (total revenue $80)",
+          "question": "What are the MovingHelp service-provider marketplace fee and customer release conditions? Determine which party receives the two-hour booking payment and how labor, cancellation and acquisition obligations affect independent operator economics. Judge independent labor operator vs coordinator; platform release/fees, cancellations and capacity. Keep unresolved terms unknown.",
+          "url": "https://www.uhaul.com/FrequentlyAskedQuestions/Moving-Help/",
+          "source_sha256": "225c9e8cb6e36f20cc0668fc34bc3cdd8b337f5aa4577b3c032995a0ec40dd21",
+          "quote_sha256": "1e25a426a5e33d2e4223f432a1ae78c256ee5d5e1566ec694caf2e2ed0bed137",
+          "reason": "Official customer FAQ ties release of prepaid moving-service funds to completed service and customer code. The existence of a booking does not guarantee settled payment.",
+          "status": "ACCEPTED_NARROW_QUESTION_ONLY_CANDIDATE_NOT_QUALIFIED"
+        }
+      ],
+      "current_scope_verdict": "OPEN",
+      "candidate_qualified": false
+    },
+    {
+      "candidate": "furniture_assembly_services",
+      "reason_for_research_priority": "Source-supported restricted assistance mechanism; can resolve platform permission cheaply but not automatically suitable.",
+      "decisive_next_question": "Registered Tasker assistant/client-approval obligations and fee-bearing party for exact client/job/geography; obtain actual supplier quote for permitted team and same transaction price; acquisition and capacity.",
+      "limitations": "Client advance approval and registered assistants are explicit; not permission for unapproved substitution.",
+      "existing_review_receipts": [
+        {
+          "id": "9c87b6affd52bd058749c0fa960d605a32ce1d9e11f9b1beaae840367ac6e85c",
+          "candidate": "furniture_assembly_services",
+          "dimension": "platform_permissions",
+          "buyer": "Individual consumer who books an IKEA assembly job in New York City",
+          "transaction": "One IKEA furniture assembly booking – average invoice $157 (NYC) as reported by TaskRabbit blog",
+          "question": "Are registered assistants allowed to perform furniture assembly and under what customer approval conditions? Assess scaling of the exact IKEA task without transferring a contractor's personal service income to an unapproved brokerage. Judge individual vs delegated team; consent, staffing, capacity and payment. Keep unresolved terms unknown.",
+          "url": "https://support.taskrabbit.com/hc/en-us/articles/46260465608603-Taskrabbit-Global-Terms-of-Service",
+          "source_sha256": "b1307a5d2cca14256a6967b3ffe0c0c343b5bffa919402de509b7384f36b41a7",
+          "quote_sha256": "a240a83e2c431681fa9673dc97fb031df1c7820a95c2fd3316ce889b5f22f842",
+          "reason": "Actual Taskrabbit assistant rules require client advance approval and registered assistants under the adjoining condition; not unrestricted assignment or independent brokerage access.",
+          "status": "ACCEPTED_NARROW_QUESTION_ONLY_CANDIDATE_NOT_QUALIFIED"
+        },
+        {
+          "id": "5731ee6021c7e15074d900a6456c97ed22563338a854ec4056969569c5674645",
+          "candidate": "furniture_assembly_services",
+          "dimension": "platform_permissions",
+          "buyer": "Individual consumer who books an IKEA assembly job in New York City",
+          "transaction": "One IKEA furniture assembly booking – average invoice $157 (NYC) as reported by TaskRabbit blog",
+          "question": "Are registered assistants allowed to perform furniture assembly and under what customer approval conditions? Assess scaling of the exact IKEA task without transferring a contractor's personal service income to an unapproved brokerage. Judge individual vs delegated team; consent, staffing, capacity and payment. Keep unresolved terms unknown.",
+          "url": "https://support.taskrabbit.com/hc/en-us/articles/46260518325019-Teams-Policy",
+          "source_sha256": "6af5d8e8b62659b714ea1ee427d9d68b3286986d9d557046ea7ea89697f44bea",
+          "quote_sha256": "088d663f08f74efb0ed9db795555dfa14d1a995df49c6eac55696b3ff3511f22",
+          "reason": "Taskrabbit team rule explicitly permits assistance only subject to registration and customer permission. Distinguish authorized delegation from unapproved substitution.",
+          "status": "ACCEPTED_NARROW_QUESTION_ONLY_CANDIDATE_NOT_QUALIFIED"
+        }
+      ],
+      "current_scope_verdict": "OPEN",
+      "candidate_qualified": false
+    },
+    {
+      "candidate": "consignment_risk_transfer",
+      "reason_for_research_priority": "Real documented fee split and completed-sale dependency; alternate in-home vs store-held model changes storage costs.",
+      "decisive_next_question": "Select single variant; verify consignment agreement covering sofa, commission, agreed pricing, storage/delivery, risk, refunds and timing. Seek actual realized sell-through for same region, not asking price.",
+      "limitations": "50% of sale price after selling and 65% of agreed consignment price are different providers/transaction terms; not interchangeable economics.",
+      "existing_review_receipts": [
+        {
+          "id": "9185c05a4187fe1e155421fe686a1a0c8031d9a07e687af513c0dbb22c17ad80",
+          "candidate": "consignment_risk_transfer",
+          "dimension": "cash_timing",
+          "buyer": "Individual consignor (seller of a used sofa)",
+          "transaction": "One complete consignment cycle for a single sofa: consignor delivers the sofa to the boutique, boutique stores it, markets it, sells it to a buyer, deducts commission, processing, and overhead, then remits net proceeds to consignor.",
+          "question": "What is the operator/consignor cash split and when is payment due under a furniture shop's actual consignment policy? Evaluate storage, unsold inventory and cash risk on a single sofa without treating displayed prices as sales. Judge in-home vs store-held contracts; approval, transport, returns, time-to-sale. Keep unresolved terms unknown.",
+          "url": "https://tacomafurniturestore.com/pages/consign-with-tacoma-furniture-consignment",
+          "source_sha256": "6f814f32d3b97faf7a2426291c2cbc0630ddeff2addc3740852f387977baf47b",
+          "quote_sha256": "d23017434302c80ecdfc1c78b39b1bad255c936b9cda1dd4ec795299b286dafd",
+          "reason": "Furniture store policy makes the payout conditional on completed sale and a 50/50 split; no sale price, storage cost or sell-through for this sofa is established.",
+          "status": "ACCEPTED_NARROW_QUESTION_ONLY_CANDIDATE_NOT_QUALIFIED"
+        },
+        {
+          "id": "77f42558fa89e212cd3cd7aa6222461435dca6f5c51eedadeef22a3009feea47",
+          "candidate": "consignment_risk_transfer",
+          "dimension": "cash_timing",
+          "buyer": "Individual consignor (seller of a used sofa)",
+          "transaction": "One complete consignment cycle for a single sofa: consignor delivers the sofa to the boutique, boutique stores it, markets it, sells it to a buyer, deducts commission, processing, and overhead, then remits net proceeds to consignor.",
+          "question": "What is the operator/consignor cash split and when is payment due under a furniture shop's actual consignment policy? Evaluate storage, unsold inventory and cash risk on a single sofa without treating displayed prices as sales. Judge in-home vs store-held contracts; approval, transport, returns, time-to-sale. Keep unresolved terms unknown.",
+          "url": "https://pastperfectdecor.com/consignment/",
+          "source_sha256": "8edd6d47792bf84e3f53ebd87d3f50477fa1318ee43a352bea1c6899974359c4",
+          "quote_sha256": "dfe0b11d9352fcdb1667cb96af7beadab4a088afdcca3fb8b40c3ae54cc97fdf",
+          "reason": "Provider states a 65% consignor share of agreed consignment price, not necessarily advertised retail price. Separate in-home fulfillment from store-held alternative; no actual paid sofa sale or operator margin verified.",
+          "status": "ACCEPTED_NARROW_QUESTION_ONLY_CANDIDATE_NOT_QUALIFIED"
+        }
+      ],
+      "current_scope_verdict": "OPEN",
+      "candidate_qualified": false
+    }
+  ],
+  "contradictory_rejections": [
+    "window_seal_repair",
+    "deck_gazebo_build",
+    "carpet_repair"
+  ],
+  "wrong_payer_repair": [
+    "commercial_hvac_filter_replacement",
+    "security_camera_install",
+    "smoke_detector_install",
+    "junk_removal",
+    "paint_aluminum_siding",
+    "access_control_system_install",
+    "solar_panel_cleaning",
+    "downspout_replacement",
+    "fire_extinguisher_inspection",
+    "home_energy_audit",
+    "electric_meter_box_replacement"
+  ]
+}

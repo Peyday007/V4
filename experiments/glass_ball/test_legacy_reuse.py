@@ -49,17 +49,25 @@ class LegacyReuse(unittest.TestCase):
         self.assertEqual(d['verdict'], 'OPEN')
 
     def test_actual_retained_general_search_strings_are_not_lost(self):
-        # Session 7 gave transaction-specific gap searches as strings.
+        # Historical general-model gap searches used raw strings. Their wording
+        # changes as research appends dossiers; assert the preserved input, not
+        # a word from the most recent dossier at the time this test was written.
         ledger=json.loads(Path(gpu_session.LEDGER).read_text())
-        rows=ledger['investigations']['dossiers']['freight_brokerage'][-1]['model']['next_searches']
-        done=set()
-        got=inv.tidy_searches(rows,done,5)
-        self.assertGreater(len(got),0)
-        self.assertEqual(got[0]['kind'],'web')
-        self.assertIn('freight',got[0]['phrase'])
-        self.assertIn('brokerage',got[0]['phrase'])
-        self.assertTrue(got[0]['to_learn'])
-        self.assertEqual(inv.tidy_searches(rows,done,5),[])
+        historical = [d.get('model', {}).get('next_searches')
+                      for d in ledger['investigations']['dossiers']['freight_brokerage']
+                      if isinstance(d.get('model'), dict)]
+        raw_batches = [rows for rows in historical if isinstance(rows, list)
+                       and 0 < len(rows) <= 5
+                       and all(isinstance(r, str) and r.startswith('web:') and
+                               4 < len(r) <= 200 and 'http' not in r.lower() for r in rows)]
+        self.assertTrue(raw_batches, 'retained historical string-search fixture missing')
+        for rows in raw_batches:
+            with self.subTest(rows=rows):
+                done=set()
+                got=inv.tidy_searches(rows,done,5)
+                self.assertEqual([r['to_learn'] for r in got], [r.strip() for r in rows])
+                self.assertTrue(all(r['kind']=='web' and r['phrase'] for r in got))
+                self.assertEqual(inv.tidy_searches(rows,done,5),[])
         self.assertEqual(inv.tidy_searches(['https://example.com/x',''],set(),5),[])
         quoted=inv.tidy_searches(['search for "Hometown Gems 9×12 shared postcard slot price $375" source'],set(),5)
         self.assertIn('Hometown',quoted[0]['phrase'])
