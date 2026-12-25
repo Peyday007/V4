@@ -1,0 +1,1465 @@
+{
+  "authority": "CURATED_LITERAL_OBSERVATIONS_AND_FREE_RESEARCH_ONLY_NOT_INDEPENDENT_QUALIFICATION_OR_PAID_ADMISSION",
+  "context": {
+    "GITHUB_RUN_ID": "51836815409",
+    "GITHUB_RUN_ATTEMPT": "1",
+    "GITHUB_SHA": "f68dc288b0f73bacf83cab1073c73d13fd3e9e63"
+  },
+  "source_request_fingerprint": "99ade488bc2eb471e26da38972d59db7912e47c613c387bd5b922677bd63936f",
+  "source_response_fingerprint": "1c5f30c461b2b497f29c1e6c5d1816c571301cd98934c93c302ac628720814a4",
+  "source_summary_fingerprint": "56f5d651020d33df67c390efbb49cf2767727f9411801da0f67c2b264f47908f",
+  "focus_fingerprint": "1acecba44585c2a87a8d0a47e22f07c09bcea0504b779fd4abb77af76d77bc54",
+  "staged_packet_fingerprint": "bfdad12eb131d3a3533ea154d6a76c089f95bb644a74049e675e12fe2a65acff",
+  "counts": {
+    "focused": 30,
+    "outside_focus": 110,
+    "proposed": 0,
+    "paid_ready": 0,
+    "observations": 44,
+    "explicit_prerequisite_packets": 29
+  },
+  "records": {
+    "certified_skill_transfer_platform": {
+      "source_observations": [
+        {
+          "question_id": "1fe1faa1dd04b020733487a67ba2827e7ecab630b05b9c3f4011a3b51e2a607a",
+          "quote_sha256": "7c81a3dad59d7ff14272ee81d8eb9419ce9474f85025f93a83923aaf429ec396",
+          "finding": "Training-suite minimum $3k/year; $5/user/month annual billing plus $1k implementation; not the hands-on mentor offer.",
+          "role": "USED",
+          "source_sha256": "c8a3f44d232d90d5977b67a48147d4484f8de6bd0ce20f73ab8fd4d5951c4fc4",
+          "source_url": "https://trainual.com/training-suite"
+        }
+      ],
+      "decision_options": [
+        "Compare contracted mentoring subscription with training-suite alternative",
+        "Hold if matched buyer scope/capacity cannot be evidenced"
+      ],
+      "next_free_research": "Find actual buyer requirement, mentor labor/availability and competing hands-on program terms; do not infer willingness to pay from LMS list price.",
+      "unanswered_source_ids": [
+        "365beafda08692c1f9c992288963b5971fafe11069aa7273997df7e19daac5c0",
+        "ede668d118f455174cb148513ead761bbd02b52ca1a3a55a2c59cc00e07e54c1"
+      ],
+      "task_id": "e0d4134e103dddd84f3c0ab3037b7d30dc3522de18344e9febe555a3d9dc1b7b",
+      "route": "DEFER_FREE_OR_EXTERNAL_WORK",
+      "deferred_reasons": [
+        "NO_DECISIVE_HARD_JUDGMENT",
+        "PREREQUISITE_OPEN:decision_prerequisites",
+        "PREREQUISITE_OPEN:deterministic_calculation",
+        "PREREQUISITE_OPEN:scope",
+        "UNACCEPTED_SOURCE_QUESTION_UNRESOLVED",
+        "UNRESOLVED_FREE_FACT"
+      ]
+    },
+    "consignment_risk_transfer": {
+      "source_observations": [
+        {
+          "question_id": "77f42558fa89e212cd3cd7aa6222461435dca6f5c51eedadeef22a3009feea47",
+          "quote_sha256": "dfe0b11d9352fcdb1667cb96af7beadab4a088afdcca3fb8b40c3ae54cc97fdf",
+          "finding": "One shop advertises consignor 65% of agreed sale price.",
+          "role": "USED",
+          "source_sha256": "8edd6d47792bf84e3f53ebd87d3f50477fa1318ee43a352bea1c6899974359c4",
+          "source_url": "https://pastperfectdecor.com/consignment/"
+        },
+        {
+          "question_id": "9185c05a4187fe1e155421fe686a1a0c8031d9a07e687af513c0dbb22c17ad80",
+          "quote_sha256": "d23017434302c80ecdfc1c78b39b1bad255c936b9cda1dd4ec795299b286dafd",
+          "finding": "Another shop advertises 50% to consignor after sale.",
+          "role": "USED",
+          "source_sha256": "6f814f32d3b97faf7a2426291c2cbc0630ddeff2addc3740852f387977baf47b",
+          "source_url": "https://tacomafurniturestore.com/pages/consign-with-tacoma-furniture-consignment"
+        }
+      ],
+      "decision_options": [
+        "Store-held consignment",
+        "In-home consignment without operator storage"
+      ],
+      "next_free_research": "Match operator contract, sold-price evidence, paid transport/storage, damage/returns and remittance; do not combine two shops or assume listed sofas sell.",
+      "unanswered_source_ids": [
+        "d903eb3fe90a4002a77d78c80d768bac2bd6b5adc789a1832eda34c9fa9cf68f"
+      ],
+      "task_id": "6402222f89a44b6f7410c13b5ca1d32573082584c1178f3807f9b4ddba6a86b0",
+      "route": "DEFER_FREE_OR_EXTERNAL_WORK",
+      "deferred_reasons": [
+        "NO_DECISIVE_HARD_JUDGMENT",
+        "PREREQUISITE_OPEN:decision_prerequisites",
+        "PREREQUISITE_OPEN:deterministic_calculation",
+        "PREREQUISITE_OPEN:scope",
+        "UNACCEPTED_SOURCE_QUESTION_UNRESOLVED",
+        "UNRESOLVED_FREE_FACT"
+      ]
+    },
+    "underutilized_specialized_equipment_sharing": {
+      "source_observations": [
+        {
+          "question_id": "710ff362d84737d5689ac46dfb0df5bb3eb46b03b1aa5a54942efa991b8a58fc",
+          "quote_sha256": "949fd46be0576239d867545403d9ebc11470d911a036a31d1b7b1190d35c48c0",
+          "finding": "Source charges delivery and pickup on top of base rental.",
+          "role": "USED",
+          "source_sha256": "0961b193e3ee2144bcece3d782624aa5a63fcf41cb4b38692351017792cdca56",
+          "source_url": "https://www.bigrentz.com/blog/scissor-lift-rental-cost"
+        }
+      ],
+      "decision_options": [
+        "Owner-to-renter sharing",
+        "Direct delivered rental"
+      ],
+      "next_free_research": "Resolve three-day same-lift base and roundtrip delivery/waiver quote, owner permission and responsibility; utilization/demand unproven.",
+      "unanswered_source_ids": [
+        "702062461da6dc4e3879b2eb2da12a7041ac95e7c34815210feebbb3d21205ca"
+      ],
+      "task_id": "78769ad7b0487b46a08525251a1fe33071345be2170a0c4e52351840c02b031a",
+      "route": "DEFER_FREE_OR_EXTERNAL_WORK",
+      "deferred_reasons": [
+        "NO_DECISIVE_HARD_JUDGMENT",
+        "PREREQUISITE_OPEN:decision_prerequisites",
+        "PREREQUISITE_OPEN:deterministic_calculation",
+        "PREREQUISITE_OPEN:scope",
+        "UNACCEPTED_SOURCE_QUESTION_UNRESOLVED",
+        "UNRESOLVED_FREE_FACT"
+      ]
+    },
+    "tool_sharing_with_guaranteed_payment_for_logistics": {
+      "source_observations": [
+        {
+          "question_id": "a1c029737392b9b43ec5986dadd474c173ba65887eb5999a656ae272ccdb5761",
+          "quote_sha256": "25ce595dd8c965b90a3582efd85804d365c77860f06d6d59368a6f9a83f87bdc",
+          "finding": "Breaker attachment alone $200/day with compatible machine; loader delivery/collection $150 inside 30-minute area.",
+          "role": "USED",
+          "source_sha256": "7406b2502ab4a6a7cfdc4280f8927db8822bcaf88ff421afc42728deed9e9ad2",
+          "source_url": "https://ironcoastequipment.com/hydraulic-breaker-rental"
+        },
+        {
+          "question_id": "f02d1e7dc08d2ea85159570521c66129d63470bd7b2ff6607d4064b3b39ca261",
+          "quote_sha256": "83603d3c27ca0408486a13f8828f3ab6727f0a07850dd5bd3b91fa757a995a9d",
+          "finding": "Another estimate excludes sales tax, delivery and other fees.",
+          "role": "USED",
+          "source_sha256": "226d900d7d2680d00b512e770cb0e40b575cc01633c701fedb3ce7b8497171a0",
+          "source_url": "https://www.grandrentalnola.com/product/hydraulic-breaker-skid-steer-attachment/48"
+        }
+      ],
+      "decision_options": [
+        "Attachment-only direct rental",
+        "Complete loader/attachment/transport arrangement"
+      ],
+      "next_free_research": "Obtain same-transaction machine compatibility, loader/operator, delivery and risk costs; verify contract and net-30 payer before guarantee.",
+      "unanswered_source_ids": [],
+      "task_id": "eab56ddbd9e20a4692c0a40ad4791a7aa0ed8844ff19b0c7bf564ed639f55e06",
+      "route": "DEFER_FREE_OR_EXTERNAL_WORK",
+      "deferred_reasons": [
+        "NO_DECISIVE_HARD_JUDGMENT",
+        "PREREQUISITE_OPEN:decision_prerequisites",
+        "PREREQUISITE_OPEN:deterministic_calculation",
+        "PREREQUISITE_OPEN:scope",
+        "UNRESOLVED_FREE_FACT"
+      ]
+    },
+    "freight_brokerage": {
+      "source_observations": [
+        {
+          "question_id": "791253e0b8e2a5043d3d252874ef97a94daddf29eb6da0fd528b9a2932379f23",
+          "quote_sha256": "8bc31c127b6fcfb514c950d30ec3c39d6ca0392778a95115cdac810ee2b079e0",
+          "finding": "One funding provider advertises 2.25–3% per 30 days.",
+          "role": "USED",
+          "source_sha256": "6b61c3ea077a866dca716a3921a76157c42a25b361bd8c0082a82833c9dd66a4",
+          "source_url": "https://www.ucfactors.com/freight-broker-rates-services"
+        },
+        {
+          "question_id": "c18344492f151c9319f40f03b1eae0a385434294cdc39d72c4fdf5c770b8e73f",
+          "quote_sha256": "1f7bdf562aafccad7dccc7883010040bc17b152f3a1d42c1ede0a4a78d33a17e",
+          "finding": "Another financing description requires invoices and signed PODs for delivery/billing review.",
+          "role": "USED",
+          "source_sha256": "d180df25f16b311c1153f14550e5f41680e189bf1e18b6602d79446a466e630a",
+          "source_url": "https://www.charcap.com/industries-we-serve/freight-bill-factoring/freight-broker-factoring/"
+        }
+      ],
+      "decision_options": [
+        "Broker paying carrier before collection",
+        "Use contractually matched factoring/quick-pay terms"
+      ],
+      "next_free_research": "Recover same-scenario gross margin/payroll/overhead and exact factoring basis/recourse; actual shipper-carrier terms, licensing and acquisition remain open. Do not combine unrelated per-load models.",
+      "unanswered_source_ids": [
+        "42bd3946a018baa2ec2f9060ebc01952b6a1228c13b44d98cd5b917c6d0ec2a2"
+      ],
+      "task_id": "b7cdffa86223945818783581617a5ef212934695bc45c6f98a5ed985071e857b",
+      "route": "DEFER_FREE_OR_EXTERNAL_WORK",
+      "deferred_reasons": [
+        "NO_DECISIVE_HARD_JUDGMENT",
+        "PREREQUISITE_OPEN:decision_prerequisites",
+        "PREREQUISITE_OPEN:deterministic_calculation",
+        "PREREQUISITE_OPEN:scope",
+        "UNACCEPTED_SOURCE_QUESTION_UNRESOLVED",
+        "UNRESOLVED_FREE_FACT"
+      ]
+    },
+    "independent_service_delivery": {
+      "source_observations": [
+        {
+          "question_id": "6963654f65ed1d0b415d937f9f685e4acec509041e7ba218ea727652e88b8e77",
+          "quote_sha256": "ec9faac8f436ce31fc2a731e1652ae2e9f5e2fd168882546833c6ebfc0664192",
+          "finding": "MovingHelp charges a 15% marketplace share of customer payment.",
+          "role": "USED",
+          "source_sha256": "be858902f616562b4ee2eee1d14d94c8d6f139efbcd9da11aeb285c5a8b3ac59",
+          "source_url": "https://www.movinghelper.com/Support/Agreement"
+        },
+        {
+          "question_id": "816475d4989b215dc99bc121637a6449b518d04b8edca1c870d5d6dafbe4d1c3",
+          "quote_sha256": "1e25a426a5e33d2e4223f432a1ae78c256ee5d5e1566ec694caf2e2ed0bed137",
+          "finding": "Customer code releases prepaid funds after job completion.",
+          "role": "USED",
+          "source_sha256": "225c9e8cb6e36f20cc0668fc34bc3cdd8b337f5aa4577b3c032995a0ec40dd21",
+          "source_url": "https://www.uhaul.com/FrequentlyAskedQuestions/Moving-Help/"
+        }
+      ],
+      "decision_options": [
+        "Registered service provider delivers labor",
+        "Independent coordinator only if platform permits that role"
+      ],
+      "next_free_research": "Replace TaskRabbit rate proxy with matched MovingHelp booking price, operator eligibility, labor, cancellations and payout timing. 85% conditional provider share is not cleared net.",
+      "unanswered_source_ids": [
+        "907cb92d2e6c0e69eaf6a4d4adb9c9e184d703dc6cc91ac6adb620494878c74c"
+      ],
+      "task_id": "64acaf0e7a1b99fc27d64bec41c522a64941dbf04a118d0875569ca8a4377898",
+      "route": "DEFER_FREE_OR_EXTERNAL_WORK",
+      "deferred_reasons": [
+        "NO_DECISIVE_HARD_JUDGMENT",
+        "PREREQUISITE_OPEN:decision_prerequisites",
+        "PREREQUISITE_OPEN:deterministic_calculation",
+        "PREREQUISITE_OPEN:scope",
+        "UNACCEPTED_SOURCE_QUESTION_UNRESOLVED",
+        "UNRESOLVED_FREE_FACT"
+      ]
+    },
+    "franchise_brokerage": {
+      "source_observations": [
+        {
+          "question_id": "5bfbb546de1b40012ec35aca6fbbdbbd0aa089b53f4bb846043b8ea56ef1735f",
+          "quote_sha256": "f208cecd384928a08658354756bef9ed1210fe08a227068c5aad83e04ebdac05",
+          "finding": "Named program says independent brokers may earn franchisor-paid referral fees upon awarded franchise.",
+          "role": "USED",
+          "source_sha256": "e9ef0a1e741d488628162ddaa667239e4710dd5c49c088b84f2531a60c62a8da",
+          "source_url": "https://frandevgroup.com/broker-referral-program"
+        }
+      ],
+      "decision_options": [
+        "Join exact franchise referral program",
+        "Hold or compare a different verified contract separately"
+      ],
+      "next_free_research": "Verify program eligibility and amount/timing for the same award and territory, conversion cycle and clawbacks; no payout inferred from another operator.",
+      "unanswered_source_ids": [
+        "3db98c695df07d9348631573b1ad41f259e64335a8ddc647b97b658f46fb1a16",
+        "70182ac068cdb4d984069d6fe973c0864d768bd63a8649eddccda0bf85d54d8a"
+      ],
+      "task_id": "c0656302dbe006b4fb5af9a09406193b5f821262951b38ce2585d9fb7fd75951",
+      "route": "DEFER_FREE_OR_EXTERNAL_WORK",
+      "deferred_reasons": [
+        "NO_DECISIVE_HARD_JUDGMENT",
+        "PREREQUISITE_OPEN:decision_prerequisites",
+        "PREREQUISITE_OPEN:deterministic_calculation",
+        "PREREQUISITE_OPEN:scope",
+        "UNACCEPTED_SOURCE_QUESTION_UNRESOLVED",
+        "UNRESOLVED_FREE_FACT"
+      ]
+    },
+    "equipment_rental_intermediation": {
+      "source_observations": [
+        {
+          "question_id": "6816c74e8476fa8546613784c794ed9c902254d328cda85eadbbf44a09a65928",
+          "quote_sha256": "0b3d5f4e37450fd657c2c17f2d8320fc5a98a59c6d719a204f249700e9f1d1cf",
+          "finding": "ShareGrid rentals require a coverage type; several options exist.",
+          "role": "USED",
+          "source_sha256": "335c2ebcbc41386047554d16b84132796bea93a599fb8987ea91d5c3b0656dfb",
+          "source_url": "https://support.sharegrid.com/en/articles/733954-understanding-contracts-on-sharegrid"
+        },
+        {
+          "question_id": "9fa3357fb9ad0e6555c4ccffba76bc23dbb1da5c9e65cd6805a3c47c1112a1fa",
+          "quote_sha256": "753c465c36d0bcfeca3438900f0061ae17ffb9e2deaf52fdce91f300b503950a",
+          "finding": "Owners need not carry insurance merely to list gear.",
+          "role": "USED",
+          "source_sha256": "d2603ceda7d7537d159232a3a145a19445324b3e9d93cce82e6d8abccd9915f0",
+          "source_url": "https://support.sharegrid.com/en/articles/733956-coverage-guidelines-for-owners-on-sharegrid"
+        }
+      ],
+      "decision_options": [
+        "Rent assets legitimately controlled by owner",
+        "Intermediary listing only if expressly permitted"
+      ],
+      "next_free_research": "Confirm right to list third-party equipment, same gear hold/coverage/deductible and fees/payout terms, utilization and loss responsibility.",
+      "unanswered_source_ids": [
+        "92aafc9537571ce1a0b9f2e34d12becc7dc1f9890ecf74ed90cfb95c1b46703b"
+      ],
+      "task_id": "efcae077846f7e526e1d4dff7794bf6bae3cfd8b82c92e303147329eab79494e",
+      "route": "DEFER_FREE_OR_EXTERNAL_WORK",
+      "deferred_reasons": [
+        "NO_DECISIVE_HARD_JUDGMENT",
+        "PREREQUISITE_OPEN:decision_prerequisites",
+        "PREREQUISITE_OPEN:deterministic_calculation",
+        "PREREQUISITE_OPEN:scope",
+        "UNACCEPTED_SOURCE_QUESTION_UNRESOLVED",
+        "UNRESOLVED_FREE_FACT"
+      ]
+    },
+    "furniture_assembly_services": {
+      "source_observations": [
+        {
+          "question_id": "5731ee6021c7e15074d900a6456c97ed22563338a854ec4056969569c5674645",
+          "quote_sha256": "088d663f08f74efb0ed9db795555dfa14d1a995df49c6eac55696b3ff3511f22",
+          "finding": "Taskrabbit assistants must be registered and follow identity rules.",
+          "role": "USED",
+          "source_sha256": "6af5d8e8b62659b714ea1ee427d9d68b3286986d9d557046ea7ea89697f44bea",
+          "source_url": "https://support.taskrabbit.com/hc/en-us/articles/46260518325019-Teams-Policy"
+        },
+        {
+          "question_id": "9c87b6affd52bd058749c0fa960d605a32ce1d9e11f9b1beaae840367ac6e85c",
+          "quote_sha256": "a240a83e2c431681fa9673dc97fb031df1c7820a95c2fd3316ce889b5f22f842",
+          "finding": "Additional personnel require advance customer approval in task chat.",
+          "role": "USED",
+          "source_sha256": "b1307a5d2cca14256a6967b3ffe0c0c343b5bffa919402de509b7384f36b41a7",
+          "source_url": "https://support.taskrabbit.com/hc/en-us/articles/46260465608603-Taskrabbit-Global-Terms-of-Service"
+        }
+      ],
+      "decision_options": [
+        "Registered worker performs jobs",
+        "Permitted team with advance customer consent"
+      ],
+      "next_free_research": "Match booking price, allowable assistant arrangements, worker wages/insurance, approval friction and exact payout; no unapproved labor-broker assumption.",
+      "unanswered_source_ids": [
+        "7c59c5596cbb82c611ce1607cfcbfebf3318511d13c2ec804aed346b78f21bab"
+      ],
+      "task_id": "a17273aaed5d6ae3046e39ecf7c9fac047f711d341c6423e204af03d05071b2e",
+      "route": "DEFER_FREE_OR_EXTERNAL_WORK",
+      "deferred_reasons": [
+        "NO_DECISIVE_HARD_JUDGMENT",
+        "PREREQUISITE_OPEN:decision_prerequisites",
+        "PREREQUISITE_OPEN:deterministic_calculation",
+        "PREREQUISITE_OPEN:scope",
+        "UNACCEPTED_SOURCE_QUESTION_UNRESOLVED",
+        "UNRESOLVED_FREE_FACT"
+      ]
+    },
+    "recurring_residential_cleaning": {
+      "source_observations": [
+        {
+          "question_id": "d70b692e19811cde236a2661175e5a3bc0d3ff303d9acfe831705235732649d9",
+          "quote_sha256": "268d549eb0d736773d565fabb079fd8f8373dd3b4a1e97b2cd2aaa9f3defd7ca",
+          "finding": "Named provider advertises 10% commission after each completed referred cleaning.",
+          "role": "USED",
+          "source_sha256": "31b0d3d7c42eef211e83202f26e183c716b9798af3a92e17f0489a9384d7b4c1",
+          "source_url": "https://www.thefloridamaid.com/get-paid-for-cleaning-referrals-every-time-they-are-serviced"
+        }
+      ],
+      "decision_options": [
+        "Provider affiliate/referral program (outside existing owner scope)",
+        "Genuine independent contracted coordination or direct service"
+      ],
+      "next_free_research": "Preserve advertised provider referral evidence as excluded owner scope; investigate only a distinct independently negotiated coordination/service contract, matched fee, fulfillment, paid retention and acquisition.",
+      "unanswered_source_ids": [
+        "1bb8da564075ece8e1c5a992c7f946d0a5f6d44aea999edc8c71dcb067d68d8b",
+        "6f2dadcfa6582f2ac8737b208d03847e59baf31ce7c68dd72372976cc93126f2"
+      ],
+      "task_id": "3e018f118fbfef059496007bf2abf73d00d2fbe915a3489eb7dd8806d5d1e554",
+      "route": "DEFER_FREE_OR_EXTERNAL_WORK",
+      "deferred_reasons": [
+        "NO_DECISIVE_HARD_JUDGMENT",
+        "PREREQUISITE_OPEN:decision_prerequisites",
+        "PREREQUISITE_OPEN:deterministic_calculation",
+        "PREREQUISITE_OPEN:scope",
+        "UNACCEPTED_SOURCE_QUESTION_UNRESOLVED",
+        "UNRESOLVED_FREE_FACT"
+      ]
+    },
+    "fire_extinguisher_inspection_refill": {
+      "source_observations": [
+        {
+          "question_id": "7d311cc609867181c88c23bd5479d6468181c50d345fe493c56ff93a56f8c5a1",
+          "quote_sha256": "b6ac22e51f105b21c45305ead896878bd281ec130c18b3b2c16f502d3e05d41b",
+          "finding": "One provider says routine 5–10-unit inspection visit $175–$300.",
+          "role": "USED",
+          "source_sha256": "8683f49229bb638fd324ceb37012ea45996a9ddd077c08961db0e7e32a1798d9",
+          "source_url": "https://servicedfireequipment.com/fire-extinguisher-inspection-cost-in-florida-2026-pricing-guide/"
+        }
+      ],
+      "decision_options": [
+        "Routine inspection only",
+        "Separately triggered refill/other work when required"
+      ],
+      "next_free_research": "Confirm licensed operator access and matched scope, separate recharge incidence, actual price and labor/travel/parts; no universal refill assumption.",
+      "unanswered_source_ids": [
+        "2adfe2afc6f5f4154f50c4fedb020d4dcc2e09a4758bc2ed344b7a764ff05843",
+        "924436a687a7b3e9faf2981bf9fb28919fce87a74fff947835b279032e58efff"
+      ],
+      "task_id": "b6c4d26d4b30ab7d6d1d0ecc015590378a403ede620e4033b0d1883b122f3b55",
+      "route": "DEFER_FREE_OR_EXTERNAL_WORK",
+      "deferred_reasons": [
+        "NO_DECISIVE_HARD_JUDGMENT",
+        "PREREQUISITE_OPEN:decision_prerequisites",
+        "PREREQUISITE_OPEN:deterministic_calculation",
+        "PREREQUISITE_OPEN:scope",
+        "UNACCEPTED_SOURCE_QUESTION_UNRESOLVED",
+        "UNRESOLVED_FREE_FACT"
+      ]
+    },
+    "access_control_system_install": {
+      "source_observations": [
+        {
+          "question_id": "77b0b7d1f6fd0a4c7170043ce49318df866bf4e58961300560eb899804b15560",
+          "quote_sha256": "1b6c82a9a14470116d5e155b762c1044dd927def105ded32e91a74f6ae0d1423",
+          "finding": "New cloud-managed professional install $3k–$4k per door plus $10–$30 per door/month software.",
+          "role": "USED",
+          "source_sha256": "86af39c53bab3f92680e2b0e1bcb990726610d500629cc3ff1b9763f150f71ea",
+          "source_url": "https://action1st.com/resources/commercial-access-control-cost-guide/"
+        }
+      ],
+      "decision_options": [
+        "New hardware install",
+        "Existing hardware takeover if compatible"
+      ],
+      "next_free_research": "Match ten-door project configuration, access/permissions, parts, labor, recurring licensing and actual buyer contract; price is not margin.",
+      "unanswered_source_ids": [
+        "13b4274308a6b260bbeee2681a526a7bfc2c3feab915bcaebf13134e9f8e66e2",
+        "5a29e8671c5f324c8b190d1fba880300e32416d2ca5d92274c70df001e3b5c68"
+      ],
+      "task_id": "72a66d484e34399f0ff8d1ec683fbc27ac38da011890b0efb4250eeaf9f61cf6",
+      "route": "DEFER_FREE_OR_EXTERNAL_WORK",
+      "deferred_reasons": [
+        "NO_DECISIVE_HARD_JUDGMENT",
+        "PREREQUISITE_OPEN:decision_prerequisites",
+        "PREREQUISITE_OPEN:deterministic_calculation",
+        "PREREQUISITE_OPEN:scope",
+        "UNACCEPTED_SOURCE_QUESTION_UNRESOLVED",
+        "UNRESOLVED_FREE_FACT"
+      ]
+    },
+    "security_camera_install": {
+      "source_observations": [
+        {
+          "question_id": "396a61da05e04798c49025aefee7dd45fe324d76c266ab31427cecf61daba4ff",
+          "quote_sha256": "8feb225447c22aeda515f7fd2e28dac1b7603d20dd6b82442259c188b8e92e1a",
+          "finding": "Provider excludes enterprise VMS, special cameras, lifts and trenching.",
+          "role": "USED",
+          "source_sha256": "3472d12d0ea6114b7905d5051e3384f3b9c12a5d6c73d05624c4ce1be0affc9b",
+          "source_url": "https://qorvantis.com/pricing/business/8-camera-system/"
+        },
+        {
+          "question_id": "d62bcc914c9cf506fd18d5bce40b5742df81557923d8211582e3553b4573c58e",
+          "quote_sha256": "1bc94bd8d46557a52efaf9bdeb28fec2ee429fc14809335dd6ad2056a9531750",
+          "finding": "A different provider advertises $3k–$7.5k typical 4–8-camera office/retail system.",
+          "role": "USED",
+          "source_sha256": "0f88bffc7e27c1f8a643b2f19c5d6bd1d4211a6e22a2d826ec0162a919ed5f6d",
+          "source_url": "https://incontrolts.com/guides/commercial-security-camera-installation-cost-florida"
+        }
+      ],
+      "decision_options": [
+        "Standard package",
+        "Complex install separately scoped"
+      ],
+      "next_free_research": "Match camera count, wiring/network and exclusions plus legitimate installation rights and subcontractor quote; do not use all-in headline as operator margin.",
+      "unanswered_source_ids": [
+        "aa4a0e972677a52605bbf1fcfb67f57f7e5c1339ee9106b1c91cd2a954e96633"
+      ],
+      "task_id": "febccf5530f14bd284ff0fc270231186e3e957eb032585d5ca8b80c553bdfc14",
+      "route": "DEFER_FREE_OR_EXTERNAL_WORK",
+      "deferred_reasons": [
+        "NO_DECISIVE_HARD_JUDGMENT",
+        "PREREQUISITE_OPEN:decision_prerequisites",
+        "PREREQUISITE_OPEN:deterministic_calculation",
+        "PREREQUISITE_OPEN:scope",
+        "UNACCEPTED_SOURCE_QUESTION_UNRESOLVED",
+        "UNRESOLVED_FREE_FACT"
+      ]
+    },
+    "restaurant_hood_cleaning_coordination": {
+      "source_observations": [
+        {
+          "question_id": "1c8ed2fb48c527c936f802659b60cf507c7d36d3cbec42807b6b697a9349549a",
+          "quote_sha256": "5a649398c4ac72048492b551dcac33304ed67312e0884f0841b0ed911ec695a3",
+          "finding": "Direct provider starts at $540 one hood/fan or $640 two.",
+          "role": "USED",
+          "source_sha256": "8c19a9038bae37a2edb51cd7928b1ebededcfd1d77cc257e46dc2106ab25e395",
+          "source_url": "https://extremehoodcleaners.com/pricing/"
+        }
+      ],
+      "decision_options": [
+        "Direct certified cleaning",
+        "Separate coordination if buyer value and subcontract terms support it"
+      ],
+      "next_free_research": "Match hood/fan and duct scope, certified fulfillment, recurring interval, actual buyer acquisition and coordinator compensation.",
+      "unanswered_source_ids": [
+        "6128483a4c7267445ae53c3c6f8b672ac43538e1cd0c77d71735993afe05dbb6",
+        "7efca0048cc25a809754ec34dcdfe86cdd02c2e3a56e91c4d8a31e118af02dbc"
+      ],
+      "task_id": "f411952bdb4ce1cd6998d1ad884eafbd9526286ab6349935798b8cd7997cfe8f",
+      "route": "DEFER_FREE_OR_EXTERNAL_WORK",
+      "deferred_reasons": [
+        "NO_DECISIVE_HARD_JUDGMENT",
+        "PREREQUISITE_OPEN:decision_prerequisites",
+        "PREREQUISITE_OPEN:deterministic_calculation",
+        "PREREQUISITE_OPEN:scope",
+        "UNACCEPTED_SOURCE_QUESTION_UNRESOLVED",
+        "UNRESOLVED_FREE_FACT"
+      ]
+    },
+    "solar_panel_cleaning": {
+      "source_observations": [
+        {
+          "question_id": "99285f8cc31045a37a7e7118af49fca078e834321627c8335ad68704c87c5fb9",
+          "quote_sha256": "68011e4f8d4f96cf857662d68c95ca17298d167cfe798b0056db3a0b858b8564",
+          "finding": "Commercial service starts at $1.65 per panel; site factors alter cost.",
+          "role": "USED",
+          "source_sha256": "82a579434653dcff02860ca31a4d5243dd2decf6424b1450b6b163d96b7efd66",
+          "source_url": "https://www.scsolarclean.com/commecial"
+        }
+      ],
+      "decision_options": [
+        "Direct utility-scale cleaning",
+        "Subcontract/coordination"
+      ],
+      "next_free_research": "Check 5,000-panel volume tier, water, site access, safety/mobilization and labor; headline start not a contracted 5,000-panel price.",
+      "unanswered_source_ids": [
+        "2039930218b769d236f03b64d07a0bcf2d45b3498560e1123da20ab1e90756c9"
+      ],
+      "task_id": "0c2d04c0adc54e20801e46fc80d01762a92258c5af2aba6b82a8239989c8814e",
+      "route": "DEFER_FREE_OR_EXTERNAL_WORK",
+      "deferred_reasons": [
+        "NO_DECISIVE_HARD_JUDGMENT",
+        "PREREQUISITE_OPEN:decision_prerequisites",
+        "PREREQUISITE_OPEN:deterministic_calculation",
+        "PREREQUISITE_OPEN:scope",
+        "UNACCEPTED_SOURCE_QUESTION_UNRESOLVED",
+        "UNRESOLVED_FREE_FACT"
+      ]
+    },
+    "kiosk_touch_screen_installation": {
+      "source_observations": [
+        {
+          "question_id": "1ccb06cb16e82c3603275185a489844a15e3d6ca7975170286e344fd052e156e",
+          "quote_sha256": "69d3e4e91308b852667d439c0d6065f102543c8c2f4679fc07899c6dc4601295",
+          "finding": "Advertised package includes one year cloud CMS licence.",
+          "role": "USED",
+          "source_sha256": "51f9611e8a0d4c7ac720d3bfac54d03cc20b07c002c8f66b71a8262d8284610d",
+          "source_url": "https://shop.eye-in.com/en-us/products/55-complete-indoor-kiosk-solution"
+        }
+      ],
+      "decision_options": [
+        "Configured hardware package",
+        "Turnkey installation with independently priced service"
+      ],
+      "next_free_research": "Match exact screen/player/enclosure/CMS bundle, freight/installation and renewal; quote buyer price and obligations separately.",
+      "unanswered_source_ids": [
+        "e0e7c7a38e9c1c976ab8fafef6811c1c7f3a331008737207c95c980cbc2d6d0f"
+      ],
+      "task_id": "1b4082040cade900a34ae7f550775d1b9213599cfd0b311132fb123032d56642",
+      "route": "DEFER_FREE_OR_EXTERNAL_WORK",
+      "deferred_reasons": [
+        "NO_DECISIVE_HARD_JUDGMENT",
+        "PREREQUISITE_OPEN:decision_prerequisites",
+        "PREREQUISITE_OPEN:deterministic_calculation",
+        "PREREQUISITE_OPEN:scope",
+        "UNACCEPTED_SOURCE_QUESTION_UNRESOLVED",
+        "UNRESOLVED_FREE_FACT"
+      ]
+    },
+    "lab_equipment_calibration": {
+      "source_observations": [
+        {
+          "question_id": "eee3f1b96abffaab60bdef40e8f02dff2b2b4dcd1b4f6b5ff0d154c105cda276",
+          "quote_sha256": "a2da6c007bbef152ee040d0548f578e8d2d71bae8dee1bcf0e2d1d16fa52df41",
+          "finding": "Lab explains quotes vary by accredited scope, points, records, adjustment, pickup/delivery and turnaround.",
+          "role": "USED",
+          "source_sha256": "b444e1840e48743011d390912aff845a739eb329efebe0563d2b13f8a94ae7fc",
+          "source_url": "https://www.simco.com/blogs/what-determines-calibration-costs-and-why-quotes-differ/"
+        }
+      ],
+      "decision_options": [
+        "Direct accredited lab",
+        "Coordination within exact accredited scope"
+      ],
+      "next_free_research": "Match instrument list, accredited scope, actual quotes, logistics/turnaround and contractual liability; distinguish sales fee from full calibration invoice.",
+      "unanswered_source_ids": [],
+      "task_id": "a43cda69425d71d389f10aca6209c4611d211365e465845545995c70ad9030b1",
+      "route": "DEFER_FREE_OR_EXTERNAL_WORK",
+      "deferred_reasons": [
+        "NO_DECISIVE_HARD_JUDGMENT",
+        "PREREQUISITE_OPEN:decision_prerequisites",
+        "PREREQUISITE_OPEN:deterministic_calculation",
+        "PREREQUISITE_OPEN:scope",
+        "UNRESOLVED_FREE_FACT"
+      ]
+    },
+    "backflow_device_testing": {
+      "source_observations": [
+        {
+          "question_id": "87f81d47da97101564e1e72d70af153bff409405c289ab216f8253e38e2cbfa8",
+          "quote_sha256": "0c212ff79577a6d55d5d19ec734f1c81fd385feb4eba56288e6d218bd60a0708",
+          "finding": "Advertised $90/device starting annual test; portfolio pricing at 10+ devices.",
+          "role": "USED",
+          "source_sha256": "7f0a1a350a19076ca53f327b8d98d642815d58075ae6e26196dc074963f997c2",
+          "source_url": "https://www.atlasbackflow.com/hoa-property-managers"
+        }
+      ],
+      "decision_options": [
+        "Direct certified testing",
+        "Portfolio coordination with actual wholesale terms"
+      ],
+      "next_free_research": "Verify jurisdiction certification, device/access/portfolio terms and actual contractor price, report and failed-test remediation; demand unproven.",
+      "unanswered_source_ids": [
+        "eec98493eb9960ff4a7bfd06c8fff6ce81f5ce56b06b347376e28bb1b8c0510a"
+      ],
+      "task_id": "314b00afc621aaac114e4e0c0f04deafcd44b1e57da63092bd69ca59b8344148",
+      "route": "DEFER_FREE_OR_EXTERNAL_WORK",
+      "deferred_reasons": [
+        "NO_DECISIVE_HARD_JUDGMENT",
+        "PREREQUISITE_OPEN:decision_prerequisites",
+        "PREREQUISITE_OPEN:deterministic_calculation",
+        "PREREQUISITE_OPEN:scope",
+        "UNACCEPTED_SOURCE_QUESTION_UNRESOLVED",
+        "UNRESOLVED_FREE_FACT"
+      ]
+    },
+    "grease_trap_quarterly_cleaning": {
+      "source_observations": [
+        {
+          "question_id": "03cdb32064e2bc63d3076108bd4200cefb163e7fbf3941f1bde67d41765616a9",
+          "quote_sha256": "523cae965094f5c49325635c2e2b974c377dd3d821cd602c786b5828320f3e49",
+          "finding": "Direct restaurant pumping roughly $0.40/gallon measured by manifest.",
+          "role": "USED",
+          "source_sha256": "3c79f4c7315ffda1e70761ecbef9fd8532aa585b764b8ec036d5d9cd0cb03e9a",
+          "source_url": "https://ozarkgreasepros.com/grease-trap-pumping-cost-guide/"
+        },
+        {
+          "question_id": "36d5d4869ce09bf4c23a243919f3591a5994f5a9be615d54fff01c47883b6f97",
+          "quote_sha256": "b16b0ee5a2cabd134ba6ae1a5dcd63bc1279a8184984076c2c0ffda873a47d5b",
+          "finding": "Separate listing says line total includes pump-out and permitted disposal fee.",
+          "role": "USED",
+          "source_sha256": "ec561da73e416c5ee58b08c2a5336325e6df20b918919d843bbbe39cdb0ae276",
+          "source_url": "https://macseptic.com/guides/grease-trap-pumping-austin/"
+        }
+      ],
+      "decision_options": [
+        "Direct pumping price/fulfillment",
+        "Hauler contract plus separately justified coordination fee"
+      ],
+      "next_free_research": "Compare same location/volume and included pump-out/disposal; no subtraction of unrelated tipping price. Confirm licensed disposal/manifest and customer terms.",
+      "unanswered_source_ids": [
+        "b6808316dad60e8da1cafc2a555f64c15d76cc5fd5cf0fba01d819d0f61cfad9"
+      ],
+      "task_id": "0b7c56f5bdd7c10637e33b34c9db023e780923827542947fea079ede22ce7d80",
+      "route": "DEFER_FREE_OR_EXTERNAL_WORK",
+      "deferred_reasons": [
+        "NO_DECISIVE_HARD_JUDGMENT",
+        "PREREQUISITE_OPEN:decision_prerequisites",
+        "PREREQUISITE_OPEN:deterministic_calculation",
+        "PREREQUISITE_OPEN:scope",
+        "UNACCEPTED_SOURCE_QUESTION_UNRESOLVED",
+        "UNRESOLVED_FREE_FACT"
+      ]
+    },
+    "sprinkler_system_flow_test": {
+      "source_observations": [
+        {
+          "question_id": "325594ca231b44006b22f64b7cba6a1c772f25815a2e5550d5e22c2a3943a588",
+          "quote_sha256": "c3488e8a5e0b48dfde1c729cd3aa2ebe2440daf538b35889c5dbde4ff6a5d692",
+          "finding": "Advertised starting price assumes normal hours and standard devices/risers.",
+          "role": "USED",
+          "source_sha256": "ab9b65ad2b5b0e6f04bfa80dd116919a5e8bc5b06f3e448d050ef1810436a21c",
+          "source_url": "https://forgedfireprotect.com/schedule-an-inspection"
+        }
+      ],
+      "decision_options": [
+        "Direct compliant testing",
+        "Portfolio schedule/report arrangement if permitted"
+      ],
+      "next_free_research": "Obtain exact riser/device scope, local certification, normal-hours price and correction obligations, then matched payer/contract.",
+      "unanswered_source_ids": [
+        "616f7ef2b6c974ea191ac595cb960ea339405d82db50f8c674e199785066e939",
+        "c1dc06b84aa7578b73c409f6ef646bc7484585bcb0046fa4d41b5cc3f6ecfaa0"
+      ],
+      "task_id": "918912f18386e38cd6ee29e395c8cb886ed84c7a7da98b8c2a3a4bd308325e19",
+      "route": "DEFER_FREE_OR_EXTERNAL_WORK",
+      "deferred_reasons": [
+        "NO_DECISIVE_HARD_JUDGMENT",
+        "PREREQUISITE_OPEN:decision_prerequisites",
+        "PREREQUISITE_OPEN:deterministic_calculation",
+        "PREREQUISITE_OPEN:scope",
+        "UNACCEPTED_SOURCE_QUESTION_UNRESOLVED",
+        "UNRESOLVED_FREE_FACT"
+      ]
+    },
+    "emergency_generator_monthly_test": {
+      "source_observations": [
+        {
+          "question_id": "8debac7fc9fecd0b399635edfe8c02a7de4349e640ec113e58da54150ed24a79",
+          "quote_sha256": "1b0d233dc4702a7163adaf4e8cc40b9aba354b90571735161a8bf052f4c6e1d1",
+          "finding": "Load bank testing applies an artificial electrical load to a generator.",
+          "role": "USED",
+          "source_sha256": "7ae48bc1007707a6928282cc9c624090d2e326a5cde8286c8b4e780f2dca841e",
+          "source_url": "https://powergenserv.com/generator-services/generator-load-bank-testing/"
+        }
+      ],
+      "decision_options": [
+        "Routine monthly exercise",
+        "Load-bank test if exact applicable requirement calls for it"
+      ],
+      "next_free_research": "Verify applicable hospital requirement and generator configuration before pricing, qualified labor/equipment and required report.",
+      "unanswered_source_ids": [
+        "3f97a805824b702ccb610758956ffdefc37cd7b55a3242f20876adc5f1b332ea",
+        "8f4d2fd381831ed0c3b3603f1a98af96afd26d6579e570cb6a5cb227aec1b2c4"
+      ],
+      "task_id": "b636b1eff9bcd89cf6d5396a79930411fd04ec2461b66f97bd1067fdd033d5db",
+      "route": "DEFER_FREE_OR_EXTERNAL_WORK",
+      "deferred_reasons": [
+        "NO_DECISIVE_HARD_JUDGMENT",
+        "PREREQUISITE_OPEN:decision_prerequisites",
+        "PREREQUISITE_OPEN:deterministic_calculation",
+        "PREREQUISITE_OPEN:scope",
+        "UNACCEPTED_SOURCE_QUESTION_UNRESOLVED",
+        "UNRESOLVED_FREE_FACT"
+      ]
+    },
+    "venue_rental_coordination": {
+      "source_observations": [
+        {
+          "question_id": "10919067f646e6809f8df1f1e17676689a949be6bb1f1a5f0511744a506f02d5",
+          "quote_sha256": "408a3065818d9730124ade09df2393574baeed906a6801d2f9be9e336e31d436",
+          "finding": "One program pays within 30 days after completed event and final payment.",
+          "role": "USED",
+          "source_sha256": "3da7585cac9b9913c99de7514c599f78241c70dc77c75614e5f20fcca3b94c62",
+          "source_url": "https://stakspace.com/event-commission/"
+        },
+        {
+          "question_id": "ea7d1287fd598b5b49f6f85ccd51e56ecc447ab99750fd52de07d7dcf7b4c0f9",
+          "quote_sha256": "13414461c9a572e021cff536bcf22c7dd60e4d6c5435564ee0bf27a0864daf85",
+          "finding": "Another pays commission as client payments are collected.",
+          "role": "USED",
+          "source_sha256": "158126d44fd555484921625b912c64dc04c5a0b941d4ecd4af3f1a929cd4eea7",
+          "source_url": "https://www.thewhitebarnfl.com/pages/affiliate-partner-program"
+        }
+      ],
+      "decision_options": [
+        "Genuine independent event brokerage if eligible",
+        "Provider affiliate program (excluded owner scope)"
+      ],
+      "next_free_research": "Preserve provider affiliate terms as out of scope; determine whether a genuine independently negotiated event-broker contract exists. Match each contract, payment timing, cancellation, attribution and paid acquisition separately.",
+      "unanswered_source_ids": [
+        "96271585023217ea974d42bb4dc5af6120605fec91f4bd1abe85c0ef248ea89b"
+      ],
+      "task_id": "8b154391e24dffd0bf83bd128164f65ad58292c3d5e869116a0335f5c3db3cdc",
+      "route": "DEFER_FREE_OR_EXTERNAL_WORK",
+      "deferred_reasons": [
+        "NO_DECISIVE_HARD_JUDGMENT",
+        "PREREQUISITE_OPEN:decision_prerequisites",
+        "PREREQUISITE_OPEN:deterministic_calculation",
+        "PREREQUISITE_OPEN:scope",
+        "UNACCEPTED_SOURCE_QUESTION_UNRESOLVED",
+        "UNRESOLVED_FREE_FACT"
+      ]
+    },
+    "junk_removal_coordination": {
+      "source_observations": [
+        {
+          "question_id": "00dfc3980f321c50701b14715a8e268d90112e318fe2a653334008d70d05e0fc",
+          "quote_sha256": "7ad7a798bb4b51d98c7f72c6db693203b0325170c82ecaf95b423cd8b0cda8cc",
+          "finding": "Marketplace advertises average worker earnings $72 for 1–3 items.",
+          "role": "USED",
+          "source_sha256": "c0cb331b5778c963e45885ca4e17f843bdcff1d6e7bac03cdb354ea06991d62a",
+          "source_url": "https://goloadup.com/blog/loader-resources/how-to-start-junk-removal-business/"
+        },
+        {
+          "question_id": "7d748473605135b9b9a040e383a001fa8564e052dcaf764d07ce4611b24d275a",
+          "quote_sha256": "d52dae54b83ba6502e8f0b69d1e8bf78e13c2900280aa00aa936aa373379fba8",
+          "finding": "Another marketplace connects buyers and independent haul companies through quote comparison.",
+          "role": "USED",
+          "source_sha256": "fb515f74e43e5bc77ce15618587e2b34e776986b3c83277eb9a4344c11cac394",
+          "source_url": "https://www.haulwerk.com/junk-removal"
+        }
+      ],
+      "decision_options": [
+        "Direct licensed hauler",
+        "Separate coordinator with proven buyer or hauler fee"
+      ],
+      "next_free_research": "Match one dresser retail price, actual hauler payout/disposal/load costs and permissions; worker earnings across mixed jobs not buyer price.",
+      "unanswered_source_ids": [
+        "bad2c945946ea1d9f22fac9cc4f003c066042a03fb94db16c4a8cadaf95f0ed2"
+      ],
+      "task_id": "4ca77fb18eb14bc9305a9ae581245c382fc2a17c7ff2bb02334a847cc575fd33",
+      "route": "DEFER_FREE_OR_EXTERNAL_WORK",
+      "deferred_reasons": [
+        "NO_DECISIVE_HARD_JUDGMENT",
+        "PREREQUISITE_OPEN:decision_prerequisites",
+        "PREREQUISITE_OPEN:deterministic_calculation",
+        "PREREQUISITE_OPEN:scope",
+        "UNACCEPTED_SOURCE_QUESTION_UNRESOLVED",
+        "UNRESOLVED_FREE_FACT"
+      ]
+    },
+    "commercial_hvac_filter_replacement": {
+      "source_observations": [
+        {
+          "question_id": "f2c62ff728dcd3f78c0f231dfe3e6b4f33024ea4fee71c7844152b53e5a0254d",
+          "quote_sha256": "03e556ddca960034f71a47b5fb7647db9491e24ac92315e97f267336129e0c07",
+          "finding": "Direct provider advertises $3.75 per additional filter including inspection, labor and materials.",
+          "role": "USED",
+          "source_sha256": "158f6773409a67405765bd4be8740dc79647e9d9aa114c6f489c2cf551c79790",
+          "source_url": "https://www.commercialfilterservice.com/specials.html"
+        }
+      ],
+      "decision_options": [
+        "Direct all-inclusive changeout",
+        "Multi-site route coordination or delivery"
+      ],
+      "next_free_research": "Verify minimum/base and exact twelve 20x20x2 filters, exclusions and territory; obtain same-visit filter/worker/travel cost and buyer terms.",
+      "unanswered_source_ids": [
+        "0fa8ba85a7cc8252d4a4a2f57c0da17d8b8c6b638f088f2fdb8965290dc46310",
+        "b8f968cd0b586fab17efab56c1210071749acadd44eeda55a0506783f46f2b28"
+      ],
+      "task_id": "a5a3aaba7387c344c058c90d824bcbf61ce7fedd01dcdf5476226165819c9c46",
+      "route": "DEFER_FREE_OR_EXTERNAL_WORK",
+      "deferred_reasons": [
+        "NO_DECISIVE_HARD_JUDGMENT",
+        "PREREQUISITE_OPEN:decision_prerequisites",
+        "PREREQUISITE_OPEN:deterministic_calculation",
+        "PREREQUISITE_OPEN:scope",
+        "UNACCEPTED_SOURCE_QUESTION_UNRESOLVED",
+        "UNRESOLVED_FREE_FACT"
+      ]
+    },
+    "septic_tank_pumping_service": {
+      "source_observations": [
+        {
+          "question_id": "1e2b983ec7f2d50dce5dce94ad1397e9fff0ee2f2bf13ed7fa88a8a39303bb3c",
+          "quote_sha256": "cfcb3821ab5b99c074c2b71d9a1596d57cd46106e13a80622cae611ec13ddd50",
+          "finding": "Provider starts pumping at $325 subject to size/access/condition.",
+          "role": "USED",
+          "source_sha256": "a207f1f48b42220e0a05ab048d3cd464bcf318a21802f97f8533f9402052037d",
+          "source_url": "https://www.championseptictank.com/septic-tank-pumping"
+        },
+        {
+          "question_id": "6f54b02b3035b61f37a0a3a4fc42956a68e924e8a4aa457adedc07b70585cf7f",
+          "quote_sha256": "69187933052aed4378c6c5ac8721dd668256fe8ef3b3a7ce5e0c6a6a831021f9",
+          "finding": "Separate direct service states disposal/fuel/weekend surcharges absent.",
+          "role": "USED",
+          "source_sha256": "2c6a05f550a19441dac3601befb073f3993a13e42914e9e5dac91965808c0cce",
+          "source_url": "https://septictap.com/pricing"
+        },
+        {
+          "question_id": "6fe49dce602788e253bcffe61d086b8e1696c64b8bad4be9857b7bcbf8e54f2c",
+          "quote_sha256": "142fc21a1643575b14be56501bfed08ff47fdb87e9b6a14f345d2c47ee55cbcc",
+          "finding": "Third advertised pump-out starts at $299.",
+          "role": "USED",
+          "source_sha256": "70cb893c7e490ef1d2bd1213b9a3120d49b2d05a2a4e586d7534910cdf50b490",
+          "source_url": "https://www.allcityseptic.com/"
+        }
+      ],
+      "decision_options": [
+        "Licensed pump truck operator",
+        "Referral or coordination under matched actual agreement"
+      ],
+      "next_free_research": "Retain all three sources, including previously omitted packet; compare exact 1000-gallon service, access/disposal, truck capital, license, routes and operator compensation.",
+      "unanswered_source_ids": [],
+      "task_id": "dc2f7b284c4e7b0d0c798eaed40065fe910e6fb771dee8eac225d1a7e76f6440",
+      "route": "DEFER_FREE_OR_EXTERNAL_WORK",
+      "deferred_reasons": [
+        "NO_DECISIVE_HARD_JUDGMENT",
+        "PREREQUISITE_OPEN:decision_prerequisites",
+        "PREREQUISITE_OPEN:deterministic_calculation",
+        "PREREQUISITE_OPEN:scope",
+        "UNRESOLVED_FREE_FACT"
+      ]
+    },
+    "window_replacement": {
+      "source_observations": [
+        {
+          "question_id": "49eb1de3a82f1ac4bf2966cff0f1ae5cbba79aa6530a87840e8f499cd4ab5fde",
+          "quote_sha256": "88c96e98104d5f4bfd1ae63880135f3f94a8b29749ea583cfbd5f1808a408631",
+          "finding": "Installer confirms installation warranty terms.",
+          "role": "USED",
+          "source_sha256": "a0b5bf5125629542fb173c6759773f2498c3570f49d5c3ba62487271461f69f9",
+          "source_url": "https://www.marvin.com/replacement"
+        },
+        {
+          "question_id": "f52d405c5e2dcd9330cff8c4ff69c950ed969b10b30ed54bf2ca57690b74731d",
+          "quote_sha256": "5952aaf259d7849204cca74e72706c358547f178c4e8cc7a6a7555750d303140",
+          "finding": "Provider includes product and its identified standard installation scope.",
+          "role": "USED",
+          "source_sha256": "b3330561080fa48d0e48079f5e951ef1b8db3dee502cddcb93295ebd38fe44cf",
+          "source_url": "https://precision-scheduling.com/services/supply-only"
+        }
+      ],
+      "decision_options": [
+        "Material-only supply",
+        "Same Marvin collection installed with explicit warranty/scope"
+      ],
+      "next_free_research": "Match material/installation configurations, quantities, warranty, permits and site terms before testing prior negative economics.",
+      "unanswered_source_ids": [
+        "56610d2509ed59238db9e83f4ecb345fc53d5bbb92390f409659bbaddf732056"
+      ],
+      "task_id": "e3565ab0d584be78b24d360e7d780d52b75e477254c75706b3d2076fedbaa2ea",
+      "route": "DEFER_FREE_OR_EXTERNAL_WORK",
+      "deferred_reasons": [
+        "NO_DECISIVE_HARD_JUDGMENT",
+        "PREREQUISITE_OPEN:decision_prerequisites",
+        "PREREQUISITE_OPEN:deterministic_calculation",
+        "PREREQUISITE_OPEN:scope",
+        "UNACCEPTED_SOURCE_QUESTION_UNRESOLVED",
+        "UNRESOLVED_FREE_FACT"
+      ]
+    },
+    "water_heater_flush": {
+      "source_observations": [
+        {
+          "question_id": "587ad8a9e8e3f4ac147addb1df5d6f69311580de3e00b8f6b183619621b40f7e",
+          "quote_sha256": "ab4f26b8b48a8bf5d413cbb6800ffa235cfc66b2be56544335de8ef267f1d098",
+          "finding": "One provider quotes $99–$150 standard tank flush plus safety inspection.",
+          "role": "USED",
+          "source_sha256": "dad9a8edd0bc1c70ee1f635ebe796735f2b9d361db61e8a337e849fdb049e7ef",
+          "source_url": "https://hotwaterheroesplumbing.com/services/water-heater-maintenance/"
+        },
+        {
+          "question_id": "6a2a3dca157f4d659c1d2d1fcd257c3de91e4076f4749b34ca46627c3b0cfed6",
+          "quote_sha256": "44e50ec5747d80fcaea8faec16505d6f4c137c2dfb84fd9c7018ffc0d6d98806",
+          "finding": "Another provider advertises $129 flush for sediment removal.",
+          "role": "USED",
+          "source_sha256": "2a310c1d1b61f2e0185088aac5fc7c873c254e9b27fd5e9c343b8f1a2737ffde",
+          "source_url": "https://calltitanz.com/savings/flat-rate-pricing/"
+        },
+        {
+          "question_id": "8d5617442d70ed31a44046c3472137b7542f7e204caa3427e16c9ff97e314763",
+          "quote_sha256": "6ea5e7245bf3c93037c6aa1284130074180c721aaaab86aa0c195b491697510b",
+          "finding": "Another quotes $100–$200 standard annual maintenance, not necessarily flush only.",
+          "role": "USED",
+          "source_sha256": "d69db6f519897a7e0033177f8f6855cc25e342875d8f9a08d18a0b8330cae82a",
+          "source_url": "https://www.anthonybrothers.com/services/water-heater-maintenance"
+        }
+      ],
+      "decision_options": [
+        "Residential flush",
+        "Matched apartment portfolio service"
+      ],
+      "next_free_research": "Retain all three sources including omitted packet; establish exact 50-gallon route/scope, materials/travel/labor and property-manager contract, not generic residential revenue.",
+      "unanswered_source_ids": [],
+      "task_id": "e98343ef581c6d7608cb725c3a4b192cb5bea8d360637f6f2573061fe4b8118a",
+      "route": "DEFER_FREE_OR_EXTERNAL_WORK",
+      "deferred_reasons": [
+        "NO_DECISIVE_HARD_JUDGMENT",
+        "PREREQUISITE_OPEN:decision_prerequisites",
+        "PREREQUISITE_OPEN:deterministic_calculation",
+        "PREREQUISITE_OPEN:scope",
+        "UNRESOLVED_FREE_FACT"
+      ]
+    },
+    "business_license_renewal_assistance": {
+      "source_observations": [
+        {
+          "question_id": "3335f4eed59f06c165ccbdd0dee6cc905dd5e8fcc86a9670ae300057fced9e60",
+          "quote_sha256": "f6238d10c869bf94a786113d841c2370eb24b26749eb9add0981a326eb5820da",
+          "finding": "Professional service advertises business-license renewal $169–$199.",
+          "role": "USED",
+          "source_sha256": "05726d4af8b32d77543161d71cbc00ef1f529aa19f66bcc2f797e0f75988a4c2",
+          "source_url": "https://www.corpnet.com/about/pricing/"
+        }
+      ],
+      "decision_options": [
+        "Owner self-files exact applicable renewal",
+        "Authorized professional assistance where filing is actually required"
+      ],
+      "next_free_research": "Verify actual Austin coffee-shop annual permit/license and official fee, authority to file and exclusions. Generic advertised renewal rate not matched Austin demand.",
+      "unanswered_source_ids": [],
+      "task_id": "f506d29596066597da2d64e028931889246ff802fc91bd90f46b47ece7b3f155",
+      "route": "DEFER_FREE_OR_EXTERNAL_WORK",
+      "deferred_reasons": [
+        "NO_DECISIVE_HARD_JUDGMENT",
+        "PREREQUISITE_OPEN:decision_prerequisites",
+        "PREREQUISITE_OPEN:deterministic_calculation",
+        "PREREQUISITE_OPEN:scope",
+        "UNRESOLVED_FREE_FACT"
+      ]
+    },
+    "fire_alarm_inspection_coordination": {
+      "route": "DEFER_FREE_OR_EXTERNAL_WORK",
+      "reason": "No accepted matched quote; preserve original question",
+      "unanswered_source_ids": [
+        "9859e0fb28261b3898fc7180fe3a39e8d0ca4b912e4ee57de726f044f72fa4b5",
+        "993ac11794164faddc6682e0f69f5a2a2e0bd319c8149e9452d5104930913270"
+      ],
+      "task_id": "f977e2f1d02d6870d07bcb36380d7d2fe808aadb5eb73a0906b693cd07cf96ac",
+      "deferred_reasons": [
+        "NO_EXPLICIT_TASK_PROPOSAL",
+        "NO_REVIEWED_SOURCE_SCOPE"
+      ]
+    },
+    "septic_system_inspection_coordination": {
+      "source_observations": [
+        {
+          "question_id": "c4ac895c012f944301ce5709365612362a47a376b905467e2c93ace6e301ce12",
+          "quote_sha256": "9e008353dba162ee02e1d9ab78d313d5c9be32ca4a730ae94906c263d2cf1fc4",
+          "finding": "Inspection service schedules independent septic inspector; client pays inspector directly.",
+          "role": "USED",
+          "source_sha256": "a7d04c82cd7da312e543e3f1268a14b5e9373b481b149018bc0061906bf3071e",
+          "source_url": "https://hazelbakerinspections.com/septic-inspection/"
+        }
+      ],
+      "decision_options": [
+        "Direct inspector booking",
+        "Independent scheduler only if separate compensation established"
+      ],
+      "next_free_research": "Verify actual jurisdiction inspection frequency, scheduler revenue and legal/report responsibilities; full inspector invoice not coordinator revenue.",
+      "unanswered_source_ids": [
+        "5d6ac68a89f48f312b3786aab0137613ef3783db139ce8a7e0cb64b590549d24",
+        "ac46d73cfa61b11dab22cee32c16f8f218e146236cf5f3b139f9760459ee33bd"
+      ],
+      "task_id": "4e90299de995d6d29793023e592dc257f8450e0f1f90fb45a79601b227b13a2d",
+      "route": "DEFER_FREE_OR_EXTERNAL_WORK",
+      "deferred_reasons": [
+        "NO_DECISIVE_HARD_JUDGMENT",
+        "PREREQUISITE_OPEN:decision_prerequisites",
+        "PREREQUISITE_OPEN:deterministic_calculation",
+        "PREREQUISITE_OPEN:scope",
+        "UNACCEPTED_SOURCE_QUESTION_UNRESOLVED",
+        "UNRESOLVED_FREE_FACT"
+      ]
+    }
+  },
+  "outside_focus": [
+    {
+      "candidate": "specialized_industrial_component_sourcing",
+      "disposition": "FREE_SOURCE_RECOVERY_WORKING_RECORD_NOT_PAID_READY"
+    },
+    {
+      "candidate": "niche_data_aggregation_licensing",
+      "disposition": "FREE_FACT_CHECK_NOT_PAID_READY"
+    },
+    {
+      "candidate": "regulatory_compliance_documentation_verification",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "niche_industrial_tool_sharing_access",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "perishable_local_produce_distribution",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "data_licensing_with_guaranteed_fulfillment_and_payment",
+      "disposition": "FREE_FACT_CHECK_NOT_PAID_READY"
+    },
+    {
+      "candidate": "prepaid_event_access",
+      "disposition": "FREE_SOURCE_RECOVERY_WORKING_RECORD_NOT_PAID_READY"
+    },
+    {
+      "candidate": "consignment_resale_intermediation",
+      "disposition": "FREE_FACT_CHECK_NOT_PAID_READY"
+    },
+    {
+      "candidate": "pet_care_booking",
+      "disposition": "FREE_SOURCE_RECOVERY_WORKING_RECORD_NOT_PAID_READY"
+    },
+    {
+      "candidate": "paid_tutoring_sessions",
+      "disposition": "FREE_FACT_CHECK_NOT_PAID_READY"
+    },
+    {
+      "candidate": "laundry_pickup_fulfillment",
+      "disposition": "FREE_SOURCE_RECOVERY_WORKING_RECORD_NOT_PAID_READY"
+    },
+    {
+      "candidate": "digital_download_sales",
+      "disposition": "FREE_FACT_CHECK_NOT_PAID_READY"
+    },
+    {
+      "candidate": "print_on_demand_merchandise",
+      "disposition": "FREE_SOURCE_RECOVERY_WORKING_RECORD_NOT_PAID_READY"
+    },
+    {
+      "candidate": "owned_inventory_resale",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "last_mile_delivery_services",
+      "disposition": "FREE_FACT_CHECK_NOT_PAID_READY"
+    },
+    {
+      "candidate": "recurring_storage_space_rental",
+      "disposition": "FREE_FACT_CHECK_NOT_PAID_READY"
+    },
+    {
+      "candidate": "wholesale_product_distribution",
+      "disposition": "FREE_SOURCE_RECOVERY_WORKING_RECORD_NOT_PAID_READY"
+    },
+    {
+      "candidate": "royalty_based_book_publishing",
+      "disposition": "FREE_FACT_CHECK_NOT_PAID_READY"
+    },
+    {
+      "candidate": "vehicle_emissions_testing_arrangement",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "childcare_background_check_coordination",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "osha_10_hour_training_coordination",
+      "disposition": "FREE_FACT_CHECK_NOT_PAID_READY"
+    },
+    {
+      "candidate": "elevator_annual_inspection",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "boiler_annual_safety_inspection",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "pest_control_quarterly_service",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "school_water_quality_testing",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "facade_inspection_compliance",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "parking_lot_sealcoat_service",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "refrigerant_leak_detection_recovery",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "asbestos_survey_compliance",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "municipal_mosquito_larvicide_application",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "forklift_safety_inspection",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "ups_battery_loadbank_testing",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "commercial_energy_audit",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "hazardous_waste_manifest_filing",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "window_seal_repair",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "roof_snow_removal",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "mold_remediation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "bat_removal",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "carpet_removal",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "ac_freon_recharge",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "apartment_painting",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "dog_walking_service",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "lawn_dethatching",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "chimney_sweeping",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "smoke_detector_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "cabinet_hardware_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "thermostat_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "outlet_repair",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "screen_door_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "chain_link_fence_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "security_gate_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "sprinkler_repair",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "dog_poop_removal",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "junk_removal",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "furniture_restoration",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "garage_heater_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "siding_repair",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "replace_toilet_flange",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "mold_inspection",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "wood_gate_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "deck_gazebo_build",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "garbage_disposal_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "carpet_repair",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "paint_aluminum_siding",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "attic_insulation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "ceiling_fan_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "garage_floor_coating",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "leafguard_gutter_installation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "bathtub_refinishing",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "spray_foam_insulation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "tree_trimming_service",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "metal_roof_repair",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "paver_walkway_installation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "drywell_installation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "hydro_jetting_service",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "downspout_replacement",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "skylight_repair",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "boiler_service",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "pressure_washing",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "rat_extermination",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "radon_testing",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "fire_extinguisher_inspection",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "ac_coil_cleaning",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "water_heater_installation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "garage_floor_repair",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "home_energy_audit",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "radiant_barrier_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "pooled_local_advertising",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "awning_installation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "directional_boring",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "plumbing_emergency_service",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "electric_meter_box_replacement",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "garage_insulation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "trenching_service",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "air_duct_cleaning",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "chain_link_fence_repair",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "stucco_repair",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "shed_installation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "wood_stove_installation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "wasp_nest_removal",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "roof_leak_repair",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "sump_pump_installation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "water_heater_replacement",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "granite_paver_patios",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "heil_furnace_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "gas_fireplace_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "drain_cleaning_service",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "smart_thermostat_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "fence_repair_service",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "wood_garage_door_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    }
+  ],
+  "commercial_qualification": false,
+  "rental_authorized": false
+}
