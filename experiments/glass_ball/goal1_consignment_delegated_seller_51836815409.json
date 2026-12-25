@@ -1,0 +1,310 @@
+{
+  "schema": "gb2-existing-luxury-consignment-delegated-seller-receipt-v1",
+  "branch_sha": "c2864ebdb6a434e84aa09294233f1b8e2df8ce44",
+  "issue_checkpoint": "https://github.com/Peyday007/V4/issues/2#issuecomment-8077218372",
+  "checkpoint_read": "https://github.com/Peyday007/V4/blob/c2864ebdb6a434e84aa09294233f1b8e2df8ce44/experiments/glass_ball/GB2_RECOVERY_ACCEPTANCE.md",
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "candidate": "consignment_resale_intermediation",
+  "original_dossier_locator": "investigations.dossiers.consignment_resale_intermediation[1]",
+  "original_dossier_sha256": "64fddca248f58cd66cee9185609c8927729a18442a069ff5aa83c48848754c7e",
+  "original_frame": {
+    "business": "Consignment Brooklyn (CBK)",
+    "customer": "Individual consignor bringing a luxury handbag",
+    "job": "Consignor drops a handbag with a retail value of $200 at CBK, selects the store‑credit payout option, CBK lists the item, a buyer purchases it for $200, the buyer’s payment clears, CBK credits the consignor $100 store credit (50% commission) and retains $100 as its brokerage spread; the item is shipped to the buyer and CBK assumes return‑policy obligations.",
+    "reached_by": "legacy quotes from CBK’s \"Important Information Before Your Appointment\" page (commission rates and payment timing) and Truly Thrifty policies (cash timing and return obligations) that describe the cash flow and risk framework for consignment resale.",
+    "biggest_doubt": "No publicly verified data on CBK’s actual sales volume, inventory turnover, or buyer acquisition cost for luxury accessories – the most decisive evidence needed to confirm whether the 50% commission model yields sustainable working‑capital and profit margins."
+  },
+  "original_reason": "unknown: selling_price, acquisition_cost_per_buyer, fulfillment_shipping_cost, overhead_cost_per_transaction, return_obligation_cost; assumed, not found: quantity; not evidenced: demand, acquisition, cash_timing, obligations",
+  "retained": [
+    {
+      "finding_id": "f68e92870d5",
+      "record_locator": "investigations.dossiers.consignment_resale_intermediation[1].findings[0]",
+      "record_sha256": "8e95a1b93875cfa23ad19d71925c0a15435583f1911a0b8733d13c9d382ccbca",
+      "url": "https://www.consignmentbrooklyn.com/pages/important-information-before-your-appointment"
+    },
+    {
+      "finding_id": "f167cae189f",
+      "record_locator": "investigations.dossiers.consignment_resale_intermediation[1].findings[1]",
+      "record_sha256": "e76e02b09411ef0fbf67af7b50942d3cdadc9251c6dd99cecd2c56d24dcf2801",
+      "url": "https://www.consignmentbrooklyn.com/pages/important-information-before-your-appointment"
+    },
+    {
+      "finding_id": "f43e2bed982",
+      "record_locator": "investigations.dossiers.consignment_resale_intermediation[1].findings[2]",
+      "record_sha256": "a454b75b77b3fb4c9688a6fb85043bbd0f2934bd9312354726dd3c90699452c7",
+      "url": "https://www.consignmentbrooklyn.com/pages/important-information-before-your-appointment"
+    }
+  ],
+  "authority": "One existing candidate read-only public factual review; no sales/listings/accounts/contact/quotes/purchases/remote or ledger edits. All sources primary, normalized summaries hash not raw webpage. No actual buyer/owner agreement or scope-specific profit qualified, no affiliate/reward routes. Historical $10k operating profit/30d with $2k total and $300 pre-proof conveyed by root strictly historical, not current authorization/objective. Sensitivities gross service fee before all costs cannot establish operating profit.",
+  "sources": [
+    {
+      "source_id": "cbk-original",
+      "url": "https://www.consignmentbrooklyn.com/pages/important-information-before-your-appointment",
+      "page_locator": "Commission, markdowns and payouts",
+      "fact_paraphrased": "Handbag consignor receives 50% sale price either store credit or check. Check incurs $5 monthly processing and mailed 15th through month end; store credit restricted to purchase. Three month window then markdowns.",
+      "limitation": "Owner receives half revenue, not intermediary receiving half for sending to CBK; original $200 sale is hypothetical and store credit is a liability/noncash rather than paid clearance. Exact payout month verify.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "5abce89f47aa225aaa146e40a099f9fc1269f81ab5250ddf793b894a721abd64"
+    },
+    {
+      "source_id": "cbk-current-intake",
+      "url": "https://www.consignmentbrooklyn.com/pages/consign-with-us",
+      "page_locator": "Intake, pricing, markdowns",
+      "fact_paraphrased": "Preliminary intake, appraisal, sale determines proceeds; before first three months items may be discounted within stated terms.",
+      "limitation": "No actual sale or named buyer order, price or new operator access.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "9188189229450c0e8f97161a3ad92cc6fcb9e83e144480e1307d16fa85649d1b"
+    },
+    {
+      "source_id": "trr-real-volume",
+      "url": "https://www.sec.gov/Archives/edgar/data/1573221/000157322126000010/real-20251231.htm",
+      "page_locator": "FY2025 key metrics lines 1102–1114; take rate line 1059",
+      "fact_paraphrased": "SEC-filed 2025 total GMV $2,130.007m, net merchandise value $1,614.120m, consignment revenue $535.877m, 3.587m orders, overall retained consignment take rate 37.7%, AOV $594.",
+      "limitation": "Actual issuer aggregate results, mixed goods/category/acquired inventory; GMV not net returns or payout, total take rate is established operator revenue not net profit or owner fee for same handbag.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "7835da108fb9b1dad69f7d3e34fbd413c2d7514d9b0e8279237ab76e65909af0"
+    },
+    {
+      "source_id": "trr-current-volume",
+      "url": "https://www.sec.gov/Archives/edgar/data/1573221/000157322126000066/real-20260930.htm",
+      "page_locator": "Q3 2026 metrics lines 1028–1042",
+      "fact_paraphrased": "Q3 2026 NMV $490.528m, consignment revenue $159.145m, 1.020m orders, overall take rate 36.8%, AOV $629; NMV subtracts returns and canceled orders.",
+      "limitation": "Mixed actual marketplace sales, not entrant customer demand or cleared cash. No actual commission on referenced handbag.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "be1f8eb0b48e01507f3b2226de697616679d094e0f8ee4878eb4e95cdfb00b6d"
+    },
+    {
+      "source_id": "trr-title",
+      "url": "https://www.therealreal.com/consignor_terms",
+      "page_locator": "Consignment/Sales Agreement §§1,2,8, lines 46–70,95–111,166–167",
+      "fact_paraphrased": "Standard consignor and paid-now seller represents marketable title and legal/equitable ownership, authority and authenticity without liens; sale acceptance discretionary. Commission based on net selling price after discounts, rates vary; prior month normally processing on 15th.",
+      "limitation": "Consent to act as agent alone does not satisfy title warranty for agency using own account. Business-owner account and authorized representative under exact terms may differ, verify separately. No direct own-title transfer or affiliate reward assumed.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "65ce64194d778130902491fedb22c6c746fe02d189f09419d05bbcfdb22d2272"
+    },
+    {
+      "source_id": "trr-business",
+      "url": "https://www.therealreal.com/trr-pro",
+      "page_locator": "Business sellers program",
+      "fact_paraphrased": "Actual luxury retailer/brand channel with prior quotes, storage and shipping, authentication; sign-up and account managers, separate rates unspecified.",
+      "limitation": "No authority for new intermediary not retailer; direct competing owner/channel. No registration.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "3d3d161fd57e36e4af4d462f38e7261d946ee5a9f58c61d536bbe2666858713f"
+    },
+    {
+      "source_id": "trr-referral-exclusion",
+      "url": "https://www.therealreal.com/real-partners",
+      "page_locator": "Referral program",
+      "fact_paraphrased": "Provider offers rewards on introducing new consignors; separate from owner-contracted independent listing services.",
+      "limitation": "Baseline excludes provider affiliate/referral rewards, do not pursue or mix payouts.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "e89113f95e3187671a38655eb1ddca0c6edbe01cd6ec0a204ffa6f54be4677d8"
+    },
+    {
+      "source_id": "fp-current-direct",
+      "url": "https://www.fashionphile.com/pages/sell-with-us",
+      "page_locator": "Direct buyout process",
+      "fact_paraphrased": "Obtain direct quote subject to delivery and authentication, complimentary shipping label, cash payout after authentication; store-credit bonus distinct.",
+      "limitation": "No actual matched buyout quote or clears, direct incumbent competing owner option. No account, item or quote requested.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "cd021e44dcae86da3661615ad6531868d9077181d47949839d2fcd17b9d3fc4e"
+    },
+    {
+      "source_id": "fp-title",
+      "url": "https://www.fashionphile.com/pages/authenticity",
+      "page_locator": "Authentication seller eligibility",
+      "fact_paraphrased": "Established sellers attest rightful ownership; new sellers of new goods must produce purchase proof.",
+      "limitation": "No assurance an agent can sell another owner’s item in agent own account.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "823eb3f4596e5d08e4977d8b49e48ada38d206546ec4200f3ae772b47f776df6"
+    },
+    {
+      "source_id": "fp-consign",
+      "url": "https://help.fashionphile.com/s/article/What-are-FASHIONPHILE-s-consignment-fees?__cf_chl_jschl_tk__=b0x3XTlb.mjNMDstvbwJj4d8lanZeaaM3Vu8oskt.3I-1638181876-0-gaNycGzNDRE",
+      "page_locator": "Consignment payout, extended holiday return window (indexed help)",
+      "fact_paraphrased": "Consignment payment only after no return within return window + cleared buyer payment and shipping; Nov 15–Dec 31 sold consignment paid after Jan15 return window if not returned. Withdrawal authentication fee $125 Birkin/Kelly or $75 others under applicable conditions.",
+      "limitation": "Official indexed source; no actual consignment eligibility or deadline guarantee. Separate from immediate direct buyout.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "8ddbb1dd3ff4611e39d43de7cded7b4be6061353905c0bf4cc348ef0d2c61b20"
+    },
+    {
+      "source_id": "yoogi-comp",
+      "url": "https://www.yoogiscloset.com/about-consignment/",
+      "page_locator": "Consign terms lines 282–289",
+      "fact_paraphrased": "Handbags/accessories/jewelry expected sale >=$450 accepted for proposed consignment, 30% commission including transaction/payment/marketing fees; incumbent reports 80% items sell within 30 days and authenticates goods.",
+      "limitation": "Provider-reported sell-through marketing, denominator and period unknown, no actual cleared cash and not guarantee, same realized price across channels NOT established.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "080e01b4f9a0e0a708a6f1623cc7e87f0aebf0d16b88eee324e926bdc98d8d8c"
+    },
+    {
+      "source_id": "yoogi-buyout",
+      "url": "https://www.yoogiscloset.com/selling-consignment",
+      "page_locator": "Quote and direct purchase options",
+      "fact_paraphrased": "Direct buyout payment sent within two business days after receiving, authenticating and owner accepting actual offer; preliminary form quote subject to inspection.",
+      "limitation": "No actual paired quote, cannot assume competitor buyout or bank timing. No item submitted.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "4d0a62a86317884b4a27b150cd689071448dd71547ffd319eeaf1d13baebc2fa"
+    },
+    {
+      "source_id": "ebay-owner-permission",
+      "url": "https://www.ebay.com/help/account/team-access/team-access?id=5197",
+      "page_locator": "Team Access help",
+      "fact_paraphrased": "Owner opts into Seller Hub and invites another eBay account to manage specific tasks for their seller account without password exposure.",
+      "limitation": "Exact current permitted platform delegation; not title transfer, permission to independently list goods on our own account or permission to operate without lawful business status; no account accessed.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "bdfa7e999b53002f947c6fb84e3672e66db896a39b3cd22bc57fc9e852c19778"
+    },
+    {
+      "source_id": "ebay-permissions",
+      "url": "https://www.ebay.com/sellercenter/ebay-for-business/team-access?rmvHdr=true",
+      "page_locator": "Control team access, listing/order management",
+      "fact_paraphrased": "Owner grants selected permissions including drafts/live post/manage listings, order view, tracking/labels and refund/dispute handling; team member cannot access personal/business/bank data or account admin.",
+      "limitation": "Owner remains actual marketplace seller/recipient. Separate owner-contracted service compensation needed, not platform-funded referral/commission. No credentials sharing or external automation authority.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "70a5e9d01fb6b64d4ec6fc2cf234b75e66e1ad7d4d667c013d1d13261acd5b71"
+    },
+    {
+      "source_id": "ebay-real-sold-local",
+      "url": "https://www.ebay.com/itm/287549869026",
+      "page_locator": "Sold banner lines 40–48, item lines 147–165, shipping 183–189",
+      "fact_paraphrased": "Marketplace marks Louis Vuitton Pochette Metis Reverse Canvas M44876 listing sold Thu Sep 17 2026, displays $1,800 no Best Offer indicator found, condition pre-owned excellent while title says unused, seller location Miami FL.",
+      "limitation": "Actual closed sale-status platform record, no evidence bank settlement, canceled/returned status, tax, actual ship price, current availability, title legitimacy, or exact sold quantity by new entrant. International shipping display not proven actual ship cost; no ownership assumption.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "2b68b1c35cf8dbfd4c8b67f6369038f02ef9f8a981dd3571b4cf9db3eb5129e2"
+    },
+    {
+      "source_id": "ebay-best-offer-negative",
+      "url": "https://www.ebay.com/itm/840243641523",
+      "page_locator": "Dec 23 2026 sold banner + lines 135–139",
+      "fact_paraphrased": "Chanel vintage bag marked sold, $675 displayed but explicit Best Offer accepted.",
+      "limitation": "Accepted price not public; do not use $675 as paid sale amount.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "c227187dbfca1b90c962edab80b9dae4f27a0c07254450ca32c6824f0b065078"
+    },
+    {
+      "source_id": "ebay-best-offer-negative2",
+      "url": "https://www.ebay.com/itm/336437245802",
+      "page_locator": "Oct 21 sold banner + lines 119–123",
+      "fact_paraphrased": "Chanel Classic Flap Bag medium marked sold with $6,200 displayed, explicit Best Offer accepted.",
+      "limitation": "Accepted actual price not disclosed, cannot use high sticker amount as paid price.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "942a8af2e5028e42eac2d94ea09966de15ecaa21a034f85300436a00c3ab54b9"
+    },
+    {
+      "source_id": "ebay-fee",
+      "url": "https://www.ebay.com/help/selling/fees-credit-invoices/selling-fees?id=4822",
+      "page_locator": "Final value fees lines 68–78 and handbag category lines 99–101",
+      "fact_paraphrased": "Standard Women’s Bags and Handbags: 15% if per-item total <=$2,000, 9% if over $2,000, per-order $0.40 over $10. Fee base includes item/tax/shipping/handling/other applicable amounts, exceptions and account terms.",
+      "limitation": "Actual referenced seller category/store/fee base/international terms unknown; no transfer to historical actual owner receipts. Separate ad fees/returns/auth/shipping may apply.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "55a02c655619770aebecdbeb23c85377fda0f0de022f12052de70cbb1b4ab515"
+    },
+    {
+      "source_id": "ebay-settle",
+      "url": "https://www.ebay.com/help/selling/selling-getting-paid/get-paid-managed-payments-seller?id=4814",
+      "page_locator": "Seller payouts and available funds",
+      "fact_paraphrased": "Daily payout usually initiated 2 days after confirmed buyer payment; processing and holds cannot be withdrawn; actual bank transfer times/eligibility distinct.",
+      "limitation": "Owner receives in owner bank, not service agent; terms may vary and no guaranteed sale or clearance date.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "73964d31df3ea308c850da84bf78f705f72d5bc6c9fcbc0ea644815a9bd03cfe"
+    },
+    {
+      "source_id": "ebay-hold",
+      "url": "https://www.ebay.com/help/selling/getting-paid/getting-paid-items-youve-sold/payouts-hold?id=4816",
+      "page_locator": "New / infrequent sellers",
+      "fact_paraphrased": "Unestablished or no recent sales typically funds available 24 hours after tracked delivery confirmation, or 31 days after buyer pays for untracked; certain new business seller cases have distinct timing conditions.",
+      "limitation": "Delivery/authentication time plus bank transfer/holds/dispute beyond order date; not 24h from listing or guaranteed.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "2689bd86ba30d45fee209cfe5516871db6d91eeace4187cb262712f436907035"
+    },
+    {
+      "source_id": "ebay-auth",
+      "url": "https://www.ebay.com/help/selling/selling-tools/selling-authenticity-guarantee?id=4644",
+      "page_locator": "Handbag authenticity eligibility and return policies",
+      "fact_paraphrased": "Certain handbag brands/categories/price tiers/domestic destination eligible authentication; seller must meet exact shipping/listing and condition requirements, certain types of sale excluded.",
+      "limitation": "No guarantee referenced Miami international shipment authentication, no own expertise or no-cost shipping assumption.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "e38084e0de346833e1a5fcf25423e5d146ef7fd4665050535685163538292d24"
+    },
+    {
+      "source_id": "fl-statute",
+      "url": "https://www.flsenate.gov/Laws/Statutes/2026/0538.03",
+      "page_locator": "§538.03(1)(d),(h),(i); §538.03(2)(h),(m),(n), lines 172–222",
+      "fact_paraphrased": "Secondhand acquire includes consignment/trade/purchase, clothing exclusion does not expressly enumerate handbags. Household property agent written agreement at owner residence is distinct statutory exemption; internet seller for others exemption requires local occupational/business license neither held nor required. Business online-consignment-premises exception contains multiple records, public searchable, law enforcement, payment and verification conditions.",
+      "limitation": "No claim our admin-only service necessarily regulated or exempt; actual precise role/custody/goods/business jurisdiction determination needed. No intent to simulate exemption or avoid registration.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "4b9854d533e8574c22c00b31b53dba201f516a1c5b81a1e4a75df92ccc7ba10e"
+    },
+    {
+      "source_id": "fl-dor",
+      "url": "https://www.floridarevenue.com/taxes/taxesfees/Pages/secondhand_dealers_recyclers.aspx",
+      "page_locator": "Registration, lines 76–88",
+      "fact_paraphrased": "If covered, sales tax registration and chapter 538 registration $6 per location/license type, first-time background checks for owners/officers/controllers.",
+      "limitation": "No blanket $6 cost, time guarantee, background-check or local costs verified; actual exemption/status uncertain.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "d3395614790a93fcbf4b1c4c91ea110466c2c43637f08de976c05e163f5c9029"
+    },
+    {
+      "source_id": "miami-btr",
+      "url": "https://www.miami.gov/Business/Business-Tax-Receipt-BTR",
+      "page_locator": "BTR requirements and no physical location exception is to CU",
+      "fact_paraphrased": "City guidance says every business obtain City and County business tax receipt; most need Certificate of Use, but no physical city location can go directly to receipt application.",
+      "limitation": "Actual owner/operator location and tax receipt classification unknown. Does not prove blanket BTR exemption for online service or that used accessory is clothing.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "f23e0c34e3db06f64bba6e2137e440101c49da2cc5df222500225f00b7429a2e"
+    }
+  ],
+  "decision": {
+    "original": "Hypothetical CBK $200 handbag sale, 50% store credit owed to consignor, not cash payout and current user not boutique. A 50% provider commission cannot become intermediary own account payout. Historical paid market now evidenced at established competitor aggregate but no exact CBK sale/willingness.",
+    "separate_variant": "Owner as seller on existing eligible eBay account, authorized Team Access invited agent for item research/draft listing/owner-approved order coordination; owner retains title and item, authenticates/fulfills via permitted scope, receives marketplace payout directly, agent invoices a separately negotiated service fee. This is independent service role compatible with platform delegated mechanics, no claim specific business license or owner agreement and not provider reward. Use no off-platform payment for marketplace goods, no bypass, no account credential sharing.",
+    "ranking_effect": "Positive exact delegated access and local real completed sale signal; direct owner incumbent alternatives, low headroom and license/operating complexity make likely not historical fast $10k by 30d unless concentrated authorized inventory and actual fees. No user owned/entrusted inventory, private owner demand or actual acquisition, exact product condition and scope, closed fee agreement, costs or timing. Stop public research here; no qualified opportunity. Not rejected entire industry."
+  },
+  "math": [
+    {
+      "scope": "Original hypothetical CBK single $200 handbag sold, owner chooses cash check option, isolated within month",
+      "expression": "200*.5-5=95",
+      "meaning": "Owner nominal check balance before other expenses, not us earning $95 or current sale. Separate store credit $100 noncash. $5 once per month not per sale, no monthly volume assumption.",
+      "source_ids": [
+        "cbk-original"
+      ]
+    },
+    {
+      "scope": "Reference $1800 item display, purely hypothetical standard US nonstore handbag fee if total fee base exactly $1800, no other charges or actual settlement",
+      "expression": "1800*(1-.15)-.40=1529.60",
+      "meaning": "Conditional gross owner proceeds after base marketplace fee, not actual seller receipt, not agent income; fee basis may cross $2k due taxes/shipping/other, account rate unknown.",
+      "source_ids": [
+        "ebay-real-sold-local",
+        "ebay-fee"
+      ]
+    },
+    {
+      "scope": "Assume independent incumbent Yoogi obtains exact same $1800 sale with 30% all-in commission, not actual same item sale or matched supplier quote",
+      "expression": "1800*.70=1260;1529.60-1260=269.60",
+      "meaning": "Hypothetical owner proceeds and fee/cost headroom before any other eBay costs/auth/shipping/return or price differential. Direct buyout may be higher or faster, no actual quote.",
+      "source_ids": [
+        "ebay-real-sold-local",
+        "ebay-fee",
+        "yoogi-comp"
+      ]
+    },
+    {
+      "scope": "Separate hypothetical owner-paid agent fee $200 after successful cleared sale (not market price), above conditional owner comparison",
+      "expression": "1529.60-200-1260=69.60;ceil(10000/200)=50",
+      "meaning": "Only $69.60 apparent conditional owner advantage before other costs versus identical Yoogi sale; 50 cleared $200 fee events for $10k gross agent fees before any costs, no achievement of operating-profit target. 50 x $1800 = $90k hypothetical underlying goods, not agent revenue or required purchase. Owner must have/consent to inventory; direct no-fee listing option may dominate.",
+      "source_ids": [
+        "ebay-real-sold-local",
+        "ebay-fee",
+        "yoogi-comp"
+      ]
+    }
+  ],
+  "remaining": [
+    "Exact existing owner inventory legal title/free of liens/authentic condition, agreed consent/account status and delegated rights, authentic photos and fulfillment/insurance, applicable business and secondhand regulation, buyer eligible listing/sale and clearing, chargebacks/returns, fee paid contract and scope, all costs/human time, actual direct incumbent price/time comparison and acquisition volume.",
+    "No inventory purchase, no new account, no joining referral program, no fees charged, no claims possession or actual sale. Product price evidence not owner service fee, SEC realized aggregate not personal demand."
+  ],
+  "next_free_gate": [
+    "Check if actual owner/GB1 already has lawful own/owner-supplied inventory and existing permissioned seller account; if absent park instead of finding random people or invent inventory. Confirm operator role precise jurisdiction, BTR, goods/control/custody, statutory classification; no blanket online exemption.",
+    "Only if actual inventory/access and separate permission established, compare exact item/direct owner written cash buyout vs projected listing net and full fee/cost/settlement/refund treatment; public sold comparable is not an offer. Require separate negotiated service fee, payout on actual cleared owner funds, owner approval and fulfillment, no upfront cash or charge.",
+    "Any obtaining quote, invitation, registration, draft listing linked to real seller, application, contact/payment or real experiment requires separate owner authorization. If invited, use only scoped Team Access and only authorized activity. Actual controlled pilot includes all eligible assigned units/no-sales, actual cleared service fee, all incurred commitments/costs/refunds and non-delivery/human time, customer outcomes. No proof now."
+  ]
+}

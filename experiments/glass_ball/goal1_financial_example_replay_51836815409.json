@@ -1,0 +1,246 @@
+{
+  "schema": "g1-financial-model-example-provenance-replay-v1",
+  "base_commit": "c2864ebdb6a434e84aa09294233f1b8e2df8ce44",
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "before_inv_sha256": "899bcc748124f99476216af9e8429c1dc3e8cda1426a492ef3ba2890c219fc44",
+  "after_inv_sha256": "71979e3529d27efdc0c970bbcf7000ab52099d75293b142a68a63b7e6718dc65",
+  "candidate_records": 140,
+  "example_findings": [
+    {
+      "candidate": "regulatory_compliance_documentation_verification",
+      "finding_id": "fafe9e54ed4",
+      "url": "https://financialmodelslab.com/guides/environmental-consulting-agency-financial-model-example",
+      "recorded_basis": "estimate",
+      "old_demand_lexical": false,
+      "new_demand_lexical": false,
+      "quote_sha256": "a98245dd6d08d5c037086dc3afebc585ce15d63f8551d78837f9ed3e50174dc2"
+    },
+    {
+      "candidate": "regulatory_compliance_documentation_verification",
+      "finding_id": "fac41c54385",
+      "url": "https://financialmodelslab.com/guides/environmental-consulting-agency-financial-model-example",
+      "recorded_basis": "estimate",
+      "old_demand_lexical": false,
+      "new_demand_lexical": false,
+      "quote_sha256": "8bef6647f3ee96199820ae4d4c3a766de27963f6fbc1d1d3201b26b5ce85eae5"
+    },
+    {
+      "candidate": "regulatory_compliance_documentation_verification",
+      "finding_id": "f4bc7fbefa6",
+      "url": "https://financialmodelslab.com/guides/environmental-consulting-agency-financial-model-example",
+      "recorded_basis": "estimate",
+      "old_demand_lexical": false,
+      "new_demand_lexical": false,
+      "quote_sha256": "91d7020922865e8c1f223b55e93b9fff4a6fe9a7cfe6dab6e611e2b3237a519f"
+    },
+    {
+      "candidate": "regulatory_compliance_documentation_verification",
+      "finding_id": "f2ce998b093",
+      "url": "https://financialmodelslab.com/guides/environmental-consulting-agency-financial-model-example",
+      "recorded_basis": "estimate",
+      "old_demand_lexical": false,
+      "new_demand_lexical": false,
+      "quote_sha256": "11cb38e3611333998c9e03adb9353c6fa9782a2a2e7ddfd7319cbd0c6e0fb3bd"
+    },
+    {
+      "candidate": "regulatory_compliance_documentation_verification",
+      "finding_id": "ff100631e8c",
+      "url": "https://financialmodelslab.com/guides/environmental-consulting-agency-financial-model-example",
+      "recorded_basis": "estimate",
+      "old_demand_lexical": false,
+      "new_demand_lexical": false,
+      "quote_sha256": "5d62e09d79fa265b89c9c9be34cf461eb4690a450710baa2e748476281707a47"
+    },
+    {
+      "candidate": "kiosk_touch_screen_installation",
+      "finding_id": "fd576042ba0",
+      "url": "https://financialmodelslab.com/guides/electrical-contractor-financial-model-example",
+      "recorded_basis": "observed",
+      "old_demand_lexical": false,
+      "new_demand_lexical": false,
+      "quote_sha256": "d9322c7f14f143e320f2efce63106ec5b8734191c7d9aa56fdb96ef4e1e1a9d0"
+    },
+    {
+      "candidate": "kiosk_touch_screen_installation",
+      "finding_id": "fff9efe9144",
+      "url": "https://financialmodelslab.com/guides/electrical-contractor-financial-model-example",
+      "recorded_basis": "observed",
+      "old_demand_lexical": false,
+      "new_demand_lexical": false,
+      "quote_sha256": "621363fd8b81197991d3292f90c9f40e1b3b2b9399cef93ca66d24cb48a2efdb"
+    },
+    {
+      "candidate": "kiosk_touch_screen_installation",
+      "finding_id": "f372f21bd31",
+      "url": "https://financialmodelslab.com/guides/electrical-contractor-financial-model-example",
+      "recorded_basis": "observed",
+      "old_demand_lexical": false,
+      "new_demand_lexical": false,
+      "quote_sha256": "186e8ef2849e5497051630e9a3cb03f283ada5759a76015d8267bb3cec9e77d2"
+    },
+    {
+      "candidate": "kiosk_touch_screen_installation",
+      "finding_id": "f4a001f9181",
+      "url": "https://financialmodelslab.com/guides/electrical-contractor-financial-model-example",
+      "recorded_basis": "observed",
+      "old_demand_lexical": false,
+      "new_demand_lexical": false,
+      "quote_sha256": "bcb1557972b88d401d7868b5485ab9becf752cef65d8cc345a8893de463173e3"
+    },
+    {
+      "candidate": "kiosk_touch_screen_installation",
+      "finding_id": "faf40c5f6c8",
+      "url": "https://financialmodelslab.com/guides/electrical-contractor-financial-model-example",
+      "recorded_basis": "observed",
+      "old_demand_lexical": true,
+      "new_demand_lexical": false,
+      "quote_sha256": "0df49930ada72c9381547f82880a8bf5f5703c36b886613bf44e687c521ac6dd"
+    },
+    {
+      "candidate": "kiosk_touch_screen_installation",
+      "finding_id": "f1359fe3ae1",
+      "url": "https://financialmodelslab.com/guides/electrical-contractor-financial-model-example",
+      "recorded_basis": "observed",
+      "old_demand_lexical": false,
+      "new_demand_lexical": false,
+      "quote_sha256": "1d070399feccd8fbfae3be950b60149523a1cc04fa08e19c10ec110c4e603c13"
+    },
+    {
+      "candidate": "kiosk_touch_screen_installation",
+      "finding_id": "fceb0ca7037",
+      "url": "https://financialmodelslab.com/guides/electrical-contractor-financial-model-example",
+      "recorded_basis": "observed",
+      "old_demand_lexical": false,
+      "new_demand_lexical": false,
+      "quote_sha256": "2be66cfba30aaf9e3e09590ebce3fcd6e085caa186cc401b8c15cb4cea45d8ad"
+    },
+    {
+      "candidate": "kiosk_touch_screen_installation",
+      "finding_id": "f1e8a6f6e82",
+      "url": "https://financialmodelslab.com/guides/electrical-contractor-financial-model-example",
+      "recorded_basis": "observed",
+      "old_demand_lexical": true,
+      "new_demand_lexical": false,
+      "quote_sha256": "47606f131081a4de51027fc8419073419f77445e913cff82bd71d40286068293"
+    },
+    {
+      "candidate": "kiosk_touch_screen_installation",
+      "finding_id": "fa57a9a2ad9",
+      "url": "https://financialmodelslab.com/guides/electrical-contractor-financial-model-example",
+      "recorded_basis": "observed",
+      "old_demand_lexical": true,
+      "new_demand_lexical": false,
+      "quote_sha256": "96bca32e634b4f23a244c53be5b93b3394f21b58c073e5c2bdac323d2204516b"
+    },
+    {
+      "candidate": "freight_brokerage",
+      "finding_id": "fb1c5686ec1",
+      "url": "https://financialmodelslab.com/guides/freight-brokerage-financial-model-example",
+      "recorded_basis": "observed",
+      "old_demand_lexical": false,
+      "new_demand_lexical": false,
+      "quote_sha256": "c9698c5f17f2d1fc485bf812be57600a1bd0210e270a1875005700f843c033b9"
+    }
+  ],
+  "chooser_rows": 130,
+  "chooser_eligible_before_after": [
+    128,
+    128
+  ],
+  "changed_visible_ranking_or_route": [
+    {
+      "candidate": "regulatory_compliance_documentation_verification",
+      "before": {
+        "best": 1957.01,
+        "middle": null,
+        "worst": null,
+        "partial_ceiling": 1844.33,
+        "scope_hold": null,
+        "target": "payment_fixed_fee",
+        "verdict": "PARKED"
+      },
+      "after": {
+        "best": null,
+        "middle": null,
+        "worst": null,
+        "partial_ceiling": null,
+        "scope_hold": {
+          "revenue_rate": "financial model example supplies a bound without independently stated actual evidence"
+        },
+        "target": "revenue_rate",
+        "verdict": "OPEN"
+      }
+    }
+  ],
+  "regulatory_exact_summary_before_after": [
+    {
+      "best": 1957.01,
+      "middle": null,
+      "worst": null,
+      "partial_ceiling": 1844.33,
+      "scope_hold": null,
+      "target": "payment_fixed_fee",
+      "verdict": "PARKED"
+    },
+    {
+      "best": null,
+      "middle": null,
+      "worst": null,
+      "partial_ceiling": null,
+      "scope_hold": {
+        "revenue_rate": "financial model example supplies a bound without independently stated actual evidence"
+      },
+      "target": "revenue_rate",
+      "verdict": "OPEN"
+    }
+  ],
+  "cpu_eligible_before_after": [
+    126,
+    126
+  ],
+  "changed_cpu_economics": [
+    {
+      "candidate": "regulatory_compliance_documentation_verification",
+      "before": {
+        "middle": null,
+        "worst": null,
+        "unknown": [
+          "payment_fixed_fee",
+          "payroll_tax_rate",
+          "working_capital",
+          "payment_count"
+        ],
+        "assumed": [
+          "billable_hours"
+        ],
+        "turns_on": {
+          "input": "insurance_annual",
+          "moves_contribution_by": 125.0
+        }
+      },
+      "after": {
+        "middle": null,
+        "worst": null,
+        "unknown": [
+          "revenue_rate",
+          "labor_wage",
+          "payment_fixed_fee",
+          "insurance_annual",
+          "payroll_tax_rate",
+          "working_capital",
+          "payment_count"
+        ],
+        "assumed": [
+          "billable_hours",
+          "acquisition_lead_share",
+          "acquisition_travel_share",
+          "payment_processing_percent"
+        ],
+        "turns_on": null
+      }
+    }
+  ],
+  "new_qualification": false,
+  "ledger_mutated": false,
+  "no_model_call": true
+}

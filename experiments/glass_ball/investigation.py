@@ -24,6 +24,7 @@ import itertools
 import math
 import re
 from datetime import datetime, timezone
+from urllib.parse import urlsplit
 
 import commercial_screen
 import unit_economics
@@ -830,6 +831,56 @@ def number(v):
     return type(v) in (int, float) and v >= 0 and v == v and v != float('inf')
 
 
+def financial_model_example(source):
+    """Explicit worked-example document locator, not a publisher blacklist.
+
+    Keep the quote and provenance. An example's numeric inputs and modeled
+    outcomes cannot establish a real transaction without a separately cited
+    actual source. Do not infer example status from an unrelated query string.
+    """
+    if source.get('source_kind', source.get('kind')) not in ('guide', 'web'):
+        return False
+    try:
+        parsed=urlsplit(str(source.get('url','')))
+    except ValueError:
+        return False
+    slug=parsed.path.rstrip('/').rsplit('/',1)[-1].lower()
+    return parsed.scheme in ('https','http') and bool(parsed.hostname) and bool(
+        re.search(r'(?:^|-)financial-model-example$',slug))
+
+
+def example_bound_sources(sources, low, high):
+    """None: no explicit example citation. []: example-only bound hold.
+    Otherwise return separately stated non-example, non-projected citations."""
+    if not any(financial_model_example(f) for f in sources):
+        return None
+    # A numeric change is not an absolute duration. The retained freight
+    # finding about cycles stretching by 30 days cannot corroborate a
+    # worked example's absolute 30-day receivable period.
+    def change_not_level(f):
+        return bool(re.search(r'\b(?:stretch(?:ed|ing)?|increase[ds]?|decrease[ds]?|rose|fell|grew|shrank|lengthened|shortened)\s+by\s+(?:(?:roughly|about|approximately|nearly|over|under)\s+)?[\d,.]+\s+days?\b',f.get('quote',''),re.I)
+                    and not re.search(r'\b(?:change|increase|decrease|difference|growth|reduction)\b',f.get('what',''),re.I))
+    actual=[f for f in sources if not financial_model_example(f) and f.get('basis')!='projection' and not change_not_level(f)]
+    if not (number(low) and number(high) and all(any(unit_economics.states(f['quote'],v) for f in actual) for v in (low,high))):
+        return []
+    return actual
+
+
+def with_example_context(findings, model, history):
+    """Compatible models may cite an exact retained example from old dossiers.
+    Restore only its negative provenance context, never the obsolete model
+    or unrelated numeric answers. All other evidence admission stays unchanged.
+    """
+    cited={i for r in (model or {}).get('inputs',[]) if isinstance(r,dict)
+           for i in r.get('finding_ids',[]) if isinstance(i,str)}
+    existing={f['id']:f for f in findings}
+    for dossier in history:
+        for f in dossier.get('findings',[]):
+            if f.get('id') in cited and f['id'] not in existing and financial_model_example(f):
+                existing[f['id']]=f
+    return list(existing.values())
+
+
 def admit(findings, page, text):
     """Only what the page carries. Returns (kept, refused); a refusal says why, and is retained."""
     kept, refused, body = [], [], flat(text)
@@ -855,7 +906,7 @@ def admit(findings, page, text):
         quote = passage
         kept.append({'id': 'f' + hashlib.sha256((page['url'] + '\n' + quote + f'\n{low}|{high}').encode()).hexdigest()[:10], 'url': page['url'], 'source_kind': page['kind'], 'quote': quote,
                      'low': low, 'high': high, **{k: str(f.get(k, ''))[:240] for k in ('what', 'unit', 'scope')},
-                     'basis': 'projection' if EXAMPLE.search(quote) else f.get('basis') if f.get('basis') in ('observed', 'estimate', 'projection') else 'estimate',
+                     'basis': 'projection' if EXAMPLE.search(quote) or financial_model_example(page) else f.get('basis') if f.get('basis') in ('observed', 'estimate', 'projection') else 'estimate',
                      'supports': f.get('supports') if f.get('supports') in TOPICS else 'economics'})
         tags = commercial_screen.valid_tags(f.get('commercial_dimensions'))
         if tags:
@@ -1076,6 +1127,17 @@ def compute(model, findings, overrides=None, extra=(0.0, 0.0), standing=None):
             scope_issues[name] = 'explicit other-scope price proxy; same operator, buyer and unit not established'
             dropped[name] = scope_issues[name]
             continue
+        # A worked-example document is not a measured price or expense, even
+        # if its isolated quote was incorrectly labelled observed/estimate.
+        example_actual = example_bound_sources(raw_sources, a, b)
+        if example_actual == []:
+            scope_issues[name] = 'financial model example supplies a bound without independently stated actual evidence'
+            dropped[name] = scope_issues[name]
+            continue
+        if example_actual is not None:
+            actual_ids = {f['id'] for f in example_actual}
+            raw_ids = [i for i in raw_ids if i in actual_ids]
+            raw_sources = example_actual
         if standing is None and raw_sources and all(f.get('basis') == 'projection' for f in raw_sources):
             scope_issues[name] = 'only projected scenario citations; actual transaction input not established'
             dropped[name] = scope_issues[name]
@@ -1148,11 +1210,11 @@ def compute(model, findings, overrides=None, extra=(0.0, 0.0), standing=None):
         # a dollar cost. Unknown fractions require the same expression check.
         for n in sorted(fraction_expression_conflicts(formula, fractions & used)):
             scope_issues[n] = 'fraction must be combined with its monetary base, not added/subtracted as money'
-        scope_issues = {n: why for n, why in scope_issues.items() if n in used}
-        if scope_issues:
-            return {'known': {n:[low[n],high[n]] for n in low if n not in scope_issues}, 'unknown': list(dict.fromkeys(unknown + list(scope_issues))),
-                    'assumed': assumed, 'dropped': dropped, 'widened': widened, 'best': None, 'worst': None, 'middle': None,
-                    'scope_issues': scope_issues, 'authority': 'HOLD_SCOPE_OR_UNIT_NOT_A_COMMERCIAL_CONCLUSION'}
+    scope_issues = {n: why for n, why in scope_issues.items() if n in used}
+    if scope_issues:
+        return {'known': {n:[low[n],high[n]] for n in low if n not in scope_issues}, 'unknown': list(dict.fromkeys(unknown + list(scope_issues))),
+                'assumed': assumed, 'dropped': dropped, 'widened': widened, 'best': None, 'worst': None, 'middle': None,
+                'scope_issues': scope_issues, 'authority': 'HOLD_SCOPE_OR_UNIT_NOT_A_COMMERCIAL_CONCLUSION'}
 
     def at(values):
         try:
@@ -1419,7 +1481,7 @@ OBSERVED_DEMAND = re.compile(r'\b(?:paid|purchased|bought|completed|fulfilled|so
 DEMAND_HYPOTHETICAL = re.compile(r'\b(?:could|would|may|might|projected|forecast|expected|estimate[ds]?|potential|assuming|if you|if they|hypothetical|per lead|close rate|conversion rate|price list|asking price|advertised price)\b', re.I)
 def actual_demand(f):
     quote = str(f.get('quote', ''))
-    return (f.get('basis') == 'observed' and not EXAMPLE.search(quote)
+    return (f.get('basis') == 'observed' and not financial_model_example(f) and not EXAMPLE.search(quote)
             and f.get('source_kind') != 'contracts'
             and not DEMAND_HYPOTHETICAL.search(quote)
             and bool(OBSERVED_DEMAND.search(quote)))
@@ -1430,7 +1492,7 @@ def startup_of(model, findings, result):
     held, items = {f['id']: f for f in findings}, []
     for r in model.get('startup') or []:
         if isinstance(r, dict) and number(r.get('low')) and number(r.get('high')) and r['low'] <= r['high'] and isinstance(r.get('finding_ids'), list):
-            quotes = [held[i]['quote'] for i in r['finding_ids'] if i in held]
+            quotes = [held[i]['quote'] for i in r['finding_ids'] if i in held and not financial_model_example(held[i])]
             if all(any(unit_economics.states(q, v) for q in quotes) for v in (r['low'], r['high'])):
                 items.append({k: r[k] for k in ('what', 'low', 'high', 'finding_ids') if k in r})
     out = {'items': items, 'low': sum(i['low'] for i in items), 'high': sum(i['high'] for i in items)}
@@ -1444,7 +1506,7 @@ def support_of(model, findings, standing=None):
     given = model.get('support') if isinstance(model.get('support'), dict) else {}
     for t in TOPICS:
         r = given.get(t) if isinstance(given.get(t), dict) else {}
-        ids = [i for i in r.get('finding_ids') or [] if i in held and (t not in SHOWS or SHOWS[t].search(held[i]['quote'])) and not (t == 'demand' and not actual_demand(held[i]))]
+        ids = [i for i in r.get('finding_ids') or [] if i in held and not financial_model_example(held[i]) and (t not in SHOWS or SHOWS[t].search(held[i]['quote'])) and not (t == 'demand' and not actual_demand(held[i]))]
         if t == 'acquisition' and standing and model.get('lead_trade') in standing['leads']:
             out[t] = {'established': bool(ids) and r.get('established') is True and not standing.get('stale'), 'finding_ids': ids, 'reads': f"Benchmark only until scope and freshness verified: operators in this trade buy leads at ${standing['leads'][model['lead_trade']]} each and win about one in five to eight; that cost is in the sum."}
             continue
@@ -1615,15 +1677,19 @@ def decision_targets(frame, model, result, findings, buyer, wrong_buyer):
     unknown = [n for n in revenue if n in (result.get('unknown') or [])]
     pivot, best, worst = (result.get('turns_on') or {}).get('input'), result.get('best'), result.get('worst')
     unsettled = [n for n in [*(result.get('unknown') or []), *(result.get('assumed') or [])]]
-    if not wrong_buyer and best is not None and best <= 0 and not unsettled:
+    retained = {f['id']:f for f in findings}
+    example_revenue = [n for n in revenue if example_bound_sources(
+        [retained[i] for i in inputs[n].get('finding_ids') or [] if i in retained],
+        inputs[n].get('low'), inputs[n].get('high')) == []]
+    if not wrong_buyer and not example_revenue and best is not None and best <= 0 and not unsettled:
         return [] # it loses at the most favourable supported figures for this buyer
     costs = unfound_costs(result, inputs)
     if wrong_buyer:
         mismatched = [n for n in revenue if anothers_price({'inputs':[inputs[n]]}, findings, buyer)]
-        unresolved = list(dict.fromkeys(mismatched + unknown)) or revenue
+        unresolved = list(dict.fromkeys(mismatched + example_revenue + unknown)) or revenue
         out = sorted(unresolved, key=lambda n: n != pivot) + costs
     else:
-        out = (['published_price'] if unknown else []) + costs
+        out = example_revenue + ([n for n in unknown if n not in example_revenue] if example_revenue else ['published_price'] if unknown else []) + costs
         if best is not None and best > 0 and (worst is None or worst <= 0) and pivot in inputs and researchable(inputs[pivot]):
             out.append(pivot)
     if not out:
@@ -1803,7 +1869,7 @@ def initial_query(candidate, done=()):
     return decision_query(candidate, {'customer':buyer,'job':candidate.get('value') or candidate.get('business')}, {}, {}, [], set(done))
 
 
-def prior_decision_query(candidate, dossiers, *, allow_reopen=False, done=(), dimension_probe=True):
+def prior_decision_query(candidate, dossiers, *, allow_reopen=False, done=(), dimension_probe=True, source_history=()):
     if dossiers and (dossiers[-1].get('verdict') == 'READY_TO_COMPARE' or (dossiers[-1].get('verdict') == 'ABANDONED' and not allow_reopen)):
         return None
     done = completed_search_keys(dossiers) | set(done)
@@ -1815,6 +1881,7 @@ def prior_decision_query(candidate, dossiers, *, allow_reopen=False, done=(), di
         return initial_query(candidate, done)
     latest = dossiers[-1]
     findings = [f for d in dossiers for f in d.get('findings',[])]
+    findings = with_example_context(findings,latest.get('model'),source_history)
     return decision_query(candidate, latest.get('frame'), latest.get('model'), latest.get('result'), findings, done,
                           wrong_buyer='not what this buyer pays' in latest.get('reason',''))
 
@@ -2077,7 +2144,7 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
     reopen = reopen_reason(candidate, compatible, standing)
     if reopen:
         dossier['reopened_for'] = reopen
-    decisive = prior_decision_query(candidate, compatible, allow_reopen=bool(reopen), done=done)
+    decisive = prior_decision_query(candidate, compatible, allow_reopen=bool(reopen), done=done,source_history=prior)
     if focus_question is not None:
         if focus_question.get('decision_target') not in {'dimension_'+k for k in commercial_screen.KEYS}:
             raise ValueError('invalid one-shot focus question')
@@ -2472,7 +2539,7 @@ def best_earlier(prior, findings, standing):
     return None
 
 
-def summary(name, candidate, dossiers):
+def summary(name, candidate, dossiers, *, source_history=()):
     row = {'name': name, 'business': candidate.get('business') or candidate.get('value') or name.replace('_', ' '), 'times_investigated': len(dossiers)}
     if candidate.get('legacy_evidence_count'):
         row.update({k: candidate[k] for k in ('legacy_evidence_count','legacy_missing_facets','legacy_publisher_count','refinement_only') if k in candidate})
@@ -2498,7 +2565,7 @@ def summary(name, candidate, dossiers):
             # selection. Recompute only to expose newly recognized negative
             # scope controls, not to certify a different case or mutate history.
             try:
-                check = compute(d['model'], list(retained.values()))
+                check = compute(d['model'], with_example_context(list(retained.values()),d['model'],source_history))
             except (ValueError, TypeError, KeyError, AttributeError):
                 check = {}
             if check.get('scope_issues'):
@@ -2544,12 +2611,13 @@ def priced(candidate, dossiers):
     """Research admission: a sourced price, actual continuation, retained evidence,
     or one bounded anchor probe for a concrete but still unverified hypothesis.
     A home-service verdict cannot settle a transaction-specific mechanism."""
+    history=dossiers
     dossiers = compatible_dossiers(candidate, dossiers)
     probe = (candidate.get('origin') == 'existing_ledger' and not dossiers and
              bool(candidate.get('payer')) and bool(candidate.get('value')))
     return (bool(probe) or bool(candidate.get('price_page')) or
             bool(dossiers and (dossiers[-1].get('result') or {}).get('best') is not None)
-            or useful_continuation(dossiers) or bool(dossiers and prior_decision_query(candidate,dossiers)) or bool(candidate.get('legacy_evidence_count')
+            or useful_continuation(dossiers) or bool(dossiers and prior_decision_query(candidate,dossiers,source_history=history)) or bool(candidate.get('legacy_evidence_count')
                 and not any('legacy_baseline' in d or 'legacy_attempted_claim_ids' in d for d in dossiers)))
 
 
@@ -2582,11 +2650,11 @@ def choose(ledger, ask, count, busy=(), facts=None, prepared=None):
         if not priced(dict(c,name=n), held):
             continue
         comparable = compatible_dossiers(c, held)
-        row = summary(n, c, comparable)
+        row = summary(n, c, comparable,source_history=held)
         row['commercial_screen'] = commercial_screen.compact(screening[n])
         row['times_investigated'] = len(current(comparable))
         reopen = reopen_reason(c, comparable, book.get('standing'))
-        if decisive := prior_decision_query(dict(c,name=n),comparable,allow_reopen=bool(reopen),done=completed_search_keys(held)):
+        if decisive := prior_decision_query(dict(c,name=n),comparable,allow_reopen=bool(reopen),done=completed_search_keys(held),source_history=held):
             row['decision_query'] = decisive
             row['source_recovery_due'] = source_recovery_due(comparable)
             row['decisive_gap'] = decisive['to_learn']

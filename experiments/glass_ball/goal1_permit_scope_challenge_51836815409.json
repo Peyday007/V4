@@ -1,0 +1,44 @@
+{
+  "schema": "g1-retained-model-example-and-permitting-scope-challenge-v1",
+  "base_commit": "c2864ebdb6a434e84aa09294233f1b8e2df8ce44",
+  "ledger_run_id": "51836815409",
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "classification": "read-only same-candidate evidence challenge. Not qualification, legal authorization, or actual commercial terms.",
+  "sources": [
+    {
+      "candidate": "regulatory_compliance_documentation_verification",
+      "finding_id": "fafe9e54ed4",
+      "retained_source": "https://financialmodelslab.com/guides/environmental-consulting-agency-financial-model-example",
+      "root_verified_url": "https://financialmodelslab.com/products/environmental-consulting-agency-financial-model",
+      "root_observation": "Publisher describes weighted $156 hourly figure as a hypothetical model with assumed rates and weights, not measured billing. Example guide itself not independently loaded; matching publisher product was read."
+    },
+    {
+      "candidate": "kiosk_touch_screen_installation",
+      "root_verified_url": "https://financialmodelslab.com/products/electrical-contractor-financial-model",
+      "root_observation": "Publisher describes 192 billable hours, blended $154 rate, 40 percent subcontract costs and 2 percent permits as assumptions of an electrical contractor financial template, not kiosk buyer or operator receipts."
+    },
+    {
+      "candidate": "freight brokerage",
+      "finding_id": "fb1c5686ec1",
+      "root_verified_url": "https://financialmodelslab.com/products/freight-brokerage-financial-model",
+      "root_observation": "Agency-only example forecast assumes 30-day fee collection and zero payable days, with shipper paying carrier directly. Not observed cash terms for a freight broker funding carriers."
+    },
+    {
+      "candidate": "freight brokerage",
+      "finding_id": "ffccd2e470a",
+      "retained_source": "https://www.freightwaves.com/news/cash-conversion-cycle-warning-middle-market-squeeze-revealed",
+      "root_observation": "Retained passage reports cash-cycle length increased by approximately 30 days for middle-market firms, not an actual 30-day absolute receivable period. Independent specialist exact ledger check."
+    },
+    {
+      "candidate": "regulatory_compliance_documentation_verification",
+      "root_verified_url": "https://www.law.cornell.edu/cfr/text/40/270.11",
+      "root_observation": "Federal RCRA application signature depends on applicant type. Corporate responsible officer, partner/proprietor or authorized public official; reports may use authorized representative meeting specific conditions. An outside consultant is not automatically empowered to sign a permit merely by credential. Verify applicable permit and role; technical certifications or preparation may be separately allowable."
+    },
+    {
+      "candidate": "last-mile fleet legacy",
+      "root_verified_url": "https://www.sec.gov/Archives/edgar/data/2053641/000110465925067770/tm254980d9_s1a.htm",
+      "root_observation": "Six months ended May 31 2025 reported $1,322,393 revenue entirely FedEx last-mile services and net loss $312,603. Filing attributes losses in part to legal/accounting/integration costs; no blanket conclusion for all routes, no independent entrant economics, eligibility or cleared bank cash."
+    }
+  ],
+  "root_conclusion": "Keep the original financial example findings and wrong-role comparisons as context only. Do not use the modeled $156/hour and assumed 20 hours to rank a $3120 revenue or a positive contribution. Unknown actual scope, responsible signatory, private eligible customer need, qualified provider and matched fee/payment remain. No new qualification, cost or business action."
+}

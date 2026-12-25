@@ -62,7 +62,7 @@ def prepare_plan(state, facts=None, focus=None):
         verdict=latest.get('verdict')
         reopen=inv.reopen_reason(candidate,valid,book.get('standing'))
         done=inv.completed_search_keys(prior)
-        decisive=inv.prior_decision_query(dict(candidate,name=name),valid,allow_reopen=bool(reopen),done=done)
+        decisive=inv.prior_decision_query(dict(candidate,name=name),valid,allow_reopen=bool(reopen),done=done,source_history=prior)
         if not reopen and (verdict in ('ABANDONED','READY_TO_COMPARE') or verdict=='PARKED' and not decisive and not entry) and inv.current(valid):
             continue
         if not entry and not reopen and latest and len(inv.current(valid)) >= (3 if (latest.get('result') or {}).get('middle',0) and (latest['result']['middle'] or 0)>0 else 2) and not (decisive or inv.useful_continuation(valid)):
@@ -71,7 +71,7 @@ def prepare_plan(state, facts=None, focus=None):
         # Do not claim old incompatible economic verdicts; retain exact source quotes.
         found={f['id']:inv.brief(f) for d in prior for f in d.get('findings',[]) if isinstance(f,dict) and f.get('id') and f.get('quote')}
         model=latest.get('model') or {}
-        q=inv.decision_queries(decisive,lambda seen:inv.prior_decision_query(dict(candidate,name=name),valid,allow_reopen=bool(reopen),done=seen,dimension_probe=False),done) if decisive else inv.tidy_searches(model.get('next_searches'),set(done),5)
+        q=inv.decision_queries(decisive,lambda seen:inv.prior_decision_query(dict(candidate,name=name),valid,allow_reopen=bool(reopen),done=seen,dimension_probe=False,source_history=prior),done) if decisive else inv.tidy_searches(model.get('next_searches'),set(done),5)
         if entry:
             # Explicit Codex focus remains evidence-collection only. Collect
             # only the question the bounded GPU run actually uses.
@@ -85,7 +85,7 @@ def prepare_plan(state, facts=None, focus=None):
             continue
         # Share the chooser's exact scope guard: historical unsupported
         # buyer margins must not buy more CPU research priority either.
-        shown=inv.summary(name,candidate,valid)
+        shown=inv.summary(name,candidate,valid,source_history=prior)
         r=shown.get('computed') or {}
         candidates.append({'name':name,'commercial_screen':commercial_screen.compact(screening[name]),'verdict':verdict or 'UNINVESTIGATED','frame':latest.get('frame') or (entry or {}).get('research_frame'),
                            'price_page':anchor,'price_page_title':candidate.get('price_page_title'),

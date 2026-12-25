@@ -1,0 +1,429 @@
+{
+  "schema": "g1-no-dossier-retained-evidence-final-gate-v1",
+  "branch_head": "c2864ebdb6a434e84aa09294233f1b8e2df8ce44",
+  "ledger_run_id": 51836815409,
+  "artifact_id": 17868948686,
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "prior_receipt": "goal1_no_dossier_gate_receipt_51836815409.json",
+  "prior_receipt_sha256": "f02b7ce51ffb71bcc02207e1d13c43898b8708e95419eecdf12251b775936b75",
+  "scope": "Delta only, verifies same 30 record hashes already screened and reads all retained + excluded legacy claims for six existing ledger candidates. No repeated opportunity research. Includes prior gate statuses by reference, no duplicated analysis.",
+  "counts": {
+    "same_rows": 30,
+    "proposed": 24,
+    "legacy": 6,
+    "price_pointers": 18,
+    "legacy_maps_empty": 4,
+    "legacy_maps_nonempty": 2,
+    "retained_claims": 2,
+    "excluded_claims": 3,
+    "rows_with_new_shortlist_admission": 0,
+    "qualified": 0
+  },
+  "rows": [
+    {
+      "id": "asbestos_survey_compliance",
+      "original_record_sha256": "314aa33dbf242a3d946bbf276c0903d4415745e8c41364c1771295a571901c45",
+      "prior_status": "regulated_buyer_scope_unproven",
+      "retained_legacy_evidence_ids": [],
+      "excluded_legacy_evidence_ids": [],
+      "retained_price_pointer": false,
+      "matched_buyer_paid_and_supplier_quote": false,
+      "retained_operator_payment_entitlement": false,
+      "new_shortlist_admission": false
+    },
+    {
+      "id": "commercial_energy_audit",
+      "original_record_sha256": "07f7d61467ebe776195ee09b00d5964b03a8326b953bbdb5d3bedf504040b716",
+      "prior_status": "regulated_buyer_scope_unproven",
+      "retained_legacy_evidence_ids": [],
+      "excluded_legacy_evidence_ids": [],
+      "retained_price_pointer": false,
+      "matched_buyer_paid_and_supplier_quote": false,
+      "retained_operator_payment_entitlement": false,
+      "new_shortlist_admission": false
+    },
+    {
+      "id": "drain_cleaning_service",
+      "original_record_sha256": "e1208b10d1a7e08db354bc87a9b8bab26172239473200be293b7798404536ce9",
+      "prior_status": "wrong_geography_price_pointer",
+      "retained_legacy_evidence_ids": [],
+      "excluded_legacy_evidence_ids": [],
+      "retained_price_pointer": true,
+      "matched_buyer_paid_and_supplier_quote": false,
+      "retained_operator_payment_entitlement": false,
+      "new_shortlist_admission": false
+    },
+    {
+      "id": "fence_repair_service",
+      "original_record_sha256": "bdaa59dc9866a85d2317d64828a7f7d4bc637e9dd0cb6ed01a078820cfe2f899",
+      "prior_status": "same_unit_price_and_cost_unproven",
+      "retained_legacy_evidence_ids": [],
+      "excluded_legacy_evidence_ids": [],
+      "retained_price_pointer": true,
+      "matched_buyer_paid_and_supplier_quote": false,
+      "retained_operator_payment_entitlement": false,
+      "new_shortlist_admission": false
+    },
+    {
+      "id": "forklift_safety_inspection",
+      "original_record_sha256": "5fa18a7e2332fafeec348a005a7f7cdb9e88c86a7f1189157ec813598734cdbb",
+      "prior_status": "specific_mandated_annual_premise_unsupported",
+      "retained_legacy_evidence_ids": [],
+      "excluded_legacy_evidence_ids": [],
+      "retained_price_pointer": false,
+      "matched_buyer_paid_and_supplier_quote": false,
+      "retained_operator_payment_entitlement": false,
+      "new_shortlist_admission": false
+    },
+    {
+      "id": "gas_fireplace_install",
+      "original_record_sha256": "4bcbb02aab38e78a224f01d4f57a6752cd475ec5f6f0d6fafb7050e717f0f8c5",
+      "prior_status": "trade_access_cash_gate",
+      "retained_legacy_evidence_ids": [],
+      "excluded_legacy_evidence_ids": [],
+      "retained_price_pointer": true,
+      "matched_buyer_paid_and_supplier_quote": false,
+      "retained_operator_payment_entitlement": false,
+      "new_shortlist_admission": false
+    },
+    {
+      "id": "granite_paver_patios",
+      "original_record_sha256": "4a0b7acfe4bf60d5b15aaf566642fd7ea6f8fcc7b6094cc9a4c413c76feaaa31",
+      "prior_status": "trade_access_cash_gate",
+      "retained_legacy_evidence_ids": [],
+      "excluded_legacy_evidence_ids": [],
+      "retained_price_pointer": true,
+      "matched_buyer_paid_and_supplier_quote": false,
+      "retained_operator_payment_entitlement": false,
+      "new_shortlist_admission": false
+    },
+    {
+      "id": "hazardous_waste_manifest_filing",
+      "original_record_sha256": "79e073026c9e4db0ad7e844fe7ce1cb69c125f19605602e144928e0b058ae875",
+      "prior_status": "regulated_buyer_scope_unproven",
+      "retained_legacy_evidence_ids": [],
+      "excluded_legacy_evidence_ids": [],
+      "retained_price_pointer": false,
+      "matched_buyer_paid_and_supplier_quote": false,
+      "retained_operator_payment_entitlement": false,
+      "new_shortlist_admission": false
+    },
+    {
+      "id": "heil_furnace_install",
+      "original_record_sha256": "85709b5552ee1b14778d9dc059e7ca8a8be939bacce3b473de87d740befa8a17",
+      "prior_status": "trade_access_cash_gate",
+      "retained_legacy_evidence_ids": [],
+      "excluded_legacy_evidence_ids": [],
+      "retained_price_pointer": true,
+      "matched_buyer_paid_and_supplier_quote": false,
+      "retained_operator_payment_entitlement": false,
+      "new_shortlist_admission": false
+    },
+    {
+      "id": "last_mile_delivery_services",
+      "original_record_sha256": "b87416eb3e6a14bb3f560eb739b6eb5fc5d9968e821d1b3c283e2f23cadc0a6d",
+      "prior_status": "retained_evidence_wrong_scope_for_entrant",
+      "retained_legacy_evidence_ids": [
+        "source-5e271d3445abb5d6"
+      ],
+      "excluded_legacy_evidence_ids": [
+        "source-fff701d7466c7b5e",
+        "source-603c2567779f4462",
+        "source-92ece8fd98f30639"
+      ],
+      "retained_price_pointer": false,
+      "matched_buyer_paid_and_supplier_quote": false,
+      "retained_operator_payment_entitlement": false,
+      "new_shortlist_admission": false
+    },
+    {
+      "id": "municipal_mosquito_larvicide_application",
+      "original_record_sha256": "364168069ec8492540ea8740f0aa85cf9be72d6e8c3ed46862330b2810eee1d6",
+      "prior_status": "regulated_buyer_scope_unproven",
+      "retained_legacy_evidence_ids": [],
+      "excluded_legacy_evidence_ids": [],
+      "retained_price_pointer": false,
+      "matched_buyer_paid_and_supplier_quote": false,
+      "retained_operator_payment_entitlement": false,
+      "new_shortlist_admission": false
+    },
+    {
+      "id": "owned_inventory_resale",
+      "original_record_sha256": "575b0079a9bdd52800b39264643f0137e4d30510b60528aa69f88543b3be8913",
+      "prior_status": "existing_asset_conditional",
+      "retained_legacy_evidence_ids": [],
+      "excluded_legacy_evidence_ids": [],
+      "retained_price_pointer": false,
+      "matched_buyer_paid_and_supplier_quote": false,
+      "retained_operator_payment_entitlement": false,
+      "new_shortlist_admission": false
+    },
+    {
+      "id": "pet_care_booking",
+      "original_record_sha256": "71177dd4d364e540e9ffb0cc6ca2d9af1b7b99987c7d5758f2d9c842e39e956f",
+      "prior_status": "provider_access_and_cash_gate",
+      "retained_legacy_evidence_ids": [],
+      "excluded_legacy_evidence_ids": [],
+      "retained_price_pointer": false,
+      "matched_buyer_paid_and_supplier_quote": false,
+      "retained_operator_payment_entitlement": false,
+      "new_shortlist_admission": false
+    },
+    {
+      "id": "print_on_demand_merchandise",
+      "original_record_sha256": "045b1144871a1ba807063c6df9061aa1b3a5089a2bd0453005825ed9acae037b",
+      "prior_status": "retained_evidence_wrong_scope_for_entrant",
+      "retained_legacy_evidence_ids": [
+        "source-04e51f8d920d5637"
+      ],
+      "excluded_legacy_evidence_ids": [],
+      "retained_price_pointer": false,
+      "matched_buyer_paid_and_supplier_quote": false,
+      "retained_operator_payment_entitlement": false,
+      "new_shortlist_admission": false
+    },
+    {
+      "id": "radon_testing",
+      "original_record_sha256": "5f68989137f972438fc42a432494a5af6237293488a46ce892f0726ba1ff0c06",
+      "prior_status": "license_cap_block_for_new_independent_business",
+      "retained_legacy_evidence_ids": [],
+      "excluded_legacy_evidence_ids": [],
+      "retained_price_pointer": true,
+      "matched_buyer_paid_and_supplier_quote": false,
+      "retained_operator_payment_entitlement": false,
+      "new_shortlist_admission": false
+    },
+    {
+      "id": "rat_extermination",
+      "original_record_sha256": "ecc49d6864ddc1b858e8bd8c0a037285a36469fabac24b437587d91016738447",
+      "prior_status": "trade_access_cash_gate",
+      "retained_legacy_evidence_ids": [],
+      "excluded_legacy_evidence_ids": [],
+      "retained_price_pointer": true,
+      "matched_buyer_paid_and_supplier_quote": false,
+      "retained_operator_payment_entitlement": false,
+      "new_shortlist_admission": false
+    },
+    {
+      "id": "recurring_storage_space_rental",
+      "original_record_sha256": "72b17513b98940abcae957feb0d9f3ed14200ce9e73b168e6b5bbd998c5daa6e",
+      "prior_status": "existing_asset_conditional_delayed_cash",
+      "retained_legacy_evidence_ids": [],
+      "excluded_legacy_evidence_ids": [],
+      "retained_price_pointer": false,
+      "matched_buyer_paid_and_supplier_quote": false,
+      "retained_operator_payment_entitlement": false,
+      "new_shortlist_admission": false
+    },
+    {
+      "id": "roof_leak_repair",
+      "original_record_sha256": "0e024d3346ed0ca5efc546813759c154a0fc6259737bc4f34efbc07ff2501775",
+      "prior_status": "trade_access_cash_gate",
+      "retained_legacy_evidence_ids": [],
+      "excluded_legacy_evidence_ids": [],
+      "retained_price_pointer": true,
+      "matched_buyer_paid_and_supplier_quote": false,
+      "retained_operator_payment_entitlement": false,
+      "new_shortlist_admission": false
+    },
+    {
+      "id": "shed_installation",
+      "original_record_sha256": "117a8c759fa28d3be6d97258df6572ed7cebb6d676e24d7295c7c1dfc346789e",
+      "prior_status": "wrong_product_price_pointer",
+      "retained_legacy_evidence_ids": [],
+      "excluded_legacy_evidence_ids": [],
+      "retained_price_pointer": true,
+      "matched_buyer_paid_and_supplier_quote": false,
+      "retained_operator_payment_entitlement": false,
+      "new_shortlist_admission": false
+    },
+    {
+      "id": "skylight_repair",
+      "original_record_sha256": "586cb293ccfd14ceabeebcf69cc8d3d209d9c30c29301397886a8762180ccde8",
+      "prior_status": "trade_access_cash_gate",
+      "retained_legacy_evidence_ids": [],
+      "excluded_legacy_evidence_ids": [],
+      "retained_price_pointer": true,
+      "matched_buyer_paid_and_supplier_quote": false,
+      "retained_operator_payment_entitlement": false,
+      "new_shortlist_admission": false
+    },
+    {
+      "id": "smart_thermostat_install",
+      "original_record_sha256": "9722f83a3f7f19fc9f78b5a35637bd04c2f8cc854cf4ea682c2ce04f1d2ae59a",
+      "prior_status": "trade_access_cash_gate",
+      "retained_legacy_evidence_ids": [],
+      "excluded_legacy_evidence_ids": [],
+      "retained_price_pointer": true,
+      "matched_buyer_paid_and_supplier_quote": false,
+      "retained_operator_payment_entitlement": false,
+      "new_shortlist_admission": false
+    },
+    {
+      "id": "stucco_repair",
+      "original_record_sha256": "aa1a280599f51e05ed65a8372110fd191ac340a68ff6eb1409cce5bfa0bceb7c",
+      "prior_status": "trade_access_cash_gate",
+      "retained_legacy_evidence_ids": [],
+      "excluded_legacy_evidence_ids": [],
+      "retained_price_pointer": true,
+      "matched_buyer_paid_and_supplier_quote": false,
+      "retained_operator_payment_entitlement": false,
+      "new_shortlist_admission": false
+    },
+    {
+      "id": "sump_pump_installation",
+      "original_record_sha256": "d8b93ee21610b5a5215cffdd742a98796b4ff85dd572972fc0d69a18ee7979e6",
+      "prior_status": "trade_access_cash_gate",
+      "retained_legacy_evidence_ids": [],
+      "excluded_legacy_evidence_ids": [],
+      "retained_price_pointer": true,
+      "matched_buyer_paid_and_supplier_quote": false,
+      "retained_operator_payment_entitlement": false,
+      "new_shortlist_admission": false
+    },
+    {
+      "id": "trenching_service",
+      "original_record_sha256": "7faa0d7842202175deaa44021c2859b4b5b075b5a06c121184a222e4d78c77d7",
+      "prior_status": "trade_access_cash_gate",
+      "retained_legacy_evidence_ids": [],
+      "excluded_legacy_evidence_ids": [],
+      "retained_price_pointer": true,
+      "matched_buyer_paid_and_supplier_quote": false,
+      "retained_operator_payment_entitlement": false,
+      "new_shortlist_admission": false
+    },
+    {
+      "id": "ups_battery_loadbank_testing",
+      "original_record_sha256": "15f21c1cb4d2c4f7474b4d9267bef545a9f4196e1ef73cff096c0910cf6fcb7f",
+      "prior_status": "regulated_buyer_scope_unproven",
+      "retained_legacy_evidence_ids": [],
+      "excluded_legacy_evidence_ids": [],
+      "retained_price_pointer": false,
+      "matched_buyer_paid_and_supplier_quote": false,
+      "retained_operator_payment_entitlement": false,
+      "new_shortlist_admission": false
+    },
+    {
+      "id": "wasp_nest_removal",
+      "original_record_sha256": "257588660597848aa7a7bc58b394fe17d29d599bd0de9d26481cca0c80f120c8",
+      "prior_status": "trade_access_cash_gate",
+      "retained_legacy_evidence_ids": [],
+      "excluded_legacy_evidence_ids": [],
+      "retained_price_pointer": true,
+      "matched_buyer_paid_and_supplier_quote": false,
+      "retained_operator_payment_entitlement": false,
+      "new_shortlist_admission": false
+    },
+    {
+      "id": "water_heater_replacement",
+      "original_record_sha256": "4314b7474c2011bf7d958b510b6e58263d0295933f2e23943468c862b92c77e5",
+      "prior_status": "trade_access_cash_gate",
+      "retained_legacy_evidence_ids": [],
+      "excluded_legacy_evidence_ids": [],
+      "retained_price_pointer": true,
+      "matched_buyer_paid_and_supplier_quote": false,
+      "retained_operator_payment_entitlement": false,
+      "new_shortlist_admission": false
+    },
+    {
+      "id": "wholesale_product_distribution",
+      "original_record_sha256": "61826ce347dc554b61f5e7715368b34f494efab12aa32a290c1a3c5fdaf419da",
+      "prior_status": "specific_product_and_access_gate",
+      "retained_legacy_evidence_ids": [],
+      "excluded_legacy_evidence_ids": [],
+      "retained_price_pointer": false,
+      "matched_buyer_paid_and_supplier_quote": false,
+      "retained_operator_payment_entitlement": false,
+      "new_shortlist_admission": false
+    },
+    {
+      "id": "wood_garage_door_install",
+      "original_record_sha256": "ccbf39938a67a5b7e90cbf8d7729d511703abc58d79277741719abfe0efe792f",
+      "prior_status": "trade_access_cash_gate",
+      "retained_legacy_evidence_ids": [],
+      "excluded_legacy_evidence_ids": [],
+      "retained_price_pointer": true,
+      "matched_buyer_paid_and_supplier_quote": false,
+      "retained_operator_payment_entitlement": false,
+      "new_shortlist_admission": false
+    },
+    {
+      "id": "wood_stove_installation",
+      "original_record_sha256": "0021c7a5b5ce3fc81406619d214b21d0e0689bded261e59e03d50929d647228a",
+      "prior_status": "wrong_product_price_pointer",
+      "retained_legacy_evidence_ids": [],
+      "excluded_legacy_evidence_ids": [],
+      "retained_price_pointer": true,
+      "matched_buyer_paid_and_supplier_quote": false,
+      "retained_operator_payment_entitlement": false,
+      "new_shortlist_admission": false
+    }
+  ],
+  "claim_disposition": [
+    {
+      "id": "source-5e271d3445abb5d6",
+      "url": "https://www.sec.gov/Archives/edgar/data/2079000/000121390026114238/ea0250353-10.htm",
+      "retained_claim_sha256": "1a1e51b597398d9139e199f7ef667641dcd5e6c7dc30cfb3dd978ec052f2c9e1",
+      "source_statement_sha256": "2f1b0b2f2abf81e1807ff52ea08fa2eecbda7d11e57b44e3878135f450b81ce2",
+      "finding": "SEC issuer reported combined warehousing/last-mile service fees $15–36 per service; neither which particular service earns which amount nor paid entrant transaction/cost is established. Retained as mismatched price pointer only.",
+      "numeric_input_ready": false,
+      "provider_independence": "not established"
+    },
+    {
+      "id": "source-fff701d7466c7b5e",
+      "url": "https://help.doordash.com/en-us/consumers/article/how-do-dasher-earnings-work",
+      "retained_claim_sha256": "4ef8634d99c13e67ee7151adfc6f73b80b5b3a5d5fdfd3f92b4f0850a404fc0d",
+      "source_statement_sha256": "02ea96be080c9cd765635e58407e22cb7bde0c95950955c290c83d275c9760cf",
+      "finding": "DoorDash platform base pay $2–10+ per offer when earn-per-offer selected; this describes an eligible individual courier lane, not B2B warehousing/contract carrier, no realized net or access.",
+      "numeric_input_ready": false,
+      "provider_independence": "not established"
+    },
+    {
+      "id": "source-603c2567779f4462",
+      "url": "https://help.doordash.com/en-us/legal/article/cx-terms-and-conditions",
+      "retained_claim_sha256": "53e8289838f7ef04ba7add8148b7f51c8cb604d49659b292c91a86ae9ec7d5ab",
+      "source_statement_sha256": "15e37268cfef53677a6ac45ee9f8c4ef1b5af35494bea4dbefe1b71661533b04",
+      "finding": "DashPass customer subscription fee benefit, not carrier payment entitlement.",
+      "numeric_input_ready": false,
+      "provider_independence": "not established"
+    },
+    {
+      "id": "source-92ece8fd98f30639",
+      "url": "https://www.sec.gov/Archives/edgar/data/2053641/000110465925067770/tm254980d9_s1a.htm",
+      "retained_claim_sha256": "cb3675b6ee970c1c1c9ff9837121078b4286fac648111394ac62a88dc2bb9e60",
+      "source_statement_sha256": "cc57dcb8247bbf66bb4df4b872a0de493449c98d2db6b8d356f6a968b6b451d7",
+      "finding": "SEC S-1/A issuer self-reports six months ended May 31 2025 revenue $1,322,393 entirely from subsidiary last-mile services for sole customer FedEx, and resulting net loss $312,603. Real named buyer and reported revenue, but accrual revenue not cleared cash, and no entrant contract award/access, costs, payment terms or current availability. Strongest concrete demand clue among six legacy cases, not a positive candidate nor model of all contractors.",
+      "numeric_input_ready": false,
+      "provider_independence": "not established"
+    },
+    {
+      "id": "source-04e51f8d920d5637",
+      "url": "https://www.sec.gov/Archives/edgar/data/13610/000095012306004456/y17947e10vk.htm",
+      "retained_claim_sha256": "0777699f7b01fbf917b74bde66edf6a092b0fe950b1f7e33b79af5eec5b9dc77",
+      "source_statement_sha256": "1b21b84a145fc9ff3b0ab3cb44b31d6be5bbe1fe76da5c268b17896f7b805568",
+      "finding": "SEC historical printing company material input cost risk; not a product purchase, matched print-on-demand supplier/consumer rate, payment terms or paid demand.",
+      "numeric_input_ready": false,
+      "provider_independence": "not established"
+    }
+  ],
+  "strongest_new_clue": "FedEx real named buyer and six-month issuer revenue, already-delivering subsidiary loss. One reported institutional transaction mechanism is real; accessible positive economics are not established. Preserve as adverse/market evidence non-transferable to other routes. No priority elevation.",
+  "existing_conditional_mechanisms": [
+    {
+      "candidate_id": "radon_testing",
+      "receipt": "goal1_radon_subcontract_exception_addendum_51836815409.json",
+      "next_action": "Only if authorized current buyer/eligible certified supplier route evidence, not additional blind research."
+    },
+    {
+      "candidate_id": "owned_inventory_resale",
+      "next_action": "Only if actual lawful existing owner-approved inventory and matched recent sales/fees disclosed."
+    },
+    {
+      "candidate_id": "recurring_storage_space_rental",
+      "next_action": "Only if actual lawful spare capacity and cash horizon fits payout terms already recorded."
+    }
+  ],
+  "conclusion": "No new defensible entrant candidate from this retained evidence. This is no-lead and no promotion, not rejection of any of the 30. Legacy excluded evidence has now also been read; it does not support positive transfer to candidate economics. No new external source query justified before specific buyer and entitlement gate.",
+  "new_external_searches": 0,
+  "cost_incurred_usd": 0,
+  "business_actions_performed": false
+}

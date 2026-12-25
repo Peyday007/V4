@@ -1,0 +1,265 @@
+{
+  "schema": "g1-financial-model-example-guard-independent-review-v1",
+  "ledger_run_id": 51836815409,
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "before_source_sha256": "899bcc748124f99476216af9e8429c1dc3e8cda1426a492ef3ba2890c219fc44",
+  "reviewed_patch_source_sha256": "1bf0c1c9979039b893c49d1aecb1ac6789f61d1a6382314c9007aea3ac934f8c",
+  "scope": "Independent review limited to explicit worked-example locator, actual retained affected findings, mixed bound edge, not repeating parent full-candidate chooser regression. No changes to repository or code.",
+  "finding_count": 15,
+  "affected_latest_cases": [
+    {
+      "candidate_id": "regulatory_compliance_documentation_verification",
+      "latest_dossier_timestamp": "2026-12-24T22:58:36.390606+00:00",
+      "latest_dossier_profile": "transaction_specific",
+      "explicit_example_findings": [
+        {
+          "id": "fafe9e54ed4",
+          "url": "https://financialmodelslab.com/guides/environmental-consulting-agency-financial-model-example",
+          "retained_claim_sha256": "2917e1e212c4d708637a8efc902b5bd29103929bd2d7e28c121bd9b32f91704d",
+          "basis": "estimate",
+          "low": 156,
+          "high": 156,
+          "what": "average hourly consulting rate"
+        },
+        {
+          "id": "fac41c54385",
+          "url": "https://financialmodelslab.com/guides/environmental-consulting-agency-financial-model-example",
+          "retained_claim_sha256": "b7858d841329968cc9a7ecf456a7fce98cb61b2d0f9226968f13de4d4c999126",
+          "basis": "estimate",
+          "low": 160,
+          "high": 160,
+          "what": "Compliance advisory hourly fee"
+        },
+        {
+          "id": "f4bc7fbefa6",
+          "url": "https://financialmodelslab.com/guides/environmental-consulting-agency-financial-model-example",
+          "retained_claim_sha256": "741254b76b4611ca09e59c1520286e2e2f287716899b604bfc2d72f3782ee08f",
+          "basis": "estimate",
+          "low": 170,
+          "high": 170,
+          "what": "Permitting support hourly fee"
+        },
+        {
+          "id": "f2ce998b093",
+          "url": "https://financialmodelslab.com/guides/environmental-consulting-agency-financial-model-example",
+          "retained_claim_sha256": "ba766083a129b3d569ab80fa31fd00524ef9dd6fadbfd8edfecdef4bea1f4987",
+          "basis": "estimate",
+          "low": 217,
+          "high": 217,
+          "what": "break-even billed hours per month"
+        },
+        {
+          "id": "ff100631e8c",
+          "url": "https://financialmodelslab.com/guides/environmental-consulting-agency-financial-model-example",
+          "retained_claim_sha256": "af997c5d0928e65b41de0a8d15bed29a71945d518a7168d7dc7d923b58a41024",
+          "basis": "estimate",
+          "low": 128,
+          "high": 128,
+          "what": "contribution per billed hour after direct costs"
+        }
+      ],
+      "new_latest_scope_hold": {
+        "revenue_rate": "financial model example supplies a bound without independently stated actual evidence"
+      },
+      "new_support": {
+        "demand": {
+          "established": false,
+          "finding_ids": []
+        },
+        "acquisition": {
+          "established": false,
+          "finding_ids": []
+        },
+        "cash_timing": {
+          "established": false,
+          "finding_ids": []
+        },
+        "obligations": {
+          "established": false,
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "candidate_id": "kiosk_touch_screen_installation",
+      "latest_dossier_timestamp": "2026-12-25T19:55:37.119299+00:00",
+      "latest_dossier_profile": null,
+      "explicit_example_findings": [
+        {
+          "id": "fd576042ba0",
+          "url": "https://financialmodelslab.com/guides/electrical-contractor-financial-model-example",
+          "retained_claim_sha256": "85b1a620ccd8e0b326954df0ca2bf6d5eff661795244826631dbad1c3315a169",
+          "basis": "observed",
+          "low": 192,
+          "high": 192,
+          "what": "average monthly sold technician hours (electrician labor) for the example business"
+        },
+        {
+          "id": "fff9efe9144",
+          "url": "https://financialmodelslab.com/guides/electrical-contractor-financial-model-example",
+          "retained_claim_sha256": "4abc6e0b57981bae5db67173e6a6a4fea9b0b936d172d54d3b522d0bd2d0e7ed",
+          "basis": "observed",
+          "low": 154,
+          "high": 154,
+          "what": "realized hourly fee for technician labor"
+        },
+        {
+          "id": "f372f21bd31",
+          "url": "https://financialmodelslab.com/guides/electrical-contractor-financial-model-example",
+          "retained_claim_sha256": "e025ebae4749219e9d61eee25b0da83ffc636367f894631a8de52ac257c7075b",
+          "basis": "observed",
+          "low": 61.6,
+          "high": 61.6,
+          "what": "subcontracted field labor cost per sold hour"
+        },
+        {
+          "id": "f4a001f9181",
+          "url": "https://financialmodelslab.com/guides/electrical-contractor-financial-model-example",
+          "retained_claim_sha256": "23f6d6d9239815b302ab4cdbbf65daa2a4bd64dc462e202956ea1ec705613728",
+          "basis": "observed",
+          "low": 3.08,
+          "high": 3.08,
+          "what": "job permits and inspections cost per sold hour"
+        },
+        {
+          "id": "faf40c5f6c8",
+          "url": "https://financialmodelslab.com/guides/electrical-contractor-financial-model-example",
+          "retained_claim_sha256": "1effad2856d7983f3985f596ce85338c8a200b0f1742a869e82404150427f146",
+          "basis": "observed",
+          "low": 232,
+          "high": 232,
+          "what": "break‑even sold technician hours per month"
+        },
+        {
+          "id": "f1359fe3ae1",
+          "url": "https://financialmodelslab.com/guides/electrical-contractor-financial-model-example",
+          "retained_claim_sha256": "58667e1489c7d4fbbf5ed48b4d3e590c655f7552395b051cf736136a304cbbaa",
+          "basis": "observed",
+          "low": 96000,
+          "high": 96000,
+          "what": "owner and dispatcher payroll cost per year"
+        },
+        {
+          "id": "fceb0ca7037",
+          "url": "https://financialmodelslab.com/guides/electrical-contractor-financial-model-example",
+          "retained_claim_sha256": "9d996ff9b493d8ce3aff52b0b45adfac219329639e9950dfc5538d002c72d898",
+          "basis": "observed",
+          "low": 9,
+          "high": 9,
+          "what": "average collection period for customer payments"
+        },
+        {
+          "id": "f1e8a6f6e82",
+          "url": "https://financialmodelslab.com/guides/electrical-contractor-financial-model-example",
+          "retained_claim_sha256": "4400106a8af2644475c6735b46b209a8537bb8e636ad3a587b4dbff29b1205d3",
+          "basis": "observed",
+          "low": 192,
+          "high": 192,
+          "what": "available electrician labor hours per month"
+        },
+        {
+          "id": "fa57a9a2ad9",
+          "url": "https://financialmodelslab.com/guides/electrical-contractor-financial-model-example",
+          "retained_claim_sha256": "c8b520fb1a4ed1a4f515c801d048a34579cac2712feb13233623b2ca38a8b26c",
+          "basis": "observed",
+          "low": 232,
+          "high": 232,
+          "what": "break‑even electrician labor hours per month"
+        }
+      ],
+      "new_latest_scope_hold": null,
+      "new_support": {
+        "demand": {
+          "established": false,
+          "finding_ids": []
+        },
+        "acquisition": {
+          "established": false,
+          "finding_ids": []
+        },
+        "cash_timing": {
+          "established": true,
+          "finding_ids": [
+            "f4a15315a68",
+            "f0ab4199200",
+            "f888bd26859"
+          ]
+        },
+        "obligations": {
+          "established": false,
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "candidate_id": "freight_brokerage",
+      "latest_dossier_timestamp": "2026-12-25T19:53:46.176575+00:00",
+      "latest_dossier_profile": "transaction_specific",
+      "explicit_example_findings": [
+        {
+          "id": "fb1c5686ec1",
+          "url": "https://financialmodelslab.com/guides/freight-brokerage-financial-model-example",
+          "retained_claim_sha256": "1deb204d29584addbbf3f7b613f90cbcb7310bb66c015af833aa9bb25d0ad531",
+          "basis": "observed",
+          "low": 30,
+          "high": 30,
+          "what": "average days between carrier payment and shipper collection"
+        }
+      ],
+      "new_latest_scope_hold": {
+        "payroll_overhead_per_load": "only projected scenario citations; actual transaction input not established",
+        "financing_cost_per_load": "fraction must be combined with its monetary base, not added/subtracted as money"
+      },
+      "new_support": {
+        "demand": {
+          "established": false,
+          "finding_ids": []
+        },
+        "acquisition": {
+          "established": false,
+          "finding_ids": []
+        },
+        "cash_timing": {
+          "established": false,
+          "finding_ids": [
+            "fc5efc9b263"
+          ]
+        },
+        "obligations": {
+          "established": false,
+          "finding_ids": []
+        }
+      }
+    }
+  ],
+  "real_mixed_source_edge": {
+    "earliest_historical_dossier_timestamps": [
+      "2026-12-24T16:43:06.480380+00:00",
+      "2026-12-24T17:08:20.463690+00:00"
+    ],
+    "input_name": "cash_conversion_days",
+    "requested_measure": "Absolute elapsed days between carrier payment and shipper collection",
+    "requested_bounds": [
+      30,
+      30
+    ],
+    "misleading_actual_citation": {
+      "id": "ffccd2e470a",
+      "url": "https://www.freightwaves.com/news/cash-conversion-cycle-warning-middle-market-squeeze-revealed",
+      "finding_sha256": "bd19c040a63ec5a5374bdd3ce5e46126f876df6686c5d8c14eddc37a7fe7ad89",
+      "scope": "Change in cash conversion cycle, roughly +30 days in broad middle-market firms over years; no absolute broker/shipper timing"
+    },
+    "example_citation": {
+      "id": "fb1c5686ec1",
+      "url": "https://financialmodelslab.com/guides/freight-brokerage-financial-model-example",
+      "finding_sha256": "1deb204d29584addbbf3f7b613f90cbcb7310bb66c015af833aa9bb25d0ad531",
+      "scope": "Modeled net 30 receivables assumption, not observed transaction"
+    },
+    "current_example_bound_source_returns": [
+      "ffccd2e470a"
+    ],
+    "risk": "Same numeral incorrectly clears explicit example filter even though the alternate source refers to a different measurement. Warn that numeric-match alone is insufficient to establish same scope. In this historical model the input is not used in contribution; latest freight model likewise omits that input, so no arithmetic/eligibility regression from this edge.",
+    "recommendation": "Hold mixed-bound when actual support explicitly describes change instead of level (or scope remains unresolved), without blocking genuine independent matched actual bounds. Keep the example and provenance; never relabel actual applicant timing."
+  },
+  "verdict": "Locator correctly identifies all 15 actual worked examples; no genuine evidence removed in exact ledger. Current candidate impact regulatory revenue hold, kiosk obligations no longer established, freight example timing citation removed. Narrow mixed-source guard is prudent; no broad publisher blacklist or automatic all-candidate rejection. No qualified result."
+}
