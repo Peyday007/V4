@@ -128,6 +128,43 @@ class RoundTests(unittest.TestCase):
             self.assertEqual(validation.call_count,1)
             with self.assertRaises(ValueError):session.collect(source_reader=read)
 
+    def test_session_exact_fast_isolation_preserves_aliases_types_and_retained_history(self):
+        from execution_workbench_round import _isolate, ResearchRoundSession, start, complete
+        from execution_intelligence import _fingerprint
+        class CustomList(list):
+            pass
+        shared=[{"x": 1, "unicode": "é", "float": -0.0, "truth": True}]
+        raw={"a": shared, "b": shared, "tuple": (shared,), "custom": CustomList([shared])}
+        cloned=_isolate(raw)
+        self.assertEqual(cloned,copy.deepcopy(raw))
+        self.assertEqual(_fingerprint(cloned),_fingerprint(raw))
+        self.assertIs(cloned["a"],cloned["b"])
+        self.assertIs(cloned["a"],cloned["tuple"][0])
+        self.assertIs(cloned["a"],cloned["custom"][0])
+        self.assertIs(type(cloned["custom"]),CustomList)
+        cloned["a"][0]["x"]=2
+        self.assertEqual(raw["a"][0]["x"],1)
+
+        req,ds=inputs()
+        first=start(req,[],ds[:1],**OPTIONS,source_reader=Reader({A:"Fixture A"}))
+        done=complete(first,notes(first),recheck_by="2027-01-01T00:00:00Z")
+        expected=copy.deepcopy(done)
+        direct=[dict(ds[1],urls=[A])]
+        session=ResearchRoundSession(done["next_request"],done["waves"],direct,**OPTIONS)
+        pre=session.preview()
+        original=copy.deepcopy(pre)
+        done["waves"][0]["collection"]["pages"][0]["text"]="changed caller history"
+        direct[0]["urls"][0]=B
+        pre["task_worksheet"][0]["blocked_by"].append("tampered")
+        pre["active_request"]["scope"]["business"]="tampered"
+        self.assertEqual(session.preview(),original)
+        result=session.collect(source_reader=Reader({}))
+        self.assertEqual(result["prior_waves"],expected["waves"])
+        self.assertEqual(result["collection"]["metrics"]["reader_calls"],0)
+        result["prior_waves"][0]["request"]["scope"]["business"]="mutated after collection"
+        result["directives"][0]["urls"][0]=B
+        self.assertEqual(session.preview(),original)
+
     def test_explicit_lead_policies_reuse_allocator_through_direct_search_session_and_cli(self):
         from execution_workbench_round import start,preview,ResearchRoundSession
         from execution_workbench_queries import search as query_search,route_bounded_coverage

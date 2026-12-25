@@ -278,6 +278,29 @@ def _collect_prepared(p,validated,*,source_reader,source_capture_origin,cache=No
 
 
 
+def _isolate(value, memo=None):
+    """Fast exact built-in container copy; preserve aliases and fallback copy semantics.
+
+    The common receipt tree is JSON-shaped. Do not serialize/normalize away
+    Python types or aliases, and do not share mutable caller/session objects.
+    """
+    kind=type(value)
+    if kind in (str,int,float,bool,type(None)):
+        return value
+    if memo is None:memo={}
+    key=id(value)
+    if key in memo:return memo[key]
+    if kind is dict:
+        result={};memo[key]=result
+        for k,v in value.items():result[_isolate(k,memo)]=_isolate(v,memo)
+        return result
+    if kind is list:
+        result=[];memo[key]=result
+        result.extend(_isolate(v,memo) for v in value)
+        return result
+    return deepcopy(value,memo)
+
+
 class ResearchRoundSession:
     """Invocation-local, single-collection coordinator over immutable input copies.
 
@@ -286,9 +309,9 @@ class ResearchRoundSession:
     """
     def __init__(self,request,waves,directives,*,max_queries,max_urls_per_association,max_unique_urls,anchors,defer_associations=None,lead_policy="ORDERED",max_fresh_reads=None,query_policy="ORDERED"):
         self.__validated=_validate_history(waves)
-        self.__p=_prepare(deepcopy(request),self.__validated,deepcopy(directives),max_queries=max_queries,
-            max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,anchors=deepcopy(anchors),
-            defer_associations=deepcopy(defer_associations),lead_policy=lead_policy,max_fresh_reads=max_fresh_reads,query_policy=query_policy)
+        self.__p=_prepare(_isolate(request),self.__validated,_isolate(directives),max_queries=max_queries,
+            max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,anchors=_isolate(anchors),
+            defer_associations=_isolate(defer_associations),lead_policy=lead_policy,max_fresh_reads=max_fresh_reads,query_policy=query_policy)
         self.__limits=(max_urls_per_association,max_unique_urls);self.__cache=None;self.__collected=False
 
     def __cache_plan(self):
@@ -298,11 +321,11 @@ class ResearchRoundSession:
         return self.__cache
 
     def preview(self):
-        return deepcopy(_preview_prepared(self.__p,self.__validated,self.__cache_plan()))
+        return _isolate(_preview_prepared(self.__p,self.__validated,self.__cache_plan()))
 
     def attach_search_result(self,result):
         if self.__collected:raise ValueError("completed research session")
-        _attach_result(self.__p,deepcopy(result),*self.__limits)
+        _attach_result(self.__p,_isolate(result),*self.__limits)
         self.__cache=None
 
     def collect(self,*,source_reader=None,source_capture_origin="CALLER_SUPPLIED_READER"):
@@ -310,7 +333,7 @@ class ResearchRoundSession:
         result=_collect_prepared(self.__p,self.__validated,source_reader=source_reader,
             source_capture_origin=source_capture_origin,cache=self.__cache_plan())
         self.__collected=True
-        return deepcopy(result)
+        return _isolate(result)
 
 def complete(round_,notes,*,recheck_by):
     if (not isinstance(round_,dict) or round_.get("protocol")!="goal5_bounded_research_round_v1"
