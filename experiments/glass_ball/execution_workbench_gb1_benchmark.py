@@ -16,6 +16,8 @@ from execution_workbench_round import complete
 
 SOURCE_SHA="8d8fd613ffc53d722b7847d2c0c18065c2ad404c"
 FIXTURE="goal5_g2_v12_v7_fixture_20261225.json.gz"
+CURRENT_SOURCE_SHA="e67eb022fe22bce2a63a9f3983ee9a7ad32f376f"
+CURRENT_FIXTURE="goal5_g2_v13_v8_fixture_20261225.json.gz"
 PUBLIC=("local:price","local:cost_per_sale","local:offer")
 # Independent explicit selection for these controlled inputs: not derived
 # from the workbench allocator or treated as a universal mapping of checks.
@@ -24,7 +26,9 @@ RECEIPT={
     "recurring_service_period":("translation:costs",),
     "scalar_opening_funding":("proof:opening_funding",),
     "standing_and_fee":("translation:costs","translation:cash"),
+    "source_startup_expense_and_unknown_capital":("translation:costs",),
 }
+STARTUP={"source_startup_expense_and_unknown_capital":("startup:0","startup:1")}
 INDEPENDENT={"scalar_opening_funding":("proof:adversarial_review",)}
 SHARED="https://fixture.example/selected-context"
 WRONG="https://fixture.example/unselected-context"
@@ -47,7 +51,7 @@ class Transport:
         return "Synthetic shared source context. No receipt or commercial claim."
 
 def receipt_gate_ids(name):
-    return (*RECEIPT[name],*INDEPENDENT.get(name,()))
+    return (*RECEIPT[name],*INDEPENDENT.get(name,()),*STARTUP.get(name,()))
 
 def reference(name,r):
     """Competent manual check list, exact shared URL cache and per-check review."""
@@ -71,7 +75,8 @@ def reference(name,r):
                 retained_context_checks=len(contexts),all_checks=len(all_status),
                 unresolved_checks=len(all_status),receipt_line_gates=len(RECEIPT[name]),
                 independent_gates=len(INDEPENDENT.get(name,())),out_of_scope_calls=0,
-                context_digest=next(iter(contexts.values())))
+                context_digest=next(iter(contexts.values())),
+                **({"startup_gates":len(STARTUP[name])} if name in STARTUP else {}))
 
 def workbench(name,r,raw,digest,*,check_keyed=False):
     tr=Transport(); checks=r["review_response_schema"]["checks"]
@@ -107,6 +112,10 @@ def workbench(name,r,raw,digest,*,check_keyed=False):
             assert row["checks"][cid]["task_id"] is None
         for cid in INDEPENDENT.get(name,()):
             assert row["checks"][cid]["route"]=="INDEPENDENT_AUTHORITY_REQUIRED"
+        for cid in STARTUP.get(name,()):
+            assert row["checks"][cid]["route"]=="ACTUAL_STARTUP_EXPENSE_AND_CAPITAL_REVIEW_REQUIRED"
+            assert row["checks"][cid]["task_id"] is None
+            assert row["checks"][cid]["original_check"]==checks[cid]
         return row
     def finish(row):
         rnd=row["round"]; c=rnd["collection"]
@@ -144,13 +153,14 @@ def workbench(name,r,raw,digest,*,check_keyed=False):
                 retained_context_checks=sum(bool(both["checks"][cid]["active_context"]) for cid in PUBLIC),all_checks=len(checks),
                 unresolved_checks=sum(not x["resolved"] for x in both["checks"].values()),receipt_line_gates=len(RECEIPT[name]),
                 independent_gates=len(INDEPENDENT.get(name,())),out_of_scope_calls=sum(u!=SHARED for u in tr.reads),
-                context_digest=c["pages"][0]["text_sha256"])
+                context_digest=c["pages"][0]["text_sha256"],
+                **({"startup_gates":len(STARTUP[name])} if name in STARTUP else {}))
 
 def evaluate(repeats=7):
     if type(repeats) is not int or not 1<=repeats<=30:raise ValueError("bounded repeat count required")
     fixture=json.loads(gzip.decompress(Path(__file__).with_name(FIXTURE).read_bytes()))
     assert fixture["source_sha"]==SOURCE_SHA
-    assert set(fixture["cases"])==set(RECEIPT)
+    assert set(fixture["cases"])==set(RECEIPT)-set(STARTUP)
     cases=[]
     for name,case in fixture["cases"].items():
         r=case["request"];raw=canonical(r);digest=sha256(raw).hexdigest()
@@ -209,5 +219,39 @@ def compare_entry_paths(repeats=7):
                     for arm in ("task_id","check_id")},external_provider_calls=0,execution_authorized=False,
                 real_world_improvement_proven=False,
                 limitation="Identical scoped workflow, exact synthetic inputs and matched context/gates. Counts and CPU show local preparation workload only. No human, actual research or commercial superiority demonstrated.")
+
+def evaluate_current(repeats=7):
+    """Compare current controlled paths, including individual startup gates."""
+    import execution_workbench_gb1 as gb1
+    from unittest.mock import patch
+    if type(repeats) is not int or not 1<=repeats<=30:raise ValueError("bounded repeat count required")
+    fixture=json.loads(gzip.decompress(Path(__file__).with_name(CURRENT_FIXTURE).read_bytes()))
+    assert fixture["source_sha"]==CURRENT_SOURCE_SHA and set(fixture["cases"])==set(RECEIPT)
+    arm_names=("reference","task_id","check_id");cases=[]
+    for name,case in fixture["cases"].items():
+        r=case["request"];raw=canonical(r);digest=sha256(raw).hexdigest()
+        assert digest==case["exact_bytes_sha256"]
+        timings={arm:[] for arm in arm_names};counts={}
+        for i in range(repeats):
+            order=arm_names[i%3:]+arm_names[:i%3]
+            outputs={}
+            for arm in order:
+                with patch.object(gb1,"prepare_checks",wraps=prepare_checks) as calls, patch(__name__+".prepare_checks",wraps=prepare_checks) as explicit_calls:
+                    t=process_time_ns()
+                    outputs[arm]=(reference(name,r) if arm=="reference" else workbench(name,r,raw,digest,check_keyed=arm=="check_id"))
+                    timings[arm].append(process_time_ns()-t)
+                    count=calls.call_count+explicit_calls.call_count
+                    if arm in counts:assert counts[arm]==count
+                    counts[arm]=count
+            assert outputs["reference"]==outputs["task_id"]==outputs["check_id"]
+        assert counts=={"reference":0,"task_id":6,"check_id":4}
+        cases.append(dict(fixture=name,request_sha256=digest,prepare_calls=counts,
+                          transport=outputs["check_id"],median_cpu_ns={arm:int(median(v)) for arm,v in timings.items()}))
+    numeric={k for c in cases for k,v in c["transport"].items() if type(v) is int}
+    return dict(protocol="goal5_controlled_current_scoped_gb1_benchmark_v1",origin="FIXTURE",g2_source_sha=CURRENT_SOURCE_SHA,repeats=repeats,cases=cases,
+                matched_transport={k:sum(c["transport"].get(k,0) for c in cases) for k in sorted(numeric)},
+                prepare_calls_per_aggregate_pass={arm:sum(c["prepare_calls"][arm] for c in cases) for arm in arm_names},
+                external_provider_calls=0,execution_authorized=False,real_world_improvement_proven=False,
+                limitation="Exact controlled current request and scoped transport match; manual reference lacks integrity/archive workload. No semantic/receipt proof, human time or total actual research/sales gains are demonstrated.")
 
 if __name__=="__main__":print(json.dumps(evaluate(),sort_keys=True,indent=2))
