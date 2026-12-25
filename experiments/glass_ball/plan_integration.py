@@ -8,15 +8,16 @@ import hashlib
 import json
 import re
 from decimal import Decimal, InvalidOperation
+from datetime import date
 
 import qualification
-from unit_economics import names_in
+from unit_economics import names_in, states
 from planning import FIELDS, STRUCTURAL_INPUTS, ceil, contract
 
 PROTOCOL = 'gb2_gb1_plan_binding_v1'
 FRAME_FIELDS = {'mechanism':'business', 'buyer':'customer', 'offer':'job',
                 'acquisition':'reached_by'}
-BINDING_KEYS = {'candidate','packet_fingerprint','transaction_unit','review_response'}
+BINDING_KEYS = {'candidate','packet_fingerprint','transaction_unit','review_response','local_term_refs'}
 
 
 def fingerprint(value):
@@ -200,7 +201,58 @@ def construction_worksheet(goal, result, packet, ledger_sha256):
     return out
 
 
-def objective_fit_request(goal, packet, audited, binding, ledger_sha256):
+
+def local_evidence_links(binding,proposal,terms,retained_context,claims):
+    """Check exact admission digest and asserted scope; not semantic proof.
+
+    This explicitly cannot certify who paid, the observed date, currency,
+    location, price or acquisition/fulfillment terms. The exact admitted
+    excerpt is review context, even if a literal number appears in it.
+    """
+    if 'local_term_refs' not in binding:return {},[]
+    raw=binding['local_term_refs']; supported={*FIELDS,*STRUCTURAL_INPUTS}
+    if not isinstance(raw,dict) or set(raw)-supported:
+        return {},['local_term_refs must map only modeled proposal terms']
+    links={};errors=[];scope_pairs=set()
+    for term,refs in raw.items():
+        accepted=[];seen=set()
+        if not isinstance(refs,list) or not 1<=len(refs)<=16:
+            errors.append(term+': provide one to sixteen exact source references');continue
+        for ref in refs:
+            if not isinstance(ref,dict) or set(ref)!={'source_id','source_sha256','scope'}:
+                errors.append(term+': malformed reference');continue
+            cid=ref['source_id']; scope=ref['scope']
+            if not isinstance(cid,str) or cid in seen or cid not in proposal.get('evidence_ids',[]):
+                errors.append(term+': duplicate, malformed or uncited reference');continue
+            seen.add(cid); source=retained_context.get(cid)
+            if not source or ref['source_sha256']!=source['admission_manifest']['sha256']:
+                errors.append(term+': source not currently admitted or excerpt digest stale');continue
+            if not isinstance(scope,dict) or set(scope)!={'buyer','transaction_unit','currency','geography','as_of'} or any(not isinstance(v,str) or not v.strip() for v in scope.values()):
+                errors.append(term+': incomplete asserted local scope');continue
+            if (normalized(scope['buyer'])!=normalized(proposal['buyer']) or
+                normalized(scope['transaction_unit'])!=normalized(binding['transaction_unit'])):
+                errors.append(term+': asserted buyer or transaction unit conflicts with bound offer');continue
+            try:
+                day=date.fromisoformat(scope['as_of'])
+                if day.isoformat()!=scope['as_of'] or not re.fullmatch(r'[A-Z]{3}',scope['currency']):
+                    raise ValueError('invalid scope')
+            except ValueError:
+                errors.append(term+': invalid asserted date or currency identifier');continue
+            scope_pairs.add((scope['currency'],normalized(scope['geography'])))
+            literal=None
+            if term not in FIELDS and term not in ('customer_prepay','inventory_required'):
+                try:literal=states(claims[cid]['quote'],float(terms[term]))
+                except (KeyError,ValueError,TypeError,OverflowError):literal=None
+            accepted.append({'source_id':cid,'source_sha256':ref['source_sha256'],
+                'asserted_scope':scope,'local_scope_verified':False,
+                'literal_numeric_match':literal,'authority':'RETAINED_CONTEXT_ONLY; literal number, asserted scope or retrieval date cannot prove the local term'})
+        links[term]=accepted
+    if len(scope_pairs)>1:errors.append('conflicting asserted local currency or geography across term references')
+    return links,errors
+
+
+
+def objective_fit_request(goal, packet, audited, binding, ledger_sha256, retained_context):
     """Separate review job, not a receipt or permission to execute.
 
     Its result must come from an authenticated reviewer through a trusted
@@ -211,13 +263,15 @@ def objective_fit_request(goal, packet, audited, binding, ledger_sha256):
     manifest=source_term_manifest(packet['model'],packet['computed'],packet['findings'])
     local={k:{'proposed_value':audited['supplied_terms'].get(k),
               'required_receipt':req,'verified_receipt':None,
+              'submitted_source_context':binding.get('local_evidence_links',{}).get(k,[]),
               'status':'LOCAL_PROOF_REQUIRED'}
            for k,req in {**{k:'Verify the exact local '+k+' and its transaction scope' for k in FIELDS},
                          **audited['evidence_required']}.items()}
     request={
-        'protocol':'gb1_objective_fit_review_v2','review_dossier':{
+        'protocol':'gb1_objective_fit_review_v3','review_dossier':{
             'candidate_packet':packet,'objective_plan_audit':review_audit,
             'source_term_manifest':manifest,'local_term_evidence':local,
+            'retained_source_context':{cid:retained_context[cid] for cid in audited['plan_defensibility']['source_context']['admitted_reference_ids'] if cid in retained_context},
             'independently_verified':False,
             'authority':'EXACT REVIEW INPUTS ONLY; NOT AN INDEPENDENT REVIEW OR LOCAL EVIDENCE'},
         'stage':'WAITING_FOR_AUTHENTICATED_CANDIDATE_REVIEW',
@@ -244,7 +298,7 @@ def objective_fit_request(goal, packet, audited, binding, ledger_sha256):
     return request
 
 
-def binding_audit(goal, proposal, audited, by_name, ledger_sha256=None):
+def binding_audit(goal, proposal, audited, by_name, ledger_sha256=None, *, retained_context=None, claims=None):
     out={'status':'NO_PACKET_BINDING','independently_verified':False,'objective_fit_verified':False,
          'economic_input_verified':False,'execution_authorized':False}
     if not isinstance(proposal,dict) or 'gb2_binding' not in proposal:
@@ -267,11 +321,17 @@ def binding_audit(goal, proposal, audited, by_name, ledger_sha256=None):
     terms=audited.get('supplied_terms')
     if not terms:
         return dict(out,status='PROPOSAL_NOT_AUDITABLE')
+    retained_context=retained_context or {}
+    links,errors=local_evidence_links(b,proposal,terms,retained_context,claims or {})
+    if errors:
+        return dict(out,status='LOCAL_TERM_REFERENCE_INVALID',local_reference_errors=errors)
+    out['local_evidence_links']=links
     try:
         # Case-normalized labels alone are only a conservative link guard, not proof of commercial identity.
         out['objective_proposal_fingerprint']=fingerprint({'protocol':PROTOCOL,'goal':goal,
             'proposal':{k:v for k,v in proposal.items() if k!='gb2_binding'},
-            'candidate':b['candidate'],'packet_fingerprint':b['packet_fingerprint'],'transaction_unit':b['transaction_unit']})
+            'candidate':b['candidate'],'packet_fingerprint':b['packet_fingerprint'],'transaction_unit':b['transaction_unit'],
+            'local_term_refs':b.get('local_term_refs',{})})
         out['numeric_reconciliation']=reconcile(packet,terms)
     except (ValueError,KeyError,TypeError,AttributeError,InvalidOperation):
         return dict(out,status='TRANSLATION_REQUIRED')
@@ -285,11 +345,11 @@ def binding_audit(goal, proposal, audited, by_name, ledger_sha256=None):
     # infeasible arithmetic. This is preparation only, not queue dispatch.
     if (out['numeric_reconciliation']['status']=='EXACT_ARITHMETIC_MATCH_ONLY'
             and audited['verdict']=='CONDITIONAL_ARITHMETIC_PASS' and ledger_sha256):
-        out['objective_fit_review_request']=objective_fit_request(goal,packet,audited,out,ledger_sha256)
+        out['objective_fit_review_request']=objective_fit_request(goal,packet,audited,out,ledger_sha256,retained_context)
     return out
 
 
-def attach(goal, proposals, state, result, ledger_sha256):
+def attach(goal, proposals, state, result, ledger_sha256, *, retained_context=None):
     if result['verdict']=='OUT_OF_SCOPE':
         return result
     packets=qualification.review_packets(state)
@@ -302,5 +362,5 @@ def attach(goal, proposals, state, result, ledger_sha256):
         'next_action':'Authenticate independent review of a current packet, then bind every proposed term to the exact local transaction and independently validate objective fit.' if packets else 'No current review-ready GB2 packet in the supplied ledger. Do not promote a proposal or infer economics from generic knowledge.'}
     if isinstance(proposals,list):
         for item in result['proposals']:
-            item['gb2_binding']=binding_audit(goal,proposals[item['index']],item,by_name,ledger_sha256)
+            item['gb2_binding']=binding_audit(goal,proposals[item['index']],item,by_name,ledger_sha256,retained_context=retained_context,claims=state.get('claims',{}))
     return result

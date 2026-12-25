@@ -657,13 +657,13 @@ def gb1(args):
     # The existing source handoff owns provenance. Merely finding an ID in a
     # historical ledger does not mean it survived evidence admission.
     from brain_handoff import prepare
-    admitted=set()
+    admitted={}
     for cid in claims if proposal_path else ():
-        try:prepare(state,cid)
+        try:body,manifest=prepare(state,cid)
         except (KeyError,ValueError,TypeError,AttributeError):continue
-        admitted.add(cid)
+        admitted[cid]={'excerpt':body,'admission_manifest':manifest}
     audit=structural_guidance(goal,ledger_proposals(proposals),claims,excluded_affiliate,admitted_source_ids=admitted)
-    return attach(goal,proposals,state,audit,ledger_sha256)
+    return attach(goal,proposals,state,audit,ledger_sha256,retained_context=admitted)
 
 
 # These are initial entry points, not the research frontier. Once knowledge
