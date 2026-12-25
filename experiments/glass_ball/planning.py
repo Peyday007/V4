@@ -229,6 +229,48 @@ def read(p, L, *, trace=False, allow_assumed_proof_release=True):
     return output
 
 
+def validation_experiment_contract(p,L,traced_cash,no_release):
+    """Bound a *proposed* pilot under the same no-release cash model.
+
+    No simulated settlement establishes real paid demand, delivery, or an
+    adequate sample. Even the full-conversion scenario stops at the objective
+    under supplied terms; it is not a maximum real cohort or capacity claim.
+    """
+    full=read(dict(p,reply_rate=ONE,close_rate=ONE),L,allow_assumed_proof_release=False)
+    required=traced_cash['required_settled_sales']
+    contacts=traced_cash['available_selling_days']*p['contacts_per_day']
+    latest=L['deadline']-p['collection_days']
+    def scenario(r):
+        return {k:r[k] for k in ('settled_sales','booked_sales','committed_spend','total_spend',
+                                  'meets_target','first_target_day','binding')}
+    return {'protocol':'gb1_preproof_validation_contract_v1',
+            'status':'DESIGN_REQUIRED_NOT_AUTHORIZED' if full['settled_sales'] else 'NO_SETTLEMENT_IN_CONDITIONAL_FULL_CONVERSION_PATH',
+            'authority':'CONDITIONAL_ARITHMETIC_ONLY_NOT_A_PILOT_RESULT_OR_APPROVAL',
+            'offer':{k:p[k] for k in FIELDS},'price':str(p['price']),
+            'conditional_bounds':{
+                'preproof_commitment_cap':str(min(L['preproof'],L['cap'])),
+                'starting_cash':str(L['cash']),'deadline_day':L['deadline'],
+                'latest_booking_day':latest if latest>=0 else None,
+                'required_settled_units_for_objective':required,
+                'maximum_modelled_eligible_contacts':contacts,
+                'required_conversion_fraction':None if required is None or not contacts else {'numerator':required,'denominator':contacts},
+                'no_release_at_assumed_conversion':scenario(no_release),
+                'no_release_at_full_conversion':scenario(full),
+                'limitation':'Both paths hold supplied prices, scope, setup, timing, capacity and costs fixed; all sales are hypothetical. Full conversion is only a mathematical comparison under the same model and stops once its objective is reached. Settled cash is not proved delivery.'},
+            'predeclared_design':{'sample_size':None,'statistical_acceptance_rule':None,
+                'requirement':'Before authorizing any test, specify a justified sample size, offer and channel, comparable cohort, test horizon, preproof budget, independent review rule and measurable adverse/failure thresholds. Do not infer sample size or confidence from the mathematical conversion requirement.'},
+            'required_observations':{
+                'eligible_contacts':'Deduplicated unique eligible buyer identities, contact date, scope, exact offer/price/currency and acquisition channel; keep delivery and reply counts separate from the eligible denominator.',
+                'paid_orders':'Link unique paid buyers and transactions to those contacts and exact offer. Count at most one completed cleared unit per contacted buyer for the current one-sale-per-contact conversion model; record repeat orders separately and require a different explicit model to include them.',
+                'delivery':'Verify supplier/owner acceptance, actual fulfillment, customer acceptance, and elapsed time; no booked or unpaid order is a delivered paid outcome.',
+                'clearance':'Record cleared cash dates, amounts, processing fees and any holds; cash arrival alone is not commercial proof.',
+                'obligations':'Itemize setup, acquisition and direct costs exactly once, actual supplier commitments, taxes, refund and chargeback exposure, remediation and liabilities; retain both spend and outstanding commitments.',
+                'review':'Authenticate independent review of the exact objective/current evidence packet, actual denominator, adverse observations, economic arithmetic and transfer to the remaining reachable buyer cohort and capacity.'},
+            'stop':'Do not exceed preproof or available cash, or book a unit that cannot meet evidence, supplier/payment, delivery and deadline constraints. Revise or stop when the predeclared test fails; no release on first payment.',
+            'go':'Review the predeclared matched cohort and actual economics, fulfillment, net cash, downside and remaining objective feasibility. Only verified independent review plus explicit owner authorization may change the proof gate.',
+            'proof_released':False,'execution_authorized':False}
+
+
 def conditional_execution_sequence(p,L,traced_cash):
     """Expose the actual modelled event sequence without a second cash model.
 
@@ -257,6 +299,7 @@ def conditional_execution_sequence(p,L,traced_cash):
         "proof_gate":{"released":False,"first_clearance_is_proof":False,
             "current_max_committed_expense":str(limit),
             "max_incremental_commitment_over_setup":str(limit-setup if setup<=min(limit,L["cash"]) else ZERO),
+            "validation_experiment":validation_experiment_contract(p,L,traced_cash,no_release),
             "thresholds_for_full_objective":{
                 "required_settled_sales":traced_cash["required_settled_sales"],
                 "required_eligible_contacts_at_assumed_conversion":traced_cash["required_contacts_at_assumed_conversion"],

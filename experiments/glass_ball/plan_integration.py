@@ -163,6 +163,7 @@ def objective_fit_request(goal, packet, audited, binding, ledger_sha256):
         'conditional_audit_sha256':fingerprint({k:v for k,v in audited.items() if k!='gb2_binding'}),
         'objective':goal,'supplied_terms':audited['supplied_terms'],
         'conditional_cash':audited['conditional_cash'],
+        'validation_experiment':audited['conditional_execution_sequence']['proof_gate']['validation_experiment'],
         'required_thresholds':audited['required_thresholds'],
         'required_term_evidence':audited['evidence_required'],
         'required_proofs':{k:v['requirement'] for k,v in audited['plan_defensibility']['required_receipts'].items()},
