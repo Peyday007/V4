@@ -154,7 +154,7 @@ GENERAL_MODEL = UNTRUSTED + (
     'Revenue and direct_costs must each be expressions over named inputs; code subtracts direct_costs from revenue. '
     'Each input is {"name","role","low","high","finding_ids","meaning"}; roles revenue,cost,rate,quantity,choice,assumption. '
     'A choice must be controllable, not a predicted buyer count. A price or wage must be evidenced; unknown bounds are null. '
-    'Use published complete ranges, no invented figures or worked examples. Up to 14 inputs and four explicitly named assumptions. '
+    'Use published complete ranges, no invented figures or worked examples. Up to 16 transaction-specific inputs and four explicitly named assumptions; retain actual material cost and cash constraints. '
     'For covers, list the exact cost input names used in direct_costs for each of fulfillment, acquisition, payment, overhead, '
     'obligations. For a genuinely zero or inapplicable category use {"reason":"why","finding_ids":["evidence"]}. '
     'An unknown cost still needs an input with null bounds; never hide it as inapplicable or as included in the price. '
@@ -1133,8 +1133,9 @@ def compute(model, findings, overrides=None, extra=(0.0, 0.0), standing=None):
                     and any(i in held and held[i]['source_kind'] == 'wage' for i in r.get('finding_ids') or [])]
             if paid:
                 raise ValueError(f'{paid[0]} is pay before payroll costs: multiply it by {BURDEN}, which code supplies')
-    if not isinstance(rows, list) or not 2 <= len(rows) <= 14:
-        raise ValueError('give 2 to 14 inputs')
+    limit = 14 if standing else 16  # bound raw rows independently of the unchanged ranged-variable/assumption limits
+    if not isinstance(rows, list) or not 2 <= len(rows) <= limit:
+        raise ValueError(f'give 2 to {limit} inputs')
     low, high, role, assumed, dropped, widened = {}, {}, {}, [], {}, {}
     for r in rows:
         name = r.get('name') if isinstance(r, dict) else None
