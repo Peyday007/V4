@@ -433,7 +433,10 @@ def patch_instruction(home_service):
             'Example: {"cover_updates":{"labour":["person_hours","hired_wage","payroll_burden"]}}. '
             'Wrong: {"cover_updates":{"direct_costs":["person_hours"],"labor":[],"insurance":["over_insurance"]}}. '
             'Payment fees, travel, liability insurance and customer acquisition are supplied by code; do not '
-            'add coverage keys or charge those automatic costs again. Include a distinct nonautomatic operator '
+            'add coverage keys or charge those automatic costs again. previous_result includes read-only computed charges; '
+            'input_remove can name only actual previous_model.inputs, never derived overheads. If challenged, preserve the '
+            'unresolved allocation question and the charge; code still computes it. Do not treat a proposed deletion as a correction. '
+            'Include a distinct nonautomatic operator '
             'cost in direct_costs if evidence requires it. If all five coverage categories are absent in the '
             'previous model, return all five now. Do not change unrelated evidence or scope. '
             'If rejected_patch_diagnostic is provided, its patch was NEVER applied. Repair its exact structural '
@@ -507,6 +510,55 @@ def normalize_home_service_patch(previous, patch, standing):
         return patch, []
     return dict(patch, cover_updates=revised), changes
 
+
+
+def preserve_derived_charge_removal(previous, patch, result, objections, standing):
+    """A computed standing charge is not an editable model input.
+
+    Keep the exact unresolved objection and unapplied removal in a receipt.
+    Project only a nonexistent code-supplied charge with the exact current
+    computed basis; other edits still face the normal full validator and the
+    resulting model still faces the normal challenge. Never reduce a charge.
+    """
+    if not standing or not all(isinstance(x,dict) for x in (previous,patch,result)):
+        return patch,[]
+    rows=previous.get('inputs')
+    removals=patch.get('input_remove')
+    updates=patch.get('input_updates',[])
+    fields=patch.get('set',{})
+    if (not isinstance(rows,list) or not isinstance(removals,list) or len(removals)!=1
+        or not isinstance(removals[0],str) or removals[0] not in AUTOMATIC_CHARGES
+        or not isinstance(updates,list) or not isinstance(fields,dict)
+        or not isinstance(objections,list)):
+        return patch,[]
+    name=removals[0]
+    if any(not isinstance(r,dict) or not isinstance(r.get('name'),str) for r in rows+updates):
+        return patch,[]
+    # No persisted input, replacement, or change to the economic expression
+    # or trade that generates its automatic cost.
+    if any(r['name'].lower()==name for r in rows+updates) or any(
+        k in fields and fields[k]!=previous.get(k) for k in ('revenue','direct_costs','contribution','lead_trade')):
+        return patch,[]
+    try:
+        if any(name in unit_economics.names_in(previous[k].lower()) for k in ('revenue','direct_costs')):
+            return patch,[]
+        expected=overheads(standing,previous.get('lead_trade'))[name]
+        known=result['known'][name]
+        recorded=result['overheads'][name]
+        if (not isinstance(known,(list,tuple)) or tuple(known)!=tuple(expected[:2])
+            or not isinstance(recorded,(list,tuple)) or tuple(recorded)!=tuple([round(expected[0],4),round(expected[1],4),expected[2]])):
+            return patch,[]
+    except (TypeError,ValueError,KeyError,AttributeError,IndexError,SyntaxError):
+        return patch,[]
+    matches=[o for o in objections if isinstance(o,dict) and o.get('concerns')==name
+             and o.get('kind')=='wrong_value' and (o.get('low'),o.get('high'))==tuple(known)]
+    if len(matches)!=1:return patch,[]
+    # Do not label this objection resolved. The actual cost stays in code;
+    # accepting this representation change alone cannot establish support.
+    return dict(patch,input_remove=[]),[{
+        'authority':'UNAPPLIED_DERIVED_CHARGE_REMOVAL_NOT_A_RESOLVED_OBJECTION',
+        'unapplied_removal':name,'retained_automatic_bounds':list(known),
+        'objection':copy.deepcopy(matches[0])}]
 
 
 def preserve_challenged_price_proxy(previous, delta, objections, findings, customer):
@@ -1805,6 +1857,10 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
                             patch_base, delta, list(findings.values()))
                         if period_receipts:
                             work.setdefault('unapplied_period_fee_annotations',[]).extend(period_receipts)
+                    if standing and objections:
+                        delta, derived_receipts = preserve_derived_charge_removal(patch_base,delta,result,objections,standing)
+                        if derived_receipts:
+                            work.setdefault('unapplied_derived_charge_removals',[]).extend(derived_receipts)
                     delta, repairs = normalize_home_service_patch(patch_base, delta, standing)
                     if repairs:
                         work['patch_representation_repairs'].append(repairs)
