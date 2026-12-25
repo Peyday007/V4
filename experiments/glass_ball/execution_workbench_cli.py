@@ -11,6 +11,7 @@ from pathlib import Path
 
 from execution_intelligence import _exact_json
 from execution_workbench import _fields, build
+from execution_workbench_decisions import challenge
 from execution_workbench_retention import merge_context
 from execution_workbench_sources import prepare, collect, review, ingest_context
 
@@ -60,6 +61,9 @@ def dispatch(envelope):
     if op == "merge":
         _fields(envelope, ("operation", "request", "waves"))
         return merge_context(envelope["request"], envelope["waves"])
+    if op == "challenge":
+        _fields(envelope, ("operation", "request", "waves", "task_id", "criteria", "mappings"))
+        return challenge(*(envelope[k] for k in ("request", "waves", "task_id", "criteria", "mappings")))
     raise ValueError("unsupported offline workbench operation")
 
 

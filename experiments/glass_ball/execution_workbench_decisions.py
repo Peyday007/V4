@@ -1,0 +1,96 @@
+"""Source-bound alternative decision challenges for arbitrary supplied scopes.
+
+A matched-basis declaration and criterion mapping are caller assertions;
+independent semantic review is still required. No authority receipt, ranking,
+winner, market claim, plan selection or live action is produced.
+"""
+from execution_intelligence import NOT_AUTHORIZED, _fingerprint, _ids, _text
+from execution_workbench import _fields
+from execution_workbench_retention import merge_context
+
+SCOPE_MATCH = {"MATCHED_CONTEXT", "MISMATCH", "UNKNOWN"}
+
+
+def challenge(request, waves, task_id, criteria, mappings):
+    retained = merge_context(request, waves)
+    tasks = {t["task_id"]: t for t in retained["workbench"]["tasks"]}
+    task = tasks.get(_text(task_id))
+    if task is None or len(task["alternatives"]) < 2:
+        raise ValueError("exact task with at least two explicit alternatives required")
+    if not isinstance(criteria, list) or not 1 <= len(criteria) <= 32:
+        raise ValueError("bounded material matched criteria required")
+    defined = {}
+    for criterion in criteria:
+        _fields(criterion, ("key", "question", "matched_basis", "decision_consequence"))
+        key = _ids([criterion["key"]])[0]
+        if key in defined:
+            raise ValueError("duplicate criterion")
+        defined[key] = {k: _text(v) for k, v in criterion.items()}
+    known, active = {}, {}
+    counterevidence = []
+    for entry in retained["history"]:
+        for note in entry["review"]["reviewed"]:
+            if note["task_id"] != task_id:
+                continue
+            rid = note["review_id"]
+            known.setdefault(rid, []).append(note)
+            if entry["status"] == "ACTIVE":
+                active.setdefault(rid, {})[_fingerprint(note)] = note
+                if note["classification"] in ("CONTRADICTS", "PARTIAL", "UNKNOWN"):
+                    counterevidence.append(note)
+    if not isinstance(mappings, list) or len(mappings) > len(defined) * len(task["alternatives"]):
+        raise ValueError("bounded explicit criterion-to-alternative mappings")
+    assigned = {}
+    for m in mappings:
+        _fields(m, ("criterion", "alternative", "review_ids", "scope_match"))
+        key = (_text(m["criterion"]), _text(m["alternative"]))
+        if key[0] not in defined or key[1] not in task["alternatives"] or key in assigned:
+            raise ValueError("unknown or duplicate criterion/alternative")
+        ids = _ids(m["review_ids"])
+        if len(set(ids)) != len(ids) or m["scope_match"] not in SCOPE_MATCH:
+            raise ValueError("invalid scope classification or duplicate review ID")
+        for rid in ids:
+            if rid not in known or any(x["alternative"] != key[1] for x in known[rid]):
+                raise ValueError("review ID is not bound to this task and alternative")
+        assigned[key] = m
+
+    cells, research, review_queue = [], [], []
+    for key, criterion in defined.items():
+        for alternative in task["alternatives"]:
+            m = assigned.get((key, alternative))
+            ids = m["review_ids"] if m else []
+            evidence = [row for rid in ids for row in active.get(rid, {}).values()]
+            states = {row["classification"] for row in evidence}
+            expired_or_inactive = [rid for rid in ids if rid not in active]
+            if "CONTRADICTS" in states:
+                status = "CONTRARY_CONTEXT"
+            elif not m or not evidence or expired_or_inactive:
+                status = "MISSING_ACTIVE_CONTEXT"
+            elif m["scope_match"] != "MATCHED_CONTEXT":
+                status = "SCOPE_RECHECK_REQUIRED"
+            elif states != {"SUPPORTS_CONTEXT"}:
+                status = "INCOMPLETE_CONTEXT"
+            elif task["blocked_by"]:
+                status = "PREREQUISITES_UNRESOLVED"
+            else:
+                status = "CONTEXT_FOR_INDEPENDENT_REVIEW"
+            cell = {"task_id": task_id, "criterion": criterion, "alternative": alternative,
+                    "scope_match": m["scope_match"] if m else "UNKNOWN",
+                    "review_ids": ids, "inactive_review_ids": expired_or_inactive,
+                    "evidence": evidence, "status": status,
+                    "required_check": ("Independently check exact source, matched basis, applicability, "
+                                       "counterevidence and decision consequence; no assumption of actual performance.")}
+            cell["cell_id"] = _fingerprint(cell)
+            cells.append(cell)
+            (review_queue if status == "CONTEXT_FOR_INDEPENDENT_REVIEW" else research).append(cell)
+    return {"protocol": "goal5_untrusted_decision_challenge_v1", "origin": request["origin"],
+            "scope": retained["workbench"]["scope"], "scope_fingerprint": retained["workbench"]["scope_fingerprint"],
+            "task_id": task_id, "lever": task["lever"], "question": task["question"], "decision": task["decision"],
+            "task_route": task["route"], "blocked_by": task["blocked_by"], "alternatives": task["alternatives"],
+            "cells": cells, "remaining_research": research, "independent_review_queue": review_queue,
+            "active_counterevidence": counterevidence, "retained_wave_history": retained["history"],
+            "all_execution_tasks": retained["workbench"]["tasks"],
+            "handoff": "Untrusted execution-research context only; G1/G2 qualification/plan and G3 actual outcome authorities unchanged.",
+            "matched_scope_authenticated": False, "source_context_authenticated": False,
+            "independent_review_authenticated": False, "selected_alternative": None,
+            "best_proven": False, "execution_authorized": False, "authority": NOT_AUTHORIZED}
