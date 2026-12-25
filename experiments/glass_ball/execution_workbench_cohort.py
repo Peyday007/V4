@@ -97,12 +97,18 @@ def _ratio(numerator, denominator):
     return {"numerator":format(numerator,"f"),"denominator":denominator}
 
 
-def compare(packet, experiment, cohort, records, *, observed_through):
+def validate_design(packet, experiment, cohort):
+    """Rebuild exact supplied design; no authentication is implied."""
     options={k:cohort[k] for k in DESIGN_KEYS}
     if "guardrails" in cohort:options["guardrails"]=cohort["guardrails"]
     if "conversion_basis" in cohort:options["conversion_basis"]=cohort["conversion_basis"]
     if cohort != design(packet,experiment,**options):
         raise ValueError("changed cohort design")
+    return cohort
+
+
+def compare(packet, experiment, cohort, records, *, observed_through):
+    validate_design(packet,experiment,cohort)
     if not isinstance(records,list):
         raise ValueError("explicit complete outcome records required")
     gross_conversion=cohort.get("conversion_basis")=="GROSS_CUSTOMER_PAYMENT"
