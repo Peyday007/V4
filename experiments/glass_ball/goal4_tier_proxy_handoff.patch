@@ -1,0 +1,27 @@
+--- a/experiments/glass_ball/investigation.py
++++ b/experiments/glass_ball/investigation.py
+@@ -27,6 +27,7 @@
+ 
+ import commercial_screen
+ import unit_economics
++from goal4_tier_proxy import deferred_tier_retry
+ from reviewed_source_priority import prioritize as prioritize_reviewed_pages
+ 
+ VERSION = 'investigation-v8'
+@@ -1636,9 +1637,13 @@
+                 got = validate(answer)
+                 price_gap = unpriced(answer, got, list(findings.values())) if standing else None
+                 if price_gap and not attempted_price_fix and attempt == 0:
+-                    attempted_price_fix = True
+-                    patch_base, error = answer, price_gap
+-                    continue
++                    proxy = deferred_tier_retry(answer, got, list(findings.values()), dossier['frame'])
++                    if proxy and anothers_price(answer, list(findings.values()), dossier['frame'].get('customer')):
++                        work.setdefault('reference_only_tier_price_retries_deferred', []).append(proxy)
++                    else:
++                        attempted_price_fix = True
++                        patch_base, error = answer, price_gap
++                        continue
+                 modeled_ids.update(findings)
+                 return answer, got, None
+             except (ValueError, TypeError, KeyError, AttributeError) as exc:

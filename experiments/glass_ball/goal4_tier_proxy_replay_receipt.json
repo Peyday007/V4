@@ -1,0 +1,102 @@
+[
+  {
+    "calls_sha256": "43048ba64dba5177c932f6cde558a9142ee95a448c5392e45a10324df893b18f",
+    "ledger_sha256": "60f78683cc69f4943c3168d4786090ba37df5f8e4bcd8986c90f50d855e48385",
+    "attempt_counts": {
+      "home_service_attempts": 17,
+      "validation_pass": 10,
+      "retry_False_to_False": 7,
+      "existing_validation_refusals": 7,
+      "existing_price_gaps": 3,
+      "retry_True_to_False": 2,
+      "retry_True_to_True": 1
+    },
+    "changed_retry_decisions": [
+      {
+        "line": 39,
+        "capture_validation_error": null,
+        "reference_receipts": {
+          "reference_only_tier_price_retries_deferred": [
+            {
+              "authority": "REFERENCE_ONLY_BUYER_UNVERIFIED",
+              "revenue_input": "revenue_price",
+              "source_ids": [
+                "ff97ea14f73",
+                "f8c65e903b2"
+              ],
+              "source_url": "https://commercialfilterservice.com/specials.html",
+              "reference_only_total_usd": "60.00",
+              "minimum_usd": "30.00",
+              "increment_usd": "3.75",
+              "included_filters": 4,
+              "chosen_filters": 12,
+              "next_required": "buyer-specific quoted price for the same transaction; keep revenue unknown"
+            }
+          ]
+        },
+        "same_result_after_recorded_retry": true,
+        "matching_retry_line": 42,
+        "matching_retry_seconds": 20.67,
+        "result_unknown": [
+          "revenue_price"
+        ],
+        "decision_targets": [
+          "person_hours",
+          "filter_cost",
+          "disposal_cost_per_filter",
+          "revenue_price"
+        ],
+        "verdict": "OPEN"
+      },
+      {
+        "line": 42,
+        "capture_validation_error": "revenue_price: the price must be the numbers one finding states, with that finding cited. Enter the published price for this job as it stands, even if it is a homeowner's, and never one of your own; if none describes this job, keep null",
+        "reference_receipts": {
+          "reference_only_tier_price_retries_deferred": [
+            {
+              "authority": "REFERENCE_ONLY_BUYER_UNVERIFIED",
+              "revenue_input": "revenue_price",
+              "source_ids": [
+                "ff97ea14f73",
+                "f8c65e903b2"
+              ],
+              "source_url": "https://commercialfilterservice.com/specials.html",
+              "reference_only_total_usd": "60.00",
+              "minimum_usd": "30.00",
+              "increment_usd": "3.75",
+              "included_filters": 4,
+              "chosen_filters": 12,
+              "next_required": "buyer-specific quoted price for the same transaction; keep revenue unknown"
+            }
+          ]
+        },
+        "same_result_after_recorded_retry": null,
+        "matching_retry_line": null,
+        "matching_retry_seconds": null,
+        "result_unknown": [
+          "revenue_price"
+        ],
+        "decision_targets": [
+          "person_hours",
+          "filter_cost",
+          "disposal_cost_per_filter",
+          "revenue_price"
+        ],
+        "verdict": "OPEN"
+      }
+    ]
+  },
+  {
+    "calls_sha256": "958273dda9dc488a0ef314547c663c49ec2b45ef25e8693d715704ffabfa34ea",
+    "ledger_sha256": "b82856fa111a555a9b18e91c0c5914f131c0ae70cafe20939e99e99064b388cd",
+    "attempt_counts": {
+      "home_service_attempts": 18,
+      "validation_pass": 11,
+      "retry_False_to_False": 9,
+      "existing_validation_refusals": 7,
+      "existing_price_gaps": 2,
+      "retry_True_to_True": 2
+    },
+    "changed_retry_decisions": []
+  }
+]
