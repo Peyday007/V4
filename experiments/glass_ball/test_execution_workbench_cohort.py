@@ -1,0 +1,90 @@
+"""Labeled synthetic matched cohorts; no measured real outcomes."""
+import copy
+import unittest
+from execution_intelligence import research_packet, experiment_packet
+from test_execution_workbench import scope
+
+START="2026-12-25T13:00:00Z"
+LOCK="2026-12-25T12:00:00Z"
+END="2027-01-01T13:00:00Z"
+
+
+def fixture():
+    packet=research_packet(scope("Fixture paid service","Fixture buyers","Fixture offer"))
+    exp=experiment_packet(packet,lever="offer",control="A",variant="B",
+                          assigned={"control":["c1","c2"],"variant":["v1","v2"]},
+                          starts_at=START,closes_at=END)
+    assignment=[dict(unit_id=unit,arm=arm,match_id="pair"+unit[-1],eligible=True,
+                     eligibility_checked_at=LOCK,eligibility_receipt_ids=["elig-"+unit],
+                     matched_basis="Same fixture stratum")
+                for arm,units in exp["assigned"].items() for unit in units]
+    options=dict(currency="USD",eligible_unit="Eligible assigned buyer",eligibility_rule="Fixture rule",
+                 locked_at=LOCK,assignment_receipt_id="assignment-receipt",assignments=assignment,
+                 minimum_units_per_arm=2,minimum_effect="1.00")
+    rows=[dict(unit_id=u,arm=a,complete=True,sale_status="NO_SALE",fulfillment_status="NOT_APPLICABLE",
+               customer_outcome="NOT_APPLICABLE",compliance="MET",reliability="MET",complaints=0,
+               settled_receipts="0",paid_refunds="0",paid_costs="2",unpaid_cost_commitments="0",
+               outstanding_refund_obligations="0",human_minutes=1,receipt_ids=["out-"+u])
+          for a,units in exp["assigned"].items() for u in units]
+    rows[2].update(sale_status="PAID",fulfillment_status="NOT_DELIVERED",customer_outcome="NOT_MET",
+                   settled_receipts="50",paid_refunds="5",paid_costs="8",unpaid_cost_commitments="10",
+                   outstanding_refund_obligations="4",human_minutes=10,compliance="UNKNOWN",reliability="FAILED",complaints=None)
+    return packet,exp,options,rows
+
+
+class CohortTests(unittest.TestCase):
+    def test_no_sales_and_nondelivery_all_costs_and_commitments(self):
+        from execution_workbench_cohort import design, compare
+        p,e,o,rows=fixture()
+        d=design(p,e,**o); r=compare(p,e,d,rows,observed_through=END)
+        v=r["arms"]["variant"]; c=r["arms"]["control"]
+        self.assertEqual(v["eligible_count"],2)
+        self.assertEqual(v["no_sale_count"],1)
+        self.assertEqual(v["nondelivery_count"],1)
+        self.assertEqual(v["paid_count"],1)
+        self.assertEqual(v["cleared_net_cash"],"35")
+        self.assertEqual(v["obligation_adjusted_net_cash"],"21")
+        self.assertEqual(c["obligation_adjusted_net_cash"],"-4")
+        self.assertEqual(v["adjusted_net_per_eligible_unit"],{"numerator":"21","denominator":2})
+        self.assertEqual(r["difference_variant_minus_control"],{"numerator":"25","denominator":2})
+        self.assertEqual(v["human_minutes"],11)
+        self.assertEqual(v["compliance_unknown_count"],1)
+        self.assertIsNone(v["complaints"])
+        self.assertFalse(r["best_proven"])
+        self.assertFalse(r["execution_authorized"])
+
+    def test_late_changed_or_unbalanced_assignment_rejected(self):
+        from execution_workbench_cohort import design
+        for change in ("late","ineligible","arm","unbalanced","duplicate"):
+            p,e,o,_=fixture()
+            a=o["assignments"][0]
+            if change=="late": a["eligibility_checked_at"]=END
+            if change=="ineligible": a["eligible"]=False
+            if change=="arm": a["arm"]="variant"
+            if change=="unbalanced": a["match_id"]="other"
+            if change=="duplicate": a["eligibility_receipt_ids"]=o["assignments"][1]["eligibility_receipt_ids"]
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                design(p,e,**o)
+
+    def test_incomplete_or_misclassified_outcomes_do_not_compute(self):
+        from execution_workbench_cohort import design, compare
+        p,e,o,rows=fixture(); d=design(p,e,**o)
+        for bad in (rows[:-1], [dict(rows[0],complete=False)]+rows[1:],
+                    [dict(rows[0],settled_receipts="10")]+rows[1:],
+                    [dict(rows[0],receipt_ids=["elig-c1"])]+rows[1:],
+                    [dict(rows[0],arm="variant")]+rows[1:]):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                compare(p,e,d,bad,observed_through=END)
+        with self.assertRaises(ValueError):
+            compare(p,e,d,rows,observed_through=START)
+        changed=copy.deepcopy(d);changed["currency"]="EUR"
+        with self.assertRaises(ValueError):
+            compare(p,e,changed,rows,observed_through=END)
+
+    def test_cli_design_and_compare(self):
+        from execution_workbench_cli import dispatch
+        p,e,o,rows=fixture()
+        d=dispatch(dict(operation="design_cohort",packet=p,experiment=e,options=o))
+        r=dispatch(dict(operation="compare_cohort",packet=p,experiment=e,design=d,records=rows,observed_through=END))
+        self.assertEqual(r["arms"]["variant"]["eligible_count"],2)
+        self.assertFalse(r["actual_receipts_authenticated"])

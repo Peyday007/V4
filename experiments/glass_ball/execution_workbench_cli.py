@@ -14,6 +14,7 @@ from execution_workbench import _fields, build
 from execution_workbench_decisions import challenge
 from execution_workbench_numeric import compare
 from execution_workbench_gb1 import prepare as prepare_gb1, route as route_gb1
+from execution_workbench_cohort import design as design_cohort, compare as compare_cohort
 from execution_workbench_retention import merge_context
 from execution_workbench_sources import prepare, collect, review, ingest_context
 
@@ -80,6 +81,12 @@ def dispatch(envelope):
         if op == "prepare_gb1":
             return prepare_gb1(raw, digest, **{k: envelope[k] for k in keys})
         return route_gb1(raw, digest, *(envelope[k] for k in keys))
+    if op == "design_cohort":
+        _fields(envelope, ("operation", "packet", "experiment", "options"))
+        return design_cohort(envelope["packet"], envelope["experiment"], **envelope["options"])
+    if op == "compare_cohort":
+        _fields(envelope, ("operation", "packet", "experiment", "design", "records", "observed_through"))
+        return compare_cohort(envelope["packet"], envelope["experiment"], envelope["design"], envelope["records"], observed_through=envelope["observed_through"])
     raise ValueError("unsupported offline workbench operation")
 
 

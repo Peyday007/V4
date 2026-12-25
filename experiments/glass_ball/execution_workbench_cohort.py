@@ -1,0 +1,155 @@
+"""Matched preassigned eligible-unit dry-run measurement, not outcome proof.
+
+Extends existing execution_intelligence experiment and comparison arithmetic;
+no provider, money movement, assignment randomization or receipt admission.
+Receipt strings and pre-outcome timestamps are supplied, not authenticated.
+"""
+from collections import defaultdict
+from decimal import Decimal, localcontext
+import re
+
+from execution_intelligence import (_amount, _fingerprint, _ids, _text, _time,
+                                    experiment_packet, compare as base_compare, NOT_AUTHORIZED)
+from execution_workbench import _fields
+
+DESIGN_KEYS = ("currency", "eligible_unit", "eligibility_rule", "locked_at", "assignment_receipt_id",
+               "assignments", "minimum_units_per_arm", "minimum_effect")
+ROW_KEYS = ("unit_id", "arm", "complete", "sale_status", "fulfillment_status", "customer_outcome",
+            "compliance", "reliability", "complaints", "settled_receipts", "paid_refunds", "paid_costs",
+            "unpaid_cost_commitments", "outstanding_refund_obligations", "human_minutes", "receipt_ids")
+
+
+def design(packet, experiment, *, currency, eligible_unit, eligibility_rule, locked_at, assignment_receipt_id,
+           assignments, minimum_units_per_arm, minimum_effect):
+    keys = ("lever", "control", "variant", "assigned", "starts_at", "closes_at")
+    if experiment != experiment_packet(packet, **{k:experiment[k] for k in keys}):
+        raise ValueError("exact existing experiment required")
+    if not isinstance(currency,str) or not re.fullmatch("[A-Z]{3}",currency):
+        raise ValueError("explicit currency code required")
+    _text(eligible_unit); _text(eligibility_rule)
+    lock = _time(locked_at)
+    if lock >= _time(experiment["starts_at"]):
+        raise ValueError("assignment locked before observation starts")
+    if type(minimum_units_per_arm) is not int or minimum_units_per_arm < 1:
+        raise ValueError("positive predeclared minimum sample required")
+    if not isinstance(minimum_effect,str) or _amount(minimum_effect) <= 0:
+        raise ValueError("positive practical effect in currency per eligible unit required")
+    expected = {u:a for a,units in experiment["assigned"].items() for u in units}
+    if not isinstance(assignments,list) or len(assignments) != len(expected) or len(assignments) > 10000:
+        raise ValueError("complete preassigned eligible population required")
+    used = set(_ids([assignment_receipt_id]))
+    seen=set(); pairs=defaultdict(list)
+    for row in assignments:
+        _fields(row, ("unit_id","arm","match_id","eligible","eligibility_checked_at","eligibility_receipt_ids","matched_basis"))
+        unit = _ids([row["unit_id"]])[0]; group = _ids([row["match_id"]])[0]
+        if (unit in seen or expected.get(unit) != row["arm"] or row["eligible"] is not True
+                or _time(row["eligibility_checked_at"]) > lock):
+            raise ValueError("eligibility and arm fixed before outcomes for every assigned unit")
+        seen.add(unit)
+        ids=_ids(row["eligibility_receipt_ids"])
+        if not ids or len(set(ids)) != len(ids) or used.intersection(ids):
+            raise ValueError("distinct eligibility and assignment receipt references required")
+        used.update(ids)
+        pairs[group].append((row["arm"],_text(row["matched_basis"])))
+    if any(len(entries)!=2 or {a for a,_ in entries}!={"control","variant"} or
+           len({b for _,b in entries})!=1 for entries in pairs.values()):
+        raise ValueError("exact declared one-to-one matched pairs required")
+    result={"protocol":"goal5_matched_cohort_design_v1","experiment_fingerprint":experiment["experiment_fingerprint"],
+            "currency":currency,"eligible_unit":eligible_unit,"eligibility_rule":eligibility_rule,
+            "locked_at":locked_at,"assignment_receipt_id":assignment_receipt_id,"assignments":assignments,
+            "minimum_units_per_arm":minimum_units_per_arm,"minimum_effect":minimum_effect,
+            "assignment_authenticated":False,"execution_authorized":False,"authority":NOT_AUTHORIZED}
+    return dict(result,design_fingerprint=_fingerprint(result))
+
+
+def _ratio(numerator, denominator):
+    return {"numerator":format(numerator,"f"),"denominator":denominator}
+
+
+def compare(packet, experiment, cohort, records, *, observed_through):
+    if cohort != design(packet,experiment,**{k:cohort[k] for k in DESIGN_KEYS}):
+        raise ValueError("changed cohort design")
+    if not isinstance(records,list):
+        raise ValueError("explicit complete outcome records required")
+    initial_refs={cohort["assignment_receipt_id"],*(i for a in cohort["assignments"] for i in a["eligibility_receipt_ids"])}
+    projected=[]
+    money=("settled_receipts","paid_refunds","paid_costs","unpaid_cost_commitments","outstanding_refund_obligations")
+    extras={a:{"paid_costs":Decimal(0),"unpaid_cost_commitments":Decimal(0),"outstanding_refund_obligations":Decimal(0),
+               "no_sale_count":0,"unpaid_sale_count":0,"nondelivery_count":0,"accepted_delivery_count":0,
+               "customer_met_count":0,"customer_not_met_count":0,"customer_unknown_count":0,
+               "compliance_breach_count":0,"compliance_unknown_count":0,"reliability_failed_count":0,
+               "reliability_unknown_count":0,"complaints":0,"complaints_unknown_count":0}
+            for a in ("control","variant")}
+    with localcontext() as ctx:
+        ctx.prec=40
+        for row in records:
+            _fields(row,ROW_KEYS)
+            if row["complete"] is not True:
+                raise ValueError("incomplete observation is not a zero cash row")
+            arm=row["arm"]
+            if arm not in extras:
+                raise ValueError("unknown arm")
+            sale=row["sale_status"]; delivery=row["fulfillment_status"]; customer=row["customer_outcome"]
+            compliance=row["compliance"]; reliability=row["reliability"]
+            if (sale not in ("NO_SALE","UNPAID","PAID") or
+                delivery not in ("NOT_APPLICABLE","NOT_DELIVERED","DELIVERED_ACCEPTED","DELIVERED_REJECTED","DELIVERED_PENDING") or
+                customer not in ("NOT_APPLICABLE","MET","NOT_MET","UNKNOWN") or
+                compliance not in ("MET","BREACH","UNKNOWN") or reliability not in ("MET","FAILED","UNKNOWN")):
+                raise ValueError("explicit outcome classification required")
+            m={k:_amount(row[k]) for k in money}
+            if ((sale=="PAID") != (m["settled_receipts"]>0) or
+                (sale=="NO_SALE") != (delivery=="NOT_APPLICABLE") or
+                (sale=="NO_SALE") != (customer=="NOT_APPLICABLE") or
+                (sale=="NO_SALE" and (m["paid_refunds"] or m["outstanding_refund_obligations"])) or
+                (delivery=="NOT_DELIVERED" and customer=="MET")):
+                raise ValueError("inconsistent sale, settled funds or customer outcome")
+            complaints=row["complaints"]
+            if complaints is not None and (type(complaints) is not int or complaints<0):
+                raise ValueError("explicit complaint count or unknown required")
+            ids=_ids(row["receipt_ids"])
+            if initial_refs.intersection(ids):
+                raise ValueError("outcome receipt cannot reuse preassignment receipt")
+            # Existing comparator owns all assigned unit, arm, amount, unique
+            # outcome/allocated cost reference and common cutoff validation.
+            projected.append({"unit_id":row["unit_id"],"arm":arm,"eligible":True,
+                              "delivered":delivery.startswith("DELIVERED_"),"settled_receipts":row["settled_receipts"],
+                              "refunds":row["paid_refunds"],
+                              "incurred_costs":str(m["paid_costs"]+m["unpaid_cost_commitments"]),
+                              "human_minutes":row["human_minutes"],"receipt_ids":ids})
+            t=extras[arm]
+            for k in ("paid_costs","unpaid_cost_commitments","outstanding_refund_obligations"):t[k]+=m[k]
+            for k,match in (("no_sale_count",sale=="NO_SALE"),("unpaid_sale_count",sale=="UNPAID"),
+                            ("nondelivery_count",delivery=="NOT_DELIVERED"),("accepted_delivery_count",delivery=="DELIVERED_ACCEPTED"),
+                            ("customer_met_count",customer=="MET"),("customer_not_met_count",customer=="NOT_MET"),
+                            ("customer_unknown_count",customer=="UNKNOWN"),("compliance_breach_count",compliance=="BREACH"),
+                            ("compliance_unknown_count",compliance=="UNKNOWN"),("reliability_failed_count",reliability=="FAILED"),
+                            ("reliability_unknown_count",reliability=="UNKNOWN"),("complaints_unknown_count",complaints is None)):
+                t[k]+=int(match)
+            t["complaints"]+=complaints or 0
+        base=base_compare(packet,experiment,projected,observed_through=observed_through)
+        arms={}; net={}
+        for arm,t in extras.items():
+            b=base["arms"][arm]
+            receipts=Decimal(b["settled_receipts"]); refunds=Decimal(b["refunds"])
+            cash=receipts-refunds-t["paid_costs"]
+            adjusted=cash-t["unpaid_cost_commitments"]-t["outstanding_refund_obligations"]
+            net[arm]=adjusted
+            n=b["assigned_count"]
+            result={k:format(x,"f") if isinstance(x,Decimal) else x for k,x in t.items()}
+            if t["complaints_unknown_count"]:result["complaints"]=None
+            arms[arm]={**result,"eligible_count":n,"paid_count":b["paid_count"],"delivered_count":b["delivered_count"],
+                       "settled_receipts":format(receipts,"f"),"paid_refunds":format(refunds,"f"),
+                       "cleared_net_cash":format(cash,"f"),"obligation_adjusted_net_cash":format(adjusted,"f"),
+                       "adjusted_net_per_eligible_unit":_ratio(adjusted,n),"human_minutes":b["human_minutes"],
+                       "paid_conversion":_ratio(Decimal(b["paid_count"]),n)}
+        n=arms["control"]["eligible_count"] # design guarantees equal matched population.
+        difference=net["variant"]-net["control"]
+        effect=Decimal(cohort["minimum_effect"])*n
+        return {"protocol":"goal5_matched_cohort_comparison_v1","design_fingerprint":cohort["design_fingerprint"],
+                "records_fingerprint":_fingerprint(records),"currency":cohort["currency"],"arms":arms,
+                "observed_through":observed_through,"difference_variant_minus_control":_ratio(difference,n),
+                "declared_minimum_sample_met":n>=cohort["minimum_units_per_arm"],
+                "conditional_practical_effect_met":difference>=effect,
+                "actual_receipts_authenticated":False,"assignment_authenticated":False,
+                "best_proven":False,"commercial_failure_attributed":False,"execution_authorized":False,"authority":NOT_AUTHORIZED,
+                "limitations":"Supplied allocation, eligibility, dates, arithmetic, full costs, refund obligations and outcomes are not independently authenticated; no causal or statistical superiority. Shared costs must be allocated once with disjoint receipt references. G3 must verify real events and observation completeness."}
