@@ -27,6 +27,7 @@ from execution_workbench_cache import plan_reuse, _collect_from_plan
 from execution_workbench_sources import prepare, collect, review, ingest_context
 from execution_workbench_queries import plan as plan_queries, search as search_queries, route as route_leads, route_coverage, route_bounded_coverage, suggest_anchors, suggest_anchor_components, apply_anchor_review
 from execution_workbench_round import start as start_round, complete as complete_round, preview as preview_round
+from execution_workbench_continuation import plan_continuation
 
 
 class SnapshotReader:
@@ -192,6 +193,9 @@ def dispatch(envelope):
         _fields(envelope, ("operation", "request", "query_plan", "search_result", "max_urls_per_association", "max_unique_urls"))
         return (route_bounded_coverage if op=="route_leads_bounded_coverage" else route_coverage if op=="route_leads_coverage" else route_leads)(envelope["request"],envelope["query_plan"],envelope["search_result"],
                            max_urls_per_association=envelope["max_urls_per_association"],max_unique_urls=envelope["max_unique_urls"])
+    if op=="plan_round_continuation":
+        _fields(envelope,("operation","request","waves","prior_round","options"))
+        return plan_continuation(envelope["request"],envelope["waves"],envelope["prior_round"],**envelope["options"])
     if op=="preview_research_round":
         _fields(envelope,("operation","request","waves","directives","options","search_result"))
         return preview_round(envelope["request"],envelope["waves"],envelope["directives"],**envelope["options"],search_result=envelope["search_result"])

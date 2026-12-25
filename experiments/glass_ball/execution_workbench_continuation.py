@@ -1,0 +1,145 @@
+"""Plan the next bounded source wave from exact previously returned leads.
+
+This is transport planning, not source admission, new search, or business
+selection. The original round and complete wave history remain the receipts.
+"""
+from collections import defaultdict
+from execution_intelligence import _fingerprint, _time, NOT_AUTHORIZED
+from execution_dry_run import _public_urls
+from execution_workbench import build, _fields
+from execution_workbench_sources import prepare
+from execution_workbench_retention import _validate_history,_project_history
+from execution_workbench_cache import _retained_body_index
+from execution_workbench_queries import _validated_route_candidates,_allocate_priority_coverage
+from execution_workbench_round import _covered_associations
+
+
+def _prior_leads(round_):
+    if (not isinstance(round_,dict) or round_.get("protocol")!="goal5_bounded_research_round_v1"
+            or round_.get("execution_authorized") is not False
+            or round_.get("round_fingerprint")!=_fingerprint({k:v for k,v in round_.items() if k!="round_fingerprint"})):
+        raise ValueError("exact original research round required")
+    prior=round_["active_request"]
+    work=build(prior)
+    if work!=round_["workbench"]:raise ValueError("original round task mismatch")
+    tasks={t["task_id"]:t for t in work["tasks"]};rows={};explicit=set()
+    def add(row,urls,source):
+        key=(row["task_id"],row["alternative"])
+        if key[0] not in tasks or key[1] not in (tasks[key[0]]["alternatives"] or [None]):
+            raise ValueError("original lead association mismatch")
+        if not isinstance(urls,list) or len(urls)>64:raise ValueError("invalid original lead list")
+        for url in urls:
+            _public_urls([url])
+            sources=rows.setdefault((*key,url),[])
+            if source not in sources:sources.append(source)
+    qp=round_["query_plan"];sr=round_["search_result"]
+    if sr is not None:
+        candidates,_=_validated_route_candidates(prior,qp,sr,max_urls_per_association=4,max_unique_urls=36)
+        routing=round_["lead_routing"]
+        ledger=routing["lead_routing"]
+        if len(ledger)!=len(candidates) or routing["search_result"]!=sr or routing["query_plan"]!=qp:
+            raise ValueError("inconsistent original lead receipt")
+        selected=[]
+        for c,row in zip(candidates,ledger):
+            assoc=c["association"];urls=row["selected_urls"]
+            if (row["query_id"]!=c["query"]["query_id"] or row["task_id"]!=assoc["task_id"] or row["alternative"]!=assoc["alternative"]
+                    or not isinstance(urls,list) or len(urls)>4 or len(set(urls))!=len(urls)
+                    or any(u not in c["safe"] for u in urls)
+                    or row["remaining_urls"]!=[u for u in c["safe"] if u not in urls]):
+                raise ValueError("original search lead allocation mismatch")
+            if urls:selected.append(dict(task_id=assoc["task_id"],alternative=assoc["alternative"],urls=urls))
+            add(assoc,c["safe"],dict(kind="RETAINED_SEARCH_LEAD",query_id=row["query_id"],search_fingerprint=sr["search_fingerprint"]))
+        if selected!=round_["directives"] or selected!=routing["directives"]:
+            raise ValueError("original selected direct links mismatch")
+    elif qp and qp["queries"]:
+        raise ValueError("prior round missing search response")
+    else:
+        for d in round_["directives"]:add(d,d["urls"],dict(kind="ORIGINAL_DIRECT_LEAD"))
+    for d in round_["unresolved"]:
+        reason=d["reason"]
+        if reason=="EXPLICIT_RESEARCH_DEFERRAL_RETAINED":
+            explicit.add((d["task_id"],d["alternative"]))
+        elif reason=="DIRECT_READ_BUDGET_DEFERRED":
+            add(d,d["urls"],dict(kind="ORIGINAL_UNREAD_DIRECT_LEAD"))
+        elif reason in ("EXPLICIT_DIRECT_LEAD_DEFERRAL_RETAINED","READY_OR_PREREQUISITE_DEFERRED") and "directive" in d:
+            lead=d["directive"]
+            add(lead,lead["urls"],dict(kind="ORIGINAL_DEFERRED_DIRECT_LEAD"))
+            if reason=="EXPLICIT_DIRECT_LEAD_DEFERRAL_RETAINED":explicit.add((lead["task_id"],lead["alternative"]))
+    return prior,rows,explicit
+
+
+def plan_continuation(request,waves,prior_round,*,max_urls_per_association,max_unique_urls,
+                      retry_failed=False,resume_associations=None,max_fresh_reads=None):
+    """Recompute from the original round as the exact append-only history grows."""
+    if (type(max_urls_per_association) is not int or not 1<=max_urls_per_association<=4
+        or type(max_unique_urls) is not int or not 1<=max_unique_urls<=36 or type(retry_failed) is not bool
+        or (max_fresh_reads is not None and (type(max_fresh_reads) is not int or not 0<=max_fresh_reads<=max_unique_urls))):
+        raise ValueError("explicit bounded continuation budgets required")
+    prior,rows,explicit=_prior_leads(prior_round)
+    validated=_validate_history(waves)
+    records=validated[0];old=prior_round["prior_waves"]
+    if records[:len(old)]!=old:raise ValueError("original round history not preserved")
+    if prior_round["collection"] is not None:
+        # The original round must have been closed into a validated wave, even
+        # if review was partial or all reads failed. No implied successful read.
+        if len(records)<=len(old) or any(records[len(old)][k]!=v for k,v in (
+                ("request",prior),("directives",prior_round["directives"]),("collection",prior_round["collection"]))):
+            raise ValueError("complete original collection into exact retained history before continuation")
+    if (build(request)["scope_fingerprint"]!=build(prior)["scope_fingerprint"]
+            or request["origin"]!=prior["origin"] or _time(request["as_of"])<_time(prior["as_of"])):
+        raise ValueError("continuation requires current original opportunity scope")
+    merged=_project_history(request,validated) if records else None
+    current=merged["next_request"] if merged else request
+    work=build(current);pending={t["task_id"]:t for t in work["next_tasks"]}
+    covered={(a["task_id"],a["alternative"]) for a in _covered_associations(merged,work)}
+    resume_associations=[] if resume_associations is None else resume_associations
+    if not isinstance(resume_associations,list) or len(resume_associations)>1024:
+        raise ValueError("bounded explicit resumption required")
+    resume=set()
+    for a in resume_associations:
+        _fields(a,("task_id","alternative"))
+        key=(a["task_id"],a["alternative"])
+        if key not in explicit or key in resume:raise ValueError("resume must match unique original explicit deferral")
+        resume.add(key)
+    active_bodies=defaultdict(set);reviewed=defaultdict(set);missing=set()
+    if merged:
+        for h in merged["history"]:
+            if h["status"]!="ACTIVE":continue
+            for row in h["review"]["reviewed"]:
+                k=(row["task_id"],row["alternative"],row["url"]);reviewed[k].add(row["text_sha256"])
+            for row in h["review"]["unreviewed"]:
+                k=(row["task_id"],row["alternative"],row["url"]);active_bodies[k].add(row["text_sha256"])
+            for row in h["review"]["missing_reads"]:missing.add((row["task_id"],row["alternative"],row["url"]))
+    leads=[];eligible=defaultdict(list)
+    for (tid,alt,url),sources in rows.items():
+        k=(tid,alt,url);key=k[:2];t=pending.get(tid)
+        if key in explicit-resume:status="EXPLICIT_DEFERRAL_RETAINED"
+        elif active_bodies[k]-reviewed[k]:status="BODY_CAPTURED_REVIEW_REQUIRED"
+        elif reviewed[k]:status="BODY_ALREADY_REVIEWED"
+        elif t is None or alt not in (t["alternatives"] or [None]):status="CURRENT_TASK_DEFERRED_OR_CHANGED"
+        elif key in covered:status="ACTIVE_CONTEXT_PRESENT"
+        elif k in missing and not retry_failed:status="FAILED_READ_EXPLICIT_RETRY_REQUIRED"
+        else:
+            status="CONTINUATION_BUDGET_DEFERRED";eligible[key].append(url)
+        leads.append(dict(task_id=tid,alternative=alt,url=url,sources=sources,status=status))
+    keys=list(eligible);tiers=("BLOCKING","MATERIAL","LATER")
+    cached=frozenset(_retained_body_index(validated,merged)[0]) if merged and max_fresh_reads is not None else frozenset()
+    picked,metrics,optimization=_allocate_priority_coverage(list(eligible.values()),
+        [tiers.index(pending[k[0]].get("priority","MATERIAL")) for k in keys],max_urls_per_association,max_unique_urls,
+        bounded=True,cached_urls=cached,max_fresh_reads=max_fresh_reads)
+    directives=[dict(task_id=k[0],alternative=k[1],urls=urls) for k,urls in zip(keys,picked) if urls]
+    if directives:prepare(current,directives)
+    admitted={(d["task_id"],d["alternative"],u) for d in directives for u in d["urls"]}
+    for row in leads:
+        if (row["task_id"],row["alternative"],row["url"]) in admitted:row["status"]="SELECTED_FOR_NEXT_REVIEW_WAVE"
+    deferred=[dict(task_id=t,alternative=a) for t,a in sorted(explicit-resume,key=lambda k:(k[0],str(k[1])))
+              if t in pending and a in (pending[t]["alternatives"] or [None])]
+    options=dict(max_queries=0,max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,
+                 anchors=[],lead_policy="BOUNDED_PRIORITY_COVERAGE",defer_associations=deferred)
+    if max_fresh_reads is not None:options["max_fresh_reads"]=max_fresh_reads
+    result=dict(protocol="goal5_exact_prior_lead_continuation_v1",prior_round_fingerprint=prior_round["round_fingerprint"],
+        active_request=current,directives=directives,next_round_options=options,leads=leads,prior_unresolved=prior_round["unresolved"],
+        allocation_metrics=metrics,first_cover_optimization=optimization,search_calls=0,
+        source_context_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED,
+        limitation="Explicit already returned leads only; independent review still required. Keep original round and exact history to replan remaining leads, not a claim of source freshness or relevance.")
+    return dict(result,continuation_fingerprint=_fingerprint(result))
