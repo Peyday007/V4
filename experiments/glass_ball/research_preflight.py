@@ -8,6 +8,7 @@ import re
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import commercial_screen
 import investigation as inv
 import market_sources
 
@@ -19,6 +20,7 @@ def fingerprint(ledger):
 def prepare_plan(state, facts=None):
     book=state.get('investigations', {})
     candidates=[]
+    screening = commercial_screen.inventory(book)
     facts=facts or {}
     for name,candidate in book.get('candidates',{}).items():
         prior=book.get('dossiers',{}).get(name,[])
@@ -44,7 +46,7 @@ def prepare_plan(state, facts=None):
         if not q and not anchor and not found:
             continue
         r=inv.without_unknown_costs(dict(latest.get('result') or {}))
-        candidates.append({'name':name,'verdict':verdict or 'UNINVESTIGATED','frame':latest.get('frame'),
+        candidates.append({'name':name,'commercial_screen':commercial_screen.compact(screening[name]),'verdict':verdict or 'UNINVESTIGATED','frame':latest.get('frame'),
                            'price_page':anchor,'price_page_title':candidate.get('price_page_title'),
                            'price_catalogue_lead':facts.get(price),'source_recovery_due':inv.source_recovery_due(valid),'integrity_recheck':reopen,'retained_findings':list(found.values()),
                            'decisive_gap':decisive['to_learn'] if decisive else model.get('decisive_gap'),'queries':q,
@@ -68,6 +70,7 @@ def prepare_plan(state, facts=None):
             row=queries.setdefault(key,dict(q,candidates=[]))
             if c['name'] not in row['candidates']:row['candidates'].append(c['name'])
     return {'protocol':'gb2_cpu_preflight_v1','ledger_fingerprint':fingerprint(state),
+            'commercial_dimension_policy':commercial_screen.policy_packet(), 'commercial_screening':screening,
             'candidates':candidates,'queries':list(queries.values()),'query_count':len(queries),
             'prepared_candidate_count':0,'transport_ready_candidate_count':0,
             'question_screened_candidate_count':0,'question_screened_packet_count':0,

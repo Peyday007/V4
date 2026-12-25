@@ -25,6 +25,7 @@ import math
 import re
 from datetime import datetime, timezone
 
+import commercial_screen
 import unit_economics
 
 VERSION = 'investigation-v8'
@@ -83,12 +84,12 @@ PROPOSE = UNTRUSTED + (
     'Reject jobs where materials or a machine are most of the price, where the price is a product rather than work, and jobs everyone already does for the lowest price. Learn from the verdicts supplied: do not repeat what failed for a reason that would apply again. '
     '{"proposals":[{"name":"short_snake_case","job_id":"id from priced_jobs","business":"one sentence: who pays, for exactly what, who does the work","buyer":"the kind of buyer who pays again or in volume","why_the_margin_survives":"why competitors or the buyer do not remove it","expected_crew_hours":"total person-hours, and whether the page states them or it is a guess","expected_sum":"ordinary price - labour - materials - overhead = profit, in dollars","biggest_doubt":"the fact most likely to kill it"}]}')
 
-CHOOSE = UNTRUSTED + (
+CHOOSE = UNTRUSTED + commercial_screen.POLICY + " " + (
     'You direct commercial research with limited time. From the candidates supplied choose which to investigate now, best first. The value of an investigation is the chance that it changes what we would do, times how much money that decision is worth. '
     'Treat retained evidence counts, freshly prepared source pages and missing facets as a head start; prepared pages are unverified leads, not proven economics; do not treat an old-format candidate without a price_page as unresearched. A candidate whose computed worst case is already good but lacks one decisive fact is worth more than a vague new one; a promising new one is worth more than a third look at one whose question went unanswered twice. Do the sum before choosing: a job won one at a time costs roughly $180 to $460 to win, reach, insure and collect, for home services only; do not apply those costs to brokerage, event access, advertising, resale or other transactions. Leave unattractive one-off jobs for last and prefer specific buyer, price and fulfillment evidence. A probe_only candidate is unverified: use one short public price/fee anchor check only if payer, transaction and economics are concrete. Defer expensive whole-candidate analysis until a source-backed anchor exists. A candidate marked WORTH_A_CHECK is already promising: look again only if a public page could settle what is left. You cannot run surveys, call anyone or buy tests: only public pages can be read, so never choose a candidate for a check of that kind. '
     '{"chosen":[{"name":"exact name","why_now":"one sentence","what_would_change_the_decision":"one sentence"}],"passed_over":[{"name":"exact name","why":"one sentence"}]}. Choose exactly the number requested if that many deserve it.')
 
-FRAME = UNTRUSTED + (
+FRAME = UNTRUSTED + commercial_screen.POLICY + " " + (
     'Frame one candidate business so that public figures can decide it. Describe ONE concrete version of it that an independent U.S. operator could run: one kind of customer, one job of one stated size ("a 1,000 gallon tank", "a 60 stall lot") that the published prices describe, one way of reaching them. Every price, hour and cost must later be for that same size, so choose a size buyers really order. If "earlier_investigations" is not empty keep the same job and size, and search for what they left unknown, assumed or disputed. If the candidate is vague or is a platform, choose the strongest concrete version. '
     'Then say what must be looked up. "searches" are short phrases of 2 to 5 plain words that a page title would contain, the trade first ("junk removal cost", "office cleaning contracts", "landfill tipping fees", "scissor lift insurance"); never a question, a sentence, or words such as "average" or "required". '
     '"kind" is "web" (price guides, operators\' own rate pages, trade press), "wage" (the phrase is an occupation title, for example "janitors and cleaners"), "contracts" (what U.S. federal buyers paid; the phrase is the service), or "filing" (an exact phrase in public companies\' annual reports). '
@@ -100,12 +101,13 @@ PICK = UNTRUSTED + (
     '{"pages":[{"id":"p1","expect":"what it should tell us"}]} with at most the number allowed. Choose fewer if few are useful.')
 
 READ = UNTRUSTED + (
+    'Optionally label each exact quote with commercial_dimensions (a list of matching supplied dimension IDs). These labels are attention hints, not proof. Return facts about permissions, platform failures, supplier access, legality, liability and other material constraints even when no numeric value exists. '
     'Read one page for the needs supplied. Report only what the page itself states. For each finding copy one contiguous "quote" of 6 to 60 words exactly, character for character, that contains the figure or fact and enough words to show what it measures; if a table was flattened, quote the header words and the row together only when they are adjacent. '
     '"low" and "high" are the figure\'s bounds as numbers written in the quote (a single figure has both equal; a percentage is a fraction, 15% is 0.15), or null for a fact without a figure. "unit" says per what. "scope" says for whom, where and when it holds. '
     '"basis" is "observed" (a measured average, survey, filing, contract or a seller\'s own posted price), "estimate" (a guide\'s or adviser\'s typical range) or "projection" (an example, template or forecast). A figure from a worked example ("suppose", "example:", "if you charge") is always "projection". "supports" is "economics", "demand" (people buy this job: how often, how many, paid projects), "acquisition" (how operators in the trade win customers), "cash_timing" (deposits, payment on completion, invoice terms) or "obligations" (licences, permits, required insurance). '
     '{"findings":[{"what":"plain name of the figure or fact","quote":"...","low":1,"high":2,"unit":"...","scope":"...","basis":"observed","supports":"economics"}]} with at most 8 findings, the most decision-relevant first: prices, labour hours, crew size, hourly labour charges and labour charges per job for the job size named, then materials, then payment terms, how often it is ordered and licences. An empty list is a correct answer for a page that does not help.')
 
-MODEL = UNTRUSTED + (
+MODEL = UNTRUSTED + commercial_screen.POLICY + ' ' + (
     'Model the money in ONE job of this business from the findings supplied and nothing else. The job is sold at the market price to the buyer and done by hired labour. '
     'You give two arithmetic expressions over named inputs: "revenue" (what the buyer pays for the job) and "direct_costs" (labour, materials, equipment rental or wear, disposal, permits or a subcontractor for that job). Code subtracts the rest itself from measured figures, the same for every candidate: winning the customer, travel, liability insurance and payment fees. Never include those four. '
     '"inputs" is an array of {"name","role","low","high","finding_ids","meaning"}. role is "revenue", "cost", "rate" (a fraction of the price), "quantity" (a measured amount), "choice" (something the operator alone decides, such as the size of the job; one value, no findings) or "assumption" (a fact about the world no finding states, such as how long the job takes; an honest low and high and no findings; it is reported as unproven until a source replaces it). At most 4 assumptions and never one for a price or a wage. '
@@ -122,7 +124,7 @@ MODEL = UNTRUSTED + (
     '"decisive_gap" is the one missing or uncertain fact whose answer would most change the decision and that a public page could plausibly state. "next_searches" lists up to 5 searches of the same form as before for it, for unknown or assumed inputs and for topics not established; do not repeat one already run. '
     '{"unit":"...","inputs":[...],"revenue":"...","direct_costs":"...","covers":{"labour":["input"],"materials":["input"],"equipment":"why none","disposal":"why none","permit":"why none"},"lead_trade":null,"startup":[...],"support":{...},"blocker":null,"decisive_gap":"...","why_decisive":"...","next_searches":[{"kind":"web","phrase":"...","to_learn":"..."}],"strongest_objection":"..."}')
 
-CHALLENGE = UNTRUSTED + (
+CHALLENGE = UNTRUSTED + commercial_screen.POLICY + " " + (
     'You are an experienced operator asked to put your own money into this business, and you did not do this research. Look for what is WRONG with the case: an input whose quote measures something else (another unit, job, buyer, place or year, or gross instead of net); a cost that is missing or a scenario mixing a premium price with a cheap job\'s cost; a double count (but subtracting labour and materials from an installed price is NOT one: the price is what comes in and they are what goes out); something the job installs or uses up whose cost is absent or belongs to another size (check "covers", and check that price and costs describe the same number of units); "established" support the quotes do not show; a "choice" that is really a fact about the world; an assumption that is implausible; a price nobody would pay this newcomer; a homeowner\'s guide price charged to a volume buyer who pays less (give the range that buyer would pay); above all, labour: too few person-hours (a pace for one operation is not the whole job), or the labour bill sent to the buyer taken for what labour costs the operator. "overheads" are measured averages applied to every candidate by code (winning the customer, travel, insurance, payment fees): dispute one only if this job plainly differs, and never list it as a missing cost. '
     'Report at most 6 errors, only ones that would change the decision, and make each one computable: give what you would expect instead, as low and high in the same unit as that input. Your figures test the case and are never evidence for it, so give an honest range, neither the kindest nor the cruellest. '
     '"kind" is "wrong_value" (name the input; low and high are what you expect), "not_evidence" (the input\'s quote measures something else and you cannot say what is right; low and high null), "missing_cost" (a cost per unit the formula lacks; low and high in dollars per unit) or "support" (a support marked established that the quotes do not show). For every input listed as unknown or assumed give your expected range as "wrong_value" if you disagree or if it is unknown. Do not repeat that something is unproven, and do not list general risks. "fatal" is true only when the quotes themselves show that the business cannot work. '
@@ -135,7 +137,7 @@ CHALLENGE = UNTRUSTED + (
 LEGACY_READ = READ + (' These are retained exact source quotations, not fresh page reads. '
     'Return the claim_id for each finding. Only quote a passage within that claim; do not join claims or invent figures. '
     'For this batch of retained claims you may return up to 20 distinct decision-relevant findings, rather than the per-page limit. Preserve original scope and date. Do not infer demand from prices.')
-GENERAL_FRAME = UNTRUSTED + (
+GENERAL_FRAME = UNTRUSTED + commercial_screen.POLICY + " " + (
     'Frame ONE concrete transaction or recurring unit of this money mechanism. Use the retained quotations and their scope, '
     'earlier work and missing facets. Identify payer, value, actual collection and fulfillment, acquisition, all costs, '
     'working capital, obligations, and the most decisive unresolved evidence. Do not assume a home-service job or a hired crew. '
@@ -144,7 +146,7 @@ GENERAL_FRAME = UNTRUSTED + (
     '{"business":"...","customer":"...","job":"one comparable transaction or recurring unit","reached_by":"...",'
     '"biggest_doubt":"...","searches":[{"kind":"web","phrase":"...","to_learn":"..."}]}')
 GENERAL_PARTS = ('fulfillment', 'acquisition', 'payment', 'overhead', 'obligations')
-GENERAL_MODEL = UNTRUSTED + (
+GENERAL_MODEL = UNTRUSTED + commercial_screen.POLICY + ' ' + (
     'Calculate ONE concrete unit of the specified money mechanism. Use only source findings of matching scope; '
     'published prices, measured volumes and actual costs are not interchangeable. For a broker, model the spread after '
     'all costs; for a shared mailing model the same batch and paid slots; for recurring access use a consistent period. '
@@ -163,7 +165,7 @@ GENERAL_MODEL = UNTRUSTED + (
     '{"unit":"...","inputs":[],"revenue":"...","direct_costs":"...","covers":{},'
     '"startup":[{"what":"...","low":null,"high":null,"finding_ids":[]}],"support":{},'
     '"blocker":null,"decisive_gap":"...","next_searches":[],"strongest_objection":"..."}')
-GENERAL_CHALLENGE = UNTRUSTED + (
+GENERAL_CHALLENGE = UNTRUSTED + commercial_screen.POLICY + " " + (
     'Independently challenge this exact commercial mechanism and arithmetic, not a different business. All overheads must be '
     'in the supplied model, none are automatic. Check complete acquisition, payment, fulfillment, overhead, obligations, '
     'cash exposure, matching scope, demand versus asking price, startup, repeatability and costs excluded as inapplicable. '
@@ -208,7 +210,7 @@ def extract_legacy(ask, evidence, name):
     """One bounded retyping call on the exact saved quotes; validate each numeric
     bound against its *own* claim. No quote is represented as freshly retrieved."""
     by_id = {c['id']: c for c in evidence}
-    got = ask('read', LEGACY_READ, {'business': name, 'retained_claims': evidence}, 3500)
+    got = ask('read', LEGACY_READ, {'business': name, 'retained_claims': evidence, 'commercial_dimension_ids':commercial_screen.KEYS}, 3500)
     kept, refused = [], []
     for row in got.get('findings') or []:
         claim = by_id.get(row.get('claim_id')) if isinstance(row, dict) else None
@@ -603,6 +605,9 @@ def admit(findings, page, text):
                      'low': low, 'high': high, **{k: str(f.get(k, ''))[:240] for k in ('what', 'unit', 'scope')},
                      'basis': 'projection' if EXAMPLE.search(quote) else f.get('basis') if f.get('basis') in ('observed', 'estimate', 'projection') else 'estimate',
                      'supports': f.get('supports') if f.get('supports') in TOPICS else 'economics'})
+        tags = commercial_screen.valid_tags(f.get('commercial_dimensions'))
+        if tags:
+            kept[-1]['commercial_dimensions'] = tags
     return kept, refused
 
 
@@ -1075,7 +1080,7 @@ def verdict(result, support, challenge, blocker, findings, stressed=None, looks=
 
 
 def brief(f):
-    return {k: f[k] for k in ('id', 'what', 'quote', 'low', 'high', 'unit', 'scope', 'basis', 'supports', 'source_kind', 'url', 'legacy_claim_id', 'retrieved_at') if k in f}
+    return {k: f[k] for k in ('id', 'what', 'quote', 'low', 'high', 'unit', 'scope', 'basis', 'supports', 'source_kind', 'url', 'legacy_claim_id', 'retrieved_at', 'commercial_dimensions') if k in f}
 
 
 def tidy_searches(rows, done, limit):
@@ -1242,6 +1247,8 @@ def decision_target_resolved(target,model,result,findings,frame,standing=None):
     """A successful read is not success on the decision. Require the exact
     requested facet/input to be supported after source-bound computation."""
     if not target or not isinstance(model,dict) or not isinstance(result,dict):return False
+    if target.startswith('dimension_'):
+        return False  # a screening lead requires semantic review, not arithmetic or a keyword
     if target.startswith('support_'):
         return bool(support_of(model,findings,standing).get(target.removeprefix('support_'),{}).get('established'))
     inputs={r['name']:r for r in (model.get('inputs') or []) if isinstance(r,dict) and r.get('name')}
@@ -1330,12 +1337,15 @@ def initial_query(candidate, done=()):
 
 
 def prior_decision_query(candidate, dossiers, *, allow_reopen=False, done=()):
+    if dossiers and (dossiers[-1].get('verdict') == 'READY_TO_COMPARE' or (dossiers[-1].get('verdict') == 'ABANDONED' and not allow_reopen)):
+        return None
+    done = completed_search_keys(dossiers) | set(done)
+    probe = commercial_screen.priority_probe(candidate,dossiers,done)
+    if probe:
+        return probe
     if not dossiers:
         return initial_query(candidate, done)
-    if dossiers[-1].get('verdict') == 'READY_TO_COMPARE' or (dossiers[-1].get('verdict') == 'ABANDONED' and not allow_reopen):
-        return None
     latest = dossiers[-1]
-    done = completed_search_keys(dossiers) | set(done)
     findings = [f for d in dossiers for f in d.get('findings',[])]
     return decision_query(candidate, latest.get('frame'), latest.get('model'), latest.get('result'), findings, done,
                           wrong_buyer='not what this buyer pays' in latest.get('reason',''))
@@ -1350,7 +1360,7 @@ def read_page(ask, sources, parse, page, frame, needs):
     except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
         note['unread'] = str(exc)[:200]
         return note, [], []
-    packet={'business':frame,'needs':needs,'page':{'title':page['title'],'url':page['url'],'kind':page['kind'],'text':relevant_text(text,needs)}}
+    packet={'business':frame,'needs':needs,'commercial_dimension_ids':commercial_screen.KEYS,'page':{'title':page['title'],'url':page['url'],'kind':page['kind'],'text':relevant_text(text,needs)}}
     try:
         got=ask('read', READ, packet, 2000)
         if not isinstance(got,dict) or not isinstance(got.get('findings'),list):
@@ -1403,6 +1413,8 @@ def standing_costs(sources, parse, workers=map):
 def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9, workers=map, standing=None, legacy=None, max_rounds=ROUNDS):
     """One dossier. `ask(step, instruction, data, max_tokens)` is the model; `prior` is this candidate's earlier dossiers."""
     dossier = {'version': VERSION, 'decision_integrity_revision': HARDENING_REVISION, 'candidate': candidate, 'started_at': now(), 'rounds': []}
+    screen = commercial_screen.assessment(candidate, prior)
+    screen_context = {'commercial_dimension_policy':commercial_screen.policy_packet(), 'commercial_screen':commercial_screen.compact(screen)}
     work = dossier['work_receipt'] = {'full_model_calls': 0, 'patch_calls': 0, 'unchanged_evidence_skips': 0,
                                       'frame_reused': False, 'challenge_calls': 0, 'challenge_reused': False,
                                       'patch_errors': 0, 'arithmetic_refusals': 0, 'patch_representation_repairs': []}
@@ -1444,17 +1456,17 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
         if not pending_searches:
             # The unit was already selected; this is a question allocation,
             # not permission to reframe a different business.
-            gaps = ask('gap', UNTRUSTED + 'Choose only the next decision-changing evidence question for this fixed business, buyer and transaction. Do not reframe it. Return {"searches":[{"kind":"web","phrase":"2-5 words","to_learn":"..."}]}; return an empty list if public data cannot settle it.', {
-                'business': previous_frame, 'result': (base or {}).get('result'), 'decisive_gap': ((base or {}).get('model') or {}).get('decisive_gap'),
+            gaps = ask('gap', UNTRUSTED + commercial_screen.POLICY + ' Choose only the next decision-changing evidence question for this fixed business, buyer and transaction. Do not reframe it. Return {"searches":[{"kind":"web","phrase":"2-5 words","to_learn":"..."}]}; return an empty list if public data cannot settle it.', {
+                **screen_context, 'business': previous_frame, 'result': (base or {}).get('result'), 'decisive_gap': ((base or {}).get('model') or {}).get('decisive_gap'),
                 'earlier_objections': (base or {}).get('objections',[]), 'known_evidence': [{k:f.get(k) for k in ('id','what','unit','scope')} for f in findings.values()],
                 'searches_already_run': [f'{k}: {p}' for k,p in sorted(done)]}, 500)
             pending_searches = tidy_searches(gaps.get('searches'), set(done), 3)
         frame = dict(previous_frame, searches=pending_searches)
         work['frame_reused'] = True
     else:
-        frame = ask('frame', GENERAL_FRAME if general else FRAME, {'candidate': candidate, 'already_known': [brief(f) for f in findings.values()][:40], 'earlier_investigations': earlier, 'searches_already_run': [f'{k}: {p}' for k, p in sorted(done)], **({'retained_context': {k: v for k, v in legacy.items() if k != 'evidence'}, 'retained_exact_quotes': legacy['evidence']} if general else {})}, 1500)
+        frame = ask('frame', GENERAL_FRAME if general else FRAME, {**screen_context, 'candidate': candidate, 'already_known': [brief(f) for f in findings.values()][:40], 'earlier_investigations': earlier, 'searches_already_run': [f'{k}: {p}' for k, p in sorted(done)], **({'retained_context': {k: v for k, v in legacy.items() if k != 'evidence'}, 'retained_exact_quotes': legacy['evidence']} if general else {})}, 1500)
     dossier['frame'] = {k: frame.get(k) for k in ('business', 'customer', 'job', 'reached_by', 'biggest_doubt')}
-    if decisive and not previous_frame:
+    if decisive and not previous_frame and not decisive.get('decision_target','').startswith('dimension_'):
         decisive=decision_query(candidate,dossier['frame'],{}, {},list(findings.values()),done) or decisive
     searches = [decisive] if decisive else tidy_searches(frame.get('searches'), set(done), 9)
     model = copy.deepcopy(base['model']) if base else None
@@ -1492,10 +1504,15 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
         except (ValueError, TypeError, KeyError, AttributeError) as exc:
             outdated = str(exc)[:400]
 
+    def current_screen_context():
+        latest = {'frame':dossier['frame'],'model':model,'findings':list(findings.values())}
+        return {'commercial_dimension_policy':commercial_screen.policy_packet(),
+                'commercial_screen':commercial_screen.compact(commercial_screen.assessment(candidate,[*prior,latest]))}
+
     def build(objections=None, previous=None, step='model'):
         """Construct once. Every later adjustment gets an explicit input/coverage/
         support patch; code applies it atomically and recomputes from source."""
-        packet = {'business': dossier['frame'], 'searches_already_run': [f'{k}: {p}' for k, p in sorted(done)]}
+        packet = {**current_screen_context(),'business': dossier['frame'], 'searches_already_run': [f'{k}: {p}' for k, p in sorted(done)]}
         if standing:
             packet['lead_costs_by_trade'] = standing['leads']
         patch_base = copy.deepcopy(previous or model) if (previous or model) else None
@@ -1514,7 +1531,7 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
                                 validation_error=error, correct_these=objections, previous_result=result,
                                 economic_profile='transaction_specific' if general else 'home_service')
                     work['patch_calls'] += 1
-                    delta = ask('patch', patch_instruction(bool(standing)), data, 1300)
+                    delta = ask('patch', patch_instruction(bool(standing)) + ' ' + commercial_screen.POLICY, data, 1300)
                     delta, repairs = normalize_home_service_patch(patch_base, delta, standing)
                     if repairs:
                         work['patch_representation_repairs'].append(repairs)
@@ -1691,7 +1708,7 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
                 shown = {k: model.get(k) for k in ('unit', 'inputs', 'contribution', 'revenue', 'direct_costs', 'covers', 'startup', 'blocker') if k in model}
                 work['challenge_calls'] += 1
                 return ask('challenge', GENERAL_CHALLENGE if general else CHALLENGE,
-                    {'business': dossier['frame'], 'model': shown, 'computed': {k: v for k,v in result.items() if k != 'overheads'},
+                    {**current_screen_context(), 'business': dossier['frame'], 'model': shown, 'computed': {k: v for k,v in result.items() if k != 'overheads'},
                      'overheads': result.get('overheads'), 'support': support_of(model,list(findings.values()),standing),
                      'findings':[brief(f) for f in findings.values()], 'specific_plausibility_check': implausible(result) if standing else None}, 1800)
             challenge = oppose()
@@ -1741,6 +1758,7 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
             word, reason = 'PARKED', 'Two investigations and no new figure: ' + reason
     dossier.update(findings=new, model=model, result=result, support=support, challenge=challenge, stressed=stressed, startup=startup_of(model or {}, held, result), verdict=word, reason=reason, finished_at=now(),
                    authority='PUBLISHED_FIGURES_AND_ARITHMETIC_NOT_A_FORECAST_OR_A_SALE')
+    dossier['commercial_screen'] = commercial_screen.assessment(candidate, [*prior,dossier])
     return dossier
 
 
@@ -1839,6 +1857,10 @@ def choose(ledger, ask, count, busy=(), facts=None, prepared=None):
     """A verdict reached by an older way of reckoning does not settle a candidate: its findings stand and it may be
     looked at again. v3 charged every job a lead cost taken from a worked example, and dropped some for it."""
     book = ledger['investigations']
+    screening = commercial_screen.inventory(book)
+    # Latest screen is an additive index, not a rewrite of prior verdicts or findings.
+    book['commercial_screening'] = {'revision':commercial_screen.REVISION,'candidates':screening,
+                                   'authority':commercial_screen.AUTHORITY}
     rows = []
     for n, c in book['candidates'].items():
         held = book['dossiers'].get(n, [])
@@ -1846,6 +1868,7 @@ def choose(ledger, ask, count, busy=(), facts=None, prepared=None):
             continue
         comparable = compatible_dossiers(c, held)
         row = summary(n, c, comparable)
+        row['commercial_screen'] = commercial_screen.compact(screening[n])
         row['times_investigated'] = len(current(comparable))
         reopen = reopen_reason(c, comparable, book.get('standing'))
         if decisive := prior_decision_query(dict(c,name=n),comparable,allow_reopen=bool(reopen)):
@@ -1868,7 +1891,7 @@ def choose(ledger, ask, count, busy=(), facts=None, prepared=None):
     eligible = [r for r in rows if r.get('verdict') not in ('ABANDONED', 'READY_TO_COMPARE') and (r.get('verdict') != 'PARKED' or r.get('decision_query')) and (r.get('decision_query') or r['times_investigated'] < (3 if ((r.get('computed') or {}).get('middle') or 0) > 0 else 2) or useful_continuation(compatible_dossiers(book['candidates'][r['name']], book['dossiers'].get(r['name'], [])))) and r['name'] not in busy]
     if not eligible:
         return []
-    got = ask('choose', CHOOSE, {'choose': count, 'candidates': eligible, 'settled': [r for r in rows if r not in eligible]}, 1500)
+    got = ask('choose', CHOOSE, {'choose': count, 'commercial_dimension_policy':commercial_screen.policy_packet(), 'candidates': eligible, 'settled': [r for r in rows if r not in eligible]}, 1500)
     names = {r['name'] for r in eligible}
     # Reserve a bounded share for high-evidence old candidates not yet given
     # the capable model. Slot reservation is enforced in code, not a suggestion.
