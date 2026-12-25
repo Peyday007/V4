@@ -38,7 +38,8 @@ class PlanReviewRouting(unittest.TestCase):
                     out,target,response=self.run_claim(kind,decision)
                     link=out['proposals'][0]['gb2_binding']
                     route=link['plan_review_resolution']
-                    self.assertEqual(route['status'],status)
+                    expected='HOLD_MISSING_DECLARED_PLAN_INPUTS' if kind=='fit' and decision!='REJECT' else status
+                    self.assertEqual(route['status'],expected)
                     self.assertEqual(route['protected_request_fingerprint'],target['fingerprint'])
                     self.assertEqual(route['review_comment_id'],43)
                     self.assertEqual(set(route['checks']),set(response['plan_review_response']['checks']))

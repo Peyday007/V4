@@ -1046,8 +1046,16 @@ def protected_plan_review_request(request, candidate_receipt):
     """
     receipt=candidate_receipt['g1_review_receipt']
     identity=receipt['review_identity']
+    fit=request['protocol']==FIT_REVIEW_PROTOCOL
+    prerequisites=request['fit_admission_prerequisites'] if fit else None
+    missing=prerequisites['missing_declared_inputs'] if fit else None
+    complete=fit and prerequisites['declared_inputs_complete'] is True
+    purpose=('WHOLE_PLAN_EVIDENCE_REVIEW_INPUT_ONLY' if complete else 'DIAGNOSTIC_INCOMPLETE_FIT_DECLARATIONS') if fit else 'SOURCE_TO_LOCAL_TRANSLATION_REVIEW_ONLY'
     envelope={
-        'protocol':'gb1_protected_plan_review_request_v1',
+        'protocol':'gb1_protected_plan_review_request_v2',
+        'review_purpose':purpose,
+        'missing_declared_inputs':missing,
+        'declared_inputs_complete_for_final_fit_check':complete,
         'candidate_review_comment_id':candidate_receipt['comment_id'],
         'candidate_review_receipt_sha256':fingerprint(candidate_receipt),
         'candidate_review_identity':identity,
@@ -1157,6 +1165,9 @@ def plan_review_resolution(target, receipt):
     if counts['CONTRADICTED']:
         status='HOLD_CONTRADICTION_REVISE_OR_STOP'
         action='Hold this plan; recover and independently challenge cited contrary receipts, revise or stop. Do not treat the claim as observed fact.'
+    elif target['missing_declared_inputs']:
+        status='HOLD_MISSING_DECLARED_PLAN_INPUTS'
+        action='Complete the named objective scope, funding and bounded validation declarations as applicable; regenerate the exact request before final fit review. Retain claimed evidence as unverified context.'
     elif counts['UNRESOLVED']:
         status='HOLD_DECISIVE_EVIDENCE_REQUIRED'
         action='Resolve the named decisive checks and obtain exact independently validated evidence before a new review. Do not execute.'
@@ -1164,6 +1175,8 @@ def plan_review_resolution(target, receipt):
         status='HOLD_CLAIMED_PASS_PENDING_EXTERNAL_PROOF'
         action='Recover exact cited receipt bytes and verify each check scope, counterevidence, original task/result and independent lineage. Comment PASS is not fit or permission.'
     return {'status':status,'protected_request_fingerprint':target['fingerprint'],
+            'review_purpose':target['review_purpose'],'missing_declared_inputs':target['missing_declared_inputs'],
+            'declared_inputs_complete_for_final_fit_check':target['declared_inputs_complete_for_final_fit_check'],
             'candidate_packet_fingerprint':target['current_request']['candidate_packet_fingerprint'],
             'objective_proposal_fingerprint':target['current_request']['objective_proposal_fingerprint'],
             'ledger_sha256':target['current_request']['ledger_sha256'],

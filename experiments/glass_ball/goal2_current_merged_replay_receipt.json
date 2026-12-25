@@ -1,0 +1,30 @@
+{
+  "authority": "ACTUAL_CURRENT_G1_MERGED_LEDGER_NEGATIVE_CONTROL_NO_NEW_QUALIFICATION",
+  "source_commit": "58e7bbe7a81121a13f4133a727e4b3241e285d61",
+  "exact_git_blobs": {
+    "commercial_screen": "eba34152bc8b89de4d00a8dceca7784f5d00442e",
+    "investigation": "8ea5e5e3c4f32af9c97ed15494dce8cb85b2fbd3",
+    "ledger": "bfa43243415c17f2b521db9590de0a64b8ee5e80",
+    "qualification": "6a657681cb401424fbe70f67a2f75f4db7484254",
+    "reviewed_source_priority": "5e6289da29ecdabafbfb28348ebad7b837b97c44",
+    "runtime": "d1211743f298ba32414542bf34c8a9d19cded40e",
+    "unit_economics": "988c25b23d86aadccbd8e06de904ba47cc8d8565"
+  },
+  "ledger_sha256": "7424295dc5f62c7606e71f67f3a66b25dea55aeb9ce740f931769969b91777a8",
+  "candidates": 140,
+  "investigated": 109,
+  "dossiers": 404,
+  "cycles": 444,
+  "latest_stored_verdicts": {
+    "PARKED": 22,
+    "OPEN": 56,
+    "ABANDONED": 31
+  },
+  "exact_g1_review_packet_count": 0,
+  "g2_authenticated_qualified_count": 0,
+  "g2_selected_plan": null,
+  "g2_candidate_review_status": "REVIEW_PACKET_NOT_CURRENT",
+  "g2_plan_review_status": "PROTECTED_PLAN_REQUEST_NOT_CURRENT_OR_CANDIDATE_NOT_QUALIFIED",
+  "protected_review_reads": 0,
+  "execution_authorized": false
+}
