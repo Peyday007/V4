@@ -11,9 +11,9 @@ from execution_intelligence import _fingerprint, NOT_AUTHORIZED
 from execution_workbench import build, _fields
 from execution_workbench_retention import merge_context, _validate_history, _project_history
 from execution_workbench_archive import MAX_RETAINED_WAVES
-from execution_workbench_sources import prepare, collect
+from execution_workbench_sources import _prepare_from_work, collect
 from execution_workbench_cache import _plan_reuse, _collect_from_plan, _retained_body_index
-from execution_workbench_queries import (plan, search, route, route_coverage,
+from execution_workbench_queries import (_plan_from_work, search, route, route_coverage,
     route_bounded_coverage, _allocate_priority_coverage, _priority_route, _QUERY_POLICIES)
 
 _LEAD_POLICIES={"ORDERED":route,"GREEDY_PRIORITY_COVERAGE":route_coverage,
@@ -105,12 +105,12 @@ def _prepare(request,validated,directives,*,max_queries,max_urls_per_association
             unresolved.append({"directive":d,"reason":"READY_OR_PREREQUISITE_DEFERRED"})
         elif {"task_id":d["task_id"],"alternative":d["alternative"]} in explicit_skip:
             # Validate the supplied lead, retain it verbatim, and never read it.
-            prepare(current,[d])
+            _prepare_from_work(current,[d],work)
             unresolved.append({"directive":d,"reason":"EXPLICIT_DIRECT_LEAD_DEFERRAL_RETAINED"})
         else:known.append(d)
     picked=[]; used=set();direct_allocation=None
     if known:
-        prepared=prepare(current,known)
+        prepared=_prepare_from_work(current,known,work)
         jobs=prepared["work_items"];allocated=None
         if lead_policy!="ORDERED":
             tiers=("BLOCKING","MATERIAL","LATER")
@@ -144,7 +144,7 @@ def _prepare(request,validated,directives,*,max_queries,max_urls_per_association
         phase="SEARCH_LEADS"
         skip=_covered_associations(merged,work)
         skip+= [a for a in explicit_skip if a not in skip]
-        query_plan=plan(current,max_queries=max_queries,anchors=current_anchors,skip_associations=skip,query_policy=query_policy)
+        query_plan=_plan_from_work(current,work,max_queries=max_queries,anchors=current_anchors,skip_associations=skip,query_policy=query_policy)
         if query_plan["queries"] and search_result is not None:
             routed=_route_with_budget(current,query_plan,search_result,lead_policy,max_urls_per_association,
                 max_unique_urls,cached_urls,max_fresh_reads)

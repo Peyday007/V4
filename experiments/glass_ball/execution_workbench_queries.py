@@ -13,7 +13,7 @@ from market_sources import Sources
 from execution_dry_run import _public_urls
 from execution_intelligence import _fingerprint, _text, _time, NOT_AUTHORIZED
 from execution_workbench import build, _fields
-from execution_workbench_sources import prepare
+from execution_workbench_sources import _prepare_from_work
 
 # Generic research intents, never a preferred business or execution tactic.
 INTENTS = {
@@ -44,8 +44,13 @@ def _anchor(value, candidates):
 _QUERY_POLICIES=("ORDERED","PRIORITY_TASK_COVERAGE")
 
 def plan(request, *, max_queries, anchors=None, skip_associations=None,query_policy="ORDERED"):
+    return _plan_from_work(request,build(request),max_queries=max_queries,anchors=anchors,
+        skip_associations=skip_associations,query_policy=query_policy)
+
+
+def _plan_from_work(request,work,*,max_queries,anchors=None,skip_associations=None,query_policy="ORDERED"):
+    """Private invocation-local reuse; public plan always builds exact input."""
     if query_policy not in _QUERY_POLICIES:raise ValueError("explicit supported query allocation policy required")
-    work=build(request)
     if type(max_queries) is not int or not 1<=max_queries<=36:
         raise ValueError("bounded query budget required")
     anchors=[] if anchors is None else anchors
@@ -140,8 +145,11 @@ def plan(request, *, max_queries, anchors=None, skip_associations=None,query_pol
 
 
 def _check(request, query_plan):
-    if query_plan!=plan(request,max_queries=query_plan["max_queries"],anchors=query_plan["anchors"],skip_associations=query_plan["skip_associations"],query_policy=query_plan.get("query_policy","ORDERED")):
+    rebuilt=plan(request,max_queries=query_plan["max_queries"],anchors=query_plan["anchors"],skip_associations=query_plan["skip_associations"],query_policy=query_plan.get("query_policy","ORDERED"))
+    if query_plan!=rebuilt:
         raise ValueError("changed or inconsistent scoped query plan")
+    # Return fresh local work, never the caller's serialized workbench.
+    return rebuilt
 
 
 def search(request, query_plan, *, reader, capture_origin="CALLER_SUPPLIED_SEARCH_READER"):
@@ -176,7 +184,13 @@ def search(request, query_plan, *, reader, capture_origin="CALLER_SUPPLIED_SEARC
 
 
 def _validated_route_candidates(request, query_plan, search_result, *, max_urls_per_association, max_unique_urls):
-    _check(request,query_plan)
+    candidates,rejected,_=_validated_route_candidates_with_work(request,query_plan,search_result,
+        max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls)
+    return candidates,rejected
+
+
+def _validated_route_candidates_with_work(request, query_plan, search_result, *, max_urls_per_association, max_unique_urls):
+    rebuilt=_check(request,query_plan)
     if (not isinstance(search_result,dict) or
             search_result.get("search_fingerprint")!=_fingerprint({k:v for k,v in search_result.items() if k!="search_fingerprint"})
             or search_result.get("protocol")!="goal5_untrusted_search_leads_v1"
@@ -207,10 +221,10 @@ def _validated_route_candidates(request, query_plan, search_result, *, max_urls_
             if url not in safe:safe.append(url)
         for assoc in q["associations"]:
             candidates.append(dict(query=q,association=assoc,row=row,safe=safe))
-    return candidates,rejected
+    return candidates,rejected,rebuilt["workbench"]
 
 
-def _render_routing(request,query_plan,search_result,candidates,rejected,assigned):
+def _render_routing(request,query_plan,search_result,candidates,rejected,assigned,workbench):
     directives=[];ledgers=[];selected=set();unresolved=list(query_plan["deferred_associations"])
     for candidate,urls in zip(candidates,assigned):
         q=candidate["query"];assoc=candidate["association"];row=candidate["row"];safe=candidate["safe"]
@@ -222,7 +236,7 @@ def _render_routing(request,query_plan,search_result,candidates,rejected,assigne
             reason=("SEARCH_ERROR" if row["error"] else "NO_RETURNED_LEADS" if not row["hits"] else
                     "NO_SAFE_LEADS" if not safe else "READ_BUDGET_DEFERRED")
             unresolved.append({**assoc,"reason":reason})
-    work=prepare(request,directives) if directives else None
+    work=_prepare_from_work(request,directives,workbench) if directives else None
     return {"protocol":"goal5_untrusted_lead_routing_v1","query_plan":query_plan,"search_result":search_result,
             "directives":directives,"prepared_source_work":work,"unique_urls":len(selected),
             "rejected_leads":rejected,"lead_routing":ledgers,"unresolved_associations":unresolved,
@@ -232,7 +246,7 @@ def _render_routing(request,query_plan,search_result,candidates,rejected,assigne
 
 def route(request,query_plan,search_result,*,max_urls_per_association,max_unique_urls):
     """Legacy ordered routing, preserving original exact output protocol."""
-    candidates,rejected=_validated_route_candidates(request,query_plan,search_result,
+    candidates,rejected,workbench=_validated_route_candidates_with_work(request,query_plan,search_result,
         max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls)
     assigned=[];selected=set();count=0
     for candidate in candidates:
@@ -242,7 +256,7 @@ def route(request,query_plan,search_result,*,max_urls_per_association,max_unique
                 urls.append(url);selected.add(url)
         if urls:count+=1
         assigned.append(urls)
-    return _render_routing(request,query_plan,search_result,candidates,rejected,assigned)
+    return _render_routing(request,query_plan,search_result,candidates,rejected,assigned,workbench)
 
 
 _FIRST_COVER_SUBSET_CAP=4096
@@ -307,14 +321,14 @@ def route_bounded_coverage(request,query_plan,search_result,*,max_urls_per_assoc
 def _priority_route(request,query_plan,search_result,*,max_urls_per_association,max_unique_urls,bounded,
                     cached_urls=frozenset(),max_fresh_reads=None):
     """Coverage of returned safe leads only; no evidence relevance claim."""
-    candidates,rejected=_validated_route_candidates(request,query_plan,search_result,
+    candidates,rejected,workbench=_validated_route_candidates_with_work(request,query_plan,search_result,
         max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls)
     by_id={t["task_id"]:t for t in query_plan["workbench"]["next_tasks"]}
     tiers=("BLOCKING","MATERIAL","LATER")
     tier=[tiers.index(by_id[c["association"]["task_id"]].get("priority","MATERIAL")) for c in candidates]
     ordered,metrics,optimization=_allocate_priority_coverage([c["safe"] for c in candidates],tier,
         max_urls_per_association,max_unique_urls,bounded=bounded,cached_urls=cached_urls,max_fresh_reads=max_fresh_reads)
-    result=_render_routing(request,query_plan,search_result,candidates,rejected,ordered)
+    result=_render_routing(request,query_plan,search_result,candidates,rejected,ordered,workbench)
     result["protocol"]="goal5_priority_coverage_lead_routing_v1"
     result["allocation_policy"]="PRIORITY_FIRST_COVER_SHARED_THEN_DEPTH"
     result["allocation_metrics"]=metrics

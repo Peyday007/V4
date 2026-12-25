@@ -128,6 +128,46 @@ class RoundTests(unittest.TestCase):
             self.assertEqual(validation.call_count,1)
             with self.assertRaises(ValueError):session.collect(source_reader=read)
 
+    def test_round_reuses_only_freshly_built_invocation_work_preserving_external_replay(self):
+        from unittest.mock import patch
+        import execution_workbench_round as round_api
+        import execution_workbench_queries as queries
+        import execution_workbench_sources as sources
+        from execution_intelligence import _fingerprint
+        req,_=inputs()
+        for mode in ("ORDERED","GREEDY_PRIORITY_COVERAGE","BOUNDED_PRIORITY_COVERAGE"):
+            opts=dict(OPTIONS,lead_policy=mode,query_policy="PRIORITY_TASK_COVERAGE")
+            with patch.object(round_api,"build",wraps=round_api.build) as rb, \
+                 patch.object(queries,"build",wraps=queries.build) as qb, \
+                 patch.object(sources,"build",wraps=sources.build) as sb:
+                session=round_api.ResearchRoundSession(req,[],[],**opts)
+                before=session.preview()
+                search_reader=Search([{"kind":"web","url":A}])
+                receipt=queries.search(req,before["query_plan"],reader=search_reader)
+                session.attach_search_result(receipt)
+                after=session.preview()
+                collected=session.collect(source_reader=Reader({A:"Fixture A"}))
+                self.assertEqual((rb.call_count,qb.call_count,sb.call_count),(1,2,1))
+                self.assertEqual(collected["directives"],after["directives"])
+                self.assertEqual(len(search_reader.calls),len(before["search_phrases"]))
+            self.assertEqual(after,round_api.preview(req,[],[],**opts,search_result=receipt))
+            # Rehashed caller-modified query plans and external receipts cannot
+            # use the invocation-local shortcut. Replay must reject them.
+            altered=copy.deepcopy(before["query_plan"])
+            altered["workbench"]["tasks"][0]["question"]="foreign scope"
+            altered["query_plan_fingerprint"]=_fingerprint({k:v for k,v in altered.items() if k!="query_plan_fingerprint"})
+            reader=Search([{"kind":"web","url":A}])
+            with self.assertRaises(ValueError):
+                queries.search(req,altered,reader=reader)
+            self.assertEqual(reader.calls,[])
+            bad=copy.deepcopy(receipt)
+            bad["queries"][0]["phrase"]="changed phrase"
+            bad["search_fingerprint"]=_fingerprint({k:v for k,v in bad.items() if k!="search_fingerprint"})
+            pending=round_api.ResearchRoundSession(req,[],[],**opts)
+            with self.assertRaises(ValueError):
+                pending.attach_search_result(bad)
+            self.assertEqual(pending.preview(),before)
+
     def test_session_exact_fast_isolation_preserves_aliases_types_and_retained_history(self):
         from execution_workbench_round import _isolate, ResearchRoundSession, start, complete
         from execution_intelligence import _fingerprint

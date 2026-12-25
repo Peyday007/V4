@@ -21,7 +21,11 @@ CLASSIFICATIONS = {"SUPPORTS_CONTEXT", "PARTIAL", "CONTRADICTS", "OUT_OF_SCOPE",
 
 
 def prepare(request, directives):
-    workbench = build(request)
+    return _prepare_from_work(request, directives, build(request))
+
+
+def _prepare_from_work(request, directives, workbench):
+    """Private helper: reuse only work freshly built within this invocation."""
     pending = {r["task_id"]: r for r in workbench["next_tasks"]}
     if not isinstance(directives, list) or not 1 <= len(directives) <= 36:
         raise ValueError("bounded explicitly supplied pending research directives required")

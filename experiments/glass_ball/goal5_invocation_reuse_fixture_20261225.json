@@ -1,0 +1,1962 @@
+{
+  "aggregate": {
+    "explicit_reference": {
+      "all_task_routes": 76,
+      "distinct_tasks": 8,
+      "fresh_reads": 4,
+      "search_calls": 8,
+      "unreviewed_associations": 8
+    },
+    "ordered": {
+      "all_task_routes": 76,
+      "distinct_tasks": 4,
+      "fresh_reads": 4,
+      "search_calls": 8,
+      "unreviewed_associations": 4
+    },
+    "priority": {
+      "all_task_routes": 76,
+      "distinct_tasks": 8,
+      "fresh_reads": 4,
+      "search_calls": 8,
+      "unreviewed_associations": 8
+    }
+  },
+  "build_count_preview_search_attach_collect": {
+    "after": 4,
+    "before": 6,
+    "external_query_search_and_attach_still_replay": true
+  },
+  "cases": [
+    {
+      "fixture": "Fixture repair membership",
+      "median_cpu_ms": {
+        "explicit_reference": {
+          "before": 4.771,
+          "current": 3.17
+        },
+        "ordered": {
+          "before": 15.278,
+          "current": 9.177
+        },
+        "priority": {
+          "before": 13.952,
+          "current": 9.712
+        }
+      }
+    },
+    {
+      "fixture": "Fixture material exchange",
+      "median_cpu_ms": {
+        "explicit_reference": {
+          "before": 4.068,
+          "current": 3.601
+        },
+        "ordered": {
+          "before": 12.237,
+          "current": 10.03
+        },
+        "priority": {
+          "before": 13.49,
+          "current": 10.073
+        }
+      }
+    },
+    {
+      "fixture": "Fixture administrative service",
+      "median_cpu_ms": {
+        "explicit_reference": {
+          "before": 3.704,
+          "current": 2.739
+        },
+        "ordered": {
+          "before": 10.972,
+          "current": 8.638
+        },
+        "priority": {
+          "before": 12.924,
+          "current": 7.924
+        }
+      }
+    },
+    {
+      "fixture": "Fixture inspection coordination",
+      "median_cpu_ms": {
+        "explicit_reference": {
+          "before": 4.557,
+          "current": 2.577
+        },
+        "ordered": {
+          "before": 11.951,
+          "current": 7.409
+        },
+        "priority": {
+          "before": 12.549,
+          "current": 7.286
+        }
+      }
+    }
+  ],
+  "exact_policy_replay": {
+    "identical": true,
+    "scenarios": 6,
+    "sha256_after": "8b6fb5643f979f4c2c447f575c0ba30c9863d5f3fc5efe7a2bb4c3339661d04e",
+    "sha256_before": "8b6fb5643f979f4c2c447f575c0ba30c9863d5f3fc5efe7a2bb4c3339661d04e"
+  },
+  "limitation": "Only exact controlled fixture receipts and local CPU time. No live research time, human effort, semantic accuracy or commercial outcome proof. Explicit reference does not construct preview/session artifacts.",
+  "origin": "FIXTURE",
+  "parent": "9a9f81017b7747103646ddc7c531a146b38a8410",
+  "protocol": "goal5_invocation_local_rebuild_benchmark_v1",
+  "raw_runs": [
+    {
+      "arm": "before",
+      "comparison_pair": 0,
+      "result": {
+        "aggregate": {
+          "explicit_reference": {
+            "all_task_routes": 76,
+            "distinct_tasks": 8,
+            "fresh_reads": 4,
+            "search_calls": 8,
+            "unreviewed_associations": 8
+          },
+          "ordered": {
+            "all_task_routes": 76,
+            "distinct_tasks": 4,
+            "fresh_reads": 4,
+            "search_calls": 8,
+            "unreviewed_associations": 4
+          },
+          "priority": {
+            "all_task_routes": 76,
+            "distinct_tasks": 8,
+            "fresh_reads": 4,
+            "search_calls": 8,
+            "unreviewed_associations": 8
+          }
+        },
+        "cases": [
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 3948113,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 10867383,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 10014116,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture repair membership"
+          },
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 4237143,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 10030160,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 12939506,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture material exchange"
+          },
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 4280076,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 11529946,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 13283437,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture administrative service"
+          },
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 3859963,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 12007523,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 12843932,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture inspection coordination"
+          }
+        ],
+        "execution_authorized": false,
+        "external_provider_calls": 0,
+        "limitation": "Controlled transport and task coverage only; no semantic/sales evidence, human time, or demonstrated superiority over competent reference.",
+        "origin": "FIXTURE",
+        "protocol": "goal5_synthetic_integrated_budget_benchmark_v1",
+        "real_world_improvement_proven": false,
+        "repeats": 3
+      }
+    },
+    {
+      "arm": "current",
+      "comparison_pair": 0,
+      "result": {
+        "aggregate": {
+          "explicit_reference": {
+            "all_task_routes": 76,
+            "distinct_tasks": 8,
+            "fresh_reads": 4,
+            "search_calls": 8,
+            "unreviewed_associations": 8
+          },
+          "ordered": {
+            "all_task_routes": 76,
+            "distinct_tasks": 4,
+            "fresh_reads": 4,
+            "search_calls": 8,
+            "unreviewed_associations": 4
+          },
+          "priority": {
+            "all_task_routes": 76,
+            "distinct_tasks": 8,
+            "fresh_reads": 4,
+            "search_calls": 8,
+            "unreviewed_associations": 8
+          }
+        },
+        "cases": [
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 1781729,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 8802572,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 8350222,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture repair membership"
+          },
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 1787871,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 7271953,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 6717651,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture material exchange"
+          },
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 3635510,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 11297000,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 8144986,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture administrative service"
+          },
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 2854622,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 7236201,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 7237141,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture inspection coordination"
+          }
+        ],
+        "execution_authorized": false,
+        "external_provider_calls": 0,
+        "limitation": "Controlled transport and task coverage only; no semantic/sales evidence, human time, or demonstrated superiority over competent reference.",
+        "origin": "FIXTURE",
+        "protocol": "goal5_synthetic_integrated_budget_benchmark_v1",
+        "real_world_improvement_proven": false,
+        "repeats": 3
+      }
+    },
+    {
+      "arm": "current",
+      "comparison_pair": 1,
+      "result": {
+        "aggregate": {
+          "explicit_reference": {
+            "all_task_routes": 76,
+            "distinct_tasks": 8,
+            "fresh_reads": 4,
+            "search_calls": 8,
+            "unreviewed_associations": 8
+          },
+          "ordered": {
+            "all_task_routes": 76,
+            "distinct_tasks": 4,
+            "fresh_reads": 4,
+            "search_calls": 8,
+            "unreviewed_associations": 4
+          },
+          "priority": {
+            "all_task_routes": 76,
+            "distinct_tasks": 8,
+            "fresh_reads": 4,
+            "search_calls": 8,
+            "unreviewed_associations": 8
+          }
+        },
+        "cases": [
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 4072018,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 9550630,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 11074612,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture repair membership"
+          },
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 6145863,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 12788441,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 17796028,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture material exchange"
+          },
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 11557756,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 18181475,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 25859101,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture administrative service"
+          },
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 20153712,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 21346820,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 139861201,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture inspection coordination"
+          }
+        ],
+        "execution_authorized": false,
+        "external_provider_calls": 0,
+        "limitation": "Controlled transport and task coverage only; no semantic/sales evidence, human time, or demonstrated superiority over competent reference.",
+        "origin": "FIXTURE",
+        "protocol": "goal5_synthetic_integrated_budget_benchmark_v1",
+        "real_world_improvement_proven": false,
+        "repeats": 3
+      }
+    },
+    {
+      "arm": "before",
+      "comparison_pair": 1,
+      "result": {
+        "aggregate": {
+          "explicit_reference": {
+            "all_task_routes": 76,
+            "distinct_tasks": 8,
+            "fresh_reads": 4,
+            "search_calls": 8,
+            "unreviewed_associations": 8
+          },
+          "ordered": {
+            "all_task_routes": 76,
+            "distinct_tasks": 4,
+            "fresh_reads": 4,
+            "search_calls": 8,
+            "unreviewed_associations": 4
+          },
+          "priority": {
+            "all_task_routes": 76,
+            "distinct_tasks": 8,
+            "fresh_reads": 4,
+            "search_calls": 8,
+            "unreviewed_associations": 8
+          }
+        },
+        "cases": [
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 5163957,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 20251325,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 16139230,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture repair membership"
+          },
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 3483454,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 13190008,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 14566530,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture material exchange"
+          },
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 3871852,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 17877324,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 14707729,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture administrative service"
+          },
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 7462876,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 16611140,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 15818442,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture inspection coordination"
+          }
+        ],
+        "execution_authorized": false,
+        "external_provider_calls": 0,
+        "limitation": "Controlled transport and task coverage only; no semantic/sales evidence, human time, or demonstrated superiority over competent reference.",
+        "origin": "FIXTURE",
+        "protocol": "goal5_synthetic_integrated_budget_benchmark_v1",
+        "real_world_improvement_proven": false,
+        "repeats": 3
+      }
+    },
+    {
+      "arm": "before",
+      "comparison_pair": 2,
+      "result": {
+        "aggregate": {
+          "explicit_reference": {
+            "all_task_routes": 76,
+            "distinct_tasks": 8,
+            "fresh_reads": 4,
+            "search_calls": 8,
+            "unreviewed_associations": 8
+          },
+          "ordered": {
+            "all_task_routes": 76,
+            "distinct_tasks": 4,
+            "fresh_reads": 4,
+            "search_calls": 8,
+            "unreviewed_associations": 4
+          },
+          "priority": {
+            "all_task_routes": 76,
+            "distinct_tasks": 8,
+            "fresh_reads": 4,
+            "search_calls": 8,
+            "unreviewed_associations": 8
+          }
+        },
+        "cases": [
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 4378942,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 15522645,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 11763803,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture repair membership"
+          },
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 7926256,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 19975879,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 27364855,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture material exchange"
+          },
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 6828064,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 12694010,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 16799192,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture administrative service"
+          },
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 5253689,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 12199319,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 10401453,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture inspection coordination"
+          }
+        ],
+        "execution_authorized": false,
+        "external_provider_calls": 0,
+        "limitation": "Controlled transport and task coverage only; no semantic/sales evidence, human time, or demonstrated superiority over competent reference.",
+        "origin": "FIXTURE",
+        "protocol": "goal5_synthetic_integrated_budget_benchmark_v1",
+        "real_world_improvement_proven": false,
+        "repeats": 3
+      }
+    },
+    {
+      "arm": "current",
+      "comparison_pair": 2,
+      "result": {
+        "aggregate": {
+          "explicit_reference": {
+            "all_task_routes": 76,
+            "distinct_tasks": 8,
+            "fresh_reads": 4,
+            "search_calls": 8,
+            "unreviewed_associations": 8
+          },
+          "ordered": {
+            "all_task_routes": 76,
+            "distinct_tasks": 4,
+            "fresh_reads": 4,
+            "search_calls": 8,
+            "unreviewed_associations": 4
+          },
+          "priority": {
+            "all_task_routes": 76,
+            "distinct_tasks": 8,
+            "fresh_reads": 4,
+            "search_calls": 8,
+            "unreviewed_associations": 8
+          }
+        },
+        "cases": [
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 2857107,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 13427120,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 14724240,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture repair membership"
+          },
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 31197678,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 22512123,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 12472743,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture material exchange"
+          },
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 2826921,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 9774350,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 7373293,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture administrative service"
+          },
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 2134384,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 6765542,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 7333875,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture inspection coordination"
+          }
+        ],
+        "execution_authorized": false,
+        "external_provider_calls": 0,
+        "limitation": "Controlled transport and task coverage only; no semantic/sales evidence, human time, or demonstrated superiority over competent reference.",
+        "origin": "FIXTURE",
+        "protocol": "goal5_synthetic_integrated_budget_benchmark_v1",
+        "real_world_improvement_proven": false,
+        "repeats": 3
+      }
+    },
+    {
+      "arm": "current",
+      "comparison_pair": 3,
+      "result": {
+        "aggregate": {
+          "explicit_reference": {
+            "all_task_routes": 76,
+            "distinct_tasks": 8,
+            "fresh_reads": 4,
+            "search_calls": 8,
+            "unreviewed_associations": 8
+          },
+          "ordered": {
+            "all_task_routes": 76,
+            "distinct_tasks": 4,
+            "fresh_reads": 4,
+            "search_calls": 8,
+            "unreviewed_associations": 4
+          },
+          "priority": {
+            "all_task_routes": 76,
+            "distinct_tasks": 8,
+            "fresh_reads": 4,
+            "search_calls": 8,
+            "unreviewed_associations": 8
+          }
+        },
+        "cases": [
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 3483586,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 7239134,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 8263824,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture repair membership"
+          },
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 1786629,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 7237978,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 7672976,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture material exchange"
+          },
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 2650556,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 7502541,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 10556493,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture administrative service"
+          },
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 2858208,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 14341112,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 22620609,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture inspection coordination"
+          }
+        ],
+        "execution_authorized": false,
+        "external_provider_calls": 0,
+        "limitation": "Controlled transport and task coverage only; no semantic/sales evidence, human time, or demonstrated superiority over competent reference.",
+        "origin": "FIXTURE",
+        "protocol": "goal5_synthetic_integrated_budget_benchmark_v1",
+        "real_world_improvement_proven": false,
+        "repeats": 3
+      }
+    },
+    {
+      "arm": "before",
+      "comparison_pair": 3,
+      "result": {
+        "aggregate": {
+          "explicit_reference": {
+            "all_task_routes": 76,
+            "distinct_tasks": 8,
+            "fresh_reads": 4,
+            "search_calls": 8,
+            "unreviewed_associations": 8
+          },
+          "ordered": {
+            "all_task_routes": 76,
+            "distinct_tasks": 4,
+            "fresh_reads": 4,
+            "search_calls": 8,
+            "unreviewed_associations": 4
+          },
+          "priority": {
+            "all_task_routes": 76,
+            "distinct_tasks": 8,
+            "fresh_reads": 4,
+            "search_calls": 8,
+            "unreviewed_associations": 8
+          }
+        },
+        "cases": [
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 6109870,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 20894951,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 72126035,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture repair membership"
+          },
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 3431057,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 31599690,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 14040408,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture material exchange"
+          },
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 2219787,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 6997265,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 8552091,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture administrative service"
+          },
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 2257076,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 9355837,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 24792760,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture inspection coordination"
+          }
+        ],
+        "execution_authorized": false,
+        "external_provider_calls": 0,
+        "limitation": "Controlled transport and task coverage only; no semantic/sales evidence, human time, or demonstrated superiority over competent reference.",
+        "origin": "FIXTURE",
+        "protocol": "goal5_synthetic_integrated_budget_benchmark_v1",
+        "real_world_improvement_proven": false,
+        "repeats": 3
+      }
+    },
+    {
+      "arm": "before",
+      "comparison_pair": 4,
+      "result": {
+        "aggregate": {
+          "explicit_reference": {
+            "all_task_routes": 76,
+            "distinct_tasks": 8,
+            "fresh_reads": 4,
+            "search_calls": 8,
+            "unreviewed_associations": 8
+          },
+          "ordered": {
+            "all_task_routes": 76,
+            "distinct_tasks": 4,
+            "fresh_reads": 4,
+            "search_calls": 8,
+            "unreviewed_associations": 4
+          },
+          "priority": {
+            "all_task_routes": 76,
+            "distinct_tasks": 8,
+            "fresh_reads": 4,
+            "search_calls": 8,
+            "unreviewed_associations": 8
+          }
+        },
+        "cases": [
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 9504567,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 10731550,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 8365783,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture repair membership"
+          },
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 5310589,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 11284282,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 12499289,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture material exchange"
+          },
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 3536008,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 9704068,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 9209264,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture administrative service"
+          },
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 2158224,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 6921166,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 11654882,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture inspection coordination"
+          }
+        ],
+        "execution_authorized": false,
+        "external_provider_calls": 0,
+        "limitation": "Controlled transport and task coverage only; no semantic/sales evidence, human time, or demonstrated superiority over competent reference.",
+        "origin": "FIXTURE",
+        "protocol": "goal5_synthetic_integrated_budget_benchmark_v1",
+        "real_world_improvement_proven": false,
+        "repeats": 3
+      }
+    },
+    {
+      "arm": "current",
+      "comparison_pair": 4,
+      "result": {
+        "aggregate": {
+          "explicit_reference": {
+            "all_task_routes": 76,
+            "distinct_tasks": 8,
+            "fresh_reads": 4,
+            "search_calls": 8,
+            "unreviewed_associations": 8
+          },
+          "ordered": {
+            "all_task_routes": 76,
+            "distinct_tasks": 4,
+            "fresh_reads": 4,
+            "search_calls": 8,
+            "unreviewed_associations": 4
+          },
+          "priority": {
+            "all_task_routes": 76,
+            "distinct_tasks": 8,
+            "fresh_reads": 4,
+            "search_calls": 8,
+            "unreviewed_associations": 8
+          }
+        },
+        "cases": [
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 8177355,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 13126940,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 21035996,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture repair membership"
+          },
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 5414485,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 22518012,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 19260628,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture material exchange"
+          },
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 2601514,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 7316231,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 7702481,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture administrative service"
+          },
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 2299674,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 7581291,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 6203259,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture inspection coordination"
+          }
+        ],
+        "execution_authorized": false,
+        "external_provider_calls": 0,
+        "limitation": "Controlled transport and task coverage only; no semantic/sales evidence, human time, or demonstrated superiority over competent reference.",
+        "origin": "FIXTURE",
+        "protocol": "goal5_synthetic_integrated_budget_benchmark_v1",
+        "real_world_improvement_proven": false,
+        "repeats": 3
+      }
+    },
+    {
+      "arm": "current",
+      "comparison_pair": 5,
+      "result": {
+        "aggregate": {
+          "explicit_reference": {
+            "all_task_routes": 76,
+            "distinct_tasks": 8,
+            "fresh_reads": 4,
+            "search_calls": 8,
+            "unreviewed_associations": 8
+          },
+          "ordered": {
+            "all_task_routes": 76,
+            "distinct_tasks": 4,
+            "fresh_reads": 4,
+            "search_calls": 8,
+            "unreviewed_associations": 4
+          },
+          "priority": {
+            "all_task_routes": 76,
+            "distinct_tasks": 8,
+            "fresh_reads": 4,
+            "search_calls": 8,
+            "unreviewed_associations": 8
+          }
+        },
+        "cases": [
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 1745142,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 5278811,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 4965518,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture repair membership"
+          },
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 1747406,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 5137604,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 5838472,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture material exchange"
+          },
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 2213033,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 5603243,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 5190164,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture administrative service"
+          },
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 1625755,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 5615501,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 7217597,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture inspection coordination"
+          }
+        ],
+        "execution_authorized": false,
+        "external_provider_calls": 0,
+        "limitation": "Controlled transport and task coverage only; no semantic/sales evidence, human time, or demonstrated superiority over competent reference.",
+        "origin": "FIXTURE",
+        "protocol": "goal5_synthetic_integrated_budget_benchmark_v1",
+        "real_world_improvement_proven": false,
+        "repeats": 3
+      }
+    },
+    {
+      "arm": "before",
+      "comparison_pair": 5,
+      "result": {
+        "aggregate": {
+          "explicit_reference": {
+            "all_task_routes": 76,
+            "distinct_tasks": 8,
+            "fresh_reads": 4,
+            "search_calls": 8,
+            "unreviewed_associations": 8
+          },
+          "ordered": {
+            "all_task_routes": 76,
+            "distinct_tasks": 4,
+            "fresh_reads": 4,
+            "search_calls": 8,
+            "unreviewed_associations": 4
+          },
+          "priority": {
+            "all_task_routes": 76,
+            "distinct_tasks": 8,
+            "fresh_reads": 4,
+            "search_calls": 8,
+            "unreviewed_associations": 8
+          }
+        },
+        "cases": [
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 3183219,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 15033578,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 23440520,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture repair membership"
+          },
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 3899496,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 9604135,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 9840620,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture material exchange"
+          },
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 3136430,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 10414498,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 12565010,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture administrative service"
+          },
+          {
+            "arms": {
+              "explicit_reference": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 6664434,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              },
+              "ordered": {
+                "all_task_routes": 19,
+                "distinct_tasks": 1,
+                "fresh_reads": 1,
+                "median_cpu_ns": 11895472,
+                "search_calls": 2,
+                "unreviewed_associations": 1
+              },
+              "priority": {
+                "all_task_routes": 19,
+                "distinct_tasks": 2,
+                "fresh_reads": 1,
+                "median_cpu_ns": 12253197,
+                "search_calls": 2,
+                "unreviewed_associations": 2
+              }
+            },
+            "fixture": "Fixture inspection coordination"
+          }
+        ],
+        "execution_authorized": false,
+        "external_provider_calls": 0,
+        "limitation": "Controlled transport and task coverage only; no semantic/sales evidence, human time, or demonstrated superiority over competent reference.",
+        "origin": "FIXTURE",
+        "protocol": "goal5_synthetic_integrated_budget_benchmark_v1",
+        "real_world_improvement_proven": false,
+        "repeats": 3
+      }
+    }
+  ],
+  "repeats_each_fixture_arm": 3,
+  "repetitions": 6
+}
