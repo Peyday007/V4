@@ -1514,6 +1514,36 @@ def support_of(model, findings, standing=None):
     return out
 
 
+def automatic_cost_profile_gap(frame, model, economic_profile=None):
+    """A narrow negative scope control, not a cost estimate or new route.
+
+    An explicitly brokered arrangement or electronic filing is not a
+    separately won home-service job. Its trade lead, per-job travel and
+    insurance benchmarks are not matched operator costs. Don't silently
+    remove them (real equivalents might apply); hold the arithmetic until
+    the same transaction has a complete, source-bound cost profile.
+    Generic subcontracting of a sold service is not enough to trigger this.
+    """
+    if (economic_profile == 'transaction_specific' or not isinstance(frame, dict)
+            or not isinstance(model, dict) or not model.get('revenue') or not model.get('direct_costs')):
+        return None
+    business = flat(str(frame.get('business') or '')).lower()
+    job = flat(str(frame.get('job') or '')).lower()
+    arranging = bool(re.search(r'\b(?:arrang\w*|schedul\w*|coordinat\w*)\b', job))
+    broker = arranging and bool(re.search(r'\bbroker(?:age)?[- ]service\b', business))
+    charged_arrangement = arranging and bool(re.search(
+        r'\b(?:service|coordination|convenience) fee for arranging\b', business))
+    electronic_filing = bool(re.search(r'\bfiling service\b', business)
+                             and re.search(r'\belectronic filing\b', job))
+    if broker or charged_arrangement or electronic_filing:
+        return ('Operator-role cost profile unresolved: separately won home-service '
+                'automatic charges are not matched to this arrangement or filing. '
+                'Re-model the same payer, operator and transaction with source-bound '
+                'acquisition, payment, travel, insurance, labor, fulfillment and other costs; '
+                'do not assume any cost is zero.')
+    return None
+
+
 def shared_batch_scope_gap(model):
     """Prevent a single paid slot being judged against an entire shared batch.
 
@@ -2488,6 +2518,9 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
     if scope_gap:
         word, reason='OPEN',scope_gap
         work['shared_batch_scope_hold']=scope_gap
+    if standing and (profile_gap := automatic_cost_profile_gap(dossier['frame'], model, dossier.get('economic_profile'))):
+        word, reason='OPEN',profile_gap
+        work['automatic_cost_profile_hold']=profile_gap
 
     if model and result:
         try:
@@ -2555,6 +2588,17 @@ def summary(name, candidate, dossiers, *, source_history=()):
             # inputs and the existing eligibility/integrity-reopen logic.
             row['buyer_price_hold'] = True
             row['reason'] = 'Buyer-price scope unresolved; historical arithmetic is not rankable. Verify the actual payer and transaction.'
+            row['computed'] = {**{k:row['computed'][k] for k in ('unknown','assumed') if k in row['computed']},
+                               'best':None,'middle':None,'worst':None}
+            row['at_the_challengers_figures'] = row['first_check'] = None
+            if isinstance(row.get('startup'), dict):
+                row['startup'] = {k:v for k,v in row['startup'].items() if k!='jobs_to_recover'}
+        if profile_gap := automatic_cost_profile_gap(d.get('frame'), d.get('model'), d.get('economic_profile')):
+            # Preserve the exact original model, all source receipts, and
+            # unanswered costs. The injected trade benchmarks are not a
+            # positive or negative operating margin for this operator.
+            row['automatic_cost_profile_hold'] = profile_gap
+            row['reason'] = row['reason'] + ' ' + profile_gap if row.get('buyer_price_hold') else profile_gap
             row['computed'] = {**{k:row['computed'][k] for k in ('unknown','assumed') if k in row['computed']},
                                'best':None,'middle':None,'worst':None}
             row['at_the_challengers_figures'] = row['first_check'] = None

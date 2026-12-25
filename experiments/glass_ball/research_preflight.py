@@ -93,6 +93,7 @@ def prepare_plan(state, facts=None, focus=None):
                            'decisive_gap':q[0]['to_learn'] if entry else decisive['to_learn'] if decisive else model.get('decisive_gap'),'queries':q,
                            **({'focus_question':entry['question'],'focus_sources':entry['sources'],'focus_research_frame':entry.get('research_frame')} if entry else {}),
                            **({'buyer_price_hold':True} if shown.get('buyer_price_hold') else {}),
+                           **({'automatic_cost_profile_hold':shown['automatic_cost_profile_hold']} if shown.get('automatic_cost_profile_hold') else {}),
                            'stored_economics_for_scheduling_only':{k:r.get(k) for k in ('middle','worst','unknown','assumed','turns_on')}})
     # Evidence-rich candidates first; a lower-end supported contribution and
     # the existence of a question matter, not an optimistic uncosted ceiling.

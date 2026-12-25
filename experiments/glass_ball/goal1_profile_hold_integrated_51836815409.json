@@ -1,0 +1,784 @@
+{
+  "base_sha": "b945c79c6eb8fd3c61af2cde7736ed58b532f3f4",
+  "verified_old_git_blobs": {
+    "investigation.py": "0ae84749f3630247f65ded55e04164eca63c9a78",
+    "qualification.py": "6a657681cb401424fbe70f67a2f75f4db7484254",
+    "research_preflight.py": "ee7feca20d8ddc56835c7b140ba7852fc672504b"
+  },
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "ledger_unchanged": true,
+  "exact_model_decisions_matched": 29,
+  "all_final_open": true,
+  "candidate_count": 140,
+  "summary_untouched_count": 136,
+  "scope_holds": 4,
+  "known_unsupported_numeric_result_holds": 3,
+  "chooser_eligible_before": 128,
+  "chooser_eligible_after": 128,
+  "cpu_eligible_before": 126,
+  "cpu_eligible_after": 126,
+  "independent_review_packets_before": 0,
+  "independent_review_packets_after": 0,
+  "authority": "READ_ONLY_ORIGINAL_LEDGER_REPLAY_NOT_QUALIFICATION_OR_PROOF_OF_ALTERNATE_ECONOMICS",
+  "rows": [
+    {
+      "candidate": "restaurant_hood_cleaning_coordination",
+      "stored_verdict": "OPEN",
+      "operator_frame": {
+        "business": "A compliance‑broker service that schedules, oversees, and files the quarterly commercial‑kitchen hood and duct cleaning for fast‑casual restaurant owners, charging a flat fee that includes the contractor’s cost plus a markup.",
+        "customer": "Owners or operators of fast‑casual restaurants that are required by local fire codes to have quarterly hood cleaning.",
+        "job": "Arrange one hood‑cleaning event (contractor dispatch, inspection, and filing of the compliance certificate) for a single restaurant location.",
+        "reached_by": "Direct outreach through local restaurant association newsletters, targeted LinkedIn ads to restaurant managers, and referral agreements with janitorial firms that do not offer hood cleaning.",
+        "biggest_doubt": "Many restaurants already have existing janitorial contracts that bundle hood cleaning, so a separate broker may be seen as an unnecessary extra cost."
+      },
+      "dossier_version": "investigation-v8",
+      "economic_profile": null,
+      "revenue_expression": "price_charged",
+      "direct_costs_expression": "contractor_cost + service_call_fee + acquisition_cost_per_job + insurance_per_job",
+      "retained_numeric_overheads": {
+        "over_payment_rate": [
+          0.026,
+          0.033,
+          "card processing, fraction of the price"
+        ],
+        "over_payment_fixed": [
+          0.1,
+          0.3,
+          "card processing, per payment"
+        ],
+        "over_travel": [
+          15.2,
+          45.6,
+          "20 to 60 miles there and back at the IRS rate of $0.76"
+        ],
+        "over_insurance": [
+          2.5,
+          26.0,
+          "a $500 to $1300 yearly liability policy over 200 down to 50 jobs"
+        ],
+        "over_winning_the_customer": [
+          182.6531,
+          265.2886,
+          "$34.01 to $34.01 per lead (Commercial Cleaning), 18.6% down to 12.8% of leads buying"
+        ]
+      },
+      "direct_costs_inputs": {
+        "price_charged": {
+          "role": "revenue",
+          "low": 300,
+          "high": 600,
+          "finding_ids": [
+            "faaf8296b64"
+          ]
+        },
+        "contractor_cost": {
+          "role": "cost",
+          "low": 200,
+          "high": 400,
+          "finding_ids": []
+        },
+        "acquisition_cost_per_job": {
+          "role": "cost",
+          "low": null,
+          "high": null,
+          "finding_ids": []
+        },
+        "overheads": {
+          "role": "cost",
+          "low": null,
+          "high": null,
+          "finding_ids": []
+        },
+        "service_call_fee": {
+          "role": "cost",
+          "low": 175,
+          "high": 175,
+          "finding_ids": [
+            "fca4db053d5"
+          ]
+        },
+        "insurance_per_job": {
+          "role": "cost",
+          "low": 6,
+          "high": 20,
+          "finding_ids": [
+            "fa877583875"
+          ]
+        }
+      },
+      "before": {
+        "unknown": [
+          "acquisition_cost_per_job",
+          "insurance_per_job"
+        ],
+        "assumed": [
+          "contractor_cost"
+        ],
+        "best": 8.95,
+        "worst": null,
+        "middle": -307.1,
+        "turns_on": {
+          "input": "price_charged",
+          "moves_contribution_by": 291.15
+        }
+      },
+      "after": {
+        "unknown": [
+          "acquisition_cost_per_job",
+          "insurance_per_job"
+        ],
+        "assumed": [
+          "contractor_cost"
+        ],
+        "best": null,
+        "middle": null,
+        "worst": null
+      },
+      "hold": "Operator-role cost profile unresolved: separately won home-service automatic charges are not matched to this arrangement or filing. Re-model the same payer, operator and transaction with source-bound acquisition, payment, travel, insurance, labor, fulfillment and other costs; do not assume any cost is zero.",
+      "chooser_eligible_before": true,
+      "chooser_eligible_after": true,
+      "cpu_eligible_before": true,
+      "cpu_eligible_after": true,
+      "cpu_before": {
+        "middle": -307.1,
+        "worst": null,
+        "unknown": [
+          "acquisition_cost_per_job",
+          "insurance_per_job"
+        ],
+        "assumed": [
+          "contractor_cost"
+        ],
+        "turns_on": {
+          "input": "price_charged",
+          "moves_contribution_by": 291.15
+        }
+      },
+      "cpu_after": {
+        "middle": null,
+        "worst": null,
+        "unknown": [
+          "acquisition_cost_per_job",
+          "insurance_per_job"
+        ],
+        "assumed": [
+          "contractor_cost"
+        ],
+        "turns_on": null
+      },
+      "queries_before": [
+        {
+          "kind": "web",
+          "phrase": "restaurant hood cleaning coordination insurance per job",
+          "to_learn": "What is insurance per job (Pro‑rated liability insurance cost per job (annual $300‑$1,000 divided by 50 jobs).) for work like this: Arrange one hood‑cleaning event (contractor dispatch, inspection, and filing of the compliance certificate) for a single restaurant location.? A published figure or range for the same kind of work and unit answers. It is a cost to the operator, whoever buys.",
+          "decision_target": "insurance_per_job"
+        },
+        {
+          "kind": "web",
+          "phrase": "restaurant hood cleaning coordination acquisition cost per job",
+          "to_learn": "What is acquisition cost per job (Acquisition cost per job is uncertain; the prior $0.20‑$0.40 estimate was based on CPM and lacks conversion data for this B2B niche.) for work like this: Arrange one hood‑cleaning event (contractor dispatch, inspection, and filing of the compliance certificate) for a single restaurant location.? A published figure or range for the same kind of work and unit answers. It is a cost to the operator, whoever buys.",
+          "decision_target": "acquisition_cost_per_job"
+        },
+        {
+          "kind": "web",
+          "phrase": "restaurant hood cleaning coordination contractor cost",
+          "to_learn": "What is contractor cost (Adjusted to hood‑only cleaning cost (excluding service‑call fee) based on typical range $200‑$400 per hood.) for work like this: Arrange one hood‑cleaning event (contractor dispatch, inspection, and filing of the compliance certificate) for a single restaurant location.? A published figure or range for the same kind of work and unit answers. It is a cost to the operator, whoever buys.",
+          "decision_target": "contractor_cost"
+        }
+      ],
+      "queries_after": [
+        {
+          "kind": "web",
+          "phrase": "restaurant hood cleaning coordination insurance per job",
+          "to_learn": "What is insurance per job (Pro‑rated liability insurance cost per job (annual $300‑$1,000 divided by 50 jobs).) for work like this: Arrange one hood‑cleaning event (contractor dispatch, inspection, and filing of the compliance certificate) for a single restaurant location.? A published figure or range for the same kind of work and unit answers. It is a cost to the operator, whoever buys.",
+          "decision_target": "insurance_per_job"
+        },
+        {
+          "kind": "web",
+          "phrase": "restaurant hood cleaning coordination acquisition cost per job",
+          "to_learn": "What is acquisition cost per job (Acquisition cost per job is uncertain; the prior $0.20‑$0.40 estimate was based on CPM and lacks conversion data for this B2B niche.) for work like this: Arrange one hood‑cleaning event (contractor dispatch, inspection, and filing of the compliance certificate) for a single restaurant location.? A published figure or range for the same kind of work and unit answers. It is a cost to the operator, whoever buys.",
+          "decision_target": "acquisition_cost_per_job"
+        },
+        {
+          "kind": "web",
+          "phrase": "restaurant hood cleaning coordination contractor cost",
+          "to_learn": "What is contractor cost (Adjusted to hood‑only cleaning cost (excluding service‑call fee) based on typical range $200‑$400 per hood.) for work like this: Arrange one hood‑cleaning event (contractor dispatch, inspection, and filing of the compliance certificate) for a single restaurant location.? A published figure or range for the same kind of work and unit answers. It is a cost to the operator, whoever buys.",
+          "decision_target": "contractor_cost"
+        }
+      ],
+      "new_finding_count": 7
+    },
+    {
+      "candidate": "septic_system_inspection_coordination",
+      "stored_verdict": "OPEN",
+      "operator_frame": {
+        "business": "Coordinate and schedule state‑licensed septic system inspections for rural homeowners, charging a service fee for arranging the inspector, handling paperwork, and delivering the compliance report.",
+        "customer": "Homeowners in rural U.S. counties who have on‑site septic systems and must meet annual inspection requirements.",
+        "job": "One unit = arranging one annual septic inspection for a single property (scheduling the licensed inspector, filing required paperwork, and providing the homeowner with the inspection report).",
+        "reached_by": "Targeted direct mail to rural zip codes, local newspaper ads, localized SEO (\"rural septic inspection\"), partnerships with real‑estate agents and property‑management firms, and community‑board flyers.",
+        "biggest_doubt": "An experienced operator would first question whether the limited geographic market and seasonal weather constraints provide enough volume to sustain a profitable independent business."
+      },
+      "dossier_version": "investigation-v8",
+      "economic_profile": null,
+      "revenue_expression": "revenue",
+      "direct_costs_expression": "(admin_hours * adminage * payroll_burden) + professional_liability_per_job",
+      "retained_numeric_overheads": null,
+      "direct_costs_inputs": {
+        "revenue": {
+          "role": "revenue",
+          "low": 30,
+          "high": 100,
+          "finding_ids": []
+        },
+        "admin_hours": {
+          "role": "quantity",
+          "low": 0.25,
+          "high": 0.5,
+          "finding_ids": []
+        },
+        "admin_wage": {
+          "role": "rate",
+          "low": 19.05,
+          "high": 19.05,
+          "finding_ids": [
+            "f4c255ee55a"
+          ]
+        },
+        "liability_insurance_yearly": {
+          "role": "cost",
+          "low": 300,
+          "high": 1000,
+          "finding_ids": [
+            "fa877583875"
+          ]
+        },
+        "expected_jobs_per_year": {
+          "role": "quantity",
+          "low": 200,
+          "high": 200,
+          "finding_ids": []
+        },
+        "adminage": {
+          "role": "rate",
+          "low": 25,
+          "high": 30,
+          "finding_ids": []
+        },
+        "professional_liability_per_job": {
+          "role": "cost",
+          "low": 5,
+          "high": 15,
+          "finding_ids": [
+            "fa877583875"
+          ]
+        },
+        "payroll_burden": {
+          "role": "rate",
+          "low": 1.4285714285714286,
+          "high": 1.4285714285714286,
+          "finding_ids": []
+        }
+      },
+      "before": {
+        "unknown": [
+          "revenue",
+          "adminage",
+          "professional_liability_per_job"
+        ],
+        "assumed": [
+          "admin_hours"
+        ],
+        "best": null,
+        "worst": null
+      },
+      "after": {
+        "unknown": [
+          "revenue",
+          "adminage",
+          "professional_liability_per_job"
+        ],
+        "assumed": [
+          "admin_hours"
+        ],
+        "best": null,
+        "middle": null,
+        "worst": null
+      },
+      "hold": "Operator-role cost profile unresolved: separately won home-service automatic charges are not matched to this arrangement or filing. Re-model the same payer, operator and transaction with source-bound acquisition, payment, travel, insurance, labor, fulfillment and other costs; do not assume any cost is zero.",
+      "chooser_eligible_before": true,
+      "chooser_eligible_after": true,
+      "cpu_eligible_before": true,
+      "cpu_eligible_after": true,
+      "cpu_before": {
+        "middle": null,
+        "worst": null,
+        "unknown": [
+          "revenue",
+          "adminage",
+          "professional_liability_per_job"
+        ],
+        "assumed": [
+          "admin_hours"
+        ],
+        "turns_on": null
+      },
+      "cpu_after": {
+        "middle": null,
+        "worst": null,
+        "unknown": [
+          "revenue",
+          "adminage",
+          "professional_liability_per_job"
+        ],
+        "assumed": [
+          "admin_hours"
+        ],
+        "turns_on": null
+      },
+      "queries_before": [
+        {
+          "kind": "web",
+          "phrase": "septic system inspection coordination actual complete operating costs",
+          "to_learn": "What necessary direct, recurring and fixed operator costs are missing or uncertain for the exact transaction? Scope: Homeowners in rural U.S. counties who have on‑site septic systems and must meet annual inspection requirements. One unit = arranging one annual septic inspection for a single prope",
+          "decision_target": "dimension_operating_costs"
+        },
+        {
+          "kind": "web",
+          "phrase": "septic system inspection coordination cost",
+          "to_learn": "What is the published price, or range of prices, for this job: One unit = arranging one annual septic inspection for a single property (scheduling the licensed inspector, filing required paperwork, and providing the homeowner with the inspection report).? Any published retail price counts, for the same kind of work and unit. It is a ceiling, not proof that this buyer pays it.",
+          "decision_target": "published_price"
+        },
+        {
+          "kind": "web",
+          "phrase": "septic system inspection coordination labor hours",
+          "to_learn": "What is admin hours (Administrative time required to schedule and file paperwork per inspection) for work like this: One unit = arranging one annual septic inspection for a single property (scheduling the licensed inspector, filing required paperwork, and providing the homeowner with the inspection report).? A published figure or range for the same kind of work and unit answers. It is a cost to the operator, whoever buys.",
+          "decision_target": "admin_hours"
+        }
+      ],
+      "queries_after": [
+        {
+          "kind": "web",
+          "phrase": "septic system inspection coordination actual complete operating costs",
+          "to_learn": "What necessary direct, recurring and fixed operator costs are missing or uncertain for the exact transaction? Scope: Homeowners in rural U.S. counties who have on‑site septic systems and must meet annual inspection requirements. One unit = arranging one annual septic inspection for a single prope",
+          "decision_target": "dimension_operating_costs"
+        },
+        {
+          "kind": "web",
+          "phrase": "septic system inspection coordination cost",
+          "to_learn": "What is the published price, or range of prices, for this job: One unit = arranging one annual septic inspection for a single property (scheduling the licensed inspector, filing required paperwork, and providing the homeowner with the inspection report).? Any published retail price counts, for the same kind of work and unit. It is a ceiling, not proof that this buyer pays it.",
+          "decision_target": "published_price"
+        },
+        {
+          "kind": "web",
+          "phrase": "septic system inspection coordination labor hours",
+          "to_learn": "What is admin hours (Administrative time required to schedule and file paperwork per inspection) for work like this: One unit = arranging one annual septic inspection for a single property (scheduling the licensed inspector, filing required paperwork, and providing the homeowner with the inspection report).? A published figure or range for the same kind of work and unit answers. It is a cost to the operator, whoever buys.",
+          "decision_target": "admin_hours"
+        }
+      ],
+      "new_finding_count": 19
+    },
+    {
+      "candidate": "business_license_renewal_assistance",
+      "stored_verdict": "OPEN",
+      "operator_frame": {
+        "business": "A licensed filing service prepares, files, and confirms the annual city business license renewal for a single Austin coffee shop, charging a flat $150 per renewal.",
+        "customer": "Owners of small coffee shops in Austin who must renew their city business license each year.",
+        "job": "One unit equals the complete processing of one coffee shop’s annual business license renewal (form preparation, electronic filing, receipt verification).",
+        "reached_by": "Targeted Facebook/Instagram ads combined with sponsorship of the Austin Coffee Association’s monthly newsletter.",
+        "biggest_doubt": "Coffee‑shop owners may believe they can handle the renewal themselves through the city’s online portal and see the service as an unnecessary cost."
+      },
+      "dossier_version": "investigation-v8",
+      "economic_profile": null,
+      "revenue_expression": "revenue",
+      "direct_costs_expression": "(labour_hours * wage * payroll_burden) + city_fee + liability_insurance + acquisition_cost",
+      "retained_numeric_overheads": {
+        "over_payment_rate": [
+          0.026,
+          0.033,
+          "card processing, fraction of the price"
+        ],
+        "over_payment_fixed": [
+          0.1,
+          0.3,
+          "card processing, per payment"
+        ],
+        "over_travel": [
+          15.2,
+          45.6,
+          "20 to 60 miles there and back at the IRS rate of $0.76"
+        ],
+        "over_insurance": [
+          2.5,
+          26.0,
+          "a $500 to $1300 yearly liability policy over 200 down to 50 jobs"
+        ],
+        "over_winning_the_customer": [
+          163.5875,
+          391.3417,
+          "$30.46 to $50.17 per lead (middle half of the trades), 18.6% down to 12.8% of leads buying"
+        ],
+        "payroll_burden": [
+          1.4286,
+          1.4286,
+          "benefits and employer taxes as a share of total pay, BLS"
+        ]
+      },
+      "direct_costs_inputs": {
+        "revenue": {
+          "role": "revenue",
+          "low": 169,
+          "high": 199,
+          "finding_ids": [
+            "f04ab44cd23"
+          ]
+        },
+        "labour_hours": {
+          "role": "quantity",
+          "low": 0.25,
+          "high": 0.5,
+          "finding_ids": []
+        },
+        "wage": {
+          "role": "cost",
+          "low": 23.23,
+          "high": 23.23,
+          "finding_ids": [
+            "f140d6078e0"
+          ]
+        },
+        "city_fee": {
+          "role": "cost",
+          "low": 100,
+          "high": 120,
+          "finding_ids": []
+        },
+        "liability_insurance": {
+          "role": "cost",
+          "low": 3,
+          "high": 15,
+          "finding_ids": []
+        },
+        "ad_cpc": {
+          "role": "cost",
+          "low": 0.5,
+          "high": 2.93,
+          "finding_ids": [
+            "f6b25a8c245",
+            "fb6fc3bcd73"
+          ]
+        },
+        "ad_budget_min": {
+          "role": "cost",
+          "low": 5,
+          "high": 5,
+          "finding_ids": [
+            "f109c0889bd"
+          ]
+        },
+        "payroll_burden": {
+          "role": "cost",
+          "low": 1.4285714285714286,
+          "high": 1.4285714285714286,
+          "finding_ids": []
+        },
+        "acquisition_cost": {
+          "role": "cost",
+          "low": 5,
+          "high": 15,
+          "finding_ids": []
+        }
+      },
+      "before": {
+        "unknown": [],
+        "assumed": [
+          "labour_hours",
+          "city_fee",
+          "liability_insurance",
+          "acquisition_cost"
+        ],
+        "best": -103.86,
+        "worst": -466.41,
+        "middle": -285.19,
+        "turns_on": {
+          "input": "over_winning_the_customer",
+          "moves_contribution_by": 227.75
+        }
+      },
+      "after": {
+        "unknown": [],
+        "assumed": [
+          "labour_hours",
+          "city_fee",
+          "liability_insurance",
+          "acquisition_cost"
+        ],
+        "best": null,
+        "middle": null,
+        "worst": null
+      },
+      "hold": "Operator-role cost profile unresolved: separately won home-service automatic charges are not matched to this arrangement or filing. Re-model the same payer, operator and transaction with source-bound acquisition, payment, travel, insurance, labor, fulfillment and other costs; do not assume any cost is zero.",
+      "chooser_eligible_before": true,
+      "chooser_eligible_after": true,
+      "cpu_eligible_before": true,
+      "cpu_eligible_after": true,
+      "cpu_before": {
+        "middle": -285.19,
+        "worst": -466.41,
+        "unknown": [],
+        "assumed": [
+          "labour_hours",
+          "city_fee",
+          "liability_insurance",
+          "acquisition_cost"
+        ],
+        "turns_on": {
+          "input": "over_winning_the_customer",
+          "moves_contribution_by": 227.75
+        }
+      },
+      "cpu_after": {
+        "middle": null,
+        "worst": null,
+        "unknown": [],
+        "assumed": [
+          "labour_hours",
+          "city_fee",
+          "liability_insurance",
+          "acquisition_cost"
+        ],
+        "turns_on": null
+      },
+      "queries_before": [
+        {
+          "kind": "web",
+          "phrase": "business license renewal assistance repeat purchase retention frequency",
+          "to_learn": "What observed repeat purchases, renewals or contract commitments exist for this buyer and offer? Scope: Owners of small coffee shops in Austin who must renew their city business license each year. One unit equals the complete processing of one coffee shop’s annual business license re",
+          "decision_target": "dimension_repeat_purchases"
+        },
+        {
+          "kind": "web",
+          "phrase": "business license renewal assistance labor hours",
+          "to_learn": "How long does this work take, in hours or days, for this kind and size of job: One unit equals the complete processing of one coffee shop’s annual business license renewal (form preparation, electronic filing, receipt verification).? It is a cost to the operator, whoever buys.",
+          "decision_target": "labour_hours"
+        },
+        {
+          "kind": "web",
+          "phrase": "business license renewal assistance city fee",
+          "to_learn": "What is city fee (Estimated Austin city business‑license renewal fee for a coffee‑shop location.) for work like this: One unit equals the complete processing of one coffee shop’s annual business license renewal (form preparation, electronic filing, receipt verification).? A published figure or range for the same kind of work and unit answers. It is a cost to the operator, whoever buys.",
+          "decision_target": "city_fee"
+        }
+      ],
+      "queries_after": [
+        {
+          "kind": "web",
+          "phrase": "business license renewal assistance repeat purchase retention frequency",
+          "to_learn": "What observed repeat purchases, renewals or contract commitments exist for this buyer and offer? Scope: Owners of small coffee shops in Austin who must renew their city business license each year. One unit equals the complete processing of one coffee shop’s annual business license re",
+          "decision_target": "dimension_repeat_purchases"
+        },
+        {
+          "kind": "web",
+          "phrase": "business license renewal assistance labor hours",
+          "to_learn": "How long does this work take, in hours or days, for this kind and size of job: One unit equals the complete processing of one coffee shop’s annual business license renewal (form preparation, electronic filing, receipt verification).? It is a cost to the operator, whoever buys.",
+          "decision_target": "labour_hours"
+        },
+        {
+          "kind": "web",
+          "phrase": "business license renewal assistance city fee",
+          "to_learn": "What is city fee (Estimated Austin city business‑license renewal fee for a coffee‑shop location.) for work like this: One unit equals the complete processing of one coffee shop’s annual business license renewal (form preparation, electronic filing, receipt verification).? A published figure or range for the same kind of work and unit answers. It is a cost to the operator, whoever buys.",
+          "decision_target": "city_fee"
+        }
+      ],
+      "new_finding_count": 14
+    },
+    {
+      "candidate": "grease_trap_quarterly_cleaning",
+      "stored_verdict": "OPEN",
+      "operator_frame": {
+        "business": "A broker‑service that coordinates quarterly grease‑trap cleanings for fast‑casual restaurant chains, charging a markup for compliance paperwork, scheduling and quality oversight.",
+        "customer": "Owners or operators of fast‑casual restaurant chains (e.g., a three‑location burger‑and‑salad concept).",
+        "job": "One unit = arranging, supervising and documenting a single quarterly grease‑trap cleaning at one restaurant location.",
+        "reached_by": "Direct outreach to restaurant owners/managers via industry trade shows, health‑department compliance newsletters and targeted LinkedIn ads, followed by a free compliance audit offer.",
+        "biggest_doubt": "Many restaurants already have long‑term cleaning contracts, so they may see little value in a third‑party broker."
+      },
+      "dossier_version": "investigation-v8",
+      "economic_profile": null,
+      "revenue_expression": "revenue_price",
+      "direct_costs_expression": "(broker_hours * broker_wage * payroll_burden) + contractor_payment + dump_fee + insurance_per_job",
+      "retained_numeric_overheads": {
+        "over_payment_rate": [
+          0.026,
+          0.033,
+          "card processing, fraction of the price"
+        ],
+        "over_payment_fixed": [
+          0.1,
+          0.3,
+          "card processing, per payment"
+        ],
+        "over_travel": [
+          15.2,
+          45.6,
+          "20 to 60 miles there and back at the IRS rate of $0.76"
+        ],
+        "over_insurance": [
+          2.5,
+          26.0,
+          "a $500 to $1300 yearly liability policy over 200 down to 50 jobs"
+        ],
+        "over_winning_the_customer": [
+          305.5854,
+          443.8378,
+          "$56.9 to $56.9 per lead (Plumbing), 18.6% down to 12.8% of leads buying"
+        ],
+        "payroll_burden": [
+          1.4286,
+          1.4286,
+          "benefits and employer taxes as a share of total pay, BLS"
+        ]
+      },
+      "direct_costs_inputs": {
+        "revenue_price": {
+          "role": "revenue",
+          "low": 200,
+          "high": 1000,
+          "finding_ids": [
+            "f6669332e39"
+          ]
+        },
+        "contractor_payment": {
+          "role": "cost",
+          "low": 150,
+          "high": 1000,
+          "finding_ids": [
+            "fbff5a31f3f"
+          ]
+        },
+        "broker_hours": {
+          "role": "quantity",
+          "low": 4,
+          "high": 6,
+          "finding_ids": []
+        },
+        "broker_wage": {
+          "role": "rate",
+          "low": 55.28,
+          "high": 59.79,
+          "finding_ids": [
+            "f63bfb1a73e"
+          ]
+        },
+        "insurance_per_job": {
+          "role": "cost",
+          "low": null,
+          "high": null,
+          "finding_ids": []
+        },
+        "dump_fee": {
+          "role": "cost",
+          "low": 50,
+          "high": 400,
+          "finding_ids": [
+            "f0d4f5fb145"
+          ]
+        }
+      },
+      "before": {
+        "unknown": [
+          "insurance_per_job"
+        ],
+        "assumed": [
+          "broker_hours"
+        ],
+        "best": 134.73,
+        "worst": null,
+        "middle": -1048.23,
+        "turns_on": {
+          "input": "contractor_payment",
+          "moves_contribution_by": 850.0
+        }
+      },
+      "after": {
+        "unknown": [
+          "insurance_per_job"
+        ],
+        "assumed": [
+          "broker_hours"
+        ],
+        "best": null,
+        "middle": null,
+        "worst": null
+      },
+      "hold": "Operator-role cost profile unresolved: separately won home-service automatic charges are not matched to this arrangement or filing. Re-model the same payer, operator and transaction with source-bound acquisition, payment, travel, insurance, labor, fulfillment and other costs; do not assume any cost is zero.",
+      "chooser_eligible_before": true,
+      "chooser_eligible_after": true,
+      "cpu_eligible_before": true,
+      "cpu_eligible_after": true,
+      "cpu_before": {
+        "middle": -1048.23,
+        "worst": null,
+        "unknown": [
+          "insurance_per_job"
+        ],
+        "assumed": [
+          "broker_hours"
+        ],
+        "turns_on": {
+          "input": "contractor_payment",
+          "moves_contribution_by": 850.0
+        }
+      },
+      "cpu_after": {
+        "middle": null,
+        "worst": null,
+        "unknown": [
+          "insurance_per_job"
+        ],
+        "assumed": [
+          "broker_hours"
+        ],
+        "turns_on": null
+      },
+      "queries_before": [
+        {
+          "kind": "web",
+          "phrase": "grease trap quarterly cleaning labor hours",
+          "to_learn": "What is broker hours (Assumed time the broker spends coordinating, supervising and documenting the quarterly cleaning (includes audit, scheduling, paperwork).) for work like this: One unit = arranging, supervising and documenting a single quarterly grease‑trap cleaning at one restaurant location.? A published figure or range for the same kind of work and unit answers. It is a cost to the operator, whoever buys.",
+          "decision_target": "broker_hours"
+        },
+        {
+          "kind": "web",
+          "phrase": "grease trap quarterly cleaning insurance per job",
+          "to_learn": "What is insurance per job (Portion of liability insurance allocated to a single quarterly job (no cited source for per‑job amount).) for work like this: One unit = arranging, supervising and documenting a single quarterly grease‑trap cleaning at one restaurant location.? A published figure or range for the same kind of work and unit answers. It is a cost to the operator, whoever buys.",
+          "decision_target": "insurance_per_job"
+        },
+        {
+          "kind": "web",
+          "phrase": "grease trap quarterly cleaning contractor payment",
+          "to_learn": "What is contractor payment (Pump‑out charge for commercial grease‑trap service (pump portion only).) for work like this: One unit = arranging, supervising and documenting a single quarterly grease‑trap cleaning at one restaurant location.? A published figure or range for the same kind of work and unit answers. It is a cost to the operator, whoever buys.",
+          "decision_target": "contractor_payment"
+        }
+      ],
+      "queries_after": [
+        {
+          "kind": "web",
+          "phrase": "grease trap quarterly cleaning labor hours",
+          "to_learn": "What is broker hours (Assumed time the broker spends coordinating, supervising and documenting the quarterly cleaning (includes audit, scheduling, paperwork).) for work like this: One unit = arranging, supervising and documenting a single quarterly grease‑trap cleaning at one restaurant location.? A published figure or range for the same kind of work and unit answers. It is a cost to the operator, whoever buys.",
+          "decision_target": "broker_hours"
+        },
+        {
+          "kind": "web",
+          "phrase": "grease trap quarterly cleaning insurance per job",
+          "to_learn": "What is insurance per job (Portion of liability insurance allocated to a single quarterly job (no cited source for per‑job amount).) for work like this: One unit = arranging, supervising and documenting a single quarterly grease‑trap cleaning at one restaurant location.? A published figure or range for the same kind of work and unit answers. It is a cost to the operator, whoever buys.",
+          "decision_target": "insurance_per_job"
+        },
+        {
+          "kind": "web",
+          "phrase": "grease trap quarterly cleaning contractor payment",
+          "to_learn": "What is contractor payment (Pump‑out charge for commercial grease‑trap service (pump portion only).) for work like this: One unit = arranging, supervising and documenting a single quarterly grease‑trap cleaning at one restaurant location.? A published figure or range for the same kind of work and unit answers. It is a cost to the operator, whoever buys.",
+          "decision_target": "contractor_payment"
+        }
+      ],
+      "new_finding_count": 10
+    }
+  ]
+}

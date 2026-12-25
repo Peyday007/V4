@@ -24,6 +24,7 @@ def review_packets(state):
         findings={f['id']:f for old in dossiers for f in old.get('findings',[]) if isinstance(f,dict) and f.get('id') and f.get('quote') and f.get('url')}
         held=list(findings.values())
         standing=None if d.get('economic_profile')=='transaction_specific' else book.get('standing')
+        if standing and inv.automatic_cost_profile_gap(frame,model,d.get('economic_profile')):continue
         try:
             if not standing and inv.uncovered_general(model,held):continue
             result=inv.compute(model,held,standing=standing)
