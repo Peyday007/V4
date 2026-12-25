@@ -9,10 +9,12 @@ from market_sources import Sources
 
 from execution_intelligence import _fingerprint, _time, NOT_AUTHORIZED
 from execution_workbench_retention import merge_context
+from execution_workbench_archive import normalize
 from execution_workbench_sources import prepare, collect
 
 
 def plan_reuse(request, directives, waves):
+    waves=normalize(waves)
     work = prepare(request, directives)
     merged = merge_context(request, waves)
     active = {h["wave_fingerprint"] for h in merged["history"] if h["status"] == "ACTIVE"}

@@ -4,6 +4,8 @@ Inputs are caller-retained original requests, directives, immutable collection
 receipts and quote notes. Rebuild every receipt before reuse. No rereads, new
 sources, implicit expiry, independent admission or external action.
 """
+from collections import defaultdict
+from execution_workbench_archive import normalize, WAVE_FIELDS
 from execution_intelligence import NOT_AUTHORIZED, _fingerprint, _time
 from execution_workbench import _fields, build
 from execution_workbench_sources import review, validate_reused_pages
@@ -12,21 +14,23 @@ from execution_workbench_sources import review, validate_reused_pages
 def merge_context(request, waves):
     current = build(request)
     now = _time(request["as_of"])
-    if not isinstance(waves, list) or not 1 <= len(waves) <= 36:
+    waves = normalize(waves)
+    if not waves:
         raise ValueError("bounded retained collection waves required")
     task_ids = {t["task_id"] for t in current["tasks"]}
     # A cached page cannot manufacture freshness by self-rehashing a new
     # collection or omit its exact source history. Only original page reads
     # (including explicitly imported snapshots) are lineage roots.
     origins = {}
+    identities=[]
     for w in waves:
-        _fields(w, ("request", "directives", "collection", "notes", "expected_fingerprint", "recheck_by"))
-        origins[_fingerprint(w)] = w
+        _fields(w, WAVE_FIELDS)
+        identity=_fingerprint(w)
+        identities.append(identity)
+        origins[identity] = w
     history, active, seen = [], [], set()
     duplicates = 0
-    for w in waves:
-        _fields(w, ("request", "directives", "collection", "notes", "expected_fingerprint", "recheck_by"))
-        identity = _fingerprint(w)
+    for w,identity in zip(waves,identities):
         if identity in seen:
             duplicates += 1
             continue
@@ -79,15 +83,20 @@ def merge_context(request, waves):
     findings, unresolved = [], []
     # Previously context-ready tasks can receive new contrary evidence and must
     # re-enter conflict routing. Do not let a positive receipt immunize a task.
+    # Index active associations once, preserving original order and every
+    # unresolved read. No scope/expiry filtering or review semantics change.
+    by_task=defaultdict(lambda: ([],[],[]))
+    for entry in active:
+        receipt=entry["review"]
+        for row in receipt["reviewed"]:
+            by_task[row["task_id"]][0].append({**row,"recheck_by":entry["recheck_by"]})
+        for row in receipt["missing_reads"]:
+            by_task[row["task_id"]][1].append(row)
+        for row in receipt["unreviewed"]:
+            by_task[row["task_id"]][2].append(row)
     for task in current["next_tasks"] + current["review_queue"]:
         tid = task["task_id"]
-        rows, missing, unreviewed = [], [], []
-        for entry in active:
-            receipt = entry["review"]
-            rows.extend({**x, "recheck_by": entry["recheck_by"]}
-                        for x in receipt["reviewed"] if x["task_id"] == tid)
-            missing.extend(x for x in receipt["missing_reads"] if x["task_id"] == tid)
-            unreviewed.extend(x for x in receipt["unreviewed"] if x["task_id"] == tid)
+        rows,missing,unreviewed=by_task[tid]
         def link(x):
             return x["alternative"], x["url"]
         def body_link(x):

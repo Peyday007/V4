@@ -18,6 +18,7 @@ from execution_workbench_priority_round import prepare_priority, start_priority
 from execution_workbench_gb1 import prepare as prepare_gb1, route as route_gb1
 from execution_workbench_cohort import design as design_cohort, compare as compare_cohort
 from execution_workbench_retention import merge_context
+from execution_workbench_archive import pack,unpack,append
 from execution_workbench_cache import plan_reuse, collect_reusing
 from execution_workbench_sources import prepare, collect, review, ingest_context
 from execution_workbench_queries import plan as plan_queries, search as search_queries, route as route_leads
@@ -66,6 +67,15 @@ def dispatch(envelope):
         if op == "ingest":
             return ingest_context(*args, **options, recheck_by=envelope["recheck_by"])
         return review(*args, **options)
+    if op in ("archive_history","append_history"):
+        extra=() if op=="archive_history" else ("archive","expected_fingerprint")
+        _fields(envelope,("operation","request","waves")+extra)
+        archive=(pack(envelope["waves"]) if op=="archive_history" else
+                 append(envelope["archive"],envelope["waves"],expected_fingerprint=envelope["expected_fingerprint"]))
+        waves=unpack(archive)
+        replay=merge_context(envelope["request"],waves) if waves else None
+        if replay is None:build(envelope["request"])
+        return {"archive":archive,"replay":replay,"execution_authorized":False}
     if op == "merge":
         _fields(envelope, ("operation", "request", "waves"))
         return merge_context(envelope["request"], envelope["waves"])

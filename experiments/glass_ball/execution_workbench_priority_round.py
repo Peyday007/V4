@@ -10,12 +10,14 @@ from execution_workbench import build
 from execution_workbench_decisions import criterion_task
 from execution_workbench_priority_value import prioritize
 from execution_workbench_retention import merge_context
+from execution_workbench_archive import normalize
 from execution_workbench_round import start
 
 RETRIEVAL={"RETRIEVE_DECISIVE_CONTEXT","RETRIEVE_UNSPECIFIED_CONTEXT"}
 
 
 def prepare_priority(request,waves,task_id,criteria,mappings,measures,observations,policy):
+    waves=normalize(waves)
     priority=prioritize(request,waves,task_id,criteria,mappings,measures,observations,policy)
     parent=next(t for t in priority["all_execution_tasks"] if t["task_id"]==task_id)
     groups=defaultdict(list)

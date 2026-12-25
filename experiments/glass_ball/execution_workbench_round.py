@@ -9,6 +9,7 @@ from collections import defaultdict
 from execution_intelligence import _fingerprint, NOT_AUTHORIZED
 from execution_workbench import build, _fields
 from execution_workbench_retention import merge_context
+from execution_workbench_archive import normalize, MAX_RETAINED_WAVES
 from execution_workbench_sources import prepare, collect
 from execution_workbench_cache import plan_reuse, collect_reusing
 from execution_workbench_queries import plan, search, route
@@ -40,7 +41,8 @@ def _covered_associations(merged, current):
 def start(request,waves,directives,*,max_queries,max_urls_per_association,max_unique_urls,anchors,
           search_reader=None,source_reader=None,search_capture_origin="CALLER_SUPPLIED_SEARCH_READER",
           source_capture_origin="CALLER_SUPPLIED_READER",defer_associations=None):
-    if not isinstance(waves,list) or len(waves)>=36:
+    waves=normalize(waves)
+    if len(waves)>=MAX_RETAINED_WAVES:
         raise ValueError("bounded retained waves; preserve full history and checkpoint before another collection")
     if (type(max_queries) is not int or not 0<=max_queries<=36 or
         type(max_urls_per_association) is not int or not 1<=max_urls_per_association<=4 or
