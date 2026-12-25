@@ -81,6 +81,16 @@ def synthetic_pass_shape(req):
                     line_locator='fixture-line-'+term,effective_date=funding['scope']['as_of'],
                     scope=copy.deepcopy(funding['scope'])))
         row['cash_allocations'].sort(key=lambda r:(r['effective_date'],r['posting_id']))
+    complex_local=contracts.get('complex_local')
+    if complex_local:
+        check=response['checks'][complex_local['check_id']]
+        for ident,event in complex_local['events'].items():
+            local=response['checks'].get('local:'+event['local_term'])
+            if local is None:continue # Deliberately malformed-request probes must reach validation.
+            ref=local['support_evidence'][0]
+            if ref not in check['support_evidence']:check['support_evidence'].append(ref)
+            check['cash_allocations'].append(dict(event_id=ident,amount=event['amount'],receipt=ref,
+                line_locator='fixture-event-'+ident,event_scope=copy.deepcopy(event['event_scope'])))
     return response
 
 class PlanReviewResponse(unittest.TestCase):

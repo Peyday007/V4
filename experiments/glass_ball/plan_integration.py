@@ -632,11 +632,68 @@ def source_to_local_translation_request(goal,packet,proposal,audited,binding,led
     return request
 
 
-PLAN_REVIEW_RESPONSE_PROTOCOL="gb1_plan_review_response_v2"
-FIT_REVIEW_PROTOCOL="gb1_objective_fit_review_v10"
-TRANSLATION_REVIEW_PROTOCOL="gb1_source_to_local_translation_review_v5"
+PLAN_REVIEW_RESPONSE_PROTOCOL="gb1_plan_review_response_v3"
+FIT_REVIEW_PROTOCOL="gb1_objective_fit_review_v11"
+TRANSLATION_REVIEW_PROTOCOL="gb1_source_to_local_translation_review_v6"
 REVIEW_RESPONSE_CHECK_STATUSES=("SUPPORTED","NOT_APPLICABLE","UNRESOLVED","CONTRADICTED")
 SHA256_HEX=re.compile(r"[0-9a-f]{64}")
+
+
+def complex_local_cash_contract(request):
+    """Exact modeled monetary terms, not an additive source-revenue model.
+
+    Conditional local cash events have different payment units. Keep the
+    amount, basis and exact asserted timing/scope together. A document proving
+    a charge per contact does not establish a per-sale or per-period charge.
+    Future terms are claims about obligations, never actual paid receipts.
+    """
+    audit=request["local_plan_audit"];terms=audited_translation_terms(audit)
+    unit=request["candidate_packet"]["model"]["unit"]
+    declared=terms.get("local_scope") or {}
+    batch="conditional_batch_audit" in audit
+    recurring="conditional_recurring_audit" in audit
+    mode="joint_batch" if batch else "recurring_period" if recurring else "one_off"
+    timing_terms={k:v for k,v in terms.items() if k in ("setup_days","sales_days","collection_days","customer_prepay",
+        "recurring_contract.acquisition_days","recurring_contract.periods","batch_contract.booking_cutoff_day",
+        "batch_contract.fulfillment_days","batch_contract.refund_days","batch_contract.partial_refund_contract.partial_refund_days",
+        "batch_contract.payout_contract.post_acceptance_payout_days")}
+    timing_terms["deadline_days"]=request["objective"]["deadline_days"]
+    if terms.get("standing_cost_contract"):
+        timing_terms["standing_payment_dates"]=[{k:row[k] for k in ("id","due_day")}
+                         for row in terms["standing_cost_contract"]["payments"]]
+    common={"buyer":terms["buyer"],"candidate_transaction_unit":unit,
+        "currency":declared.get("currency"),"geography":declared.get("geography"),"as_of":declared.get("as_of"),
+        "model_mode":mode,"timing_terms_sha256":fingerprint(timing_terms)}
+    # The request's exact audit binds the full chronological event schedule,
+    # including stress/cancellation branches; these rows establish local
+    # unit/contract obligations, not that any future event occurred.
+    events={}
+    def add(event_id,local_term,value,basis,due_day=None):
+        if value is None:return
+        events[event_id]={"local_term":local_term,"amount":format(Decimal(str(value)),"f"),
+            "event_scope":dict(common,basis=basis,due_day=due_day)}
+    add("price","price",terms.get("price"),"gross_customer_payment_per_unit_not_necessarily_unrestricted")
+    add("cost_per_sale","cost_per_sale",terms.get("cost_per_sale"),
+        "expense_per_committed_service_period_unit" if recurring else
+        "expense_per_retained_committed_batch_unit" if batch else "expense_per_modeled_sale")
+    add("fee_rate","fee_rate",Decimal(str(terms["price"]))*Decimal(str(terms["fee_rate"])),
+        "monetary_processor_fee_per_modeled_customer_payment")
+    add("setup_cost","setup_cost",terms.get("setup_cost"),"one_time_setup_expense")
+    add("acquisition_cost_per_contact","acquisition_cost_per_contact",terms.get("acquisition_cost_per_contact"),
+        "expense_per_distinct_eligible_contact_including_unsuccessful")
+    for key,basis in (("batch_contract.shared_fulfillment_cost","expense_once_per_committed_joint_batch"),
+        ("batch_contract.partial_refund_contract.refund_fee_per_unit","additional_expense_per_fully_refunded_unit")):
+        add(key,key,terms.get(key),basis)
+    standing=terms.get("standing_cost_contract")
+    if standing:
+        for row in standing["payments"]:
+            add("standing:"+row["id"],"standing_cost_contract",row["amount"],
+                "one_noncancellable_standing_payment",row["due_day"])
+    # A funding principal is NOT a financing fee or operating expense.
+    # No unsupported loan/facility or principal flow is inferred from these rows.
+    return {"check_id":"translation:costs","events":events,"timing_terms":timing_terms,
+        "authority":"ASSERTED_LOCAL_PAYMENT_TERMS_ONLY; NO SOURCE ADDITIVITY, ACTUAL PAYMENT, OR FUNDING FACILITY ESTABLISHED",
+        "row_fields":["event_id","amount","receipt","line_locator","event_scope"]}
 
 
 def cash_allocation_contract(request):
@@ -664,6 +721,7 @@ def cash_allocation_contract(request):
             "scope":scope,
             "scope_authority":"Exact asserted scope only; fee_rate allocation is MONEY per transaction, not a percentage.",
             "row_fields":["local_term","amount","receipt","line_locator","scope"]}
+    if not fit:result["complex_local"]=complex_local_cash_contract(request)
     funding=audit.get("objective_funding_basis") or {}
     if funding.get("status")=="ASSERTED_INCREMENTAL_FUNDING_NOT_VERIFIED":
         result["opening_funding"]={
@@ -689,9 +747,10 @@ def validate_cash_allocations(schema,response):
     contracts=schema["cash_allocation_contract"]
     scalar=contracts.get("scalar_source")
     funding=contracts.get("opening_funding")
+    complex_local=contracts.get("complex_local")
     totals={k:Fraction(0) for k in scalar["local_unit_amounts"]} if scalar else {}
     opening={k:Fraction(0) for k in funding["amounts"]} if funding else {}
-    seen={"scalar":set(),"funding":set()};postings=set()
+    seen={"scalar":set(),"funding":set(),"complex_local":set()};postings=set()
     scalar_complete=True
     def amount(raw):
         if not isinstance(raw,str) or len(raw)>80 or not re.fullmatch(r"\d+(?:\.\d+)?",raw):
@@ -716,9 +775,10 @@ def validate_cash_allocations(schema,response):
         rows=check["cash_allocations"];term=key.removeprefix("source:")
         is_source=bool(scalar and key.startswith("source:") and term in scalar["source_amounts"])
         is_funding=bool(funding and key==funding["check_id"])
-        if not isinstance(rows,list) or len(rows)>256:
+        is_complex=bool(complex_local and key==complex_local["check_id"])
+        if not isinstance(rows,list) or len(rows)>(8192 if is_complex else 256):
             raise ValueError(key+": invalid or excessive cash allocation rows")
-        if check["status"]!="SUPPORTED" or not (is_source or is_funding):
+        if check["status"]!="SUPPORTED" or not (is_source or is_funding or is_complex):
             if rows:raise ValueError(key+": cash claims only allowed for supported allocated checks")
             if is_source:scalar_complete=False
             continue
@@ -734,6 +794,23 @@ def validate_cash_allocations(schema,response):
                 row_reference(row,check,"scalar");subtotal+=v;totals[local]+=v;mapped.add(local)
             if not rows or subtotal!=expected or mapped!=set(check["mapped_local_terms"]):
                 raise ValueError(key+": source amount must allocate exactly once to its mapped local terms")
+        elif is_complex:
+            events=complex_local["events"]
+            summed={k:Fraction(0) for k in events};counts={k:0 for k in events}
+            for row in rows:
+                if not isinstance(row,dict) or set(row)!=set(complex_local["row_fields"]):
+                    raise ValueError(key+": invalid local event allocation fields")
+                ident=row["event_id"];event=events.get(ident)
+                if event is None or row["event_scope"]!=event["event_scope"]:
+                    raise ValueError(key+": local event payment unit, timing or scope mismatch")
+                local_check=response["checks"]["local:"+event["local_term"]]
+                if local_check["status"]!="SUPPORTED" or row["receipt"] not in local_check["support_evidence"]:
+                    raise ValueError(key+": allocation not linked to the exact supported local term")
+                v=amount(row["amount"]);expected=amount(event["amount"])
+                if v==0 and expected!=0:raise ValueError(key+": zero padding of positive obligation")
+                row_reference(row,check,"complex_local");summed[ident]+=v;counts[ident]+=1
+            if any(v!=amount(events[k]["amount"]) or not counts[k] or v==0 and counts[k]!=1 for k,v in summed.items()):
+                raise ValueError(key+": distinct local event amounts must reconcile exactly, including asserted zeros")
         else:
             order=[]
             for row in rows:
@@ -762,6 +839,7 @@ def validate_cash_allocations(schema,response):
     return {"authority":"CLAIM_RECONCILIATION_ONLY; RECEIPT BYTES, SCOPE AND DISJOINT POSTINGS REQUIRE INDEPENDENT RESOLUTION",
             "scalar_claims_complete":scalar is not None and scalar_complete,
             "opening_claims_complete":funding is not None and response["checks"][funding["check_id"]]["status"]=="SUPPORTED",
+            "complex_local_claims_complete":complex_local is not None and response["checks"][complex_local["check_id"]]["status"]=="SUPPORTED",
             "receipt_lines_verified":False}
 
 
@@ -801,8 +879,22 @@ def plan_review_response_schema(request):
             checks[key]["coherence_check"]=True
     elif request["protocol"]==TRANSLATION_REVIEW_PROTOCOL:
         packet=request["candidate_packet"];retained=request["retained_source_context"]
+        local_cost_terms=sorted({x["local_term"] for x in complex_local_cash_contract(request)["events"].values()
+                                 if x["local_term"]!="price"})
         for k,v in request["source_terms"].items():
-            add("source",k,"source_term",True,v["source_term"]["finding_ids"])
+            source=v["source_term"];declared=source.get("declared_input") or {}
+            # Pure monetary roles used in the relevant expression must
+            # preserve their financial meaning. Rates, quantities, and
+            # explicit non-applicability of other source cost terms need
+            # separate independent scope evidence; no source sum assumed.
+            is_revenue=declared.get("role")=="revenue" and "revenue" in source["expression_roles"]
+            is_cost=declared.get("role")=="cost" and "direct_costs" in source["expression_roles"]
+            sole_revenue=is_revenue and normalized(request["source_term_manifest"]["original_formulas"]["revenue"])==k
+            add("source",k,"source_term",not sole_revenue,source["finding_ids"])
+            if source["expression_roles"]:
+                checks["source:"+k]["require_all_candidate_findings_addressed"]=True
+            if is_revenue:checks["source:"+k]["allowed_local_terms"]=["price"]
+            if is_cost:checks["source:"+k]["allowed_local_terms"]=local_cost_terms
         for k,v in request["local_terms"].items():
             add("local",k,"local_term",v["status"]=="LOCAL_TERM_NOT_SUPPLIED")
         # Reviewer identity is deliberately NOT something the reviewer can
@@ -1101,7 +1193,7 @@ def validate_plan_review_response(current_request,response):
             if descriptor["item_kind"]=="source_term":
                 allowed=descriptor.get("allowed_local_terms")
                 if allowed is not None and not set(mapping)<=set(allowed):
-                    return reject(key+": exact source component maps outside its local price/cost scope")
+                    return reject(key+": source component maps outside its local financial role")
                 if status=="SUPPORTED" and (not mapping or any(response["checks"].get("local:"+m,{}).get("status")!="SUPPORTED" for m in mapping)):
                     return reject(key+": supported source term requires modeled, supported local mapping")
                 if status=="NOT_APPLICABLE" and mapping:

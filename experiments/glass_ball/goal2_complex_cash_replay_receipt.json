@@ -1,0 +1,529 @@
+{
+  "actual": {
+    "actual_qualified_count": 0,
+    "binding_status": "PACKET_NOT_CURRENT",
+    "candidate": "freight_brokerage",
+    "execution_authorized": false,
+    "frame": {
+      "biggest_doubt": "Exact financing/working\u2011capital cost and shipper acquisition cost per load are undocumented; without a validated cost\u2011of\u2011capital rate or acquisition expense the profitability estimate may be overstated.",
+      "business": "Freight brokerage (non\u2011asset broker)",
+      "customer": "Shipper (payer of freight service)",
+      "job": "One load transaction: broker invoices shipper $1,912 (net\u201130), pays carrier $1,723 (average carrier cost implied by observed gross margin $189), incurs $150 payroll, $55 tech/overhead, $4 financing per load, resulting in $189 gross margin and $53 EBITDA contribution per load (as cited). Collection from shipper occurs ~30\u202fdays after invoice; carrier is paid within 7\u202fdays (industry norm, but not directly evidenced).",
+      "reached_by": "Legacy quotes on average revenue per load ($1,912), gross margin per load (~$189), payroll cost ($150), tech/overhead ($55), financing cost ($4), and EBITDA contribution ($53) combined with broker\u2011shipper net\u201130 payment terms and carrier\u2011payment speed assumptions."
+    },
+    "goal1_corrected_same_ledger": {
+      "artifact_sha256": "7557f454a0f4aa006abb5e7987bef7662ba8441a8f1b4141b8420eeb58bbb9f4",
+      "replay": {
+        "finished_at": "2026-12-25T19:53:46.176575+00:00",
+        "original_model_sha256": "fc16fe65aaf20183266302a5950faddf33ecd808ca4d627d03bf118f4b983e7c",
+        "result": {
+          "assumed": [],
+          "authority": "HOLD_SCOPE_OR_UNIT_NOT_A_COMMERCIAL_CONCLUSION",
+          "best": null,
+          "dropped": {
+            "financing_cost_per_load": "only projected scenario citations; actual transaction input not established",
+            "payroll_overhead_per_load": "only projected scenario citations; actual transaction input not established",
+            "working_capital_cost_per_load": "no cited finding states 0"
+          },
+          "known": {
+            "revenue_per_load": [
+              1912.0,
+              1912.0
+            ]
+          },
+          "middle": null,
+          "scope_issues": {
+            "financing_cost_per_load": "fraction must be combined with its monetary base, not added/subtracted as money",
+            "payroll_overhead_per_load": "only projected scenario citations; actual transaction input not established"
+          },
+          "unknown": [
+            "carrier_cost_per_load",
+            "payroll_overhead_per_load",
+            "financing_cost_per_load",
+            "shipper_acquisition_cost_per_load",
+            "working_capital_cost_per_load"
+          ],
+          "widened": {},
+          "worst": null
+        },
+        "scope_issues": {
+          "financing_cost_per_load": "fraction must be combined with its monetary base, not added/subtracted as money",
+          "payroll_overhead_per_load": "only projected scenario citations; actual transaction input not established"
+        }
+      },
+      "source_commit": "997222295c4a397d841685c6a991e8c2c75cb0f5"
+    },
+    "illustrative_frame_net_if_all_listed_costs_added": -20,
+    "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+    "original_retained_manifest_terms": {
+      "break_even_gross_margin": {
+        "computed_range": null,
+        "declared_input": {
+          "finding_ids": [
+            "f69bc008c70"
+          ],
+          "high": 215,
+          "low": 210,
+          "meaning": "Gross\u2011margin range needed to break even per load",
+          "name": "break_even_gross_margin",
+          "role": "assumption"
+        },
+        "dropped_reason": null,
+        "expression_roles": [],
+        "finding_ids": [
+          "f69bc008c70"
+        ],
+        "source_state": "UNRESOLVED_OR_UNCOMPUTED"
+      },
+      "carrier_cost_per_load": {
+        "computed_range": null,
+        "declared_input": {
+          "finding_ids": [],
+          "high": null,
+          "low": null,
+          "meaning": "Carrier payment per load \u2013 previously derived from discount, but no direct source; now treated as unknown.",
+          "name": "carrier_cost_per_load",
+          "role": "cost"
+        },
+        "dropped_reason": null,
+        "expression_roles": [
+          "direct_costs",
+          "contribution"
+        ],
+        "finding_ids": [],
+        "source_state": "UNRESOLVED_OR_UNCOMPUTED"
+      },
+      "carrier_discount": {
+        "computed_range": null,
+        "declared_input": {
+          "finding_ids": [
+            "fb7b444896a"
+          ],
+          "high": 0.25,
+          "low": 0.25,
+          "meaning": "Average discount private fleets charge brokers (25\u202f% of market rate)",
+          "name": "carrier_discount",
+          "role": "rate"
+        },
+        "dropped_reason": null,
+        "expression_roles": [],
+        "finding_ids": [
+          "fb7b444896a"
+        ],
+        "source_state": "UNRESOLVED_OR_UNCOMPUTED"
+      },
+      "carrier_payment_days": {
+        "computed_range": null,
+        "declared_input": {
+          "finding_ids": [
+            "f93be27f0bf"
+          ],
+          "high": 30,
+          "low": 15,
+          "meaning": "Typical carrier payment terms offered by factoring services",
+          "name": "carrier_payment_days",
+          "role": "rate"
+        },
+        "dropped_reason": null,
+        "expression_roles": [],
+        "finding_ids": [
+          "f93be27f0bf"
+        ],
+        "source_state": "UNRESOLVED_OR_UNCOMPUTED"
+      },
+      "carrier_payment_term_question_rate": {
+        "computed_range": null,
+        "declared_input": {
+          "finding_ids": [
+            "f45a5d7cfa8"
+          ],
+          "high": 0.56,
+          "low": 0.56,
+          "meaning": "Fraction of brokers reporting carriers ask about payment terms",
+          "name": "carrier_payment_term_question_rate",
+          "role": "assumption"
+        },
+        "dropped_reason": null,
+        "expression_roles": [],
+        "finding_ids": [
+          "f45a5d7cfa8"
+        ],
+        "source_state": "UNRESOLVED_OR_UNCOMPUTED"
+      },
+      "cash_conversion_days": {
+        "computed_range": null,
+        "declared_input": {
+          "finding_ids": [
+            "f0fddd4eeff"
+          ],
+          "high": 90,
+          "low": 30,
+          "meaning": "Observed shipper payment window for freight brokers",
+          "name": "cash_conversion_days",
+          "role": "rate"
+        },
+        "dropped_reason": null,
+        "expression_roles": [],
+        "finding_ids": [
+          "f0fddd4eeff"
+        ],
+        "source_state": "UNRESOLVED_OR_UNCOMPUTED"
+      },
+      "cost_of_capital": {
+        "computed_range": null,
+        "declared_input": {
+          "finding_ids": [
+            "f0012f0422a"
+          ],
+          "high": 0.36,
+          "low": 0.27,
+          "meaning": "Annual cost of capital derived from factoring rate range 2.25\u20113% per 30 days",
+          "name": "cost_of_capital",
+          "role": "rate"
+        },
+        "dropped_reason": null,
+        "expression_roles": [],
+        "finding_ids": [
+          "f0012f0422a"
+        ],
+        "source_state": "UNRESOLVED_OR_UNCOMPUTED"
+      },
+      "financing_cost_per_load": {
+        "computed_range": null,
+        "declared_input": {
+          "finding_ids": [
+            "febe3388317"
+          ],
+          "high": 38.24,
+          "low": 38.24,
+          "meaning": "Factoring fee of 2% of invoice value applied to each load",
+          "name": "financing_cost_per_load",
+          "role": "cost"
+        },
+        "dropped_reason": "no cited finding states 38.24",
+        "expression_roles": [
+          "direct_costs",
+          "contribution"
+        ],
+        "finding_ids": [
+          "febe3388317"
+        ],
+        "source_state": "UNRESOLVED_OR_UNCOMPUTED"
+      },
+      "financing_rate_per_day": {
+        "computed_range": null,
+        "declared_input": {
+          "finding_ids": [],
+          "high": null,
+          "low": null,
+          "meaning": "Derived daily cost of capital (cost_of_capital / 365) \u2013 unknown without cost_of_capital",
+          "name": "financing_rate_per_day",
+          "role": "rate"
+        },
+        "dropped_reason": null,
+        "expression_roles": [],
+        "finding_ids": [],
+        "source_state": "UNRESOLVED_OR_UNCOMPUTED"
+      },
+      "payroll_overhead_per_load": {
+        "computed_range": [
+          152.0,
+          152.0
+        ],
+        "declared_input": {
+          "finding_ids": [
+            "f386fbbdeed"
+          ],
+          "high": 152,
+          "low": 152,
+          "meaning": "Combined payroll and fixed operating cost allocated to each load",
+          "name": "payroll_overhead_per_load",
+          "role": "cost"
+        },
+        "dropped_reason": null,
+        "expression_roles": [
+          "direct_costs",
+          "contribution"
+        ],
+        "finding_ids": [
+          "f386fbbdeed"
+        ],
+        "source_state": "DOSSIER_COMPUTED_RANGE_NOT_LOCAL_TERMS"
+      },
+      "revenue_per_load": {
+        "computed_range": [
+          1912.0,
+          1912.0
+        ],
+        "declared_input": {
+          "finding_ids": [
+            "fdec34c09e4"
+          ],
+          "high": 1912,
+          "low": 1912,
+          "meaning": "Average revenue quoted to shipper per load",
+          "name": "revenue_per_load",
+          "role": "revenue"
+        },
+        "dropped_reason": null,
+        "expression_roles": [
+          "revenue",
+          "contribution"
+        ],
+        "finding_ids": [
+          "fdec34c09e4"
+        ],
+        "source_state": "DOSSIER_COMPUTED_RANGE_NOT_LOCAL_TERMS"
+      },
+      "shipper_acquisition_cost_per_load": {
+        "computed_range": null,
+        "declared_input": {
+          "finding_ids": [],
+          "high": null,
+          "low": null,
+          "meaning": "Shipper acquisition cost per load \u2013 no published evidence; treated as unknown.",
+          "name": "shipper_acquisition_cost_per_load",
+          "role": "cost"
+        },
+        "dropped_reason": null,
+        "expression_roles": [
+          "direct_costs",
+          "contribution"
+        ],
+        "finding_ids": [],
+        "source_state": "UNRESOLVED_OR_UNCOMPUTED"
+      },
+      "working_capital_amount_per_load": {
+        "computed_range": null,
+        "declared_input": {
+          "finding_ids": [
+            "f0fddd4eeff",
+            "f93be27f0bf"
+          ],
+          "high": 393.48,
+          "low": 0,
+          "meaning": "Dollar amount tied up during cash\u2011conversion gap (revenue \u00d7 (shipper_days \u2013 carrier_days) / 365)",
+          "name": "working_capital_amount_per_load",
+          "role": "quantity"
+        },
+        "dropped_reason": null,
+        "expression_roles": [],
+        "finding_ids": [
+          "f0fddd4eeff",
+          "f93be27f0bf"
+        ],
+        "source_state": "UNRESOLVED_OR_UNCOMPUTED"
+      },
+      "working_capital_cost_per_load": {
+        "computed_range": null,
+        "declared_input": {
+          "finding_ids": [
+            "f0012f0422a"
+          ],
+          "high": 0.4,
+          "low": 0,
+          "meaning": "Interest cost on working\u2011capital amount (working_capital_amount \u00d7 cost_of_capital / 365)",
+          "name": "working_capital_cost_per_load",
+          "role": "cost"
+        },
+        "dropped_reason": "no cited finding states 0",
+        "expression_roles": [
+          "direct_costs",
+          "contribution"
+        ],
+        "finding_ids": [
+          "f0012f0422a"
+        ],
+        "source_state": "UNRESOLVED_OR_UNCOMPUTED"
+      }
+    },
+    "reason": "unknown: carrier_cost_per_load, financing_cost_per_load, shipper_acquisition_cost_per_load, working_capital_cost_per_load; not evidenced: demand, acquisition, cash_timing, obligations; disputed as evidence: shipper_acquisition_cost_per_load, entry_capital; the challenger's figures give -56.41",
+    "selected_plan": null,
+    "verdict": "OPEN"
+  },
+  "authority": "ACTUAL GB2 FAILED DOSSIER + CONTROLLED LOCAL CONTRACT CLAIMS, NO ACTUAL TRANSACTION OR QUALIFIED PACKET",
+  "commercially_verified": false,
+  "controlled": {
+    "classification": "No real financing principal, supplier, payment or receipt; exact conditional amounts only",
+    "contract": {
+      "authority": "ASSERTED_LOCAL_PAYMENT_TERMS_ONLY; NO SOURCE ADDITIVITY, ACTUAL PAYMENT, OR FUNDING FACILITY ESTABLISHED",
+      "check_id": "translation:costs",
+      "events": {
+        "acquisition_cost_per_contact": {
+          "amount": "1",
+          "event_scope": {
+            "as_of": "2026-12-24",
+            "basis": "expense_per_distinct_eligible_contact_including_unsuccessful",
+            "buyer": "shipper",
+            "candidate_transaction_unit": "USD per completed shipment",
+            "currency": "USD",
+            "due_day": null,
+            "geography": "Detroit, Michigan",
+            "model_mode": "one_off",
+            "timing_terms_sha256": "514d6303e961eb29cfc4fe6bb6f297ddf090bede8cf045d3db3a9844ba79b2b9"
+          },
+          "local_term": "acquisition_cost_per_contact"
+        },
+        "cost_per_sale": {
+          "amount": "602",
+          "event_scope": {
+            "as_of": "2026-12-24",
+            "basis": "expense_per_modeled_sale",
+            "buyer": "shipper",
+            "candidate_transaction_unit": "USD per completed shipment",
+            "currency": "USD",
+            "due_day": null,
+            "geography": "Detroit, Michigan",
+            "model_mode": "one_off",
+            "timing_terms_sha256": "514d6303e961eb29cfc4fe6bb6f297ddf090bede8cf045d3db3a9844ba79b2b9"
+          },
+          "local_term": "cost_per_sale"
+        },
+        "fee_rate": {
+          "amount": "18.00",
+          "event_scope": {
+            "as_of": "2026-12-24",
+            "basis": "monetary_processor_fee_per_modeled_customer_payment",
+            "buyer": "shipper",
+            "candidate_transaction_unit": "USD per completed shipment",
+            "currency": "USD",
+            "due_day": null,
+            "geography": "Detroit, Michigan",
+            "model_mode": "one_off",
+            "timing_terms_sha256": "514d6303e961eb29cfc4fe6bb6f297ddf090bede8cf045d3db3a9844ba79b2b9"
+          },
+          "local_term": "fee_rate"
+        },
+        "price": {
+          "amount": "900",
+          "event_scope": {
+            "as_of": "2026-12-24",
+            "basis": "gross_customer_payment_per_unit_not_necessarily_unrestricted",
+            "buyer": "shipper",
+            "candidate_transaction_unit": "USD per completed shipment",
+            "currency": "USD",
+            "due_day": null,
+            "geography": "Detroit, Michigan",
+            "model_mode": "one_off",
+            "timing_terms_sha256": "514d6303e961eb29cfc4fe6bb6f297ddf090bede8cf045d3db3a9844ba79b2b9"
+          },
+          "local_term": "price"
+        },
+        "setup_cost": {
+          "amount": "15",
+          "event_scope": {
+            "as_of": "2026-12-24",
+            "basis": "one_time_setup_expense",
+            "buyer": "shipper",
+            "candidate_transaction_unit": "USD per completed shipment",
+            "currency": "USD",
+            "due_day": null,
+            "geography": "Detroit, Michigan",
+            "model_mode": "one_off",
+            "timing_terms_sha256": "514d6303e961eb29cfc4fe6bb6f297ddf090bede8cf045d3db3a9844ba79b2b9"
+          },
+          "local_term": "setup_cost"
+        },
+        "standing:bridge-charge-1": {
+          "amount": "12",
+          "event_scope": {
+            "as_of": "2026-12-24",
+            "basis": "one_noncancellable_standing_payment",
+            "buyer": "shipper",
+            "candidate_transaction_unit": "USD per completed shipment",
+            "currency": "USD",
+            "due_day": 0,
+            "geography": "Detroit, Michigan",
+            "model_mode": "one_off",
+            "timing_terms_sha256": "514d6303e961eb29cfc4fe6bb6f297ddf090bede8cf045d3db3a9844ba79b2b9"
+          },
+          "local_term": "standing_cost_contract"
+        },
+        "standing:bridge-charge-2": {
+          "amount": "8",
+          "event_scope": {
+            "as_of": "2026-12-24",
+            "basis": "one_noncancellable_standing_payment",
+            "buyer": "shipper",
+            "candidate_transaction_unit": "USD per completed shipment",
+            "currency": "USD",
+            "due_day": 3,
+            "geography": "Detroit, Michigan",
+            "model_mode": "one_off",
+            "timing_terms_sha256": "514d6303e961eb29cfc4fe6bb6f297ddf090bede8cf045d3db3a9844ba79b2b9"
+          },
+          "local_term": "standing_cost_contract"
+        }
+      },
+      "row_fields": [
+        "event_id",
+        "amount",
+        "receipt",
+        "line_locator",
+        "event_scope"
+      ],
+      "timing_terms": {
+        "collection_days": 30,
+        "customer_prepay": false,
+        "deadline_days": 60,
+        "sales_days": 0,
+        "setup_days": 0,
+        "standing_payment_dates": [
+          {
+            "due_day": 0,
+            "id": "bridge-charge-1"
+          },
+          {
+            "due_day": 3,
+            "id": "bridge-charge-2"
+          }
+        ]
+      }
+    },
+    "outcomes": {
+      "aggregate_without_event_allocations": {
+        "execution_authorized": false,
+        "reason": "cash allocation reconciliation failed: translation:costs: distinct local event amounts must reconcile exactly, including asserted zeros",
+        "translation_verified": false,
+        "valid_shape": false
+      },
+      "cost_as_revenue": {
+        "execution_authorized": false,
+        "reason": "source:fulfillment: source component maps outside its local financial role",
+        "translation_verified": false,
+        "valid_shape": false
+      },
+      "distinct_local_obligations": {
+        "execution_authorized": false,
+        "reason": null,
+        "translation_verified": false,
+        "valid_shape": true
+      },
+      "processor_expense_as_borrowing_principal": {
+        "execution_authorized": false,
+        "reason": "cash allocation reconciliation failed: translation:costs: local event payment unit, timing or scope mismatch",
+        "translation_verified": false,
+        "valid_shape": false
+      },
+      "rate_as_monetary_fee": {
+        "execution_authorized": false,
+        "reason": "cash allocation reconciliation failed: translation:costs: distinct local event amounts must reconcile exactly, including asserted zeros",
+        "translation_verified": false,
+        "valid_shape": false
+      },
+      "revenue_as_cost": {
+        "execution_authorized": false,
+        "reason": "source:price: source component maps outside its local financial role",
+        "translation_verified": false,
+        "valid_shape": false
+      },
+      "same_standing_line_two_due_days": {
+        "execution_authorized": false,
+        "reason": "cash allocation reconciliation failed: same receipt content/line allocated more than once",
+        "translation_verified": false,
+        "valid_shape": false
+      }
+    }
+  },
+  "execution_authorized": false
+}
