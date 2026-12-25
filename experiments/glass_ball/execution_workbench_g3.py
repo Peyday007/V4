@@ -23,6 +23,8 @@ SOURCES={
         "id projectId opportunityId pipelineEntryId amountCents currency state paymentEntryId settlementEntryId issuedAt paidAt settledAt createdAt updatedAt"),
     "fulfillmentsForOpportunity":("server/repos/cashFulfillment.ts","9dedd549230443e894baa569b801f89ada33d438",
         "id projectId opportunityId agreementId kind createdAt updatedAt"),
+    "fulfillmentEvents":("server/repos/cashFulfillment.ts","9dedd549230443e894baa569b801f89ada33d438",
+        "id projectId opportunityId fulfillmentId kind amountCents refundKey recordedBy requestKey createdAt"),
     "listCommitments":("server/repos/cashAuthority.ts","434a822428d28ac58b268381331508ebc672f309",
         "id projectId opportunityId amountCents currency state spentCents settledAt releasedAt createdAt updatedAt idempotencyKey"),
 }
@@ -62,6 +64,15 @@ REQUIREMENTS={
 }
 
 
+def _source_spec(function,args,project,currency,cutoff,owner_filter,temporal):
+    file,blob,fields=SOURCES[function]
+    fields=fields.split()
+    sensitive={f:f+"Sha256" for f in fields if f in ("verifiedReference","idempotencyKey","requestKey","recordedBy","refundKey")}
+    return dict(repository="Peyday007/V5",revision=G3_REVISION,path=file,blob=blob,function=function,args=args,
+        cutoff=cutoff,project_id=project,currency=currency,minimum_projection_fields=[sensitive.get(f,f) for f in fields],
+        owner_side_sha256_fields=sensitive,owner_side_filter=owner_filter,temporal_requirement=temporal)
+
+
 def prepare_g3_cohort_review(packet,experiment,cohort,g3_scope):
     validate_design(packet,experiment,cohort)
     if cohort.get("conversion_basis")!="GROSS_CUSTOMER_PAYMENT":
@@ -93,12 +104,7 @@ def prepare_g3_cohort_review(packet,experiment,cohort,g3_scope):
     requests=[];links=defaultdict(dict)
     cutoff=experiment["closes_at"]
     def request(function,args,units,*,owner_filter=None,temporal="APPEND_HISTORY_AND_CUTOFF_REVIEW"):
-        file,blob,fields=SOURCES[function]
-        fields=fields.split()
-        sensitive={f:f+"Sha256" for f in fields if f in ("verifiedReference","idempotencyKey","requestKey","recordedBy")}
-        spec=dict(repository="Peyday007/V5",revision=G3_REVISION,path=file,blob=blob,function=function,args=args,
-            cutoff=cutoff,project_id=project,currency=cohort["currency"],minimum_projection_fields=[sensitive.get(f,f) for f in fields],
-            owner_side_sha256_fields=sensitive,owner_side_filter=owner_filter,temporal_requirement=temporal)
+        spec=_source_spec(function,args,project,cohort["currency"],cutoff,owner_filter,temporal)
         q=dict(spec,request_id=_fingerprint({"design":cohort["design_fingerprint"],"source_request":spec}),
                consumer_unit_ids=units,execution="READ_ONLY_EXPORT_REQUEST_NOT_EXECUTED")
         requests.append(q)
@@ -152,6 +158,23 @@ def _cents(value):
     return value
 
 
+def _export_summary(ex,requests,seen,row_count,cutoff):
+    from execution_intelligence import _time
+    _fields(ex,("request_id","source_revision","source_blob","captured_at","cutoff","claimed_complete_history","rows","export_fingerprint"))
+    q=requests.get(ex["request_id"])
+    if (q is None or q["request_id"] in seen or ex["source_revision"]!=q["revision"] or ex["source_blob"]!=q["blob"]
+        or ex["cutoff"]!=q["cutoff"] or ex["export_fingerprint"]!=_fingerprint({k:v for k,v in ex.items() if k!="export_fingerprint"})
+        or type(ex["claimed_complete_history"]) is not bool or not isinstance(ex["rows"],list)
+        or len(ex["rows"])+row_count>20000):
+        raise ValueError("exact bounded source request and export fingerprint required")
+    captured=_time(ex["captured_at"])
+    status=("CAPTURE_BEFORE_CUTOFF" if captured<cutoff else "PARTIAL_HISTORY_DECLARED" if not ex["claimed_complete_history"]
+            else "COMPLETE_HISTORY_ASSERTED_UNAUTHENTICATED")
+    summary=dict(request_id=q["request_id"],export_fingerprint=ex["export_fingerprint"],source_status=status,
+                 captured_at=ex["captured_at"],row_count=len(ex["rows"]),consumer_unit_ids=q["consumer_unit_ids"])
+    return q,captured,summary
+
+
 def review_g3_money_exports(packet,experiment,cohort,g3_scope,exports,allocations):
     """Index exact supplied ledger projections and attributed portions only.
 
@@ -168,18 +191,7 @@ def review_g3_money_exports(packet,experiment,cohort,g3_scope,exports,allocation
     seen={};rows={};by_key=defaultdict(list);by_payment=defaultdict(list);by_settlement=defaultdict(list)
     source_reviews=[]
     for ex in exports:
-        _fields(ex,("request_id","source_revision","source_blob","captured_at","cutoff","claimed_complete_history","rows","export_fingerprint"))
-        q=requests.get(ex["request_id"])
-        if (q is None or q["request_id"] in seen or ex["source_revision"]!=q["revision"] or ex["source_blob"]!=q["blob"]
-            or ex["cutoff"]!=q["cutoff"] or ex["export_fingerprint"]!=_fingerprint({k:v for k,v in ex.items() if k!="export_fingerprint"})
-            or type(ex["claimed_complete_history"]) is not bool or not isinstance(ex["rows"],list)
-            or len(ex["rows"])+len(rows)>20000):
-            raise ValueError("exact bounded source request and export fingerprint required")
-        captured=_time(ex["captured_at"])
-        status=("CAPTURE_BEFORE_CUTOFF" if captured<cutoff else "PARTIAL_HISTORY_DECLARED" if not ex["claimed_complete_history"]
-                else "COMPLETE_HISTORY_ASSERTED_UNAUTHENTICATED")
-        summary=dict(request_id=q["request_id"],export_fingerprint=ex["export_fingerprint"],source_status=status,
-                     captured_at=ex["captured_at"],row_count=len(ex["rows"]),consumer_unit_ids=q["consumer_unit_ids"])
+        q,captured,summary=_export_summary(ex,requests,seen,len(rows),cutoff)
         source_reviews.append(summary);seen[q["request_id"]]=summary
         for row in ex["rows"]:
             _fields(row,q["minimum_projection_fields"])
@@ -322,3 +334,137 @@ def review_g3_cohort_records(packet,experiment,cohort,g3_scope,exports,allocatio
         execution_authorized=False,authority=NOT_AUTHORIZED,
         limitation="Matches, amounts and completeness are asserted context only. No actual outcome or obligation closure is inferred from imported rows.")
     return dict(out,record_review_fingerprint=_fingerprint(out))
+
+
+# Closed native vocabularies from the inspected G3 domain types; actions are
+# open strings in G3, so only the exact contact action is interpreted here.
+_JOURNEY_ENUMS={
+    "actionsFor":{"performedBy":("BRAIN","PERSON")},
+    "observationsFor":{"kind":("BUYER_REPLIED","BUYER_ACCEPTED","BUYER_COUNTERED","BUYER_DECLINED","BUYER_SILENT","CONTACT_UNDELIVERABLE"),
+                       "source":("PROVIDER","PERSON","BRAIN")},
+    "agreementsFor":{"state":("AGREED","RELEASED"),"evidenceKind":("SIGNED_AGREEMENT","WRITTEN_ACCEPTANCE","PURCHASE_ORDER","PROVIDER_RECORD")},
+    "listInvoices":{"state":("DRAFTED","ISSUED","UNCERTAIN","FAILED","PAID","SETTLED","VOID")},
+    "fulfillmentsForOpportunity":{"kind":("SOFTWARE","RESEARCH","PERSON","SUPPLIER")},
+    "listCommitments":{"state":("HELD","SETTLED","RELEASED")},
+    "fulfillmentEvents":{"kind":("WORK_COMPLETE","DELIVERED","PARTIALLY_DELIVERED","ACCEPTED","REJECTED","FAILED","SUPPLIER_FAILED","ABANDONED",
+                                "REFUND_AUTHORIZED","REFUND_CONFIRMED","REFUND_UNKNOWN","REFUND_FAILED")},
+}
+
+
+def review_g3_journey_exports(packet,experiment,cohort,g3_scope,exports,event_exports):
+    """Replay minimum G3 projections; request exact dependent fulfillment history.
+
+    No G3 observation resolver, mutable obligation calculation, or unit outcome
+    classification is duplicated. Exact contact IDs are assertions for review.
+    """
+    from execution_intelligence import _time
+    plan=prepare_g3_cohort_review(packet,experiment,cohort,g3_scope)
+    cutoff=_time(plan["cutoff"]);start=_time(experiment["starts_at"])
+    requests={q["request_id"]:q for q in plan["source_requests"] if q["function"] in _JOURNEY_ENUMS}
+    unit_by_contact={cid:u["unit_id"] for u in plan["units"] if u["binding"] is not None for cid in u["binding"]["contact_action_ids"]}
+    unit_opp={u["unit_id"]:u["binding"]["opportunity_id"] for u in plan["units"] if u["binding"] is not None}
+    seen={};all_rows={};ordered=[];events=[];dependent={}
+    rows_by_unit=defaultdict(list);contacts_by_unit=defaultdict(list)
+    def ingest(items,expected,target):
+        if not isinstance(items,list) or len(items)>len(expected):raise ValueError("bounded exact G3 journey exports required")
+        for ex in items:
+            q,captured,summary=_export_summary(ex,expected,seen,len(all_rows),cutoff)
+            function=q["function"];seen[q["request_id"]]=dict(summary,function=function)
+            for row in ex["rows"]:
+                _fields(row,q["minimum_projection_fields"])
+                rid=_ids([row["id"]])[0];opp=_ids([row["opportunityId"]])[0]
+                candidates=[uid for uid in q["consumer_unit_ids"] if unit_opp.get(uid)==opp]
+                if row["projectId"]!=plan["project_id"] or not candidates or (function,rid) in all_rows:
+                    raise ValueError("unique exact projected project/opportunity row required")
+                if function=="fulfillmentEvents" and row["fulfillmentId"]!=q["args"][0]:
+                    raise ValueError("exact dependent fulfillment ID required")
+                for field,values in _JOURNEY_ENUMS[function].items():
+                    if row[field] not in values:raise ValueError("closed G3 source vocabulary required")
+                if "currency" in row and row["currency"]!=plan["currency"] and not (function=="observationsFor" and row["currency"] is None and row["amountCents"] is None):
+                    raise ValueError("exact scoped currency required")
+                for field in ("authorityId","action","observationId","pipelineEntryId","paymentEntryId","settlementEntryId","agreementId","fulfillmentId"):
+                    if field in row and row[field] is not None:_ids([row[field]])
+                    elif field in ("authorityId","action","pipelineEntryId","agreementId","fulfillmentId") and field in row:
+                        raise ValueError("required native source reference missing")
+                for field in ("amountCents","spentCents"):
+                    if field in row:
+                        val=row[field]
+                        if val is None and (function in ("observationsFor","fulfillmentEvents") or field=="spentCents"):continue
+                        if type(val) is not int or not 0<=val<=2**53-1:raise ValueError("exact native cents required")
+                for field in q["owner_side_sha256_fields"].values():_sha256(row[field],nullable=field=="refundKeySha256")
+                created=_time(row["createdAt"]);flags=[]
+                if created>captured:raise ValueError("row not present at supplied capture")
+                if created>cutoff:flags.append("EVENT_AFTER_CUTOFF")
+                elif created<start:flags.append("ROW_BEFORE_EXPERIMENT_START")
+                if "updatedAt" in row:
+                    updated=_time(row["updatedAt"])
+                    if updated<created or updated>captured:raise ValueError("invalid mutable source timing")
+                    if updated>cutoff:flags.append("MUTABLE_STATE_AFTER_CUTOFF")
+                    flags.append("AS_OF_STATE_REQUIRES_OWNER_RECONSTRUCTION")
+                for field in ("observedAt","issuedAt","paidAt","settledAt","releasedAt"):
+                    if field in row and row[field] is not None:
+                        at=_time(row[field])
+                        if at>captured:raise ValueError("source timestamp exceeds capture")
+                        if at>cutoff:flags.append(field.upper()+"_AFTER_CUTOFF")
+                if function=="observationsFor":
+                    flags.append("G3_OWNER_CONTACT_RESOLUTION_REQUIRED")
+                    if row["source"]=="PROVIDER" and row["kind"] in ("BUYER_ACCEPTED","BUYER_DECLINED"):
+                        flags.append("PROVIDER_LABEL_REQUIRES_G3_ACCEPTANCE_REVIEW")
+                    if row["kind"]=="BUYER_SILENT":flags.append("SILENCE_NOT_OBSERVATION_COMPLETENESS")
+                linked=[]
+                if function=="actionsFor" and rid in unit_by_contact:
+                    uid=unit_by_contact[rid]
+                    if uid not in candidates:flags.append("DECLARED_CONTACT_SCOPE_MISMATCH")
+                    elif row["action"]!="CONTACT_BUYER":flags.append("DECLARED_CONTACT_ID_NONCONTACT_ACTION")
+                    elif start<=created<=cutoff:linked=[uid]
+                if function=="agreementsFor":flags.append("G3_OWNER_OBSERVATION_LINK_REVIEW_REQUIRED")
+                if function=="listInvoices":flags.append("G3_OWNER_PAYMENT_AND_SETTLEMENT_LINK_REVIEW_REQUIRED")
+                if function=="fulfillmentEvents":flags.append("G3_OWNER_OBLIGATION_AND_CUSTOMER_OUTCOME_REVIEW_REQUIRED")
+                item=dict(function=function,row_id=rid,request_id=q["request_id"],export_fingerprint=ex["export_fingerprint"],
+                    row_fingerprint=_fingerprint(row),opportunity_id=opp,projection=row,candidate_unit_ids=candidates,
+                    explicit_contact_unit_ids=linked,flags=flags,source_status=summary["source_status"])
+                all_rows[(function,rid)]=item;target.append(item)
+                for uid in candidates:rows_by_unit[uid].append(dict(function=function,row_id=rid))
+                for uid in linked:contacts_by_unit[uid].append(rid)
+    ingest(exports,requests,ordered)
+    # References expose exact joins or missing source rows, not inferred outcomes.
+    for item in ordered:
+        function=item["function"];row=item["projection"];relation=None
+        if function=="agreementsFor" and row["observationId"] is not None:relation=("observationsFor",row["observationId"])
+        elif function=="fulfillmentsForOpportunity":relation=("agreementsFor",row["agreementId"])
+        if relation:
+            linked=all_rows.get(relation)
+            item["relation_review"]=dict(function=relation[0],row_id=relation[1],
+                status="SOURCE_ROW_MISSING" if linked is None else "SOURCE_SCOPE_MISMATCH" if linked["opportunity_id"]!=item["opportunity_id"]
+                else "EXACT_REFERENCE_CONTEXT_UNAUTHENTICATED")
+        if function=="fulfillmentsForOpportunity" and "EVENT_AFTER_CUTOFF" not in item["flags"]:
+            spec=_source_spec("fulfillmentEvents",[row["id"]],plan["project_id"],plan["currency"],plan["cutoff"],None,
+                "OWNER_ORDERED_APPEND_HISTORY_AND_CUTOFF_REVIEW")
+            spec["parent_projection"]={k:item[k] for k in ("request_id","export_fingerprint","row_fingerprint")}
+            q=dict(spec,request_id=_fingerprint({"design":cohort["design_fingerprint"],"source_request":spec}),
+                consumer_unit_ids=item["candidate_unit_ids"],execution="READ_ONLY_EXPORT_REQUEST_NOT_EXECUTED")
+            dependent[q["request_id"]]=q
+    ingest(event_exports,dependent,events)
+    source_reviews=[]
+    for q in (*requests.values(),*dependent.values()):
+        source_reviews.append(seen.get(q["request_id"],dict(request_id=q["request_id"],function=q["function"],
+            export_fingerprint=None,source_status="EXPORT_MISSING",captured_at=None,row_count=None,consumer_unit_ids=q["consumer_unit_ids"])))
+    missing_by_unit=defaultdict(list)
+    for source in source_reviews:
+        if source["source_status"]=="EXPORT_MISSING":
+            for uid in source["consumer_unit_ids"]:missing_by_unit[uid].append(source["request_id"])
+    unit_reviews=[]
+    for u in plan["units"]:
+        uid=u["unit_id"];contact_ids=[] if u["binding"] is None else u["binding"]["contact_action_ids"]
+        direct=contacts_by_unit[uid]
+        unit_reviews.append(dict(unit_id=uid,arm=u["arm"],binding_status=u["binding_status"],
+            asserted_in_window_contact_ids=direct,unresolved_declared_contact_ids=[cid for cid in contact_ids if cid not in direct],
+            candidate_source_rows=rows_by_unit[uid],missing_source_request_ids=missing_by_unit[uid],
+            requirements=u["requirements"]))
+    out=dict(protocol="goal5_g3_journey_export_review_v1",review_request_fingerprint=plan["review_request_fingerprint"],
+        design_fingerprint=cohort["design_fingerprint"],g3_revision=G3_REVISION,cutoff=plan["cutoff"],
+        source_reviews=source_reviews,row_reviews=ordered,event_reviews=events,dependent_event_requests=list(dependent.values()),
+        unit_reviews=unit_reviews,actual_receipts_authenticated=False,assignment_authenticated=False,best_proven=False,
+        commercial_failure_attributed=False,execution_authorized=False,authority=NOT_AUTHORIZED,
+        limitation="Minimum source projections and exact reference candidates only. No contact response, paid conversion, delivery, refund obligation, completion, or customer outcome inferred. G3 must resolve native receipt/history and independently authenticate all-unit bindings and outcomes.")
+    return dict(out,journey_review_fingerprint=_fingerprint(out))

@@ -179,3 +179,67 @@ class G3MoneyReviewTests(unittest.TestCase):
         for bad in ([dict(rows[0],paid_costs="1.001")], [dict(rows[0],unit_id="unknown")],
                     [dict(rows[0],arm="variant")], [rows[0],rows[0]]):
             with self.assertRaises(ValueError):review_g3_cohort_records(p,e,d,g3,[export],allocations,bad)
+
+
+class G3JourneyReviewTests(unittest.TestCase):
+    def test_exact_journey_projection_and_followup_requests(self):
+        from execution_workbench_g3 import prepare_g3_cohort_review,review_g3_journey_exports
+        from execution_workbench_cli import dispatch
+        from execution_intelligence import _fingerprint
+        p,e,o,d,g3=setup();plan=prepare_g3_cohort_review(p,e,d,g3)
+        q={x["function"]:x for x in plan["source_requests"] if ("opp-one" in x["args"] or
+            any(isinstance(a,dict) and a.get("opportunityId")=="opp-one" for a in x["args"]))}
+        at="2026-12-26T12:00:00Z";later="2027-01-02T10:00:00Z"
+        common=dict(projectId="fixture-project",opportunityId="opp-one",createdAt=at)
+        action=dict(common,id="contact-c1",authorityId="authority",action="CONTACT_BUYER",performedBy="BRAIN",requestKeySha256=_fingerprint("act"))
+        other=dict(action,id="contact-c2",action="ISSUE_INVOICE")
+        obs=dict(common,id="obs",kind="BUYER_ACCEPTED",source="PROVIDER",amountCents=None,currency=None,observedAt=at,requestKeySha256=_fingerprint("obs"))
+        agr=dict(common,id="agr",amountCents=5000,currency="USD",evidenceKind="WRITTEN_ACCEPTANCE",observationId="obs",
+            state="RELEASED",updatedAt=later,releasedAt=later)
+        inv=dict(common,id="inv",pipelineEntryId="pipeline",amountCents=5000,currency="USD",state="SETTLED",
+            paymentEntryId="pay",settlementEntryId="settle",issuedAt=at,paidAt=at,settledAt=at,updatedAt=at)
+        ful=dict(common,id="ful",agreementId="agr",kind="PERSON",updatedAt=at)
+        exports=[money_export(q[k],rs) for k,rs in (("actionsFor",[action,other]),("observationsFor",[obs]),
+            ("agreementsFor",[agr]),("listInvoices",[inv]),("fulfillmentsForOpportunity",[ful]))]
+        review=review_g3_journey_exports(p,e,d,g3,exports,[])
+        sources={r["row_id"]:r for r in review["row_reviews"]}
+        self.assertIn("MUTABLE_STATE_AFTER_CUTOFF",sources["agr"]["flags"])
+        self.assertIn("PROVIDER_LABEL_REQUIRES_G3_ACCEPTANCE_REVIEW",sources["obs"]["flags"])
+        self.assertEqual(sources["obs"]["explicit_contact_unit_ids"],[])
+        self.assertEqual(sources["contact-c1"]["explicit_contact_unit_ids"],["c1"])
+        self.assertEqual(sources["contact-c2"]["explicit_contact_unit_ids"],[])
+        self.assertIn("DECLARED_CONTACT_ID_NONCONTACT_ACTION",sources["contact-c2"]["flags"])
+        self.assertIn("G3_OWNER_OBSERVATION_LINK_REVIEW_REQUIRED",sources["agr"]["flags"])
+        self.assertEqual(len(review["dependent_event_requests"]),1)
+        event_request=review["dependent_event_requests"][0]
+        self.assertEqual(event_request["args"],["ful"]);self.assertEqual(event_request["consumer_unit_ids"],["c1","c2"])
+        event=dict(common,id="delivery",fulfillmentId="ful",kind="DELIVERED",amountCents=None,refundKeySha256=None,
+             recordedBySha256=_fingerprint("actor"),requestKeySha256=_fingerprint("delivery"))
+        ex=money_export(event_request,[event])
+        done=review_g3_journey_exports(p,e,d,g3,exports,[ex])
+        self.assertEqual(done["event_reviews"][0]["row_id"],"delivery")
+        self.assertEqual(done["event_reviews"][0]["candidate_unit_ids"],["c1","c2"])
+        self.assertFalse(done["actual_receipts_authenticated"]);self.assertFalse(done["best_proven"])
+        env=dict(operation="review_g3_journey_exports",packet=p,experiment=e,design=d,g3_scope=g3,exports=exports,event_exports=[ex])
+        self.assertEqual(dispatch(env),done)
+        for bad in (money_export(event_request,[dict(event,fulfillmentId="other")]),
+                    money_export(event_request,[dict(event,kind="MADE_UP")]),
+                    money_export(event_request,[dict(event,evidenceRef="private")])):
+            with self.assertRaises(ValueError):review_g3_journey_exports(p,e,d,g3,exports,[bad])
+        with self.assertRaises(ValueError):review_g3_journey_exports(p,e,d,g3,exports[:-1],[ex])
+
+    def test_journey_scope_and_temporal_fail_closed(self):
+        from execution_workbench_g3 import prepare_g3_cohort_review,review_g3_journey_exports
+        from execution_intelligence import _fingerprint
+        p,e,o,d,g3=setup();plan=prepare_g3_cohort_review(p,e,d,g3)
+        q=next(q for q in plan["source_requests"] if q["function"]=="actionsFor" and q["args"]==["opp-one"])
+        row=dict(id="contact-c1",projectId="fixture-project",opportunityId="opp-one",authorityId="authority",
+            action="CONTACT_BUYER",performedBy="BRAIN",requestKeySha256=_fingerprint("act"),createdAt="2027-01-02T10:00:00Z")
+        r=review_g3_journey_exports(p,e,d,g3,[money_export(q,[row])],[])
+        self.assertIn("EVENT_AFTER_CUTOFF",r["row_reviews"][0]["flags"])
+        self.assertEqual(r["row_reviews"][0]["explicit_contact_unit_ids"],[])
+        self.assertEqual(r["unit_reviews"][-1]["binding_status"],"G3_IDENTITY_MISSING")
+        for badrow in (dict(row,projectId="outside"),dict(row,opportunityId="opp-two"),dict(row,createdAt="2027-01-03T00:00:00Z"),
+                       dict(row,requestKeySha256="raw-reference"),dict(row,detail="private")):
+            with self.assertRaises(ValueError):review_g3_journey_exports(p,e,d,g3,[money_export(q,[badrow])],[])
+        with self.assertRaises(ValueError):review_g3_journey_exports(p,e,d,g3,[money_export(q,[row,row])],[])
