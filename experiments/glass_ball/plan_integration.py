@@ -195,6 +195,9 @@ def binding_audit(goal, proposal, audited, by_name, ledger_sha256=None):
         scope_errors.append('transaction_unit')
     if scope_errors:
         return dict(out,status='SCOPE_MISMATCH',mismatched_fields=scope_errors)
+    if 'conditional_batch_audit' in audited:
+        return dict(out,status='BATCH_TRANSLATION_REQUIRED',
+                    missing=['Exact source-to-local batch scope, complete shared costs, refund and commitment structure, authenticated candidate and objective-specific fit review. Single-unit matching is not an equivalent translation.'])
     terms=audited.get('supplied_terms')
     if not terms:
         return dict(out,status='PROPOSAL_NOT_AUDITABLE')

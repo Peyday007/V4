@@ -71,7 +71,12 @@ class RepresentativeWorkload(unittest.TestCase):
     def test_collections_are_not_net_cash(self):
         sample=dict(BROKER,price=500,cost_per_sale=100,fee_rate=.1,market_sales=2,
                     setup_cost=0,collection_days=1)
-        goal=dict(GOAL,cap=400,starting_cash=400)
+        # A 150 first-order commitment cannot fit the original 50 proof cap.
+        blocked=self.invoke("collected-cash-preproof-block",dict(GOAL,cap=400,starting_cash=400,target_kind="collected_cash"),[sample])["proposals"][0]
+        self.assertEqual(blocked["conditional_cash"]["settled_sales"],0)
+        self.assertIn("PREPROOF_COMMITMENT_CAP",blocked["conditional_cash"]["binding"])
+        # Distinct hypothetical authorization, not a change to the original goal.
+        goal=dict(GOAL,cap=400,starting_cash=400,preproof_cap=150)
         a=self.invoke("collected-cash",dict(goal,target_kind="collected_cash"),[sample])["proposals"][0]
         b=self.invoke("net-cash",goal,[sample])["proposals"][0]
         self.assertEqual(a["verdict"],"CONDITIONAL_ARITHMETIC_PASS")
@@ -90,7 +95,13 @@ class RepresentativeWorkload(unittest.TestCase):
         self.assertIn("SETTLEMENT_DEADLINE",a["conditional_cash"]["binding"])
         self.assertEqual(b["conditional_cash"]["settled_sales"],0)
         self.assertIn("SPENDING_OR_WORKING_CAPITAL",b["conditional_cash"]["binding"])
-        self.assertGreater(c["conditional_cash"]["settled_sales"],0)
+        self.assertEqual(c["conditional_cash"]["settled_sales"],0)
+        self.assertIn("PREPROOF_COMMITMENT_CAP",c["conditional_cash"]["binding"])
+        # Prepayment does change working-capital feasibility, once the
+        # same total commitment fits the explicitly supplied proof ceiling.
+        separate=self.invoke("working-cash-vs-prepaid",dict(GOAL,deadline_days=7,cap=1000,preproof_cap=105,starting_cash=50),[no_cash,prepay])["proposals"]
+        self.assertEqual(separate[0]["conditional_cash"]["settled_sales"],0)
+        self.assertGreater(separate[1]["conditional_cash"]["settled_sales"],0)
 
     def test_missing_invalid_and_unmodeled_terms_do_not_pass(self):
         r=self.invoke("missing-objective-capacity",dict(GOAL,starting_cash=None))

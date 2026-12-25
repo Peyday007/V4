@@ -58,6 +58,8 @@ def contract(goal):
 def candidate(raw, evidence, excluded):
     if not isinstance(raw, dict):
         raise ValueError("candidate not an object")
+    if "batch_contract" in raw:
+        raise ValueError("batch contract requires explicit structural batch audit; never flatten into independent sales")
     text = {}
     for key in FIELDS:
         value = raw.get(key)
@@ -176,7 +178,10 @@ def read(p, L, *, trace=False, allow_assumed_proof_release=True):
             count = min(potential, p["capacity_per_day"], max(0, p["market_sales"] - booked))
             if count < potential:
                 reasons.add("FULFILMENT_OR_MARKET")
-            affordable = max(0, floor((expense_limit - committed) / direct)) if direct > 0 else count
+            # Even the optimistic release path cannot reserve above the
+            # preproof cap until its own assumed first clearance has occurred.
+            active_limit = expense_limit if settled else min(expense_limit, L["preproof"])
+            affordable = max(0, floor((active_limit - committed) / direct)) if direct > 0 else count
             if not p["customer_prepay"] and cost > 0:
                 room = L["cash"] + received - spent
                 if not settled:
@@ -184,7 +189,7 @@ def read(p, L, *, trace=False, allow_assumed_proof_release=True):
                 affordable = min(affordable, max(0, floor(room / cost)))
             if affordable < count:
                 reasons.add("SPENDING_OR_WORKING_CAPITAL")
-                if not allow_assumed_proof_release and direct*count > expense_limit-committed:
+                if direct*count > active_limit-committed and (not settled or not allow_assumed_proof_release):
                     reasons.add("PREPROOF_COMMITMENT_CAP")
             count = min(count, affordable)
             if not count:
@@ -227,6 +232,147 @@ def read(p, L, *, trace=False, allow_assumed_proof_release=True):
     if trace:
         output["cash_events"] = events
     return output
+
+
+
+# A separate cash *structure* in the existing GB1 audit; one finite collective
+# delivery, not N independent sales or an amortized average cost. Deposits
+# remain fully refundable and restricted until delivery. No assumed early
+# release, unsourced slot count, recurring cycles, or partial fulfillment.
+BATCH_FIELDS = {
+    "minimum_paid_units": "Minimum cleared buyer payments required by the actual release terms",
+    "maximum_paid_units": "Physical saleable units in the exact batch",
+    "booking_cutoff_day": "Day on which the batch is committed or cancelled, after deposit clearance",
+    "fulfillment_days": "Supplier commitment to completed, accepted joint delivery",
+    "refund_days": "Cancellation to full customer refund",
+    "shared_fulfillment_cost": "Complete fixed cash cost of the entire batch, not an allocation per unit",
+    "delivery_capacity_units": "Actual total capacity of the single joint delivery",
+}
+
+
+def batch_terms(raw,p,L):
+    if not isinstance(raw,dict) or set(raw)!=set(BATCH_FIELDS):
+        raise ValueError("batch_contract requires exactly the documented fields; unknown obligations cannot disappear")
+    b={k:(num(raw[k],k) if k=="shared_fulfillment_cost" else integer(raw[k],k)) for k in BATCH_FIELDS}
+    if not (0 < b["minimum_paid_units"] <= b["maximum_paid_units"] <= b["delivery_capacity_units"]):
+        raise ValueError("invalid batch minimum, physical maximum or delivery capacity")
+    if b["booking_cutoff_day"]>L["deadline"] or any(b[k]>3660 for k in ("fulfillment_days","refund_days")):
+        raise ValueError("batch cutoff or timing outside model bounds")
+    if not p["customer_prepay"]:
+        raise ValueError("this collective-delivery model requires fully cleared prepaid deposits")
+    return b
+
+
+def read_batch(p,L,b,*,assume_authorized_cutoff=False):
+    """One conditional batch: reserve fees at booking, ring-fence gross
+    deposits until accepted delivery, pay full shared cost exactly once.
+
+    Full gross refund on failure, processor fees conservatively nonrefundable.
+    Costs paid at setup and commitment; anything else needs a different
+    explicit model. Never finance a refundable obligation with itself.
+    """
+    price,fee=p["price"],p["price"]*p["fee_rate"]
+    cutoff=b["booking_cutoff_day"]
+    finish=cutoff+b["fulfillment_days"]
+    refund_day=cutoff+b["refund_days"]
+    blocked=set()
+    events=[]
+    spent=committed=earned=deposits=refunded=restricted=ZERO
+    contacts=booked=paid=fulfilled=0
+    due={}
+    status="NOT_STARTED"
+    def emit(day,action):
+        events.append({"day":day,"action":action,"booked_units":booked,"paid_units":paid,
+            "fulfilled_units":fulfilled,"raw_cleared_deposits":str(deposits),
+            "refunds_paid":str(refunded),"outstanding_refundable_cash":str(restricted),
+            "earned_cash":str(earned),"spent":str(spent),"committed_spend":str(committed),
+            "unpaid_committed_expense":str(committed-spent),
+            "available_unrestricted_cash":str(L["cash"]+earned-spent),
+            "cash_including_restricted_deposits":str(L["cash"]+earned-spent+restricted)})
+    if p["setup_cost"]>min(L["cap"],L["preproof"],L["cash"]):
+        status="SETUP_UNAFFORDABLE"
+    elif p["setup_days"]>cutoff:
+        status="SETUP_AFTER_CUTOFF"
+    else:
+        spent=committed=p["setup_cost"]
+        emit(0,"SETUP_SPEND")
+        expected=ZERO
+        def clear(day,n):
+            nonlocal paid,deposits,restricted,spent
+            if n:
+                paid+=n; deposits+=price*n; restricted+=price*n; spent+=fee*n
+                emit(day,"CLEAR_REFUNDABLE_DEPOSIT")
+        for day in range(cutoff+1):
+            clear(day,due.pop(day,0))
+            if day<p["setup_days"]+p["sales_days"] or day+p["collection_days"]>cutoff:continue
+            contacts+=p["contacts_per_day"]
+            new=expected+D(p["contacts_per_day"])*p["reply_rate"]*p["close_rate"]
+            potential=floor(new)-floor(expected); expected=new
+            count=min(potential,p["capacity_per_day"],max(0,p["market_sales"]-booked),
+                      max(0,b["maximum_paid_units"]-booked))
+            if count<potential:blocked.add("BOOKING_OR_REACHABLE_MARKET_CAPACITY")
+            # Fee commitments must fit both preproof cap and unrestricted
+            # cash BEFORE any modeled clearance; deposits never pay their own
+            # processing cost while a full cash refund is promised.
+            if fee:
+                allowed=max(0,floor((min(L["preproof"],L["cap"],L["cash"])-committed)/fee))
+                if allowed<count:blocked.add("PREPROOF_OR_UNRESTRICTED_CASH_FOR_FEES")
+                count=min(count,allowed)
+            if not count:continue
+            booked+=count; committed+=fee*count
+            emit(day,"BOOK_REFUNDABLE_ORDER")
+            if not p["collection_days"]:clear(day,count)
+            else:
+                d=day+p["collection_days"]; due[d]=due.get(d,0)+count
+        fulfillment_cost=b["shared_fulfillment_cost"]+p["cost_per_sale"]*paid
+        spend_limit=L["cap"] if assume_authorized_cutoff else min(L["cap"],L["preproof"])
+        if paid<b["minimum_paid_units"]:status="CANCELLED_MINIMUM_PAID_UNITS"
+        elif finish>L["deadline"]:status="CANCELLED_DELIVERY_AFTER_DEADLINE"
+        elif committed+fulfillment_cost>spend_limit:
+            status="CANCELLED_TOTAL_COMMITMENT" if assume_authorized_cutoff else "CANCELLED_PREPROOF_COMMITMENT"
+        elif fulfillment_cost>L["cash"]-spent:status="CANCELLED_UNRESTRICTED_CASH"
+        else:
+            committed+=fulfillment_cost; spent+=fulfillment_cost
+            emit(cutoff,"COMMIT_BATCH")
+            earned=restricted; restricted=ZERO; fulfilled=paid
+            status="COMPLETED"
+            emit(finish,"ACCEPTED_JOINT_DELIVERY_RELEASE")
+        if status!="COMPLETED":
+            emit(cutoff,"CANCEL_BATCH")
+            if refund_day<=L["deadline"] and restricted:
+                refunded=restricted; restricted=ZERO
+                emit(refund_day,"FULL_REFUND")
+    net=earned-spent
+    met=(earned if L["mode"]=="collected_cash" else net)>=L["target"]
+    return {"terminal_status":status,"booked_units":booked,"paid_units":paid,
+        "fulfilled_units":fulfilled,"modelled_contacts":contacts,
+        "raw_cleared_deposits":str(deposits),"refunds_paid":str(refunded),
+        "outstanding_refundable_cash":str(restricted),"collected_cash":str(earned),
+        "total_spend":str(spent),"committed_spend":str(committed),"net_cash":str(net),
+        "meets_target":met,"first_target_day":finish if met else None,"binding":sorted(blocked),
+        "events":events,"execution_authorized":False}
+
+
+def batch_audit(p,L,b):
+    """Conditional arithmetic, not a release or authorization decision."""
+    strict=read_batch(p,L,b)
+    approved=read_batch(p,L,b,assume_authorized_cutoff=True)
+    high=read_batch(dict(p,reply_rate=ONE,close_rate=ONE),L,b,assume_authorized_cutoff=True)
+    return {"protocol":"gb1_single_refundable_batch_v1",
+        "authority":"HYPOTHETICAL SINGLE BATCH; NO LOCAL EVIDENCE, PROOF RELEASE OR EXECUTION",
+        "supplied_unit_terms":{k:str(v) if isinstance(v,D) else v for k,v in p.items()},
+        "supplied_batch_terms":{k:str(v) if isinstance(v,D) else v for k,v in b.items()},
+        "no_proof_release":strict,
+        "if_independent_proof_and_authorization_at_cutoff":approved,
+        "full_conversion_comparator_with_hypothetical_cutoff_approval":high,
+        "required_evidence":{**BATCH_FIELDS,
+            "payment_terms":"Every deposit clears before cutoff; full refund remains cash-backed until accepted delivery. Actual fee and refund mechanism/fees must be verified.",
+            "scope":"Same exact payer, unit, batch size, supplier, local price and currency; no allocated per-slot average substituted for full joint commitment.",
+            "other_costs":"Setup and acquisition, all cost-per-sale and shared costs itemized once, supplier timing, tax, refund, chargeback and liability terms. Current model has no other cash events; unsupported ones must be modeled before relying on this audit.",
+            "market":"Distinct eligible buyers, actual cleared order conversion, commitment threshold, physical slot count, delivery dates and obligations.",
+            "proof":"Authenticate independent review of the exact objective and source/local terms. Explicit owner proof release is required before any above-preproof commitment. No model output is authority."},
+        "limitations":"One finite delivery only. All buyers pay one uniform price; costs are paid at setup, per-deposit fee (nonrefundable), then one joint commitment. Refund gross on modelled cancellation; no partial delivery or later failure simulation. A real supplier may permit refundable funds to be used against verified guarantees, not assumed here. Discounted tiers, recurring periods, multiple batches, deposits with different refund rules or extra cash events require explicit modeling.",
+        "execution_authorized":False,"independently_verified":False}
 
 
 def validation_experiment_contract(p,L,traced_cash,no_release):
@@ -655,6 +801,7 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
         "proposals":[],"verdict":"UNMODELED_OBJECTIVE_TERMS" if unmodeled_goal_terms else "MISSING_OBJECTIVE_INPUTS" if missing_goal else "STRUCTURAL_GUIDANCE_READY",
         "execution_authorized":False,"commercially_supported":False,
         "next_actor":"Brain supplies its own candidate terms; GB1 computes required thresholds and identifies exact structural failures."}
+    result["optional_batch_contract"] = BATCH_FIELDS
     if proposals is None:return result
     if not isinstance(proposals,list):raise ValueError("Brain proposals must be a list")
     if missing_goal or unmodeled_goal_terms:return result
@@ -672,10 +819,17 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
             # GB1 cannot assume its effect: Brain must normalize the term into
             # supported inputs when economically equivalent or obtain a model
             # that explicitly covers it. Other proposals remain independent.
-            unknown=sorted(set(raw)-set((*FIELDS,*STRUCTURAL_INPUTS,"evidence_ids","id")))
+            unknown=sorted(set(raw)-set((*FIELDS,*STRUCTURAL_INPUTS,"evidence_ids","id","batch_contract")))
             if unknown:
                 one.update(verdict="UNMODELED_TERMS",unmodeled_terms=unknown,
                            reason="Proposal includes terms outside this cash model; normalize only when economically equivalent, otherwise require explicit structural support before relying on the audit.")
+                result["proposals"].append(one);continue
+            if "batch_contract" in raw:
+                p=candidate({k:v for k,v in raw.items() if k!="batch_contract"},evidence,excluded)
+                b=batch_terms(raw["batch_contract"],p,L)
+                one.update(verdict="BATCH_CONDITIONAL_AUDIT_NOT_FIT_VERIFIED",
+                           conditional_batch_audit=batch_audit(p,L,b),
+                           plan_defensibility={"status":"NOT_PROVEN","numeric_evidence_binding":"NOT_ESTABLISHED","independent_review":"NOT_ESTABLISHED"})
                 result["proposals"].append(one);continue
             p=candidate(raw,evidence,excluded)
             traced_cash=read(p,L,trace=True)
