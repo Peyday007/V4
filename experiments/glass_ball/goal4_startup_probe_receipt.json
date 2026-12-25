@@ -1,0 +1,113 @@
+{
+  "authority": "ACTUAL_GITHUB_TIMELINE_AND_REDACTED_LOG_LINES; EXACT_MODEL_RESPONSE_NOT_CAPTURED; VIRTUAL_CLOCK_REGRESSION_ONLY",
+  "before_blob": "15cdc435ea4c930bd7785428fec9a9558edf89c9",
+  "projected_blob": "1611e9614c5a76250e18c9487284ca996c88a7aa",
+  "runs": [
+    {
+      "run_id": 51752576246,
+      "job_id": 159988653773,
+      "steps": [
+        {
+          "name": "CPU evidence preparation before any GPU is rented",
+          "start": "2026-12-25T08:07:46Z",
+          "end": "2026-12-25T08:08:07Z",
+          "seconds": 21
+        },
+        {
+          "name": "Independently review the exact GB2 evidence before any rental",
+          "start": "2026-12-25T08:08:09Z",
+          "end": "2026-12-25T08:09:41Z",
+          "seconds": 92
+        },
+        {
+          "name": "Rent the card",
+          "start": "2026-12-25T08:09:42Z",
+          "end": "2026-12-25T08:20:18Z",
+          "seconds": 636
+        },
+        {
+          "name": "GB2 uses it",
+          "start": "2026-12-25T08:20:18Z",
+          "end": "2026-12-25T08:24:32Z",
+          "seconds": 254
+        },
+        {
+          "name": "Give the card back",
+          "start": "2026-12-25T08:24:32Z",
+          "end": "2026-12-25T08:24:44Z",
+          "seconds": 12
+        }
+      ],
+      "log_lines": [
+        "2026-12-25T08:09:42.9182180Z GB2-DOWN: OK, no gb2- pod is left",
+        "2026-12-25T08:09:44.5446551Z created pod [redacted identifier] (gb2-gpt-oss-120b-a100, gpt-oss-120b-a100) on SECURE via GraphQL at $2.09/h (A100 PCIe)",
+        "2026-12-25T08:20:17.9816923Z READY [redacted identifier] serving openai/gpt-oss-120b at $2.09/h, 11 min after it was asked for",
+        "2026-12-25T08:24:33.7145928Z deleted [redacted identifier] (HTTP 200)",
+        "2026-12-25T08:24:44.0474302Z GB2-DOWN: OK, no gb2- pod is left"
+      ],
+      "create_to_observed_ready_seconds": 633.4370372,
+      "created_to_deleted_seconds": 889.1699377
+    },
+    {
+      "run_id": 51733240930,
+      "job_id": 159926894984,
+      "steps": [
+        {
+          "name": "CPU evidence preparation before any GPU is rented",
+          "start": "2026-12-25T05:38:25Z",
+          "end": "2026-12-25T05:39:21Z",
+          "seconds": 56
+        },
+        {
+          "name": "Independently review the exact GB2 evidence before any rental",
+          "start": "2026-12-25T05:39:24Z",
+          "end": "2026-12-25T05:41:28Z",
+          "seconds": 124
+        },
+        {
+          "name": "Rent the card",
+          "start": "2026-12-25T05:41:29Z",
+          "end": "2026-12-25T05:49:30Z",
+          "seconds": 481
+        },
+        {
+          "name": "GB2 uses it",
+          "start": "2026-12-25T05:49:30Z",
+          "end": "2026-12-25T05:54:48Z",
+          "seconds": 318
+        },
+        {
+          "name": "Give the card back",
+          "start": "2026-12-25T05:54:48Z",
+          "end": "2026-12-25T05:54:59Z",
+          "seconds": 11
+        }
+      ],
+      "log_lines": [
+        "2026-12-25T05:41:32.7492954Z created pod [redacted identifier] (gb2-gpt-oss-120b-a100, gpt-oss-120b-a100) on SECURE via GraphQL at $2.09/h (A100 PCIe)",
+        "2026-12-25T05:49:30.9218895Z READY [redacted identifier] serving openai/gpt-oss-120b at $2.09/h, 8 min after it was asked for"
+      ],
+      "create_to_observed_ready_seconds": 478.1725941
+    }
+  ],
+  "unknown": [
+    "provisioning/image/weight-load split",
+    "exact first instant /models became ready",
+    "individual historic responses or probe counts",
+    "actual spend saved"
+  ],
+  "controlled": {
+    "poll_ready_at_seconds": 6,
+    "before_observed_seconds": 20,
+    "after_observed_seconds": 10,
+    "old_poll_delay_seconds": 20,
+    "new_poll_delay_seconds": 10,
+    "old_accepts_incorrect_model": true,
+    "new_accepts_incorrect_model": false,
+    "deadline_overshoot_fixed": true,
+    "before_test_pass": 1,
+    "before_test_fail": 6,
+    "after_test_pass": 7,
+    "new_live_runs": 0
+  }
+}

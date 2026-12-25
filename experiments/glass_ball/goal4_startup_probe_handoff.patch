@@ -1,0 +1,65 @@
+--- a/scripts/gb2-pod.ts
++++ b/scripts/gb2-pod.ts
+@@ -105,21 +105,46 @@
+ 
+ const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+ 
+-async function serves(url: string, key: string, minutes: number): Promise<boolean> {
+-  const until = Date.now() + minutes * 60_000;
++async function serves(url: string, key: string, minutes: number, expectedModel: string): Promise<boolean> {
++  const started = Date.now();
++  const until = started + minutes * 60_000;
++  let attempts = 0, wrong = 0, unsuccessful = 0, errors = 0;
++  const receipt = (ready: boolean) => {
++    console.log(JSON.stringify({
++      protocol: 'gb2_readiness_probe_v1', status: ready ? 'READY' : 'DEADLINE',
++      elapsed_ms: Date.now() - started, attempts, wrong_model_responses: wrong,
++      unsuccessful_http_responses: unsuccessful, probe_errors: errors,
++      poll_delay_ms: 10_000,
++    }));
++    return ready;
++  };
+   while (Date.now() < until) {
++    const remaining = until - Date.now();
++    if (remaining <= 0) break;
++    attempts++;
+     try {
+       const r = await fetch(`${url}/models`, {
+         headers: { authorization: `Bearer ${key}` },
+-        signal: AbortSignal.timeout(15_000),
++        signal: AbortSignal.timeout(Math.min(15_000, remaining)),
+       });
+-      if (r.ok) return true;
++      if (r.ok) {
++        const payload = await r.json() as { data?: Array<{ id?: string }> };
++        if (Array.isArray(payload?.data) && payload.data.some(model => model?.id === expectedModel)) {
++          if (Date.now() < until) return receipt(true);
++          break;
++        }
++        wrong++;
++      } else {
++        unsuccessful++;
++      }
+     } catch {
+-      /* the image or the weights are still loading */
++      // Do not log endpoint, credential, response text or exception payload.
++      errors++;
+     }
+-    await pause(20_000);
++    const delay = Math.min(10_000, until - Date.now());
++    if (delay > 0) await pause(delay);
+   }
+-  return false;
++  return receipt(false);
+ }
+ 
+ async function down(apiKey: string): Promise<void> {
+@@ -185,7 +210,7 @@
+     }
+   }
+   pod.log.forEach((line) => console.log(line));
+-  if (!(await serves(pod.url, key, 45))) {
++  if (!(await serves(pod.url, key, 45, recipe.served))) {
+     await down(apiKey);
+     throw new Error(`pod ${pod.podId} did not serve within 45 minutes; deleted`);
+   }
