@@ -1,0 +1,90 @@
+[
+  {
+    "calls_sha256": "43048ba64dba5177c932f6cde558a9142ee95a448c5392e45a10324df893b18f",
+    "ledger_sha256": "60f78683cc69f4943c3168d4786090ba37df5f8e4bcd8986c90f50d855e48385",
+    "counts": {
+      "captured_patches": 15,
+      "accepted_to_accepted": 8,
+      "refused_to_refused": 6,
+      "malformed": 1
+    },
+    "changes": [
+      {
+        "line": 51,
+        "original_error": "price_per_load: the price must be the numbers one finding states, with that finding cited. Enter the published price for this job as it stands, even if it is a homeowner's, and never one of your own; if none describes this job, keep null",
+        "prior_unknown": [
+          "price_per_load"
+        ],
+        "new_unknown": [],
+        "verdict": "OPEN",
+        "receipt": {
+          "input": "price_per_load",
+          "retained_proxy": {
+            "name": "price_per_load",
+            "role": "revenue",
+            "low": 200,
+            "high": 400,
+            "finding_ids": [
+              "f2ab0b2c439"
+            ],
+            "meaning": "Exact guide quote range only; buyer scope not established. Do not treat it as a commercial rate."
+          },
+          "refused_update": {
+            "name": "price_per_load",
+            "low": 250,
+            "high": 450,
+            "finding_ids": [
+              "f2ab0b2c439"
+            ],
+            "role": "revenue",
+            "meaning": "Adjusted to reflect higher B2B rates for property\u2011management contracts."
+          },
+          "objection": {
+            "concerns": "price_per_load",
+            "kind": "wrong_value",
+            "low": 250,
+            "high": 450,
+            "what_is_wrong": "The price range $200\u2011$400 is derived from residential guides. Property\u2011management contracts typically command higher rates due to volume guarantees and commercial service expectations.",
+            "correction": "Adjust the base price to $250\u2011$450 per half\u2011load for B2B customers."
+          },
+          "authority": "WRONG_BUYER_PROXY_ONLY_NOT_PRICE_PROOF_OR_CHALLENGE_RESOLUTION",
+          "prior_proxy": {
+            "name": "price_per_load",
+            "role": "revenue",
+            "low": 200,
+            "high": 400,
+            "finding_ids": [
+              "f2ab0b2c439"
+            ],
+            "meaning": "Updated half\u2011load price range from a national guide covering typical commercial junk\u2011removal rates."
+          },
+          "scope_basis": "Exact source buyer veto; challenger description is not source scope proof."
+        },
+        "targets": [
+          "labour_hours",
+          "fuel_cost_per_job",
+          "load_weight_ton",
+          "price_per_load"
+        ],
+        "matching_retries": [
+          {
+            "line": 52,
+            "seconds": 25.19,
+            "authority": "RECORDED_MATCHING_PRICE_RETRY_NOT_NET_SAVING"
+          }
+        ],
+        "gross_retry_seconds": 25.19
+      }
+    ]
+  },
+  {
+    "calls_sha256": "958273dda9dc488a0ef314547c663c49ec2b45ef25e8693d715704ffabfa34ea",
+    "ledger_sha256": "b82856fa111a555a9b18e91c0c5914f131c0ae70cafe20939e99e99064b388cd",
+    "counts": {
+      "captured_patches": 13,
+      "accepted_to_accepted": 7,
+      "refused_to_refused": 6
+    },
+    "changes": []
+  }
+]

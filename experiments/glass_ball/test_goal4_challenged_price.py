@@ -31,6 +31,33 @@ class ChallengedPriceProxyTests(unittest.TestCase):
         self.assertTrue(inv.anothers_price(model,self.f,self.customer))
         self.assertFalse(inv.anothers_price(model,self.f,'Individual homeowner'))
         self.assertIn('price',out['set']['decisive_gap'])
+    def test_exact_challenger_identified_guide_proxy_with_conflicting_model_label(self):
+        self.old['meaning']='National guide covering typical commercial rates.'
+        self.objections[0]['what_is_wrong']='The price range $185‑$370 is derived from residential guides. Property managers may pay a different amount.'
+        out,receipts=self.run_repair()
+        retained=out['input_updates'][0]
+        self.assertEqual((retained['low'],retained['high'],retained['finding_ids']),(185,370,['price']))
+        self.assertIn('buyer scope not established',retained['meaning'])
+        self.assertEqual(receipts[0]['prior_proxy'],self.old)
+        self.assertEqual(receipts[0]['refused_update'],self.delta['input_updates'][0])
+        self.assertTrue(inv.anothers_price(inv.apply_model_patch(self.m,out),self.f,self.customer))
+        # Another bounded correction must not reintroduce the same unsupported amount.
+        self.m=inv.apply_model_patch(self.m,out)
+        self.assertEqual(self.run_repair()[0]['input_updates'][0],retained)
+    def test_challenger_text_cannot_mint_scope_or_overwrite_real_candidate_source(self):
+        self.old['meaning']='National guide covering typical commercial rates.'
+        for text in ('The price range $186-$370 is derived from residential guides.',
+                     'The price range $185-$370 is not derived from residential guides.',
+                     'Residential prices are different.',
+                     'The price range $185-$370 is derived from residential guides. The price range $185-$370 is derived from residential guides.'):
+            self.objections[0]['what_is_wrong']=text
+            with self.subTest(text=text):self.assertEqual(self.run_repair(),(self.delta,[]))
+        self.objections[0]['what_is_wrong']='The price range $185-$370 is derived from residential guides.'
+        self.f.append(dict(self.f[0],id='other',low=120,high=250,quote='Property managers pay $120 to $250 per load.'))
+        self.assertEqual(self.run_repair(),(self.delta,[]))
+        self.f.pop()
+        self.old['meaning']='Direct supplier contract.'
+        self.assertEqual(self.run_repair(),(self.delta,[]))
     def test_distinct_source_not_overwritten(self):
         self.delta['input_updates'][0]['finding_ids']=['new']
         self.assertEqual(self.run_repair(),(self.delta,[]))

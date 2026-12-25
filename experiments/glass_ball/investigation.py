@@ -587,8 +587,9 @@ def preserve_challenged_price_proxy(previous, delta, objections, findings, custo
     removed=delta.get('input_remove',[])
     if not isinstance(removed,list) or name in removed or not isinstance(ids,list) or len(ids)!=1:
         return delta,[]
-    if not re.search(r'homeowner|residential|consumer|retail pric',str(old.get('meaning','')),re.I):
-        return delta,[]
+    neutral_proxy_meaning='Exact guide quote range only; buyer scope not established. Do not treat it as a commercial rate.'
+    explicit_proxy=(old.get('meaning')==neutral_proxy_meaning or
+                    bool(re.search(r'homeowner|residential|consumer|retail pric',str(old.get('meaning','')),re.I)))
     if not all(number(old.get(k)) for k in ('low','high')) or old['low']>old['high']:
         return delta,[]
     sources=[f for f in findings if isinstance(f,dict) and f.get('id')==ids[0]]
@@ -615,6 +616,21 @@ def preserve_challenged_price_proxy(previous, delta, objections, findings, custo
               and (o.get('low'),o.get('high'))==new]
     if len(matching)!=1:
         return delta,[]
+    # The previous model may itself incorrectly label a generic guide as
+    # commercial. Preserve the exact quoted range as a buyer-vetoed proxy
+    # only when the challenger names that same old range and guide conflict.
+    # The challenger text is a trigger, not proof of residential scope.
+    if not explicit_proxy:
+        if not re.search(r'\b(?:national|general|published)\s+(?:price\s+)?guide\b',str(old.get('meaning','')),re.I):
+            return delta,[]
+        claimed=re.findall(r'\bprice range\s*\$([0-9][0-9,.]*)\s*[-–—‑]\s*\$([0-9][0-9,.]*)\s+is derived from residential guides\b',
+                           str(matching[0].get('what_is_wrong','')),re.I)
+        try:
+            exact_old=(len(claimed)==1 and tuple(float(v.replace(',','')) for v in claimed[0])==(old['low'],old['high']))
+        except ValueError:
+            exact_old=False
+        if not exact_old:
+            return delta,[]
     # If another retained finding could state the replacement, leave it for
     # ordinary source selection. Even a source merely stating both figures
     # (not necessarily relevant) is enough to avoid this narrow repair.
@@ -625,10 +641,17 @@ def preserve_challenged_price_proxy(previous, delta, objections, findings, custo
     if all(unit_economics.states(source['quote'],v) for v in new):
         return delta,[]
     repaired=copy.deepcopy(delta)
-    repaired['input_updates'][idx]=copy.deepcopy(old)
-    return repaired,[{'input':name,'retained_proxy':copy.deepcopy(old),'refused_update':copy.deepcopy(update),
-                     'objection':copy.deepcopy(matching[0]),
-                     'authority':'WRONG_BUYER_PROXY_ONLY_NOT_PRICE_PROOF_OR_CHALLENGE_RESOLUTION'}]
+    retained=copy.deepcopy(old)
+    if not explicit_proxy:
+        retained['meaning']=neutral_proxy_meaning
+    repaired['input_updates'][idx]=retained
+    receipt={'input':name,'retained_proxy':copy.deepcopy(retained),'refused_update':copy.deepcopy(update),
+             'objection':copy.deepcopy(matching[0]),
+             'authority':'WRONG_BUYER_PROXY_ONLY_NOT_PRICE_PROOF_OR_CHALLENGE_RESOLUTION'}
+    if not explicit_proxy:
+        receipt['prior_proxy']=copy.deepcopy(old)
+        receipt['scope_basis']='Exact source buyer veto; challenger description is not source scope proof.'
+    return repaired,[receipt]
 
 
 def retain_unallocated_period_fee_annotation(previous, patch, findings):
