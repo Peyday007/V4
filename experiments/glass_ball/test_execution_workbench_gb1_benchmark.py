@@ -1,6 +1,6 @@
 """Offline exact upstream fixtures, not commercial superiority evidence."""
 import unittest
-from execution_workbench_gb1_benchmark import evaluate
+from execution_workbench_gb1_benchmark import evaluate, compare_entry_paths
 
 class ScopedGB1Benchmark(unittest.TestCase):
     def test_matched_checklist_transport_and_receipt_gate_preservation(self):
@@ -13,3 +13,10 @@ class ScopedGB1Benchmark(unittest.TestCase):
         self.assertFalse(r["real_world_improvement_proven"])
         self.assertFalse(r["execution_authorized"])
         self.assertEqual(r["external_provider_calls"],0)
+
+    def test_direct_check_key_path_reduces_preparation_not_evidence_requirements(self):
+        r=compare_entry_paths(repeats=1)
+        self.assertEqual(r["prepare_calls_per_aggregate_pass"],{"task_id":24,"check_id":16})
+        self.assertTrue(all(c["same_transport_and_gate_results"] for c in r["cases"]))
+        self.assertFalse(r["real_world_improvement_proven"])
+        self.assertFalse(r["execution_authorized"])

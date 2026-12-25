@@ -1,0 +1,120 @@
+{
+  "cases": [
+    {
+      "fixture": "joint_batch_refund",
+      "median_cpu_ns": {
+        "check_id": 101244836,
+        "task_id": 86617908
+      },
+      "prepare_calls": {
+        "check_id": 4,
+        "task_id": 6
+      },
+      "request_sha256": "f650a7f1c775d3641723c16009aa75ebe19acc72eecd27f284ee9cac2b79f63f",
+      "same_transport_and_gate_results": true,
+      "transport": {
+        "additional_retained_reads": 0,
+        "all_checks": 45,
+        "context_digest": "df2416059f14717bb4eb23ac21bd942214613ab3fe6e7c2b2a57640210ca059c",
+        "fresh_reads": 1,
+        "independent_gates": 0,
+        "out_of_scope_calls": 0,
+        "receipt_line_gates": 1,
+        "retained_context_checks": 3,
+        "search_calls": 2,
+        "selected_context_checks": 3,
+        "unresolved_checks": 45
+      }
+    },
+    {
+      "fixture": "recurring_service_period",
+      "median_cpu_ns": {
+        "check_id": 93332961,
+        "task_id": 92806760
+      },
+      "prepare_calls": {
+        "check_id": 4,
+        "task_id": 6
+      },
+      "request_sha256": "f1d97d5b49d511c75358fb300e6b6e2ddcfffe0322e5c36e1ca846654bd5c8de",
+      "same_transport_and_gate_results": true,
+      "transport": {
+        "additional_retained_reads": 0,
+        "all_checks": 38,
+        "context_digest": "df2416059f14717bb4eb23ac21bd942214613ab3fe6e7c2b2a57640210ca059c",
+        "fresh_reads": 1,
+        "independent_gates": 0,
+        "out_of_scope_calls": 0,
+        "receipt_line_gates": 1,
+        "retained_context_checks": 3,
+        "search_calls": 2,
+        "selected_context_checks": 3,
+        "unresolved_checks": 38
+      }
+    },
+    {
+      "fixture": "scalar_opening_funding",
+      "median_cpu_ns": {
+        "check_id": 82083955,
+        "task_id": 92106656
+      },
+      "prepare_calls": {
+        "check_id": 4,
+        "task_id": 6
+      },
+      "request_sha256": "204753dcabf147766fb3272162203eeb617f416f2ad1c66122310dccc901c699",
+      "same_transport_and_gate_results": true,
+      "transport": {
+        "additional_retained_reads": 0,
+        "all_checks": 40,
+        "context_digest": "df2416059f14717bb4eb23ac21bd942214613ab3fe6e7c2b2a57640210ca059c",
+        "fresh_reads": 1,
+        "independent_gates": 1,
+        "out_of_scope_calls": 0,
+        "receipt_line_gates": 1,
+        "retained_context_checks": 3,
+        "search_calls": 2,
+        "selected_context_checks": 3,
+        "unresolved_checks": 40
+      }
+    },
+    {
+      "fixture": "standing_and_fee",
+      "median_cpu_ns": {
+        "check_id": 81090027,
+        "task_id": 99728908
+      },
+      "prepare_calls": {
+        "check_id": 4,
+        "task_id": 6
+      },
+      "request_sha256": "b27d8f762d05dc191b169da7d4420a575551db467bbbedcf9995c588cd14a0e3",
+      "same_transport_and_gate_results": true,
+      "transport": {
+        "additional_retained_reads": 0,
+        "all_checks": 33,
+        "context_digest": "df2416059f14717bb4eb23ac21bd942214613ab3fe6e7c2b2a57640210ca059c",
+        "fresh_reads": 1,
+        "independent_gates": 0,
+        "out_of_scope_calls": 0,
+        "receipt_line_gates": 2,
+        "retained_context_checks": 3,
+        "search_calls": 2,
+        "selected_context_checks": 3,
+        "unresolved_checks": 33
+      }
+    }
+  ],
+  "execution_authorized": false,
+  "external_provider_calls": 0,
+  "g2_source_sha": "8d8fd613ffc53d722b7847d2c0c18065c2ad404c",
+  "limitation": "Identical scoped workflow, exact synthetic inputs and matched context/gates. Counts and CPU show local preparation workload only. No human, actual research or commercial superiority demonstrated.",
+  "origin": "FIXTURE",
+  "prepare_calls_per_aggregate_pass": {
+    "check_id": 16,
+    "task_id": 24
+  },
+  "protocol": "goal5_controlled_gb1_entry_path_benchmark_v1",
+  "real_world_improvement_proven": false,
+  "repeats": 7
+}

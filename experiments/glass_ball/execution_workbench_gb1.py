@@ -306,13 +306,22 @@ def start_gb1_checks(raw,digest,request,waves,check_ids,*,directives,options,
                      source_capture_origin="CALLER_SUPPLIED_READER"):
     """Collect only explicitly anchored or supplied unresolved G2 public checks.
 
-    Reuse the bounded round and exact retained evidence history. No whole
-    opportunity search, source-to-local cash interpretation, proof or action.
+    Reuse the bounded round and exact retained evidence history. By default
+    accept existing workbench task IDs. With options.association_key set to
+    GB1_CHECK_ID, accept explicit check_id/urls directives and
+    check_id/scope_anchor/intent anchors and translate them using only the
+    freshly prepared selected check catalog. No separate prepare call or
+    caller-provided mapping is needed. No whole opportunity search,
+    source-to-local cash interpretation, proof or action.
     """
     from execution_workbench_archive import normalize
     from execution_workbench_round import start
     _fields(options,("max_queries","max_urls_per_association","max_unique_urls","anchors")+
-            tuple(k for k in ("query_policy","lead_policy","max_fresh_reads") if k in options))
+            tuple(k for k in ("query_policy","lead_policy","max_fresh_reads","association_key") if k in options))
+    options=dict(options)
+    association_key=options.pop("association_key","WORKBENCH_TASK_ID")
+    if association_key not in ("WORKBENCH_TASK_ID","GB1_CHECK_ID"):
+        raise ValueError("explicit supported GB1 association key required")
     current=prepare_checks(raw,digest,request,waves,check_ids)
     pending={t["task_id"] for t in current["workbench"]["next_tasks"]}
     allowed={(c["task_id"],None):cid for cid,c in current["checks"].items()
@@ -321,6 +330,21 @@ def start_gb1_checks(raw,digest,request,waves,check_ids,*,directives,options,
     if (not isinstance(directives,list) or len(directives)>36 or
             not isinstance(options["anchors"],list) or len(options["anchors"])>512):
         raise ValueError("bounded explicit GB1 public leads and anchors required")
+    if association_key=="GB1_CHECK_ID":
+        by_check={cid:tid for (tid,alternative),cid in allowed.items()}
+        def translate(rows,fields):
+            result=[]
+            for row in rows:
+                _fields(row,("check_id",)+fields)
+                cid=_ids([row["check_id"]])[0]
+                if cid not in by_check:
+                    raise ValueError("exact pending selected public GB1 check ID required")
+                normalized=dict(task_id=by_check[cid],alternative=None,**{k:row[k] for k in fields})
+                if "scope_anchor" in fields:normalized["alternative_anchor"]=None
+                result.append(normalized)
+            return result
+        directives=translate(directives,("urls",))
+        options["anchors"]=translate(options["anchors"],("scope_anchor","intent"))
     supplied=set()
     for rows,fields in ((options["anchors"],("task_id","alternative","scope_anchor","alternative_anchor","intent")),
                         (directives,("task_id","alternative","urls"))):

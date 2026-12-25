@@ -73,19 +73,25 @@ def reference(name,r):
                 independent_gates=len(INDEPENDENT.get(name,())),out_of_scope_calls=0,
                 context_digest=next(iter(contexts.values())))
 
-def workbench(name,r,raw,digest):
+def workbench(name,r,raw,digest,*,check_keyed=False):
     tr=Transport(); checks=r["review_response_schema"]["checks"]
     p=prepare(raw,digest,origin="FIXTURE",as_of=AS_OF,focus={})
     req=p["workbench_request"]; first_ids=[*PUBLIC[:2],*receipt_gate_ids(name)]
     exact_contract=r["review_response_schema"]["cash_allocation_contract"]
-    p1=prepare_checks(raw,digest,req,[],first_ids)
-    anchors=[dict(task_id=p1["checks"][cid]["task_id"],alternative=None,
-             scope_anchor=req["scope"]["business"],alternative_anchor=None,
-             intent="Verify "+cid.split(":")[1].replace("_"," ")) for cid in PUBLIC[:2]]
+    if check_keyed:
+        anchors=[dict(check_id=cid,scope_anchor=req["scope"]["business"],
+                 intent="Verify "+cid.split(":")[1].replace("_"," ")) for cid in PUBLIC[:2]]
+        bad=[dict(check_id="local:buyer",urls=[WRONG])]
+    else:
+        p1=prepare_checks(raw,digest,req,[],first_ids)
+        anchors=[dict(task_id=p1["checks"][cid]["task_id"],alternative=None,
+                 scope_anchor=req["scope"]["business"],alternative_anchor=None,
+                 intent="Verify "+cid.split(":")[1].replace("_"," ")) for cid in PUBLIC[:2]]
+        unrelated=next(t for t in p1["workbench"]["next_tasks"] if t["lever"]=="permissions" and not t.get("key","").startswith("g5gb1_"))
+        bad=[dict(task_id=unrelated["task_id"],alternative=None,urls=[WRONG])]
     opts=dict(max_queries=2,max_urls_per_association=1,max_unique_urls=1,anchors=anchors,
               query_policy="PRIORITY_TASK_COVERAGE",lead_policy="BOUNDED_PRIORITY_COVERAGE",max_fresh_reads=1)
-    unrelated=next(t for t in p1["workbench"]["next_tasks"] if t["lever"]=="permissions" and not t.get("key","").startswith("g5gb1_"))
-    bad=[dict(task_id=unrelated["task_id"],alternative=None,urls=[WRONG])]
+    if check_keyed:opts["association_key"]="GB1_CHECK_ID"
     try:start_gb1_checks(raw,digest,req,[],first_ids,directives=bad,options=opts,search_reader=tr,source_reader=tr)
     except ValueError:pass
     else:raise AssertionError("unselected lead accepted")
@@ -115,12 +121,15 @@ def workbench(name,r,raw,digest):
     assert len(tr.searches)==2 and tr.reads==[SHARED]
     done=finish(first)
     second_ids=[PUBLIC[2],*receipt_gate_ids(name)]
-    p2=prepare_checks(raw,digest,done["next_request"],done["waves"],second_ids)
-    direct=[dict(task_id=p2["checks"][PUBLIC[2]]["task_id"],alternative=None,urls=[SHARED])]
+    if check_keyed:
+        direct=[dict(check_id=PUBLIC[2],urls=[SHARED])]
+    else:
+        p2=prepare_checks(raw,digest,done["next_request"],done["waves"],second_ids)
+        direct=[dict(task_id=p2["checks"][PUBLIC[2]]["task_id"],alternative=None,urls=[SHARED])]
     second=route(done["next_request"],done["waves"],second_ids,direct,dict(opts,anchors=[],max_fresh_reads=0))
     c2=second["round"]["collection"]
     assert c2["metrics"]["retained_page_reuses"]==1 and c2["metrics"]["reader_calls"]==0
-    assert len(c2["review_items"])==1 and c2["review_items"][0]["task_id"]==p2["checks"][PUBLIC[2]]["task_id"]
+    assert len(c2["review_items"])==1 and c2["review_items"][0]["task_id"]==second["checks"][PUBLIC[2]]["task_id"]
     assert c["pages"][0]["text_sha256"]==c2["pages"][0]["text_sha256"]
     done2=finish(second)
     # Reselect every reviewed check with no leads. Same-scope active context
@@ -164,5 +173,41 @@ def evaluate(repeats=7):
                   for arm in ("reference","workbench")},external_provider_calls=0,execution_authorized=False,
                 real_world_improvement_proven=False,
                 limitation="Matched explicit selected-check transport, exact body cache and unresolved check retention. Manual reference uses a minimal in-memory checklist, no validation/archive/CLI integrity equivalence; CPU times show local overhead, not measured human or live research time. All reviewed context remains unauthenticated; no actual comparative commercial evidence.")
+
+
+def compare_entry_paths(repeats=7):
+    """Match exactly the same scoped workflow, varying only API entry path."""
+    import execution_workbench_gb1 as gb1
+    from unittest.mock import patch
+    if type(repeats) is not int or not 1<=repeats<=30:raise ValueError("bounded repeat count required")
+    fixture=json.loads(gzip.decompress(Path(__file__).with_name(FIXTURE).read_bytes()))
+    assert fixture["source_sha"]==SOURCE_SHA
+    cases=[]
+    for name,case in fixture["cases"].items():
+        r=case["request"];raw=canonical(r);digest=sha256(raw).hexdigest()
+        assert digest==case["exact_bytes_sha256"]
+        timings={"task_id":[],"check_id":[]};counts={}
+        for i in range(repeats):
+            order=("task_id","check_id") if i%2==0 else ("check_id","task_id")
+            outputs={}
+            for arm in order:
+                with patch.object(gb1,"prepare_checks",wraps=prepare_checks) as calls, patch(__name__+".prepare_checks",wraps=prepare_checks) as explicit_calls:
+                    start=process_time_ns()
+                    outputs[arm]=workbench(name,r,raw,digest,check_keyed=arm=="check_id")
+                    timings[arm].append(process_time_ns()-start)
+                    count=calls.call_count+explicit_calls.call_count
+                    if arm in counts:assert counts[arm]==count
+                    counts[arm]=count
+            assert outputs["task_id"]==outputs["check_id"]==reference(name,r)
+        assert counts=={"task_id":6,"check_id":4}
+        cases.append(dict(fixture=name,request_sha256=digest,
+            same_transport_and_gate_results=True,prepare_calls=counts,
+            median_cpu_ns={arm:int(median(ns)) for arm,ns in timings.items()},
+            transport=outputs["task_id"]))
+    return dict(protocol="goal5_controlled_gb1_entry_path_benchmark_v1",origin="FIXTURE",g2_source_sha=SOURCE_SHA,
+                repeats=repeats,cases=cases,prepare_calls_per_aggregate_pass={arm:sum(c["prepare_calls"][arm] for c in cases)
+                    for arm in ("task_id","check_id")},external_provider_calls=0,execution_authorized=False,
+                real_world_improvement_proven=False,
+                limitation="Identical scoped workflow, exact synthetic inputs and matched context/gates. Counts and CPU show local preparation workload only. No human, actual research or commercial superiority demonstrated.")
 
 if __name__=="__main__":print(json.dumps(evaluate(),sort_keys=True,indent=2))

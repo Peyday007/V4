@@ -181,6 +181,66 @@ class GB1ContextTests(unittest.TestCase):
             dispatch(dict(operation="gb1_check_round_snapshot",gb1_request_json=b.decode(),gb1_request_sha256=d,
                 request=req,waves=[],check_ids=ids,directives=direct,options=opts,search_snapshots={},source_snapshots={A:"Synthetic quote",B:"Wrong unrelated quote"}))
 
+    def test_check_keyed_scoped_collection_matches_two_call_path(self):
+        import gzip
+        from datetime import datetime
+        from pathlib import Path
+        from unittest.mock import patch
+        from execution_workbench_gb1 import prepare,prepare_checks,start_gb1_checks
+        import execution_workbench_gb1 as gb1
+        import execution_workbench_queries as queries
+        import execution_workbench_sources as sources
+        from execution_workbench_cli import dispatch
+        from test_execution_workbench_queries import Search
+        class Frozen(datetime):
+            @classmethod
+            def now(cls,tz=None):return cls(2026,12,25,13,0,tzinfo=tz)
+        fixture=json.loads(gzip.decompress(Path(__file__).with_name("goal5_g2_v12_v7_fixture_20261225.json.gz").read_bytes()))
+        opts=dict(max_queries=2,max_urls_per_association=1,max_unique_urls=1,anchors=[],
+                  query_policy="PRIORITY_TASK_COVERAGE",lead_policy="BOUNDED_PRIORITY_COVERAGE",max_fresh_reads=1)
+        with patch.object(queries,"datetime",Frozen),patch.object(sources,"datetime",Frozen):
+            for name,case in fixture["cases"].items():
+                with self.subTest(case=name):
+                    r=case["request"];b,d=raw(r)
+                    req=prepare(b,d,origin="FIXTURE",as_of="2026-12-25T13:00:00Z",focus={})["workbench_request"]
+                    receipt="proof:opening_funding" if name=="scalar_opening_funding" else "translation:costs"
+                    ids=["local:price",receipt]
+                    for mode in ("direct","anchor"):
+                        with patch.object(gb1,"prepare_checks",wraps=prepare_checks) as prepares:
+                            prev=gb1.prepare_checks(b,d,req,[],ids)
+                            task=prev["checks"]["local:price"]["task_id"]
+                            old_direct=[dict(task_id=task,alternative=None,urls=[A])] if mode=="direct" else []
+                            old_opts=dict(opts,anchors=[] if mode=="direct" else
+                                [dict(task_id=task,alternative=None,scope_anchor=req["scope"]["business"],alternative_anchor=None,intent="Verify price")])
+                            sr=Search([dict(kind="web",url=A)]);rd=Reader({A:"Synthetic matched context"})
+                            old=start_gb1_checks(b,d,req,[],ids,directives=old_direct,options=old_opts,search_reader=sr,source_reader=rd)
+                            self.assertEqual(prepares.call_count,2)
+                        direct=[dict(check_id="local:price",urls=[A])] if mode=="direct" else []
+                        keyed_opts=dict(opts,association_key="GB1_CHECK_ID",anchors=[] if mode=="direct" else
+                            [dict(check_id="local:price",scope_anchor=req["scope"]["business"],intent="Verify price")])
+                        search=Search([dict(kind="web",url=A)]);read=Reader({A:"Synthetic matched context"})
+                        with patch.object(gb1,"prepare_checks",wraps=prepare_checks) as prepares:
+                            got=start_gb1_checks(b,d,req,[],ids,directives=direct,options=keyed_opts,search_reader=search,source_reader=read)
+                            self.assertEqual(prepares.call_count,1)
+                        self.assertEqual(got,old)
+                        self.assertEqual(search.calls,sr.calls);self.assertEqual(read.reads,rd.reads)
+                        self.assertFalse(got["execution_authorized"])
+                        query={x["phrase"]:[dict(kind="web",url=A)] for x in sr.calls}
+                        base=dict(operation="gb1_check_round_snapshot",gb1_request_json=b.decode(),gb1_request_sha256=d,
+                            request=req,waves=[],check_ids=ids,search_snapshots=query,source_snapshots={A:"Synthetic matched context"})
+                        self.assertEqual(dispatch(dict(base,directives=direct,options=keyed_opts)),
+                                         dispatch(dict(base,directives=old_direct,options=old_opts)))
+                    sr=Search([dict(kind="web",url=A)]);rd=Reader({A:"Synthetic matched context"})
+                    for bad in ([dict(check_id=receipt,urls=[A])],[dict(check_id="local:offer",urls=[A])],
+                                [dict(check_id="unknown",urls=[A])],[dict(check_id="local:price",urls=[A])]*2,
+                                [dict(check_id="local:price",task_id=task,urls=[A])]):
+                        with self.assertRaises(ValueError):
+                            start_gb1_checks(b,d,req,[],ids,directives=bad,options=dict(opts,association_key="GB1_CHECK_ID"),search_reader=sr,source_reader=rd)
+                    with self.assertRaises(ValueError):
+                        start_gb1_checks(b,d,req,[],ids,directives=[],options=dict(opts,association_key="GB1_CHECK_ID",anchors=
+                            [dict(check_id=receipt,scope_anchor=req["scope"]["business"],intent="Verify price")]),search_reader=sr,source_reader=rd)
+                    self.assertEqual(sr.calls,[]);self.assertEqual(rd.reads,[])
+
     def test_changed_request_or_claimed_approval_refused(self):
         from execution_workbench_gb1 import prepare, _gb1_digest
         r = upstream()
