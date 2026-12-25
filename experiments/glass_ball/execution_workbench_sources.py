@@ -7,12 +7,14 @@ or a controlled reader for fixtures). Only exact URL reads are deduplicated;
 separate decision/alternative questions and all missing context remain visible.
 """
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
 import hashlib
 
 from execution_dry_run import _public_urls
-from execution_intelligence import NOT_AUTHORIZED, _fingerprint, _text
+from execution_intelligence import NOT_AUTHORIZED, _fingerprint, _text, _time
 from execution_workbench import _fields, build
 from research_preflight import parse_page
+from market_sources import Sources
 
 CLASSIFICATIONS = {"SUPPORTS_CONTEXT", "PARTIAL", "CONTRADICTS", "OUT_OF_SCOPE", "UNKNOWN"}
 
@@ -100,6 +102,8 @@ def collect(request, directives, *, reader):
     caller MUST provide controlled transport, not real market research.
     """
     packet = prepare(request, directives)
+    if request["origin"] == "FIXTURE" and isinstance(reader, Sources):
+        raise ValueError("fixtures require controlled reader transport")
     urls = list(dict.fromkeys(u for j in packet["work_items"] for u in j["urls"]))
     def read(url):
         try:
@@ -116,6 +120,8 @@ def collect(request, directives, *, reader):
     items, missing = _route(packet, pages)
     requested = sum(len(j["urls"]) for j in packet["work_items"])
     result = {**packet, "protocol": "goal5_untrusted_source_collection_v1",
+              "captured_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+              "source_freshness_authenticated": False,
               "pages": pages, "review_items": items, "missing_reads": missing,
               "retrieval_errors": errors,
               "metrics": {"requested_reads": requested, "unique_reads": len(urls),
@@ -140,6 +146,7 @@ def review(request, directives, collection, notes, *, expected_fingerprint):
             or collection.get("protocol") != "goal5_untrusted_source_collection_v1"
             or any(collection.get(k) != v for k, v in packet.items() if k != "protocol")):
         raise ValueError("changed or out-of-scope collection")
+    _time(collection["captured_at"])
     items, missing = _route(packet, collection["pages"])
     if items != collection.get("review_items") or missing != collection.get("missing_reads"):
         raise ValueError("invalid review routing")
@@ -166,3 +173,53 @@ def review(request, directives, collection, notes, *, expected_fingerprint):
             "source_context_authenticated": False, "best_proven": False,
             "execution_authorized": False, "authority": NOT_AUTHORIZED,
             "next_step": "Resolve missing/contrary context; independently check semantic scope, source, freshness and decision consequence."}
+
+
+def ingest_context(request, directives, collection, notes, *, expected_fingerprint, recheck_by):
+    """Apply only complete, unverified source context to provisional routing.
+
+    The cutoff is the caller's explicit recheck deadline, NOT accepted source
+    freshness or a provider expiry. Partial/unreviewed/missing work stays in
+    the returned receipt and does not become a lasting blocking assumption.
+    A contrary receipt remains visible as CONFLICT (not candidate rejection).
+    Keep collection/notes and this receipt alongside the returned request.
+    """
+    routed = review(request, directives, collection, notes,
+                    expected_fingerprint=expected_fingerprint)
+    cutoff = _time(recheck_by)
+    if cutoff <= _time(request["as_of"]) or (request["origin"] != "FIXTURE"
+            and cutoff <= _time(collection["captured_at"])):
+        raise ValueError("future explicit context recheck deadline required")
+    tasks = build(request)["next_tasks"]
+    findings, unresolved = [], []
+    for task in tasks:
+        identity = task["task_id"]
+        rows = [x for x in routed["reviewed"] if x["task_id"] == identity]
+        required = set(task["alternatives"] or [None])
+        covered = {x["alternative"] for x in rows if x["classification"] == "SUPPORTS_CONTEXT"}
+        pending = [x for field in ("unreviewed", "missing_reads", "unassigned_pending_tasks")
+                   for x in routed[field] if x["task_id"] == identity]
+        states = {x["classification"] for x in rows}
+        if "CONTRADICTS" in states:
+            status = "CONFLICT"
+        elif covered == required and not pending and not states.intersection({"PARTIAL", "UNKNOWN"}):
+            status = "CONTEXT_READY"
+        else:
+            unresolved.append({"task_id": identity, "lever": task["lever"],
+                               "uncovered_alternatives": sorted(required - covered, key=lambda x: str(x)),
+                               "pending": pending, "classifications": sorted(states),
+                               "review_ids": [x["review_id"] for x in rows]})
+            continue
+        findings.append({"task_id": identity, "status": status,
+                         "source_ids": [x["review_id"] for x in rows],
+                         "summary": ("Caller-supplied exact quotation review; " + status
+                                     + ". Preserve receipt and source bodies; no independent admission, "
+                                     "actual outcome, source freshness or permission established."),
+                         "valid_until": recheck_by})
+    updated = {**request, "findings": [*request["findings"], *findings]}
+    return {"protocol": "goal5_provisional_context_ingest_v1", "source_review": routed,
+            "recheck_by": recheck_by, "findings": findings, "unresolved": unresolved,
+            "next_request": updated, "workbench": build(updated),
+            "source_context_authenticated": False, "independent_review_authenticated": False,
+            "source_freshness_authenticated": False, "best_proven": False,
+            "execution_authorized": False, "authority": NOT_AUTHORIZED}
