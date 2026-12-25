@@ -1407,6 +1407,8 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
     modeled_ids = set(carried) if base else set()
     if base:
         dossier['continues'] = {'finished_at': base['finished_at'], 'middle': base['result'].get('middle')}
+        if base.get('preserved_challenge_uncertainty'):
+            dossier['continues']['preserved_challenge_uncertainty']=True
 
     def validate(answer):
         if standing:
@@ -1731,23 +1733,40 @@ SHOWN = ('unit', 'inputs', 'revenue', 'direct_costs', 'covers', 'lead_trade', 's
 
 
 def best_earlier(prior, findings, standing):
-    """The latest earlier sum for this candidate that today's rules still accept, reckoned on everything found since."""
-    for wanted in (True, False):
-        for d in reversed(prior):
-            m = d.get('model') or {}
-            if not (d.get('result') and ((m.get('revenue') and m.get('direct_costs')) if standing else m.get('contribution'))):
-                continue
-            try:
-                if standing:
-                    direct, removed = normalize_automatic_charges(m.get('revenue'),m.get('direct_costs'))
-                    if removed:
-                        m = dict(m,direct_costs=direct)
-                got = compute(m, list(findings.values()), standing=standing)
-            except (ValueError, TypeError, KeyError, AttributeError):
-                continue
-            if (got.get('middle') is not None) == wanted:
-                return {'model': m, 'result': got, 'finished_at': d.get('finished_at'), 'objections': [{k: e.get(k) for k in ('concerns', 'low', 'high', 'what_is_wrong')} for e in (d.get('challenge') or {}).get('errors') or [] if isinstance(e, dict)]}
-    return None
+    """Recalculate historic models; a documented challenged correction that
+    withdrew a known value must not silently revert to its older numeric sum.
+    Unexplained loss of information still retains prior usable arithmetic.
+    Neither selection constitutes commercial admission or clears validation.
+    """
+    fallback = None
+    for d in reversed(prior):
+        m = d.get('model') or {}
+        if not (d.get('result') and ((m.get('revenue') and m.get('direct_costs')) if standing else m.get('contribution'))):
+            continue
+        try:
+            if standing:
+                direct, removed = normalize_automatic_charges(m.get('revenue'),m.get('direct_costs'))
+                if removed:
+                    m = dict(m,direct_costs=direct)
+            got = compute(m, list(findings.values()), standing=standing)
+        except (ValueError, TypeError, KeyError, AttributeError):
+            continue
+        candidate={'model': m, 'result': got, 'finished_at': d.get('finished_at'), 'objections': [{k: e.get(k) for k in ('concerns', 'low', 'high', 'what_is_wrong')} for e in (d.get('challenge') or {}).get('errors') or [] if isinstance(e, dict)]}
+        if fallback is None:
+            fallback = candidate
+        if got.get('middle') is not None:
+            return candidate
+        # A complete sum was explicitly challenged and superseded, with the
+        # current calculation carrying unknown inputs. Do not reinstate it
+        # solely because the older calculation was more complete.
+        corrections=d.get('corrections') or []
+        if (fallback is candidate and got.get('unknown') and (d.get('result') or {}).get('middle') is None and
+            any(isinstance(c,dict) and isinstance(c.get('model'),dict) and c['model']!=d.get('model') and
+                (c.get('result') or {}).get('middle') is not None and
+                (c.get('challenge') or {}).get('errors') for c in corrections)):
+            candidate['preserved_challenge_uncertainty']=True
+            return candidate
+    return fallback
 
 
 def summary(name, candidate, dossiers):
