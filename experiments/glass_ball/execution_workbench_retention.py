@@ -6,7 +6,7 @@ sources, implicit expiry, independent admission or external action.
 """
 from execution_intelligence import NOT_AUTHORIZED, _fingerprint, _time
 from execution_workbench import _fields, build
-from execution_workbench_sources import review
+from execution_workbench_sources import review, validate_reused_pages
 
 
 def merge_context(request, waves):
@@ -15,6 +15,13 @@ def merge_context(request, waves):
     if not isinstance(waves, list) or not 1 <= len(waves) <= 36:
         raise ValueError("bounded retained collection waves required")
     task_ids = {t["task_id"] for t in current["tasks"]}
+    # A cached page cannot manufacture freshness by self-rehashing a new
+    # collection or omit its exact source history. Only original page reads
+    # (including explicitly imported snapshots) are lineage roots.
+    origins = {}
+    for w in waves:
+        _fields(w, ("request", "directives", "collection", "notes", "expected_fingerprint", "recheck_by"))
+        origins[_fingerprint(w)] = w
     history, active, seen = [], [], set()
     duplicates = 0
     for w in waves:
@@ -30,6 +37,25 @@ def merge_context(request, waves):
         cutoff = _time(w["recheck_by"])
         original_at = _time(original["as_of"])
         captured = _time(w["collection"]["captured_at"])
+        for lineage in validate_reused_pages(original, w["collection"]):
+            root = origins.get(lineage["original_wave_fingerprint"])
+            if root is None or root is w:
+                raise ValueError("missing original retained body wave")
+            rc = root["collection"]
+            page = next((p for p in rc["pages"] if p["url"] == lineage["url"]), None)
+            current_page = next((p for p in w["collection"]["pages"] if p["url"] == lineage["url"]), None)
+            if (page is None or page != current_page or page["text_sha256"] != lineage["text_sha256"]
+                    or any(p["url"] == lineage["url"] for p in rc.get("reused_pages", []))
+                    or rc["collection_fingerprint"] != lineage["original_collection_fingerprint"]
+                    or root["expected_fingerprint"] != lineage["original_collection_fingerprint"]
+                    or rc["captured_at"] != lineage["original_captured_at"]
+                    or rc.get("fresh_capture_origin", rc["capture_origin"]) != lineage["original_capture_origin"]
+                    or root["recheck_by"] != lineage["original_recheck_by"]
+                    or cutoff > _time(root["recheck_by"])
+                    or root["request"]["origin"] != original["origin"]
+                    or rc["scope_fingerprint"] != w["collection"]["scope_fingerprint"]
+                    or _time(root["request"]["as_of"]) > original_at):
+                raise ValueError("original retained body, scope or cutoff mismatch")
         if cutoff <= original_at or (original["origin"] != "FIXTURE" and cutoff <= captured):
             raise ValueError("invalid original declared review cutoff")
         same_scope = (original["origin"] == request["origin"]

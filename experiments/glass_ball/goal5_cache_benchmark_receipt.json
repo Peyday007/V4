@@ -1,0 +1,84 @@
+{
+  "aggregate": {
+    "baseline": {
+      "association_errors": 0,
+      "correct_decision_routes": 9,
+      "reader_calls": 10
+    },
+    "expected_associations": 10,
+    "expected_decision_routes": 9,
+    "independent_wave_reader_calls": 11,
+    "workbench": {
+      "association_errors": 0,
+      "correct_decision_routes": 9,
+      "reader_calls": 10
+    }
+  },
+  "cases": [
+    {
+      "baseline": {
+        "association_errors": 0,
+        "correct_decision_routes": 3,
+        "median_local_cpu_ms": 0.0169,
+        "reader_calls": 4
+      },
+      "expected_associations": 4,
+      "expected_decision_routes": 3,
+      "fixture": "repair membership fixture",
+      "independent_wave_reader_calls": 4,
+      "workbench": {
+        "association_errors": 0,
+        "correct_decision_routes": 3,
+        "median_local_cpu_ms": 7.9679,
+        "reader_calls": 4,
+        "retained_levers": 19,
+        "reused_bodies": 0
+      }
+    },
+    {
+      "baseline": {
+        "association_errors": 0,
+        "correct_decision_routes": 3,
+        "median_local_cpu_ms": 0.0183,
+        "reader_calls": 2
+      },
+      "expected_associations": 4,
+      "expected_decision_routes": 3,
+      "fixture": "surplus distribution fixture",
+      "independent_wave_reader_calls": 3,
+      "workbench": {
+        "association_errors": 0,
+        "correct_decision_routes": 3,
+        "median_local_cpu_ms": 8.3725,
+        "reader_calls": 2,
+        "retained_levers": 19,
+        "reused_bodies": 1
+      }
+    },
+    {
+      "baseline": {
+        "association_errors": 0,
+        "correct_decision_routes": 3,
+        "median_local_cpu_ms": 0.0228,
+        "reader_calls": 4
+      },
+      "expected_associations": 2,
+      "expected_decision_routes": 3,
+      "fixture": "compliance export fixture",
+      "independent_wave_reader_calls": 4,
+      "workbench": {
+        "association_errors": 0,
+        "correct_decision_routes": 3,
+        "median_local_cpu_ms": 8.2209,
+        "reader_calls": 4,
+        "retained_levers": 19,
+        "reused_bodies": 0
+      }
+    }
+  ],
+  "limitation": "Existing labeled fixtures split into two waves; same lead/evidence/labels for competent persistent-cache baseline. CPU time only, no live latency, human effort or semantic superiority. Identical reader counts do not establish advantage.",
+  "origin": "FIXTURE",
+  "protocol": "goal5_persistent_cache_fixture_benchmark_v1",
+  "real_world_improvement_proven": false,
+  "repeats": 9
+}

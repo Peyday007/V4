@@ -9,6 +9,7 @@ separate decision/alternative questions and all missing context remain visible.
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import hashlib
+import re
 
 from execution_dry_run import _public_urls
 from execution_intelligence import NOT_AUTHORIZED, _fingerprint, _text, _time
@@ -133,6 +134,34 @@ def collect(request, directives, *, reader, capture_origin="CALLER_SUPPLIED_READ
     return result
 
 
+def validate_reused_pages(request, collection):
+    """Check local lineage shape only; merge_context verifies original waves."""
+    rows = collection.get("reused_pages")
+    if rows is None and collection.get("capture_origin") != "REUSED_RETAINED_SOURCE":
+        return []
+    if (collection.get("capture_origin") != "REUSED_RETAINED_SOURCE" or not isinstance(rows,list)
+            or not rows or collection.get("fresh_capture_origin") not in
+            ("CALLER_SUPPLIED_READER", "IMPORTED_EXPLICIT_SNAPSHOT")):
+        raise ValueError("invalid retained body lineage")
+    by_url = {p["url"]: p for p in collection["pages"]}
+    seen = set()
+    for row in rows:
+        _fields(row, ("url", "text_sha256", "original_wave_fingerprint",
+                      "original_collection_fingerprint", "original_captured_at",
+                      "original_capture_origin", "original_recheck_by"))
+        url = row["url"]
+        if (url in seen or url not in by_url or row["text_sha256"] != by_url[url]["text_sha256"]
+                or any(not isinstance(row[k],str) or not re.fullmatch("[0-9a-f]{64}",row[k])
+                       for k in ("text_sha256","original_wave_fingerprint","original_collection_fingerprint"))
+                or row["original_capture_origin"] not in ("CALLER_SUPPLIED_READER", "IMPORTED_EXPLICIT_SNAPSHOT")
+                or _time(row["original_recheck_by"]) <= _time(request["as_of"])
+                or (request["origin"] != "FIXTURE" and _time(row["original_captured_at"]) > _time(request["as_of"]))):
+            raise ValueError("wrong, stale or future retained body lineage")
+        _time(row["original_captured_at"])
+        seen.add(url)
+    return rows
+
+
 def review(request, directives, collection, notes, *, expected_fingerprint):
     """Bind caller-supplied semantic reviews to exact task, alternative and quote.
 
@@ -149,6 +178,7 @@ def review(request, directives, collection, notes, *, expected_fingerprint):
             or any(collection.get(k) != v for k, v in packet.items() if k != "protocol")):
         raise ValueError("changed or out-of-scope collection")
     _time(collection["captured_at"])
+    validate_reused_pages(request, collection)
     items, missing = _route(packet, collection["pages"])
     if items != collection.get("review_items") or missing != collection.get("missing_reads"):
         raise ValueError("invalid review routing")
@@ -188,6 +218,8 @@ def ingest_context(request, directives, collection, notes, *, expected_fingerpri
     """
     routed = review(request, directives, collection, notes,
                     expected_fingerprint=expected_fingerprint)
+    if collection.get("reused_pages"):
+        raise ValueError("retained body context requires merge_context with exact original waves")
     cutoff = _time(recheck_by)
     if cutoff <= _time(request["as_of"]) or (request["origin"] != "FIXTURE"
             and cutoff <= _time(collection["captured_at"])):

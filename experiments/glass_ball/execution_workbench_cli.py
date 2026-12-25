@@ -16,6 +16,7 @@ from execution_workbench_numeric import compare
 from execution_workbench_gb1 import prepare as prepare_gb1, route as route_gb1
 from execution_workbench_cohort import design as design_cohort, compare as compare_cohort
 from execution_workbench_retention import merge_context
+from execution_workbench_cache import plan_reuse, collect_reusing
 from execution_workbench_sources import prepare, collect, review, ingest_context
 
 
@@ -87,6 +88,19 @@ def dispatch(envelope):
     if op == "compare_cohort":
         _fields(envelope, ("operation", "packet", "experiment", "design", "records", "observed_through"))
         return compare_cohort(envelope["packet"], envelope["experiment"], envelope["design"], envelope["records"], observed_through=envelope["observed_through"])
+    if op in ("plan_reuse", "collect_reuse_snapshot"):
+        keys = ("operation", "request", "directives", "waves")
+        _fields(envelope, keys + (("snapshots",) if op == "collect_reuse_snapshot" else ()))
+        req, ds, waves = (envelope[k] for k in ("request", "directives", "waves"))
+        plan = plan_reuse(req, ds, waves)
+        if op == "plan_reuse":
+            return plan
+        snapshots = envelope["snapshots"]
+        if not isinstance(snapshots, dict) or set(snapshots) != set(plan["fresh_urls"]):
+            raise ValueError("provide only exact fresh-read misses, not reused URL bodies")
+        if any(v is not None and (not isinstance(v, str) or not v.strip()) for v in snapshots.values()):
+            raise ValueError("supply nonempty text or explicit null for every fresh read")
+        return collect_reusing(req, ds, waves, reader=SnapshotReader(snapshots), capture_origin="IMPORTED_EXPLICIT_SNAPSHOT")
     raise ValueError("unsupported offline workbench operation")
 
 
