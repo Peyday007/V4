@@ -1,0 +1,86 @@
+[
+  {
+    "calls_sha256": "958273dda9dc488a0ef314547c663c49ec2b45ef25e8693d715704ffabfa34ea",
+    "ledger_sha256": "b82856fa111a555a9b18e91c0c5914f131c0ae70cafe20939e99e99064b388cd",
+    "counts": {
+      "captured_home_service_patches": 13,
+      "accepted_to_accepted": 7,
+      "refused_to_refused": 6
+    },
+    "transitions": []
+  },
+  {
+    "calls_sha256": "43048ba64dba5177c932f6cde558a9142ee95a448c5392e45a10324df893b18f",
+    "ledger_sha256": "60f78683cc69f4943c3168d4786090ba37df5f8e4bcd8986c90f50d855e48385",
+    "counts": {
+      "captured_home_service_patches": 15,
+      "accepted_to_accepted": 8,
+      "refused_to_refused": 6,
+      "malformed_output": 1
+    },
+    "transitions": [
+      {
+        "line": 41,
+        "old_unknown": [],
+        "new_unknown": [
+          "truck_rental_per_day",
+          "permit_cost_per_job"
+        ],
+        "old_formula": "(labour_hours * wage_construction_laborer * payroll_burden) + (tip_fee_per_ton * load_weight_ton) + fuel_cost_per_job",
+        "new_formula": "((labour_hours * wage_construction_laborer * payroll_burden) + (truck_rental_per_day * job_days) + (tip_fee_per_ton * load_weight_ton) + fuel_cost_per_job) + permit_cost_per_job",
+        "old_permit": "Operator must hold a commercial waste\u2011hauler license; no separate permit fee is required.",
+        "new_permit": [
+          "permit_cost_per_job"
+        ],
+        "verdict": "OPEN",
+        "targets": [
+          "labour_hours",
+          "truck_rental_per_day",
+          "permit_cost_per_job",
+          "fuel_cost_per_job",
+          "job_days",
+          "load_weight_ton",
+          "price_per_load"
+        ],
+        "unknown_receipt": {
+          "authority": "RESTORED_UNKNOWN_COST_NOT_ADMITTED_EVIDENCE",
+          "input": "truck_rental_per_day",
+          "prior_input": {
+            "name": "truck_rental_per_day",
+            "role": "cost",
+            "low": 20,
+            "high": 30,
+            "finding_ids": [
+              "f6e29614465"
+            ],
+            "meaning": "Typical daily rental cost for a 10\u2011ft box\u2011truck (local move) in Kansas City."
+          },
+          "citation_rejection": "no cited finding states 20",
+          "unapplied_removal": "truck_rental_per_day",
+          "restored_cost_term": "truck_rental_per_day * job_days",
+          "unrelated_error": "materials is said to be paid for by No material purchases; junk is waste., which direct_costs does not use; permit is said to be paid for by Operator must hold a commercial waste\u2011hauler license; no separate permit cost identified., which direct_costs does not use",
+          "scope_verified": false
+        },
+        "permit_receipt": {
+          "authority": "UNKNOWN_PERMIT_SCOPE_AND_COST_NOT_EVIDENCE",
+          "input": "permit_cost_per_job",
+          "carried_materials_reason": "No material purchases; junk is waste.",
+          "unresolved_permit_claim": "Operator must hold a commercial waste\u2011hauler license; no separate permit cost identified.",
+          "preserved_direct_inputs": [
+            "fuel_cost_per_job",
+            "job_days",
+            "labour_hours",
+            "load_weight_ton",
+            "payroll_burden",
+            "tip_fee_per_ton",
+            "truck_rental_per_day",
+            "wage_construction_laborer"
+          ],
+          "requires": "independent exact jurisdiction and service scope, requirements, fees and timing/allocation; materials non-applicability remains an unverified carried claim; retain buyer veto",
+          "unapplied_retry_materials": "There are no material purchases; the junk is waste, so no material cost applies.",
+          "unapplied_retry_permit": "Operator must hold a commercial waste\u2011hauler license; no separate permit fee is required."
+        }
+      }
+    ]
+  }
+]

@@ -1893,6 +1893,19 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
                         work['patch_representation_repairs'].append(repairs)
                     try:
                         answer = apply_model_patch(patch_base, delta)
+                        if standing:
+                            from goal4_unknown_cost_retention import preserve_dropped_cost, preserve_retry_permit
+                            restored_delta, unknown_receipts = preserve_dropped_cost(
+                                patch_base, delta, error, list(findings.values()), compute=compute,
+                                standing=standing, states=unit_economics.states, example=EXAMPLE)
+                            if unknown_receipts:
+                                answer = apply_model_patch(patch_base, restored_delta)
+                                work.setdefault('unapplied_unknown_cost_removals',[]).extend(unknown_receipts)
+                                answer, permit_receipt = preserve_retry_permit(
+                                    patch_base, answer, unknown_receipts, list(findings.values()),
+                                    anothers_price(answer,list(findings.values()),dossier['frame'].get('customer')))
+                                if permit_receipt:
+                                    work.setdefault('unpriced_retry_permit_restorations',[]).append(permit_receipt)
                     except ValueError as exc:
                         work['patch_errors'] += 1
                         malformed_patch = True

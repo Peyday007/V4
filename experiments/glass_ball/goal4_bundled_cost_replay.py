@@ -28,7 +28,7 @@ def validate(mod,source,delta,data,findings,standing):
             delta,_=mod.preserve_challenged_price_proxy(earlier,delta,objections,list(findings.values()),data['business']['customer'])
         delta,_=mod.normalize_home_service_patch(earlier,delta,standing)
         scope=dict(vars(mod),patch_base=earlier,delta=delta,standing=standing,objections=objections,
-                   findings=findings,dossier={'frame':data['business']},work={})
+                   findings=findings,dossier={'frame':data['business']},error=data.get('validation_error'),work={})
         exec(source,scope)
         answer=scope['answer']; work=scope['work']
         direct,_=mod.normalize_automatic_charges(answer['revenue'],answer['direct_costs'])
