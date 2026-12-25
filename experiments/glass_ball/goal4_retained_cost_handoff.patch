@@ -1,0 +1,13 @@
+--- a/experiments/glass_ball/investigation.py
++++ b/experiments/glass_ball/investigation.py
+@@ -1614,6 +1614,10 @@
+                                 other_retained_evidence=[{k:f.get(k) for k in ('id','what','quote','low','high','unit','scope','url')} for i,f in findings.items() if i not in new_ids and i not in refs and f.get('source_kind') != 'wage'],
+                                 validation_error=error, correct_these=objections, previous_result=result,
+                                 economic_profile='transaction_specific' if general else 'home_service')
++                    if standing:
++                        from goal4_retained_cost_context import route_packet
++                        data = route_packet(data, findings, compute=compute, standing=standing,
++                                            states=unit_economics.states, example=EXAMPLE, brief=brief)
+                     work['patch_calls'] += 1
+                     delta = ask('patch', patch_instruction(bool(standing)) + ' ' + commercial_screen.POLICY, data, 1300)
+                     if standing and objections:

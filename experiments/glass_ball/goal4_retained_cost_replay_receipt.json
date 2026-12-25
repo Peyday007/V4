@@ -1,0 +1,178 @@
+[
+  {
+    "calls_sha256": "958273dda9dc488a0ef314547c663c49ec2b45ef25e8693d715704ffabfa34ea",
+    "ledger_sha256": "b82856fa111a555a9b18e91c0c5914f131c0ae70cafe20939e99e99064b388cd",
+    "counts": {
+      "captured_home_service_patches": 13,
+      "accepted_unchanged": 7,
+      "refused_unchanged": 6
+    },
+    "changes": [
+      {
+        "line": 54,
+        "seconds": 47.33,
+        "items": [
+          {
+            "input": "insurance_per_job",
+            "rejected_proposed_bounds": [
+              75,
+              250
+            ],
+            "reason": "no cited finding states 75",
+            "scope_verified": false,
+            "search_may_be_skipped": false,
+            "authority": "RETAINED_QUOTE_ROUTING_ONLY_NOT_COST_ADMISSION",
+            "cited_finding_ids": [
+              "f1069cc59f2",
+              "f3c75971f4d"
+            ],
+            "alternative_context": []
+          }
+        ],
+        "extra_json_bytes": 599
+      },
+      {
+        "line": 55,
+        "seconds": 37.69,
+        "items": [
+          {
+            "input": "truck_rental_per_day",
+            "rejected_proposed_bounds": [
+              20,
+              130
+            ],
+            "reason": "no cited finding states 20",
+            "scope_verified": false,
+            "search_may_be_skipped": false,
+            "authority": "RETAINED_QUOTE_ROUTING_ONLY_NOT_COST_ADMISSION",
+            "cited_finding_ids": [
+              "f6e29614465"
+            ],
+            "alternative_context": [
+              {
+                "id": "f6f91dfb6f8",
+                "bound_relation": "EXACT_PROPOSED_BOUNDS"
+              }
+            ]
+          }
+        ],
+        "extra_json_bytes": 713
+      },
+      {
+        "line": 56,
+        "seconds": 74.02,
+        "items": [
+          {
+            "input": "acquisition_cost_per_job",
+            "rejected_proposed_bounds": [
+              0.2,
+              0.4
+            ],
+            "reason": "no cited finding states 0.2",
+            "scope_verified": false,
+            "search_may_be_skipped": false,
+            "authority": "RETAINED_QUOTE_ROUTING_ONLY_NOT_COST_ADMISSION",
+            "cited_finding_ids": [
+              "fdc8be0bb94"
+            ],
+            "alternative_context": []
+          }
+        ],
+        "extra_json_bytes": 594
+      },
+      {
+        "line": 57,
+        "seconds": 16.6,
+        "items": [
+          {
+            "input": "truck_rental_per_day",
+            "rejected_proposed_bounds": [
+              20,
+              30
+            ],
+            "reason": "no cited finding states 20",
+            "scope_verified": false,
+            "search_may_be_skipped": false,
+            "authority": "RETAINED_QUOTE_ROUTING_ONLY_NOT_COST_ADMISSION",
+            "cited_finding_ids": [
+              "f6e29614465"
+            ],
+            "alternative_context": [
+              {
+                "id": "f6f91dfb6f8",
+                "bound_relation": "DIFFERENT_SOURCE_RANGE"
+              }
+            ]
+          }
+        ],
+        "extra_json_bytes": 713
+      }
+    ]
+  },
+  {
+    "calls_sha256": "43048ba64dba5177c932f6cde558a9142ee95a448c5392e45a10324df893b18f",
+    "ledger_sha256": "60f78683cc69f4943c3168d4786090ba37df5f8e4bcd8986c90f50d855e48385",
+    "counts": {
+      "captured_home_service_patches": 15,
+      "accepted_unchanged": 8,
+      "refused_unchanged": 6,
+      "malformed_output": 1
+    },
+    "changes": [
+      {
+        "line": 36,
+        "seconds": 42.16,
+        "items": [
+          {
+            "input": "truck_rental_per_day",
+            "rejected_proposed_bounds": [
+              20,
+              30
+            ],
+            "reason": "no cited finding states 20",
+            "scope_verified": false,
+            "search_may_be_skipped": false,
+            "authority": "RETAINED_QUOTE_ROUTING_ONLY_NOT_COST_ADMISSION",
+            "cited_finding_ids": [
+              "f6e29614465"
+            ],
+            "alternative_context": [
+              {
+                "id": "f6f91dfb6f8",
+                "bound_relation": "DIFFERENT_SOURCE_RANGE"
+              }
+            ]
+          }
+        ],
+        "extra_json_bytes": 713
+      },
+      {
+        "line": 41,
+        "seconds": 34.56,
+        "items": [
+          {
+            "input": "truck_rental_per_day",
+            "rejected_proposed_bounds": [
+              20,
+              30
+            ],
+            "reason": "no cited finding states 20",
+            "scope_verified": false,
+            "search_may_be_skipped": false,
+            "authority": "RETAINED_QUOTE_ROUTING_ONLY_NOT_COST_ADMISSION",
+            "cited_finding_ids": [
+              "f6e29614465"
+            ],
+            "alternative_context": [
+              {
+                "id": "f6f91dfb6f8",
+                "bound_relation": "DIFFERENT_SOURCE_RANGE"
+              }
+            ]
+          }
+        ],
+        "extra_json_bytes": 713
+      }
+    ]
+  }
+]

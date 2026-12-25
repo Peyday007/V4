@@ -1867,6 +1867,10 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
                     if shape_feedback is not None and shape_base == patch_base:
                         data['rejected_patch_diagnostic']=shape_feedback
                         work['patch_shape_feedback_calls']=work.get('patch_shape_feedback_calls',0)+1
+                    if standing:
+                        from goal4_retained_cost_context import route_packet
+                        data = route_packet(data, findings, compute=compute, standing=standing,
+                                            states=unit_economics.states, example=EXAMPLE, brief=brief)
                     work['patch_calls'] += 1
                     delta = ask('patch', patch_instruction(bool(standing)), data, 1300)
                     shape_feedback = shape_base = None
