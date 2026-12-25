@@ -311,3 +311,32 @@ class GB1ResolutionCompletionTests(unittest.TestCase):
         second=self.finish(case,next_,notes(next_["round"]))
         self.assertEqual(second["context_note_check_ids"],["local:fee_rate"])
         self.assertEqual(len(second["completed_context"]["waves"]),2)
+
+    def test_review_queue_preserves_actual_notes_missing_reads_and_unreviewed_separately(self):
+        from test_execution_workbench_round import notes
+        from test_execution_workbench_sources import Reader,A,B
+        case=bundle()["complete_declarations_unresolved"]
+        got=self.start(case,["local:price","local:fee_rate","proof:adversarial_review"],
+            source_reader=Reader({A:"Controlled quote",B:"Controlled other context"}),
+            directives=[dict(check_id="local:price",urls=[A]),dict(check_id="local:fee_rate",urls=[A])])
+        ns=notes(got["round"])
+        self.assertEqual(len(ns),2)
+        done=self.finish(case,got,ns[:1])
+        queue=done["check_review_queue"]
+        self.assertEqual(set(queue),{"local:price","local:fee_rate","proof:adversarial_review"})
+        reviewed=[(cid,r) for cid,q in queue.items() for r in q["new_reviewed_context"]]
+        unreviewed=[(cid,r) for cid,q in queue.items() for r in q["new_unreviewed_context"]]
+        self.assertEqual(len(reviewed),1);self.assertEqual(len(unreviewed),1)
+        self.assertEqual(done["context_note_check_ids"],[reviewed[0][0]])
+        self.assertEqual(reviewed[0][1]["quote"],"Controlled quote")
+        self.assertEqual(reviewed[0][1]["url"],A)
+        self.assertEqual(reviewed[0][1]["text_sha256"],got["round"]["collection"]["pages"][0]["text_sha256"])
+        self.assertEqual(queue["proof:adversarial_review"]["new_reviewed_context"],[])
+        self.assertTrue(all(not q["resolved"] and not q["independent_review_authenticated"] for q in queue.values()))
+        # A declared missing read must not appear as a reviewed or available body.
+        got=self.start(case,["local:price"],source_reader=Reader({}),
+            directives=[dict(check_id="local:price",urls=[A])])
+        missing=self.finish(case,got,[])
+        self.assertEqual(missing["context_note_check_ids"],[])
+        self.assertEqual(len(missing["check_review_queue"]["local:price"]["new_missing_reads"]),1)
+        self.assertEqual(missing["check_review_queue"]["local:price"]["new_reviewed_context"],[])

@@ -297,8 +297,22 @@ def complete_resolution_checks(protected_raw,protected_sha256,resolution_raw,res
                  "round contains outside-resolution query scope")
         completed=complete(rnd,notes,recheck_by=recheck_by)
         last=completed["waves"][-1]
-        items=last["collection"]["review_items"]
-        _require(all(item["task_id"] in allowed for item in items),"review notes lost selected resolution association")
+        wave_identity=_fingerprint(last)
+        exact_entries=[entry for entry in completed["history"] if entry["wave_fingerprint"]==wave_identity]
+        _require(len(exact_entries)==1,"completed context wave missing from validated history")
+        routed=exact_entries[0]["review"]
+        queue={}
+        for cid in context["selected_check_ids"]:
+            check=context["checks"][cid]
+            queue[cid]={"original_claimed_status":check["original_claim"]["claimed_status"],
+                        "original_decisive_next_check":check["original_claim"]["decisive_next_check"],
+                        "route":check["route"],"new_reviewed_context":[],"new_unreviewed_context":[],
+                        "new_missing_reads":[],"independent_review_authenticated":False,"resolved":False}
+        for field,name in (("reviewed","new_reviewed_context"),("unreviewed","new_unreviewed_context"),
+                           ("missing_reads","new_missing_reads")):
+            for item in routed[field]:
+                _require(item["task_id"] in allowed,"review notes lost selected resolution association")
+                queue[allowed[item["task_id"]]][name].append(item)
         body={"protocol":"goal5_gb1_resolution_completion_v1",
               "protected_request_sha256":protected_sha256,"resolution_sha256":resolution_sha256,
               "protected_request_fingerprint":context["original_protected_request"]["fingerprint"],
@@ -306,9 +320,10 @@ def complete_resolution_checks(protected_raw,protected_sha256,resolution_raw,res
               "original_hold_status":context["status"],"original_resolution":context["original_resolution"],
               "selected_check_ids":context["selected_check_ids"],"checks":context["checks"],
               "resolution_round_fingerprint":expected_resolution_round_fingerprint,
-              "round_fingerprint":rnd["round_fingerprint"],"wave_fingerprint":_fingerprint(last),
+              "round_fingerprint":rnd["round_fingerprint"],"wave_fingerprint":wave_identity,
               "collection_fingerprint":last["expected_fingerprint"],
-              "context_note_check_ids":sorted({allowed[i["task_id"]] for i in items}),
+              "context_note_check_ids":sorted(cid for cid,q in queue.items() if q["new_reviewed_context"]),
+              "check_review_queue":queue,
               "completed_context":completed,"source_context_authenticated":False,"independent_review_authenticated":False,
               "plan_approved":False,"execution_authorized":False,"authority":NOT_AUTHORIZED}
         return dict(body,completion_fingerprint=_gb1_digest(body))
