@@ -8,7 +8,7 @@ import json
 import re
 from execution_intelligence import NOT_AUTHORIZED,_fingerprint,_ids,_text
 from execution_workbench import _fields,build
-from execution_workbench_decisions import criterion_task,_challenge
+from execution_workbench_decisions import criterion_task,_challenge,SCOPE_MATCH
 from execution_workbench_retention import _validate_history,_project_history
 from execution_workbench_automation import MANDATORY
 
@@ -113,17 +113,17 @@ def _prepare_tool_choice(request,validated,profile,implementations,mappings):
     routes=[];public=[]
     for cell in decision["cells"]:
         name=cell["criterion"]["key"];a=cell["alternative"];tid=ids.get(name)
+        unmapped=sorted(set(cell["available_child_review_ids"])-set(cell["review_ids"]))
         if name in OTHER:route=OTHER[name][2]
         elif kinds[a] not in ("PROVIDER","HYBRID"):
             route="LOCAL_SPEC_OR_ACTUAL_RECEIPT_REQUIRED"
         elif name in capacity:route="SUPPLEMENTAL_CAPACITY_DEFERRED"
-        elif cell["status"]=="MISSING_ACTIVE_CONTEXT":
-            route=("MAP_RETAINED_CONTEXT" if set(cell["available_child_review_ids"])-set(cell["review_ids"])
-                   else "PUBLIC_CONTEXT_NEEDED")
+        elif unmapped:route="MAP_RETAINED_CONTEXT"
+        elif cell["status"]=="MISSING_ACTIVE_CONTEXT":route="PUBLIC_CONTEXT_NEEDED"
         elif cell["status"]=="CONTEXT_FOR_INDEPENDENT_REVIEW":route="INDEPENDENT_CONTEXT_REVIEW_REQUIRED"
         else:route="RESOLVE_CONTEXT_CONFLICT_OR_SCOPE"
         row=dict(criterion=name,alternative=a,task_id=tid,cell_id=cell["cell_id"],route=route,
-                 actual_proof="NOT_ESTABLISHED",resolved=False,nondeferrable=name in ("provider_terms","actual_permission"))
+                 unmapped_child_review_ids=unmapped,actual_proof="NOT_ESTABLISHED",resolved=False,nondeferrable=name in ("provider_terms","actual_permission"))
         routes.append(row)
         if route=="PUBLIC_CONTEXT_NEEDED":
             public.append(dict(criterion=name,alternative=a,task_id=tid,question=cell["criterion"]["question"]))
@@ -185,3 +185,54 @@ def start_tool_choice(request,waves,profile,implementations,mappings,*,directive
             if (r["task_id"],r["alternative"]) not in anchored|direct],
         execution_authorized=False,authority=NOT_AUTHORIZED)
     return dict(out,tool_choice_round_fingerprint=_fingerprint(out))
+
+
+def map_tool_choice_context(request,waves,profile,implementations,mappings,assessments):
+    """Derive evidence routing from exact active child IDs, never applicability.
+
+    Mixed assessments cannot silently upgrade the cell's shared scope status.
+    Original mappings and assessments remain separately visible for challenge.
+    """
+    validated=_validate_history(waves)
+    choice=_prepare_tool_choice(request,validated,profile,implementations,mappings)
+    cells={}
+    for cell in choice["decision_challenge"]["cells"]:
+        if not cell["criterion_task_id"]:continue
+        key=(cell["criterion"]["key"],cell["alternative"])
+        for rid in cell["available_child_review_ids"]:
+            if rid in cells and cells[rid]!=key:
+                raise ValueError("ambiguous retained child identity")
+            cells[rid]=key
+    if not isinstance(assessments,list) or not 1<=len(assessments)<=2048:
+        raise ValueError("bounded explicit active child scope assessments required")
+    grouped={}; seen=set()
+    for a in assessments:
+        _fields(a,("review_id","scope_match"))
+        rid=_text(a["review_id"])
+        if rid in seen or rid not in cells or a["scope_match"] not in SCOPE_MATCH:
+            raise ValueError("unique active exact child review ID and explicit scope assessment required")
+        seen.add(rid);grouped.setdefault(cells[rid],[]).append(a)
+    result=[{**m,"review_ids":list(m["review_ids"])} for m in mappings]
+    existing={(m["criterion"],m["alternative"]):m for m in result}
+    conflicts=[]
+    for (criterion,alternative),rows in grouped.items():
+        old=existing.get((criterion,alternative))
+        prior=set(old["review_ids"]) if old else set()
+        if old and any(a["review_id"] in prior and a["scope_match"]!=old["scope_match"] for a in rows):
+            raise ValueError("prior mapped scope assessment cannot be silently changed; explicitly re-review entire cell")
+        ids=list(old["review_ids"]) if old else []
+        ids.extend(a["review_id"] for a in rows if a["review_id"] not in prior)
+        states={a["scope_match"] for a in rows}
+        if old:states.add(old["scope_match"])
+        state=next(iter(states)) if len(states)==1 else "UNKNOWN"
+        if len(states)>1:
+            conflicts.append(dict(criterion=criterion,alternative=alternative,prior_mapping=next(
+                (m for m in mappings if (m["criterion"],m["alternative"])==(criterion,alternative)),None),
+                new_assessments=rows,scope_match=state,required_action="Explicit independent review of entire cell"))
+        if old:old.update(review_ids=ids,scope_match=state)
+        else:result.append(dict(criterion=criterion,alternative=alternative,review_ids=ids,scope_match=state))
+    updated=_prepare_tool_choice(choice["request"],validated,profile,implementations,result)
+    out=dict(protocol="goal5_exact_child_scope_mapping_v1",prior_mappings=mappings,assessments=assessments,
+        mappings=result,assessment_conflicts=conflicts,choice=updated,matched_scope_authenticated=False,
+        execution_authorized=False,authority=NOT_AUTHORIZED)
+    return dict(out,context_mapping_fingerprint=_fingerprint(out))

@@ -69,7 +69,7 @@ class ToolChoiceTests(unittest.TestCase):
             self.assertFalse(rr["execution_authorized"])
 
     def test_only_explicit_public_matrix_cells_reach_retrieval(self):
-        from execution_workbench_tools import prepare_tool_choice,start_tool_choice
+        from execution_workbench_tools import prepare_tool_choice,start_tool_choice,map_tool_choice_context
         from execution_workbench_round import complete
         from test_execution_workbench_round import notes
         from test_execution_workbench_sources import Reader,A
@@ -102,6 +102,12 @@ class ToolChoiceTests(unittest.TestCase):
         row=next(r for r in after["routes"] if r["criterion"]=="capability" and r["alternative"]=="Provider X")
         self.assertEqual(row["route"],"MAP_RETAINED_CONTEXT")
         self.assertFalse(row["resolved"])
+        receipt=notes(focused["round"])[0]["review_id"]
+        mapped=map_tool_choice_context(done["next_request"],done["waves"],p,impls,[],[dict(review_id=receipt,scope_match="MATCHED_CONTEXT")])
+        mapped_row=next(r for r in mapped["choice"]["routes"] if r["criterion"]=="capability" and r["alternative"]=="Provider X")
+        self.assertEqual(mapped_row["route"],"INDEPENDENT_CONTEXT_REVIEW_REQUIRED")
+        self.assertFalse(mapped_row["resolved"])
+        self.assertFalse(mapped["matched_scope_authenticated"])
         with self.assertRaises(ValueError):go([],dict(opts,anchors=[anchor]),done["next_request"],done["waves"])
         self.assertEqual(len(search.calls),1)
         env=dict(operation="tool_choice_round_snapshot",request=req,waves=[],profile=p,implementations=impls,mappings=[],
@@ -111,3 +117,46 @@ class ToolChoiceTests(unittest.TestCase):
         self.assertEqual(result["round"]["phase"],"DIRECT_LEADS")
         self.assertFalse(result["execution_authorized"])
         self.assertEqual(result["round"]["collection"]["capture_origin"],"IMPORTED_EXPLICIT_SNAPSHOT")
+
+    def test_exact_child_scope_mapping_preserves_conflicting_and_expired_evidence(self):
+        from execution_workbench_tools import prepare_tool_choice,start_tool_choice,map_tool_choice_context
+        from execution_workbench_round import complete,start
+        from test_execution_workbench_round import notes
+        from test_execution_workbench_sources import Reader,A,B
+        from execution_workbench_cli import dispatch
+        req,p,impls=inputs()
+        prep=prepare_tool_choice(req,[],p,impls,[])
+        tid=prep["criterion_links"]["capability"]
+        options=dict(max_queries=0,max_urls_per_association=2,max_unique_urls=2,anchors=[])
+        leads=[dict(task_id=tid,alternative="Provider X",urls=[A,B])]
+        rehearsal=start_tool_choice(req,[],p,impls,[],directives=leads,options=options,
+                                    source_reader=Reader({A:"Fixture support",B:"Fixture opposing context"}))
+        round_=rehearsal["round"]; ns=notes(round_); ns[1]["classification"]="CONTRADICTS"
+        result=complete(round_,ns,recheck_by="2027-01-01T00:00:00Z")
+        req=result["next_request"]; waves=result["waves"]
+        # The exact IDs carry task and alternative identity; the assessment
+        # must still be supplied, not guessed from the quote or cell title.
+        one=dict(review_id=ns[0]["review_id"],scope_match="MATCHED_CONTEXT")
+        two=dict(review_id=ns[1]["review_id"],scope_match="UNKNOWN")
+        first=map_tool_choice_context(req,waves,p,impls,[],[one])
+        row=next(x for x in first["choice"]["routes"] if x["criterion"]=="capability" and x["alternative"]=="Provider X")
+        self.assertEqual(row["route"],"MAP_RETAINED_CONTEXT")
+        self.assertEqual(row["unmapped_child_review_ids"],[two["review_id"]])
+        self.assertFalse(row["resolved"])
+        self.assertEqual(first["mappings"][0]["criterion"],"capability")
+        self.assertEqual(first["mappings"][0]["alternative"],"Provider X")
+        second=map_tool_choice_context(req,waves,p,impls,first["mappings"],[two])
+        final=next(x for x in second["choice"]["routes"] if x["criterion"]=="capability" and x["alternative"]=="Provider X")
+        self.assertEqual(final["route"],"RESOLVE_CONTEXT_CONFLICT_OR_SCOPE")
+        self.assertEqual(set(second["mappings"][0]["review_ids"]),{one["review_id"],two["review_id"]})
+        self.assertEqual(second["mappings"][0]["scope_match"],"UNKNOWN")
+        self.assertEqual(len(second["assessment_conflicts"]),1)
+        self.assertFalse(second["execution_authorized"])
+        # Do not let a fresh conflicting scope assessment overwrite a prior
+        # exact ID classification or attach evidence from another profile.
+        for bad_req,bad_profile,bad_assess in [(req,p,[one,one]),(req,dict(p,workload="Other workload"),[one]),
+                (dict(req,as_of="2027-01-01T00:00:00Z"),p,[one]),(req,p,[dict(one,review_id="invalid")])]:
+            with self.assertRaises(ValueError):map_tool_choice_context(bad_req,waves,bad_profile,impls,[],bad_assess)
+        env=dict(operation="map_tool_choice_context",request=req,waves=waves,profile=p,implementations=impls,
+                 mappings=first["mappings"],assessments=[two])
+        self.assertEqual(dispatch(env),second)
