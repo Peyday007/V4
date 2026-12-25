@@ -3,7 +3,7 @@ fastScore and backward evidence requirements. Model suggestions are hypotheses;
 no model call is spent on arithmetic and no synthetic probability is reported.
 """
 from decimal import Decimal, InvalidOperation, ROUND_CEILING, ROUND_FLOOR
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from fractions import Fraction
 from math import ceil as rational_ceil, floor as rational_floor
 import re
@@ -156,38 +156,111 @@ def funding_contract(goal, L):
 
 
 PEAK_FUNDING_SCOPE="NEW_PLAN_PEAK_UNRESTRICTED_FUNDING_PLUS_EXISTING_INFLIGHT_PEAK_NO_ASSUMED_RELEASE"
-PEAK_FUNDING_FIELDS={
+PEAK_FUNDING_REQUIRED_FIELDS={
     "scope":PEAK_FUNDING_SCOPE,
     "goal_id":"Exact reconciled goal ID.", "project_id":"Exact reconciled project ID.",
     "currency":"Exact funding currency.", "as_of":"Exact funding snapshot date.",
-    "total_peak_funding_ceiling":"Explicit ceiling on concurrent peak own funding across existing inflight and this one new disjoint plan; NOT cumulative expenses.",
+    "total_peak_funding_ceiling":"Explicit optional ceiling on concurrent peak own funding across existing inflight and this one new disjoint plan; null means unspecified. NOT cumulative expenses.",
     "existing_inflight_peak_funding":"Sum of other inflight goal allocations at their declared peak; remains reserved for the entire hypothetical plan. Not historical paid spending or an extra deduction from already reconciled deployable cash.",
 }
-PEAK_FUNDING_PROOF="Independently verify the exact current goal/project/currency/date peak ceiling and disjoint inflight peak allocations, unrestricted new-plan cash requirements and dated reserve/clearance schedule. No assumed prior release, no conversion from a cumulative cap, and no current spending authority."
+PEAK_FUNDING_OPTIONAL_FIELDS={
+    "before_proof_peak_funding_ceiling":"Optional concurrent peak funding ceiling until verified customer payment; no prior proof is imported, so applies to this new allocation's full peak at start, not cumulative preproof expense.",
+    "rolling_seven_day_new_peak_ceiling":"Optional ceiling on peak newly allocated in the trailing seven elapsed days at the one new plan's start. NOT fixed-week or cumulative spending.",
+    "allocation_snapshot_at":"Required with rolling ceiling: exact current ISO timestamp with explicit timezone and at most millisecond precision; local date matches funding as_of. This new plan reserves its full peak at that instant.",
+    "existing_inflight_allocations":"Required with rolling ceiling: complete disjoint other linked inflight opportunities, each unique opportunity_id, peak_funding and exact first_action_at timestamp. Amounts reconcile to existing_inflight_peak_funding; missing dates cannot be assumed old.",
+}
+PEAK_FUNDING_FIELDS={**PEAK_FUNDING_REQUIRED_FIELDS,**PEAK_FUNDING_OPTIONAL_FIELDS}
+PEAK_FUNDING_PROOF="Independently verify the exact current goal/project/currency/date peak ceilings and disjoint inflight peak allocations, unrestricted new-plan cash requirements and dated reserve/clearance schedule. When rolling seven-day ceiling is declared verify complete current inflight identities and first-action instants plus actual proposed new allocation start. No assumed prior release or proof, no conversion from cumulative caps, and no current spending authority."
+
+
+def peak_snapshot_instant(raw):
+    if not isinstance(raw,str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,3})?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])",raw):
+        raise ValueError("exact timezone-aware allocation timestamp required")
+    try:
+        dt=datetime.fromisoformat(raw.replace("Z","+00:00"))
+        dt.astimezone(timezone.utc) # refuse timestamps outside representable UTC range
+    except (ValueError,OverflowError) as exc:raise ValueError("invalid allocation timestamp") from exc
+    return dt
 
 
 def peak_funding_terms(goal,L):
     if "peak_funding_contract" not in goal:return None
     raw=goal["peak_funding_contract"];funding=L["funding"]
-    if not isinstance(raw,dict) or set(raw)!=set(PEAK_FUNDING_FIELDS) or raw["scope"]!=PEAK_FUNDING_SCOPE:
-        raise ValueError("explicit peak funding scope and all terms required")
+    if (not isinstance(raw,dict) or not set(PEAK_FUNDING_REQUIRED_FIELDS)<=set(raw)<=set(PEAK_FUNDING_FIELDS)
+        or raw["scope"]!=PEAK_FUNDING_SCOPE):
+        raise ValueError("explicit peak funding scope and required terms needed")
     if funding["status"]!="ASSERTED_INCREMENTAL_FUNDING_NOT_VERIFIED" or any(raw[k]!=funding[k] for k in ("goal_id","project_id","currency","as_of")):
         raise ValueError("peak funding must match explicit reconciled opening funding snapshot")
-    total=num(raw["total_peak_funding_ceiling"],"total peak funding ceiling")
+    def optional_money(k):
+        return None if raw.get(k) is None else num(raw[k],k)
+    total=optional_money("total_peak_funding_ceiling")
+    before=optional_money("before_proof_peak_funding_ceiling")
+    weekly=optional_money("rolling_seven_day_new_peak_ceiling")
     existing=num(raw["existing_inflight_peak_funding"],"other inflight peak funding")
-    if existing>total:raise ValueError("existing inflight peak funding exceeds declared ceiling")
-    return {**raw,"total_peak_funding_ceiling":str(total),"existing_inflight_peak_funding":str(existing),
-            "remaining_new_plan_peak_funding":str(total-existing),"verified":False,
-            "authority":"ASSERTED STATIC CEILING; NO RELEASE OR ACTUAL FUNDING VERIFIED"}
+    if total is not None and existing>total:raise ValueError("existing inflight peak funding exceeds declared ceiling")
+    if total is None and before is None and weekly is None:raise ValueError("at least one explicit peak funding ceiling required")
+    recent=None
+    normalized_allocations=None
+    snapshot_at=raw.get("allocation_snapshot_at")
+    allocations=raw.get("existing_inflight_allocations")
+    if weekly is not None:
+        snapshot=peak_snapshot_instant(snapshot_at)
+        if snapshot.date().isoformat()!=raw["as_of"]:
+            raise ValueError("allocation timestamp date does not match objective funding snapshot")
+        now=snapshot.astimezone(timezone.utc)
+        if not isinstance(allocations,list) or len(allocations)>10000:
+            raise ValueError("complete bounded inflight allocation list required")
+        seen=set();summed=ZERO;recent=ZERO;normalized_allocations=[]
+        for item in allocations:
+            if not isinstance(item,dict) or set(item)!={"opportunity_id","peak_funding","first_action_at"}:
+                raise ValueError("exact linked inflight allocation identity, amount and first action required")
+            ident=item["opportunity_id"]
+            if not isinstance(ident,str) or not ident.strip() or ident.strip()!=ident or len(ident)>240 or ident in seen:
+                raise ValueError("duplicate or invalid inflight opportunity identity")
+            seen.add(ident)
+            amount=num(item["peak_funding"],"inflight allocation peak")
+            started=peak_snapshot_instant(item["first_action_at"]).astimezone(timezone.utc)
+            if started>now:raise ValueError("inflight first action is after allocation snapshot")
+            within=now-started<timedelta(days=7)
+            summed+=amount
+            if within:recent+=amount
+            normalized_allocations.append({**item,"peak_funding":str(amount),"within_trailing_seven_days":within})
+        if summed!=existing:raise ValueError("inflight allocation list does not reconcile to existing peak sum")
+    elif snapshot_at is not None or allocations is not None:
+        raise ValueError("dated allocation snapshot supplied without rolling ceiling")
+    margins=[limit-used for limit,used in ((total,existing),(before,existing),(weekly,recent)) if limit is not None]
+    return {**raw,"total_peak_funding_ceiling":None if total is None else str(total),
+            "existing_inflight_peak_funding":str(existing),
+            "before_proof_peak_funding_ceiling":None if before is None else str(before),
+            "rolling_seven_day_new_peak_ceiling":None if weekly is None else str(weekly),
+            "allocation_snapshot_at":snapshot_at,"existing_inflight_allocations":normalized_allocations,
+            "existing_recent_inflight_peak_funding":None if recent is None else str(recent),
+            "remaining_new_plan_peak_funding":str(max(ZERO,min(margins))),"verified":False,
+            "authority":"ASSERTED ONE NEW PEAK ALLOCATION AT START; NO PRIOR PROOF, INFLIGHT RELEASE, FUTURE REALLOCATION OR ACTUAL FUNDING VERIFIED"}
 
 
 def peak_funding_audit(terms,L,audited,p=None,batch=None):
     """Screen exact modeled paths, not a new optimizer or a spending grant."""
     def row(amount):
         peak=max(ZERO,D(amount));existing=D(terms["existing_inflight_peak_funding"])
-        total=D(terms["total_peak_funding_ceiling"]);combined=existing+peak
+        combined=existing+peak
+        def limit_check(key,used):
+            raw=terms.get(key)
+            if raw is None:
+                return {"ceiling":None,"existing_plus_new_allocation":None,
+                        "amount_above_ceiling":None,"fits":True,"status":"UNSPECIFIED_NOT_VERIFIED_ABSENT"}
+            ceiling=D(raw);amount=used+peak
+            return {"ceiling":str(ceiling),"existing_plus_new_allocation":str(amount),
+                    "amount_above_ceiling":str(max(ZERO,amount-ceiling)),"fits":amount<=ceiling,
+                    "status":"ASSERTED_CONDITIONAL_LIMIT"}
+        total=limit_check("total_peak_funding_ceiling",existing)
+        before=limit_check("before_proof_peak_funding_ceiling",existing)
+        recent=terms.get("existing_recent_inflight_peak_funding")
+        weekly=limit_check("rolling_seven_day_new_peak_ceiling",None if recent is None else D(recent))
         return {"new_plan_peak_funding":str(peak),"combined_peak_funding":str(combined),
-                "amount_above_ceiling":str(max(ZERO,combined-total)),"fits":combined<=total}
+                "amount_above_ceiling":total["amount_above_ceiling"],"total_peak":total,
+                "before_proof_peak":before,"rolling_new_peak":weekly,
+                "fits":all(x["fits"] for x in (total,before,weekly))}
     def batch_peak(scenario):
         # Cleared refundable or held gross is unavailable. Own cash backs
         # standing and refund fee reserves, plus booked unpaid processor
@@ -217,7 +290,7 @@ def peak_funding_audit(terms,L,audited,p=None,batch=None):
         if "late_clearance_sensitivity" in audited:
             paths["late_clearance_no_release"]=row(audited["late_clearance_sensitivity"]["cash"]["peak_working_cash"])
     return {"contract":terms,**paths,"verified":False,
-            "authority":"CONDITIONAL EXACT MODELED PATH SCREEN ONLY; peak unrestricted own cash and cash-backed reserves, no release of existing peak allocations. Receipts may recycle new-plan cash only when actually cleared in the model. Separate cumulative expense and preproof ceilings still apply. A failed path requires revision, not arbitrary candidate rejection or increased authority."}
+            "authority":"CONDITIONAL EXACT MODELED PATH SCREEN ONLY; peak unrestricted own cash and cash-backed reserves, no release of existing peak allocations or assumed prior proof. For declared caps the entire new path peak is allocated at the single snapshot/start instant; the rolling window is seven elapsed days, not net spending. Receipts may recycle new-plan cash only when actually cleared in the model. Separate cumulative expense and preproof ceilings still apply. A failed path requires revision, not arbitrary candidate rejection or increased authority."}
 
 
 def attach_peak_funding(terms,L,audited,p=None,batch=None):
@@ -240,7 +313,7 @@ def attach_peak_funding(terms,L,audited,p=None,batch=None):
 
         if not audit["base"]["fits"]:
             audited["verdict"]="STRUCTURAL_CORRECTION_REQUIRED"
-            audited["flags"].append({"code":"PEAK_FUNDING_EXCEEDS_CEILING","reason":"Modeled base path exceeds remaining concurrent peak funding; revise terms/schedule without relaxing ceiling."})
+            audited["flags"].append({"code":"PEAK_FUNDING_EXCEEDS_CEILING","reason":"Modeled base path exceeds a declared total, before-proof or rolling new peak funding ceiling; revise terms/schedule without relaxing limits."})
     else:
         key="conditional_batch_audit" if "conditional_batch_audit" in audited else "conditional_recurring_audit"
         audited[key]["required_evidence"]["peak_funding"]=PEAK_FUNDING_PROOF
