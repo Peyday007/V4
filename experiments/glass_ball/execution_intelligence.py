@@ -115,6 +115,124 @@ def research_packet(scope, evidence_ids=None):
     return packet
 
 
+
+def _exact_json(raw, digest):
+    if not isinstance(raw, bytes) or not isinstance(digest, str) or hashlib.sha256(raw).hexdigest() != digest:
+        raise ValueError("exact input bytes and expected SHA-256 required")
+    def pairs(items):
+        result = {}
+        for k, v in items:
+            if k in result:
+                raise ValueError("duplicate JSON key")
+            result[k] = v
+        return result
+    def invalid(_):
+        raise ValueError("nonfinite JSON number")
+    try:
+        value = json.loads(raw, object_pairs_hook=pairs, parse_constant=invalid)
+    except (ValueError, UnicodeError, TypeError) as exc:
+        raise ValueError("invalid exact JSON input") from exc
+    if not isinstance(value, dict):
+        raise ValueError("expected JSON object")
+    return value
+
+
+def ledger_research_intake(ledger_bytes, candidate, *, expected_ledger_sha256,
+                           gb1_result_bytes=None, expected_gb1_sha256=None):
+    """Read-only case intake; exact digests bind bytes, not authority.
+
+    Current GB1 attach protocol emits an explicitly unqualified queue; its
+    objective contract is research context only. A future positive selection
+    requires the real protected GB1/G1 admission adapter, not this function.
+    Historical findings are retained with their individual original scopes;
+    no source is admitted as a matched execution term or proof of superiority.
+    """
+    state = _exact_json(ledger_bytes, expected_ledger_sha256)
+    candidate = _ids([candidate])[0]
+    try:
+        book = state["investigations"]
+        if candidate not in book["candidates"]:
+            raise ValueError("candidate not in exact ledger")
+        dossiers = book["dossiers"][candidate]
+        if not isinstance(dossiers, list) or not dossiers:
+            raise ValueError("candidate has no retained investigation")
+        latest = dossiers[-1]
+        frame = latest["frame"]
+        business, buyer, offer = (_text(frame[k]) for k in ("business", "customer", "job"))
+        for dossier in dossiers:
+            if dossier["candidate"]["name"] != candidate:
+                raise ValueError("dossier identity mismatch")
+            _text(dossier["finished_at"])
+        refs = []
+        for i, dossier in enumerate(dossiers):
+            dossier_sha = _fingerprint(dossier)
+            pages = {}
+            for round_ in dossier["rounds"]:
+                for page in round_["pages"]:
+                    digest = page.get("sha256")
+                    if isinstance(digest, str) and re.fullmatch(r"[0-9a-f]{64}", digest):
+                        pages.setdefault(page["url"], set()).add(digest)
+            if not isinstance(dossier["findings"], list):
+                raise ValueError("invalid retained findings")
+            for finding in dossier["findings"]:
+                fid = _ids([finding["id"]])[0]
+                url, scope = _text(finding["url"]), _text(finding["scope"])
+                if not re.match(r"^https?://[^/\s]+", url):
+                    raise ValueError("invalid retained source URL")
+                _text(finding["quote"])
+                refs.append({"finding_id": fid, "finding_sha256": _fingerprint(finding),
+                    "dossier_sha256": dossier_sha, "dossier_index": i,
+                    "latest_dossier": i == len(dossiers) - 1, "as_recorded_at": dossier["finished_at"],
+                    "url": url, "scope": scope, "what": _text(finding["what"]),
+                    "source_kind": _text(finding["source_kind"]), "basis_as_recorded": _text(finding["basis"]),
+                    "quote_sha256": hashlib.sha256(finding["quote"].encode("utf-8")).hexdigest(),
+                    "page_sha256": sorted(pages.get(url, set())),
+                    "authority": "RETAINED_SOURCE_CONTEXT_NOT_MATCHED_OR_AUTHENTICATED"})
+    except (KeyError, TypeError, AttributeError, IndexError) as exc:
+        raise ValueError("incomplete or malformed candidate dossier") from exc
+    gb1 = None
+    objective = "No GB1 objective supplied; research only"
+    if gb1_result_bytes is not None or expected_gb1_sha256 is not None:
+        audit = _exact_json(gb1_result_bytes, expected_gb1_sha256)
+        integration = audit.get("gb2_integration")
+        if (audit.get("role") != "GB1_STRUCTURAL_PLANNING_INTELLIGENCE"
+                or audit.get("execution_authorized") is not False
+                or audit.get("commercially_supported") is not False
+                or not isinstance(integration, dict)
+                or integration.get("protocol") != "gb2_gb1_plan_binding_v1"
+                or integration.get("ledger_sha256") != expected_ledger_sha256
+                or integration.get("status") != "NO_AUTHENTICATED_QUALIFIED_CANDIDATE"
+                or "selected_plan" not in integration or integration["selected_plan"] is not None
+                or type(integration.get("authenticated_qualified_count")) is not int
+                or integration["authenticated_qualified_count"] != 0
+                or not isinstance(audit.get("objective_contract"), dict)):
+            raise ValueError("not the exact current GB1 unqualified research boundary; authorized selection adapter required")
+        packets = integration.get("review_packets")
+        pending = integration.get("review_pending_count")
+        if not isinstance(packets, list) or type(pending) is not int or pending != len(packets):
+            raise ValueError("inconsistent GB1 review queue")
+        gb1 = {"result_sha256": expected_gb1_sha256, "objective_contract": audit["objective_contract"],
+               "selected_plan": None, "review_pending_count_as_reported": pending,
+               "authenticated_qualified_count_as_reported": 0,
+               "authority": "GB1_DECLARED_CONTEXT_ONLY_NOT_AUTHENTICATED"}
+        objective = "GB1 supplied objective contract, research context only; exact result SHA-256 " + expected_gb1_sha256
+    latest_sha = _fingerprint(latest)
+    scope = {"plan_id": "research_only_" + candidate + "_" + latest_sha[:16],
+             "business": business, "buyer": buyer, "offer": offer,
+             "geography": "Not established by this intake",
+             "channel": "Not established by this intake; original frame retained separately",
+             "fulfillment": "Not independently verified; original transaction frame retained",
+             "payment": "Not independently verified; original transaction frame retained",
+             "objective": objective}
+    return {"protocol": "goal5_ledger_research_intake_v1", "ledger_sha256": expected_ledger_sha256,
+            "candidate": candidate, "latest_dossier_sha256": latest_sha,
+            "latest_verdict": _text(latest["verdict"]), "history_count": len(dossiers),
+            "original_frame": frame, "source_references": refs, "gb1_context": gb1,
+            "packet": research_packet(scope, [r["finding_id"] for r in refs]),
+            "qualification_authenticated": False, "execution_authorized": False,
+            "authority": NOT_AUTHORIZED}
+
+
 def _verify_plan(packet):
     if not isinstance(packet, dict) or packet != research_packet(packet.get("scope"), packet.get("retained_evidence_ids")):
         raise ValueError("research packet not canonical or changed")
@@ -252,11 +370,32 @@ def compare(packet, experiment, records, *, observed_through):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--scope", type=Path, required=True, help="JSON exact scope, not an execution grant")
+    mode = p.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--scope", type=Path, help="JSON exact scope, not an execution grant")
+    mode.add_argument("--ledger", type=Path, help="Exact GB2 ledger for research-only intake")
+    p.add_argument("--ledger-sha256")
+    p.add_argument("--candidate")
+    p.add_argument("--gb1-result", type=Path)
+    p.add_argument("--gb1-sha256")
     p.add_argument("--output", type=Path, required=True)
     args = p.parse_args()
-    packet = research_packet(json.loads(args.scope.read_text()))
-    args.output.write_text(json.dumps(packet, ensure_ascii=False, indent=2) + "\n")
+    for source in (args.scope, args.ledger, args.gb1_result):
+        if source and (source.resolve() == args.output.resolve()
+                       or (args.output.exists() and source.exists() and args.output.samefile(source))):
+            p.error("output must not overwrite any input")
+    if args.scope:
+        if any((args.ledger_sha256, args.candidate, args.gb1_result, args.gb1_sha256)):
+            p.error("ledger/GB1 arguments require --ledger")
+        packet = result = research_packet(json.loads(args.scope.read_text()))
+    else:
+        if not args.ledger_sha256 or not args.candidate or bool(args.gb1_result) != bool(args.gb1_sha256):
+            p.error("ledger intake requires exact ledger hash and candidate; GB1 result and hash must pair")
+        result = ledger_research_intake(args.ledger.read_bytes(), args.candidate,
+            expected_ledger_sha256=args.ledger_sha256,
+            gb1_result_bytes=args.gb1_result.read_bytes() if args.gb1_result else None,
+            expected_gb1_sha256=args.gb1_sha256)
+        packet = result["packet"]
+    args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
     print(json.dumps({"scope_fingerprint": packet["scope_fingerprint"],
                       "levers": len(packet["research"]), "next": packet["next_research_levers"],
                       "execution_authorized": False}))

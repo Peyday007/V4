@@ -1,0 +1,473 @@
+{
+  "protocol": "goal5_ledger_research_intake_v1",
+  "ledger_sha256": "60f78683cc69f4943c3168d4786090ba37df5f8e4bcd8986c90f50d855e48385",
+  "candidate": "venue_rental_coordination",
+  "latest_dossier_sha256": "607c12aa7c7c1e05a15450693cbfc3ae76e2d654e3fc88b4a7ff159f3b978ffa",
+  "latest_verdict": "OPEN",
+  "history_count": 2,
+  "original_frame": {
+    "business": "Independent event venue referral coordination",
+    "customer": "Venue owners/managers that pay a commission for each corporate event they secure through the coordinator",
+    "job": "One completed corporate event referral that generates a commission payment to the coordinator after the venue receives the client’s final payment",
+    "reached_by": "No retained quotations or prior evidence; assessment based on the candidate description and commercial‑dimension policy",
+    "biggest_doubt": "Whether venues are legally permitted to pay third‑party referral commissions in the target jurisdiction (e.g., US states with anti‑kickback statutes) and whether platform terms (if the coordinator uses a marketplace such as Peerspace or Eventbrite) allow commercial resale or commission‑based referrals."
+  },
+  "source_references": [
+    {
+      "finding_id": "fca4b9f12ee",
+      "finding_sha256": "15091af8900cb5c4e8d61d7b17724e1754c7240e72b309cca99ed6708a4e0c17",
+      "dossier_sha256": "8ee4ca736c4eda71202c3ee22be5cdd6ff193dfdc7734eb7cabf45b50e26bd2d",
+      "dossier_index": 0,
+      "latest_dossier": false,
+      "as_recorded_at": "2026-12-25T05:53:18.702572+00:00",
+      "url": "https://stakspace.com/event-commission/",
+      "scope": "applies to first referral of a new corporate client to STAK Space",
+      "what": "commission rate for first-time booking referrals",
+      "source_kind": "web",
+      "basis_as_recorded": "observed",
+      "quote_sha256": "a7e4824964d8c88f98a74fc47abeafcc16c2e017e50b08e19fd15d21307acfc5",
+      "page_sha256": [
+        "3da7585cac9b9913c99de7514c599f78241c70dc77c75614e5f20fcca3b94c62"
+      ],
+      "authority": "RETAINED_SOURCE_CONTEXT_NOT_MATCHED_OR_AUTHENTICATED"
+    },
+    {
+      "finding_id": "fd069a37081",
+      "finding_sha256": "ffc014a15b09c8782944f0d59cf96519cc5ab4025c0a1b48eb67dfab525552d7",
+      "dossier_sha256": "8ee4ca736c4eda71202c3ee22be5cdd6ff193dfdc7734eb7cabf45b50e26bd2d",
+      "dossier_index": 0,
+      "latest_dossier": false,
+      "as_recorded_at": "2026-12-25T05:53:18.702572+00:00",
+      "url": "https://stakspace.com/event-commission/",
+      "scope": "applies to all additional referrals after the first for a given corporate client",
+      "what": "commission rate for repeat referral bookings",
+      "source_kind": "web",
+      "basis_as_recorded": "observed",
+      "quote_sha256": "78865181feb0252d41a423fbd35b54bf725395c064de37ae8ea4e7e8f0e4dba1",
+      "page_sha256": [
+        "3da7585cac9b9913c99de7514c599f78241c70dc77c75614e5f20fcca3b94c62"
+      ],
+      "authority": "RETAINED_SOURCE_CONTEXT_NOT_MATCHED_OR_AUTHENTICATED"
+    },
+    {
+      "finding_id": "f2fb9448119",
+      "finding_sha256": "6d8db2285b304b139d9c98e9e9572493d4842c4ea91facc3e87098d4048b935c",
+      "dossier_sha256": "8ee4ca736c4eda71202c3ee22be5cdd6ff193dfdc7734eb7cabf45b50e26bd2d",
+      "dossier_index": 0,
+      "latest_dossier": false,
+      "as_recorded_at": "2026-12-25T05:53:18.702572+00:00",
+      "url": "https://stakspace.com/event-commission/",
+      "scope": "payment to referral partner occurs after venue receives client’s final payment for the event",
+      "what": "payment trigger timing",
+      "source_kind": "web",
+      "basis_as_recorded": "observed",
+      "quote_sha256": "685581a99b0b70ebfc6814158744cf29c2f259802021c6bcdf77577cd6be715e",
+      "page_sha256": [
+        "3da7585cac9b9913c99de7514c599f78241c70dc77c75614e5f20fcca3b94c62"
+      ],
+      "authority": "RETAINED_SOURCE_CONTEXT_NOT_MATCHED_OR_AUTHENTICATED"
+    },
+    {
+      "finding_id": "f6ad968bf7f",
+      "finding_sha256": "b49091df9cd62435bc7b882ac7ae47d5d90b375be03b0740d3dae193d1262f68",
+      "dossier_sha256": "8ee4ca736c4eda71202c3ee22be5cdd6ff193dfdc7734eb7cabf45b50e26bd2d",
+      "dossier_index": 0,
+      "latest_dossier": false,
+      "as_recorded_at": "2026-12-25T05:53:18.702572+00:00",
+      "url": "https://www.landlordstudio.com/referral-terms",
+      "scope": "per referred US customer that becomes a Qualifying Customer",
+      "what": "commission amount per US referral",
+      "source_kind": "guide",
+      "basis_as_recorded": "observed",
+      "quote_sha256": "5a8586e848b6d967d4b0ab64af8bd77303a416218ebeaad1c19dff73d1a29ad1",
+      "page_sha256": [
+        "9255440fe9bc44c4d15d7ad42c10285855b7cba98ef0471da4985a26b9dd7b9a"
+      ],
+      "authority": "RETAINED_SOURCE_CONTEXT_NOT_MATCHED_OR_AUTHENTICATED"
+    },
+    {
+      "finding_id": "ffeb6ff0c30",
+      "finding_sha256": "4f11548701cbcabf3431bc4436ec4a6647fb733125c1a7cc6198ac04fce749ae",
+      "dossier_sha256": "8ee4ca736c4eda71202c3ee22be5cdd6ff193dfdc7734eb7cabf45b50e26bd2d",
+      "dossier_index": 0,
+      "latest_dossier": false,
+      "as_recorded_at": "2026-12-25T05:53:18.702572+00:00",
+      "url": "https://www.landlordstudio.com/referral-terms",
+      "scope": "per referred UK customer that becomes a Qualifying Customer",
+      "what": "commission amount per UK referral",
+      "source_kind": "guide",
+      "basis_as_recorded": "observed",
+      "quote_sha256": "5a8586e848b6d967d4b0ab64af8bd77303a416218ebeaad1c19dff73d1a29ad1",
+      "page_sha256": [
+        "9255440fe9bc44c4d15d7ad42c10285855b7cba98ef0471da4985a26b9dd7b9a"
+      ],
+      "authority": "RETAINED_SOURCE_CONTEXT_NOT_MATCHED_OR_AUTHENTICATED"
+    },
+    {
+      "finding_id": "fc4d1e64eb2",
+      "finding_sha256": "021e8039d45ce1cb9c27a7703ba4ba4b450f948418fb1201931eb1dd24bcd48c",
+      "dossier_sha256": "8ee4ca736c4eda71202c3ee22be5cdd6ff193dfdc7734eb7cabf45b50e26bd2d",
+      "dossier_index": 0,
+      "latest_dossier": false,
+      "as_recorded_at": "2026-12-25T05:53:18.702572+00:00",
+      "url": "https://www.landlordstudio.com/referral-terms",
+      "scope": "new account created via referral link that pays for Pro/Pro Plus subscription under specified conditions",
+      "what": "qualifying customer payment trigger",
+      "source_kind": "guide",
+      "basis_as_recorded": "observed",
+      "quote_sha256": "7bb6b5b1a7d371151bed66dde9fb06bbcff9098499220d2dd75580b946f21431",
+      "page_sha256": [
+        "9255440fe9bc44c4d15d7ad42c10285855b7cba98ef0471da4985a26b9dd7b9a"
+      ],
+      "authority": "RETAINED_SOURCE_CONTEXT_NOT_MATCHED_OR_AUTHENTICATED"
+    },
+    {
+      "finding_id": "f7acf788dfb",
+      "finding_sha256": "d4f2a87f618f532701d107ad56d02e111a9fda56b1fd416e571c951c9ee26ca3",
+      "dossier_sha256": "8ee4ca736c4eda71202c3ee22be5cdd6ff193dfdc7734eb7cabf45b50e26bd2d",
+      "dossier_index": 0,
+      "latest_dossier": false,
+      "as_recorded_at": "2026-12-25T05:53:18.702572+00:00",
+      "url": "https://www.landlordstudio.com/referral-terms",
+      "scope": "from account creation to qualifying status",
+      "what": "time limit for qualifying status",
+      "source_kind": "guide",
+      "basis_as_recorded": "observed",
+      "quote_sha256": "eceec9c83421247039e1045da94d90d904607a4b63efc3ea36c52416d038775b",
+      "page_sha256": [
+        "9255440fe9bc44c4d15d7ad42c10285855b7cba98ef0471da4985a26b9dd7b9a"
+      ],
+      "authority": "RETAINED_SOURCE_CONTEXT_NOT_MATCHED_OR_AUTHENTICATED"
+    },
+    {
+      "finding_id": "f41b763715e",
+      "finding_sha256": "e1be21d68880f758ddc92c87737c9ed491b58de77163be06a31343f4002df61a",
+      "dossier_sha256": "8ee4ca736c4eda71202c3ee22be5cdd6ff193dfdc7734eb7cabf45b50e26bd2d",
+      "dossier_index": 0,
+      "latest_dossier": false,
+      "as_recorded_at": "2026-12-25T05:53:18.702572+00:00",
+      "url": "https://www.landlordstudio.com/referral-terms",
+      "scope": "monthly payment on the 5th for qualifying customers of prior month, subject to minimum balance",
+      "what": "commission payment schedule",
+      "source_kind": "guide",
+      "basis_as_recorded": "observed",
+      "quote_sha256": "9e9e213f459c4984ef3413b946d8958fe5f6c4ffc9869306daf337ffce7869c8",
+      "page_sha256": [
+        "9255440fe9bc44c4d15d7ad42c10285855b7cba98ef0471da4985a26b9dd7b9a"
+      ],
+      "authority": "RETAINED_SOURCE_CONTEXT_NOT_MATCHED_OR_AUTHENTICATED"
+    },
+    {
+      "finding_id": "fd4f3e71bc9",
+      "finding_sha256": "d5b61a2c4eff211c8bac3c3539c3f67fc54f7a06cbac0ebdda9c20c9f68c36b3",
+      "dossier_sha256": "8ee4ca736c4eda71202c3ee22be5cdd6ff193dfdc7734eb7cabf45b50e26bd2d",
+      "dossier_index": 0,
+      "latest_dossier": false,
+      "as_recorded_at": "2026-12-25T05:53:18.702572+00:00",
+      "url": "https://www.landlordstudio.com/referral-terms",
+      "scope": "minimum affiliate balance required for payout (or £80 GBP equivalent)",
+      "what": "minimum payout threshold",
+      "source_kind": "guide",
+      "basis_as_recorded": "observed",
+      "quote_sha256": "845fd572f19d1d0e66bbf6e550bb4a242e43f59f4558c2d45bc543d4e3a5875c",
+      "page_sha256": [
+        "9255440fe9bc44c4d15d7ad42c10285855b7cba98ef0471da4985a26b9dd7b9a"
+      ],
+      "authority": "RETAINED_SOURCE_CONTEXT_NOT_MATCHED_OR_AUTHENTICATED"
+    },
+    {
+      "finding_id": "f6c2205dc9f",
+      "finding_sha256": "3c117f7400b1895200fec5b7ad7d25558a642acb64466b5743f4bd4080912cfe",
+      "dossier_sha256": "8ee4ca736c4eda71202c3ee22be5cdd6ff193dfdc7734eb7cabf45b50e26bd2d",
+      "dossier_index": 0,
+      "latest_dossier": false,
+      "as_recorded_at": "2026-12-25T05:53:18.702572+00:00",
+      "url": "https://www.landlordstudio.com/referral-terms",
+      "scope": "affiliates must accept program terms to receive commissions",
+      "what": "platform permission for referral program",
+      "source_kind": "guide",
+      "basis_as_recorded": "observed",
+      "quote_sha256": "fc39850b66f1cc41f383d191c8e2fd88a8ba71c5f1a971f4cb849a95e00cebbb",
+      "page_sha256": [
+        "9255440fe9bc44c4d15d7ad42c10285855b7cba98ef0471da4985a26b9dd7b9a"
+      ],
+      "authority": "RETAINED_SOURCE_CONTEXT_NOT_MATCHED_OR_AUTHENTICATED"
+    },
+    {
+      "finding_id": "f12d898c898",
+      "finding_sha256": "081e90427b01b052cbcec7457b33ae68e78fbb8a39d9338c1af93bc3ebfb7cf3",
+      "dossier_sha256": "8ee4ca736c4eda71202c3ee22be5cdd6ff193dfdc7734eb7cabf45b50e26bd2d",
+      "dossier_index": 0,
+      "latest_dossier": false,
+      "as_recorded_at": "2026-12-25T05:53:18.702572+00:00",
+      "url": "https://www.landlordstudio.com/referral-terms",
+      "scope": "program subject to applicable laws; commissions only paid if legal compliance is met",
+      "what": "legality of referral commissions",
+      "source_kind": "guide",
+      "basis_as_recorded": "observed",
+      "quote_sha256": "7a3adc6c11966a7faa1fda82414a93a5fb42f379f246b7ddddf75d2932e5127f",
+      "page_sha256": [
+        "9255440fe9bc44c4d15d7ad42c10285855b7cba98ef0471da4985a26b9dd7b9a"
+      ],
+      "authority": "RETAINED_SOURCE_CONTEXT_NOT_MATCHED_OR_AUTHENTICATED"
+    },
+    {
+      "finding_id": "fe34a626347",
+      "finding_sha256": "fa7b4f8e170d4f0563d83b2d9354a5fa65f097ad18b27d1d9e1b970897846d69",
+      "dossier_sha256": "8ee4ca736c4eda71202c3ee22be5cdd6ff193dfdc7734eb7cabf45b50e26bd2d",
+      "dossier_index": 0,
+      "latest_dossier": false,
+      "as_recorded_at": "2026-12-25T05:53:18.702572+00:00",
+      "url": "https://www.landlordstudio.com/uk/referral-terms",
+      "scope": "each referred US or UK customer that becomes a Qualifying Customer",
+      "what": "commission amount per referred customer",
+      "source_kind": "guide",
+      "basis_as_recorded": "observed",
+      "quote_sha256": "5a8586e848b6d967d4b0ab64af8bd77303a416218ebeaad1c19dff73d1a29ad1",
+      "page_sha256": [
+        "c8561c460ff08fb27d282d3aba67d653d41a728297d4b53108eac743369365cc"
+      ],
+      "authority": "RETAINED_SOURCE_CONTEXT_NOT_MATCHED_OR_AUTHENTICATED"
+    },
+    {
+      "finding_id": "f68040f2da7",
+      "finding_sha256": "3f3241f4d3997027e952830162da409339c8a4705c1fc25af38df7a9f2fbe9cc",
+      "dossier_sha256": "8ee4ca736c4eda71202c3ee22be5cdd6ff193dfdc7734eb7cabf45b50e26bd2d",
+      "dossier_index": 0,
+      "latest_dossier": false,
+      "as_recorded_at": "2026-12-25T05:53:18.702572+00:00",
+      "url": "https://www.landlordstudio.com/uk/referral-terms",
+      "scope": "new accounts created via referral link that pay for a Pro/Pro Plus subscription meeting the refund or payment milestones",
+      "what": "qualifying customer definition (payment trigger)",
+      "source_kind": "guide",
+      "basis_as_recorded": "observed",
+      "quote_sha256": "7bb6b5b1a7d371151bed66dde9fb06bbcff9098499220d2dd75580b946f21431",
+      "page_sha256": [
+        "c8561c460ff08fb27d282d3aba67d653d41a728297d4b53108eac743369365cc"
+      ],
+      "authority": "RETAINED_SOURCE_CONTEXT_NOT_MATCHED_OR_AUTHENTICATED"
+    },
+    {
+      "finding_id": "fda7acf0af3",
+      "finding_sha256": "17497d553488167530fc1a84e668f593e63f8fa2f608d9c37d6c1c5a9aaa54d9",
+      "dossier_sha256": "8ee4ca736c4eda71202c3ee22be5cdd6ff193dfdc7734eb7cabf45b50e26bd2d",
+      "dossier_index": 0,
+      "latest_dossier": false,
+      "as_recorded_at": "2026-12-25T05:53:18.702572+00:00",
+      "url": "https://www.landlordstudio.com/uk/referral-terms",
+      "scope": "affiliates with accrued commissions reaching the threshold, paid on the 5th of each month for prior‑month qualifiers",
+      "what": "commission payment schedule and threshold",
+      "source_kind": "guide",
+      "basis_as_recorded": "observed",
+      "quote_sha256": "54368d2795853d29ce0700e3a54d09b8abdd1e8afba4afe57d36306c0c8994f5",
+      "page_sha256": [
+        "c8561c460ff08fb27d282d3aba67d653d41a728297d4b53108eac743369365cc"
+      ],
+      "authority": "RETAINED_SOURCE_CONTEXT_NOT_MATCHED_OR_AUTHENTICATED"
+    },
+    {
+      "finding_id": "fb22ec0a416",
+      "finding_sha256": "4e3ff835ff0c61a56c18d6a82b328d20d688b32abd7978e7405bf0c223072cb4",
+      "dossier_sha256": "8ee4ca736c4eda71202c3ee22be5cdd6ff193dfdc7734eb7cabf45b50e26bd2d",
+      "dossier_index": 0,
+      "latest_dossier": false,
+      "as_recorded_at": "2026-12-25T05:53:18.702572+00:00",
+      "url": "https://www.landlordstudio.com/uk/referral-terms",
+      "scope": "referral must convert within 12 months of account creation",
+      "what": "eligibility period for referral conversion",
+      "source_kind": "guide",
+      "basis_as_recorded": "observed",
+      "quote_sha256": "eceec9c83421247039e1045da94d90d904607a4b63efc3ea36c52416d038775b",
+      "page_sha256": [
+        "c8561c460ff08fb27d282d3aba67d653d41a728297d4b53108eac743369365cc"
+      ],
+      "authority": "RETAINED_SOURCE_CONTEXT_NOT_MATCHED_OR_AUTHENTICATED"
+    },
+    {
+      "finding_id": "fb3c014734d",
+      "finding_sha256": "6a86faac4238b6a2cbe4ff701d959117d4c30c8c72392e8ce82ccf33e0cf6f2c",
+      "dossier_sha256": "8ee4ca736c4eda71202c3ee22be5cdd6ff193dfdc7734eb7cabf45b50e26bd2d",
+      "dossier_index": 0,
+      "latest_dossier": false,
+      "as_recorded_at": "2026-12-25T05:53:18.702572+00:00",
+      "url": "https://www.landlordstudio.com/uk/referral-terms",
+      "scope": "tracking of referrals via cookie duration",
+      "what": "cookie tracking window",
+      "source_kind": "guide",
+      "basis_as_recorded": "observed",
+      "quote_sha256": "3b6f1fb41e6fdf5f90fef088f03dfa6aa0f6d59db4901db7c61e415f906011e9",
+      "page_sha256": [
+        "c8561c460ff08fb27d282d3aba67d653d41a728297d4b53108eac743369365cc"
+      ],
+      "authority": "RETAINED_SOURCE_CONTEXT_NOT_MATCHED_OR_AUTHENTICATED"
+    },
+    {
+      "finding_id": "f625531f9e2",
+      "finding_sha256": "9ef1faf0b744891e8fa5cc0486d6647c62560c4c651b92600a864bfcf4b15b85",
+      "dossier_sha256": "8ee4ca736c4eda71202c3ee22be5cdd6ff193dfdc7734eb7cabf45b50e26bd2d",
+      "dossier_index": 0,
+      "latest_dossier": false,
+      "as_recorded_at": "2026-12-25T05:53:18.702572+00:00",
+      "url": "https://www.landlordstudio.com/uk/referral-terms",
+      "scope": "governing law and dispute resolution for the referral program",
+      "what": "legal jurisdiction and applicability",
+      "source_kind": "guide",
+      "basis_as_recorded": "observed",
+      "quote_sha256": "180354c68e0bbb37a0b1ef19861cf39e8193fbcf6db781451d813c8f4217d404",
+      "page_sha256": [
+        "c8561c460ff08fb27d282d3aba67d653d41a728297d4b53108eac743369365cc"
+      ],
+      "authority": "RETAINED_SOURCE_CONTEXT_NOT_MATCHED_OR_AUTHENTICATED"
+    },
+    {
+      "finding_id": "f0b2bdeccce",
+      "finding_sha256": "94d7a33e74e12f4c8ae583d3d0b002914b2e9c8e85213c7a1cdae75d3bd58452",
+      "dossier_sha256": "8ee4ca736c4eda71202c3ee22be5cdd6ff193dfdc7734eb7cabf45b50e26bd2d",
+      "dossier_index": 0,
+      "latest_dossier": false,
+      "as_recorded_at": "2026-12-25T05:53:18.702572+00:00",
+      "url": "https://www.landlordstudio.com/uk/referral-terms",
+      "scope": "affiliates must accept Landlord Studio’s terms to use the referral link and receive commissions",
+      "what": "platform permission to use referral program",
+      "source_kind": "guide",
+      "basis_as_recorded": "observed",
+      "quote_sha256": "fc39850b66f1cc41f383d191c8e2fd88a8ba71c5f1a971f4cb849a95e00cebbb",
+      "page_sha256": [
+        "c8561c460ff08fb27d282d3aba67d653d41a728297d4b53108eac743369365cc"
+      ],
+      "authority": "RETAINED_SOURCE_CONTEXT_NOT_MATCHED_OR_AUTHENTICATED"
+    },
+    {
+      "finding_id": "fc789cfb4b5",
+      "finding_sha256": "560f074aed8e7b52f0b13134c8c801d8f277307b58f3afb84771f59147c42dcf",
+      "dossier_sha256": "8ee4ca736c4eda71202c3ee22be5cdd6ff193dfdc7734eb7cabf45b50e26bd2d",
+      "dossier_index": 0,
+      "latest_dossier": false,
+      "as_recorded_at": "2026-12-25T05:53:18.702572+00:00",
+      "url": "https://www.landlordstudio.com/uk/referral-terms",
+      "scope": "Landlord Studio’s liability exclusion toward affiliates",
+      "what": "liability limitation for affiliates",
+      "source_kind": "guide",
+      "basis_as_recorded": "observed",
+      "quote_sha256": "ab3887a4c034376fe62677596c306eaee71f3a1dd732c38d135457bd185c50ee",
+      "page_sha256": [
+        "c8561c460ff08fb27d282d3aba67d653d41a728297d4b53108eac743369365cc"
+      ],
+      "authority": "RETAINED_SOURCE_CONTEXT_NOT_MATCHED_OR_AUTHENTICATED"
+    },
+    {
+      "finding_id": "fb2910ea09a",
+      "finding_sha256": "02570f24c85833ca9fe76ca52d3451d02c611609aee59eb71cce43fe15c113aa",
+      "dossier_sha256": "607c12aa7c7c1e05a15450693cbfc3ae76e2d654e3fc88b4a7ff159f3b978ffa",
+      "dossier_index": 1,
+      "latest_dossier": true,
+      "as_recorded_at": "2026-12-25T08:21:35.917343+00:00",
+      "url": "https://www.thewhitebarnfl.com/pages/affiliate-partner-program",
+      "scope": "for planners, vendors and local businesses referring events to The White Barn venue",
+      "what": "commission rate",
+      "source_kind": "web",
+      "basis_as_recorded": "observed",
+      "quote_sha256": "8d4c304189f89ffa8ae26057e4edd7ab3d597c37cc2f34c7178c8e56d5ed92bf",
+      "page_sha256": [
+        "158126d44fd555484921625b912c64dc04c5a0b941d4ecd4af3f1a929cd4eea7"
+      ],
+      "authority": "RETAINED_SOURCE_CONTEXT_NOT_MATCHED_OR_AUTHENTICATED"
+    },
+    {
+      "finding_id": "ff956aa7bb3",
+      "finding_sha256": "a1a4f429b1f9dcc760b4ea9915cfd63a83b34e547c4bca718681613b531de572",
+      "dossier_sha256": "607c12aa7c7c1e05a15450693cbfc3ae76e2d654e3fc88b4a7ff159f3b978ffa",
+      "dossier_index": 1,
+      "latest_dossier": true,
+      "as_recorded_at": "2026-12-25T08:21:35.917343+00:00",
+      "url": "https://www.thewhitebarnfl.com/pages/affiliate-partner-program",
+      "scope": "per $1,000 reservation payment at The White Barn venue",
+      "what": "initial reservation payment commission amount",
+      "source_kind": "web",
+      "basis_as_recorded": "observed",
+      "quote_sha256": "56b6c0394618763bd5b7fb9fb92afbff70fd78338426458fb8b4fa835cc4b738",
+      "page_sha256": [
+        "158126d44fd555484921625b912c64dc04c5a0b941d4ecd4af3f1a929cd4eea7"
+      ],
+      "authority": "RETAINED_SOURCE_CONTEXT_NOT_MATCHED_OR_AUTHENTICATED"
+    },
+    {
+      "finding_id": "f5e6221e382",
+      "finding_sha256": "a34af198601c4f4f7b4fde09cdb5683af0ca47b4e5b36c4577ca431f91dff4dd",
+      "dossier_sha256": "607c12aa7c7c1e05a15450693cbfc3ae76e2d654e3fc88b4a7ff159f3b978ffa",
+      "dossier_index": 1,
+      "latest_dossier": true,
+      "as_recorded_at": "2026-12-25T08:21:35.917343+00:00",
+      "url": "https://www.thewhitebarnfl.com/pages/affiliate-partner-program",
+      "scope": "for any planner, vendor or local business applying to become a partner",
+      "what": "no cost to join the affiliate program",
+      "source_kind": "web",
+      "basis_as_recorded": "observed",
+      "quote_sha256": "2ad879208a33d796fb3a9a4412422d5daea211ad262e61dbefb96d515c6b7e72",
+      "page_sha256": [
+        "158126d44fd555484921625b912c64dc04c5a0b941d4ecd4af3f1a929cd4eea7"
+      ],
+      "authority": "RETAINED_SOURCE_CONTEXT_NOT_MATCHED_OR_AUTHENTICATED"
+    }
+  ],
+  "gb1_context": null,
+  "packet": {
+    "protocol": "goal5_execution_research_v1",
+    "scope": {
+      "plan_id": "research_only_venue_rental_coordination_607c12aa7c7c1e05",
+      "business": "Independent event venue referral coordination",
+      "buyer": "Venue owners/managers that pay a commission for each corporate event they secure through the coordinator",
+      "offer": "One completed corporate event referral that generates a commission payment to the coordinator after the venue receives the client’s final payment",
+      "geography": "Not established by this intake",
+      "channel": "Not established by this intake; original frame retained separately",
+      "fulfillment": "Not independently verified; original transaction frame retained",
+      "payment": "Not independently verified; original transaction frame retained",
+      "objective": "No GB1 objective supplied; research only"
+    },
+    "scope_fingerprint": "651cd5fd6ef5123fa704434af7a35d3b915d4dd51530557c6b9d97c73603268e",
+    "packet_fingerprint": "0f2ddf6bbae46718af997a5896b4a7b6343094dc81deaec776d11d4d3d6a1b3a",
+    "retained_evidence_ids": [
+      "fca4b9f12ee",
+      "fd069a37081",
+      "f2fb9448119",
+      "f6ad968bf7f",
+      "ffeb6ff0c30",
+      "fc4d1e64eb2",
+      "f7acf788dfb",
+      "f41b763715e",
+      "fd4f3e71bc9",
+      "f6c2205dc9f",
+      "f12d898c898",
+      "fe34a626347",
+      "f68040f2da7",
+      "fda7acf0af3",
+      "fb22ec0a416",
+      "fb3c014734d",
+      "f625531f9e2",
+      "f0b2bdeccce",
+      "fc789cfb4b5",
+      "fb2910ea09a",
+      "ff956aa7bb3",
+      "f5e6221e382"
+    ],
+    "next_research_levers": [
+      "buyer",
+      "competitors",
+      "permissions"
+    ],
+    "best_proven": false,
+    "execution_authorized": false
+  },
+  "qualification_authenticated": false,
+  "execution_authorized": false,
+  "authority": "RESEARCH_AND_CONDITIONAL_ARITHMETIC_ONLY_NOT_EXECUTION_AUTHORITY",
+  "source_artifact": "https://github.com/Peyday007/V5/actions/runs/51752576246",
+  "source_artifact_id": 17835818673,
+  "controlled_gb1_replay": {
+    "authority": "CONTROLLED_EXISTING_G2_TEST_OBJECTIVE_NOT_OWNER_OBJECTIVE_OR_SELECTED_PLAN",
+    "result_sha256": "c0586d2fd940ebc5da8248a138cd56736dd9dcfd01f0f8b16e694f043d842dbb",
+    "review_pending_count": 0,
+    "authenticated_qualified_count": 0,
+    "selected_plan": null
+  }
+}
