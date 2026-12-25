@@ -25,7 +25,7 @@ from execution_workbench_tools import prepare_tool_choice, start_tool_choice, ma
 from execution_workbench_measurement import prepare_local_fixture, compare_local_fixture, review_local_fixture
 from execution_workbench_cache import plan_reuse, _collect_from_plan
 from execution_workbench_sources import prepare, collect, review, ingest_context
-from execution_workbench_queries import plan as plan_queries, search as search_queries, route as route_leads, suggest_anchors, suggest_anchor_components
+from execution_workbench_queries import plan as plan_queries, search as search_queries, route as route_leads, suggest_anchors, suggest_anchor_components, apply_anchor_review
 from execution_workbench_round import start as start_round, complete as complete_round, preview as preview_round
 
 
@@ -167,6 +167,9 @@ def dispatch(envelope):
         if any(v is not None and (not isinstance(v, str) or not v.strip()) for v in snapshots.values()):
             raise ValueError("supply nonempty text or explicit null for every fresh read")
         return _collect_from_plan(req, ds, plan, reader=SnapshotReader(snapshots), capture_origin="IMPORTED_EXPLICIT_SNAPSHOT")
+    if op=="apply_query_anchor_review":
+        _fields(envelope,("operation","request","query_plan","selections"))
+        return apply_anchor_review(envelope["request"],envelope["query_plan"],envelope["selections"])
     if op=="suggest_query_anchor_components":
         _fields(envelope,("operation","request","query_plan"))
         return suggest_anchor_components(envelope["request"],envelope["query_plan"])

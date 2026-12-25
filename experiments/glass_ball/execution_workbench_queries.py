@@ -347,3 +347,73 @@ def suggest_anchor_components(request,query_plan):
         associations=rows,source_context_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED,
         limitation="Literal candidate components only; some combinations exceed the query limit or omit material context. No semantic or authority inference, no automatic selection or search.")
     return dict(out,anchor_components_fingerprint=_fingerprint(out))
+
+
+def apply_anchor_review(request,query_plan,selections):
+    """Replan from explicit literal selections, not assumed reviewer approval.
+
+    Preserve prior deferrals unless a specific association is explicitly
+    resumed. Shared retrieval never collapses decision, alternative or review
+    identities. Existing exact plan/receipt remains replayable.
+    """
+    _check(request,query_plan)
+    work=query_plan["workbench"]
+    current={(t["task_id"],a):t for t in work["next_tasks"] for a in (t["alternatives"] or [None])}
+    if not isinstance(selections,list) or not 1<=len(selections)<=len(current):
+        raise ValueError("bounded explicit current query decisions required")
+    anchors={(a["task_id"],a["alternative"]):a for a in query_plan["anchors"]}
+    deferred={(a["task_id"],a["alternative"]):a for a in query_plan["skip_associations"]}
+    seen={}
+    for selection in selections:
+        _fields(selection,("task_id","alternative","action","anchor"))
+        k=(selection["task_id"],selection["alternative"]);action=selection["action"];anchor=selection["anchor"]
+        if k not in current or k in seen:raise ValueError("unique exact current research association required")
+        if action in ("USE_LITERAL_ANCHOR","RESUME_WITH_LITERAL_ANCHOR"):
+            if (action=="RESUME_WITH_LITERAL_ANCHOR")!=(k in deferred):
+                raise ValueError("existing deferral requires explicit resume; do not invent deferral state")
+            _fields(anchor,("task_id","alternative","scope_anchor","alternative_anchor","intent"))
+            if (anchor["task_id"],anchor["alternative"])!=k:raise ValueError("literal anchor bound to another association")
+            # Existing query plan validates actual literal membership. Check
+            # length now, so a selected anchor cannot appear accepted but fail.
+            phrase=" ".join(_clean(x) for x in (anchor["scope_anchor"],anchor["alternative_anchor"],anchor["intent"]) if x is not None)
+            if len(phrase)>80:raise ValueError("reviewed anchor still exceeds provider query limit")
+            anchors[k]=anchor
+            if action=="RESUME_WITH_LITERAL_ANCHOR":deferred.pop(k)
+        elif action=="DEFER":
+            if anchor is not None:raise ValueError("defer does not assert new anchor")
+            deferred[k]=dict(task_id=k[0],alternative=k[1])
+        elif action=="KEEP_ORIGINAL":
+            if anchor is not None:raise ValueError("keep does not change anchor")
+        else:raise ValueError("explicit literal review action required")
+        seen[k]=action
+    revised=plan(request,max_queries=query_plan["max_queries"],anchors=list(anchors.values()),skip_associations=list(deferred.values()))
+    def placements(qp):
+        index={}
+        for q in qp["queries"]:
+            for a in q["associations"]:
+                index[(a["task_id"],a["alternative"])]=dict(status="QUERY_ROUTED",query_id=q["query_id"],phrase=q["phrase"])
+        for a in qp["deferred_associations"]:
+            index[(a["task_id"],a["alternative"])]=dict(status=a["reason"],query_id=None,phrase=a.get("proposed_phrase"))
+        if set(index)!=set(current):raise ValueError("query plan does not retain every exact association")
+        return index
+    old=placements(query_plan);new=placements(revised)
+    reviews=[]
+    for k,t in current.items():
+        before,after=old[k],new[k]
+        reviews.append(dict(task_id=k[0],alternative=k[1],lever=t["lever"],decision=t["decision"],
+            review_action=seen.get(k,"UNCHANGED_UNREVIEWED"),before=before,after=after,
+            changed=before!=after,independent_context_review_required=True))
+    shared=[]
+    for q in revised["queries"]:
+        if len(q["associations"])<2:continue
+        shared.append(dict(query_id=q["query_id"],phrase=q["phrase"],associations=q["associations"],
+            distinct_decision_questions=len({(a["question"],a["decision"],a["evidence_needed"]) for a in q["associations"]})>1,
+            distinct_alternatives=len({a["alternative"] for a in q["associations"]})>1,
+            independent_context_review_required=True,scope_equivalence_proven=False,
+            review_route="SHARED_TRANSPORT_SEPARATE_DECISION_EVIDENCE"))
+    out=dict(protocol="goal5_exact_query_anchor_review_v1",original_query_plan_fingerprint=query_plan["query_plan_fingerprint"],
+        selections=selections,query_plan=revised,association_reviews=reviews,shared_query_reviews=shared,
+        newly_budget_deferred=[r for r in reviews if r["before"]["status"]=="QUERY_ROUTED" and r["after"]["status"]=="QUERY_BUDGET_DEFERRED"],
+        source_context_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED,
+        limitation="Explicit supplied selections are unverified review context. Shared retrieval is not equivalent evidence; all decisions and alternatives require separate source-bound classification. No search or automatic execution.")
+    return dict(out,anchor_review_fingerprint=_fingerprint(out))

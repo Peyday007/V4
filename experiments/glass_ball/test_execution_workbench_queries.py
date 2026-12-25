@@ -111,3 +111,33 @@ class QueryTests(unittest.TestCase):
             self.assertEqual(receipt,dispatch(dict(operation="suggest_query_anchor_components",request=req,query_plan=base)))
             self.assertEqual(plan(req,max_queries=36),base)
             self.assertFalse(receipt["execution_authorized"])
+
+    def test_reviewed_anchor_selection_preserves_original_deferrals_and_association_identity(self):
+        from execution_workbench_queries import plan,apply_anchor_review
+        from execution_workbench_cli import dispatch
+        req=request()
+        req["supplemental"]=[dict(key=k,lever="permissions",priority="BLOCKING",depends_on=[],question=q,
+            alternatives=[],decision="Verify fixture",evidence_needed="Primary access terms")
+            for k,q in (("access_contract","Contract access rule"),("access_platform","Platform access rule"))]
+        tasks={t.get("key",t["lever"]):t["task_id"] for t in build(req)["next_tasks"]}
+        skip=dict(task_id=tasks["buyer"],alternative=None)
+        base=plan(req,max_queries=3,skip_associations=[skip])
+        selections=[dict(task_id=tasks[k],alternative=None,action="USE_LITERAL_ANCHOR",
+            anchor=dict(task_id=tasks[k],alternative=None,scope_anchor="Equipment rental",alternative_anchor=None,intent=intent))
+            for k,intent in (("access_contract","access rule"),("access_platform","access rule"))]
+        reviewed=apply_anchor_review(req,base,selections)
+        self.assertEqual(reviewed,dispatch(dict(operation="apply_query_anchor_review",request=req,query_plan=base,selections=selections)))
+        shared=next(q for q in reviewed["shared_query_reviews"] if len(q["associations"])==2)
+        self.assertTrue(shared["distinct_decision_questions"])
+        self.assertTrue(shared["independent_context_review_required"])
+        self.assertEqual({a["task_id"] for a in shared["associations"]},{tasks["access_contract"],tasks["access_platform"]})
+        self.assertIn(skip,reviewed["query_plan"]["skip_associations"])
+        self.assertEqual(plan(req,max_queries=3,skip_associations=[skip]),base)
+        self.assertFalse(reviewed["execution_authorized"])
+        wrong=dict(task_id=tasks["buyer"],alternative=None,action="USE_LITERAL_ANCHOR",
+            anchor=dict(task_id=tasks["buyer"],alternative=None,scope_anchor="Equipment rental",alternative_anchor=None,intent="buyer"))
+        with self.assertRaises(ValueError):apply_anchor_review(req,base,[wrong])
+        resumed=apply_anchor_review(req,base,[dict(wrong,action="RESUME_WITH_LITERAL_ANCHOR")])
+        self.assertNotIn(skip,resumed["query_plan"]["skip_associations"])
+        with self.assertRaises(ValueError):apply_anchor_review(req,base,[dict(selections[0],anchor=dict(selections[0]["anchor"],intent="fabricated claim"))])
+        with self.assertRaises(ValueError):apply_anchor_review(req,base,[selections[0],selections[0]])
