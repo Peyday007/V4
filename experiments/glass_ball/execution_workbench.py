@@ -79,8 +79,8 @@ def build(request):
         deps = _ids(item["depends_on"])
         if len(set(deps)) != len(deps) or any(dep not in tasks for dep in deps):
             raise ValueError("dependencies must name distinct earlier tasks")
-        if not isinstance(item["alternatives"], list) or not 2 <= len(item["alternatives"]) <= 32:
-            raise ValueError("name at least two credible competing alternatives")
+        if not isinstance(item["alternatives"], list) or (len(item["alternatives"])!=0 and not 2 <= len(item["alternatives"]) <= 32):
+            raise ValueError("single-proposition verification or at least two credible alternatives required")
         alternatives = [_text(a) for a in item["alternatives"]]
         if len(set(alternatives)) != len(alternatives):
             raise ValueError("duplicate alternatives")

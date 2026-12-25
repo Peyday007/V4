@@ -15,7 +15,7 @@ from execution_workbench_decisions import challenge
 from execution_workbench_numeric import compare
 from execution_workbench_priority_value import prioritize
 from execution_workbench_priority_round import prepare_priority, start_priority
-from execution_workbench_gb1 import prepare as prepare_gb1, route as route_gb1
+from execution_workbench_gb1 import prepare as prepare_gb1, route as route_gb1, prepare_checks
 from execution_workbench_cohort import design as design_cohort, compare as compare_cohort
 from execution_workbench_retention import merge_context
 from execution_workbench_archive import pack,unpack,append
@@ -90,6 +90,10 @@ def dispatch(envelope):
         keys = ("request", "waves", "task_id", "criteria", "mappings", "measures", "observations", "policy")
         _fields(envelope, ("operation",) + keys)
         return (prioritize if op=="prioritize_decision" else prepare_priority)(*(envelope[k] for k in keys))
+    if op=="prepare_gb1_check_tasks":
+        keys=("gb1_request_json","gb1_request_sha256","request","waves","check_ids")
+        _fields(envelope,("operation",)+keys)
+        return prepare_checks(envelope[keys[0]].encode("utf-8"),*(envelope[k] for k in keys[1:]))
     if op in ("prepare_gb1", "route_gb1"):
         prefix = ("operation", "gb1_request_json", "gb1_request_sha256")
         keys = (("origin", "as_of", "focus", "supplemental") if op == "prepare_gb1" else

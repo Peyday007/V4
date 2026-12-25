@@ -122,3 +122,97 @@ def route(raw, digest, request, waves, task_id, criteria, mappings, links):
             "decision_challenge": packet, "plan_approved": False, "independent_review_authenticated": False,
             "execution_authorized": False, "source_context_authenticated": False, "authority": NOT_AUTHORIZED,
             "limitation": "No protected response or external receipt produced. G2 must independently validate the original current task, semantic relevance, actual receipt and review provenance."}
+
+
+# Exact G2 term mappings describe where public context may help, not what
+# constitutes external proof. Unknown or outcome-only checks never silently
+# become public search jobs.
+PUBLIC_CONTEXT={
+    "local:price":"price","source:price":"price","local:cost_per_sale":"fulfillment",
+    "source:fulfillment":"fulfillment","local:fee_rate":"payment","local:payment":"payment",
+    "source:payment":"payment","local:collection_days":"payment","local:customer_prepay":"payment",
+    "local:inventory_required":"fulfillment","source:obligations":"permissions",
+    "proof:permissions_and_risk":"permissions","local:local_scope":"permissions",
+    "local:acquisition":"channel","source:acquisition":"channel","local:acquisition_cost_per_contact":"channel",
+    "local:acquisition_cost_scope":"channel","local:setup_cost":"tooling","source:overhead":"tooling",
+    "local:standing_cost_contract":"tooling","local:delivery_contract":"fulfillment",
+    "local:offer":"offer","local:mechanism":"offer","local:buyer":"buyer",
+}
+INDEPENDENT={"proof:adversarial_review"}
+
+
+def prepare_checks(raw,digest,request,waves,check_ids):
+    """Materialize explicitly selected G2 checks, preserving every other check.
+
+    A public-context task may retrieve exact applicable terms; no actual
+    outcome, protected external receipt or independent approval is inferred.
+    """
+    from execution_workbench_archive import normalize
+    from execution_workbench_retention import merge_context
+    r,checks=_read(raw,digest)
+    if request.get("origin") not in ("GB1_SUPPLIED","FIXTURE") or request.get("scope")!=_scope(r):
+        raise ValueError("workbench must match exact current GB1 request scope")
+    build(request)
+    selected=_ids(check_ids)
+    if len(selected)!=len(set(selected)) or not set(selected)<=set(checks):
+        raise ValueError("explicit unique current GB1 check IDs required")
+    # Deselecting a prior scoped check stops its automatic retrieval while
+    # retaining old wave receipts/findings for later exact reselection.
+    def generated_key(cid,descriptor):
+        return "g5gb1_"+_fingerprint({"request":r["fingerprint"],"check":cid,"descriptor":descriptor})[:32]
+    selected_keys={generated_key(cid,checks[cid]) for cid in selected}
+    specs=[s for s in request.get("supplemental",[]) if not s["key"].startswith("g5gb1_") or s["key"] in selected_keys]
+    known={s["key"]:s for s in specs}
+    expected_kind={"local":"local_term","source":"source_term","proof":"objective_proof","translation":"translation_proof"}
+    routes={};links={}
+    for cid,descriptor in checks.items():
+        route="NOT_SELECTED_RETAINED"
+        if cid in selected:
+            if expected_kind.get(cid.split(":",1)[0])!=descriptor.get("item_kind"):
+                route="ACTUAL_RECEIPT_OR_SCOPE_REVIEW_REQUIRED"
+            elif cid in INDEPENDENT:route="INDEPENDENT_AUTHORITY_REQUIRED"
+            elif cid not in PUBLIC_CONTEXT:route="ACTUAL_RECEIPT_OR_SCOPE_REVIEW_REQUIRED"
+            else:
+                key=generated_key(cid,descriptor)
+                term=descriptor["term"]
+                requirement=r.get("required_term_evidence",{}).get(term) if descriptor.get("item_kind")=="local_term" else r.get("required_proofs",{}).get(term)
+                if descriptor.get("item_kind")=="source_term":
+                    requirement=r.get("source_terms",{}).get(term,{}).get("required_mapping")
+                if not isinstance(requirement,str) or not requirement.strip():
+                    requirement="Inspect exact original G2 descriptor and proposed terms for this check; source and external receipt semantic review required."
+                spec=dict(key=key,lever=PUBLIC_CONTEXT[cid],priority="BLOCKING",depends_on=[],
+                          question=f"Verify {term.replace('_',' ')}",alternatives=[],
+                          decision=f"Resolve exact pending GB1 check {cid} independently; do not grant approval.",
+                          evidence_needed=requirement)
+                if key in known:
+                    if known[key]!=spec:raise ValueError("changed generated GB1 check task")
+                elif len(specs)>=32:
+                    routes[cid]="SUPPLEMENTAL_CAPACITY_DEFERRED";continue
+                else:specs.append(spec);known[key]=spec
+                links[cid]=key;route="RETRIEVE_EXACT_PUBLIC_CONTEXT"
+        routes[cid]=route
+    expanded={**request,"supplemental":specs}
+    waves=normalize(waves)
+    merged=merge_context(expanded,waves) if waves else None
+    current=merged["next_request"] if merged else expanded
+    work=build(current);by_key={t.get("key"):t for t in work["tasks"]}
+    results={}
+    for cid,descriptor in checks.items():
+        task=by_key[links[cid]] if cid in links else None
+        rows=[];inactive=[]
+        if task and merged:
+            for h in merged["history"]:
+                for n in h["review"]["reviewed"]:
+                    if n["task_id"]==task["task_id"]:
+                        (rows if h["status"]=="ACTIVE" else inactive).append(n)
+        route=routes[cid]
+        if task and rows:
+            route=("UNTRUSTED_CONTEXT_FOR_REVIEW" if task["route"]=="INDEPENDENT_SCOPE_AND_EVIDENCE_REVIEW"
+                   else "UNRESOLVED_CONTEXT_REVIEW_OR_RETRIEVAL")
+        results[cid]=dict(original_check=descriptor,route=route,task_id=task["task_id"] if task else None,
+                          active_context=rows,inactive_context=inactive,external_receipt_required=True,resolved=False)
+    return dict(protocol="goal5_gb1_selected_check_tasks_v1",gb1_request_sha256=digest,
+                gb1_request_fingerprint=r["fingerprint"],original_gb1_request=r,request=current,workbench=work,
+                checks=results,retained_wave_history=merged["history"] if merged else [],
+                plan_approved=False,source_context_authenticated=False,
+                independent_review_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED)

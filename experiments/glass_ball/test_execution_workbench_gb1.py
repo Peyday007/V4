@@ -100,3 +100,43 @@ class GB1ContextTests(unittest.TestCase):
         different = copy.deepcopy(req); different["scope"]["buyer"] = "Different buyer"
         with self.assertRaises(ValueError):
             route(b,d,different,*args[1:],links)
+
+    def test_exact_pending_check_materializes_single_verification_without_invented_alternatives(self):
+        from execution_workbench_gb1 import prepare_checks, _gb1_digest
+        from execution_workbench_round import start,complete
+        from test_execution_workbench_queries import Search
+        from test_execution_workbench_round import notes
+        r=upstream()
+        r["review_response_schema"]["checks"]["proof:adversarial_review"]=dict(term="adversarial_review",item_kind="objective_proof",external_receipt_required_for_resolved_status=True)
+        r["fingerprint"]=_gb1_digest({k:v for k,v in r.items() if k!="fingerprint"})
+        b,d=raw(r);req=prepared(r)["workbench_request"]
+        selected=["local:price","proof:adversarial_review"]
+        p=prepare_checks(b,d,req,[],selected)
+        check=p["checks"]["local:price"]
+        task=next(t for t in p["workbench"]["tasks"] if t["task_id"]==check["task_id"])
+        self.assertEqual(task["alternatives"],[])
+        self.assertEqual(p["checks"]["local:payment"]["route"],"NOT_SELECTED_RETAINED")
+        self.assertEqual(p["checks"]["proof:adversarial_review"]["route"],"INDEPENDENT_AUTHORITY_REQUIRED")
+        self.assertFalse(p["execution_authorized"])
+        rr=start(p["request"],[],[],max_queries=1,max_urls_per_association=1,max_unique_urls=1,anchors=[],
+                 search_reader=Search([{"kind":"web","url":A}]),source_reader=Reader({A:"Fixture quote"}))
+        self.assertEqual(rr["directives"],[dict(task_id=task["task_id"],alternative=None,urls=[A])])
+        done=complete(rr,notes(rr),recheck_by="2027-01-01T00:00:00Z")
+        again=prepare_checks(b,d,done["next_request"],done["waves"],selected)
+        self.assertEqual(again["checks"]["local:price"]["task_id"],task["task_id"])
+        self.assertEqual(again["checks"]["local:price"]["route"],"UNTRUSTED_CONTEXT_FOR_REVIEW")
+        self.assertEqual(len(again["checks"]["local:price"]["active_context"]),1)
+        self.assertFalse(any(c["resolved"] for c in again["checks"].values()))
+        self.assertFalse(again["execution_authorized"])
+        withdrawn=prepare_checks(b,d,again["request"],done["waves"],[])
+        self.assertEqual(len(withdrawn["workbench"]["tasks"]),19)
+        self.assertEqual(len(withdrawn["retained_wave_history"]),1)
+        self.assertEqual(withdrawn["checks"]["local:price"]["route"],"NOT_SELECTED_RETAINED")
+        restored=prepare_checks(b,d,withdrawn["request"],done["waves"],selected)
+        self.assertEqual(restored["checks"]["local:price"]["task_id"],task["task_id"])
+        from execution_workbench_cli import dispatch
+        self.assertEqual(dispatch(dict(operation="prepare_gb1_check_tasks",gb1_request_json=b.decode(),
+            gb1_request_sha256=d,request=req,waves=[],check_ids=selected))["checks"],p["checks"])
+        with self.assertRaises(ValueError):prepare_checks(b,d,req,[],["invalid"])
+        changed=copy.deepcopy(again["request"]);changed["supplemental"][0]["question"]="Changed"
+        with self.assertRaises(ValueError):prepare_checks(b,d,changed,done["waves"],selected)
