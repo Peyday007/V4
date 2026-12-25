@@ -17,7 +17,7 @@ from execution_workbench_priority_value import prioritize
 from execution_workbench_priority_round import prepare_priority, start_priority
 from execution_workbench_gb1 import prepare as prepare_gb1, route as route_gb1, prepare_checks
 from execution_workbench_cohort import design as design_cohort, compare as compare_cohort
-from execution_workbench_g3 import prepare_g3_cohort_review
+from execution_workbench_g3 import prepare_g3_cohort_review, review_g3_money_exports
 from execution_workbench_retention import merge_context
 from execution_workbench_archive import pack,unpack,append
 from execution_workbench_automation import prepare as prepare_automation, rehearse as rehearse_automation
@@ -129,6 +129,10 @@ def dispatch(envelope):
         if op == "prepare_gb1":
             return prepare_gb1(raw, digest, **{k: envelope[k] for k in keys})
         return route_gb1(raw, digest, *(envelope[k] for k in keys))
+    if op=="review_g3_money_exports":
+        keys=("packet","experiment","design","g3_scope","exports","allocations")
+        _fields(envelope,("operation",)+keys)
+        return review_g3_money_exports(*(envelope[k] for k in keys))
     if op=="prepare_g3_cohort_review":
         _fields(envelope,("operation","packet","experiment","design","g3_scope"))
         return prepare_g3_cohort_review(envelope["packet"],envelope["experiment"],envelope["design"],envelope["g3_scope"])

@@ -65,3 +65,84 @@ class G3ReviewTests(unittest.TestCase):
         self.assertEqual(blank["source_requests"],[])
         self.assertEqual(len(blank["units"]),4)
         self.assertTrue(all(u["binding_status"]=="G3_IDENTITY_MISSING" for u in blank["units"]))
+
+
+def money_row(row_id,kind,amount,*,opp="opp-one",ref=None,occurred="2026-12-26T12:00:00Z",
+              created="2026-12-26T12:00:01Z",available=None,key=None):
+    from execution_intelligence import _fingerprint
+    return dict(id=row_id,projectId="fixture-project",opportunityId=opp,commitmentId=None,
+        idempotencyKeySha256=_fingerprint(key or row_id),payloadFingerprint=_fingerprint([row_id,kind,amount]),
+        kind=kind,amountCents=amount,currency="USD",verifiedReferenceSha256=_fingerprint(ref) if ref else None,
+        fundsAvailableAt=available,occurredAt=occurred,createdAt=created,recordedBySha256=_fingerprint("fixture-actor"))
+
+
+def money_export(request,rows,complete=True):
+    from execution_intelligence import _fingerprint
+    payload=dict(request_id=request["request_id"],source_revision=request["revision"],source_blob=request["blob"],
+        captured_at="2027-01-02T12:00:00Z",cutoff=request["cutoff"],claimed_complete_history=complete,rows=rows)
+    return dict(payload,export_fingerprint=_fingerprint(payload))
+
+
+def alloc(row,unit,cents):
+    return dict(row_id=row,unit_id=unit,amount_cents=cents,allocation_receipt_id="alloc-"+row+"-"+unit)
+
+
+class G3MoneyReviewTests(unittest.TestCase):
+    def test_cutoff_and_allocation_preserve_incomplete_duplicate_or_late_context(self):
+        from execution_workbench_g3 import prepare_g3_cohort_review,review_g3_money_exports
+        from execution_workbench_cli import dispatch
+        p,e,o,d,g3=setup();req=prepare_g3_cohort_review(p,e,d,g3)
+        q=next(q for q in req["source_requests"] if q["function"]=="entriesOfKinds" and q["args"][0]["opportunityId"]=="opp-one")
+        rows=[money_row("paid","CUSTOMER_PAYMENT",10000,ref="same-payment"),
+              money_row("duplicate","CUSTOMER_PAYMENT",10000,ref="same-payment"),
+              money_row("settled","SETTLEMENT",8000,ref="settlement-1"),
+              money_row("future-clear","SETTLEMENT",2000,ref="settlement-2",available="2027-01-03T00:00:00Z"),
+              money_row("cost","COST",2000),
+              money_row("late-refund","REFUND",500,created="2027-01-02T10:00:00Z"),
+              money_row("future-event","COST",100,occurred="2027-01-02T07:00:00Z",created="2027-01-02T07:00:00Z")]
+        export=money_export(q,rows)
+        allocations=[alloc("paid","c1",10000),alloc("duplicate","c2",10000),alloc("settled","c1",8000),
+                     alloc("future-clear","c1",2000),alloc("cost","c1",500),alloc("cost","c2",1000),
+                     alloc("late-refund","c1",500)]
+        r=review_g3_money_exports(p,e,d,g3,[export],allocations)
+        a={x["row_id"]:x for x in r["row_reviews"]}
+        self.assertIn("DUPLICATE_CUSTOMER_PAYMENT_REFERENCE",a["paid"]["flags"])
+        self.assertIn("DUPLICATE_CUSTOMER_PAYMENT_REFERENCE",a["duplicate"]["flags"])
+        self.assertIn("CLEARANCE_AFTER_CUTOFF",a["future-clear"]["flags"])
+        self.assertIn("LATE_RECORDED_CORRECTION_REVIEW",a["late-refund"]["flags"])
+        self.assertIn("EVENT_AFTER_CUTOFF",a["future-event"]["flags"])
+        self.assertEqual(a["cost"]["unallocated_cents"],500)
+        by={u["unit_id"]:u for u in r["units"]}
+        self.assertEqual(by["c1"]["context_allocated_cents"]["SETTLEMENT"],8000)
+        self.assertEqual(by["c1"]["held_allocated_cents"]["SETTLEMENT"],2000)
+        self.assertIsNone(by["c1"]["context_allocated_cents"]["CUSTOMER_PAYMENT"])
+        self.assertEqual(by["c1"]["held_allocated_cents"]["CUSTOMER_PAYMENT"],10000)
+        self.assertEqual(by["c2"]["context_allocated_cents"]["COST"],1000)
+        self.assertIsNone(by["v1"]["context_allocated_cents"]["COST"])
+        self.assertEqual(by["v1"]["source_status"],"EXPORT_MISSING")
+        self.assertEqual(by["v2"]["source_status"],"G3_IDENTITY_MISSING")
+        self.assertFalse(r["actual_receipts_authenticated"])
+        self.assertFalse(r["cohort_records_ready"])
+        self.assertTrue(r["shared_project_cost_allocation_required"])
+        env=dict(operation="review_g3_money_exports",packet=p,experiment=e,design=d,g3_scope=g3,exports=[export],allocations=allocations)
+        self.assertEqual(dispatch(env),r)
+
+    def test_snapshot_and_row_binding_reject_wrong_scope_overallocation_or_mutation(self):
+        from execution_workbench_g3 import prepare_g3_cohort_review,review_g3_money_exports
+        p,e,o,d,g3=setup();req=prepare_g3_cohort_review(p,e,d,g3)
+        q=next(q for q in req["source_requests"] if q["function"]=="entriesOfKinds" and q["args"][0]["opportunityId"]=="opp-one")
+        row=money_row("c","COST",500)
+        good=money_export(q,[row],complete=False)
+        r=review_g3_money_exports(p,e,d,g3,[good],[])
+        self.assertEqual(r["row_reviews"][0]["unallocated_cents"],500)
+        self.assertEqual(r["units"][0]["source_status"],"PARTIAL_HISTORY_DECLARED")
+        for bad in ([alloc("c","c1",501)],[alloc("c","c1",300),alloc("c","c2",300)],[alloc("c","v1",100)],
+                    [alloc("unknown","c1",100)],[alloc("c","c1",100),alloc("c","c1",100)]):
+            with self.assertRaises(ValueError):review_g3_money_exports(p,e,d,g3,[good],bad)
+        for bad in (dict(good,claimed_complete_history=True),
+                    money_export(q,[dict(row,opportunityId="opp-two")]),
+                    money_export(q,[dict(row,currency="EUR")]),
+                    money_export(q,[dict(row,verifiedReference="raw-private-id")]),
+                    money_export(q,[dict(row,amountCents=-1)]),
+                    money_export(q,[row,row])):
+            with self.assertRaises(ValueError):review_g3_money_exports(p,e,d,g3,[bad],[])

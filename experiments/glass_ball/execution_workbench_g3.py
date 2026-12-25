@@ -138,3 +138,124 @@ def prepare_g3_cohort_review(packet,experiment,cohort,g3_scope):
         actual_receipts_authenticated=False,assignment_authenticated=False,best_proven=False,
         commercial_failure_attributed=False,execution_authorized=False,authority=NOT_AUTHORIZED)
     return dict(out,review_request_fingerprint=_fingerprint(out))
+
+
+def _sha256(value,*,nullable=False):
+    if value is None and nullable:return
+    if not isinstance(value,str) or len(value)!=64 or any(c not in "0123456789abcdef" for c in value):
+        raise ValueError("expected exact lowercase SHA256 reference or declared null")
+
+
+def _cents(value):
+    if type(value) is not int or not 0<value<=2**53-1:
+        raise ValueError("positive exact safe integer G3 cents required")
+    return value
+
+
+def review_g3_money_exports(packet,experiment,cohort,g3_scope,exports,allocations):
+    """Index exact supplied ledger projections and attributed portions only.
+
+    Never synthesize missing amounts, cost closure, full refunds or actual
+    results. All values are untrusted export context. The existing G3 owner
+    must independently verify full histories, references, allocation and time.
+    """
+    from execution_intelligence import _time
+    plan=prepare_g3_cohort_review(packet,experiment,cohort,g3_scope)
+    requests={q["request_id"]:q for q in plan["source_requests"] if q["function"]=="entriesOfKinds"}
+    cutoff=_time(plan["cutoff"])
+    if not isinstance(exports,list) or len(exports)>len(requests):
+        raise ValueError("bounded exact G3 money exports required")
+    seen={};rows={};by_key=defaultdict(list);by_payment=defaultdict(list);by_settlement=defaultdict(list)
+    source_reviews=[]
+    for ex in exports:
+        _fields(ex,("request_id","source_revision","source_blob","captured_at","cutoff","claimed_complete_history","rows","export_fingerprint"))
+        q=requests.get(ex["request_id"])
+        if (q is None or q["request_id"] in seen or ex["source_revision"]!=q["revision"] or ex["source_blob"]!=q["blob"]
+            or ex["cutoff"]!=q["cutoff"] or ex["export_fingerprint"]!=_fingerprint({k:v for k,v in ex.items() if k!="export_fingerprint"})
+            or type(ex["claimed_complete_history"]) is not bool or not isinstance(ex["rows"],list)
+            or len(ex["rows"])+len(rows)>20000):
+            raise ValueError("exact bounded source request and export fingerprint required")
+        captured=_time(ex["captured_at"])
+        status=("CAPTURE_BEFORE_CUTOFF" if captured<cutoff else "PARTIAL_HISTORY_DECLARED" if not ex["claimed_complete_history"]
+                else "COMPLETE_HISTORY_ASSERTED_UNAUTHENTICATED")
+        summary=dict(request_id=q["request_id"],export_fingerprint=ex["export_fingerprint"],source_status=status,
+                     captured_at=ex["captured_at"],row_count=len(ex["rows"]),consumer_unit_ids=q["consumer_unit_ids"])
+        source_reviews.append(summary);seen[q["request_id"]]=summary
+        for row in ex["rows"]:
+            _fields(row,q["minimum_projection_fields"])
+            rid=_ids([row["id"]])[0]
+            if (rid in rows or row["projectId"]!=plan["project_id"] or row["opportunityId"]!=q["args"][0]["opportunityId"]
+                or row["currency"]!=plan["currency"] or row["kind"] not in KINDS):
+                raise ValueError("unique exact project/opportunity/currency/kind ledger row required")
+            if row["commitmentId"] is not None:_ids([row["commitmentId"]])
+            for field in ("idempotencyKeySha256","payloadFingerprint","verifiedReferenceSha256"):
+                _sha256(row[field],nullable=True)
+            _sha256(row["recordedBySha256"])
+            amount=_cents(row["amountCents"])
+            occurred=_time(row["occurredAt"]);created=_time(row["createdAt"])
+            if created>captured:raise ValueError("row could not have been present at supplied capture time")
+            available=_time(row["fundsAvailableAt"]) if row["fundsAvailableAt"] is not None else None
+            flags=[]
+            if occurred>cutoff:flags.append("EVENT_AFTER_CUTOFF")
+            elif created>cutoff:flags.append("LATE_RECORDED_CORRECTION_REVIEW")
+            if occurred>captured:flags.append("EVENT_AFTER_CAPTURE")
+            if row["kind"]=="SETTLEMENT" and available is not None and available>cutoff:
+                flags.append("CLEARANCE_AFTER_CUTOFF")
+            reference=row["verifiedReferenceSha256"];key=row["idempotencyKeySha256"]
+            if row["kind"] in ("CUSTOMER_PAYMENT","SETTLEMENT") and reference is None:
+                flags.append("VERIFIED_REFERENCE_MISSING")
+            if key is None or row["payloadFingerprint"] is None:flags.append("LEGACY_IDEMPOTENCY_REVIEW_REQUIRED")
+            if key is not None:by_key[key].append(rid)
+            if reference is not None and row["kind"]=="CUSTOMER_PAYMENT":by_payment[reference].append(rid)
+            if reference is not None and row["kind"]=="SETTLEMENT":by_settlement[reference].append(rid)
+            rows[rid]=dict(row_id=rid,row_fingerprint=_fingerprint(row),request_id=q["request_id"],
+                export_fingerprint=ex["export_fingerprint"],opportunity_id=row["opportunityId"],kind=row["kind"],amount_cents=amount,
+                occurred_at=row["occurredAt"],created_at=row["createdAt"],funds_available_at=row["fundsAvailableAt"],
+                candidate_unit_ids=q["consumer_unit_ids"],flags=flags,allocations=[],allocated_cents=0,unallocated_cents=amount)
+    for groups,flag in ((by_key,"DUPLICATE_IDEMPOTENCY_KEY"),(by_payment,"DUPLICATE_CUSTOMER_PAYMENT_REFERENCE"),
+                        (by_settlement,"SHARED_SETTLEMENT_REFERENCE_RECONCILIATION_REQUIRED")):
+        for ids in groups.values():
+            if len(ids)>1:
+                for rid in ids:rows[rid]["flags"].append(flag)
+    for q in requests.values():
+        if q["request_id"] not in seen:
+            summary=dict(request_id=q["request_id"],export_fingerprint=None,source_status="EXPORT_MISSING",
+                         captured_at=None,row_count=None,consumer_unit_ids=q["consumer_unit_ids"])
+            seen[q["request_id"]]=summary;source_reviews.append(summary)
+    units={u["unit_id"]:dict(unit_id=u["unit_id"],arm=u["arm"],binding_status=u["binding_status"],
+              source_status="G3_IDENTITY_MISSING",context_allocated_cents={k:None for k in KINDS},
+              held_allocated_cents={k:None for k in KINDS},allocated_row_ids=[],unallocated_related_row_ids=[],
+              requirements=u["requirements"]) for u in plan["units"]}
+    for q in requests.values():
+        for uid in q["consumer_unit_ids"]:units[uid]["source_status"]=seen[q["request_id"]]["source_status"]
+    if not isinstance(allocations,list) or len(allocations)>50000:
+        raise ValueError("bounded explicit disjoint row allocations required")
+    used=set();refs={cohort["assignment_receipt_id"],*(i for a in cohort["assignments"] for i in a["eligibility_receipt_ids"])}
+    refs.update(b["binding_receipt_id"] for b in g3_scope["bindings"] if b["binding_receipt_id"] is not None)
+    for allocation in allocations:
+        _fields(allocation,("row_id","unit_id","amount_cents","allocation_receipt_id"))
+        rid=_ids([allocation["row_id"]])[0];uid=_ids([allocation["unit_id"]])[0]
+        receipt=_ids([allocation["allocation_receipt_id"]])[0];amount=_cents(allocation["amount_cents"])
+        r=rows.get(rid)
+        if (r is None or uid not in r["candidate_unit_ids"] or (rid,uid) in used or receipt in refs
+            or amount>r["unallocated_cents"]):
+            raise ValueError("unique exact unit allocation, receipt and remaining row amount required")
+        refs.add(receipt);used.add((rid,uid));r["allocations"].append(allocation)
+        r["allocated_cents"]+=amount;r["unallocated_cents"]-=amount
+        u=units[uid];u["allocated_row_ids"].append(rid)
+        target=u["held_allocated_cents"] if r["flags"] else u["context_allocated_cents"]
+        kind=r["kind"];target[kind]=(target[kind] or 0)+amount
+    for r in rows.values():
+        r["allocation_status"]=("UNALLOCATED" if not r["allocated_cents"] else
+            "PARTIAL" if r["unallocated_cents"] else "FULL_ROW_AMOUNT_ALLOCATED_ASSERTED")
+        if r["unallocated_cents"]:
+            for uid in r["candidate_unit_ids"]:units[uid]["unallocated_related_row_ids"].append(r["row_id"])
+    out=dict(protocol="goal5_g3_money_export_review_v1",review_request_fingerprint=plan["review_request_fingerprint"],
+        design_fingerprint=cohort["design_fingerprint"],g3_revision=G3_REVISION,project_id=plan["project_id"],
+        currency=plan["currency"],cutoff=plan["cutoff"],source_reviews=source_reviews,row_reviews=list(rows.values()),
+        units=list(units.values()),export_count=len(exports),row_count=len(rows),allocated_portion_count=len(allocations),
+        shared_project_cost_allocation_required=True,cohort_records_ready=False,
+        actual_receipts_authenticated=False,assignment_authenticated=False,best_proven=False,
+        commercial_failure_attributed=False,execution_authorized=False,authority=NOT_AUTHORIZED,
+        limitation="Raw allocated cents by kind are incomplete context, not cost closure, settlement proof, a zero for missing rows, or actual per-unit records. G3 must independently authenticate underlying receipts, cutoff, all costs/refunds, allocation and full observation.")
+    return dict(out,money_review_fingerprint=_fingerprint(out))
