@@ -107,6 +107,22 @@ def contract(goal):
             "scope":validate_scope(goal["objective_scope"],objective=True) if "objective_scope" in goal else None}
 
 
+DELIVERY_SCOPE="CASH_BACKED_SUPPLIER_COMMITMENT_THEN_ACCEPTED_SERVICE_THEN_CLEARANCE_NO_PREPAY_OR_POST_DELIVERY_CLAIMS_IN_SCENARIO"
+DELIVERY_FIELDS={"delivery_contract":"Explicit independent-unit supplier commitment, accepted service lag, post-acceptance clearance lag, and positive late-clearance sensitivity. No prepay, overlapping batch/renewal, or post-delivery claims in this limited scenario."}
+
+
+def delivery_terms(raw,p):
+    if not isinstance(raw,dict) or set(raw)!={"scope","acceptance_lag_days","post_acceptance_clearance_days","late_clearance_sensitivity_days"} or raw["scope"]!=DELIVERY_SCOPE:
+        raise ValueError("limited independent service delivery contract requires exact dates and scope")
+    if p["customer_prepay"]:raise ValueError("prepaid delivery requires explicit restricted-payment/refund model")
+    a=integer(raw["acceptance_lag_days"],"acceptance lag")
+    c=integer(raw["post_acceptance_clearance_days"],"post-acceptance clearance lag")
+    delay=integer(raw["late_clearance_sensitivity_days"],"late clearance sensitivity")
+    if a+c!=p["collection_days"] or not 1<=delay<=3660:
+        raise ValueError("collection_days must equal acceptance plus clearance lag; bounded positive adverse delay required")
+    return {"scope":DELIVERY_SCOPE,"acceptance_lag_days":a,"post_acceptance_clearance_days":c,"late_clearance_sensitivity_days":delay}
+
+
 def candidate(raw, evidence, excluded):
     if not isinstance(raw, dict):
         raise ValueError("candidate not an object")
@@ -146,6 +162,7 @@ def candidate(raw, evidence, excluded):
     p["customer_prepay"] = raw.get("customer_prepay", False)
     p["inventory_required"] = False
     if raw.get("local_scope") is not None:p["local_scope"]=validate_scope(raw["local_scope"])
+    if "delivery_contract" in raw:p["delivery_contract"]=delivery_terms(raw["delivery_contract"],p)
     if set(raw) & set(ACQUISITION_FIELDS):
         if raw.get("acquisition_cost_scope") != CONTACT_COST_SCOPE or raw.get("acquisition_cost_per_contact") is None:
             raise ValueError("explicit per-contact cost and disjoint acquisition cost scope required")
@@ -228,6 +245,12 @@ def variant(p, name):
         q[k] = min(ONE, q[k])
     for k in ("setup_days", "sales_days", "collection_days"):
         q[k] = ceil(D(p[k]) * D("1.5" if stress else "0.8"))
+    if "delivery_contract" in p:
+        d=p["delivery_contract"]
+        multiplier=D("1.5" if stress else "0.8")
+        a=ceil(D(d["acceptance_lag_days"])*multiplier);c=ceil(D(d["post_acceptance_clearance_days"])*multiplier)
+        q["delivery_contract"]=dict(d,acceptance_lag_days=a,post_acceptance_clearance_days=c)
+        q["collection_days"]=a+c
     q["contacts_per_day"] = floor(D(p["contacts_per_day"]) * D("0.75" if stress else "1.25"))
     if "standing_cost_contract" in p:
         q["standing_cost_contract"]={"scope":STANDING_COST_SCOPE,
@@ -279,7 +302,7 @@ def contact_unit_after_acquisition(p):
     return Fraction(direct)-Fraction(cost)/Fraction(rate) if rate else (None if cost else Fraction(direct))
 
 
-def read(p, L, *, trace=False, allow_assumed_proof_release=True):
+def read(p, L, *, trace=False, allow_assumed_proof_release=True, clearance_delay=0):
     """Forward cash ledger, bounded by real time/capital/capacity.
     Every opening is a separate alternative, never an additive portfolio.
     All expenses reserve cap at booking; fees settle with receipts, costs precede receipts unless full customer prepayment funds them.
@@ -295,6 +318,12 @@ def read(p, L, *, trace=False, allow_assumed_proof_release=True):
     direct = cost + fee
     rate = p["reply_rate"] * p["close_rate"]
     unit = price - direct
+    delivery=p.get("delivery_contract")
+    clearance_delay=integer(clearance_delay,"clearance delay")
+    if clearance_delay>3660 or clearance_delay and not delivery:raise ValueError("bounded late clearance sensitivity requires explicit delivery contract")
+    if delivery:delivery_terms(delivery,p)
+    actual_clearance_lag=p["collection_days"]+clearance_delay
+    accepted=0;acceptance_due={}
     booked = settled = contacts = 0
     gross = spent = committed = received = peak = ZERO
     reached = None
@@ -306,16 +335,25 @@ def read(p, L, *, trace=False, allow_assumed_proof_release=True):
     expense_limit = L["cap"] if allow_assumed_proof_release else min(L["cap"], L["preproof"])
 
     def event(day, action, *, receipt=ZERO, spend=ZERO, reservation=ZERO,
-              bookings=0, settlements=0, contact_count=0, standing_payment_id=None):
+              bookings=0, settlements=0, acceptances=0, contact_count=0, standing_payment_id=None):
         if trace:
             events.append({"day":day,"action":action,"receipt_delta":str(receipt),
                 "spend_delta":str(spend),"commitment_delta":str(reservation),
-                "booked_delta":bookings,"settled_delta":settlements,"contact_delta":contact_count,
+                "booked_delta":bookings,"settled_delta":settlements,"accepted_delta":acceptances if delivery else None,"contact_delta":contact_count,
+                "accepted_service_units":accepted if delivery else None,"earned_but_unpaid_cash":str(price*accepted-received) if delivery else None,
                 "committed_spend":str(committed),"unpaid_committed_expense":str(committed-spent),
                 "available_cash":str(L["cash"]+received-spent),
                 "available_cash_after_standing_reserve":str(L["cash"]+received-spent-standing.reserve),
                 "standing_cost_outstanding":str(standing.reserve),"standing_payment_id":standing_payment_id,
                 "unsettled_sales":booked-settled})
+    def acceptance(day,count):
+        nonlocal accepted
+        if count:
+            accepted+=count
+            event(day,"ACCEPT_SERVICE",acceptances=count)
+    def target_metric():
+        return received if L["mode"]=="collected_cash" else received-(committed if delivery else spent+standing.reserve)
+
     if fixed > min(L["preproof"], L["cap"], L["cash"]):
         reasons.add("PREPROOF_OR_STARTING_CAPITAL")
     elif fixed+standing.total > min(L["preproof"],L["cap"],L["cash"]):
@@ -361,29 +399,34 @@ def read(p, L, *, trace=False, allow_assumed_proof_release=True):
                 peak = max(peak, spent + standing.reserve - received)
             event(day,"BOOK",spend=ZERO if p["customer_prepay"] else cost*count,
                   reservation=direct*count,bookings=count)
-            if not p["collection_days"]:
+            if delivery:
+                d=day+delivery["acceptance_lag_days"]
+                if d==day:acceptance(day,count)
+                else:acceptance_due[d]=acceptance_due.get(d,0)+count
+            if not actual_clearance_lag:
                 settled += count
                 received += price * count
                 spent += (direct if p["customer_prepay"] else fee) * count
                 event(day,"CLEAR",receipt=price*count,spend=(direct if p["customer_prepay"] else fee)*count,settlements=count)
-                metric = received if L["mode"] == "collected_cash" else received - spent - standing.reserve
+                metric = target_metric()
                 if metric >= L["target"]:
                     reached = day
             else:
-                d = day + p["collection_days"]
+                d = day + actual_clearance_lag
                 due[d] = due.get(d, 0) + count
 
         for day in range(L["deadline"] + 1):
             for d,row,amount in standing.payments_through(day):
                 spent+=amount
                 event(d,"PAY_STANDING_COST",spend=amount,standing_payment_id=row["id"])
+            if delivery:acceptance(day,acceptance_due.pop(day,0))
             n = due.pop(day, 0)
             settled += n
             received += price * n
             spent += (direct if p['customer_prepay'] else fee) * n
             if n:
                 event(day,"CLEAR",receipt=price*n,spend=(direct if p['customer_prepay'] else fee)*n,settlements=n)
-            metric = received if L["mode"] == "collected_cash" else received - spent - standing.reserve
+            metric = target_metric()
             if reached is None and metric >= L["target"]:
                 reached = day
             if reached is not None:
@@ -440,6 +483,12 @@ def read(p, L, *, trace=False, allow_assumed_proof_release=True):
         **flow.report(), **standing.report(), "unit_cash_after_assumed_contact_acquisition":str(D(acquisition_adjusted_unit.numerator)/D(acquisition_adjusted_unit.denominator)) if flow.explicit and acquisition_adjusted_unit is not None else None,
         "unit_cash_after_assumed_contact_acquisition_fraction":{"numerator":acquisition_adjusted_unit.numerator,"denominator":acquisition_adjusted_unit.denominator} if flow.explicit and acquisition_adjusted_unit is not None else None,
         "required_settled_sales_authority":"NECESSARY_LOWER_BOUND_BEFORE_DISCRETE_CONTACT_ROUNDING_OR_WASTE" if flow.explicit else "CONDITIONAL_EXCLUDES_UNSPECIFIED_PER_CONTACT_COST",
+        "delivery_contract_status":"EXPLICIT_CONDITIONAL_ACCEPTANCE_NOT_OBSERVED" if delivery else "UNSPECIFIED_ACTUAL_DELIVERY_OR_ACCEPTANCE",
+        "accepted_service_units":accepted if delivery else None,
+        "earned_but_unpaid_cash":str(price*accepted-received) if delivery else None,
+        "unpaid_committed_expense":str(committed-spent),
+        "net_cash_after_pending_expense":str(received-committed) if delivery else None,
+        "clearance_delay_sensitivity_days":clearance_delay if delivery else None,
         "cash_not_counted": "No sales collected beyond deadline; booked revenue is not cash.",
     }
     if trace:
@@ -896,7 +945,7 @@ def validation_experiment_contract(p,L,traced_cash,no_release):
     fraction=({"numerator":lower.numerator,"denominator":lower.denominator} if "acquisition_cost_per_contact" in p else {"numerator":required,"denominator":contacts}) if lower is not None else None
     def scenario(r):
         return {k:r[k] for k in ('settled_sales','booked_sales','committed_spend','total_spend',
-                                  'meets_target','first_target_day','binding','contacts_modelled','acquisition_spend','standing_cost_spend','standing_cost_committed')}
+                                  'meets_target','first_target_day','binding','contacts_modelled','acquisition_spend','standing_cost_spend','standing_cost_committed','accepted_service_units','earned_but_unpaid_cash','unpaid_committed_expense')}
     return {'protocol':'gb1_preproof_validation_contract_v1',
             'status':'DESIGN_REQUIRED_NOT_AUTHORIZED' if full['settled_sales'] else 'NO_SETTLEMENT_IN_CONDITIONAL_FULL_CONVERSION_PATH',
             'authority':'CONDITIONAL_ARITHMETIC_ONLY_NOT_A_PILOT_RESULT_OR_APPROVAL',
@@ -950,6 +999,7 @@ def conditional_execution_sequence(p,L,traced_cash):
             "PAY_STANDING_COST":"Pay exact dated fixed liability from its previously reserved cash; do not reserve twice.",
             "ACQUIRE_CONTACTS":"Cash paid for each modeled distinct eligible contact at acquisition, including failed conversion. Separate from unit or setup costs under the supplied disjoint-scope assumption.",
             "BOOK":"Assumed sale booked; all unit expense reserved against cap; non-prepaid supplier costs paid now.",
+            "ACCEPT_SERVICE":"Explicit modelled service acceptance after supplier commitment, before clearance; not actual delivery proof.",
             "CLEAR":"Assumed cleared receipt, with associated costs paid in the model. A prepaid order still requires verified actual fulfillment."},
         "no_proof_release":{"cash":no_release,"cash_events":strict_events,
             "rule":"Reserve total modelled expense against the preproof cap for the entire scenario, regardless of receipts. This is conditional arithmetic at assumed conversion, not a proof experiment or permission."},
@@ -970,7 +1020,7 @@ def conditional_execution_sequence(p,L,traced_cash):
                 "Cleared cash, delivery capacity and complete cost/refund/tax/obligation reconciliation",
                 "Independent review of an objective-specific feasible plan and explicit owner authorization"]},
         "unmodelled_sequence":["Actual prospect contact and conversion stages (booked volume is conditional)",
-            "Separate supplier delivery, customer acceptance, refund exposure and tax/payment dates",
+            "Actual supplier delivery/acceptance and refund exposure/tax dates require verification; modeled acceptance dates are conditional" if "delivery_contract" in p else "Separate supplier delivery, customer acceptance, refund exposure and tax/payment dates",
             "Proof experiment design and independent validation; no automated transition or owner spending consent"]}
 
 
@@ -1246,6 +1296,7 @@ def map_mechanisms(goal, raw, claims, excluded):
     for i, one in enumerate(raw[:5]):
         try:
             p = candidate(one, evidence, excluded)
+            if "delivery_contract" in p:raise ValueError("explicit service delivery requires structural audit, not legacy timing/prepay exploration")
             scoped=scope_match(L,p)
             if scoped["status"] not in ("UNSCOPED_CONDITIONAL_ONLY","ASSERTED_SCOPE_MATCH_NOT_VERIFIED"):
                 raise ValueError(scoped["status"])
@@ -1394,9 +1445,9 @@ def conditional_operating_plan(goal,p,L,audited,*,batch=None,recurring=None):
              "reachable_demand_ceiling":p["market_sales"],"required_evidence":"Verified acquisition channel, exact dated unique buyers and measured contact-to-order timing; bookings proxy, not actual contact records.","established":False},
             {"id":"bookings","responsible_role":"collecting operator","depends_on":["acquisition"],"modelled_window_days":window("BOOK"),
              "modelled_booked_units":cash["booked_sales"],"required_evidence":"Actual contract, order, payer, committed cost, refund terms and preproof cap before each booking.","established":False},
-            {"id":"fulfillment","responsible_role":"supplier and fulfillment operator","depends_on":["bookings"],"actual_delivery_deadline":None,
+            {"id":"fulfillment","responsible_role":"supplier and fulfillment operator","depends_on":["bookings"],"actual_delivery_deadline":None,"modelled_acceptance_window_days":window("ACCEPT_SERVICE") if "delivery_contract" in p else None,
              "required_evidence":"Actual supplier acceptance, delivery schedule, capacity, customer acceptance and all remediation/refund obligations. Cash clearing does NOT establish delivery.","established":False},
-            {"id":"clearance","responsible_role":"collecting operator","depends_on":["bookings"],"conditional_window_days":window("CLEAR"),
+            {"id":"clearance","responsible_role":"collecting operator","depends_on":["fulfillment"] if "delivery_contract" in p else ["bookings"],"conditional_window_days":window("CLEAR"),
              "actual_receipts_verified":False,"required_evidence":"Exact bank/processor clearance, supplier commitments and paid expenses; match order and delivery; no automatic proof release.","established":False},
             {"id":"proof_review","responsible_role":"independent reviewer and owner","depends_on":["fulfillment","clearance"],"requires":proofs,
              "established":False},
@@ -1417,6 +1468,10 @@ def conditional_operating_plan(goal,p,L,audited,*,batch=None,recurring=None):
         outcome={k:cash[k] for k in ("settled_sales","collected_cash","net_cash","committed_spend","first_target_day","meets_target","binding")}
         outcome["no_proof_release_meets_target"]=no_release["meets_target"]
         outcome["stress_meets_target"]=stress["meets_target"]
+        if "delivery_contract" in p:
+            late=audited["late_clearance_sensitivity"]["cash"]
+            outcome["accepted_service_units"]=cash["accepted_service_units"]
+            outcome["late_clearance_no_release"]={k:late[k] for k in ("accepted_service_units","settled_sales","earned_but_unpaid_cash","unpaid_committed_expense","net_cash_after_pending_expense","meets_target")}
         fit=audited["verdict"]=="CONDITIONAL_ARITHMETIC_PASS"
         status=("CONDITIONAL_FEASIBLE_PENDING_EVIDENCE" if no_release["meets_target"] else "HYPOTHETICAL_PROOF_RELEASE_REQUIRED") if fit else "CONDITIONAL_PATH_BLOCKED"
     else:
@@ -1518,6 +1573,7 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
     result["optional_recurring_contract"] = RECURRING_FIELDS
     result["optional_objective_scope"] = OBJECTIVE_SCOPE_FIELDS
     result["optional_local_scope"] = LOCAL_SCOPE_FIELDS
+    result["optional_delivery_contract"] = DELIVERY_FIELDS
     result["objective_scope_error"] = scope_error
     if scope_error:return result
     if proposals is None:return result
@@ -1537,7 +1593,7 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
             # GB1 cannot assume its effect: Brain must normalize the term into
             # supported inputs when economically equivalent or obtain a model
             # that explicitly covers it. Other proposals remain independent.
-            unknown=sorted(set(raw)-set((*FIELDS,*STRUCTURAL_INPUTS,"evidence_ids","id","batch_contract","recurring_contract",*ACQUISITION_FIELDS,*STANDING_FIELDS,*LOCAL_SCOPE_FIELDS)))
+            unknown=sorted(set(raw)-set((*FIELDS,*STRUCTURAL_INPUTS,"evidence_ids","id","batch_contract","recurring_contract",*ACQUISITION_FIELDS,*STANDING_FIELDS,*LOCAL_SCOPE_FIELDS,*DELIVERY_FIELDS)))
             if unknown:
                 one.update(verdict="UNMODELED_TERMS",unmodeled_terms=unknown,
                            reason="Proposal includes terms outside this cash model; normalize only when economically equivalent, otherwise require explicit structural support before relying on the audit.")
@@ -1547,6 +1603,8 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
             if scoped["status"] not in ("UNSCOPED_CONDITIONAL_ONLY","ASSERTED_SCOPE_MATCH_NOT_VERIFIED"):
                 one.update(verdict=scoped["status"],reason="Financial terms must use one explicitly matched currency, market and reference date; scope mismatch is not a comparable monetary calculation.")
                 result["proposals"].append(one);continue
+            if "delivery_contract" in raw and ("batch_contract" in raw or "recurring_contract" in raw):
+                raise ValueError("scalar delivery cannot overlap batch or recurring cash structures")
             if "recurring_contract" in raw:
                 if "batch_contract" in raw:raise ValueError("combined batch and recurring obligations require an explicit joint cash model")
                 p=candidate({k:v for k,v in raw.items() if k!="recurring_contract"},evidence,excluded)
@@ -1585,15 +1643,19 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
                 'adversarial_review':'Independent challenge of all assumptions jointly for this exact objective and transaction; resolve contradictory evidence.'
             }
             one.update(verdict="CONDITIONAL_ARITHMETIC_PASS" if base["meets_target"] and not review["flags"] else "STRUCTURAL_CORRECTION_REQUIRED",
-                supplied_terms={k:str(p[k]) if isinstance(p[k],D) else p[k] for k in (*FIELDS,*STRUCTURAL_INPUTS,*ACQUISITION_FIELDS,*STANDING_FIELDS,*LOCAL_SCOPE_FIELDS) if k in p},
+                supplied_terms={k:str(p[k]) if isinstance(p[k],D) else p[k] for k in (*FIELDS,*STRUCTURAL_INPUTS,*ACQUISITION_FIELDS,*STANDING_FIELDS,*LOCAL_SCOPE_FIELDS,*DELIVERY_FIELDS) if k in p},
                 conditional_cash=base,required_thresholds=backward_requirements(p,L,base),
                 conditional_execution_sequence=conditional_execution_sequence(p,L,traced_cash),
                 simultaneous_stress={'authority':'CONDITIONAL_SENSITIVITY_NOT_MARKET_FORECAST','cash':stress},
                 plan_defensibility={'status':'NOT_PROVEN','required_receipts':{k:{'requirement':v,'verified':False} for k,v in required_proof.items()},'numeric_evidence_binding':'NOT_ESTABLISHED','independent_review':'NOT_ESTABLISHED',
                                      'source_context':{'admitted_reference_ids':sorted(set(p['evidence_ids'])-set(unadmitted)),'unadmitted_reference_ids':unadmitted,'authority':'CONTEXT_ONLY_NOT_OFFER_SPECIFIC_NUMERIC_PROOF'}},
                 conversion_requirements=conversion,flags=review["flags"],
-                evidence_required={**STRUCTURAL_INPUTS,**ACQUISITION_FIELDS,**STANDING_FIELDS,**LOCAL_SCOPE_FIELDS},
+                evidence_required={**STRUCTURAL_INPUTS,**ACQUISITION_FIELDS,**STANDING_FIELDS,**LOCAL_SCOPE_FIELDS,**DELIVERY_FIELDS},
                 evidence_status="UNVERIFIED_BRAIN_INPUTS; retained source IDs are context only")
+            if "delivery_contract" in p:
+                delayed=read(p,L,trace=True,allow_assumed_proof_release=False,
+                    clearance_delay=p["delivery_contract"]["late_clearance_sensitivity_days"])
+                one["late_clearance_sensitivity"]={"authority":"CONDITIONAL NO-PROOF-RELEASE; BOOKINGS USE SUPPLIED PLANNED DATES, CLEARANCE DELAYED AFTER COMMITMENT","cash":delayed}
             one["conditional_operating_plan"]=conditional_operating_plan(goal,p,L,one)
         except (ValueError,KeyError,InvalidOperation,TypeError,OverflowError) as exc:
             one.update(verdict="INVALID",reason=str(exc))
