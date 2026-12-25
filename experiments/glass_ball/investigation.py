@@ -290,6 +290,15 @@ PATCH = UNTRUSTED + (
     'support_updates keys are ONLY demand, acquisition, cash_timing, obligations; never input names. '
     'A monthly fee or a different payout method is not a fee per sale. Retain such quotes separately; '
     'leave the used per-transaction amount unknown without supported allocation and matching terms. '
+    'support_updates is keyed ONLY by demand, acquisition, cash_timing, obligations. Every value is an object '
+    'with established (true or false), finding_ids (list of exact held IDs), reads (short source-bound explanation). '
+    'Example: {"support_updates":{"acquisition":{"established":false,"finding_ids":[],"reads":"No verified channel yet"}}}. '
+    'Wrong: {"support_updates":{"revenue":["id"],"acquisition":["id"],"supplier_access":{"reads":"gap"}}}. '
+    'Revenue and overheads belong to economic inputs, formulas or cost coverage, never support keys. Supplier access '
+    'is a material commercial dependency but not a key in this four-topic map; retain unresolved dependencies in '
+    'set.decisive_gap and targeted next_searches. Do not imply proof of another gate. If rejected_support_diagnostic '
+    'is supplied, its delta was NEVER applied and is not evidence; '
+    'repair the exact invalid keys/rows without erasing unrelated terms or unresolved material dependencies. '
     'For an arithmetic refusal fix the named defect and any independently enumerated cpu_coverage_errors in the same patch; preserve everything else (use the BLS wage findings for hired labour, multiply payroll '
     'burden when applicable, explicitly cover every cost). Use set.revenue or set.direct_costs only if the formula itself '
     'must change, with any new inputs. For challenges, a counterfactual is not evidence; keep unsupported amounts unknown '
@@ -819,6 +828,40 @@ def stale_percent_patch_meaning(old, updated):
         return False
     percentages=re.findall(r'(?<![\w.])(\d+(?:\.\d+)?)\s*%',meaning)
     return len(percentages)==1 and math.isclose(float(percentages[0])/100,a,rel_tol=1e-12,abs_tol=1e-12)
+
+
+def rejected_support_diagnostic(delta):
+    """Explain the exact malformed support map without applying ANY part of it.
+
+    No gate inference or evidence admission; the rejected proposal is advisory
+    context for the bounded retry, not an extra finding or an accepted model.
+    """
+    if not isinstance(delta,dict) or 'support_updates' not in delta:
+        return None
+    rows=delta['support_updates']
+    unknown=sorted(str(k)[:100] for k in rows if k not in TOPICS) if isinstance(rows,dict) else None
+    if unknown==[]:
+        return None  # This path only diagnoses the existing unknown-category refusal.
+    invalid=[]
+    if isinstance(rows,dict):
+        for k in TOPICS:
+            if k not in rows:
+                continue
+            r=rows[k]
+            if (not isinstance(r,dict) or set(r)!={'established','finding_ids','reads'}
+                    or not isinstance(r.get('established'),bool)
+                    or not isinstance(r.get('finding_ids'),list)
+                    or not all(isinstance(v,str) for v in r['finding_ids'])
+                    or not isinstance(r.get('reads'),str)):
+                invalid.append(k)
+    info={'authority':'REJECTED_UNAPPLIED_PATCH_NOT_EVIDENCE',
+          'permitted_support_keys':list(TOPICS),'invalid_support_keys':unknown,
+          'invalid_support_rows':invalid,'support_object_required':not isinstance(rows,dict)}
+    raw=json.dumps(delta,ensure_ascii=False,sort_keys=True)
+    info['rejected_delta_sha256']=hashlib.sha256(raw.encode()).hexdigest()
+    if len(raw)<=8000:
+        info['rejected_delta']=copy.deepcopy(delta)
+    return info
 
 
 def apply_model_patch(previous, patch):
@@ -2145,6 +2188,7 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
         patch_base = copy.deepcopy(previous or model) if (previous or model) else None
         error, answer = outdated if patch_base and not objections else None, None
         attempted_price_fix = False
+        support_feedback = support_base = None
         shape_feedback = shape_base = None
         for attempt in range(3):
             malformed_patch = False
@@ -2175,6 +2219,9 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
                         schema_errors = patch_input_schema_errors(patch_base, standing)
                         if schema_errors:
                             data['cpu_input_schema_errors'] = schema_errors
+                    if support_feedback is not None and support_base == patch_base:
+                        data['rejected_support_diagnostic']=support_feedback
+                        work['support_patch_feedback_calls']=work.get('support_patch_feedback_calls',0)+1
                     work['patch_calls'] += 1
                     delta = ask('patch', patch_instruction(bool(standing)), data, 1300)
                     shape_feedback = shape_base = None
@@ -2216,7 +2263,13 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
                         if str(exc)=='cover_updates contains an unknown category':
                             shape_base=copy.deepcopy(patch_base)
                             shape_feedback=rejected_coverage_diagnostic(patch_base,delta,list(findings.values()),standing)
+                        if str(exc)=='support_updates contains an unknown category':
+                            support_base=copy.deepcopy(patch_base)
+                            support_feedback=rejected_support_diagnostic(delta)
+                            if support_feedback is not None:
+                                work.setdefault('rejected_support_patch_diagnostics',[]).append(support_feedback)
                         raise
+                    support_feedback = support_base = None
                 else:
                     work['full_model_calls'] += 1
                     full_packet = dict(packet, findings=[brief(f) for f in findings.values()], **({'validation_error':error} if error else {}))
@@ -2236,7 +2289,19 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
                             'delta was NEVER applied and supplies no new evidence. Address its exact structural and provisional '
                             'validation errors. Keep source-supported terms; do not invent any missing field or price.')
                         work['patch_shape_feedback_full_calls']=work.get('patch_shape_feedback_full_calls',0)+1
+                    if support_feedback is not None and support_base is not None:
+                        # A full reconstruction is still a repair of this exact rejected proposal.
+                        full_packet['rejected_support_diagnostic']=support_feedback
+                        if 'your_earlier_model' not in full_packet:
+                            full_packet['your_earlier_model']=support_base
+                        elif full_packet['your_earlier_model'] != support_base:
+                            full_packet['rejected_support_previous_model']=support_base
+                        full_instruction += (' The rejected_support_diagnostic was NEVER applied and is not evidence. '
+                            'Reconstruct the same transaction using the earlier model and held sources; '
+                            'repair the malformed support rows, retain material unresolved dependencies, and invent no facts.')
+                        work['support_patch_feedback_full_calls']=work.get('support_patch_feedback_full_calls',0)+1
                     answer = ask(step, full_instruction, full_packet, 2600)
+                    support_feedback = support_base = None
                     shape_feedback = shape_base = None
                 got = validate(answer)
                 price_gap = unpriced(answer, got, list(findings.values())) if standing else None
