@@ -27,6 +27,7 @@ from datetime import datetime, timezone
 
 import commercial_screen
 import unit_economics
+from reviewed_source_priority import prioritize as prioritize_reviewed_pages
 
 VERSION = 'investigation-v8'
 HARDENING_REVISION = 'decision-integrity-v1'
@@ -462,6 +463,77 @@ def normalize_home_service_patch(previous, patch, standing):
     if not changes:
         return patch, []
     return dict(patch, cover_updates=revised), changes
+
+
+def preserve_challenged_price_proxy(previous, delta, objections, findings, customer):
+    """Keep an already cited, explicitly wrong-buyer proxy as a proxy, not a
+    guessed replacement price from an objection. Only exact same-source
+    unsupported challenger ranges qualify; preserve the raw rejected update
+    and objection in the receipt. The usual scope, arithmetic and challenge
+    gates still apply to the resulting model. Never choose a new price.
+    """
+    if not isinstance(previous,dict) or not isinstance(delta,dict) or not isinstance(objections,list):
+        return delta,[]
+    updates=delta.get('input_updates')
+    if not isinstance(updates,list) or not isinstance(previous.get('inputs'),list):
+        return delta,[]
+    if any(not isinstance(r,dict) or not isinstance(r.get('name'),str) for r in updates):
+        return delta,[]
+    if len({r['name'] for r in updates})!=len(updates):
+        return delta,[]
+    fields=delta.get('set',{})
+    if not isinstance(fields,dict) or ('revenue' in fields and fields['revenue']!=previous.get('revenue')):
+        return delta,[]
+    revenues=[r for r in previous['inputs'] if isinstance(r,dict) and r.get('role')=='revenue']
+    if len(revenues)!=1 or not anothers_price(previous,findings,customer):
+        return delta,[]
+    old=revenues[0]; name=old.get('name'); ids=old.get('finding_ids')
+    removed=delta.get('input_remove',[])
+    if not isinstance(removed,list) or name in removed or not isinstance(ids,list) or len(ids)!=1:
+        return delta,[]
+    if not re.search(r'homeowner|residential|consumer|retail pric',str(old.get('meaning','')),re.I):
+        return delta,[]
+    if not all(number(old.get(k)) for k in ('low','high')) or old['low']>old['high']:
+        return delta,[]
+    sources=[f for f in findings if isinstance(f,dict) and f.get('id')==ids[0]]
+    if len(sources)!=1:
+        return delta,[]
+    source=sources[0]
+    if (source.get('source_kind')!='guide' or source.get('basis')=='projection'
+            or source.get('supports')!='economics' or EXAMPLE.search(str(source.get('quote','')))
+            or (source.get('low'),source.get('high'))!=(old['low'],old['high'])
+            or not all(unit_economics.states(source['quote'],old[k]) for k in ('low','high'))):
+        return delta,[]
+    idx=next((j for j,r in enumerate(updates) if r['name']==name),None)
+    if idx is None:
+        return delta,[]
+    update=updates[idx]
+    if (update.get('role','revenue')!='revenue' or update.get('finding_ids')!=ids
+            or not set(update)<={'name','role','low','high','finding_ids','meaning'}
+            or not all(number(update.get(k)) for k in ('low','high')) or update['low']>update['high']):
+        return delta,[]
+    new=(update['low'],update['high'])
+    if new==(old['low'],old['high']):
+        return delta,[]
+    matching=[o for o in objections if isinstance(o,dict) and o.get('concerns')==name and o.get('kind')=='wrong_value'
+              and (o.get('low'),o.get('high'))==new]
+    if len(matching)!=1:
+        return delta,[]
+    # If another retained finding could state the replacement, leave it for
+    # ordinary source selection. Even a source merely stating both figures
+    # (not necessarily relevant) is enough to avoid this narrow repair.
+    if any(isinstance(f,dict) and f.get('id')!=ids[0] and
+           ((f.get('low'),f.get('high'))==new or all(unit_economics.states(str(f.get('quote','')),v) for v in new))
+           for f in findings):
+        return delta,[]
+    if all(unit_economics.states(source['quote'],v) for v in new):
+        return delta,[]
+    repaired=copy.deepcopy(delta)
+    repaired['input_updates'][idx]=copy.deepcopy(old)
+    return repaired,[{'input':name,'retained_proxy':copy.deepcopy(old),'refused_update':copy.deepcopy(update),
+                     'objection':copy.deepcopy(matching[0]),
+                     'authority':'WRONG_BUYER_PROXY_ONLY_NOT_PRICE_PROOF_OR_CHALLENGE_RESOLUTION'}]
+
 
 
 def apply_model_patch(previous, patch):
@@ -952,13 +1024,13 @@ BUYER_GROUPS = (
 )
 
 def buyer_groups(text):
-    return {key for key, pattern in BUYER_GROUPS if re.search(pattern, str(text or ''), re.I)}
+    return {key for key, pattern in BUYER_GROUPS if re.search(pattern, flat(str(text or '')), re.I)}
 
 def anothers_price(model, findings, customer):
     """Veto a known volume buyer's price when any revenue component lacks a
     quote with compatible buyer context. Model-authored scope/what labels do
     not prove the buyer, and a public award never establishes a private rate."""
-    if not VOLUME.search(str(customer or '')):
+    if not VOLUME.search(flat(str(customer or ''))):
         return False
     target = buyer_groups(customer)
     held = {f['id']: f for f in findings}
@@ -1176,6 +1248,8 @@ def decision_query(candidate, frame, model, result, findings, done, *, wrong_buy
     inputs = {r['name']:r for r in model.get('inputs') or [] if isinstance(r,dict) and isinstance(r.get('name'),str)}
     buyer = str(frame.get('customer') or candidate.get('payer') or candidate.get('buyer') or '')
     wrong_buyer = wrong_buyer or anothers_price(model, findings, buyer)
+    if wrong_buyer:
+        buyer = flat(buyer)
     if not buyer:
         return None
     for target in decision_targets(frame, model, result, findings, buyer, wrong_buyer):
@@ -1355,6 +1429,8 @@ def prior_decision_query(candidate, dossiers, *, allow_reopen=False, done=(), di
 def read_page(ask, sources, parse, page, frame, needs):
     """(note, findings kept, findings refused) for one page."""
     note = {'url': page['url'], 'kind': page['kind'], 'title': page['title']}
+    if page.get('_review_routing'):
+        note['review_routing'] = page['_review_routing']
     try:
         text = sources.read(page, parse)
         note['sha256'] = hashlib.sha256(text.encode()).hexdigest()
@@ -1540,6 +1616,11 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
                                 economic_profile='transaction_specific' if general else 'home_service')
                     work['patch_calls'] += 1
                     delta = ask('patch', patch_instruction(bool(standing)) + ' ' + commercial_screen.POLICY, data, 1300)
+                    if standing and objections:
+                        delta, proxy_receipts = preserve_challenged_price_proxy(
+                            patch_base, delta, objections, list(findings.values()), dossier['frame'].get('customer'))
+                        if proxy_receipts:
+                            work.setdefault('challenged_price_proxy_preservations',[]).extend(proxy_receipts)
                     delta, repairs = normalize_home_service_patch(patch_base, delta, standing)
                     if repairs:
                         work['patch_representation_repairs'].append(repairs)
@@ -1632,6 +1713,9 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
                     useful[f['url']] = useful.get(f['url'], 0) + 1
             chosen += [{'url': u, 'kind': 'guide', 'title': 'read again for what is still missing'} for u in sorted(useful, key=lambda u: -useful[u])[:2]]
         ranked = ranked_pages(pool,searches,sources)
+        reviewed = getattr(sources, 'reviewed', None)
+        if focused and reviewed is not None:
+            ranked = prioritize_reviewed_pages(ranked, reviewed.matching(candidate.get('name'), searches, dossier['frame']))
         # On a decisive question, spend model time on reading/reasoning, not
         # on an extra call that can silently choose zero pages. Otherwise
         # permit advisory selection, with the same bounded fallback.

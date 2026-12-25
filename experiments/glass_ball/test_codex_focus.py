@@ -17,7 +17,7 @@ class Focus(unittest.TestCase):
         self.assertEqual(self.state,original)
         self.assertEqual(set(p['commercial_screening']),{'venue','other'})
         self.assertEqual(p['focus']['names'],['venue'])
-        self.assertEqual(p['candidates'][0]['queries'][0],self.question)
+        self.assertEqual(p['candidates'][0]['queries'],[self.question])
         self.assertEqual(p['prepared_candidate_count'],0)
         modified=copy.deepcopy(self.state);modified['investigations']['decisions'].append({'new':True})
         with self.assertRaisesRegex(ValueError,'exact starting ledger'): pre.prepare_plan(modified,focus=self.manifest)

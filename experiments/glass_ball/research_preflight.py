@@ -72,11 +72,11 @@ def prepare_plan(state, facts=None, focus=None):
         q=inv.decision_queries(decisive,lambda seen:inv.prior_decision_query(dict(candidate,name=name),valid,allow_reopen=bool(reopen),done=seen,dimension_probe=False),done) if decisive else inv.tidy_searches(model.get('next_searches'),set(done),5)
         if entry:
             # Explicit Codex focus remains evidence-collection only. Collect
-            # the exact question plus at most one untouched automatic pivot.
+            # only the question the bounded GPU run actually uses.
             first=entry['question']
             if (first['kind'],first['phrase'].lower()) in done:
                 raise ValueError('focus question already searched; refresh focus instead of repeating: '+name)
-            q=[first]+[x for x in q if x['phrase'].lower()!=first['phrase'].lower()][:1]
+            q=[first]
         price=candidate.get('price_page')
         anchor=price if price and price not in opened and not decisive else None
         if not q and not anchor and not found:

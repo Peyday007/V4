@@ -279,7 +279,8 @@ def contracts(phrase, post=post_json, today=None):
 
 
 class Sources:
-    def __init__(self, index=None, fetch=web.fetch, post=post_json, prepared=None):
+    def __init__(self, index=None, fetch=web.fetch, post=post_json, prepared=None, reviewed=None):
+        self.reviewed = reviewed
         self.fetch, self.post = fetch, post
         self.index = index if index is not None else Index(fetch)
         self.lock, self.robots, self.cache, self.errors = threading.Lock(), {}, {}, []

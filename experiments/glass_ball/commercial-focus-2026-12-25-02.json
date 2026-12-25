@@ -1,0 +1,1153 @@
+{
+  "protocol": "gb2_codex_focus_v1",
+  "ledger_fingerprint": "774b4c50dead54877f981eff35d34c6e27cd6f55b614228909a4ff74634634b9",
+  "ledger_sha256": "b82856fa111a555a9b18e91c0c5914f131c0ae70cafe20939e99e99064b388cd",
+  "indexed_count": 140,
+  "authority": "CODEX_EVIDENCE_LED_TRIAGE_ONLY_NOT_QUALIFICATION_OR_RENTAL_AUTHORITY",
+  "review_scope": "Second exact-ledger focused evidence pass. All 140 history and 20-dimension index preserved; 8 material new questions only. No qualification or automatic rejection. Financial objective fit remains unverified.",
+  "focus": {
+    "apartment_painting": {
+      "question": {
+        "kind": "web",
+        "phrase": "property manager apartment turnover painting flat rate studio bedroom",
+        "to_learn": "What apartment turnover painting rates does a provider actually advertise specifically to property managers, and what full-repaint scope remains unspecified? Do not transfer general homeowner estimates into the 600-sq-ft two-coat model.",
+        "decision_target": "dimension_unit_margin"
+      },
+      "sources": [
+        {
+          "url": "https://www.800handy.com/interior-painting",
+          "observation": "Separate manager flat rates by bedroom count; general two-coat calculator is not automatically manager pricing."
+        },
+        {
+          "url": "https://windycityturnovers.com/estimate",
+          "observation": "Turnover repaint estimates by approximate floor area; confirm scope and manager context."
+        }
+      ],
+      "why_now": "New buyer-scope price evidence may resolve previously wrong retail proxy."
+    },
+    "junk_removal": {
+      "question": {
+        "kind": "web",
+        "phrase": "property management cleanouts junk removal half load starting pricing",
+        "to_learn": "What half-load price does a property-management cleanout service advertise, and what material, weight, and recurring-account qualifications apply? Starting price is not a guaranteed 1,500-lb quote.",
+        "decision_target": "dimension_unit_margin"
+      },
+      "sources": [
+        {
+          "url": "https://www.prohaulsystems.com/commercial-junk-removal/property-management-cleanouts",
+          "observation": "Provider advertises half-load starting price on its property manager service page."
+        },
+        {
+          "url": "https://www.prohaulsystems.com/terms-conditions",
+          "observation": "Volume price depends on material, weight, disposal, labor and access; heavy loads may be excluded."
+        }
+      ],
+      "why_now": "New matched buyer channel and unit price, with explicit scope limits."
+    },
+    "backflow_device_testing": {
+      "question": {
+        "kind": "web",
+        "phrase": "commercial backflow testing certified per assembly pricing documentation",
+        "to_learn": "What price is publicly offered for one commercial backflow assembly test with city submission, and is it a starting price or firm rate? Not paid demand.",
+        "decision_target": "dimension_unit_margin"
+      },
+      "sources": [
+        {
+          "url": "https://flushplumbingco.com/pricing/",
+          "observation": "Commercial per-assembly price with authority submission; bulk discounts are separate."
+        },
+        {
+          "url": "https://qrpbackflowtesting.com/commercial-backflow-testing",
+          "observation": "Commercial device starting price with report filing; multiple devices have separate quotes."
+        }
+      ],
+      "why_now": "Two direct commercial benchmarks match one certified test, unlike contractor or residential proxy."
+    },
+    "commercial_hvac_filter_replacement": {
+      "question": {
+        "kind": "web",
+        "phrase": "commercial HVAC filter changeout service minimum additional filter labor",
+        "to_learn": "What commercial filter changeout minimum and incremental charge including labor and materials are advertised? Flag unspecified filter size and compliance report; no inference that twelve 20x20x2 filters are covered.",
+        "decision_target": "dimension_unit_margin"
+      },
+      "sources": [
+        {
+          "url": "https://commercialfilterservice.com/specials.html",
+          "observation": "Provider advertises minimum and incremental service pricing inclusive of materials and labor; specific size and current availability unknown."
+        }
+      ],
+      "why_now": "Concrete contrary price benchmark; previous buyer rate remains unestablished."
+    },
+    "fire_extinguisher_inspection": {
+      "question": {
+        "kind": "web",
+        "phrase": "commercial annual extinguisher service pricing recharge testing separately",
+        "to_learn": "What scope is included in published commercial annual extinguisher inspection pricing, and are testing and recharge additional? Separate the advertised routine price from the full modeled inspection/test/refill.",
+        "decision_target": "dimension_fulfillment"
+      },
+      "sources": [
+        {
+          "url": "https://redpinefireandsafety.com/pricing",
+          "observation": "Published service call plus per-extinguisher service; testing/recharge explicitly separate."
+        },
+        {
+          "url": "https://redpinefireandsafety.com/services",
+          "observation": "Provider coordinates qualified testing when necessary."
+        }
+      ],
+      "why_now": "Existing all-inclusive unit assumption can be contradicted without claiming a full price."
+    },
+    "venue_rental_coordination": {
+      "question": {
+        "kind": "web",
+        "phrase": "event venue affiliate referral commission initial reservation payment timing",
+        "to_learn": "Does an alternative event venue explicitly offer referral commissions as clients pay rather than after event completion? Is corporate-event applicability established? Do not transfer the terms to the STAK program or infer actual earnings.",
+        "decision_target": "dimension_cash_timing"
+      },
+      "sources": [
+        {
+          "url": "https://www.thewhitebarnfl.com/pages/affiliate-partner-program",
+          "observation": "Affiliate program advertised payment upon reservation and subsequent client payments; check eligibility and event types."
+        }
+      ],
+      "why_now": "Potentially important alternative payment mechanism, not same prior STAK payout."
+    },
+    "franchise_brokerage": {
+      "question": {
+        "kind": "web",
+        "phrase": "independent franchise brokers consultant referrals franchisor fee award",
+        "to_learn": "Does a franchise referral program actually accept independent brokers and specify who pays and what event triggers payment? Fee amount, eligibility, compliance, and paid deal volume may remain unknown.",
+        "decision_target": "dimension_customer_access"
+      },
+      "sources": [
+        {
+          "url": "https://frandevgroup.com/broker-referral-program",
+          "observation": "Named program invites independent brokers or consultants; franchisor pays on franchise award."
+        },
+        {
+          "url": "https://frandevgroup.com/",
+          "observation": "Franchisor compensation for brokerage and candidate placement when franchise is awarded."
+        }
+      ],
+      "why_now": "Previously uninvestigated; direct source identifies a low inventory referral route.",
+      "research_frame": {
+        "business": "Independent franchise brokerage referral",
+        "customer": "Franchisor paying a referral fee on an awarded franchise",
+        "job": "One franchise candidate referred by an independent broker through an established franchise development organization, receiving a referral fee when the candidate is awarded a franchise",
+        "biggest_doubt": "Fee size and actual payout, enrollment requirements, jurisdiction-specific broker rules, and acquisition time are unverified."
+      }
+    },
+    "recurring_residential_cleaning": {
+      "question": {
+        "kind": "web",
+        "phrase": "recurring home cleaning customers pay cleaners agency fee completed jobs",
+        "to_learn": "What customer payment and acquisition-fee mechanism does a recurring home cleaning agency advertise to independent cleaners? Confirm who pays whom, whether a fee applies only after a paid job, and term. Examples are not demand or realized income.",
+        "decision_target": "dimension_cash_timing"
+      },
+      "sources": [
+        {
+          "url": "https://clientsforcleaners.com/",
+          "observation": "Agency advertises customer pays cleaner directly and agency fee after completed jobs; projected earnings are illustrative."
+        }
+      ],
+      "why_now": "Previously uninvestigated. Explicit pay-after-performance acquisition terms are material, not proof of a viable business.",
+      "research_frame": {
+        "business": "Independent recurring residential cleaning customer acquisition and service",
+        "customer": "Residential household purchasing a recurring weekly cleaning from an independent cleaner",
+        "job": "One completed recurring home cleaning job where the household pays the cleaner directly and the cleaner pays the agency acquisition fee for referred clients",
+        "biggest_doubt": "Actual paid volume, contribution after fulfillment and acquisition fee, retention, local availability and permission are unverified."
+      }
+    }
+  },
+  "other_candidates": [
+    {
+      "name": "specialized_industrial_component_sourcing",
+      "lane": "HOLD_ROLE_OR_EVIDENCE",
+      "triage_reason": "Specific obsolete component provenance, authorized supplier, certification and matched firm order; avoid assuming aviation retail spreads.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 5
+    },
+    {
+      "name": "niche_data_aggregation_licensing",
+      "lane": "HOLD_ROLE_OR_EVIDENCE",
+      "triage_reason": "Data rights, anonymization and actual licensed buyer demand.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 3
+    },
+    {
+      "name": "certified_skill_transfer_platform",
+      "lane": "HOLD_ROLE_OR_EVIDENCE",
+      "triage_reason": "Actual employer purchasing/renewal and role-specific mentor fulfillment.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 1
+    },
+    {
+      "name": "regulatory_compliance_documentation_verification",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "PARKED",
+      "retained_dossiers": 8
+    },
+    {
+      "name": "niche_industrial_tool_sharing_access",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "PARKED",
+      "retained_dossiers": 2
+    },
+    {
+      "name": "consignment_risk_transfer",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 3
+    },
+    {
+      "name": "perishable_local_produce_distribution",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 1
+    },
+    {
+      "name": "underutilized_specialized_equipment_sharing",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 4
+    },
+    {
+      "name": "tool_sharing_with_guaranteed_payment_for_logistics",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 1
+    },
+    {
+      "name": "data_licensing_with_guaranteed_fulfillment_and_payment",
+      "lane": "HOLD_ROLE_OR_EVIDENCE",
+      "triage_reason": "Data rights and escrow enforceability must precede payment assumptions.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 1
+    },
+    {
+      "name": "freight_brokerage",
+      "lane": "HOLD_ROLE_OR_EVIDENCE",
+      "triage_reason": "Existing ledger reports gross spread below cited break-even and missing matched carrier/clearing cost; exact authorized role, cash and vetting first.",
+      "prior_verdict": "PARKED",
+      "retained_dossiers": 4
+    },
+    {
+      "name": "independent_service_delivery",
+      "lane": "HOLD_ROLE_OR_EVIDENCE",
+      "triage_reason": "MovingHelp releases provider payment after completion; marketplace take is not an independent provider margin. Check provider terms and actual payout.",
+      "prior_verdict": "PARKED",
+      "retained_dossiers": 4
+    },
+    {
+      "name": "franchise_brokerage",
+      "lane": "FOCUS_NEW_DECISIVE_EVIDENCE",
+      "triage_reason": "Previously uninvestigated; direct source identifies a low inventory referral route.",
+      "prior_verdict": "UNINVESTIGATED",
+      "retained_dossiers": 0
+    },
+    {
+      "name": "prepaid_event_access",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 1
+    },
+    {
+      "name": "venue_rental_coordination",
+      "lane": "FOCUS_NEW_DECISIVE_EVIDENCE",
+      "triage_reason": "Potentially important alternative payment mechanism, not same prior STAK payout.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 1
+    },
+    {
+      "name": "consignment_resale_intermediation",
+      "lane": "HOLD_RETAINED_PRIOR_PASS",
+      "triage_reason": "Prior pass retained; resolve a distinct scope or evidence gap before paying for another pass.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 2
+    },
+    {
+      "name": "equipment_rental_intermediation",
+      "lane": "HOLD_ROLE_OR_EVIDENCE",
+      "triage_reason": "ShareGrid owner/renter contracts documented; authorized owner role and insurance scope, not marketplace service fee captured by us.",
+      "prior_verdict": "PARKED",
+      "retained_dossiers": 4
+    },
+    {
+      "name": "pet_care_booking",
+      "lane": "RESERVE_UNINVESTIGATED",
+      "triage_reason": "No compatible investigated dossier shown; bounded matched buyer/supplier/role check later. Missing evidence is not negative evidence.",
+      "prior_verdict": "UNINVESTIGATED",
+      "retained_dossiers": 0
+    },
+    {
+      "name": "paid_tutoring_sessions",
+      "lane": "HOLD_ROLE_OR_EVIDENCE",
+      "triage_reason": "Wyzant published 75% tutor / 25% platform share. Only approved tutor role established, not resale of tutor labor or platform fee.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 1
+    },
+    {
+      "name": "laundry_pickup_fulfillment",
+      "lane": "HOLD_ROLE_OR_EVIDENCE",
+      "triage_reason": "Poplin publishes Laundry Pro earnings, not intermediary spread; actual provider role, labor and local price required.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 1
+    },
+    {
+      "name": "furniture_assembly_services",
+      "lane": "HOLD_ROLE_OR_EVIDENCE",
+      "triage_reason": "TaskRabbit averages are platform customer invoices, not our take; actual Tasker role permissions and net payout unresolved.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 1
+    },
+    {
+      "name": "digital_download_sales",
+      "lane": "HOLD_ROLE_OR_EVIDENCE",
+      "triage_reason": "Gumroad generally prohibits resale of products not created by seller; affiliate or original creation differs. No specific owned offer or actual conversion.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 1
+    },
+    {
+      "name": "print_on_demand_merchandise",
+      "lane": "RESERVE_UNINVESTIGATED",
+      "triage_reason": "No compatible investigated dossier shown; bounded matched buyer/supplier/role check later. Missing evidence is not negative evidence.",
+      "prior_verdict": "UNINVESTIGATED",
+      "retained_dossiers": 0
+    },
+    {
+      "name": "owned_inventory_resale",
+      "lane": "RESERVE_UNINVESTIGATED",
+      "triage_reason": "No compatible investigated dossier shown; bounded matched buyer/supplier/role check later. Missing evidence is not negative evidence.",
+      "prior_verdict": "UNINVESTIGATED",
+      "retained_dossiers": 0
+    },
+    {
+      "name": "last_mile_delivery_services",
+      "lane": "RESERVE_UNINVESTIGATED",
+      "triage_reason": "No compatible investigated dossier shown; bounded matched buyer/supplier/role check later. Missing evidence is not negative evidence.",
+      "prior_verdict": "UNINVESTIGATED",
+      "retained_dossiers": 0
+    },
+    {
+      "name": "recurring_residential_cleaning",
+      "lane": "FOCUS_NEW_DECISIVE_EVIDENCE",
+      "triage_reason": "Previously uninvestigated. Explicit pay-after-performance acquisition terms are material, not proof of a viable business.",
+      "prior_verdict": "UNINVESTIGATED",
+      "retained_dossiers": 0
+    },
+    {
+      "name": "junk_removal_coordination",
+      "lane": "HOLD_RETAINED_PRIOR_PASS",
+      "triage_reason": "Prior pass retained; resolve a distinct scope or evidence gap before paying for another pass.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 2
+    },
+    {
+      "name": "recurring_storage_space_rental",
+      "lane": "RESERVE_UNINVESTIGATED",
+      "triage_reason": "No compatible investigated dossier shown; bounded matched buyer/supplier/role check later. Missing evidence is not negative evidence.",
+      "prior_verdict": "UNINVESTIGATED",
+      "retained_dossiers": 0
+    },
+    {
+      "name": "wholesale_product_distribution",
+      "lane": "RESERVE_UNINVESTIGATED",
+      "triage_reason": "No compatible investigated dossier shown; bounded matched buyer/supplier/role check later. Missing evidence is not negative evidence.",
+      "prior_verdict": "UNINVESTIGATED",
+      "retained_dossiers": 0
+    },
+    {
+      "name": "royalty_based_book_publishing",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 1
+    },
+    {
+      "name": "fire_alarm_inspection_coordination",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 3
+    },
+    {
+      "name": "commercial_hvac_filter_replacement",
+      "lane": "FOCUS_NEW_DECISIVE_EVIDENCE",
+      "triage_reason": "Concrete contrary price benchmark; previous buyer rate remains unestablished.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 3
+    },
+    {
+      "name": "restaurant_hood_cleaning_coordination",
+      "lane": "HOLD_RETAINED_PRIOR_PASS",
+      "triage_reason": "Prior pass retained; resolve a distinct scope or evidence gap before paying for another pass.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 2
+    },
+    {
+      "name": "vehicle_emissions_testing_arrangement",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 2
+    },
+    {
+      "name": "septic_system_inspection_coordination",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 1
+    },
+    {
+      "name": "childcare_background_check_coordination",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 1
+    },
+    {
+      "name": "business_license_renewal_assistance",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 1
+    },
+    {
+      "name": "osha_10_hour_training_coordination",
+      "lane": "HOLD_ROLE_OR_EVIDENCE",
+      "triage_reason": "Direct course providers compete with middleman; authorized training arrangement and explicit buyer fee needed.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 1
+    },
+    {
+      "name": "elevator_annual_inspection",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 1
+    },
+    {
+      "name": "sprinkler_system_flow_test",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 1
+    },
+    {
+      "name": "grease_trap_quarterly_cleaning",
+      "lane": "HOLD_RETAINED_PRIOR_PASS",
+      "triage_reason": "Prior pass retained; resolve a distinct scope or evidence gap before paying for another pass.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 2
+    },
+    {
+      "name": "boiler_annual_safety_inspection",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "PARKED",
+      "retained_dossiers": 3
+    },
+    {
+      "name": "pest_control_quarterly_service",
+      "lane": "HOLD_ROLE_OR_EVIDENCE",
+      "triage_reason": "Hotel pricing does not establish pricing or operator approval for dairy processors; matched supplier compliance and buyer terms needed.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 2
+    },
+    {
+      "name": "school_water_quality_testing",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 1
+    },
+    {
+      "name": "facade_inspection_compliance",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 1
+    },
+    {
+      "name": "parking_lot_sealcoat_service",
+      "lane": "RECHECK_PRIOR_REJECTION",
+      "triage_reason": "previous rejection used an unverified or mismatched buyer price; old rejection is retained, not accepted as final.",
+      "prior_verdict": "ABANDONED",
+      "retained_dossiers": 2
+    },
+    {
+      "name": "emergency_generator_monthly_test",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 1
+    },
+    {
+      "name": "septic_tank_pumping_service",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 3
+    },
+    {
+      "name": "fire_extinguisher_inspection_refill",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 3
+    },
+    {
+      "name": "refrigerant_leak_detection_recovery",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 1
+    },
+    {
+      "name": "lab_equipment_calibration",
+      "lane": "RESERVE_UNINVESTIGATED",
+      "triage_reason": "No compatible investigated dossier shown; bounded matched buyer/supplier/role check later. Missing evidence is not negative evidence.",
+      "prior_verdict": "UNINVESTIGATED",
+      "retained_dossiers": 0
+    },
+    {
+      "name": "asbestos_survey_compliance",
+      "lane": "RESERVE_UNINVESTIGATED",
+      "triage_reason": "No compatible investigated dossier shown; bounded matched buyer/supplier/role check later. Missing evidence is not negative evidence.",
+      "prior_verdict": "UNINVESTIGATED",
+      "retained_dossiers": 0
+    },
+    {
+      "name": "backflow_device_testing",
+      "lane": "FOCUS_NEW_DECISIVE_EVIDENCE",
+      "triage_reason": "Two direct commercial benchmarks match one certified test, unlike contractor or residential proxy.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 4
+    },
+    {
+      "name": "municipal_mosquito_larvicide_application",
+      "lane": "RESERVE_UNINVESTIGATED",
+      "triage_reason": "No compatible investigated dossier shown; bounded matched buyer/supplier/role check later. Missing evidence is not negative evidence.",
+      "prior_verdict": "UNINVESTIGATED",
+      "retained_dossiers": 0
+    },
+    {
+      "name": "forklift_safety_inspection",
+      "lane": "RESERVE_UNINVESTIGATED",
+      "triage_reason": "No compatible investigated dossier shown; bounded matched buyer/supplier/role check later. Missing evidence is not negative evidence.",
+      "prior_verdict": "UNINVESTIGATED",
+      "retained_dossiers": 0
+    },
+    {
+      "name": "ups_battery_loadbank_testing",
+      "lane": "RESERVE_UNINVESTIGATED",
+      "triage_reason": "No compatible investigated dossier shown; bounded matched buyer/supplier/role check later. Missing evidence is not negative evidence.",
+      "prior_verdict": "UNINVESTIGATED",
+      "retained_dossiers": 0
+    },
+    {
+      "name": "commercial_energy_audit",
+      "lane": "RESERVE_UNINVESTIGATED",
+      "triage_reason": "No compatible investigated dossier shown; bounded matched buyer/supplier/role check later. Missing evidence is not negative evidence.",
+      "prior_verdict": "UNINVESTIGATED",
+      "retained_dossiers": 0
+    },
+    {
+      "name": "hazardous_waste_manifest_filing",
+      "lane": "RESERVE_UNINVESTIGATED",
+      "triage_reason": "No compatible investigated dossier shown; bounded matched buyer/supplier/role check later. Missing evidence is not negative evidence.",
+      "prior_verdict": "UNINVESTIGATED",
+      "retained_dossiers": 0
+    },
+    {
+      "name": "security_camera_install",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 10
+    },
+    {
+      "name": "window_seal_repair",
+      "lane": "RECHECK_PRIOR_REJECTION",
+      "triage_reason": "previous rejection used an unverified or mismatched buyer price; old rejection is retained, not accepted as final.",
+      "prior_verdict": "ABANDONED",
+      "retained_dossiers": 5
+    },
+    {
+      "name": "roof_snow_removal",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "PARKED",
+      "retained_dossiers": 14
+    },
+    {
+      "name": "mold_remediation",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "PARKED",
+      "retained_dossiers": 13
+    },
+    {
+      "name": "bat_removal",
+      "lane": "RECHECK_PRIOR_REJECTION",
+      "triage_reason": "previous rejection depended on unverified cost or quantity assumptions; old rejection is retained, not accepted as final.",
+      "prior_verdict": "ABANDONED",
+      "retained_dossiers": 4
+    },
+    {
+      "name": "carpet_removal",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "PARKED",
+      "retained_dossiers": 6
+    },
+    {
+      "name": "ac_freon_recharge",
+      "lane": "RECHECK_PRIOR_REJECTION",
+      "triage_reason": "previous rejection used an unverified or mismatched buyer price; old rejection is retained, not accepted as final.",
+      "prior_verdict": "ABANDONED",
+      "retained_dossiers": 6
+    },
+    {
+      "name": "apartment_painting",
+      "lane": "FOCUS_NEW_DECISIVE_EVIDENCE",
+      "triage_reason": "New buyer-scope price evidence may resolve previously wrong retail proxy.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 15
+    },
+    {
+      "name": "dog_walking_service",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "PARKED",
+      "retained_dossiers": 6
+    },
+    {
+      "name": "lawn_dethatching",
+      "lane": "RECHECK_PRIOR_REJECTION",
+      "triage_reason": "previous rejection used an unverified or mismatched buyer price; old rejection is retained, not accepted as final.",
+      "prior_verdict": "ABANDONED",
+      "retained_dossiers": 6
+    },
+    {
+      "name": "chimney_sweeping",
+      "lane": "RECHECK_PRIOR_REJECTION",
+      "triage_reason": "previous rejection depended on unverified cost or quantity assumptions; old rejection is retained, not accepted as final.",
+      "prior_verdict": "ABANDONED",
+      "retained_dossiers": 4
+    },
+    {
+      "name": "smoke_detector_install",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 3
+    },
+    {
+      "name": "cabinet_hardware_install",
+      "lane": "RECHECK_PRIOR_REJECTION",
+      "triage_reason": "previous rejection used an unverified or mismatched buyer price; old rejection is retained, not accepted as final.",
+      "prior_verdict": "ABANDONED",
+      "retained_dossiers": 8
+    },
+    {
+      "name": "thermostat_install",
+      "lane": "RECHECK_PRIOR_REJECTION",
+      "triage_reason": "previous rejection used an unverified or mismatched buyer price; old rejection is retained, not accepted as final.",
+      "prior_verdict": "ABANDONED",
+      "retained_dossiers": 3
+    },
+    {
+      "name": "outlet_repair",
+      "lane": "RECHECK_PRIOR_REJECTION",
+      "triage_reason": "previous rejection used an unverified or mismatched buyer price; old rejection is retained, not accepted as final.",
+      "prior_verdict": "ABANDONED",
+      "retained_dossiers": 2
+    },
+    {
+      "name": "screen_door_install",
+      "lane": "RECHECK_PRIOR_REJECTION",
+      "triage_reason": "previous rejection used an unverified or mismatched buyer price; old rejection is retained, not accepted as final.",
+      "prior_verdict": "ABANDONED",
+      "retained_dossiers": 3
+    },
+    {
+      "name": "chain_link_fence_install",
+      "lane": "RECHECK_PRIOR_REJECTION",
+      "triage_reason": "previous rejection used an unverified or mismatched buyer price; old rejection is retained, not accepted as final.",
+      "prior_verdict": "ABANDONED",
+      "retained_dossiers": 3
+    },
+    {
+      "name": "security_gate_install",
+      "lane": "RECHECK_PRIOR_REJECTION",
+      "triage_reason": "previous rejection used an unverified or mismatched buyer price; old rejection is retained, not accepted as final.",
+      "prior_verdict": "ABANDONED",
+      "retained_dossiers": 6
+    },
+    {
+      "name": "sprinkler_repair",
+      "lane": "RECHECK_PRIOR_REJECTION",
+      "triage_reason": "previous rejection used an unverified or mismatched buyer price; old rejection is retained, not accepted as final.",
+      "prior_verdict": "ABANDONED",
+      "retained_dossiers": 4
+    },
+    {
+      "name": "dog_poop_removal",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "PARKED",
+      "retained_dossiers": 8
+    },
+    {
+      "name": "junk_removal",
+      "lane": "FOCUS_NEW_DECISIVE_EVIDENCE",
+      "triage_reason": "New matched buyer channel and unit price, with explicit scope limits.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 3
+    },
+    {
+      "name": "furniture_restoration",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "PARKED",
+      "retained_dossiers": 5
+    },
+    {
+      "name": "garage_heater_install",
+      "lane": "RECHECK_PRIOR_REJECTION",
+      "triage_reason": "previous rejection depended on unverified cost or quantity assumptions; old rejection is retained, not accepted as final.",
+      "prior_verdict": "ABANDONED",
+      "retained_dossiers": 3
+    },
+    {
+      "name": "siding_repair",
+      "lane": "RECHECK_PRIOR_REJECTION",
+      "triage_reason": "previous rejection used an unverified or mismatched buyer price; old rejection is retained, not accepted as final.",
+      "prior_verdict": "ABANDONED",
+      "retained_dossiers": 8
+    },
+    {
+      "name": "replace_toilet_flange",
+      "lane": "RECHECK_PRIOR_REJECTION",
+      "triage_reason": "previous rejection used an unverified or mismatched buyer price; old rejection is retained, not accepted as final.",
+      "prior_verdict": "ABANDONED",
+      "retained_dossiers": 2
+    },
+    {
+      "name": "mold_inspection",
+      "lane": "RECHECK_PRIOR_REJECTION",
+      "triage_reason": "previous rejection used an unverified or mismatched buyer price; old rejection is retained, not accepted as final.",
+      "prior_verdict": "ABANDONED",
+      "retained_dossiers": 4
+    },
+    {
+      "name": "water_heater_flush",
+      "lane": "RECHECK_PRIOR_REJECTION",
+      "triage_reason": "previous rejection depended on unverified cost or quantity assumptions; old rejection is retained, not accepted as final.",
+      "prior_verdict": "ABANDONED",
+      "retained_dossiers": 2
+    },
+    {
+      "name": "wood_gate_install",
+      "lane": "RECHECK_PRIOR_REJECTION",
+      "triage_reason": "previous rejection used an unverified or mismatched buyer price; old rejection is retained, not accepted as final.",
+      "prior_verdict": "ABANDONED",
+      "retained_dossiers": 2
+    },
+    {
+      "name": "deck_gazebo_build",
+      "lane": "RESERVE_PRIOR_ADVERSE",
+      "triage_reason": "Prior adverse verdict is retained, not independently certified; reconsider if matched buyer price, full costs or execution mechanism materially change.",
+      "prior_verdict": "ABANDONED",
+      "retained_dossiers": 6
+    },
+    {
+      "name": "garbage_disposal_install",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "PARKED",
+      "retained_dossiers": 5
+    },
+    {
+      "name": "carpet_repair",
+      "lane": "RECHECK_PRIOR_REJECTION",
+      "triage_reason": "previous rejection used an unverified or mismatched buyer price; old rejection is retained, not accepted as final.",
+      "prior_verdict": "ABANDONED",
+      "retained_dossiers": 3
+    },
+    {
+      "name": "paint_aluminum_siding",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 4
+    },
+    {
+      "name": "attic_insulation",
+      "lane": "RECHECK_PRIOR_REJECTION",
+      "triage_reason": "previous rejection used an unverified or mismatched buyer price; old rejection is retained, not accepted as final.",
+      "prior_verdict": "ABANDONED",
+      "retained_dossiers": 6
+    },
+    {
+      "name": "ceiling_fan_install",
+      "lane": "RECHECK_PRIOR_REJECTION",
+      "triage_reason": "previous rejection used an unverified or mismatched buyer price; old rejection is retained, not accepted as final.",
+      "prior_verdict": "ABANDONED",
+      "retained_dossiers": 5
+    },
+    {
+      "name": "garage_floor_coating",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "PARKED",
+      "retained_dossiers": 6
+    },
+    {
+      "name": "leafguard_gutter_installation",
+      "lane": "HOLD_ROLE_OR_EVIDENCE",
+      "triage_reason": "Manufacturer reports proprietary system made on site and installed by its employees; independent access unproven. Do not use historical positive margin.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 4
+    },
+    {
+      "name": "bathtub_refinishing",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "PARKED",
+      "retained_dossiers": 7
+    },
+    {
+      "name": "spray_foam_insulation",
+      "lane": "RECHECK_PRIOR_REJECTION",
+      "triage_reason": "previous rejection used an unverified or mismatched buyer price; old rejection is retained, not accepted as final.",
+      "prior_verdict": "ABANDONED",
+      "retained_dossiers": 10
+    },
+    {
+      "name": "tree_trimming_service",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 5
+    },
+    {
+      "name": "metal_roof_repair",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "PARKED",
+      "retained_dossiers": 2
+    },
+    {
+      "name": "access_control_system_install",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "PARKED",
+      "retained_dossiers": 12
+    },
+    {
+      "name": "paver_walkway_installation",
+      "lane": "RECHECK_PRIOR_REJECTION",
+      "triage_reason": "previous rejection used an unverified or mismatched buyer price; old rejection is retained, not accepted as final.",
+      "prior_verdict": "ABANDONED",
+      "retained_dossiers": 6
+    },
+    {
+      "name": "drywell_installation",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 5
+    },
+    {
+      "name": "solar_panel_cleaning",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "PARKED",
+      "retained_dossiers": 6
+    },
+    {
+      "name": "hydro_jetting_service",
+      "lane": "RECHECK_PRIOR_REJECTION",
+      "triage_reason": "previous rejection used an unverified or mismatched buyer price; old rejection is retained, not accepted as final.",
+      "prior_verdict": "ABANDONED",
+      "retained_dossiers": 2
+    },
+    {
+      "name": "kiosk_touch_screen_installation",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 7
+    },
+    {
+      "name": "window_replacement",
+      "lane": "RECHECK_PRIOR_REJECTION",
+      "triage_reason": "previous rejection used an unverified or mismatched buyer price; old rejection is retained, not accepted as final.",
+      "prior_verdict": "ABANDONED",
+      "retained_dossiers": 1
+    },
+    {
+      "name": "downspout_replacement",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "PARKED",
+      "retained_dossiers": 4
+    },
+    {
+      "name": "skylight_repair",
+      "lane": "RESERVE_UNINVESTIGATED",
+      "triage_reason": "No compatible investigated dossier shown; bounded matched buyer/supplier/role check later. Missing evidence is not negative evidence.",
+      "prior_verdict": "UNINVESTIGATED",
+      "retained_dossiers": 0
+    },
+    {
+      "name": "boiler_service",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 2
+    },
+    {
+      "name": "pressure_washing",
+      "lane": "RECHECK_PRIOR_REJECTION",
+      "triage_reason": "previous rejection used an unverified or mismatched buyer price; old rejection is retained, not accepted as final.",
+      "prior_verdict": "ABANDONED",
+      "retained_dossiers": 2
+    },
+    {
+      "name": "rat_extermination",
+      "lane": "RESERVE_UNINVESTIGATED",
+      "triage_reason": "No compatible investigated dossier shown; bounded matched buyer/supplier/role check later. Missing evidence is not negative evidence.",
+      "prior_verdict": "UNINVESTIGATED",
+      "retained_dossiers": 0
+    },
+    {
+      "name": "radon_testing",
+      "lane": "RESERVE_UNINVESTIGATED",
+      "triage_reason": "No compatible investigated dossier shown; bounded matched buyer/supplier/role check later. Missing evidence is not negative evidence.",
+      "prior_verdict": "UNINVESTIGATED",
+      "retained_dossiers": 0
+    },
+    {
+      "name": "fire_extinguisher_inspection",
+      "lane": "FOCUS_NEW_DECISIVE_EVIDENCE",
+      "triage_reason": "Existing all-inclusive unit assumption can be contradicted without claiming a full price.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 1
+    },
+    {
+      "name": "ac_coil_cleaning",
+      "lane": "RECHECK_PRIOR_REJECTION",
+      "triage_reason": "previous rejection depended on unverified cost or quantity assumptions; old rejection is retained, not accepted as final.",
+      "prior_verdict": "ABANDONED",
+      "retained_dossiers": 1
+    },
+    {
+      "name": "water_heater_installation",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 7
+    },
+    {
+      "name": "garage_floor_repair",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "PARKED",
+      "retained_dossiers": 2
+    },
+    {
+      "name": "home_energy_audit",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "PARKED",
+      "retained_dossiers": 7
+    },
+    {
+      "name": "radiant_barrier_install",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "PARKED",
+      "retained_dossiers": 5
+    },
+    {
+      "name": "pooled_local_advertising",
+      "lane": "HOLD_RETAINED_PRIOR_PASS",
+      "triage_reason": "Free arithmetic: one 5,000-home run advertised $2,999 all-inclusive; separate provider advertises $397 per slot. Conditional contribution = 397*n-2999 before other costs; 8 slots $177, 10 $971, 12 $1765; capacity, paired realization, fees, conversion and refunds unverified. Existing one-slot frame charges one advertiser the whole batch; do not rerun that invalid comparison.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 2
+    },
+    {
+      "name": "awning_installation",
+      "lane": "RECHECK_PRIOR_REJECTION",
+      "triage_reason": "previous rejection depended on unverified cost or quantity assumptions; old rejection is retained, not accepted as final.",
+      "prior_verdict": "ABANDONED",
+      "retained_dossiers": 3
+    },
+    {
+      "name": "directional_boring",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 2
+    },
+    {
+      "name": "plumbing_emergency_service",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 1
+    },
+    {
+      "name": "electric_meter_box_replacement",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 1
+    },
+    {
+      "name": "garage_insulation",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 1
+    },
+    {
+      "name": "trenching_service",
+      "lane": "RESERVE_UNINVESTIGATED",
+      "triage_reason": "No compatible investigated dossier shown; bounded matched buyer/supplier/role check later. Missing evidence is not negative evidence.",
+      "prior_verdict": "UNINVESTIGATED",
+      "retained_dossiers": 0
+    },
+    {
+      "name": "air_duct_cleaning",
+      "lane": "RECHECK_PRIOR_REJECTION",
+      "triage_reason": "previous rejection depended on unverified cost or quantity assumptions; old rejection is retained, not accepted as final.",
+      "prior_verdict": "ABANDONED",
+      "retained_dossiers": 2
+    },
+    {
+      "name": "chain_link_fence_repair",
+      "lane": "RESERVE_MORE_EVIDENCE",
+      "triage_reason": "No independently qualified transaction. Resolve the recorded decisive uncertainty and compare matched buyer/supplier economics before using paid reasoning.",
+      "prior_verdict": "OPEN",
+      "retained_dossiers": 2
+    },
+    {
+      "name": "stucco_repair",
+      "lane": "RESERVE_UNINVESTIGATED",
+      "triage_reason": "No compatible investigated dossier shown; bounded matched buyer/supplier/role check later. Missing evidence is not negative evidence.",
+      "prior_verdict": "UNINVESTIGATED",
+      "retained_dossiers": 0
+    },
+    {
+      "name": "shed_installation",
+      "lane": "RESERVE_UNINVESTIGATED",
+      "triage_reason": "No compatible investigated dossier shown; bounded matched buyer/supplier/role check later. Missing evidence is not negative evidence.",
+      "prior_verdict": "UNINVESTIGATED",
+      "retained_dossiers": 0
+    },
+    {
+      "name": "wood_stove_installation",
+      "lane": "RESERVE_UNINVESTIGATED",
+      "triage_reason": "No compatible investigated dossier shown; bounded matched buyer/supplier/role check later. Missing evidence is not negative evidence.",
+      "prior_verdict": "UNINVESTIGATED",
+      "retained_dossiers": 0
+    },
+    {
+      "name": "wasp_nest_removal",
+      "lane": "RESERVE_UNINVESTIGATED",
+      "triage_reason": "No compatible investigated dossier shown; bounded matched buyer/supplier/role check later. Missing evidence is not negative evidence.",
+      "prior_verdict": "UNINVESTIGATED",
+      "retained_dossiers": 0
+    },
+    {
+      "name": "roof_leak_repair",
+      "lane": "RESERVE_UNINVESTIGATED",
+      "triage_reason": "No compatible investigated dossier shown; bounded matched buyer/supplier/role check later. Missing evidence is not negative evidence.",
+      "prior_verdict": "UNINVESTIGATED",
+      "retained_dossiers": 0
+    },
+    {
+      "name": "sump_pump_installation",
+      "lane": "RESERVE_UNINVESTIGATED",
+      "triage_reason": "No compatible investigated dossier shown; bounded matched buyer/supplier/role check later. Missing evidence is not negative evidence.",
+      "prior_verdict": "UNINVESTIGATED",
+      "retained_dossiers": 0
+    },
+    {
+      "name": "water_heater_replacement",
+      "lane": "RESERVE_UNINVESTIGATED",
+      "triage_reason": "No compatible investigated dossier shown; bounded matched buyer/supplier/role check later. Missing evidence is not negative evidence.",
+      "prior_verdict": "UNINVESTIGATED",
+      "retained_dossiers": 0
+    },
+    {
+      "name": "granite_paver_patios",
+      "lane": "RESERVE_UNINVESTIGATED",
+      "triage_reason": "No compatible investigated dossier shown; bounded matched buyer/supplier/role check later. Missing evidence is not negative evidence.",
+      "prior_verdict": "UNINVESTIGATED",
+      "retained_dossiers": 0
+    },
+    {
+      "name": "heil_furnace_install",
+      "lane": "RESERVE_UNINVESTIGATED",
+      "triage_reason": "No compatible investigated dossier shown; bounded matched buyer/supplier/role check later. Missing evidence is not negative evidence.",
+      "prior_verdict": "UNINVESTIGATED",
+      "retained_dossiers": 0
+    },
+    {
+      "name": "gas_fireplace_install",
+      "lane": "RESERVE_UNINVESTIGATED",
+      "triage_reason": "No compatible investigated dossier shown; bounded matched buyer/supplier/role check later. Missing evidence is not negative evidence.",
+      "prior_verdict": "UNINVESTIGATED",
+      "retained_dossiers": 0
+    },
+    {
+      "name": "drain_cleaning_service",
+      "lane": "RESERVE_UNINVESTIGATED",
+      "triage_reason": "No compatible investigated dossier shown; bounded matched buyer/supplier/role check later. Missing evidence is not negative evidence.",
+      "prior_verdict": "UNINVESTIGATED",
+      "retained_dossiers": 0
+    },
+    {
+      "name": "smart_thermostat_install",
+      "lane": "RESERVE_UNINVESTIGATED",
+      "triage_reason": "No compatible investigated dossier shown; bounded matched buyer/supplier/role check later. Missing evidence is not negative evidence.",
+      "prior_verdict": "UNINVESTIGATED",
+      "retained_dossiers": 0
+    },
+    {
+      "name": "fence_repair_service",
+      "lane": "RESERVE_UNINVESTIGATED",
+      "triage_reason": "No compatible investigated dossier shown; bounded matched buyer/supplier/role check later. Missing evidence is not negative evidence.",
+      "prior_verdict": "UNINVESTIGATED",
+      "retained_dossiers": 0
+    },
+    {
+      "name": "wood_garage_door_install",
+      "lane": "RESERVE_UNINVESTIGATED",
+      "triage_reason": "No compatible investigated dossier shown; bounded matched buyer/supplier/role check later. Missing evidence is not negative evidence.",
+      "prior_verdict": "UNINVESTIGATED",
+      "retained_dossiers": 0
+    }
+  ],
+  "counts": {
+    "HOLD_ROLE_OR_EVIDENCE": 14,
+    "RESERVE_MORE_EVIDENCE": 51,
+    "FOCUS_NEW_DECISIVE_EVIDENCE": 8,
+    "HOLD_RETAINED_PRIOR_PASS": 5,
+    "RESERVE_UNINVESTIGATED": 31,
+    "RECHECK_PRIOR_REJECTION": 30,
+    "RESERVE_PRIOR_ADVERSE": 1
+  }
+}
