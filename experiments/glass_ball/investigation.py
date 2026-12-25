@@ -1164,28 +1164,38 @@ def brief(f):
     return {k: f[k] for k in ('id', 'what', 'quote', 'low', 'high', 'unit', 'scope', 'basis', 'supports', 'source_kind', 'url', 'legacy_claim_id', 'retrieved_at') if k in f}
 
 
+def search_row(s):
+    if isinstance(s, str):
+        # Older general-model answers supplied a list of query strings.
+        # Treat them as search text, never commands or arbitrary URLs.
+        query = s.strip()
+        if not query or len(query) > 250 or re.search(r'https?://', query, re.I):
+            return None
+        matched = re.match(r'^(web|wage|contracts|filing)\s*:\s*(.+)$', query, re.I)
+        kind = matched.group(1).lower() if matched else 'web'
+        phrase = matched.group(2) if matched else query
+        phrase = re.sub(r'^search\s+for\s+', '', phrase, flags=re.I)
+        s = {'kind': kind, 'phrase': phrase, 'to_learn': query}
+    return s if isinstance(s,dict) and s.get('kind') in ('web','wage','contracts','filing') else None
+
+
+def search_words(s):
+    normalized = re.sub(r'[‐-―−]', '-', str(s.get('phrase', '')))
+    target = s.get('decision_target')
+    return [w for w in re.findall(r"[A-Za-z0-9&'%-]+", normalized)
+            if target or s['kind'] == 'wage' or w.lower() not in EMPTY_WORDS]
+
+
 def tidy_searches(rows, done, limit):
     out = []
-    for s in rows if isinstance(rows, list) else []:
-        if isinstance(s, str):
-            # Older general-model answers supplied a list of query strings.
-            # Treat them as search text, never commands or arbitrary URLs.
-            query = s.strip()
-            if not query or len(query) > 250 or re.search(r'https?://', query, re.I):
-                continue
-            matched = re.match(r'^(web|wage|contracts|filing)\s*:\s*(.+)$', query, re.I)
-            kind = matched.group(1).lower() if matched else 'web'
-            phrase = matched.group(2) if matched else query
-            phrase = re.sub(r'^search\s+for\s+', '', phrase, flags=re.I)
-            s = {'kind': kind, 'phrase': phrase, 'to_learn': query}
-        if not isinstance(s, dict) or s.get('kind') not in ('web', 'wage', 'contracts', 'filing'):
+    for raw in rows if isinstance(rows, list) else []:
+        s=search_row(raw)
+        if not s:
             continue
-        # Keep compound trade names intact before limiting the search length.
-        normalized = re.sub(r'[‐-―−]', '-', str(s.get('phrase', '')))
-        target = s.get('decision_target')
-        phrase = [w for w in re.findall(r"[A-Za-z0-9&'%-]+", normalized) if target or s['kind'] == 'wage' or w.lower() not in EMPTY_WORDS]
-        # Code-generated decision queries must keep both buyer and transaction.
-        # The ordinary model-generated queries retain the existing short limit.
+        phrase=search_words(s)
+        target=s.get('decision_target')
+        # Keep the original short-query policy for ordinary searches. Its
+        # bounded, demonstrated scope-loss repair is a distinct question.
         phrase = ' '.join(phrase[:12 if target else 8 if s['kind'] == 'wage' else 5])
         key = (s['kind'], phrase.lower())
         if len(phrase) > 2 and key not in done:
@@ -1196,6 +1206,80 @@ def tidy_searches(rows, done, limit):
         if len(out) == limit:
             break
     return out
+
+
+def truncated_query_repairs(dossiers):
+    """A bounded new query for exact retained model intent lost by truncation.
+
+    No blanket expansion of successful searches, changed constraints, terminal
+    decisions, or transport failures. Only a still-requested question in the
+    latest compatible dossier whose identical 5-word projection was attempted
+    in a recorded no-evidence round. Full phrase must fit the actual adapter;
+    never revive a full question previously attempted. Evidence readiness is
+    not inferred and no historical verdict or finding is changed.
+    """
+    if not dossiers:
+        return []
+    latest=dossiers[-1]
+    if latest.get('verdict') not in ('OPEN','PARKED') or latest.get('version',VERSION)!=VERSION:
+        return []
+    frame=latest.get('frame')
+    model=latest.get('model')
+    if (not isinstance(frame,dict) or not all(isinstance(frame.get(k),str) and frame[k].strip() for k in ('business','customer','job'))
+        or not isinstance(model,dict) or not isinstance(model.get('next_searches'),list)):
+        return []
+    failed={}
+    attempted=set()
+    for d in dossiers:
+        for r in d.get('rounds',[]):
+            pipeline=r.get('source_pipeline') or {}
+            status=pipeline.get('status')
+            for q in r.get('searches',[]):
+                if not isinstance(q,dict) or not isinstance(q.get('phrase'),str):
+                    continue
+                key=(q.get('kind'),q['phrase'].lower())
+                attempted.add(key)
+                if d is not latest:
+                    continue
+                # A later attempt of the same short key supersedes an
+                # earlier failure; a successful round is never reclassified.
+                failed.pop(key,None)
+                if (status in ('NO_RELEVANT_EVIDENCE','NO_SOURCE_RESULTS') and
+                    pipeline.get('new_findings')==0 and not q.get('decision_target') and
+                    not q.get('query_scope_repair')):
+                    failed[key]=(q,status)
+    matches={}
+    for raw in model['next_searches']:
+        s=search_row(raw)
+        if (not s or s['kind']!='web' or s.get('decision_target') or
+            not isinstance(s.get('phrase'),str) or re.search(r'https?://',s['phrase'],re.I)):
+            continue
+        short=tidy_searches([s],set(),1)
+        if not short:
+            continue
+        short=short[0]
+        key=('web',short['phrase'].lower())
+        previous=failed.get(key)
+        if not previous or not short['to_learn'].strip() or previous[0].get('to_learn')!=short['to_learn']:
+            continue
+        words=search_words(s)
+        full=' '.join(words)
+        matches.setdefault(key,{})[full.lower()]=(short,words,full,previous[1])
+    repairs=[]
+    for options in matches.values():
+        # Same short projection and same question text can still come from
+        # different originals. Do not guess which one the old round asked.
+        if len(options)!=1:
+            continue
+        short,words,full,status=next(iter(options.values()))
+        full_key=('web',full.lower())
+        if not 5<len(words)<=12 or len(full)>80 or full_key in attempted:
+            continue
+        attempted.add(full_key)
+        repairs.append(dict(short,phrase=full,query_scope_repair={
+            'previous_phrase':short['phrase'],'previous_status':status,
+            'authority':'EXACT_RETAINED_QUESTION_SCOPE_REPAIR_NOT_DECISION_EVIDENCE'}))
+    return repairs
 
 
 def decision_query(candidate, frame, model, result, findings, done, *, wrong_buyer=False):
@@ -1304,8 +1388,9 @@ def prior_decision_query(candidate, dossiers):
     latest = dossiers[-1]
     done = completed_search_keys(dossiers)
     findings = [f for d in dossiers for f in d.get('findings',[])]
-    return decision_query(candidate, latest.get('frame'), latest.get('model'), latest.get('result'), findings, done,
-                          wrong_buyer='not what this buyer pays' in latest.get('reason',''))
+    decisive=decision_query(candidate, latest.get('frame'), latest.get('model'), latest.get('result'), findings, done,
+                            wrong_buyer='not what this buyer pays' in latest.get('reason',''))
+    return decisive or next(iter(truncated_query_repairs(dossiers)),None)
 
 
 
@@ -1482,7 +1567,9 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
     else:
         frame = ask('frame', GENERAL_FRAME if general else FRAME, {'candidate': candidate, 'already_known': [brief(f) for f in findings.values()][:40], 'earlier_investigations': earlier, 'searches_already_run': [f'{k}: {p}' for k, p in sorted(done)], **({'retained_context': {k: v for k, v in legacy.items() if k != 'evidence'}, 'retained_exact_quotes': legacy['evidence']} if general else {})}, 1500)
     dossier['frame'] = {k: frame.get(k) for k in ('business', 'customer', 'job', 'reached_by', 'biggest_doubt')}
-    searches = tidy_searches(frame.get('searches'), set(done), 9)
+    # This exact internally derived query is already normalized and bounded;
+    # applying the generic five-word projection again would recreate the bug.
+    searches = [decisive] if decisive and decisive.get('query_scope_repair') else tidy_searches(frame.get('searches'), set(done), 9)
     model = copy.deepcopy(base['model']) if base else None
     result = base['result'] if base else None
     challenge = stressed = None
@@ -1990,7 +2077,7 @@ def choose(ledger, ask, count, busy=(), facts=None, prepared=None):
     # Reserve a bounded slot for a concrete, not-yet-searched decision pivot.
     # Otherwise the chooser can keep preferring new work or low-value followups.
     decisive_rows = [r for r in eligible if r.get('decision_query')]
-    decisive_rows.sort(key=lambda r:(not r.get('source_recovery_due'),not bool(r.get('prepared_source_page_count')),not bool((r.get('computed') or {}).get('middle') and (r['computed']['middle'] or 0)>0),r['name']))
+    decisive_rows.sort(key=lambda r:(bool(r['decision_query'].get('query_scope_repair')),not r.get('source_recovery_due'),not bool(r.get('prepared_source_page_count')),not bool((r.get('computed') or {}).get('middle') and (r['computed']['middle'] or 0)>0),r['name']))
     # Finish interrupted work first, instead of paying to initialise unrelated
     # new cases. A source recovery has exactly one eligible repair attempt.
     recovery_count = sum(bool(r.get('source_recovery_due')) for r in decisive_rows)
