@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 
 import qualification
 from unit_economics import names_in, states
-from planning import FIELDS, STRUCTURAL_INPUTS, ACQUISITION_FIELDS, STANDING_FIELDS, LOCAL_SCOPE_FIELDS, OWNER_LABOR_FIELDS, ceil, contract, scope_match, peak_funding_terms, peak_funding_audit, candidate, pilot_design_audit, owner_time_terms, owner_labor_terms, batch_terms, batch_audit, batch_pilot_design_audit, recurring_terms, recurring_audit, recurring_pilot_design_audit, recurring_owner_labor_terms, batch_owner_labor_terms, conditional_operating_plan, structural_guidance
+from planning import FIELDS, STRUCTURAL_INPUTS, ACQUISITION_FIELDS, STANDING_FIELDS, LOCAL_SCOPE_FIELDS, OWNER_LABOR_FIELDS, ceil, contract, scope_match, peak_funding_terms, peak_funding_audit, candidate, pilot_design_audit, owner_time_terms, owner_labor_terms, structural_guidance
 
 PROTOCOL = 'gb2_gb1_plan_binding_v1'
 FRAME_FIELDS = {'mechanism':'business', 'buyer':'customer', 'offer':'job',
@@ -329,101 +329,58 @@ def matching_pilot_design(goal, audited):
         return False
 
 
-def matching_scalar_plan(goal,audit,proposal=None):
-    """Regenerate every conditional scalar result using the existing GB1 owner.
+def matching_structural_plan(goal,audit,proposal,admitted,allowed_verdicts):
+    """Replay the exact existing GB1 audit for every supported cash model.
 
-    Source context IDs are reproduced only as names for the original
-    audit's context accounting; they do not supply any quotation, proof,
-    admission authority or current independent review. Fit dossiers carry
-    canonical local terms rather than the original raw proposal. The actual
-    protected task/request bytes still need separate authentication.
+    IDs reproduce only the original context accounting. No source or
+    commercial authority comes from this deterministic replay. Exact
+    protected input/response bytes and independently verified receipts
+    remain necessary before a commercial judgment can be admitted.
     """
     try:
-        context=audit["plan_defensibility"]["source_context"]
-        admitted,unadmitted=context["admitted_reference_ids"],context["unadmitted_reference_ids"]
-        if (not isinstance(admitted,list) or not isinstance(unadmitted,list)
-            or any(not isinstance(x,str) for x in admitted+unadmitted)
-            or set(admitted)&set(unadmitted)):return False
-        ids=admitted+unadmitted
-        if proposal is None:
-            proposal=dict(audit["supplied_terms"],evidence_ids=ids)
-        elif not isinstance(proposal,dict):return False
-        if "batch_contract" in proposal or "recurring_contract" in proposal:return False
-        index=audit["index"]
+        if not isinstance(proposal,dict):return False
+        ids=proposal.get('evidence_ids',[])
+        if (not isinstance(ids,list) or any(not isinstance(i,str) for i in ids)
+            or not set(admitted)<=set(ids)):return False
+        index=audit['index']
         if type(index) is not int or index<0:return False
         generated=structural_guidance(goal,[proposal],{i:{} for i in ids},
                                     lambda *_:False,admitted_source_ids=admitted)
-        rows=generated.get("proposals",[])
-        if len(rows)!=1 or rows[0].get("verdict") not in ("CONDITIONAL_ARITHMETIC_PASS","STRUCTURAL_CORRECTION_REQUIRED"):return False
-        expected=dict(rows[0],index=index)
-        return fingerprint(expected)==fingerprint(audit)
+        rows=generated.get('proposals',[])
+        if len(rows)!=1 or rows[0].get('verdict') not in allowed_verdicts:return False
+        return fingerprint(dict(rows[0],index=index))==fingerprint(audit)
     except (ValueError,KeyError,TypeError,InvalidOperation,OverflowError):
         return False
 
 
-def matching_batch_plan(goal,audit,proposal):
-    """Recompute generic joint cash and any declared fixed pilot, including
-    exact stage gates. Protected original task bytes and actual review remain
-    mandatory; consistency alone never admits a commercial plan."""
+def matching_scalar_plan(goal,audit,proposal=None):
+    """Reconstruct source-context membership, then use the exact audit owner."""
     try:
-        L=contract(goal);peak=peak_funding_terms(goal,L)
-        if peak is not None:L["peak_funding"]=peak
-        if "recurring_contract" in proposal or "delivery_contract" in proposal:return False
-        allowed={*FIELDS,*STRUCTURAL_INPUTS,*ACQUISITION_FIELDS,*STANDING_FIELDS,*LOCAL_SCOPE_FIELDS,
-                 *OWNER_LABOR_FIELDS,"evidence_ids","id","batch_contract","pilot_design_contract"}
-        if not set(proposal)<=allowed:return False
-        scoped=scope_match(L,proposal)
-        if (scoped["status"] not in ("UNSCOPED_CONDITIONAL_ONLY","ASSERTED_SCOPE_MATCH_NOT_VERIFIED")
-            or audit.get("scope_contract")!=scoped
-            or audit.get("verdict")!="BATCH_CONDITIONAL_AUDIT_NOT_FIT_VERIFIED"
-            or audit.get("plan_defensibility")!={"status":"NOT_PROVEN","numeric_evidence_binding":"NOT_ESTABLISHED","independent_review":"NOT_ESTABLISHED"}):return False
-        has_owner="owner_time_budget" in goal
-        fixed="pilot_design_contract" in proposal
-        if has_owner!=("owner_labor_contract" in proposal) or (has_owner and not fixed):return False
-        p=candidate({k:v for k,v in proposal.items() if k!="batch_contract"},
-                    {i:True for i in proposal.get("evidence_ids",[])},lambda *_:False)
-        b=batch_terms(proposal["batch_contract"],p,L)
-        generic=batch_audit(p,L,b)
-        if audit.get("conditional_batch_audit")!=generic:return False
-        if fixed:
-            budget=owner_time_terms(goal["owner_time_budget"],L["deadline"]) if has_owner else None
-            labor=batch_owner_labor_terms(proposal["owner_labor_contract"],L) if has_owner else None
-            if audit.get("conditional_batch_pilot_audit")!=batch_pilot_design_audit(p,L,b,proposal["pilot_design_contract"],budget=budget,labor=labor):return False
-        elif "conditional_batch_pilot_audit" in audit:return False
-        if peak is not None:
-            if audit.get("conditional_peak_funding_audit")!=peak_funding_audit(peak,L,audit,p,b):return False
-        elif "conditional_peak_funding_audit" in audit:return False
-        return audit.get("conditional_operating_plan")==conditional_operating_plan(goal,p,L,audit,batch=b)
+        context=audit['plan_defensibility']['source_context']
+        admitted,unadmitted=context['admitted_reference_ids'],context['unadmitted_reference_ids']
+        if (not isinstance(admitted,list) or not isinstance(unadmitted,list)
+            or any(not isinstance(x,str) for x in admitted+unadmitted)
+            or set(admitted)&set(unadmitted)):return False
+        if proposal is None:proposal=dict(audit['supplied_terms'],evidence_ids=admitted+unadmitted)
+        if not isinstance(proposal,dict) or 'batch_contract' in proposal or 'recurring_contract' in proposal:return False
+        return matching_structural_plan(goal,audit,proposal,admitted,
+            ('CONDITIONAL_ARITHMETIC_PASS','STRUCTURAL_CORRECTION_REQUIRED'))
     except (ValueError,KeyError,TypeError,InvalidOperation,OverflowError):
         return False
 
 
-def matching_recurring_plan(goal,audit,proposal):
-    """Recompute the original and exact fixed conditional recurring plan.
-    This only authenticates internal consistency, not source or reviewer.
+def matching_complex_plan(goal,audit,proposal,retained,*,batch):
+    """Joint and renewal audits must reproduce the entire row, not selected
+    duplicated outputs. The own structural audit handles model overlap,
+    opening funding, scope, unknown inputs, chronology, fixed pilot and any
+    owner workload/peak contract. No automatic fit for complex cash models.
     """
-    try:
-        L=contract(goal);peak=peak_funding_terms(goal,L)
-        if peak is not None:L["peak_funding"]=peak
-        if "batch_contract" in proposal or "delivery_contract" in proposal:return False
-        has_owner="owner_time_budget" in goal
-        if has_owner!=("owner_labor_contract" in proposal) or (has_owner and "pilot_design_contract" not in proposal):return False
-        p=candidate({k:v for k,v in proposal.items() if k!="recurring_contract"},
-                    {i:True for i in proposal.get("evidence_ids",[])},lambda *_:False)
-        r=recurring_terms(proposal["recurring_contract"],p,L)
-        if audit.get("conditional_recurring_audit")!=recurring_audit(p,L,r):return False
-        if "pilot_design_contract" in proposal:
-            budget=owner_time_terms(goal["owner_time_budget"],L["deadline"]) if has_owner else None
-            labor=recurring_owner_labor_terms(proposal["owner_labor_contract"],L,r) if has_owner else None
-            if audit.get("conditional_recurring_pilot_audit")!=recurring_pilot_design_audit(p,L,r,proposal["pilot_design_contract"],budget=budget,labor=labor):
-                return False
-        elif "conditional_recurring_pilot_audit" in audit:return False
-        if peak is not None:
-            if audit.get("conditional_peak_funding_audit")!=peak_funding_audit(peak,L,audit,p):return False
-        elif "conditional_peak_funding_audit" in audit:return False
-        return audit.get("conditional_operating_plan")==conditional_operating_plan(goal,p,L,audit,recurring=r)
-    except (ValueError,KeyError,TypeError,InvalidOperation,OverflowError):
-        return False
+    if not isinstance(proposal,dict) or not isinstance(retained,dict):return False
+    expected='batch_contract' if batch else 'recurring_contract'
+    other='recurring_contract' if batch else 'batch_contract'
+    if expected not in proposal or other in proposal:return False
+    verdict='BATCH_CONDITIONAL_AUDIT_NOT_FIT_VERIFIED' if batch else 'RECURRING_CONDITIONAL_AUDIT_NOT_FIT_VERIFIED'
+    return matching_structural_plan(goal,audit,proposal,retained,(verdict,))
 
 
 def fit_admission_prerequisites(goal, audited):
@@ -786,9 +743,9 @@ def exact_review_inputs_match(request,packet):
         recurring_path=('conditional_recurring_audit' in audit or 'recurring_contract' in proposal or 'conditional_recurring_pilot_audit' in audit)
         if batch_path and recurring_path:return False
         if batch_path:
-            if not matching_batch_plan(request['objective'],audit,proposal):return False
+            if not matching_complex_plan(request['objective'],audit,proposal,request['retained_source_context'],batch=True):return False
         elif recurring_path:
-            if not matching_recurring_plan(request['objective'],audit,proposal):return False
+            if not matching_complex_plan(request['objective'],audit,proposal,request['retained_source_context'],batch=False):return False
         elif not matching_scalar_plan(request['objective'],audit,proposal):return False
         proof_descriptions=request.get('required_independent_checks')
         if (not isinstance(proof_descriptions,dict)
