@@ -1,0 +1,252 @@
+{
+  "actual_cases": {
+    "certified_skill_transfer_platform": {
+      "binding_status": "PACKET_NOT_CURRENT",
+      "computed_range": null,
+      "dossier_sha256": "866f523eaeb99009b61404074a05d9f4b4e1fee9fc6358eadd63a00999bc1a17",
+      "expression_roles": [
+        "direct_costs",
+        "contribution"
+      ],
+      "original_direct_costs": "(mentorship_hourly_rate * mentorship_hours_per_seat_per_month * 12 * 100) + platform_license_fee + (acquisition_cost_per_seat * 100) + implementation_fee + (overhead_rate * ((mentorship_hourly_rate * mentorship_hours_per_seat_per_month * 12 * 100) + platform_license_fee + (acquisition_cost_per_seat * 100) + implementation_fee)) + working_capital_needed",
+      "reason": "unknown: price_per_seat_annual, mentorship_hourly_rate, platform_license_fee, acquisition_cost_per_seat, implementation_fee, working_capital_needed, overhead_rate; assumed, not found: mentorship_hours_per_seat_per_month; not evidenced: demand, acquisition, cash_timing, obligations",
+      "source_mapping_constraint": {
+        "allowed_local_terms": [],
+        "require_all_candidate_findings_addressed": true,
+        "source_mapping_basis": "CAPITAL_BALANCE_NOT_INCOME_OR_EXPENSE"
+      },
+      "source_state": "UNRESOLVED_OR_UNCOMPUTED",
+      "term": {
+        "finding_ids": [],
+        "high": null,
+        "low": null,
+        "meaning": "cash required up\u2011front to cover mentor payouts before XYZ Corp settles",
+        "name": "working_capital_needed",
+        "role": "cost"
+      },
+      "verdict": "OPEN"
+    },
+    "digital_download_sales": {
+      "binding_status": "PACKET_NOT_CURRENT",
+      "computed_range": null,
+      "dossier_sha256": "ae101935d99c74e25769596dba257db631b630f0f35c9a68b48ae284ee4b0999",
+      "expression_roles": [],
+      "original_direct_costs": "(sale_price * transaction_percent_fee) + transaction_fixed_fee + acquisition_cost + hosting_cost + overhead + refund_fee",
+      "reason": "unknown: sale_price, acquisition_cost, hosting_cost, overhead; assumed, not found: refund_fee; not evidenced: demand, acquisition, cash_timing, obligations; disputed as evidence: sale_price, acquisition_cost, hosting_cost, overhead, demand_estimate, working_capital; 6 unresolved objection(s)",
+      "source_mapping_constraint": {
+        "allowed_local_terms": [],
+        "require_all_candidate_findings_addressed": true,
+        "source_mapping_basis": "CAPITAL_BALANCE_NOT_INCOME_OR_EXPENSE"
+      },
+      "source_state": "UNRESOLVED_OR_UNCOMPUTED",
+      "term": {
+        "finding_ids": [],
+        "high": null,
+        "low": null,
+        "meaning": "Financing needed to cover the time between sale and weekly payout",
+        "name": "working_capital",
+        "role": "assumption"
+      },
+      "verdict": "OPEN"
+    },
+    "franchise_brokerage": {
+      "binding_status": "PACKET_NOT_CURRENT",
+      "computed_range": null,
+      "dossier_sha256": "a98db2bfba7875271efa2c51fa4bc8cf5a3829d48da58e3c61d00229dfca62df",
+      "expression_roles": [
+        "direct_costs",
+        "contribution"
+      ],
+      "original_direct_costs": "acquisition_cost + broker_license_fee + compliance_cost + payment_processing_fee + overhead_cost + working_capital_need + fulfillment_cost + obligation_cost",
+      "reason": "unknown: acquisition_cost, broker_license_fee, compliance_cost, payment_processing_fee, overhead_cost, working_capital_need, fulfillment_cost, obligation_cost; not evidenced: demand, acquisition, cash_timing, obligations",
+      "source_mapping_constraint": {
+        "allowed_local_terms": [],
+        "require_all_candidate_findings_addressed": true,
+        "source_mapping_basis": "CAPITAL_BALANCE_NOT_INCOME_OR_EXPENSE"
+      },
+      "source_state": "UNRESOLVED_OR_UNCOMPUTED",
+      "term": {
+        "finding_ids": [
+          "fecc19ef3d9"
+        ],
+        "high": null,
+        "low": null,
+        "meaning": "Cash required to cover early negative cash\u2011flow of new franchisees",
+        "name": "working_capital_need",
+        "role": "cost"
+      },
+      "verdict": "OPEN"
+    },
+    "junk_removal_coordination": {
+      "binding_status": "PACKET_NOT_CURRENT",
+      "computed_range": null,
+      "dossier_sha256": "99a00534a2d390a6188f424c28a76c7852fd029bafd2eb8617e627ccdcc24935",
+      "expression_roles": [],
+      "original_direct_costs": "lead_cost * leads_per_job + acquisition_share * price_per_item + disposal_share * price_per_item + payment_processing_share * price_per_item + payroll_share * price_per_item + (overhead_monthly + yard_rent + insurance_yearly/12) / jobs_per_month",
+      "reason": "unknown: jobs_per_month; assumed, not found: leads_per_job; not evidenced: demand, acquisition, cash_timing, obligations; disputed as evidence: jobs_per_month, paid_demand, acquisition_cost, cash_timing, supplier_access, startup_vehicle_cost; 6 unresolved objection(s)",
+      "source_mapping_constraint": {
+        "allowed_local_terms": [],
+        "require_all_candidate_findings_addressed": true,
+        "source_mapping_basis": "CAPITAL_BALANCE_NOT_INCOME_OR_EXPENSE"
+      },
+      "source_state": "UNRESOLVED_OR_UNCOMPUTED",
+      "term": {
+        "finding_ids": [],
+        "high": null,
+        "low": null,
+        "meaning": "cash needed to bridge timing between payment receipt and out\u2011of\u2011pocket expenses",
+        "name": "working_capital",
+        "role": "assumption"
+      },
+      "verdict": "OPEN"
+    },
+    "laundry_pickup_fulfillment": {
+      "binding_status": "PACKET_NOT_CURRENT",
+      "computed_range": null,
+      "dossier_sha256": "e63cfdc3f6e4380fa161e2d2b7f6a32d55483496646fd671b210ddd395c0d929",
+      "expression_roles": [
+        "direct_costs",
+        "contribution"
+      ],
+      "original_direct_costs": "cleaning_partner_fee + driver_fuel_cost + vehicle_wear_cost + transaction_fee + platform_overhead + protection_plan_cost + working_capital_need",
+      "reason": "No defensible arithmetic yet.",
+      "source_mapping_constraint": {
+        "allowed_local_terms": [],
+        "require_all_candidate_findings_addressed": true,
+        "source_mapping_basis": "CAPITAL_BALANCE_NOT_INCOME_OR_EXPENSE"
+      },
+      "source_state": "UNRESOLVED_OR_UNCOMPUTED",
+      "term": {
+        "finding_ids": [],
+        "high": null,
+        "low": null,
+        "meaning": "Cash required to bridge the gap between cost outlay and revenue receipt.",
+        "name": "working_capital_need",
+        "role": "assumption"
+      },
+      "verdict": "OPEN"
+    },
+    "niche_data_aggregation_licensing": {
+      "binding_status": "PACKET_NOT_CURRENT",
+      "computed_range": null,
+      "dossier_sha256": "c75af69859ca3cfcda05b1363634a93ec477c54882b4d88661c8b7e180839e63",
+      "expression_roles": [
+        "direct_costs",
+        "contribution"
+      ],
+      "original_direct_costs": "(storage_cost_per_gb * storage_quantity_gb) + (payment_per_tx_fee * transaction_quantity) + (price_per_dataset * transaction_quantity * payment_discount_rate) + (gateway_monthly_fee * gateway_months) + anonymization_cost + ccpa_compliance_cost + liability_insurance_cost + working_capital_need + general_overhead",
+      "reason": "unknown: anonymization_cost, ccpa_compliance_cost, liability_insurance_cost, working_capital_need, general_overhead, price_per_dataset; assumed, not found: storage_quantity_gb, gateway_months, transaction_quantity; not evidenced: demand, acquisition, cash_timing, obligations; disputed as evidence: anonymization_cost, ccpa_compliance_cost, liability_insurance_cost, working_capital_need, general_overhead, price_per_dataset; 6 unresolved objection(s)",
+      "source_mapping_constraint": {
+        "allowed_local_terms": [],
+        "require_all_candidate_findings_addressed": true,
+        "source_mapping_basis": "CAPITAL_BALANCE_NOT_INCOME_OR_EXPENSE"
+      },
+      "source_state": "UNRESOLVED_OR_UNCOMPUTED",
+      "term": {
+        "finding_ids": [],
+        "high": null,
+        "low": null,
+        "meaning": "cash needed to bridge the period between data preparation and receipt of payment",
+        "name": "working_capital_need",
+        "role": "cost"
+      },
+      "verdict": "OPEN"
+    },
+    "paid_tutoring_sessions": {
+      "binding_status": "PACKET_NOT_CURRENT",
+      "computed_range": null,
+      "dossier_sha256": "780b2b22b2407fbb54b2bf45ec393f2f6efa486de87f3f003c3484640d57cff7",
+      "expression_roles": [
+        "direct_costs",
+        "contribution"
+      ],
+      "original_direct_costs": "acquisition_cost_per_student + payment_processing_fee + fulfillment_cost + overhead + regulatory_costs + capital_costs + working_capital",
+      "reason": "unknown: posted_hourly_rate, acquisition_cost_per_student, payment_processing_fee, fulfillment_cost, overhead, regulatory_costs, capital_costs, working_capital; not evidenced: demand, acquisition, cash_timing, obligations; disputed as evidence: posted_hourly_rate, acquisition_cost_per_student, payment_processing_fee, fulfillment_cost, overhead, regulatory_costs; 6 unresolved objection(s)",
+      "source_mapping_constraint": {
+        "allowed_local_terms": [],
+        "require_all_candidate_findings_addressed": true,
+        "source_mapping_basis": "CAPITAL_BALANCE_NOT_INCOME_OR_EXPENSE"
+      },
+      "source_state": "UNRESOLVED_OR_UNCOMPUTED",
+      "term": {
+        "finding_ids": [],
+        "high": null,
+        "low": null,
+        "meaning": "Funds needed to cover the time lag between student payment and tutor payout",
+        "name": "working_capital",
+        "role": "cost"
+      },
+      "verdict": "OPEN"
+    },
+    "regulatory_compliance_documentation_verification": {
+      "binding_status": "PACKET_NOT_CURRENT",
+      "computed_range": null,
+      "dossier_sha256": "be3171ffacf04a77c4b749e9d822cbc61f5dd32bd7658ce7e9b3bc4e4a1e89af",
+      "expression_roles": [
+        "direct_costs",
+        "contribution"
+      ],
+      "original_direct_costs": "labor_wage * billable_hours + (acquisition_lead_share + acquisition_travel_share) * (revenue_rate * billable_hours) + payment_processing_percent * (revenue_rate * billable_hours) + payment_fixed_fee * payment_count + insurance_annual/12 + payroll_tax_rate * labor_wage * billable_hours + working_capital",
+      "reason": "Two investigations and no new figure: unknown: payment_fixed_fee, payroll_tax_rate, working_capital, payment_count; assumed, not found: billable_hours; not evidenced: demand, acquisition, cash_timing, obligations; disputed as evidence: payment_fixed_fee, payroll_tax_rate, working_capital, revenue_rate, insurance_annual allocation; 6 unresolved objection(s)",
+      "source_mapping_constraint": {
+        "allowed_local_terms": [],
+        "require_all_candidate_findings_addressed": true,
+        "source_mapping_basis": "CAPITAL_BALANCE_NOT_INCOME_OR_EXPENSE"
+      },
+      "source_state": "UNRESOLVED_OR_UNCOMPUTED",
+      "term": {
+        "finding_ids": [],
+        "high": null,
+        "low": null,
+        "meaning": "cash needed to bridge the period between invoicing and receipt (no published source found)",
+        "name": "working_capital",
+        "role": "assumption"
+      },
+      "verdict": "PARKED"
+    },
+    "venue_rental_coordination": {
+      "binding_status": "PACKET_NOT_CURRENT",
+      "computed_range": null,
+      "dossier_sha256": "d8ef0ff731cee85d9877f3ccc924f74eb1daed026f411d10208a3d965bd56dd7",
+      "expression_roles": [
+        "direct_costs",
+        "contribution"
+      ],
+      "original_direct_costs": "(acquisition_cost_per_venue) + (event_total_value * platform_fee_percent) + liability_insurance_cost + working_capital_needed + legal_compliance_cost + fulfillment_coordination_cost + payment_financing_cost + obligation_admin_cost",
+      "reason": "unknown: event_total_value, acquisition_cost_per_venue, platform_fee_percent, liability_insurance_cost, working_capital_needed, legal_compliance_cost, fulfillment_coordination_cost, payment_financing_cost, obligation_admin_cost; not evidenced: demand, acquisition, cash_timing, obligations",
+      "source_mapping_constraint": {
+        "allowed_local_terms": [],
+        "require_all_candidate_findings_addressed": true,
+        "source_mapping_basis": "CAPITAL_BALANCE_NOT_INCOME_OR_EXPENSE"
+      },
+      "source_state": "UNRESOLVED_OR_UNCOMPUTED",
+      "term": {
+        "finding_ids": [],
+        "high": null,
+        "low": null,
+        "meaning": "Cash required to bridge the 30\u2011day payment lag",
+        "name": "working_capital_needed",
+        "role": "cost"
+      },
+      "verdict": "OPEN"
+    }
+  },
+  "balance_aliases": 9,
+  "classification": "Actual unqualified source input failures; controlled stale binding probes; no local capital facility, expense or transaction proof",
+  "execution_authorized": false,
+  "included_in_source_direct_costs": 7,
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "legitimate_financing_charge_source_declaration": {
+    "finding_ids": [
+      "f0012f0422a"
+    ],
+    "high": 0.4,
+    "low": 0,
+    "meaning": "Interest cost on working\u2011capital amount (working_capital_amount \u00d7 cost_of_capital / 365)",
+    "name": "working_capital_cost_per_load",
+    "role": "cost"
+  },
+  "qualified_count": 0,
+  "selected_plan": null,
+  "source_cost_role": 5
+}

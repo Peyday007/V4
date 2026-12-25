@@ -49,6 +49,15 @@ def source_non_cash_basis(name,declared):
     meaning=normalized(declared.get("meaning")).replace("‑","-").replace("–","-")
     if name in ("working_capital_amount","working_capital_amount_per_load","working_capital_balance","loan_principal","borrowed_principal"):
         return "CAPITAL_BALANCE_NOT_INCOME_OR_EXPENSE"
+    if name in ("working_capital","working_capital_need","working_capital_needed","working_capital_required"):
+        # The balance required to bridge a lag is not an incurred expense,
+        # even if the dossier put it into the direct-cost sum as a cost or
+        # assumption. Preserve a genuinely described financing charge; it
+        # still needs exact scope, calculation and local receipt review.
+        charge=re.search(r"\b(?:interest (?:cost|expense|charge)|(?:financing|factoring) (?:cost|expense|fee|charge))\b",meaning)
+        tied_up=re.search(r"\b(?:cash|funds|financing|capital) (?:required|needed|tied up)\b",meaning)
+        if charge and not tied_up:return None
+        return "CAPITAL_BALANCE_NOT_INCOME_OR_EXPENSE"
     if name in ("carrier_payment_days","supplier_payment_days","vendor_payment_days","accounts_payable_days"):
         return "SUPPLIER_PAYMENT_DURATION_NOT_MODELED_AS_COLLECTION"
     if name in ("cash_conversion_days","cash_conversion_cycle_days","cash_conversion_gap_days"):
