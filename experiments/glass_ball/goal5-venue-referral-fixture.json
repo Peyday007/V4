@@ -1,0 +1,306 @@
+{
+  "protocol": "goal5_referral_fixture_v1",
+  "blueprint_fingerprint": "9485813d01357c4450403e2fdf1e96b8cc68ebb26895866f987272e24c03ab1c",
+  "events": [
+    {
+      "event_id": "fixture_event_1",
+      "request_id": "fixture_a",
+      "operator_id": "fixture_operator",
+      "unit_id": "fixture_a",
+      "alternative_id": "stak",
+      "gates": {
+        "plan": "UNKNOWN",
+        "owner_action": "UNKNOWN",
+        "operator_access": "UNKNOWN",
+        "territory": "UNKNOWN",
+        "channel_attribution": "UNKNOWN",
+        "attribution_window": "UNKNOWN",
+        "data_permission": "UNKNOWN",
+        "not_suppressed": "UNKNOWN",
+        "current_terms": "UNKNOWN",
+        "no_prior_registration": "UNKNOWN"
+      },
+      "fixture_effect": "ACKNOWLEDGED"
+    },
+    {
+      "event_id": "fixture_event_2",
+      "request_id": "fixture_b",
+      "operator_id": "fixture_operator",
+      "unit_id": "fixture_b",
+      "alternative_id": "stak",
+      "gates": {
+        "plan": "FIXTURE_PASS",
+        "owner_action": "FIXTURE_PASS",
+        "operator_access": "FIXTURE_PASS",
+        "territory": "FIXTURE_PASS",
+        "channel_attribution": "FIXTURE_PASS",
+        "attribution_window": "FIXTURE_PASS",
+        "data_permission": "FIXTURE_PASS",
+        "not_suppressed": "FIXTURE_PASS",
+        "current_terms": "FIXTURE_PASS",
+        "no_prior_registration": "FIXTURE_PASS"
+      },
+      "fixture_effect": "ACKNOWLEDGED"
+    },
+    {
+      "event_id": "fixture_event_2",
+      "request_id": "fixture_b",
+      "operator_id": "fixture_operator",
+      "unit_id": "fixture_b",
+      "alternative_id": "stak",
+      "gates": {
+        "plan": "FIXTURE_PASS",
+        "owner_action": "FIXTURE_PASS",
+        "operator_access": "FIXTURE_PASS",
+        "territory": "FIXTURE_PASS",
+        "channel_attribution": "FIXTURE_PASS",
+        "attribution_window": "FIXTURE_PASS",
+        "data_permission": "FIXTURE_PASS",
+        "not_suppressed": "FIXTURE_PASS",
+        "current_terms": "FIXTURE_PASS",
+        "no_prior_registration": "FIXTURE_PASS"
+      },
+      "fixture_effect": "ACKNOWLEDGED"
+    },
+    {
+      "event_id": "fixture_event_3",
+      "request_id": "fixture_changed",
+      "operator_id": "fixture_operator",
+      "unit_id": "fixture_b",
+      "alternative_id": "stak",
+      "gates": {
+        "plan": "FIXTURE_PASS",
+        "owner_action": "FIXTURE_PASS",
+        "operator_access": "FIXTURE_PASS",
+        "territory": "FIXTURE_PASS",
+        "channel_attribution": "FIXTURE_PASS",
+        "attribution_window": "FIXTURE_PASS",
+        "data_permission": "FIXTURE_PASS",
+        "not_suppressed": "FIXTURE_PASS",
+        "current_terms": "FIXTURE_PASS",
+        "no_prior_registration": "FIXTURE_PASS"
+      },
+      "fixture_effect": "ACKNOWLEDGED"
+    },
+    {
+      "event_id": "fixture_event_4",
+      "request_id": "fixture_cross",
+      "operator_id": "fixture_operator",
+      "unit_id": "fixture_b",
+      "alternative_id": "white_barn",
+      "gates": {
+        "plan": "FIXTURE_PASS",
+        "owner_action": "FIXTURE_PASS",
+        "operator_access": "FIXTURE_PASS",
+        "territory": "FIXTURE_PASS",
+        "channel_attribution": "FIXTURE_PASS",
+        "attribution_window": "FIXTURE_PASS",
+        "data_permission": "FIXTURE_PASS",
+        "not_suppressed": "FIXTURE_PASS",
+        "current_terms": "FIXTURE_PASS",
+        "no_prior_registration": "FIXTURE_PASS"
+      },
+      "fixture_effect": "ACKNOWLEDGED"
+    },
+    {
+      "event_id": "fixture_event_5",
+      "request_id": "fixture_c",
+      "operator_id": "fixture_operator",
+      "unit_id": "fixture_c",
+      "alternative_id": "stak",
+      "gates": {
+        "plan": "FIXTURE_PASS",
+        "owner_action": "FIXTURE_PASS",
+        "operator_access": "FIXTURE_PASS",
+        "territory": "FIXTURE_PASS",
+        "channel_attribution": "FIXTURE_PASS",
+        "attribution_window": "FIXTURE_PASS",
+        "data_permission": "FIXTURE_PASS",
+        "not_suppressed": "FIXTURE_PASS",
+        "current_terms": "FIXTURE_PASS",
+        "no_prior_registration": "FIXTURE_PASS"
+      },
+      "fixture_effect": "NO_EFFECT"
+    },
+    {
+      "event_id": "fixture_event_6",
+      "request_id": "fixture_c",
+      "operator_id": "fixture_operator",
+      "unit_id": "fixture_c",
+      "alternative_id": "stak",
+      "gates": {
+        "plan": "FIXTURE_PASS",
+        "owner_action": "FIXTURE_PASS",
+        "operator_access": "FIXTURE_PASS",
+        "territory": "FIXTURE_PASS",
+        "channel_attribution": "FIXTURE_PASS",
+        "attribution_window": "FIXTURE_PASS",
+        "data_permission": "FIXTURE_PASS",
+        "not_suppressed": "FIXTURE_PASS",
+        "current_terms": "UNKNOWN",
+        "no_prior_registration": "FIXTURE_PASS"
+      },
+      "fixture_effect": "ACKNOWLEDGED"
+    },
+    {
+      "event_id": "fixture_event_7",
+      "request_id": "fixture_c",
+      "operator_id": "fixture_operator",
+      "unit_id": "fixture_c",
+      "alternative_id": "stak",
+      "gates": {
+        "plan": "FIXTURE_PASS",
+        "owner_action": "FIXTURE_PASS",
+        "operator_access": "FIXTURE_PASS",
+        "territory": "FIXTURE_PASS",
+        "channel_attribution": "FIXTURE_PASS",
+        "attribution_window": "FIXTURE_PASS",
+        "data_permission": "FIXTURE_PASS",
+        "not_suppressed": "FIXTURE_PASS",
+        "current_terms": "FIXTURE_PASS",
+        "no_prior_registration": "FIXTURE_PASS"
+      },
+      "fixture_effect": "ACKNOWLEDGED"
+    },
+    {
+      "event_id": "fixture_event_8",
+      "request_id": "fixture_c",
+      "operator_id": "fixture_operator",
+      "unit_id": "fixture_c",
+      "alternative_id": "stak",
+      "gates": {
+        "plan": "FIXTURE_PASS",
+        "owner_action": "FIXTURE_PASS",
+        "operator_access": "FIXTURE_PASS",
+        "territory": "FIXTURE_PASS",
+        "channel_attribution": "FIXTURE_PASS",
+        "attribution_window": "FIXTURE_PASS",
+        "data_permission": "FIXTURE_PASS",
+        "not_suppressed": "FIXTURE_PASS",
+        "current_terms": "FIXTURE_PASS",
+        "no_prior_registration": "FIXTURE_PASS"
+      },
+      "fixture_effect": "ACKNOWLEDGED"
+    },
+    {
+      "event_id": "fixture_event_9",
+      "request_id": "fixture_d",
+      "operator_id": "fixture_operator",
+      "unit_id": "fixture_d",
+      "alternative_id": "stak",
+      "gates": {
+        "plan": "FIXTURE_PASS",
+        "owner_action": "FIXTURE_PASS",
+        "operator_access": "FIXTURE_PASS",
+        "territory": "FIXTURE_PASS",
+        "channel_attribution": "FIXTURE_PASS",
+        "attribution_window": "FIXTURE_PASS",
+        "data_permission": "FIXTURE_PASS",
+        "not_suppressed": "FIXTURE_PASS",
+        "current_terms": "FIXTURE_PASS",
+        "no_prior_registration": "FIXTURE_PASS"
+      },
+      "fixture_effect": "AMBIGUOUS"
+    },
+    {
+      "event_id": "fixture_event_9",
+      "request_id": "fixture_d",
+      "operator_id": "fixture_operator",
+      "unit_id": "fixture_d",
+      "alternative_id": "stak",
+      "gates": {
+        "plan": "FIXTURE_PASS",
+        "owner_action": "FIXTURE_PASS",
+        "operator_access": "FIXTURE_PASS",
+        "territory": "FIXTURE_PASS",
+        "channel_attribution": "FIXTURE_PASS",
+        "attribution_window": "FIXTURE_PASS",
+        "data_permission": "FIXTURE_PASS",
+        "not_suppressed": "FIXTURE_PASS",
+        "current_terms": "FIXTURE_PASS",
+        "no_prior_registration": "FIXTURE_PASS"
+      },
+      "fixture_effect": "AMBIGUOUS"
+    },
+    {
+      "event_id": "fixture_event_10",
+      "request_id": "fixture_d",
+      "operator_id": "fixture_operator",
+      "unit_id": "fixture_d",
+      "alternative_id": "stak",
+      "gates": {
+        "plan": "FIXTURE_PASS",
+        "owner_action": "FIXTURE_PASS",
+        "operator_access": "FIXTURE_PASS",
+        "territory": "FIXTURE_PASS",
+        "channel_attribution": "FIXTURE_PASS",
+        "attribution_window": "FIXTURE_PASS",
+        "data_permission": "FIXTURE_PASS",
+        "not_suppressed": "FIXTURE_PASS",
+        "current_terms": "FIXTURE_PASS",
+        "no_prior_registration": "FIXTURE_PASS"
+      },
+      "fixture_effect": "ACKNOWLEDGED"
+    },
+    {
+      "event_id": "fixture_event_11",
+      "request_id": "fixture_new_d",
+      "operator_id": "fixture_operator",
+      "unit_id": "fixture_d",
+      "alternative_id": "stak",
+      "gates": {
+        "plan": "FIXTURE_PASS",
+        "owner_action": "FIXTURE_PASS",
+        "operator_access": "FIXTURE_PASS",
+        "territory": "FIXTURE_PASS",
+        "channel_attribution": "FIXTURE_PASS",
+        "attribution_window": "FIXTURE_PASS",
+        "data_permission": "FIXTURE_PASS",
+        "not_suppressed": "FIXTURE_PASS",
+        "current_terms": "FIXTURE_PASS",
+        "no_prior_registration": "FIXTURE_PASS"
+      },
+      "fixture_effect": "ACKNOWLEDGED"
+    },
+    {
+      "event_id": "fixture_event_12",
+      "request_id": "fixture_e",
+      "operator_id": "fixture_operator",
+      "unit_id": "fixture_e",
+      "alternative_id": "white_barn",
+      "gates": {
+        "plan": "FIXTURE_PASS",
+        "owner_action": "FIXTURE_PASS",
+        "operator_access": "FIXTURE_PASS",
+        "territory": "FIXTURE_PASS",
+        "channel_attribution": "FIXTURE_PASS",
+        "attribution_window": "FIXTURE_DENIED",
+        "data_permission": "FIXTURE_PASS",
+        "not_suppressed": "FIXTURE_PASS",
+        "current_terms": "FIXTURE_PASS",
+        "no_prior_registration": "FIXTURE_PASS"
+      },
+      "fixture_effect": "ACKNOWLEDGED"
+    },
+    {
+      "event_id": "fixture_event_13",
+      "request_id": "fixture_f",
+      "operator_id": "fixture_operator",
+      "unit_id": "fixture_f",
+      "alternative_id": "stak",
+      "gates": {
+        "plan": "FIXTURE_PASS",
+        "owner_action": "FIXTURE_PASS",
+        "operator_access": "FIXTURE_PASS",
+        "territory": "FIXTURE_PASS",
+        "channel_attribution": "FIXTURE_PASS",
+        "attribution_window": "FIXTURE_PASS",
+        "data_permission": "FIXTURE_PASS",
+        "not_suppressed": "FIXTURE_DENIED",
+        "current_terms": "FIXTURE_PASS",
+        "no_prior_registration": "FIXTURE_PASS"
+      },
+      "fixture_effect": "ACKNOWLEDGED"
+    }
+  ]
+}

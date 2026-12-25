@@ -1,0 +1,236 @@
+"""Goal 5: pending-root CPU work and local-only referral failure rehearsal.
+
+No business transport, customer data, registration, messages, payment, or
+production integration. Fixture PASS labels are not actual authority. The
+real G1/G2/G3 protected gate owners remain unchanged.
+"""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+from urllib.parse import urlsplit
+
+from execution_intelligence import NOT_AUTHORIZED, _exact_json, _fingerprint
+from execution_evidence import _exact_fields, prepare_review, route_review
+
+GATES = ("plan", "owner_action", "operator_access", "territory", "channel_attribution",
+         "attribution_window", "data_permission", "not_suppressed", "current_terms", "no_prior_registration")
+GATE_VALUES = ("FIXTURE_PASS", "FIXTURE_DENIED", "UNKNOWN")
+EFFECTS = ("ACKNOWLEDGED", "NO_EFFECT", "AMBIGUOUS")
+
+
+def _public_urls(urls):
+    if not 1 <= len(urls) <= 4:
+        raise ValueError("bounded exact provider lead set required")
+    for url in urls:
+        p = urlsplit(url)
+        if (p.scheme != "https" or not p.hostname or p.username or p.password or p.query or p.fragment
+                or not re.fullmatch(r"[A-Za-z0-9.-]+\.[A-Za-z]{2,}", p.hostname)
+                or p.hostname.endswith((".localhost", ".local", ".internal"))
+                or p.port is not None):
+            raise ValueError("ordinary public HTTPS provider lead required")
+    return list(urls)
+
+
+def prepare_dry_run(ledger_bytes, candidate, case, *, expected_ledger_sha256, as_of):
+    """Rebuild the retained-source packet; choose only its explicit pending roots."""
+    _exact_fields(case, ("alternatives", "questions", "review"))
+    request = prepare_review(ledger_bytes, candidate, expected_ledger_sha256=expected_ledger_sha256,
+                             alternatives=case["alternatives"], questions=case["questions"])
+    routing = route_review(ledger_bytes, request, case["review"], expected_ledger_sha256=expected_ledger_sha256,
+                           as_of=as_of)
+    alts = {a["id"]: a for a in routing["alternatives"]}
+    work = []
+    for q in routing["next_questions"]:
+        alt = alts[q["alternative_id"]]
+        item = {"protocol": "goal5_pending_root_public_read_v1", "candidate": candidate,
+                "ledger_sha256": expected_ledger_sha256, "request_fingerprint": routing["request_fingerprint"],
+                "review_fingerprint": routing["review_fingerprint"], "routing_fingerprint": _fingerprint(routing),
+                "alternative_id": alt["id"], "alternative_scope": alt,
+                "question_id": q["id"], "question": q, "source_urls": _public_urls(alt["source_urls"]),
+                "as_of": as_of, "independent_review_authenticated": False,
+                "execution_authorized": False, "authority": NOT_AUTHORIZED}
+        item["work_fingerprint"] = _fingerprint(item)
+        work.append(item)
+    blueprint = {"protocol": "goal5_referral_local_rehearsal_v1", "candidate": candidate,
+                 "ledger_sha256": expected_ledger_sha256, "route_fingerprint": _fingerprint(routing),
+                 "as_of": as_of, "alternatives": routing["alternatives"], "root_work_items": work,
+                 "all_levers": routing["all_levers"],
+                 "required_gates": list(GATES), "actual_gate_proof": {g: "NOT_ESTABLISHED" for g in GATES},
+                 "actual_status": "HOLD_MISSING_AUTHENTICATED_PLAN_AND_PERMISSIONS",
+                 "actual_comparison": None, "actual_cleared_cash": None,
+                 "comparator_design": {
+                     "control": "Competent manual verification checklist and provider-approved registration, if separately authorized",
+                     "variant": "Local deterministic eligibility/attribution checklist, duplicate/retry tracker and exception handoff; provider action still separately authorized",
+                     "same_requirements": "Exact same provider terms, eligible unit, approvals, permitted channel, outcome cutoff and obligations; no fabricated manual or automated results",
+                     "required_observations": ["complete preassigned eligible-unit cohort including no-sale and nondelivery",
+                                               "cleared net cash after refunds and all incurred costs/commitments",
+                                               "human minutes, duplicate/ambiguous registration, failure recovery and complaints",
+                                               "provider receipts and independent G3 attribution; G2 plan and actual action authority"],
+                     "superiority_proven": False},
+                 "execution_authorized": False, "authority": NOT_AUTHORIZED}
+    blueprint["blueprint_fingerprint"] = _fingerprint(blueprint)
+    return blueprint
+
+
+def collect_root(ledger_bytes, candidate, case, *, expected_ledger_sha256, as_of, work_fingerprint, reader):
+    """Reuse existing GB2 public CPU collector on ONE exact provider root.
+
+    Caller explicitly supplies the existing public reader (or controlled
+    transport). No search expansion, unrelated provider, model, workflow,
+    reviewer or business operation. Transport only; do not submit this result
+    as a G1 protected preflight or review receipt.
+    """
+    import research_preflight as pre
+    p = prepare_dry_run(ledger_bytes, candidate, case, expected_ledger_sha256=expected_ledger_sha256, as_of=as_of)
+    work = next((w for w in p["root_work_items"] if w["work_fingerprint"] == work_fingerprint), None)
+    if work is None:
+        raise ValueError("not an exact pending-root work item")
+    urls = set(work["source_urls"])
+
+    class ExactPublicReader:
+        # Existing collector uses search then explicit focus leads. Already
+        # named provider pages first; expansion is a separate scoped question.
+        errors = []
+        def search(self, request):
+            return []
+        def read(self, item, parse):
+            if item.get("url") not in urls or item.get("kind") != "web":
+                raise ValueError("outside declared provider lead boundary")
+            return reader.read(item, parse)
+
+    # Distinct non-G1 protocol and question target, no fabricated focus
+    # candidate/ledger identity; each alternative is collected separately.
+    q = {"kind": "web", "phrase": (work["alternative_scope"]["provider"] + " exact " + work["question_id"])[:80],
+         "to_learn": work["question"]["question"], "decision_target": "goal5_" + work["question_id"]}
+    plan = {"protocol": "goal5_read_only_cpu_collection_input_v1", "work_fingerprint": work_fingerprint,
+            "candidates": [{"name": candidate, "price_page": None, "queries": [q], "focus_question": q,
+                            "focus_sources": [{"url": u} for u in work["source_urls"]]}],
+            "queries": [{**q, "candidates": [candidate]}]}
+    result = pre.collect(plan, ExactPublicReader(), pre.parse_page, max_queries=1,
+                         pages_per_query=len(urls), max_anchors=0)
+    return {"protocol": "goal5_untrusted_root_public_read_v1", "work_fingerprint": work_fingerprint,
+            "alternative_id": work["alternative_id"], "question_id": work["question_id"],
+            "pages": result["pages"], "screen_receipts": result["question_screen_receipts"],
+            "retrieval_errors": result["retrieval_errors"], "independent_review_authenticated": False,
+            "execution_authorized": False, "authority": NOT_AUTHORIZED}
+
+
+def _fixture_id(value):
+    if not isinstance(value, str) or not re.fullmatch(r"fixture_[A-Za-z0-9_-]{1,80}", value):
+        raise ValueError("only opaque fixture identities permitted; no real client data")
+    return value
+
+
+def run_fixture(ledger_bytes, candidate, case, *, expected_ledger_sha256, as_of, scenario):
+    """Pure ordered simulation; no action payload/sender/charge/registration.
+
+    Exact event replays are inert. One logical request per eligible synthetic
+    unit; same or changed request cannot repeat an acknowledged or ambiguous
+    effect. One bounded retry only following explicitly simulated no-effect
+    result with every gate rechecked. This is not durable concurrency proof.
+    """
+    p = prepare_dry_run(ledger_bytes, candidate, case, expected_ledger_sha256=expected_ledger_sha256, as_of=as_of)
+    _exact_fields(scenario, ("protocol", "blueprint_fingerprint", "events"))
+    if (scenario["protocol"] != "goal5_referral_fixture_v1" or
+            scenario["blueprint_fingerprint"] != p["blueprint_fingerprint"] or
+            not isinstance(scenario["events"], list) or len(scenario["events"]) > 512):
+        raise ValueError("exact bounded synthetic scenario required")
+    alts = {a["id"] for a in p["alternatives"]}
+    requests, units, seen, trace = {}, {}, {}, []
+    total_attempts = 0
+
+    for event in scenario["events"]:
+        _exact_fields(event, ("event_id", "request_id", "operator_id", "unit_id",
+                              "alternative_id", "gates", "fixture_effect"))
+        eid, rid, op, unit = (_fixture_id(event[k]) for k in ("event_id", "request_id", "operator_id", "unit_id"))
+        aid, effect, gates = event["alternative_id"], event["fixture_effect"], event["gates"]
+        _exact_fields(gates, GATES)
+        if (not isinstance(aid, str) or aid not in alts or effect not in EFFECTS or
+                any(v not in GATE_VALUES for v in gates.values())):
+            raise ValueError("unknown scope, fixture gate or fixture effect label")
+        event_fp = _fingerprint(event)
+        intent = (aid, unit, op)
+        held = [g for g in GATES if gates[g] != "FIXTURE_PASS"]
+        row = {"event_id": eid, "request_id": rid, "unit_id": unit, "alternative_id": aid,
+               "event_fingerprint": event_fp, "held_gates": held, "fixture_attempted": False,
+               "human_review_required": False, "execution_authorized": False}
+        if eid in seen:
+            if seen[eid][0] != event_fp:
+                raise ValueError("event identity reused with different content")
+            status = "EXACT_EVENT_REPLAY"
+        else:
+            seen[eid] = (event_fp, False)
+            rec = requests.get(rid)
+            owner = units.get(unit)
+            if rec is not None and rec["intent"] != intent:
+                status = "REQUEST_ID_CONFLICT"
+            elif owner is not None and owner != rid:
+                status = ("CROSS_PROGRAM_UNIT_REVIEW" if requests[owner]["intent"][0] != aid
+                          else "DUPLICATE_UNIT_HOLD")
+            else:
+                if rec is None:
+                    rec = {"intent": intent, "attempts": 0, "effect": None}
+                    requests[rid], units[unit] = rec, rid
+                if rec["effect"] == "ACKNOWLEDGED":
+                    status = "ALREADY_ACKNOWLEDGED"
+                elif rec["effect"] == "AMBIGUOUS":
+                    status = "RECONCILIATION_HOLD"
+                elif held:
+                    status = "GATE_HOLD"
+                elif rec["attempts"] >= 2:
+                    status = "RETRY_LIMIT_HOLD"
+                else:
+                    rec["attempts"] += 1
+                    total_attempts += 1
+                    rec["effect"] = effect
+                    row["fixture_attempted"] = True
+                    row["fixture_attempt_number"] = rec["attempts"]
+                    status = "FIXTURE_" + effect
+        row["status"] = status
+        row["human_review_required"] = status in {"REQUEST_ID_CONFLICT", "CROSS_PROGRAM_UNIT_REVIEW",
+            "DUPLICATE_UNIT_HOLD", "GATE_HOLD", "RECONCILIATION_HOLD", "FIXTURE_AMBIGUOUS", "RETRY_LIMIT_HOLD"}
+        if status == "EXACT_EVENT_REPLAY":
+            row["human_review_required"] = seen[eid][1]
+        else:
+            seen[eid] = (event_fp, row["human_review_required"])
+        trace.append(row)
+    return {"protocol": "goal5_referral_fixture_trace_v1", "blueprint_fingerprint": p["blueprint_fingerprint"],
+            "scenario_fingerprint": _fingerprint(scenario), "trace": trace, "fixture_attempts": total_attempts,
+            "external_effects": 0, "actual_cleared_cash": None, "actual_human_minutes": None,
+            "actual_comparison": None, "best_proven": False, "execution_authorized": False,
+            "authority": NOT_AUTHORIZED}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--ledger", type=Path, required=True)
+    parser.add_argument("--ledger-sha256", required=True)
+    parser.add_argument("--candidate", required=True)
+    parser.add_argument("--case", type=Path, required=True)
+    parser.add_argument("--as-of", required=True)
+    parser.add_argument("--fixture", type=Path)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    for path in (args.ledger, args.case, args.fixture):
+        if path and (path.resolve() == args.output.resolve() or (args.output.exists() and args.output.samefile(path))):
+            parser.error("output must not overwrite inputs")
+    def checked(path):
+        b = path.read_bytes()
+        return _exact_json(b, hashlib.sha256(b).hexdigest())
+    case = checked(args.case)
+    b = args.ledger.read_bytes()
+    kwargs = {"expected_ledger_sha256": args.ledger_sha256, "as_of": args.as_of}
+    result = (run_fixture(b, args.candidate, case, **kwargs, scenario=checked(args.fixture))
+              if args.fixture else prepare_dry_run(b, args.candidate, case, **kwargs))
+    # Create new diagnostic output only; no overwrite of old history.
+    with args.output.open("x") as f:
+        json.dump(result, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    print(json.dumps({"blueprint_fingerprint": result["blueprint_fingerprint"],
+                      "execution_authorized": False}))
+
+
+if __name__ == "__main__":
+    main()
