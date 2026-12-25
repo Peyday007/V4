@@ -19,6 +19,7 @@ from execution_workbench_gb1 import prepare as prepare_gb1, route as route_gb1, 
 from execution_workbench_cohort import design as design_cohort, compare as compare_cohort
 from execution_workbench_retention import merge_context
 from execution_workbench_archive import pack,unpack,append
+from execution_workbench_automation import prepare as prepare_automation, rehearse as rehearse_automation
 from execution_workbench_cache import plan_reuse, _collect_from_plan
 from execution_workbench_sources import prepare, collect, review, ingest_context
 from execution_workbench_queries import plan as plan_queries, search as search_queries, route as route_leads
@@ -41,6 +42,11 @@ def dispatch(envelope):
     if not isinstance(envelope, dict):
         raise ValueError("expected exact command envelope")
     op = envelope.get("operation")
+    if op in ("prepare_automation_rehearsal","rehearse_automation"):
+        keys=("request","waves","task_id","criteria","mappings","action")
+        _fields(envelope,("operation",)+keys+(("scenario",) if op=="rehearse_automation" else ()))
+        args=[envelope[k] for k in keys]
+        return rehearse_automation(*args,envelope["scenario"]) if op=="rehearse_automation" else prepare_automation(*args)
     if op == "build":
         _fields(envelope, ("operation", "request"))
         return build(envelope["request"])

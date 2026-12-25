@@ -137,8 +137,15 @@ def run_fixture(ledger_bytes, candidate, case, *, expected_ledger_sha256, as_of,
 
 def _rehearse(p, scenario, *, max_events=512):
     """Internal reducer also used by the bounded local fixture journal."""
+    return _reduce_fixture(p,scenario,gates_required=GATES,scenario_protocol="goal5_referral_fixture_v1",
+                           trace_protocol="goal5_referral_fixture_trace_v1",cross_hold="CROSS_PROGRAM_UNIT_REVIEW",
+                           max_events=max_events)
+
+
+def _reduce_fixture(p,scenario,*,gates_required,scenario_protocol,trace_protocol,cross_hold,max_events=512):
+    """Pure common synthetic effect reducer; never a provider or action adapter."""
     _exact_fields(scenario, ("protocol", "blueprint_fingerprint", "events"))
-    if (scenario["protocol"] != "goal5_referral_fixture_v1" or
+    if (scenario["protocol"] != scenario_protocol or
             scenario["blueprint_fingerprint"] != p["blueprint_fingerprint"] or
             not isinstance(scenario["events"], list) or len(scenario["events"]) > max_events):
         raise ValueError("exact bounded synthetic scenario required")
@@ -151,13 +158,13 @@ def _rehearse(p, scenario, *, max_events=512):
                               "alternative_id", "gates", "fixture_effect"))
         eid, rid, op, unit = (_fixture_id(event[k]) for k in ("event_id", "request_id", "operator_id", "unit_id"))
         aid, effect, gates = event["alternative_id"], event["fixture_effect"], event["gates"]
-        _exact_fields(gates, GATES)
+        _exact_fields(gates, gates_required)
         if (not isinstance(aid, str) or aid not in alts or effect not in EFFECTS or
                 any(v not in GATE_VALUES for v in gates.values())):
             raise ValueError("unknown scope, fixture gate or fixture effect label")
         event_fp = _fingerprint(event)
         intent = (aid, unit, op)
-        held = [g for g in GATES if gates[g] != "FIXTURE_PASS"]
+        held = [g for g in gates_required if gates[g] != "FIXTURE_PASS"]
         row = {"event_id": eid, "request_id": rid, "unit_id": unit, "alternative_id": aid,
                "event_fingerprint": event_fp, "held_gates": held, "fixture_attempted": False,
                "human_review_required": False, "execution_authorized": False}
@@ -172,7 +179,7 @@ def _rehearse(p, scenario, *, max_events=512):
             if rec is not None and rec["intent"] != intent:
                 status = "REQUEST_ID_CONFLICT"
             elif owner is not None and owner != rid:
-                status = ("CROSS_PROGRAM_UNIT_REVIEW" if requests[owner]["intent"][0] != aid
+                status = (cross_hold if requests[owner]["intent"][0] != aid
                           else "DUPLICATE_UNIT_HOLD")
             else:
                 if rec is None:
@@ -194,14 +201,14 @@ def _rehearse(p, scenario, *, max_events=512):
                     row["fixture_attempt_number"] = rec["attempts"]
                     status = "FIXTURE_" + effect
         row["status"] = status
-        row["human_review_required"] = status in {"REQUEST_ID_CONFLICT", "CROSS_PROGRAM_UNIT_REVIEW",
+        row["human_review_required"] = status in {"REQUEST_ID_CONFLICT", cross_hold,
             "DUPLICATE_UNIT_HOLD", "GATE_HOLD", "RECONCILIATION_HOLD", "FIXTURE_AMBIGUOUS", "RETRY_LIMIT_HOLD"}
         if status == "EXACT_EVENT_REPLAY":
             row["human_review_required"] = seen[eid][1]
         else:
             seen[eid] = (event_fp, row["human_review_required"])
         trace.append(row)
-    return {"protocol": "goal5_referral_fixture_trace_v1", "blueprint_fingerprint": p["blueprint_fingerprint"],
+    return {"protocol": trace_protocol, "blueprint_fingerprint": p["blueprint_fingerprint"],
             "scenario_fingerprint": _fingerprint(scenario), "trace": trace, "fixture_attempts": total_attempts,
             "external_effects": 0, "actual_cleared_cash": None, "actual_human_minutes": None,
             "actual_comparison": None, "best_proven": False, "execution_authorized": False,
