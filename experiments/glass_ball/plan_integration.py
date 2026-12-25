@@ -12,7 +12,7 @@ from datetime import date
 
 import qualification
 from unit_economics import names_in, states
-from planning import FIELDS, STRUCTURAL_INPUTS, ACQUISITION_FIELDS, ceil, contract
+from planning import FIELDS, STRUCTURAL_INPUTS, ACQUISITION_FIELDS, STANDING_FIELDS, ceil, contract
 
 PROTOCOL = 'gb2_gb1_plan_binding_v1'
 FRAME_FIELDS = {'mechanism':'business', 'buyer':'customer', 'offer':'job',
@@ -71,6 +71,8 @@ def reconcile(packet, terms):
     out={'status':'TRANSLATION_REQUIRED','authority':'DOSSIER_ARITHMETIC_ONLY_NOT_LOCAL_OFFER_PROOF'}
     # Additive per-settled-unit source costs are not equivalent to a charge
     # per attempted contact; actual conversion and distinct cost scope matter.
+    if 'standing_cost_contract' in terms:
+        return dict(out,reason='STANDING_COST_SCHEDULE_REQUIRES_EXPLICIT_DISJOINT_SOURCE_TO_LOCAL_TRANSLATION')
     if Decimal(str(terms.get('acquisition_cost_per_contact',0)))>0:
         return dict(out,reason='PAID_CONTACT_COST_REQUIRES_EXPLICIT_DISJOINT_SOURCE_TO_LOCAL_TRANSLATION')
     components=scalar_components(packet)
@@ -137,6 +139,7 @@ def source_term_manifest(model,computed,findings):
             'required_translation':['Reconcile buyer/operator, exact transaction unit, date, geography and currency.',
                 'Map each used expression, rate, quantity, whole-batch or standing cost, cost allocation, unused input and startup item to actual local obligations; no missing cost becomes zero.',
                 'Separate disjoint fixed, per-contact (including unsuccessful contacts) and per-settled-unit costs. An allocated lead cost per job and a separate acquisition share may overlap; verify actual payment units, unique eligible contacts and full acquisition cash before transfer.',
+                'Disaggregate recurring fees into exact incurred commitment, dated payments and supported cancellation/obligation horizon. Do not allocate one assumed month to a sale unless equivalent and verified.',
                 'Reconcile demand/unique cohort, supplier delivery, commitment and clearing dates, taxes, fees, refunds, capital and downside.']}
 
 
@@ -195,7 +198,7 @@ def construction_worksheet(goal, result, packet, ledger_sha256):
          'source_economics':economy,'source_arithmetic_scenario':scenario,
          'support_context':packet['support'],'source_startup_items':packet['startup']['items'],
          'findings':packet['findings'],'proposal_template':template,
-         'local_term_requirements':{**STRUCTURAL_INPUTS,**ACQUISITION_FIELDS,'fulfillment':'Exact supplier/owner arrangement and delivery obligations'},
+         'local_term_requirements':{**STRUCTURAL_INPUTS,**ACQUISITION_FIELDS,**STANDING_FIELDS,'fulfillment':'Exact supplier/owner arrangement and delivery obligations'},
          'scope_requirements':['Actual payer, collecting and fulfilling entities and matched geography, currency, offer and dates.',
                                'Full acquisition/fulfillment/payment/overhead/obligation costs, each once, including startup and cost timing.',
                                'Real paid cohort, unique eligible denominator, delivery throughput, exact payment/clearance and refund terms.',
@@ -215,7 +218,7 @@ def local_evidence_links(binding,proposal,terms,retained_context,claims):
     excerpt is review context, even if a literal number appears in it.
     """
     if 'local_term_refs' not in binding:return {},[]
-    raw=binding['local_term_refs']; supported={*FIELDS,*STRUCTURAL_INPUTS,*ACQUISITION_FIELDS}
+    raw=binding['local_term_refs']; supported={*FIELDS,*STRUCTURAL_INPUTS,*ACQUISITION_FIELDS,*STANDING_FIELDS}
     if not isinstance(raw,dict) or set(raw)-supported or set(raw)-set(terms):
         return {},['local_term_refs must map only modeled proposal terms']
     links={};errors=[];scope_pairs=set()
@@ -245,7 +248,7 @@ def local_evidence_links(binding,proposal,terms,retained_context,claims):
                 errors.append(term+': invalid asserted date or currency identifier');continue
             scope_pairs.add((scope['currency'],normalized(scope['geography'])))
             literal=None
-            if term not in FIELDS and term not in ('customer_prepay','inventory_required','acquisition_cost_scope'):
+            if term not in FIELDS and term not in ('customer_prepay','inventory_required','acquisition_cost_scope','standing_cost_contract'):
                 try:literal=states(claims[cid]['quote'],float(terms[term]))
                 except (KeyError,ValueError,TypeError,OverflowError):literal=None
             accepted.append({'source_id':cid,'source_sha256':ref['source_sha256'],

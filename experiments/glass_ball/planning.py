@@ -16,6 +16,8 @@ ACQUISITION_FIELDS = {
     "acquisition_cost_per_contact": "Cash paid per distinct eligible contact, including failed contacts; paid when the contact is acquired.",
     "acquisition_cost_scope": "Explicitly declare PER_DISTINCT_ELIGIBLE_CONTACT_EXCLUDED_FROM_OTHER_COSTS; verify no duplicate fixed, per-sale or fee costs.",
 }
+STANDING_COST_SCOPE = "ALL_NONCANCELLABLE_STANDING_COSTS_WITHIN_DEADLINE_EXCLUDED_FROM_OTHER_COSTS"
+STANDING_FIELDS = {"standing_cost_contract": "Explicit fully cash-backed noncancellable standing payment schedule, separate from setup, acquisition and unit costs. Exact dates and amounts; no obligation extends beyond modeled deadline."}
 FORBIDDEN = re.compile(r"\bfederal (?:contract|procurement)|\bbroken[- ]website|\bdomain[- ]flipp|\bbuy (?:stock|inventory)\b|https?://", re.I)
 
 
@@ -103,7 +105,67 @@ def candidate(raw, evidence, excluded):
             raise ValueError("explicit per-contact cost and disjoint acquisition cost scope required")
         p["acquisition_cost_per_contact"] = num(raw["acquisition_cost_per_contact"], "acquisition_cost_per_contact")
         p["acquisition_cost_scope"] = CONTACT_COST_SCOPE
+    if "standing_cost_contract" in raw:
+        p["standing_cost_contract"]=validate_standing_terms(raw["standing_cost_contract"])
     return p
+
+
+def validate_standing_terms(raw):
+    if not isinstance(raw,dict) or set(raw)!={"scope","payments"} or raw["scope"]!=STANDING_COST_SCOPE:
+        raise ValueError("standing_cost_contract requires exact disjoint, fully specified noncancellable scope")
+    rows=raw["payments"]
+    if not isinstance(rows,list) or not 1<=len(rows)<=3661:
+        raise ValueError("standing payments require a finite explicit schedule")
+    seen=set(); payments=[]
+    for row in rows:
+        if not isinstance(row,dict) or set(row)!={"id","due_day","amount"}:
+            raise ValueError("standing payment requires exact id, due_day and amount")
+        key=row["id"]
+        if not isinstance(key,str) or not key.strip() or len(key)>160 or key in seen:
+            raise ValueError("duplicate or missing standing payment ID")
+        day=integer(row["due_day"],"standing due day")
+        amount=num(row["amount"],"standing amount")
+        if day>3660 or amount<=0:
+            raise ValueError("standing payment day or amount outside model bounds")
+        seen.add(key);payments.append({"id":key,"due_day":day,"amount":str(amount)})
+    return {"scope":STANDING_COST_SCOPE,"payments":sorted(payments,key=lambda x:(x["due_day"],x["id"]))}
+
+
+class StandingFlow:
+    """All noncancellable fixed costs reserved from initial cash at commitment.
+    This deliberately does not assume future sales fund a standing liability.
+    Dates after the objective deadline are not silently omitted: refuse until
+    a longer obligation horizon or another contract model is supplied.
+    """
+    def __init__(self,p,L):
+        self.explicit="standing_cost_contract" in p
+        rows=p.get("standing_cost_contract",{}).get("payments",[])
+        if any(row["due_day"]>L["deadline"] for row in rows):
+            raise ValueError("standing obligations after deadline require an explicit longer obligation-horizon model")
+        self.rows=sorted(rows,key=lambda x:(x["due_day"],x["id"]))
+        self.next_payment=0
+        self.total=sum((D(r["amount"]) for r in rows),ZERO)
+        self.paid=self.reserve=ZERO
+        self.active=False
+
+    def activate(self):
+        self.active=True
+        self.reserve=self.total
+        return self.total
+
+    def payments_through(self,day):
+        # Yield after updating reserve so snapshots reflect each exact payment.
+        if not self.active:return
+        while self.next_payment<len(self.rows) and self.rows[self.next_payment]["due_day"]<=day:
+            row=self.rows[self.next_payment];self.next_payment+=1
+            amount=D(row["amount"]);self.reserve-=amount;self.paid+=amount
+            yield row["due_day"],row,amount
+
+    def report(self):
+        return {"standing_cost_status":"EXPLICIT_CONDITIONAL_FULLY_CASH_BACKED_SCHEDULE" if self.explicit else "UNSPECIFIED_STANDING_COST_NOT_INCLUDED",
+                "standing_cost_committed":str(self.total if self.active else ZERO),
+                "standing_cost_spend":str(self.paid),"standing_cost_outstanding":str(self.reserve),
+                "standing_cost_schedule_amount":str(self.total)}
 
 
 def variant(p, name):
@@ -121,6 +183,9 @@ def variant(p, name):
     for k in ("setup_days", "sales_days", "collection_days"):
         q[k] = ceil(D(p[k]) * D("1.5" if stress else "0.8"))
     q["contacts_per_day"] = floor(D(p["contacts_per_day"]) * D("0.75" if stress else "1.25"))
+    if "standing_cost_contract" in p:
+        q["standing_cost_contract"]={"scope":STANDING_COST_SCOPE,
+            "payments":[dict(row,amount=str(D(row["amount"])*D("1.25" if stress else "0.8"))) for row in p["standing_cost_contract"]["payments"]]}
     if "acquisition_cost_per_contact" in p:
         q["acquisition_cost_per_contact"] = p["acquisition_cost_per_contact"] * D("1.25" if stress else "0.8")
     return q
@@ -172,6 +237,8 @@ def read(p, L, *, trace=False, allow_assumed_proof_release=True):
     """Forward cash ledger, bounded by real time/capital/capacity.
     Every opening is a separate alternative, never an additive portfolio.
     All expenses reserve cap at booking; fees settle with receipts, costs precede receipts unless full customer prepayment funds them.
+    Explicit standing obligations are all reserved in own cash at setup and
+    paid on their due dates even after the target is reached.
     The legacy conditional scenario assumes that cleared receipts release the
     preproof cash constraint. That is a hypothesis, never authorization.
     The separate no-release scenario conservatively reserves all modelled
@@ -189,19 +256,24 @@ def read(p, L, *, trace=False, allow_assumed_proof_release=True):
     reasons = set()
     events = []
     flow = ContactFlow(p)
+    standing = StandingFlow(p,L)
     expense_limit = L["cap"] if allow_assumed_proof_release else min(L["cap"], L["preproof"])
 
     def event(day, action, *, receipt=ZERO, spend=ZERO, reservation=ZERO,
-              bookings=0, settlements=0, contact_count=0):
+              bookings=0, settlements=0, contact_count=0, standing_payment_id=None):
         if trace:
             events.append({"day":day,"action":action,"receipt_delta":str(receipt),
                 "spend_delta":str(spend),"commitment_delta":str(reservation),
                 "booked_delta":bookings,"settled_delta":settlements,"contact_delta":contact_count,
                 "committed_spend":str(committed),"unpaid_committed_expense":str(committed-spent),
                 "available_cash":str(L["cash"]+received-spent),
+                "available_cash_after_standing_reserve":str(L["cash"]+received-spent-standing.reserve),
+                "standing_cost_outstanding":str(standing.reserve),"standing_payment_id":standing_payment_id,
                 "unsettled_sales":booked-settled})
     if fixed > min(L["preproof"], L["cap"], L["cash"]):
         reasons.add("PREPROOF_OR_STARTING_CAPITAL")
+    elif fixed+standing.total > min(L["preproof"],L["cap"],L["cash"]):
+        reasons.add("STANDING_COMMITMENT_OR_CASH")
     elif p["setup_days"] > L["deadline"]:
         reasons.add("SETUP_AFTER_DEADLINE")
     elif unit <= 0 and (L["mode"] == "net_cash" or p["customer_prepay"]):
@@ -209,6 +281,10 @@ def read(p, L, *, trace=False, allow_assumed_proof_release=True):
     else:
         spent = committed = peak = fixed
         event(0,"SETUP_SPEND",spend=fixed,reservation=fixed)
+        if standing.explicit:
+            committed+=standing.activate()
+            peak=max(peak,spent+standing.reserve)
+            event(0,"RESERVE_STANDING_COST",reservation=standing.total)
         def booking(day, potential):
             nonlocal booked, gross, committed, spent, peak, received, settled, reached
             if potential <= 0:
@@ -220,9 +296,9 @@ def read(p, L, *, trace=False, allow_assumed_proof_release=True):
             active_limit = expense_limit if settled else min(expense_limit, L["preproof"])
             affordable = max(0, floor((active_limit - committed) / direct)) if direct > 0 else count
             if not p["customer_prepay"] and cost > 0:
-                room = L["cash"] + received - spent
+                room = L["cash"] + received - spent - standing.reserve
                 if not settled:
-                    room = min(room, L["preproof"] - spent)
+                    room = min(room, L["preproof"] - spent - standing.reserve)
                 affordable = min(affordable, max(0, floor(room / cost)))
             if affordable < count:
                 reasons.add("SPENDING_OR_WORKING_CAPITAL")
@@ -236,7 +312,7 @@ def read(p, L, *, trace=False, allow_assumed_proof_release=True):
             committed += direct * count
             if not p["customer_prepay"]:
                 spent += cost * count
-                peak = max(peak, spent - received)
+                peak = max(peak, spent + standing.reserve - received)
             event(day,"BOOK",spend=ZERO if p["customer_prepay"] else cost*count,
                   reservation=direct*count,bookings=count)
             if not p["collection_days"]:
@@ -244,7 +320,7 @@ def read(p, L, *, trace=False, allow_assumed_proof_release=True):
                 received += price * count
                 spent += (direct if p["customer_prepay"] else fee) * count
                 event(day,"CLEAR",receipt=price*count,spend=(direct if p["customer_prepay"] else fee)*count,settlements=count)
-                metric = received if L["mode"] == "collected_cash" else received - spent
+                metric = received if L["mode"] == "collected_cash" else received - spent - standing.reserve
                 if metric >= L["target"]:
                     reached = day
             else:
@@ -252,13 +328,16 @@ def read(p, L, *, trace=False, allow_assumed_proof_release=True):
                 due[d] = due.get(d, 0) + count
 
         for day in range(L["deadline"] + 1):
+            for d,row,amount in standing.payments_through(day):
+                spent+=amount
+                event(d,"PAY_STANDING_COST",spend=amount,standing_payment_id=row["id"])
             n = due.pop(day, 0)
             settled += n
             received += price * n
             spent += (direct if p['customer_prepay'] else fee) * n
             if n:
                 event(day,"CLEAR",receipt=price*n,spend=(direct if p['customer_prepay'] else fee)*n,settlements=n)
-            metric = received if L["mode"] == "collected_cash" else received - spent
+            metric = received if L["mode"] == "collected_cash" else received - spent - standing.reserve
             if reached is None and metric >= L["target"]:
                 reached = day
             if reached is not None:
@@ -276,12 +355,12 @@ def read(p, L, *, trace=False, allow_assumed_proof_release=True):
                     continue
                 active_limit=expense_limit if settled else min(expense_limit,L["preproof"])
                 count, charge=flow.attempt(day,p["contacts_per_day"],lag,
-                    min(active_limit-committed,L["cash"]+received-spent))
+                    min(active_limit-committed,L["cash"]+received-spent-standing.reserve))
                 if count<p["contacts_per_day"]:
                     reasons.add("ACQUISITION_PREPROOF_OR_WORKING_CAPITAL")
                 contacts+=count
                 spent+=charge; committed+=charge
-                peak=max(peak,spent-received)
+                peak=max(peak,spent+standing.reserve-received)
                 if count:
                     event(day,"ACQUIRE_CONTACTS",spend=charge,reservation=charge,contact_count=count)
                 if not lag:
@@ -301,7 +380,7 @@ def read(p, L, *, trace=False, allow_assumed_proof_release=True):
     divisor = price if L["mode"] == "collected_cash" else acquisition_adjusted_unit
     # Continuous lower bound only when paid contact costs are supplied:
     # integer rounding of required contacts or wasted capacity can require more.
-    need = None if divisor is None or divisor <= 0 else rational_ceil(Fraction(L["target"] + (fixed if L["mode"] == "net_cash" else ZERO)) / Fraction(divisor))
+    need = None if divisor is None or divisor <= 0 else rational_ceil(Fraction(L["target"] + (fixed+standing.total if L["mode"] == "net_cash" else ZERO)) / Fraction(divisor))
     selling_days = max(0, L["deadline"] - p["setup_days"] - p["sales_days"] - p["collection_days"] + 1)
     needed_contacts = None if need is None or rate <= 0 else rational_ceil(Fraction(need)/Fraction(rate))
     output = {
@@ -312,7 +391,7 @@ def read(p, L, *, trace=False, allow_assumed_proof_release=True):
         "required_settled_sales": need, "required_contacts_at_assumed_conversion": needed_contacts,
         "required_contacts_per_selling_day": None if needed_contacts is None or not selling_days else ceil(D(needed_contacts) / D(selling_days)),
         "available_selling_days": selling_days, "unit_cash": str(unit), "binding": sorted(reasons),
-        **flow.report(), "unit_cash_after_assumed_contact_acquisition":str(D(acquisition_adjusted_unit.numerator)/D(acquisition_adjusted_unit.denominator)) if flow.explicit and acquisition_adjusted_unit is not None else None,
+        **flow.report(), **standing.report(), "unit_cash_after_assumed_contact_acquisition":str(D(acquisition_adjusted_unit.numerator)/D(acquisition_adjusted_unit.denominator)) if flow.explicit and acquisition_adjusted_unit is not None else None,
         "unit_cash_after_assumed_contact_acquisition_fraction":{"numerator":acquisition_adjusted_unit.numerator,"denominator":acquisition_adjusted_unit.denominator} if flow.explicit and acquisition_adjusted_unit is not None else None,
         "required_settled_sales_authority":"NECESSARY_LOWER_BOUND_BEFORE_DISCRETE_CONTACT_ROUNDING_OR_WASTE" if flow.explicit else "CONDITIONAL_EXCLUDES_UNSPECIFIED_PER_CONTACT_COST",
         "cash_not_counted": "No sales collected beyond deadline; booked revenue is not cash.",
@@ -370,21 +449,34 @@ def read_batch(p,L,b,*,assume_authorized_cutoff=False):
     due={}
     status="NOT_STARTED"
     flow=ContactFlow(p)
-    def emit(day,action):
+    standing=StandingFlow(p,L)
+    def emit(day,action,standing_payment_id=None):
         events.append({"day":day,"action":action,"booked_units":booked,"paid_units":paid,
             "fulfilled_units":fulfilled,"modelled_contacts":contacts,"acquisition_spend":str(flow.spent),"raw_cleared_deposits":str(deposits),
             "refunds_paid":str(refunded),"outstanding_refundable_cash":str(restricted),
             "earned_cash":str(earned),"spent":str(spent),"committed_spend":str(committed),
             "unpaid_committed_expense":str(committed-spent),
             "available_unrestricted_cash":str(L["cash"]+earned-spent),
+            "available_cash_after_standing_reserve":str(L["cash"]+earned-spent-standing.reserve),
+            "standing_cost_outstanding":str(standing.reserve),"standing_payment_id":standing_payment_id,
             "cash_including_restricted_deposits":str(L["cash"]+earned-spent+restricted)})
     if p["setup_cost"]>min(L["cap"],L["preproof"],L["cash"]):
         status="SETUP_UNAFFORDABLE"
+    elif p["setup_cost"]+standing.total>min(L["cap"],L["preproof"],L["cash"]):
+        status="STANDING_COMMITMENT_OR_CASH"
     elif p["setup_days"]>cutoff:
         status="SETUP_AFTER_CUTOFF"
     else:
         spent=committed=p["setup_cost"]
         emit(0,"SETUP_SPEND")
+        if standing.explicit:
+            committed+=standing.activate()
+            emit(0,"RESERVE_STANDING_COST")
+        def pay_standing(day):
+            nonlocal spent
+            for d,row,amount in standing.payments_through(day):
+                spent+=amount
+                emit(d,"PAY_STANDING_COST",standing_payment_id=row["id"])
         def clear(day,n):
             nonlocal paid,deposits,restricted,spent
             if n:
@@ -406,6 +498,7 @@ def read_batch(p,L,b,*,assume_authorized_cutoff=False):
             else:
                 d=day+p["collection_days"]; due[d]=due.get(d,0)+count
         for day in range(cutoff+1):
+            pay_standing(day)
             clear(day,due.pop(day,0))
             if flow.explicit:
                 lag=p["sales_days"]
@@ -430,18 +523,21 @@ def read_batch(p,L,b,*,assume_authorized_cutoff=False):
         elif finish>L["deadline"]:status="CANCELLED_DELIVERY_AFTER_DEADLINE"
         elif committed+fulfillment_cost>spend_limit:
             status="CANCELLED_TOTAL_COMMITMENT" if assume_authorized_cutoff else "CANCELLED_PREPROOF_COMMITMENT"
-        elif fulfillment_cost>L["cash"]-spent:status="CANCELLED_UNRESTRICTED_CASH"
+        elif fulfillment_cost>L["cash"]-spent-standing.reserve:status="CANCELLED_UNRESTRICTED_CASH"
         else:
             committed+=fulfillment_cost; spent+=fulfillment_cost
             emit(cutoff,"COMMIT_BATCH")
+            pay_standing(finish)
             earned=restricted; restricted=ZERO; fulfilled=paid
             status="COMPLETED"
             emit(finish,"ACCEPTED_JOINT_DELIVERY_RELEASE")
         if status!="COMPLETED":
             emit(cutoff,"CANCEL_BATCH")
             if refund_day<=L["deadline"] and restricted:
+                pay_standing(refund_day)
                 refunded=restricted; restricted=ZERO
                 emit(refund_day,"FULL_REFUND")
+        pay_standing(L["deadline"])
     net=earned-spent
     met=(earned if L["mode"]=="collected_cash" else net)>=L["target"]
     return {"terminal_status":status,"booked_units":booked,"paid_units":paid,
@@ -450,7 +546,7 @@ def read_batch(p,L,b,*,assume_authorized_cutoff=False):
         "outstanding_refundable_cash":str(restricted),"collected_cash":str(earned),
         "total_spend":str(spent),"committed_spend":str(committed),"net_cash":str(net),
         "meets_target":met,"first_target_day":finish if met else None,"binding":sorted(blocked),
-        "events":events,**flow.report(),"execution_authorized":False}
+        "events":events,**flow.report(),**standing.report(),"execution_authorized":False}
 
 
 def batch_audit(p,L,b):
@@ -465,13 +561,13 @@ def batch_audit(p,L,b):
         "no_proof_release":strict,
         "if_independent_proof_and_authorization_at_cutoff":approved,
         "full_conversion_comparator_with_hypothetical_cutoff_approval":high,
-        "required_evidence":{**BATCH_FIELDS,**ACQUISITION_FIELDS,
+        "required_evidence":{**BATCH_FIELDS,**ACQUISITION_FIELDS,**STANDING_FIELDS,
             "payment_terms":"Every deposit clears before cutoff; full refund remains cash-backed until accepted delivery. Actual fee and refund mechanism/fees must be verified.",
             "scope":"Same exact payer, unit, batch size, supplier, local price and currency; no allocated per-slot average substituted for full joint commitment.",
             "other_costs":"Setup and acquisition, all cost-per-sale and shared costs itemized once, supplier timing, tax, refund, chargeback and liability terms. Current model has no other cash events; unsupported ones must be modeled before relying on this audit.",
             "market":"Distinct eligible buyers, actual cleared order conversion, commitment threshold, physical slot count, delivery dates and obligations.",
             "proof":"Authenticate independent review of the exact objective and source/local terms. Explicit owner proof release is required before any above-preproof commitment. No model output is authority."},
-        "limitations":"One finite delivery only. All buyers pay one uniform price; costs are paid at setup, explicitly priced contact attempts, per-deposit fee (nonrefundable), then one joint commitment. Refund gross on modelled cancellation; no partial delivery or later failure simulation. A real supplier may permit refundable funds to be used against verified guarantees, not assumed here. Discounted tiers, recurring periods, multiple batches, deposits with different refund rules or extra cash events require explicit modeling.",
+        "limitations":"One finite delivery only. All buyers pay one uniform price; costs are paid at setup, fully cash-backed dated standing obligations, explicitly priced contact attempts, per-deposit fee (nonrefundable), then one joint commitment. Refund gross on modelled cancellation; no partial delivery or later failure simulation. A real supplier may permit refundable funds to be used against verified guarantees, not assumed here. Discounted tiers, recurring periods, multiple batches, deposits with different refund rules or extra cash events require explicit modeling.",
         "execution_authorized":False,"independently_verified":False}
 
 
@@ -490,7 +586,7 @@ def validation_experiment_contract(p,L,traced_cash,no_release):
     fraction=({"numerator":lower.numerator,"denominator":lower.denominator} if "acquisition_cost_per_contact" in p else {"numerator":required,"denominator":contacts}) if lower is not None else None
     def scenario(r):
         return {k:r[k] for k in ('settled_sales','booked_sales','committed_spend','total_spend',
-                                  'meets_target','first_target_day','binding','contacts_modelled','acquisition_spend')}
+                                  'meets_target','first_target_day','binding','contacts_modelled','acquisition_spend','standing_cost_spend','standing_cost_committed')}
     return {'protocol':'gb1_preproof_validation_contract_v1',
             'status':'DESIGN_REQUIRED_NOT_AUTHORIZED' if full['settled_sales'] else 'NO_SETTLEMENT_IN_CONDITIONAL_FULL_CONVERSION_PATH',
             'authority':'CONDITIONAL_ARITHMETIC_ONLY_NOT_A_PILOT_RESULT_OR_APPROVAL',
@@ -531,7 +627,7 @@ def conditional_execution_sequence(p,L,traced_cash):
     first_clear=next((e["day"] for e in events if e["action"]=="CLEAR"),None)
     exceeds=next((e["day"] for e in events if D(e["committed_spend"])>L["preproof"]),None)
     limit=min(L["preproof"],L["cap"])
-    setup=p["setup_cost"]
+    setup=p["setup_cost"]+StandingFlow(p,L).total
     return {
         "status":"CONDITIONAL_ONLY","execution_authorized":False,
         "cash_events":events,"first_modelled_clearance_day":first_clear,
@@ -540,6 +636,8 @@ def conditional_execution_sequence(p,L,traced_cash):
         "target_reachable_under_assumed_terms_without_release":no_release["meets_target"],
         "authority":"ASSUMED TERMS AND COHORT; NO EXECUTION OR PROOF RELEASE",
         "event_meaning":{"SETUP_SPEND":"Assumed setup paid and reserved.",
+            "RESERVE_STANDING_COST":"At day zero reserve all supplied noncancellable obligations against proof cap and ring-fenced own cash.",
+            "PAY_STANDING_COST":"Pay exact dated fixed liability from its previously reserved cash; do not reserve twice.",
             "ACQUIRE_CONTACTS":"Cash paid for each modeled distinct eligible contact at acquisition, including failed conversion. Separate from unit or setup costs under the supplied disjoint-scope assumption.",
             "BOOK":"Assumed sale booked; all unit expense reserved against cap; non-prepaid supplier costs paid now.",
             "CLEAR":"Assumed cleared receipt, with associated costs paid in the model. A prepaid order still requires verified actual fulfillment."},
@@ -548,6 +646,7 @@ def conditional_execution_sequence(p,L,traced_cash):
         "proof_gate":{"released":False,"first_clearance_is_proof":False,
             "current_max_committed_expense":str(limit),
             "max_incremental_commitment_over_setup":str(limit-setup if setup<=min(limit,L["cash"]) else ZERO),
+            "initial_fixed_commitment_includes_standing":str(setup),
             "validation_experiment":validation_experiment_contract(p,L,traced_cash,no_release),
             "thresholds_for_full_objective":{
                 "required_settled_sales":traced_cash["required_settled_sales"],
@@ -588,7 +687,7 @@ DECISION_GATES = {
     "customer_prepay": "Verify full customer payment clears before any supplier commitment; otherwise retain original payment ordering.",
     "price": "Validate actual buyer willingness to pay at this price and re-estimate conversion and acquisition cost.",
 }
-CONDITION_KEYS = ("cost_per_sale", "fee_rate", "reply_rate", "close_rate", "setup_days", "sales_days", "market_sales", "capacity_per_day", *ACQUISITION_FIELDS)
+CONDITION_KEYS = ("cost_per_sale", "fee_rate", "reply_rate", "close_rate", "setup_days", "sales_days", "market_sales", "capacity_per_day", *ACQUISITION_FIELDS, *STANDING_FIELDS)
 
 
 def _serialize(value):
@@ -602,13 +701,15 @@ def _metric(reading, L):
 def backward_requirements(p, L, reading):
     """Exact arithmetic of what the original proposal would need, not a market forecast."""
     n = reading["required_settled_sales"]
+    standing=StandingFlow(p,L).total
+    fixed=p["setup_cost"]+standing
     budget = min(L["preproof"], L["cap"], L["cash"])
     direct = p["cost_per_sale"] + p["price"] * p["fee_rate"]
     selling_days = reading["available_selling_days"]
     contact_cost=p.get("acquisition_cost_per_contact",ZERO)
     rate=p["reply_rate"]*p["close_rate"]
     per_unit_bound=Fraction(direct)+Fraction(contact_cost)/Fraction(rate) if rate else None
-    cap_sales=(0 if not rate else max(0,rational_floor(Fraction(L["cap"]-p["setup_cost"])/per_unit_bound)) if per_unit_bound else None) if "acquisition_cost_per_contact" in p else (None if not direct else max(0, floor((L["cap"] - p["setup_cost"]) / direct)))
+    cap_sales=(0 if not rate else max(0,rational_floor(Fraction(L["cap"]-fixed)/per_unit_bound)) if per_unit_bound else None) if "acquisition_cost_per_contact" in p else (None if not direct else max(0, floor((L["cap"] - fixed) / direct)))
     latest_collection_any = L["deadline"] - p["setup_days"] - p["sales_days"]
     contacts = reading["required_contacts_at_assumed_conversion"]
     days_needed = (ceil(D(contacts) / p["contacts_per_day"]) if contacts is not None and p["contacts_per_day"] else None)
@@ -616,12 +717,15 @@ def backward_requirements(p, L, reading):
         days_needed = max(days_needed, ceil(D(n) / p["capacity_per_day"]))
     elif not p["capacity_per_day"]:
         days_needed = None
-    total_expense_for_n = p["setup_cost"] + direct*n if n is not None else None
+    total_expense_for_n = fixed + direct*n if n is not None else None
     if contact_cost:
         total_expense_for_n = total_expense_for_n+contact_cost*contacts if total_expense_for_n is not None and contacts is not None else None
     return {
-        "setup_budget_max": str(budget),
-        "minimum_setup_budget_reduction": str(max(ZERO, p["setup_cost"] - budget)),
+        "setup_budget_max": str(max(ZERO,budget-standing)),
+        "minimum_setup_budget_reduction": str(max(ZERO, fixed - budget)) if standing<=budget else None,
+        "minimum_total_initial_commitment_reduction":str(max(ZERO,fixed-budget)),
+        "standing_cost_schedule_amount":str(standing),
+        "standing_cost_deficit_even_with_zero_setup":str(max(ZERO,standing-budget)),
         "minimum_settled_sales_at_original_price": n,
         "count_and_cost_authority":reading["required_settled_sales_authority"],
         "max_sales_under_total_cap_at_original_terms": cap_sales,
@@ -643,10 +747,11 @@ def backward_requirements(p, L, reading):
 def _price_choices(q, L):
     """Reverse-solve threshold prices for bounded sale counts under frozen conditions."""
     rate = q["reply_rate"] * q["close_rate"]
+    fixed=q["setup_cost"]+StandingFlow(q,L).total
     days = max(0, L["deadline"] - q["setup_days"] - q["sales_days"] - q["collection_days"] + 1)
     potential = min(floor(D(days) * q["contacts_per_day"] * rate), q["market_sales"], days * q["capacity_per_day"])
     if q["cost_per_sale"]:
-        potential = min(potential, max(0, floor((L["cap"] - q["setup_cost"]) / q["cost_per_sale"])))
+        potential = min(potential, max(0, floor((L["cap"] - fixed) / q["cost_per_sale"])))
     if not potential:
         return [q["price"]]
     # Largest mechanically reachable volume plus several smaller routes.  No
@@ -656,12 +761,12 @@ def _price_choices(q, L):
     for n in counts:
         acquired_cost=q.get("acquisition_cost_per_contact",ZERO)*rational_ceil(Fraction(n)/Fraction(rate)) if rate else ZERO
         minimum = (L["target"] / n if L["mode"] == "collected_cash" else
-                   (L["target"] + q["setup_cost"] + n*q["cost_per_sale"]+acquired_cost) / (n*(ONE-q["fee_rate"])))
+                   (L["target"] + fixed + n*q["cost_per_sale"]+acquired_cost) / (n*(ONE-q["fee_rate"])))
         minimum = minimum.quantize(D("0.01"), rounding=ROUND_CEILING)
         # The cap is contractual. Don't relax it or treat collection as authority
         # to commit unlimited expense. Infeasible threshold prices remain visible
         # through backward_requirements rather than being promoted to a route.
-        if ZERO < minimum <= D("1000000000000") and q["setup_cost"] + acquired_cost + n*(q["cost_per_sale"] + minimum*q["fee_rate"]) <= L["cap"]:
+        if ZERO < minimum <= D("1000000000000") and fixed + acquired_cost + n*(q["cost_per_sale"] + minimum*q["fee_rate"]) <= L["cap"]:
             out.add(minimum)
     return sorted(out)
 
@@ -672,7 +777,7 @@ def conversion_threshold(p,L,reading,available_contacts):
     if "acquisition_cost_per_contact" in p and L["mode"]=="net_cash":
         direct=p["price"]-p["cost_per_sale"]-p["price"]*p["fee_rate"]
         if direct<=0:return None
-        return (Fraction(L["target"]+p["setup_cost"])/available_contacts+Fraction(p["acquisition_cost_per_contact"]))/Fraction(direct)
+        return (Fraction(L["target"]+p["setup_cost"]+StandingFlow(p,L).total)/available_contacts+Fraction(p["acquisition_cost_per_contact"]))/Fraction(direct)
     return Fraction(required,available_contacts) if required is not None else None
 
 
@@ -699,8 +804,8 @@ def conversion_requirements(p, L, reading):
         "zero_conversion_sensitivity":{
             "paid_sales_per_contact":"0", "settled_sales":zero["settled_sales"], "net_cash":zero["net_cash"],
             "collected_cash":zero["collected_cash"],
-            "acquisition_spend":zero["acquisition_spend"],
-            "note":"No customer demand proven; no-sales arithmetic includes modeled setup and any explicitly priced failed contacts. Not an expected outcome or observed expenditure."
+            "acquisition_spend":zero["acquisition_spend"],"standing_cost_spend":zero["standing_cost_spend"],
+            "note":"No customer demand proven; no-sales arithmetic includes modeled setup, standing costs and any explicitly priced failed contacts. Not an expected outcome or observed expenditure."
         },
         "assumption_range_tested":{
             "lower":"0","upper":str(assumed),"upper_is_model_assumption":True,
@@ -919,8 +1024,8 @@ def conditional_operating_plan(goal,p,L,audited,*,batch=None):
         {"id":"pilot_authorization","responsible_role":"owner","depends_on":["scope","pilot_design"],
          "required_evidence":"Explicit bounded authorization to run the pilot; no permission inferred from the cash model.","established":False},
         {"id":"setup","responsible_role":"plan owner","depends_on":["pilot_authorization"],
-         "conditional_start_day":0,"conditional_duration_days":p["setup_days"],"assumed_setup_cost":str(p["setup_cost"]),
-         "required_evidence":"Actual prerequisite completion, itemized setup/acquisition costs and available cash.","established":False},
+         "conditional_start_day":0,"conditional_duration_days":p["setup_days"],"assumed_setup_cost":str(p["setup_cost"]),"standing_cost_contract":p.get("standing_cost_contract"),
+         "required_evidence":"Actual prerequisite completion, itemized setup/acquisition and standing commitments, dated invoices, full disjoint scope, accessible reserved cash and cancellation/renewal terms.","established":False},
     ]
     proofs=["matched_paid_fulfilled_cohort","exact_obligation_and_cash_receipts","authenticated_independent_review","explicit_owner_authorization"]
     if batch_audit_result is None:
@@ -1044,6 +1149,7 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
         "next_actor":"Brain supplies its own candidate terms; GB1 computes required thresholds and identifies exact structural failures."}
     result["optional_batch_contract"] = BATCH_FIELDS
     result["optional_acquisition_terms"] = ACQUISITION_FIELDS
+    result["optional_standing_terms"] = STANDING_FIELDS
     if proposals is None:return result
     if not isinstance(proposals,list):raise ValueError("Brain proposals must be a list")
     if missing_goal or unmodeled_goal_terms:return result
@@ -1061,7 +1167,7 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
             # GB1 cannot assume its effect: Brain must normalize the term into
             # supported inputs when economically equivalent or obtain a model
             # that explicitly covers it. Other proposals remain independent.
-            unknown=sorted(set(raw)-set((*FIELDS,*STRUCTURAL_INPUTS,"evidence_ids","id","batch_contract",*ACQUISITION_FIELDS)))
+            unknown=sorted(set(raw)-set((*FIELDS,*STRUCTURAL_INPUTS,"evidence_ids","id","batch_contract",*ACQUISITION_FIELDS,*STANDING_FIELDS)))
             if unknown:
                 one.update(verdict="UNMODELED_TERMS",unmodeled_terms=unknown,
                            reason="Proposal includes terms outside this cash model; normalize only when economically equivalent, otherwise require explicit structural support before relying on the audit.")
@@ -1095,14 +1201,14 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
                 'adversarial_review':'Independent challenge of all assumptions jointly for this exact objective and transaction; resolve contradictory evidence.'
             }
             one.update(verdict="CONDITIONAL_ARITHMETIC_PASS" if base["meets_target"] and not review["flags"] else "STRUCTURAL_CORRECTION_REQUIRED",
-                supplied_terms={k:str(p[k]) if isinstance(p[k],D) else p[k] for k in (*FIELDS,*STRUCTURAL_INPUTS,*ACQUISITION_FIELDS) if k in p},
+                supplied_terms={k:str(p[k]) if isinstance(p[k],D) else p[k] for k in (*FIELDS,*STRUCTURAL_INPUTS,*ACQUISITION_FIELDS,*STANDING_FIELDS) if k in p},
                 conditional_cash=base,required_thresholds=backward_requirements(p,L,base),
                 conditional_execution_sequence=conditional_execution_sequence(p,L,traced_cash),
                 simultaneous_stress={'authority':'CONDITIONAL_SENSITIVITY_NOT_MARKET_FORECAST','cash':stress},
                 plan_defensibility={'status':'NOT_PROVEN','required_receipts':{k:{'requirement':v,'verified':False} for k,v in required_proof.items()},'numeric_evidence_binding':'NOT_ESTABLISHED','independent_review':'NOT_ESTABLISHED',
                                      'source_context':{'admitted_reference_ids':sorted(set(p['evidence_ids'])-set(unadmitted)),'unadmitted_reference_ids':unadmitted,'authority':'CONTEXT_ONLY_NOT_OFFER_SPECIFIC_NUMERIC_PROOF'}},
                 conversion_requirements=conversion,flags=review["flags"],
-                evidence_required={**STRUCTURAL_INPUTS,**ACQUISITION_FIELDS},
+                evidence_required={**STRUCTURAL_INPUTS,**ACQUISITION_FIELDS,**STANDING_FIELDS},
                 evidence_status="UNVERIFIED_BRAIN_INPUTS; retained source IDs are context only")
             one["conditional_operating_plan"]=conditional_operating_plan(goal,p,L,one)
         except (ValueError,KeyError,InvalidOperation,TypeError,OverflowError) as exc:
