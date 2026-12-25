@@ -10,6 +10,7 @@ import re
 from decimal import Decimal, InvalidOperation
 
 import qualification
+from planning import FIELDS, STRUCTURAL_INPUTS, ceil, contract
 
 PROTOCOL = 'gb2_gb1_plan_binding_v1'
 FRAME_FIELDS = {'mechanism':'business', 'buyer':'customer', 'offer':'job',
@@ -33,30 +34,42 @@ def normalized(s):
     return ' '.join(s.split()).casefold() if isinstance(s,str) else ''
 
 
-def reconcile(packet, terms):
-    """Only exact scalar revenue + additive costs are mechanically comparable.
+def scalar_components(packet):
+    """One comparable source arithmetic shape for construction and reconciliation.
 
-    Retain complex/ranged/standing economics for explicit translation and review;
-    never collapse a net margin alone into interchangeable price/cost assumptions.
-    This does not establish that costs occur at the same time or scope locally.
+    Accept neither standing/ranged/multiplied costs nor repeated input names;
+    a translation must preserve the original terms and prove equivalence.
     """
-    out={'status':'TRANSLATION_REQUIRED','authority':'DOSSIER_ARITHMETIC_ONLY_NOT_LOCAL_OFFER_PROOF'}
     model=packet['model']; price_name=model.get('revenue','').strip().lower()
     raw_cost=model.get('direct_costs','').strip().lower()
     pattern=r'[a-z][a-z0-9_]*'
     if packet.get('standing') is not None or not re.fullmatch(pattern,price_name) or not re.fullmatch(pattern+r'(?:\s*\+\s*'+pattern+r')*',raw_cost):
-        return out
+        return None
     cost_names=re.split(r'\s*\+\s*',raw_cost)
-    rows={str(row.get('name','')).lower():row for row in model.get('inputs',[]) if isinstance(row,dict)}
+    input_rows=[row for row in model.get('inputs',[]) if isinstance(row,dict)]
+    rows={str(row.get('name','')).lower():row for row in input_rows}
     known=packet['computed'].get('known',{})
-    if (price_name in cost_names or len(set(cost_names))!=len(cost_names)
+    if (len(rows)!=len(input_rows) or price_name in cost_names or len(set(cost_names))!=len(cost_names)
             or rows.get(price_name,{}).get('role')!='revenue'
             or any(rows.get(name,{}).get('role')!='cost' for name in cost_names)):
-        return out
+        return None
     names=[price_name,*cost_names]
     if any(name not in known or len(known[name])!=2 or known[name][0]!=known[name][1] for name in names):
-        return out
+        return None
     vals={name:Decimal(str(known[name][0])) for name in names}
+    if any(not v.is_finite() or v<0 for v in vals.values()):
+        return None
+    if vals[price_name]<=0:return None
+    findings={name:rows[name].get('finding_ids',[]) for name in names}
+    return price_name,cost_names,vals,findings
+
+
+def reconcile(packet, terms):
+    """Exact source arithmetic comparison is not local offer proof."""
+    out={'status':'TRANSLATION_REQUIRED','authority':'DOSSIER_ARITHMETIC_ONLY_NOT_LOCAL_OFFER_PROOF'}
+    components=scalar_components(packet)
+    if components is None:return out
+    price_name,cost_names,vals,findings=components
     price=vals[price_name]; cost=sum((vals[n] for n in cost_names),Decimal(0))
     proposed_price=Decimal(str(terms['price']))
     proposed_cost=Decimal(str(terms['cost_per_sale']))+proposed_price*Decimal(str(terms['fee_rate']))
@@ -64,9 +77,72 @@ def reconcile(packet, terms):
     return dict(out,status='DIFFERS_FROM_DOSSIER' if mismatches else 'EXACT_ARITHMETIC_MATCH_ONLY',
                 dossier_price=str(price),dossier_total_unit_cost=str(cost),
                 proposal_price=str(proposed_price),proposal_total_unit_cost=str(proposed_cost),
-                mismatched_terms=mismatches,
-                finding_ids={name:rows[name].get('finding_ids',[]) for name in names},
+                mismatched_terms=mismatches,finding_ids=findings,
                 limitation='Combined costs alone do not match the cost breakdown, acquisition cohort, settlement dates, currency, geography, tax or obligations. Review these separately.')
+
+
+def construction_worksheet(goal, result, packet, ledger_sha256):
+    """Create objective-specific, inspectable partial inputs without asserting fit.
+
+    A canonical review-due packet, not an arbitrary caller number, is the source.
+    Never fill a local operational proposal from these cross-scope values. The
+    optional arithmetic screen is only a fixed-source-cost scenario and cannot
+    reject a candidate or establish cash timing, expense allocation or demand.
+    """
+    frame={key:packet['frame'][source] for key,source in FRAME_FIELDS.items()}
+    model=packet['model']
+    binding={'candidate':packet['candidate'],'packet_fingerprint':packet['fingerprint'],
+             'transaction_unit':model.get('unit')}
+    template={**{k:None for k in (*FIELDS,*STRUCTURAL_INPUTS)},**frame,'gb2_binding':binding}
+    economy={'status':'TRANSLATION_REQUIRED','authority':'SOURCE_DOSSIER_NOT_LOCAL_OFFER_PROOF'}
+    scenario=None
+    try:
+        parts=scalar_components(packet)
+    except (ValueError,TypeError,KeyError,AttributeError,InvalidOperation):
+        parts=None
+    if parts is not None:
+        price_name,cost_names,vals,findings=parts
+        price=vals[price_name]; cost=sum((vals[n] for n in cost_names),Decimal(0))
+        unit=price-cost
+        def component(n):return {'name':n,'point_value':str(vals[n]),'finding_ids':findings[n]}
+        economy=dict(economy,status='SOURCE_POINT_ARITHMETIC_ONLY',unit_price=str(price),
+                     combined_unit_cost=str(cost),unit_contribution=str(unit),
+                     revenue_component=component(price_name),cost_components=[component(n) for n in cost_names])
+        if (not result['missing_objective_inputs'] and not result['unmodeled_goal_terms']):
+            L=contract(goal)
+            # Fixed source arithmetic only, no invented setup cost, fee split,
+            # expense allocation, local currency equivalence or conversion rate.
+            denominator=price if L['mode']=='collected_cash' else unit
+            if denominator>0:
+                n=ceil(L['target']/denominator)
+                component_cost=cost*n
+                scenario={'authority':'FIXED_SOURCE_ARITHMETIC_SCENARIO_NOT_FORECAST_OR_REJECTION',
+                          'target_kind':L['mode'],'target':str(L['target']),
+                          'required_settled_units':n,'component_cost_for_required_units':str(component_cost),
+                          'component_cost_above_cap':str(max(Decimal(0),component_cost-L['cap'])),
+                          'preconditions':['Same local transaction unit, currency, prices and cost amounts for every unit.',
+                                           'No additional setup or other costs in this arithmetic scenario; not an assertion that these are absent.',
+                                           'The combined cost must be translated into actual itemized expense, commitment and payment terms before testing the spending cap.',
+                                           'All indicated units settle before the objective deadline; neither demand nor timing is established.'],
+                          'limitation':'Cost allocations may differ from actual cash payments. Treat this as an objective-specific question, not a feasible plan or a candidate discard.'}
+    out={'protocol':'gb1_candidate_construction_v1','status':'WAITING_FOR_AUTHENTICATED_CANDIDATE_REVIEW_AND_LOCAL_TERMS',
+         'candidate':packet['candidate'],'candidate_packet_fingerprint':packet['fingerprint'],
+         'ledger_sha256':ledger_sha256,'objective':goal,
+         'missing_objective_inputs':result['missing_objective_inputs'],
+         'unmodeled_goal_terms':result['unmodeled_goal_terms'],
+         'transaction_frame':frame,'transaction_unit':model.get('unit'),
+         'source_model':model,'source_economics':economy,'source_arithmetic_scenario':scenario,
+         'support_context':packet['support'],'source_startup_items':packet['startup']['items'],
+         'findings':packet['findings'],'proposal_template':template,
+         'local_term_requirements':{**STRUCTURAL_INPUTS,'fulfillment':'Exact supplier/owner arrangement and delivery obligations'},
+         'scope_requirements':['Actual payer, collecting and fulfilling entities and matched geography, currency, offer and dates.',
+                               'Full acquisition/fulfillment/payment/overhead/obligation costs, each once, including startup and cost timing.',
+                               'Real paid cohort, unique eligible denominator, delivery throughput, exact payment/clearance and refund terms.',
+                               'No translation from non-equivalent units or hypothetical values; no authorization to act.'],
+         'independently_verified':False,'execution_authorized':False,
+         'next_action':'Authenticate independent review of this exact packet, reconcile local terms and supply a completed proposal for the existing structural audit. Do not use the template as an executable plan.'}
+    out['fingerprint']=fingerprint(out)
+    return out
 
 
 def objective_fit_request(goal, packet, audited, binding, ledger_sha256):
@@ -150,6 +226,7 @@ def attach(goal, proposals, state, result, ledger_sha256):
     by_name={p['candidate']:p for p in packets}
     result['gb2_integration']={'protocol':PROTOCOL,'ledger_sha256':ledger_sha256,
         'review_packets':packets,'review_pending_count':len(packets),'authenticated_qualified_count':0,
+        'construction_worksheets':[construction_worksheet(goal,result,p,ledger_sha256) for p in packets],
         'selected_plan':None,'status':'NO_AUTHENTICATED_QUALIFIED_CANDIDATE',
         'authority':'GB2 dossiers are independent money research; packets pending review are not qualified opportunities or objective fit.',
         'next_action':'Authenticate independent review of a current packet, then bind every proposed term to the exact local transaction and independently validate objective fit.' if packets else 'No current review-ready GB2 packet in the supplied ledger. Do not promote a proposal or infer economics from generic knowledge.'}
