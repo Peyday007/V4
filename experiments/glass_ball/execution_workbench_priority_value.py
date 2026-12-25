@@ -5,7 +5,7 @@ A conditionally breached necessary constraint can temporarily defer other
 numeric research for that alternative, but cannot reject it or suppress
 unconstrained questions. Recompute on any evidence or objective change.
 """
-from execution_intelligence import _text, NOT_AUTHORIZED, _fingerprint
+from execution_intelligence import _text, NOT_AUTHORIZED, _fingerprint, _ids
 from execution_workbench import _fields
 from execution_workbench_numeric import compare, _amount, _basis
 
@@ -22,12 +22,17 @@ def prioritize(request, waves, task_id, criteria, mappings, measures, observatio
 
 
 def _prioritize(packet,policy):
-    _fields(policy, ("objective", "constraints"))
+    if not isinstance(policy,dict) or not {"objective","constraints"}<=set(policy)<={"objective","constraints","nondeferrable_criteria"}:
+        raise ValueError("explicit objective, constraints and optional nondeferrable criteria required")
     decision = packet["decision_challenge"]
     task_id=decision["task_id"]
     if _text(policy["objective"]) != decision["scope"]["objective"] or policy["objective"] != decision["scope"]["objective"]:
         raise ValueError("policy must bind exact supplied objective")
     definitions = {c["criterion"]: c for c in packet["comparisons"]}
+    protected=_ids(policy.get("nondeferrable_criteria",[]))
+    keys={c["criterion"]["key"] for c in decision["cells"]}
+    if len(set(protected))!=len(protected) or not set(protected)<=keys:
+        raise ValueError("unique nondeferrable criteria must match current exact decision")
     constraints = policy["constraints"]
     if not isinstance(constraints, list) or not 1 <= len(constraints) <= 2*len(definitions):
         raise ValueError("explicit bounded conjunctive numeric threshold constraints required")
@@ -76,7 +81,11 @@ def _prioritize(packet,policy):
         # Only formally declared necessary constraints can be conditionally
         # non-decisive under another breach. Unspecified scope/quality/legal
         # criteria are not demoted by numeric assumptions.
-        defer=bool(tests and related and not decisive_breach and not decision["blocked_by"])
+        nondeferrable=cell["criterion"]["key"] in protected
+        contradiction=(cell["status"] in ("CONTRARY_CONTEXT","SCOPE_RECHECK_REQUIRED","INCOMPLETE_CONTEXT")
+                       or bool(set(reasons)&{"CONFLICTING_VALUES","BASIS_MISMATCH","TASK_CONTEXT_CONFLICT_OR_PREREQUISITE"}))
+        defer=bool(tests and related and not decisive_breach and not decision["blocked_by"]
+                   and not nondeferrable and not contradiction)
         if decision["blocked_by"]:
             route="PREREQUISITE_FIRST"
         elif decisive_breach:
@@ -99,12 +108,14 @@ def _prioritize(packet,policy):
                       "route":route,"constraint_tests":tests,"source_status":cell["status"],"numeric_reasons":reasons,
                       "source_review_ids":cell["review_ids"],"available_child_review_ids":cell["available_child_review_ids"],"prerequisites":decision["blocked_by"],
                       "conditional_blocker_cell_ids":related if defer else [],"conditionally_nondecisive":defer,
+                      "nondeferrable":nondeferrable,
                       "independent_review_required":True,"resolved":False,
                       "reopen_on":"Any change, expiry, contradiction or independent rejection of a blocking quote or objective constraint." if defer else None})
     queue.sort(key=lambda r:ORDER[r["route"]])
     result={"protocol":"goal5_untrusted_decision_value_queue_v1","objective":policy["objective"],
             "constraint_logic":"ALL_DECLARED_CONSTRAINTS_NECESSARY_ONLY_NOT_SUFFICIENT",
-            "scope_fingerprint":decision["scope_fingerprint"],"queue":queue,"numeric_comparison":packet,
+            "scope_fingerprint":decision["scope_fingerprint"],"nondeferrable_criteria":protected,
+            "queue":queue,"numeric_comparison":packet,
             "all_execution_tasks":decision["all_execution_tasks"],"selected_alternative":None,
             "opportunity_rejected":False,"best_proven":False,"independent_review_authenticated":False,
             "execution_authorized":False,"authority":NOT_AUTHORIZED,
