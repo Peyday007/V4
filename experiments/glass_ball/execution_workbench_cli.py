@@ -1,0 +1,85 @@
+"""Offline exact-input interface for Goal 5's general-purpose workbench.
+
+All commands read and write local evidence artifacts only. The source import
+command receives caller-supplied text snapshots, not live retrieval or source
+admission. Live public reading, when separately scoped, uses the callable
+execution_workbench_sources.collect with the existing G1 public reader.
+"""
+import argparse
+import json
+from pathlib import Path
+
+from execution_intelligence import _exact_json
+from execution_workbench import _fields, build
+from execution_workbench_retention import merge_context
+from execution_workbench_sources import prepare, collect, review, ingest_context
+
+
+class SnapshotReader:
+    """No network: exact caller-imported text or explicit unavailable marker."""
+    def __init__(self, snapshots):
+        self.snapshots = snapshots
+
+    def read(self, item, parse):
+        value = self.snapshots[item["url"]]
+        if value is None:
+            raise ValueError("caller-declared snapshot unavailable")
+        return value
+
+
+def dispatch(envelope):
+    if not isinstance(envelope, dict):
+        raise ValueError("expected exact command envelope")
+    op = envelope.get("operation")
+    if op == "build":
+        _fields(envelope, ("operation", "request"))
+        return build(envelope["request"])
+    if op == "prepare":
+        _fields(envelope, ("operation", "request", "directives"))
+        return prepare(envelope["request"], envelope["directives"])
+    if op == "collect_snapshot":
+        _fields(envelope, ("operation", "request", "directives", "snapshots"))
+        request, directives = envelope["request"], envelope["directives"]
+        packet = prepare(request, directives)
+        snapshots = envelope["snapshots"]
+        urls = {u for j in packet["work_items"] for u in j["urls"]}
+        if not isinstance(snapshots, dict) or set(snapshots) != urls:
+            raise ValueError("snapshots must correspond exactly to scoped requested URLs")
+        if any(v is not None and (not isinstance(v, str) or not v.strip()) for v in snapshots.values()):
+            raise ValueError("supply exact nonempty text or explicit null unavailable marker")
+        return collect(request, directives, reader=SnapshotReader(snapshots),
+                       capture_origin="IMPORTED_EXPLICIT_SNAPSHOT")
+    if op in ("review", "ingest"):
+        keys = ("operation", "request", "directives", "collection", "notes", "expected_fingerprint")
+        _fields(envelope, keys + (("recheck_by",) if op == "ingest" else ()))
+        args = [envelope[k] for k in ("request", "directives", "collection", "notes")]
+        options = {"expected_fingerprint": envelope["expected_fingerprint"]}
+        if op == "ingest":
+            return ingest_context(*args, **options, recheck_by=envelope["recheck_by"])
+        return review(*args, **options)
+    if op == "merge":
+        _fields(envelope, ("operation", "request", "waves"))
+        return merge_context(envelope["request"], envelope["waves"])
+    raise ValueError("unsupported offline workbench operation")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input", required=True, type=Path)
+    parser.add_argument("--sha256", required=True)
+    parser.add_argument("--output", required=True, type=Path)
+    args = parser.parse_args()
+    try:
+        envelope = _exact_json(args.input.read_bytes(), args.sha256)
+        result = dispatch(envelope)
+        output = {"protocol": "goal5_offline_command_result_v1", "operation": envelope["operation"],
+                  "input_sha256": args.sha256, "result": result}
+        data = json.dumps(output, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
+        with args.output.open("x", encoding="utf-8") as handle:
+            handle.write(data)
+    except (ValueError, TypeError, KeyError, OSError) as exc:
+        parser.error(str(exc))
+
+
+if __name__ == "__main__":
+    main()

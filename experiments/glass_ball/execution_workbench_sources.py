@@ -95,13 +95,15 @@ def _route(packet, pages):
     return items, missing
 
 
-def collect(request, directives, *, reader):
+def collect(request, directives, *, reader, capture_origin="CALLER_SUPPLIED_READER"):
     """Bounded public retrieval; never implicitly instantiate a network client.
 
     Reader must use the existing read(item, parse) contract. In a fixture the
     caller MUST provide controlled transport, not real market research.
     """
     packet = prepare(request, directives)
+    if capture_origin not in ("CALLER_SUPPLIED_READER", "IMPORTED_EXPLICIT_SNAPSHOT"):
+        raise ValueError("unrecognized caller-declared source acquisition")
     if request["origin"] == "FIXTURE" and isinstance(reader, Sources):
         raise ValueError("fixtures require controlled reader transport")
     urls = list(dict.fromkeys(u for j in packet["work_items"] for u in j["urls"]))
@@ -121,7 +123,7 @@ def collect(request, directives, *, reader):
     requested = sum(len(j["urls"]) for j in packet["work_items"])
     result = {**packet, "protocol": "goal5_untrusted_source_collection_v1",
               "captured_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
-              "source_freshness_authenticated": False,
+              "source_freshness_authenticated": False, "capture_origin": capture_origin,
               "pages": pages, "review_items": items, "missing_reads": missing,
               "retrieval_errors": errors,
               "metrics": {"requested_reads": requested, "unique_reads": len(urls),
