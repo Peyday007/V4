@@ -493,6 +493,84 @@ def plan_review_response_schema(request):
             "authority":"RESPONSE SHAPE CONTRACT ONLY; NEVER AUTHENTICATION OR PLAN APPROVAL"}
 
 
+def exact_review_inputs_match(request,packet):
+    """Reject inconsistent duplicate review inputs even after self-rehash.
+
+    This is a consistency check against the supplied current generated
+    dossier, not proof that a caller-supplied dossier is authentic. The
+    protected authority must still recover the original task/audit bytes.
+    """
+    def context_matches(rows,retained):
+        if not isinstance(rows,list) or len(rows)>16:return False
+        seen=set()
+        for row in rows:
+            if not isinstance(row,dict) or set(row)!={'source_id','source_sha256','asserted_scope',
+                'asserted_objective_scope_match','local_scope_verified','unit_relation','literal_numeric_match','authority'}:
+                return False
+            ident=row['source_id']
+            if (not isinstance(ident,str) or ident in seen or ident not in retained
+                or row['source_sha256']!=retained[ident]['admission_manifest']['sha256']
+                or row['local_scope_verified'] is not False
+                or row['authority']!='RETAINED_CONTEXT_ONLY; literal number, asserted scope or retrieval date cannot prove the local term'):
+                return False
+            seen.add(ident)
+        return True
+    manifest=source_term_manifest(packet['model'],packet['computed'],packet['findings'])
+    if request.get('candidate')!=packet['candidate']:
+        return False
+    if request['protocol']==FIT_REVIEW_PROTOCOL:
+        dossier=request['review_dossier'];audit=dossier['objective_plan_audit']
+        if (dossier.get('independently_verified') is not False
+            or dossier.get('source_term_manifest')!=manifest
+            or request.get('validation_experiment')!=audit['conditional_execution_sequence']['proof_gate']['validation_experiment']
+            or request.get('required_thresholds')!=audit['required_thresholds']
+            or request.get('required_term_evidence')!=audit['evidence_required']):
+            return False
+        required={**{k:'Verify the exact local '+k+' and its transaction scope' for k in FIELDS},**audit['evidence_required']}
+        local=dossier['local_term_evidence'];retained=dossier['retained_source_context']
+        if not set(retained)<=set(audit['plan_defensibility']['source_context']['admitted_reference_ids']):return False
+        if not isinstance(local,dict) or set(local)!=set(required):return False
+        for k,requirement in required.items():
+            row=local[k]
+            if (not isinstance(row,dict) or set(row)!={'proposed_value','required_receipt','verified_receipt','submitted_source_context','status'}
+                or row['proposed_value']!=audit['supplied_terms'].get(k) or row['required_receipt']!=requirement
+                or row['verified_receipt'] is not None or row['status']!='LOCAL_PROOF_REQUIRED'
+                or not context_matches(row['submitted_source_context'],retained)):
+                return False
+    elif request['protocol']==TRANSLATION_REVIEW_PROTOCOL:
+        audit=request['local_plan_audit']
+        if (request.get('local_plan_audit_sha256')!=fingerprint(audit)
+            or request.get('source_term_manifest')!=manifest
+            or request.get('translation_verified') is not False or request.get('objective_fit_verified') is not False):
+            return False
+        source=request['source_terms']
+        if not isinstance(source,dict) or set(source)!=set(manifest['terms']):return False
+        for k,term in manifest['terms'].items():
+            row=source[k]
+            if (not isinstance(row,dict) or set(row)!={'source_term','verified_local_equivalence','required_mapping','status'}
+                or row['source_term']!=term or row['verified_local_equivalence'] is not None
+                or row['status']!='TRANSLATION_REQUIRED'
+                or row['required_mapping']!='Identify exact local term(s), cash event, unit and time scope or prove a non-applicable term with independent supporting and contrary evidence.'):
+                return False
+        terms=audited_translation_terms(audit)
+        if not isinstance(terms,dict):return False
+        required={*FIELDS,*STRUCTURAL_INPUTS,*ACQUISITION_FIELDS,*STANDING_FIELDS,*LOCAL_SCOPE_FIELDS}|set(terms)
+        local=request['local_terms'];retained=request['retained_source_context']
+        ids=set(request['proposed_local_inputs'].get('evidence_ids',[]))
+        if not set(retained)<=ids or request.get('unadmitted_context_ids')!=sorted(ids-set(retained)):return False
+        if not isinstance(local,dict) or set(local)!=required:return False
+        for k in required:
+            row=local[k]
+            if (not isinstance(row,dict) or set(row)!={'proposed_value','submitted_source_context','verified_source_mapping','status'}
+                or row['proposed_value']!=terms.get(k) or row['verified_source_mapping'] is not None
+                or row['status']!=('TRANSLATION_REQUIRED' if k in terms else 'LOCAL_TERM_NOT_SUPPLIED')
+                or not context_matches(row['submitted_source_context'],retained)):
+                return False
+    else:return False
+    return (audit.get('execution_authorized') is False and audit.get('commercially_supported') is False
+            and audit.get('conditional_operating_plan',{}).get('objective')==request['objective'])
+
+
 def validate_plan_review_response(current_request,response):
     """Fail-closed response-format check for the *current generated request*.
 
@@ -532,6 +610,8 @@ def validate_plan_review_response(current_request,response):
         packet_digest=hashlib.sha256(json.dumps({k:v for k,v in packet.items() if k!="fingerprint"},sort_keys=True,ensure_ascii=False).encode()).hexdigest()
         if packet_digest!=packet.get("fingerprint") or packet_digest!=request.get("candidate_packet_fingerprint"):
             return reject("candidate packet digest mismatch")
+        if not exact_review_inputs_match(request,packet):
+            return reject("review input manifest, local checks, objective or exact linked audit do not match")
         keys=("candidate_packet_fingerprint","ledger_sha256","objective_proposal_fingerprint")
         if not all(digest(request.get(k)) for k in keys):
             return reject("current candidate, ledger and objective digests required")
@@ -612,7 +692,7 @@ def validate_plan_review_response(current_request,response):
                     **({"fit_admission_prerequisites":preconditions} if preconditions is not None else {}),
                     unresolved_external_receipts=[{"id":i,"sha256":s} for i,s in sorted(external.items())],
                     authority="RESPONSE_SHAPE_AND_CURRENT_CONTEXT_ONLY; AUTHENTICATED_AUTHORITY_AND_RECEIPT_RESOLUTION_REQUIRED")
-    except (ValueError,TypeError,AttributeError,KeyError,OverflowError):
+    except (ValueError,TypeError,AttributeError,KeyError,OverflowError,InvalidOperation):
         return reject("invalid request, check or evidence reference")
 
 
