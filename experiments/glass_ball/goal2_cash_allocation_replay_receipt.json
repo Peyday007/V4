@@ -1,0 +1,634 @@
+{
+  "actual_latest_freight": {
+    "authenticated_qualified_count": 0,
+    "binding_status": "PACKET_NOT_CURRENT",
+    "candidate": "freight_brokerage",
+    "dossier_count": 110,
+    "execution_authorized": false,
+    "reason": "unknown: carrier_cost_per_load, financing_cost_per_load, shipper_acquisition_cost_per_load, working_capital_cost_per_load; not evidenced: demand, acquisition, cash_timing, obligations; disputed as evidence: shipper_acquisition_cost_per_load, entry_capital; the challenger's figures give -56.41",
+    "recorded_model_inputs": [
+      {
+        "finding_ids": [
+          "fdec34c09e4"
+        ],
+        "high": 1912,
+        "low": 1912,
+        "meaning": "Average revenue quoted to shipper per load",
+        "name": "revenue_per_load",
+        "role": "revenue"
+      },
+      {
+        "finding_ids": [
+          "fb7b444896a"
+        ],
+        "high": 0.25,
+        "low": 0.25,
+        "meaning": "Average discount private fleets charge brokers (25\u202f% of market rate)",
+        "name": "carrier_discount",
+        "role": "rate"
+      },
+      {
+        "finding_ids": [],
+        "high": null,
+        "low": null,
+        "meaning": "Carrier payment per load \u2013 previously derived from discount, but no direct source; now treated as unknown.",
+        "name": "carrier_cost_per_load",
+        "role": "cost"
+      },
+      {
+        "finding_ids": [
+          "f386fbbdeed"
+        ],
+        "high": 152,
+        "low": 152,
+        "meaning": "Combined payroll and fixed operating cost allocated to each load",
+        "name": "payroll_overhead_per_load",
+        "role": "cost"
+      },
+      {
+        "finding_ids": [
+          "febe3388317"
+        ],
+        "high": 38.24,
+        "low": 38.24,
+        "meaning": "Factoring fee of 2% of invoice value applied to each load",
+        "name": "financing_cost_per_load",
+        "role": "cost"
+      },
+      {
+        "finding_ids": [],
+        "high": null,
+        "low": null,
+        "meaning": "Shipper acquisition cost per load \u2013 no published evidence; treated as unknown.",
+        "name": "shipper_acquisition_cost_per_load",
+        "role": "cost"
+      },
+      {
+        "finding_ids": [
+          "f0fddd4eeff"
+        ],
+        "high": 90,
+        "low": 30,
+        "meaning": "Observed shipper payment window for freight brokers",
+        "name": "cash_conversion_days",
+        "role": "rate"
+      },
+      {
+        "finding_ids": [
+          "f0012f0422a"
+        ],
+        "high": 0.36,
+        "low": 0.27,
+        "meaning": "Annual cost of capital derived from factoring rate range 2.25\u20113% per 30 days",
+        "name": "cost_of_capital",
+        "role": "rate"
+      },
+      {
+        "finding_ids": [
+          "f93be27f0bf"
+        ],
+        "high": 30,
+        "low": 15,
+        "meaning": "Typical carrier payment terms offered by factoring services",
+        "name": "carrier_payment_days",
+        "role": "rate"
+      },
+      {
+        "finding_ids": [
+          "f0fddd4eeff",
+          "f93be27f0bf"
+        ],
+        "high": 393.48,
+        "low": 0,
+        "meaning": "Dollar amount tied up during cash\u2011conversion gap (revenue \u00d7 (shipper_days \u2013 carrier_days) / 365)",
+        "name": "working_capital_amount_per_load",
+        "role": "quantity"
+      },
+      {
+        "finding_ids": [
+          "f0012f0422a"
+        ],
+        "high": 0.4,
+        "low": 0,
+        "meaning": "Interest cost on working\u2011capital amount (working_capital_amount \u00d7 cost_of_capital / 365)",
+        "name": "working_capital_cost_per_load",
+        "role": "cost"
+      },
+      {
+        "finding_ids": [
+          "f69bc008c70"
+        ],
+        "high": 215,
+        "low": 210,
+        "meaning": "Gross\u2011margin range needed to break even per load",
+        "name": "break_even_gross_margin",
+        "role": "assumption"
+      },
+      {
+        "finding_ids": [
+          "f45a5d7cfa8"
+        ],
+        "high": 0.56,
+        "low": 0.56,
+        "meaning": "Fraction of brokers reporting carriers ask about payment terms",
+        "name": "carrier_payment_term_question_rate",
+        "role": "assumption"
+      },
+      {
+        "finding_ids": [],
+        "high": null,
+        "low": null,
+        "meaning": "Derived daily cost of capital (cost_of_capital / 365) \u2013 unknown without cost_of_capital",
+        "name": "financing_rate_per_day",
+        "role": "rate"
+      }
+    ],
+    "review_packets": 0,
+    "selected_plan": null,
+    "unreconciled_frame": {
+      "biggest_doubt": "Exact financing/working\u2011capital cost and shipper acquisition cost per load are undocumented; without a validated cost\u2011of\u2011capital rate or acquisition expense the profitability estimate may be overstated.",
+      "business": "Freight brokerage (non\u2011asset broker)",
+      "customer": "Shipper (payer of freight service)",
+      "job": "One load transaction: broker invoices shipper $1,912 (net\u201130), pays carrier $1,723 (average carrier cost implied by observed gross margin $189), incurs $150 payroll, $55 tech/overhead, $4 financing per load, resulting in $189 gross margin and $53 EBITDA contribution per load (as cited). Collection from shipper occurs ~30\u202fdays after invoice; carrier is paid within 7\u202fdays (industry norm, but not directly evidenced).",
+      "reached_by": "Legacy quotes on average revenue per load ($1,912), gross margin per load (~$189), payroll cost ($150), tech/overhead ($55), financing cost ($4), and EBITDA contribution ($53) combined with broker\u2011shipper net\u201130 payment terms and carrier\u2011payment speed assumptions."
+    },
+    "verdict": "OPEN"
+  },
+  "archive_sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+  "archived_e2_t1": {
+    "classification": "Illustrative threshold scenario, NOT actual receipt or transaction",
+    "note": "Archive explicitly says cost already counted; reclassifying the same paid review expense as unpaid would duplicate it. Distinct additional liabilities would require their own actual evidence.",
+    "open_revision_windows": 2,
+    "paid_review_cost": 340,
+    "preproof_spend": 287,
+    "total_spend": 487
+  },
+  "authority": "ACTUAL_ARCHIVED_RESEARCH_AND_ILLUSTRATIVE_PLAN_NEGATIVES; CONTROLLED ALLOCATION SHAPES ONLY",
+  "controlled_opening_funding": {
+    "aliased_paid_line_as_held": {
+      "evidence_verified": false,
+      "execution_authorized": false,
+      "independently_verified": false,
+      "objective_fit_verified": false,
+      "reason": "cash allocation reconciliation failed: same receipt content/line allocated more than once",
+      "translation_verified": false,
+      "valid_response": false
+    },
+    "contract": {
+      "amounts": {
+        "other_unavailable_cash_excluding_goal_held_unpaid": "40",
+        "prior_goal_held_unpaid": "340",
+        "prior_goal_spent": "487",
+        "supplied_current_cash": "5000"
+      },
+      "cash_basis": "GROSS_CURRENT_CASH_INCLUDES_RESERVES_AFTER_HISTORICAL_EXPENSES",
+      "check_id": "proof:opening_funding",
+      "row_fields": [
+        "funding_term",
+        "amount",
+        "posting_id",
+        "receipt",
+        "line_locator",
+        "effective_date",
+        "scope"
+      ],
+      "scope": {
+        "as_of": "2026-12-24",
+        "currency": "USD",
+        "goal_id": "controlled-goal",
+        "project_id": "controlled-project"
+      },
+      "scope_authority": "Exact asserted snapshot scope, not proof of underlying paid/held postings or other-account attribution."
+    },
+    "distinct_lines": {
+      "admission_status": "UNVERIFIED_RESPONSE_SHAPE_ONLY",
+      "authority": "RESPONSE_SHAPE_AND_CURRENT_CONTEXT_ONLY; AUTHENTICATED_AUTHORITY_AND_RECEIPT_RESOLUTION_REQUIRED",
+      "cash_allocation_validation": {
+        "authority": "CLAIM_RECONCILIATION_ONLY; RECEIPT BYTES, SCOPE AND DISJOINT POSTINGS REQUIRE INDEPENDENT RESOLUTION",
+        "opening_claims_complete": true,
+        "receipt_lines_verified": false,
+        "scalar_claims_complete": true
+      },
+      "claimed_decision": "PASS",
+      "evidence_verified": false,
+      "execution_authorized": false,
+      "fit_admission_prerequisites": {
+        "authority": "DECLARATIONS_ONLY; CURRENT AUTHENTICATED CANDIDATE QUALIFICATION, EXACT LOCAL/FUNDING RECEIPTS AND INDEPENDENT WHOLE-PLAN REVIEW STILL REQUIRED",
+        "can_admit": false,
+        "candidate_qualification_authenticated": false,
+        "declared_inputs_complete": false,
+        "missing_declared_inputs": [
+          "BOUNDED_FIXED_PILOT_DESIGN"
+        ],
+        "objective_evidence_authenticated": false,
+        "whole_plan_review_authenticated": false
+      },
+      "independently_verified": false,
+      "objective_fit_verified": false,
+      "request_fingerprint": "f2dd717b53ee197faadab70a7e446cfb679de624dee9865139354411d9001658",
+      "response_fingerprint": "398b2c6803a2bf32e3d9896bd9cb6c1564a2d8cbc8cf01e0f35c77a38b35277d",
+      "translation_verified": false,
+      "unresolved_external_receipts": [
+        {
+          "id": "fixture-local:acquisition",
+          "sha256": "3e2e5691fd4c5ce6e762250b6fd2129854d725d28af70e02535e76a0f3014245"
+        },
+        {
+          "id": "fixture-local:acquisition_cost_per_contact",
+          "sha256": "117b5531ff616ff627ce92c51908cef88b7ac32ca4f30dd36c63287297db384e"
+        },
+        {
+          "id": "fixture-local:acquisition_cost_scope",
+          "sha256": "5678f024defacfb65475b270394729bb224f8d9c37d63293cf952551dfcd8360"
+        },
+        {
+          "id": "fixture-local:buyer",
+          "sha256": "35a6142df74af6dd69a5b24361c285fd570dd0b70a31bc77d91dee4541cd16c0"
+        },
+        {
+          "id": "fixture-local:capacity_per_day",
+          "sha256": "6520e419fad99524deef000cee5768f10512fb0441b81a855ace236c30adac86"
+        },
+        {
+          "id": "fixture-local:close_rate",
+          "sha256": "d9d7c69b1830f4c9e77de93b783f40e4ba187c372dfc7d3bde81cde7b0360284"
+        },
+        {
+          "id": "fixture-local:collection_days",
+          "sha256": "053016d893c380f92527ba044e523e6089ecfbe8ac70e0bff2f96e2b1d62fd66"
+        },
+        {
+          "id": "fixture-local:contacts_per_day",
+          "sha256": "90349b5d5cc316022c254488e37ec5e9980438c0dcbb4c70baa27f232a770963"
+        },
+        {
+          "id": "fixture-local:cost_per_sale",
+          "sha256": "3f8daa56058db59dc98e5e85ceb7fef178b9b3d0c15bf902ddd88d4800a4dfbe"
+        },
+        {
+          "id": "fixture-local:customer_prepay",
+          "sha256": "857278a23fa6c4edfb75aabd607f5fb48f65db3163c606b345cdd29e8918ee55"
+        },
+        {
+          "id": "fixture-local:delivery_contract",
+          "sha256": "2e9e4ef362e66bb97833b98f0a44138a42d46fa71161096d055b86e6398b79a0"
+        },
+        {
+          "id": "fixture-local:fee_rate",
+          "sha256": "4844796d601eed1f2166a6e12c715ef183e437fc7ecbeab3724e364e7aa307e9"
+        },
+        {
+          "id": "fixture-local:fulfillment",
+          "sha256": "dd01e8e8dafdda537bcc07bc7c50172b7f855fd983827425fe2d34d1df5a3cb2"
+        },
+        {
+          "id": "fixture-local:inventory_required",
+          "sha256": "81f4a8d78f78d39a579190609f0b56bf3d311f3244b6de8bbba1d0e334ea51f7"
+        },
+        {
+          "id": "fixture-local:local_scope",
+          "sha256": "71acba32bb668ec658489f404558d9ff2d7daf321aa6d65022f78f612dbab36a"
+        },
+        {
+          "id": "fixture-local:market_sales",
+          "sha256": "9289e03e40855f65679a3f3979384eb2dcc0d7e8fdfe2ee10c4dfea7ca4159ca"
+        },
+        {
+          "id": "fixture-local:mechanism",
+          "sha256": "28136e19b29fdadf6a7a3b6835756f3b88f242b52558663242388a78b77889b5"
+        },
+        {
+          "id": "fixture-local:offer",
+          "sha256": "80a4615bc771093a301582b8834394fa49c3f690c467bfc79315121c58e95001"
+        },
+        {
+          "id": "fixture-local:price",
+          "sha256": "df284df18e861a271a2f0aa8674847bc4b4c1000338fb357924f1ec9d9a622f2"
+        },
+        {
+          "id": "fixture-local:reply_rate",
+          "sha256": "857da76cda6145c7a4a4ac31884190ebc2a82327f06e70d5c5813370eba64430"
+        },
+        {
+          "id": "fixture-local:sales_days",
+          "sha256": "f7d304c04c13e57083eca909f63dd915ca2ac0f5cae8eeeae7c3b45fd3985abb"
+        },
+        {
+          "id": "fixture-local:setup_cost",
+          "sha256": "88e9c0fdfff1b9285f71d39235397878f4a01f39a4da98d8fd0e4a2bcf50c66c"
+        },
+        {
+          "id": "fixture-local:setup_days",
+          "sha256": "9389cbcea9b6e87d1668912eb81b6b05272e50d49e98ae283352365b4301e1d9"
+        },
+        {
+          "id": "fixture-local:standing_cost_contract",
+          "sha256": "88cb07b10d73968529417b501ed09906562c2e6df67f85add697394b1beb4a47"
+        },
+        {
+          "id": "fixture-proof:acquisition",
+          "sha256": "ee368380ddf6f778c3ebafa6d93cc63aa910e8a2bc6721eb1d3267022f6b5156"
+        },
+        {
+          "id": "fixture-proof:adversarial_review",
+          "sha256": "a474875131eed2e546586dab8d5be846657b3821e4af69fa2ea075dc0e30ecb0"
+        },
+        {
+          "id": "fixture-proof:capacity",
+          "sha256": "8fdc944519d3d276c3932428cc154e8215a08656a73d35342e6f22e7dd1efb7e"
+        },
+        {
+          "id": "fixture-proof:cash_sequence",
+          "sha256": "f7d65e1493218b68beb7ab7a234a97de4ab806db35c958ef6e2305f24e5ad506"
+        },
+        {
+          "id": "fixture-proof:net_cash",
+          "sha256": "aa7730593ba11d7b88211fe96c4df7d683653650080430f897b2503b6bc84e9f"
+        },
+        {
+          "id": "fixture-proof:opening_funding",
+          "sha256": "9c80188ef21af187355f855a9c6656315945937ea7cdaf320e19b02f067bab64"
+        },
+        {
+          "id": "fixture-proof:permissions_and_risk",
+          "sha256": "9bc9bc02b15ec2a5728b7b1d4e81c6f75c6e381896677e3b435ea44d49d23518"
+        },
+        {
+          "id": "fixture-proof:source_contract_coherence",
+          "sha256": "946bc041a9fd10ea2171c0fa2d21a79608f6da81bc7f95623f824cdcd3f3b0fd"
+        },
+        {
+          "id": "fixture-proof:transaction_identity",
+          "sha256": "1886fe168df5b9136a7a340d719662d68874599a0db87d222ab07961848ec412"
+        },
+        {
+          "id": "fixture-proof:validation_stop_go",
+          "sha256": "449247804c66953b2479ea93e479263adbbd53d4ac19f0e49fa86a3927ed5fbd"
+        },
+        {
+          "id": "fixture-source:acquisition",
+          "sha256": "6dc40f9e1b25bc43d1c0b5228b22bf6a78e08cdfc0f702a544ea3026100093ed"
+        },
+        {
+          "id": "fixture-source:fulfillment",
+          "sha256": "8ff6504c752bbe04a03082befebb037abc38c2e95cdfd7871b81e466a4ca4368"
+        },
+        {
+          "id": "fixture-source:obligations",
+          "sha256": "d46584e24708a4ecaafc040cf70f126325a0441143b9f1512bc51902cb7fb916"
+        },
+        {
+          "id": "fixture-source:overhead",
+          "sha256": "0d1dcdc5cf162f8be843455557192f864c38b1539d1f5fd07de2f2c5f1cb9084"
+        },
+        {
+          "id": "fixture-source:payment",
+          "sha256": "68865944d9aab9b424176f3907d4f1dff5dfa10b71e837c9ff8a5a46f687f1b1"
+        },
+        {
+          "id": "fixture-source:price",
+          "sha256": "1d46c56f09c4ab49980c4e64d39a456cb717b4c94ac200849d8244ec1bff99ca"
+        }
+      ],
+      "valid_response": true
+    }
+  },
+  "controlled_scalar_split": {
+    "contract": {
+      "local_unit_amounts": {
+        "cost_per_sale": "602",
+        "fee_rate": "18.00",
+        "price": "900"
+      },
+      "row_fields": [
+        "local_term",
+        "amount",
+        "receipt",
+        "line_locator",
+        "scope"
+      ],
+      "scope": {
+        "as_of": null,
+        "buyer": "shipper",
+        "currency": null,
+        "geography": null,
+        "transaction_unit": "one completed shipment"
+      },
+      "scope_authority": "Exact asserted scope only; fee_rate allocation is MONEY per transaction, not a percentage.",
+      "source_amounts": {
+        "acquisition": "50.0",
+        "fulfillment": "500.0",
+        "obligations": "10.0",
+        "overhead": "40.0",
+        "payment": "20.0",
+        "price": "900.0"
+      }
+    },
+    "matched_amounts": {
+      "admission_status": "UNVERIFIED_RESPONSE_SHAPE_ONLY",
+      "authority": "RESPONSE_SHAPE_AND_CURRENT_CONTEXT_ONLY; AUTHENTICATED_AUTHORITY_AND_RECEIPT_RESOLUTION_REQUIRED",
+      "cash_allocation_validation": {
+        "authority": "CLAIM_RECONCILIATION_ONLY; RECEIPT BYTES, SCOPE AND DISJOINT POSTINGS REQUIRE INDEPENDENT RESOLUTION",
+        "opening_claims_complete": false,
+        "receipt_lines_verified": false,
+        "scalar_claims_complete": true
+      },
+      "claimed_decision": "PASS",
+      "evidence_verified": false,
+      "execution_authorized": false,
+      "fit_admission_prerequisites": {
+        "authority": "DECLARATIONS_ONLY; CURRENT AUTHENTICATED CANDIDATE QUALIFICATION, EXACT LOCAL/FUNDING RECEIPTS AND INDEPENDENT WHOLE-PLAN REVIEW STILL REQUIRED",
+        "can_admit": false,
+        "candidate_qualification_authenticated": false,
+        "declared_inputs_complete": false,
+        "missing_declared_inputs": [
+          "MATCHED_OBJECTIVE_LOCAL_SCOPE",
+          "RECONCILED_OPENING_FUNDING",
+          "BOUNDED_FIXED_PILOT_DESIGN"
+        ],
+        "objective_evidence_authenticated": false,
+        "whole_plan_review_authenticated": false
+      },
+      "independently_verified": false,
+      "objective_fit_verified": false,
+      "request_fingerprint": "b01f87eb54d62bafe9e01ba12d0df03b58f463acade6a60ae15a5260c0284e89",
+      "response_fingerprint": "b84d97dc6a8d0f1a9ab2ba5c4d82c0e69b8d22fa9bb48c1b34e8c1f5e0238751",
+      "translation_verified": false,
+      "unresolved_external_receipts": [
+        {
+          "id": "fixture-local:acquisition",
+          "sha256": "3e2e5691fd4c5ce6e762250b6fd2129854d725d28af70e02535e76a0f3014245"
+        },
+        {
+          "id": "fixture-local:acquisition_cost_per_contact",
+          "sha256": "117b5531ff616ff627ce92c51908cef88b7ac32ca4f30dd36c63287297db384e"
+        },
+        {
+          "id": "fixture-local:acquisition_cost_scope",
+          "sha256": "5678f024defacfb65475b270394729bb224f8d9c37d63293cf952551dfcd8360"
+        },
+        {
+          "id": "fixture-local:buyer",
+          "sha256": "35a6142df74af6dd69a5b24361c285fd570dd0b70a31bc77d91dee4541cd16c0"
+        },
+        {
+          "id": "fixture-local:capacity_per_day",
+          "sha256": "6520e419fad99524deef000cee5768f10512fb0441b81a855ace236c30adac86"
+        },
+        {
+          "id": "fixture-local:close_rate",
+          "sha256": "d9d7c69b1830f4c9e77de93b783f40e4ba187c372dfc7d3bde81cde7b0360284"
+        },
+        {
+          "id": "fixture-local:collection_days",
+          "sha256": "053016d893c380f92527ba044e523e6089ecfbe8ac70e0bff2f96e2b1d62fd66"
+        },
+        {
+          "id": "fixture-local:contacts_per_day",
+          "sha256": "90349b5d5cc316022c254488e37ec5e9980438c0dcbb4c70baa27f232a770963"
+        },
+        {
+          "id": "fixture-local:cost_per_sale",
+          "sha256": "3f8daa56058db59dc98e5e85ceb7fef178b9b3d0c15bf902ddd88d4800a4dfbe"
+        },
+        {
+          "id": "fixture-local:customer_prepay",
+          "sha256": "857278a23fa6c4edfb75aabd607f5fb48f65db3163c606b345cdd29e8918ee55"
+        },
+        {
+          "id": "fixture-local:delivery_contract",
+          "sha256": "2e9e4ef362e66bb97833b98f0a44138a42d46fa71161096d055b86e6398b79a0"
+        },
+        {
+          "id": "fixture-local:fee_rate",
+          "sha256": "4844796d601eed1f2166a6e12c715ef183e437fc7ecbeab3724e364e7aa307e9"
+        },
+        {
+          "id": "fixture-local:fulfillment",
+          "sha256": "dd01e8e8dafdda537bcc07bc7c50172b7f855fd983827425fe2d34d1df5a3cb2"
+        },
+        {
+          "id": "fixture-local:inventory_required",
+          "sha256": "81f4a8d78f78d39a579190609f0b56bf3d311f3244b6de8bbba1d0e334ea51f7"
+        },
+        {
+          "id": "fixture-local:local_scope",
+          "sha256": "71acba32bb668ec658489f404558d9ff2d7daf321aa6d65022f78f612dbab36a"
+        },
+        {
+          "id": "fixture-local:market_sales",
+          "sha256": "9289e03e40855f65679a3f3979384eb2dcc0d7e8fdfe2ee10c4dfea7ca4159ca"
+        },
+        {
+          "id": "fixture-local:mechanism",
+          "sha256": "28136e19b29fdadf6a7a3b6835756f3b88f242b52558663242388a78b77889b5"
+        },
+        {
+          "id": "fixture-local:offer",
+          "sha256": "80a4615bc771093a301582b8834394fa49c3f690c467bfc79315121c58e95001"
+        },
+        {
+          "id": "fixture-local:price",
+          "sha256": "df284df18e861a271a2f0aa8674847bc4b4c1000338fb357924f1ec9d9a622f2"
+        },
+        {
+          "id": "fixture-local:reply_rate",
+          "sha256": "857da76cda6145c7a4a4ac31884190ebc2a82327f06e70d5c5813370eba64430"
+        },
+        {
+          "id": "fixture-local:sales_days",
+          "sha256": "f7d304c04c13e57083eca909f63dd915ca2ac0f5cae8eeeae7c3b45fd3985abb"
+        },
+        {
+          "id": "fixture-local:setup_cost",
+          "sha256": "88e9c0fdfff1b9285f71d39235397878f4a01f39a4da98d8fd0e4a2bcf50c66c"
+        },
+        {
+          "id": "fixture-local:setup_days",
+          "sha256": "9389cbcea9b6e87d1668912eb81b6b05272e50d49e98ae283352365b4301e1d9"
+        },
+        {
+          "id": "fixture-local:standing_cost_contract",
+          "sha256": "88cb07b10d73968529417b501ed09906562c2e6df67f85add697394b1beb4a47"
+        },
+        {
+          "id": "fixture-proof:acquisition",
+          "sha256": "ee368380ddf6f778c3ebafa6d93cc63aa910e8a2bc6721eb1d3267022f6b5156"
+        },
+        {
+          "id": "fixture-proof:adversarial_review",
+          "sha256": "a474875131eed2e546586dab8d5be846657b3821e4af69fa2ea075dc0e30ecb0"
+        },
+        {
+          "id": "fixture-proof:capacity",
+          "sha256": "8fdc944519d3d276c3932428cc154e8215a08656a73d35342e6f22e7dd1efb7e"
+        },
+        {
+          "id": "fixture-proof:cash_sequence",
+          "sha256": "f7d65e1493218b68beb7ab7a234a97de4ab806db35c958ef6e2305f24e5ad506"
+        },
+        {
+          "id": "fixture-proof:net_cash",
+          "sha256": "aa7730593ba11d7b88211fe96c4df7d683653650080430f897b2503b6bc84e9f"
+        },
+        {
+          "id": "fixture-proof:opening_funding",
+          "sha256": "9c80188ef21af187355f855a9c6656315945937ea7cdaf320e19b02f067bab64"
+        },
+        {
+          "id": "fixture-proof:permissions_and_risk",
+          "sha256": "9bc9bc02b15ec2a5728b7b1d4e81c6f75c6e381896677e3b435ea44d49d23518"
+        },
+        {
+          "id": "fixture-proof:source_contract_coherence",
+          "sha256": "946bc041a9fd10ea2171c0fa2d21a79608f6da81bc7f95623f824cdcd3f3b0fd"
+        },
+        {
+          "id": "fixture-proof:transaction_identity",
+          "sha256": "1886fe168df5b9136a7a340d719662d68874599a0db87d222ab07961848ec412"
+        },
+        {
+          "id": "fixture-proof:validation_stop_go",
+          "sha256": "449247804c66953b2479ea93e479263adbbd53d4ac19f0e49fa86a3927ed5fbd"
+        },
+        {
+          "id": "fixture-source:acquisition",
+          "sha256": "6dc40f9e1b25bc43d1c0b5228b22bf6a78e08cdfc0f702a544ea3026100093ed"
+        },
+        {
+          "id": "fixture-source:fulfillment",
+          "sha256": "8ff6504c752bbe04a03082befebb037abc38c2e95cdfd7871b81e466a4ca4368"
+        },
+        {
+          "id": "fixture-source:obligations",
+          "sha256": "d46584e24708a4ecaafc040cf70f126325a0441143b9f1512bc51902cb7fb916"
+        },
+        {
+          "id": "fixture-source:overhead",
+          "sha256": "0d1dcdc5cf162f8be843455557192f864c38b1539d1f5fd07de2f2c5f1cb9084"
+        },
+        {
+          "id": "fixture-source:payment",
+          "sha256": "68865944d9aab9b424176f3907d4f1dff5dfa10b71e837c9ff8a5a46f687f1b1"
+        },
+        {
+          "id": "fixture-source:price",
+          "sha256": "1d46c56f09c4ab49980c4e64d39a456cb717b4c94ac200849d8244ec1bff99ca"
+        }
+      ],
+      "valid_response": true
+    },
+    "same_aggregate_wrong_local_term": {
+      "evidence_verified": false,
+      "execution_authorized": false,
+      "independently_verified": false,
+      "objective_fit_verified": false,
+      "reason": "cash allocation reconciliation failed: source allocations do not reconcile exact local price, direct cost and monetary fee",
+      "translation_verified": false,
+      "valid_response": false
+    }
+  },
+  "execution_authorized": false,
+  "independently_verified": false,
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295"
+}

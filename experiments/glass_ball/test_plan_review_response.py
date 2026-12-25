@@ -1,5 +1,6 @@
 """Review response shape and current scope only. No authenticated commercial receipt."""
 import copy, hashlib, os
+from decimal import Decimal
 from pathlib import Path
 import unittest
 import plan_integration as integration
@@ -26,7 +27,7 @@ def shaped(req,decision='NEEDS_EVIDENCE'):
     for key,c in schema['checks'].items():
         checks[key]={'status':'UNRESOLVED','reason':'Actual source and local receipt not verified.',
                      'support_evidence':[],'counterevidence':[],'counterevidence_resolution':None,
-                     'mapped_local_terms':[],'decisive_next_check':'Read the current matched external receipt.'}
+                     'mapped_local_terms':[],'cash_allocations':[],'decisive_next_check':'Read the current matched external receipt.'}
     return {'protocol':schema['response_protocol'],'request_fingerprint':req['fingerprint'],
             'candidate_packet_fingerprint':req['candidate_packet_fingerprint'],
             'ledger_sha256':req['ledger_sha256'],'objective_proposal_fingerprint':req['objective_proposal_fingerprint'],
@@ -47,6 +48,39 @@ def synthetic_pass_shape(req):
                 row['support_evidence'].append({'kind':'packet_finding','id':ident,'sha256':r['sha256']})
         if descriptor['item_kind']=='source_term':
             row['mapped_local_terms']=['price' if descriptor['term']=='price' or descriptor.get('allowed_local_terms')==['price'] else 'cost_per_sale']
+    # Explicit artificial monetary allocations only, never receipt proofs.
+    contracts=schema['cash_allocation_contract']
+    scalar=contracts.get('scalar_source')
+    if scalar and all('source:'+k in schema['checks'] for k in scalar['source_amounts']):
+        local={k:Decimal(v) for k,v in scalar['local_unit_amounts'].items()}
+        cost_keys=[key for key in scalar['source_amounts'] if schema['checks']['source:'+key]['allowed_local_terms']!=['price']]
+        # Fixture charges fee against its payment cost first; other positive
+        # source components can split across cost and fee as required.
+        cost_keys.sort(key=lambda k:(k!='payment',k))
+        for key in [k for k in scalar['source_amounts'] if k not in cost_keys]+cost_keys:
+            row=response['checks']['source:'+key]
+            total=Decimal(scalar['source_amounts'][key])
+            allowed=schema['checks']['source:'+key]['allowed_local_terms']
+            remaining=total
+            for dest in ['fee_rate','cost_per_sale'] if 'fee_rate' in allowed else allowed:
+                amt=min(remaining,local[dest])
+                if amt>0 or total==0 and dest==allowed[0]:
+                    row['cash_allocations'].append(dict(local_term=dest,amount=format(amt,'f'),
+                        receipt=row['support_evidence'][0],line_locator='fixture-line-'+key+'-'+dest,
+                        scope=copy.deepcopy(scalar['scope'])))
+                    remaining-=amt;local[dest]-=amt
+            assert remaining==0
+            row['mapped_local_terms']=[r['local_term'] for r in row['cash_allocations']]
+    funding=contracts.get('opening_funding')
+    if funding:
+        row=response['checks'][funding['check_id']]
+        for term,raw in funding['amounts'].items():
+            if Decimal(raw)>0:
+                row['cash_allocations'].append(dict(funding_term=term,amount=format(Decimal(raw),'f'),
+                    posting_id='fixture-posting-'+term,receipt=row['support_evidence'][0],
+                    line_locator='fixture-line-'+term,effective_date=funding['scope']['as_of'],
+                    scope=copy.deepcopy(funding['scope'])))
+        row['cash_allocations'].sort(key=lambda r:(r['effective_date'],r['posting_id']))
     return response
 
 class PlanReviewResponse(unittest.TestCase):

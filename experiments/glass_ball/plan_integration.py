@@ -8,6 +8,7 @@ import hashlib
 import json
 import re
 from decimal import Decimal, InvalidOperation
+from fractions import Fraction
 from datetime import date, datetime
 from urllib.parse import urlsplit
 
@@ -631,11 +632,137 @@ def source_to_local_translation_request(goal,packet,proposal,audited,binding,led
     return request
 
 
-PLAN_REVIEW_RESPONSE_PROTOCOL="gb1_plan_review_response_v1"
-FIT_REVIEW_PROTOCOL="gb1_objective_fit_review_v9"
-TRANSLATION_REVIEW_PROTOCOL="gb1_source_to_local_translation_review_v4"
+PLAN_REVIEW_RESPONSE_PROTOCOL="gb1_plan_review_response_v2"
+FIT_REVIEW_PROTOCOL="gb1_objective_fit_review_v10"
+TRANSLATION_REVIEW_PROTOCOL="gb1_source_to_local_translation_review_v5"
 REVIEW_RESPONSE_CHECK_STATUSES=("SUPPORTED","NOT_APPLICABLE","UNRESOLVED","CONTRADICTED")
 SHA256_HEX=re.compile(r"[0-9a-f]{64}")
+
+
+def cash_allocation_contract(request):
+    """Exact claimed allocations for scalar FIT and opening-funding proofs.
+
+    The source amounts and local fee converted to money are conditional
+    numbers already present in the exact audit; no receipt or authority is
+    created. Complex source translation has no deterministic one-unit sum.
+    """
+    fit=request["protocol"]==FIT_REVIEW_PROTOCOL
+    audit=request["review_dossier"]["objective_plan_audit"] if fit else request["local_plan_audit"]
+    result={}
+    if fit:
+        packet=request["review_dossier"]["candidate_packet"]
+        rev,costs,vals,_=scalar_components(packet)
+        terms=audit["supplied_terms"]
+        scoped=terms.get("local_scope") or {}
+        scope=dict(buyer=terms["buyer"],transaction_unit=packet["model"]["unit"],
+                   currency=scoped.get("currency"),geography=scoped.get("geography"),as_of=scoped.get("as_of"))
+        result["scalar_source"]={
+            "source_amounts":{k:format(vals[k],"f") for k in [rev,*costs]},
+            "local_unit_amounts":{"price":format(Decimal(str(terms["price"])),"f"),
+                 "cost_per_sale":format(Decimal(str(terms["cost_per_sale"])),"f"),
+                 "fee_rate":format(Decimal(str(terms["price"]))*Decimal(str(terms["fee_rate"])),"f")},
+            "scope":scope,
+            "scope_authority":"Exact asserted scope only; fee_rate allocation is MONEY per transaction, not a percentage.",
+            "row_fields":["local_term","amount","receipt","line_locator","scope"]}
+    funding=audit.get("objective_funding_basis") or {}
+    if funding.get("status")=="ASSERTED_INCREMENTAL_FUNDING_NOT_VERIFIED":
+        result["opening_funding"]={
+            "check_id":"proof:opening_funding" if fit else "translation:cash",
+            "amounts":{k:format(Decimal(funding[k]),"f") for k in ("supplied_current_cash","prior_goal_spent","prior_goal_held_unpaid",
+                "other_unavailable_cash_excluding_goal_held_unpaid") if funding.get(k) is not None},
+            "scope":{k:funding[k] for k in ("goal_id","project_id","currency","as_of")},
+            "cash_basis":funding["cash_basis"],
+            "row_fields":["funding_term","amount","posting_id","receipt","line_locator","effective_date","scope"],
+            "scope_authority":"Exact asserted snapshot scope, not proof of underlying paid/held postings or other-account attribution."}
+    return result
+
+
+def validate_cash_allocations(schema,response):
+    """Reconcile submitted line claims without accessing a receipt.
+
+    Same document may support multiple checks or distinct lines. The same
+    content digest/locator cannot be reused for a second monetary allocation
+    in either reconciliation. Distinct labels are not proof of disjointness;
+    trusted receipt resolution must independently inspect actual line bytes,
+    posting identity, attribution, date, settlement state and completeness.
+    """
+    contracts=schema["cash_allocation_contract"]
+    scalar=contracts.get("scalar_source")
+    funding=contracts.get("opening_funding")
+    totals={k:Fraction(0) for k in scalar["local_unit_amounts"]} if scalar else {}
+    opening={k:Fraction(0) for k in funding["amounts"]} if funding else {}
+    seen={"scalar":set(),"funding":set()};postings=set()
+    scalar_complete=True
+    def amount(raw):
+        if not isinstance(raw,str) or len(raw)>80 or not re.fullmatch(r"\d+(?:\.\d+)?",raw):
+            raise ValueError("cash allocation requires exact nonnegative decimal text")
+        v=Decimal(raw)
+        if not v.is_finite() or v<0 or v>Decimal("1000000000000"):
+            raise ValueError("cash allocation outside numeric contract")
+        return Fraction(v)
+    def exact_id(v):
+        return isinstance(v,str) and bool(v) and len(v)<=256 and v==v.strip()
+    def row_reference(row,check,category):
+        ref=row["receipt"]
+        if (not isinstance(ref,dict) or ref.get("kind")!="external_receipt"
+            or ref not in check["support_evidence"] or not exact_id(row["line_locator"])):
+            raise ValueError("allocation must identify an exact supported receipt and line locator")
+        # Compare content digest, not caller address aliases; normalize only
+        # harmless locator case/whitespace, never infer different line scopes.
+        key=(ref["sha256"],normalized(row["line_locator"]))
+        if key in seen[category]:raise ValueError("same receipt content/line allocated more than once")
+        seen[category].add(key)
+    for key,check in response["checks"].items():
+        rows=check["cash_allocations"];term=key.removeprefix("source:")
+        is_source=bool(scalar and key.startswith("source:") and term in scalar["source_amounts"])
+        is_funding=bool(funding and key==funding["check_id"])
+        if not isinstance(rows,list) or len(rows)>256:
+            raise ValueError(key+": invalid or excessive cash allocation rows")
+        if check["status"]!="SUPPORTED" or not (is_source or is_funding):
+            if rows:raise ValueError(key+": cash claims only allowed for supported allocated checks")
+            if is_source:scalar_complete=False
+            continue
+        if is_source:
+            subtotal=Fraction(0);mapped=set();expected=amount(scalar["source_amounts"][term])
+            for row in rows:
+                if not isinstance(row,dict) or set(row)!=set(scalar["row_fields"]) or row["scope"]!=scalar["scope"]:
+                    raise ValueError(key+": allocation scope or fields differ from exact local transaction")
+                local=row["local_term"]
+                if local not in check["mapped_local_terms"]:raise ValueError(key+": allocation outside mapped local terms")
+                v=amount(row["amount"])
+                if v==0 and expected!=0:raise ValueError(key+": zero padding of positive source allocation")
+                row_reference(row,check,"scalar");subtotal+=v;totals[local]+=v;mapped.add(local)
+            if not rows or subtotal!=expected or mapped!=set(check["mapped_local_terms"]):
+                raise ValueError(key+": source amount must allocate exactly once to its mapped local terms")
+        else:
+            order=[]
+            for row in rows:
+                if not isinstance(row,dict) or set(row)!=set(funding["row_fields"]) or row["scope"]!=funding["scope"]:
+                    raise ValueError(key+": posting scope or fields differ from exact opening snapshot")
+                term=row["funding_term"]
+                posting=row["posting_id"];when=row["effective_date"]
+                if (term not in opening or not exact_id(posting) or normalized(posting) in postings
+                    or not isinstance(when,str) or date.fromisoformat(when).isoformat()!=when
+                    or when>funding["scope"]["as_of"]):
+                    raise ValueError(key+": duplicate, unknown, future or invalid opening posting")
+                if term=="supplied_current_cash" and when!=funding["scope"]["as_of"]:
+                    raise ValueError(key+": current balance must be at the opening snapshot date")
+                v=amount(row["amount"])
+                if v<=0:raise ValueError(key+": zero or missing posting does not establish funding")
+                row_reference(row,check,"funding");postings.add(normalized(posting))
+                opening[term]+=v;order.append((when,posting))
+            if order!=sorted(order):raise ValueError(key+": opening postings must be in effective-date/ID order")
+            if any(v!=amount(funding["amounts"][k]) for k,v in opening.items()):
+                raise ValueError(key+": opening cash, paid and held postings do not reconcile exactly")
+    if scalar:
+        for k,v in totals.items():
+            expected=amount(scalar["local_unit_amounts"][k])
+            if v>expected or scalar_complete and v!=expected:
+                raise ValueError("source allocations do not reconcile exact local price, direct cost and monetary fee")
+    return {"authority":"CLAIM_RECONCILIATION_ONLY; RECEIPT BYTES, SCOPE AND DISJOINT POSTINGS REQUIRE INDEPENDENT RESOLUTION",
+            "scalar_claims_complete":scalar is not None and scalar_complete,
+            "opening_claims_complete":funding is not None and response["checks"][funding["check_id"]]["status"]=="SUPPORTED",
+            "receipt_lines_verified":False}
 
 
 def plan_review_response_schema(request):
@@ -693,15 +820,17 @@ def plan_review_response_schema(request):
     for ident,row in retained.items():
         context["retained_excerpt:"+ident]={"sha256":row["admission_manifest"]["sha256"],"authority":"CURRENT_ADMITTED_CONTEXT_ONLY"}
     return {"response_protocol":PLAN_REVIEW_RESPONSE_PROTOCOL,"checks":checks,
+            "cash_allocation_contract":cash_allocation_contract(request),
             "context_references":context,
             "decisions":["PASS","NEEDS_EVIDENCE","REJECT"],"check_statuses":list(REVIEW_RESPONSE_CHECK_STATUSES),
             "response_fields":["protocol","request_fingerprint","candidate_packet_fingerprint","ledger_sha256",
                 "objective_proposal_fingerprint","decision","checks","cheapest_real_world_test"],
             "check_fields":["status","reason","support_evidence","counterevidence","counterevidence_resolution",
-                "mapped_local_terms","decisive_next_check"],
+                "mapped_local_terms","decisive_next_check","cash_allocations"],
             "reference_format":{"kind":"packet_finding|retained_excerpt|external_receipt","id":"exact source or artifact ID","sha256":"exact lowercase SHA-256 digest"},
             "rules":["A response is not independent evidence. Return all named checks, exact current request/candidate/ledger/objective digests, concrete supporting and contrary references and reason. A resolved local proof must identify an actual external receipt; packet snippets and claimed scope alone do not establish it.",
                 "Every supported source term maps to one or more modeled local terms that are themselves supported; an exact fit component cannot be declared non-applicable or mapped outside its price/cost scope. All marked bound findings must be addressed as support or resolved counterevidence. A non-applicable term must have evidence and explicit justification. No duplicated or omitted source costs.",
+                "For supported scalar FIT source terms, allocate the exact source amount in money to each mapped local term; the total must match local price, direct cost and price-times-fee. Cite the external receipt with exact line locator and current asserted scope; no duplicate content/line allocation. For opening funding (fit or translation), enumerate disjoint signed-off snapshot posting claims using the supplied fields, effective-date/ID order, exact amounts and current cash balance date. Do not count a paid posting again as held/unpaid. Unknown allocations remain unresolved; use an empty list on other or unresolved checks. Shared documents may have distinct independently verifiable lines. These are claims, not proof.",
                 "PASS requires every check supported or legitimately not applicable, with no unaddressed counterevidence. Unresolved or contradicted checks name the decisive next validation. A source reference must match the exact current manifest; external receipt IDs remain unresolved until the trusted authority recovers and verifies bytes and semantic scope.",
                 "The reviewer must not assert authority, authorization, verified identity, completed payment or blanket evidence strength. Actual author/reviewer session separation, exact task/result bytes, receipt retrieval and independent commercial adjudication belong to the existing authenticated authority outside this proposal."],
             "authority":"RESPONSE SHAPE CONTRACT ONLY; NEVER AUTHENTICATION OR PLAN APPROVAL"}
@@ -977,11 +1106,15 @@ def validate_plan_review_response(current_request,response):
                     return reject(key+": supported source term requires modeled, supported local mapping")
                 if status=="NOT_APPLICABLE" and mapping:
                     return reject(key+": non-applicable source term cannot also assert local equivalence")
+        try:allocation_validation=validate_cash_allocations(schema,response)
+        except (ValueError,TypeError,KeyError,InvalidOperation,OverflowError) as exc:
+            return reject("cash allocation reconciliation failed: "+str(exc))
         all_resolved=all(s in ("SUPPORTED","NOT_APPLICABLE") for s in statuses)
         if (response["decision"]=="PASS")!=all_resolved or response["decision"]=="REJECT" and "CONTRADICTED" not in statuses:
             return reject("decision conflicts with named check outcomes")
         return dict(denied,valid_response=True,admission_status="UNVERIFIED_RESPONSE_SHAPE_ONLY",claimed_decision=response["decision"],
                     response_fingerprint=fingerprint(response),request_fingerprint=request["fingerprint"],
+                    cash_allocation_validation=allocation_validation,
                     **({"fit_admission_prerequisites":preconditions} if preconditions is not None else {}),
                     unresolved_external_receipts=[{"id":i,"sha256":s} for i,s in sorted(external.items())],
                     authority="RESPONSE_SHAPE_AND_CURRENT_CONTEXT_ONLY; AUTHENTICATED_AUTHORITY_AND_RECEIPT_RESOLUTION_REQUIRED")
@@ -1281,7 +1414,7 @@ def plan_review_resolution(target, receipt):
                      'reason':c['reason'],'decisive_next_check':c['decisive_next_check'],
                      'support_evidence':c['support_evidence'],'counterevidence':c['counterevidence'],
                      'counterevidence_resolution':c['counterevidence_resolution'],
-                     'mapped_local_terms':c['mapped_local_terms'],'verified':False}
+                     'mapped_local_terms':c['mapped_local_terms'],'cash_allocations':c['cash_allocations'],'verified':False}
         for role in ('support_evidence','counterevidence'):
             for ref in c[role]:
                 if ref['kind']!='external_receipt':continue
@@ -1289,6 +1422,9 @@ def plan_review_resolution(target, receipt):
                 row=external.setdefault(address,{'id':ref['id'],'sha256':ref['sha256'],
                     'verified':False,'check_roles':[]})
                 row['check_roles'].append({'check_id':key,'role':role})
+                for allocation in c['cash_allocations']:
+                    if role=='support_evidence' and allocation['receipt']==ref:
+                        row.setdefault('unverified_cash_allocations',[]).append({'check_id':key,'claim':allocation})
     decisive=sorted((c for c in checks.values() if c['claimed_status'] in ('CONTRADICTED','UNRESOLVED')),
                     key=lambda c:(c['claimed_status']!='CONTRADICTED',c['check_id']))
     if counts['CONTRADICTED']:
