@@ -1,0 +1,273 @@
+{
+  "authority": "EXACT_ACTUAL_CAPTURED_GENERAL_COVERAGE_AND_COMPUTE_REPLAY_NOT_COMMERCIAL_PROOF",
+  "calls_sha256": "0b1b6a6545664f92fe72ab0798c5d5ca59b74f201680e6f428b90ffecaf7048c",
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "counts": {
+    "call_read": 81,
+    "call_patch": 87,
+    "general_outputs": 42,
+    "REFUSED->COMPUTED": 2,
+    "COMPUTED->COMPUTED": 14,
+    "REFUSED->REFUSED": 23,
+    "call_construction": 13,
+    "call_challenge": 29,
+    "invalid_merge_unchanged": 3
+  },
+  "aggregate_call_seconds": {
+    "read": 1579.58,
+    "patch": 3664.08,
+    "construction": 1126.14,
+    "challenge": 1331.38
+  },
+  "changed": [
+    {
+      "call": 19,
+      "candidate": "MovingHelp (movinghelp.com) \u2013 online marketplace that connects independent moving\u2011labor providers with individual customers",
+      "before": [
+        "REFUSED",
+        "unhashable type: 'dict'"
+      ],
+      "after": [
+        "COMPUTED",
+        {
+          "known": {
+            "price_per_hour": [
+              40.0,
+              40.0
+            ],
+            "hours": [
+              2.0,
+              2.0
+            ]
+          },
+          "unknown": [
+            "provider_payout_rate",
+            "payment_processing_fee_rate",
+            "acquisition_cost_per_booking",
+            "platform_overhead_per_booking",
+            "regulatory_obligation_rate"
+          ],
+          "assumed": [
+            "hours"
+          ],
+          "dropped": {
+            "provider_payout_rate": "no cited finding states 68.0",
+            "regulatory_obligation_rate": "no cited finding states 0.0"
+          },
+          "widened": {},
+          "best": 80.0,
+          "worst": null,
+          "middle": null,
+          "unknown_must_stay_below": {
+            "provider_payout_rate": 80.0,
+            "payment_processing_fee_rate": 80.0,
+            "acquisition_cost_per_booking": 80.0,
+            "platform_overhead_per_booking": 80.0,
+            "regulatory_obligation_rate": 80.0
+          },
+          "ceiling_before_unknown_costs": 80.0
+        }
+      ],
+      "shape_repairs": [
+        {
+          "category": "obligations",
+          "original": [
+            {
+              "reason": "Providers not required to be insured or bonded per platform policy",
+              "finding_ids": [
+                "f7d14801c90"
+              ]
+            }
+          ]
+        }
+      ],
+      "aggregate_seconds": 38.72
+    },
+    {
+      "call": 24,
+      "candidate": "Freight brokerage (non\u2011asset broker)",
+      "before": [
+        "REFUSED",
+        "unhashable type: 'dict'"
+      ],
+      "after": [
+        "REFUSED",
+        "obligations: use a list of input names or one direct evidenced reason object; never put reason objects in a list"
+      ],
+      "shape_repairs": [],
+      "aggregate_seconds": 53.76
+    },
+    {
+      "call": 30,
+      "candidate": "MovingHelp (movinghelp.com) \u2013 online marketplace that connects independent moving\u2011labor providers with individual customers",
+      "before": [
+        "REFUSED",
+        "unhashable type: 'dict'"
+      ],
+      "after": [
+        "COMPUTED",
+        {
+          "known": {
+            "price_per_hour": [
+              40.0,
+              40.0
+            ],
+            "hours": [
+              2.0,
+              2.0
+            ]
+          },
+          "unknown": [
+            "provider_payout_rate",
+            "payment_processing_fee_rate",
+            "acquisition_cost_per_booking",
+            "platform_overhead_per_booking",
+            "regulatory_obligation_rate"
+          ],
+          "assumed": [
+            "hours"
+          ],
+          "dropped": {
+            "provider_payout_rate": "no cited finding states 68.0",
+            "regulatory_obligation_rate": "no cited finding states 0.0"
+          },
+          "widened": {},
+          "best": 80.0,
+          "worst": null,
+          "middle": null,
+          "unknown_must_stay_below": {
+            "provider_payout_rate": 80.0,
+            "payment_processing_fee_rate": 80.0,
+            "acquisition_cost_per_booking": 80.0,
+            "platform_overhead_per_booking": 80.0,
+            "regulatory_obligation_rate": 80.0
+          },
+          "ceiling_before_unknown_costs": 80.0
+        }
+      ],
+      "shape_repairs": [
+        {
+          "category": "obligations",
+          "original": [
+            {
+              "reason": "Providers not required to be insured or bonded per platform policy",
+              "finding_ids": [
+                "f7d14801c90"
+              ]
+            }
+          ]
+        }
+      ],
+      "aggregate_seconds": 38.55
+    },
+    {
+      "call": 32,
+      "candidate": "Freight brokerage (non\u2011asset broker)",
+      "before": [
+        "REFUSED",
+        "unhashable type: 'dict'"
+      ],
+      "after": [
+        "REFUSED",
+        "obligations: use a list of input names or one direct evidenced reason object; never put reason objects in a list"
+      ],
+      "shape_repairs": [],
+      "aggregate_seconds": 38.89
+    },
+    {
+      "call": 42,
+      "candidate": "MovingHelp (movinghelp.com) \u2013 online marketplace that connects independent moving\u2011labor providers with individual customers",
+      "before": [
+        "REFUSED",
+        "unhashable type: 'dict'"
+      ],
+      "after": [
+        "REFUSED",
+        "obligations: use a list of input names or one direct evidenced reason object; never put reason objects in a list"
+      ],
+      "shape_repairs": [],
+      "aggregate_seconds": 51.17
+    },
+    {
+      "call": 43,
+      "candidate": "Equipment Access Manager (platform facilitating under\u2011utilized scissor\u2011lift sharing)",
+      "before": [
+        "REFUSED",
+        "unhashable type: 'dict'"
+      ],
+      "after": [
+        "REFUSED",
+        "acquisition: use a list of input names or one direct evidenced reason object; never put reason objects in a list; payment: use a list of input names or one direct evidenced reason object; never put reason objects in a list; overhead: use a list of input names or one direct evidenced reason object; never put reason objects in a list; obligations: cost inputs must be used in direct_costs"
+      ],
+      "shape_repairs": [],
+      "aggregate_seconds": 65.45
+    },
+    {
+      "call": 50,
+      "candidate": "Equipment Access Manager (platform facilitating under\u2011utilized scissor\u2011lift sharing)",
+      "before": [
+        "REFUSED",
+        "unhashable type: 'dict'"
+      ],
+      "after": [
+        "REFUSED",
+        "acquisition: use a list of input names or one direct evidenced reason object; never put reason objects in a list; payment: use a list of input names or one direct evidenced reason object; never put reason objects in a list; overhead: use a list of input names or one direct evidenced reason object; never put reason objects in a list; obligations: cost inputs must be used in direct_costs"
+      ],
+      "shape_repairs": [],
+      "aggregate_seconds": 34.11
+    },
+    {
+      "call": 78,
+      "candidate": "Equipment Access Manager (platform facilitating under\u2011utilized scissor\u2011lift sharing)",
+      "before": [
+        "REFUSED",
+        "unhashable type: 'dict'"
+      ],
+      "after": [
+        "REFUSED",
+        "acquisition: use a list of input names or one direct evidenced reason object; never put reason objects in a list; payment: use a list of input names or one direct evidenced reason object; never put reason objects in a list; overhead: use a list of input names or one direct evidenced reason object; never put reason objects in a list; obligations: cost inputs must be used in direct_costs"
+      ],
+      "shape_repairs": [],
+      "aggregate_seconds": 23.02
+    }
+  ],
+  "unhashable_refused_output_calls": [
+    19,
+    24,
+    30,
+    32,
+    42,
+    43,
+    50,
+    78
+  ],
+  "recorded_unhashable_retry_calls": [
+    {
+      "call": 30,
+      "candidate": "MovingHelp (movinghelp.com) \u2013 online marketplace that connects independent moving\u2011labor providers with individual customers",
+      "seconds": 38.55
+    },
+    {
+      "call": 32,
+      "candidate": "Freight brokerage (non\u2011asset broker)",
+      "seconds": 38.89
+    },
+    {
+      "call": 42,
+      "candidate": "MovingHelp (movinghelp.com) \u2013 online marketplace that connects independent moving\u2011labor providers with individual customers",
+      "seconds": 51.17
+    },
+    {
+      "call": 44,
+      "candidate": "Freight brokerage (non\u2011asset broker)",
+      "seconds": 39.95
+    },
+    {
+      "call": 50,
+      "candidate": "Equipment Access Manager (platform facilitating under\u2011utilized scissor\u2011lift sharing)",
+      "seconds": 34.11
+    }
+  ],
+  "recorded_unhashable_retry_seconds": 202.67,
+  "limits": "No prospective avoided call, wall-time, source truth, model judgment or qualification asserted. Direct reason-object shape means only the original model assertion and exact cited IDs, not a proved legal or cost waiver."
+}
