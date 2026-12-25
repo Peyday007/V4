@@ -319,6 +319,73 @@ def normalize_automatic_charges(revenue, direct_costs):
     return ast.unparse(expr), removed
 
 
+def normalize_payroll_charge(model, findings):
+    """Load a cited BLS hourly wage only in an unambiguous positive labor term.
+
+    The existing coverage and economic gates are still required. Do not change
+    sold/subcontract labor, guess hours, use billed rates, or try to repair a
+    blended, partial or already-loaded formula. Never mutate the evidence.
+    """
+    if not isinstance(model, dict):
+        return model, []
+    gross, direct = model.get('revenue'), model.get('direct_costs')
+    if not isinstance(gross, str) or not isinstance(direct, str):
+        return model, []
+    try:
+        gro = ast.parse(gross.lower(), mode='eval').body
+        costs = ast.parse(direct.lower(), mode='eval').body
+    except SyntaxError:
+        return model, []
+    def names(node):
+        return {n.id for n in ast.walk(node) if isinstance(n, ast.Name)}
+    if BURDEN in names(costs) | names(gro):
+        return model, []
+    held = {f['id']: f for f in findings}
+    wages = {r['name'].lower() for r in model.get('inputs') or []
+             if isinstance(r, dict) and isinstance(r.get('name'), str)
+             and r.get('role') in ('rate', 'cost')
+             and isinstance(r.get('finding_ids'), list) and r['finding_ids']
+             and all(isinstance(i, str) and i in held and held[i].get('source_kind') == 'wage'
+                     for i in r['finding_ids'])}
+    if not wages & names(costs) or wages & names(gro):
+        return model, []
+    cover = (model.get('covers') or {}) if isinstance(model.get('covers'),dict) else {}
+    labour = cover.get('labour')
+    if not isinstance(labour,list) or not all(isinstance(n,str) for n in labour):
+        return model, []
+    covered = {n.lower() for n in labour}
+    def terms(node):
+        if isinstance(node,ast.BinOp) and isinstance(node.op,ast.Add):
+            return terms(node.left)+terms(node.right)
+        # Subtraction anywhere would make the wage allocation uncertain.
+        return [node]
+    def factors(node):
+        if isinstance(node,ast.BinOp) and isinstance(node.op,ast.Mult):
+            return factors(node.left)+factors(node.right)
+        return [node]
+    revised, changed = [], []
+    for term in terms(costs):
+        hits = names(term) & wages
+        if not hits:
+            revised.append(term)
+            continue
+        f = factors(term)
+        ns = [n.id for n in f if isinstance(n, ast.Name)]
+        if (len(hits) != 1 or len([n for n in ns if n in wages]) != 1
+                or len(set(ns)-wages) == 0 or not set(ns) <= covered
+                or not all(isinstance(n,ast.Name) or (isinstance(n,ast.Constant)
+                    and type(n.value) is int and n.value in CONVERSIONS) for n in f)):
+            return model, []
+        revised.append(ast.BinOp(left=term,op=ast.Mult(),right=ast.Name(id=BURDEN,ctx=ast.Load())))
+        changed.extend(sorted(hits))
+    if not changed:
+        return model, []
+    expr = revised[0]
+    for term in revised[1:]:
+        expr = ast.BinOp(left=expr,op=ast.Add(),right=term)
+    return dict(model,direct_costs=ast.unparse(expr)), changed
+
+
 def patch_instruction(home_service):
     """Supply the actual patch schema for this transaction profile, not a union
     of two incompatible accounting conventions."""
@@ -623,7 +690,15 @@ def compute(model, findings, overrides=None, extra=(0.0, 0.0), standing=None):
         rows = [r for r in rows if not (isinstance(r, dict) and str(r.get('name')).lower() in shared)] if isinstance(rows, list) else rows
         if not re.search(r'\b' + BURDEN + r'\b', direct):
             shared.pop(BURDEN)
-            paid = [r.get('name') for r in rows or [] if isinstance(r, dict) and any(i in held and held[i]['source_kind'] == 'wage' for i in r.get('finding_ids') or [])]
+            # A retained BLS quote not used in either expression is not a
+            # payroll charge (e.g. subcontractor replaced hired labor).
+            try:
+                used_in_sum = unit_economics.names_in(gross) | unit_economics.names_in(direct)
+            except SyntaxError as exc:
+                raise ValueError('contribution is not a readable arithmetic expression') from exc
+            paid = [r.get('name') for r in rows or [] if isinstance(r, dict)
+                    and str(r.get('name','')).lower() in used_in_sum
+                    and any(i in held and held[i]['source_kind'] == 'wage' for i in r.get('finding_ids') or [])]
             if paid:
                 raise ValueError(f'{paid[0]} is pay before payroll costs: multiply it by {BURDEN}, which code supplies')
     if not isinstance(rows, list) or not 2 <= len(rows) <= 14:
@@ -1226,6 +1301,10 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
             if removed:
                 answer['direct_costs'] = direct
                 work.setdefault('duplicate_automatic_charges_removed',[]).append(removed)
+            loaded, changed = normalize_payroll_charge(answer, list(findings.values()))
+            if changed:
+                answer['direct_costs'] = loaded['direct_costs']
+                work.setdefault('payroll_charges_loaded',[]).append(changed)
         if general:
             if not all(isinstance(answer.get(k), str) and answer[k].strip() for k in ('revenue', 'direct_costs')):
                 raise ValueError('revenue and direct_costs are required')
