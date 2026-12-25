@@ -243,3 +243,35 @@ class G3JourneyReviewTests(unittest.TestCase):
                        dict(row,requestKeySha256="raw-reference"),dict(row,detail="private")):
             with self.assertRaises(ValueError):review_g3_journey_exports(p,e,d,g3,[money_export(q,[badrow])],[])
         with self.assertRaises(ValueError):review_g3_journey_exports(p,e,d,g3,[money_export(q,[row,row])],[])
+
+    def test_combined_evidence_review_routes_contradictory_links_before_comparison(self):
+        from execution_workbench_g3 import prepare_g3_cohort_review,review_g3_cohort_evidence
+        from execution_workbench_cli import dispatch
+        p,e,o,d,g3=setup();plan=prepare_g3_cohort_review(p,e,d,g3)
+        iq=next(q for q in plan["source_requests"] if q["function"]=="listInvoices" and q["args"][0]["opportunityId"]=="opp-one")
+        mq=next(q for q in plan["source_requests"] if q["function"]=="entriesOfKinds" and q["args"][0]["opportunityId"]=="opp-one")
+        at="2026-12-26T12:00:00Z"
+        invoice=dict(id="inv",projectId="fixture-project",opportunityId="opp-one",pipelineEntryId="pipeline",
+            amountCents=200,currency="USD",state="SETTLED",paymentEntryId="cost",settlementEntryId="not-exported",
+            issuedAt=at,paidAt=at,settledAt=at,createdAt=at,updatedAt=at)
+        cost=dict(money_row("cost","COST",200),commitmentId="held")
+        ex=money_export(mq,[cost])
+        _,_,_,rows=fixture();rows=[dict(r,customer_payments=r["settled_receipts"]) for r in rows]
+        rows[0]["receipt_ids"].append("alloc-cost-c1")
+        r=review_g3_cohort_evidence(p,e,d,g3,[ex],[alloc("cost","c1",200)],[money_export(iq,[invoice])],[],rows)
+        links={(l["source_row_id"],l["target_row_id"]):l for l in r["reference_reviews"]}
+        self.assertEqual(links["inv","cost"]["status"],"WRONG_LEDGER_KIND")
+        self.assertEqual(links["inv","not-exported"]["status"],"TARGET_SOURCE_ROW_MISSING")
+        self.assertEqual(links["cost","held"]["status"],"TARGET_SOURCE_ROW_MISSING")
+        self.assertEqual(r["review_route"],"RECONCILE_CROSS_SOURCE_CONTRADICTIONS")
+        self.assertIsNone(r["conditional_comparison"])
+        self.assertTrue(any(t["action"]=="REQUEST_SOURCE_EXPORT" for t in r["review_tasks"]))
+        self.assertTrue(any(t["action"]=="RECONCILE_CROSS_SOURCE_LINK" for t in r["review_tasks"]))
+        self.assertFalse(r["best_proven"]);self.assertFalse(r["actual_receipts_authenticated"])
+        env=dict(operation="review_g3_cohort_evidence",packet=p,experiment=e,design=d,g3_scope=g3,
+            money_exports=[ex],allocations=[alloc("cost","c1",200)],journey_exports=[money_export(iq,[invoice])],event_exports=[],records=rows)
+        self.assertEqual(dispatch(env),r)
+        good=review_g3_cohort_evidence(p,e,d,g3,[ex],[alloc("cost","c1",200)],[],[],rows)
+        self.assertIsNotNone(good["conditional_comparison"])
+        self.assertEqual(good["review_route"],"INDEPENDENT_COMPLETE_OUTCOME_REVIEW_REQUIRED")
+        self.assertFalse(good["actual_receipts_authenticated"])

@@ -182,8 +182,12 @@ def review_g3_money_exports(packet,experiment,cohort,g3_scope,exports,allocation
     results. All values are untrusted export context. The existing G3 owner
     must independently verify full histories, references, allocation and time.
     """
-    from execution_intelligence import _time
     plan=prepare_g3_cohort_review(packet,experiment,cohort,g3_scope)
+    return _review_money_exports(plan,cohort,g3_scope,exports,allocations)
+
+
+def _review_money_exports(plan,cohort,g3_scope,exports,allocations):
+    from execution_intelligence import _time
     requests={q["request_id"]:q for q in plan["source_requests"] if q["function"]=="entriesOfKinds"}
     cutoff=_time(plan["cutoff"])
     if not isinstance(exports,list) or len(exports)>len(requests):
@@ -275,9 +279,13 @@ def review_g3_money_exports(packet,experiment,cohort,g3_scope,exports,allocation
 
 def review_g3_cohort_records(packet,experiment,cohort,g3_scope,exports,allocations,records):
     """Reconcile proposed unit records against supplied ledger context, never proof."""
+    money=review_g3_money_exports(packet,experiment,cohort,g3_scope,exports,allocations)
+    return _review_cohort_records(packet,experiment,cohort,money,records)
+
+
+def _review_cohort_records(packet,experiment,cohort,money,records):
     from execution_intelligence import _amount
     from execution_workbench_cohort import _validate_record,compare
-    money=review_g3_money_exports(packet,experiment,cohort,g3_scope,exports,allocations)
     if cohort.get("conversion_basis")!="GROSS_CUSTOMER_PAYMENT":
         raise ValueError("G3 review requires explicit gross-payment v3 design")
     expected={a["unit_id"]:a for a in cohort["assignments"]}
@@ -357,8 +365,12 @@ def review_g3_journey_exports(packet,experiment,cohort,g3_scope,exports,event_ex
     No G3 observation resolver, mutable obligation calculation, or unit outcome
     classification is duplicated. Exact contact IDs are assertions for review.
     """
-    from execution_intelligence import _time
     plan=prepare_g3_cohort_review(packet,experiment,cohort,g3_scope)
+    return _review_journey_exports(plan,cohort,experiment,exports,event_exports)
+
+
+def _review_journey_exports(plan,cohort,experiment,exports,event_exports):
+    from execution_intelligence import _time
     cutoff=_time(plan["cutoff"]);start=_time(experiment["starts_at"])
     requests={q["request_id"]:q for q in plan["source_requests"] if q["function"] in _JOURNEY_ENUMS}
     unit_by_contact={cid:u["unit_id"] for u in plan["units"] if u["binding"] is not None for cid in u["binding"]["contact_action_ids"]}
@@ -468,3 +480,87 @@ def review_g3_journey_exports(packet,experiment,cohort,g3_scope,exports,event_ex
         commercial_failure_attributed=False,execution_authorized=False,authority=NOT_AUTHORIZED,
         limitation="Minimum source projections and exact reference candidates only. No contact response, paid conversion, delivery, refund obligation, completion, or customer outcome inferred. G3 must resolve native receipt/history and independently authenticate all-unit bindings and outcomes.")
     return dict(out,journey_review_fingerprint=_fingerprint(out))
+
+
+def review_g3_cohort_evidence(packet,experiment,cohort,g3_scope,money_exports,allocations,journey_exports,event_exports,records):
+    """One replayable review packet for G3; no real authority or new reader."""
+    plan=prepare_g3_cohort_review(packet,experiment,cohort,g3_scope)
+    money=_review_money_exports(plan,cohort,g3_scope,money_exports,allocations)
+    journey=_review_journey_exports(plan,cohort,experiment,journey_exports,event_exports)
+    proposed=_review_cohort_records(packet,experiment,cohort,money,records)
+    mrows={r["row_id"]:r for r in money["row_reviews"]}
+    jrows={(r["function"],r["row_id"]):r for r in journey["row_reviews"]}
+    references=[];tasks=[];contradictions=False;invoice_targets=defaultdict(list)
+    def task(action,scope,units,reason):
+        spec=dict(action=action,scope=scope,consumer_unit_ids=units,reason=reason)
+        tasks.append(dict(spec,task_id=_fingerprint({"design":cohort["design_fingerprint"],"task":spec})))
+    def reference(source_function,source,target_function,target_id,target,expected_kind=None):
+        nonlocal contradictions
+        if target is None:status="TARGET_SOURCE_ROW_MISSING"
+        elif target["opportunity_id"]!=source["opportunity_id"]:status="TARGET_SOURCE_SCOPE_MISMATCH"
+        elif expected_kind is not None and target["kind"]!=expected_kind:status="WRONG_LEDGER_KIND"
+        elif target["flags"]:status="TARGET_CONTEXT_HELD_FOR_REVIEW"
+        else:status="EXACT_REFERENCE_CONTEXT_UNAUTHENTICATED"
+        if status in ("TARGET_SOURCE_SCOPE_MISMATCH","WRONG_LEDGER_KIND"):contradictions=True
+        link=dict(source_function=source_function,source_row_id=source["row_id"],source_row_fingerprint=source["row_fingerprint"],
+            target_function=target_function,target_row_id=target_id,target_row_fingerprint=None if target is None else target["row_fingerprint"],
+            expected_ledger_kind=expected_kind,status=status,consumer_unit_ids=source["candidate_unit_ids"])
+        references.append(link)
+        if status!="EXACT_REFERENCE_CONTEXT_UNAUTHENTICATED":
+            task("RECONCILE_CROSS_SOURCE_LINK",link,source["candidate_unit_ids"],status)
+        return link
+    for row in journey["row_reviews"]:
+        if row["function"]=="listInvoices":
+            for field,kind in (("paymentEntryId","CUSTOMER_PAYMENT"),("settlementEntryId","SETTLEMENT")):
+                target_id=row["projection"][field]
+                if target_id is not None:
+                    link=reference("listInvoices",row,"entriesOfKinds",target_id,mrows.get(target_id),kind)
+                    invoice_targets[target_id].append(link)
+        relation=row.get("relation_review")
+        if relation:
+            target=jrows.get((relation["function"],relation["row_id"]))
+            reference(row["function"],row,relation["function"],relation["row_id"],target)
+    for ex in money_exports:
+        for projection in ex["rows"]:
+            cid=projection["commitmentId"]
+            if cid is not None:
+                reference("entriesOfKinds",mrows[projection["id"]],"listCommitments",cid,jrows.get(("listCommitments",cid)))
+    for rid,links in invoice_targets.items():
+        if len(links)>1:
+            task("REVIEW_SHARED_LEDGER_REFERENCE",dict(row_id=rid,source_row_ids=[l["source_row_id"] for l in links]),
+                sorted({uid for l in links for uid in l["consumer_unit_ids"]}),
+                "Same ledger reference is asserted by multiple invoice links; reconcile historical duplicates or sharing with G3, never count twice.")
+    for review in (money,journey):
+        for source in review["source_reviews"]:
+            status=source["source_status"]
+            if status!="COMPLETE_HISTORY_ASSERTED_UNAUTHENTICATED":
+                task("REQUEST_SOURCE_EXPORT" if status=="EXPORT_MISSING" else "RECONCILE_SOURCE_HISTORY",
+                    dict(request_id=source["request_id"],export_fingerprint=source["export_fingerprint"]),
+                    source["consumer_unit_ids"],status)
+    for unit in proposed["unit_reviews"]:
+        uid=unit["unit_id"]
+        if not unit["record_present"]:
+            task("COMPLETE_ELIGIBLE_UNIT_RECORD",dict(unit_id=uid),[uid],"No observation supplied; not a zero or no-sale.")
+        for field,check in unit["field_reviews"].items():
+            if check["status"]!="MATCHES_ASSERTED_CONTEXT_REVIEW_REQUIRED":
+                task("REVIEW_DECLARED_FIELD",dict(unit_id=uid,field=field,field_review=check),[uid],check["status"])
+    for unit in journey["unit_reviews"]:
+        if unit["binding_status"]=="G3_IDENTITY_MISSING" or unit["unresolved_declared_contact_ids"]:
+            task("RESOLVE_UNIT_SOURCE_IDENTITY",dict(unit_id=unit["unit_id"],unresolved_contact_ids=unit["unresolved_declared_contact_ids"]),
+                [unit["unit_id"]],unit["binding_status"])
+        task("INDEPENDENT_ALL_REQUIREMENTS_REVIEW",dict(unit_id=unit["unit_id"],
+            requirements=[r["requirement"] for r in unit["requirements"]]),[unit["unit_id"]],
+            "Authenticate every required outcome, identity and completeness separately; preserve unknowns.")
+    task("RECONCILE_PROJECT_SHARED_COSTS",dict(project_id=plan["project_id"],currency=plan["currency"],cutoff=plan["cutoff"]),
+        [u["unit_id"] for u in plan["units"]],"Independently allocate all shared and unattributed incurred costs once, including non-sales and failures.")
+    # Every original independent evidence requirement retained in proposed review;
+    # a comparison is merely conditional diagnostics even if all supplied links match.
+    route="RECONCILE_CROSS_SOURCE_CONTRADICTIONS" if contradictions else proposed["review_route"]
+    out=dict(protocol="goal5_g3_cohort_evidence_review_v1",design_fingerprint=cohort["design_fingerprint"],
+        source_requests=plan["source_requests"]+journey["dependent_event_requests"],
+        money_review=money,journey_review=journey,record_review=proposed,reference_reviews=references,review_tasks=tasks,
+        review_route=route,conditional_comparison=None if contradictions else proposed["conditional_comparison"],
+        actual_receipts_authenticated=False,assignment_authenticated=False,best_proven=False,commercial_failure_attributed=False,
+        execution_authorized=False,authority=NOT_AUTHORIZED,
+        limitation="Combined data is supplied context; even exact G3 joins are not actual receipts or independent superiority. Top-level comparison is the consolidated hold decision; nested record-only arithmetic is diagnostic and cannot override it. No unauthorized reads, external actions or invented obligation closure.")
+    return dict(out,cohort_evidence_review_fingerprint=_fingerprint(out))
