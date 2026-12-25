@@ -88,3 +88,44 @@ class CohortTests(unittest.TestCase):
         r=dispatch(dict(operation="compare_cohort",packet=p,experiment=e,design=d,records=rows,observed_through=END))
         self.assertEqual(r["arms"]["variant"]["eligible_count"],2)
         self.assertFalse(r["actual_receipts_authenticated"])
+
+    def test_cash_win_cannot_pass_unmeasured_or_regressed_execution_guardrails(self):
+        from execution_workbench_cohort import design,compare,GUARDRAIL_METRICS
+        p,e,o,rows=fixture()
+        old=design(p,e,**o)
+        legacy=compare(p,e,old,rows,observed_through=END)
+        self.assertTrue(legacy["conditional_cash_effect_met"])
+        self.assertFalse(legacy["conditional_practical_effect_met"])
+        self.assertEqual(legacy["guardrail_status"],"NOT_PREDECLARED")
+        # No guardrails invented for the owner; exact supplied predeclared
+        # tolerances control this synthetic comparison.
+        o["guardrails"]=[dict(metric=k,maximum_regression_per_eligible="0") for k in GUARDRAIL_METRICS]
+        d=design(p,e,**o);r=compare(p,e,d,rows,observed_through=END)
+        self.assertTrue(r["conditional_cash_effect_met"])
+        self.assertFalse(r["conditional_practical_effect_met"])
+        self.assertFalse(r["conditional_compliance_met"])
+        g={x["metric"]:x for x in r["guardrail_comparisons"]}
+        self.assertEqual(g["paid_conversion"]["difference_variant_minus_control"],dict(numerator="1",denominator=2))
+        self.assertEqual(g["reliability_failed"]["status"],"CONDITIONAL_REGRESSION")
+        self.assertEqual(g["complaints"]["status"],"UNKNOWN_OUTCOMES")
+        self.assertEqual(g["human_minutes"]["difference_variant_minus_control"],dict(numerator="9",denominator=2))
+        self.assertFalse(r["best_proven"])
+        settled=copy.deepcopy(rows)
+        settled[2].update(fulfillment_status="DELIVERED_ACCEPTED",customer_outcome="MET",
+                          compliance="MET",reliability="MET",complaints=0,human_minutes=0)
+        good=compare(p,e,d,settled,observed_through=END)
+        self.assertTrue(good["conditional_practical_effect_met"])
+        self.assertFalse(good["actual_receipts_authenticated"])
+        # Unknown delivery acceptance cannot be silently treated as a
+        # true matched quality measurement.
+        settled[2].update(fulfillment_status="DELIVERED_PENDING",customer_outcome="UNKNOWN")
+        unknown=compare(p,e,d,settled,observed_through=END)
+        self.assertEqual(next(x for x in unknown["guardrail_comparisons"] if x["metric"]=="accepted_delivery")["status"],"UNKNOWN_OUTCOMES")
+        self.assertFalse(unknown["conditional_practical_effect_met"])
+        partial=design(p,e,**dict(o,guardrails=o["guardrails"][:1]))
+        self.assertFalse(compare(p,e,partial,rows,observed_through=END)["conditional_practical_effect_met"])
+        for bad in ([o["guardrails"][0],o["guardrails"][0]], [dict(metric="unknown",maximum_regression_per_eligible="0")],
+                    [dict(o["guardrails"][0],maximum_regression_per_eligible="-1")]):
+            with self.assertRaises(ValueError):design(p,e,**dict(o,guardrails=bad))
+        tampered=copy.deepcopy(d);tampered["guardrails"][0]["maximum_regression_per_eligible"]="0.5"
+        with self.assertRaises(ValueError):compare(p,e,tampered,rows,observed_through=END)

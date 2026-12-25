@@ -14,13 +14,25 @@ from execution_workbench import _fields
 
 DESIGN_KEYS = ("currency", "eligible_unit", "eligibility_rule", "locked_at", "assignment_receipt_id",
                "assignments", "minimum_units_per_arm", "minimum_effect")
+# All values use the complete preassigned eligible denominator, not buyers who
+# convert or successful deliveries only. No default tolerance or best tactic.
+GUARDRAIL_METRICS = {
+    "paid_conversion": ("paid_count", "HIGHER", None),
+    "accepted_delivery": ("accepted_delivery_count", "HIGHER", "delivery_pending_count"),
+    "nondelivery": ("nondelivery_count", "LOWER", None),
+    "customer_met": ("customer_met_count", "HIGHER", "customer_unknown_count"),
+    "customer_not_met": ("customer_not_met_count", "LOWER", "customer_unknown_count"),
+    "reliability_failed": ("reliability_failed_count", "LOWER", "reliability_unknown_count"),
+    "complaints": ("complaints", "LOWER", "complaints_unknown_count"),
+    "human_minutes": ("human_minutes", "LOWER", None),
+}
 ROW_KEYS = ("unit_id", "arm", "complete", "sale_status", "fulfillment_status", "customer_outcome",
             "compliance", "reliability", "complaints", "settled_receipts", "paid_refunds", "paid_costs",
             "unpaid_cost_commitments", "outstanding_refund_obligations", "human_minutes", "receipt_ids")
 
 
 def design(packet, experiment, *, currency, eligible_unit, eligibility_rule, locked_at, assignment_receipt_id,
-           assignments, minimum_units_per_arm, minimum_effect):
+           assignments, minimum_units_per_arm, minimum_effect, guardrails=None):
     keys = ("lever", "control", "variant", "assigned", "starts_at", "closes_at")
     if experiment != experiment_packet(packet, **{k:experiment[k] for k in keys}):
         raise ValueError("exact existing experiment required")
@@ -54,11 +66,26 @@ def design(packet, experiment, *, currency, eligible_unit, eligibility_rule, loc
     if any(len(entries)!=2 or {a for a,_ in entries}!={"control","variant"} or
            len({b for _,b in entries})!=1 for entries in pairs.values()):
         raise ValueError("exact declared one-to-one matched pairs required")
+    if guardrails is not None:
+        if not isinstance(guardrails,list) or not 1<=len(guardrails)<=len(GUARDRAIL_METRICS):
+            raise ValueError("bounded explicit predeclared tolerances required")
+        seen_metrics=set()
+        for g in guardrails:
+            _fields(g,("metric","maximum_regression_per_eligible"))
+            key=g["metric"];value=g["maximum_regression_per_eligible"]
+            if key not in GUARDRAIL_METRICS or key in seen_metrics or not isinstance(value,str):
+                raise ValueError("unique explicit metric and decimal tolerance required")
+            tolerance=_amount(value)
+            if key not in ("complaints","human_minutes") and tolerance>1:
+                raise ValueError("rate regression tolerance must be within zero to one")
+            seen_metrics.add(key)
     result={"protocol":"goal5_matched_cohort_design_v1","experiment_fingerprint":experiment["experiment_fingerprint"],
             "currency":currency,"eligible_unit":eligible_unit,"eligibility_rule":eligibility_rule,
             "locked_at":locked_at,"assignment_receipt_id":assignment_receipt_id,"assignments":assignments,
             "minimum_units_per_arm":minimum_units_per_arm,"minimum_effect":minimum_effect,
             "assignment_authenticated":False,"execution_authorized":False,"authority":NOT_AUTHORIZED}
+    if guardrails is not None:
+        result.update(protocol="goal5_matched_cohort_design_v2",guardrails=guardrails)
     return dict(result,design_fingerprint=_fingerprint(result))
 
 
@@ -67,7 +94,9 @@ def _ratio(numerator, denominator):
 
 
 def compare(packet, experiment, cohort, records, *, observed_through):
-    if cohort != design(packet,experiment,**{k:cohort[k] for k in DESIGN_KEYS}):
+    options={k:cohort[k] for k in DESIGN_KEYS}
+    if "guardrails" in cohort:options["guardrails"]=cohort["guardrails"]
+    if cohort != design(packet,experiment,**options):
         raise ValueError("changed cohort design")
     if not isinstance(records,list):
         raise ValueError("explicit complete outcome records required")
@@ -75,7 +104,7 @@ def compare(packet, experiment, cohort, records, *, observed_through):
     projected=[]
     money=("settled_receipts","paid_refunds","paid_costs","unpaid_cost_commitments","outstanding_refund_obligations")
     extras={a:{"paid_costs":Decimal(0),"unpaid_cost_commitments":Decimal(0),"outstanding_refund_obligations":Decimal(0),
-               "no_sale_count":0,"unpaid_sale_count":0,"nondelivery_count":0,"accepted_delivery_count":0,
+               "no_sale_count":0,"unpaid_sale_count":0,"nondelivery_count":0,"accepted_delivery_count":0,"delivery_pending_count":0,
                "customer_met_count":0,"customer_not_met_count":0,"customer_unknown_count":0,
                "compliance_breach_count":0,"compliance_unknown_count":0,"reliability_failed_count":0,
                "reliability_unknown_count":0,"complaints":0,"complaints_unknown_count":0}
@@ -120,6 +149,7 @@ def compare(packet, experiment, cohort, records, *, observed_through):
             for k in ("paid_costs","unpaid_cost_commitments","outstanding_refund_obligations"):t[k]+=m[k]
             for k,match in (("no_sale_count",sale=="NO_SALE"),("unpaid_sale_count",sale=="UNPAID"),
                             ("nondelivery_count",delivery=="NOT_DELIVERED"),("accepted_delivery_count",delivery=="DELIVERED_ACCEPTED"),
+                            ("delivery_pending_count",delivery=="DELIVERED_PENDING"),
                             ("customer_met_count",customer=="MET"),("customer_not_met_count",customer=="NOT_MET"),
                             ("customer_unknown_count",customer=="UNKNOWN"),("compliance_breach_count",compliance=="BREACH"),
                             ("compliance_unknown_count",compliance=="UNKNOWN"),("reliability_failed_count",reliability=="FAILED"),
@@ -145,11 +175,37 @@ def compare(packet, experiment, cohort, records, *, observed_through):
         n=arms["control"]["eligible_count"] # design guarantees equal matched population.
         difference=net["variant"]-net["control"]
         effect=Decimal(cohort["minimum_effect"])*n
-        return {"protocol":"goal5_matched_cohort_comparison_v1","design_fingerprint":cohort["design_fingerprint"],
+        rules={r["metric"]:r for r in cohort.get("guardrails",[])}
+        guardrail_comparisons=[]
+        for metric,(field,direction,unknown_field) in GUARDRAIL_METRICS.items():
+            control,variant=arms["control"],arms["variant"]
+            unknown=(control[unknown_field]+variant[unknown_field]) if unknown_field else 0
+            delta=None if unknown else Decimal(variant[field])-Decimal(control[field])
+            bound=rules.get(metric)
+            if unknown:status="UNKNOWN_OUTCOMES"
+            elif bound is None:status="NOT_PREDECLARED"
+            else:
+                regression=-delta if direction=="HIGHER" else delta
+                status=("CONDITIONAL_REGRESSION" if regression>_amount(bound["maximum_regression_per_eligible"])*n
+                        else "CONDITIONAL_WITHIN_TOLERANCE")
+            guardrail_comparisons.append(dict(metric=metric,direction=direction,control=control[field],variant=variant[field],
+                eligible_units_per_arm=n,unknown_count=unknown,predeclared_tolerance=bound,
+                difference_variant_minus_control=None if delta is None else _ratio(delta,n),status=status))
+        compliance_met=all(not a["compliance_breach_count"] and not a["compliance_unknown_count"] for a in arms.values())
+        full_guards=len(rules)==len(GUARDRAIL_METRICS)
+        guards_met=full_guards and all(g["status"]=="CONDITIONAL_WITHIN_TOLERANCE" for g in guardrail_comparisons)
+        cash_met=difference>=effect
+        sample_met=n>=cohort["minimum_units_per_arm"]
+        return {"protocol":"goal5_matched_cohort_comparison_v2","design_fingerprint":cohort["design_fingerprint"],
                 "records_fingerprint":_fingerprint(records),"currency":cohort["currency"],"arms":arms,
                 "observed_through":observed_through,"difference_variant_minus_control":_ratio(difference,n),
-                "declared_minimum_sample_met":n>=cohort["minimum_units_per_arm"],
-                "conditional_practical_effect_met":difference>=effect,
+                "declared_minimum_sample_met":sample_met,
+                "conditional_cash_effect_met":cash_met,
+                "guardrail_comparisons":guardrail_comparisons,
+                "guardrail_status":("NOT_PREDECLARED" if not rules else "INCOMPLETE_PREDECLARATION" if not full_guards
+                                    else "CONDITIONAL_WITHIN_TOLERANCE" if guards_met else "CONDITIONAL_HOLD"),
+                "conditional_compliance_met":compliance_met,
+                "conditional_practical_effect_met":cash_met and sample_met and compliance_met and guards_met,
                 "actual_receipts_authenticated":False,"assignment_authenticated":False,
                 "best_proven":False,"commercial_failure_attributed":False,"execution_authorized":False,"authority":NOT_AUTHORIZED,
-                "limitations":"Supplied allocation, eligibility, dates, arithmetic, full costs, refund obligations and outcomes are not independently authenticated; no causal or statistical superiority. Shared costs must be allocated once with disjoint receipt references. G3 must verify real events and observation completeness."}
+                "limitations":"Supplied allocation, eligibility, dates, arithmetic, full costs, refund obligations and outcomes are not independently authenticated; no causal or statistical superiority. The v2 practical-effect flag requires cash, sample, both-arm compliance and all predeclared guardrails; legacy designs establish cash arithmetic only. Shared costs must be allocated once with disjoint receipt references. G3 must verify real events and observation completeness."}
