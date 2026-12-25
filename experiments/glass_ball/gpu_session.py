@@ -295,7 +295,12 @@ def main():
     state.parent.mkdir(parents=True, exist_ok=True)
     state.write_text(json.dumps(before, indent=2) + '\n')
     summary = {'mode': a.mode, 'model': model, 'ledger_origin': origin, 'started_with_cycles': len(before['cycles']),
-               'started_with_claims': len(before['claims']), 'prepared_candidate_count': (prepared or {}).get('prepared_candidate_count',0)}
+               'started_with_claims': len(before['claims']), 'prepared_candidate_count': (prepared or {}).get('prepared_candidate_count',0),
+               'preflight_transport_ready_candidate_count': (prepared or {}).get('transport_ready_candidate_count'),
+               'preflight_question_screened_candidate_count': (prepared or {}).get('question_screened_candidate_count'),
+               'preflight_question_screened_packet_count': (prepared or {}).get('question_screened_packet_count'),
+               'preflight_decision_evidence_ready_candidate_count': None,
+               'preflight_decision_evidence_readiness': 'NOT_VERIFIED'}
 
     def save():
         (out / 'summary.json').write_text(json.dumps(summary, indent=2) + '\n')
@@ -328,3 +333,4 @@ def main():
 
 if __name__ == '__main__':
     main()
+

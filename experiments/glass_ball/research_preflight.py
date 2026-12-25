@@ -4,6 +4,7 @@ ledger and retrieval functions that the GPU session uses."""
 import argparse
 import hashlib
 import json
+import re
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -67,12 +68,61 @@ def prepare_plan(state, facts=None):
             if c['name'] not in row['candidates']:row['candidates'].append(c['name'])
     return {'protocol':'gb2_cpu_preflight_v1','ledger_fingerprint':fingerprint(state),
             'candidates':candidates,'queries':list(queries.values()),'query_count':len(queries),
-            'prepared_candidate_count':0,'authority':'RETAINED_QUOTES_AND_UNTRUSTED_PUBLIC_LEADS_NOT_QUALIFICATION'}
+            'prepared_candidate_count':0,'transport_ready_candidate_count':0,
+            'question_screened_candidate_count':0,'question_screened_packet_count':0,
+            'decision_evidence_ready_candidate_count':None,'decision_evidence_readiness':'NOT_VERIFIED',
+            'question_screen_authority':SCREEN_AUTHORITY,'authority':'RETAINED_QUOTES_AND_UNTRUSTED_PUBLIC_LEADS_NOT_QUALIFICATION'}
+
+
+# Lexical overlap is an attention-allocation hint only. It cannot identify the
+# correct buyer, unit, quote or semantic fact. Retain all retrieved texts.
+SCREEN_AUTHORITY='LEXICAL_SCREEN_ONLY, not evidence or qualification; NO_MATCH is not commercial rejection'
+_COMMON = {'service','services','business','company','independent','operator','operators','job',
+           'one','work','general','actual','contract','contracts','transaction','transactions',
+           'price','cost','rate','fees','fee','buyer','buyers','paid','payment','revenue','total'}
+def _tokens(value):
+    ws = re.findall(r'[a-z]{3,}',str(value or '').lower())
+    def stem(w):
+        return w[:-3]+'y' if len(w)>5 and w.endswith('ies') else w[:-1] if len(w)>4 and w.endswith('s') and not w.endswith('ss') else w
+    return {stem(w) for w in ws if w not in inv.EMPTY_WORDS}
+
+def screen_question(name, query, body):
+    """Require body-window co-occurrence of candidate and query terms, without
+    asserting that a match is a relevant quotation or a new finding."""
+    topic = _tokens(name) - _COMMON
+    query_terms = _tokens(query.get('phrase')) - {'average','typical','find'}
+    if not topic or len(query_terms)<2:
+        return {'status':'NOT_SCREENABLE','topic_terms':sorted(topic),'query_terms':sorted(query_terms)}
+    words = re.findall(r'\S+',body)
+    threshold = min(3,len(query_terms))
+    best = (0,0,[],[])
+    for start in range(0,len(words),50):
+        window = _tokens(' '.join(words[start:start+100]))
+        t, q = sorted(topic & window), sorted(query_terms & window)
+        score=(bool(t),len(q),t,q)
+        if score>best:
+            best=score
+        if t and len(q)>=threshold:
+            return {'status':'LEXICAL_MATCH_ONLY','topic_terms_matched':t,
+                    'query_terms_matched':q,'window_start_word':start}
+    return {'status':'NO_LEXICAL_MATCH','topic_terms_matched':best[2],'query_terms_matched':best[3]}
+
+
+def check_counts(bundle,min_prepared=0,min_screened=0):
+    """Distinct gates. Old min_prepared is strictly a transport check; a new
+    optional screen rejects empty/unrelated bodies, but never proves evidence.
+    Goal 1 owns independent semantic admission and any rental readiness decision.
+    """
+    if bundle.get('transport_ready_candidate_count',bundle.get('prepared_candidate_count',0))<min_prepared:
+        raise ValueError('insufficient retrieved source texts; do not rent the GPU')
+    if bundle.get('question_screened_candidate_count',0)<min_screened:
+        raise ValueError('insufficient question-screened source packets; do not rent the GPU')
 
 
 def collect(plan,sources,parse,max_queries=36,pages_per_query=3,max_anchors=12):
     selected=plan['queries'][:max_queries]
-    rows=[];pages={};candidate_pages={};failures=[]
+    rows=[];pages={};candidate_pages={};failures=[];screen_receipts=[]
+    by_candidate={c['name']:c for c in plan['candidates']}
     def find(q):
         try:return q,sources.search(q),None
         except (OSError,ValueError,TypeError,KeyError) as e:return q,[],str(e)[:180]
@@ -85,11 +135,24 @@ def collect(plan,sources,parse,max_queries=36,pages_per_query=3,max_anchors=12):
             for h in inv.ranked_pages(hits,[q],sources)[:pages_per_query]:
                 url=h.get('url')
                 if not url:continue
-                p=pages.setdefault((h.get('kind'),url),{'page':h,'candidates':set()})
+                p=pages.setdefault((h.get('kind'),url),{'page':h,'candidates':set(),'questions':{}})
                 p['candidates'].update(q['candidates'])
+                for name in q['candidates']:
+                    # Search deduplication must not replace a candidate's own
+                    # question with the first candidate's decision target.
+                    own=next((x for x in by_candidate.get(name,{}).get('queries',[])
+                              if (x.get('kind'),str(x.get('phrase','')).lower()) ==
+                                 (q['kind'],q['phrase'].lower())),None)
+                    selected_question=own or q
+                    p['questions'][(name,q['kind'],q['phrase'].lower())]=dict(
+                        candidate=name,kind=q['kind'],phrase=q['phrase'],
+                        to_learn=selected_question.get('to_learn'),
+                        decision_target=selected_question.get('decision_target'),
+                        own_question=own is not None)
+
         for c in [c for c in plan['candidates'] if c.get('price_page')][:max_anchors]:
             h={'kind':'guide','url':c['price_page'],'title':c.get('price_page_title') or ''}
-            pages.setdefault(('guide',h['url']),{'page':h,'candidates':set()})['candidates'].add(c['name'])
+            pages.setdefault(('guide',h['url']),{'page':h,'candidates':set(),'questions':{}})['candidates'].add(c['name'])
         def read(row):
             h=row['page']
             try:
@@ -102,11 +165,23 @@ def collect(plan,sources,parse,max_queries=36,pages_per_query=3,max_anchors=12):
             h=row['page']
             if error:
                 failures.append({'url':h.get('url'),'error':error});continue
-            saved.append({'kind':h['kind'],'url':h['url'],'text':body,'text_sha256':hashlib.sha256(body.encode()).hexdigest(),'retrieved_at':inv.now()})
+            digest=hashlib.sha256(body.encode()).hexdigest()
+            saved.append({'kind':h['kind'],'url':h['url'],'text':body,'text_sha256':digest,'retrieved_at':inv.now()})
             for name in row['candidates']:candidate_pages.setdefault(name,set()).add(h['url'])
+            for q in row['questions'].values():
+                receipt=dict(q,url=h['url'],text_sha256=digest)
+                receipt.update(screen_question(q['candidate'],q,body))
+                screen_receipts.append(receipt)
+    screened={r['candidate'] for r in screen_receipts if r['status']=='LEXICAL_MATCH_ONLY' and r['own_question']}
+    packets={(r['candidate'],r['kind'],r['phrase'].lower()) for r in screen_receipts
+             if r['status']=='LEXICAL_MATCH_ONLY' and r['own_question']}
     return dict(plan,search_cache=rows,pages=saved,
                 candidate_pages={name:sorted(urls) for name,urls in candidate_pages.items()},
-                prepared_candidate_count=len(candidate_pages),attempted_queries=len(rows),
+                prepared_candidate_count=len(candidate_pages),transport_ready_candidate_count=len(candidate_pages),
+                question_screen_receipts=screen_receipts,question_screened_candidate_count=len(screened),
+                question_screened_packet_count=len(packets),question_screen_authority=SCREEN_AUTHORITY,
+                decision_evidence_ready_candidate_count=None,decision_evidence_readiness='NOT_VERIFIED',
+                attempted_queries=len(rows),
                 retrieval_errors=failures+list(getattr(sources,'errors',[])),
                 authority='UNTRUSTED_PREPARED_SOURCE_TEXT_REQUIRES_EXACT_QUOTE_AND_SCOPE_ADMISSION')
 
@@ -124,15 +199,19 @@ def main():
     p.add_argument('--state',type=Path,default=gpu_session.LEDGER)
     p.add_argument('--prior');p.add_argument('--output',type=Path,required=True)
     p.add_argument('--fetch',action='store_true');p.add_argument('--max-queries',type=int,default=36)
-    p.add_argument('--min-prepared',type=int,default=0)
+    p.add_argument('--min-prepared',type=int,default=0,help='transport-only minimum candidate count')
+    p.add_argument('--min-screened',type=int,default=0,help='optional diagnostic floor for candidates with matching question text; NOT semantic evidence and not a stand-alone readiness gate')
     args=p.parse_args()
     state,_=gpu_session.starting_ledger(json.loads(args.state.read_text()),args.prior)
     plan=prepare_plan(state,market_sources.catalogue())
     result=collect(plan,market_sources.Sources(),parse_page,max_queries=min(80,max(1,args.max_queries))) if args.fetch else plan
     args.output.parent.mkdir(parents=True,exist_ok=True)
     args.output.write_text(json.dumps(result,indent=2)+'\n')
-    print(json.dumps({k:result.get(k) for k in ('query_count','prepared_candidate_count','attempted_queries','authority')}))
-    if result['prepared_candidate_count']<args.min_prepared:
-        raise SystemExit('insufficient independently retrieved source packets; do not rent the GPU')
+    print(json.dumps({k:result.get(k) for k in ('query_count','prepared_candidate_count','transport_ready_candidate_count',
+        'question_screened_candidate_count','question_screened_packet_count','question_screen_authority','decision_evidence_ready_candidate_count','decision_evidence_readiness','attempted_queries','authority')}))
+    try:
+        check_counts(result,args.min_prepared,args.min_screened)
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from exc
 
 if __name__=='__main__':main()
