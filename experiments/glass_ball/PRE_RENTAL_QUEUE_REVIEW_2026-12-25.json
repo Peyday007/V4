@@ -1,0 +1,1431 @@
+{
+  "protocol": "gb2_pre_rental_source_review_working_record_v1",
+  "authority": "LOCAL_CODEX_REVIEW_NOT_AUTHENTICATED_OR_RENTAL_AUTHORIZATION",
+  "summary": {
+    "run_id": 51802283696,
+    "review_comment_id": 8069214413,
+    "review_request_fingerprint": "958497da17ab814a46c6dfe36fc67174a94d9bd40f6cd32bf13f136e01ee6c32",
+    "ledger_fingerprint": "20a36575a5947ec982256f23e6a3e04096f1995299861d445bc40080f8140a77",
+    "prepared_candidates": 35,
+    "lexical_screened_candidates": 31,
+    "reviewed_packets": 84,
+    "positive_candidates": 30,
+    "local_body_matched_candidates": 20,
+    "protected_admitted_candidates": 0,
+    "protected_status": "FAILED_EXACT_QUOTE_MATCH; NO_RENTAL",
+    "paid_workload_ready": 0,
+    "proposed_difficult_judgments": 21,
+    "candidate_qualifications": 0,
+    "outside_focus_retained": 104
+  },
+  "rows": [
+    {
+      "candidate": "specialized_industrial_component_sourcing",
+      "question": {
+        "kind": "web",
+        "phrase": "obsolete aerospace industrial components independent sourcing traceability",
+        "to_learn": "Which independent distributor offers obsolete parts and quality controls, and what is not established for the exact aerospace component? Assess broker responsibility from matched procurement/traceability requirements, not a generic component margin.",
+        "decision_target": "dimension_supplier_access"
+      },
+      "reviewed_sources": [
+        {
+          "id": "4d0d735a570129634740c94153894fdba74911f765c31395788749515f3bb13b",
+          "url": "https://www.gateway-america.com/electronic-component-sourcing",
+          "text_sha256": "e7d76e03d7cb3eb1408f5d7d46a680fddd407781b6572c934f03972b4b22b112",
+          "decision_target": "dimension_supplier_access",
+          "decision": "INSUFFICIENT",
+          "reason": "The distributor supplies electrical and semiconductor components; an obsolete aerospace hydraulic valve and its required traceability are not established by this source.",
+          "exact_local_body": false
+        },
+        {
+          "id": "f35f385f57e0bc1f669cc54ce01f8352373941d28950fa68b2f1e178b8bf869e",
+          "url": "https://www.gateway-america.com/about",
+          "text_sha256": "a4ced93edd868ffd79e61ff6f653aa0998e12648efdb0c606a838534aeb76517",
+          "decision_target": "dimension_supplier_access",
+          "decision": "INSUFFICIENT",
+          "reason": "No independently verified proof of the required hydraulic-valve supply or quality documentation at this distributor.",
+          "exact_local_body": false
+        }
+      ],
+      "positive_source_count": 0,
+      "local_exact_source_count": 0,
+      "route": "FREE_SOURCE_RECOVERY",
+      "proposed_judgment": null,
+      "protected_admitted": false,
+      "paid_ready": false
+    },
+    {
+      "candidate": "niche_data_aggregation_licensing",
+      "question": {
+        "kind": "web",
+        "phrase": "AWS Data Exchange eligibility anonymized mobility datasets rights",
+        "to_learn": "For an anonymized mobility data seller, what are Data Exchange provider eligibility and relevant data-product restrictions? Distinguish allowed platform role from permission to obtain or resell the specific trip records.",
+        "decision_target": "dimension_platform_permissions"
+      },
+      "reviewed_sources": [
+        {
+          "id": "e3b4df5ddde1e26b910987b3a6aa3fdbdafc964e7625a819bbbe82b34b78a8c5",
+          "url": "https://docs.aws.amazon.com/data-exchange/latest/userguide/provider-getting-started.html",
+          "text_sha256": "0d91403c6765b29959757a69430c13f3e6af94da50c9829ec202a8007adabb19",
+          "decision_target": "dimension_platform_permissions",
+          "decision": "ANSWERS_QUESTION",
+          "reason": "AWS specifies dataset ownership by the publishing account, a material constraint on the proposed mobility-data reseller. The rights to specific trip records are still unverified.",
+          "exact_local_body": false,
+          "quote_sha256": "c8677c52ee5f7ce1c7424c736029fde27be401ad971f01be32d53405c19007ad"
+        },
+        {
+          "id": "a906152a66fab82d856c152d64c878c6fcf890ceca1e01e32d1167b215ce0f64",
+          "url": "https://docs.aws.amazon.com/marketplace/latest/userguide/data-products.html",
+          "text_sha256": "503ca267a82fad3fffa7ca65fb008990dd37d774279767cdf0b9993200c68657",
+          "decision_target": "dimension_platform_permissions",
+          "decision": "INSUFFICIENT",
+          "reason": "General listing mechanics do not establish rights to the proposed mobility trip records or provider approval.",
+          "exact_local_body": false
+        },
+        {
+          "id": "f3609847515aeba47267d50da863ce55f2a59814819a4068814f6bcb5b829f85",
+          "url": "https://www.pctonline.com/media/fieldroutes-supports-your-data-rights/",
+          "text_sha256": "ca071d6404724ab94579e8f5bb9374f1fed4e5b0809ce9d1c99b67d7da68dd29",
+          "decision_target": "dimension_platform_permissions",
+          "decision": "INSUFFICIENT",
+          "reason": "No independently confirmed evidence from this exact source resolving the specified candidate, buyer, transaction and decision target; retain the uncertainty.",
+          "exact_local_body": false
+        }
+      ],
+      "positive_source_count": 1,
+      "local_exact_source_count": 0,
+      "route": "FREE_FACT_EXTRACTION_OR_SCOPE_CHECK",
+      "proposed_judgment": null,
+      "protected_admitted": false,
+      "paid_ready": false
+    },
+    {
+      "candidate": "certified_skill_transfer_platform",
+      "question": {
+        "kind": "web",
+        "phrase": "enterprise verified training subscription per employee competing LMS",
+        "to_learn": "What does a directly sold employee training suite cost and what scope does it actually include? Challenge the proposed verified-practical-skill 100-seat subscription against this substitute without treating LMS pricing as a matched certification contract.",
+        "decision_target": "dimension_competition"
+      },
+      "reviewed_sources": [
+        {
+          "id": "1fe1faa1dd04b020733487a67ba2827e7ecab630b05b9c3f4011a3b51e2a607a",
+          "url": "https://trainual.com/training-suite",
+          "text_sha256": "c8a3f44d232d90d5977b67a48147d4484f8de6bd0ce20f73ab8fd4d5951c4fc4",
+          "decision_target": "dimension_competition",
+          "decision": "ANSWERS_QUESTION",
+          "reason": "Trainual advertises an employee training/operations/performance suite, a direct substitute for the training component. At 100 seats the starting annual subscription is $6,000 plus implementation, not equivalent hands-on certification or mentorship.",
+          "exact_local_body": true,
+          "quote_sha256": "7c81a3dad59d7ff14272ee81d8eb9419ce9474f85025f93a83923aaf429ec396"
+        },
+        {
+          "id": "365beafda08692c1f9c992288963b5971fafe11069aa7273997df7e19daac5c0",
+          "url": "https://www.businessnewsdaily.com/9399-employee-training-tactics.html",
+          "text_sha256": "682f3609171b1baf15e9ba0826be4162de55ab2b780542ec87d187bdced7b337",
+          "decision_target": "dimension_competition",
+          "decision": "INSUFFICIENT",
+          "reason": "No independently confirmed evidence from this exact source resolving the specified candidate, buyer, transaction and decision target; retain the uncertainty.",
+          "exact_local_body": false
+        },
+        {
+          "id": "ede668d118f455174cb148513ead761bbd02b52ca1a3a55a2c59cc00e07e54c1",
+          "url": "https://www.fieldroutes.com/blog/pest-control-training-employees",
+          "text_sha256": "19b0fee8e17bbd6556f10ddd930b1f74ea410b963f1d67a88bf2353f69939107",
+          "decision_target": "dimension_competition",
+          "decision": "INSUFFICIENT",
+          "reason": "No independently confirmed evidence from this exact source resolving the specified candidate, buyer, transaction and decision target; retain the uncertainty.",
+          "exact_local_body": false
+        }
+      ],
+      "positive_source_count": 1,
+      "local_exact_source_count": 1,
+      "route": "HARD_JUDGMENT_PROPOSAL_AFTER_PREREQUISITES",
+      "proposed_judgment": "Given the directly sold per-seat training alternative, determine whether verified practical mentorship is a defensible commercially separate deliverable and how its labor/capacity and acquisition constraints interact. Require comparable mentor capacity and buyer contract evidence before modeling.",
+      "protected_admitted": false,
+      "paid_ready": false
+    },
+    {
+      "candidate": "consignment_risk_transfer",
+      "question": {
+        "kind": "web",
+        "phrase": "sofa consignment boutique sale commission no upfront cash terms",
+        "to_learn": "What is the operator/consignor cash split and when is payment due under a furniture shop's actual consignment policy? Evaluate storage, unsold inventory and cash risk on a single sofa without treating displayed prices as sales.",
+        "decision_target": "dimension_cash_timing"
+      },
+      "reviewed_sources": [
+        {
+          "id": "9185c05a4187fe1e155421fe686a1a0c8031d9a07e687af513c0dbb22c17ad80",
+          "url": "https://tacomafurniturestore.com/pages/consign-with-tacoma-furniture-consignment",
+          "text_sha256": "6f814f32d3b97faf7a2426291c2cbc0630ddeff2addc3740852f387977baf47b",
+          "decision_target": "dimension_cash_timing",
+          "decision": "ANSWERS_QUESTION",
+          "reason": "Furniture store policy makes the payout conditional on completed sale and a 50/50 split; no sale price, storage cost or sell-through for this sofa is established.",
+          "exact_local_body": false,
+          "quote_sha256": "b895f8ad030022583cad22a5b6ef7d1e3fe96679eba8ac4c6d0d1e5b15527d92"
+        },
+        {
+          "id": "78a2033763c7df2a5e2c84951f393257fdfb3123eb3fdb894f215f6655b0297c",
+          "url": "https://pastperfectdecor.com/consignment/",
+          "text_sha256": "fb72e6f8f072693f28302ef070a30cc87c09c09536c268902058d491225b337d",
+          "decision_target": "dimension_cash_timing",
+          "decision": "ANSWERS_QUESTION",
+          "reason": "Furniture consignment competitor pays after sale on agreed consignment price, not necessarily retail price. It operates with furniture remaining in the home; no actual sofa sale or cost proved.",
+          "exact_local_body": false,
+          "quote_sha256": "1dc8b696ba5bb321cc39ca903eb83a9e2fef8e6a9351715a998bc88b3b00f62e"
+        },
+        {
+          "id": "d903eb3fe90a4002a77d78c80d768bac2bd6b5adc789a1832eda34c9fa9cf68f",
+          "url": "https://www.servicetitan.com/blog/hvac-sales-commission",
+          "text_sha256": "88bddbb7458f30c581f32f3c25101c261f14db27035f46f940f4d0c4d0378fad",
+          "decision_target": "dimension_cash_timing",
+          "decision": "INSUFFICIENT",
+          "reason": "No independently confirmed evidence from this exact source resolving the specified candidate, buyer, transaction and decision target; retain the uncertainty.",
+          "exact_local_body": false
+        }
+      ],
+      "positive_source_count": 2,
+      "local_exact_source_count": 0,
+      "route": "HARD_JUDGMENT_PROPOSAL_AFTER_PREREQUISITES",
+      "proposed_judgment": "Compare the in-home and store-held consignment operating structures, merchandise approval, commissions, transportation, return obligations, time-to-sale and capital exposure. Match the sofa and region first; no assumed sell-through.",
+      "protected_admitted": false,
+      "paid_ready": false
+    },
+    {
+      "candidate": "underutilized_specialized_equipment_sharing",
+      "question": {
+        "kind": "web",
+        "phrase": "19ft electric scissor lift rental delivery damage cleaning fees",
+        "to_learn": "For a 19-foot electric lift rental, which delivery, pickup, transport and minimum damage obligations are explicitly advertised? Test the three-day sharing mechanism against actual delivery/owner risk without assuming daily rental or waiver prices.",
+        "decision_target": "dimension_liability"
+      },
+      "reviewed_sources": [
+        {
+          "id": "e0f3987a919e37d877fab1516e8accf47601a0a020d938f7d635f4c957414521",
+          "url": "https://www.tobly.com/listing/19-ft-scissor-lift-electric-miami",
+          "text_sha256": "bd4e281ce17e24a8a91c201084b8b4f15396dd7d287b757b72d3a137f5fc7fbe",
+          "decision_target": "dimension_liability",
+          "decision": "INSUFFICIENT",
+          "reason": "Source shows base rental rates and options but no exact delivery or damage obligation terms; its body hash also differs from our local copy. Other provider addresses separate fees.",
+          "exact_local_body": false
+        },
+        {
+          "id": "710ff362d84737d5689ac46dfb0df5bb3eb46b03b1aa5a54942efa991b8a58fc",
+          "url": "https://www.bigrentz.com/blog/scissor-lift-rental-cost",
+          "text_sha256": "0961b193e3ee2144bcece3d782624aa5a63fcf41cb4b38692351017792cdca56",
+          "decision_target": "dimension_liability",
+          "decision": "ANSWERS_QUESTION",
+          "reason": "Direct equipment rental provider describes separately charged delivery/pickup, with location-dependent cost and protection if uninsured. Not a current 19-foot exact quote or owner liability contract.",
+          "exact_local_body": false,
+          "quote_sha256": "949fd46be0576239d867545403d9ebc11470d911a036a31d1b7b1190d35c48c0"
+        }
+      ],
+      "positive_source_count": 1,
+      "local_exact_source_count": 0,
+      "route": "HARD_JUDGMENT_PROPOSAL_AFTER_PREREQUISITES",
+      "proposed_judgment": "Evaluate how rental-duration price curves, transport, owner loss and utilization jointly constrain a three-day independent sharing mechanism; need exact equipment, owner authorization and protection costs.",
+      "protected_admitted": false,
+      "paid_ready": false
+    },
+    {
+      "candidate": "tool_sharing_with_guaranteed_payment_for_logistics",
+      "question": {
+        "kind": "web",
+        "phrase": "hydraulic breaker attachment rental delivery actual equipment compatibility",
+        "to_learn": "What rental equipment and pickup/delivery scope is available for a hydraulic breaker? Test whether the proposed guarantee/logistics role can be fulfilled without assuming the attachment includes the carrier machine, operator, or insurance.",
+        "decision_target": "dimension_supplier_access"
+      },
+      "reviewed_sources": [
+        {
+          "id": "f02d1e7dc08d2ea85159570521c66129d63470bd7b2ff6607d4064b3b39ca261",
+          "url": "https://www.grandrentalnola.com/product/hydraulic-breaker-skid-steer-attachment/48",
+          "text_sha256": "226d900d7d2680d00b512e770cb0e40b575cc01633c701fedb3ce7b8497171a0",
+          "decision_target": "dimension_supplier_access",
+          "decision": "ANSWERS_QUESTION",
+          "reason": "Listed hydraulic breaker is an attachment rental and the advertised price excludes delivery and other charges; no complete logistics cost or carrier machine implied.",
+          "exact_local_body": true,
+          "quote_sha256": "83603d3c27ca0408486a13f8828f3ab6727f0a07850dd5bd3b91fa757a995a9d"
+        },
+        {
+          "id": "a1c029737392b9b43ec5986dadd474c173ba65887eb5999a656ae272ccdb5761",
+          "url": "https://ironcoastequipment.com/hydraulic-breaker-rental",
+          "text_sha256": "7406b2502ab4a6a7cfdc4280f8927db8822bcaf88ff421afc42728deed9e9ad2",
+          "decision_target": "dimension_supplier_access",
+          "decision": "ANSWERS_QUESTION",
+          "reason": "This supplier explicitly separates the rental attachment, compatible carrier, and local transport charges; no operator or guaranteed broker settlement included.",
+          "exact_local_body": true,
+          "quote_sha256": "25ce595dd8c965b90a3582efd85804d365c77860f06d6d59368a6f9a83f87bdc"
+        }
+      ],
+      "positive_source_count": 2,
+      "local_exact_source_count": 2,
+      "route": "HARD_JUDGMENT_PROPOSAL_AFTER_PREREQUISITES",
+      "proposed_judgment": "Challenge bundled carrier/attachment/transport/waiver and promised payment risk; determine a legitimate role and conditional cash structure only with matched costs, carrier and contract evidence.",
+      "protected_admitted": false,
+      "paid_ready": false
+    },
+    {
+      "candidate": "data_licensing_with_guaranteed_fulfillment_and_payment",
+      "question": {
+        "kind": "web",
+        "phrase": "AWS data exchange provider monthly payout refunds private offers",
+        "to_learn": "What monthly disbursement, fee and refund terms govern a marketplace data license? Challenge the assumption that a consumer-sentiment license is escrow-guaranteed; separate provider payment terms from dataset rights and buyer payment evidence.",
+        "decision_target": "dimension_cash_timing"
+      },
+      "reviewed_sources": [
+        {
+          "id": "b405ae1265192bf691c3d434d4c8d5024d42aab327bcdaba370b534934878791",
+          "url": "https://docs.aws.amazon.com/data-exchange/latest/userguide/provider-financials.html",
+          "text_sha256": "8ee4151b88a92b747ea8a8adfa18fa90b06a4924b7644bc67a2b4fc463610562",
+          "decision_target": "dimension_cash_timing",
+          "decision": "CONTRADICTS_ASSUMPTION",
+          "reason": "AWS explicitly conditions settlement on customer collection and describes monthly disbursement less fees. This undermines unconditional guaranteed payout; dataset rights and exact costs remain unknown.",
+          "exact_local_body": false,
+          "quote_sha256": "37157616ed4d77702d9100548dcf0d7bcf2362a3ba39d1dcbcc25310ad375597"
+        },
+        {
+          "id": "2b584a13a13531702955bf479b3c4662dfb98dc9ebd5e824d88e90d317ef15ab",
+          "url": "https://docs.aws.amazon.com/data-exchange/latest/userguide/product-subscriptions.html",
+          "text_sha256": "ae491dc2e51b1b8a14d5661cb7d2bee816894cb0aa5ea5edbc43fa56feeb894c",
+          "decision_target": "dimension_cash_timing",
+          "decision": "INSUFFICIENT",
+          "reason": "Data subscription configuration alone does not establish actual escrow-guaranteed receipt or collection timing.",
+          "exact_local_body": false
+        },
+        {
+          "id": "802865715c5997715997073ed13e199d258f600d717ce651e457d89de2fac050",
+          "url": "https://www.dat.com/resources/choose_data_provider",
+          "text_sha256": "6f9f58781c4b9c531edc75c522abbc16cee686efb17ae124eaa38997b60495c2",
+          "decision_target": "dimension_cash_timing",
+          "decision": "INSUFFICIENT",
+          "reason": "No independently confirmed evidence from this exact source resolving the specified candidate, buyer, transaction and decision target; retain the uncertainty.",
+          "exact_local_body": false
+        }
+      ],
+      "positive_source_count": 1,
+      "local_exact_source_count": 0,
+      "route": "FREE_FACT_EXTRACTION_OR_SCOPE_CHECK",
+      "proposed_judgment": null,
+      "protected_admitted": false,
+      "paid_ready": false
+    },
+    {
+      "candidate": "freight_brokerage",
+      "question": {
+        "kind": "web",
+        "phrase": "freight broker factoring quick pay actual terms carrier disbursement",
+        "to_learn": "What actual broker factoring/quick-pay offer and financing terms apply to a non-asset broker paying a carrier before a shipper? Determine which costs/recourse remain unpriced rather than treating funding as a margin or free capital.",
+        "decision_target": "dimension_cash_timing"
+      },
+      "reviewed_sources": [
+        {
+          "id": "c18344492f151c9319f40f03b1eae0a385434294cdc39d72c4fdf5c770b8e73f",
+          "url": "https://www.charcap.com/industries-we-serve/freight-bill-factoring/freight-broker-factoring/",
+          "text_sha256": "d180df25f16b311c1153f14550e5f41680e189bf1e18b6602d79446a466e630a",
+          "decision_target": "dimension_cash_timing",
+          "decision": "ANSWERS_QUESTION",
+          "reason": "Factoring is documentary invoice finance after delivery, not a guaranteed pre-delivery advance or margin; eligibility, recourse and actual terms need verification.",
+          "exact_local_body": true,
+          "quote_sha256": "1f7bdf562aafccad7dccc7883010040bc17b152f3a1d42c1ede0a4a78d33a17e"
+        },
+        {
+          "id": "791253e0b8e2a5043d3d252874ef97a94daddf29eb6da0fd528b9a2932379f23",
+          "url": "https://www.ucfactors.com/freight-broker-rates-services",
+          "text_sha256": "6b61c3ea077a866dca716a3921a76157c42a25b361bd8c0082a82833c9dd66a4",
+          "decision_target": "dimension_cash_timing",
+          "decision": "ANSWERS_QUESTION",
+          "reason": "Broker-specific indicative factoring fee is applied to invoice value. On the proposed $1,912 invoice this implies $43.02-$57.36 for 30 days, not the assumed $4, subject to quote and recourse.",
+          "exact_local_body": true,
+          "quote_sha256": "8bc31c127b6fcfb514c950d30ec3c39d6ca0392778a95115cdac810ee2b079e0"
+        },
+        {
+          "id": "42bd3946a018baa2ec2f9060ebc01952b6a1228c13b44d98cd5b917c6d0ec2a2",
+          "url": "https://truckstop.com/blog/detention-pay-for-carriers-and-freight-brokers/",
+          "text_sha256": "2f274823ecb8efec1519295321c203aa6daffe85cd0851e46dc0c5b1dfb089c7",
+          "decision_target": "dimension_cash_timing",
+          "decision": "INSUFFICIENT",
+          "reason": "No independently confirmed evidence from this exact source resolving the specified candidate, buyer, transaction and decision target; retain the uncertainty.",
+          "exact_local_body": false
+        }
+      ],
+      "positive_source_count": 2,
+      "local_exact_source_count": 2,
+      "route": "HARD_JUDGMENT_PROPOSAL_AFTER_PREREQUISITES",
+      "proposed_judgment": "Reconcile funding cost, carrier payment timing, shipper default/recourse exposure, legal broker access and volume versus existing unit economics; free calculate invoice fees before model judgment.",
+      "protected_admitted": false,
+      "paid_ready": false
+    },
+    {
+      "candidate": "independent_service_delivery",
+      "question": {
+        "kind": "web",
+        "phrase": "Moving Helper service provider contract marketplace fee payment code",
+        "to_learn": "What are the MovingHelp service-provider marketplace fee and customer release conditions? Determine which party receives the two-hour booking payment and how labor, cancellation and acquisition obligations affect independent operator economics.",
+        "decision_target": "dimension_cash_timing"
+      },
+      "reviewed_sources": [
+        {
+          "id": "6963654f65ed1d0b415d937f9f685e4acec509041e7ba218ea727652e88b8e77",
+          "url": "https://www.movinghelper.com/Support/Agreement",
+          "text_sha256": "be858902f616562b4ee2eee1d14d94c8d6f139efbcd9da11aeb285c5a8b3ac59",
+          "decision_target": "dimension_cash_timing",
+          "decision": "ANSWERS_QUESTION",
+          "reason": "MovingHelp service provider agreement specifies fee deducted from the service amount, not a separate customer charge; code release and disputes can withhold settlement. No labor cost or bookings guaranteed.",
+          "exact_local_body": false,
+          "quote_sha256": "ec9faac8f436ce31fc2a731e1652ae2e9f5e2fd168882546833c6ebfc0664192"
+        },
+        {
+          "id": "816475d4989b215dc99bc121637a6449b518d04b8edca1c870d5d6dafbe4d1c3",
+          "url": "https://www.uhaul.com/FrequentlyAskedQuestions/Moving-Help/",
+          "text_sha256": "225c9e8cb6e36f20cc0668fc34bc3cdd8b337f5aa4577b3c032995a0ec40dd21",
+          "decision_target": "dimension_cash_timing",
+          "decision": "ANSWERS_QUESTION",
+          "reason": "Official customer FAQ ties release of prepaid moving-service funds to completed service and customer code. The existence of a booking does not guarantee settled payment.",
+          "exact_local_body": true,
+          "quote_sha256": "1e25a426a5e33d2e4223f432a1ae78c256ee5d5e1566ec694caf2e2ed0bed137"
+        },
+        {
+          "id": "907cb92d2e6c0e69eaf6a4d4adb9c9e184d703dc6cc91ac6adb620494878c74c",
+          "url": "https://www.starterstory.com/no-code-marketplace",
+          "text_sha256": "de9f5e68b10852fa49377933d416170febd41b553a82361e361fb34b4c313fee",
+          "decision_target": "dimension_cash_timing",
+          "decision": "INSUFFICIENT",
+          "reason": "No independently confirmed evidence from this exact source resolving the specified candidate, buyer, transaction and decision target; retain the uncertainty.",
+          "exact_local_body": false
+        }
+      ],
+      "positive_source_count": 2,
+      "local_exact_source_count": 1,
+      "route": "HARD_JUDGMENT_PROPOSAL_AFTER_PREREQUISITES",
+      "proposed_judgment": "Compare legitimate moving-service operator and labor-coordination alternatives under platform fee, client release, labor availability, cancellation and customer acquisition; require exact labor contractor agreements and ability to operate.",
+      "protected_admitted": false,
+      "paid_ready": false
+    },
+    {
+      "candidate": "franchise_brokerage",
+      "question": {
+        "kind": "web",
+        "phrase": "Fran Dev Group independent franchise broker referral payment",
+        "to_learn": "Does the actual Fran Dev Group program allow independent brokers and specify who pays and what completed transaction triggers a referral fee? Test sales-cycle, access and cash risk; amount and timing remain unknown unless specifically stated.",
+        "decision_target": "dimension_customer_access"
+      },
+      "reviewed_sources": [
+        {
+          "id": "5bfbb546de1b40012ec35aca6fbbdbbd0aa089b53f4bb846043b8ea56ef1735f",
+          "url": "https://frandevgroup.com/broker-referral-program",
+          "text_sha256": "e9ef0a1e741d488628162ddaa667239e4710dd5c49c088b84f2531a60c62a8da",
+          "decision_target": "dimension_customer_access",
+          "decision": "ANSWERS_QUESTION",
+          "reason": "Specific independent referral program identifies payer and triggering event. Fee, eligibility, time to sale, payment delay and actual buyer conversion remain unknown.",
+          "exact_local_body": true,
+          "quote_sha256": "f208cecd384928a08658354756bef9ed1210fe08a227068c5aad83e04ebdac05"
+        },
+        {
+          "id": "70182ac068cdb4d984069d6fe973c0864d768bd63a8649eddccda0bf85d54d8a",
+          "url": "https://frannet.com/franchise-broker",
+          "text_sha256": "e1a1fb5335f35a56f5bb456b5ed4f1b5b752708dbd3922e36ab0a6aeecea8e87",
+          "decision_target": "dimension_customer_access",
+          "decision": "INSUFFICIENT",
+          "reason": "No independently confirmed evidence from this exact source resolving the specified candidate, buyer, transaction and decision target; retain the uncertainty.",
+          "exact_local_body": false
+        },
+        {
+          "id": "3db98c695df07d9348631573b1ad41f259e64335a8ddc647b97b658f46fb1a16",
+          "url": "https://fieldedge.com/blog/hvac-franchise-vs-independent-business/",
+          "text_sha256": "d32a6aba45d101931aa7d30e0acf22a61d0cf1878dc2536335b855b19dd325b3",
+          "decision_target": "dimension_customer_access",
+          "decision": "INSUFFICIENT",
+          "reason": "No independently confirmed evidence from this exact source resolving the specified candidate, buyer, transaction and decision target; retain the uncertainty.",
+          "exact_local_body": false
+        }
+      ],
+      "positive_source_count": 1,
+      "local_exact_source_count": 1,
+      "route": "HARD_JUDGMENT_PROPOSAL_AFTER_PREREQUISITES",
+      "proposed_judgment": "Determine when the actual independent referral arrangement has a defensible cash cycle versus pipeline risk, eligibility, direct franchisor alternatives and acquisition friction; require fee and payment schedule.",
+      "protected_admitted": false,
+      "paid_ready": false
+    },
+    {
+      "candidate": "prepaid_event_access",
+      "question": {
+        "kind": "web",
+        "phrase": "Eventbrite organizer ticket payout schedule reserve payment checkout",
+        "to_learn": "Which ticket checkout fees, funds disbursement schedule and payout conditions govern an organizer selling one prepaid $25 event ticket? Reconcile organizer settlement against event obligations without assuming immediate cash or participation.",
+        "decision_target": "dimension_cash_timing"
+      },
+      "reviewed_sources": [
+        {
+          "id": "db631287f271744aee2b9bba1cbec0aac7dc458ea4b2c0324894c46b4bc2bdfd",
+          "url": "https://www.lawnandlandscape.com/news/event-organizers-release-cultivate-20-virtual-schedule/",
+          "text_sha256": "6dee9264213d00aadc403a299594c7e4d0df3fe575acf48a25bf0e2f4225f818",
+          "decision_target": "dimension_cash_timing",
+          "decision": "INSUFFICIENT",
+          "reason": "No independently confirmed evidence from this exact source resolving the specified candidate, buyer, transaction and decision target; retain the uncertainty.",
+          "exact_local_body": false
+        }
+      ],
+      "positive_source_count": 0,
+      "local_exact_source_count": 0,
+      "route": "FREE_SOURCE_RECOVERY",
+      "proposed_judgment": null,
+      "protected_admitted": false,
+      "paid_ready": false
+    },
+    {
+      "candidate": "consignment_resale_intermediation",
+      "question": {
+        "kind": "web",
+        "phrase": "Consignment Brooklyn handbag check store credit commission selling month",
+        "to_learn": "What is CBK's exact handbag cash commission versus store-credit split and selling-month payment rule? Do not count store credit as cleared cash or an unsold $200 listing as revenue.",
+        "decision_target": "dimension_cash_timing"
+      },
+      "reviewed_sources": [
+        {
+          "id": "765a50772cc4741c86317e613e408ca5a074693843fa33ea798d79168bc43547",
+          "url": "https://www.consignmentbrooklyn.com/pages/important-information-before-your-appointment",
+          "text_sha256": "1586f1fc831b83717becd212d084d2c9d7986acd88dc1ce0d56fd7c57125b83d",
+          "decision_target": "dimension_cash_timing",
+          "decision": "ANSWERS_QUESTION",
+          "reason": "CBK appointment policy specifies mailed-check handbag and jewelry commission at 50%, same headline share as restricted store credit; check fee and monthly mailing conditions apply. Listing is not sale.",
+          "exact_local_body": false,
+          "quote_sha256": "33fe0d04ca6fffe11bf4bff71922fdd673d5b25881c39c86cf224de32389ca14"
+        },
+        {
+          "id": "7d84a81efcfb960f678bd0afeabf031f2cb01ef9bb739fb711bd1bd18f9e78ee",
+          "url": "https://www.consignmentbrooklyn.com/pages/consign",
+          "text_sha256": "fac775601785924e221279af91c27232200231e8e735b4cc75b4fb48203f6005",
+          "decision_target": "dimension_cash_timing",
+          "decision": "INSUFFICIENT",
+          "reason": "No independently confirmed evidence from this exact source resolving the specified candidate, buyer, transaction and decision target; retain the uncertainty.",
+          "exact_local_body": false
+        },
+        {
+          "id": "4a74af8430c462a704890ef18d1c948f629601e1454f7475d924ff885c09e702",
+          "url": "https://www.starterstory.com/ideas/consignment-furniture-store-business/pros-and-cons",
+          "text_sha256": "4e077cafe7349f8d2fd4354dc0668b00276d5498f15821a24a37e5549333bdd9",
+          "decision_target": "dimension_cash_timing",
+          "decision": "INSUFFICIENT",
+          "reason": "No independently confirmed evidence from this exact source resolving the specified candidate, buyer, transaction and decision target; retain the uncertainty.",
+          "exact_local_body": false
+        }
+      ],
+      "positive_source_count": 1,
+      "local_exact_source_count": 0,
+      "route": "FREE_FACT_EXTRACTION_OR_SCOPE_CHECK",
+      "proposed_judgment": null,
+      "protected_admitted": false,
+      "paid_ready": false
+    },
+    {
+      "candidate": "equipment_rental_intermediation",
+      "question": {
+        "kind": "web",
+        "phrase": "ShareGrid equipment owner guarantee insurance exclusions replacement value",
+        "to_learn": "What owner coverage is actually mandatory or optional, and what gear and transaction limits apply under ShareGrid terms? Distinguish owner risk, renter coverage and a broker's unproven rights for a three-day camera rental.",
+        "decision_target": "dimension_liability"
+      },
+      "reviewed_sources": [
+        {
+          "id": "9fa3357fb9ad0e6555c4ccffba76bc23dbb1da5c9e65cd6805a3c47c1112a1fa",
+          "url": "https://support.sharegrid.com/en/articles/733956-coverage-guidelines-for-owners-on-sharegrid",
+          "text_sha256": "d2603ceda7d7537d159232a3a145a19445324b3e9d93cce82e6d8abccd9915f0",
+          "decision_target": "dimension_liability",
+          "decision": "ANSWERS_QUESTION",
+          "reason": "Owner policy removes a listing prerequisite but does not eliminate owner loss exposure, optional coverage costs, renter requirements or proof a broker may list third-party gear.",
+          "exact_local_body": true,
+          "quote_sha256": "753c465c36d0bcfeca3438900f0061ae17ffb9e2deaf52fdce91f300b503950a"
+        },
+        {
+          "id": "6816c74e8476fa8546613784c794ed9c902254d328cda85eadbbf44a09a65928",
+          "url": "https://support.sharegrid.com/en/articles/733954-understanding-contracts-on-sharegrid",
+          "text_sha256": "335c2ebcbc41386047554d16b84132796bea93a599fb8987ea91d5c3b0656dfb",
+          "decision_target": "dimension_liability",
+          "decision": "ANSWERS_QUESTION",
+          "reason": "Actual ShareGrid rental coverage obligation concerns the rental, not mandatory owner insurance; exact equipment, exclusions, and broker rights are not established.",
+          "exact_local_body": true,
+          "quote_sha256": "0b3d5f4e37450fd657c2c17f2d8320fc5a98a59c6d719a204f249700e9f1d1cf"
+        },
+        {
+          "id": "92aafc9537571ce1a0b9f2e34d12becc7dc1f9890ecf74ed90cfb95c1b46703b",
+          "url": "https://www.pctonline.com/news/quality-equipment-and-spray-announces-new-guarantee-for-birchmeier-backpack-sprayer/",
+          "text_sha256": "509930a6a6028aea3fdacf93f7767a1df0438688e499b975d63f22e38b116a56",
+          "decision_target": "dimension_liability",
+          "decision": "INSUFFICIENT",
+          "reason": "No independently confirmed evidence from this exact source resolving the specified candidate, buyer, transaction and decision target; retain the uncertainty.",
+          "exact_local_body": false
+        }
+      ],
+      "positive_source_count": 2,
+      "local_exact_source_count": 2,
+      "route": "HARD_JUDGMENT_PROPOSAL_AFTER_PREREQUISITES",
+      "proposed_judgment": "Assess legitimate owner versus broker structure under renter coverage, exclusions, third-party listing permission, loss allocation, asset access and booking economics; no invented insurance or asset ownership.",
+      "protected_admitted": false,
+      "paid_ready": false
+    },
+    {
+      "candidate": "pet_care_booking",
+      "question": {
+        "kind": "web",
+        "phrase": "Rover pet care service provider fee profile approval rate",
+        "to_learn": "What U.S. Rover pet-care provider fee and owner checkout rules apply to a single paid booking? Construct a conditional booked-service cash waterfall, distinguish sitter labor, and preserve eligibility, paid demand and cost unknowns.",
+        "decision_target": "dimension_unit_margin"
+      },
+      "reviewed_sources": [
+        {
+          "id": "ce5f29e8dc148aa7f62fbf629e40350f7781a1a484aed1645b5497066b54f4aa",
+          "url": "https://www.housecallpro.com/resources/pets-and-service-providers/",
+          "text_sha256": "7a776a96d92d5e38d146ddd380ded38c82ecb8ae65cc448ee7863efe8e24e634",
+          "decision_target": "dimension_unit_margin",
+          "decision": "INSUFFICIENT",
+          "reason": "No independently confirmed evidence from this exact source resolving the specified candidate, buyer, transaction and decision target; retain the uncertainty.",
+          "exact_local_body": false
+        }
+      ],
+      "positive_source_count": 0,
+      "local_exact_source_count": 0,
+      "route": "FREE_SOURCE_RECOVERY",
+      "proposed_judgment": null,
+      "protected_admitted": false,
+      "paid_ready": false
+    },
+    {
+      "candidate": "paid_tutoring_sessions",
+      "question": {
+        "kind": "web",
+        "phrase": "Wyzant independent tutor agreement referral students payment restrictions",
+        "to_learn": "What operator and student-referral terms govern an independent tutor, including permitted transactions, deductions and referral eligibility? Test ability to retain direct/referral economics without assuming an approved tutor or student demand.",
+        "decision_target": "dimension_platform_permissions"
+      },
+      "reviewed_sources": [
+        {
+          "id": "38a37f3f65cba3d9a028b926e796d08e0ca8d66ca88d42b1c98f4b237d61f8bc",
+          "url": "https://support.wyzant.com/tutors/tutor-account/independent-tutor-agreement/",
+          "text_sha256": "f265046e293d7a1718edc1e451838f58572e5980f14deb9d16d186046ffde95e",
+          "decision_target": "dimension_platform_permissions",
+          "decision": "ANSWERS_QUESTION",
+          "reason": "Tutor is an independent provider choosing their own rate and owing a platform fee. Exact deduction and entitlement to use unapproved teachers are not established by this quote.",
+          "exact_local_body": true,
+          "quote_sha256": "ec6057e4374e044316e907dafd181dce31c23c06ea1472b356f1f9ab62f1aa8a"
+        },
+        {
+          "id": "a333134f839348ea9e8f6af157e79490786c4798679053621c755fcd392a2cb8",
+          "url": "https://support.wyzant.com/tutors/referrals-for-tutors/tutor-referrals-faqs/",
+          "text_sha256": "87072b7a589b03a3316f3ee22635474b3e87b372e1f625dc7202ad369b2fd68e",
+          "decision_target": "dimension_platform_permissions",
+          "decision": "ANSWERS_QUESTION",
+          "reason": "Official referral exception is for lessons submitted by the actual referring tutor with eligible students. Not third-party tutor revenues or evidence of demand; student fee remains.",
+          "exact_local_body": true,
+          "quote_sha256": "a51e59108d7a42ab5c2a11ded7691f7483adc565ec37f94ad8191fec1b47e480"
+        },
+        {
+          "id": "fbb95e84c86b0d786e0ac307a4340c77b2460706d8366e5ceaeda375f7cb81b2",
+          "url": "https://www.housecallpro.com/resources/recurring-service-agreement-payments/",
+          "text_sha256": "84e741854032089405b0291a3ad88805e24ca76b1034a2055ab4bb648267c300",
+          "decision_target": "dimension_platform_permissions",
+          "decision": "INSUFFICIENT",
+          "reason": "No independently confirmed evidence from this exact source resolving the specified candidate, buyer, transaction and decision target; retain the uncertainty.",
+          "exact_local_body": false
+        }
+      ],
+      "positive_source_count": 2,
+      "local_exact_source_count": 2,
+      "route": "FREE_FACT_EXTRACTION_OR_SCOPE_CHECK",
+      "proposed_judgment": null,
+      "protected_admitted": false,
+      "paid_ready": false
+    },
+    {
+      "candidate": "laundry_pickup_fulfillment",
+      "question": {
+        "kind": "web",
+        "phrase": "Poplin Express laundry pro order minimum payout earnings weekly",
+        "to_learn": "What express earnings/minimum and default payout schedule apply to a Laundry Pro? Evaluate exact 27-lb order settlement, labor, washing and pickup costs; do not count posted earnings as profit.",
+        "decision_target": "dimension_cash_timing"
+      },
+      "reviewed_sources": [
+        {
+          "id": "e74ae4bf9eed45d2df7dcda8e340fb5857823c019aaa18e62cffb1dd052ac164",
+          "url": "https://www.shipbob.com/blog/minimum-order-quantity/",
+          "text_sha256": "a348cccb1e6716d77f4e4bdaa96cb546857c4aa0e85c00b74711b8f51ce5d926",
+          "decision_target": "dimension_cash_timing",
+          "decision": "INSUFFICIENT",
+          "reason": "No independently confirmed evidence from this exact source resolving the specified candidate, buyer, transaction and decision target; retain the uncertainty.",
+          "exact_local_body": false
+        }
+      ],
+      "positive_source_count": 0,
+      "local_exact_source_count": 0,
+      "route": "FREE_SOURCE_RECOVERY",
+      "proposed_judgment": null,
+      "protected_admitted": false,
+      "paid_ready": false
+    },
+    {
+      "candidate": "furniture_assembly_services",
+      "question": {
+        "kind": "web",
+        "phrase": "Taskrabbit tasker teams approved registered assistant subcontractor rules",
+        "to_learn": "Are registered assistants allowed to perform furniture assembly and under what customer approval conditions? Assess scaling of the exact IKEA task without transferring a contractor's personal service income to an unapproved brokerage.",
+        "decision_target": "dimension_platform_permissions"
+      },
+      "reviewed_sources": [
+        {
+          "id": "8d78efb3d207f08843c21b73bda1fde0018e8a6b221a5d216cb19791a29da6e1",
+          "url": "https://support.taskrabbit.com/hc/en-us/articles/46260465608603-Taskrabbit-Global-Terms-of-Service",
+          "text_sha256": "928d66511bf7c6d4c9b493eb17f996c5db11c2e63d54f2e6d7420b43c0830b03",
+          "decision_target": "dimension_platform_permissions",
+          "decision": "ANSWERS_QUESTION",
+          "reason": "Actual Taskrabbit assistant rules require client advance approval and registered assistants under the adjoining condition; not unrestricted assignment or independent brokerage access.",
+          "exact_local_body": true,
+          "quote_sha256": "a240a83e2c431681fa9673dc97fb031df1c7820a95c2fd3316ce889b5f22f842"
+        },
+        {
+          "id": "5731ee6021c7e15074d900a6456c97ed22563338a854ec4056969569c5674645",
+          "url": "https://support.taskrabbit.com/hc/en-us/articles/46260518325019-Teams-Policy",
+          "text_sha256": "6af5d8e8b62659b714ea1ee427d9d68b3286986d9d557046ea7ea89697f44bea",
+          "decision_target": "dimension_platform_permissions",
+          "decision": "ANSWERS_QUESTION",
+          "reason": "Taskrabbit team rule explicitly permits assistance only subject to registration and customer permission. Distinguish authorized delegation from unapproved substitution.",
+          "exact_local_body": true,
+          "quote_sha256": "088d663f08f74efb0ed9db795555dfa14d1a995df49c6eac55696b3ff3511f22"
+        },
+        {
+          "id": "7c59c5596cbb82c611ce1607cfcbfebf3318511d13c2ec804aed346b78f21bab",
+          "url": "https://www.lawnandlandscape.com/news/subcontractor-app-team-player/",
+          "text_sha256": "7c2f2c39c5d153f547195542796c45eac822af14a27d56b15dea322a379e8919",
+          "decision_target": "dimension_platform_permissions",
+          "decision": "INSUFFICIENT",
+          "reason": "No independently confirmed evidence from this exact source resolving the specified candidate, buyer, transaction and decision target; retain the uncertainty.",
+          "exact_local_body": false
+        }
+      ],
+      "positive_source_count": 2,
+      "local_exact_source_count": 2,
+      "route": "HARD_JUDGMENT_PROPOSAL_AFTER_PREREQUISITES",
+      "proposed_judgment": "Assess permitted delegated labor model with registered contractors, customer consent and fees versus individual fulfillment, and which scale/cash assumptions survive; require real staffing cost and availability.",
+      "protected_admitted": false,
+      "paid_ready": false
+    },
+    {
+      "candidate": "digital_download_sales",
+      "question": {
+        "kind": "web",
+        "phrase": "Gumroad direct sales processing discovery fee refund exact conditions",
+        "to_learn": "What current direct-download fees and additional processing/refund terms apply to the assumed $20 ebook? Distinguish direct and discovery transactions; model acquisition/content cost and paid demand as unknown.",
+        "decision_target": "dimension_unit_margin"
+      },
+      "reviewed_sources": [
+        {
+          "id": "7ac3e00190f888bd7028eda0c4f8d042dd9bbf20a324e046ef276d99771fb203",
+          "url": "https://gumroad.com/pricing",
+          "text_sha256": "8699be0bff40e1faba046f4607bdf330f6b3cdd844c7e215987b3c53f9d36c12",
+          "decision_target": "dimension_unit_margin",
+          "decision": "ANSWERS_QUESTION",
+          "reason": "Gumroad direct sales advertised fee gives a conditional $17.50 balance on $20 before any other unverified deductions/refunds, not paid demand, profit, or verified acquisition cost.",
+          "exact_local_body": true,
+          "quote_sha256": "89a9e49ece5dc115c0427f6e6554ecd0358c16690ea84401020d8ddec0d8c9bc"
+        },
+        {
+          "id": "56c749091c03d8942aaf120a5d12b4eab32d8645bee2ee3f5a15649b01c5598d",
+          "url": "https://fieldedge.com/blog/never-refund-a-service-call-fee/",
+          "text_sha256": "e9d66ef9804719bf6b71b973c07e0177c96312ee0088c017ef55a7f9e4ab8453",
+          "decision_target": "dimension_unit_margin",
+          "decision": "INSUFFICIENT",
+          "reason": "No independently confirmed evidence from this exact source resolving the specified candidate, buyer, transaction and decision target; retain the uncertainty.",
+          "exact_local_body": false
+        }
+      ],
+      "positive_source_count": 1,
+      "local_exact_source_count": 1,
+      "route": "FREE_FACT_EXTRACTION_OR_SCOPE_CHECK",
+      "proposed_judgment": null,
+      "protected_admitted": false,
+      "paid_ready": false
+    },
+    {
+      "candidate": "print_on_demand_merchandise",
+      "question": {
+        "kind": "web",
+        "phrase": "Printful billing fulfillment seller charges customer payment separate",
+        "to_learn": "When does Printful charge the seller for production and shipping versus receipt of customer funds? Assess an independent print-on-demand store's one order cash and refund exposure; no product price or sales assumed.",
+        "decision_target": "dimension_cash_timing"
+      },
+      "reviewed_sources": [
+        {
+          "id": "1d4a14663e82cdbe6159f01709f9545d72d376ccecd6d82046d0370f63a83526",
+          "url": "https://www.freightwaves.com/news/amazon-opens-fulfillment-services-to-shein-shopify-and-walmart-sellers",
+          "text_sha256": "32210142f8342185def105c2da08e3ae785222adb366f3dba8dab4a1e9e29142",
+          "decision_target": "dimension_cash_timing",
+          "decision": "INSUFFICIENT",
+          "reason": "No independently confirmed evidence from this exact source resolving the specified candidate, buyer, transaction and decision target; retain the uncertainty.",
+          "exact_local_body": false
+        }
+      ],
+      "positive_source_count": 0,
+      "local_exact_source_count": 0,
+      "route": "FREE_SOURCE_RECOVERY",
+      "proposed_judgment": null,
+      "protected_admitted": false,
+      "paid_ready": false
+    },
+    {
+      "candidate": "last_mile_delivery_services",
+      "question": {
+        "kind": "web",
+        "phrase": "Roadie driver app terms delivery rate driver requirements payment",
+        "to_learn": "Which operator role and delivery payment conditions are permitted for Roadie independent drivers? Assess one delivery's pricing, vehicle operating costs, labor and timing; do not equate driver earnings with scalable brokerage profit.",
+        "decision_target": "dimension_platform_permissions"
+      },
+      "reviewed_sources": [
+        {
+          "id": "9a569e99b2ef3dc1b48f4e383c342cf1106c635ac6356caf17ec9ecbaf231203",
+          "url": "https://www.roadie.com/terms",
+          "text_sha256": "d4586f63c994ca6c698389c1a69150167fe9b91141975a3ecc3e467738bef9d5",
+          "decision_target": "dimension_platform_permissions",
+          "decision": "ANSWERS_QUESTION",
+          "reason": "Direct platform terms identify operating expenses borne by driver; no revenue or net margin from the unspecified delivery can be assumed.",
+          "exact_local_body": true,
+          "quote_sha256": "7a6039a4ea575ae1e3a2de334f3fcaf652a8e2d9dd73b14b59837263a1b356b2"
+        },
+        {
+          "id": "bfa383db4afa63bbed8c6f647b836f891c9b3360ba1f425c07f3086974f0c3ad",
+          "url": "https://driver.roadie.com/",
+          "text_sha256": "2936ec1e096ca3ec7ac5b41ba4ca31e75768dced0fc7b8c9257b13f2425a7c75",
+          "decision_target": "dimension_platform_permissions",
+          "decision": "INSUFFICIENT",
+          "reason": "No independently confirmed evidence from this exact source resolving the specified candidate, buyer, transaction and decision target; retain the uncertainty.",
+          "exact_local_body": false
+        },
+        {
+          "id": "686abcf98d084c49c5e8c4f3beb4767b5dbd0c5266f24aaa5bb1762f9fd1ab45",
+          "url": "https://www.freightwaves.com/news/walmart-agrees-to-100m-settlement-over-payments-to-gig-delivery-drivers",
+          "text_sha256": "ddc8dbfb83c33d3a340d4a03724da3cadc7565f9eb36a2b4245513115eb1e7df",
+          "decision_target": "dimension_platform_permissions",
+          "decision": "INSUFFICIENT",
+          "reason": "No independently confirmed evidence from this exact source resolving the specified candidate, buyer, transaction and decision target; retain the uncertainty.",
+          "exact_local_body": false
+        }
+      ],
+      "positive_source_count": 1,
+      "local_exact_source_count": 1,
+      "route": "FREE_FACT_EXTRACTION_OR_SCOPE_CHECK",
+      "proposed_judgment": null,
+      "protected_admitted": false,
+      "paid_ready": false
+    },
+    {
+      "candidate": "recurring_residential_cleaning",
+      "question": {
+        "kind": "web",
+        "phrase": "KLEENUP recurring cleaning referral program commission service payment",
+        "to_learn": "What exact referral compensation and repeat-service conditions actually exist in a residential cleaning provider's program? Distinguish direct cleaner customer contract from a referral alternative, so no referral percentage is assumed on the existing direct-service frame.",
+        "decision_target": "dimension_repeat_purchases"
+      },
+      "reviewed_sources": [
+        {
+          "id": "1bb8da564075ece8e1c5a992c7f946d0a5f6d44aea999edc8c71dcb067d68d8b",
+          "url": "https://www.housecallpro.com/resources/recurring-service-agreement-payments/",
+          "text_sha256": "84e741854032089405b0291a3ad88805e24ca76b1034a2055ab4bb648267c300",
+          "decision_target": "dimension_repeat_purchases",
+          "decision": "INSUFFICIENT",
+          "reason": "No independently confirmed evidence from this exact source resolving the specified candidate, buyer, transaction and decision target; retain the uncertainty.",
+          "exact_local_body": false
+        },
+        {
+          "id": "6f2dadcfa6582f2ac8737b208d03847e59baf31ce7c68dd72372976cc93126f2",
+          "url": "https://kleenup.com/earn/",
+          "text_sha256": "356ac5476725794680d52d26a8ae569ac359a166730f235f0e5a4f681bbd6393",
+          "decision_target": "dimension_repeat_purchases",
+          "decision": "INSUFFICIENT",
+          "reason": "The referral period is stated, but this general excerpt lacks an exact comparable compensation amount or completed-service trigger; retain as a lead.",
+          "exact_local_body": true
+        },
+        {
+          "id": "d70b692e19811cde236a2661175e5a3bc0d3ff303d9acfe831705235732649d9",
+          "url": "https://www.thefloridamaid.com/get-paid-for-cleaning-referrals-every-time-they-are-serviced",
+          "text_sha256": "31b0d3d7c42eef211e83202f26e183c716b9798af3a92e17f0489a9384d7b4c1",
+          "decision_target": "dimension_repeat_purchases",
+          "decision": "ANSWERS_QUESTION",
+          "reason": "Provider explicitly advertises repeat referral fees only after completed cleaning. Different role from direct cleaner; exact actual acquisition, retention and payment evidence remain unknown.",
+          "exact_local_body": true,
+          "quote_sha256": "268d549eb0d736773d565fabb079fd8f8373dd3b4a1e97b2cd2aaa9f3defd7ca"
+        }
+      ],
+      "positive_source_count": 1,
+      "local_exact_source_count": 1,
+      "route": "HARD_JUDGMENT_PROPOSAL_AFTER_PREREQUISITES",
+      "proposed_judgment": "Compare direct household-paid cleaner/referral fee structure against actual repeat-referral program. Evaluate whether contract and acquisition economics permit recurring low-touch net settlement without assuming retention.",
+      "protected_admitted": false,
+      "paid_ready": false
+    },
+    {
+      "candidate": "recurring_storage_space_rental",
+      "question": {
+        "kind": "web",
+        "phrase": "Neighbor storage host listing eligible owner monthly payout processing",
+        "to_learn": "What space/owner obligations and host payment fees apply to a monthly storage listing? Assess whether access to an eligible space and occupancy make the mechanism possible without assuming property ownership or utilization.",
+        "decision_target": "dimension_supplier_access"
+      },
+      "reviewed_sources": [
+        {
+          "id": "53a8fe60fbb2a66a7186e839391a796001c594c3554c0e2a9ed81c4659156ec3",
+          "url": "https://www.neighbor.com/host",
+          "text_sha256": "3776bb5c3c61008f25cdd3040a97d5d293f98924df6c441b5dbe3258ca7a21db",
+          "decision_target": "dimension_supplier_access",
+          "decision": "ANSWERS_QUESTION",
+          "reason": "Neighbor host page states fee on a paying renter; host must bring eligible space and authorize access. Monthly payout is advertised; no space ownership or occupancy assumed.",
+          "exact_local_body": false,
+          "quote_sha256": "7d21e7148ff0427254da1d06a53caacc3b53796f73a4e3af19e9bfd7b85c0263"
+        }
+      ],
+      "positive_source_count": 1,
+      "local_exact_source_count": 0,
+      "route": "FREE_FACT_EXTRACTION_OR_SCOPE_CHECK",
+      "proposed_judgment": null,
+      "protected_admitted": false,
+      "paid_ready": false
+    },
+    {
+      "candidate": "wholesale_product_distribution",
+      "question": {
+        "kind": "web",
+        "phrase": "Faire wholesale brand seller commission payout order retailer terms",
+        "to_learn": "What first/repeat order commissions and payout rules govern a wholesale brand selling to a retailer through Faire? Distinguish seller wholesale revenue from retailer resale price, purchasing commitments and payment risk.",
+        "decision_target": "dimension_cash_timing"
+      },
+      "reviewed_sources": [],
+      "positive_source_count": 0,
+      "local_exact_source_count": 0,
+      "route": "FREE_SOURCE_RECOVERY",
+      "proposed_judgment": null,
+      "protected_admitted": false,
+      "paid_ready": false
+    },
+    {
+      "candidate": "royalty_based_book_publishing",
+      "question": {
+        "kind": "web",
+        "phrase": "Amazon KDP paperback royalty printing cost list price 15",
+        "to_learn": "What official royalty calculation and printing-cost deduction govern a $15 paperback sold on Amazon? Distinguish conditional unit royalties from sales, content costs, payouts or paid demand.",
+        "decision_target": "dimension_unit_margin"
+      },
+      "reviewed_sources": [
+        {
+          "id": "8ce724f2dbedd89a7b7e5e8a63e9a7e1e2162a6569c53ac3a173e38bb14ac605",
+          "url": "https://kdp.amazon.com/en_US/help/topic/G201834330",
+          "text_sha256": "93df6d72004e2d4cc326fc7c5c0c5387752011750c04edc0cbc63c639fa2ad95",
+          "decision_target": "dimension_unit_margin",
+          "decision": "ANSWERS_QUESTION",
+          "reason": "Official royalty schedule for paperback sales depends on list price and deducts printing. Not a guaranteed 60% net or confirmed sale.",
+          "exact_local_body": true,
+          "quote_sha256": "55a382e721e08b1e9b703c23db8380859b2aaf23d7afc9adecc9a05f578eb526"
+        },
+        {
+          "id": "c0e4eaae20088bf68ad6089c2a6f7340a4def69bd09d96a63f362bfa48bdfc00",
+          "url": "https://kdp.amazon.com/en_US/help/topic/G8BKPU9AGVZSF9QF",
+          "text_sha256": "a27ddea9bd84e5c01ba29ca5e4281589ead77d78f378e0d0f3700d86cea6ff26",
+          "decision_target": "dimension_unit_margin",
+          "decision": "ANSWERS_QUESTION",
+          "reason": "Official conditional paperback royalty equation; printing cost depends on book specifications; demand, acquisition and cleared cash remain unknown.",
+          "exact_local_body": true,
+          "quote_sha256": "780eb4a74d357fd13685e566e88b39af55b0e85ae8d7369e0d00cc8c06086354"
+        }
+      ],
+      "positive_source_count": 2,
+      "local_exact_source_count": 2,
+      "route": "FREE_FACT_EXTRACTION_OR_SCOPE_CHECK",
+      "proposed_judgment": null,
+      "protected_admitted": false,
+      "paid_ready": false
+    },
+    {
+      "candidate": "osha_10_hour_training_coordination",
+      "question": {
+        "kind": "web",
+        "phrase": "OSHA online authorized construction 10 hour provider course price",
+        "to_learn": "What exact authorized provider and course purchase price is publicly offered for a single construction worker, and what accreditation is actually included? Distinguish course cost from a third-party coordination fee and authorization.",
+        "decision_target": "dimension_supplier_access"
+      },
+      "reviewed_sources": [
+        {
+          "id": "7748785a7d47750d1716be54e5e8ea57b68a4d25c7135ce5054dbaf81790554f",
+          "url": "https://www.360training.com/course/osha-10-hour-construction-training",
+          "text_sha256": "7995ba168edb67efa4f2bf091e6f4b73238a78d9e7d2f871c1d2f082989026ab",
+          "decision_target": "dimension_supplier_access",
+          "decision": "ANSWERS_QUESTION",
+          "reason": "Actual consumer course advertises discounted price and the DOL card subject to completion. It does not establish third-party coordination authorization, markup or verified sale.",
+          "exact_local_body": true,
+          "quote_sha256": "1ae0b22c6be5dd7dd40588256f939f17e5082c5fa82df9b11d14b9307523acaf"
+        },
+        {
+          "id": "58af994c65d15cc1d549f7121379fa83beeacdad287e9a5f447c4f81622076f2",
+          "url": "https://www.lawnandlandscape.com/news/ll-011918-nalp-osha-construction-safety-training-course/",
+          "text_sha256": "c420de4fd8ab1af702ab293a81ef23da3d82cc40983193202b4a32d1eab5ac36",
+          "decision_target": "dimension_supplier_access",
+          "decision": "INSUFFICIENT",
+          "reason": "No independently confirmed evidence from this exact source resolving the specified candidate, buyer, transaction and decision target; retain the uncertainty.",
+          "exact_local_body": false
+        }
+      ],
+      "positive_source_count": 1,
+      "local_exact_source_count": 1,
+      "route": "FREE_FACT_EXTRACTION_OR_SCOPE_CHECK",
+      "proposed_judgment": null,
+      "protected_admitted": false,
+      "paid_ready": false
+    },
+    {
+      "candidate": "fire_extinguisher_inspection_refill",
+      "question": {
+        "kind": "web",
+        "phrase": "commercial 10 extinguisher inspection service call refill hydrostatic separate",
+        "to_learn": "What annual service-call/per-device charges and separately triggered refill or hydrostatic work does a licensed provider advertise for 5–10 commercial units? Test the bundled 10-device revenue assumption without assuming every extinguisher requires recharge.",
+        "decision_target": "dimension_unit_margin"
+      },
+      "reviewed_sources": [
+        {
+          "id": "7d311cc609867181c88c23bd5479d6468181c50d345fe493c56ff93a56f8c5a1",
+          "url": "https://servicedfireequipment.com/fire-extinguisher-inspection-cost-in-florida-2026-pricing-guide/",
+          "text_sha256": "8683f49229bb638fd324ceb37012ea45996a9ddd077c08961db0e7e32a1798d9",
+          "decision_target": "dimension_unit_margin",
+          "decision": "ANSWERS_QUESTION",
+          "reason": "Provider describes a same-size commercial inspection market benchmark and separates annual work from refill and multi-year maintenance. Not a binding quote or a combined refill price.",
+          "exact_local_body": false,
+          "quote_sha256": "b6ac22e51f105b21c45305ead896878bd281ec130c18b3b2c16f502d3e05d41b"
+        },
+        {
+          "id": "924436a687a7b3e9faf2981bf9fb28919fce87a74fff947835b279032e58efff",
+          "url": "https://www.servicetitan.com/templates/fire-extinguisher-inspection-checklist",
+          "text_sha256": "882b36b76732c9496493da363214f6c81d743186f3f56d9cd855b4ab5a71b94f",
+          "decision_target": "dimension_unit_margin",
+          "decision": "INSUFFICIENT",
+          "reason": "No independently confirmed evidence from this exact source resolving the specified candidate, buyer, transaction and decision target; retain the uncertainty.",
+          "exact_local_body": false
+        },
+        {
+          "id": "2adfe2afc6f5f4154f50c4fedb020d4dcc2e09a4758bc2ed344b7a764ff05843",
+          "url": "https://homeguide.com/costs/fire-extinguisher-inspection-cost",
+          "text_sha256": "e887a52049a765bf01600d22c7c8f9a0fbd89e4bf4627a35249c6a6840b473e2",
+          "decision_target": "dimension_unit_margin",
+          "decision": "INSUFFICIENT",
+          "reason": "No independently confirmed evidence from this exact source resolving the specified candidate, buyer, transaction and decision target; retain the uncertainty.",
+          "exact_local_body": false
+        }
+      ],
+      "positive_source_count": 1,
+      "local_exact_source_count": 0,
+      "route": "HARD_JUDGMENT_PROPOSAL_AFTER_PREREQUISITES",
+      "proposed_judgment": "Separate routine annual business unit from irregular refill/hydrostatic service, licensed supplier access and scheduling/portfolio value; require matched quantity/types/condition and geographic quote.",
+      "protected_admitted": false,
+      "paid_ready": false
+    },
+    {
+      "candidate": "access_control_system_install",
+      "question": {
+        "kind": "web",
+        "phrase": "BTI commercial access control new door hardware software installed pricing",
+        "to_learn": "What new-door installed pricing and cloud license terms differ from takeover of existing hardware? Reconcile against the proposed ten-door office installation; don't use takeover costs, a per-door guide or subscriptions as a binding project quote.",
+        "decision_target": "dimension_unit_margin"
+      },
+      "reviewed_sources": [
+        {
+          "id": "5a29e8671c5f324c8b190d1fba880300e32416d2ca5d92274c70df001e3b5c68",
+          "url": "https://www.btigroup.com/post/access-control-system-costs/",
+          "text_sha256": "de12407d1ddc652c4d1fa7dcb8127ad9986703360f511202460c48bc5222ec31",
+          "decision_target": "dimension_unit_margin",
+          "decision": "INSUFFICIENT",
+          "reason": "No independently confirmed evidence from this exact source resolving the specified candidate, buyer, transaction and decision target; retain the uncertainty.",
+          "exact_local_body": false
+        },
+        {
+          "id": "77b0b7d1f6fd0a4c7170043ce49318df866bf4e58961300560eb899804b15560",
+          "url": "https://action1st.com/resources/commercial-access-control-cost-guide/",
+          "text_sha256": "86af39c53bab3f92680e2b0e1bcb990726610d500629cc3ff1b9763f150f71ea",
+          "decision_target": "dimension_unit_margin",
+          "decision": "ANSWERS_QUESTION",
+          "reason": "Commercial integrator advertises an installed retrofit/cloud range and separate recurring licenses. Ten-door actual wiring, permits and scope not priced by this benchmark.",
+          "exact_local_body": true,
+          "quote_sha256": "1b6c82a9a14470116d5e155b762c1044dd927def105ded32e91a74f6ae0d1423"
+        },
+        {
+          "id": "13b4274308a6b260bbeee2681a526a7bfc2c3feab915bcaebf13134e9f8e66e2",
+          "url": "https://www.costowl.com/b2b/access-control/access-control-door-cost/",
+          "text_sha256": "3abda6232f22ec059c9facd5819839763974026e6c44c4da1757febfa7f90c02",
+          "decision_target": "dimension_unit_margin",
+          "decision": "INSUFFICIENT",
+          "reason": "No independently confirmed evidence from this exact source resolving the specified candidate, buyer, transaction and decision target; retain the uncertainty.",
+          "exact_local_body": false
+        }
+      ],
+      "positive_source_count": 1,
+      "local_exact_source_count": 1,
+      "route": "HARD_JUDGMENT_PROPOSAL_AFTER_PREREQUISITES",
+      "proposed_judgment": "Compare same-scope retrofit/new install and subscription/licensed labor dependencies against ten-door transaction and determine which operator value survives direct integrator pricing; require matched supplier quote.",
+      "protected_admitted": false,
+      "paid_ready": false
+    },
+    {
+      "candidate": "security_camera_install",
+      "question": {
+        "kind": "web",
+        "phrase": "eight camera business installed estimate equipment new wiring exclusions",
+        "to_learn": "What equipment and installation range does an actual commercial integrator advertise for an eight-camera configuration and what extra wiring/network/subscription scope is excluded? Keep the different indoor-office configuration and buyer unknown.",
+        "decision_target": "dimension_unit_margin"
+      },
+      "reviewed_sources": [
+        {
+          "id": "396a61da05e04798c49025aefee7dd45fe324d76c266ab31427cecf61daba4ff",
+          "url": "https://qorvantis.com/pricing/business/8-camera-system/",
+          "text_sha256": "3472d12d0ea6114b7905d5051e3384f3b9c12a5d6c73d05624c4ce1be0affc9b",
+          "decision_target": "dimension_unit_margin",
+          "decision": "ANSWERS_QUESTION",
+          "reason": "Eight-outdoor-camera installed estimate has specific exclusions. Not identical to the eight-camera indoor office scope, but answers exclusions on a relevant alternative; final site price unknown.",
+          "exact_local_body": false,
+          "quote_sha256": "8feb225447c22aeda515f7fd2e28dac1b7603d20dd6b82442259c188b8e92e1a"
+        },
+        {
+          "id": "d62bcc914c9cf506fd18d5bce40b5742df81557923d8211582e3553b4573c58e",
+          "url": "https://incontrolts.com/guides/commercial-security-camera-installation-cost-florida",
+          "text_sha256": "0f88bffc7e27c1f8a643b2f19c5d6bd1d4211a6e22a2d826ec0162a919ed5f6d",
+          "decision_target": "dimension_unit_margin",
+          "decision": "ANSWERS_QUESTION",
+          "reason": "Actual commercial integrator gives indicative range for office/retail system including configurations up to eight cameras. No specific 10,000 sqft installation quote, wiring or wholesale supplier margin.",
+          "exact_local_body": true,
+          "quote_sha256": "27979e06bb4fd6093a6d9fc6fa09892b5c9903ebecfa79e51ed3bbe4d4ffa03a"
+        },
+        {
+          "id": "aa4a0e972677a52605bbf1fcfb67f57f7e5c1339ee9106b1c91cd2a954e96633",
+          "url": "https://www.lawnandlandscape.com/news/ll-050418-eight-ways-make-business-stand-out/",
+          "text_sha256": "2c232aef351cddbc683e7a3c8bc531af094b1dbd58992b1d60b1a0de7c9935fb",
+          "decision_target": "dimension_unit_margin",
+          "decision": "INSUFFICIENT",
+          "reason": "No independently confirmed evidence from this exact source resolving the specified candidate, buyer, transaction and decision target; retain the uncertainty.",
+          "exact_local_body": false
+        }
+      ],
+      "positive_source_count": 2,
+      "local_exact_source_count": 1,
+      "route": "HARD_JUDGMENT_PROPOSAL_AFTER_PREREQUISITES",
+      "proposed_judgment": "Compare office and outdoor camera configurations, cabling/access, license/retention and direct integrated alternatives; only assess margins after matched indoor-office supplier and buyer terms.",
+      "protected_admitted": false,
+      "paid_ready": false
+    },
+    {
+      "candidate": "restaurant_hood_cleaning_coordination",
+      "question": {
+        "kind": "web",
+        "phrase": "VentWash commercial single hood NFPA 96 full cleaning price range",
+        "to_learn": "What price and actual scope does a direct restaurant hood cleaning contractor advertise for one visit? Challenge whether the coordinator's fee adds distinct value above direct full-scope service, without claiming the direct price is a subcontractor wholesale rate.",
+        "decision_target": "dimension_competition"
+      },
+      "reviewed_sources": [
+        {
+          "id": "6128483a4c7267445ae53c3c6f8b672ac43538e1cd0c77d71735993afe05dbb6",
+          "url": "https://ventwash.com/pricing",
+          "text_sha256": "70afbcaad5f5d17b63818158ca7cd8208ef38dbf4c51899d34f553907fffe073",
+          "decision_target": "dimension_competition",
+          "decision": "INSUFFICIENT",
+          "reason": "Provider gives industry ranges and scope claims, but no direct specific visit price; already have direct contractor starting rates for the candidate.",
+          "exact_local_body": false
+        },
+        {
+          "id": "1c8ed2fb48c527c936f802659b60cf507c7d36d3cbec42807b6b697a9349549a",
+          "url": "https://extremehoodcleaners.com/pricing/",
+          "text_sha256": "8c19a9038bae37a2edb51cd7928b1ebededcfd1d77cc257e46dc2106ab25e395",
+          "decision_target": "dimension_competition",
+          "decision": "ANSWERS_QUESTION",
+          "reason": "Direct contractor advertised hood-and-fan visit starting rates provide a competitor price reference; exact exhaust scope and buyer quote, subcontractor price and added coordination value remain unknown.",
+          "exact_local_body": true,
+          "quote_sha256": "5a649398c4ac72048492b551dcac33304ed67312e0884f0841b0ed911ec695a3"
+        },
+        {
+          "id": "7efca0048cc25a809754ec34dcdfe86cdd02c2e3a56e91c4d8a31e118af02dbc",
+          "url": "https://homeguide.com/costs/range-hood-installation-cost",
+          "text_sha256": "b2aedec943b3935cfd55322a31c738aba194bb5e53e84a10129d467a493dfeb8",
+          "decision_target": "dimension_competition",
+          "decision": "INSUFFICIENT",
+          "reason": "No independently confirmed evidence from this exact source resolving the specified candidate, buyer, transaction and decision target; retain the uncertainty.",
+          "exact_local_body": false
+        }
+      ],
+      "positive_source_count": 1,
+      "local_exact_source_count": 1,
+      "route": "HARD_JUDGMENT_PROPOSAL_AFTER_PREREQUISITES",
+      "proposed_judgment": "Determine whether independent scheduling/compliance adds value beyond the direct full-scope contractor, considering repeat contracts, after-hours access, certificate liability and customer acquisition; require comparable exact scopes.",
+      "protected_admitted": false,
+      "paid_ready": false
+    },
+    {
+      "candidate": "solar_panel_cleaning",
+      "question": {
+        "kind": "web",
+        "phrase": "utility scale solar panel cleaning mobilization water onsite bid terms",
+        "to_learn": "What utility-scale cleaning price basis and mobilization, water and site requirements are documented by an industry operator? Compare the 5,000-panel farm's scope against the actual bid conditions; retain equipment and labor gaps.",
+        "decision_target": "dimension_operating_costs"
+      },
+      "reviewed_sources": [
+        {
+          "id": "99285f8cc31045a37a7e7118af49fca078e834321627c8335ad68704c87c5fb9",
+          "url": "https://www.scsolarclean.com/commecial",
+          "text_sha256": "82a579434653dcff02860ca31a4d5243dd2decf6424b1450b6b163d96b7efd66",
+          "decision_target": "dimension_operating_costs",
+          "decision": "ANSWERS_QUESTION",
+          "reason": "Commercial solar cleaner offers starting per-panel basis conditional on location, water source, equipment and site risk; not a 1MW farm quote or demonstrated margin.",
+          "exact_local_body": true,
+          "quote_sha256": "68011e4f8d4f96cf857662d68c95ca17298d167cfe798b0056db3a0b858b8564"
+        },
+        {
+          "id": "2039930218b769d236f03b64d07a0bcf2d45b3498560e1123da20ab1e90756c9",
+          "url": "https://homeguide.com/costs/solar-panel-cleaning-cost",
+          "text_sha256": "d776b43b8134fe2dcf55dd451004dc9d762e0f48c93c98c2aa9e5bb8154252a3",
+          "decision_target": "dimension_operating_costs",
+          "decision": "INSUFFICIENT",
+          "reason": "No independently confirmed evidence from this exact source resolving the specified candidate, buyer, transaction and decision target; retain the uncertainty.",
+          "exact_local_body": false
+        }
+      ],
+      "positive_source_count": 1,
+      "local_exact_source_count": 1,
+      "route": "HARD_JUDGMENT_PROPOSAL_AFTER_PREREQUISITES",
+      "proposed_judgment": "Evaluate service coordination versus direct utility contractor under water, mobilization, equipment, safety, site and procurement constraints; need actual 1MW scope bid and supplier access.",
+      "protected_admitted": false,
+      "paid_ready": false
+    },
+    {
+      "candidate": "kiosk_touch_screen_installation",
+      "question": {
+        "kind": "web",
+        "phrase": "55 inch interactive kiosk complete configured commercial bundled hardware CMS",
+        "to_learn": "What 55-inch kiosk hardware, player, enclosure and CMS scope is offered in a configured bundle? Compare against the independent turnkey retail install as an alternative, not as a proven sale or same-scope final installed price.",
+        "decision_target": "dimension_competition"
+      },
+      "reviewed_sources": [
+        {
+          "id": "1ccb06cb16e82c3603275185a489844a15e3d6ca7975170286e344fd052e156e",
+          "url": "https://shop.eye-in.com/en-us/products/55-complete-indoor-kiosk-solution",
+          "text_sha256": "51f9611e8a0d4c7ac720d3bfac54d03cc20b07c002c8f66b71a8262d8284610d",
+          "decision_target": "dimension_competition",
+          "decision": "ANSWERS_QUESTION",
+          "reason": "55-inch configured commercial kiosk includes one year of cloud CMS. Listed product availability is not established as in stock, and site install/electrical labor is excluded from inference.",
+          "exact_local_body": true,
+          "quote_sha256": "69d3e4e91308b852667d439c0d6065f102543c8c2f4679fc07899c6dc4601295"
+        },
+        {
+          "id": "e0e7c7a38e9c1c976ab8fafef6811c1c7f3a331008737207c95c980cbc2d6d0f",
+          "url": "https://www.anythingdisplay.com/55-inch-S-design-4K-touch-screen-computer-liosk",
+          "text_sha256": "2a2dca09129cce1c4e8e66fc9a0232fda6255bee0fcd03ca5bb8625d390ac2dc",
+          "decision_target": "dimension_competition",
+          "decision": "INSUFFICIENT",
+          "reason": "The hardware-only listing is a differently configured kiosk; no comparable final installed price or CMS bundle confirmed.",
+          "exact_local_body": true
+        }
+      ],
+      "positive_source_count": 1,
+      "local_exact_source_count": 1,
+      "route": "HARD_JUDGMENT_PROPOSAL_AFTER_PREREQUISITES",
+      "proposed_judgment": "Compare configured CMS bundle and hardware-only options, installation obligations, warranty, availability, support and customer value; require same 55-inch complete installed supplier terms.",
+      "protected_admitted": false,
+      "paid_ready": false
+    },
+    {
+      "candidate": "lab_equipment_calibration",
+      "question": {
+        "kind": "web",
+        "phrase": "Transcat accredited calibration traceability scope varying quotes instrument",
+        "to_learn": "What instrument-scope, uncertainty and quotation constraints does an established accredited lab specify? Test the clinic-device calibration coordinator's supplier and accreditation dependencies without assuming unspecified device calibration prices.",
+        "decision_target": "dimension_supplier_access"
+      },
+      "reviewed_sources": [
+        {
+          "id": "eee3f1b96abffaab60bdef40e8f02dff2b2b4dcd1b4f6b5ff0d154c105cda276",
+          "url": "https://www.simco.com/blogs/what-determines-calibration-costs-and-why-quotes-differ/",
+          "text_sha256": "b444e1840e48743011d390912aff845a739eb329efebe0563d2b13f8a94ae7fc",
+          "decision_target": "dimension_supplier_access",
+          "decision": "ANSWERS_QUESTION",
+          "reason": "Accredited calibration provider identifies material quote-scope differences. Need exact instrument accreditation scope, calibration points, documentation and turnaround before treating prices as equivalent.",
+          "exact_local_body": true,
+          "quote_sha256": "a2da6c007bbef152ee040d0548f578e8d2d71bae8dee1bcf0e2d1d16fa52df41"
+        }
+      ],
+      "positive_source_count": 1,
+      "local_exact_source_count": 1,
+      "route": "HARD_JUDGMENT_PROPOSAL_AFTER_PREREQUISITES",
+      "proposed_judgment": "Compare accredited laboratory alternatives under actual instrument scope, documentation, turnaround, shipping and clinic reliance; require exact model and accreditation scope before any numerical decision.",
+      "protected_admitted": false,
+      "paid_ready": false
+    },
+    {
+      "candidate": "backflow_device_testing",
+      "question": {
+        "kind": "web",
+        "phrase": "QRP commercial managed property backflow per device starting price exceptions",
+        "to_learn": "What commercial managed-property price is offered for a standard accessible assembly and which multiple-device, special-access and invoicing conditions require a quote? Test the single device model against the actual buyer-specific conditions without assuming volume discounts.",
+        "decision_target": "dimension_unit_margin"
+      },
+      "reviewed_sources": [
+        {
+          "id": "11aed86f05b5a5f2f67c05a5e49f7754e8fdf49b8cd96a1b776d75d611774888",
+          "url": "https://qrpbackflowtesting.com/commercial-backflow-testing",
+          "text_sha256": "a3f1f900e626e0726c138d7605fb505e1e182cc4d662bbae78583ce418c4fdf8",
+          "decision_target": "dimension_unit_margin",
+          "decision": "ANSWERS_QUESTION",
+          "reason": "Commercial testing provider offers $65 starting single standard device subject to scope and access confirmation, with certification/report filing. Not confirmed same-device final quote.",
+          "exact_local_body": false,
+          "quote_sha256": "1830ed26dc1f266a870b0e260899d800804c18ff69892b39c0698444ada4389f"
+        },
+        {
+          "id": "87f81d47da97101564e1e72d70af153bff409405c289ab216f8253e38e2cbfa8",
+          "url": "https://www.atlasbackflow.com/hoa-property-managers",
+          "text_sha256": "7f0a1a350a19076ca53f327b8d98d642815d58075ae6e26196dc074963f997c2",
+          "decision_target": "dimension_unit_margin",
+          "decision": "ANSWERS_QUESTION",
+          "reason": "Direct commercial/HOA portfolio provider offers annual per-device starting price and separate portfolio pricing. No specific device price or negotiated volume discount verified.",
+          "exact_local_body": false,
+          "quote_sha256": "0c212ff79577a6d55d5d19ec734f1c81fd385feb4eba56288e6d218bd60a0708"
+        }
+      ],
+      "positive_source_count": 2,
+      "local_exact_source_count": 0,
+      "route": "HARD_JUDGMENT_PROPOSAL_AFTER_PREREQUISITES",
+      "proposed_judgment": "Compare independent coordination against certified provider auto-renewal/reporting/consolidated invoicing. Determine where value exists after matching device, jurisdiction and operator permission.",
+      "protected_admitted": false,
+      "paid_ready": false
+    },
+    {
+      "candidate": "grease_trap_quarterly_cleaning",
+      "question": {
+        "kind": "web",
+        "phrase": "Ozark grease trap restaurant pumping versus B2B tipping fee actual volume",
+        "to_learn": "What restaurant pumping charge versus hauler-only tipping fee and fill-level basis is actually published? Test the broker's transaction against matched scope and prevent the disposal-only fee from being mistaken for full contractor fulfillment.",
+        "decision_target": "dimension_unit_margin"
+      },
+      "reviewed_sources": [
+        {
+          "id": "03cdb32064e2bc63d3076108bd4200cefb163e7fbf3941f1bde67d41765616a9",
+          "url": "https://ozarkgreasepros.com/grease-trap-pumping-cost-guide/",
+          "text_sha256": "3c79f4c7315ffda1e70761ecbef9fd8532aa585b764b8ec036d5d9cd0cb03e9a",
+          "decision_target": "dimension_unit_margin",
+          "decision": "ANSWERS_QUESTION",
+          "reason": "Restaurant direct-service rate is volume actually pumped, distinct from $0.20/gal hauler disposal only. This is a regional advertised rate, not a fully matched job or paid demand.",
+          "exact_local_body": false,
+          "quote_sha256": "523cae965094f5c49325635c2e2b974c377dd3d821cd602c786b5828320f3e49"
+        },
+        {
+          "id": "36d5d4869ce09bf4c23a243919f3591a5994f5a9be615d54fff01c47883b6f97",
+          "url": "https://macseptic.com/guides/grease-trap-pumping-austin/",
+          "text_sha256": "ec561da73e416c5ee58b08c2a5336325e6df20b918919d843bbbe39cdb0ae276",
+          "decision_target": "dimension_unit_margin",
+          "decision": "ANSWERS_QUESTION",
+          "reason": "Commercial pump provider distinguishes complete service from disposal alone; table separately varies by tank size and subscription. Not same-region supplier rate or a paid invoice.",
+          "exact_local_body": false,
+          "quote_sha256": "b16b0ee5a2cabd134ba6ae1a5dcd63bc1279a8184984076c2c0ffda873a47d5b"
+        },
+        {
+          "id": "b6808316dad60e8da1cafc2a555f64c15d76cc5fd5cf0fba01d819d0f61cfad9",
+          "url": "https://www.dat.com/blog/reefer-report-empty-tables-empty-trucks-restaurant-slump-threatens-q1-reefer-volumes",
+          "text_sha256": "cd50ffaa343e769d6e9d2ac962f5a4ebd3ab9f5873e34dfaf5f8ebe7ce11c8c2",
+          "decision_target": "dimension_unit_margin",
+          "decision": "INSUFFICIENT",
+          "reason": "No independently confirmed evidence from this exact source resolving the specified candidate, buyer, transaction and decision target; retain the uncertainty.",
+          "exact_local_body": false
+        }
+      ],
+      "positive_source_count": 2,
+      "local_exact_source_count": 0,
+      "route": "HARD_JUDGMENT_PROPOSAL_AFTER_PREREQUISITES",
+      "proposed_judgment": "Compare full pumping versus disposal-only and recurring subscription, volume/manifest, hauler access, geographic disposal constraints and compliance; require exact restaurant and tank scope.",
+      "protected_admitted": false,
+      "paid_ready": false
+    },
+    {
+      "candidate": "sprinkler_system_flow_test",
+      "question": {
+        "kind": "web",
+        "phrase": "commercial fire sprinkler annual inspection test starting price riser count",
+        "to_learn": "What annual sprinkler inspection/testing scope, starting price and normal-hours device/riser restrictions does an actual provider advertise? Determine whether it can inform the exact complete flow-test scope without treating all NFPA tests as equivalent.",
+        "decision_target": "dimension_unit_margin"
+      },
+      "reviewed_sources": [
+        {
+          "id": "325594ca231b44006b22f64b7cba6a1c772f25815a2e5550d5e22c2a3943a588",
+          "url": "https://forgedfireprotect.com/schedule-an-inspection",
+          "text_sha256": "ab9b65ad2b5b0e6f04bfa80dd116919a5e8bc5b06f3e448d050ef1810436a21c",
+          "decision_target": "dimension_unit_margin",
+          "decision": "ANSWERS_QUESTION",
+          "reason": "Direct commercial fire sprinkler provider sets starting pricing conditional on device/riser and hours, with annual full inspection and test advertised from $350. Exact required flow testing scope is not proven.",
+          "exact_local_body": false,
+          "quote_sha256": "c3488e8a5e0b48dfde1c729cd3aa2ebe2440daf538b35889c5dbde4ff6a5d692"
+        },
+        {
+          "id": "616f7ef2b6c974ea191ac595cb960ea339405d82db50f8c674e199785066e939",
+          "url": "https://www.lawnandlandscape.com/product/ll-kap-it-sprinkler-riser/",
+          "text_sha256": "7c9a539208fcf841d291450ef08b58e418f39245855c2d4d950c0415e3375f74",
+          "decision_target": "dimension_unit_margin",
+          "decision": "INSUFFICIENT",
+          "reason": "No independently confirmed evidence from this exact source resolving the specified candidate, buyer, transaction and decision target; retain the uncertainty.",
+          "exact_local_body": false
+        },
+        {
+          "id": "c1dc06b84aa7578b73c409f6ef646bc7484585bcb0046fa4d41b5cc3f6ecfaa0",
+          "url": "https://www.freightwaves.com/news/fmcsa-counts-inspections-nobody-counts-compliance",
+          "text_sha256": "9a89bda5ccf5a0bd5feaf89d1d066b51de2b5b165682a3a336c3c3c3c8790991",
+          "decision_target": "dimension_unit_margin",
+          "decision": "INSUFFICIENT",
+          "reason": "No independently confirmed evidence from this exact source resolving the specified candidate, buyer, transaction and decision target; retain the uncertainty.",
+          "exact_local_body": false
+        }
+      ],
+      "positive_source_count": 1,
+      "local_exact_source_count": 0,
+      "route": "HARD_JUDGMENT_PROPOSAL_AFTER_PREREQUISITES",
+      "proposed_judgment": "Compare direct inspection/provider portfolio alternatives under actual required flow-test scope, certifications, riser count and local authority; need exact system and scope.",
+      "protected_admitted": false,
+      "paid_ready": false
+    },
+    {
+      "candidate": "emergency_generator_monthly_test",
+      "question": {
+        "kind": "web",
+        "phrase": "commercial generator load bank testing report scope monthly hospital requirement",
+        "to_learn": "What actual scope and equipment/tests does a provider describe for a generator load-bank service? Compare against the proposed monthly hospital task, distinguish load-bank test vs routine exercise; don't assume monthly load-bank requirement or price.",
+        "decision_target": "dimension_fulfillment"
+      },
+      "reviewed_sources": [
+        {
+          "id": "3f97a805824b702ccb610758956ffdefc37cd7b55a3242f20876adc5f1b332ea",
+          "url": "https://www.megawattage.com/service/load-bank-testing",
+          "text_sha256": "06a4ca9d74ab2fa27bd11e2bb025ba07e90fc530e2ca0327a44a985cfb8802e3",
+          "decision_target": "dimension_fulfillment",
+          "decision": "INSUFFICIENT",
+          "reason": "No independently confirmed evidence from this exact source resolving the specified candidate, buyer, transaction and decision target; retain the uncertainty.",
+          "exact_local_body": false
+        },
+        {
+          "id": "8debac7fc9fecd0b399635edfe8c02a7de4349e640ec113e58da54150ed24a79",
+          "url": "https://powergenserv.com/generator-services/generator-load-bank-testing/",
+          "text_sha256": "7ae48bc1007707a6928282cc9c624090d2e326a5cde8286c8b4e780f2dca841e",
+          "decision_target": "dimension_fulfillment",
+          "decision": "ANSWERS_QUESTION",
+          "reason": "Generator provider describes distinct equipment-dependent applied-load testing rather than routine exercise; the monthly hospital requirement, actual supplier price and client authorization remain unverified.",
+          "exact_local_body": true,
+          "quote_sha256": "1b0d233dc4702a7163adaf4e8cc40b9aba354b90571735161a8bf052f4c6e1d1"
+        },
+        {
+          "id": "8f4d2fd381831ed0c3b3603f1a98af96afd26d6579e570cb6a5cb227aec1b2c4",
+          "url": "https://www.landlordstudio.com/blog/beneficial-ownership-report-requirements",
+          "text_sha256": "c836356af7ebc38d7d23443d2328d502c85c7dab25b68b4195bc6c7ed207b603",
+          "decision_target": "dimension_fulfillment",
+          "decision": "INSUFFICIENT",
+          "reason": "No independently confirmed evidence from this exact source resolving the specified candidate, buyer, transaction and decision target; retain the uncertainty.",
+          "exact_local_body": false
+        }
+      ],
+      "positive_source_count": 1,
+      "local_exact_source_count": 1,
+      "route": "HARD_JUDGMENT_PROPOSAL_AFTER_PREREQUISITES",
+      "proposed_judgment": "Determine distinction between routine exercise and load-bank test, actual monthly requirement, qualified fulfillment and hospital access; require exact applicable rule and matched equipment service.",
+      "protected_admitted": false,
+      "paid_ready": false
+    }
+  ]
+}
