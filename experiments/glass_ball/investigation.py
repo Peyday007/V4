@@ -1089,7 +1089,10 @@ def verdict(result, support, challenge, blocker, findings, stressed=None, looks=
     stressed = stressed or {}
     orders = [x.get('orders_needed_per_customer') for x in (result, stressed) if x.get('middle') is not None]
     repeat = looks == 1 and bool(orders) and all(n and n <= MOST_ORDERS for n in orders)
-    if result['best'] is not None and result['best'] <= 0 and not result.get('assumed') and not repeat:
+    # Negative arithmetic on another buyer's price is as inadmissible as
+    # positive arithmetic on that price. The separate evidenced blocker gate
+    # remains independent; a mismatched price cannot settle profitability.
+    if not wrong_buyer and result['best'] is not None and result['best'] <= 0 and not result.get('assumed') and not repeat:
         return 'ABANDONED', f'Loses money even at the most favourable published figures (best case {result["best"]}).'
     ids = {f['id'] for f in findings}
     if blocker and set(blocker.get('finding_ids') or []) & ids and challenge and challenge.get('fatal') is True:
@@ -1097,7 +1100,7 @@ def verdict(result, support, challenge, blocker, findings, stressed=None, looks=
     middle, hard = result.get('middle'), stressed.get('middle')
     if middle is None and hard is not None and not stressed.get('unknown'):
         middle = result.get('ceiling_before_unknown_costs') # the challenger put a figure on everything that was unknown
-    if middle is not None and hard is not None and middle <= 0 and hard <= 0 and not repeat and (looks > 1 or (stressed.get('best') or 0) <= 0):
+    if not wrong_buyer and middle is not None and hard is not None and middle <= 0 and hard <= 0 and not repeat and (looks > 1 or (stressed.get('best') or 0) <= 0):
         return 'ABANDONED', f'An ordinary job loses money at published figures ({middle}) and at the challenger\'s ({hard}).'
     errors = (challenge or {}).get('errors') or []
     unsupported = {str(e.get('concerns', '')).lower() for e in errors if isinstance(e, dict) and e.get('kind') == 'support'}
@@ -1655,7 +1658,8 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
                 row['result'] = got
                 if error:
                     row['arithmetic_refused'] = error
-            if result and result['best'] is not None and result['best'] <= 0 and not result['assumed']:
+            if (result and result['best'] is not None and result['best'] <= 0 and not result['assumed'] and
+                (general or not anothers_price(model or {},list(findings.values()),dossier['frame'].get('customer')))):
                 break
         key_question = decision_query(candidate, dossier['frame'], model, result, list(findings.values()), done)
         searches = [key_question] if key_question else [] if focused and not (set(findings)-modeled_ids) and not any(r.get('findings',0) for r in row['pages']) else tidy_searches((model or {}).get('next_searches'), set(done), 5)
