@@ -36,9 +36,10 @@ class JointBatchOwnerTime(unittest.TestCase):
         self.assertEqual(t['scenarios']['full_retention']['total_minutes'],243)
         self.assertEqual(t['scenarios']['all_conversion']['total_minutes'],247)
         self.assertEqual(t['scenarios']['cutoff_failure']['total_minutes'],197)
-        self.assertEqual(e['total_minutes'],251)
+        self.assertEqual(t['scenarios']['delivery_rejection_after_commitment']['total_minutes'],279)
+        self.assertEqual(e['total_minutes'],279)
         self.assertEqual(e['daily_upper_minutes'][2],24)
-        self.assertEqual(e['daily_upper_minutes'][5],54)
+        self.assertEqual(e['daily_upper_minutes'][5],60)
         self.assertEqual(e['daily_upper_minutes'][8],15)
         self.assertEqual(e['daily_upper_minutes'][10],10)
         stages={s['id']:s for s in a['conditional_operating_plan']['stages']}
@@ -46,8 +47,8 @@ class JointBatchOwnerTime(unittest.TestCase):
         self.assertFalse(a['execution_authorized'])
 
     def test_mixed_clearance_and_untested_cancellation_mixture_block_capacity(self):
-        for key,value in [('total_remaining_minutes',250),('available_minutes_by_day',[23 if i==2 else 100 for i in range(11)]),
-                          ('available_minutes_by_day',[53 if i==5 else 100 for i in range(11)])]:
+        for key,value in [('available_minutes_by_day',[23 if i==2 else 100 for i in range(11)]),
+                          ('available_minutes_by_day',[59 if i==5 else 100 for i in range(11)])]:
             g=goal();g['owner_time_budget'][key]=value
             a=audit(g=g);d=a['conditional_batch_pilot_audit']
             self.assertTrue(d['cash_design_fits'])
@@ -55,10 +56,14 @@ class JointBatchOwnerTime(unittest.TestCase):
             self.assertFalse(d['owner_time']['all_outcome_envelope']['fits'])
             self.assertFalse(d['fits']);self.assertFalse(d['objective_path_fits'])
             self.assertEqual(a['conditional_operating_plan']['status'],'CONDITIONAL_PATH_BLOCKED')
-        g=goal();g['owner_time_budget']['weekly_windows']=[{'start_day':0,'end_day':6,'remaining_minutes':225},
+        g=goal();g['owner_time_budget']['total_remaining_minutes']=278
+        d=audit(g=g)['conditional_batch_pilot_audit']
+        self.assertFalse(d['owner_time']['scenarios']['delivery_rejection_after_commitment']['fits'])
+        self.assertFalse(d['fits'])
+        g=goal();g['owner_time_budget']['weekly_windows']=[{'start_day':0,'end_day':6,'remaining_minutes':253},
               {'start_day':7,'end_day':10,'remaining_minutes':100}]
         d=audit(g=g)['conditional_batch_pilot_audit']
-        self.assertEqual(d['owner_time']['all_outcome_envelope']['weekly_upper_minutes'][0]['upper_minutes'],226)
+        self.assertEqual(d['owner_time']['all_outcome_envelope']['weekly_upper_minutes'][0]['upper_minutes'],254)
         self.assertFalse(d['fits'])
 
     def test_bounded_exhaustive_workload_oracle(self):
@@ -92,6 +97,24 @@ class JointBatchOwnerTime(unittest.TestCase):
                             weekly=[max(weekly[0],sum(actual[:7])),max(weekly[1],sum(actual[7:]))]
                             total=max(total,sum(actual))
         self.assertEqual(count,29673)
+        rejection_count=0
+        for deposits in it.product(*[(-1,d+1,d+2) for d in [0,0,0,1,1,1]]):
+            paid=[i for i,v in enumerate(deposits) if v>=0]
+            base=[50,30,0,7,0,0,0,0,15,0,10]
+            for i in paid:
+                base[i//3]+=5;base[deposits[i]]+=4
+            for ret_n in range(4,len(paid)+1):
+                for retained in it.combinations(paid,ret_n):
+                    early=[i for i in paid if i not in retained]
+                    for early_days in it.product([4,5],repeat=len(early)):
+                        for late_days in it.product([6,7],repeat=ret_n):
+                            actual=base.copy();actual[3]+=11;actual[5]+=17+3*ret_n+13
+                            for d in (*early_days,*late_days):actual[d]+=9
+                            rejection_count+=1
+                            daily=[max(a,b) for a,b in zip(daily,actual)]
+                            weekly=[max(weekly[0],sum(actual[:7])),max(weekly[1],sum(actual[7:]))]
+                            total=max(total,sum(actual))
+        self.assertEqual(rejection_count,130816)
         self.assertEqual((daily,weekly,total),(envelope['daily_upper_minutes'],
             [w['upper_minutes'] for w in envelope['weekly_upper_minutes']],envelope['total_minutes']))
 

@@ -535,6 +535,12 @@ def audited_translation_terms(audited):
 def specialized_translation_proofs(audit):
     """Extra independent commercial proofs are derived from the audited model."""
     checks={}
+    if 'conditional_batch_audit' in audit:
+        checks['delivery_rejection']=(
+            'Verify exact joint supplier commitment, delivery rejection/inspection and remedy terms, retained expense, '
+            'full remaining gross refunds, separate nonrecoverable fees, actual refund deadlines and available own cash '
+            'without escrow release. Challenge the dated post-commitment full-rejection sensitivity and all reserves, '
+            'including any additional liabilities, recovery costs or owner work. No payout or proof on rejected delivery.')
     if 'conditional_batch_pilot_audit' in audit:
         checks['fixed_pilot']=(
             'Independently verify the exact distinct-contact joint cohort, fixed dates, retained paid-unit threshold '
@@ -544,7 +550,7 @@ def specialized_translation_proofs(audit):
         if 'owner_time' in audit['conditional_batch_pilot_audit']:
             checks['owner_time']=(
                 'Independently authenticate net dated daily, total and supplied weekly remaining owner time and all disjoint '
-                'fixed, per-unit and once-per-batch work for both cutoff branches, mixed deposit/refund/payout delays, '
+                'fixed, per-unit and once-per-batch work for cutoff failure, post-commitment rejection and acceptance, mixed deposit/refund/payout delays, '
                 'accepted delivery, final review even on cancellation, all standing and exception work and no overlap. '
                 'Check full-cohort all-outcome capacity, not only the minimum successful scenario.')
     if 'conditional_recurring_audit' in audit:

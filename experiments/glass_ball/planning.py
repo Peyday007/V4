@@ -275,7 +275,8 @@ def peak_funding_audit(terms,L,audited,p=None,batch=None):
     if "conditional_batch_audit" in audited:
         a=audited["conditional_batch_audit"]
         paths={k:row(batch_peak(a[k])) for k in ("no_proof_release","if_independent_proof_and_authorization_at_cutoff",
-                                                     "full_conversion_comparator_with_hypothetical_cutoff_approval")}
+                                                     "full_conversion_comparator_with_hypothetical_cutoff_approval",
+                                                     "delivery_rejection_no_proof_release","delivery_rejection_after_hypothetical_cutoff_approval")}
         if p is not None and batch is not None:
             paths["zero_conversion_no_release"]=row(batch_peak(read_batch(dict(p,reply_rate=ZERO,close_rate=ZERO),L,batch)))
     elif "conditional_recurring_audit" in audited:
@@ -1003,11 +1004,13 @@ def batch_terms(raw,p,L):
     return b
 
 
-def read_batch(p,L,b,*,assume_authorized_cutoff=False,fixed_contacts=None,fixed_paid_units=None):
+def read_batch(p,L,b,*,assume_authorized_cutoff=False,fixed_contacts=None,fixed_paid_units=None,reject_delivery=False):
     """One conditional batch: reserve fees at booking, ring-fence gross
     deposits until accepted delivery, pay full shared cost exactly once.
 
     Full gross refund on failure, processor fees conservatively nonrefundable.
+    Rejection sensitivity assumes full supplier cost lost after commitment and
+    the declared full-refund lag from delivery failure, not confirmed remedies.
     Costs paid at setup and commitment; anything else needs a different
     explicit model. Never finance a refundable obligation with itself.
     """
@@ -1140,33 +1143,46 @@ def read_batch(p,L,b,*,assume_authorized_cutoff=False,fixed_contacts=None,fixed_
             if requested_refunds and partial_day<=finish:
                 refund(partial_day,requested_refunds,"PARTIAL_REFUND")
             pay_standing(finish)
-            accepted=True
-            earned_pending=price*retained_units; restricted-=earned_pending; fulfilled=retained_units
-            # Release ONLY the contingent refund-fee reserve for accepted
-            # units, under the explicit no-post-delivery-claims scenario.
-            refund_fee_reserve-=refund_cost*retained_units
-            if not payout_contract:
-                earned=earned_pending;earned_pending=ZERO
-                status="COMPLETED"
-                emit(finish,"ACCEPTED_JOINT_DELIVERY_RELEASE")
-                if requested_refunds and finish<partial_day<=L["deadline"]:
+            if reject_delivery:
+                # No recovery or release of supplier expense, no earned cash,
+                # and no release of refund backing merely because work occurred.
+                status="REJECTED_DELIVERY_REFUND_OUTSTANDING"
+                emit(finish,"REJECT_JOINT_DELIVERY")
+                retained_units=0
+                failure_refund_day=finish+b["refund_days"]
+                if requested_refunds and finish<partial_day<failure_refund_day and partial_day<=L["deadline"]:
                     refund(partial_day,requested_refunds,"PARTIAL_REFUND")
+                if failure_refund_day<=L["deadline"]:
+                    refund(failure_refund_day,paid-refunded_units,"FULL_REFUND")
+                    status="REJECTED_DELIVERY_REFUNDED"
             else:
-                status="COMPLETED_AWAITING_PAYOUT"
-                emit(finish,"ACCEPTED_JOINT_DELIVERY")
-                later=[(payout_day,1,"PAYOUT_CLEARED")]
-                if requested_refunds and finish<partial_day:
-                    later.append((partial_day,0,"PARTIAL_REFUND"))
-                for day,_,action in sorted(later):
-                    if day>L["deadline"]:continue
-                    if action=="PARTIAL_REFUND":
-                        refund(day,requested_refunds,action)
-                    else:
-                        pay_standing(day)
-                        earned=earned_pending;earned_pending=ZERO
-                        status="COMPLETED"
-                        emit(day,action)
-        if not accepted:
+                accepted=True
+                earned_pending=price*retained_units; restricted-=earned_pending; fulfilled=retained_units
+                # Release ONLY the contingent refund-fee reserve for accepted
+                # units, under the explicit no-post-delivery-claims scenario.
+                refund_fee_reserve-=refund_cost*retained_units
+                if not payout_contract:
+                    earned=earned_pending;earned_pending=ZERO
+                    status="COMPLETED"
+                    emit(finish,"ACCEPTED_JOINT_DELIVERY_RELEASE")
+                    if requested_refunds and finish<partial_day<=L["deadline"]:
+                        refund(partial_day,requested_refunds,"PARTIAL_REFUND")
+                else:
+                    status="COMPLETED_AWAITING_PAYOUT"
+                    emit(finish,"ACCEPTED_JOINT_DELIVERY")
+                    later=[(payout_day,1,"PAYOUT_CLEARED")]
+                    if requested_refunds and finish<partial_day:
+                        later.append((partial_day,0,"PARTIAL_REFUND"))
+                    for day,_,action in sorted(later):
+                        if day>L["deadline"]:continue
+                        if action=="PARTIAL_REFUND":
+                            refund(day,requested_refunds,action)
+                        else:
+                            pay_standing(day)
+                            earned=earned_pending;earned_pending=ZERO
+                            status="COMPLETED"
+                            emit(day,action)
+        if not accepted and not status.startswith("REJECTED_DELIVERY"):
             retained_units=0
             emit(cutoff,"CANCEL_BATCH")
             if refund_day<=L["deadline"] and restricted:
@@ -1203,6 +1219,8 @@ def batch_audit(p,L,b):
         "no_proof_release":strict,
         "if_independent_proof_and_authorization_at_cutoff":approved,
         "full_conversion_comparator_with_hypothetical_cutoff_approval":high,
+        "delivery_rejection_no_proof_release":read_batch(p,L,b,reject_delivery=True),
+        "delivery_rejection_after_hypothetical_cutoff_approval":read_batch(p,L,b,assume_authorized_cutoff=True,reject_delivery=True),
         "required_evidence":{**BATCH_FIELDS,**ACQUISITION_FIELDS,**STANDING_FIELDS,
             "partial_refund_contract":PARTIAL_REFUND_FIELDS,
             "payout_contract":PAYOUT_FIELDS,
@@ -1211,7 +1229,7 @@ def batch_audit(p,L,b):
             "other_costs":"Setup and acquisition, all cost-per-sale and shared costs itemized once, supplier timing, tax, refund, chargeback and liability terms. Current model has no other cash events; unsupported ones must be modeled before relying on this audit.",
             "market":"Distinct eligible buyers, actual cleared order conversion, commitment threshold, physical slot count, delivery dates and obligations.",
             "proof":"Authenticate independent review of the exact objective and source/local terms. Explicit owner proof release is required before any above-preproof commitment. No model output is authority."},
-        "limitations":"One finite delivery only. All buyers pay one uniform price; costs are paid at setup, fully cash-backed dated standing obligations, explicitly priced contact attempts, per-deposit fee (nonrefundable), then one joint commitment. Refund gross on modeled cancellation; optional explicit cutoff cancellation of paid units with a separate refund fee reserve; all retained units are jointly delivered. Optional dated post-acceptance payout from confirmed cash-backed escrow is a distinct cash event; later payout outside deadline remains earned but unpaid. No post-delivery chargeback, partial delivery failure or unfunded processor refund terms modeled. A real supplier may permit refundable funds to be used against verified guarantees, not assumed here. Discounted tiers, recurring periods, multiple batches, deposits with different refund rules or extra cash events require explicit modeling.",
+        "limitations":"One finite delivery only. All buyers pay one uniform price; costs are paid at setup, fully cash-backed dated standing obligations, explicitly priced contact attempts, per-deposit fee (nonrefundable), then one joint commitment. Refund gross on modeled cancellation; optional explicit cutoff cancellation of paid units with a separate refund fee reserve; all retained units are jointly delivered. Optional dated post-acceptance payout from confirmed cash-backed escrow is a distinct cash event; later payout outside deadline remains earned but unpaid. Full rejection after joint commitment is a separate sensitivity, assuming all supplier expense lost and gross refunds due at the declared refund lag from rejection; actual remedy, longer delays, additional inspection/claim costs, post-acceptance chargeback, partial delivery failure and unfunded processor refund terms remain independently unresolved. A real supplier may permit refundable funds to be used against verified guarantees, not assumed here. Discounted tiers, recurring periods, multiple batches, deposits with different refund rules or extra cash events require explicit modeling.",
         "execution_authorized":False,"independently_verified":False}
 
 
@@ -1634,6 +1652,8 @@ def batch_owner_time_read(budget,labor,cash,cutoff,review):
         elif action=="CANCEL_BATCH":daily[day]+=labor["batch_cancel_minutes"]
         elif action=="ACCEPTED_JOINT_DELIVERY":
             daily[day]+=labor["joint_acceptance_minutes"]+e["fulfilled_units"]*labor["minutes_per_accepted_unit"]
+        elif action=="REJECT_JOINT_DELIVERY":
+            daily[day]+=labor["joint_acceptance_minutes"]+e["retained_paid_units"]*labor["minutes_per_accepted_unit"]+labor["batch_cancel_minutes"]
         elif action=="PAYOUT_CLEARED":
             daily[day]+=labor["joint_payout_minutes"]+e["fulfilled_units"]*labor["minutes_per_payout_unit"]
         prior={k:e[k] for k in prior}
@@ -1661,6 +1681,7 @@ def batch_owner_envelope(p,L,b,rows,budget,labor,review,delays):
               (payout,payout+delays["late_payout_days"],labor["minutes_per_payout_unit"])]
     refunded=[(partial,partial+delays["late_refund_days"],labor["minutes_per_refunded_unit"])]
     cancel_refunded=[(full,full+delays["late_refund_days"],labor["minutes_per_refunded_unit"])]
+    rejected_refunded=[(finish+b["refund_days"],finish+b["refund_days"]+delays["late_refund_days"],labor["minutes_per_refunded_unit"])]
     shared=[(cutoff,cutoff,labor["batch_commit_minutes"]),(finish,finish,labor["joint_acceptance_minutes"]),
             (payout,payout+delays["late_payout_days"],labor["joint_payout_minutes"])]
     def upper(lo,hi):
@@ -1668,7 +1689,16 @@ def batch_owner_envelope(p,L,b,rows,budget,labor,review,delays):
         a=work(accepted);r=work(refunded)
         success=work(shared)+max(n*a,minimum*a+(n-minimum)*r)
         failure=work([(cutoff,cutoff,labor["batch_cancel_minutes"])])+n*work(cancel_refunded)
-        return work(common)+max(success,failure)
+        # Full post-commitment rejection: inspection of all paid units,
+        # cancellation handling, refunds at either early partial or later
+        # rejection window. Do not claim exact remediation workload.
+        reject_shared=work([(cutoff,cutoff,labor["batch_commit_minutes"]),(finish,finish,labor["joint_acceptance_minutes"]+labor["batch_cancel_minutes"])])
+        reject_inspection=work([(finish,finish,labor["minutes_per_accepted_unit"])])
+        # Early partial refunds can coexist with rejection, but no unit is refunded twice.
+        retained_rejection=reject_inspection+work(rejected_refunded)
+        partial_rejection=max(work(refunded),work(rejected_refunded))
+        rejection=reject_shared+max(n*retained_rejection,minimum*retained_rejection+(n-minimum)*partial_rejection)
+        return work(common)+max(success,failure,rejection)
     horizon=L["deadline"]
     daily=[upper(i,i) for i in range(horizon+1)]
     weeks=[dict(w,upper_minutes=upper(w["start_day"],w["end_day"])) for w in budget.get("weekly_windows") or []]
@@ -1679,7 +1709,7 @@ def batch_owner_envelope(p,L,b,rows,budget,labor,review,delays):
             "total_minutes":total,"daily_upper_minutes":daily,"weekly_upper_minutes":weeks,
             "daily_limit_exceeded":violations,"weekly_limit_exceeded":week_violations,
             "total_limit_exceeded":total>budget["total_remaining_minutes"],
-            "authority":"CONSERVATIVE ALL-OUTCOME WINDOW BOUNDS; ONE CUTOFF BRANCH; DISTINCT RETAINED OR REFUNDED UNITS; NO LABOR PROOF"}
+            "authority":"CONSERVATIVE ALL-OUTCOME WINDOW BOUNDS; ONE CUTOFF BRANCH; DISTINCT RETAINED OR REFUNDED UNITS; FULL REJECTION PROXY COUNTS INSPECTION AND CANCELLATION; NO LABOR PROOF"}
 
 
 def batch_pilot_design_audit(p,L,b,raw,*,budget=None,labor=None):
@@ -1722,13 +1752,14 @@ def batch_pilot_design_audit(p,L,b,raw,*,budget=None,labor=None):
                 post_acceptance_payout_days=b["payout_contract"]["post_acceptance_payout_days"]+delays["late_payout_days"]))
     payout=finish+bb["payout_contract"]["post_acceptance_payout_days"]
     full_refund=cutoff+bb["refund_days"];partial_refund=cutoff+bb["partial_refund_contract"]["partial_refund_days"]
+    rejection_refund=finish+bb["refund_days"]
     failures=[]
     if rows[0]["day"]<p["setup_days"]:failures.append("CONTACT_BEFORE_SETUP")
     if any(r["contacts"]>p["contacts_per_day"] for r in rows):failures.append("DAILY_CONTACT_CAPACITY")
     if any(r["contacts"]>p["capacity_per_day"] for r in rows) or n>min(p["market_sales"],b["maximum_paid_units"],b["delivery_capacity_units"]):
         failures.append("ALL_CONVERSION_BOOKING_OR_MARKET_BOUND")
     if last+p["sales_days"]+pp["collection_days"]>cutoff:failures.append("BOOKING_CUTOFF_CENSORS_ADVERSE_DEPOSITS")
-    if max(payout,full_refund,partial_refund)>observation:failures.append("OBSERVATION_CUTOFF_CENSORS_ACCEPTANCE_PAYOUT_OR_REFUND")
+    if max(payout,full_refund,partial_refund,rejection_refund)>observation:failures.append("OBSERVATION_CUTOFF_CENSORS_ACCEPTANCE_PAYOUT_OR_REFUND")
     # A conservative envelope backs even mutually exclusive refunds and
     # accepted-unit expenses, without relying on gross or earned receipts.
     gross=p["setup_cost"]+StandingFlow(p,L).total+n*(p["acquisition_cost_per_contact"]+p["price"]*p["fee_rate"]+
@@ -1749,14 +1780,16 @@ def batch_pilot_design_audit(p,L,b,raw,*,budget=None,labor=None):
     if not failures:
         fixed={r["day"]:r["contacts"] for r in rows}
         cases=[("threshold",k+cancelled,cancelled),("all_conversion",n,cancelled),("zero_conversion",0,0),
-               ("cutoff_failure",b["minimum_paid_units"]+cancelled-1,cancelled),("full_retention",n,0)]
+               ("cutoff_failure",b["minimum_paid_units"]+cancelled-1,cancelled),("full_retention",n,0),
+               ("delivery_rejection_after_commitment",n,0)]
         if k>b["minimum_paid_units"]:cases.append(("below_proof_fulfills",k+cancelled-1,cancelled))
         for name,paid,cancel_count in cases:
             # A counterfactual low/zero uptake cannot cancel more paid units
             # than it has; maximum uptake without cancellation is tested too.
             scenario_b=dict(bb,partial_refund_contract=dict(bb["partial_refund_contract"],
                             cancelled_paid_units_at_cutoff=cancel_count))
-            r=read_batch(pp,L,scenario_b,fixed_contacts=fixed,fixed_paid_units=paid)
+            r=read_batch(pp,L,scenario_b,fixed_contacts=fixed,fixed_paid_units=paid,
+                         reject_delivery=name=="delivery_rejection_after_commitment")
             scenarios[name]=r
             if (r["modelled_contacts"]!=n or r["paid_units"]!=paid or
                 D(r["outstanding_refundable_cash"]) or D(r["earned_but_unpaid_cash"]) or D(r["refund_fee_reserve"]) or
@@ -1767,6 +1800,10 @@ def batch_pilot_design_audit(p,L,b,raw,*,budget=None,labor=None):
             failures.append("THRESHOLD_NOT_ACCEPTED_AND_CLEARED")
         if scenarios["cutoff_failure"]["fulfilled_units"] or D(scenarios["cutoff_failure"]["collected_cash"]):
             failures.append("CUTOFF_FAILURE_NOT_CANCELLED")
+        rejected=scenarios["delivery_rejection_after_commitment"]
+        if (rejected["terminal_status"]!="REJECTED_DELIVERY_REFUNDED" or rejected["fulfilled_units"] or
+            D(rejected["collected_cash"]) or rejected["refunded_units"]!=n):
+            failures.append("DELIVERY_REJECTION_NOT_RECONCILED")
     cash_fits=not failures
     owner=None
     if (budget is None)!=(labor is None):raise ValueError("matched fixed batch owner budget and labor required")
@@ -1789,9 +1826,10 @@ def batch_pilot_design_audit(p,L,b,raw,*,budget=None,labor=None):
         "all_outcome_own_cash_envelope":str(gross),"peak_funding_checks":peak_checks,"fits":fits,
         "objective_path_fits":bool(objective),"failures":failures,"scenarios":scenarios,
         "adverse_timeline":{"booking_cutoff_day":cutoff,"accepted_delivery_day":finish,"payout_day":payout,
-                            "full_refund_day":full_refund,"partial_refund_day":partial_refund},
-        "proof_rule":"After fixed review only: verify distinct eligible contacts, every deposit, retained paid unit, accepted joint delivery, unrestricted payout, refund and fee, failed-order costs and standing obligations; below threshold, no proof, even if the supplier minimum was met. If objective is unmet, revise or stop; no second batch or scale inferred.",
-        "limitations":"One uniform-price jointly delivered batch, declared cutoff cancellation count for threshold and all-conversion scenarios, zero cancellation in zero-conversion and full-retention controls; no post-delivery claims or other unsupported obligations. Exact paid-count scenarios, not empirical probabilities. Conservative backing includes mutually exclusive costs; failure does not prove every different design infeasible.",
+                            "full_refund_day":full_refund,"partial_refund_day":partial_refund,
+                            "post_commitment_rejection_refund_day":rejection_refund},
+        "proof_rule":"After fixed review only: verify distinct eligible contacts, every deposit, retained paid unit, accepted joint delivery, unrestricted payout, refund and fee, failed-order costs, full post-commitment delivery rejection (no supplier cost recovery or earned cash assumed), gross refunds, and standing obligations; below threshold, no proof, even if the supplier minimum was met. If objective is unmet, revise or stop; no second batch or scale inferred.",
+        "limitations":"One uniform-price jointly delivered batch, declared cutoff cancellation count for threshold and all-conversion scenarios, zero cancellation in zero-conversion and full-retention controls; full supplier loss and refund-lag sensitivity on rejection, no post-acceptance claims or other unsupported obligations. Verify actual rejection workload, inspection, remedies and refund deadlines before relying on these bounds. Exact paid-count scenarios, not empirical probabilities. Conservative backing includes mutually exclusive costs; failure does not prove every different design infeasible.",
         "execution_authorized":False,"independently_verified":False}
 
 
@@ -2730,7 +2768,8 @@ def conditional_operating_plan(goal,p,L,audited,*,batch=None,recurring=None):
              "conditional_day":cutoff+batch["fulfillment_days"],"required_evidence":"Actual complete joint delivery/customer acceptance before funds become eligible for release; verify residual obligations and payout.","established":False},
             {"id":"refund","responsible_role":"collecting operator","depends_on":["batch_cutoff"],"conditional_cancellation_refund_day":cutoff+batch["refund_days"],
              "conditional_partial_refund_day":cutoff+batch["partial_refund_contract"]["partial_refund_days"] if "partial_refund_contract" in batch else None,
-             "required_evidence":"Upon full cancellation, refund every cleared deposit in full; in a retained batch refund the explicitly cancelled units at their separate due date. Keep gross refunds and extra refund fee reserves cash-backed until paid. Full cancellation is alternative to delivery; partial cancellation may coexist with delivery.","established":False},
+             "conditional_post_commitment_rejection_refund_day":cutoff+batch["fulfillment_days"]+batch["refund_days"],
+             "required_evidence":"Upon full cancellation, refund every cleared deposit in full; in a retained batch refund the explicitly cancelled units at their separate due date. Keep gross refunds and extra refund fee reserves cash-backed until paid. Full cancellation is alternative to delivery; partial cancellation may coexist with delivery. On rejected delivery, keep supplier costs incurred and refund all remaining deposits; no payout or proof.","established":False},
             {"id":"proof_review","responsible_role":"independent reviewer and owner","depends_on":["accepted_delivery"],"conditional_dependency_if_partial_refunds":"refund","required_evidence":"Reconcile refunds/fees and every outstanding obligation before any proof release.","requires":proofs,"established":False},
         ]
         if "payout_contract" in batch:
@@ -2740,7 +2779,9 @@ def conditional_operating_plan(goal,p,L,audited,*,batch=None,recurring=None):
             body[-1]["depends_on"].append("payout_clearance")
         metrics=("terminal_status","paid_units","retained_paid_units","fulfilled_units","collected_cash","net_cash","net_cash_after_pending_refund_fees","committed_spend","outstanding_refundable_cash","earned_but_unpaid_cash","refund_fee_reserve","first_target_day","meets_target")
         outcome={"no_proof_release":{k:strict[k] for k in metrics},
-                 "hypothetical_cutoff_approval":{k:approved[k] for k in metrics}}
+                 "hypothetical_cutoff_approval":{k:approved[k] for k in metrics},
+                 "delivery_rejection_no_proof_release":{k:batch_audit_result["delivery_rejection_no_proof_release"][k] for k in metrics},
+                 "delivery_rejection_after_hypothetical_cutoff_approval":{k:batch_audit_result["delivery_rejection_after_hypothetical_cutoff_approval"][k] for k in metrics}}
         status="CONDITIONAL_FEASIBLE_PENDING_EVIDENCE" if strict["meets_target"] and D(strict["net_cash_after_pending_refund_fees"])>0 and peak_fits("no_proof_release") else "HYPOTHETICAL_CUTOFF_APPROVAL_NEEDED" if approved["meets_target"] and D(approved["net_cash_after_pending_refund_fees"])>0 and peak_fits("if_independent_proof_and_authorization_at_cutoff") else "CONDITIONAL_PATH_BLOCKED"
         fixed=audited.get("conditional_batch_pilot_audit")
         if fixed is not None:
@@ -2760,13 +2801,16 @@ def conditional_operating_plan(goal,p,L,audited,*,batch=None,recurring=None):
             by_id["proof_review"].pop("conditional_dependency_if_partial_refunds",None)
             by_id["proof_review"]["required_resolutions_by_cutoff_branch"]={
                 "COMMITTED":["accepted_delivery","payout_clearance","refund_if_applicable"],
-                "CANCELLED":["refund_all_deposits_or_record_none","delivery_and_payout_not_applicable"]}
+                "CANCELLED":["refund_all_deposits_or_record_none","delivery_and_payout_not_applicable"],
+                "REJECTED_DELIVERY":["refund_all_remaining_deposits","reconcile_nonrecoverable_supplier_costs","record_rejection_and_no_payout_no_proof"]}
             by_id["proof_review"]["resolution_rule"]="RECORD_REVIEW_EVEN_IF_CANCELLED_OR_NO_PAYMENT; MARK_HOLD_ON_UNRECONCILED_LIABILITY; NO_SUCCESS_PREREQUISITE"
             by_id["payout_clearance"]["conditional_day"]=fixed["adverse_timeline"]["payout_day"]
             by_id["refund"]["conditional_cancellation_refund_day"]=fixed["adverse_timeline"]["full_refund_day"]
             by_id["refund"]["conditional_partial_refund_day"]=fixed["adverse_timeline"]["partial_refund_day"]
+            by_id["refund"]["conditional_post_commitment_rejection_refund_day"]=fixed["adverse_timeline"]["post_commitment_rejection_refund_day"]
             outcome={"fixed_batch_threshold":{k:fixed["scenarios"]["threshold"][k] for k in metrics} if fixed["scenarios"] else None,
                      "fixed_batch_design_fits":fixed["fits"],"fixed_batch_objective_path_fits":fixed["objective_path_fits"],
+                     "fixed_batch_delivery_rejection":{k:fixed["scenarios"]["delivery_rejection_after_commitment"][k] for k in metrics} if fixed["scenarios"] else None,
                      "generic_comparators_not_fixed_plan":outcome}
             status="CONDITIONAL_FEASIBLE_PENDING_EVIDENCE" if fixed["objective_path_fits"] else "CONDITIONAL_PATH_BLOCKED"
             if "owner_time" in fixed:
