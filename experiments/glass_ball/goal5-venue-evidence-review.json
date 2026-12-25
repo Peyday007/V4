@@ -1,0 +1,368 @@
+{
+  "alternatives": [
+    {
+      "id": "stak",
+      "provider": "STAK Space event commission program",
+      "buyer": "Corporate event clients referred by a qualifying event professional; venue is commission payer",
+      "offer": "Venue-specific credited corporate event referral; first-time/subsequent booking distinction",
+      "geography": "STAK Space venue-specific market; reach and independent operator territory not established",
+      "channel": "Referral registration and attribution; independent operator's eligible channels not established",
+      "fulfillment": "Venue event completion and final client payment; coordinator obligations/cost unverified",
+      "payment": "Advertised post-event/final-payment commission; actual clearance/clawback unverified",
+      "source_urls": [
+        "https://stakspace.com/event-commission/"
+      ]
+    },
+    {
+      "id": "white_barn",
+      "provider": "The White Barn Florida affiliate partner program",
+      "buyer": "Planners, vendors and local businesses referring venue events; venue is commission payer",
+      "offer": "Venue-specific credited event referral; reservation deposit followed by client installments",
+      "geography": "The White Barn Florida venue-specific market; operator eligibility/reach not established",
+      "channel": "Apply and register referral before booking; authorized channel and attribution details unverified",
+      "fulfillment": "Venue event delivery; independent operator customer/service obligations unverified",
+      "payment": "Advertised commission on venue price, including reservation stage; actual receipt/clawback unknown",
+      "source_urls": [
+        "https://www.thewhitebarnfl.com/pages/affiliate-partner-program"
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "stak_access",
+      "alternative_id": "stak",
+      "lever": "permissions",
+      "claim": "A new independent referral coordinator can qualify without an established event-professional business, within a reachable territory and lawful attribution channel.",
+      "question": "Check exact official operator eligibility/registration, applicable territory and allowed referral attribution methods; distinguish open access from an existing relationship requirement.",
+      "decision": "If independent access is unavailable, do not spend on acquisition or message automation; retain alternative and unresolved scope rather than reject the mechanism.",
+      "depends_on": []
+    },
+    {
+      "id": "stak_demand",
+      "alternative_id": "stak",
+      "lever": "buyer",
+      "claim": "Eligible reachable corporate event buyers have demonstrated paid demand through this referral arrangement.",
+      "question": "Find actual scoped paid event bookings/receipts and eligible denominator, not venue marketing or general event volume.",
+      "decision": "Without paid demand and reach, no acquisition economics or projected conversion.",
+      "depends_on": [
+        "stak_access"
+      ]
+    },
+    {
+      "id": "stak_first_rate",
+      "alternative_id": "stak",
+      "lever": "price",
+      "claim": "STAK advertises a fifteen percent first-time booking commission.",
+      "question": "Clarify the exact qualifying booking/client and commission base, currency, exclusions and refund/clawback terms.",
+      "decision": "Prevents treating commission as profit or transferring first-time rate to all referrals.",
+      "depends_on": [
+        "stak_access"
+      ]
+    },
+    {
+      "id": "stak_repeat_rate",
+      "alternative_id": "stak",
+      "lever": "price",
+      "claim": "STAK pays ten percent specifically on every subsequent booking for the same client.",
+      "question": "Clarify whether the ten-percent referred-events term means subsequent booking, any referral, or a distinct qualification rule.",
+      "decision": "Prevents counting unverified repeat revenue or stacking both rates.",
+      "depends_on": [
+        "stak_access"
+      ]
+    },
+    {
+      "id": "stak_pay",
+      "alternative_id": "stak",
+      "lever": "payment",
+      "claim": "STAK advertises payment within 30 days after event completion and final client payment.",
+      "question": "Check actual remittance instrument, clearing lag, cancellation/refund and unpaid-final-balance rules; actual receipts separate.",
+      "decision": "Post-completion payment may change deadline fit and working capital, not prove a receipt.",
+      "depends_on": [
+        "stak_access"
+      ]
+    },
+    {
+      "id": "barn_access",
+      "alternative_id": "white_barn",
+      "lever": "permissions",
+      "claim": "A new independent coordinator qualifies under The White Barn program, in a reachable territory and through a permitted attribution/channel.",
+      "question": "Check official independent operator eligibility, application, territory and authorization for referral attribution; do not assume all businesses qualify.",
+      "decision": "Without access no acquisition or message automation; maintain unresolved scope.",
+      "depends_on": []
+    },
+    {
+      "id": "barn_demand",
+      "alternative_id": "white_barn",
+      "lever": "buyer",
+      "claim": "Eligible reachable referred event buyers have demonstrated paid reservations and attributable venue commissions.",
+      "question": "Find scope-matched actual paid bookings and cohort denominator rather than reservation examples.",
+      "decision": "Do not use advertised deposit examples as actual conversion or cash.",
+      "depends_on": [
+        "barn_access"
+      ]
+    },
+    {
+      "id": "barn_rate",
+      "alternative_id": "white_barn",
+      "lever": "price",
+      "claim": "The White Barn advertises a ten percent commission on venue price.",
+      "question": "Verify exact inclusion/exclusion, eligible event types and gross price basis; no unrelated booking rates.",
+      "decision": "Prevents using other venue or software margins.",
+      "depends_on": [
+        "barn_access"
+      ]
+    },
+    {
+      "id": "barn_accrual",
+      "alternative_id": "white_barn",
+      "lever": "payment",
+      "claim": "Commission can only be earned after the referred event is completed and final client payment received.",
+      "question": "Reconcile the reservation-stage earnings example with actual remittance, settlement dates, cancellation/refund and clawback obligations.",
+      "decision": "Early accrual may change cash timing relative to the original frame; no cleared money inferred.",
+      "depends_on": [
+        "barn_access"
+      ]
+    },
+    {
+      "id": "barn_enrollment",
+      "alternative_id": "white_barn",
+      "lever": "price",
+      "claim": "The White Barn advertises no program enrollment cost.",
+      "question": "Check all other actual acquisition, attribution, servicing and refund obligations; no enrollment fee does not mean no costs.",
+      "decision": "Prevent zero-cost assumptions for the entire operation.",
+      "depends_on": [
+        "barn_access"
+      ]
+    }
+  ],
+  "review": {
+    "request_fingerprint": "6db3e6d7a4c441829e0c11f0d0df68d061f62234fb7334100f57e7dc80b54784",
+    "reviewed_at": "2026-12-25T10:13:06Z",
+    "decisions": [
+      {
+        "reference_key": "bef357a2133f9b569e1e8e69cd92227ed90d8e1e54c209719bf148ccfd8a9082",
+        "scope_status": "ALTERNATIVE_CONTEXT",
+        "alternative_id": "stak",
+        "reason": "Source-limited direct venue program context; not cross-venue or objective-fit evidence.",
+        "recheck_at": null,
+        "links": [
+          {
+            "question_id": "stak_first_rate",
+            "relation": "SUPPORTS",
+            "evidence_kind": "ADVERTISED_TERMS",
+            "reason": "Quote describes fifteen percent on first-time booking only; exact client and booking qualification remain unverified."
+          }
+        ]
+      },
+      {
+        "reference_key": "d2ae86a7897a8896c6190160fb07d888641626466d5c1d0af148795ea55f37a4",
+        "scope_status": "ALTERNATIVE_CONTEXT",
+        "alternative_id": "stak",
+        "reason": "Source-limited direct venue program context; not cross-venue or objective-fit evidence.",
+        "recheck_at": null,
+        "links": [
+          {
+            "question_id": "stak_repeat_rate",
+            "relation": "PARTIAL",
+            "evidence_kind": "ADVERTISED_TERMS",
+            "reason": "Quote says ten percent on referred events; it alone does not specify all subsequent bookings for the same client."
+          }
+        ]
+      },
+      {
+        "reference_key": "9565eeeb98b9efa844f25bec9050d29fd96b29d297b2f8c7dad15d635983bac7",
+        "scope_status": "ALTERNATIVE_CONTEXT",
+        "alternative_id": "stak",
+        "reason": "Source-limited direct venue program context; not cross-venue or objective-fit evidence.",
+        "recheck_at": null,
+        "links": [
+          {
+            "question_id": "stak_pay",
+            "relation": "SUPPORTS",
+            "evidence_kind": "ADVERTISED_TERMS",
+            "reason": "Quote advertises terms following completed event and final payment; no actual cleared receipt or cancellation outcome."
+          }
+        ]
+      },
+      {
+        "reference_key": "6588529d6a0344d78c62ad33d9293a463f8f550bf515c929c9ea1f58faa53bcf",
+        "scope_status": "OUT_OF_SCOPE",
+        "alternative_id": null,
+        "reason": "Landlord Studio software-subscription affiliate terms, not a matched event venue referral payer, transaction, attribution, commission or legal scope; retain original source.",
+        "recheck_at": null,
+        "links": []
+      },
+      {
+        "reference_key": "1bd06d3f3f86bd86144acd0abd0ee9a525f0954560f09d52977b91be328ec05e",
+        "scope_status": "OUT_OF_SCOPE",
+        "alternative_id": null,
+        "reason": "Landlord Studio software-subscription affiliate terms, not a matched event venue referral payer, transaction, attribution, commission or legal scope; retain original source.",
+        "recheck_at": null,
+        "links": []
+      },
+      {
+        "reference_key": "4f45e0295208613b2ad2b55425dd4ad6080b80add92432516e48c9361808f1af",
+        "scope_status": "OUT_OF_SCOPE",
+        "alternative_id": null,
+        "reason": "Landlord Studio software-subscription affiliate terms, not a matched event venue referral payer, transaction, attribution, commission or legal scope; retain original source.",
+        "recheck_at": null,
+        "links": []
+      },
+      {
+        "reference_key": "e9622a0dc0c1be583b329250646ece7d78cc2fd112eff4504374e435fd997944",
+        "scope_status": "OUT_OF_SCOPE",
+        "alternative_id": null,
+        "reason": "Landlord Studio software-subscription affiliate terms, not a matched event venue referral payer, transaction, attribution, commission or legal scope; retain original source.",
+        "recheck_at": null,
+        "links": []
+      },
+      {
+        "reference_key": "c1fd2e658d6af154c2d8b427ef581c1c884edc77c2c808b32dd952c261db7ab7",
+        "scope_status": "OUT_OF_SCOPE",
+        "alternative_id": null,
+        "reason": "Landlord Studio software-subscription affiliate terms, not a matched event venue referral payer, transaction, attribution, commission or legal scope; retain original source.",
+        "recheck_at": null,
+        "links": []
+      },
+      {
+        "reference_key": "5ad08b0de2a79e6b5d364d2f279a74bc58c7493fa6ac1202a11a77b72c901c1d",
+        "scope_status": "OUT_OF_SCOPE",
+        "alternative_id": null,
+        "reason": "Landlord Studio software-subscription affiliate terms, not a matched event venue referral payer, transaction, attribution, commission or legal scope; retain original source.",
+        "recheck_at": null,
+        "links": []
+      },
+      {
+        "reference_key": "f5288aaf18f5ddc154bf20ea212d3233365626c29c33c1eb112a290917614f1a",
+        "scope_status": "OUT_OF_SCOPE",
+        "alternative_id": null,
+        "reason": "Landlord Studio software-subscription affiliate terms, not a matched event venue referral payer, transaction, attribution, commission or legal scope; retain original source.",
+        "recheck_at": null,
+        "links": []
+      },
+      {
+        "reference_key": "778435b4781b759e9b2dd3bbe3df4ff66cb08c5442714458d7499c6c89f8b09e",
+        "scope_status": "OUT_OF_SCOPE",
+        "alternative_id": null,
+        "reason": "Landlord Studio software-subscription affiliate terms, not a matched event venue referral payer, transaction, attribution, commission or legal scope; retain original source.",
+        "recheck_at": null,
+        "links": []
+      },
+      {
+        "reference_key": "3e58fac7c73f024684d3fec530792f3bfe157d438b9ff0e08b9be640fcc268d0",
+        "scope_status": "OUT_OF_SCOPE",
+        "alternative_id": null,
+        "reason": "Landlord Studio software-subscription affiliate terms, not a matched event venue referral payer, transaction, attribution, commission or legal scope; retain original source.",
+        "recheck_at": null,
+        "links": []
+      },
+      {
+        "reference_key": "80ef7e8f0ef78d919d1b95d58d44781a8957f53a8bc55e5a520303fe6243402b",
+        "scope_status": "OUT_OF_SCOPE",
+        "alternative_id": null,
+        "reason": "Landlord Studio software-subscription affiliate terms, not a matched event venue referral payer, transaction, attribution, commission or legal scope; retain original source.",
+        "recheck_at": null,
+        "links": []
+      },
+      {
+        "reference_key": "b78b4e8579c4765f701df570879daeb939c8cdb431a124f6fdc68f0f661aa5a8",
+        "scope_status": "OUT_OF_SCOPE",
+        "alternative_id": null,
+        "reason": "Landlord Studio software-subscription affiliate terms, not a matched event venue referral payer, transaction, attribution, commission or legal scope; retain original source.",
+        "recheck_at": null,
+        "links": []
+      },
+      {
+        "reference_key": "72f262c0942fcb6c54a47daf473653b1e41bab6c98047041bcf7eac571a9897f",
+        "scope_status": "OUT_OF_SCOPE",
+        "alternative_id": null,
+        "reason": "Landlord Studio software-subscription affiliate terms, not a matched event venue referral payer, transaction, attribution, commission or legal scope; retain original source.",
+        "recheck_at": null,
+        "links": []
+      },
+      {
+        "reference_key": "d99b61582c55c23ee9ef5960f3df8f47271f02e313bcdc284f5c9f7d30c715e7",
+        "scope_status": "OUT_OF_SCOPE",
+        "alternative_id": null,
+        "reason": "Landlord Studio software-subscription affiliate terms, not a matched event venue referral payer, transaction, attribution, commission or legal scope; retain original source.",
+        "recheck_at": null,
+        "links": []
+      },
+      {
+        "reference_key": "edd7f1da63c8570f971b306ae4434dbce67a516a6929b5c7a621081e547210f8",
+        "scope_status": "OUT_OF_SCOPE",
+        "alternative_id": null,
+        "reason": "Landlord Studio software-subscription affiliate terms, not a matched event venue referral payer, transaction, attribution, commission or legal scope; retain original source.",
+        "recheck_at": null,
+        "links": []
+      },
+      {
+        "reference_key": "8e17a19f6d3611e855b4b09cc2069908696691939ccea2da6a670f16be5f69fb",
+        "scope_status": "OUT_OF_SCOPE",
+        "alternative_id": null,
+        "reason": "Landlord Studio software-subscription affiliate terms, not a matched event venue referral payer, transaction, attribution, commission or legal scope; retain original source.",
+        "recheck_at": null,
+        "links": []
+      },
+      {
+        "reference_key": "d3d2661932bafcf251803600f1cd8dfb344ec61c533bece85cbe633ab21fe6f4",
+        "scope_status": "OUT_OF_SCOPE",
+        "alternative_id": null,
+        "reason": "Landlord Studio software-subscription affiliate terms, not a matched event venue referral payer, transaction, attribution, commission or legal scope; retain original source.",
+        "recheck_at": null,
+        "links": []
+      },
+      {
+        "reference_key": "c7dd4e1329ce6b83704593fdd5a4dff023a157da25f964e4bb2fe14984aeaff2",
+        "scope_status": "ALTERNATIVE_CONTEXT",
+        "alternative_id": "white_barn",
+        "reason": "Source-limited direct venue program context; not cross-venue or objective-fit evidence.",
+        "recheck_at": null,
+        "links": [
+          {
+            "question_id": "barn_rate",
+            "relation": "SUPPORTS",
+            "evidence_kind": "ADVERTISED_TERMS",
+            "reason": "Venue program advertises ten percent of venue price; no transaction, price-base exclusions or profit established."
+          },
+          {
+            "question_id": "barn_access",
+            "relation": "PARTIAL",
+            "evidence_kind": "ADVERTISED_TERMS",
+            "reason": "Listed participant types include planners, vendors and local businesses; no evidence of this independent operator approval, territory or channel rights."
+          }
+        ]
+      },
+      {
+        "reference_key": "b41139ba46edfa6b6c57649b47810ed2ebe643fa2f2a025de922700b1fcae0e0",
+        "scope_status": "ALTERNATIVE_CONTEXT",
+        "alternative_id": "white_barn",
+        "reason": "Source-limited direct venue program context; not cross-venue or objective-fit evidence.",
+        "recheck_at": null,
+        "links": [
+          {
+            "question_id": "barn_accrual",
+            "relation": "CONTRADICTS",
+            "evidence_kind": "ADVERTISED_TERMS",
+            "reason": "Advertised earnings on the reservation date contradict universal event-completion-only accrual. Earning a commission is not proof of remittance/cleared funds."
+          }
+        ]
+      },
+      {
+        "reference_key": "d2776099e0e4daede0d5bdfa4a6ed6bb532bf9177b2b348c65798770f7f5d7f1",
+        "scope_status": "ALTERNATIVE_CONTEXT",
+        "alternative_id": "white_barn",
+        "reason": "Source-limited direct venue program context; not cross-venue or objective-fit evidence.",
+        "recheck_at": null,
+        "links": [
+          {
+            "question_id": "barn_enrollment",
+            "relation": "SUPPORTS",
+            "evidence_kind": "ADVERTISED_TERMS",
+            "reason": "Quote is limited to cost to join, not acquisition or fulfillment costs."
+          }
+        ]
+      }
+    ]
+  }
+}

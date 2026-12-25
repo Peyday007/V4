@@ -1,0 +1,231 @@
+"""Goal 5: exact retained-source routing to alternative-specific research questions.
+
+Scope/claim judgments are explicit, untrusted review input. This inexpensive
+CPU stage preserves unknowns and counterevidence; it cannot independently
+admit evidence, establish current terms, qualify opportunities or authorize any
+real action. Authenticated review remains owned by G1/G2/G3 boundaries.
+"""
+import argparse
+from datetime import datetime
+import hashlib
+import json
+from pathlib import Path
+import re
+
+from execution_intelligence import (RESEARCH, NOT_AUTHORIZED, _fingerprint, _ids,
+                                    _text, _time, _exact_json, ledger_research_intake)
+
+ALT_FIELDS = ("provider", "buyer", "offer", "geography", "channel", "fulfillment", "payment")
+EVIDENCE_KINDS = {"ADVERTISED_TERMS", "PRIMARY_RULE_CONTEXT", "OBSERVATION_UNAUTHENTICATED",
+                  "CONTROLLED_OUTCOME_UNAUTHENTICATED", "SECONDARY_CONTEXT", "UNKNOWN"}
+RELATIONS = {"SUPPORTS", "CONTRADICTS", "PARTIAL"}
+SCOPE_STATUSES = {"ALTERNATIVE_CONTEXT", "OUT_OF_SCOPE", "UNKNOWN_SCOPE"}
+
+
+def _exact_fields(row, fields):
+    if not isinstance(row, dict) or set(row) != set(fields):
+        raise ValueError("missing or unexpected review fields")
+
+
+def _definitions(alternatives, questions):
+    if not isinstance(alternatives, list) or not alternatives or not isinstance(questions, list) or not questions:
+        raise ValueError("explicit alternatives and material questions required")
+    alts, qs = {}, {}
+    for alt in alternatives:
+        _exact_fields(alt, ("id", *ALT_FIELDS, "source_urls"))
+        aid = _ids([alt["id"]])[0]
+        urls = alt["source_urls"]
+        if (aid in alts or not isinstance(urls, list) or not urls
+                or any(not isinstance(u, str) or not re.fullmatch(r"https?://[^/\s]+(?:/[^\s]*)?", u)
+                       for u in urls) or len(set(urls)) != len(urls)):
+            raise ValueError("unique alternative identities and explicit exact source URLs required")
+        alts[aid] = {"id": aid, **{k: _text(alt[k]) for k in ALT_FIELDS}, "source_urls": list(urls)}
+    levers = {r[0] for r in RESEARCH}
+    for q in questions:
+        _exact_fields(q, ("id", "alternative_id", "lever", "claim", "question", "decision", "depends_on"))
+        qid, aid = _ids([q["id"], q["alternative_id"]])
+        deps = _ids(q["depends_on"])
+        if qid in qs or aid not in alts or not isinstance(q["lever"], str) or q["lever"] not in levers or len(deps) != len(set(deps)):
+            raise ValueError("unknown alternative/lever or duplicate question/dependency")
+        qs[qid] = {"id": qid, "alternative_id": aid, "lever": q["lever"],
+                   **{k: _text(q[k]) for k in ("claim", "question", "decision")}, "depends_on": deps}
+    if {q["alternative_id"] for q in qs.values()} != set(alts):
+        raise ValueError("each alternative needs a decision-changing question")
+    for q in qs.values():
+        if any(d not in qs or qs[d]["alternative_id"] != q["alternative_id"] for d in q["depends_on"]):
+            raise ValueError("question dependencies must be in the identical alternative")
+    remaining = set(qs)
+    while remaining:
+        ready = {qid for qid in remaining if not (set(qs[qid]["depends_on"]) & remaining)}
+        if not ready:
+            raise ValueError("cyclic question dependencies")
+        remaining -= ready
+    return alts, qs
+
+
+def prepare_review(ledger_bytes, candidate, *, expected_ledger_sha256, alternatives, questions):
+    """Recompute a read-only question/source packet on the exact retained ledger."""
+    intake = ledger_research_intake(ledger_bytes, candidate, expected_ledger_sha256=expected_ledger_sha256)
+    alts, qs = _definitions(alternatives, questions)
+    # Intake already checks exact bytes, malformed/duplicate JSON keys, dossier
+    # identity and finding fields. Recover exact retained quote, not a new page.
+    dossiers = json.loads(ledger_bytes)["investigations"]["dossiers"][candidate]
+    findings = [f for d in dossiers for f in d["findings"]]
+    refs = intake["source_references"]
+    if len(findings) != len(refs):
+        raise ValueError("incomplete retained findings")
+    sources = []
+    for i, (finding, ref) in enumerate(zip(findings, refs)):
+        if (_fingerprint(finding) != ref["finding_sha256"] or
+                hashlib.sha256(finding["quote"].encode("utf-8")).hexdigest() != ref["quote_sha256"]):
+            raise ValueError("retained quote/finding mismatch")
+        # Exact duplicate findings also remain separate occurrences.
+        sources.append({"reference_key": _fingerprint({"ordinal": i, "reference": ref}),
+                        "reference": ref, "quote": finding["quote"]})
+    request = {"protocol": "goal5_alternative_source_review_v1",
+               "candidate": candidate, "ledger_sha256": expected_ledger_sha256,
+               "intake_fingerprint": _fingerprint(intake),
+               "alternatives": list(alts.values()), "questions": list(qs.values()),
+               "all_levers": intake["packet"]["research"], "sources": sources,
+               "authority": NOT_AUTHORIZED}
+    request["request_fingerprint"] = _fingerprint(request)
+    return request
+
+
+def route_review(ledger_bytes, request, review, *, expected_ledger_sha256, as_of):
+    """Reconcile scope judgments against a freshly rebuilt exact source packet.
+
+    There is no trusted admission here: even a complete, fresh-looking review
+    is only a source-linked diagnostic. Unreviewed/expired/conflicting inputs
+    are retained, and no question or dependency is marked proven.
+    """
+    if not isinstance(request, dict):
+        raise ValueError("missing request")
+    try:
+        rebuilt = prepare_review(ledger_bytes, request["candidate"], expected_ledger_sha256=expected_ledger_sha256,
+                                 alternatives=request["alternatives"], questions=request["questions"])
+    except KeyError as exc:
+        raise ValueError("incomplete request") from exc
+    if request != rebuilt:
+        raise ValueError("stale or changed exact review request")
+    _exact_fields(review, ("request_fingerprint", "reviewed_at", "decisions"))
+    if review["request_fingerprint"] != request["request_fingerprint"]:
+        raise ValueError("review is for a different request")
+    now, reviewed_at = _time(as_of), _time(review["reviewed_at"])
+    if reviewed_at > now or not isinstance(review["decisions"], list):
+        raise ValueError("review time in future or malformed decisions")
+    alts = {a["id"]: a for a in request["alternatives"]}
+    qs = {q["id"]: q for q in request["questions"]}
+    refs = {s["reference_key"]: s["reference"] for s in request["sources"]}
+    decisions, by_q = {}, {qid: [] for qid in qs}
+    for row in review["decisions"]:
+        _exact_fields(row, ("reference_key", "scope_status", "alternative_id", "reason", "recheck_at", "links"))
+        key, status, aid = row["reference_key"], row["scope_status"], row["alternative_id"]
+        if not isinstance(key, str) or key not in refs or key in decisions or not isinstance(status, str) or status not in SCOPE_STATUSES:
+            raise ValueError("unknown, duplicate or invalid routed source")
+        _text(row["reason"])
+        recorded_at = refs[key]["as_recorded_at"]
+        # Dossier timestamps were produced with either UTC Z or explicit offset.
+        try:
+            recorded = datetime.fromisoformat(recorded_at.replace("Z", "+00:00"))
+            if recorded.tzinfo is None or recorded > reviewed_at:
+                raise ValueError("review precedes retained record")
+        except (TypeError, ValueError) as exc:
+            raise ValueError("invalid source review chronology") from exc
+        cutoff = row["recheck_at"]
+        if cutoff is None:
+            window = "EXPIRY_UNKNOWN"
+        else:
+            recheck = _time(cutoff)
+            if recheck <= reviewed_at:
+                raise ValueError("recheck must follow review")
+            window = "RECHECK_DUE" if now >= recheck else "DECLARED_REVIEW_WINDOW_ONLY"
+        links = row["links"]
+        if not isinstance(links, list) or (status == "ALTERNATIVE_CONTEXT" and (
+                not isinstance(aid, str) or aid not in alts or not links or
+                refs[key]["url"] not in alts[aid]["source_urls"])):
+            raise ValueError("matched context requires exact alternative source boundary and question links")
+        if status != "ALTERNATIVE_CONTEXT" and (aid is not None or links):
+            raise ValueError("unmatched context cannot support any alternative")
+        linked = set()
+        for link in links:
+            _exact_fields(link, ("question_id", "relation", "evidence_kind", "reason"))
+            qid = link["question_id"]
+            if (not isinstance(qid, str) or qid not in qs or qid in linked or
+                    qs[qid]["alternative_id"] != aid or not isinstance(link["relation"], str) or
+                    link["relation"] not in RELATIONS or not isinstance(link["evidence_kind"], str) or
+                    link["evidence_kind"] not in EVIDENCE_KINDS):
+                raise ValueError("wrong question scope, duplicate or unsupported evidence label")
+            _text(link["reason"])
+            linked.add(qid)
+            by_q[qid].append({"reference_key": key, "relation": link["relation"],
+                              "evidence_kind": link["evidence_kind"], "reason": link["reason"],
+                              "review_window": window, "source_admission_authenticated": False})
+        decisions[key] = {**row, "review_window": window}
+    routing = []
+    for key, ref in refs.items():
+        row = decisions.get(key, {"reference_key": key, "scope_status": "UNREVIEWED",
+                                  "alternative_id": None, "reason": "No review judgment supplied",
+                                  "recheck_at": None, "links": [], "review_window": "EXPIRY_UNKNOWN"})
+        routing.append({**row, "reference": ref, "source_admission_authenticated": False})
+    evaluated = []
+    for qid, q in qs.items():
+        linked = by_q[qid]
+        relations = {r["relation"] for r in linked}
+        if {"SUPPORTS", "CONTRADICTS"} <= relations:
+            status, action = "CONFLICTING_CONTEXT", "RECONCILE_COUNTEREVIDENCE"
+        elif "CONTRADICTS" in relations:
+            status, action = "COUNTEREVIDENCE_CONTEXT_ONLY", "RECONCILE_COUNTEREVIDENCE"
+        elif "SUPPORTS" in relations:
+            status = "SUPPORT_CONTEXT_ONLY"
+            action = ("RECHECK_EXPIRED_CONTEXT" if all(r["review_window"] == "RECHECK_DUE"
+                                                       for r in linked if r["relation"] == "SUPPORTS")
+                      else "VERIFY_EXACT_CLAIM")
+        elif linked:
+            status, action = "PARTIAL_CONTEXT_ONLY", "RESEARCH_MISSING_EVIDENCE"
+        else:
+            status, action = "NO_MATCHED_CONTEXT", "RESEARCH_MISSING_EVIDENCE"
+        evaluated.append({**q, "status": status, "next_action": action, "references": linked,
+                          "proven": False, "dependencies_unverified": list(q["depends_on"])})
+    # One explicitly ordered dependency root per alternative; no unsupported
+    # declaration unlocks a dependent tactic. Preserve the rest in the queue.
+    selected = {}
+    for q in evaluated:
+        if not q["depends_on"]:
+            selected.setdefault(q["alternative_id"], q)
+    return {"protocol": "goal5_alternative_source_routing_v1", "request_fingerprint": request["request_fingerprint"],
+            "review_fingerprint": _fingerprint(review), "candidate": request["candidate"],
+            "ledger_sha256": expected_ledger_sha256, "as_of": as_of, "alternatives": request["alternatives"],
+            "source_routing": routing, "questions": evaluated, "next_questions": list(selected.values()),
+            "all_levers": request["all_levers"], "source_admission_authenticated": False,
+            "candidate_rejected": False, "qualification_authenticated": False,
+            "best_proven": False, "execution_authorized": False, "authority": NOT_AUTHORIZED}
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--ledger", type=Path, required=True)
+    p.add_argument("--ledger-sha256", required=True)
+    p.add_argument("--candidate", required=True)
+    p.add_argument("--case", type=Path, required=True, help="Alternative and question definitions, optional review")
+    p.add_argument("--as-of", help="Explicit UTC assessment cutoff, required when applying a review")
+    p.add_argument("--output", type=Path, required=True)
+    args = p.parse_args()
+    for path in (args.ledger, args.case):
+        if path.resolve() == args.output.resolve() or (args.output.exists() and args.output.samefile(path)):
+            p.error("output must not overwrite inputs")
+    b = args.ledger.read_bytes()
+    case_bytes = args.case.read_bytes()
+    case = _exact_json(case_bytes, hashlib.sha256(case_bytes).hexdigest())
+    request = prepare_review(b, args.candidate, expected_ledger_sha256=args.ledger_sha256,
+                             alternatives=case["alternatives"], questions=case["questions"])
+    result = (route_review(b, request, case["review"], expected_ledger_sha256=args.ledger_sha256,
+                           as_of=args.as_of) if "review" in case else request)
+    args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
+    print(json.dumps({"request_fingerprint": request["request_fingerprint"],
+                      "sources": len(request["sources"]), "questions": len(request["questions"]),
+                      "execution_authorized": False}))
+
+
+if __name__ == "__main__":
+    main()
