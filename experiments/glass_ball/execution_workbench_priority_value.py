@@ -1,0 +1,106 @@
+"""Decision-value routing under explicitly supplied conjunctive constraints.
+
+A quote is not an authenticated observation; a threshold is not permission.
+A conditionally breached necessary constraint can temporarily defer other
+numeric research for that alternative, but cannot reject it or suppress
+unconstrained questions. Recompute on any evidence or objective change.
+"""
+from execution_intelligence import _text, NOT_AUTHORIZED, _fingerprint
+from execution_workbench import _fields
+from execution_workbench_numeric import compare, _amount, _basis
+
+OPERATORS = {"AT_MOST", "AT_LEAST"}
+ORDER = {"PREREQUISITE_FIRST": 0, "RETRIEVE_DECISIVE_CONTEXT": 1,
+         "EXTRACT_DECISIVE_NUMERIC_CONTEXT": 2, "VERIFY_CONDITIONAL_BLOCKER": 3,
+         "RESOLVE_DECISIVE_EVIDENCE": 4, "RETRIEVE_UNSPECIFIED_CONTEXT": 5,
+         "EXTRACT_UNSPECIFIED_NUMERIC_CONTEXT": 6, "REVIEW_UNSPECIFIED_CONTEXT": 7,
+         "REVIEW_CONDITIONAL_SATISFACTION": 8, "DEFER_PENDING_BLOCKER_REVIEW": 9}
+
+
+def prioritize(request, waves, task_id, criteria, mappings, measures, observations, policy):
+    _fields(policy, ("objective", "constraints"))
+    packet = compare(request, waves, task_id, criteria, mappings, measures, observations)
+    decision = packet["decision_challenge"]
+    if _text(policy["objective"]) != decision["scope"]["objective"] or policy["objective"] != decision["scope"]["objective"]:
+        raise ValueError("policy must bind exact supplied objective")
+    definitions = {c["criterion"]: c for c in packet["comparisons"]}
+    constraints = policy["constraints"]
+    if not isinstance(constraints, list) or not 1 <= len(constraints) <= 2*len(definitions):
+        raise ValueError("explicit bounded conjunctive numeric threshold constraints required")
+    by_key = {}
+    for constraint in constraints:
+        _fields(constraint, ("criterion", "basis", "operator", "threshold"))
+        key = constraint["criterion"]
+        op = constraint["operator"]
+        if key not in definitions or op not in OPERATORS or _basis(constraint["basis"]) != definitions[key]["basis"]:
+            raise ValueError("threshold must match exact measured criterion and basis")
+        amount = _amount(constraint["threshold"])
+        bounds = by_key.setdefault(key,{})
+        if op in bounds:
+            raise ValueError("duplicate threshold")
+        bounds[op]=(constraint,amount)
+        if "AT_LEAST" in bounds and "AT_MOST" in bounds and bounds["AT_LEAST"][1] > bounds["AT_MOST"][1]:
+            raise ValueError("contradictory objective thresholds")
+
+    cells = {c["cell_id"]: c for c in decision["cells"]}
+    numerical = {r["cell_id"]: r for c in packet["comparisons"] for r in c["cells"]}
+    evaluations = {}
+    blockers = {a:[] for a in decision["alternatives"]}
+    for cid, cell in cells.items():
+        key=cell["criterion"]["key"]
+        row=numerical.get(cid,{})
+        value=row.get("local_quote_value_for_triage")
+        tests=[]
+        for op,(constraint,bound) in by_key.get(key,{}).items():
+            if value is None:
+                status="UNKNOWN"
+            else:
+                q=_amount(value)
+                status="CONDITIONAL_BREACH" if (q>bound if op=="AT_MOST" else q<bound) else "CONDITIONAL_SATISFACTION"
+            tests.append({"constraint":constraint,"quoted_value":value,"status":status})
+        evaluations[cid]=tests
+        if any(t["status"]=="CONDITIONAL_BREACH" for t in tests):
+            blockers[cell["alternative"]].append(cid)
+
+    queue=[]
+    for cid,cell in cells.items():
+        tests=evaluations[cid]
+        local=numerical.get(cid,{})
+        reasons=local.get("local_reasons",[])
+        related=[i for i in blockers[cell["alternative"]] if i != cid]
+        decisive_breach=any(t["status"]=="CONDITIONAL_BREACH" for t in tests)
+        # Only formally declared necessary constraints can be conditionally
+        # non-decisive under another breach. Unspecified scope/quality/legal
+        # criteria are not demoted by numeric assumptions.
+        defer=bool(tests and related and not decisive_breach and not decision["blocked_by"])
+        if decision["blocked_by"]:
+            route="PREREQUISITE_FIRST"
+        elif decisive_breach:
+            route="VERIFY_CONDITIONAL_BLOCKER"
+        elif defer:
+            route="DEFER_PENDING_BLOCKER_REVIEW"
+        elif cell["status"]=="MISSING_ACTIVE_CONTEXT":
+            route="RETRIEVE_DECISIVE_CONTEXT" if tests else "RETRIEVE_UNSPECIFIED_CONTEXT"
+        elif cell["status"]!="CONTEXT_FOR_INDEPENDENT_REVIEW" or "BASIS_MISMATCH" in reasons or "CONFLICTING_VALUES" in reasons:
+            route="RESOLVE_DECISIVE_EVIDENCE" if tests else "REVIEW_UNSPECIFIED_CONTEXT"
+        elif local and local.get("local_quote_value_for_triage") is None and "MISSING_ACTIVE_NUMERIC_CONTEXT" in reasons:
+            route="EXTRACT_DECISIVE_NUMERIC_CONTEXT" if tests else "EXTRACT_UNSPECIFIED_NUMERIC_CONTEXT"
+        elif tests and all(t["status"]=="CONDITIONAL_SATISFACTION" for t in tests):
+            route="REVIEW_CONDITIONAL_SATISFACTION"
+        else:
+            route="RESOLVE_DECISIVE_EVIDENCE" if tests else "REVIEW_UNSPECIFIED_CONTEXT"
+        queue.append({"cell_id":cid,"task_id":task_id,"criterion":cell["criterion"],"alternative":cell["alternative"],
+                      "route":route,"constraint_tests":tests,"source_status":cell["status"],"numeric_reasons":reasons,
+                      "source_review_ids":cell["review_ids"],"prerequisites":decision["blocked_by"],
+                      "conditional_blocker_cell_ids":related if defer else [],"conditionally_nondecisive":defer,
+                      "independent_review_required":True,"resolved":False,
+                      "reopen_on":"Any change, expiry, contradiction or independent rejection of a blocking quote or objective constraint." if defer else None})
+    queue.sort(key=lambda r:ORDER[r["route"]])
+    result={"protocol":"goal5_untrusted_decision_value_queue_v1","objective":policy["objective"],
+            "constraint_logic":"ALL_DECLARED_CONSTRAINTS_NECESSARY_ONLY_NOT_SUFFICIENT",
+            "scope_fingerprint":decision["scope_fingerprint"],"queue":queue,"numeric_comparison":packet,
+            "all_execution_tasks":decision["all_execution_tasks"],"selected_alternative":None,
+            "opportunity_rejected":False,"best_proven":False,"independent_review_authenticated":False,
+            "execution_authorized":False,"authority":NOT_AUTHORIZED,
+            "limitation":"Research order only; conditional quote breach is not verified ineligibility. All unknowns remain; no scope, permission, real cash, sufficiency or commercial superiority established."}
+    return dict(result,priority_fingerprint=_fingerprint(result))

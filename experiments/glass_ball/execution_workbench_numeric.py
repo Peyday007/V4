@@ -43,6 +43,13 @@ def _contains(note, value, basis):
                           note["quote"]))
 
 
+def _quoted_amounts(note, basis):
+    unit = basis["currency"] if basis["unit"] == "currency" else basis["unit"]
+    suffix = re.escape(" ".join((unit, basis["denominator"], basis["period"])))
+    pattern = r"(?<![\w.,+−\-$€£])(" + _AMOUNT.pattern + r") " + suffix + r"(?![\w-]|[.,][0-9])"
+    return {_amount(m.group(1)) for m in re.finditer(pattern, note["quote"])}
+
+
 def compare(request, waves, task_id, criteria, mappings, measures, observations):
     packet = challenge(request, waves, task_id, criteria, mappings)
     cells = {(c["criterion"]["key"], c["alternative"]): c for c in packet["cells"]}
@@ -91,8 +98,6 @@ def compare(request, waves, task_id, criteria, mappings, measures, observations)
             reasons = []
             if cell["status"] != "CONTEXT_FOR_INDEPENDENT_REVIEW":
                 reasons.append(cell["status"])
-            if packet["active_counterevidence"] or packet["task_route"] != "INDEPENDENT_SCOPE_AND_EVIDENCE_REVIEW":
-                reasons.append("TASK_CONTEXT_UNRESOLVED")
             if any(o["basis"] != measure["basis"] for o in obs):
                 reasons.append("BASIS_MISMATCH")
             active = [o for o in obs if o["basis"] == measure["basis"] and
@@ -105,9 +110,21 @@ def compare(request, waves, task_id, criteria, mappings, measures, observations)
                                  for n in cell["evidence"]):
                 reasons.append("MISSING_ACTIVE_NUMERIC_CONTEXT")
             values = {_amount(o["value"]) for o in active}
-            if len(values) > 1:
+            quoted = {v for n in cell["evidence"] for v in _quoted_amounts(n, measure["basis"])}
+            if len(values | quoted) > 1:
                 reasons.append("CONFLICTING_VALUES")
+            # A local exact quoted amount is useful for provisional research
+            # triage even while another alternative is missing. Never relax
+            # the original all-alternative arithmetic gate. Any task conflict
+            # or contrary/partial evidence prevents even local triage.
+            local_reasons = list(reasons)
+            if packet["active_counterevidence"] or packet["task_route"] in ("RESOLVE_CONFLICT", "DEFER_PREREQUISITES"):
+                local_reasons.append("TASK_CONTEXT_CONFLICT_OR_PREREQUISITE")
+            local_value = format(next(iter(values)), "f") if len(values) == 1 and not local_reasons else None
+            if packet["active_counterevidence"] or packet["task_route"] != "INDEPENDENT_SCOPE_AND_EVIDENCE_REVIEW":
+                reasons.append("TASK_CONTEXT_UNRESOLVED")
             rows.append({"alternative": alternative, "cell_id": cell["cell_id"], "observations": obs,
+                         "local_quote_value_for_triage": local_value, "local_reasons": local_reasons,
                          "reasons": reasons, "value": format(next(iter(values)), "f") if len(values) == 1 and not reasons else None})
         differences = []
         if all(r["value"] is not None for r in rows):

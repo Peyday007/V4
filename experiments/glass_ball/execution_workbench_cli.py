@@ -13,6 +13,7 @@ from execution_intelligence import _exact_json
 from execution_workbench import _fields, build
 from execution_workbench_decisions import challenge
 from execution_workbench_numeric import compare
+from execution_workbench_priority_value import prioritize
 from execution_workbench_gb1 import prepare as prepare_gb1, route as route_gb1
 from execution_workbench_cohort import design as design_cohort, compare as compare_cohort
 from execution_workbench_retention import merge_context
@@ -74,6 +75,10 @@ def dispatch(envelope):
         keys = ("request", "waves", "task_id", "criteria", "mappings", "measures", "observations")
         _fields(envelope, ("operation",) + keys)
         return compare(*(envelope[k] for k in keys))
+    if op == "prioritize_decision":
+        keys = ("request", "waves", "task_id", "criteria", "mappings", "measures", "observations", "policy")
+        _fields(envelope, ("operation",) + keys)
+        return prioritize(*(envelope[k] for k in keys))
     if op in ("prepare_gb1", "route_gb1"):
         prefix = ("operation", "gb1_request_json", "gb1_request_sha256")
         keys = (("origin", "as_of", "focus", "supplemental") if op == "prepare_gb1" else

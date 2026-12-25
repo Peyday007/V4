@@ -5,14 +5,15 @@ independent semantic review is still required. No authority receipt, ranking,
 winner, market claim, plan selection or live action is produced.
 """
 from execution_intelligence import NOT_AUTHORIZED, _fingerprint, _ids, _text
-from execution_workbench import _fields
+from execution_workbench import _fields, build
 from execution_workbench_retention import merge_context
 
 SCOPE_MATCH = {"MATCHED_CONTEXT", "MISMATCH", "UNKNOWN"}
 
 
 def challenge(request, waves, task_id, criteria, mappings):
-    retained = merge_context(request, waves)
+    retained = ({"workbench": build(request), "history": []} if waves == []
+                else merge_context(request, waves))
     tasks = {t["task_id"]: t for t in retained["workbench"]["tasks"]}
     task = tasks.get(_text(task_id))
     if task is None or len(task["alternatives"]) < 2:
