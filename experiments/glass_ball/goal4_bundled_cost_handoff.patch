@@ -1,0 +1,24 @@
+--- a/experiments/glass_ball/investigation.py
++++ b/experiments/glass_ball/investigation.py
+@@ -27,6 +27,7 @@
+ 
+ import commercial_screen
+ import unit_economics
++from goal4_bundled_cost import restore_unpriced_bundled_cost
+ from reviewed_source_priority import prioritize as prioritize_reviewed_pages
+ 
+ VERSION = 'investigation-v8'
+@@ -1626,6 +1627,13 @@
+                         work['patch_representation_repairs'].append(repairs)
+                     try:
+                         answer = apply_model_patch(patch_base, delta)
++                        if standing and objections:
++                            answer, retained = restore_unpriced_bundled_cost(
++                                patch_base, answer, objections,
++                                anothers_price(answer, list(findings.values()), dossier['frame'].get('customer')),
++                                normalize_automatic_charges)
++                            if retained:
++                                work.setdefault('unpriced_bundled_cost_restorations', []).append(retained)
+                     except ValueError:
+                         work['patch_errors'] += 1
+                         malformed_patch = True

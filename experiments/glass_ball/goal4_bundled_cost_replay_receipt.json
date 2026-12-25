@@ -1,0 +1,82 @@
+[
+  {
+    "calls_sha256": "43048ba64dba5177c932f6cde558a9142ee95a448c5392e45a10324df893b18f",
+    "ledger_sha256": "60f78683cc69f4943c3168d4786090ba37df5f8e4bcd8986c90f50d855e48385",
+    "counts": {
+      "captured_home_service_patches": 15,
+      "accepted_to_accepted": 8,
+      "refused_to_refused": 5,
+      "refused_to_accepted": 1,
+      "malformed_output": 1
+    },
+    "transitions": [
+      {
+        "line": 43,
+        "prior_error": "materials: being in the price is not a reason to leave it out, because the operator pays for it out of that price; add its cost (an assumption with an honest range if nothing states it)",
+        "unknown": [
+          "refill_cost"
+        ],
+        "verdict": "OPEN",
+        "targets": [
+          "person_hours",
+          "refill_cost",
+          "revenue_price"
+        ],
+        "receipt": {
+          "authority": "UNPRICED_COST_RESTORATION_NOT_EVIDENCE",
+          "input": "refill_cost",
+          "old_unverified_range": [
+            15,
+            22
+          ],
+          "rejected_zero_update": {
+            "name": "refill_cost",
+            "role": "cost",
+            "low": 0,
+            "high": 0,
+            "finding_ids": [],
+            "meaning": "material cost is already embedded in the service price"
+          },
+          "rejected_coverage": "No separate material cost; refill_cost set to $0 and is included in revenue price.",
+          "rejected_objection": {
+            "concerns": "refill_cost",
+            "kind": "wrong_value",
+            "low": 0,
+            "high": 0,
+            "what_is_wrong": "The refill cartridge cost is already embedded in the service price; charging it again double\u2011counts the material expense.",
+            "correction": "Set refill_cost to $0 for the service calculation."
+          },
+          "requires": "source-bound operator material cost for exact transaction; remain buyer-vetoed"
+        },
+        "same_error_retries": [
+          {
+            "line": 47,
+            "seconds": 22.3,
+            "authority": "RECORDED_SAME_ERROR_RETRY"
+          },
+          {
+            "line": 50,
+            "seconds": 24.98,
+            "authority": "RECORDED_SAME_ERROR_RETRY"
+          },
+          {
+            "line": 53,
+            "seconds": 24.15,
+            "authority": "RECORDED_SAME_ERROR_RETRY"
+          }
+        ],
+        "gross_followup_call_seconds": 71.43
+      }
+    ]
+  },
+  {
+    "calls_sha256": "958273dda9dc488a0ef314547c663c49ec2b45ef25e8693d715704ffabfa34ea",
+    "ledger_sha256": "b82856fa111a555a9b18e91c0c5914f131c0ae70cafe20939e99e99064b388cd",
+    "counts": {
+      "captured_home_service_patches": 13,
+      "accepted_to_accepted": 7,
+      "refused_to_refused": 6
+    },
+    "transitions": []
+  }
+]

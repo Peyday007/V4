@@ -34,14 +34,41 @@ def retry_region(path, mod):
     return namespace['replay_boundary']
 
 
-def replay(path,base,patched,old_region,new_region):
-    calls=[json.loads(l) for l in (path/'calls.jsonl').read_text().splitlines()]
-    ledger=json.loads((path/'public-research-state.json').read_text())['investigations']
+def index_findings(ledger):
     all_held={}
     for ds in ledger['dossiers'].values():
         for d in ds:
             for f in d.get('findings',[]):
                 all_held.setdefault(f['id'],[]).append(f)
+    return all_held
+
+
+def captured_findings(data,all_held,is_patch):
+    rows=(data['new_findings']+data['retained_cited_findings']+data['other_retained_evidence']) if is_patch else data['findings']
+    held={}
+    for r in rows:
+        matches=[f for f in all_held[r['id']] if all(f.get(k)==r.get(k) for k in ('quote','url','low','high'))]
+        if not matches:
+            raise KeyError('captured quote or amount lacks ledger corroboration for '+r['id'])
+        needed=('id','quote','url','low','high','unit','scope','basis','supports','source_kind','what')
+        if all(k in r for k in needed):
+            # A later dossier can re-label the same quote; actual
+            # historical input is authoritative for that call.
+            f=r
+        else:
+            exact=[f for f in matches if all(f.get(k)==v for k,v in r.items())]
+            options={tuple(f.get(k) for k in needed):f for f in exact}
+            if len(options)!=1:
+                raise KeyError('ambiguous incomplete captured finding '+r['id'])
+            f=next(iter(options.values()))
+        held[r['id']]=f
+    return held
+
+
+def replay(path,base,patched,old_region,new_region):
+    calls=[json.loads(l) for l in (path/'calls.jsonl').read_text().splitlines()]
+    ledger=json.loads((path/'public-research-state.json').read_text())['investigations']
+    all_held=index_findings(ledger)
     counts=Counter(); changes=[]
     for i,call in enumerate(calls):
         data=call['input']; is_patch='previous_model' in data
@@ -50,24 +77,7 @@ def replay(path,base,patched,old_region,new_region):
         counts['home_service_attempts']+=1
         try:
             answer=json.loads(call['content'])
-            rows=(data['new_findings']+data['retained_cited_findings']+data['other_retained_evidence']) if is_patch else data['findings']
-            held={}
-            for r in rows:
-                matches=[f for f in all_held[r['id']] if all(f.get(k)==r.get(k) for k in ('quote','url','low','high'))]
-                if not matches:
-                    raise KeyError('captured quote or amount lacks ledger corroboration for '+r['id'])
-                needed=('id','quote','url','low','high','unit','scope','basis','supports','source_kind','what')
-                if all(k in r for k in needed):
-                    # A later dossier can re-label the same quote; actual
-                    # historical input is authoritative for that call.
-                    f=r
-                else:
-                    exact=[f for f in matches if all(f.get(k)==v for k,v in r.items())]
-                    options={tuple(f.get(k) for k in needed):f for f in exact}
-                    if len(options)!=1:
-                        raise KeyError('ambiguous incomplete captured finding '+r['id'])
-                    f=next(iter(options.values()))
-                held[r['id']]=f
+            held=captured_findings(data,all_held,is_patch)
             findings=list(held.values())
             if is_patch:
                 delta,_=base.normalize_home_service_patch(data['previous_model'],answer,ledger['standing'])
