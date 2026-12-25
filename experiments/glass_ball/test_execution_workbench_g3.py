@@ -146,3 +146,36 @@ class G3MoneyReviewTests(unittest.TestCase):
                     money_export(q,[dict(row,amountCents=-1)]),
                     money_export(q,[row,row])):
             with self.assertRaises(ValueError):review_g3_money_exports(p,e,d,g3,[bad],[])
+
+    def test_cohort_record_review_holds_mismatch_and_never_promotes_matching_context(self):
+        from execution_workbench_g3 import prepare_g3_cohort_review,review_g3_cohort_records
+        from execution_workbench_cli import dispatch
+        p,e,o,d,g3=setup();req=prepare_g3_cohort_review(p,e,d,g3)
+        q=next(q for q in req["source_requests"] if q["function"]=="entriesOfKinds" and q["args"][0]["opportunityId"]=="opp-one")
+        export=money_export(q,[money_row("c","COST",200)])
+        allocations=[alloc("c","c1",200)]
+        _,_,_,rows=fixture()
+        rows=[dict(r,customer_payments=r["settled_receipts"]) for r in rows]
+        partial=review_g3_cohort_records(p,e,d,g3,[export],allocations,rows[:1])
+        c1=partial["unit_reviews"][0]
+        self.assertEqual(c1["field_reviews"]["paid_costs"]["status"],"ALLOCATION_REFERENCE_NOT_IN_RECORD")
+        self.assertEqual(c1["field_reviews"]["customer_payments"]["status"],"ZERO_NEEDS_INDEPENDENT_COMPLETENESS")
+        self.assertEqual(partial["missing_record_unit_ids"],["c2","v1","v2"])
+        self.assertIsNone(partial["conditional_comparison"])
+        rows[0]["receipt_ids"].append("alloc-c-c1")
+        matched=review_g3_cohort_records(p,e,d,g3,[export],allocations,rows)
+        self.assertEqual(matched["unit_reviews"][0]["field_reviews"]["paid_costs"]["status"],"MATCHES_ASSERTED_CONTEXT_REVIEW_REQUIRED")
+        self.assertEqual(matched["unit_reviews"][0]["field_reviews"]["unpaid_cost_commitments"]["status"],"G3_OBLIGATION_REVIEW_REQUIRED")
+        self.assertIsNotNone(matched["conditional_comparison"])
+        self.assertFalse(matched["actual_receipts_authenticated"]);self.assertFalse(matched["best_proven"])
+        self.assertEqual(matched["review_route"],"INDEPENDENT_COMPLETE_OUTCOME_REVIEW_REQUIRED")
+        mismatch=[dict(rows[0],paid_costs="1")]+rows[1:]
+        r=review_g3_cohort_records(p,e,d,g3,[export],allocations,mismatch)
+        self.assertEqual(r["unit_reviews"][0]["field_reviews"]["paid_costs"]["status"],"CONTEXT_EXCEEDS_DECLARATION")
+        self.assertIsNone(r["conditional_comparison"])
+        self.assertEqual(r["review_route"],"RECONCILE_SOURCE_CONTEXT_MISMATCH")
+        env=dict(operation="review_g3_cohort_records",packet=p,experiment=e,design=d,g3_scope=g3,exports=[export],allocations=allocations,records=rows)
+        self.assertEqual(dispatch(env),matched)
+        for bad in ([dict(rows[0],paid_costs="1.001")], [dict(rows[0],unit_id="unknown")],
+                    [dict(rows[0],arm="variant")], [rows[0],rows[0]]):
+            with self.assertRaises(ValueError):review_g3_cohort_records(p,e,d,g3,[export],allocations,bad)

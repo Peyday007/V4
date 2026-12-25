@@ -259,3 +259,66 @@ def review_g3_money_exports(packet,experiment,cohort,g3_scope,exports,allocation
         commercial_failure_attributed=False,execution_authorized=False,authority=NOT_AUTHORIZED,
         limitation="Raw allocated cents by kind are incomplete context, not cost closure, settlement proof, a zero for missing rows, or actual per-unit records. G3 must independently authenticate underlying receipts, cutoff, all costs/refunds, allocation and full observation.")
     return dict(out,money_review_fingerprint=_fingerprint(out))
+
+
+def review_g3_cohort_records(packet,experiment,cohort,g3_scope,exports,allocations,records):
+    """Reconcile proposed unit records against supplied ledger context, never proof."""
+    from execution_intelligence import _amount
+    from execution_workbench_cohort import _validate_record,compare
+    money=review_g3_money_exports(packet,experiment,cohort,g3_scope,exports,allocations)
+    if cohort.get("conversion_basis")!="GROSS_CUSTOMER_PAYMENT":
+        raise ValueError("G3 review requires explicit gross-payment v3 design")
+    expected={a["unit_id"]:a for a in cohort["assignments"]}
+    if not isinstance(records,list) or len(records)>len(expected):
+        raise ValueError("bounded proposed eligible-unit records required")
+    seen={};initial={cohort["assignment_receipt_id"],*(i for a in cohort["assignments"] for i in a["eligibility_receipt_ids"])}
+    used=set(initial)
+    fields={"customer_payments":"CUSTOMER_PAYMENT","settled_receipts":"SETTLEMENT","paid_costs":"COST","paid_refunds":"REFUND"}
+    def cents(value):
+        n=_amount(value)*100
+        if n!=n.to_integral_value():raise ValueError("G3 context uses exact cents, not rounded amounts")
+        return int(n)
+    for row in records:
+        _,_,ids=_validate_record(row,True,initial)
+        uid=_ids([row["unit_id"]])[0]
+        if uid not in expected or uid in seen or row["arm"]!=expected[uid]["arm"] or used.intersection(ids):
+            raise ValueError("distinct eligible unit, preassigned arm and outcome references required")
+        seen[uid]=row;used.update(ids)
+        for field in (*fields,"unpaid_cost_commitments","outstanding_refund_obligations"):cents(row[field])
+    indexed={r["row_id"]:r for r in money["row_reviews"]}
+    missing=[];reviews=[];mismatch=False
+    for unit in money["units"]:
+        uid=unit["unit_id"];row=seen.get(uid);checks={}
+        if row is None:missing.append(uid)
+        else:
+            for field,kind in fields.items():
+                declared=cents(row[field]);context=unit["context_allocated_cents"][kind]
+                held=unit["held_allocated_cents"][kind]
+                related=[rid for rid in unit["unallocated_related_row_ids"] if indexed[rid]["kind"]==kind]
+                refs=[a["allocation_receipt_id"] for rid in unit["allocated_row_ids"] if indexed[rid]["kind"]==kind
+                      and not indexed[rid]["flags"] for a in indexed[rid]["allocations"] if a["unit_id"]==uid]
+                missing_refs=sorted(set(refs)-set(row["receipt_ids"]))
+                if context is not None and context>declared:
+                    status="CONTEXT_EXCEEDS_DECLARATION";mismatch=True
+                elif held is not None or related:status="HELD_SOURCE_CONTEXT_REVIEW"
+                elif missing_refs:status="ALLOCATION_REFERENCE_NOT_IN_RECORD"
+                elif context is None and declared==0:status="ZERO_NEEDS_INDEPENDENT_COMPLETENESS"
+                elif context is None or context<declared:status="DECLARED_AMOUNT_NOT_COVERED"
+                elif unit["source_status"]!="COMPLETE_HISTORY_ASSERTED_UNAUTHENTICATED":status="PARTIAL_MATCH_REVIEW_REQUIRED"
+                else:status="MATCHES_ASSERTED_CONTEXT_REVIEW_REQUIRED"
+                checks[field]=dict(status=status,declared_cents=declared,context_cents=context,held_cents=held,
+                                   unallocated_related_row_ids=related,missing_allocation_receipt_ids=missing_refs)
+            for field in ("unpaid_cost_commitments","outstanding_refund_obligations"):
+                checks[field]=dict(status="G3_OBLIGATION_REVIEW_REQUIRED",declared_cents=cents(row[field]),context_cents=None)
+        reviews.append(dict(unit_id=uid,arm=unit["arm"],record_present=row is not None,
+            record_fingerprint=None if row is None else _fingerprint(row),field_reviews=checks,
+            source_status=unit["source_status"],requirements=unit["requirements"]))
+    route=("RECONCILE_SOURCE_CONTEXT_MISMATCH" if mismatch else "COMPLETE_ALL_ELIGIBLE_UNIT_RECORDS" if missing
+           else "INDEPENDENT_COMPLETE_OUTCOME_REVIEW_REQUIRED")
+    out=dict(protocol="goal5_g3_cohort_record_review_v1",design_fingerprint=cohort["design_fingerprint"],
+        money_review_fingerprint=money["money_review_fingerprint"],unit_reviews=reviews,missing_record_unit_ids=missing,
+        review_route=route,conditional_comparison=None if mismatch or missing else compare(packet,experiment,cohort,records,observed_through=experiment["closes_at"]),
+        actual_receipts_authenticated=False,assignment_authenticated=False,best_proven=False,commercial_failure_attributed=False,
+        execution_authorized=False,authority=NOT_AUTHORIZED,
+        limitation="Matches, amounts and completeness are asserted context only. No actual outcome or obligation closure is inferred from imported rows.")
+    return dict(out,record_review_fingerprint=_fingerprint(out))

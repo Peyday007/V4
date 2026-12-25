@@ -107,6 +107,45 @@ def validate_design(packet, experiment, cohort):
     return cohort
 
 
+def _validate_record(row, gross_conversion, initial_refs):
+    """Shared complete-row validation; assignment and coverage checked by callers."""
+    money=("settled_receipts","paid_refunds","paid_costs","unpaid_cost_commitments","outstanding_refund_obligations")
+    _fields(row,ROW_KEYS+(("customer_payments",) if gross_conversion else ()))
+    if row["complete"] is not True:
+        raise ValueError("incomplete observation is not a zero cash row")
+    arm=row["arm"]
+    if arm not in ("control","variant"):
+        raise ValueError("unknown arm")
+    sale=row["sale_status"]; delivery=row["fulfillment_status"]; customer=row["customer_outcome"]
+    compliance=row["compliance"]; reliability=row["reliability"]
+    if (sale not in ("NO_SALE","UNPAID","PAID") or
+        delivery not in ("NOT_APPLICABLE","NOT_DELIVERED","DELIVERED_ACCEPTED","DELIVERED_REJECTED","DELIVERED_PENDING") or
+        customer not in ("NOT_APPLICABLE","MET","NOT_MET","UNKNOWN") or
+        compliance not in ("MET","BREACH","UNKNOWN") or reliability not in ("MET","FAILED","UNKNOWN")):
+        raise ValueError("explicit outcome classification required")
+    m={k:_amount(row[k]) for k in money}
+    paid=_amount(row["customer_payments"]) if gross_conversion else m["settled_receipts"]
+    if m["settled_receipts"]>paid:
+        raise ValueError("cleared receipts cannot exceed gross unit customer payments")
+    if ((sale=="PAID") != (paid>0) or
+        (sale=="NO_SALE") != (delivery=="NOT_APPLICABLE") or
+        (sale=="NO_SALE") != (customer=="NOT_APPLICABLE") or
+        (sale=="NO_SALE" and (m["paid_refunds"] or m["outstanding_refund_obligations"])) or
+        (delivery=="NOT_DELIVERED" and customer=="MET")):
+        raise ValueError("inconsistent sale, settled funds or customer outcome")
+    complaints=row["complaints"]
+    if complaints is not None and (type(complaints) is not int or complaints<0):
+        raise ValueError("explicit complaint count or unknown required")
+    ids=_ids(row["receipt_ids"])
+    if initial_refs.intersection(ids):
+        raise ValueError("outcome receipt cannot reuse preassignment receipt")
+    if type(row["human_minutes"]) is not int or row["human_minutes"]<0:
+        raise ValueError("nonnegative human minutes required")
+    if not ids or len(set(ids))!=len(ids):
+        raise ValueError("unique outcome receipt IDs required")
+    return m,paid,ids
+
+
 def compare(packet, experiment, cohort, records, *, observed_through):
     validate_design(packet,experiment,cohort)
     if not isinstance(records,list):
@@ -114,7 +153,6 @@ def compare(packet, experiment, cohort, records, *, observed_through):
     gross_conversion=cohort.get("conversion_basis")=="GROSS_CUSTOMER_PAYMENT"
     initial_refs={cohort["assignment_receipt_id"],*(i for a in cohort["assignments"] for i in a["eligibility_receipt_ids"])}
     projected=[]
-    money=("settled_receipts","paid_refunds","paid_costs","unpaid_cost_commitments","outstanding_refund_obligations")
     extras={a:{"paid_costs":Decimal(0),"unpaid_cost_commitments":Decimal(0),"outstanding_refund_obligations":Decimal(0),
                "no_sale_count":0,"unpaid_sale_count":0,"nondelivery_count":0,"accepted_delivery_count":0,"delivery_pending_count":0,
                "customer_met_count":0,"customer_not_met_count":0,"customer_unknown_count":0,
@@ -126,35 +164,10 @@ def compare(packet, experiment, cohort, records, *, observed_through):
     with localcontext() as ctx:
         ctx.prec=40
         for row in records:
-            _fields(row,ROW_KEYS+(("customer_payments",) if gross_conversion else ()))
-            if row["complete"] is not True:
-                raise ValueError("incomplete observation is not a zero cash row")
-            arm=row["arm"]
-            if arm not in extras:
-                raise ValueError("unknown arm")
-            sale=row["sale_status"]; delivery=row["fulfillment_status"]; customer=row["customer_outcome"]
-            compliance=row["compliance"]; reliability=row["reliability"]
-            if (sale not in ("NO_SALE","UNPAID","PAID") or
-                delivery not in ("NOT_APPLICABLE","NOT_DELIVERED","DELIVERED_ACCEPTED","DELIVERED_REJECTED","DELIVERED_PENDING") or
-                customer not in ("NOT_APPLICABLE","MET","NOT_MET","UNKNOWN") or
-                compliance not in ("MET","BREACH","UNKNOWN") or reliability not in ("MET","FAILED","UNKNOWN")):
-                raise ValueError("explicit outcome classification required")
-            m={k:_amount(row[k]) for k in money}
-            paid=_amount(row["customer_payments"]) if gross_conversion else m["settled_receipts"]
-            if m["settled_receipts"]>paid:
-                raise ValueError("cleared receipts cannot exceed gross unit customer payments")
-            if ((sale=="PAID") != (paid>0) or
-                (sale=="NO_SALE") != (delivery=="NOT_APPLICABLE") or
-                (sale=="NO_SALE") != (customer=="NOT_APPLICABLE") or
-                (sale=="NO_SALE" and (m["paid_refunds"] or m["outstanding_refund_obligations"])) or
-                (delivery=="NOT_DELIVERED" and customer=="MET")):
-                raise ValueError("inconsistent sale, settled funds or customer outcome")
+            m,paid,ids=_validate_record(row,gross_conversion,initial_refs)
+            arm=row["arm"];sale=row["sale_status"];delivery=row["fulfillment_status"]
+            customer=row["customer_outcome"];compliance=row["compliance"];reliability=row["reliability"]
             complaints=row["complaints"]
-            if complaints is not None and (type(complaints) is not int or complaints<0):
-                raise ValueError("explicit complaint count or unknown required")
-            ids=_ids(row["receipt_ids"])
-            if initial_refs.intersection(ids):
-                raise ValueError("outcome receipt cannot reuse preassignment receipt")
             # Existing comparator owns all assigned unit, arm, amount, unique
             # outcome/allocated cost reference and common cutoff validation.
             projected.append({"unit_id":row["unit_id"],"arm":arm,"eligible":True,
