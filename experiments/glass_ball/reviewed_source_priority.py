@@ -92,6 +92,41 @@ class ReviewedSources:
                 and (q['kind'], flat(q['phrase']).lower(), q['decision_target']) in active]
 
 
+
+def prepared_focus_frame(candidate, question, prior, reviewed):
+    """Reuse the already scoped *hypothesis* for a new, one-question focus.
+
+    This avoids buying a second framing answer that can rename the reviewed
+    buyer/unit and lose the exact source route. The protected gate must already
+    have authenticated the review; the source decision is not frame validation.
+    Never recast an existing dossier or infer a new scope from a similar phrase.
+    Downstream extraction, economics, support and challenge remain mandatory.
+    """
+    if prior or not isinstance(reviewed, ReviewedSources) or not isinstance(question, dict):
+        return None
+    if question.get('kind') != 'web' or not str(question.get('decision_target', '')).startswith('dimension_'):
+        return None
+    if not isinstance(candidate, dict) or not isinstance(candidate.get('name'), str):
+        return None
+    scope = candidate.get('focus_research_frame')
+    fields = ('business', 'customer', 'job', 'biggest_doubt')
+    if not isinstance(scope, dict) or not all(isinstance(scope.get(k), str) and flat(scope[k]) for k in fields):
+        return None
+    matches = reviewed.matching(candidate['name'], [question], scope)
+    if not matches:
+        return None
+    # Acquisition was not necessarily supplied or demonstrated by a source
+    # review. Leave it unknown instead of inventing a route or treating the
+    # review as commercial support. Preserve the explicitly hypothesized scope.
+    frame = {**{k: scope[k] for k in fields}, 'reached_by': None, 'searches': [dict(question)]}
+    receipt = {'authority': 'PREPARED_HYPOTHESIS_SCOPE_ONLY_NOT_QUALIFICATION',
+               'candidate': candidate['name'],
+               'reviewed_question_ids': sorted({p['_review_routing']['question_sha256'] for p in matches}),
+               'scope_sha256': fingerprint([candidate['name'], scope['customer'], scope['job']]),
+               'acquisition': 'UNKNOWN_REQUIRES_EVIDENCE'}
+    return frame, receipt
+
+
 def prioritize(ranked, reviewed, limit=3):
     """Keep one ordinary comparison when available. Never delete fallback URLs."""
     if not reviewed or limit < 2:
