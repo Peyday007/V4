@@ -38,7 +38,7 @@ def prepare_plan(state, facts=None):
         # Do not claim old incompatible economic verdicts; retain exact source quotes.
         found={f['id']:inv.brief(f) for d in prior for f in d.get('findings',[]) if isinstance(f,dict) and f.get('id') and f.get('quote')}
         model=latest.get('model') or {}
-        q=[decisive] if decisive else inv.tidy_searches(model.get('next_searches'),set(done),5)
+        q=inv.decision_queries(decisive,lambda seen:inv.prior_decision_query(dict(candidate,name=name),valid,allow_reopen=bool(reopen),done=seen),done) if decisive else inv.tidy_searches(model.get('next_searches'),set(done),5)
         price=candidate.get('price_page')
         anchor=price if price and price not in opened and not decisive else None
         if not q and not anchor and not found:

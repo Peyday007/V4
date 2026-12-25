@@ -72,7 +72,19 @@ class DecisionSearch(unittest.TestCase):
         q=pre.prepare_plan(ledger(c,[d]))['queries'][0]
         self.assertLessEqual(len(q['phrase']),80)
         self.assertIn('insurance annual',q['phrase'].lower())
-        self.assertIn('manufacturing firm owner',q['phrase'].lower())
+        self.assertIn('regulatory compliance',q['phrase'].lower()) # a cost is the same whoever buys: the job stays, the buyer goes
+        self.assertIn('whoever buys',q['to_learn'])
+
+    def test_costs_are_settled_at_the_ceiling_before_a_volume_price_is_sought(self):
+        inputs=[{'name':'price','role':'revenue','low':100,'high':200},{'name':'person_hours','role':'assumption','low':2,'high':6},
+                {'name':'area_sqft','role':'quantity','low':400,'high':400},{'name':'permit_fee','role':'assumption','low':0,'high':0},{'name':'disposal_fee','role':'cost','low':5,'high':9}]
+        frame={'customer':'HOA boards','job':'one fence'};result={'best':90,'worst':-10,'unknown':[],'assumed':['person_hours','area_sqft','permit_fee','disposal_fee'],'turns_on':{'input':'price'}}
+        done,order=set(),[]
+        while q:=inv.decision_query({'name':'fence_repair'},frame,{'inputs':inputs},result,[],done,wrong_buyer=True):
+            order.append(q['decision_target']);done.add((q['kind'],q['phrase'].lower()))
+        self.assertEqual(order,['person_hours','disposal_fee','price']) # never the size of the job, nor a cost of nothing
+        dead=dict(result,best=-5,assumed=[])
+        self.assertIsNone(inv.decision_query({'name':'fence_repair'},frame,{'inputs':inputs},dead,[],set(),wrong_buyer=True))
 
     def test_price_is_not_always_highest_priority_when_a_cost_drives_uncertainty(self):
         c,d=apartment();c['name']='air_duct_cleaning';d['frame']={'business':'Air duct cleaning','customer':'Homeowners','job':'one home'}

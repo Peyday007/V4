@@ -1104,7 +1104,7 @@ def tidy_searches(rows, done, limit):
         key = (s['kind'], phrase.lower())
         if len(phrase) > 2 and key not in done:
             done.add(key)
-            out.append({'kind': s['kind'], 'phrase': phrase, 'to_learn': str(s.get('to_learn', ''))[:200]})
+            out.append({'kind': s['kind'], 'phrase': phrase, 'to_learn': str(s.get('to_learn', ''))[:480 if target else 200]})
             if target:
                 out[-1]['decision_target'] = str(target)[:80]
         if len(out) == limit:
@@ -1112,44 +1112,82 @@ def tidy_searches(rows, done, limit):
     return out
 
 
-def decision_query(candidate, frame, model, result, findings, done, *, wrong_buyer=False):
-    """A computed decision pivot is a question allocation, not a model opinion.
+LABOUR = re.compile(r'hours?(?:$|_)|_time$|minutes|productivity', re.I)
+# How big the job is, or how many of them: the operator's choice or plan, which no page can settle.
+CHOSEN = re.compile(r'number_of|_share$|crew_size|_count$|per_month|bags_used|linear_feet|_length|area_|_area|quantity_|_quantity|^sq_?ft$|_sq_?ft$', re.I)
 
-    Buyer mismatch or missing revenue precedes sensitivity; otherwise research
-    the measured largest swing if the candidate might cross zero. No new
-    figures are inferred here. An identical attempted question is not retried.
+def researchable(row):
+    """Whether a page could state this. The size of the job is chosen, not found, and a cost set to nothing asks nothing."""
+    if row.get('role') == 'choice' or row.get('role') in ('quantity', 'assumption') and CHOSEN.search(str(row.get('name'))):
+        return False
+    low, high = row.get('low'), row.get('high')
+    if low is None or high is None:
+        return True
+    return high > 0 and not (row.get('role') == 'quantity' and low == high)
+
+def unfound_costs(result, inputs):
+    """What this job costs that nobody has shown us, the one that moves the answer most first; a job's hours before all."""
+    pivot = (result.get('turns_on') or {}).get('input')
+    names = [n for n in dict.fromkeys([*(result.get('unknown') or []), *(result.get('assumed') or [])])
+             if n in inputs and inputs[n].get('role') != 'revenue' and researchable(inputs[n])]
+    return sorted(names, key=lambda n: (n != pivot, not (inputs[n].get('role') != 'rate' and LABOUR.search(n)), n not in (result.get('unknown') or []), -(inputs[n].get('high') or 0)))
+
+def decision_targets(frame, model, result, findings, buyer, wrong_buyer):
+    """What to find out, in the order that can end a bad idea soonest and at the least cost.
+
+    Costs are published; what a landlord pays under contract seldom is. A buyer of volume rarely pays more than the
+    published retail price, so that price is a ceiling: settle the costs against it first, and look for the volume
+    buyer's own price only while the job still pays at the ceiling. The ceiling never shows that the job does pay.
     """
+    inputs = {r['name']:r for r in model.get('inputs') or [] if isinstance(r,dict) and isinstance(r.get('name'),str)}
+    revenue = [n for n,r in inputs.items() if r.get('role') == 'revenue']
+    if not result or not revenue:
+        held = any('$' in str(f.get('quote')) and f.get('source_kind') != 'contracts' for f in findings)
+        return ['labour_hours', 'published_price'] if held else ['published_price', 'labour_hours']
+    unknown = [n for n in revenue if n in (result.get('unknown') or [])]
+    pivot, best, worst = (result.get('turns_on') or {}).get('input'), result.get('best'), result.get('worst')
+    unsettled = [n for n in [*(result.get('unknown') or []), *(result.get('assumed') or [])]]
+    if best is not None and best <= 0 and not unsettled:
+        return [] # it loses at the most favourable supported figures, and a volume buyer's price would only be lower
+    costs = unfound_costs(result, inputs)
+    out = ['published_price'] if unknown and not wrong_buyer else []
+    out += costs
+    if wrong_buyer:
+        out.append(pivot if pivot in revenue else revenue[0])
+    elif best is not None and best > 0 and (worst is None or worst <= 0) and pivot in inputs and researchable(inputs[pivot]):
+        out.append(pivot)
+    if not out:
+        support = support_of(model, findings)
+        out = ['support_' + t for t in TOPICS if not support[t]['established']]
+    return list(dict.fromkeys(out))
+
+def decision_query(candidate, frame, model, result, findings, done, *, wrong_buyer=False):
+    """The next question the arithmetic needs answered: an allocation of effort, never a new figure or a claim.
+    A question already put is not repeated; the next one in order is asked instead."""
     if not isinstance(frame, dict) or not frame:
         return None
     model = model if isinstance(model, dict) else {}
     result = result if isinstance(result, dict) else {}
     inputs = {r['name']:r for r in model.get('inputs') or [] if isinstance(r,dict) and isinstance(r.get('name'),str)}
-    revenue = [n for n,r in inputs.items() if r.get('role') == 'revenue']
-    unknown = [n for n in revenue if n in (result.get('unknown') or [])]
     buyer = str(frame.get('customer') or candidate.get('payer') or candidate.get('buyer') or '')
-    pivot = (result.get('turns_on') or {}).get('input')
     wrong_buyer = wrong_buyer or anothers_price(model, findings, buyer)
-    if wrong_buyer and revenue:
-        target = pivot if pivot in revenue else revenue[0]
-    elif unknown:
-        target = unknown[0]
-    elif (result.get('best') is not None and result['best'] > 0 and
-          (result.get('worst') is None or result['worst'] <= 0) and pivot in inputs):
-        target = pivot
-    elif not result or not revenue:
-        target = 'transaction_price'
-    elif result.get('best') is not None and result['best'] <= 0 and not (result.get('assumed') or result.get('unknown')):
-        return None # a scope-matched supported upper bound is already decisive
-    elif result.get('unknown') or result.get('assumed'):
-        unresolved = [n for n in [*(result.get('unknown') or []), *(result.get('assumed') or [])] if n in inputs]
-        target = pivot if pivot in unresolved else (unresolved[0] if unresolved else None)
-        if not target:
-            return None
-    else:
-        support = support_of(model, findings)
-        target = next(('support_' + t for t in TOPICS if not support[t]['established']), None)
-    if not buyer or not target:
+    if not buyer:
         return None
+    for target in decision_targets(frame, model, result, findings, buyer, wrong_buyer):
+        row = target_query(candidate, frame, inputs, target, buyer, wrong_buyer)
+        rows = tidy_searches([row], set(done), 1) if row else []
+        if rows:
+            return rows[0]
+    return None
+
+def decision_queries(first, ask_next, done, limit=3):
+    """Several questions for one candidate, so that preparation is not wasted on it when the first has no answer."""
+    out, seen = [], set(done)
+    while first and len(out) < limit:
+        out.append(first); seen.add((first['kind'], first['phrase'].lower())); first = ask_next(seen)
+    return out
+
+def target_query(candidate, frame, inputs, target, buyer, wrong_buyer):
     # Short stable terms retain who buys and what is traded; no inferred price,
     # invented location or assumed transaction is introduced into the query.
     def words(value, limit):
@@ -1169,16 +1207,26 @@ def decision_query(candidate, frame, model, result, findings, done, *, wrong_buy
         suffix = {'demand':'paid completed orders','acquisition':'buyer sourcing customer acquisition','cash_timing':'payment terms invoice','obligations':'licensing insurance requirements'}[topic]
         def render(): return ' '.join(f'{payer} {transaction} {suffix}'.split())
         need = f'Find observed {topic.replace("_", " ")} evidence for {payer}, transaction {frame.get("job") or transaction}. Advertised prices, projections and another buyer are not observed commercial outcomes.'
-    elif target in revenue or target == 'transaction_price':
+    elif target == 'published_price':
+        def render(): return f'{transaction} cost'
+        need = f'What is the published price, or range of prices, for this job: {frame.get("job") or transaction}? Any published retail price counts, for the same kind of work and unit. It is a ceiling, not proof that this buyer pays it.'
+    elif target == 'labour_hours':
+        def render(): return f'{transaction} labor hours'
+        need = f'How long does this work take, in hours or days, for this kind and size of job: {frame.get("job") or transaction}? It is a cost to the operator, whoever buys.'
+    elif inputs.get(target, {}).get('role') == 'revenue':
         # Distinguish multiple revenue inputs (e.g. labour charge vs hardware).
         specific = ' '.join(w for w in target.replace('_',' ').split()[:4] if w not in {'job','revenue','price','rate','total','buyer','range','transaction','rev'})
         def render(): return ' '.join(f'{payer} {transaction} {specific} contract rates'.split())
         scope_warning = 'Do not substitute a homeowner retail price.' if wrong_buyer else 'Match the buyer and unit, not a supplier bill.'
         need = f'Find actual {target} paid by {payer}. {scope_warning} Transaction: {frame.get("job") or transaction}.'
     else:
+        row = inputs.get(target) or {}
         terms = ' '.join(target.replace('_',' ').split()[:4])
-        def render(): return ' '.join(f'{transaction} {terms} {payer}'.split())
-        need = f'Find the transaction-specific {target} ({inputs[target].get("meaning") or terms}) for {frame.get("job") or transaction}; resolve this cost or unknown assumption before concluding viability.'
+        if LABOUR.search(target) and row.get('role') != 'rate':
+            def render(): return f'{transaction} labor hours'
+        else:
+            def render(): return f'{transaction} {terms}'
+        need = f'What is {terms} ({row.get("meaning") or terms}) for work like this: {frame.get("job") or transaction}? A published figure or range for the same kind of work and unit answers. It is a cost to the operator, whoever buys.'
     # Sources.search uses an 80-character key. Trim descriptive transaction
     # words before either the buyer or the decisive variable can be lost, and
     # keep the identical key in CPU preparation and later GPU retrieval.
@@ -1187,8 +1235,7 @@ def decision_query(candidate, frame, model, result, findings, done, *, wrong_buy
         transaction = ' '.join(transaction.split()[:-1]); phrase = render()
     if len(phrase)>80 or len(phrase.split())>12:
         return None
-    rows = tidy_searches([{'kind':'web','phrase':phrase,'to_learn':need,'decision_target':target}],set(done),1)
-    return rows[0] if rows else None
+    return {'kind':'web','phrase':phrase,'to_learn':need,'decision_target':target}
 
 
 def decision_target_resolved(target,model,result,findings,frame,standing=None):
@@ -1198,7 +1245,7 @@ def decision_target_resolved(target,model,result,findings,frame,standing=None):
     if target.startswith('support_'):
         return bool(support_of(model,findings,standing).get(target.removeprefix('support_'),{}).get('established'))
     inputs={r['name']:r for r in (model.get('inputs') or []) if isinstance(r,dict) and r.get('name')}
-    targets=[n for n,r in inputs.items() if r.get('role')=='revenue'] if target=='transaction_price' else [target]
+    targets=[n for n,r in inputs.items() if r.get('role')=='revenue'] if target in ('transaction_price','published_price') else [n for n,r in inputs.items() if r.get('role')!='rate' and LABOUR.search(n)] if target=='labour_hours' else [target]
     held={f['id'] for f in findings}
     if not targets or any(n not in inputs or n in result.get('unknown',[]) or n in result.get('assumed',[]) or not (set(inputs[n].get('finding_ids') or [])&held) for n in targets):
         return False
@@ -1282,13 +1329,13 @@ def initial_query(candidate, done=()):
     return decision_query(candidate, {'customer':buyer,'job':candidate.get('value') or candidate.get('business')}, {}, {}, [], set(done))
 
 
-def prior_decision_query(candidate, dossiers, *, allow_reopen=False):
+def prior_decision_query(candidate, dossiers, *, allow_reopen=False, done=()):
     if not dossiers:
-        return initial_query(candidate)
+        return initial_query(candidate, done)
     if dossiers[-1].get('verdict') == 'READY_TO_COMPARE' or (dossiers[-1].get('verdict') == 'ABANDONED' and not allow_reopen):
         return None
     latest = dossiers[-1]
-    done = completed_search_keys(dossiers)
+    done = completed_search_keys(dossiers) | set(done)
     findings = [f for d in dossiers for f in d.get('findings',[])]
     return decision_query(candidate, latest.get('frame'), latest.get('model'), latest.get('result'), findings, done,
                           wrong_buyer='not what this buyer pays' in latest.get('reason',''))

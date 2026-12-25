@@ -45,7 +45,7 @@ class LegacyReuse(unittest.TestCase):
             return {'business':'training', 'customer':'employer', 'job':'one session', 'searches':[]}
         d = inv.investigate(dict(candidate, name=name), [], ask, EmptySources(), str, standing={'costs':{},'leads':{}})
         self.assertEqual(d['economic_profile'], 'transaction_specific')
-        self.assertTrue(searches and searches[0]['decision_target']=='transaction_price')
+        self.assertTrue(searches and searches[0]['decision_target']=='published_price')
         self.assertEqual(d['verdict'], 'OPEN')
 
     def test_actual_retained_general_search_strings_are_not_lost(self):
