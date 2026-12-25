@@ -1,0 +1,131 @@
+{
+  "schema": "goal1-private-pet-waste-procurement-cam-scope-v1",
+  "as_of": "2026-12-25",
+  "candidate_id": "dog_poop_removal",
+  "variant": "community_pet_waste_station_maintenance",
+  "prior_run": "51836815409",
+  "prior_ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "prior_shortlist_sha256": "430f58a1c134d80183fa2df731c7fd40dbaae18ae92005db565d5b277dc9e31d",
+  "acceptance_register_sha256": "b991e4269a3816385479f27a922e58433fcb073c66fa48b2e19e987381f50b1f",
+  "scope": "Existing station-maintenance mechanism, actual private buyer procurement; no new candidates, government contracting or outreach. Distinguish paid Association management or procurement coordination from bona fide maintenance service.",
+  "new_primary_evidence": [
+    {
+      "source": "The Uplands Homeowners Association Inc, Maryland, Board of Directors minutes August 11 2022 page 5",
+      "url": "https://uplandsnh.com/hoa/wp-content/uploads/2022/10/BoardMeetingMinutes08112022.pdf#page=5",
+      "ref": "turn377696886view4",
+      "short_quote": "the prior contractor didn\u2019t give adequate notice before terminating",
+      "observed": "Incumbent termination precipitated manager Abaris obtaining new bids; Doody Calls was lower and recommended because it already serviced neighborhood properties. Additional station inclusion sought.",
+      "limit": "Historical recommended bid, no price or award in this passage; nonlocal and no present entrant access."
+    },
+    {
+      "source": "Uplands HOA Board minutes April 6 2023 page 4",
+      "url": "https://uplandsnh.com/hoa/wp-content/uploads/2023/11/BoardMeetingMinutes04062023.pdf#page=4",
+      "ref": "turn377696886view5",
+      "short_quote": "Abaris will move forward with the contract",
+      "observed": "Motion for additional Doody Calls pet waste stations carried. Actual documented private buyer procurement decision; price and terms absent.",
+      "limit": "Not bank-cleared contractor receipt or current contract."
+    },
+    {
+      "source": "Uplands HOA Board minutes August 10 2023 page 2",
+      "url": "https://uplandsnh.com/hoa/wp-content/uploads/2023/11/BoardMeetingMinutes08102023.pdf#page=2",
+      "ref": "turn377696886view6",
+      "short_quote": "Doody Calls has not been responsive",
+      "observed": "Board reported its manager would arrange another contractor for cleaning stations, during additions, documenting real service failure/recovery need.",
+      "limit": "Does not establish any resulting payment or open procurement in 2026; management was already doing recovery."
+    },
+    {
+      "source": "Uplands HOA approved Board minutes December 3 2024 page 3",
+      "url": "https://uplandsnh.com/hoa/wp-content/uploads/2025/02/12-3-2024-Approved-Board-Meeting-Minutes.pdf#page=3",
+      "ref": "turn803980242view5",
+      "short_quote": "was asking for a slight increase which is still within budget",
+      "observed": "Board approved named Doody Calls 2025 waste-station services proposal after previous reported failure; renewal, monetary adjustment and existing budget documented.",
+      "limit": "No exact price, contract text, payment term or bank settlement; historical Maryland buyer only. Prior unresponsiveness does not establish permanent replacement/ongoing current dissatisfaction."
+    },
+    {
+      "source": "Camden Woods Homeowners Association Tampa self-management transition FAQ",
+      "url": "https://www.camdenwoodshoa.com/faq.html",
+      "ref": "turn377696886view3",
+      "short_quote": "The Association will now oversee vendor contracts directly.",
+      "observed": "Board drove direct management transition effective Jan1 2026 to reduce administrative expenses, retaining pet-waste bin service vendors. Privately governed HOA confirms existing contracted service and direct procurement owner; explicit dislike of intermediary cost.",
+      "limit": "Neither the present scope of vendor agreement nor any 2026 renewal/change, price or buyable unmet need established. Do not approach this as a lead on this evidence."
+    },
+    {
+      "source": "Florida Field Services Group LLC estimate #449 dated Mar24 2022 addressed Heritage Harbor HOA; CDD board agenda May17 2022 includes HOA manager transmitted estimate",
+      "url": "https://www.heritageharborcdd.org/files/documents/Meeting%20Documents/Agendas/FY2022/2022-05-17%20Revised%20Agenda%20Package.pdf#page=68",
+      "ref": "turn803980242view1",
+      "short_quote": "Community will receive invoice once per month of $450",
+      "amount_usd": 450,
+      "station_count": 10,
+      "frequency": "weekly",
+      "included": "waste disposal, liners, refills, vicinity cleanup within 100ft, annual 5000 bags",
+      "extra_supply": "5000 additional bags $139.95 historical offer",
+      "limit": "A dated actual private HOA-addressed contractor quote, not awarded or paid. Shared common area/cart path managed by CDD, see https://www.heritageharborcdd.org/files/documents/Meeting%20Documents/Agendas/FY2022/2022-05-17%20Revised%20Agenda%20Package.pdf#page=66 (turn803980242view6), so payer jurisdiction and private contract execution unknown; not present supplier access or standard contractual settlement date. No pursuit of government procurement."
+    },
+    {
+      "source": "Doody Daddy proposal May13 2021 prepared Madeira HOA, reproduced in May26 CDD agenda",
+      "url": "https://campussuite-storage.s3.amazonaws.com/prod/1558922/ca6e41fa-eaaa-11e9-b014-0aa01e52b234/2265329/a9ae5860-b7e0-11eb-aeb8-023b340554d9/file/2021-05-26%20Madeira%20CDD%20FINAL%20AGENDA.pdf#page=78",
+      "ref": "turn803980242view2",
+      "amount_usd_per_month": 361,
+      "station_count": 7,
+      "frequency": "weekly",
+      "rate_usd_per_station_visit": 12,
+      "included": "replacement bags, liners, waste removal, stations contingent upon 2-year agreement renewal; explicit amortization 4.3 weeks/month",
+      "limit": "Historical buyer-addressed proposal in government agenda, no acceptance or paid private payer inferred, no current terms or contact. No transfer to other market or operator."
+    },
+    {
+      "source": "Doody Free 941 direct provider, Sarasota/Manatee commercial and realtors page",
+      "url": "https://www.doodyfree941.com/commercial-and-realtors",
+      "ref": "turn803980242view8",
+      "short_quote": "Doody Free will invoice your Real Estate office monthly.",
+      "observed": "Explicit advertised wholesale inquiry channel for real-estate offices arranging renter yard service and monthly billing; separate commercial HOA example quotes $600 twice-weekly cleaning, presents 100-dog $10/month resident assessment scenario.",
+      "limit": "Wholesale applies to stated realtor/renter service, not community station maintenance; no applicable registered broker/supplier eligibility, wholesale price, payment due date, paid demand or match. $600 and $400 hypothetical not actual HOA buyer quote or net cash. No claim operator eligible."
+    }
+  ],
+  "legal_decisive_hold": {
+    "regulator_sources": [
+      {
+        "url": "https://flsenate.gov/Laws/Statutes/2026/468.431",
+        "ref": "turn953612019view2",
+        "section": "468.431(2)-(4)",
+        "observed": "Compensated specialized community association management for associations >10 units or budgets exceeding $100k includes negotiating terms of association contracts and coordinating maintenance; maintenance-only person not assisting management and clerical/ministerial work under licensed manager direct supervision are exempt from this specific licensing requirement. Licensed firm includes an organization offering management services."
+      },
+      {
+        "url": "https://www.flsenate.gov/Laws/Statutes/2026/468.432",
+        "ref": "turn953612019view1",
+        "section": "468.432(1)-(2)",
+        "observed": "Individual and qualifying firm CAM licensure required to manage or hold out as able to manage; includes designated licensed individual at firm, state authority/registration and licensing fees. Firm boundary states >10 units or budget $100k or greater."
+      },
+      {
+        "url": "https://www2.myfloridalicense.com/community-association-managers-and-firms/faqs/",
+        "ref": "turn112885435view0",
+        "observed": "Regulator distinguishes maintenance-only work without management services; community association licensing does not apply to apartment buildings/commercial property/single-family dwellings management, but other licensing can apply. It is not a blanket authorization for a proposed new activity."
+      }
+    ],
+    "decision": "HOLD paid association contract negotiation/maintenance management pending exact activity, entity/threshold, licensing/legal review and proof lawful access. A bona fide maintenance-only service strictly contracted as a vendor and performed without assisting management may differ; if coordinating subcontractors, verify exact legally permissible role rather than assume exemption. Do not do management/owner procurement on association behalf or hold out as CAM before necessary authorization. Licensed management company already provides procurement backup in Uplands. Apartment owner service vendor channel may be different, not a new selected candidate or automatic exemption."
+  },
+  "unit_economics": {
+    "historical_offer_bound": "Heritage $450/10 = $45 per station-month gross stated buyer-facing offer, 4-5 weekly visits; it includes materials/disposal and vicinity cleaning, no actual payment and no comparable local subcontract price. Madeira $361/7 ~= $51.57 per station-month gross historic offer including supplies/possible station equipment condition; no matched cost, no actual receipt. Never turn either into net profit.",
+    "actual_local_buyer_cleared_payment": null,
+    "matched_local_subcontract_cost": null,
+    "operator_permission": null,
+    "settlement_schedule_cleared": null,
+    "equivalent_direct_competitor_premium_justification": null,
+    "formula": "P-C-A; P actually cleared customer payment for agreed scope; C exact permitted provider cost; A all other incurred/committed liabilities, materials, route and disposal cost, insurance, acquisition/no-sale expense, incident/rework/refund human time. Equal-outcome direct cost D, permitted coordinator price P <= D+V where V independently substantiated additional buyer value; require positive net and approved capital/cash timing. No known P,C,A,D,V. Buyer direct-payment structure must avoid counting supplier cash as entrant revenue."
+  },
+  "minimum_next_if_separately_authorized": [
+    "Before any contact or quote: verify exact maintenance-only vendor role versus licensed CAM, supplier subcontracting and buyer contract permissions, local waste handling/disposal and insurance/operating rules. Current actual authority, financial objective and available capital must be verified independently.",
+    "One exact private HOA/operator (or its existing authorized manager) with documented current open service issue or bid/renewal and legal purchasing authority; obtain voluntary matched scope including station count, frequency, included bags/liner, nearby/common area cleanup, disposal, quality/SLA and actual current incumbent price + replacement availability. Do not infer Camden Woods or Uplands currently has such a need.",
+    "Only if legal and buyer gates pass: one local insured service provider quote covering exact scope, written subcontract acceptance, material/route complete costs, cancellation/recovery liability and payment timing; same-scope actual direct incumbent comparator. Measure independent buyer-accepted value for reliability, transparent SLA and backup versus existing manager/vendor ability, no markup by fiat. Terms must permit cleared buyer funds before unfunded irrevocable commitments or separate authorized funding.",
+    "Check current objective and capacity, likely many sites given small historic gross domain; do not infer sales. If no permitted role, no buyer opening, direct alternative dominates, or insufficient net cash/settlement timing, park specific route and retain maintenance-only mechanism, not blanket reject."
+  ],
+  "commercial_status": "Unqualified, new genuine private historical procurement/renewal and failure-recovery documentation; stronger adverse independent middleman/route-density/management license evidence. No public current matched private buyer award price or cleared receipt, entrant permission, matched local cost, actual cash settlement, or objectively accepted advantage. Public source search on these exact records and direct provider terms is exhausted; further rate guides not decision-changing.",
+  "actions": {
+    "contacts": 0,
+    "new_cost_usd": 0,
+    "signups": 0,
+    "quotes_requested": 0,
+    "remote_writes": 0,
+    "business_actions": false,
+    "new_opportunities_added": 0
+  }
+}

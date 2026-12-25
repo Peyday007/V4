@@ -1,0 +1,264 @@
+{
+  "base_sha": "bbe9d2e773e2cba15d355ddaadc7adfc44fbaff2",
+  "base_blob_shas": {
+    "investigation-before-role.py": "eca3da85c50891ae926e1a71d77694fa5dfe56ff",
+    "qualification.py": "86bccac49a8456d02c0791c874f96761e6094620",
+    "research_preflight.py": "468956a550a49729ad3b69b99293c8b464ed54c2",
+    "test_profile_migration_route.py": "e382a831badc429b33a2ec56230755dc45560d92"
+  },
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "ledger_unchanged": true,
+  "actual_red_receipt_sha256": "13b0ed1d311ad8507523759073e172164778573ea2c5944c64a5a542c4723691",
+  "actual_latest_additional_roles": 4,
+  "previous_held_role_count_unchanged": 4,
+  "actual_source_bearing_route_corrections": 3,
+  "zero_facts_source_first": 1,
+  "negative_actual_controls": 6,
+  "same_scoped_questions": 4,
+  "actual_model_calls": 0,
+  "actual_network_calls": 0,
+  "qualification_created": false,
+  "authority": "ACTUAL RETAINED INPUT ROUTE INTERCEPTION, NOT MODEL OUTCOME OR COMMERCIAL QUALIFICATION",
+  "rows": [
+    {
+      "candidate": "osha_10_hour_training_coordination",
+      "old_first_intercept": [
+        "source",
+        {
+          "kind": "wage",
+          "phrase": "maintenance and repair workers general"
+        }
+      ],
+      "retained_count": 0,
+      "completed_query_count": 0,
+      "prior_question_retained": {
+        "kind": "web",
+        "phrase": "osha 10 hour training coordination buyer alternatives competition",
+        "to_learn": "What are the actual buyers’ alternatives and why would they pay this operator rather than those alternatives? Scope: General contractors and subcontractors who must certify each worker for OSHA 10‑hour training on federally‑funded projects. Enroll, pay for, and file the OSHA 10‑hour certification",
+        "decision_target": "dimension_competition"
+      },
+      "frame": {
+        "business": "A niche coordination service that enrolls individual construction workers in OSHA 10‑hour safety courses, pays the trainer, tracks completions, and files certificates for subcontractors on commercial sites.",
+        "customer": "General contractors and subcontractors who must certify each worker for OSHA 10‑hour training on federally‑funded projects.",
+        "job": "Enroll, pay for, and file the OSHA 10‑hour certification for one worker, earning a markup over the trainer’s base fee.",
+        "reached_by": "Direct outreach to construction firms via trade‑show booths, LinkedIn advertising to project managers, and partnership referrals from safety consultants.",
+        "biggest_doubt": "Many contractors already purchase the courses directly through online platforms, reducing the perceived value of a third‑party broker."
+      },
+      "profile_receipt": {
+        "authority": "EXACT_RETAINED_OPERATOR_PROFILE_CORRECTION_NOT_QUALIFICATION",
+        "origin_finished_at": "2026-12-24T09:55:52.021867+00:00",
+        "origin_sha256": "b5fff041e3a5da7bccda32e2be70cafc066c4fb67e52cb70c8da42946d3e7968"
+      },
+      "model_invocations": 0,
+      "network_calls": 0,
+      "new_first_route": "SCOPED_WEB_SOURCE_ONLY",
+      "stubbed_empty_source": true,
+      "model_built": false,
+      "new_verdict": "OPEN",
+      "source_attempt": {
+        "kind": "web",
+        "phrase": "osha 10 hour training coordination buyer alternatives competition",
+        "to_learn": "What are the actual buyers’ alternatives and why would they pay this operator rather than those alternatives? Scope: General contractors and subcontractors who must certify each worker for OSHA 10‑hour training on federally‑funded projects. Enroll, pay for, and file the OSHA 10‑hour certification",
+        "decision_target": "dimension_competition"
+      },
+      "known_amounts_added": 0
+    },
+    {
+      "candidate": "fire_alarm_inspection_coordination",
+      "old_first_intercept": [
+        "source",
+        {
+          "kind": "wage",
+          "phrase": "maintenance and repair workers general"
+        }
+      ],
+      "retained_count": 28,
+      "completed_query_count": 0,
+      "prior_question_retained": {
+        "kind": "web",
+        "phrase": "fire alarm inspection coordination cost",
+        "to_learn": "What is the published price, or range of prices, for this job: One coordinated annual fire‑alarm inspection – includes contacting a licensed alarm contractor, arranging the visit, obtaining the inspection report, and filing any required municipal paperwork.? Any published retail price counts, for the same kind of work and unit. It is a ceiling, not proof that this buyer pays it.",
+        "decision_target": "published_price"
+      },
+      "frame": {
+        "business": "A coordination service that schedules, documents, and files the required annual fire‑alarm system inspection for small retail stores, charging a flat convenience fee per inspection.",
+        "customer": "Owner or manager of a small retail store (typically <5,000 sq ft) that must maintain a certified fire‑alarm system.",
+        "job": "One coordinated annual fire‑alarm inspection – includes contacting a licensed alarm contractor, arranging the visit, obtaining the inspection report, and filing any required municipal paperwork.",
+        "reached_by": "Targeted Facebook ads and local business‑association email newsletters that promote the convenience of a single‑fee inspection coordination.",
+        "biggest_doubt": "Licensed alarm contractors already offer all‑in‑one inspection packages, so a separate broker may seem unnecessary to the store owner."
+      },
+      "profile_receipt": {
+        "authority": "EXACT_RETAINED_OPERATOR_PROFILE_CORRECTION_NOT_QUALIFICATION",
+        "origin_finished_at": "2026-12-24T10:48:28.782732+00:00",
+        "origin_sha256": "41ee77afed24792d8d36684d74ffedb350a0fb7529782fa1593fadadf3cc3719"
+      },
+      "model_invocations": 0,
+      "network_calls": 0,
+      "new_first_route": "GENERAL_MODEL",
+      "intercepted_packet": {
+        "frame": {
+          "business": "A coordination service that schedules, documents, and files the required annual fire‑alarm system inspection for small retail stores, charging a flat convenience fee per inspection.",
+          "customer": "Owner or manager of a small retail store (typically <5,000 sq ft) that must maintain a certified fire‑alarm system.",
+          "job": "One coordinated annual fire‑alarm inspection – includes contacting a licensed alarm contractor, arranging the visit, obtaining the inspection report, and filing any required municipal paperwork.",
+          "reached_by": "Targeted Facebook ads and local business‑association email newsletters that promote the convenience of a single‑fee inspection coordination.",
+          "biggest_doubt": "Licensed alarm contractors already offer all‑in‑one inspection packages, so a separate broker may seem unnecessary to the store owner."
+        },
+        "findings": [
+          "f1069cc59f2",
+          "f14393f2fb0",
+          "f1c0dda83da",
+          "f1f0fbb6467",
+          "f22d3b97633",
+          "f39eb1d31a2",
+          "f41bc7aa138",
+          "f452c8d9c58",
+          "f454c75a0d0",
+          "f5080e5117c",
+          "f527d3eb796",
+          "f6766a597e2",
+          "f6bd24c6a3f",
+          "f718a2ac86a",
+          "f774e47f83b",
+          "f7e030761cd",
+          "f910843ba92",
+          "fc2fe51e5c6",
+          "fc3fac0ea16",
+          "fc5e6ff5772",
+          "fcd1d61a4d4",
+          "fcde97431e5",
+          "fd472b84a38",
+          "fd7c31088a2",
+          "fecc45d3cac",
+          "ff2cd449900",
+          "ffc04a8d63b",
+          "ffeb43b63af"
+        ],
+        "completed_queries": []
+      },
+      "model_built": false,
+      "known_amounts_added": 0
+    },
+    {
+      "candidate": "vehicle_emissions_testing_arrangement",
+      "old_first_intercept": [
+        "source",
+        {
+          "kind": "wage",
+          "phrase": "maintenance and repair workers general"
+        }
+      ],
+      "retained_count": 12,
+      "completed_query_count": 0,
+      "prior_question_retained": {
+        "kind": "web",
+        "phrase": "vehicle emissions testing arrangement operator insurance liability obligations",
+        "to_learn": "What insurance, contract liability and responsibility apply to the actual operator and delivery role? Distinguish coverage from costs and assumptions. Scope: California vehicle owners who must pass a smog check to renew registration, typically within 30 days of the renewal deadline. One completed smog‑check arrangement: the concierge bo",
+        "decision_target": "dimension_liability"
+      },
+      "frame": {
+        "business": "A California‑based concierge that schedules, pays for, and delivers the state‑mandated smog‑check certificate for a single vehicle owner, charging a flat $20 convenience fee per completed test.",
+        "customer": "California vehicle owners who must pass a smog check to renew registration, typically within 30 days of the renewal deadline.",
+        "job": "One completed smog‑check arrangement: the concierge books the appointment at an authorized station, pays the station’s price, collects the certificate, and emails it to the driver.",
+        "reached_by": "Targeted Google Search and Facebook ads aimed at drivers 2 weeks before their registration due date, plus local SEO landing page that captures phone/email leads.",
+        "biggest_doubt": "An experienced operator will question whether a $20 fee can cover the inspection price, credit‑card fees, liability insurance, labor time and the cost of acquiring each lead."
+      },
+      "profile_receipt": {
+        "authority": "EXACT_RETAINED_OPERATOR_PROFILE_CORRECTION_NOT_QUALIFICATION",
+        "origin_finished_at": "2026-12-24T10:21:34.745113+00:00",
+        "origin_sha256": "7f6830169d44909ad2daa6a9c2d90042ab03c0d2c77887c8ea6b2d5e0b17da42"
+      },
+      "model_invocations": 0,
+      "network_calls": 0,
+      "new_first_route": "GENERAL_MODEL",
+      "intercepted_packet": {
+        "frame": {
+          "business": "A California‑based concierge that schedules, pays for, and delivers the state‑mandated smog‑check certificate for a single vehicle owner, charging a flat $20 convenience fee per completed test.",
+          "customer": "California vehicle owners who must pass a smog check to renew registration, typically within 30 days of the renewal deadline.",
+          "job": "One completed smog‑check arrangement: the concierge books the appointment at an authorized station, pays the station’s price, collects the certificate, and emails it to the driver.",
+          "reached_by": "Targeted Google Search and Facebook ads aimed at drivers 2 weeks before their registration due date, plus local SEO landing page that captures phone/email leads.",
+          "biggest_doubt": "An experienced operator will question whether a $20 fee can cover the inspection price, credit‑card fees, liability insurance, labor time and the cost of acquiring each lead."
+        },
+        "findings": [
+          "f1069cc59f2",
+          "f2d9c001c18",
+          "f2e0bedaf84",
+          "f3c75971f4d",
+          "f3eb0f293a2",
+          "f67a691ea62",
+          "f7a12fb62f4",
+          "f99ac79c406",
+          "fab5cf61af8",
+          "fcdce1bbb22",
+          "fea1193fbca",
+          "ff9b939e616"
+        ],
+        "completed_queries": []
+      },
+      "model_built": false,
+      "known_amounts_added": 0
+    },
+    {
+      "candidate": "lab_equipment_calibration",
+      "old_first_intercept": [
+        "source",
+        {
+          "kind": "wage",
+          "phrase": "maintenance and repair workers general"
+        }
+      ],
+      "retained_count": 14,
+      "completed_query_count": 1,
+      "prior_question_retained": {
+        "kind": "web",
+        "phrase": "lab equipment calibration cost",
+        "to_learn": "What is the published price, or range of prices, for this job: One annual calibration and certification of a specified diagnostic device by an accredited lab; device model unknown? Any published retail price counts, for the same kind of work and unit. It is a ceiling, not proof that this buyer pays it.",
+        "decision_target": "published_price"
+      },
+      "frame": {
+        "business": "Independent coordinator of outsourced medical-clinic equipment calibration",
+        "customer": "Medical clinic purchasing device calibration",
+        "job": "One annual calibration and certification of a specified diagnostic device by an accredited lab; device model unknown",
+        "reached_by": null,
+        "biggest_doubt": "Exact device accreditation, lab quote, coordinator access and buyer fee unknown"
+      },
+      "profile_receipt": {
+        "authority": "EXACT_RETAINED_OPERATOR_PROFILE_CORRECTION_NOT_QUALIFICATION",
+        "origin_finished_at": "2026-12-25T19:55:39.475342+00:00",
+        "origin_sha256": "06775ebf57039bef2ca87c909719501441a6d419e1c34c4f2b256e1a2fd1b211"
+      },
+      "model_invocations": 0,
+      "network_calls": 0,
+      "new_first_route": "GENERAL_MODEL",
+      "intercepted_packet": {
+        "frame": {
+          "business": "Independent coordinator of outsourced medical-clinic equipment calibration",
+          "customer": "Medical clinic purchasing device calibration",
+          "job": "One annual calibration and certification of a specified diagnostic device by an accredited lab; device model unknown",
+          "reached_by": null,
+          "biggest_doubt": "Exact device accreditation, lab quote, coordinator access and buyer fee unknown"
+        },
+        "findings": [
+          "f25720783ce",
+          "f2b8d4bfa5e",
+          "f4196925163",
+          "f4c255ee55a",
+          "f551c4e30a8",
+          "f709e357c9e",
+          "f9b32dfec4f",
+          "fb0bc540028",
+          "fc0173789ea",
+          "fc48e8bd958",
+          "fc95bbb3e57",
+          "fd36501d90f",
+          "ff1805968eb",
+          "ffe87438572"
+        ],
+        "completed_queries": [
+          "web: transcat accredited calibration traceability scope varying quotes instrument"
+        ]
+      },
+      "model_built": false,
+      "known_amounts_added": 0
+    }
+  ]
+}

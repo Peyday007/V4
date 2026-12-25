@@ -1558,6 +1558,29 @@ def support_of(model, findings, standing=None):
     return out
 
 
+def earlier_explicit_arrangement_role(business, job):
+    """Explicit operator and delivery-role pairs, not a candidate-name or
+    generic coordination/subcontracting classifier. Old models can be absent
+    or contribution-only; that cannot turn an arrangement into field labor.
+    Inputs are normalized retained frame text. No role here grants permission,
+    implies a feasible fee, or removes any actual cost.
+    """
+    training = ('coordination service' in business and re.search(r'\benrolls?\b', business)
+                and 'pays the trainer' in business and 'files certificates' in business
+                and re.search(r'\benroll\b', job) and 'trainer' in job)
+    inspection = ('coordination service' in business and 'schedules' in business
+                  and 'documents' in business and 'files' in business and 'convenience fee' in business
+                  and 'licensed' in job and 'contractor' in job and 'arranging the visit' in job
+                  and 'filing' in job)
+    concierge = ('concierge' in business and 'schedules' in business and 'convenience fee' in business
+                 and 'authorized station' in job
+                 and re.search(r'\b(?:books?|booking|booked)\s+(?:the\s+)?appointment\b', job)
+                 and re.search(r'\bemails?\b', job) and 'certificate' in job)
+    outsourced_calibration = ('independent coordinator of outsourced' in business and 'calibration' in business
+                              and 'calibration' in job and 'by an accredited lab' in job)
+    return bool(training or inspection or concierge or outsourced_calibration)
+
+
 def automatic_cost_profile_gap(frame, model, economic_profile=None):
     """A narrow negative scope control, not a cost estimate or new route.
 
@@ -1568,18 +1591,21 @@ def automatic_cost_profile_gap(frame, model, economic_profile=None):
     the same transaction has a complete, source-bound cost profile.
     Generic subcontracting of a sold service is not enough to trigger this.
     """
-    if (economic_profile == 'transaction_specific' or not isinstance(frame, dict)
-            or not isinstance(model, dict) or not model.get('revenue') or not model.get('direct_costs')):
+    if economic_profile == 'transaction_specific' or not isinstance(frame, dict):
         return None
     business = flat(str(frame.get('business') or '')).lower()
     job = flat(str(frame.get('job') or '')).lower()
+    explicit_earlier_role = earlier_explicit_arrangement_role(business, job)
+    if not explicit_earlier_role and (not isinstance(model, dict) or not model.get('revenue')
+                                      or not model.get('direct_costs')):
+        return None
     arranging = bool(re.search(r'\b(?:arrang\w*|schedul\w*|coordinat\w*)\b', job))
     broker = arranging and bool(re.search(r'\bbroker(?:age)?[- ]service\b', business))
     charged_arrangement = arranging and bool(re.search(
         r'\b(?:service|coordination|convenience) fee for arranging\b', business))
     electronic_filing = bool(re.search(r'\bfiling service\b', business)
                              and re.search(r'\belectronic filing\b', job))
-    if broker or charged_arrangement or electronic_filing:
+    if broker or charged_arrangement or electronic_filing or explicit_earlier_role:
         return ('Operator-role cost profile unresolved: separately won home-service '
                 'automatic charges are not matched to this arrangement or filing. '
                 'Re-model the same payer, operator and transaction with source-bound '

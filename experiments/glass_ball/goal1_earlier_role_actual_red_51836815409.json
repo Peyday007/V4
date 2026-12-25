@@ -1,0 +1,54 @@
+[
+  {
+    "candidate": "osha_10_hour_training_coordination",
+    "old_first_intercept": [
+      "source",
+      {
+        "kind": "wage",
+        "phrase": "maintenance and repair workers general"
+      }
+    ],
+    "prior_version": "investigation-v2",
+    "prior_profile": null,
+    "retained_count": 0
+  },
+  {
+    "candidate": "fire_alarm_inspection_coordination",
+    "old_first_intercept": [
+      "source",
+      {
+        "kind": "wage",
+        "phrase": "maintenance and repair workers general"
+      }
+    ],
+    "prior_version": "investigation-v2",
+    "prior_profile": null,
+    "retained_count": 28
+  },
+  {
+    "candidate": "vehicle_emissions_testing_arrangement",
+    "old_first_intercept": [
+      "source",
+      {
+        "kind": "wage",
+        "phrase": "maintenance and repair workers general"
+      }
+    ],
+    "prior_version": "investigation-v2",
+    "prior_profile": null,
+    "retained_count": 12
+  },
+  {
+    "candidate": "lab_equipment_calibration",
+    "old_first_intercept": [
+      "source",
+      {
+        "kind": "wage",
+        "phrase": "maintenance and repair workers general"
+      }
+    ],
+    "prior_version": "investigation-v8",
+    "prior_profile": null,
+    "retained_count": 14
+  }
+]
