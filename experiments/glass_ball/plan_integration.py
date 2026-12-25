@@ -12,7 +12,7 @@ from datetime import date
 
 import qualification
 from unit_economics import names_in, states
-from planning import FIELDS, STRUCTURAL_INPUTS, ACQUISITION_FIELDS, STANDING_FIELDS, LOCAL_SCOPE_FIELDS, ceil, contract
+from planning import FIELDS, STRUCTURAL_INPUTS, ACQUISITION_FIELDS, STANDING_FIELDS, LOCAL_SCOPE_FIELDS, OWNER_LABOR_FIELDS, ceil, contract
 
 PROTOCOL = 'gb2_gb1_plan_binding_v1'
 FRAME_FIELDS = {'mechanism':'business', 'buyer':'customer', 'offer':'job',
@@ -180,6 +180,8 @@ def construction_worksheet(goal, result, packet, ledger_sha256):
     binding={'candidate':packet['candidate'],'packet_fingerprint':packet['fingerprint'],
              'transaction_unit':model.get('unit')}
     template={**{k:None for k in (*FIELDS,*STRUCTURAL_INPUTS,*LOCAL_SCOPE_FIELDS)},**frame,'gb2_binding':binding}
+    owner_terms=OWNER_LABOR_FIELDS if 'owner_time_budget' in goal else {}
+    template.update({k:None for k in owner_terms})
     economy={'status':'TRANSLATION_REQUIRED','authority':'SOURCE_DOSSIER_NOT_LOCAL_OFFER_PROOF'}
     scenario=None
     try:
@@ -197,7 +199,7 @@ def construction_worksheet(goal, result, packet, ledger_sha256):
         goal_scope=result['objective_contract'].get('scope')
         declared_currency=declared_source_currency(packet)
         if goal_scope:economy.update(declared_source_currency=declared_currency,declared_objective_currency=goal_scope['currency'],currency_authority='DECLARATION_ONLY_NOT_VERIFIED')
-        if (not result['missing_objective_inputs'] and not result['unmodeled_goal_terms'] and not result.get('objective_scope_error') and not result.get('objective_funding_basis_error')
+        if (not result['missing_objective_inputs'] and not result['unmodeled_goal_terms'] and not result.get('objective_scope_error') and not result.get('objective_funding_basis_error') and not result.get('owner_time_budget_error')
                 and (not goal_scope or declared_currency==goal_scope['currency'])):
             L=contract(goal)
             # Fixed source arithmetic only, no invented setup cost, fee split,
@@ -213,7 +215,7 @@ def construction_worksheet(goal, result, packet, ledger_sha256):
                           'preconditions':['Same local transaction unit, currency, prices and cost amounts for every unit.',
                                            'No additional setup or other costs in this arithmetic scenario; not an assertion that these are absent.',
                                            'The combined cost must be translated into actual itemized expense, commitment and payment terms before testing the spending cap.',
-                                           'All indicated units settle before the objective deadline; neither demand nor timing is established.'],
+                                           'All indicated units settle before the objective deadline; neither demand, owner labor availability nor timing is established.'],
                           'limitation':'Cost allocations may differ from actual cash payments. Treat this as an objective-specific question, not a feasible plan or a candidate discard.'}
     out={'protocol':'gb1_candidate_construction_v2','status':'WAITING_FOR_AUTHENTICATED_CANDIDATE_REVIEW_AND_LOCAL_TERMS',
          'candidate':packet['candidate'],'candidate_packet_fingerprint':packet['fingerprint'],
@@ -225,7 +227,7 @@ def construction_worksheet(goal, result, packet, ledger_sha256):
          'source_economics':economy,'source_arithmetic_scenario':scenario,
          'support_context':packet['support'],'source_startup_items':packet['startup']['items'],
          'findings':packet['findings'],'proposal_template':template,
-         'local_term_requirements':{**STRUCTURAL_INPUTS,**ACQUISITION_FIELDS,**STANDING_FIELDS,**LOCAL_SCOPE_FIELDS,'fulfillment':'Exact supplier/owner arrangement and delivery obligations'},
+         'local_term_requirements':{**STRUCTURAL_INPUTS,**ACQUISITION_FIELDS,**STANDING_FIELDS,**LOCAL_SCOPE_FIELDS,**owner_terms,'fulfillment':'Exact supplier/owner arrangement and delivery obligations'},
          'scope_requirements':['Actual payer, collecting and fulfilling entities and matched geography, currency, offer and dates.',
                                'Full acquisition/fulfillment/payment/overhead/obligation costs, each once, including startup and cost timing.',
                                'Real paid cohort, unique eligible denominator, delivery throughput, exact payment/clearance and refund terms.',
@@ -397,6 +399,7 @@ def source_to_local_translation_request(goal,packet,proposal,audited,binding,led
             'scope':'Reconcile buyer/operator, offer, currency, geography, dates, transaction vs per-contact, whole-batch, standing payment, finite initial/renewal cohort and settlement units.',
             'costs':'Each source expression and local obligation must map exactly once or be explicitly non-applicable with evidence; resolve overlap, unused terms, range, tax, refund, failed contacts, timing and capital.',
             'cash':'Verify exact dated commitments, all reserves, actual unrestricted cash, earned-but-unpaid escrow and clearing/refund. Independently reconcile opening goal/project scope, remaining target, lifetime spending cap (not peak capital), already incurred spend and held/unpaid obligations against the existing funding owner; avoid counting any amount twice. No amortization or allocated cost stands in for actual cash.',
+            'labor':'Where an owner time budget is declared, match all fixed and per-event work to net available dated time; no implicit free or duplicated owner labor.',
             'rejection':'If a term is unsupported, contradictory or scope-mismatched, identify decisive validation or refuse; do not select or approve the plan. An authority-authenticated translation is not candidate qualification or objective fit.'},
         'authority':'REVIEW INPUT ONLY; NO AUTHENTICATED REVIEW, TRANSLATION, OBJECTIVE FIT OR AUTHORIZATION',
         'independently_verified':False,'translation_verified':False,'objective_fit_verified':False,'execution_authorized':False}

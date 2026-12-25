@@ -154,6 +154,67 @@ def funding_contract(goal, L):
             "authority":"ASSERTED ONLY; verify current cash owner, goal/project attribution, disjoint paid/held/unpaid amounts and exact scope. No spend, proof release, payment or new authority."}
 
 
+
+OWNER_TIME_SCOPE="REMAINING_OWNER_MINUTES_FOR_THIS_NEW_PLAN_ONLY"
+OWNER_LABOR_SCOPE="ALL_OWNER_WORK_FIXED_DATED_PLUS_DISJOINT_PER_CONTACT_BOOK_ACCEPT_CLEAR"
+OWNER_TIME_FIELDS={"scope":OWNER_TIME_SCOPE,"total_remaining_minutes":"Explicit remaining owner minutes over the full new objective window, after other commitments and prior work.",
+                   "available_minutes_by_day":"Exactly deadline_days+1 daily net available minute limits from model day zero through deadline; no assumed transfer across days."}
+OWNER_LABOR_FIELDS={"owner_labor_contract":"Explicit all owner work: dated fixed minutes (setup, standing payments, pilot, reviews, reconciliation and other fixed work) plus disjoint per attempted eligible contact, booking, accepted service and clearance minutes; no unidentified or double-counted work. Conditional scalar independent unit only."}
+
+
+def owner_time_terms(raw,deadline):
+    if not isinstance(raw,dict) or set(raw)!=set(OWNER_TIME_FIELDS) or raw["scope"]!=OWNER_TIME_SCOPE:
+        raise ValueError("exact remaining owner time budget required")
+    daily=raw["available_minutes_by_day"]
+    if not isinstance(daily,list) or len(daily)!=deadline+1:
+        raise ValueError("one net owner minute limit for each model day required")
+    daily=[integer(x,"daily owner minutes") for x in daily]
+    if any(x>1440 for x in daily):raise ValueError("daily owner minutes exceed one person's day")
+    total=integer(raw["total_remaining_minutes"],"remaining owner minutes")
+    return {"scope":OWNER_TIME_SCOPE,"total_remaining_minutes":total,"available_minutes_by_day":daily,
+            "authority":"ASSERTED REMAINING OWNER TIME; actual window, conflicting commitments and resources require independent evidence","verified":False}
+
+
+def owner_labor_terms(raw,L):
+    keys=("minutes_per_contact","minutes_per_booking","minutes_per_acceptance","minutes_per_clearance")
+    if not isinstance(raw,dict) or set(raw)!={"scope","fixed_minutes_by_day",*keys} or raw["scope"]!=OWNER_LABOR_SCOPE:
+        raise ValueError("exact complete disjoint owner labor terms required")
+    fixed=raw["fixed_minutes_by_day"]
+    if not isinstance(fixed,list) or len(fixed)>L["deadline"]+1:
+        raise ValueError("explicit finite fixed owner workload required")
+    days=set();rows=[]
+    for row in fixed:
+        if not isinstance(row,dict) or set(row)!={"day","minutes"}:raise ValueError("fixed owner work requires exact day and minutes")
+        day=integer(row["day"],"fixed owner work day")
+        if day>L["deadline"] or day in days:raise ValueError("fixed owner work outside window or duplicate day")
+        days.add(day);rows.append({"day":day,"minutes":integer(row["minutes"],"fixed owner work minutes")})
+    return {"scope":OWNER_LABOR_SCOPE,"fixed_minutes_by_day":sorted(rows,key=lambda r:r["day"]),
+            **{k:integer(raw[k],k) for k in keys}}
+
+
+def owner_time_read(budget,labor,events,cash):
+    # Work on every attempted contact, not just successful bookings. Sum all
+    # roles performed by the same owner on a day rather than granting each
+    # role independent capacity. Remaining post-window service/clearance
+    # work is explicitly outstanding, not erased by the cash deadline.
+    daily=[0]*len(budget["available_minutes_by_day"])
+    for r in labor["fixed_minutes_by_day"]:daily[r["day"]]+=r["minutes"]
+    changes={"ACQUIRE_CONTACTS":("contact_delta","minutes_per_contact"),
+             "BOOK":("booked_delta","minutes_per_booking"),
+             "ACCEPT_SERVICE":("accepted_delta","minutes_per_acceptance"),
+             "CLEAR":("settled_delta","minutes_per_clearance")}
+    for e in events:
+        if e["action"] in changes:
+            field,term=changes[e["action"]];daily[e["day"]]+=e[field]*labor[term]
+    outstanding_acceptance=(cash["booked_sales"]-cash["accepted_service_units"])*labor["minutes_per_acceptance"]
+    outstanding_clearance=(cash["booked_sales"]-cash["settled_sales"])*labor["minutes_per_clearance"]
+    total=sum(daily);violations=[i for i,(n,c) in enumerate(zip(daily,budget["available_minutes_by_day"])) if n>c]
+    fits=not violations and total<=budget["total_remaining_minutes"] and not outstanding_acceptance and not outstanding_clearance
+    return {"fits":fits,"total_minutes":total,"minutes_by_day":daily,"daily_limit_exceeded":violations,
+            "total_limit_exceeded":total>budget["total_remaining_minutes"],
+            "outstanding_acceptance_minutes":outstanding_acceptance,"outstanding_clearance_minutes":outstanding_clearance,
+            "authority":"CONDITIONAL CHECK OF THIS EXACT SCHEDULE ONLY; NO RESCHEDULING, ACTUAL LABOR PROOF OR AUTHORIZATION"}
+
 def contract(goal):
     target, cap = num(goal["target"], "target"), num(goal["cap"], "cap")
     days = integer(goal["deadline_days"], "deadline")
@@ -1358,6 +1419,8 @@ def decision_exploration(p, L, original):
 
 
 def map_mechanisms(goal, raw, claims, excluded):
+    if "owner_time_budget" in goal:
+        return {"verdict":"OWNER_TIME_REQUIRES_STRUCTURAL_AUDIT","candidates":[],"rejected":[],"reason":"Legacy search cannot audit an explicit owner time budget."}
     L = contract(goal)
     if excluded(goal["objective"],goal.get("category")) or FORBIDDEN.search(goal["objective"]+" "+goal.get("category","")):
         return {"verdict":"OUT_OF_SCOPE","candidates":[],"rejected":[],"reason":"Requested mechanism outside owner commercial scope."}
@@ -1367,6 +1430,7 @@ def map_mechanisms(goal, raw, claims, excluded):
         raw = []
     for i, one in enumerate(raw[:5]):
         try:
+            if isinstance(one,dict) and "owner_labor_contract" in one:raise ValueError("owner labor requires structured time audit")
             p = candidate(one, evidence, excluded)
             if "delivery_contract" in p:raise ValueError("explicit service delivery requires structural audit, not legacy timing/prepay exploration")
             scoped=scope_match(L,p)
@@ -1544,8 +1608,14 @@ def conditional_operating_plan(goal,p,L,audited,*,batch=None,recurring=None):
             late=audited["late_clearance_sensitivity"]["cash"]
             outcome["accepted_service_units"]=cash["accepted_service_units"]
             outcome["late_clearance_no_release"]={k:late[k] for k in ("accepted_service_units","settled_sales","earned_but_unpaid_cash","unpaid_committed_expense","net_cash_after_pending_expense","meets_target")}
+        owner_audit=audited.get("conditional_owner_time_audit")
+        strict_fits=no_release["meets_target"] and (owner_audit is None or owner_audit["no_proof_release"]["fits"])
+        if owner_audit:
+            outcome["owner_time_fits"]={k:owner_audit[k]["fits"] for k in ("base","no_proof_release","stress","late_clearance_no_release")}
+            outcome["no_proof_release_meets_target"]=strict_fits
+            outcome["stress_meets_target"]=stress["meets_target"] and owner_audit["stress"]["fits"]
         fit=audited["verdict"]=="CONDITIONAL_ARITHMETIC_PASS"
-        status=("CONDITIONAL_FEASIBLE_PENDING_EVIDENCE" if no_release["meets_target"] else "HYPOTHETICAL_PROOF_RELEASE_REQUIRED") if fit else "CONDITIONAL_PATH_BLOCKED"
+        status=("CONDITIONAL_FEASIBLE_PENDING_EVIDENCE" if strict_fits else "HYPOTHETICAL_PROOF_RELEASE_REQUIRED") if fit else "CONDITIONAL_PATH_BLOCKED"
     else:
         strict=batch_audit_result["no_proof_release"];approved=batch_audit_result["if_independent_proof_and_authorization_at_cutoff"]
         cutoff=batch["booking_cutoff_day"]
@@ -1611,7 +1681,7 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
     if excluded(goal["objective"],goal.get("category")) or FORBIDDEN.search(goal["objective"]+" "+goal.get("category","")):
         return {"verdict":"OUT_OF_SCOPE","reason":"Requested mechanism outside owner commercial scope."}
     missing_goal=[k for k in ("starting_cash","preproof_cap","target_kind") if goal.get(k) is None]
-    goal_fields={'objective','target','cap','deadline_days','starting_cash','preproof_cap','target_kind','category','id','objective_scope','objective_funding_basis'}
+    goal_fields={'objective','target','cap','deadline_days','starting_cash','preproof_cap','target_kind','category','id','objective_scope','objective_funding_basis','owner_time_budget'}
     unmodeled_goal_terms=sorted(set(goal)-goal_fields)
     scope_error=None
     if "objective_scope" in goal:
@@ -1625,10 +1695,15 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
             L=contract(dict(base_goal,objective_funding_basis=goal["objective_funding_basis"]))
         except (ValueError,InvalidOperation,TypeError,KeyError) as exc:
             funding_error=str(exc)
+    time_error=None;time_budget=None
+    if "owner_time_budget" in goal:
+        try:time_budget=owner_time_terms(goal["owner_time_budget"],L["deadline"])
+        except (ValueError,InvalidOperation,TypeError,KeyError) as exc:time_error=str(exc)
     result={"role":"GB1_STRUCTURAL_PLANNING_INTELLIGENCE",
         "objective_contract":{"target":str(L["target"]),"target_kind":goal.get("target_kind"),"spending_cap":None if funding_error else str(L["cap"]),"deadline_days":L["deadline"],
             "starting_cash":str(L["cash"]) if not (L["default_cash"] or funding_error) else None,
             "preproof_cap":str(L["preproof"]) if not (L["default_preproof"] or funding_error) else None,"scope":L["scope"],
+            "owner_time_budget":time_budget,
             "funding_basis":{"status":"INVALID_OBJECTIVE_FUNDING_BASIS","verified":False,"error":funding_error} if funding_error else L["funding"]},
         "missing_objective_inputs":missing_goal,
         "unmodeled_goal_terms":unmodeled_goal_terms,
@@ -1642,7 +1717,7 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
             {"id":"liquidity","condition":"setup and prepayment obligations must fit preproof cap and accessible cash; supplier commitments must have cleared funds or authorized working cash"},
             {"id":"provenance","condition":"each commercially material number needs matching evidence or explicit hypothesis; a source fact does not prove paid demand"},
             {"id":"readiness","condition":"unverified permissions, dependencies, price, paid demand, capacity or settlement cannot authorize execution"}],
-        "proposals":[],"verdict":"INVALID_OBJECTIVE_FUNDING_BASIS" if funding_error else "INVALID_OBJECTIVE_SCOPE" if scope_error else "UNMODELED_OBJECTIVE_TERMS" if unmodeled_goal_terms else "MISSING_OBJECTIVE_INPUTS" if missing_goal else "STRUCTURAL_GUIDANCE_READY",
+        "proposals":[],"verdict":"INVALID_OWNER_TIME_BUDGET" if time_error else "INVALID_OBJECTIVE_FUNDING_BASIS" if funding_error else "INVALID_OBJECTIVE_SCOPE" if scope_error else "UNMODELED_OBJECTIVE_TERMS" if unmodeled_goal_terms else "MISSING_OBJECTIVE_INPUTS" if missing_goal else "STRUCTURAL_GUIDANCE_READY",
         "execution_authorized":False,"commercially_supported":False,
         "next_actor":"Brain supplies its own candidate terms; GB1 computes required thresholds and identifies exact structural failures."}
     result["optional_batch_contract"] = BATCH_FIELDS
@@ -1657,7 +1732,10 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
     result["objective_scope_error"] = scope_error
     result["optional_objective_funding_basis"] = OBJECTIVE_FUNDING_FIELDS
     result["objective_funding_basis_error"] = funding_error
-    if scope_error or funding_error:return result
+    result["optional_owner_time_budget"]=OWNER_TIME_FIELDS
+    result["optional_owner_labor_terms"]=OWNER_LABOR_FIELDS
+    result["owner_time_budget_error"]=time_error
+    if scope_error or funding_error or time_error:return result
     if proposals is None:return result
     if not isinstance(proposals,list):raise ValueError("Brain proposals must be a list")
     if missing_goal or unmodeled_goal_terms:return result
@@ -1675,7 +1753,7 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
             # GB1 cannot assume its effect: Brain must normalize the term into
             # supported inputs when economically equivalent or obtain a model
             # that explicitly covers it. Other proposals remain independent.
-            unknown=sorted(set(raw)-set((*FIELDS,*STRUCTURAL_INPUTS,"evidence_ids","id","batch_contract","recurring_contract",*ACQUISITION_FIELDS,*STANDING_FIELDS,*LOCAL_SCOPE_FIELDS,*DELIVERY_FIELDS)))
+            unknown=sorted(set(raw)-set((*FIELDS,*STRUCTURAL_INPUTS,"evidence_ids","id","batch_contract","recurring_contract",*ACQUISITION_FIELDS,*STANDING_FIELDS,*LOCAL_SCOPE_FIELDS,*DELIVERY_FIELDS,*OWNER_LABOR_FIELDS)))
             if unknown:
                 one.update(verdict="UNMODELED_TERMS",unmodeled_terms=unknown,
                            reason="Proposal includes terms outside this cash model; normalize only when economically equivalent, otherwise require explicit structural support before relying on the audit.")
@@ -1685,6 +1763,13 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
             if scoped["status"] not in ("UNSCOPED_CONDITIONAL_ONLY","ASSERTED_SCOPE_MATCH_NOT_VERIFIED"):
                 one.update(verdict=scoped["status"],reason="Financial terms must use one explicitly matched currency, market and reference date; scope mismatch is not a comparable monetary calculation.")
                 result["proposals"].append(one);continue
+            labor=None
+            if time_budget is not None or "owner_labor_contract" in raw:
+                if time_budget is None or "owner_labor_contract" not in raw:
+                    raise ValueError("matched objective owner time budget and complete labor contract required")
+                if "delivery_contract" not in raw or "batch_contract" in raw or "recurring_contract" in raw or not set(ACQUISITION_FIELDS)<=set(raw):
+                    raise ValueError("owner labor currently requires explicit scalar delivery and acquisition contact dates; no batch/recurring time model")
+                labor=owner_labor_terms(raw["owner_labor_contract"],L)
             if "delivery_contract" in raw and ("batch_contract" in raw or "recurring_contract" in raw):
                 raise ValueError("scalar delivery cannot overlap batch or recurring cash structures")
             if "recurring_contract" in raw:
@@ -1713,7 +1798,7 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
                 review['flags'].append({'code':'UNADMITTED_CONTEXT_REFERENCE','evidence_ids':unadmitted,'reason':'Historical source IDs lack verified exact-quote admission and cannot support this proposal.'})
             conversion=review["conversion_requirements"]
             conversion["rate_provenance"]="BRAIN_SUPPLIED_ASSUMPTION_NOT_OBSERVED"
-            stress=read(variant(p,'stress'),L)
+            stress=read(variant(p,'stress'),L,trace=labor is not None)
             required_proof={
                 'transaction_identity':'One specific payer, independent collecting operator, deliverable, supplier and transaction geography; no cross-market benchmark treated as quote.',
                 'net_cash':'Offer-specific cleared receipts, supplier cost, fees, refunds, taxes and other incurred costs.',
@@ -1739,6 +1824,24 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
                 delayed=read(p,L,trace=True,allow_assumed_proof_release=False,
                     clearance_delay=p["delivery_contract"]["late_clearance_sensitivity_days"])
                 one["late_clearance_sensitivity"]={"authority":"CONDITIONAL NO-PROOF-RELEASE; BOOKINGS USE SUPPLIED PLANNED DATES, CLEARANCE DELAYED AFTER COMMITMENT","cash":delayed}
+            if labor is not None:
+                seq=one["conditional_execution_sequence"];late=one["late_clearance_sensitivity"]["cash"]
+                strict=seq["no_proof_release"]
+                stress_events=stress.pop("cash_events")
+                schedule={"base":owner_time_read(time_budget,labor,traced_cash["cash_events"],base),
+                          "no_proof_release":owner_time_read(time_budget,labor,strict["cash_events"],strict["cash"]),
+                          "stress":owner_time_read(time_budget,labor,stress_events,stress),
+                          "late_clearance_no_release":owner_time_read(time_budget,labor,late["cash_events"],late)}
+                one["conditional_owner_time_audit"]={"budget":time_budget,"labor":labor,**schedule,"verified":False}
+                seq["target_reachable_under_assumed_terms_without_release"]=strict["cash"]["meets_target"] and schedule["no_proof_release"]["fits"]
+                seq["proof_gate"]["go_requires"].append("Verify complete dated owner workload and net remaining total/day capacity before any workload or commitment.")
+                seq["proof_gate"]["stop"] += " Stop or revise when the owner time schedule cannot fit; no assumed extra labor."
+                one["supplied_terms"]["owner_labor_contract"]=labor
+                one["evidence_required"].update(OWNER_LABOR_FIELDS)
+                one["plan_defensibility"]["required_receipts"]["owner_time"]={"requirement":"Authenticate remaining owner time, dated net availability, all fixed and per-event owner labor, no overlapping commitments, and actual ability to complete the exact schedule including failed attempts and pending work.","verified":False}
+                if not schedule["base"]["fits"]:
+                    one["verdict"]="STRUCTURAL_CORRECTION_REQUIRED"
+                    one["flags"].append({"code":"OWNER_TIME_SCHEDULE_EXCEEDS_BUDGET_OR_LEAVES_WORK","reason":"Cash-feasible schedule is not owner-time feasible; revise dated workload or terms without relaxing owner constraints."})
             one["conditional_operating_plan"]=conditional_operating_plan(goal,p,L,one)
         except (ValueError,KeyError,InvalidOperation,TypeError,OverflowError) as exc:
             one.update(verdict="INVALID",reason=str(exc))
