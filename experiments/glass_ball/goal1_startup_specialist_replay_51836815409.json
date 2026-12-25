@@ -1,0 +1,473 @@
+{
+  "schema": "g1-startup-declaration-authority-replay-v1",
+  "parent_head": "a581335fc6dc90c0fd6bb51a1f6e4034c03a239f",
+  "issue_comment_id": 8077536171,
+  "original_run_id": 51836815409,
+  "original_ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "before_investigation_sha256": "98e38517694ca2fd9654c391e63240ae00ea1bd52c9ace27b69dfac3295fb033",
+  "after_investigation_sha256": "62a9cf3ba0026d66af55a957c7d6f232cebfd70ecaa578b684475a916029dabc",
+  "patch_sha256": "30c7d176f82a9965264098626daa411c367e9db5b9a5504a102c1c16c7819603",
+  "new_tests_sha256": "deda6667830734626f4ab11f110cd4c20355fd27d8f57fda49603e52ded9388d",
+  "cases": {
+    "freight_brokerage": {
+      "original_raw_startup": [
+        {
+          "finding_ids": [],
+          "high": null,
+          "low": null,
+          "meaning": "One‑time cost to launch a brokerage – not quantified in supplied sources",
+          "what": "initial technology/platform setup"
+        }
+      ],
+      "original_dossier_sha256": "3e9fd0bde678473a599a53844ef6245cd91b930d872062c2b0c8e0657726b3e4",
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "meaning": "One‑time cost to launch a brokerage – not quantified in supplied sources",
+            "what": "initial technology/platform setup"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": [
+          {
+            "declaration_index": 0,
+            "reason": "upfront outlay missing or not stated in admissible source bounds"
+          }
+        ]
+      },
+      "after_current_summary": {
+        "authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "meaning": "One‑time cost to launch a brokerage – not quantified in supplied sources",
+            "what": "initial technology/platform setup"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": [
+          {
+            "declaration_index": 0,
+            "reason": "upfront outlay missing or not stated in admissible source bounds"
+          }
+        ]
+      }
+    },
+    "junk_removal_coordination": {
+      "original_raw_startup": [
+        {
+          "finding_ids": [],
+          "high": null,
+          "low": null,
+          "what": "working_capital"
+        },
+        {
+          "finding_ids": [],
+          "high": null,
+          "low": null,
+          "what": "startup_vehicle_cost"
+        },
+        {
+          "finding_ids": [],
+          "high": null,
+          "low": null,
+          "what": "financing_rate"
+        }
+      ],
+      "original_dossier_sha256": "99a00534a2d390a6188f424c28a76c7852fd029bafd2eb8617e627ccdcc24935",
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "what": "working_capital"
+          },
+          {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "what": "startup_vehicle_cost"
+          },
+          {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "what": "financing_rate"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [
+          {
+            "declaration_index": 0,
+            "kind": "working_capital_not_expense"
+          },
+          {
+            "declaration_index": 2,
+            "kind": "rate_not_upfront_dollars"
+          }
+        ],
+        "unresolved_declarations": [
+          {
+            "declaration_index": 0,
+            "reason": "actual applicable upfront cash/outlay and payment terms unresolved"
+          },
+          {
+            "declaration_index": 1,
+            "reason": "upfront outlay missing or not stated in admissible source bounds"
+          },
+          {
+            "declaration_index": 2,
+            "reason": "actual applicable upfront cash/outlay and payment terms unresolved"
+          }
+        ]
+      },
+      "after_current_summary": {
+        "authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "what": "working_capital"
+          },
+          {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "what": "startup_vehicle_cost"
+          },
+          {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "what": "financing_rate"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [
+          {
+            "declaration_index": 0,
+            "kind": "working_capital_not_expense"
+          },
+          {
+            "declaration_index": 2,
+            "kind": "rate_not_upfront_dollars"
+          }
+        ],
+        "unresolved_declarations": [
+          {
+            "declaration_index": 0,
+            "reason": "actual applicable upfront cash/outlay and payment terms unresolved"
+          },
+          {
+            "declaration_index": 1,
+            "reason": "upfront outlay missing or not stated in admissible source bounds"
+          },
+          {
+            "declaration_index": 2,
+            "reason": "actual applicable upfront cash/outlay and payment terms unresolved"
+          }
+        ]
+      }
+    },
+    "septic_tank_pumping_service": {
+      "original_raw_startup": [
+        {
+          "finding_ids": [
+            "fab4dc708bf"
+          ],
+          "high": 850,
+          "low": 500,
+          "meaning": "Cost to obtain a basic septic‑pumper license in Alabama.",
+          "what": "pumper / installer license fee"
+        },
+        {
+          "finding_ids": [
+            "f2cdfea8682"
+          ],
+          "high": 15000,
+          "low": 15000,
+          "meaning": "Bond required for a basic installer or pumper license in Alabama.",
+          "what": "surety bond for license"
+        }
+      ],
+      "original_dossier_sha256": "fcb93be726a5c4b3fec8264b8134ed7ba50467c84fc5d4c0b642a31c2ffaf447",
+      "before": {
+        "high": 15850,
+        "items": [
+          {
+            "finding_ids": [
+              "fab4dc708bf"
+            ],
+            "high": 850,
+            "low": 500,
+            "what": "pumper / installer license fee"
+          },
+          {
+            "finding_ids": [
+              "f2cdfea8682"
+            ],
+            "high": 15000,
+            "low": 15000,
+            "what": "surety bond for license"
+          }
+        ],
+        "low": 15500
+      },
+      "after": {
+        "authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+        "high": null,
+        "items": [
+          {
+            "finding_ids": [
+              "fab4dc708bf"
+            ],
+            "high": 850,
+            "low": 500,
+            "what": "pumper / installer license fee"
+          }
+        ],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": 850,
+          "low": 500
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [
+              "fab4dc708bf"
+            ],
+            "high": 850,
+            "low": 500,
+            "meaning": "Cost to obtain a basic septic‑pumper license in Alabama.",
+            "what": "pumper / installer license fee"
+          },
+          {
+            "finding_ids": [
+              "f2cdfea8682"
+            ],
+            "high": 15000,
+            "low": 15000,
+            "meaning": "Bond required for a basic installer or pumper license in Alabama.",
+            "what": "surety bond for license"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [
+          {
+            "declaration_index": 1,
+            "kind": "bond_face_or_security_not_premium_or_collateral"
+          }
+        ],
+        "unresolved_declarations": [
+          {
+            "declaration_index": 1,
+            "reason": "actual applicable upfront cash/outlay and payment terms unresolved"
+          }
+        ]
+      },
+      "after_current_summary": {
+        "authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+        "high": null,
+        "items": [
+          {
+            "finding_ids": [
+              "fab4dc708bf"
+            ],
+            "high": 850,
+            "low": 500,
+            "what": "pumper / installer license fee"
+          }
+        ],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": 850,
+          "low": 500
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [
+              "fab4dc708bf"
+            ],
+            "high": 850,
+            "low": 500,
+            "meaning": "Cost to obtain a basic septic‑pumper license in Alabama.",
+            "what": "pumper / installer license fee"
+          },
+          {
+            "finding_ids": [
+              "f2cdfea8682"
+            ],
+            "high": 15000,
+            "low": 15000,
+            "meaning": "Bond required for a basic installer or pumper license in Alabama.",
+            "what": "surety bond for license"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [
+          {
+            "declaration_index": 1,
+            "kind": "bond_face_or_security_not_premium_or_collateral"
+          }
+        ],
+        "unresolved_declarations": [
+          {
+            "declaration_index": 1,
+            "reason": "actual applicable upfront cash/outlay and payment terms unresolved"
+          }
+        ]
+      }
+    }
+  },
+  "consumer_trace": {
+    "investigation": "startup_of constructs dossier aggregate; summary now recomputes from original declaration + compatible held sources without ledger mutation. Updated home-service prompt no longer omits unpriced requirements or treats empty declarations as zero.",
+    "qualification": "review_packets recomputes same startup object and includes raw model; READY_TO_COMPARE/independent review rules unchanged, actual zero packets.",
+    "cpu_preflight": "prepare_plan reads summary computed, not startup totals; full preflight identical.",
+    "chooser": "Receives full summary including startup, other rows and ordered eligible/settled sets unchanged. Deterministic reservation/fallback unchanged; actual paid model preference not tested.",
+    "goal2_exact_e67eb022": "plan_integration.py worksheet reads packet startup.items as priced subset and model.startup as raw declarations; source startup authority specifies noncomplete subset and unresolved capital, no total dependency. No actual source qualified packet.",
+    "other_consumers": "Exact G1 grep had no other startup aggregate low/high/items consumers. No V5 changes."
+  },
+  "chooser_replay": {
+    "eligible_count": 128,
+    "settled_count": 2,
+    "same_order": true,
+    "eligible_without_startup_sha256": "19a7c76c038f74fdccc9c3420ecc79b2a67e25fc64ab7948f5629e3bba7d96f9",
+    "settled_without_startup_sha256": "e7560552753ef2323ef0577569a0acdb1c039ae4d96b334683cc6f6d0b131532",
+    "deterministic_chosen": [
+      "parking_lot_sealcoat_service",
+      "window_seal_repair",
+      "bat_removal",
+      "lawn_dethatching",
+      "ac_freon_recharge",
+      "attic_insulation",
+      "bathtub_refinishing",
+      "business_license_renewal_assistance",
+      "last_mile_delivery_services",
+      "print_on_demand_merchandise"
+    ],
+    "startup_summary_rows": 110,
+    "old_zero_to_unknown": 85,
+    "old_nonzero_to_unknown": [
+      {
+        "candidate": "consignment_risk_transfer",
+        "original_displayed_total": [
+          12,
+          27209
+        ],
+        "revalidated_priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declaration_count": 1,
+        "unresolved_count": 1
+      },
+      {
+        "candidate": "regulatory_compliance_documentation_verification",
+        "original_displayed_total": [
+          500,
+          2300
+        ],
+        "revalidated_priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declaration_count": 2,
+        "unresolved_count": 2
+      },
+      {
+        "candidate": "septic_tank_pumping_service",
+        "original_displayed_total": [
+          15500,
+          15850
+        ],
+        "revalidated_priced_outlay_subtotal": {
+          "high": 850,
+          "low": 500
+        },
+        "raw_declaration_count": 2,
+        "unresolved_count": 1
+      },
+      {
+        "candidate": "specialized_industrial_component_sourcing",
+        "original_displayed_total": [
+          30000,
+          80000
+        ],
+        "revalidated_priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declaration_count": 1,
+        "unresolved_count": 1
+      }
+    ],
+    "statuses": {
+      "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO": 79,
+      "PRICED_DECLARATIONS_ONLY_NOT_COMPLETE_FUNDING_OR_GOAL_FIT": 12,
+      "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED": 19
+    },
+    "no_non_null_amount_changed": true,
+    "historical_priced_subset_context": "Raw amounts/IDs retained in declaration and original ledger. Some legacy compatible summaries lack old source citations, so three other old nonzero subtotals are held rather than asserted; not economic rejection."
+  },
+  "cpu_preflight": {
+    "candidates": 126,
+    "queries": 332,
+    "identical_sha256": "ed79d569d71dc41f192f64da26c7e2c6e2b2a5d13f3d7c6cb34a4b617d6dd176"
+  },
+  "review_packets_before_after": [
+    0,
+    0
+  ],
+  "tests": {
+    "focused": 74,
+    "focused_failures": 0,
+    "full_discovery": 398,
+    "full_failures": 0,
+    "new_tests": 8,
+    "full_log_sha256": "e40d567269c13d2e8060f5572f04283172d6dec13eb477658b22d3b31063356b"
+  },
+  "authority": "No new commercial candidate qualified; only known startup declaration semantics and packet/display authority corrected. Original ledger bytes unchanged; no model, GPU, contact, spending, or remote writes."
+}

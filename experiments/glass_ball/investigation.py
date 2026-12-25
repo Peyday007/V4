@@ -122,7 +122,7 @@ MODEL = UNTRUSTED + commercial_screen.POLICY + ' ' + (
     '"direct_costs" and "revenue" use only input names, payroll_burden, + - * / and parentheses; the only literal numbers allowed are 1, 7, 12, 24, 52, 60, 100, 1000 and 2000 as unit conversions. Check the units of every term: each must come out in dollars per job. The price must be what THIS buyer pays: consumer price guides survey homeowners buying once, and a landlord, property manager, contractor or other volume buyer usually pays less for the same work, so use a finding for that buyer when there is one. When there is none, enter the published price exactly as it stands, cite it, and say in the meaning that it is a homeowner\'s: code keeps the difference as an open question. Never estimate a discount or a price of your own: the revenue must always cite a finding. Use one price scheme and at most 10 inputs; leave out taxes on profit and anything trivial. '
     '"covers" says where each part of doing the job is paid for: for each of "labour", "materials", "equipment", "disposal" and "permit" either the list of your direct-cost inputs that pay for it, or one sentence saying why this job needs none. THE PRICE INCLUDING SOMETHING NEVER MAKES IT FREE: an installed or turnkey price is money coming in, and the operator buys the goods and pays the crew out of it, so whatever the job installs or uses up must be among the direct costs. Subtracting it is not double counting. '
     '"lead_trade" is the name in "lead_costs_by_trade" closest to this job, or null when none is close. '
-    '"startup" lists what must be bought before the first job, as {"what","low","high","finding_ids"} under the same rule as a cost; [] if no finding prices it. '
+    '"startup" lists known and unknown required upfront purchases, financing/cash requirements and security separately, each as {"what","low","high","finding_ids"}. Use null bounds for unpriced requirements; never omit a requirement because it is unpriced. Identify bond face amount vs actual premium/collateral, working capital and financing rates explicitly; [] means no declarations, not proof of zero. '
     '"support" gives, for each of four topics, {"established":true or false,"finding_ids":[...],"reads":"what the findings show, or what is missing"}. "demand": findings show buyers really pay for this job (paid projects or surveys of them, awarded contracts, how often owners have it done, how many do); the size of the whole market is not needed. "acquisition": findings show how operators in this trade win such customers. "cash_timing": findings show when the buyer pays (deposit, completion, invoice terms); a payment fee does not. "obligations": findings show which licence, permit or insurance the job needs or that none is needed. '
     '"blocker" is null or {"finding_ids":[...],"reason":"why this operator could not do it at all"}. '
     'If "your_earlier_model" is supplied, it is the last investigation\'s sum for the same job: improve it (replace its assumptions and unknowns with new findings, correct what the objections showed wrong) and keep what was sound; do not start a different job. '
@@ -1532,18 +1532,72 @@ def actual_demand(f):
 
 
 def startup_of(model, findings, result):
-    """What must be bought first, and how many jobs at the middle figure pay for it. Only priced items count."""
-    held, items = {f['id']: f for f in findings}, []
-    for r in model.get('startup') or []:
-        if isinstance(r, dict) and number(r.get('low')) and number(r.get('high')) and r['low'] <= r['high'] and isinstance(r.get('finding_ids'), list):
-            quotes = [held[i]['quote'] for i in r['finding_ids'] if i in held and not financial_model_example(held[i])]
-            if all(any(unit_economics.states(q, v) for q in quotes) for v in (r['low'], r['high'])):
-                items.append({k: r[k] for k in ('what', 'low', 'high', 'finding_ids') if k in r})
-    out = {'items': items, 'low': sum(i['low'] for i in items), 'high': sum(i['high'] for i in items)}
-    if items and result and (result.get('middle') or 0) > 0:
-        out['jobs_to_recover'] = [round(out[k] / result['middle'], 1) for k in ('low', 'high')]
-    return out
+    """Quoted upfront outlays are not the complete funding requirement.
 
+    Preserve every declaration, including missing prices and separately
+    scoped financing/security requirements. A bond face amount is not a
+    premium or cash collateral; working capital and a financing rate are
+    not one-time expenses. An empty declarations list proves no zero.
+    """
+    raw = model.get('startup')
+    declarations = copy.deepcopy(raw)
+    held = {f['id']: f for f in findings}
+    items, unresolved, financing = [], [], []
+    if raw is not None and not isinstance(raw,list):
+        unresolved.append({'declaration_index':None,'reason':'startup declarations must be a list'})
+    for index, r in enumerate(raw if isinstance(raw, list) else []):
+        if not isinstance(r, dict):
+            unresolved.append({'declaration_index': index, 'reason': 'malformed startup declaration'})
+            continue
+        label = re.sub(r'[_\-\u2010-\u2015]+', ' ', str(r.get('what') or '')).lower()
+        ids = r.get('finding_ids')
+        sources = [held[i] for i in ids if isinstance(i, str) and i in held] if isinstance(ids, list) else []
+        actual = [f for f in sources if not financial_model_example(f) and f.get('basis') != 'projection'
+                  and not EXAMPLE.search(str(f.get('quote', '')))]
+        # A premium can be an upfront charge, but the face value may not be
+        # relabelled as one. The actual cited evidence must state the premium.
+        bond = bool(re.search(r'\bbond\b', label))
+        premium = bool(re.search(r'\bpremium\b', label))
+        def bond_face(f):
+            measure = str(f.get('what','')).lower()
+            return bool(re.search(r'\bbond\b',measure) and re.search(r'\b(?:amount|face value|coverage|penal sum)\b',measure)
+                        and not re.search(r'\bpremium\b',measure))
+        a, b = r.get('low'), r.get('high')
+        priced_actual = [f for f in actual if not bond_face(f)]
+        def stated(sources):
+            return number(a) and number(b) and a <= b and all(
+                any(unit_economics.states(str(f.get('quote','')),v) for f in sources) for v in (a,b))
+        kind = None
+        if re.search(r'\bworking capital\b|\bcash reserve\b|\boperating cost reserve\b', label):
+            kind = 'working_capital_not_expense'
+        elif re.search(r'\b(?:financing|interest) rate\b', label):
+            kind = 'rate_not_upfront_dollars'
+        elif (bond and not premium) or (any(bond_face(f) for f in actual) and not stated(priced_actual)):
+            kind = 'bond_face_or_security_not_premium_or_collateral'
+        elif bond and premium:
+            priced_actual = [f for f in priced_actual if re.search(r'\bpremium\b',str(f.get('quote','')),re.I)]
+        if kind:
+            financing.append({'declaration_index':index,'kind':kind})
+            unresolved.append({'declaration_index':index,'reason':'actual applicable upfront cash/outlay and payment terms unresolved'})
+            continue
+        if label and stated(priced_actual):
+            # Raw declaration retains any rejected/irrelevant citations;
+            # the priced subset references only predicates stating a bound.
+            contributing = [f['id'] for f in priced_actual if any(
+                unit_economics.states(str(f.get('quote','')),v) for v in (a,b))]
+            items.append({'what':r['what'],'low':a,'high':b,'finding_ids':contributing})
+        else:
+            unresolved.append({'declaration_index':index,'reason':'upfront outlay missing or not stated in admissible source bounds'})
+    known = {k:sum(i[k] for i in items) if items else None for k in ('low','high')}
+    fully_priced = bool(items) and not unresolved and isinstance(raw,list)
+    out = {'items':items,'raw_declarations':declarations,'unresolved_declarations':unresolved,
+           'separate_funding_or_rate_declarations':financing,'priced_outlay_subtotal':known,
+           'low':known['low'] if fully_priced else None,'high':known['high'] if fully_priced else None,
+           'authority':('PRICED_DECLARATIONS_ONLY_NOT_COMPLETE_FUNDING_OR_GOAL_FIT' if fully_priced else
+                        'DECLARED_STARTUP_OR_FUNDING_UNRESOLVED' if raw else 'NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO')}
+    if fully_priced and result and (result.get('middle') or 0) > 0:
+        out['jobs_to_recover'] = [round(out[k] / result['middle'], 1) for k in ('low','high')]
+    return out
 
 def support_of(model, findings, standing=None):
     held, out = {f['id']: f for f in findings}, {}
@@ -2729,6 +2783,10 @@ def summary(name, candidate, dossiers, *, source_history=()):
                    unit=(d.get('model') or {}).get('unit'), decisive_gap=(d.get('model') or {}).get('decisive_gap'), strongest_objection=(d.get('model') or {}).get('strongest_objection'), at_the_challengers_figures=(d.get('stressed') or {}).get('middle'), startup=d.get('startup'), first_check=(d.get('challenge') or {}).get('would_you_fund_the_next_step'), legacy_reused_findings=sum(x.get('legacy_reused_findings', 0) for x in dossiers), economic_profile=d.get('economic_profile'))
         retained_history = source_history if source_history and profile_migration_origin(source_history) is not None else dossiers
         retained = {f['id']:f for prior in retained_history for f in prior.get('findings', [])}
+        # Historical priced-only aggregates silently omitted unpriced startup and
+        # conflated bond face value with outlay. Recompute the authority display
+        # from raw declarations without changing the append-only dossier.
+        row['startup'] = startup_of(d.get('model') or {}, list(retained.values()), row['computed'])
         buyer = (d.get('frame') or {}).get('customer') or candidate.get('payer') or candidate.get('buyer')
         if 'not what this buyer pays' in str(d.get('reason') or '') or anothers_price(d.get('model') or {}, list(retained.values()), buyer):
             # Known invalid arithmetic is not a ranking signal or a negative

@@ -1,0 +1,118 @@
+{
+  "schema": "goal1-venue-program-scope-stop-v1",
+  "as_of": "2026-12-25",
+  "candidate_id": "venue_rental_coordination",
+  "run_id": "51836815409",
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "prior_source_receipt_sha256": "f646e094b285c6e20bf00526c1087b38b5ebf56ea15300644840de468f54f132",
+  "retained_scope_audit": {
+    "dossiers": [
+      {
+        "locator": "investigations.dossiers.venue_rental_coordination[0]",
+        "canonical_sha256": "8f45da55afbf366a651e1533e8fe921263872e9a4881cf8007465550307a8d3a",
+        "findings_count": 19,
+        "sources": {
+          "https://stakspace.com/event-commission/": 3,
+          "https://www.landlordstudio.com/referral-terms": 8,
+          "https://www.landlordstudio.com/uk/referral-terms": 8
+        },
+        "status": "OPEN",
+        "reason": "unknown: event_total_value, acquisition_cost_per_venue, platform_fee_percent, liability_insurance_cost, working_capital_needed, customer_access_cost, legal_compliance_cost, fulfillment_coordination_cost, payment_financing_cost, obligation_admin_cost; not evidenced: demand, acquisition, cash_timing, obligations"
+      },
+      {
+        "locator": "investigations.dossiers.venue_rental_coordination[1]",
+        "canonical_sha256": "2167e1ac3b2257aba56e92ac76b330a0d24405a150fed76c4f85aedcc460b145",
+        "findings_count": 3,
+        "sources": {
+          "https://www.thewhitebarnfl.com/pages/affiliate-partner-program": 3
+        },
+        "status": "OPEN",
+        "reason": "unknown: event_total_value, acquisition_cost_per_venue, platform_fee_percent, liability_insurance_cost, working_capital_needed, customer_access_cost, legal_compliance_cost, fulfillment_coordination_cost, payment_financing_cost, obligation_admin_cost; not evidenced: demand, acquisition, cash_timing, obligations"
+      },
+      {
+        "locator": "investigations.dossiers.venue_rental_coordination[2]",
+        "canonical_sha256": "d8ef0ff731cee85d9877f3ccc924f74eb1daed026f411d10208a3d965bd56dd7",
+        "findings_count": 12,
+        "sources": {
+          "https://stakspace.com/event-commission/": 8,
+          "https://www.thewhitebarnfl.com/pages/affiliate-partner-program": 4
+        },
+        "status": "OPEN",
+        "reason": "unknown: event_total_value, acquisition_cost_per_venue, platform_fee_percent, liability_insurance_cost, working_capital_needed, legal_compliance_cost, fulfillment_coordination_cost, payment_financing_cost, obligation_admin_cost; not evidenced: demand, acquisition, cash_timing, obligations"
+      }
+    ],
+    "total_findings": 34,
+    "unique_sources": {
+      "https://stakspace.com/event-commission/": 11,
+      "https://www.landlordstudio.com/referral-terms": 8,
+      "https://www.landlordstudio.com/uk/referral-terms": 8,
+      "https://www.thewhitebarnfl.com/pages/affiliate-partner-program": 7
+    },
+    "interpretation": "Every retained finding is from STAK or White Barn venue referral rewards or Landlord Studio SaaS customer referral terms unrelated to event venue buying. None is an independent signed commercial agreement, actual venue referral payment, or operator-specific contract. Prior owner scope excluded venue provider reward programs; do not infer a permissible independently negotiated arrangement. No new variant proposed."
+  },
+  "first_gate": "Prior excluded program status unchanged. STAK labels offer third party agencies, requires becoming registered referral partner and explicitly rewards directed business; not proof of separate negotiated commission contract or current operator acceptance.",
+  "limited_new_primary_comparison_before_scope_stop": {
+    "terms": {
+      "url": "https://stakspace.com/event-commission/",
+      "ref": "turn351021403view1",
+      "rate": "First referral 15%, additional 10%; page example table labels first-time versus repeat client, ambiguity whether per partner or customer; conservative arithmetic only applies 15% once. Obtain signed terms before transferring rate to new client.",
+      "payout": "After completed event and final client payment; processing within 30 days; no guarantee cleared funds, no early booking payout. If event after acquisition day 0, advertised maximum processing period extends past day 30 even if paid fully by event day; later final client payment or bank hold extends further. Day 30 not categorically impossible, but no assured or observed 30-day cash.",
+      "eligibility": "Registration and reference or introduction, final invoice event space/services, organizer corporate buyer. No registration, approval, actual partner paid transaction, signed terms or commission timing evidence."
+    },
+    "same_venue_advertised_starting_prices": [
+      {
+        "room": "Event Room A & B",
+        "rate_type": "full day 8h starting",
+        "dollars": 1600,
+        "url": "https://stakspace.com/venues/event-room-a-b/",
+        "ref": "turn351021403view2",
+        "conditional_first_15pct": 240.0,
+        "conditional_additional_10pct": 160.0,
+        "historical_10000_gross_min_events_if_first_once_then_standard_and_every_invoice_at_listed_start": 62
+      },
+      {
+        "room": "Full Floor Level 2",
+        "rate_type": "full day 8h starting",
+        "dollars": 4000,
+        "url": "https://stakspace.com/venues/full-floor-level-2/",
+        "ref": "turn351021403view0",
+        "conditional_first_15pct": 600.0,
+        "conditional_additional_10pct": 400.0,
+        "historical_10000_gross_min_events_if_first_once_then_standard_and_every_invoice_at_listed_start": 25
+      },
+      {
+        "room": "Full Floor Level 2",
+        "rate_type": "nights and weekends starting",
+        "dollars": 5500,
+        "url": "https://stakspace.com/venues/full-floor-level-2/",
+        "ref": "turn351021403view0",
+        "conditional_first_15pct": 825.0,
+        "conditional_additional_10pct": 550.0,
+        "historical_10000_gross_min_events_if_first_once_then_standard_and_every_invoice_at_listed_start": 18
+      }
+    ],
+    "economics_limit": "Same venue current advertised starting room-only prices now observed; not final invoice, not actual minimum commission because lower rates/discounts and amounts may differ. No proof these scope/rates currently booked by corporate clients, no acquisition, no qualified buyer, no operator cost or cash. Arithmetic is exclusion illustration only, not rank or forecast. Direct venue booking is advertised with inquiries, availability and custom quote; no evidence an independent referral adds paid value. Not further investigated."
+  },
+  "legal_boundary": {
+    "source": "California DRE 2026 Real Estate Law Sections 10130\u201310131 and 10131.01",
+    "urls": [
+      "https://www.dre.ca.gov/files/pdf/relaw/2026/relaw.pdf#page=12",
+      "https://www.dre.ca.gov/files/pdf/relaw/2026/relaw.pdf#page=13"
+    ],
+    "refs": [
+      "turn689394593search34",
+      "turn689394593search35"
+    ],
+    "finding": "Compensated real estate leasing/rental and solicitation of prospective tenants on another\u2019s behalf can trigger California real estate license requirements. Specified exceptions do not generically settle venue event-service referrals; exact contract/rights and role must be assessed before independent brokerage. No claim STAK program itself illegal; no platform assumed in direct terms; actual marketplace usage would separately require provider permission."
+  },
+  "outcome": "Stop venue candidate under current evidence; retained facts do not contain independently negotiated eligible agent/referral contract, paid referral receipts or first-30-day clearing. Do not promote advertisement, re-investigate reward programs, or propose new unrelated variant. Only reopen if actual owner-scope-compliant signed independent commercially permitted contract and current buyer/payment records are supplied or identified in authorized scope. No qualification.",
+  "actions": {
+    "contacts": 0,
+    "new_cost_usd": 0,
+    "signup": false,
+    "quote_request": false,
+    "remote_write": false,
+    "ledger_changed": false,
+    "new_candidate": false
+  }
+}

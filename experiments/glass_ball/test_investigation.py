@@ -158,7 +158,10 @@ class Verdicts(unittest.TestCase):
     def test_startup_counts_only_priced_items(self):
         f=F+[finding('f9','a striping machine costs $700 to $2,000 new at dealers',700,2000)]
         got=inv.startup_of({'startup':[{'what':'machine','low':700,'high':2000,'finding_ids':['f9']},{'what':'van','low':9000,'high':9000,'finding_ids':['f9']}]},f,{'middle':10})
-        self.assertEqual(got['jobs_to_recover'],[70.0,200.0])
+        self.assertEqual(got['priced_outlay_subtotal'],{'low':700,'high':2000})
+        self.assertEqual((got['low'],got['high']),(None,None))
+        self.assertNotIn('jobs_to_recover',got)
+        self.assertEqual(got['unresolved_declarations'][0]['declaration_index'],1)
     def test_a_loss_at_the_best_published_figures_ends_it(self):
         self.assertEqual(inv.verdict({'best':-1,'worst':-3,'unknown':[]},{},None,None,F)[0],'ABANDONED')
     def test_a_blocker_needs_evidence_and_the_challenge(self):

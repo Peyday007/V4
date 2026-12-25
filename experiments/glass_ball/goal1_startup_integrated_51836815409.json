@@ -1,0 +1,3628 @@
+{
+  "schema": "goal1-startup-authority-integrated-v1",
+  "parent": "dd1a228e34c0131ca087c98d9d2bf661959a691f",
+  "before_source_sha256": "5821598f17e41b1df0983d3fef7a03a6a4f9f16ca6f834bf931e2d886adb2294",
+  "after_source_sha256": "844375611409a40867a20c26ac8741a9f48f069eed1efc57a68dc9d857d975bd",
+  "authority": "ACTUAL RETAINED CHOOSER/CPU REPLAY; NOT COMMERCIAL QUALIFICATION OR TRUE COMPLETE FUNDING ESTIMATE",
+  "unchanged": {
+    "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+    "deterministic_chosen": [
+      "parking_lot_sealcoat_service",
+      "window_seal_repair",
+      "bat_removal",
+      "lawn_dethatching",
+      "ac_freon_recharge",
+      "attic_insulation",
+      "bathtub_refinishing",
+      "business_license_renewal_assistance",
+      "last_mile_delivery_services",
+      "print_on_demand_merchandise"
+    ],
+    "preflight_candidates": [
+      "venue_rental_coordination",
+      "garage_floor_repair",
+      "ac_coil_cleaning",
+      "digital_download_sales",
+      "apartment_painting",
+      "backflow_device_testing",
+      "laundry_pickup_fulfillment",
+      "cabinet_hardware_install",
+      "carpet_removal",
+      "paid_tutoring_sessions",
+      "carpet_repair",
+      "chain_link_fence_install",
+      "ceiling_fan_install",
+      "chain_link_fence_repair",
+      "directional_boring",
+      "leafguard_gutter_installation",
+      "emergency_generator_monthly_test",
+      "fire_alarm_inspection_coordination",
+      "mold_remediation",
+      "fire_extinguisher_inspection",
+      "garage_insulation",
+      "radiant_barrier_install",
+      "garbage_disposal_install",
+      "grease_trap_quarterly_cleaning",
+      "security_camera_install",
+      "home_energy_audit",
+      "kiosk_touch_screen_installation",
+      "siding_repair",
+      "paver_walkway_installation",
+      "plumbing_emergency_service",
+      "spray_foam_insulation",
+      "pressure_washing",
+      "regulatory_compliance_documentation_verification",
+      "thermostat_install",
+      "restaurant_hood_cleaning_coordination",
+      "roof_snow_removal",
+      "window_replacement",
+      "septic_tank_pumping_service",
+      "smoke_detector_install",
+      "furniture_restoration",
+      "solar_panel_cleaning",
+      "specialized_industrial_component_sourcing",
+      "niche_data_aggregation_licensing",
+      "underutilized_specialized_equipment_sharing",
+      "water_heater_flush",
+      "replace_toilet_flange",
+      "wood_gate_install",
+      "lawn_dethatching",
+      "metal_roof_repair",
+      "bat_removal",
+      "boiler_service",
+      "franchise_brokerage",
+      "mold_inspection",
+      "niche_industrial_tool_sharing_access",
+      "data_licensing_with_guaranteed_fulfillment_and_payment",
+      "air_duct_cleaning",
+      "awning_installation",
+      "rat_extermination",
+      "electric_meter_box_replacement",
+      "lab_equipment_calibration",
+      "ac_freon_recharge",
+      "sprinkler_system_flow_test",
+      "boiler_annual_safety_inspection",
+      "attic_insulation",
+      "parking_lot_sealcoat_service",
+      "drain_cleaning_service",
+      "business_license_renewal_assistance",
+      "fence_repair_service",
+      "gas_fireplace_install",
+      "chimney_sweeping",
+      "granite_paver_patios",
+      "heil_furnace_install",
+      "commercial_hvac_filter_replacement",
+      "radon_testing",
+      "roof_leak_repair",
+      "dog_poop_removal",
+      "school_water_quality_testing",
+      "shed_installation",
+      "dog_walking_service",
+      "skylight_repair",
+      "smart_thermostat_install",
+      "fire_extinguisher_inspection_refill",
+      "stucco_repair",
+      "sump_pump_installation",
+      "freight_brokerage",
+      "trenching_service",
+      "wasp_nest_removal",
+      "garage_heater_install",
+      "wood_garage_door_install",
+      "wood_stove_installation",
+      "hydro_jetting_service",
+      "water_heater_installation",
+      "junk_removal",
+      "junk_removal_coordination",
+      "outlet_repair",
+      "paint_aluminum_siding",
+      "pest_control_quarterly_service",
+      "screen_door_install",
+      "security_gate_install",
+      "septic_system_inspection_coordination",
+      "sprinkler_repair",
+      "tree_trimming_service",
+      "window_seal_repair",
+      "garage_floor_coating",
+      "bathtub_refinishing",
+      "equipment_rental_intermediation",
+      "furniture_assembly_services",
+      "consignment_risk_transfer",
+      "drywell_installation",
+      "independent_service_delivery",
+      "tool_sharing_with_guaranteed_payment_for_logistics",
+      "vehicle_emissions_testing_arrangement",
+      "downspout_replacement",
+      "refrigerant_leak_detection_recovery",
+      "pooled_local_advertising",
+      "prepaid_event_access",
+      "recurring_residential_cleaning",
+      "childcare_background_check_coordination",
+      "consignment_resale_intermediation",
+      "facade_inspection_compliance",
+      "certified_skill_transfer_platform",
+      "elevator_annual_inspection",
+      "osha_10_hour_training_coordination",
+      "perishable_local_produce_distribution",
+      "royalty_based_book_publishing",
+      "water_heater_replacement"
+    ],
+    "preflight_query_count": 332,
+    "preflight_sha256": "54b83b0e124b65df5cbc6ddb7ac033221d31ce4d10f279aeeb8ed90471e36c40",
+    "review_packet_count": 0
+  },
+  "chooser_candidate_order_hash": "6cb3a1bf712f5ab1a83ebf62fc830e6890976986807e28a4564058619ecc621a",
+  "chooser_settled_order_hash": "e7560552753ef2323ef0577569a0acdb1c039ae4d96b334683cc6f6d0b131532",
+  "candidate_count": 128,
+  "settled_count": 2,
+  "startup_rows": 110,
+  "zero_to_unknown": [
+    "ac_coil_cleaning",
+    "air_duct_cleaning",
+    "apartment_painting",
+    "attic_insulation",
+    "awning_installation",
+    "backflow_device_testing",
+    "bathtub_refinishing",
+    "boiler_annual_safety_inspection",
+    "boiler_service",
+    "business_license_renewal_assistance",
+    "cabinet_hardware_install",
+    "certified_skill_transfer_platform",
+    "chain_link_fence_install",
+    "chain_link_fence_repair",
+    "chimney_sweeping",
+    "commercial_hvac_filter_replacement",
+    "consignment_resale_intermediation",
+    "data_licensing_with_guaranteed_fulfillment_and_payment",
+    "digital_download_sales",
+    "directional_boring",
+    "dog_walking_service",
+    "downspout_replacement",
+    "drywell_installation",
+    "electric_meter_box_replacement",
+    "emergency_generator_monthly_test",
+    "equipment_rental_intermediation",
+    "fire_extinguisher_inspection",
+    "fire_extinguisher_inspection_refill",
+    "franchise_brokerage",
+    "freight_brokerage",
+    "furniture_assembly_services",
+    "furniture_restoration",
+    "garage_floor_coating",
+    "garage_floor_repair",
+    "garage_heater_install",
+    "garbage_disposal_install",
+    "grease_trap_quarterly_cleaning",
+    "independent_service_delivery",
+    "junk_removal",
+    "junk_removal_coordination",
+    "kiosk_touch_screen_installation",
+    "lab_equipment_calibration",
+    "laundry_pickup_fulfillment",
+    "lawn_dethatching",
+    "leafguard_gutter_installation",
+    "metal_roof_repair",
+    "mold_inspection",
+    "mold_remediation",
+    "niche_data_aggregation_licensing",
+    "niche_industrial_tool_sharing_access",
+    "outlet_repair",
+    "paid_tutoring_sessions",
+    "paint_aluminum_siding",
+    "parking_lot_sealcoat_service",
+    "paver_walkway_installation",
+    "perishable_local_produce_distribution",
+    "plumbing_emergency_service",
+    "pooled_local_advertising",
+    "prepaid_event_access",
+    "pressure_washing",
+    "radiant_barrier_install",
+    "recurring_residential_cleaning",
+    "replace_toilet_flange",
+    "royalty_based_book_publishing",
+    "screen_door_install",
+    "security_camera_install",
+    "security_gate_install",
+    "septic_system_inspection_coordination",
+    "siding_repair",
+    "smoke_detector_install",
+    "spray_foam_insulation",
+    "sprinkler_repair",
+    "sprinkler_system_flow_test",
+    "thermostat_install",
+    "tool_sharing_with_guaranteed_payment_for_logistics",
+    "tree_trimming_service",
+    "underutilized_specialized_equipment_sharing",
+    "venue_rental_coordination",
+    "water_heater_flush",
+    "water_heater_installation",
+    "window_replacement",
+    "window_seal_repair",
+    "wood_gate_install",
+    "access_control_system_install",
+    "deck_gazebo_build"
+  ],
+  "prior_nonzero_to_unknown": [
+    "consignment_risk_transfer",
+    "regulatory_compliance_documentation_verification",
+    "septic_tank_pumping_service",
+    "specialized_industrial_component_sourcing"
+  ],
+  "authority_counts": {
+    "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO": 79,
+    "PRICED_DECLARATIONS_ONLY_NOT_COMPLETE_FUNDING_OR_GOAL_FIT": 12,
+    "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED": 19
+  },
+  "cases_before": {
+    "freight_brokerage": {
+      "original_dossier_sha256": "3e9fd0bde678473a599a53844ef6245cd91b930d872062c2b0c8e0657726b3e4",
+      "raw_startup": [
+        {
+          "finding_ids": [],
+          "high": null,
+          "low": null,
+          "meaning": "One‑time cost to launch a brokerage – not quantified in supplied sources",
+          "what": "initial technology/platform setup"
+        }
+      ],
+      "startup_replayed": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "summary": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      }
+    },
+    "junk_removal_coordination": {
+      "original_dossier_sha256": "99a00534a2d390a6188f424c28a76c7852fd029bafd2eb8617e627ccdcc24935",
+      "raw_startup": [
+        {
+          "finding_ids": [],
+          "high": null,
+          "low": null,
+          "what": "working_capital"
+        },
+        {
+          "finding_ids": [],
+          "high": null,
+          "low": null,
+          "what": "startup_vehicle_cost"
+        },
+        {
+          "finding_ids": [],
+          "high": null,
+          "low": null,
+          "what": "financing_rate"
+        }
+      ],
+      "startup_replayed": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "summary": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      }
+    },
+    "septic_tank_pumping_service": {
+      "original_dossier_sha256": "fcb93be726a5c4b3fec8264b8134ed7ba50467c84fc5d4c0b642a31c2ffaf447",
+      "raw_startup": [
+        {
+          "finding_ids": [
+            "fab4dc708bf"
+          ],
+          "high": 850,
+          "low": 500,
+          "meaning": "Cost to obtain a basic septic‑pumper license in Alabama.",
+          "what": "pumper / installer license fee"
+        },
+        {
+          "finding_ids": [
+            "f2cdfea8682"
+          ],
+          "high": 15000,
+          "low": 15000,
+          "meaning": "Bond required for a basic installer or pumper license in Alabama.",
+          "what": "surety bond for license"
+        }
+      ],
+      "startup_replayed": {
+        "high": 15850,
+        "items": [
+          {
+            "finding_ids": [
+              "fab4dc708bf"
+            ],
+            "high": 850,
+            "low": 500,
+            "what": "pumper / installer license fee"
+          },
+          {
+            "finding_ids": [
+              "f2cdfea8682"
+            ],
+            "high": 15000,
+            "low": 15000,
+            "what": "surety bond for license"
+          }
+        ],
+        "low": 15500
+      },
+      "summary": {
+        "high": 15850,
+        "items": [
+          {
+            "finding_ids": [
+              "fab4dc708bf"
+            ],
+            "high": 850,
+            "low": 500,
+            "what": "pumper / installer license fee"
+          },
+          {
+            "finding_ids": [
+              "f2cdfea8682"
+            ],
+            "high": 15000,
+            "low": 15000,
+            "what": "surety bond for license"
+          }
+        ],
+        "low": 15500
+      }
+    }
+  },
+  "cases_after": {
+    "freight_brokerage": {
+      "original_dossier_sha256": "3e9fd0bde678473a599a53844ef6245cd91b930d872062c2b0c8e0657726b3e4",
+      "raw_startup": [
+        {
+          "finding_ids": [],
+          "high": null,
+          "low": null,
+          "meaning": "One‑time cost to launch a brokerage – not quantified in supplied sources",
+          "what": "initial technology/platform setup"
+        }
+      ],
+      "startup_replayed": {
+        "authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "meaning": "One‑time cost to launch a brokerage – not quantified in supplied sources",
+            "what": "initial technology/platform setup"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": [
+          {
+            "declaration_index": 0,
+            "reason": "upfront outlay missing or not stated in admissible source bounds"
+          }
+        ]
+      },
+      "summary": {
+        "authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "meaning": "One‑time cost to launch a brokerage – not quantified in supplied sources",
+            "what": "initial technology/platform setup"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": [
+          {
+            "declaration_index": 0,
+            "reason": "upfront outlay missing or not stated in admissible source bounds"
+          }
+        ]
+      }
+    },
+    "junk_removal_coordination": {
+      "original_dossier_sha256": "99a00534a2d390a6188f424c28a76c7852fd029bafd2eb8617e627ccdcc24935",
+      "raw_startup": [
+        {
+          "finding_ids": [],
+          "high": null,
+          "low": null,
+          "what": "working_capital"
+        },
+        {
+          "finding_ids": [],
+          "high": null,
+          "low": null,
+          "what": "startup_vehicle_cost"
+        },
+        {
+          "finding_ids": [],
+          "high": null,
+          "low": null,
+          "what": "financing_rate"
+        }
+      ],
+      "startup_replayed": {
+        "authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "what": "working_capital"
+          },
+          {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "what": "startup_vehicle_cost"
+          },
+          {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "what": "financing_rate"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [
+          {
+            "declaration_index": 0,
+            "kind": "working_capital_not_expense"
+          },
+          {
+            "declaration_index": 2,
+            "kind": "rate_not_upfront_dollars"
+          }
+        ],
+        "unresolved_declarations": [
+          {
+            "declaration_index": 0,
+            "reason": "actual applicable upfront cash/outlay and payment terms unresolved"
+          },
+          {
+            "declaration_index": 1,
+            "reason": "upfront outlay missing or not stated in admissible source bounds"
+          },
+          {
+            "declaration_index": 2,
+            "reason": "actual applicable upfront cash/outlay and payment terms unresolved"
+          }
+        ]
+      },
+      "summary": {
+        "authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "what": "working_capital"
+          },
+          {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "what": "startup_vehicle_cost"
+          },
+          {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "what": "financing_rate"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [
+          {
+            "declaration_index": 0,
+            "kind": "working_capital_not_expense"
+          },
+          {
+            "declaration_index": 2,
+            "kind": "rate_not_upfront_dollars"
+          }
+        ],
+        "unresolved_declarations": [
+          {
+            "declaration_index": 0,
+            "reason": "actual applicable upfront cash/outlay and payment terms unresolved"
+          },
+          {
+            "declaration_index": 1,
+            "reason": "upfront outlay missing or not stated in admissible source bounds"
+          },
+          {
+            "declaration_index": 2,
+            "reason": "actual applicable upfront cash/outlay and payment terms unresolved"
+          }
+        ]
+      }
+    },
+    "septic_tank_pumping_service": {
+      "original_dossier_sha256": "fcb93be726a5c4b3fec8264b8134ed7ba50467c84fc5d4c0b642a31c2ffaf447",
+      "raw_startup": [
+        {
+          "finding_ids": [
+            "fab4dc708bf"
+          ],
+          "high": 850,
+          "low": 500,
+          "meaning": "Cost to obtain a basic septic‑pumper license in Alabama.",
+          "what": "pumper / installer license fee"
+        },
+        {
+          "finding_ids": [
+            "f2cdfea8682"
+          ],
+          "high": 15000,
+          "low": 15000,
+          "meaning": "Bond required for a basic installer or pumper license in Alabama.",
+          "what": "surety bond for license"
+        }
+      ],
+      "startup_replayed": {
+        "authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+        "high": null,
+        "items": [
+          {
+            "finding_ids": [
+              "fab4dc708bf"
+            ],
+            "high": 850,
+            "low": 500,
+            "what": "pumper / installer license fee"
+          }
+        ],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": 850,
+          "low": 500
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [
+              "fab4dc708bf"
+            ],
+            "high": 850,
+            "low": 500,
+            "meaning": "Cost to obtain a basic septic‑pumper license in Alabama.",
+            "what": "pumper / installer license fee"
+          },
+          {
+            "finding_ids": [
+              "f2cdfea8682"
+            ],
+            "high": 15000,
+            "low": 15000,
+            "meaning": "Bond required for a basic installer or pumper license in Alabama.",
+            "what": "surety bond for license"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [
+          {
+            "declaration_index": 1,
+            "kind": "bond_face_or_security_not_premium_or_collateral"
+          }
+        ],
+        "unresolved_declarations": [
+          {
+            "declaration_index": 1,
+            "reason": "actual applicable upfront cash/outlay and payment terms unresolved"
+          }
+        ]
+      },
+      "summary": {
+        "authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+        "high": null,
+        "items": [
+          {
+            "finding_ids": [
+              "fab4dc708bf"
+            ],
+            "high": 850,
+            "low": 500,
+            "what": "pumper / installer license fee"
+          }
+        ],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": 850,
+          "low": 500
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [
+              "fab4dc708bf"
+            ],
+            "high": 850,
+            "low": 500,
+            "meaning": "Cost to obtain a basic septic‑pumper license in Alabama.",
+            "what": "pumper / installer license fee"
+          },
+          {
+            "finding_ids": [
+              "f2cdfea8682"
+            ],
+            "high": 15000,
+            "low": 15000,
+            "meaning": "Bond required for a basic installer or pumper license in Alabama.",
+            "what": "surety bond for license"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [
+          {
+            "declaration_index": 1,
+            "kind": "bond_face_or_security_not_premium_or_collateral"
+          }
+        ],
+        "unresolved_declarations": [
+          {
+            "declaration_index": 1,
+            "reason": "actual applicable upfront cash/outlay and payment terms unresolved"
+          }
+        ]
+      }
+    }
+  },
+  "startup_rows_before_after": {
+    "ac_coil_cleaning": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "ac_freon_recharge": {
+      "before": {
+        "high": 280,
+        "items": [
+          {
+            "finding_ids": [
+              "fce77ac46a6"
+            ],
+            "high": 280,
+            "low": 200,
+            "what": "25‑lb R‑410A cylinder"
+          }
+        ],
+        "low": 200
+      },
+      "after": {
+        "authority": "PRICED_DECLARATIONS_ONLY_NOT_COMPLETE_FUNDING_OR_GOAL_FIT",
+        "high": 280,
+        "items": [
+          {
+            "finding_ids": [
+              "fce77ac46a6"
+            ],
+            "high": 280,
+            "low": 200,
+            "what": "25‑lb R‑410A cylinder"
+          }
+        ],
+        "low": 200,
+        "priced_outlay_subtotal": {
+          "high": 280,
+          "low": 200
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [
+              "fce77ac46a6"
+            ],
+            "high": 280,
+            "low": 200,
+            "what": "25‑lb R‑410A cylinder"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "air_duct_cleaning": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "apartment_painting": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "attic_insulation": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "awning_installation": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "backflow_device_testing": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [],
+            "high": 500,
+            "low": 200,
+            "meaning": "Estimated cost of a backflow test kit (one‑time equipment purchase).",
+            "what": "test_kit_cost"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": [
+          {
+            "declaration_index": 0,
+            "reason": "upfront outlay missing or not stated in admissible source bounds"
+          }
+        ]
+      }
+    },
+    "bat_removal": {
+      "before": {
+        "high": 50,
+        "items": [
+          {
+            "finding_ids": [
+              "f1bb6c4b2b0"
+            ],
+            "high": 50,
+            "low": 50,
+            "what": "pest control business license application fee"
+          }
+        ],
+        "low": 50
+      },
+      "after": {
+        "authority": "PRICED_DECLARATIONS_ONLY_NOT_COMPLETE_FUNDING_OR_GOAL_FIT",
+        "high": 50,
+        "items": [
+          {
+            "finding_ids": [
+              "f1bb6c4b2b0"
+            ],
+            "high": 50,
+            "low": 50,
+            "what": "pest control business license application fee"
+          }
+        ],
+        "low": 50,
+        "priced_outlay_subtotal": {
+          "high": 50,
+          "low": 50
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [
+              "f1bb6c4b2b0"
+            ],
+            "high": 50,
+            "low": 50,
+            "what": "pest control business license application fee"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "bathtub_refinishing": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "boiler_annual_safety_inspection": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "boiler_service": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "business_license_renewal_assistance": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "cabinet_hardware_install": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "carpet_removal": {
+      "before": {
+        "high": 100,
+        "items": [
+          {
+            "finding_ids": [
+              "f0a027e05cd"
+            ],
+            "high": 100,
+            "low": 100,
+            "what": "initial cargo van purchase"
+          }
+        ],
+        "low": 100
+      },
+      "after": {
+        "authority": "PRICED_DECLARATIONS_ONLY_NOT_COMPLETE_FUNDING_OR_GOAL_FIT",
+        "high": 100,
+        "items": [
+          {
+            "finding_ids": [
+              "f0a027e05cd"
+            ],
+            "high": 100,
+            "low": 100,
+            "what": "initial cargo van purchase"
+          }
+        ],
+        "low": 100,
+        "priced_outlay_subtotal": {
+          "high": 100,
+          "low": 100
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [
+              "f0a027e05cd"
+            ],
+            "high": 100,
+            "low": 100,
+            "what": "initial cargo van purchase"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "carpet_repair": {
+      "before": {
+        "high": 40,
+        "items": [
+          {
+            "finding_ids": [
+              "fb49075a74f"
+            ],
+            "high": 40,
+            "low": 40,
+            "what": "carpet‑patch kit (glue, roller, etc.)"
+          }
+        ],
+        "low": 40
+      },
+      "after": {
+        "authority": "PRICED_DECLARATIONS_ONLY_NOT_COMPLETE_FUNDING_OR_GOAL_FIT",
+        "high": 40,
+        "items": [
+          {
+            "finding_ids": [
+              "fb49075a74f"
+            ],
+            "high": 40,
+            "low": 40,
+            "what": "carpet‑patch kit (glue, roller, etc.)"
+          }
+        ],
+        "low": 40,
+        "priced_outlay_subtotal": {
+          "high": 40,
+          "low": 40
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [
+              "fb49075a74f"
+            ],
+            "high": 40,
+            "low": 40,
+            "what": "carpet‑patch kit (glue, roller, etc.)"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "ceiling_fan_install": {
+      "before": {
+        "high": 300,
+        "items": [
+          {
+            "finding_ids": [
+              "f607b0e2c57"
+            ],
+            "high": 300,
+            "low": 50,
+            "what": "fan inventory purchase"
+          }
+        ],
+        "low": 50
+      },
+      "after": {
+        "authority": "PRICED_DECLARATIONS_ONLY_NOT_COMPLETE_FUNDING_OR_GOAL_FIT",
+        "high": 300,
+        "items": [
+          {
+            "finding_ids": [
+              "f607b0e2c57"
+            ],
+            "high": 300,
+            "low": 50,
+            "what": "fan inventory purchase"
+          }
+        ],
+        "low": 50,
+        "priced_outlay_subtotal": {
+          "high": 300,
+          "low": 50
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [
+              "f607b0e2c57"
+            ],
+            "high": 300,
+            "low": 50,
+            "what": "fan inventory purchase"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "certified_skill_transfer_platform": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "what": "implementation_fee"
+          },
+          {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "what": "platform_license_fee"
+          },
+          {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "what": "working_capital_needed"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [
+          {
+            "declaration_index": 2,
+            "kind": "working_capital_not_expense"
+          }
+        ],
+        "unresolved_declarations": [
+          {
+            "declaration_index": 0,
+            "reason": "upfront outlay missing or not stated in admissible source bounds"
+          },
+          {
+            "declaration_index": 1,
+            "reason": "upfront outlay missing or not stated in admissible source bounds"
+          },
+          {
+            "declaration_index": 2,
+            "reason": "actual applicable upfront cash/outlay and payment terms unresolved"
+          }
+        ]
+      }
+    },
+    "chain_link_fence_install": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "chain_link_fence_repair": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "childcare_background_check_coordination": {
+      "before": null,
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": null,
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "chimney_sweeping": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "commercial_hvac_filter_replacement": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "consignment_resale_intermediation": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "consignment_risk_transfer": {
+      "before": {
+        "high": 27209,
+        "items": [
+          {
+            "finding_ids": [
+              "fb66be24ed4"
+            ],
+            "high": 27209,
+            "low": 12,
+            "what": "initial cash to launch the boutique (lease deposits, POS, cleaning supplies, etc.)"
+          }
+        ],
+        "low": 12
+      },
+      "after": {
+        "authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [
+              "fb66be24ed4"
+            ],
+            "high": 27209,
+            "low": 12,
+            "what": "initial cash to launch the boutique (lease deposits, POS, cleaning supplies, etc.)"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": [
+          {
+            "declaration_index": 0,
+            "reason": "upfront outlay missing or not stated in admissible source bounds"
+          }
+        ]
+      }
+    },
+    "data_licensing_with_guaranteed_fulfillment_and_payment": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": null,
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "digital_download_sales": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "what": "initial Gumroad account setup (free tier)"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": [
+          {
+            "declaration_index": 0,
+            "reason": "upfront outlay missing or not stated in admissible source bounds"
+          }
+        ]
+      }
+    },
+    "directional_boring": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "dog_poop_removal": {
+      "before": {
+        "high": 35923,
+        "items": [
+          {
+            "finding_ids": [
+              "fed81784f0d"
+            ],
+            "high": 35923,
+            "low": 62,
+            "what": "startup_cost"
+          }
+        ],
+        "low": 62
+      },
+      "after": {
+        "authority": "PRICED_DECLARATIONS_ONLY_NOT_COMPLETE_FUNDING_OR_GOAL_FIT",
+        "high": 35923,
+        "items": [
+          {
+            "finding_ids": [
+              "fed81784f0d"
+            ],
+            "high": 35923,
+            "low": 62,
+            "what": "startup_cost"
+          }
+        ],
+        "low": 62,
+        "priced_outlay_subtotal": {
+          "high": 35923,
+          "low": 62
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [
+              "fed81784f0d"
+            ],
+            "high": 35923,
+            "low": 62,
+            "what": "startup_cost"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "dog_walking_service": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "downspout_replacement": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "drywell_installation": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "electric_meter_box_replacement": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "elevator_annual_inspection": {
+      "before": null,
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": null,
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "emergency_generator_monthly_test": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "equipment_rental_intermediation": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "facade_inspection_compliance": {
+      "before": null,
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": null,
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "fire_alarm_inspection_coordination": {
+      "before": null,
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": null,
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "fire_extinguisher_inspection": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "fire_extinguisher_inspection_refill": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "franchise_brokerage": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "what": "initial broker licensing and setup"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": [
+          {
+            "declaration_index": 0,
+            "reason": "upfront outlay missing or not stated in admissible source bounds"
+          }
+        ]
+      }
+    },
+    "freight_brokerage": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "meaning": "One‑time cost to launch a brokerage – not quantified in supplied sources",
+            "what": "initial technology/platform setup"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": [
+          {
+            "declaration_index": 0,
+            "reason": "upfront outlay missing or not stated in admissible source bounds"
+          }
+        ]
+      }
+    },
+    "furniture_assembly_services": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "furniture_restoration": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "garage_floor_coating": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "garage_floor_repair": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "garage_heater_install": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "garage_insulation": {
+      "before": {
+        "high": 350,
+        "items": [
+          {
+            "finding_ids": [
+              "f34dc1ea8d8"
+            ],
+            "high": 350,
+            "low": 250,
+            "what": "Residential unlimited contractor license fee"
+          }
+        ],
+        "low": 250
+      },
+      "after": {
+        "authority": "PRICED_DECLARATIONS_ONLY_NOT_COMPLETE_FUNDING_OR_GOAL_FIT",
+        "high": 350,
+        "items": [
+          {
+            "finding_ids": [
+              "f34dc1ea8d8"
+            ],
+            "high": 350,
+            "low": 250,
+            "what": "Residential unlimited contractor license fee"
+          }
+        ],
+        "low": 250,
+        "priced_outlay_subtotal": {
+          "high": 350,
+          "low": 250
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [
+              "f34dc1ea8d8"
+            ],
+            "high": 350,
+            "low": 250,
+            "what": "Residential unlimited contractor license fee"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "garbage_disposal_install": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "grease_trap_quarterly_cleaning": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "home_energy_audit": {
+      "before": {
+        "high": 1000,
+        "items": [
+          {
+            "finding_ids": [
+              "f9068ed695b"
+            ],
+            "high": 1000,
+            "low": 500,
+            "what": "energy‑audit equipment (blower‑door fan, infrared camera, software)"
+          }
+        ],
+        "low": 500
+      },
+      "after": {
+        "authority": "PRICED_DECLARATIONS_ONLY_NOT_COMPLETE_FUNDING_OR_GOAL_FIT",
+        "high": 1000,
+        "items": [
+          {
+            "finding_ids": [
+              "f9068ed695b"
+            ],
+            "high": 1000,
+            "low": 500,
+            "what": "energy‑audit equipment (blower‑door fan, infrared camera, software)"
+          }
+        ],
+        "low": 500,
+        "priced_outlay_subtotal": {
+          "high": 1000,
+          "low": 500
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [
+              "f9068ed695b"
+            ],
+            "high": 1000,
+            "low": 500,
+            "what": "energy‑audit equipment (blower‑door fan, infrared camera, software)"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "hydro_jetting_service": {
+      "before": {
+        "high": 3000,
+        "items": [
+          {
+            "finding_ids": [
+              "f77e3eb736c"
+            ],
+            "high": 3000,
+            "low": 1000,
+            "what": "hydro‑jetting truck purchase"
+          }
+        ],
+        "low": 1000
+      },
+      "after": {
+        "authority": "PRICED_DECLARATIONS_ONLY_NOT_COMPLETE_FUNDING_OR_GOAL_FIT",
+        "high": 3000,
+        "items": [
+          {
+            "finding_ids": [
+              "f77e3eb736c"
+            ],
+            "high": 3000,
+            "low": 1000,
+            "what": "hydro‑jetting truck purchase"
+          }
+        ],
+        "low": 1000,
+        "priced_outlay_subtotal": {
+          "high": 3000,
+          "low": 1000
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [
+              "f77e3eb736c"
+            ],
+            "high": 3000,
+            "low": 1000,
+            "meaning": "capital cost of a new industrial‑grade hydro‑jetting truck",
+            "what": "hydro‑jetting truck purchase"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "independent_service_delivery": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "junk_removal": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "junk_removal_coordination": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "what": "working_capital"
+          },
+          {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "what": "startup_vehicle_cost"
+          },
+          {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "what": "financing_rate"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [
+          {
+            "declaration_index": 0,
+            "kind": "working_capital_not_expense"
+          },
+          {
+            "declaration_index": 2,
+            "kind": "rate_not_upfront_dollars"
+          }
+        ],
+        "unresolved_declarations": [
+          {
+            "declaration_index": 0,
+            "reason": "actual applicable upfront cash/outlay and payment terms unresolved"
+          },
+          {
+            "declaration_index": 1,
+            "reason": "upfront outlay missing or not stated in admissible source bounds"
+          },
+          {
+            "declaration_index": 2,
+            "reason": "actual applicable upfront cash/outlay and payment terms unresolved"
+          }
+        ]
+      }
+    },
+    "kiosk_touch_screen_installation": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "lab_equipment_calibration": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "laundry_pickup_fulfillment": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "what": "initial platform setup"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": [
+          {
+            "declaration_index": 0,
+            "reason": "upfront outlay missing or not stated in admissible source bounds"
+          }
+        ]
+      }
+    },
+    "lawn_dethatching": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "leafguard_gutter_installation": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "metal_roof_repair": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "mold_inspection": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "mold_remediation": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "niche_data_aggregation_licensing": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "what": "initial compliance consulting and tooling set‑up"
+          },
+          {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "what": "initial anonymization software licence (one‑time)"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": [
+          {
+            "declaration_index": 0,
+            "reason": "upfront outlay missing or not stated in admissible source bounds"
+          },
+          {
+            "declaration_index": 1,
+            "reason": "upfront outlay missing or not stated in admissible source bounds"
+          }
+        ]
+      }
+    },
+    "niche_industrial_tool_sharing_access": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [
+              "fd2087b421f"
+            ],
+            "high": null,
+            "low": null,
+            "what": "three‑month operating‑cost reserve"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [
+          {
+            "declaration_index": 0,
+            "kind": "working_capital_not_expense"
+          }
+        ],
+        "unresolved_declarations": [
+          {
+            "declaration_index": 0,
+            "reason": "actual applicable upfront cash/outlay and payment terms unresolved"
+          }
+        ]
+      }
+    },
+    "osha_10_hour_training_coordination": {
+      "before": null,
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": null,
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "outlet_repair": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "paid_tutoring_sessions": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "what": "initial platform development and launch"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": [
+          {
+            "declaration_index": 0,
+            "reason": "upfront outlay missing or not stated in admissible source bounds"
+          }
+        ]
+      }
+    },
+    "paint_aluminum_siding": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "parking_lot_sealcoat_service": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "paver_walkway_installation": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "perishable_local_produce_distribution": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": null,
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "pest_control_quarterly_service": {
+      "before": null,
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": null,
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "plumbing_emergency_service": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "pooled_local_advertising": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "what": "Platform set‑up (software, branding, legal entity)"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": [
+          {
+            "declaration_index": 0,
+            "reason": "upfront outlay missing or not stated in admissible source bounds"
+          }
+        ]
+      }
+    },
+    "prepaid_event_access": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "reason": "Deposit amount not provided in the supplied data",
+            "what": "Venue reservation deposit (if required)"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": [
+          {
+            "declaration_index": 0,
+            "reason": "upfront outlay missing or not stated in admissible source bounds"
+          }
+        ]
+      }
+    },
+    "pressure_washing": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "radiant_barrier_install": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "recurring_residential_cleaning": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "what": "initial referral‑program integration and marketing materials"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": [
+          {
+            "declaration_index": 0,
+            "reason": "upfront outlay missing or not stated in admissible source bounds"
+          }
+        ]
+      }
+    },
+    "refrigerant_leak_detection_recovery": {
+      "before": null,
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": null,
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "regulatory_compliance_documentation_verification": {
+      "before": {
+        "high": 2300,
+        "items": [
+          {
+            "finding_ids": [
+              "f69994990b3"
+            ],
+            "high": 300,
+            "low": 0,
+            "what": "Direct marketing campaign printing and mailing"
+          },
+          {
+            "finding_ids": [
+              "fc1839ca38c"
+            ],
+            "high": 2000,
+            "low": 500,
+            "what": "First‑year small‑business liability insurance premium"
+          }
+        ],
+        "low": 500
+      },
+      "after": {
+        "authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [
+              "f69994990b3"
+            ],
+            "high": 300,
+            "low": 0,
+            "what": "Direct marketing campaign printing and mailing"
+          },
+          {
+            "finding_ids": [
+              "fc1839ca38c"
+            ],
+            "high": 2000,
+            "low": 500,
+            "what": "First‑year small‑business liability insurance premium"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": [
+          {
+            "declaration_index": 0,
+            "reason": "upfront outlay missing or not stated in admissible source bounds"
+          },
+          {
+            "declaration_index": 1,
+            "reason": "upfront outlay missing or not stated in admissible source bounds"
+          }
+        ]
+      }
+    },
+    "replace_toilet_flange": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "restaurant_hood_cleaning_coordination": {
+      "before": {
+        "high": 1400,
+        "items": [
+          {
+            "finding_ids": [
+              "f4fdd837fef"
+            ],
+            "high": 400,
+            "low": 50,
+            "what": "Business license"
+          },
+          {
+            "finding_ids": [
+              "fa877583875"
+            ],
+            "high": 1000,
+            "low": 300,
+            "what": "General liability insurance (annual)"
+          }
+        ],
+        "low": 350
+      },
+      "after": {
+        "authority": "PRICED_DECLARATIONS_ONLY_NOT_COMPLETE_FUNDING_OR_GOAL_FIT",
+        "high": 1400,
+        "items": [
+          {
+            "finding_ids": [
+              "f4fdd837fef"
+            ],
+            "high": 400,
+            "low": 50,
+            "what": "Business license"
+          },
+          {
+            "finding_ids": [
+              "fa877583875"
+            ],
+            "high": 1000,
+            "low": 300,
+            "what": "General liability insurance (annual)"
+          }
+        ],
+        "low": 350,
+        "priced_outlay_subtotal": {
+          "high": 1400,
+          "low": 350
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [
+              "f4fdd837fef"
+            ],
+            "high": 400,
+            "low": 50,
+            "what": "Business license"
+          },
+          {
+            "finding_ids": [
+              "fa877583875"
+            ],
+            "high": 1000,
+            "low": 300,
+            "what": "General liability insurance (annual)"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "roof_snow_removal": {
+      "before": {
+        "high": 1200,
+        "items": [
+          {
+            "finding_ids": [
+              "f0eb1c1a47c"
+            ],
+            "high": 1200,
+            "low": 400,
+            "what": "Commercial snow blower"
+          }
+        ],
+        "low": 400
+      },
+      "after": {
+        "authority": "PRICED_DECLARATIONS_ONLY_NOT_COMPLETE_FUNDING_OR_GOAL_FIT",
+        "high": 1200,
+        "items": [
+          {
+            "finding_ids": [
+              "f0eb1c1a47c"
+            ],
+            "high": 1200,
+            "low": 400,
+            "what": "Commercial snow blower"
+          }
+        ],
+        "low": 400,
+        "priced_outlay_subtotal": {
+          "high": 1200,
+          "low": 400
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [
+              "f0eb1c1a47c"
+            ],
+            "high": 1200,
+            "low": 400,
+            "what": "Commercial snow blower"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "royalty_based_book_publishing": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": null,
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "school_water_quality_testing": {
+      "before": null,
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": null,
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "screen_door_install": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "security_camera_install": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "security_gate_install": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "septic_system_inspection_coordination": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "septic_tank_pumping_service": {
+      "before": {
+        "high": 15850,
+        "items": [
+          {
+            "finding_ids": [
+              "fab4dc708bf"
+            ],
+            "high": 850,
+            "low": 500,
+            "what": "pumper / installer license fee"
+          },
+          {
+            "finding_ids": [
+              "f2cdfea8682"
+            ],
+            "high": 15000,
+            "low": 15000,
+            "what": "surety bond for license"
+          }
+        ],
+        "low": 15500
+      },
+      "after": {
+        "authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+        "high": null,
+        "items": [
+          {
+            "finding_ids": [
+              "fab4dc708bf"
+            ],
+            "high": 850,
+            "low": 500,
+            "what": "pumper / installer license fee"
+          }
+        ],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": 850,
+          "low": 500
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [
+              "fab4dc708bf"
+            ],
+            "high": 850,
+            "low": 500,
+            "meaning": "Cost to obtain a basic septic‑pumper license in Alabama.",
+            "what": "pumper / installer license fee"
+          },
+          {
+            "finding_ids": [
+              "f2cdfea8682"
+            ],
+            "high": 15000,
+            "low": 15000,
+            "meaning": "Bond required for a basic installer or pumper license in Alabama.",
+            "what": "surety bond for license"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [
+          {
+            "declaration_index": 1,
+            "kind": "bond_face_or_security_not_premium_or_collateral"
+          }
+        ],
+        "unresolved_declarations": [
+          {
+            "declaration_index": 1,
+            "reason": "actual applicable upfront cash/outlay and payment terms unresolved"
+          }
+        ]
+      }
+    },
+    "siding_repair": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "smoke_detector_install": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "solar_panel_cleaning": {
+      "before": {
+        "high": 35923,
+        "items": [
+          {
+            "finding_ids": [
+              "f80140fd0ba"
+            ],
+            "high": 35923,
+            "low": 62,
+            "what": "startup_cost"
+          }
+        ],
+        "low": 62
+      },
+      "after": {
+        "authority": "PRICED_DECLARATIONS_ONLY_NOT_COMPLETE_FUNDING_OR_GOAL_FIT",
+        "high": 35923,
+        "items": [
+          {
+            "finding_ids": [
+              "f80140fd0ba"
+            ],
+            "high": 35923,
+            "low": 62,
+            "what": "startup_cost"
+          }
+        ],
+        "low": 62,
+        "priced_outlay_subtotal": {
+          "high": 35923,
+          "low": 62
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [
+              "f80140fd0ba"
+            ],
+            "high": 35923,
+            "low": 62,
+            "what": "startup_cost"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "specialized_industrial_component_sourcing": {
+      "before": {
+        "high": 80000,
+        "items": [
+          {
+            "finding_ids": [
+              "f1db57e172f"
+            ],
+            "high": 80000,
+            "low": 30000,
+            "what": "AS9100 first‑year certification cost"
+          }
+        ],
+        "low": 30000
+      },
+      "after": {
+        "authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [
+              "f1db57e172f"
+            ],
+            "high": 80000,
+            "low": 30000,
+            "what": "AS9100 first‑year certification cost"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": [
+          {
+            "declaration_index": 0,
+            "reason": "upfront outlay missing or not stated in admissible source bounds"
+          }
+        ]
+      }
+    },
+    "spray_foam_insulation": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "sprinkler_repair": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "sprinkler_system_flow_test": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "thermostat_install": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "tool_sharing_with_guaranteed_payment_for_logistics": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "what": "Vehicle and driver onboarding"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": [
+          {
+            "declaration_index": 0,
+            "reason": "upfront outlay missing or not stated in admissible source bounds"
+          }
+        ]
+      }
+    },
+    "tree_trimming_service": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "underutilized_specialized_equipment_sharing": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "vehicle_emissions_testing_arrangement": {
+      "before": null,
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": null,
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "venue_rental_coordination": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "DECLARED_STARTUP_OR_FUNDING_UNRESOLVED",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [
+          {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "what": "legal entity formation and compliance framework"
+          }
+        ],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": [
+          {
+            "declaration_index": 0,
+            "reason": "upfront outlay missing or not stated in admissible source bounds"
+          }
+        ]
+      }
+    },
+    "water_heater_flush": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "water_heater_installation": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "window_replacement": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "window_seal_repair": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "wood_gate_install": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "access_control_system_install": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    },
+    "deck_gazebo_build": {
+      "before": {
+        "high": 0,
+        "items": [],
+        "low": 0
+      },
+      "after": {
+        "authority": "NO_DECLARED_STARTUP_NOT_PROOF_OF_ZERO",
+        "high": null,
+        "items": [],
+        "low": null,
+        "priced_outlay_subtotal": {
+          "high": null,
+          "low": null
+        },
+        "raw_declarations": [],
+        "separate_funding_or_rate_declarations": [],
+        "unresolved_declarations": []
+      }
+    }
+  },
+  "raw_receipt_sha256": {
+    "startup-root-before.json": "dfc5e6a51fadf53302aaf4d25b6c6c4bf2ad4a9e22b68dfac389e5dc6fbcf730",
+    "startup-root-after.json": "deab9bd3efd38e103f4f7f9d93527925789e1f5d73a6d068006e29b107d39fe6",
+    "startup-root-focused.log": "f5c021bc1af434ada37c562180e19bf038d2b7ad3de7ecb61dd4a9e2fb198b6f",
+    "startup-root-full.log": "cd84872a1cdde817459130b69e0048f8d182f4edec2fbf97eb368a0cbbd024e9"
+  },
+  "tests": {
+    "focused": 69,
+    "full": 409
+  },
+  "new_qualified_candidates": 0,
+  "new_model_calls": 0,
+  "new_costs_usd": 0
+}
