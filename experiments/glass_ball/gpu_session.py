@@ -17,6 +17,7 @@ import subprocess
 import sys
 import threading
 import time
+import uuid
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
 from types import SimpleNamespace
@@ -152,8 +153,10 @@ def investigations(state, endpoint, model, out, *, count=None, reserve=150, widt
     def left():
         return remaining() - reserve
 
-    def ask(step, instruction, data, max_tokens):
-        return self_hosted.complete(endpoint, model, instruction, data, max_tokens=max_tokens, timeout=max(30, min(600, left())), parse=runtime.parse_output, effort=EFFORT.get(step, 'medium'))
+    session_trace_id = uuid.uuid4().hex
+    def ask(step, instruction, data, max_tokens, *, candidate=None, dossier_id=None):
+        return self_hosted.complete(endpoint, model, instruction, data, max_tokens=max_tokens, timeout=max(30, min(600, left())), parse=runtime.parse_output, effort=EFFORT.get(step, 'medium'),
+                                    trace={'session_id':session_trace_id,'step':step,'candidate':candidate,'dossier_id':dossier_id})
 
     def page_text(markup):
         parser = runtime.Text()
@@ -180,17 +183,26 @@ def investigations(state, endpoint, model, out, *, count=None, reserve=150, widt
 
     def one(name):
         started = time.time()
+        started_monotonic = time.monotonic_ns()
+        started_epoch = time.time_ns()
+        dossier_id = uuid.uuid4().hex
+        def candidate_ask(step, instruction, data, max_tokens):
+            return ask(step, instruction, data, max_tokens, candidate=name, dossier_id=dossier_id)
         prior = book['dossiers'].get(name, [])
         with ThreadPoolExecutor(6) as pool:
             try:
-                d = investigation.investigate(dict(book['candidates'][name], name=name), prior, ask, sources, page_text, time_left=left, standing=held, legacy=legacy.get(name), max_rounds=1, workers=lambda f, xs: list(pool.map(f, xs)))
+                d = investigation.investigate(dict(book['candidates'][name], name=name), prior, candidate_ask, sources, page_text, time_left=left, standing=held, legacy=legacy.get(name), max_rounds=1, workers=lambda f, xs: list(pool.map(f, xs)))
             except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
                 row = {'name': name, 'error': f'{type(exc).__name__}: {exc}'[:400], 'seconds': round(time.time() - started)}
             else:
                 row = {'name': name, 'verdict': d['verdict'], 'reason': d['reason'], 'result': d['result'], 'stressed': d['stressed'], 'findings': len(d['findings']), 'rounds': len(d['rounds']), 'seconds': round(time.time() - started)}
+                d['throughput_trace_id'] = dossier_id
                 with lock:
                     book['dossiers'].setdefault(name, []).append(d)
         with lock:
+            row.update(session_trace_id=session_trace_id, dossier_trace_id=dossier_id,
+                       started_epoch_ns=started_epoch, finished_epoch_ns=time.time_ns(),
+                       started_monotonic_ns=started_monotonic, finished_monotonic_ns=time.monotonic_ns())
             runtime.persist_state(state, ledger)
             rows.append(row)
             (out / 'investigations.json').write_text(json.dumps(rows, indent=2))

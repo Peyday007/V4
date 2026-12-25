@@ -250,11 +250,13 @@ PATCH = UNTRUSTED + (
     '"decisive_gap":"...","next_searches":[]}}. Existing input updates may contain only the changed fields. '
     'Use source-stated full bounds with matching unit and buyer; no invented figures, no treating unknown costs as zero. '
     'For covers list the exact names of cost inputs used in direct_costs, or justify genuine non-applicability. '
-    'For an arithmetic refusal fix the named defect only (use the BLS wage findings for hired labour, multiply payroll '
+    'For an arithmetic refusal fix the named defect and any independently enumerated cpu_coverage_errors in the same patch; preserve everything else (use the BLS wage findings for hired labour, multiply payroll '
     'burden when applicable, explicitly cover every cost). Use set.revenue or set.direct_costs only if the formula itself '
     'must change, with any new inputs. For challenges, a counterfactual is not evidence; keep unsupported amounts unknown '
     'or explicitly assumed and request the decisive source. For support downgrade an unsupported gate. '
     'If no relevant new evidence or correction, leave the economic model unchanged; set only the next unresolved question. '
+    'cpu_coverage_errors, when present, contains existing deterministic structural refusals in the previous model. '
+    'Resolve each without fabricating a cost or claiming non-applicability without justification; this list does not say the rest of the model is valid. '
     'Do not hide an unresolved objection by removing the input, formula, or coverage. Unknown facts remain unknown. '
     'Code will revalidate and compute the entire updated model; no arithmetic in your reply.')
 
@@ -927,6 +929,27 @@ def uncovered(model, result):
     return '; '.join(wrong) or None
 
 
+
+def patch_coverage_feedback(model, findings, home_service, previous_error):
+    """Expose an already-detectable independent coverage refusal before paying
+    to learn it in a later repair. This is exactly the existing coverage gate,
+    not a new semantic check or a modification of amounts/inputs.
+    """
+    if not isinstance(model, dict):
+        return None
+    direct = model.get('direct_costs')
+    if not isinstance(direct, str) or not direct.strip() or len(direct) > 2000:
+        return None
+    try:
+        issue = uncovered(model, {}) if home_service else uncovered_general(model, findings)
+    except (SyntaxError, ValueError, TypeError, KeyError, AttributeError, RecursionError):
+        # Invalid/ambiguous structure remains for the ordinary validator.
+        return None
+    if issue and issue not in (previous_error or ''):
+        return issue
+    return None
+
+
 def unpriced(model, result, findings):
     """A price nobody published is not accepted while published ones are in hand."""
     lost = [str(r.get('name')) for r in model.get('inputs') or [] if isinstance(r, dict) and r.get('role') == 'revenue' and str(r.get('name')).lower() in (result.get('unknown') or [])]
@@ -1344,6 +1367,10 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
                                 other_retained_evidence=[{k:f.get(k) for k in ('id','what','quote','low','high','unit','scope','url')} for i,f in findings.items() if i not in new_ids and i not in refs and f.get('source_kind') != 'wage'],
                                 validation_error=error, correct_these=objections, previous_result=result,
                                 economic_profile='transaction_specific' if general else 'home_service')
+                    coverage_error = patch_coverage_feedback(patch_base, list(findings.values()), bool(standing), error)
+                    if coverage_error:
+                        data['cpu_coverage_errors'] = coverage_error
+                        work['patch_cpu_coverage_feedback'] = work.get('patch_cpu_coverage_feedback', 0) + 1
                     work['patch_calls'] += 1
                     delta = ask('patch', patch_instruction(bool(standing)), data, 1300)
                     delta, repairs = normalize_home_service_patch(patch_base, delta, standing)
