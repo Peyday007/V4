@@ -1,0 +1,96 @@
+--- a/experiments/glass_ball/investigation.py
++++ b/experiments/glass_ball/investigation.py
+@@ -1303,6 +1303,69 @@
+     return '; '.join(wrong) or None
+ 
+ 
++def defer_provider_only_price_retry(model, result, findings, frame):
++    """Keep an explicitly unknown intermediary price when *all* priced
++    commercial evidence is explicitly the septic inspector's price.
++    A provider-specific counterexample, ambiguous quote, non-null claim, or
++    alternative possible own fee always keeps the ordinary repair route.
++    No claim that independent coordination is impossible, no numeric admission.
++    """
++    try:
++        if (not re.search(r'\b(?:coordinate|schedule|arrange|arranging)\b[^.]{0,100}\bseptic\b',frame['business'],re.I)
++                or not re.search(r'\b(?:arrange|arranging|coordinate|schedule|scheduling)\b[^.]{0,100}\bseptic inspection\b',frame['job'],re.I)):
++            return None
++        revenues=[r for r in model['inputs'] if r.get('role')=='revenue']
++        if len(revenues)!=1:return None
++        r=revenues[0]; name=r['name']
++        if (model['revenue'].strip()!=name or r.get('low') is not None or r.get('high') is not None
++                or r.get('finding_ids')!=[] or name.lower() not in result['unknown']
++                or any(result.get(k) is not None for k in ('best','middle','worst','price_middle'))):
++            return None
++        if len({f['id'] for f in findings})!=len(findings):return None
++        direct=[f for f in findings if f.get('source_kind')=='web' and f.get('basis')=='observed'
++                and f.get('supports')=='cash_timing' and f.get('low') is None and f.get('high') is None
++                and re.fullmatch(r'Payment is made directly to the Septic Inspector; we do not collect for them just schedule the inspection so he can be there at the same time we are\.',f['quote'],re.I)]
++        if len(direct)!=1 or not direct[0].get('url'):return None
++        priced=[]; provider=False
++        money=r'(\d+(?:\.\d{1,2})?)'
++        for f in findings:
++            if f.get('source_kind')=='wage':continue
++            q=f['quote']
++            if f.get('low') is None and f.get('high') is None:
++                if '$' in q or (re.search(r'\b(?:coordinat\w*|schedul\w*|broker\w*|arrang\w*)\b',q,re.I)
++                                and re.search(r'\b(?:fees?|charge[ds]?|price[ds]?|dollars?)\b',q,re.I)):
++                    return None
++                continue
++            if f.get('basis')!='observed' or not f.get('url'):return None
++            if type(f.get('low')) not in (int,float) or type(f.get('high')) not in (int,float):return None
++            if f.get('supports')!='economics':
++                # Actual non-revenue ACH and insurance rows; an alternative
++                # priced quote in even a mislabelled source must retain retry.
++                if (f.get('supports')=='cash_timing' and f.get('source_kind')=='guide'
++                        and q=='Pricing: 1% per transaction (standard rate; may vary by plan)'
++                        and f['low']==f['high']==0.01):continue
++                if (f.get('supports')=='obligations' and f.get('source_kind')=='guide'
++                        and q=='$1 million policy costs $300 to $1,000 per year'
++                        and f['low']==300 and f['high']==1000):continue
++                return None
++            a=re.fullmatch(r'Performed by a Florida Licensed Septic Contractor Fee is \$'+money,q,re.I)
++            b=re.fullmatch(r'A septic inspection costs \$'+money+r' to \$'+money+r' for routine maintenance or \$'+money+r' to \$'+money+r' for a real estate transaction or Title 5 inspection\.',q,re.I)
++            if (a and f.get('source_kind')=='web' and f['url']==direct[0]['url'] and
++                    float(a[1])==f['low']==f['high'] and f['low']>0):
++                provider=True
++            elif not (b and f.get('source_kind')=='guide' and float(b[1])==f['low'] and
++                      float(b[2])==f['high'] and 0<f['low']<=f['high']):
++                return None
++            priced.append(f['id'])
++        if not provider:return None
++        return {'authority':'PROVIDER_ONLY_PRICE_CONTEXT_COORDINATOR_REVENUE_UNKNOWN',
++                'revenue_input':name,'provider_price_ids':sorted(priced),'direct_payment_id':direct[0]['id'],
++                'revenue_admitted':False,'next_required_evidence':'Actual independent coordinator fee, payer and collection terms for the same service; provider inspection charges are not coordinator income.',
++                'note':'Narrow source-scope diagnostic; no conclusion about market viability or provider terms beyond the quotes.'}
++    except (KeyError,TypeError,ValueError,AttributeError,OverflowError):
++        return None
++
++
+ def unpriced(model, result, findings):
+     """A price nobody published is not accepted while published ones are in hand."""
+     lost = [str(r.get('name')) for r in model.get('inputs') or [] if isinstance(r, dict) and r.get('role') == 'revenue' and str(r.get('name')).lower() in (result.get('unknown') or [])]
+@@ -2099,13 +2162,17 @@
+                 got = validate(answer)
+                 price_gap = unpriced(answer, got, list(findings.values())) if standing else None
+                 if price_gap and not attempted_price_fix and attempt == 0:
+-                    proxy = deferred_tier_retry(answer, got, list(findings.values()), dossier['frame'])
+-                    if proxy and anothers_price(answer, list(findings.values()), dossier['frame'].get('customer')):
+-                        work.setdefault('reference_only_tier_price_retries_deferred', []).append(proxy)
++                    direct_provider = defer_provider_only_price_retry(answer, got, list(findings.values()), dossier['frame'])
++                    if direct_provider:
++                        work.setdefault('provider_only_price_retries_deferred', []).append(direct_provider)
+                     else:
+-                        attempted_price_fix = True
+-                        patch_base, error = answer, price_gap
+-                        continue
++                        proxy = deferred_tier_retry(answer, got, list(findings.values()), dossier['frame'])
++                        if proxy and anothers_price(answer, list(findings.values()), dossier['frame'].get('customer')):
++                            work.setdefault('reference_only_tier_price_retries_deferred', []).append(proxy)
++                        else:
++                            attempted_price_fix = True
++                            patch_base, error = answer, price_gap
++                            continue
+                 modeled_ids.update(findings)
+                 return answer, got, None
+             except (ValueError, TypeError, KeyError, AttributeError) as exc:

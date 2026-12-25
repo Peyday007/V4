@@ -1,0 +1,160 @@
+{
+  "actual_error": "revenue: the price must be the numbers one finding states, with that finding cited. Enter the published price for this job as it stands, even if it is a homeowner's, and never one of your own; if none describes this job, keep null",
+  "actual_live_cost_saved": null,
+  "actual_live_wall_seconds_saved": null,
+  "actual_proposed_proxy_output": {
+    "finding_ids": [
+      "f15f6079724"
+    ],
+    "high": 450,
+    "low": 150,
+    "meaning": "Typical fee charged to homeowners for a septic inspection, used as proxy for coordinator charge.",
+    "name": "revenue",
+    "role": "revenue"
+  },
+  "actual_retry_seconds": 20.55,
+  "after_sha256": "e2cbd62935a3bd9fb70be2b6ac98dc53faaa1199457aedc90e8ea4b4d1b83c3d",
+  "authority": "ACTUAL_CAPTURED_PRICE_RETRY_REPLAY_NOT_QUALIFICATION",
+  "before_sha256": "65d6a9abf9e69ad34d865c731c6deef7ac0d76300bebc9baf7ed9446bc44382a",
+  "call": 194,
+  "calls_sha256": "0b1b6a6545664f92fe72ab0798c5d5ca59b74f201680e6f428b90ffecaf7048c",
+  "deferred_receipt": {
+    "authority": "PROVIDER_ONLY_PRICE_CONTEXT_COORDINATOR_REVENUE_UNKNOWN",
+    "direct_payment_id": "fe9c53754e2",
+    "next_required_evidence": "Actual independent coordinator fee, payer and collection terms for the same service; provider inspection charges are not coordinator income.",
+    "note": "Narrow source-scope diagnostic; no conclusion about market viability or provider terms beyond the quotes.",
+    "provider_price_ids": [
+      "f15f6079724",
+      "f64dc5eea41"
+    ],
+    "revenue_admitted": false,
+    "revenue_input": "revenue"
+  },
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "predicate_hits_on_controlled_unknown_result": [
+    194
+  ],
+  "price_error_call_ids": [
+    91,
+    96,
+    97,
+    123,
+    129,
+    140,
+    163,
+    170,
+    194,
+    195
+  ],
+  "prior_unknown_result": {
+    "assumed": [
+      "admin_hours",
+      "expected_jobs_per_year"
+    ],
+    "best": null,
+    "dropped": {},
+    "known": {
+      "admin_hours": [
+        1.0,
+        1.0
+      ],
+      "admin_wage": [
+        19.05,
+        19.05
+      ],
+      "expected_jobs_per_year": [
+        200.0,
+        200.0
+      ],
+      "liability_insurance_yearly": [
+        300.0,
+        1000.0
+      ],
+      "over_insurance": [
+        2.5,
+        26.0
+      ],
+      "over_payment_fixed": [
+        0.1,
+        0.3
+      ],
+      "over_payment_rate": [
+        0.026000000000000002,
+        0.033
+      ],
+      "over_travel": [
+        15.2,
+        45.6
+      ],
+      "over_winning_the_customer": [
+        269.44146079484426,
+        391.3416536661466
+      ],
+      "payroll_burden": [
+        1.4285714285714286,
+        1.4285714285714286
+      ]
+    },
+    "unknown": [
+      "revenue"
+    ],
+    "widened": {},
+    "worst": null
+  },
+  "qualified_candidates": 0,
+  "unchanged_after_result": {
+    "assumed": [
+      "admin_hours",
+      "expected_jobs_per_year"
+    ],
+    "best": null,
+    "dropped": {},
+    "known": {
+      "admin_hours": [
+        1.0,
+        1.0
+      ],
+      "admin_wage": [
+        19.05,
+        19.05
+      ],
+      "expected_jobs_per_year": [
+        200.0,
+        200.0
+      ],
+      "liability_insurance_yearly": [
+        300.0,
+        1000.0
+      ],
+      "over_insurance": [
+        2.5,
+        26.0
+      ],
+      "over_payment_fixed": [
+        0.1,
+        0.3
+      ],
+      "over_payment_rate": [
+        0.026000000000000002,
+        0.033
+      ],
+      "over_travel": [
+        15.2,
+        45.6
+      ],
+      "over_winning_the_customer": [
+        269.44146079484426,
+        391.3416536661466
+      ],
+      "payroll_burden": [
+        1.4285714285714286,
+        1.4285714285714286
+      ]
+    },
+    "unknown": [
+      "revenue"
+    ],
+    "widened": {},
+    "worst": null
+  }
+}
