@@ -60,8 +60,8 @@ class GB1ContextTests(unittest.TestCase):
         import gzip
         from pathlib import Path
         from execution_workbench_gb1 import prepare,prepare_checks,_gb1_digest
-        fixture=json.loads(gzip.decompress(Path(__file__).with_name("goal5_g2_v12_v7_fixture_20261225.json.gz").read_bytes()))
-        self.assertEqual(fixture["source_sha"],"8d8fd613ffc53d722b7847d2c0c18065c2ad404c")
+        fixture=json.loads(gzip.decompress(Path(__file__).with_name("goal5_g2_v13_v8_fixture_20261225.json.gz").read_bytes()))
+        self.assertEqual(fixture["source_sha"],"e67eb022fe22bce2a63a9f3983ee9a7ad32f376f")
         for name,case in fixture["cases"].items():
             with self.subTest(case=name):
                 r=case["request"]
@@ -118,16 +118,66 @@ class GB1ContextTests(unittest.TestCase):
             p=prepare(b,d,origin="GB1_SUPPLIED",as_of="2026-12-25T13:00:00Z",focus={})
             self.assertFalse(p["execution_authorized"])
             self.assertFalse(p["source_context_authenticated"])
-        historic=json.loads(gzip.decompress(Path(__file__).with_name("goal5_g2_v11_v6_fixture_20261225.json.gz").read_bytes()))
-        for case in historic["cases"].values():
-            b,d=raw(case["request"])
-            p=prepare(b,d,origin="FIXTURE",as_of="2026-12-25T13:00:00Z",focus={})
-            self.assertEqual(p["cash_allocation_contract"],case["request"]["review_response_schema"]["cash_allocation_contract"])
-            with self.assertRaises(ValueError):
-                prepare(b,d,origin="GB1_SUPPLIED",as_of="2026-12-25T13:00:00Z",focus={})
+        for filename in ("goal5_g2_v11_v6_fixture_20261225.json.gz","goal5_g2_v12_v7_fixture_20261225.json.gz"):
+            historic=json.loads(gzip.decompress(Path(__file__).with_name(filename).read_bytes()))
+            for case in historic["cases"].values():
+                b,d=raw(case["request"])
+                p=prepare(b,d,origin="FIXTURE",as_of="2026-12-25T13:00:00Z",focus={})
+                self.assertEqual(p["cash_allocation_contract"],case["request"]["review_response_schema"]["cash_allocation_contract"])
+                with self.assertRaises(ValueError):
+                    prepare(b,d,origin="GB1_SUPPLIED",as_of="2026-12-25T13:00:00Z",focus={})
         old=upstream(); b,d=raw(old)
         with self.assertRaises(ValueError):
             prepare(b,d,origin="GB1_SUPPLIED",as_of="2026-12-25T13:00:00Z",focus={})
+
+    def test_current_startup_declarations_preserve_unknown_capital_and_receipt_gate(self):
+        import gzip
+        from pathlib import Path
+        from execution_workbench_gb1 import prepare,prepare_checks,start_gb1_checks,_gb1_digest
+        from test_execution_workbench_queries import Search
+        fixture=json.loads(gzip.decompress(Path(__file__).with_name("goal5_g2_v13_v8_fixture_20261225.json.gz").read_bytes()))
+        r=fixture["cases"]["source_startup_expense_and_unknown_capital"]["request"]
+        b,d=raw(r); p=prepare(b,d,origin="FIXTURE",as_of="2026-12-25T13:00:00Z",focus={})
+        req=p["workbench_request"]
+        ids=["startup:0","startup:1","local:setup_cost"]
+        q=prepare_checks(b,d,req,[],ids)
+        declarations=r["source_term_manifest"]["source_startup_declarations"]
+        for i,cid in enumerate(ids[:2]):
+            check=q["checks"][cid]
+            self.assertEqual(check["original_check"]["source_declaration"],declarations[i])
+            self.assertEqual(check["route"],"ACTUAL_STARTUP_EXPENSE_AND_CAPITAL_REVIEW_REQUIRED")
+            self.assertIsNone(check["task_id"]);self.assertFalse(check["resolved"])
+        self.assertIsNone(q["checks"]["startup:1"]["original_check"]["source_declaration"]["low"])
+        self.assertIsNone(q["checks"]["startup:1"]["original_check"]["source_declaration"]["high"])
+        local=next(t for t in q["workbench"]["tasks"] if t["task_id"]==q["checks"]["local:setup_cost"]["task_id"])
+        self.assertIn("Missing startup amounts are not zero",local["evidence_needed"])
+        sr=Search([dict(kind="web",url=A)]);rd=Reader({A:"Synthetic source context"})
+        opts=dict(max_queries=36,max_urls_per_association=1,max_unique_urls=1,anchors=[],association_key="GB1_CHECK_ID")
+        got=start_gb1_checks(b,d,req,[],ids,directives=[],options=opts,search_reader=sr,source_reader=rd)
+        self.assertEqual(got["unanchored_public_checks"],["local:setup_cost"])
+        for cid in ids[:2]:
+            with self.assertRaises(ValueError):
+                start_gb1_checks(b,d,req,[],ids,directives=[dict(check_id=cid,urls=[A])],options=opts,search_reader=sr,source_reader=rd)
+        self.assertEqual(sr.calls,[]);self.assertEqual(rd.reads,[])
+        for mutation in ("omit_check","omit_manifest","change_decl","change_kind","wrong_mapping","drop_mapping","drop_ref","invent_missing_ref","change_digest","duplicate"):
+            bad=copy.deepcopy(r); c=bad["review_response_schema"]["checks"]
+            if mutation=="omit_check":del c["startup:1"]
+            elif mutation=="omit_manifest":bad["source_term_manifest"]["source_startup_declarations"]=[]
+            elif mutation=="change_decl":
+                c["startup:1"]["source_declaration"]["low"]=0
+                c["startup:1"]["source_declaration_sha256"]=_gb1_digest(c["startup:1"]["source_declaration"])
+            elif mutation=="change_kind":c["startup:1"]["item_kind"]="local_term"
+            elif mutation=="wrong_mapping":c["startup:1"]["allowed_local_terms"]=["price"]
+            elif mutation=="drop_mapping":c["startup:1"]["allowed_local_terms"]=[]
+            elif mutation=="drop_ref":c["startup:1"]["candidate_finding_ids"]=[]
+            elif mutation=="invent_missing_ref":c["startup:1"]["missing_candidate_finding_ids"]=["fake"]
+            elif mutation=="change_digest":c["startup:1"]["source_declaration_sha256"]="a"*64
+            else:
+                c["startup:2"]=copy.deepcopy(c["startup:1"]);c["startup:2"]["term"]="2"
+            bad["fingerprint"]=_gb1_digest({k:v for k,v in bad.items() if k!="fingerprint"})
+            x,y=raw(bad)
+            with self.assertRaises(ValueError):
+                prepare(x,y,origin="FIXTURE",as_of="2026-12-25T13:00:00Z",focus={})
 
     def test_selected_gb1_round_only_requests_explicit_scoped_public_context(self):
         import gzip

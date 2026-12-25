@@ -13,15 +13,17 @@ from execution_intelligence import _exact_json, _fingerprint, _text, _ids, NOT_A
 from execution_workbench import build, _fields
 from execution_workbench_decisions import challenge
 
-FIT = "gb1_objective_fit_review_v12"
-TRANSLATION = "gb1_source_to_local_translation_review_v7"
-RESPONSE = "gb1_plan_review_response_v4"
+FIT = "gb1_objective_fit_review_v13"
+TRANSLATION = "gb1_source_to_local_translation_review_v8"
+RESPONSE = "gb1_plan_review_response_v5"
 # Historic shapes are retained strictly for labeled fixture replay. G2's
 # current interface does not accept old response shapes for actual review.
 _LEGACY_FIXTURE = {"gb1_objective_fit_review_v8":("FIT","gb1_plan_review_response_v1"),
                    "gb1_source_to_local_translation_review_v3":("TRANSLATION","gb1_plan_review_response_v1"),
                    "gb1_objective_fit_review_v11":("FIT","gb1_plan_review_response_v3"),
-                   "gb1_source_to_local_translation_review_v6":("TRANSLATION","gb1_plan_review_response_v3")}
+                   "gb1_source_to_local_translation_review_v6":("TRANSLATION","gb1_plan_review_response_v3"),
+                   "gb1_objective_fit_review_v12":("FIT","gb1_plan_review_response_v4"),
+                   "gb1_source_to_local_translation_review_v7":("TRANSLATION","gb1_plan_review_response_v4")}
 # Exact G2 v4 contract identity (8d8fd613); route it as metadata rather
 # than adding another physical-span/receipt or semantic verifier.
 _RECEIPT_LOCATOR_DIGEST = "c5e3d8a07d78880da287143445f2850a0395cb96c32cc2b3b7f5f6d58aa70644"
@@ -46,7 +48,7 @@ def _allocation_requirements(r,checks,kind,response_protocol):
     contract=schema["cash_allocation_contract"]
     mandatory="scalar_source" if kind=="FIT" else "complex_local"
     allowed={mandatory,"opening_funding"}
-    if response_protocol==RESPONSE:
+    if response_protocol in (RESPONSE,"gb1_plan_review_response_v4"):
         allowed.add("receipt_line_locator_contract")
         if (not isinstance(contract,dict) or
                 _gb1_digest(contract.get("receipt_line_locator_contract"))!=_RECEIPT_LOCATOR_DIGEST):
@@ -85,6 +87,43 @@ def _allocation_requirements(r,checks,kind,response_protocol):
                 raise ValueError("opening funding contract check mismatch")
             associate(row["check_id"],section)
     return contract,by_check
+
+
+def _check_startup_catalog(r,packet,checks,kind):
+    """Preserve upstream declaration-to-pending-check identity, not proof.
+
+    G2 owns adjudication of the actual obligation, its disjoint cost or
+    financing mapping, receipt recovery/lineage, and independent review.
+    """
+    manifest=r["review_dossier"]["source_term_manifest"] if kind=="FIT" else r["source_term_manifest"]
+    raw=manifest["source_startup_declarations"]
+    if raw!=packet["model"].get("startup",[]):
+        raise ValueError("GB1 startup declarations must match exact candidate source model")
+    declarations=raw if isinstance(raw,list) else [raw] if raw else []
+    expected={"startup:"+str(i):row for i,row in enumerate(declarations)}
+    actual={cid:c for cid,c in checks.items() if cid.startswith("startup:") or c.get("item_kind")=="source_startup"}
+    if set(expected)!=set(actual) or (kind=="FIT" and expected):
+        raise ValueError("exact current startup declaration/check catalog required")
+    if not expected:return
+    # Check the identity links to the exact supplied cash event catalog and
+    # candidate findings. Do not calculate or adjudicate startup economics.
+    events=r["review_response_schema"]["cash_allocation_contract"]["complex_local"]["events"]
+    expense_terms=sorted({row["local_term"] for row in events.values()}
+                         &{"setup_cost","standing_cost_contract","acquisition_cost_per_contact"})
+    holding={f["id"] for f in packet["findings"]}
+    for cid,row in expected.items():
+        c=actual[cid]
+        refs=row.get("finding_ids",[]) if isinstance(row,dict) else []
+        refs={ref for ref in refs if isinstance(ref,str)} if isinstance(refs,list) else set()
+        if (c.get("item_kind")!="source_startup" or c["source_declaration"]!=row
+                or c["source_declaration_sha256"]!=_gb1_digest(row)
+                or c.get("require_all_candidate_findings_addressed") is not True
+                or c.get("allowed_local_terms")!=expense_terms
+                or c.get("candidate_finding_ids")!=sorted(refs&holding)
+                or c.get("missing_candidate_finding_ids")!=sorted(refs-holding)
+                or any(("local:"+term) not in checks for term in expense_terms)):
+            raise ValueError("exact pending GB1 startup declaration, evidence and expense check scope required")
+        _text(c["required_treatment"])
 
 
 def _read(raw, digest, *, origin):
@@ -128,8 +167,9 @@ def _read(raw, digest, *, origin):
             if (not isinstance(check, dict) or check.get("external_receipt_required_for_resolved_status") is not True
                     or key.split(":", 1)[-1] != check.get("term")):
                 raise ValueError("expected exact unresolved external-receipt check")
+        if response_protocol==RESPONSE:_check_startup_catalog(r,packet,checks,kind)
         allocations=(_allocation_requirements(r,checks,kind,response_protocol)
-                     if response_protocol in (RESPONSE,"gb1_plan_review_response_v3") else None)
+                     if response_protocol in (RESPONSE,"gb1_plan_review_response_v4","gb1_plan_review_response_v3") else None)
     except (KeyError, TypeError, AttributeError) as exc:
         raise ValueError("incomplete GB1 pending review request") from exc
     return r, checks, allocations
@@ -233,13 +273,18 @@ def prepare_checks(raw,digest,request,waves,check_ids):
     selected_keys={generated_key(cid,checks[cid]) for cid in selected}
     specs=[s for s in request.get("supplemental",[]) if not s["key"].startswith("g5gb1_") or s["key"] in selected_keys]
     known={s["key"]:s for s in specs}
-    expected_kind={"local":"local_term","source":"source_term","proof":"objective_proof","translation":"translation_proof"}
+    expected_kind={"local":"local_term","source":"source_term","proof":"objective_proof","translation":"translation_proof",
+                   "startup":"source_startup"}
+    startup_terms={term for c in checks.values() if c.get("item_kind")=="source_startup"
+                   for term in c["allowed_local_terms"]}
     routes={};links={}
     for cid,descriptor in checks.items():
         route="NOT_SELECTED_RETAINED"
         if cid in selected:
             if expected_kind.get(cid.split(":",1)[0])!=descriptor.get("item_kind"):
                 route="ACTUAL_RECEIPT_OR_SCOPE_REVIEW_REQUIRED"
+            elif descriptor.get("item_kind")=="source_startup":
+                route="ACTUAL_STARTUP_EXPENSE_AND_CAPITAL_REVIEW_REQUIRED"
             elif cid in INDEPENDENT:route="INDEPENDENT_AUTHORITY_REQUIRED"
             elif allocations and any(row.get("check_id")==cid for row in allocations[0].values()):
                 # Exact opening and aggregate complex receipt-line obligations
@@ -260,6 +305,9 @@ def prepare_checks(raw,digest,request,waves,check_ids):
                                       "and authenticated extraction lineage when applicable; public context cannot resolve receipt integrity or commercial scope.")
                 if not isinstance(requirement,str) or not requirement.strip():
                     requirement="Inspect exact original G2 descriptor and proposed terms for this check; source and external receipt semantic review required."
+                if cid.startswith("local:") and term in startup_terms:
+                    requirement+=(" Public context only; separately resolve every bound startup declaration with actual "
+                                  "expense event, timing, capital/collateral and receipt scope. Missing startup amounts are not zero.")
                 spec=dict(key=key,lever=PUBLIC_CONTEXT[cid],priority="BLOCKING",depends_on=[],
                           question=f"Verify {term.replace('_',' ')}",alternatives=[],
                           decision=f"Resolve exact pending GB1 check {cid} independently; do not grant approval.",
