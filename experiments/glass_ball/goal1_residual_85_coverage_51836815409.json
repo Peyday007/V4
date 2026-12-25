@@ -1,0 +1,1148 @@
+{
+  "schema": "g1_residual_85_decision_coverage_v1",
+  "parent": "d680c54257e741afa47fa2dade715c26e385d8ee",
+  "original_run": "51836815409",
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "matrix_sha256": "d9944c6239c6b500148ed73132b36de46ecfc079ee0005751df0c3e4377bd07f",
+  "prior_55_receipt_sha256": "013d49511a512e97abdb1d421f1cd4adc26e6bc5311af3f0b6dfc7e0bb957072",
+  "authority": "independent specialist source-role challenge with root exact read-only ID/criterion/13-finding replay; not market rejection, not qualification, not exhaustive proof no opportunities",
+  "counts": {
+    "total": 140,
+    "prior_reconciled": 55,
+    "residual": 85,
+    "residual_dossiers": 257,
+    "residual_historical_verdicts": {
+      "ABANDONED": 24,
+      "OPEN": 23,
+      "UNINVESTIGATED": 24,
+      "PARKED": 14
+    },
+    "criterion_cells": {
+      "missing": 1418,
+      "historical": 275,
+      "wrong_payer": 7
+    },
+    "paid_demand_pointers": 13,
+    "paid_demand_pointer_candidates": 10,
+    "independently_accepted_paid_demand_pointers": 0
+  },
+  "rows": [
+    {
+      "candidate_id": "ac_coil_cleaning",
+      "historical_verdict": "ABANDONED",
+      "historical_dossiers": 1,
+      "criterion_status_counts": {
+        "missing": 16,
+        "historical": 4
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "dbbe03a72d1619b4da7c46f0977a37e83929105617c00b7255b47a261582bfbb"
+    },
+    {
+      "candidate_id": "ac_freon_recharge",
+      "historical_verdict": "ABANDONED",
+      "historical_dossiers": 6,
+      "criterion_status_counts": {
+        "historical": 11,
+        "missing": 9
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [
+        {
+          "id": "f185aeaf12f",
+          "url": "https://homeguide.com/costs/ac-freon-cost-recharge-refill",
+          "quote_sha256_utf8": "c0d3929cc1df17d9a2ee1ea76b68f7b11b0bf837086d05171c318af650c5e5ff",
+          "source_role": "refrigerant supply phase-out forecast, not demand/payment",
+          "reservation": "not independently established cleared buyer payment or entrant demand"
+        }
+      ],
+      "candidate_record_canonical_sha256": "3b9cda4f63757afad7276f3f2f2ed53c80fff7ac89bbc99aae5a5259907d2aa3"
+    },
+    {
+      "candidate_id": "air_duct_cleaning",
+      "historical_verdict": "ABANDONED",
+      "historical_dossiers": 2,
+      "criterion_status_counts": {
+        "missing": 18,
+        "historical": 2
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "7f74dfe5657a7e1963c3c7488de09c754c5ec1384382f545c539e1f6b0d86bf0"
+    },
+    {
+      "candidate_id": "apartment_painting",
+      "historical_verdict": "OPEN",
+      "historical_dossiers": 16,
+      "criterion_status_counts": {
+        "historical": 14,
+        "missing": 6
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [
+        {
+          "id": "f2916dab800",
+          "url": "https://www.housecallpro.com/resources/how-to-get-painting-leads/",
+          "quote_sha256_utf8": "77f1bacfda36f9a6886911e70ef94cd45fc9a31386c8b3dc3e7dfcfae56a2104",
+          "source_role": "advertised lead acquisition cost, not paid orders",
+          "reservation": "not independently established cleared buyer payment or entrant demand"
+        },
+        {
+          "id": "f57bfc1c365",
+          "url": "https://www.housecallpro.com/resources/how-to-get-painting-leads/",
+          "quote_sha256_utf8": "9fe41405935c143df81664b7b6245a7f98b9d8c76a937624fbb3f64385a18a5a",
+          "source_role": "advertised lead acquisition cost, not paid orders",
+          "reservation": "not independently established cleared buyer payment or entrant demand"
+        },
+        {
+          "id": "f92370b3468",
+          "url": "https://www.housecallpro.com/resources/how-to-get-painting-leads/",
+          "quote_sha256_utf8": "3f28c9b30e71790898e14872bf28f75ee8b88784ee92b689520310d6d530550f",
+          "source_role": "advertised lead acquisition cost, not paid orders",
+          "reservation": "not independently established cleared buyer payment or entrant demand"
+        },
+        {
+          "id": "f96e744928b",
+          "url": "https://www.housecallpro.com/resources/how-to-get-painting-leads/",
+          "quote_sha256_utf8": "c57d571dc52a99055b6d2ad90a199bd0f4fc31570fe155e07e93d5bff7574829",
+          "source_role": "advertised lead acquisition cost, not paid orders",
+          "reservation": "not independently established cleared buyer payment or entrant demand"
+        }
+      ],
+      "candidate_record_canonical_sha256": "a2116e9c6c9eda81ccc2c79ffda347d26031e1edddbd53e502ea8b00beeaf3fb"
+    },
+    {
+      "candidate_id": "asbestos_survey_compliance",
+      "historical_verdict": "UNINVESTIGATED",
+      "historical_dossiers": 0,
+      "criterion_status_counts": {
+        "missing": 20
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "314aa33dbf242a3d946bbf276c0903d4415745e8c41364c1771295a571901c45"
+    },
+    {
+      "candidate_id": "attic_insulation",
+      "historical_verdict": "ABANDONED",
+      "historical_dossiers": 6,
+      "criterion_status_counts": {
+        "missing": 15,
+        "historical": 5
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "9561e04033708552327f2717dfc9bf3bbc3636fd582ffc8ed6e0b098c8bb1672"
+    },
+    {
+      "candidate_id": "awning_installation",
+      "historical_verdict": "ABANDONED",
+      "historical_dossiers": 3,
+      "criterion_status_counts": {
+        "missing": 18,
+        "historical": 2
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "94b1a47e1defc55d9c413bda8657f2a3185b7c805a244a42ff3503a5e26cb7bc"
+    },
+    {
+      "candidate_id": "bat_removal",
+      "historical_verdict": "ABANDONED",
+      "historical_dossiers": 4,
+      "criterion_status_counts": {
+        "missing": 14,
+        "historical": 6
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "27d85c906cb01b2cbd4b68a4b27a8045acc4df908d5f6903608e4d70061bd8c6"
+    },
+    {
+      "candidate_id": "bathtub_refinishing",
+      "historical_verdict": "PARKED",
+      "historical_dossiers": 7,
+      "criterion_status_counts": {
+        "missing": 17,
+        "historical": 3
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "c1bc7de96eef6021d43a313b06dc11c5b27bef4b742e4797bb7719bdced9123d"
+    },
+    {
+      "candidate_id": "boiler_annual_safety_inspection",
+      "historical_verdict": "PARKED",
+      "historical_dossiers": 3,
+      "criterion_status_counts": {
+        "historical": 5,
+        "missing": 15
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "c65eff2f661221674957abcb5643e15456d416e8dfbc96972b316d2df818e461"
+    },
+    {
+      "candidate_id": "boiler_service",
+      "historical_verdict": "OPEN",
+      "historical_dossiers": 2,
+      "criterion_status_counts": {
+        "missing": 15,
+        "historical": 5
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [
+        {
+          "id": "fc50eeafff5",
+          "url": "https://homeguide.com/costs/boiler-service-cost",
+          "quote_sha256_utf8": "3eb722b103be48e80a6cf23d4b68cf72303fb2b56efd4821e1463c15a7f0a72f",
+          "source_role": "service/inspection frequency guide, not buyer paid service",
+          "reservation": "not independently established cleared buyer payment or entrant demand"
+        }
+      ],
+      "candidate_record_canonical_sha256": "33620e1545e20bcb5ff4620777c5a5a57ff396da0763c153fa61ee0d98eccd0e"
+    },
+    {
+      "candidate_id": "cabinet_hardware_install",
+      "historical_verdict": "ABANDONED",
+      "historical_dossiers": 8,
+      "criterion_status_counts": {
+        "missing": 12,
+        "historical": 8
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [
+        {
+          "id": "fc95feafa2b",
+          "url": "https://homeguide.com/costs/cost-to-install-cabinet-hardware",
+          "quote_sha256_utf8": "320f1a2f8b22361fa8f3ab7d17d0a116c3e40828c4112cc1010bf2aaeee02515",
+          "source_role": "generic project estimate, not an actual purchase",
+          "reservation": "not independently established cleared buyer payment or entrant demand"
+        }
+      ],
+      "candidate_record_canonical_sha256": "6e522a897c0f4b57cc51e3050c6a92b51a0bda53fe13bd824a3ccede5ffcc72b"
+    },
+    {
+      "candidate_id": "carpet_removal",
+      "historical_verdict": "PARKED",
+      "historical_dossiers": 6,
+      "criterion_status_counts": {
+        "missing": 14,
+        "historical": 6
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "3814e362fe4b5fd87985fd460c138203d652872b3ba15195b1e6f0b6b5bd9230"
+    },
+    {
+      "candidate_id": "ceiling_fan_install",
+      "historical_verdict": "ABANDONED",
+      "historical_dossiers": 5,
+      "criterion_status_counts": {
+        "missing": 15,
+        "historical": 5
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "a9852d30d1732a5ba0c4d88ebfa07f48dc68850381fd052b95fec5b1facab090"
+    },
+    {
+      "candidate_id": "chain_link_fence_install",
+      "historical_verdict": "ABANDONED",
+      "historical_dossiers": 3,
+      "criterion_status_counts": {
+        "missing": 16,
+        "historical": 4
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "3702bb6769f8e49708b14e8a279b578cc3133d0284d92765891a7372bea77653"
+    },
+    {
+      "candidate_id": "chain_link_fence_repair",
+      "historical_verdict": "OPEN",
+      "historical_dossiers": 2,
+      "criterion_status_counts": {
+        "missing": 17,
+        "historical": 3
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "ed32e081c6b5452af5336ddd9f6ee820b1c894ca2c43e75c55356cb576c47db1"
+    },
+    {
+      "candidate_id": "childcare_background_check_coordination",
+      "historical_verdict": "OPEN",
+      "historical_dossiers": 1,
+      "criterion_status_counts": {
+        "missing": 17,
+        "historical": 3
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "8cea0ab0aebfbcd818238f976a487db037ee46846deecf6bf7a8a36168c05239"
+    },
+    {
+      "candidate_id": "chimney_sweeping",
+      "historical_verdict": "ABANDONED",
+      "historical_dossiers": 4,
+      "criterion_status_counts": {
+        "missing": 13,
+        "historical": 7
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [
+        {
+          "id": "f847c2fc331",
+          "url": "https://www.housecallpro.com/resources/chimney-sweep-price-guide/",
+          "quote_sha256_utf8": "1bc712d252bb7e984571d88a1925b7261ce97fb72907c10946e16fda0a467600",
+          "source_role": "seasonal demand guide, no purchase",
+          "reservation": "not independently established cleared buyer payment or entrant demand"
+        }
+      ],
+      "candidate_record_canonical_sha256": "e604d377fcfc6923dc71b677d3f8254227abfb742e3c08dcbf5060ac2f374ca2"
+    },
+    {
+      "candidate_id": "commercial_energy_audit",
+      "historical_verdict": "UNINVESTIGATED",
+      "historical_dossiers": 0,
+      "criterion_status_counts": {
+        "missing": 20
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "07f7d61467ebe776195ee09b00d5964b03a8326b953bbdb5d3bedf504040b716"
+    },
+    {
+      "candidate_id": "directional_boring",
+      "historical_verdict": "OPEN",
+      "historical_dossiers": 2,
+      "criterion_status_counts": {
+        "missing": 16,
+        "historical": 4
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "50a2705295e996d84034579838e5d0c7488ad4685cfaef5240d8cbb9fcce345b"
+    },
+    {
+      "candidate_id": "dog_walking_service",
+      "historical_verdict": "PARKED",
+      "historical_dossiers": 6,
+      "criterion_status_counts": {
+        "historical": 7,
+        "missing": 13
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [
+        {
+          "id": "f8368fbda49",
+          "url": "https://www.constructconnect.com/construction-economic-news/among-sectors-u.s.-construction-workers-rank-4th-for-hourly-wage-hikes",
+          "quote_sha256_utf8": "168c4650f56ed2f61c4774e756340dd8ebda547aab3a30f4bf06580ee0d4f571",
+          "source_role": "unrelated construction unemployment metric",
+          "reservation": "not independently established cleared buyer payment or entrant demand"
+        }
+      ],
+      "candidate_record_canonical_sha256": "6211538203e8ce4f959e845849eb356b4a5f7adc806a9b0021a6f91000c10d77"
+    },
+    {
+      "candidate_id": "downspout_replacement",
+      "historical_verdict": "PARKED",
+      "historical_dossiers": 4,
+      "criterion_status_counts": {
+        "missing": 18,
+        "historical": 1,
+        "wrong_payer": 1
+      },
+      "wrong_payer_criteria": [
+        "unit_margin"
+      ],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "54dd80e0cdbdc85d58e1b58608235ca1b0621171dd8bd82ad20ae140a4190c53"
+    },
+    {
+      "candidate_id": "drain_cleaning_service",
+      "historical_verdict": "UNINVESTIGATED",
+      "historical_dossiers": 0,
+      "criterion_status_counts": {
+        "missing": 20
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "e1208b10d1a7e08db354bc87a9b8bab26172239473200be293b7798404536ce9"
+    },
+    {
+      "candidate_id": "drywell_installation",
+      "historical_verdict": "OPEN",
+      "historical_dossiers": 5,
+      "criterion_status_counts": {
+        "missing": 18,
+        "historical": 2
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "9fb1e8e0a0c33305b13700ec4e6a246284287045eb3edeea20fcc084b18c271b"
+    },
+    {
+      "candidate_id": "electric_meter_box_replacement",
+      "historical_verdict": "OPEN",
+      "historical_dossiers": 1,
+      "criterion_status_counts": {
+        "missing": 16,
+        "historical": 3,
+        "wrong_payer": 1
+      },
+      "wrong_payer_criteria": [
+        "unit_margin"
+      ],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "25084199f67b67db75a191e6670adfe599d6a9d557909de7ef2cc0c9a8cb471f"
+    },
+    {
+      "candidate_id": "elevator_annual_inspection",
+      "historical_verdict": "OPEN",
+      "historical_dossiers": 1,
+      "criterion_status_counts": {
+        "missing": 20
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "d00e49b80716bac9029fa7a974ad20d99ec5e1b10f938e293ef72bf989879953"
+    },
+    {
+      "candidate_id": "facade_inspection_compliance",
+      "historical_verdict": "OPEN",
+      "historical_dossiers": 1,
+      "criterion_status_counts": {
+        "missing": 19,
+        "historical": 1
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "097bfa2de0a19c2f639963ac60b8bec812bcbbf1626e409c8e70ae0f8db1a402"
+    },
+    {
+      "candidate_id": "fence_repair_service",
+      "historical_verdict": "UNINVESTIGATED",
+      "historical_dossiers": 0,
+      "criterion_status_counts": {
+        "missing": 20
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "bdaa59dc9866a85d2317d64828a7f7d4bc637e9dd0cb6ed01a078820cfe2f899"
+    },
+    {
+      "candidate_id": "fire_extinguisher_inspection",
+      "historical_verdict": "OPEN",
+      "historical_dossiers": 2,
+      "criterion_status_counts": {
+        "missing": 15,
+        "historical": 4,
+        "wrong_payer": 1
+      },
+      "wrong_payer_criteria": [
+        "unit_margin"
+      ],
+      "paid_demand_pointers": [
+        {
+          "id": "f68872bea20",
+          "url": "https://www.fieldpulse.com/articles/improve-field-service-profit-margins/",
+          "quote_sha256_utf8": "392aca16b7d3969713dfc9f2cb73b5cf1c6cb9843689c847908044538834a985",
+          "source_role": "general field-service fix-rate benchmark, not payer or sale",
+          "reservation": "not independently established cleared buyer payment or entrant demand"
+        }
+      ],
+      "candidate_record_canonical_sha256": "646f7bc6e75c6f4eba617889a389babe0c8e07027c304b44110aec7f334d7683"
+    },
+    {
+      "candidate_id": "forklift_safety_inspection",
+      "historical_verdict": "UNINVESTIGATED",
+      "historical_dossiers": 0,
+      "criterion_status_counts": {
+        "missing": 20
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "5fa18a7e2332fafeec348a005a7f7cdb9e88c86a7f1189157ec813598734cdbb"
+    },
+    {
+      "candidate_id": "furniture_restoration",
+      "historical_verdict": "PARKED",
+      "historical_dossiers": 5,
+      "criterion_status_counts": {
+        "missing": 16,
+        "historical": 4
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "b8309946796a4ee8a247e8d9596cee64c0a051f2bc43f92e5d8eff06de3c688e"
+    },
+    {
+      "candidate_id": "garage_floor_coating",
+      "historical_verdict": "PARKED",
+      "historical_dossiers": 6,
+      "criterion_status_counts": {
+        "missing": 17,
+        "historical": 3
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "cf7b7f475ebc562df5435d5507ff10c753126234fd1937b4fb128867415ca41d"
+    },
+    {
+      "candidate_id": "garage_floor_repair",
+      "historical_verdict": "PARKED",
+      "historical_dossiers": 2,
+      "criterion_status_counts": {
+        "missing": 15,
+        "historical": 5
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "35e70036ce01fb1430b3fcc82ca2528e8d8b53c171b2e4b3100d98e2b0115048"
+    },
+    {
+      "candidate_id": "garage_heater_install",
+      "historical_verdict": "ABANDONED",
+      "historical_dossiers": 3,
+      "criterion_status_counts": {
+        "missing": 15,
+        "historical": 5
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "7c4859111c23769991b836f4238ff8a24b92a40d5118b97e50a26c6cc7847634"
+    },
+    {
+      "candidate_id": "garage_insulation",
+      "historical_verdict": "OPEN",
+      "historical_dossiers": 1,
+      "criterion_status_counts": {
+        "missing": 14,
+        "historical": 6
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "00fd2cfcecaf5b77fa990b12c669d64d3e5c1abcd9e85aa5eaf2d8fb2f8a09f2"
+    },
+    {
+      "candidate_id": "garbage_disposal_install",
+      "historical_verdict": "PARKED",
+      "historical_dossiers": 5,
+      "criterion_status_counts": {
+        "missing": 14,
+        "historical": 6
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "ab7fa8830c6c7dc8b938d27dc9e3558de02d7e72ecd6efbd024cebbe032c2755"
+    },
+    {
+      "candidate_id": "gas_fireplace_install",
+      "historical_verdict": "UNINVESTIGATED",
+      "historical_dossiers": 0,
+      "criterion_status_counts": {
+        "missing": 20
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "4bcbb02aab38e78a224f01d4f57a6752cd475ec5f6f0d6fafb7050e717f0f8c5"
+    },
+    {
+      "candidate_id": "granite_paver_patios",
+      "historical_verdict": "UNINVESTIGATED",
+      "historical_dossiers": 0,
+      "criterion_status_counts": {
+        "missing": 20
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "4a0b7acfe4bf60d5b15aaf566642fd7ea6f8fcc7b6094cc9a4c413c76feaaa31"
+    },
+    {
+      "candidate_id": "hazardous_waste_manifest_filing",
+      "historical_verdict": "UNINVESTIGATED",
+      "historical_dossiers": 0,
+      "criterion_status_counts": {
+        "missing": 20
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "79e073026c9e4db0ad7e844fe7ce1cb69c125f19605602e144928e0b058ae875"
+    },
+    {
+      "candidate_id": "heil_furnace_install",
+      "historical_verdict": "UNINVESTIGATED",
+      "historical_dossiers": 0,
+      "criterion_status_counts": {
+        "missing": 20
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "85709b5552ee1b14778d9dc059e7ca8a8be939bacce3b473de87d740befa8a17"
+    },
+    {
+      "candidate_id": "home_energy_audit",
+      "historical_verdict": "PARKED",
+      "historical_dossiers": 7,
+      "criterion_status_counts": {
+        "missing": 16,
+        "historical": 3,
+        "wrong_payer": 1
+      },
+      "wrong_payer_criteria": [
+        "unit_margin"
+      ],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "1bcbf5ad6c5e5065e9fa3cd0b48566b6d18ab40af23168e2edc8bbbb52092343"
+    },
+    {
+      "candidate_id": "junk_removal",
+      "historical_verdict": "OPEN",
+      "historical_dossiers": 4,
+      "criterion_status_counts": {
+        "historical": 11,
+        "missing": 8,
+        "wrong_payer": 1
+      },
+      "wrong_payer_criteria": [
+        "unit_margin"
+      ],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "0f753f4090317a6318484233db8dc0aefcf197b97380a02d4edcb17850ce2c72"
+    },
+    {
+      "candidate_id": "last_mile_delivery_services",
+      "historical_verdict": "UNINVESTIGATED",
+      "historical_dossiers": 0,
+      "criterion_status_counts": {
+        "missing": 20
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "b87416eb3e6a14bb3f560eb739b6eb5fc5d9968e821d1b3c283e2f23cadc0a6d"
+    },
+    {
+      "candidate_id": "lawn_dethatching",
+      "historical_verdict": "ABANDONED",
+      "historical_dossiers": 6,
+      "criterion_status_counts": {
+        "missing": 19,
+        "historical": 1
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "e714f67ec99ea349958e95b3d4ad5b00155293bb823e12f52ad228dfccf81111"
+    },
+    {
+      "candidate_id": "leafguard_gutter_installation",
+      "historical_verdict": "OPEN",
+      "historical_dossiers": 4,
+      "criterion_status_counts": {
+        "missing": 12,
+        "historical": 8
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "9451368e07223a390500e9b52a37cfc4836d25e20f16e32e980a97315a2a8683"
+    },
+    {
+      "candidate_id": "metal_roof_repair",
+      "historical_verdict": "PARKED",
+      "historical_dossiers": 2,
+      "criterion_status_counts": {
+        "missing": 19,
+        "historical": 1
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "f618a24d179e9a60e00c0f4e3ad716609e53b627541242bf208dda0efa57597b"
+    },
+    {
+      "candidate_id": "mold_inspection",
+      "historical_verdict": "ABANDONED",
+      "historical_dossiers": 4,
+      "criterion_status_counts": {
+        "missing": 18,
+        "historical": 2
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "8028ef63a933a2911013fa7b3ed4c435b465dad064c8fb516f1e24d671d786ff"
+    },
+    {
+      "candidate_id": "mold_remediation",
+      "historical_verdict": "PARKED",
+      "historical_dossiers": 13,
+      "criterion_status_counts": {
+        "historical": 7,
+        "missing": 13
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "ab4a9c8168d880a2a67108660633d88da6ff101e26098a3d54b2ffe4fc5c9051"
+    },
+    {
+      "candidate_id": "municipal_mosquito_larvicide_application",
+      "historical_verdict": "UNINVESTIGATED",
+      "historical_dossiers": 0,
+      "criterion_status_counts": {
+        "missing": 20
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "364168069ec8492540ea8740f0aa85cf9be72d6e8c3ed46862330b2810eee1d6"
+    },
+    {
+      "candidate_id": "outlet_repair",
+      "historical_verdict": "ABANDONED",
+      "historical_dossiers": 2,
+      "criterion_status_counts": {
+        "historical": 7,
+        "missing": 13
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "00b8e4cd72ae92d83258cd1a524bd9eb48bbe11bcb4ad7d6a18670e34fdcd3b3"
+    },
+    {
+      "candidate_id": "paid_tutoring_sessions",
+      "historical_verdict": "OPEN",
+      "historical_dossiers": 1,
+      "criterion_status_counts": {
+        "missing": 20
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "6b63464d589a1c41c3c6e6f9e5fe39e82b82f56bb298578fc71f0df85e8c56ab"
+    },
+    {
+      "candidate_id": "paint_aluminum_siding",
+      "historical_verdict": "OPEN",
+      "historical_dossiers": 4,
+      "criterion_status_counts": {
+        "missing": 14,
+        "historical": 5,
+        "wrong_payer": 1
+      },
+      "wrong_payer_criteria": [
+        "unit_margin"
+      ],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "06ba638722a356baafba2d19d70bd18544a76bf127d69041d3a474aed71bcdbb"
+    },
+    {
+      "candidate_id": "parking_lot_sealcoat_service",
+      "historical_verdict": "ABANDONED",
+      "historical_dossiers": 2,
+      "criterion_status_counts": {
+        "missing": 17,
+        "historical": 3
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "1a90aa020697c831398fee12bdf81a0a708f5aa240d8ad7d8aadc0b10f29febb"
+    },
+    {
+      "candidate_id": "paver_walkway_installation",
+      "historical_verdict": "ABANDONED",
+      "historical_dossiers": 6,
+      "criterion_status_counts": {
+        "missing": 16,
+        "historical": 4
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "2443040dfe6dd10a82e43bc3480a8b94ec66befe5b2ca94592f08e058e7e8be7"
+    },
+    {
+      "candidate_id": "perishable_local_produce_distribution",
+      "historical_verdict": "OPEN",
+      "historical_dossiers": 1,
+      "criterion_status_counts": {
+        "missing": 20
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "2129fbf5f9c136ee59d5cc38a4bb7e4d187bf4ed4ec933b579d7af6b16dc916f"
+    },
+    {
+      "candidate_id": "pest_control_quarterly_service",
+      "historical_verdict": "OPEN",
+      "historical_dossiers": 2,
+      "criterion_status_counts": {
+        "missing": 17,
+        "historical": 3
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "02ceb5b7c93dfc98c6814ec299dfd9ccebf420e59c6e75e3140b9284955cf378"
+    },
+    {
+      "candidate_id": "plumbing_emergency_service",
+      "historical_verdict": "OPEN",
+      "historical_dossiers": 1,
+      "criterion_status_counts": {
+        "missing": 14,
+        "historical": 6
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [
+        {
+          "id": "ffcd143eab7",
+          "url": "https://homeguide.com/costs/burst-pipe-repair-cost",
+          "quote_sha256_utf8": "49d07ee8cb2c745f0971a1b65305f85bd49ad6087ef069cfe95b1b869b5ebb74",
+          "source_role": "crew time estimate, not buyer payment",
+          "reservation": "not independently established cleared buyer payment or entrant demand"
+        }
+      ],
+      "candidate_record_canonical_sha256": "6331b9b0e56946a262a7445354121ab06266e09e61709de8beedb5760000f297"
+    },
+    {
+      "candidate_id": "radiant_barrier_install",
+      "historical_verdict": "PARKED",
+      "historical_dossiers": 5,
+      "criterion_status_counts": {
+        "missing": 14,
+        "historical": 6
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "c1ff9c04e6096537aa9e60f59b2225937372898b94db38be6f5860c3f232eeea"
+    },
+    {
+      "candidate_id": "rat_extermination",
+      "historical_verdict": "UNINVESTIGATED",
+      "historical_dossiers": 0,
+      "criterion_status_counts": {
+        "missing": 20
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "ecc49d6864ddc1b858e8bd8c0a037285a36469fabac24b437587d91016738447"
+    },
+    {
+      "candidate_id": "replace_toilet_flange",
+      "historical_verdict": "ABANDONED",
+      "historical_dossiers": 2,
+      "criterion_status_counts": {
+        "missing": 18,
+        "historical": 2
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "f43d923c7d7614984fa1c461b1b2e4a951f5af72554cd53edff8bfc3eb17b5d5"
+    },
+    {
+      "candidate_id": "roof_leak_repair",
+      "historical_verdict": "UNINVESTIGATED",
+      "historical_dossiers": 0,
+      "criterion_status_counts": {
+        "missing": 20
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "0e024d3346ed0ca5efc546813759c154a0fc6259737bc4f34efbc07ff2501775"
+    },
+    {
+      "candidate_id": "roof_snow_removal",
+      "historical_verdict": "PARKED",
+      "historical_dossiers": 14,
+      "criterion_status_counts": {
+        "missing": 14,
+        "historical": 6
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "66b8749a4096028941eb836ed110be8b5e9121a1b265230a7e2b2d6b9e64719b"
+    },
+    {
+      "candidate_id": "school_water_quality_testing",
+      "historical_verdict": "OPEN",
+      "historical_dossiers": 1,
+      "criterion_status_counts": {
+        "missing": 20
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "da75e76132a482763a9feb984d8a74d312403fcd0866f91dbbf91d13f6846c7a"
+    },
+    {
+      "candidate_id": "screen_door_install",
+      "historical_verdict": "ABANDONED",
+      "historical_dossiers": 3,
+      "criterion_status_counts": {
+        "missing": 16,
+        "historical": 4
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "ead6eb385fc89ffddf7c8cf1cc53fa6235876c4b421b79035c71bdc46e1d1c38"
+    },
+    {
+      "candidate_id": "security_gate_install",
+      "historical_verdict": "ABANDONED",
+      "historical_dossiers": 6,
+      "criterion_status_counts": {
+        "missing": 16,
+        "historical": 4
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "a8bb867fb5aabd97d88039c2e2f525055434dd44dc28ef5cfa447b63b62b7a36"
+    },
+    {
+      "candidate_id": "shed_installation",
+      "historical_verdict": "UNINVESTIGATED",
+      "historical_dossiers": 0,
+      "criterion_status_counts": {
+        "missing": 20
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "117a8c759fa28d3be6d97258df6572ed7cebb6d676e24d7295c7c1dfc346789e"
+    },
+    {
+      "candidate_id": "siding_repair",
+      "historical_verdict": "ABANDONED",
+      "historical_dossiers": 8,
+      "criterion_status_counts": {
+        "missing": 17,
+        "historical": 3
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "5cd56aa89f9ca189da1b81afdccd6f316e6984eb9f82ca6e2984e26554b20445"
+    },
+    {
+      "candidate_id": "skylight_repair",
+      "historical_verdict": "UNINVESTIGATED",
+      "historical_dossiers": 0,
+      "criterion_status_counts": {
+        "missing": 20
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "586cb293ccfd14ceabeebcf69cc8d3d209d9c30c29301397886a8762180ccde8"
+    },
+    {
+      "candidate_id": "smart_thermostat_install",
+      "historical_verdict": "UNINVESTIGATED",
+      "historical_dossiers": 0,
+      "criterion_status_counts": {
+        "missing": 20
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "9722f83a3f7f19fc9f78b5a35637bd04c2f8cc854cf4ea682c2ce04f1d2ae59a"
+    },
+    {
+      "candidate_id": "smoke_detector_install",
+      "historical_verdict": "OPEN",
+      "historical_dossiers": 3,
+      "criterion_status_counts": {
+        "missing": 16,
+        "historical": 3,
+        "wrong_payer": 1
+      },
+      "wrong_payer_criteria": [
+        "unit_margin"
+      ],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "936ba970358847ee0ae3aaf26566aafb0414880cd7c73fe1fcf8c11634951c4c"
+    },
+    {
+      "candidate_id": "spray_foam_insulation",
+      "historical_verdict": "ABANDONED",
+      "historical_dossiers": 10,
+      "criterion_status_counts": {
+        "missing": 14,
+        "historical": 6
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "9e1c7b7d1f023dbbd6541c622b4740b8e305c58e714ed82a551a2b0cbbb001b4"
+    },
+    {
+      "candidate_id": "sprinkler_repair",
+      "historical_verdict": "ABANDONED",
+      "historical_dossiers": 4,
+      "criterion_status_counts": {
+        "missing": 13,
+        "historical": 7
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "a07e58e6ef2adde7929ce3397a9929ad11f0f7eb8c35a713edf1f41cfcf9cb61"
+    },
+    {
+      "candidate_id": "stucco_repair",
+      "historical_verdict": "UNINVESTIGATED",
+      "historical_dossiers": 0,
+      "criterion_status_counts": {
+        "missing": 20
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "aa1a280599f51e05ed65a8372110fd191ac340a68ff6eb1409cce5bfa0bceb7c"
+    },
+    {
+      "candidate_id": "sump_pump_installation",
+      "historical_verdict": "UNINVESTIGATED",
+      "historical_dossiers": 0,
+      "criterion_status_counts": {
+        "missing": 20
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "d8b93ee21610b5a5215cffdd742a98796b4ff85dd572972fc0d69a18ee7979e6"
+    },
+    {
+      "candidate_id": "thermostat_install",
+      "historical_verdict": "ABANDONED",
+      "historical_dossiers": 3,
+      "criterion_status_counts": {
+        "missing": 15,
+        "historical": 5
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "4c7cd4aba03db0aaa8ff4bd3f33a334f6f3c1f7df1b63b3cb8fb418e77b70b92"
+    },
+    {
+      "candidate_id": "tree_trimming_service",
+      "historical_verdict": "OPEN",
+      "historical_dossiers": 5,
+      "criterion_status_counts": {
+        "missing": 11,
+        "historical": 9
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [
+        {
+          "id": "f9203127b2f",
+          "url": "https://homeguide.com/costs/palm-tree-trimming-cost",
+          "quote_sha256_utf8": "cb012b58ea67e029d6eca1a68ed4405fee40c0b6e7f4a96d64e3b9f0b915a197",
+          "source_role": "trim frequency guide, not actual transaction",
+          "reservation": "not independently established cleared buyer payment or entrant demand"
+        }
+      ],
+      "candidate_record_canonical_sha256": "61e90a7d102f6874ce17dff6d3c238342b6362d0c8624dcf8f250b192855a1f5"
+    },
+    {
+      "candidate_id": "trenching_service",
+      "historical_verdict": "UNINVESTIGATED",
+      "historical_dossiers": 0,
+      "criterion_status_counts": {
+        "missing": 20
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "7faa0d7842202175deaa44021c2859b4b5b075b5a06c121184a222e4d78c77d7"
+    },
+    {
+      "candidate_id": "ups_battery_loadbank_testing",
+      "historical_verdict": "UNINVESTIGATED",
+      "historical_dossiers": 0,
+      "criterion_status_counts": {
+        "missing": 20
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "15f21c1cb4d2c4f7474b4d9267bef545a9f4196e1ef73cff096c0910cf6fcb7f"
+    },
+    {
+      "candidate_id": "vehicle_emissions_testing_arrangement",
+      "historical_verdict": "OPEN",
+      "historical_dossiers": 2,
+      "criterion_status_counts": {
+        "missing": 17,
+        "historical": 3
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "532a0d5c413a998a8c597b706b5c83ee900caf1d4a5fcad86275f438d8e8fff3"
+    },
+    {
+      "candidate_id": "wasp_nest_removal",
+      "historical_verdict": "UNINVESTIGATED",
+      "historical_dossiers": 0,
+      "criterion_status_counts": {
+        "missing": 20
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "257588660597848aa7a7bc58b394fe17d29d599bd0de9d26481cca0c80f120c8"
+    },
+    {
+      "candidate_id": "water_heater_installation",
+      "historical_verdict": "OPEN",
+      "historical_dossiers": 7,
+      "criterion_status_counts": {
+        "missing": 12,
+        "historical": 8
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [
+        {
+          "id": "f038db17f1a",
+          "url": "https://www.thisoldhouse.com/heating-cooling/how-to-replace-a-water-heater",
+          "quote_sha256_utf8": "37d9c4807e031143b68cebb899c756ed812d41dd626732ec19a4c4bbe303e018",
+          "source_role": "equipment lifetime, not paid installation",
+          "reservation": "not independently established cleared buyer payment or entrant demand"
+        }
+      ],
+      "candidate_record_canonical_sha256": "ee9212ba908021e0112c0900608b96dcca2706b7f65d05a0cd05c16ebebbfa7b"
+    },
+    {
+      "candidate_id": "water_heater_replacement",
+      "historical_verdict": "UNINVESTIGATED",
+      "historical_dossiers": 0,
+      "criterion_status_counts": {
+        "missing": 20
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "4314b7474c2011bf7d958b510b6e58263d0295933f2e23943468c862b92c77e5"
+    },
+    {
+      "candidate_id": "wood_garage_door_install",
+      "historical_verdict": "UNINVESTIGATED",
+      "historical_dossiers": 0,
+      "criterion_status_counts": {
+        "missing": 20
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "ccbf39938a67a5b7e90cbf8d7729d511703abc58d79277741719abfe0efe792f"
+    },
+    {
+      "candidate_id": "wood_gate_install",
+      "historical_verdict": "ABANDONED",
+      "historical_dossiers": 2,
+      "criterion_status_counts": {
+        "missing": 16,
+        "historical": 4
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "e602943850e5b8c5adea196e5b2ce149521ae5976295d8fcc71eff7b72d74f6c"
+    },
+    {
+      "candidate_id": "wood_stove_installation",
+      "historical_verdict": "UNINVESTIGATED",
+      "historical_dossiers": 0,
+      "criterion_status_counts": {
+        "missing": 20
+      },
+      "wrong_payer_criteria": [],
+      "paid_demand_pointers": [],
+      "candidate_record_canonical_sha256": "0021c7a5b5ce3fc81406619d214b21d0e0689bded261e59e03d50929d647228a"
+    }
+  ],
+  "source_note": "All 13 exact source findings were matched across historical retained dossiers (one unique record per pointer), independently reviewed for claim role. No new web search; source quote digests preserve lineage rather than reproduce raw content. Existing no-dossier receipt covers all 24 residual uninvestigated IDs. Previous abandoned dispositions retained, not presumed correct. No current dollar estimates, buyer claims or qualification added.",
+  "owner_context_note": "Saved historical operating context (v7 updated Dec 21, private-state planning contract) explicitly describes $10k/30d operating-profit, $2k total cap and $300 pre-proof as historical default. No new current target or authorization established. Do not upload private archive. Owner asked for current objective and separately scoped validation preference, no authorization inferred.",
+  "next": "Existing 140 all received cheap inventory/criterion review and route or residual decision reconciliation; no new candidate suppressed. Retain all history and missing source obligations. Reopen on actual scope/authority/buyer-terms evidence; no repeated broad review of unchanged data. Pending verified owner objective/accessible actual buyer and same-scope fulfillment, separately authorize specific read-only or no-spend external validation if necessary. No new expenses or contact, qualifications zero."
+}
