@@ -236,3 +236,54 @@ def map_tool_choice_context(request,waves,profile,implementations,mappings,asses
         mappings=result,assessment_conflicts=conflicts,choice=updated,matched_scope_authenticated=False,
         execution_authorized=False,authority=NOT_AUTHORIZED)
     return dict(out,context_mapping_fingerprint=_fingerprint(out))
+
+
+def compare_tool_terms(request,waves,profile,implementations,mappings,measures,observations,policy):
+    """Explicit matched advertised quote/limit arithmetic, not actual costs.
+
+    Uses existing numeric engine and decision-value routing. A necessary
+    conditional breach may defer only another explicitly constrained public
+    quote/limit lookup, never actual measurement, permission or unknown scope.
+    """
+    from execution_workbench_numeric import _compare,_basis
+    from execution_workbench_priority_value import _prioritize
+    choice=prepare_tool_choice(request,waves,profile,implementations,mappings)
+    allowed={"quoted_pricing","published_limits"}
+    if not isinstance(measures,list) or not 1<=len(measures)<=2:
+        raise ValueError("explicit published price or capacity measures required")
+    for m in measures:
+        _fields(m,("criterion","basis","baseline"))
+        if m["criterion"] not in allowed or (_basis(m["basis"])["unit"]=="currency")!=(m["criterion"]=="quoted_pricing"):
+            raise ValueError("only literal quoted price and noncurrency published limits may be compared here")
+    eligible={a["name"] for a in choice["implementations"] if a["kind"] in ("PROVIDER","HYBRID")}
+    valid_ids={}
+    for entry in choice["decision_challenge"]["retained_wave_history"]:
+        for n in entry["review"]["reviewed"]:
+            valid_ids.setdefault(n["review_id"],set()).add((n["task_id"],n["alternative"]))
+    if not isinstance(observations,list) or len(observations)>512:
+        raise ValueError("bounded explicit quoted observations required")
+    for o in observations:
+        _fields(o,("criterion","alternative","review_id","basis","value"))
+        if (o["criterion"] not in allowed or o["alternative"] not in eligible or
+            valid_ids.get(o["review_id"])!={(choice["criterion_links"].get(o["criterion"]),o["alternative"])}):
+            raise ValueError("quoted term must bind exact provider/hybrid criterion child evidence, not actual or general terms")
+    if not isinstance(policy,dict) or not { "objective","constraints"}<=set(policy)<={"objective","constraints","nondeferrable_criteria"}:
+        raise ValueError("explicit necessary conditions for scoped terms required")
+    protected=_ids(policy.get("nondeferrable_criteria",[]))
+    if len(set(protected))!=len(protected):raise ValueError("duplicate nondeferrable criteria")
+    policy={**policy,"nondeferrable_criteria":sorted(set(protected)|{"provider_terms","actual_permission",*OTHER})}
+    numeric=_prioritize(_compare(choice["decision_challenge"],measures,observations),policy)
+    by_key={(r["criterion"]["key"],r["alternative"]):r for r in numeric["queue"]}
+    measured={m["criterion"] for m in measures}
+    routes=[]
+    for row in choice["routes"]:
+        k=(row["criterion"],row["alternative"]);n=by_key[k];r=dict(row)
+        if k[0] in measured and k[1] in eligible:
+            r.update(numeric_route=n["route"],numeric_constraint_tests=n["constraint_tests"])
+            if row["route"]=="PUBLIC_CONTEXT_NEEDED" and n["route"]=="DEFER_PENDING_BLOCKER_REVIEW":
+                r.update(route=n["route"],reopen_on=n["reopen_on"])
+        routes.append(r)
+    out=dict(protocol="goal5_conditional_implementation_terms_v1",choice=choice,numeric_priority=numeric,routes=routes,
+        actual_cost_proven=False,actual_performance_proven=False,independent_review_authenticated=False,
+        best_proven=False,selected_alternative=None,execution_authorized=False,authority=NOT_AUTHORIZED)
+    return dict(out,tool_terms_fingerprint=_fingerprint(out))

@@ -20,7 +20,7 @@ from execution_workbench_cohort import design as design_cohort, compare as compa
 from execution_workbench_retention import merge_context
 from execution_workbench_archive import pack,unpack,append
 from execution_workbench_automation import prepare as prepare_automation, rehearse as rehearse_automation
-from execution_workbench_tools import prepare_tool_choice, start_tool_choice, map_tool_choice_context
+from execution_workbench_tools import prepare_tool_choice, start_tool_choice, map_tool_choice_context, compare_tool_terms
 from execution_workbench_cache import plan_reuse, _collect_from_plan
 from execution_workbench_sources import prepare, collect, review, ingest_context
 from execution_workbench_queries import plan as plan_queries, search as search_queries, route as route_leads
@@ -48,6 +48,10 @@ def dispatch(envelope):
         _fields(envelope,("operation",)+keys+(("scenario",) if op=="rehearse_automation" else ()))
         args=[envelope[k] for k in keys]
         return rehearse_automation(*args,envelope["scenario"]) if op=="rehearse_automation" else prepare_automation(*args)
+    if op=="compare_tool_terms":
+        keys=("request","waves","profile","implementations","mappings","measures","observations","policy")
+        _fields(envelope,("operation",)+keys)
+        return compare_tool_terms(*(envelope[k] for k in keys))
     if op in ("prepare_tool_choice","map_tool_choice_context"):
         keys=("request","waves","profile","implementations","mappings")+ (("assessments",) if op=="map_tool_choice_context" else ())
         _fields(envelope,("operation",)+keys)

@@ -82,7 +82,8 @@ def _prioritize(packet,policy):
         # non-decisive under another breach. Unspecified scope/quality/legal
         # criteria are not demoted by numeric assumptions.
         nondeferrable=cell["criterion"]["key"] in protected
-        contradiction=(cell["status"] in ("CONTRARY_CONTEXT","SCOPE_RECHECK_REQUIRED","INCOMPLETE_CONTEXT")
+        unmapped=bool(set(cell["available_child_review_ids"])-set(cell["review_ids"]))
+        contradiction=(unmapped or cell["status"] in ("CONTRARY_CONTEXT","SCOPE_RECHECK_REQUIRED","INCOMPLETE_CONTEXT")
                        or bool(set(reasons)&{"CONFLICTING_VALUES","BASIS_MISMATCH","TASK_CONTEXT_CONFLICT_OR_PREREQUISITE"}))
         defer=bool(tests and related and not decisive_breach and not decision["blocked_by"]
                    and not nondeferrable and not contradiction)
@@ -92,7 +93,7 @@ def _prioritize(packet,policy):
             route="VERIFY_CONDITIONAL_BLOCKER"
         elif defer:
             route="DEFER_PENDING_BLOCKER_REVIEW"
-        elif cell["status"]=="MISSING_ACTIVE_CONTEXT" and set(cell["available_child_review_ids"])-set(cell["review_ids"]):
+        elif unmapped:
             route="MAP_RETAINED_CRITERION_CONTEXT"
         elif cell["status"]=="MISSING_ACTIVE_CONTEXT":
             route="RETRIEVE_DECISIVE_CONTEXT" if tests else "RETRIEVE_UNSPECIFIED_CONTEXT"

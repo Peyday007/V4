@@ -160,3 +160,82 @@ class ToolChoiceTests(unittest.TestCase):
         env=dict(operation="map_tool_choice_context",request=req,waves=waves,profile=p,implementations=impls,
                  mappings=first["mappings"],assessments=[two])
         self.assertEqual(dispatch(env),second)
+
+    def test_advertised_numeric_triage_never_uses_unmapped_conflicting_quote_or_actual_cost(self):
+        from execution_workbench_tools import prepare_tool_choice,start_tool_choice,map_tool_choice_context,compare_tool_terms
+        from execution_workbench_round import complete
+        from test_execution_workbench_round import notes
+        from test_execution_workbench_sources import Reader,A,B
+        from test_execution_workbench_numeric import BASIS
+        from test_execution_workbench_priority_value import TIME
+        from execution_workbench_cli import dispatch
+        req,p,impls=inputs();prep=prepare_tool_choice(req,[],p,impls,[])
+        tid=prep["criterion_links"]["quoted_pricing"]
+        opts=dict(max_queries=0,max_urls_per_association=2,max_unique_urls=2,anchors=[])
+        leads=[dict(task_id=tid,alternative="Provider X",urls=[A,B])]
+        out=start_tool_choice(req,[],p,impls,[],directives=leads,options=opts,
+                              source_reader=Reader({A:"12.50 USD per eligible unit per month",B:"8.50 USD per eligible unit per month"}))
+        rr=out["round"];ns=notes(rr);done=complete(rr,ns,recheck_by="2027-01-01T00:00:00Z")
+        ids=[next(n["review_id"] for n in ns if n["quote"].startswith(x)) for x in ("12.50","8.50")]
+        req=done["next_request"];waves=done["waves"]
+        mapped=map_tool_choice_context(req,waves,p,impls,[],[dict(review_id=ids[0],scope_match="MATCHED_CONTEXT")])
+        measures=[dict(criterion="quoted_pricing",basis=BASIS,baseline="Manual checklist"),
+                  dict(criterion="published_limits",basis=TIME,baseline="Manual checklist")]
+        obs=[dict(criterion="quoted_pricing",alternative="Provider X",review_id=ids[0],basis=BASIS,value="12.50")]
+        policy=dict(objective=req["scope"]["objective"],constraints=[
+            dict(criterion="quoted_pricing",basis=BASIS,operator="AT_MOST",threshold="10"),
+            dict(criterion="published_limits",basis=TIME,operator="AT_LEAST",threshold="5")])
+        r=compare_tool_terms(req,waves,p,impls,mapped["mappings"],measures,obs,policy)
+        raw={(x["criterion"]["key"],x["alternative"]):x for x in r["numeric_priority"]["queue"]}
+        self.assertEqual(raw["quoted_pricing","Provider X"]["route"],"MAP_RETAINED_CRITERION_CONTEXT")
+        self.assertFalse(raw["published_limits","Provider X"]["conditionally_nondecisive"])
+        self.assertEqual(raw["quoted_pricing","Provider X"]["constraint_tests"][0]["status"],"UNKNOWN")
+        # After retaining only the first receipt in a genuinely separate
+        # collection, its exact quote can conditionally order *public* work.
+        single=start_tool_choice(prep["request"],[],p,impls,[],directives=[dict(leads[0],urls=[A])],
+                  options=opts,source_reader=Reader({A:"12.50 USD per eligible unit per month"}))["round"]
+        sing=complete(single,notes(single),recheck_by="2027-01-01T00:00:00Z")
+        rid=notes(single)[0]["review_id"]
+        mapped=map_tool_choice_context(sing["next_request"],sing["waves"],p,impls,[],[dict(review_id=rid,scope_match="MATCHED_CONTEXT")])
+        obs=[dict(obs[0],review_id=rid)]
+        r=compare_tool_terms(sing["next_request"],sing["waves"],p,impls,mapped["mappings"],measures,obs,policy)
+        rows={(x["criterion"],x["alternative"]):x for x in r["routes"]}
+        self.assertEqual(rows["quoted_pricing","Provider X"]["numeric_route"],"VERIFY_CONDITIONAL_BLOCKER")
+        self.assertEqual(rows["published_limits","Provider X"]["route"],"DEFER_PENDING_BLOCKER_REVIEW")
+        self.assertEqual(rows["actual_permission","Provider X"]["route"],"ACTUAL_PERMISSION_RECEIPT_REQUIRED")
+        self.assertEqual(rows["total_cost","Provider X"]["route"],"ACTUAL_COST_RECEIPTS_REQUIRED")
+        self.assertEqual(rows["quoted_pricing","Manual checklist"]["route"],"LOCAL_SPEC_OR_ACTUAL_RECEIPT_REQUIRED")
+        self.assertFalse(r["actual_cost_proven"]);self.assertFalse(r["best_proven"])
+        for bad in (dict(measures[0],criterion="total_cost"),dict(measures[0],basis=TIME)):
+            with self.assertRaises(ValueError):compare_tool_terms(sing["next_request"],sing["waves"],p,impls,
+                mapped["mappings"],[bad],obs,policy)
+        env=dict(operation="compare_tool_terms",request=sing["next_request"],waves=sing["waves"],profile=p,
+            implementations=impls,mappings=mapped["mappings"],measures=measures,observations=obs,policy=policy)
+        self.assertEqual(dispatch(env),r)
+
+    def test_two_explicit_provider_quotes_compare_only_same_advertised_basis(self):
+        from execution_workbench_tools import prepare_tool_choice,start_tool_choice,map_tool_choice_context,compare_tool_terms
+        from execution_workbench_round import complete
+        from test_execution_workbench_round import notes
+        from test_execution_workbench_sources import Reader,A,B
+        from test_execution_workbench_numeric import BASIS
+        req,p,impls=inputs()
+        impls=[impls[2],dict(name="Provider Y",kind="HYBRID",identity="Different explicitly supplied fictional version")]
+        prep=prepare_tool_choice(req,[],p,impls,[])
+        tid=prep["criterion_links"]["quoted_pricing"]
+        directives=[dict(task_id=tid,alternative=a["name"],urls=[u]) for a,u in zip(impls,[A,B])]
+        opts=dict(max_queries=0,max_urls_per_association=1,max_unique_urls=2,anchors=[])
+        body={A:"12.50 USD per eligible unit per month",B:"9.25 USD per eligible unit per month"}
+        rr=start_tool_choice(req,[],p,impls,[],directives=directives,options=opts,source_reader=Reader(body))["round"]
+        ns=notes(rr);done=complete(rr,ns,recheck_by="2027-01-01T00:00:00Z")
+        mapped=map_tool_choice_context(done["next_request"],done["waves"],p,impls,[],
+            [dict(review_id=n["review_id"],scope_match="MATCHED_CONTEXT") for n in ns])
+        observations=[dict(criterion="quoted_pricing",alternative=x["alternative"],review_id=x["review_id"],basis=BASIS,value=body[x["url"]].split()[0])
+                      for x in rr["collection"]["review_items"]]
+        measures=[dict(criterion="quoted_pricing",basis=BASIS,baseline="Provider X")]
+        policy=dict(objective=req["scope"]["objective"],constraints=[dict(criterion="quoted_pricing",basis=BASIS,operator="AT_MOST",threshold="10")])
+        r=compare_tool_terms(done["next_request"],done["waves"],p,impls,mapped["mappings"],measures,observations,policy)
+        comp=r["numeric_priority"]["numeric_comparison"]["comparisons"][0]
+        self.assertEqual(comp["status"],"CONDITIONAL_ARITHMETIC")
+        self.assertEqual(comp["differences"][1]["difference_vs_baseline"],"-3.25")
+        self.assertFalse(r["actual_cost_proven"]);self.assertIsNone(r["selected_alternative"])
