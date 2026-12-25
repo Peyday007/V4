@@ -1603,9 +1603,9 @@ def unfound_costs(result, inputs):
 def decision_targets(frame, model, result, findings, buyer, wrong_buyer):
     """What to find out, in the order that can end a bad idea soonest and at the least cost.
 
-    Costs are published; what a landlord pays under contract seldom is. A buyer of volume rarely pays more than the
-    published retail price, so that price is a ceiling: settle the costs against it first, and look for the volume
-    buyer's own price only while the job still pays at the ceiling. The ceiling never shows that the job does pay.
+    A known wrong buyer is not a defensible ceiling: the scope and scale of the
+    transaction can differ. Resolve the mismatched revenue components before
+    optimizing costs against them. Retain all unresolved costs and other gates.
     """
     inputs = {r['name']:r for r in model.get('inputs') or [] if isinstance(r,dict) and isinstance(r.get('name'),str)}
     revenue = [n for n,r in inputs.items() if r.get('role') == 'revenue']
@@ -1615,15 +1615,17 @@ def decision_targets(frame, model, result, findings, buyer, wrong_buyer):
     unknown = [n for n in revenue if n in (result.get('unknown') or [])]
     pivot, best, worst = (result.get('turns_on') or {}).get('input'), result.get('best'), result.get('worst')
     unsettled = [n for n in [*(result.get('unknown') or []), *(result.get('assumed') or [])]]
-    if best is not None and best <= 0 and not unsettled:
-        return [] # it loses at the most favourable supported figures, and a volume buyer's price would only be lower
+    if not wrong_buyer and best is not None and best <= 0 and not unsettled:
+        return [] # it loses at the most favourable supported figures for this buyer
     costs = unfound_costs(result, inputs)
-    out = ['published_price'] if unknown and not wrong_buyer else []
-    out += costs
     if wrong_buyer:
-        out.append(pivot if pivot in revenue else revenue[0])
-    elif best is not None and best > 0 and (worst is None or worst <= 0) and pivot in inputs and researchable(inputs[pivot]):
-        out.append(pivot)
+        mismatched = [n for n in revenue if anothers_price({'inputs':[inputs[n]]}, findings, buyer)]
+        unresolved = list(dict.fromkeys(mismatched + unknown)) or revenue
+        out = sorted(unresolved, key=lambda n: n != pivot) + costs
+    else:
+        out = (['published_price'] if unknown else []) + costs
+        if best is not None and best > 0 and (worst is None or worst <= 0) and pivot in inputs and researchable(inputs[pivot]):
+            out.append(pivot)
     if not out:
         support = support_of(model, findings)
         out = ['support_' + t for t in TOPICS if not support[t]['established']]
@@ -2476,13 +2478,25 @@ def summary(name, candidate, dossiers):
         row.update({k: candidate[k] for k in ('legacy_evidence_count','legacy_missing_facets','legacy_publisher_count','refinement_only') if k in candidate})
     if dossiers:
         d = dossiers[-1]
-        row.update(business=(d.get('frame') or {}).get('business'), verdict=d['verdict'], reason=d['reason'], computed={k: v for k, v in without_unknown_costs(dict(d.get('result') or {})).items() if k in ('best', 'middle', 'ceiling_before_unknown_costs', 'worst', 'unknown', 'assumed', 'turns_on', 'orders_needed_per_customer')},
+        row.update(business=(d.get('frame') or {}).get('business'), verdict=d.get('verdict'), reason=d.get('reason'), computed={k: v for k, v in without_unknown_costs(dict(d.get('result') or {})).items() if k in ('best', 'middle', 'ceiling_before_unknown_costs', 'worst', 'unknown', 'assumed', 'turns_on', 'orders_needed_per_customer')},
                    unit=(d.get('model') or {}).get('unit'), decisive_gap=(d.get('model') or {}).get('decisive_gap'), strongest_objection=(d.get('model') or {}).get('strongest_objection'), at_the_challengers_figures=(d.get('stressed') or {}).get('middle'), startup=d.get('startup'), first_check=(d.get('challenge') or {}).get('would_you_fund_the_next_step'), legacy_reused_findings=sum(x.get('legacy_reused_findings', 0) for x in dossiers), economic_profile=d.get('economic_profile'))
+        retained = {f['id']:f for prior in dossiers for f in prior.get('findings', [])}
+        buyer = (d.get('frame') or {}).get('customer') or candidate.get('payer') or candidate.get('buyer')
+        if 'not what this buyer pays' in str(d.get('reason') or '') or anothers_price(d.get('model') or {}, list(retained.values()), buyer):
+            # Known invalid arithmetic is not a ranking signal or a negative
+            # verdict. Preserve the historical dossier, the unanswered cost
+            # inputs and the existing eligibility/integrity-reopen logic.
+            row['buyer_price_hold'] = True
+            row['reason'] = 'Buyer-price scope unresolved; historical arithmetic is not rankable. Verify the actual payer and transaction.'
+            row['computed'] = {**{k:row['computed'][k] for k in ('unknown','assumed') if k in row['computed']},
+                               'best':None,'middle':None,'worst':None}
+            row['at_the_challengers_figures'] = row['first_check'] = None
+            if isinstance(row.get('startup'), dict):
+                row['startup'] = {k:v for k,v in row['startup'].items() if k!='jobs_to_recover'}
         if d.get('economic_profile') == 'transaction_specific' and (d.get('model') or {}).get('contribution'):
             # A retained obsolete result is history, not authority for today's
             # selection. Recompute only to expose newly recognized negative
             # scope controls, not to certify a different case or mutate history.
-            retained = {f['id']:f for prior in dossiers for f in prior.get('findings', [])}
             try:
                 check = compute(d['model'], list(retained.values()))
             except (ValueError, TypeError, KeyError, AttributeError):

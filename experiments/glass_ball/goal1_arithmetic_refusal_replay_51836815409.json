@@ -1,0 +1,756 @@
+{
+  "base_sha": "95d3b4043253093d8a4c35933dc51ee9f57dfcb3",
+  "verified_source_blob_sha": {
+    "investigation.py": "c663316086b06e95a7b73d07840199c1082dda07",
+    "qualification.py": "6a657681cb401424fbe70f67a2f75f4db7484254",
+    "test_investigation.py": "0222819cbaf0b8642db15cda75fe829abb5784a2"
+  },
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "ledger_unchanged": true,
+  "read_only": true,
+  "qualification_created": false,
+  "counts": {
+    "UNSUPPORTED_UNIT_AND_LEGS": 1,
+    "OBSOLETE_MODEL_LACKS_SEPARATE_REVENUE_COST": 8,
+    "AMBIGUOUS_AUTOMATIC_TRAVEL": 1,
+    "UNSUPPORTED_FINANCING_MODEL": 1,
+    "EXISTING_EXACT_DUPLICATE_NORMALIZER": 4,
+    "EXISTING_PAYROLL_NORMALIZER_BUT_WRONG_SCOPE": 1
+  },
+  "conclusion": "No new deterministic arithmetic repair shown to change a defensible decision. Existing normalizers already handle exact duplicate and payroll corrections; remaining refusals preserve genuine unknowns or unsupported formula. Do not modify verdicts or expand accepted literals to admit incomplete models.",
+  "rows": [
+    {
+      "candidate": "underutilized_specialized_equipment_sharing",
+      "stored_verdict": "OPEN",
+      "version": "investigation-v8",
+      "economic_profile": "transaction_specific",
+      "stored_reason": "No defensible arithmetic yet.",
+      "unit": "total cash outflow for contractor (USD)",
+      "buyer": "Small Contractor / Tradesperson needing a 19‑ft electric scissor lift for a 3‑day interior remodel",
+      "job": "One comparable transaction: 3‑day rental of a compact electric scissor lift, delivered to the jobsite, with damage‑waiver, OSHA‑training, and short‑term general‑liability coverage; the contractor pays the platform up‑front and the platform fulfills delivery, pickup, and insurance administration.",
+      "revenue": "(daily_rate * rental_days) + (delivery_fee_one_way * 2) + (daily_rate * rental_days * damage_waiver_pct) + training_cost + (liability_insurance_daily * rental_days)",
+      "direct_costs": "delivery_total_cost + training_cost + (liability_insurance_daily * rental_days)",
+      "contribution": "((daily_rate * rental_days) + (delivery_fee_one_way * 2) + (daily_rate * rental_days * damage_waiver_pct) + training_cost + (liability_insurance_daily * rental_days)) - (delivery_total_cost + training_cost + (liability_insurance_daily * rental_days))",
+      "stored_result": {
+        "best": null,
+        "middle": null,
+        "worst": null,
+        "unknown": null,
+        "assumed": null,
+        "scope_issues": null
+      },
+      "reopen_reason": null,
+      "unpriced_model_inputs": [],
+      "raw_refusal": "ValueError: the only literal numbers allowed in contribution are [1, 7, 12, 24, 52, 60, 100, 1000, 2000]",
+      "classification": "UNSUPPORTED_UNIT_AND_LEGS",
+      "decisive_gap": "Buyer cash outflow unit, not operator cash capture; no revenue-role inputs. Twice one-way delivery is a scenario choice; training and liability costs are also on revenue side. No separately source-bound operator take rate or fulfillment cost."
+    },
+    {
+      "candidate": "fire_alarm_inspection_coordination",
+      "stored_verdict": "OPEN",
+      "version": "investigation-v2",
+      "economic_profile": null,
+      "stored_reason": "unknown: rev; assumed, not found: adminhours, annualinspections; not evidenced: demand; 5 unresolved objection(s)",
+      "unit": "USD per coordinated fire‑alarm inspection",
+      "buyer": "Owner or manager of a small retail store (typically <5,000 sq ft) that must maintain a certified fire‑alarm system.",
+      "job": "One coordinated annual fire‑alarm inspection – includes contacting a licensed alarm contractor, arranging the visit, obtaining the inspection report, and filing any required municipal paperwork.",
+      "revenue": null,
+      "direct_costs": null,
+      "contribution": "rev * (1 - procRate) - (leadCostPerLead / closeRate + adminWage * adminHours + insPremium / annualInspections)",
+      "stored_result": {
+        "best": null,
+        "middle": null,
+        "worst": null,
+        "unknown": [
+          "rev"
+        ],
+        "assumed": [
+          "adminhours",
+          "annualinspections"
+        ],
+        "scope_issues": null
+      },
+      "reopen_reason": null,
+      "unpriced_model_inputs": [
+        "rev"
+      ],
+      "raw_refusal": "ValueError: revenue and direct_costs must each be one arithmetic expression",
+      "duplicate_automatic_terms_removed": [],
+      "payroll_terms_loaded": [],
+      "normalized_direct_costs": null,
+      "normalizer_refusal": "ValueError: revenue and direct_costs must each be one arithmetic expression",
+      "best_earlier": null,
+      "classification": "OBSOLETE_MODEL_LACKS_SEPARATE_REVENUE_COST",
+      "decisive_gap": "Original older model provides an untyped net-contribution expression but no current separate revenue/direct_costs or complete coverage; source scope, costs and unknowns require real evidence and appropriate transaction framing."
+    },
+    {
+      "candidate": "vehicle_emissions_testing_arrangement",
+      "stored_verdict": "OPEN",
+      "version": "investigation-v2",
+      "economic_profile": null,
+      "stored_reason": "No defensible arithmetic yet.",
+      "unit": "one completed smog‑check concierge arrangement",
+      "buyer": "California vehicle owners who must pass a smog check to renew registration, typically within 30 days of the renewal deadline.",
+      "job": "One completed smog‑check arrangement: the concierge books the appointment at an authorized station, pays the station’s price, collects the certificate, and emails it to the driver.",
+      "revenue": null,
+      "direct_costs": null,
+      "contribution": "rev_fee - (cert_fee + station_total_cost + rev_fee*card_rate + card_fixed + liability_ann/units_per_year + acquisition_cost)",
+      "stored_result": {
+        "best": null,
+        "middle": null,
+        "worst": null,
+        "unknown": null,
+        "assumed": null,
+        "scope_issues": null
+      },
+      "reopen_reason": null,
+      "unpriced_model_inputs": [
+        "rev_fee",
+        "station_total_cost",
+        "units_per_year",
+        "acquisition_cost"
+      ],
+      "raw_refusal": "ValueError: revenue and direct_costs must each be one arithmetic expression",
+      "duplicate_automatic_terms_removed": [],
+      "payroll_terms_loaded": [],
+      "normalized_direct_costs": null,
+      "normalizer_refusal": "ValueError: revenue and direct_costs must each be one arithmetic expression",
+      "best_earlier": null,
+      "classification": "OBSOLETE_MODEL_LACKS_SEPARATE_REVENUE_COST",
+      "decisive_gap": "Original older model provides an untyped net-contribution expression but no current separate revenue/direct_costs or complete coverage; source scope, costs and unknowns require real evidence and appropriate transaction framing."
+    },
+    {
+      "candidate": "childcare_background_check_coordination",
+      "stored_verdict": "OPEN",
+      "version": "investigation-v2",
+      "economic_profile": null,
+      "stored_reason": "unknown: price, wage, proc_rate; assumed, not found: acquisition_cost; not evidenced: demand, acquisition, cash_timing, obligations; 5 unresolved objection(s)",
+      "unit": "USD per employee",
+      "buyer": "Licensed family‑daycare owners who must meet state background‑check requirements for each staff member.",
+      "job": "One coordinated background check for a single employee (fingerprint kit, submission to the state DLE, and delivery of the clearance report).",
+      "revenue": null,
+      "direct_costs": null,
+      "contribution": "price - fingerprint_cost - (wage * time_min / 60) - price * proc_rate - acquisition_cost - (fingerprint_cost * rejection_rate)",
+      "stored_result": {
+        "best": null,
+        "middle": null,
+        "worst": null,
+        "unknown": [
+          "price",
+          "wage",
+          "proc_rate"
+        ],
+        "assumed": [
+          "acquisition_cost"
+        ],
+        "scope_issues": null
+      },
+      "reopen_reason": null,
+      "unpriced_model_inputs": [
+        "price",
+        "wage",
+        "proc_rate"
+      ],
+      "raw_refusal": "ValueError: revenue and direct_costs must each be one arithmetic expression",
+      "duplicate_automatic_terms_removed": [],
+      "payroll_terms_loaded": [],
+      "normalized_direct_costs": null,
+      "normalizer_refusal": "ValueError: revenue and direct_costs must each be one arithmetic expression",
+      "best_earlier": null,
+      "classification": "OBSOLETE_MODEL_LACKS_SEPARATE_REVENUE_COST",
+      "decisive_gap": "Original older model provides an untyped net-contribution expression but no current separate revenue/direct_costs or complete coverage; source scope, costs and unknowns require real evidence and appropriate transaction framing."
+    },
+    {
+      "candidate": "boiler_annual_safety_inspection",
+      "stored_verdict": "PARKED",
+      "version": "investigation-v3",
+      "economic_profile": null,
+      "stored_reason": "Two investigations and no new figure: unknown: rev_price, labor_hours, travel_miles, acquisition_cost; not evidenced: demand, acquisition, cash_timing, obligations; disputed as evidence: rev_price, travel_miles; 6 unresolved objection(s)",
+      "unit": "one annual boiler pressure‑vessel safety inspection for a 50‑unit condominium association",
+      "buyer": "Condominium association/property manager who must comply with state boiler safety regulations.",
+      "job": "One complete boiler pressure‑vessel inspection (including visual exam, hydrostatic test, paperwork, and filing) for the building’s central boiler serving a 50‑unit condo.",
+      "revenue": null,
+      "direct_costs": null,
+      "contribution": "rev_price - (wage_rate * labor_hours + benefit_rate * labor_hours + travel_rate * travel_miles + insurance_annual + processing_percent * rev_price + processing_fixed + acquisition_cost)",
+      "stored_result": {
+        "best": null,
+        "middle": null,
+        "worst": null,
+        "unknown": [
+          "rev_price",
+          "labor_hours",
+          "travel_miles",
+          "acquisition_cost"
+        ],
+        "assumed": [],
+        "scope_issues": null
+      },
+      "reopen_reason": null,
+      "unpriced_model_inputs": [
+        "rev_price",
+        "labor_hours",
+        "acquisition_cost"
+      ],
+      "raw_refusal": "ValueError: revenue and direct_costs must each be one arithmetic expression",
+      "duplicate_automatic_terms_removed": [],
+      "payroll_terms_loaded": [],
+      "normalized_direct_costs": null,
+      "normalizer_refusal": "ValueError: revenue and direct_costs must each be one arithmetic expression",
+      "best_earlier": null,
+      "classification": "OBSOLETE_MODEL_LACKS_SEPARATE_REVENUE_COST",
+      "decisive_gap": "Original older model provides an untyped net-contribution expression but no current separate revenue/direct_costs or complete coverage; source scope, costs and unknowns require real evidence and appropriate transaction framing."
+    },
+    {
+      "candidate": "pest_control_quarterly_service",
+      "stored_verdict": "OPEN",
+      "version": "investigation-v2",
+      "economic_profile": null,
+      "stored_reason": "No defensible arithmetic yet.",
+      "unit": "Quarterly FSIS‑compliant pest‑control inspection and treatment for a small dairy‑processing plant",
+      "buyer": "Owner/operator of a small dairy‑processing plant that must meet USDA‑FSIS pest‑control documentation requirements.",
+      "job": "One unit = a quarterly on‑site inspection, targeted treatment (rodent exclusion, insect barrier), and delivery of the required FSIS paperwork.",
+      "revenue": null,
+      "direct_costs": null,
+      "contribution": "rev - (labor_rate * labor_hours + travel_miles * mileage_rate + material_cost + equipment_depr + liability_ins) - (rev * processor_rate)",
+      "stored_result": {
+        "best": null,
+        "middle": null,
+        "worst": null,
+        "unknown": null,
+        "assumed": null,
+        "scope_issues": null
+      },
+      "reopen_reason": null,
+      "unpriced_model_inputs": [],
+      "raw_refusal": "ValueError: revenue and direct_costs must each be one arithmetic expression",
+      "duplicate_automatic_terms_removed": [],
+      "payroll_terms_loaded": [],
+      "normalized_direct_costs": null,
+      "normalizer_refusal": "ValueError: revenue and direct_costs must each be one arithmetic expression",
+      "best_earlier": null,
+      "classification": "OBSOLETE_MODEL_LACKS_SEPARATE_REVENUE_COST",
+      "decisive_gap": "Original older model provides an untyped net-contribution expression but no current separate revenue/direct_costs or complete coverage; source scope, costs and unknowns require real evidence and appropriate transaction framing."
+    },
+    {
+      "candidate": "facade_inspection_compliance",
+      "stored_verdict": "OPEN",
+      "version": "investigation-v2",
+      "economic_profile": null,
+      "stored_reason": "unknown: revenue_price, insurance_per_inspection, equipment_depr_per_inspection, payment_fee_rate; assumed, not found: inspection_hours, travel_distance, fuel_cost_per_mile; not evidenced: demand, acquisition, cash_timing, obligations; 5 unresolved objection(s)",
+      "unit": "one annual visual façade inspection for a 20‑story building",
+      "buyer": "Property managers or owners of 20‑story (or taller) office or residential towers that are subject to municipal facade‑inspection ordinances.",
+      "job": "One complete visual facade inspection per building per year, including on‑site walk‑down, photographic documentation, a written compliance report, and filing of the required municipal paperwork.",
+      "revenue": null,
+      "direct_costs": null,
+      "contribution": "(revenue_price * (1 - payment_fee_rate)) - (engineer_wage * inspection_hours + fuel_cost_per_mile * travel_distance + insurance_per_inspection + equipment_depr_per_inspection)",
+      "stored_result": {
+        "best": null,
+        "middle": null,
+        "worst": null,
+        "unknown": [
+          "revenue_price",
+          "insurance_per_inspection",
+          "equipment_depr_per_inspection",
+          "payment_fee_rate"
+        ],
+        "assumed": [
+          "inspection_hours",
+          "travel_distance",
+          "fuel_cost_per_mile"
+        ],
+        "scope_issues": null
+      },
+      "reopen_reason": null,
+      "unpriced_model_inputs": [
+        "revenue_price",
+        "insurance_per_inspection",
+        "equipment_depr_per_inspection",
+        "payment_fee_rate"
+      ],
+      "raw_refusal": "ValueError: revenue and direct_costs must each be one arithmetic expression",
+      "duplicate_automatic_terms_removed": [],
+      "payroll_terms_loaded": [],
+      "normalized_direct_costs": null,
+      "normalizer_refusal": "ValueError: revenue and direct_costs must each be one arithmetic expression",
+      "best_earlier": null,
+      "classification": "OBSOLETE_MODEL_LACKS_SEPARATE_REVENUE_COST",
+      "decisive_gap": "Original older model provides an untyped net-contribution expression but no current separate revenue/direct_costs or complete coverage; source scope, costs and unknowns require real evidence and appropriate transaction framing."
+    },
+    {
+      "candidate": "refrigerant_leak_detection_recovery",
+      "stored_verdict": "OPEN",
+      "version": "investigation-v2",
+      "economic_profile": null,
+      "stored_reason": "unknown: rev_price, disposal_fee, payment_fee_rate, equipment_wear; assumed, not found: labour_hours, acquisition_cost, sites_per_year; not evidenced: demand, acquisition, cash_timing; 5 unresolved objection(s)",
+      "unit": "USD per site annual refrigerant leak detection & recovery service",
+      "buyer": "Corporate facilities/compliance managers at grocery and convenience‑store chains who must meet EPA Section 608 requirements.",
+      "job": "One site’s complete annual service – leak detection, refrigerant recovery, documentation, and filing of the compliance report.",
+      "revenue": null,
+      "direct_costs": null,
+      "contribution": "rev_price - (labour_hourly * labour_hours) - (insurance_general / sites_per_year) - (insurance_auto / sites_per_year) - disposal_fee - (rev_price * payment_fee_rate) - acquisition_cost - equipment_wear",
+      "stored_result": {
+        "best": null,
+        "middle": null,
+        "worst": null,
+        "unknown": [
+          "rev_price",
+          "disposal_fee",
+          "payment_fee_rate",
+          "equipment_wear"
+        ],
+        "assumed": [
+          "labour_hours",
+          "acquisition_cost",
+          "sites_per_year"
+        ],
+        "scope_issues": null
+      },
+      "reopen_reason": null,
+      "unpriced_model_inputs": [
+        "rev_price",
+        "disposal_fee",
+        "payment_fee_rate",
+        "equipment_wear"
+      ],
+      "raw_refusal": "ValueError: revenue and direct_costs must each be one arithmetic expression",
+      "duplicate_automatic_terms_removed": [],
+      "payroll_terms_loaded": [],
+      "normalized_direct_costs": null,
+      "normalizer_refusal": "ValueError: revenue and direct_costs must each be one arithmetic expression",
+      "best_earlier": null,
+      "classification": "OBSOLETE_MODEL_LACKS_SEPARATE_REVENUE_COST",
+      "decisive_gap": "Original older model provides an untyped net-contribution expression but no current separate revenue/direct_costs or complete coverage; source scope, costs and unknowns require real evidence and appropriate transaction framing."
+    },
+    {
+      "candidate": "parking_lot_sealcoat_service",
+      "stored_verdict": "ABANDONED",
+      "version": "investigation-v3",
+      "economic_profile": null,
+      "stored_reason": "An ordinary job loses money at published figures (-919.3) and at the challenger's (-687.35).",
+      "unit": "sealcoat job (10,000 sq ft)",
+      "buyer": "Property managers of regional shopping centers (commercial real‑estate owners).",
+      "job": "Sealcoat of a 10,000 sq ft parking lot, including material, labor, equipment use and disposal.",
+      "revenue": null,
+      "direct_costs": null,
+      "contribution": "(revenue_price_per_sqft * sqft) - (material_cost_per_sqft * sqft + (wage_rate + benefit_per_hour) * labor_hours + travel_miles * mileage_rate + insurance_year + acquisition_cost_per_job + payment_fee_rate * (revenue_price_per_sqft * sqft) + payment_fee_fixed)",
+      "stored_result": {
+        "best": 1169.7,
+        "middle": -919.3,
+        "worst": null,
+        "unknown": [
+          "labor_hours",
+          "travel_miles"
+        ],
+        "assumed": [
+          "material_cost_per_sqft",
+          "acquisition_cost_per_job"
+        ],
+        "scope_issues": null
+      },
+      "reopen_reason": "previous rejection used an unverified or mismatched buyer price",
+      "unpriced_model_inputs": [],
+      "raw_refusal": "ValueError: revenue and direct_costs must each be one arithmetic expression",
+      "duplicate_automatic_terms_removed": [],
+      "payroll_terms_loaded": [],
+      "normalized_direct_costs": null,
+      "normalizer_refusal": "ValueError: revenue and direct_costs must each be one arithmetic expression",
+      "best_earlier": null,
+      "classification": "OBSOLETE_MODEL_LACKS_SEPARATE_REVENUE_COST",
+      "decisive_gap": "Original older model provides an untyped net-contribution expression but no current separate revenue/direct_costs or complete coverage; source scope, costs and unknowns require real evidence and appropriate transaction framing."
+    },
+    {
+      "candidate": "smoke_detector_install",
+      "stored_verdict": "OPEN",
+      "version": "investigation-v8",
+      "economic_profile": null,
+      "stored_reason": "unknown: device_price; assumed, not found: hours_per_unit; not evidenced: demand, cash_timing, obligations; the price is what a homeowner pays, not what this buyer pays; the challenger's figures give 1316.99",
+      "unit": "dollars per job",
+      "buyer": "property managers or landlords of a 20-unit apartment building",
+      "job": "install 20 battery-powered smoke detectors (one per unit) with documentation for code compliance",
+      "revenue": "(device_price + installation_price) * units",
+      "direct_costs": "(hours_per_unit * units) * hired_wage * payroll_burden + (device_price * units) + (over_travel * units)",
+      "contribution": null,
+      "stored_result": {
+        "best": 2084.76,
+        "middle": null,
+        "worst": null,
+        "unknown": [
+          "device_price"
+        ],
+        "assumed": [
+          "hours_per_unit"
+        ],
+        "scope_issues": null
+      },
+      "reopen_reason": null,
+      "unpriced_model_inputs": [],
+      "raw_refusal": "ValueError: automatic charge is already applied by code; ambiguous direct-cost use: over_travel * units",
+      "normalizer_refusal": "ValueError: automatic charge is already applied by code; ambiguous direct-cost use: over_travel * units",
+      "best_earlier": {
+        "finished_at": "2026-12-24T23:13:44.370152+00:00",
+        "result": {
+          "best": 2260.36,
+          "middle": -1941.92,
+          "worst": -6378.8,
+          "unknown": [],
+          "assumed": [
+            "hours_per_unit"
+          ],
+          "scope_issues": null
+        }
+      },
+      "classification": "AMBIGUOUS_AUTOMATIC_TRAVEL",
+      "decisive_gap": "20 units/job; travel multiplied by units without observed trip count or allocation. Refusal prevents deleting legitimate extra trips. Stored result lacks device cost and buyer matching."
+    },
+    {
+      "candidate": "prepaid_event_access",
+      "stored_verdict": "OPEN",
+      "version": "investigation-v7",
+      "economic_profile": "transaction_specific",
+      "stored_reason": "No defensible arithmetic yet.",
+      "unit": "prepaid general‑admission ticket",
+      "buyer": "Individual attendee purchasing a prepaid general‑admission ticket",
+      "job": "Sale of one prepaid general‑admission ticket ($25) for a Saturday afternoon community concert held at the James Madison park shelter (full‑day rental $100). The ticket is sold via Eventbrite, collected, and the attendee receives entry to the event on the day of the concert.",
+      "revenue": "ticket_price",
+      "direct_costs": "service_fee_percent * ticket_price + service_fee_fixed + processing_fee_percent * ticket_price + shelter_full_day_cost / expected_attendance + refund_rate * ticket_price + (ticket_price * payout_lag_days / 365) * interest_rate_working_capital",
+      "contribution": "(ticket_price) - (service_fee_percent * ticket_price + service_fee_fixed + processing_fee_percent * ticket_price + shelter_full_day_cost / expected_attendance + refund_rate * ticket_price + (ticket_price * payout_lag_days / 365) * interest_rate_working_capital)",
+      "stored_result": {
+        "best": null,
+        "middle": null,
+        "worst": null,
+        "unknown": null,
+        "assumed": null,
+        "scope_issues": null
+      },
+      "reopen_reason": null,
+      "unpriced_model_inputs": [
+        "ticket_price",
+        "expected_attendance",
+        "refund_rate",
+        "payout_lag_days",
+        "interest_rate_working_capital"
+      ],
+      "raw_refusal": "ValueError: the only literal numbers allowed in contribution are [1, 7, 12, 24, 52, 60, 100, 1000, 2000]",
+      "classification": "UNSUPPORTED_FINANCING_MODEL",
+      "decisive_gap": "365 would be calendar basis, but no verified financing day-count or actual ticket price, expected attendance, refund rate, payout lag, cost of capital. Merely admitting 365 would not yield meaningful economics."
+    },
+    {
+      "candidate": "garage_floor_coating",
+      "stored_verdict": "PARKED",
+      "version": "investigation-v8",
+      "economic_profile": null,
+      "stored_reason": "Two investigations and no new figure: assumed, not found: person_hours, material_fraction, equipment_cost, disposal_cost; worst case -10413.28 is not positive; it turns on person_hours; not evidenced: demand, obligations; disputed as evidence: revenue_per_sqft (low bound), material_fraction upper bound; the challenger's figures give 2937.33",
+      "unit": "dollars",
+      "buyer": "Property managers of small to medium commercial garages (≈1,000 sq ft floor area)",
+      "job": "Apply epoxy coating to a 1,000 sq ft garage floor (prep, application, cure)",
+      "revenue": "revenue_per_sqft * sqft",
+      "direct_costs": "(person_hours * hired_wage * payroll_burden) + (revenue_per_sqft * sqft * material_fraction) + (revenue_per_sqft * sqft * over_payment_rate) + over_payment_fixed + over_travel + over_insurance + over_winning_the_customer + equipment_cost + disposal_cost",
+      "contribution": null,
+      "stored_result": {
+        "best": 4349.8,
+        "middle": -3274.31,
+        "worst": -10413.28,
+        "unknown": [],
+        "assumed": [
+          "person_hours",
+          "material_fraction",
+          "equipment_cost",
+          "disposal_cost"
+        ],
+        "scope_issues": null
+      },
+      "reopen_reason": null,
+      "unpriced_model_inputs": [],
+      "raw_refusal": "ValueError: direct_costs repeats code-supplied automatic charges: over_payment_rate*revenue, over_payment_fixed, over_travel, over_insurance, over_winning_the_customer",
+      "duplicate_automatic_terms_removed": [
+        "over_payment_rate*revenue",
+        "over_payment_fixed",
+        "over_travel",
+        "over_insurance",
+        "over_winning_the_customer"
+      ],
+      "payroll_terms_loaded": [],
+      "normalized_direct_costs": "person_hours * hired_wage * payroll_burden + revenue_per_sqft * sqft * material_fraction + equipment_cost + disposal_cost",
+      "existing_normalizers_replay": {
+        "best": 4843.18,
+        "middle": -2792.87,
+        "worst": -9971.78,
+        "unknown": [],
+        "assumed": [
+          "person_hours",
+          "material_fraction",
+          "equipment_cost",
+          "disposal_cost"
+        ],
+        "scope_issues": null
+      },
+      "unresolved_coverage": "labour is said to be paid for by over_payment_rate, over_payment_fixed, over_travel, over_insurance, over_winning_the_customer, which direct_costs does not use",
+      "best_earlier": {
+        "finished_at": "2026-12-24T23:00:38.554563+00:00",
+        "result": {
+          "best": 4843.18,
+          "middle": -2792.87,
+          "worst": -9971.78,
+          "unknown": [],
+          "assumed": [
+            "person_hours",
+            "material_fraction",
+            "equipment_cost",
+            "disposal_cost"
+          ],
+          "scope_issues": null
+        }
+      },
+      "classification": "EXISTING_EXACT_DUPLICATE_NORMALIZER",
+      "decisive_gap": "Existing best_earlier removes exact duplicate automatic terms; negative worst and unverified quantities/costs remain. Any outdated coverage tags stay unresolved, not silently accepted."
+    },
+    {
+      "candidate": "mold_inspection",
+      "stored_verdict": "ABANDONED",
+      "version": "investigation-v8",
+      "economic_profile": null,
+      "stored_reason": "An ordinary job loses money at published figures (-1174.1) and at the challenger's (-2490.95).",
+      "unit": "USD per inspection",
+      "buyer": "HOA boards managing single‑family or condo units that need a mold inspection for insurance or resale.",
+      "job": "Inspection of one 1,500‑sq‑ft residential unit (visual assessment, air sampling, lab analysis, and certification report).",
+      "revenue": "revenue",
+      "direct_costs": "(person_hours * hired_wage * payroll_burden) + sampling_kit + lab_analysis + hazardous_waste_disposal + over_insurance + (revenue * over_payment_rate) + over_payment_fixed",
+      "contribution": null,
+      "stored_result": {
+        "best": -640.83,
+        "middle": -1174.1,
+        "worst": -1709.97,
+        "unknown": [],
+        "assumed": [
+          "sampling_kit",
+          "lab_analysis",
+          "hazardous_waste_disposal"
+        ],
+        "scope_issues": null
+      },
+      "reopen_reason": "previous rejection used an unverified or mismatched buyer price",
+      "unpriced_model_inputs": [],
+      "raw_refusal": "ValueError: direct_costs repeats code-supplied automatic charges: over_insurance, over_payment_rate*revenue, over_payment_fixed",
+      "duplicate_automatic_terms_removed": [
+        "over_insurance",
+        "over_payment_rate*revenue",
+        "over_payment_fixed"
+      ],
+      "payroll_terms_loaded": [],
+      "normalized_direct_costs": "person_hours * hired_wage * payroll_burden + sampling_kit + lab_analysis + hazardous_waste_disposal",
+      "existing_normalizers_replay": {
+        "best": -621.33,
+        "middle": -1145.64,
+        "worst": -1673.77,
+        "unknown": [],
+        "assumed": [
+          "sampling_kit",
+          "lab_analysis",
+          "hazardous_waste_disposal"
+        ],
+        "scope_issues": null
+      },
+      "unresolved_coverage": "materials is said to be paid for by over_insurance, over_payment_rate, over_payment_fixed, which direct_costs does not use",
+      "best_earlier": {
+        "finished_at": "2026-12-24T23:07:38.507964+00:00",
+        "result": {
+          "best": -621.33,
+          "middle": -1145.64,
+          "worst": -1673.77,
+          "unknown": [],
+          "assumed": [
+            "sampling_kit",
+            "lab_analysis",
+            "hazardous_waste_disposal"
+          ],
+          "scope_issues": null
+        }
+      },
+      "classification": "EXISTING_EXACT_DUPLICATE_NORMALIZER",
+      "decisive_gap": "Existing best_earlier removes exact duplicate automatic terms; negative worst and unverified quantities/costs remain. Any outdated coverage tags stay unresolved, not silently accepted."
+    },
+    {
+      "candidate": "pressure_washing",
+      "stored_verdict": "ABANDONED",
+      "version": "investigation-v7",
+      "economic_profile": null,
+      "stored_reason": "An ordinary job loses money at published figures (-531.64) and at the challenger's (-112.2).",
+      "unit": "USD per job",
+      "buyer": "Homeowners (or HOA/property‑management boards) who contract the service directly.",
+      "job": "One complete pressure‑wash of a 2,000 sq ft residence, including siding, driveway, and walk‑ways.",
+      "revenue": "revenue_price",
+      "direct_costs": "(((crew_hours + extra_crew_hours) * crew_size) * hired_wage * payroll_burden) + rental_rate + fuel_cost + (revenue_price * over_payment_rate) + over_payment_fixed + over_travel + over_insurance + over_winning_the_customer",
+      "contribution": null,
+      "stored_result": {
+        "best": -125.04,
+        "middle": -531.64,
+        "worst": -942.31,
+        "unknown": [],
+        "assumed": [
+          "crew_hours",
+          "fuel_cost",
+          "extra_crew_hours"
+        ],
+        "scope_issues": null
+      },
+      "reopen_reason": "previous rejection used an unverified or mismatched buyer price",
+      "unpriced_model_inputs": [],
+      "raw_refusal": "ValueError: direct_costs repeats code-supplied automatic charges: over_payment_rate*revenue, over_payment_fixed, over_travel, over_insurance, over_winning_the_customer",
+      "duplicate_automatic_terms_removed": [
+        "over_payment_rate*revenue",
+        "over_payment_fixed",
+        "over_travel",
+        "over_insurance",
+        "over_winning_the_customer"
+      ],
+      "payroll_terms_loaded": [],
+      "normalized_direct_costs": "(crew_hours + extra_crew_hours) * crew_size * hired_wage * payroll_burden + rental_rate + fuel_cost",
+      "existing_normalizers_replay": {
+        "best": 45.84,
+        "middle": -303.63,
+        "worst": -658.0,
+        "unknown": [],
+        "assumed": [
+          "crew_hours",
+          "fuel_cost",
+          "extra_crew_hours"
+        ],
+        "scope_issues": null
+      },
+      "unresolved_coverage": null,
+      "best_earlier": {
+        "finished_at": "2026-12-24T22:37:57.082927+00:00",
+        "result": {
+          "best": 45.84,
+          "middle": -303.63,
+          "worst": -658.0,
+          "unknown": [],
+          "assumed": [
+            "crew_hours",
+            "fuel_cost",
+            "extra_crew_hours"
+          ],
+          "scope_issues": null
+        }
+      },
+      "classification": "EXISTING_EXACT_DUPLICATE_NORMALIZER",
+      "decisive_gap": "Existing best_earlier removes exact duplicate automatic terms; negative worst and unverified quantities/costs remain. Any outdated coverage tags stay unresolved, not silently accepted."
+    },
+    {
+      "candidate": "awning_installation",
+      "stored_verdict": "ABANDONED",
+      "version": "investigation-v8",
+      "economic_profile": null,
+      "stored_reason": "An ordinary job loses money at published figures (-316.02) and at the challenger's (-1420.91).",
+      "unit": "dollars per job",
+      "buyer": "Homeowners and small‑business storefront owners who order a single 10‑ft × 12‑ft motorized awning.",
+      "job": "Installation of one 10‑ft × 12‑ft motorized awning, including mounting hardware and wiring to an existing outlet, total labor about 4 hours.",
+      "revenue": "revenue",
+      "direct_costs": "(labor_hours * hired_wage * payroll_burden) + material_cost + electrician_licensing_cost + (revenue * over_payment_rate) + over_payment_fixed + over_travel + over_insurance + over_winning_the_customer",
+      "contribution": null,
+      "stored_result": {
+        "best": 1265.03,
+        "middle": -316.02,
+        "worst": -1889.94,
+        "unknown": [],
+        "assumed": [
+          "labor_hours",
+          "material_cost",
+          "electrician_licensing_cost"
+        ],
+        "scope_issues": null
+      },
+      "reopen_reason": "previous rejection depended on unverified cost or quantity assumptions",
+      "unpriced_model_inputs": [],
+      "raw_refusal": "ValueError: direct_costs repeats code-supplied automatic charges: over_payment_rate*revenue, over_payment_fixed, over_travel, over_insurance, over_winning_the_customer",
+      "duplicate_automatic_terms_removed": [
+        "over_payment_rate*revenue",
+        "over_payment_fixed",
+        "over_travel",
+        "over_insurance",
+        "over_winning_the_customer"
+      ],
+      "payroll_terms_loaded": [],
+      "normalized_direct_costs": "labor_hours * hired_wage * payroll_burden + material_cost + electrician_licensing_cost",
+      "existing_normalizers_replay": {
+        "best": 1630.27,
+        "middle": 125.6,
+        "worst": -1377.2,
+        "unknown": [],
+        "assumed": [
+          "labor_hours",
+          "material_cost",
+          "electrician_licensing_cost"
+        ],
+        "scope_issues": null
+      },
+      "unresolved_coverage": null,
+      "best_earlier": {
+        "finished_at": "2026-12-24T22:55:37.450178+00:00",
+        "result": {
+          "best": 1630.27,
+          "middle": 125.6,
+          "worst": -1377.2,
+          "unknown": [],
+          "assumed": [
+            "labor_hours",
+            "material_cost",
+            "electrician_licensing_cost"
+          ],
+          "scope_issues": null
+        }
+      },
+      "classification": "EXISTING_EXACT_DUPLICATE_NORMALIZER",
+      "decisive_gap": "Existing best_earlier removes exact duplicate automatic terms; negative worst and unverified quantities/costs remain. Any outdated coverage tags stay unresolved, not silently accepted."
+    },
+    {
+      "candidate": "plumbing_emergency_service",
+      "stored_verdict": "OPEN",
+      "version": "investigation-v8",
+      "economic_profile": null,
+      "stored_reason": "No defensible arithmetic yet.",
+      "unit": "USD per job",
+      "buyer": "Homeowners, landlords, and property‑management firms facing a sudden pipe burst.",
+      "job": "Repair of a 2‑inch burst water pipe up to 50 ft long (one unit).",
+      "revenue": "price",
+      "direct_costs": "(person_hours * wage) + (cost_per_ft * length_ft) + disposal_cost",
+      "contribution": null,
+      "stored_result": {
+        "best": null,
+        "middle": null,
+        "worst": null,
+        "unknown": null,
+        "assumed": null,
+        "scope_issues": null
+      },
+      "reopen_reason": null,
+      "unpriced_model_inputs": [],
+      "raw_refusal": "ValueError: wage is pay before payroll costs: multiply it by payroll_burden, which code supplies",
+      "duplicate_automatic_terms_removed": [],
+      "payroll_terms_loaded": [
+        "wage"
+      ],
+      "normalized_direct_costs": "person_hours * wage * payroll_burden + cost_per_ft * length_ft + disposal_cost",
+      "existing_normalizers_replay": {
+        "best": -4478.2,
+        "middle": -8355.98,
+        "worst": -12227.88,
+        "unknown": [],
+        "assumed": [
+          "disposal_cost"
+        ],
+        "scope_issues": null
+      },
+      "unresolved_coverage": null,
+      "best_earlier": null,
+      "classification": "EXISTING_PAYROLL_NORMALIZER_BUT_WRONG_SCOPE",
+      "decisive_gap": "Existing deterministic payroll normalizer loads sourced wage; original cost_per_ft cites entire repair price as materials/fittings; source hours for a small accessible pipe do not verify 50 feet. Existing recomputation remains invalid as commercial evidence.",
+      "scope_check_quotes": {
+        "fdcc66d98ae": "Emergency services $1,000 - $3,500 Burst pipes, flooding, or mold remediation",
+        "ffcd143eab7": "Repairing a small and accessible pipe takes 1 to 2 hours, while repairing a large or hard-to-reach pipe takes several hours or more.",
+        "fcf7592ff16": "Plumbers, pipefitters, and steamfitters: national hourly wage, median $30.67, mean $34.70; 465,840 employed. U.S. Bureau of Labor Statistics, May 2025.",
+        "f4d26a21fbb": "The cost of burst pipe repair averages $150 to $250 per linear foot of pipe, depending on the pipe size, material, and location."
+      }
+    }
+  ]
+}

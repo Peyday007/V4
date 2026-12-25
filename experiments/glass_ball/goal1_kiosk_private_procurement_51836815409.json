@@ -1,0 +1,248 @@
+{
+  "schema": "gb2-kiosk-existing-candidate-private-procurement-v1",
+  "branch_sha": "95d3b4043253093d8a4c35933dc51ee9f57dfcb3",
+  "checkpoint_read": "https://github.com/Peyday007/V4/blob/95d3b4043253093d8a4c35933dc51ee9f57dfcb3/experiments/glass_ball/GB2_RECOVERY_ACCEPTANCE.md",
+  "issue_checkpoint": "https://github.com/Peyday007/V4/issues/2#issuecomment-8076974282",
+  "candidate": "kiosk_touch_screen_installation",
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "dossier_locator": "investigations.dossiers.kiosk_touch_screen_installation[7]",
+  "dossier_sha256": "8973f9dd453df3c162f00e5ff8a0b48fc96b071db3b7539414ecf02bd350ecc0",
+  "prior_reason": "unknown: selling_price; assumed, not found: electrician_hours, it_tech_hours, permit_cost, equipment_cost; not evidenced: demand, acquisition",
+  "prior_frame": {
+    "business": "Install a single 55‑inch interactive touch‑screen kiosk in a retail store, providing mounting, licensed‑electrician wiring, and IT‑technician software configuration.",
+    "customer": "Retail chain store managers who need self‑service kiosks for customers.",
+    "job": "One 55‑inch touchscreen kiosk (hardware, licensing, mounting, electrical hookup, and software setup).",
+    "reached_by": "Cold‑email outreach to store‑operations managers combined with a targeted LinkedIn ad campaign offering a free site‑assessment.",
+    "biggest_doubt": "Experienced installers will first question the assumed labour hours—most projects need more than the 8‑12 hours currently estimated for both electrician and IT work."
+  },
+  "retained_product_findings": [
+    {
+      "finding_id": "f32617f5787",
+      "record_locator": "investigations.dossiers.kiosk_touch_screen_installation[7].findings[0]",
+      "sha256": "9c861fcc6d462aa181b024e3d2dc02851e98285e0f1e794b2f82689b459fdb80",
+      "url": "https://shop.eye-in.com/en-us/products/55-complete-indoor-kiosk-solution"
+    },
+    {
+      "finding_id": "f28f4dd6a1f",
+      "record_locator": "investigations.dossiers.kiosk_touch_screen_installation[7].findings[1]",
+      "sha256": "e93a3d3d9f16e6992e89cba4a1764b205ad9be720ceeb1cf197ed0d359acd475",
+      "url": "https://shop.eye-in.com/en-us/products/55-complete-indoor-kiosk-solution"
+    },
+    {
+      "finding_id": "f24115bca91",
+      "record_locator": "investigations.dossiers.kiosk_touch_screen_installation[7].findings[5]",
+      "sha256": "52f94e3559754e11fd6eadee0d21ed10b730f5092cb96a4419259620242291cd",
+      "url": "https://www.anythingdisplay.com/55-inch-S-design-4K-touch-screen-computer-liosk"
+    }
+  ],
+  "authority": "Read-only primary public investigation of source-bound existing candidate, no remote edits, no contact, no account creation, no applications/jobs, spending, API models or government contracts; no qualification. Source hashes are normalized JSON receipt checks not hash of actual webpage body. Existing records preserved. Actual objective unverified; historical 10000/30-day stress illustrative only.",
+  "sources": [
+    {
+      "source_id": "market-kiosk-completed",
+      "url": "https://fieldnation.com/resources/drop-box-installation",
+      "locator": "Summary and results lines 112–155",
+      "fact_paraphrased": "Platform operator reports an actual 2019–2021 private logistics provider drop-box/kiosk mixed deployment: 22,685 completed work orders, 96.9% fulfillment, 99.99% accepted as issued, over 3,900 cities in all states, average 3.5 days assignment. Buyer was technology integrator; buyer’s customer was logistics company. Includes assembly and low-voltage skills.",
+      "limitation": "Historical firsthand marketplace case study with unnamed buyer. Acceptance means work-order acceptance, not payment or quality approval. Not actual 55-inch touchscreen-only total, local demand, new entrant wins, invoice/paid rates, recurring guarantee or cleared cash.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "2c4e670ca73c00781a5449da11e5a615846ec6c3864f3b168ab6ce803523b5dc"
+    },
+    {
+      "source_id": "market-current-scope",
+      "url": "https://fieldnation.com/solutions/point-of-sale?cta=home",
+      "locator": "Kiosk section lines 153–171 and coverage map",
+      "fact_paraphrased": "Platform offers single-site/nationwide kiosk installations, site surveying, hardware/software implementation, maintenance/repair/break-fix; payment/availability scoped to qualified providers.",
+      "limitation": "Actual marketplace work categories and existing competition, not authorization or current work order for owner. Local pricing locked behind analytics access.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "13896a081b73c759b72b56a735909902023653eadc8b44b6b2375ee278e47255"
+    },
+    {
+      "source_id": "market-pos-rate",
+      "url": "https://fieldnation.com/skills/pos-equipment-tech",
+      "locator": "POS pay/rate paragraphs lines 121–125; map lines 157–170",
+      "fact_paraphrased": "Platform reports almost 80,000 annual POS work orders visible to qualified providers across mixed self-checkout diagnosis/repair and POS installation/repair/uninstall jobs; national average $60.63/hour. Local/pay data behind MarketSmart access; free account advertised.",
+      "limitation": "Undated platform category-wide national aggregate, NOT 55-inch kiosk fixed price, local quoted rate, available billable hours, matched job costs, net cash or guarantee. Date/denominator unspecified beyond category; no paid tools/account created.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "10230404366db6e02feef9d0dc698b16adfe90c9018220a9f2b6aa7ecaa49872"
+    },
+    {
+      "source_id": "market-onboarding",
+      "url": "https://support.fieldnation.com/s/article/Provider-Marketplace-Access",
+      "locator": "March 18 2026 knowledge article indexed content",
+      "fact_paraphrased": "Marketplace access requires account setup and verification; open work orders can be published to marketplace or sent only to chosen providers.",
+      "limitation": "Opened support endpoint returns JS shell; indexed official content only. No claimed inspection of specific work orders or verification timeline. No login/signup.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "ff1dd7aa6c265f1d273e2694396e4e0e76fe9c4121fe4ce550d61764636f78cc"
+    },
+    {
+      "source_id": "market-company",
+      "url": "https://support.fieldnation.com/s/article/Field-Nation-terms-to-know",
+      "locator": "April 7 2026 Buyer terms",
+      "fact_paraphrased": "Service company defined as administrator overseeing 2 or more managed providers; managed provider is company employee; buyer posts work order, client is end customer.",
+      "limitation": "Official indexed terms; not unilateral permission to engage unapproved 1099 subs or transfer a named assignment.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "7c76dd1d0d0a6741238dbd8f37df9eed3d34dea836c94c0c0241c19e937e2bd6"
+    },
+    {
+      "source_id": "market-tier1",
+      "url": "https://support.fieldnation.com/s/article/Service-Company-FAQ",
+      "locator": "Tier 1/Registered requirements and profile FAQ",
+      "fact_paraphrased": "Tier 1 requires EIN, approved workers-comps evidence, at least three W2 employees, and all managed providers W2 staff. Distinct proper individual profile required.",
+      "limitation": "Specific Tier 1 requirements not necessarily every company tier, but no authority to use nonemployees in this case. Current indexed official knowledge article.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "3274a6ad4e777d0c4868124e952411a08c4157e920a10270ce2e81587d3fe58c"
+    },
+    {
+      "source_id": "market-assignment",
+      "url": "https://community.fieldnation.com/kb/articles/23-adding-users",
+      "locator": "Adding Users policy alert",
+      "fact_paraphrased": "Service company admins may request/accept for a managed provider properly profiled with qualifications; anyone not assigned cannot arrive or be sent without express buyer permission. Violation risks account deactivation.",
+      "limitation": "Operator policy, no implicit delegation/identity reuse or physical-work requirements waived.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "76730f1e148f73b9afa1f22dc8a135e1a3c009bea9f3fcedfb1540fcbe57bfa3"
+    },
+    {
+      "source_id": "market-terms",
+      "url": "https://app.fieldnation.com/legal/?a=provider",
+      "locator": "Provider terms §§5.1/5.2 lines 80–109; Registered Service Company designation",
+      "fact_paraphrased": "Basic platform fee up to 10%; additional fee if lacking own insurance; Work Order payment requires completed services, platform completion confirmation, buyer acceptance, deposited funds/no dispute. Provider assumes withholding risk, warranty/refund responsibility; offsets may apply. Registered SC represents EIN, workers comp and 3+ employees.",
+      "limitation": "Provider terms applicable to actual accepted order, fee may change and authorization required. No buyer order or clearance. Milestone arrangement for LaborFlex distinct; do not assume it applies to marketplace jobs.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "71d4100c42557539779c9581dc52d1097a2d95d9002034a7d13dd6765a39118f"
+    },
+    {
+      "source_id": "market-signup",
+      "url": "https://fieldnation.com/providers/signup",
+      "locator": "Find IT work, fees and account types",
+      "fact_paraphrased": "Public provider signup advertises flat 10% final payment fee, individual or company account options; appropriate company account EIN required.",
+      "limitation": "Registration advertised only, no signup or verification. No paid guarantee, no account created.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "9e5f0d02f3766542f65f9771cf7f4ca2730740ecb70f4c84066672ee14fb3416"
+    },
+    {
+      "source_id": "market-insurance",
+      "url": "https://fieldnation.com/faq/insurance",
+      "locator": "What insurance is required / OAI",
+      "fact_paraphrased": "Platform requires GL, own compliant COI or 1.95% of work order if using platform cover; optional or buyer-required OAI and employee coverage obligations separate.",
+      "limitation": "Applicable scope and exclusions need verify; fee changes and employee workers comp not substituted by general liability. No insurance purchase authorized.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "ac86b85284867ef4724549bca9a53d66d231f04fd5e6a6eaa732f4b90755b6a2"
+    },
+    {
+      "source_id": "market-payment",
+      "url": "https://fieldnation.com/faq/payment-terms-technician",
+      "locator": "Weekly processing",
+      "fact_paraphrased": "Prefunded work accepted by specified Friday 10am CT cutoff processed Friday, later approvals next Friday; other contract terms processed on listed Friday.",
+      "limitation": "FAQ expected processing, not actual bank credit, payer approval guarantee or exact settlement window. Confirm actual order and bank handling. No assume all prefunded.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "b62a028c2b5110edbdc6ba87b2bfea4fa4aeecb91c930642f0cf9783b60fed3f"
+    },
+    {
+      "source_id": "market-old-rounding",
+      "url": "https://fieldnation.com/resources/getting-paid-on-field-nation",
+      "locator": "2018 Clear Pricing",
+      "fact_paraphrased": "Historical example gives $180 from $200 gross with base 10%, states another 1.95% but erroneously lists $177 receipt for uninsured example.",
+      "limitation": "Outdated source; exact arithmetic $176.10 based on current base + stated GL fee, 177 is discrepant and must not propagate. Actual terms may include other fees.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "9b3f9074ed4df8c151cf667358e593b8046d4569d699a8d2c53db3d5a3429aec"
+    },
+    {
+      "source_id": "kinettix-kiosk",
+      "url": "https://www.kinettix.com/technologies/kiosks",
+      "locator": "Kiosk installation partner alliance",
+      "fact_paraphrased": "Named provider coordinates installation/repair via vetted field technicians and Partner Alliance; dispatch management through final billing.",
+      "limitation": "Published incumbent service offer, not signed procurement or actual buyer demand for owner.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "1389777c32e444122faa0d5ba74505d9b7704fe0bbea9a02b51b34896e12a7a9"
+    },
+    {
+      "source_id": "kinettix-tech",
+      "url": "https://www.kinettix.com/i-am-a-tech",
+      "locator": "Vendor development landing page",
+      "fact_paraphrased": "Public technician recruitment for work with OEMs/MSPs and large companies, scope briefing/site support. Payment text uses unresolved placeholders for weeks/days.",
+      "limitation": "A named possible private purchasing route/direct tech channel but no verification that a specific kiosk job or rate is available. Not payment evidence. No outreach or application.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "babe18ea0414a34239ac157641056b7dade93de5477081e3cda30a917dee3942"
+    },
+    {
+      "source_id": "fl-wiring",
+      "url": "https://www2.myfloridalicense.com/electrical-contractors/faqs/",
+      "locator": "Licensing FAQs, in-structure wiring",
+      "fact_paraphrased": "Florida DBPR states structure wiring generally requires appropriate license; limited energy specialty credentials in applicable cases and exemptions scope-specific.",
+      "limitation": "Verify exact scope/jurisdiction/role before offering, no claim exemption for actual kiosk work or qualified employee/contractor.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "0dc923c6e068ad916d3e1af272e47997ac7f6b87012619c3e90ef89637fb4a90"
+    },
+    {
+      "source_id": "fl-plug",
+      "url": "https://www2.myfloridalicense.com/reg/documents/Electrical-Contractors-Brochure-English.pdf?x40199=#page=2",
+      "locator": "DBPR brochure license work and permit checks",
+      "fact_paraphrased": "Most electrical wiring/work other than simply plugging into an existing outlet requires a license; local permit checks necessary.",
+      "limitation": "General official guidance, not blanket free-to-install equipment or low-voltage permission. Buyer-provided hardware and existing outlet labor-only scope is hypothesis; work order must confirm no electrical modifications.",
+      "checked": "2026-12-25",
+      "receipt_sha256": "4e9ed80323b3c075bcc2a5d69c7ae38aa017c59f5cbf173313e1edb9f4c8394b"
+    }
+  ],
+  "decision": {
+    "original": "Full turnkey 55-inch retail kiosk supply/mount/electrical hookup/software remains unknown end-buyer price, hardware cost scope, skilled labor and licenses. Historical product price is equipment only.",
+    "narrow_variant": "Buyer-supplied-hardware kiosk assembly/configuration/maintenance work order where permitted, individual qualified provider or recognized Service Company authorized actual assigned worker, no device purchase or unverified resale. Existing procurement channel and payment mechanics established; role has entry conditions. Recurring portfolio acquisition possible but not demonstrated; this is NOT same original turnkey transaction.",
+    "why_material": "Real completed mixed deployment and current labor marketplace solve previous generic demand/access hypothesis at market-wide mechanism level. Does not solve demand for user, exact scope, rates, credentials or labor/settlement margin. Price visible before request upon approved access; no public exact rate/genuine current contract.",
+    "critical_challenge": "Marketplace price is labor receipt, not full device sale; established competitor already coordinates nationwide jobs, skilled labor and all wrongful-work/account risks remain with provider. Company route employee requirements/prefunding undermine zero cash passive dispatch; individual route is human labor. No verified qualified operator or partner supplied. Do not infer credential-free brokerage or model as low touch. No evidence of high-ticket single purchase/paid recurring access for user."
+  },
+  "conditional_math": [
+    {
+      "source_ids": [
+        "market-pos-rate",
+        "market-signup",
+        "market-terms"
+      ],
+      "expression": "60.63*(1-.10)",
+      "result_usd_per_hour": "54.567",
+      "meaning": "National mixed POS hourly benchmark after standard published platform charge, before all labor, insurance, fees, travel, equipment, unpaid time, warranty/refunds, overhead and tax; no kiosk market price."
+    },
+    {
+      "source_ids": [
+        "market-pos-rate",
+        "market-signup",
+        "market-terms",
+        "market-insurance"
+      ],
+      "expression": "60.63*(1-.10-.0195)",
+      "result_usd_per_hour": "53.384715",
+      "meaning": "Same hypothetical gross with platform GL instead of own approved COI, no other expenses; cannot treat this as all-in insurance or employee coverage."
+    },
+    {
+      "source_ids": [
+        "market-pos-rate",
+        "market-signup",
+        "market-insurance"
+      ],
+      "expression": "ceil(10000/54.567)=184; ceil(10000/53.384715)=188",
+      "result": "184 or 188 hypothetical fully cleared billed hours for historical 10k pre-other-cost receipt stress; not target net profit or booked volume. At 184h in 30 days ~6.1 paid h/day before unpaid travel/sales/admin, not low-human-touch."
+    },
+    {
+      "source_ids": [
+        "market-pos-rate",
+        "market-signup"
+      ],
+      "expression": "60.63*(1-.10)-30=24.567; ceil(10000/24.567)=408",
+      "result": "Hypothetical $30 loaded employee cost (not source-supplied), 408 paid hours for historical $10k before other costs, $12,240 hypothetical labor cost if paid prior to settlement. Actual wage/comp/coverage/volume unknown, not budget recommendation."
+    },
+    {
+      "source_ids": [
+        "market-terms",
+        "market-signup",
+        "market-insurance",
+        "market-old-rounding"
+      ],
+      "expression": "200*(1-.10-.0195)",
+      "result": "176.10 USD before other costs, not old article $177 example. Retain discrepancy; no actual paid order."
+    }
+  ],
+  "cheap_gate": [
+    "Owner/GB1 verify already-authorized qualified field tech/team credentials, exact worker rights & insurance, classification, EIN as applicable; identify buyer-supplied hardware and nonregulated tasks; if qualified capacity absent park rather than hire before demand.",
+    "Exact existing marketplace access if already owner-authorized, approved user can view actual local order, buyer client role, device, whether hardware supplied, installation/permit scope, fixed/hourly rate and hours/cap, time/cost, profile eligibility, payment/prefunding/acceptance/hold and warranty. Public evidence exhausts exact private rate; no login/signup without separate authority.",
+    "If independent tech route or eligible company actually available, separate authorization must precede account registration/verified access and any application, quote, contact, request, order acceptance or transaction. Compare actual existing work order and matched legal worker+equipment/travel/insurance cost. Only propose no exposure when written scope and cash timing clear; no device purchase or hiring inferred.",
+    "Only on separate approved actual pilot measure all eligible applications/jobs including failed/no-sales, cleared net cash, costs/commitments, customer acceptance/rework, actual human time and outcomes. No such proof now."
+  ],
+  "conclusion": "Conditional scope-screen route only for already eligible technician/company who wants field services. No knowledge that owner has credentials; no exact open order, quote, access, profit or repeatability. Do not promote to selected or qualified, or run more GPU/public rate research to invent exact private prices. Preserve original turnkey mechanism and separately label labor-only variant."
+}

@@ -1,0 +1,66 @@
+{
+  "schema": "g1-solar-buyer-scope-challenge-v1",
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "candidate": "solar_panel_cleaning",
+  "dossier_index": 6,
+  "dossier_sha256": "ebeeac1fb79cf73a839511d1da9d14a0054d3b8e13341a8fd14e505ba2a0e0fe",
+  "prior_finding_id": "f57cc29a748",
+  "prior_finding_sha256": "1108047b463c132fec659889620c02f03264245b236f65c9cf4cfe9d819ea07d",
+  "prior_url": "https://homeguide.com/costs/solar-panel-maintenance-cost",
+  "prior_scope_defect": "Generic residential-scale guide average $10–20/panel and $150–500 typical total was labeled exact commercial 1 MW ground-mounted price without a matching buyer, scale, quantity or transaction. Retained latest verdict already OPEN wrong-buyer. 5,000 panels assumed, not site inventory; MW does not uniquely determine panel count.",
+  "old_reported_not_valid_profit": {
+    "best": 88808.65,
+    "ceiling_before_unknown_costs": 60769.26,
+    "unknown": [
+      "equipment_rental",
+      "fall_protection_cost",
+      "insurance_cost"
+    ],
+    "assumed": [
+      "panels_quantity",
+      "person_hours",
+      "material_cost_per_panel",
+      "disposal_cost"
+    ]
+  },
+  "root_primary_recheck": [
+    {
+      "url": "https://americanservicesar.com/commercial/solar-panel-cleaning/",
+      "locator": "commercial investment pricing lines 224–250, process lines 270–276",
+      "claim": "Provider advertises a pricing framework, 1–5 MW large commercial/carport $0.75–1.50/panel; 5+ MW utility farm $0.55–1.25/panel; $500 mobilization floor. Provider describes soft-brush/deionized-water and no high-pressure spray.",
+      "limit": "Different configurations/geography; no 1 MW ground-mounted quote, no actual sale, no subcontract rate, no authoritative warranty or regulatory conclusion."
+    },
+    {
+      "url": "https://www.scsolarclean.com/commecial",
+      "locator": "Retained actual run f4ed1a8384b",
+      "claim": "Southern California commercial prices start at $1.65/panel with site-specific adjustments.",
+      "limit": "Starting price, not fixed contract rate, no matched site or acquisition evidence."
+    },
+    {
+      "url": "https://soilar.tech/chapter/chapter-3-the-solution/solar-panel-cleaning-pricing/",
+      "locator": "Indexed pricing guide; direct page inaccessible to verifier and original retained run",
+      "claim": "Industry benchmark excludes mobilization and site conditions matter.",
+      "limit": "Direct read failed; do not promote to accepted price."
+    },
+    {
+      "url": "https://www.bwexteriorwashservices.com/projects/georgia-solar-farm-cleaning-",
+      "locator": "project case study lines 114–137",
+      "claim": "Provider reports completing cleaning on a 50 MW Hinesville, Georgia farm.",
+      "limit": "Vendor assertion only; no named paying buyer/invoice/settlement, not exact 1 MW scope or current entrant access."
+    }
+  ],
+  "conditional_sensitivity_only": {
+    "old_assumed_panel_count": 5000,
+    "old_wrong_scope_gross": [
+      50000,
+      100000
+    ],
+    "carport_reference_gross_if_same_assumed_count": [
+      3750,
+      7500
+    ],
+    "note": "Multiplication illustrates why scale and payer must precede costs; not a replacement forecast or a gross/net quote; 1 MW ground mount is not the quoted carport. Do not combine with old speculative cost inputs."
+  },
+  "decision": "OPEN, remove incorrectly scoped profit arithmetic from ranking, keep candidate and evidence. Required onsite count/array type and OEM cleaning protocol, actual outstanding buyer request and price, lawful qualified operator or supplier matched quote with mobilization/water/inspection, costs, insurance, acquisition and cleared cash timing. No contacts or bids.",
+  "no_new_costs": true
+}

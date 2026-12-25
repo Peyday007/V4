@@ -1,0 +1,1539 @@
+{
+  "schema": "g1-known-buyer-price-chooser-and-routing-replay-v1",
+  "before_commit": "3d60a03f2d3a3faf4ab41bb89395603b2f02ba96",
+  "raw_ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "before_investigation_sha256": "772365cf24828ba06552f1c231f929d2d266342c95860b3309a0891af215ed67",
+  "after_investigation_sha256": "899bcc748124f99476216af9e8429c1dc3e8cda1426a492ef3ba2890c219fc44",
+  "rows": 130,
+  "eligible_before": 128,
+  "eligible_after": 128,
+  "removed_eligible": [],
+  "added_eligible": [],
+  "held_rows": [
+    {
+      "candidate": "commercial_hvac_filter_replacement",
+      "old_numeric_historical_inputs": {},
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "OPEN",
+      "new_verdict": "OPEN"
+    },
+    {
+      "candidate": "sprinkler_system_flow_test",
+      "old_numeric_historical_inputs": {},
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "OPEN",
+      "new_verdict": "OPEN"
+    },
+    {
+      "candidate": "parking_lot_sealcoat_service",
+      "old_numeric_historical_inputs": {},
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "RECKONED_THE_OLD_WAY",
+      "new_verdict": "RECKONED_THE_OLD_WAY"
+    },
+    {
+      "candidate": "security_camera_install",
+      "old_numeric_historical_inputs": {
+        "best": -293.95,
+        "worst": -16285.8,
+        "middle": -8253.38
+      },
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "OPEN",
+      "new_verdict": "OPEN"
+    },
+    {
+      "candidate": "window_seal_repair",
+      "old_numeric_historical_inputs": {
+        "best": -290.86,
+        "worst": -661.69,
+        "middle": -474.96
+      },
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "RECKONED_THE_OLD_WAY",
+      "new_verdict": "RECKONED_THE_OLD_WAY"
+    },
+    {
+      "candidate": "roof_snow_removal",
+      "old_numeric_historical_inputs": {
+        "best": 862.93,
+        "worst": -226.09,
+        "middle": 317.02,
+        "orders_needed_per_customer": 1
+      },
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "PARKED",
+      "new_verdict": "PARKED"
+    },
+    {
+      "candidate": "mold_remediation",
+      "old_numeric_historical_inputs": {
+        "best": 12255.45,
+        "ceiling_before_unknown_costs": 7892.84
+      },
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "PARKED",
+      "new_verdict": "PARKED"
+    },
+    {
+      "candidate": "bat_removal",
+      "old_numeric_historical_inputs": {
+        "best": -845.29,
+        "middle": -1847.46
+      },
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "RECKONED_THE_OLD_WAY",
+      "new_verdict": "RECKONED_THE_OLD_WAY"
+    },
+    {
+      "candidate": "ac_freon_recharge",
+      "old_numeric_historical_inputs": {
+        "best": -171.76,
+        "worst": -761.36,
+        "middle": -461.5,
+        "orders_needed_per_customer": 12
+      },
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "RECKONED_THE_OLD_WAY",
+      "new_verdict": "RECKONED_THE_OLD_WAY"
+    },
+    {
+      "candidate": "lawn_dethatching",
+      "old_numeric_historical_inputs": {
+        "best": -488.25,
+        "middle": -1494.42
+      },
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "RECKONED_THE_OLD_WAY",
+      "new_verdict": "RECKONED_THE_OLD_WAY"
+    },
+    {
+      "candidate": "smoke_detector_install",
+      "old_numeric_historical_inputs": {
+        "best": 2084.76,
+        "ceiling_before_unknown_costs": 736.29
+      },
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "OPEN",
+      "new_verdict": "OPEN"
+    },
+    {
+      "candidate": "cabinet_hardware_install",
+      "old_numeric_historical_inputs": {
+        "best": -79.04,
+        "middle": -173.09,
+        "orders_needed_per_customer": 3
+      },
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "RECKONED_THE_OLD_WAY",
+      "new_verdict": "RECKONED_THE_OLD_WAY"
+    },
+    {
+      "candidate": "thermostat_install",
+      "old_numeric_historical_inputs": {
+        "best": 77.47,
+        "middle": -240.28
+      },
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "RECKONED_THE_OLD_WAY",
+      "new_verdict": "RECKONED_THE_OLD_WAY"
+    },
+    {
+      "candidate": "outlet_repair",
+      "old_numeric_historical_inputs": {
+        "best": -93.38,
+        "worst": -388.21,
+        "middle": -241.01
+      },
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "RECKONED_THE_OLD_WAY",
+      "new_verdict": "RECKONED_THE_OLD_WAY"
+    },
+    {
+      "candidate": "screen_door_install",
+      "old_numeric_historical_inputs": {
+        "best": -18.36,
+        "worst": -671.79,
+        "middle": -344.2
+      },
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "RECKONED_THE_OLD_WAY",
+      "new_verdict": "RECKONED_THE_OLD_WAY"
+    },
+    {
+      "candidate": "chain_link_fence_install",
+      "old_numeric_historical_inputs": {
+        "best": 1107.17,
+        "middle": -1633.26
+      },
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "RECKONED_THE_OLD_WAY",
+      "new_verdict": "RECKONED_THE_OLD_WAY"
+    },
+    {
+      "candidate": "security_gate_install",
+      "old_numeric_historical_inputs": {
+        "best": 8616.13,
+        "worst": -10438.38,
+        "middle": -649.74
+      },
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "RECKONED_THE_OLD_WAY",
+      "new_verdict": "RECKONED_THE_OLD_WAY"
+    },
+    {
+      "candidate": "sprinkler_repair",
+      "old_numeric_historical_inputs": {
+        "best": -79.71,
+        "worst": -249.08,
+        "middle": -164.44,
+        "orders_needed_per_customer": 110
+      },
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "RECKONED_THE_OLD_WAY",
+      "new_verdict": "RECKONED_THE_OLD_WAY"
+    },
+    {
+      "candidate": "dog_poop_removal",
+      "old_numeric_historical_inputs": {
+        "best": -233.76,
+        "worst": -447.41,
+        "middle": -340.29
+      },
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "PARKED",
+      "new_verdict": "PARKED"
+    },
+    {
+      "candidate": "junk_removal",
+      "old_numeric_historical_inputs": {
+        "best": -35.29,
+        "worst": -240.38,
+        "middle": -137.44,
+        "orders_needed_per_customer": 3
+      },
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "OPEN",
+      "new_verdict": "OPEN"
+    },
+    {
+      "candidate": "siding_repair",
+      "old_numeric_historical_inputs": {
+        "best": 634.62,
+        "worst": -1777.03,
+        "middle": -561.89
+      },
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "RECKONED_THE_OLD_WAY",
+      "new_verdict": "RECKONED_THE_OLD_WAY"
+    },
+    {
+      "candidate": "replace_toilet_flange",
+      "old_numeric_historical_inputs": {
+        "best": -53.3,
+        "worst": -609.69,
+        "middle": -330.52,
+        "orders_needed_per_customer": 9
+      },
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "RECKONED_THE_OLD_WAY",
+      "new_verdict": "RECKONED_THE_OLD_WAY"
+    },
+    {
+      "candidate": "mold_inspection",
+      "old_numeric_historical_inputs": {
+        "best": -640.83,
+        "worst": -1709.97,
+        "middle": -1174.1,
+        "orders_needed_per_customer": 13
+      },
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "RECKONED_THE_OLD_WAY",
+      "new_verdict": "RECKONED_THE_OLD_WAY"
+    },
+    {
+      "candidate": "wood_gate_install",
+      "old_numeric_historical_inputs": {
+        "best": 2879.27,
+        "middle": -73.95,
+        "orders_needed_per_customer": 2
+      },
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "RECKONED_THE_OLD_WAY",
+      "new_verdict": "RECKONED_THE_OLD_WAY"
+    },
+    {
+      "candidate": "carpet_repair",
+      "old_numeric_historical_inputs": {
+        "best": -114.97,
+        "worst": -812.48,
+        "middle": -463.22
+      },
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "RECKONED_THE_OLD_WAY",
+      "new_verdict": "RECKONED_THE_OLD_WAY"
+    },
+    {
+      "candidate": "paint_aluminum_siding",
+      "old_numeric_historical_inputs": {},
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "OPEN",
+      "new_verdict": "OPEN"
+    },
+    {
+      "candidate": "attic_insulation",
+      "old_numeric_historical_inputs": {
+        "best": 1769.02,
+        "worst": -2478.69,
+        "middle": -355.58
+      },
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "RECKONED_THE_OLD_WAY",
+      "new_verdict": "RECKONED_THE_OLD_WAY"
+    },
+    {
+      "candidate": "ceiling_fan_install",
+      "old_numeric_historical_inputs": {
+        "best": 527.67,
+        "worst": -910.87,
+        "middle": -191.23,
+        "orders_needed_per_customer": 6
+      },
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "RECKONED_THE_OLD_WAY",
+      "new_verdict": "RECKONED_THE_OLD_WAY"
+    },
+    {
+      "candidate": "garage_floor_coating",
+      "old_numeric_historical_inputs": {
+        "best": 4349.8,
+        "worst": -10413.28,
+        "middle": -3274.31
+      },
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "PARKED",
+      "new_verdict": "PARKED"
+    },
+    {
+      "candidate": "leafguard_gutter_installation",
+      "old_numeric_historical_inputs": {
+        "best": 6795.92,
+        "worst": 5021.58,
+        "middle": 5915.49,
+        "orders_needed_per_customer": 1
+      },
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "OPEN",
+      "new_verdict": "OPEN"
+    },
+    {
+      "candidate": "bathtub_refinishing",
+      "old_numeric_historical_inputs": {
+        "best": 142.6,
+        "middle": -187.57,
+        "orders_needed_per_customer": 3
+      },
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "PARKED",
+      "new_verdict": "PARKED"
+    },
+    {
+      "candidate": "spray_foam_insulation",
+      "old_numeric_historical_inputs": {
+        "best": 2106.05,
+        "worst": -2560.81,
+        "middle": -222.45,
+        "orders_needed_per_customer": 2
+      },
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "RECKONED_THE_OLD_WAY",
+      "new_verdict": "RECKONED_THE_OLD_WAY"
+    },
+    {
+      "candidate": "paver_walkway_installation",
+      "old_numeric_historical_inputs": {
+        "best": 396.92,
+        "worst": -1699.3,
+        "middle": -646.2
+      },
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "RECKONED_THE_OLD_WAY",
+      "new_verdict": "RECKONED_THE_OLD_WAY"
+    },
+    {
+      "candidate": "solar_panel_cleaning",
+      "old_numeric_historical_inputs": {
+        "best": 88808.65,
+        "ceiling_before_unknown_costs": 60769.26
+      },
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "OPEN",
+      "new_verdict": "OPEN"
+    },
+    {
+      "candidate": "hydro_jetting_service",
+      "old_numeric_historical_inputs": {
+        "best": 658.77,
+        "worst": -833.82,
+        "middle": -87.49,
+        "orders_needed_per_customer": 2
+      },
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "RECKONED_THE_OLD_WAY",
+      "new_verdict": "RECKONED_THE_OLD_WAY"
+    },
+    {
+      "candidate": "downspout_replacement",
+      "old_numeric_historical_inputs": {
+        "best": 1249.36,
+        "ceiling_before_unknown_costs": 1022.97
+      },
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "PARKED",
+      "new_verdict": "PARKED"
+    },
+    {
+      "candidate": "boiler_service",
+      "old_numeric_historical_inputs": {
+        "best": -79.47,
+        "middle": -425.05,
+        "orders_needed_per_customer": 7
+      },
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "OPEN",
+      "new_verdict": "OPEN"
+    },
+    {
+      "candidate": "pressure_washing",
+      "old_numeric_historical_inputs": {
+        "best": -125.04,
+        "worst": -942.31,
+        "middle": -531.64
+      },
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "RECKONED_THE_OLD_WAY",
+      "new_verdict": "RECKONED_THE_OLD_WAY"
+    },
+    {
+      "candidate": "fire_extinguisher_inspection",
+      "old_numeric_historical_inputs": {
+        "best": -218.88,
+        "worst": -372.69,
+        "middle": -295.72
+      },
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "OPEN",
+      "new_verdict": "OPEN"
+    },
+    {
+      "candidate": "ac_coil_cleaning",
+      "old_numeric_historical_inputs": {
+        "best": -77.84,
+        "middle": -371.43,
+        "orders_needed_per_customer": 4
+      },
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "RECKONED_THE_OLD_WAY",
+      "new_verdict": "RECKONED_THE_OLD_WAY"
+    },
+    {
+      "candidate": "water_heater_installation",
+      "old_numeric_historical_inputs": {
+        "best": 500.45,
+        "worst": -417.97,
+        "middle": 45.18,
+        "orders_needed_per_customer": 1
+      },
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "OPEN",
+      "new_verdict": "OPEN"
+    },
+    {
+      "candidate": "home_energy_audit",
+      "old_numeric_historical_inputs": {
+        "best": -76.37,
+        "worst": -774.65,
+        "middle": -422.22,
+        "orders_needed_per_customer": 7
+      },
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "PARKED",
+      "new_verdict": "PARKED"
+    },
+    {
+      "candidate": "directional_boring",
+      "old_numeric_historical_inputs": {},
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "OPEN",
+      "new_verdict": "OPEN"
+    },
+    {
+      "candidate": "plumbing_emergency_service",
+      "old_numeric_historical_inputs": {},
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "OPEN",
+      "new_verdict": "OPEN"
+    },
+    {
+      "candidate": "electric_meter_box_replacement",
+      "old_numeric_historical_inputs": {
+        "best": 1462.27,
+        "worst": -1659.67,
+        "middle": -95.8,
+        "orders_needed_per_customer": 2
+      },
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "OPEN",
+      "new_verdict": "OPEN"
+    },
+    {
+      "candidate": "air_duct_cleaning",
+      "old_numeric_historical_inputs": {
+        "best": 299.39,
+        "worst": -1378.63,
+        "middle": -537.69
+      },
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "RECKONED_THE_OLD_WAY",
+      "new_verdict": "RECKONED_THE_OLD_WAY"
+    },
+    {
+      "candidate": "chain_link_fence_repair",
+      "old_numeric_historical_inputs": {},
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "OPEN",
+      "new_verdict": "OPEN"
+    },
+    {
+      "candidate": "access_control_system_install",
+      "old_numeric_historical_inputs": {
+        "best": 38750.47,
+        "ceiling_before_unknown_costs": 33687.55
+      },
+      "new_numeric_ranking_inputs": {},
+      "old_verdict": "OPEN",
+      "new_verdict": "OPEN"
+    }
+  ],
+  "changed_query_rows": [
+    {
+      "candidate": "parking_lot_sealcoat_service",
+      "old_target": "labor_hours",
+      "new_target": "revenue_price_per_sqft",
+      "old_query": "parking lot sealcoat service labor hours",
+      "new_query": "Property managers parking lot sealcoat service per sqft contract rates",
+      "known_buyer_price_hold": true
+    },
+    {
+      "candidate": "roof_snow_removal",
+      "old_target": "leader_hours",
+      "new_target": "revenue",
+      "old_query": "roof snow removal labor hours",
+      "new_query": "HOA roof snow removal contract rates",
+      "known_buyer_price_hold": true
+    },
+    {
+      "candidate": "bat_removal",
+      "old_target": "permit_fee",
+      "new_target": "revenue_price",
+      "old_query": "bat removal permit fee",
+      "new_query": "property-management firms bat removal contract rates",
+      "known_buyer_price_hold": true
+    },
+    {
+      "candidate": "chain_link_fence_install",
+      "old_target": "labor_hours",
+      "new_target": "revenue_per_foot",
+      "old_query": "chain link fence install labor hours",
+      "new_query": "HOA chain link fence install per foot contract rates",
+      "known_buyer_price_hold": true
+    },
+    {
+      "candidate": "wood_gate_install",
+      "old_target": "person_hours",
+      "new_target": "revenue_price",
+      "old_query": "wood gate install labor hours",
+      "new_query": "HOA wood gate install contract rates",
+      "known_buyer_price_hold": true
+    },
+    {
+      "candidate": "carpet_repair",
+      "old_target": null,
+      "new_target": "revenue",
+      "old_query": null,
+      "new_query": "Multifamily carpet repair contract rates",
+      "known_buyer_price_hold": true
+    },
+    {
+      "candidate": "solar_panel_cleaning",
+      "old_target": "person_hours",
+      "new_target": "price_per_panel",
+      "old_query": "solar panel cleaning labor hours",
+      "new_query": "Commercial solar panel cleaning per panel contract rates",
+      "known_buyer_price_hold": true
+    },
+    {
+      "candidate": "boiler_service",
+      "old_target": "labor_hours",
+      "new_target": "revenue",
+      "old_query": "boiler service labor hours",
+      "new_query": "Property managers boiler service contract rates",
+      "known_buyer_price_hold": true
+    },
+    {
+      "candidate": "pressure_washing",
+      "old_target": "crew_hours",
+      "new_target": "revenue_price",
+      "old_query": "pressure washing labor hours",
+      "new_query": "HOA pressure washing contract rates",
+      "known_buyer_price_hold": true
+    },
+    {
+      "candidate": "fire_extinguisher_inspection",
+      "old_target": "person_hours",
+      "new_target": "revenue_price",
+      "old_query": "fire extinguisher inspection labor hours",
+      "new_query": "retail stores fire extinguisher inspection contract rates",
+      "known_buyer_price_hold": true
+    },
+    {
+      "candidate": "electric_meter_box_replacement",
+      "old_target": "equipment_rental",
+      "new_target": "revenue_price",
+      "old_query": "electric meter box replacement equipment rental",
+      "new_query": "Property management companies electric meter box replacement contract rates",
+      "known_buyer_price_hold": true
+    },
+    {
+      "candidate": "air_duct_cleaning",
+      "old_target": "person_hours",
+      "new_target": "revenue_price",
+      "old_query": "air duct cleaning labor hours",
+      "new_query": "property-management firms air duct cleaning contract rates",
+      "known_buyer_price_hold": true
+    }
+  ],
+  "unchanged_unheld_numeric": 82,
+  "chooser_stub_before": [
+    "parking_lot_sealcoat_service",
+    "window_seal_repair",
+    "bat_removal",
+    "lawn_dethatching",
+    "cabinet_hardware_install",
+    "thermostat_install",
+    "outlet_repair",
+    "screen_door_install",
+    "chain_link_fence_install",
+    "security_gate_install",
+    "leafguard_gutter_installation",
+    "ac_freon_recharge",
+    "attic_insulation",
+    "bathtub_refinishing",
+    "business_license_renewal_assistance",
+    "ceiling_fan_install",
+    "certified_skill_transfer_platform",
+    "childcare_background_check_coordination",
+    "chimney_sweeping",
+    "commercial_hvac_filter_replacement",
+    "last_mile_delivery_services",
+    "print_on_demand_merchandise"
+  ],
+  "chooser_stub_after": [
+    "parking_lot_sealcoat_service",
+    "window_seal_repair",
+    "bat_removal",
+    "lawn_dethatching",
+    "cabinet_hardware_install",
+    "thermostat_install",
+    "outlet_repair",
+    "screen_door_install",
+    "chain_link_fence_install",
+    "security_gate_install",
+    "ac_freon_recharge",
+    "attic_insulation",
+    "bathtub_refinishing",
+    "business_license_renewal_assistance",
+    "ceiling_fan_install",
+    "certified_skill_transfer_platform",
+    "childcare_background_check_coordination",
+    "chimney_sweeping",
+    "commercial_hvac_filter_replacement",
+    "consignment_resale_intermediation",
+    "last_mile_delivery_services",
+    "print_on_demand_merchandise"
+  ],
+  "no_model_call": true,
+  "no_ledger_mutation": true,
+  "qualification_created": false,
+  "note": "Dry replay of both deterministic paths and a no-op chooser. Different reservations and routing are not measured commercial selection quality. Stored old numbers are historical invalid input receipts only.",
+  "cpu_preflight": {
+    "before_count": 126,
+    "after_count": 126,
+    "removed": [],
+    "added": [],
+    "held_count": 47,
+    "previous_positive_worst_now_held": [
+      "leafguard_gutter_installation"
+    ],
+    "other_changed_scheduling_economics": [
+      "franchise_brokerage",
+      "freight_brokerage",
+      "junk_removal_coordination",
+      "independent_service_delivery",
+      "tool_sharing_with_guaranteed_payment_for_logistics"
+    ],
+    "held_schedule_comparison": [
+      {
+        "candidate": "ac_coil_cleaning",
+        "old_rank_1based": 5,
+        "new_rank_1based": 3,
+        "old_numeric": {
+          "middle": -371.43,
+          "worst": null,
+          "turns_on": {
+            "input": "revenue_price",
+            "moves_contribution_by": 291.15
+          }
+        },
+        "new_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        }
+      },
+      {
+        "candidate": "cabinet_hardware_install",
+        "old_rank_1based": 9,
+        "new_rank_1based": 8,
+        "old_numeric": {
+          "middle": -173.09,
+          "worst": null,
+          "turns_on": {
+            "input": "over_winning_the_customer",
+            "moves_contribution_by": 121.9
+          }
+        },
+        "new_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        }
+      },
+      {
+        "candidate": "carpet_repair",
+        "old_rank_1based": 92,
+        "new_rank_1based": 11,
+        "old_numeric": {
+          "middle": -463.22,
+          "worst": -812.48,
+          "turns_on": {
+            "input": "material_cost_per_sqft",
+            "moves_contribution_by": 400.0
+          }
+        },
+        "new_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        }
+      },
+      {
+        "candidate": "chain_link_fence_install",
+        "old_rank_1based": 12,
+        "new_rank_1based": 12,
+        "old_numeric": {
+          "middle": -1633.26,
+          "worst": null,
+          "turns_on": {
+            "input": "labor_hours",
+            "moves_contribution_by": 2997.03
+          }
+        },
+        "new_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        }
+      },
+      {
+        "candidate": "ceiling_fan_install",
+        "old_rank_1based": 16,
+        "new_rank_1based": 13,
+        "old_numeric": {
+          "middle": -191.23,
+          "worst": -910.87,
+          "turns_on": {
+            "input": "revenue",
+            "moves_contribution_by": 582.3
+          }
+        },
+        "new_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        }
+      },
+      {
+        "candidate": "chain_link_fence_repair",
+        "old_rank_1based": 14,
+        "new_rank_1based": 14,
+        "old_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        },
+        "new_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        }
+      },
+      {
+        "candidate": "directional_boring",
+        "old_rank_1based": 15,
+        "new_rank_1based": 15,
+        "old_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        },
+        "new_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        }
+      },
+      {
+        "candidate": "leafguard_gutter_installation",
+        "old_rank_1based": 13,
+        "new_rank_1based": 16,
+        "old_numeric": {
+          "middle": 5915.49,
+          "worst": 5021.58,
+          "turns_on": {
+            "input": "material_cost_per_foot",
+            "moves_contribution_by": 1080.0
+          }
+        },
+        "new_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        }
+      },
+      {
+        "candidate": "mold_remediation",
+        "old_rank_1based": 19,
+        "new_rank_1based": 19,
+        "old_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": {
+            "input": "price_per_sqft",
+            "moves_contribution_by": 7278.75
+          }
+        },
+        "new_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        }
+      },
+      {
+        "candidate": "fire_extinguisher_inspection",
+        "old_rank_1based": 20,
+        "new_rank_1based": 20,
+        "old_numeric": {
+          "middle": -295.72,
+          "worst": -372.69,
+          "turns_on": {
+            "input": "over_winning_the_customer",
+            "moves_contribution_by": 86.74
+          }
+        },
+        "new_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        }
+      },
+      {
+        "candidate": "security_camera_install",
+        "old_rank_1based": 25,
+        "new_rank_1based": 25,
+        "old_numeric": {
+          "middle": -8253.38,
+          "worst": -16285.8,
+          "turns_on": {
+            "input": "revenue_range",
+            "moves_contribution_by": 5046.6
+          }
+        },
+        "new_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        }
+      },
+      {
+        "candidate": "home_energy_audit",
+        "old_rank_1based": 26,
+        "new_rank_1based": 26,
+        "old_numeric": {
+          "middle": -422.22,
+          "worst": -774.65,
+          "turns_on": {
+            "input": "audit_price",
+            "moves_contribution_by": 291.15
+          }
+        },
+        "new_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        }
+      },
+      {
+        "candidate": "siding_repair",
+        "old_rank_1based": 28,
+        "new_rank_1based": 28,
+        "old_numeric": {
+          "middle": -561.89,
+          "worst": -1777.03,
+          "turns_on": {
+            "input": "price_per_sq_ft",
+            "moves_contribution_by": 727.88
+          }
+        },
+        "new_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        }
+      },
+      {
+        "candidate": "paver_walkway_installation",
+        "old_rank_1based": 29,
+        "new_rank_1based": 29,
+        "old_numeric": {
+          "middle": -646.2,
+          "worst": -1699.3,
+          "turns_on": {
+            "input": "installed_cost_per_sf",
+            "moves_contribution_by": 970.5
+          }
+        },
+        "new_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        }
+      },
+      {
+        "candidate": "plumbing_emergency_service",
+        "old_rank_1based": 30,
+        "new_rank_1based": 30,
+        "old_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        },
+        "new_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        }
+      },
+      {
+        "candidate": "spray_foam_insulation",
+        "old_rank_1based": 31,
+        "new_rank_1based": 31,
+        "old_numeric": {
+          "middle": -222.45,
+          "worst": -2560.81,
+          "turns_on": {
+            "input": "price_per_sqft_rev",
+            "moves_contribution_by": 1941.0
+          }
+        },
+        "new_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        }
+      },
+      {
+        "candidate": "pressure_washing",
+        "old_rank_1based": 32,
+        "new_rank_1based": 32,
+        "old_numeric": {
+          "middle": -531.64,
+          "worst": -942.31,
+          "turns_on": {
+            "input": "revenue_price",
+            "moves_contribution_by": 222.08
+          }
+        },
+        "new_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        }
+      },
+      {
+        "candidate": "thermostat_install",
+        "old_rank_1based": 34,
+        "new_rank_1based": 34,
+        "old_numeric": {
+          "middle": -240.28,
+          "worst": null,
+          "turns_on": {
+            "input": "revenue_price",
+            "moves_contribution_by": 291.15
+          }
+        },
+        "new_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        }
+      },
+      {
+        "candidate": "roof_snow_removal",
+        "old_rank_1based": 3,
+        "new_rank_1based": 36,
+        "old_numeric": {
+          "middle": 317.02,
+          "worst": -226.09,
+          "turns_on": {
+            "input": "revenue",
+            "moves_contribution_by": 776.4
+          }
+        },
+        "new_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        }
+      },
+      {
+        "candidate": "smoke_detector_install",
+        "old_rank_1based": 38,
+        "new_rank_1based": 39,
+        "old_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": {
+            "input": "installation_price",
+            "moves_contribution_by": 1552.8
+          }
+        },
+        "new_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        }
+      },
+      {
+        "candidate": "solar_panel_cleaning",
+        "old_rank_1based": 39,
+        "new_rank_1based": 41,
+        "old_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": {
+            "input": "price_per_panel",
+            "moves_contribution_by": 48525.0
+          }
+        },
+        "new_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        }
+      },
+      {
+        "candidate": "replace_toilet_flange",
+        "old_rank_1based": 46,
+        "new_rank_1based": 46,
+        "old_numeric": {
+          "middle": -330.52,
+          "worst": -609.69,
+          "turns_on": {
+            "input": "revenue_price",
+            "moves_contribution_by": 257.18
+          }
+        },
+        "new_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        }
+      },
+      {
+        "candidate": "wood_gate_install",
+        "old_rank_1based": 45,
+        "new_rank_1based": 47,
+        "old_numeric": {
+          "middle": -73.95,
+          "worst": null,
+          "turns_on": {
+            "input": "revenue_price",
+            "moves_contribution_by": 3590.85
+          }
+        },
+        "new_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        }
+      },
+      {
+        "candidate": "lawn_dethatching",
+        "old_rank_1based": 47,
+        "new_rank_1based": 48,
+        "old_numeric": {
+          "middle": -1494.42,
+          "worst": null,
+          "turns_on": {
+            "input": "seed_cost_per_sqft",
+            "moves_contribution_by": 1526.0
+          }
+        },
+        "new_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        }
+      },
+      {
+        "candidate": "bat_removal",
+        "old_rank_1based": 48,
+        "new_rank_1based": 50,
+        "old_numeric": {
+          "middle": -1847.46,
+          "worst": null,
+          "turns_on": {
+            "input": "caulking_rate",
+            "moves_contribution_by": 630.0
+          }
+        },
+        "new_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        }
+      },
+      {
+        "candidate": "boiler_service",
+        "old_rank_1based": 50,
+        "new_rank_1based": 51,
+        "old_numeric": {
+          "middle": -425.05,
+          "worst": null,
+          "turns_on": {
+            "input": "revenue",
+            "moves_contribution_by": 291.15
+          }
+        },
+        "new_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        }
+      },
+      {
+        "candidate": "mold_inspection",
+        "old_rank_1based": 51,
+        "new_rank_1based": 53,
+        "old_numeric": {
+          "middle": -1174.1,
+          "worst": -1709.97,
+          "turns_on": {
+            "input": "over_winning_the_customer",
+            "moves_contribution_by": 471.37
+          }
+        },
+        "new_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        }
+      },
+      {
+        "candidate": "air_duct_cleaning",
+        "old_rank_1based": 54,
+        "new_rank_1based": 56,
+        "old_numeric": {
+          "middle": -537.69,
+          "worst": -1378.63,
+          "turns_on": {
+            "input": "permit_fee",
+            "moves_contribution_by": 650.0
+          }
+        },
+        "new_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        }
+      },
+      {
+        "candidate": "electric_meter_box_replacement",
+        "old_rank_1based": 57,
+        "new_rank_1based": 59,
+        "old_numeric": {
+          "middle": -95.8,
+          "worst": -1659.67,
+          "turns_on": {
+            "input": "revenue_price",
+            "moves_contribution_by": 1552.8
+          }
+        },
+        "new_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        }
+      },
+      {
+        "candidate": "ac_freon_recharge",
+        "old_rank_1based": 61,
+        "new_rank_1based": 61,
+        "old_numeric": {
+          "middle": -461.5,
+          "worst": -761.36,
+          "turns_on": {
+            "input": "revenue_price",
+            "moves_contribution_by": 213.51
+          }
+        },
+        "new_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        }
+      },
+      {
+        "candidate": "sprinkler_system_flow_test",
+        "old_rank_1based": 60,
+        "new_rank_1based": 62,
+        "old_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        },
+        "new_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        }
+      },
+      {
+        "candidate": "attic_insulation",
+        "old_rank_1based": 64,
+        "new_rank_1based": 64,
+        "old_numeric": {
+          "middle": -355.58,
+          "worst": -2478.69,
+          "turns_on": {
+            "input": "price_per_sqft",
+            "moves_contribution_by": 2096.28
+          }
+        },
+        "new_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        }
+      },
+      {
+        "candidate": "parking_lot_sealcoat_service",
+        "old_rank_1based": 63,
+        "new_rank_1based": 65,
+        "old_numeric": {
+          "middle": -919.3,
+          "worst": null,
+          "turns_on": {
+            "input": "revenue_price_per_sqft",
+            "moves_contribution_by": 2178.0
+          }
+        },
+        "new_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        }
+      },
+      {
+        "candidate": "commercial_hvac_filter_replacement",
+        "old_rank_1based": 73,
+        "new_rank_1based": 73,
+        "old_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        },
+        "new_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        }
+      },
+      {
+        "candidate": "dog_poop_removal",
+        "old_rank_1based": 76,
+        "new_rank_1based": 76,
+        "old_numeric": {
+          "middle": -340.29,
+          "worst": -447.41,
+          "turns_on": {
+            "input": "over_winning_the_customer",
+            "moves_contribution_by": 85.04
+          }
+        },
+        "new_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        }
+      },
+      {
+        "candidate": "hydro_jetting_service",
+        "old_rank_1based": 91,
+        "new_rank_1based": 91,
+        "old_numeric": {
+          "middle": -87.49,
+          "worst": -833.82,
+          "turns_on": {
+            "input": "revenue",
+            "moves_contribution_by": 776.4
+          }
+        },
+        "new_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        }
+      },
+      {
+        "candidate": "water_heater_installation",
+        "old_rank_1based": 90,
+        "new_rank_1based": 92,
+        "old_numeric": {
+          "middle": 45.18,
+          "worst": -417.97,
+          "turns_on": {
+            "input": "labor_charge",
+            "moves_contribution_by": 582.3
+          }
+        },
+        "new_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        }
+      },
+      {
+        "candidate": "junk_removal",
+        "old_rank_1based": 93,
+        "new_rank_1based": 93,
+        "old_numeric": {
+          "middle": -137.44,
+          "worst": -240.38,
+          "turns_on": {
+            "input": "over_winning_the_customer",
+            "moves_contribution_by": 85.04
+          }
+        },
+        "new_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        }
+      },
+      {
+        "candidate": "outlet_repair",
+        "old_rank_1based": 95,
+        "new_rank_1based": 95,
+        "old_numeric": {
+          "middle": -241.01,
+          "worst": -388.21,
+          "turns_on": {
+            "input": "revenue_price",
+            "moves_contribution_by": 116.46
+          }
+        },
+        "new_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        }
+      },
+      {
+        "candidate": "paint_aluminum_siding",
+        "old_rank_1based": 96,
+        "new_rank_1based": 96,
+        "old_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        },
+        "new_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        }
+      },
+      {
+        "candidate": "screen_door_install",
+        "old_rank_1based": 98,
+        "new_rank_1based": 98,
+        "old_numeric": {
+          "middle": -344.2,
+          "worst": -671.79,
+          "turns_on": {
+            "input": "revenue_price",
+            "moves_contribution_by": 315.41
+          }
+        },
+        "new_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        }
+      },
+      {
+        "candidate": "security_gate_install",
+        "old_rank_1based": 99,
+        "new_rank_1based": 99,
+        "old_numeric": {
+          "middle": -649.74,
+          "worst": -10438.38,
+          "turns_on": {
+            "input": "revenue",
+            "moves_contribution_by": 9705.0
+          }
+        },
+        "new_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        }
+      },
+      {
+        "candidate": "sprinkler_repair",
+        "old_rank_1based": 101,
+        "new_rank_1based": 101,
+        "old_numeric": {
+          "middle": -164.44,
+          "worst": -249.08,
+          "turns_on": {
+            "input": "over_winning_the_customer",
+            "moves_contribution_by": 61.23
+          }
+        },
+        "new_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        }
+      },
+      {
+        "candidate": "window_seal_repair",
+        "old_rank_1based": 103,
+        "new_rank_1based": 103,
+        "old_numeric": {
+          "middle": -474.96,
+          "worst": -661.69,
+          "turns_on": {
+            "input": "over_winning_the_customer",
+            "moves_contribution_by": 121.9
+          }
+        },
+        "new_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        }
+      },
+      {
+        "candidate": "garage_floor_coating",
+        "old_rank_1based": 104,
+        "new_rank_1based": 104,
+        "old_numeric": {
+          "middle": -3274.31,
+          "worst": -10413.28,
+          "turns_on": {
+            "input": "person_hours",
+            "moves_contribution_by": 7492.57
+          }
+        },
+        "new_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        }
+      },
+      {
+        "candidate": "bathtub_refinishing",
+        "old_rank_1based": 105,
+        "new_rank_1based": 105,
+        "old_numeric": {
+          "middle": -187.57,
+          "worst": null,
+          "turns_on": {
+            "input": "revenue",
+            "moves_contribution_by": 291.15
+          }
+        },
+        "new_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        }
+      },
+      {
+        "candidate": "downspout_replacement",
+        "old_rank_1based": 113,
+        "new_rank_1based": 113,
+        "old_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": {
+            "input": "over_winning_the_customer",
+            "moves_contribution_by": 138.25
+          }
+        },
+        "new_numeric": {
+          "middle": null,
+          "worst": null,
+          "turns_on": null
+        }
+      }
+    ],
+    "other_changes_existing_scope_holds": {
+      "franchise_brokerage": {
+        "broker_fee": "only projected scenario citations; actual transaction input not established"
+      },
+      "freight_brokerage": {
+        "payroll_overhead_per_load": "only projected scenario citations; actual transaction input not established",
+        "financing_cost_per_load": "fraction must be combined with its monetary base, not added/subtracted as money"
+      },
+      "junk_removal_coordination": {
+        "acquisition_share": "only projected scenario citations; actual transaction input not established",
+        "disposal_share": "only projected scenario citations; actual transaction input not established",
+        "payroll_share": "only projected scenario citations; actual transaction input not established",
+        "overhead_monthly": "only projected scenario citations; actual transaction input not established",
+        "yard_rent": "only projected scenario citations; actual transaction input not established"
+      },
+      "independent_service_delivery": {
+        "price_per_hour": "explicit other-scope price proxy; same operator, buyer and unit not established",
+        "provider_payout_rate": "fraction must be combined with its monetary base, not added/subtracted as money"
+      },
+      "tool_sharing_with_guaranteed_payment_for_logistics": {
+        "damage_waiver_fee": "fraction must be combined with its monetary base, not added/subtracted as money"
+      }
+    }
+  }
+}

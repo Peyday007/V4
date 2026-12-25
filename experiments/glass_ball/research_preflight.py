@@ -83,12 +83,16 @@ def prepare_plan(state, facts=None, focus=None):
         anchor=price if price and price not in opened and not decisive else None
         if not q and not anchor and not found:
             continue
-        r=inv.without_unknown_costs(dict(latest.get('result') or {}))
+        # Share the chooser's exact scope guard: historical unsupported
+        # buyer margins must not buy more CPU research priority either.
+        shown=inv.summary(name,candidate,valid)
+        r=shown.get('computed') or {}
         candidates.append({'name':name,'commercial_screen':commercial_screen.compact(screening[name]),'verdict':verdict or 'UNINVESTIGATED','frame':latest.get('frame') or (entry or {}).get('research_frame'),
                            'price_page':anchor,'price_page_title':candidate.get('price_page_title'),
                            'price_catalogue_lead':facts.get(price),'source_recovery_due':inv.source_recovery_due(valid),'integrity_recheck':reopen,'retained_findings':list(found.values()),
                            'decisive_gap':q[0]['to_learn'] if entry else decisive['to_learn'] if decisive else model.get('decisive_gap'),'queries':q,
                            **({'focus_question':entry['question'],'focus_sources':entry['sources'],'focus_research_frame':entry.get('research_frame')} if entry else {}),
+                           **({'buyer_price_hold':True} if shown.get('buyer_price_hold') else {}),
                            'stored_economics_for_scheduling_only':{k:r.get(k) for k in ('middle','worst','unknown','assumed','turns_on')}})
     # Evidence-rich candidates first; a lower-end supported contribution and
     # the existence of a question matter, not an optimistic uncosted ceiling.
