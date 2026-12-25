@@ -1,0 +1,549 @@
+{
+  "actual_run_id": 51836815409,
+  "source_ready": 29,
+  "counts": {
+    "focused": 30,
+    "outside_focus": 110,
+    "proposed": 0,
+    "paid_ready": 0
+  },
+  "counts_with_reviewed_source_receipts": 29,
+  "structural_replay_only": true,
+  "replay_is_not_new_authenticated_task_review": true,
+  "hold_decision": "HOLD_MISSING_AUTHENTICATED_EXCLUSIVE_TASK_REVIEW",
+  "deferred_reasons": {
+    "certified_skill_transfer_platform": [
+      "NO_EXPLICIT_TASK_PROPOSAL"
+    ],
+    "consignment_risk_transfer": [
+      "NO_EXPLICIT_TASK_PROPOSAL"
+    ],
+    "underutilized_specialized_equipment_sharing": [
+      "NO_EXPLICIT_TASK_PROPOSAL"
+    ],
+    "tool_sharing_with_guaranteed_payment_for_logistics": [
+      "NO_EXPLICIT_TASK_PROPOSAL"
+    ],
+    "freight_brokerage": [
+      "NO_EXPLICIT_TASK_PROPOSAL"
+    ],
+    "independent_service_delivery": [
+      "NO_EXPLICIT_TASK_PROPOSAL"
+    ],
+    "franchise_brokerage": [
+      "NO_EXPLICIT_TASK_PROPOSAL"
+    ],
+    "equipment_rental_intermediation": [
+      "NO_EXPLICIT_TASK_PROPOSAL"
+    ],
+    "furniture_assembly_services": [
+      "NO_EXPLICIT_TASK_PROPOSAL"
+    ],
+    "recurring_residential_cleaning": [
+      "NO_EXPLICIT_TASK_PROPOSAL"
+    ],
+    "fire_extinguisher_inspection_refill": [
+      "NO_EXPLICIT_TASK_PROPOSAL"
+    ],
+    "access_control_system_install": [
+      "NO_EXPLICIT_TASK_PROPOSAL"
+    ],
+    "security_camera_install": [
+      "NO_EXPLICIT_TASK_PROPOSAL"
+    ],
+    "restaurant_hood_cleaning_coordination": [
+      "NO_EXPLICIT_TASK_PROPOSAL"
+    ],
+    "solar_panel_cleaning": [
+      "NO_EXPLICIT_TASK_PROPOSAL"
+    ],
+    "kiosk_touch_screen_installation": [
+      "NO_EXPLICIT_TASK_PROPOSAL"
+    ],
+    "lab_equipment_calibration": [
+      "NO_EXPLICIT_TASK_PROPOSAL"
+    ],
+    "backflow_device_testing": [
+      "NO_EXPLICIT_TASK_PROPOSAL"
+    ],
+    "grease_trap_quarterly_cleaning": [
+      "NO_EXPLICIT_TASK_PROPOSAL"
+    ],
+    "sprinkler_system_flow_test": [
+      "NO_EXPLICIT_TASK_PROPOSAL"
+    ],
+    "emergency_generator_monthly_test": [
+      "NO_EXPLICIT_TASK_PROPOSAL"
+    ],
+    "venue_rental_coordination": [
+      "NO_EXPLICIT_TASK_PROPOSAL"
+    ],
+    "junk_removal_coordination": [
+      "NO_EXPLICIT_TASK_PROPOSAL"
+    ],
+    "commercial_hvac_filter_replacement": [
+      "NO_EXPLICIT_TASK_PROPOSAL"
+    ],
+    "septic_tank_pumping_service": [
+      "NO_EXPLICIT_TASK_PROPOSAL"
+    ],
+    "window_replacement": [
+      "NO_EXPLICIT_TASK_PROPOSAL"
+    ],
+    "water_heater_flush": [
+      "NO_EXPLICIT_TASK_PROPOSAL"
+    ],
+    "business_license_renewal_assistance": [
+      "NO_EXPLICIT_TASK_PROPOSAL"
+    ],
+    "fire_alarm_inspection_coordination": [
+      "NO_EXPLICIT_TASK_PROPOSAL",
+      "NO_REVIEWED_SOURCE_SCOPE"
+    ],
+    "septic_system_inspection_coordination": [
+      "NO_EXPLICIT_TASK_PROPOSAL"
+    ]
+  },
+  "outside_names": [
+    {
+      "candidate": "specialized_industrial_component_sourcing",
+      "disposition": "FREE_SOURCE_RECOVERY_WORKING_RECORD_NOT_PAID_READY"
+    },
+    {
+      "candidate": "niche_data_aggregation_licensing",
+      "disposition": "FREE_FACT_CHECK_NOT_PAID_READY"
+    },
+    {
+      "candidate": "regulatory_compliance_documentation_verification",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "niche_industrial_tool_sharing_access",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "perishable_local_produce_distribution",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "data_licensing_with_guaranteed_fulfillment_and_payment",
+      "disposition": "FREE_FACT_CHECK_NOT_PAID_READY"
+    },
+    {
+      "candidate": "prepaid_event_access",
+      "disposition": "FREE_SOURCE_RECOVERY_WORKING_RECORD_NOT_PAID_READY"
+    },
+    {
+      "candidate": "consignment_resale_intermediation",
+      "disposition": "FREE_FACT_CHECK_NOT_PAID_READY"
+    },
+    {
+      "candidate": "pet_care_booking",
+      "disposition": "FREE_SOURCE_RECOVERY_WORKING_RECORD_NOT_PAID_READY"
+    },
+    {
+      "candidate": "paid_tutoring_sessions",
+      "disposition": "FREE_FACT_CHECK_NOT_PAID_READY"
+    },
+    {
+      "candidate": "laundry_pickup_fulfillment",
+      "disposition": "FREE_SOURCE_RECOVERY_WORKING_RECORD_NOT_PAID_READY"
+    },
+    {
+      "candidate": "digital_download_sales",
+      "disposition": "FREE_FACT_CHECK_NOT_PAID_READY"
+    },
+    {
+      "candidate": "print_on_demand_merchandise",
+      "disposition": "FREE_SOURCE_RECOVERY_WORKING_RECORD_NOT_PAID_READY"
+    },
+    {
+      "candidate": "owned_inventory_resale",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "last_mile_delivery_services",
+      "disposition": "FREE_FACT_CHECK_NOT_PAID_READY"
+    },
+    {
+      "candidate": "recurring_storage_space_rental",
+      "disposition": "FREE_FACT_CHECK_NOT_PAID_READY"
+    },
+    {
+      "candidate": "wholesale_product_distribution",
+      "disposition": "FREE_SOURCE_RECOVERY_WORKING_RECORD_NOT_PAID_READY"
+    },
+    {
+      "candidate": "royalty_based_book_publishing",
+      "disposition": "FREE_FACT_CHECK_NOT_PAID_READY"
+    },
+    {
+      "candidate": "vehicle_emissions_testing_arrangement",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "childcare_background_check_coordination",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "osha_10_hour_training_coordination",
+      "disposition": "FREE_FACT_CHECK_NOT_PAID_READY"
+    },
+    {
+      "candidate": "elevator_annual_inspection",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "boiler_annual_safety_inspection",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "pest_control_quarterly_service",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "school_water_quality_testing",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "facade_inspection_compliance",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "parking_lot_sealcoat_service",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "refrigerant_leak_detection_recovery",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "asbestos_survey_compliance",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "municipal_mosquito_larvicide_application",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "forklift_safety_inspection",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "ups_battery_loadbank_testing",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "commercial_energy_audit",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "hazardous_waste_manifest_filing",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "window_seal_repair",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "roof_snow_removal",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "mold_remediation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "bat_removal",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "carpet_removal",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "ac_freon_recharge",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "apartment_painting",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "dog_walking_service",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "lawn_dethatching",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "chimney_sweeping",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "smoke_detector_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "cabinet_hardware_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "thermostat_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "outlet_repair",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "screen_door_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "chain_link_fence_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "security_gate_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "sprinkler_repair",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "dog_poop_removal",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "junk_removal",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "furniture_restoration",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "garage_heater_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "siding_repair",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "replace_toilet_flange",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "mold_inspection",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "wood_gate_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "deck_gazebo_build",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "garbage_disposal_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "carpet_repair",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "paint_aluminum_siding",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "attic_insulation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "ceiling_fan_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "garage_floor_coating",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "leafguard_gutter_installation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "bathtub_refinishing",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "spray_foam_insulation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "tree_trimming_service",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "metal_roof_repair",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "paver_walkway_installation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "drywell_installation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "hydro_jetting_service",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "downspout_replacement",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "skylight_repair",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "boiler_service",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "pressure_washing",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "rat_extermination",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "radon_testing",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "fire_extinguisher_inspection",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "ac_coil_cleaning",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "water_heater_installation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "garage_floor_repair",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "home_energy_audit",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "radiant_barrier_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "pooled_local_advertising",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "awning_installation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "directional_boring",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "plumbing_emergency_service",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "electric_meter_box_replacement",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "garage_insulation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "trenching_service",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "air_duct_cleaning",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "chain_link_fence_repair",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "stucco_repair",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "shed_installation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "wood_stove_installation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "wasp_nest_removal",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "roof_leak_repair",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "sump_pump_installation",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "water_heater_replacement",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "granite_paver_patios",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "heil_furnace_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "gas_fireplace_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "drain_cleaning_service",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "smart_thermostat_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "fence_repair_service",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    },
+    {
+      "candidate": "wood_garage_door_install",
+      "disposition": "NOT_IN_THIS_BOUNDED_PREPARATION_WAVE_NOT_REJECTED"
+    }
+  ]
+}
