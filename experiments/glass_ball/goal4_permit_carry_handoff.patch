@@ -1,0 +1,15 @@
+--- a/experiments/glass_ball/investigation.py
++++ b/experiments/glass_ball/investigation.py
+@@ -29,2 +29,3 @@
+ import unit_economics
++from goal4_permit_carry import preserve_unpriced_permit
+ from reviewed_source_priority import prioritize as prioritize_reviewed_pages
+@@ -1628,2 +1629,8 @@
+                         answer = apply_model_patch(patch_base, delta)
++                        if standing and isinstance(answer.get('covers'),dict) and isinstance(answer['covers'].get('permit'),list):
++                            answer, permit_receipt = preserve_unpriced_permit(
++                                patch_base, answer, list(findings.values()),
++                                anothers_price(answer, list(findings.values()), dossier['frame'].get('customer')))
++                            if permit_receipt:
++                                work.setdefault('unpriced_permit_carry_restorations', []).append(permit_receipt)
+                     except ValueError:
