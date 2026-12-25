@@ -1,0 +1,168 @@
+"""Explicit-scope CPU source collection for the reusable Goal 5 workbench.
+
+Reuse the G1 public reader and parser; no source discovery, new candidate,
+search expansion, business action or commercial admission. The caller supplies
+the exact leads and reader (market_sources.Sources for authorized public reads,
+or a controlled reader for fixtures). Only exact URL reads are deduplicated;
+separate decision/alternative questions and all missing context remain visible.
+"""
+from concurrent.futures import ThreadPoolExecutor
+import hashlib
+
+from execution_dry_run import _public_urls
+from execution_intelligence import NOT_AUTHORIZED, _fingerprint, _text
+from execution_workbench import _fields, build
+from research_preflight import parse_page
+
+CLASSIFICATIONS = {"SUPPORTS_CONTEXT", "PARTIAL", "CONTRADICTS", "OUT_OF_SCOPE", "UNKNOWN"}
+
+
+def prepare(request, directives):
+    workbench = build(request)
+    pending = {r["task_id"]: r for r in workbench["next_tasks"]}
+    if not isinstance(directives, list) or not 1 <= len(directives) <= 36:
+        raise ValueError("bounded explicitly supplied pending research directives required")
+    jobs, seen, requested = [], set(), 0
+    for d in directives:
+        _fields(d, ("task_id", "alternative", "urls"))
+        task = pending.get(_text(d["task_id"]))
+        if task is None:
+            raise ValueError("not a current pending research task")
+        alt = d["alternative"]
+        if (task["alternatives"] and alt not in task["alternatives"]) or (
+                not task["alternatives"] and alt is not None):
+            raise ValueError("alternative must match exact scoped task")
+        key = (task["task_id"], alt)
+        if key in seen:
+            raise ValueError("combine leads for the same task and alternative")
+        seen.add(key)
+        if not isinstance(d["urls"], list) or any(not isinstance(u, str) for u in d["urls"]):
+            raise ValueError("expected exact public URL list")
+        urls = _public_urls(d["urls"])
+        if len(set(urls)) != len(urls):
+            raise ValueError("duplicate lead within one task")
+        requested += len(urls)
+        if requested > 144:
+            raise ValueError("too many requested source reads")
+        job = dict(task_id=task["task_id"], lever=task["lever"], alternative=alt,
+                   question=task["question"], decision=task["decision"],
+                   evidence_needed=task["evidence_needed"], urls=urls)
+        job["work_id"] = _fingerprint(job)
+        jobs.append(job)
+    if len({u for j in jobs for u in j["urls"]}) > 36:
+        raise ValueError("at most 36 unique public reads per collection wave")
+    unassigned = [
+        {"task_id": t["task_id"], "alternative": alt}
+        for t in pending.values() for alt in (t["alternatives"] or [None])
+        if (t["task_id"], alt) not in seen
+    ]
+    packet = {"protocol": "goal5_exact_source_work_v1", "origin": request["origin"],
+              "scope_fingerprint": workbench["scope_fingerprint"], "as_of": request["as_of"],
+              "work_items": jobs, "unassigned_pending_tasks": unassigned,
+              "request_fingerprint": _fingerprint(request), "execution_authorized": False,
+              "authority": NOT_AUTHORIZED}
+    packet["work_fingerprint"] = _fingerprint(packet)
+    return packet
+
+
+def _page_digest(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _route(packet, pages):
+    by_url = {}
+    for page in pages:
+        _fields(page, ("url", "text", "text_sha256"))
+        url = page["url"]
+        if (url in by_url or url not in {u for j in packet["work_items"] for u in j["urls"]}
+                or not isinstance(page["text"], str) or not page["text"].strip()
+                or _page_digest(page["text"]) != page["text_sha256"]):
+            raise ValueError("invalid source body identity")
+        by_url[url] = page
+    items, missing = [], []
+    for job in packet["work_items"]:
+        for url in job["urls"]:
+            base = {k: job[k] for k in ("work_id", "task_id", "lever", "alternative")}
+            base["url"] = url
+            if url not in by_url:
+                missing.append(base)
+                continue
+            item = {**base, "text_sha256": by_url[url]["text_sha256"]}
+            item["review_id"] = _fingerprint({"work_fingerprint": packet["work_fingerprint"], **item})
+            items.append(item)
+    return items, missing
+
+
+def collect(request, directives, *, reader):
+    """Bounded public retrieval; never implicitly instantiate a network client.
+
+    Reader must use the existing read(item, parse) contract. In a fixture the
+    caller MUST provide controlled transport, not real market research.
+    """
+    packet = prepare(request, directives)
+    urls = list(dict.fromkeys(u for j in packet["work_items"] for u in j["urls"]))
+    def read(url):
+        try:
+            body = reader.read({"kind": "web", "url": url}, parse_page)
+            if not isinstance(body, str) or not body.strip():
+                raise ValueError("empty source body")
+            return {"url": url, "text": body, "text_sha256": _page_digest(body)}, None
+        except (OSError, ValueError, TypeError, KeyError) as exc:
+            return None, {"url": url, "error": str(exc)[:180]}
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        results = list(pool.map(read, urls))
+    pages = [page for page, _ in results if page is not None]
+    errors = [error for _, error in results if error is not None]
+    items, missing = _route(packet, pages)
+    requested = sum(len(j["urls"]) for j in packet["work_items"])
+    result = {**packet, "protocol": "goal5_untrusted_source_collection_v1",
+              "pages": pages, "review_items": items, "missing_reads": missing,
+              "retrieval_errors": errors,
+              "metrics": {"requested_reads": requested, "unique_reads": len(urls),
+                          "retrieved_pages": len(pages), "avoided_duplicate_reads": requested - len(urls)},
+              "source_context_authenticated": False, "best_proven": False}
+    result["collection_fingerprint"] = _fingerprint(result)
+    return result
+
+
+def review(request, directives, collection, notes, *, expected_fingerprint):
+    """Bind caller-supplied semantic reviews to exact task, alternative and quote.
+
+    Digest checks detect accidental change, not reviewer/source authenticity.
+    No automatic claim admission or completion from reading a page.
+    """
+    packet = prepare(request, directives)
+    if not isinstance(collection, dict):
+        raise ValueError("expected prior collection")
+    raw = {k: v for k, v in collection.items() if k != "collection_fingerprint"}
+    if (collection.get("collection_fingerprint") != expected_fingerprint
+            or _fingerprint(raw) != expected_fingerprint
+            or collection.get("protocol") != "goal5_untrusted_source_collection_v1"
+            or any(collection.get(k) != v for k, v in packet.items() if k != "protocol")):
+        raise ValueError("changed or out-of-scope collection")
+    items, missing = _route(packet, collection["pages"])
+    if items != collection.get("review_items") or missing != collection.get("missing_reads"):
+        raise ValueError("invalid review routing")
+    by_id = {i["review_id"]: i for i in items}
+    pages = {p["url"]: p for p in collection["pages"]}
+    if not isinstance(notes, list) or len(notes) > len(items):
+        raise ValueError("bounded per-receipt review notes required")
+    reviewed = {}
+    for note in notes:
+        _fields(note, ("review_id", "quote", "classification", "claim", "decision_effect"))
+        item = by_id.get(_text(note["review_id"]))
+        if item is None or item["review_id"] in reviewed:
+            raise ValueError("unknown or duplicate exact review receipt")
+        quote = _text(note["quote"])
+        if quote not in pages[item["url"]]["text"] or note["classification"] not in CLASSIFICATIONS:
+            raise ValueError("review requires an exact quote and supported classification")
+        _text(note["claim"]); _text(note["decision_effect"])
+        reviewed[item["review_id"]] = {**item, **note}
+    return {"protocol": "goal5_untrusted_source_review_v1",
+            "collection_fingerprint": expected_fingerprint,
+            "reviewed": list(reviewed.values()), "unreviewed": [i for i in items if i["review_id"] not in reviewed],
+            "missing_reads": missing, "unassigned_pending_tasks": packet["unassigned_pending_tasks"],
+            "findings": [], "independent_review_authenticated": False,
+            "source_context_authenticated": False, "best_proven": False,
+            "execution_authorized": False, "authority": NOT_AUTHORIZED,
+            "next_step": "Resolve missing/contrary context; independently check semantic scope, source, freshness and decision consequence."}
