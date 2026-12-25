@@ -142,7 +142,7 @@ def prioritize(ranked, reviewed, limit=3):
     return initial + [p for p in by_url.values() if p['url'] not in used] + [
         p for p in ordinary if p['url'] not in used]
 
-if __name__ == '__main__':
+def main():
     # Optional pre-rental structural check; NOT the protected review assertion.
     import argparse
     from pathlib import Path
@@ -177,3 +177,11 @@ if __name__ == '__main__':
     else:
         print(json.dumps(receipt))
 
+
+
+if __name__ == "__main__":
+    # -m executes this file as __main__; the dispatcher imports the named
+    # module. Construct the receipt in that same module to preserve the
+    # exact ReviewedSources type check rather than weakening the guard.
+    from reviewed_source_priority import main
+    main()
