@@ -1,0 +1,46 @@
+[
+  {
+    "calls_sha256": "958273dda9dc488a0ef314547c663c49ec2b45ef25e8693d715704ffabfa34ea",
+    "counts": {
+      "actual_read_attempts": 26,
+      "unchanged_admission_attempts": 26,
+      "original_admitted_findings": 53
+    },
+    "changed_retry_packets": [],
+    "authority": "EXACT CAPTURED EXCERPT AND HISTORICAL MODEL OUTPUTS ONLY; NO NEW FINDING, LIVE TIME SAVING OR QUALIFICATION PROVEN"
+  },
+  {
+    "calls_sha256": "43048ba64dba5177c932f6cde558a9142ee95a448c5392e45a10324df893b18f",
+    "counts": {
+      "actual_read_attempts": 29,
+      "unchanged_admission_attempts": 29,
+      "original_admitted_findings": 25,
+      "explicit_quote_retries": 1,
+      "changed_retry_packets": 1
+    },
+    "changed_retry_packets": [
+      {
+        "initial_line": 25,
+        "retry_line": 30,
+        "initial_seconds": 13.9,
+        "retry_seconds": 10.28,
+        "literal_spans": [
+          {
+            "refused_quote_index": 0,
+            "spans": [
+              "The customer pays you directly - cash, Zelle, card, whatever you agree.",
+              "One weekly invoice Every Monday: one invoice for 30% of last week's completed cleanings, charged automatically to your card.",
+              "You never pay before you earn.",
+              "Agency fee (30%, months 1-12) -$48.00 You keep $112.00 After month 12"
+            ]
+          }
+        ],
+        "initial_admitted": 0,
+        "retry_admitted": 0,
+        "unchanged_historical_response_outcome": true,
+        "added_packet_bytes": 375
+      }
+    ],
+    "authority": "EXACT CAPTURED EXCERPT AND HISTORICAL MODEL OUTPUTS ONLY; NO NEW FINDING, LIVE TIME SAVING OR QUALIFICATION PROVEN"
+  }
+]

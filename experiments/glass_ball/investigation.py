@@ -1695,6 +1695,48 @@ def deterministic_small_pool(pool, chosen, focused):
     return not focused and not chosen and 0 < len(pool) <= 2
 
 
+def literal_repair_spans(refused, text, visible):
+    """Bounded quote-stitch feedback only; never create or admit a finding.
+
+    A refused ellipsis quote may contain actual separate literal passages.
+    Show only unchanged spans present both in the full page and in the
+    model-visible excerpt. Do not join, infer, widen, or change evidence.
+    """
+    body, excerpt = flat(text), flat(visible)
+    feedback, remaining = [], 8
+    def exact(piece):
+        if not piece:
+            return False
+        pattern=r'(?<!\w)'+re.escape(piece)+r'(?!\w)'
+        return re.search(pattern,body) is not None and re.search(pattern,excerpt) is not None
+    for i, row in enumerate(refused[:4]):
+        if row.get('why') != 'the page does not contain the quote':
+            continue
+        quote = row.get('quote', '')
+        if not isinstance(quote, str) or not re.search(r'…|(?<!\.)\.\.\.(?!\.)', quote):
+            continue
+        spans = []
+        for fragment in re.split(r'…|(?<!\.)\.\.\.(?!\.)', quote)[:6]:
+            fragment = fragment.strip()
+            # Prefer the whole literal fragment. For a failed fragment,
+            # separately try bounded original sentence pieces, not a join.
+            pieces = [fragment] if exact(fragment) else re.split(r'(?<=[.!?])\s+(?=[A-Z])', fragment)[:6]
+            for piece in pieces:
+                if (6 <= len(piece.split()) <= 60 and exact(piece)
+                        and '[...]' not in piece and piece not in spans):
+                    spans.append(piece)
+                    if len(spans) >= min(5, remaining):
+                        break
+            if len(spans) >= min(5, remaining):
+                break
+        if spans:
+            feedback.append({'refused_quote_index':i,'spans':spans})
+            remaining -= len(spans)
+            if not remaining:
+                break
+    return feedback
+
+
 def read_page(ask, sources, parse, page, frame, needs):
     """(note, findings kept, findings refused) for one page."""
     note = {'url': page['url'], 'kind': page['kind'], 'title': page['title']}
@@ -1716,7 +1758,16 @@ def read_page(ask, sources, parse, page, frame, needs):
             # One bounded repair with the original text and explicit reasons;
             # legitimate empty results are not retried.
             try:
-                retry=ask('read',READ,dict(packet,refused_quotes=refused[:4]),1400)
+                repair_packet=dict(packet,refused_quotes=refused[:4])
+                spans=literal_repair_spans(refused,text,packet['page']['text'])
+                repair_instruction=READ
+                if spans:
+                    repair_packet['literal_repair_spans']=spans
+                    repair_instruction += (' The CPU-listed literal_repair_spans are separate verbatim source snippets, not findings or proof. '
+                        'Use at most one contiguous passage for each finding and report only what that passage directly states. '
+                        'Do not join snippets, import missing scope, or retain a number unless the exact quote states both bounds. '
+                        'Split distinct claims or leave unsupported values unknown; use other exact source text when needed.')
+                retry=ask('read',repair_instruction,repair_packet,1400)
                 if isinstance(retry,dict) and isinstance(retry.get('findings'),list):
                     kept,more=admit(retry['findings'],page,text)
                     refused+=more
