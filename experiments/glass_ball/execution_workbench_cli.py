@@ -13,6 +13,7 @@ from execution_intelligence import _exact_json
 from execution_workbench import _fields, build
 from execution_workbench_decisions import challenge
 from execution_workbench_numeric import compare
+from execution_workbench_gb1 import prepare as prepare_gb1, route as route_gb1
 from execution_workbench_retention import merge_context
 from execution_workbench_sources import prepare, collect, review, ingest_context
 
@@ -69,6 +70,16 @@ def dispatch(envelope):
         keys = ("request", "waves", "task_id", "criteria", "mappings", "measures", "observations")
         _fields(envelope, ("operation",) + keys)
         return compare(*(envelope[k] for k in keys))
+    if op in ("prepare_gb1", "route_gb1"):
+        prefix = ("operation", "gb1_request_json", "gb1_request_sha256")
+        keys = (("origin", "as_of", "focus", "supplemental") if op == "prepare_gb1" else
+                ("request", "waves", "task_id", "criteria", "mappings", "links"))
+        _fields(envelope, prefix + keys)
+        raw = envelope["gb1_request_json"].encode("utf-8")
+        digest = envelope["gb1_request_sha256"]
+        if op == "prepare_gb1":
+            return prepare_gb1(raw, digest, **{k: envelope[k] for k in keys})
+        return route_gb1(raw, digest, *(envelope[k] for k in keys))
     raise ValueError("unsupported offline workbench operation")
 
 
