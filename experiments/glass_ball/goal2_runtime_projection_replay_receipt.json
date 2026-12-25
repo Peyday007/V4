@@ -1,0 +1,60 @@
+{
+  "authority": "ISOLATED_EXACT_RUNTIME_PROJECTION_CONTROLLED_REVIEW_TRANSPORT_NOT_ACTUAL_APPROVAL",
+  "g1_runtime_original_blob": "d1211743f298ba32414542bf34c8a9d19cded40e",
+  "projected_exact_blobs": {
+    "runtime.py": "4ac2f15a1f09b4975dfb061c11e098458bedc2c0",
+    "qualification.py": "6a657681cb401424fbe70f67a2f75f4db7484254",
+    "review_authority.py": "3fc43d83aaa9ac8ef2c53934fafee8a7e850dec1",
+    "investigation.py": "8ea5e5e3c4f32af9c97ed15494dce8cb85b2fbd3",
+    "commercial_screen.py": "eba34152bc8b89de4d00a8dceca7784f5d00442e",
+    "reviewed_source_priority.py": "5e6289da29ecdabafbfb28348ebad7b837b97c44",
+    "unit_economics.py": "988c25b23d86aadccbd8e06de904ba47cc8d8565",
+    "market_sources.py": "1567d5dc8a0f201f81a7f7c12d219123acfd38ce",
+    "gpu_session.py": "914bc6feda7bd146949840a1479f4a00c8b86f0b",
+    "research_preflight.py": "8fc3fd5959897396779b2fcd992abaf77ea4f0fd",
+    "plan_integration.py": "b7728ebf089534c14e220af1d1ac105a7d907252",
+    "planning.py": "ea1d3e9adbf8ffe2b0cc68931ae8699d060e602f",
+    "brain_handoff.py": "35044762f8c786df950ba316f3a7aae7de9642a7"
+  },
+  "ledger_blob": "bfa43243415c17f2b521db9590de0a64b8ee5e80",
+  "catalog_blob": "baff60a6d2140ecd9a23588df6802cb00f24a432",
+  "actual_gb2_status_green": false,
+  "cases": [
+    {
+      "case": "controlled_pass",
+      "controlled_candidate_count": 1,
+      "plan_status": "AUTHENTICATED_COMMENT_CLAIM_UNRESOLVED",
+      "route": "HOLD_MISSING_DECLARED_PLAN_INPUTS",
+      "mocked_transport_reads": 2,
+      "selected_plan": null,
+      "execution_authorized": false
+    },
+    {
+      "case": "wrong_author",
+      "controlled_candidate_count": 1,
+      "plan_status": "PROTECTED_PLAN_REVIEW_UNAVAILABLE_OR_NOT_AUTHENTICATED",
+      "route": null,
+      "mocked_transport_reads": 2,
+      "selected_plan": null,
+      "execution_authorized": false
+    },
+    {
+      "case": "stale_goal",
+      "controlled_candidate_count": 1,
+      "plan_status": "PROTECTED_PLAN_REQUEST_NOT_CURRENT_OR_CANDIDATE_NOT_QUALIFIED",
+      "route": null,
+      "mocked_transport_reads": 1,
+      "selected_plan": null,
+      "execution_authorized": false
+    },
+    {
+      "case": "actual_merged_ledger",
+      "controlled_candidate_count": 0,
+      "plan_status": "PROTECTED_PLAN_REQUEST_NOT_CURRENT_OR_CANDIDATE_NOT_QUALIFIED",
+      "route": null,
+      "mocked_transport_reads": 0,
+      "selected_plan": null,
+      "execution_authorized": false
+    }
+  ]
+}
