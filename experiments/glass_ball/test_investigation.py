@@ -195,7 +195,7 @@ class Loop(unittest.TestCase):
                 return m
             return {'errors':[],'fatal':False}
         d=inv.investigate({'name':'striping'},[],ask,S(),str)
-        self.assertEqual(steps,['frame','pick','read','model','challenge']);self.assertEqual(d['verdict'],'READY_TO_COMPARE');self.assertEqual(len(d['findings']),4)
+        self.assertEqual(steps,['frame','read','model','challenge']);self.assertEqual(d['verdict'],'READY_TO_COMPARE');self.assertEqual(len(d['findings']),4);self.assertEqual(d['rounds'][0]['source_pipeline']['selection'],'DETERMINISTIC_SMALL_POOL');self.assertEqual(d['rounds'][0]['source_queries'][0]['added_to_pool'],1)
         again=inv.investigate({'name':'striping'},[d],ask,S(),str) # same page, same search: nothing new to buy with a second look
         self.assertEqual(again['findings'],[])
     def test_a_second_look_that_learns_less_keeps_the_earlier_sum(self):

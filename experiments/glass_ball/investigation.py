@@ -1200,6 +1200,15 @@ def prior_decision_query(candidate, dossiers):
                           wrong_buyer='not what this buyer pays' in latest.get('reason',''))
 
 
+
+def deterministic_small_pool(pool, chosen, focused):
+    """At most two actual results with no anchor need no separate page-choice
+    call. Read both; don't turn a heuristic into an evidence rejection. Larger
+    or anchor-sharing pools retain the existing judgment and allocation path.
+    """
+    return not focused and not chosen and 0 < len(pool) <= 2
+
+
 def read_page(ask, sources, parse, page, frame, needs):
     """(note, findings kept, findings refused) for one page."""
     note = {'url': page['url'], 'kind': page['kind'], 'title': page['title']}
@@ -1439,16 +1448,27 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
         if not searches or time_left() < 240:
             break
         done.update((q['kind'], q['phrase'].lower()) for q in searches)
-        row = {'searches': searches, 'pages': [], 'refused': []}
+        row = {'searches': searches, 'pages': [], 'refused': [], 'source_queries': []}
         pool, seen = [], set(opened)
-        for hits in workers(sources.search, searches):
+        for query, hits in zip(searches, workers(sources.search, searches)):
+            query_receipt = {'kind':query.get('kind'),'phrase':query.get('phrase'),
+                'decision_target':query.get('decision_target'),'returned_hits':0,
+                'returned_kinds':{},'added_to_pool':0,
+                'skipped_seen_or_anchor':0,'skipped_existing_quote':0}
+            row['source_queries'].append(query_receipt)
             for h in hits:
+                query_receipt['returned_hits'] += 1
+                kind=h.get('kind') or 'UNKNOWN'
+                query_receipt['returned_kinds'][kind]=query_receipt['returned_kinds'].get(kind,0)+1
                 if h['url'] in seen and not h.get('text') or h['url'] == candidate.get('price_page'):
+                    query_receipt['skipped_seen_or_anchor'] += 1
                     continue
                 if h.get('text') and any(f['quote'] in flat(h['text']) for f in findings.values()):
+                    query_receipt['skipped_existing_quote'] += 1
                     continue
                 seen.add(h['url'])
                 pool.append(dict(h, id=f'p{len(pool) + 1}'))
+                query_receipt['added_to_pool'] += 1
         row['pool'] = len(pool)
         focused = any(s.get('decision_target') for s in searches)
         needs = [s['to_learn'] or s['phrase'] for s in searches] + ([model.get('decisive_gap')] if not focused and model and model.get('decisive_gap') else [])
@@ -1466,10 +1486,11 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
         # On a decisive question, spend model time on reading/reasoning, not
         # on an extra call that can silently choose zero pages. Otherwise
         # permit advisory selection, with the same bounded fallback.
-        receipt = row['source_pipeline'] = {'selection':'DETERMINISTIC' if focused else 'ADVISORY',
+        small = deterministic_small_pool(pool, chosen, focused)
+        receipt = row['source_pipeline'] = {'selection':'DETERMINISTIC' if focused else 'DETERMINISTIC_SMALL_POOL' if small else 'ADVISORY',
             'search_hits':len(pool),'read_count':0,'retrieval_failures':0,'extraction_failures':0,
             'fallback_count':0,'new_findings':0}
-        if pool and not focused:
+        if pool and not focused and not small:
             try:
                 picked = ask('pick', PICK, {'business': dossier['frame'], 'needed': needs, 'at_most': PAGES_PER_ROUND + 2, 'pages': [{k: p.get(k,'') for k in ('id', 'kind', 'title', 'url', 'snippet')} for p in pool]}, 500)
                 by_id = {p['id']: p for p in pool}

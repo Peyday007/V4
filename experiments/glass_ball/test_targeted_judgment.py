@@ -55,7 +55,7 @@ class TargetedJudgment(unittest.TestCase):
             if step=='challenge':return {'errors':[],'fatal':False}
             self.fail('unneeded full model or frame: '+step)
         d=inv.investigate({'name':'striping'},[prior],ask,S(),str,max_rounds=1)
-        self.assertEqual(seen,['pick','read','patch','challenge'])
+        self.assertEqual(seen,['read','patch','challenge'])
         self.assertEqual(d['model']['inputs'][0]['high'],8)
         self.assertEqual(d['model']['inputs'][1:],prior_model['inputs'][1:])
         self.assertEqual(d['work_receipt']['full_model_calls'],0)
