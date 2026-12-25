@@ -598,8 +598,9 @@ class ContactFlow:
         self.contacts += affordable
         cost = self.price * affordable
         self.spent += cost
-        new = self.expected + D(affordable)*self.rate
-        potential = floor(new) - floor(self.expected)
+        new = self.expected + (affordable*self.rate if isinstance(self.rate,Fraction) else D(affordable)*self.rate)
+        potential = (rational_floor(new)-rational_floor(self.expected) if isinstance(new,Fraction)
+                     else floor(new)-floor(self.expected))
         self.expected = new
         if potential:
             self.pending[day+lag] = self.pending.get(day+lag, 0) + potential
@@ -881,7 +882,7 @@ def batch_terms(raw,p,L):
     return b
 
 
-def read_batch(p,L,b,*,assume_authorized_cutoff=False):
+def read_batch(p,L,b,*,assume_authorized_cutoff=False,fixed_contacts=None,fixed_paid_units=None):
     """One conditional batch: reserve fees at booking, ring-fence gross
     deposits until accepted delivery, pay full shared cost exactly once.
 
@@ -910,6 +911,13 @@ def read_batch(p,L,b,*,assume_authorized_cutoff=False):
     due={}
     status="NOT_STARTED"
     flow=ContactFlow(p)
+    if fixed_contacts is not None:
+        if not flow.explicit or assume_authorized_cutoff or not 0<=fixed_paid_units<=sum(fixed_contacts.values()):
+            raise ValueError("fixed batch needs exact preproof paid-count scenario and paid-contact costs")
+        # Evenly distributed integer scenario, NOT a probability estimate.
+        # The design separately screens every contact converting on any day.
+        flow.rate=Fraction(fixed_paid_units,sum(fixed_contacts.values()))
+        flow.expected=Fraction(0)
     standing=StandingFlow(p,L)
     def emit(day,action,standing_payment_id=None):
         events.append({"day":day,"action":action,"booked_units":booked,"paid_units":paid,
@@ -970,10 +978,12 @@ def read_batch(p,L,b,*,assume_authorized_cutoff=False):
                 if lag and day>=p["setup_days"]+lag and day+p["collection_days"]<=cutoff:
                     book(day,flow.mature(day))
                 if (day<p["setup_days"] or day+lag+p["collection_days"]>cutoff
-                    or booked>=min(p["market_sales"],b["maximum_paid_units"]) or not p["capacity_per_day"]):continue
-                count,charge=flow.attempt(day,p["contacts_per_day"],lag,
+                    or (fixed_contacts is None and booked>=min(p["market_sales"],b["maximum_paid_units"])) or not p["capacity_per_day"]):continue
+                requested=p["contacts_per_day"] if fixed_contacts is None else fixed_contacts.get(day,0)
+                if not requested:continue
+                count,charge=flow.attempt(day,requested,lag,
                     min(L["preproof"],L["cap"],L["cash"])-committed-refund_fee_reserve)
-                if count<p["contacts_per_day"]:blocked.add("ACQUISITION_PREPROOF_OR_UNRESTRICTED_CASH")
+                if count<requested:blocked.add("ACQUISITION_PREPROOF_OR_UNRESTRICTED_CASH")
                 contacts+=count; committed+=charge; spent+=charge
                 if count:emit(day,"ACQUIRE_CONTACTS")
                 if not lag:book(day,flow.mature(day))
@@ -1254,8 +1264,112 @@ def recurring_audit(p,L,r):
             "independently_verified":False,"execution_authorized":False}
 
 
+BATCH_PILOT_SCOPE="FIXED_REFUNDABLE_JOINT_BATCH_COHORT_NO_PROOF_RELEASE"
+
+
+def batch_pilot_design_audit(p,L,b,raw):
+    """One fixed jointly accepted batch. No IID assumption, no extrapolation
+    to a second batch, no use of deposits or hypothetical proof release."""
+    keys={"scope","sample_size","contact_schedule","observation_cutoff_day","review_day",
+          "max_committed_expense","minimum_paid_delivered_cleared","late_deposit_clearance_days",
+          "late_payout_days","late_refund_days"}
+    if not isinstance(raw,dict) or set(raw)!=keys or raw["scope"]!=BATCH_PILOT_SCOPE:
+        raise ValueError("exact fixed joint batch pilot design required")
+    if "acquisition_cost_per_contact" not in p or "partial_refund_contract" not in b or "payout_contract" not in b:
+        raise ValueError("fixed batch requires explicit attempt costs, cutoff refunds and escrow payout")
+    n=integer(raw["sample_size"],"batch sample size")
+    k=integer(raw["minimum_paid_delivered_cleared"],"minimum accepted and cleared units")
+    cancelled=b["partial_refund_contract"]["cancelled_paid_units_at_cutoff"]
+    if not 1<=k<=n<=512 or not b["minimum_paid_units"]<=k<=n-cancelled:
+        raise ValueError("fixed batch threshold outside retained cohort or supplier minimum")
+    schedule=raw["contact_schedule"]
+    if not isinstance(schedule,list) or not 1<=len(schedule)<=n:
+        raise ValueError("explicit finite fixed batch contact schedule required")
+    rows=[];last=-1
+    for r in schedule:
+        if not isinstance(r,dict) or set(r)!={"day","contacts"}:raise ValueError("exact contact day and count required")
+        day=integer(r["day"],"contact day");count=integer(r["contacts"],"eligible contact count")
+        if not last<day<=L["deadline"] or not 1<=count<=n:raise ValueError("invalid fixed batch contact day or count")
+        rows.append({"day":day,"contacts":count});last=day
+    if sum(r["contacts"] for r in rows)!=n:raise ValueError("fixed schedule must cover entire batch cohort")
+    observation=integer(raw["observation_cutoff_day"],"observation cutoff")
+    review=integer(raw["review_day"],"review day")
+    if not last<=observation<=review<=L["deadline"]:raise ValueError("fixed batch dates not chronological")
+    cap=num(raw["max_committed_expense"],"batch pilot cap")
+    delays={key:integer(raw[key],key) for key in ("late_deposit_clearance_days","late_payout_days","late_refund_days")}
+    if any(v>3660 for v in delays.values()):raise ValueError("batch delay outside model bounds")
+    cutoff=b["booking_cutoff_day"];finish=cutoff+b["fulfillment_days"]
+    pp=dict(p,collection_days=p["collection_days"]+delays["late_deposit_clearance_days"])
+    bb=dict(b,refund_days=b["refund_days"]+delays["late_refund_days"],
+            partial_refund_contract=dict(b["partial_refund_contract"],
+                partial_refund_days=b["partial_refund_contract"]["partial_refund_days"]+delays["late_refund_days"]),
+            payout_contract=dict(b["payout_contract"],
+                post_acceptance_payout_days=b["payout_contract"]["post_acceptance_payout_days"]+delays["late_payout_days"]))
+    payout=finish+bb["payout_contract"]["post_acceptance_payout_days"]
+    full_refund=cutoff+bb["refund_days"];partial_refund=cutoff+bb["partial_refund_contract"]["partial_refund_days"]
+    failures=[]
+    if rows[0]["day"]<p["setup_days"]:failures.append("CONTACT_BEFORE_SETUP")
+    if any(r["contacts"]>p["contacts_per_day"] for r in rows):failures.append("DAILY_CONTACT_CAPACITY")
+    if any(r["contacts"]>p["capacity_per_day"] for r in rows) or n>min(p["market_sales"],b["maximum_paid_units"],b["delivery_capacity_units"]):
+        failures.append("ALL_CONVERSION_BOOKING_OR_MARKET_BOUND")
+    if last+p["sales_days"]+pp["collection_days"]>cutoff:failures.append("BOOKING_CUTOFF_CENSORS_ADVERSE_DEPOSITS")
+    if max(payout,full_refund,partial_refund)>observation:failures.append("OBSERVATION_CUTOFF_CENSORS_ACCEPTANCE_PAYOUT_OR_REFUND")
+    # A conservative envelope backs even mutually exclusive refunds and
+    # accepted-unit expenses, without relying on gross or earned receipts.
+    gross=p["setup_cost"]+StandingFlow(p,L).total+n*(p["acquisition_cost_per_contact"]+p["price"]*p["fee_rate"]+
+            D(b["partial_refund_contract"]["refund_fee_per_unit"])+p["cost_per_sale"])+b["shared_fulfillment_cost"]
+    if gross>min(cap,L["preproof"],L["cap"]):failures.append("ALL_OUTCOME_COMMITMENT_CAP")
+    if gross>L["cash"]:failures.append("ALL_OUTCOME_CASH_BACKING_WITHOUT_RECEIPTS")
+    peak=L.get("peak_funding");peak_checks={}
+    if peak:
+        existing=D(peak["existing_inflight_peak_funding"])
+        for key,prior in (("total_peak_funding_ceiling",existing),("before_proof_peak_funding_ceiling",existing),
+                          ("rolling_seven_day_new_peak_ceiling",peak.get("existing_recent_inflight_peak_funding"))):
+            ceiling=peak.get(key)
+            if ceiling is not None:
+                required=D(prior)+gross;fits=required<=D(ceiling)
+                peak_checks[key]={"ceiling":ceiling,"required":str(required),"fits":fits}
+                if not fits:failures.append("PILOT_"+key.upper())
+    scenarios={}
+    if not failures:
+        fixed={r["day"]:r["contacts"] for r in rows}
+        cases=[("threshold",k+cancelled,cancelled),("all_conversion",n,cancelled),("zero_conversion",0,0),
+               ("cutoff_failure",b["minimum_paid_units"]+cancelled-1,cancelled),("full_retention",n,0)]
+        if k>b["minimum_paid_units"]:cases.append(("below_proof_fulfills",k+cancelled-1,cancelled))
+        for name,paid,cancel_count in cases:
+            # A counterfactual low/zero uptake cannot cancel more paid units
+            # than it has; maximum uptake without cancellation is tested too.
+            scenario_b=dict(bb,partial_refund_contract=dict(bb["partial_refund_contract"],
+                            cancelled_paid_units_at_cutoff=cancel_count))
+            r=read_batch(pp,L,scenario_b,fixed_contacts=fixed,fixed_paid_units=paid)
+            scenarios[name]=r
+            if (r["modelled_contacts"]!=n or r["paid_units"]!=paid or
+                D(r["outstanding_refundable_cash"]) or D(r["earned_but_unpaid_cash"]) or D(r["refund_fee_reserve"]) or
+                D(r["committed_spend"])>gross or any(D(e["available_cash_after_all_reserves"])<0 for e in r["events"])):
+                failures.append("INCOMPLETE_OR_UNFUNDED_"+name.upper())
+        t=scenarios["threshold"]
+        if t["fulfilled_units"]!=k or t["terminal_status"]!="COMPLETED" or D(t["collected_cash"])!=p["price"]*k:
+            failures.append("THRESHOLD_NOT_ACCEPTED_AND_CLEARED")
+        if scenarios["cutoff_failure"]["fulfilled_units"] or D(scenarios["cutoff_failure"]["collected_cash"]):
+            failures.append("CUTOFF_FAILURE_NOT_CANCELLED")
+    fits=not failures
+    objective=fits and scenarios["threshold"]["meets_target"] and D(scenarios["threshold"]["net_cash_after_pending_refund_fees"])>0
+    return {"protocol":"gb1_fixed_joint_batch_pilot_v1",
+        "authority":"CONTROLLED CONDITIONAL JOINT COHORT; NO INDEPENDENT DEMAND OR CONVERSION PROBABILITY, NO PROOF RELEASE",
+        "contract":{"scope":BATCH_PILOT_SCOPE,"sample_size":n,"contact_schedule":rows,
+            "observation_cutoff_day":observation,"review_day":review,"max_committed_expense":str(cap),
+            "minimum_paid_delivered_cleared":k,**delays},
+        "all_outcome_own_cash_envelope":str(gross),"peak_funding_checks":peak_checks,"fits":fits,
+        "objective_path_fits":bool(objective),"failures":failures,"scenarios":scenarios,
+        "adverse_timeline":{"booking_cutoff_day":cutoff,"accepted_delivery_day":finish,"payout_day":payout,
+                            "full_refund_day":full_refund,"partial_refund_day":partial_refund},
+        "proof_rule":"After fixed review only: verify distinct eligible contacts, every deposit, retained paid unit, accepted joint delivery, unrestricted payout, refund and fee, failed-order costs and standing obligations; below threshold, no proof, even if the supplier minimum was met. If objective is unmet, revise or stop; no second batch or scale inferred.",
+        "limitations":"One uniform-price jointly delivered batch, declared cutoff cancellation count for threshold and all-conversion scenarios, zero cancellation in zero-conversion and full-retention controls; no post-delivery claims or other unsupported obligations. Exact paid-count scenarios, not empirical probabilities. Conservative backing includes mutually exclusive costs; failure does not prove every different design infeasible.",
+        "execution_authorized":False,"independently_verified":False}
+
+
 PILOT_SCOPE="FIXED_ELIGIBLE_COHORT_NO_REPLACEMENT_NO_RECEIPT_REUSE_NO_EARLY_GO"
-PILOT_FIELDS={"pilot_design_contract":"Fixed preproof independent-unit cohort: scope, sample_size (1–512), exact [{day,contacts}] schedule, observation_cutoff_day, review_day, max_committed_expense, minimum_paid_delivered_cleared, conversion_floor, one_sided_alpha, design_alternative_rate, minimum_power. Explicit delivery and attempted-contact cost; no cohort replacement, no early success release, no reliance on pilot receipts for funding."}
+PILOT_FIELDS={"pilot_design_contract":"Fixed preproof cohort: for joint refundable batch use FIXED_REFUNDABLE_JOINT_BATCH_COHORT_NO_PROOF_RELEASE and exact sample_size, contact_schedule, observation_cutoff_day, review_day, max_committed_expense, minimum_paid_delivered_cleared, late_deposit_clearance_days, late_payout_days, late_refund_days; no independent-unit probabilities. For independent-unit cohort: scope, sample_size (1–512), exact [{day,contacts}] schedule, observation_cutoff_day, review_day, max_committed_expense, minimum_paid_delivered_cleared, conversion_floor, one_sided_alpha, design_alternative_rate, minimum_power. Explicit delivery and attempted-contact cost; no cohort replacement, no early success release, no reliance on pilot receipts for funding."}
 
 
 def pilot_rate(v,name):
@@ -2131,7 +2245,31 @@ def conditional_operating_plan(goal,p,L,audited,*,batch=None,recurring=None):
         outcome={"no_proof_release":{k:strict[k] for k in metrics},
                  "hypothetical_cutoff_approval":{k:approved[k] for k in metrics}}
         status="CONDITIONAL_FEASIBLE_PENDING_EVIDENCE" if strict["meets_target"] and D(strict["net_cash_after_pending_refund_fees"])>0 and peak_fits("no_proof_release") else "HYPOTHETICAL_CUTOFF_APPROVAL_NEEDED" if approved["meets_target"] and D(approved["net_cash_after_pending_refund_fees"])>0 and peak_fits("if_independent_proof_and_authorization_at_cutoff") else "CONDITIONAL_PATH_BLOCKED"
-    if peak:outcome["peak_funding_fits"]={k:v["fits"] for k,v in peak.items() if isinstance(v,dict) and "fits" in v}
+        fixed=audited.get("conditional_batch_pilot_audit")
+        if fixed is not None:
+            common[1]["fixed_design_audit"]=fixed
+            by_id={r["id"]:r for r in body}
+            by_id["acquisition"]["fixed_pilot_contact_schedule"]=fixed["contract"]["contact_schedule"]
+            by_id["acquisition"]["no_release_modelled_acquisition_spend"]=fixed["scenarios"].get("threshold",{}).get("acquisition_spend")
+            by_id["acquisition"]["assumed_booking_window_days"]=None
+            by_id["batch_cutoff"].pop("conditional_dependency_if_above_preproof")
+            by_id["batch_cutoff"]["required_evidence"]+=" Fixed pilot: no above-preproof commitment, even if deposits clear."
+            by_id["batch_cutoff"]["maximum_fixed_pilot_committed_expense"]=fixed["contract"]["max_committed_expense"]
+            by_id["proof_review"]["minimum_paid_delivered_cleared"]=fixed["contract"]["minimum_paid_delivered_cleared"]
+            body.remove(by_id["cutoff_approval"])
+            by_id["proof_review"]["conditional_review_day"]=fixed["contract"]["review_day"]
+            by_id["proof_review"]["required_evidence"]=fixed["proof_rule"]
+            by_id["payout_clearance"]["conditional_day"]=fixed["adverse_timeline"]["payout_day"]
+            by_id["refund"]["conditional_cancellation_refund_day"]=fixed["adverse_timeline"]["full_refund_day"]
+            by_id["refund"]["conditional_partial_refund_day"]=fixed["adverse_timeline"]["partial_refund_day"]
+            outcome={"fixed_batch_threshold":{k:fixed["scenarios"]["threshold"][k] for k in metrics} if fixed["scenarios"] else None,
+                     "fixed_batch_design_fits":fixed["fits"],"fixed_batch_objective_path_fits":fixed["objective_path_fits"],
+                     "generic_comparators_not_fixed_plan":outcome}
+            status="CONDITIONAL_FEASIBLE_PENDING_EVIDENCE" if fixed["objective_path_fits"] else "CONDITIONAL_PATH_BLOCKED"
+    if peak:
+        if batch_audit_result is not None and audited.get("conditional_batch_pilot_audit") is not None:
+            outcome["fixed_batch_peak_funding_checks"]=audited["conditional_batch_pilot_audit"]["peak_funding_checks"]
+        else:outcome["peak_funding_fits"]={k:v["fits"] for k,v in peak.items() if isinstance(v,dict) and "fits" in v}
     stages=common+body+[
         {"id":"reconcile","responsible_role":"plan owner and independent reviewer","depends_on":([] if batch_audit_result else ["fulfillment","clearance"]),
          "depends_on_any":(["payout_clearance" if "payout_contract" in batch else "accepted_delivery","refund"] if batch_audit_result else []),
@@ -2256,8 +2394,8 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
                 one.update(verdict=scoped["status"],reason="Financial terms must use one explicitly matched currency, market and reference date; scope mismatch is not a comparable monetary calculation.")
                 result["proposals"].append(one);continue
             labor=None
-            if "pilot_design_contract" in raw and ("batch_contract" in raw or "recurring_contract" in raw):
-                raise ValueError("fixed independent-unit pilot cannot stand for shared batch or renewal cohort")
+            if "pilot_design_contract" in raw and "recurring_contract" in raw:
+                raise ValueError("fixed pilot cannot stand for renewal cohort without explicit renewal design")
             if time_budget is not None or "owner_labor_contract" in raw:
                 if time_budget is None or "owner_labor_contract" not in raw:
                     raise ValueError("matched objective owner time budget and complete labor contract required")
@@ -2279,10 +2417,13 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
             if "batch_contract" in raw:
                 p=candidate({k:v for k,v in raw.items() if k!="batch_contract"},evidence,excluded)
                 b=batch_terms(raw["batch_contract"],p,L)
+                fixed=batch_pilot_design_audit(p,L,b,raw["pilot_design_contract"]) if "pilot_design_contract" in raw else None
                 one.update(verdict="BATCH_CONDITIONAL_AUDIT_NOT_FIT_VERIFIED",
                            conditional_batch_audit=batch_audit(p,L,b),
                            plan_defensibility={"status":"NOT_PROVEN","numeric_evidence_binding":"NOT_ESTABLISHED","independent_review":"NOT_ESTABLISHED"})
                 attach_peak_funding(peak_terms,L,one,p,b)
+                if fixed is not None:
+                    one["conditional_batch_pilot_audit"]=fixed
                 one["conditional_operating_plan"]=conditional_operating_plan(goal,p,L,one,batch=b)
                 result["proposals"].append(one);continue
             p=candidate(raw,evidence,excluded)

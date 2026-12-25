@@ -12,7 +12,7 @@ from datetime import date
 
 import qualification
 from unit_economics import names_in, states
-from planning import FIELDS, STRUCTURAL_INPUTS, ACQUISITION_FIELDS, STANDING_FIELDS, LOCAL_SCOPE_FIELDS, OWNER_LABOR_FIELDS, ceil, contract, scope_match, peak_funding_terms, peak_funding_audit, candidate, pilot_design_audit, owner_time_terms, owner_labor_terms
+from planning import FIELDS, STRUCTURAL_INPUTS, ACQUISITION_FIELDS, STANDING_FIELDS, LOCAL_SCOPE_FIELDS, OWNER_LABOR_FIELDS, ceil, contract, scope_match, peak_funding_terms, peak_funding_audit, candidate, pilot_design_audit, owner_time_terms, owner_labor_terms, batch_terms, batch_audit, batch_pilot_design_audit, conditional_operating_plan
 
 PROTOCOL = 'gb2_gb1_plan_binding_v1'
 FRAME_FIELDS = {'mechanism':'business', 'buyer':'customer', 'offer':'job',
@@ -328,6 +328,29 @@ def matching_pilot_design(goal, audited):
         return False
 
 
+def matching_batch_pilot_design(goal,audit,proposal):
+    """Recompute exact conditional joint pilot, including generic comparators
+    and stage gates. Protected original task bytes and actual review remain
+    mandatory; consistency alone never admits a commercial plan."""
+    try:
+        L=contract(goal);peak=peak_funding_terms(goal,L)
+        if peak is not None:L["peak_funding"]=peak
+        # No independent owner-time model exists for this joint batch.
+        if "owner_time_budget" in goal or "owner_labor_contract" in proposal:return False
+        p=candidate({k:v for k,v in proposal.items() if k!="batch_contract"},
+                    {i:True for i in proposal.get("evidence_ids",[])},lambda *_:False)
+        b=batch_terms(proposal["batch_contract"],p,L)
+        expected=batch_pilot_design_audit(p,L,b,proposal["pilot_design_contract"])
+        generic=batch_audit(p,L,b)
+        if audit.get("conditional_batch_pilot_audit")!=expected or audit.get("conditional_batch_audit")!=generic:return False
+        if peak is not None:
+            if audit.get("conditional_peak_funding_audit")!=peak_funding_audit(peak,L,audit,p,b):return False
+        elif "conditional_peak_funding_audit" in audit:return False
+        return audit.get("conditional_operating_plan")==conditional_operating_plan(goal,p,L,audit,batch=b)
+    except (ValueError,KeyError,TypeError,InvalidOperation,OverflowError):
+        return False
+
+
 def fit_admission_prerequisites(goal, audited):
     """Declared-input gate for a future trusted fit intake, never authentication.
 
@@ -579,6 +602,10 @@ def exact_review_inputs_match(request,packet):
             or request.get('source_term_manifest')!=manifest
             or request.get('translation_verified') is not False or request.get('objective_fit_verified') is not False):
             return False
+        proposal=request['proposed_local_inputs']
+        if ('conditional_batch_pilot_audit' in audit or
+            ('batch_contract' in proposal and 'pilot_design_contract' in proposal)):
+            if not matching_batch_pilot_design(request['objective'],audit,proposal):return False
         source=request['source_terms']
         if not isinstance(source,dict) or set(source)!=set(manifest['terms']):return False
         for k,term in manifest['terms'].items():
