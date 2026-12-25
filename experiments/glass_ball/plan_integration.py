@@ -747,6 +747,10 @@ def exact_review_inputs_match(request,packet):
                 return False
         terms=audited_translation_terms(audit)
         if not isinstance(terms,dict):return False
+        numeric=numeric_reconciliation(packet,terms,batch=batch_path,recurring=recurring_path)
+        if (numeric['status'] not in ('TRANSLATION_REQUIRED','DIFFERS_FROM_DOSSIER')
+                or request.get('numeric_reconciliation')!=numeric):
+            return False
         required={*FIELDS,*STRUCTURAL_INPUTS,*ACQUISITION_FIELDS,*STANDING_FIELDS,*LOCAL_SCOPE_FIELDS}|set(terms)
         local=request['local_terms'];retained=request['retained_source_context']
         ids=set(request['proposed_local_inputs'].get('evidence_ids',[]))
@@ -889,6 +893,20 @@ def validate_plan_review_response(current_request,response):
         return reject("invalid request, check or evidence reference")
 
 
+def numeric_reconciliation(packet,terms,*,batch=False,recurring=False):
+    """Same source/local arithmetic in generation and response validation."""
+    numeric=({'status':'TRANSLATION_REQUIRED','authority':'BATCH_SCOPE_REQUIRES_SEPARATE_TRANSLATION',
+                  'reason':'Single-unit source arithmetic is not equivalent to a shared batch or refund and payout contract.'}
+                 if batch else {'status':'TRANSLATION_REQUIRED','authority':'COHORT_SCOPE_REQUIRES_SEPARATE_TRANSLATION',
+                                 'reason':'One paid service unit is not evidence of a recurring buyer cohort, renewal terms, full dated service obligations or repeat paid demand.'}
+                 if recurring else reconcile(packet,terms))
+    if (batch or recurring) and terms.get("local_scope"):
+        numeric.update(declared_source_currency=declared_source_currency(packet),
+                       declared_local_currency=terms["local_scope"]["currency"],
+                       currency_authority="DECLARATIONS ONLY; COMPLEX STRUCTURE REQUIRES EXACT SOURCE AND LOCAL TRANSLATION")
+    return numeric
+
+
 def binding_audit(goal, proposal, audited, by_name, ledger_sha256=None, *, retained_context=None, claims=None):
     out={'status':'NO_PACKET_BINDING','independently_verified':False,'objective_fit_verified':False,
          'economic_input_verified':False,'execution_authorized':False}
@@ -913,18 +931,10 @@ def binding_audit(goal, proposal, audited, by_name, ledger_sha256=None, *, retai
         return dict(out,status='PROPOSAL_NOT_AUDITABLE')
     retained_context=retained_context or {}
     try:
-        numeric=({'status':'TRANSLATION_REQUIRED','authority':'BATCH_SCOPE_REQUIRES_SEPARATE_TRANSLATION',
-                  'reason':'Single-unit source arithmetic is not equivalent to a shared batch or refund and payout contract.'}
-                 if batch else {'status':'TRANSLATION_REQUIRED','authority':'COHORT_SCOPE_REQUIRES_SEPARATE_TRANSLATION',
-                                 'reason':'One paid service unit is not evidence of a recurring buyer cohort, renewal terms, full dated service obligations or repeat paid demand.'}
-                 if recurring else reconcile(packet,terms))
+        numeric=numeric_reconciliation(packet,terms,batch=batch,recurring=recurring)
     except (ValueError,KeyError,TypeError,AttributeError,InvalidOperation):
         return dict(out,status='TRANSLATION_REQUIRED')
-    if (batch or recurring) and terms.get("local_scope"):
-        numeric.update(declared_source_currency=declared_source_currency(packet),
-                       declared_local_currency=terms["local_scope"]["currency"],
-                       currency_authority="DECLARATIONS ONLY; COMPLEX STRUCTURE REQUIRES EXACT SOURCE AND LOCAL TRANSLATION")
-    links,errors=local_evidence_links(b,proposal,terms,retained_context,claims or {},translation=numeric['status']=='TRANSLATION_REQUIRED',objective_scope=goal.get('objective_scope'))
+    links,errors=local_evidence_links(b,proposal,terms,retained_context,claims or {},translation=numeric['status']!='EXACT_ARITHMETIC_MATCH_ONLY',objective_scope=goal.get('objective_scope'))
     if errors:
         return dict(out,status='LOCAL_TERM_REFERENCE_INVALID',local_reference_errors=errors)
     out['local_evidence_links']=links
@@ -943,7 +953,7 @@ def binding_audit(goal, proposal, audited, by_name, ledger_sha256=None, *, retai
                scope_authority='EXACT_LABEL_LINK_ONLY; currency, geography, dates, payer, provider and local fulfillment require independent validation',
                missing=['authenticated independent candidate review','offer-specific source-bound numeric mapping and cost timing',
                         'objective-specific independent fit and counterevidence review','real validation stop/go and owner authorization'])
-    if numeric['status']=='TRANSLATION_REQUIRED' and ledger_sha256:
+    if numeric['status'] in ('TRANSLATION_REQUIRED','DIFFERS_FROM_DOSSIER') and ledger_sha256:
         out['source_to_local_translation_request']=source_to_local_translation_request(
             goal,packet,proposal,audited,out,ledger_sha256,retained_context,terms)
     # Do not ask an independent reviewer to approve known inconsistent or
