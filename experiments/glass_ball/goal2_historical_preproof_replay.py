@@ -4,6 +4,8 @@ Run with --archive directory containing the four original V5 archive files and
 --ledger the immutable paid GB2 ledger. No contacts, payment, rental, or model.
 """
 import argparse
+from contextlib import redirect_stdout
+from io import StringIO
 import hashlib
 import itertools
 import json
@@ -42,7 +44,46 @@ def run(archive,ledger):
     # output and compare every sensitivity cell against the original formula.
     output=subprocess.check_output([sys.executable,str(archive/'ledger.py')])
     assert output==(archive/'ledger-output.txt').read_bytes()
-    historical=runpy.run_path(str(archive/'ledger.py'))
+    captured=StringIO()
+    with redirect_stdout(captured):
+        historical=runpy.run_path(str(archive/'ledger.py'),run_name="__main__")
+    assert captured.getvalue().encode()==output
+    # Audit original dated modeled events; do not fill the archived plan's
+    # unknown actual intake dates, opening funds or authorization.
+    timeline=[]
+    for name in ('T1','T2'):
+        ledger_case=historical[name]
+        entries=ledger_case.entries
+        proof=ledger_case.proof_at
+        first_payout=min(e.date for e in entries if e.kind=='PAYOUT')
+        paid_at_proof={e.ref for e in entries if e.kind=='CUSTOMER_PAYMENT' and e.date<=proof}
+        cleared_at_proof={e.ref for e in entries if e.kind=='PAYOUT' and e.date<=proof}
+        post_spend=sum((Decimal(str(e.amount)) for e in entries
+                       if e.kind=='SPEND' and e.phase=='POST' and e.date<first_payout),Decimal(0))
+        card_spend=sum((Decimal(str(e.amount)) for e in entries
+                       if e.kind=='SPEND' and e.date<first_payout),Decimal(0))
+        assert len(paid_at_proof)>=2 and not cleared_at_proof and first_payout>proof
+        assert post_spend>0
+        timeline.append({'historical_case':name,'proof_paid_date':proof.isoformat(),
+                         'paid_orders_at_proof':len(paid_at_proof),'bank_payout_orders_at_proof':len(cleared_at_proof),
+                         'first_bank_payout_date':first_payout.isoformat(),
+                         'postproof_card_spend_before_first_payout':str(post_spend),
+                         'all_card_spend_before_first_payout':str(card_spend),
+                         'opening_cash':None,'actual_intake_dates':None,
+                         'cash_backing_status':'HOLD_UNVERIFIED_OPENING_CASH_AND_INTAKE_OBLIGATIONS'})
+    t2=historical['T2']
+    open_count=len(t2.open_obligations(historical['D'](12,29)))
+    spent=Decimal(str(round(t2.total_spend(),2)))
+    assert open_count==8 and spent==Decimal('1510.15')
+    revision_cases=[]
+    for recheck,n in ((0,2),(25,2),(40,3)):
+        reserve=Decimal(str(historical['committed_open'](open_count,recheck,n)))
+        combined=spent+reserve
+        revision_cases.append({'assumed_external_recheck_fee':recheck,'assumed_rounds':n,
+                               'modeled_open_orders_at_deadline':open_count,'modeled_spent':str(spent),
+                               'retained_revision_reserve':str(reserve),'modeled_total_exposure':str(combined),
+                               'total_cap_fits':combined<=2000})
+    assert [Decimal(x['modeled_total_exposure']) for x in revision_cases]==[Decimal('1558.15'),Decimal('1958.15'),Decimal('2542.15')]
     rows=[]
     for review,recheck,rounds in itertools.product((75,95,120),(0,25,40),(1,2,3)):
         raw=dict(HISTORICAL,maximum_attempted_intakes=2,review_cost_per_attempt=review,
@@ -82,7 +123,7 @@ def run(archive,ledger):
             'historical_sensitivity_authority':'27 original hypothetical two-order scenarios, no actual intake caps, cash balances or spend asserted',
             'matched_commitment_cases':len(rows),'within_preproof_cap_count':sum(x['preproof_cap_fits'] for x in rows),
             'exceeds_preproof_cap_count':sum(not x['preproof_cap_fits'] for x in rows),
-            'cases':rows,'gb1_verdict':result['verdict'],'plan_defensibility':a['plan_defensibility'],
+            'cases':rows,'historical_dated_scenario_diagnostics':timeline,'historical_open_revision_sensitivities':revision_cases,'gb1_verdict':result['verdict'],'plan_defensibility':a['plan_defensibility'],
             'review_packets':len(integration['review_packets']),
             'authenticated_qualified_count':integration['authenticated_qualified_count'],
             'selected_plan':integration['selected_plan'],'protected_review_reads':0,

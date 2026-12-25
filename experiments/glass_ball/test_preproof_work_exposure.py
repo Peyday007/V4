@@ -117,3 +117,52 @@ class PreproofWork(unittest.TestCase):
             self.assertEqual(p['plan_defensibility']['status'],'NOT_PROVEN')
             self.assertNotIn('conditional_cash',p)
             self.assertNotIn('protected_plan_review_request',p['gb2_binding'])
+
+    def test_existing_peak_constraints_apply_to_work_envelope(self):
+        from test_objective_funding import funded
+        from test_peak_funding_windows import windowed
+        t=dict(HISTORICAL,maximum_attempted_intakes=2,revision_scope='BOUNDED',revision_round_limit=2)
+        base=funded(dict(GOAL,starting_cash=500),prior_goal_spent=0,prior_goal_held_unpaid=0,
+                    other_unavailable_cash_excluding_goal_held_unpaid=0)
+        # $299 new full commitment; $10 existing and $6 within trailing week.
+        for total,before,weekly,expected in [(309,309,305,True),(308,309,305,False),
+                (309,308,305,False),(309,309,304,False)]:
+            with self.subTest(total=total,before=before,weekly=weekly):
+                g=windowed(base,total=total,before=before,weekly=weekly)
+                _,p=audit(t,g)
+                a=p['conditional_preproof_work_audit']
+                self.assertEqual(a['peak_funding_cap_fits'],expected)
+                self.assertEqual(a['status'],'CONDITIONAL_ENVELOPE_FITS_NOT_PLAN_PROOF' if expected
+                                 else 'HOLD_PEAK_FUNDING_EXCEEDS_LIMIT')
+                self.assertFalse(p['execution_authorized'])
+        # An unknown maximum never passes even where the paid threshold reserve fits.
+        g=windowed(base,total=310,before=310,weekly=310)
+        _,p=audit(HISTORICAL,g)
+        a=p['conditional_preproof_work_audit']
+        self.assertIsNone(a['peak_funding_cap_fits'])
+        self.assertEqual(a['status'],'HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE')
+        # Even the known paid threshold reserve alone cannot fit these ceilings.
+        g=windowed(base,total=296,before=310,weekly=310)
+        _,p=audit(HISTORICAL,g)
+        a=p['conditional_preproof_work_audit']
+        self.assertEqual(a['status'],'HOLD_PEAK_FUNDING_EXCEEDS_LIMIT')
+
+    def test_zero_new_allocation_does_not_hide_existing_peak_breach(self):
+        from test_objective_funding import funded
+        from test_peak_funding_windows import windowed
+        t=dict(HISTORICAL,maximum_attempted_intakes=2,revision_scope='BOUNDED',revision_round_limit=0,
+               fixed_preproof_spend=0,draft_cost_per_attempt=0,review_cost_per_attempt=0,
+               revision_cost_per_round=0,payment_fee_per_paid_order=0)
+        base=funded(dict(GOAL,starting_cash=500),prior_goal_spent=0,prior_goal_held_unpaid=0,
+                    other_unavailable_cash_excluding_goal_held_unpaid=0)
+        g=windowed(base,total=100,before=9,weekly=100)
+        _,p=audit(t,g)
+        a=p['conditional_preproof_work_audit']
+        self.assertFalse(a['peak_funding_cap_fits'])
+        self.assertEqual(a['status'],'HOLD_PEAK_FUNDING_EXCEEDS_LIMIT')
+
+    def test_extra_proposal_terms_explicitly_unassessed_not_hidden(self):
+        t=dict(HISTORICAL,maximum_attempted_intakes=2,revision_scope='BOUNDED',revision_round_limit=2)
+        _,p=audit(t,dict(GOAL,starting_cash=300),{'price':1250,'cost_per_sale':0,'tax_liability':500})
+        self.assertEqual(p['unassessed_proposal_fields'],['cost_per_sale','price','tax_liability'])
+        self.assertEqual(p['plan_defensibility']['status'],'NOT_PROVEN')

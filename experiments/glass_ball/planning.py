@@ -239,28 +239,31 @@ def peak_funding_terms(goal,L):
             "authority":"ASSERTED ONE NEW PEAK ALLOCATION AT START; NO PRIOR PROOF, INFLIGHT RELEASE, FUTURE REALLOCATION OR ACTUAL FUNDING VERIFIED"}
 
 
+def peak_funding_path_check(terms,amount):
+    """One exact full-allocation check, shared across cash structures."""
+    peak=max(ZERO,D(amount));existing=D(terms["existing_inflight_peak_funding"])
+    combined=existing+peak
+    def limit_check(key,used):
+        raw=terms.get(key)
+        if raw is None:
+            return {"ceiling":None,"existing_plus_new_allocation":None,
+                    "amount_above_ceiling":None,"fits":True,"status":"UNSPECIFIED_NOT_VERIFIED_ABSENT"}
+        ceiling=D(raw);amount=used+peak
+        return {"ceiling":str(ceiling),"existing_plus_new_allocation":str(amount),
+                "amount_above_ceiling":str(max(ZERO,amount-ceiling)),"fits":amount<=ceiling,
+                "status":"ASSERTED_CONDITIONAL_LIMIT"}
+    total=limit_check("total_peak_funding_ceiling",existing)
+    before=limit_check("before_proof_peak_funding_ceiling",existing)
+    recent=terms.get("existing_recent_inflight_peak_funding")
+    weekly=limit_check("rolling_seven_day_new_peak_ceiling",None if recent is None else D(recent))
+    return {"new_plan_peak_funding":str(peak),"combined_peak_funding":str(combined),
+            "amount_above_ceiling":total["amount_above_ceiling"],"total_peak":total,
+            "before_proof_peak":before,"rolling_new_peak":weekly,
+            "fits":all(x["fits"] for x in (total,before,weekly))}
+
 def peak_funding_audit(terms,L,audited,p=None,batch=None):
     """Screen exact modeled paths, not a new optimizer or a spending grant."""
-    def row(amount):
-        peak=max(ZERO,D(amount));existing=D(terms["existing_inflight_peak_funding"])
-        combined=existing+peak
-        def limit_check(key,used):
-            raw=terms.get(key)
-            if raw is None:
-                return {"ceiling":None,"existing_plus_new_allocation":None,
-                        "amount_above_ceiling":None,"fits":True,"status":"UNSPECIFIED_NOT_VERIFIED_ABSENT"}
-            ceiling=D(raw);amount=used+peak
-            return {"ceiling":str(ceiling),"existing_plus_new_allocation":str(amount),
-                    "amount_above_ceiling":str(max(ZERO,amount-ceiling)),"fits":amount<=ceiling,
-                    "status":"ASSERTED_CONDITIONAL_LIMIT"}
-        total=limit_check("total_peak_funding_ceiling",existing)
-        before=limit_check("before_proof_peak_funding_ceiling",existing)
-        recent=terms.get("existing_recent_inflight_peak_funding")
-        weekly=limit_check("rolling_seven_day_new_peak_ceiling",None if recent is None else D(recent))
-        return {"new_plan_peak_funding":str(peak),"combined_peak_funding":str(combined),
-                "amount_above_ceiling":total["amount_above_ceiling"],"total_peak":total,
-                "before_proof_peak":before,"rolling_new_peak":weekly,
-                "fits":all(x["fits"] for x in (total,before,weekly))}
+    def row(amount):return peak_funding_path_check(terms,amount)
     def batch_peak(scenario):
         # Cleared refundable or held gross is unavailable. Own cash backs
         # standing and refund fee reserves, plus booked unpaid processor
@@ -472,10 +475,16 @@ def preproof_work_exposure(raw,L):
     checks={"preproof_cap_fits":fits(maximum,pre_cap),"total_cap_fits":fits(maximum,L["cap"]),
             "cash_backing_fits":fits(maximum,cash)}
     minimum_fits=[fits(minimum,x) for x in (pre_cap,L["cap"],cash)]
+    peak_terms=L.get("peak_funding")
+    peak_max=peak_funding_path_check(peak_terms,maximum) if peak_terms is not None and maximum is not None else None
+    peak_min=peak_funding_path_check(peak_terms,minimum) if peak_terms is not None and minimum is not None else None
+    peak_fits=None if peak_max is None else peak_max["fits"]
     if attempts is not None and attempts<proof:
         status="HOLD_PROOF_THRESHOLD_EXCEEDS_INTAKE_BOUND"
     elif False in checks.values() or False in minimum_fits:
         status="HOLD_COMMITMENT_EXCEEDS_CAP_OR_CASH"
+    elif peak_fits is False or (peak_min is not None and not peak_min["fits"]):
+        status="HOLD_PEAK_FUNDING_EXCEEDS_LIMIT"
     elif unresolved:
         status="HOLD_INCOMPLETE_OR_UNBOUNDED_EXPOSURE"
     else:
@@ -489,14 +498,20 @@ def preproof_work_exposure(raw,L):
             "maximum_basis":"Fixed cost + all accepted drafts/reviews + all bounded revision rounds + fee reserve for every potentially paid intake; no revenue credit or early release.",
             "remaining_preproof_cap":string(pre_cap),"remaining_total_cap":str(L["cap"]),
             "asserted_deployable_starting_cash":string(cash),**checks,"unresolved":unresolved,
+            "peak_funding_cap_fits":peak_fits,"conditional_preproof_peak_funding":{
+                "contract":peak_terms,"paid_threshold_reserve_before_revisions":peak_min,
+                "whole_preproof_envelope":peak_max,"verified":False,
+                "status":"DECLARED_PREPROOF_ENVELOPE_ONLY" if peak_terms is not None else "UNSPECIFIED_NOT_VERIFIED_ABSENT",
+                "authority":"Reserve the entire declared preproof envelope as one new allocation, without assuming existing inflight release or revenue. This is not full-plan peak funding."},
             "whole_plan_requires_joint_cash_model":True,"source_evidence_verified":False,
-            "unassessed_constraints":["dated capacity and owner labor","peak funding allocation ceilings","postproof spend and liabilities","settlement, refund and cancellation terms","local scope, numeric provenance and paid conversion"],
+            "unassessed_constraints":["dated capacity and owner labor","whole-plan peak funding allocation","postproof spend and liabilities","settlement, refund and cancellation terms","local scope, numeric provenance and paid conversion"],
             "actual_paid_orders":None,"execution_authorized":False,
             "next_action":"Resolve exact bounded intake, revision and payment obligations, including failed drafts; confirm disjoint costs, actual cash/authority, and jointly model dated payment, capacity, refund and postproof open liabilities. Do not flatten into settled-sale costs."}
 
 
 def preproof_work_diagnostic(raw,L):
     return {"verdict":"PREPROOF_WORK_DIAGNOSTIC_ONLY",
+            "unassessed_proposal_fields":sorted(set(raw)-{"preproof_work_contract","mechanism"}),
             "conditional_preproof_work_audit":preproof_work_exposure(raw["preproof_work_contract"],L),
             "plan_defensibility":{"status":"NOT_PROVEN","numeric_evidence_binding":"NOT_ESTABLISHED",
                                   "independent_review":"NOT_ESTABLISHED"}}

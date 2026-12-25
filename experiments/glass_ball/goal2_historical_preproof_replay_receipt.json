@@ -44,11 +44,20 @@
       "FINITE_REVISION_OBLIGATION",
       "EXPLICIT_DEPLOYABLE_STARTING_CASH"
     ],
+    "peak_funding_cap_fits": null,
+    "conditional_preproof_peak_funding": {
+      "contract": null,
+      "paid_threshold_reserve_before_revisions": null,
+      "whole_preproof_envelope": null,
+      "verified": false,
+      "status": "UNSPECIFIED_NOT_VERIFIED_ABSENT",
+      "authority": "Reserve the entire declared preproof envelope as one new allocation, without assuming existing inflight release or revenue. This is not full-plan peak funding."
+    },
     "whole_plan_requires_joint_cash_model": true,
     "source_evidence_verified": false,
     "unassessed_constraints": [
       "dated capacity and owner labor",
-      "peak funding allocation ceilings",
+      "whole-plan peak funding allocation",
       "postproof spend and liabilities",
       "settlement, refund and cancellation terms",
       "local scope, numeric provenance and paid conversion"
@@ -358,6 +367,61 @@
       "preproof_cap_fits": false,
       "cash_backing_fits": null,
       "status": "HOLD_COMMITMENT_EXCEEDS_CAP_OR_CASH"
+    }
+  ],
+  "historical_dated_scenario_diagnostics": [
+    {
+      "historical_case": "T1",
+      "proof_paid_date": "2026-12-14",
+      "paid_orders_at_proof": 2,
+      "bank_payout_orders_at_proof": 0,
+      "first_bank_payout_date": "2026-12-24",
+      "postproof_card_spend_before_first_payout": "200.0",
+      "all_card_spend_before_first_payout": "477.0",
+      "opening_cash": null,
+      "actual_intake_dates": null,
+      "cash_backing_status": "HOLD_UNVERIFIED_OPENING_CASH_AND_INTAKE_OBLIGATIONS"
+    },
+    {
+      "historical_case": "T2",
+      "proof_paid_date": "2026-12-14",
+      "paid_orders_at_proof": 3,
+      "bank_payout_orders_at_proof": 0,
+      "first_bank_payout_date": "2026-12-24",
+      "postproof_card_spend_before_first_payout": "1145.0",
+      "all_card_spend_before_first_payout": "1422.0",
+      "opening_cash": null,
+      "actual_intake_dates": null,
+      "cash_backing_status": "HOLD_UNVERIFIED_OPENING_CASH_AND_INTAKE_OBLIGATIONS"
+    }
+  ],
+  "historical_open_revision_sensitivities": [
+    {
+      "assumed_external_recheck_fee": 0,
+      "assumed_rounds": 2,
+      "modeled_open_orders_at_deadline": 8,
+      "modeled_spent": "1510.15",
+      "retained_revision_reserve": "48.0",
+      "modeled_total_exposure": "1558.15",
+      "total_cap_fits": true
+    },
+    {
+      "assumed_external_recheck_fee": 25,
+      "assumed_rounds": 2,
+      "modeled_open_orders_at_deadline": 8,
+      "modeled_spent": "1510.15",
+      "retained_revision_reserve": "448.0",
+      "modeled_total_exposure": "1958.15",
+      "total_cap_fits": true
+    },
+    {
+      "assumed_external_recheck_fee": 40,
+      "assumed_rounds": 3,
+      "modeled_open_orders_at_deadline": 8,
+      "modeled_spent": "1510.15",
+      "retained_revision_reserve": "1032.0",
+      "modeled_total_exposure": "2542.15",
+      "total_cap_fits": false
     }
   ],
   "gb1_verdict": "MISSING_OBJECTIVE_INPUTS",
