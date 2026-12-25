@@ -32,7 +32,7 @@ ROW_KEYS = ("unit_id", "arm", "complete", "sale_status", "fulfillment_status", "
 
 
 def design(packet, experiment, *, currency, eligible_unit, eligibility_rule, locked_at, assignment_receipt_id,
-           assignments, minimum_units_per_arm, minimum_effect, guardrails=None):
+           assignments, minimum_units_per_arm, minimum_effect, guardrails=None, conversion_basis=None):
     keys = ("lever", "control", "variant", "assigned", "starts_at", "closes_at")
     if experiment != experiment_packet(packet, **{k:experiment[k] for k in keys}):
         raise ValueError("exact existing experiment required")
@@ -86,6 +86,10 @@ def design(packet, experiment, *, currency, eligible_unit, eligibility_rule, loc
             "assignment_authenticated":False,"execution_authorized":False,"authority":NOT_AUTHORIZED}
     if guardrails is not None:
         result.update(protocol="goal5_matched_cohort_design_v2",guardrails=guardrails)
+    if conversion_basis is not None:
+        if conversion_basis!="GROSS_CUSTOMER_PAYMENT":
+            raise ValueError("explicit gross customer payment conversion basis required")
+        result.update(protocol="goal5_matched_cohort_design_v3",conversion_basis=conversion_basis)
     return dict(result,design_fingerprint=_fingerprint(result))
 
 
@@ -96,10 +100,12 @@ def _ratio(numerator, denominator):
 def compare(packet, experiment, cohort, records, *, observed_through):
     options={k:cohort[k] for k in DESIGN_KEYS}
     if "guardrails" in cohort:options["guardrails"]=cohort["guardrails"]
+    if "conversion_basis" in cohort:options["conversion_basis"]=cohort["conversion_basis"]
     if cohort != design(packet,experiment,**options):
         raise ValueError("changed cohort design")
     if not isinstance(records,list):
         raise ValueError("explicit complete outcome records required")
+    gross_conversion=cohort.get("conversion_basis")=="GROSS_CUSTOMER_PAYMENT"
     initial_refs={cohort["assignment_receipt_id"],*(i for a in cohort["assignments"] for i in a["eligibility_receipt_ids"])}
     projected=[]
     money=("settled_receipts","paid_refunds","paid_costs","unpaid_cost_commitments","outstanding_refund_obligations")
@@ -109,10 +115,12 @@ def compare(packet, experiment, cohort, records, *, observed_through):
                "compliance_breach_count":0,"compliance_unknown_count":0,"reliability_failed_count":0,
                "reliability_unknown_count":0,"complaints":0,"complaints_unknown_count":0}
             for a in ("control","variant")}
+    if gross_conversion:
+        for t in extras.values():t.update(customer_payments=Decimal(0),paid_customer_count=0)
     with localcontext() as ctx:
         ctx.prec=40
         for row in records:
-            _fields(row,ROW_KEYS)
+            _fields(row,ROW_KEYS+(("customer_payments",) if gross_conversion else ()))
             if row["complete"] is not True:
                 raise ValueError("incomplete observation is not a zero cash row")
             arm=row["arm"]
@@ -126,7 +134,10 @@ def compare(packet, experiment, cohort, records, *, observed_through):
                 compliance not in ("MET","BREACH","UNKNOWN") or reliability not in ("MET","FAILED","UNKNOWN")):
                 raise ValueError("explicit outcome classification required")
             m={k:_amount(row[k]) for k in money}
-            if ((sale=="PAID") != (m["settled_receipts"]>0) or
+            paid=_amount(row["customer_payments"]) if gross_conversion else m["settled_receipts"]
+            if m["settled_receipts"]>paid:
+                raise ValueError("cleared receipts cannot exceed gross unit customer payments")
+            if ((sale=="PAID") != (paid>0) or
                 (sale=="NO_SALE") != (delivery=="NOT_APPLICABLE") or
                 (sale=="NO_SALE") != (customer=="NOT_APPLICABLE") or
                 (sale=="NO_SALE" and (m["paid_refunds"] or m["outstanding_refund_obligations"])) or
@@ -146,6 +157,9 @@ def compare(packet, experiment, cohort, records, *, observed_through):
                               "incurred_costs":str(m["paid_costs"]+m["unpaid_cost_commitments"]),
                               "human_minutes":row["human_minutes"],"receipt_ids":ids})
             t=extras[arm]
+            if gross_conversion:
+                t["customer_payments"]+=paid
+                t["paid_customer_count"]+=int(paid>0)
             for k in ("paid_costs","unpaid_cost_commitments","outstanding_refund_obligations"):t[k]+=m[k]
             for k,match in (("no_sale_count",sale=="NO_SALE"),("unpaid_sale_count",sale=="UNPAID"),
                             ("nondelivery_count",delivery=="NOT_DELIVERED"),("accepted_delivery_count",delivery=="DELIVERED_ACCEPTED"),
@@ -167,11 +181,12 @@ def compare(packet, experiment, cohort, records, *, observed_through):
             n=b["assigned_count"]
             result={k:format(x,"f") if isinstance(x,Decimal) else x for k,x in t.items()}
             if t["complaints_unknown_count"]:result["complaints"]=None
-            arms[arm]={**result,"eligible_count":n,"paid_count":b["paid_count"],"delivered_count":b["delivered_count"],
+            paid_count=t["paid_customer_count"] if gross_conversion else b["paid_count"]
+            arms[arm]={**result,"eligible_count":n,"paid_count":paid_count,"cleared_payment_count":b["paid_count"],"delivered_count":b["delivered_count"],
                        "settled_receipts":format(receipts,"f"),"paid_refunds":format(refunds,"f"),
                        "cleared_net_cash":format(cash,"f"),"obligation_adjusted_net_cash":format(adjusted,"f"),
                        "adjusted_net_per_eligible_unit":_ratio(adjusted,n),"human_minutes":b["human_minutes"],
-                       "paid_conversion":_ratio(Decimal(b["paid_count"]),n)}
+                       "paid_conversion":_ratio(Decimal(paid_count),n)}
         n=arms["control"]["eligible_count"] # design guarantees equal matched population.
         difference=net["variant"]-net["control"]
         effect=Decimal(cohort["minimum_effect"])*n
@@ -196,7 +211,9 @@ def compare(packet, experiment, cohort, records, *, observed_through):
         guards_met=full_guards and all(g["status"]=="CONDITIONAL_WITHIN_TOLERANCE" for g in guardrail_comparisons)
         cash_met=difference>=effect
         sample_met=n>=cohort["minimum_units_per_arm"]
-        return {"protocol":"goal5_matched_cohort_comparison_v2","design_fingerprint":cohort["design_fingerprint"],
+        return {"protocol":"goal5_matched_cohort_comparison_v3" if gross_conversion else "goal5_matched_cohort_comparison_v2",
+                "conversion_basis":"GROSS_CUSTOMER_PAYMENT" if gross_conversion else "SETTLED_RECEIPT_PROXY",
+                "design_fingerprint":cohort["design_fingerprint"],
                 "records_fingerprint":_fingerprint(records),"currency":cohort["currency"],"arms":arms,
                 "observed_through":observed_through,"difference_variant_minus_control":_ratio(difference,n),
                 "declared_minimum_sample_met":sample_met,
@@ -208,4 +225,4 @@ def compare(packet, experiment, cohort, records, *, observed_through):
                 "conditional_practical_effect_met":cash_met and sample_met and compliance_met and guards_met,
                 "actual_receipts_authenticated":False,"assignment_authenticated":False,
                 "best_proven":False,"commercial_failure_attributed":False,"execution_authorized":False,"authority":NOT_AUTHORIZED,
-                "limitations":"Supplied allocation, eligibility, dates, arithmetic, full costs, refund obligations and outcomes are not independently authenticated; no causal or statistical superiority. The v2 practical-effect flag requires cash, sample, both-arm compliance and all predeclared guardrails; legacy designs establish cash arithmetic only. Shared costs must be allocated once with disjoint receipt references. G3 must verify real events and observation completeness."}
+                "limitations":"Supplied allocation, eligibility, dates, arithmetic, full costs, refund obligations and outcomes are not independently authenticated; no causal or statistical superiority. Practical-effect arithmetic requires cash, sample, both-arm compliance and all predeclared guardrails. Only v3 predeclares separate gross-paid conversion; older designs use settled receipts as a conversion proxy, not real paid conversion. Shared costs must be allocated once with disjoint receipt references. G3 must verify real events and observation completeness."}

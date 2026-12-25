@@ -129,3 +129,40 @@ class CohortTests(unittest.TestCase):
             with self.assertRaises(ValueError):design(p,e,**dict(o,guardrails=bad))
         tampered=copy.deepcopy(d);tampered["guardrails"][0]["maximum_regression_per_eligible"]="0.5"
         with self.assertRaises(ValueError):compare(p,e,tampered,rows,observed_through=END)
+
+    def test_predeclared_gross_paid_conversion_separate_from_clearance(self):
+        from execution_workbench_cohort import design,compare,GUARDRAIL_METRICS
+        p,e,o,rows=fixture()
+        o["guardrails"]=[dict(metric=k,maximum_regression_per_eligible="0") for k in GUARDRAIL_METRICS]
+        o["conversion_basis"]="GROSS_CUSTOMER_PAYMENT"
+        d=design(p,e,**o)
+        for row in rows:
+            row.update(customer_payments="0",compliance="MET",reliability="MET",complaints=0)
+        for row in rows[:2]:
+            row.update(sale_status="PAID",customer_payments="50",settled_receipts="0",
+                       fulfillment_status="DELIVERED_ACCEPTED",customer_outcome="MET")
+        rows[2].update(customer_payments="50",fulfillment_status="DELIVERED_ACCEPTED",customer_outcome="MET",
+                       human_minutes=0)
+        r=compare(p,e,d,rows,observed_through=END)
+        self.assertEqual(r["conversion_basis"],"GROSS_CUSTOMER_PAYMENT")
+        self.assertEqual(r["arms"]["control"]["paid_count"],2)
+        self.assertEqual(r["arms"]["control"]["cleared_payment_count"],0)
+        self.assertEqual(r["arms"]["control"]["customer_payments"],"100")
+        self.assertEqual(r["arms"]["control"]["cleared_net_cash"],"-4")
+        self.assertEqual(r["arms"]["variant"]["paid_count"],1)
+        self.assertTrue(r["conditional_cash_effect_met"])
+        g={x["metric"]:x for x in r["guardrail_comparisons"]}
+        self.assertEqual(g["paid_conversion"]["status"],"CONDITIONAL_REGRESSION")
+        self.assertFalse(r["conditional_practical_effect_met"])
+        self.assertFalse(r["actual_receipts_authenticated"])
+        for bad in ([dict(rows[0],customer_payments="0")]+rows[1:],
+                    rows[:2]+[dict(rows[2],customer_payments="49")]+rows[3:],
+                    [dict(rows[0],sale_status="UNPAID")]+rows[1:]):
+            with self.assertRaises(ValueError):compare(p,e,d,bad,observed_through=END)
+        with self.assertRaises(ValueError):compare(p,e,d,[{k:v for k,v in row.items() if k!="customer_payments"} for row in rows],observed_through=END)
+        # Legacy design keeps its explicitly labelled settled-receipt proxy
+        # and cannot be changed after observations by adding a gross field.
+        p,e,o,oldrows=fixture()
+        old=design(p,e,**o)
+        self.assertEqual(compare(p,e,old,oldrows,observed_through=END)["conversion_basis"],"SETTLED_RECEIPT_PROXY")
+        with self.assertRaises(ValueError):compare(p,e,old,[dict(row,customer_payments=row["settled_receipts"]) for row in oldrows],observed_through=END)
