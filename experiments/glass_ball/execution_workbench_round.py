@@ -43,22 +43,38 @@ def _covered_associations(merged, current):
     return result
 
 
-def _active_reviewed_links(merged):
+def _active_reviewed_links(merged,validated=None,*,changed_urls=()):
     """Reviewed exact associations within active waves, not a URL-wide claim.
     Supplied new URLs/alternatives retain separate review; ambiguous versions
     and missing/unreviewed links cannot be suppressed by a prior positive.
     """
     if not merged:return set()
-    rows=defaultdict(list);unresolved=set()
-    for h in merged["history"]:
+    rows=defaultdict(list);missing=set();unreviewed=set()
+    def association(n):return n["task_id"],n["alternative"],n["url"]
+    def body(n):return (*association(n),n["text_sha256"])
+    # The retained list can be imported in any order. Resolve failure
+    # history using original validated observation times; ties retain archive
+    # order (e.g. a separately completed review of the identical collection).
+    history=merged["history"]
+    if validated is not None:
+        times={identity:(original_at,captured) for _,identity,_,_,original_at,captured in validated[1]}
+        history=sorted(history,key=lambda h:times[h["wave_fingerprint"]])
+    for h in history:
         if h["status"]!="ACTIVE":continue
         for n in h["review"]["reviewed"]:
-            rows[(n["task_id"],n["alternative"],n["url"])].append(n)
-        for n in h["review"]["unreviewed"]+h["review"]["missing_reads"]:
-            unresolved.add((n["task_id"],n["alternative"],n["url"]))
-    return {key for key,notes in rows.items() if key not in unresolved
+            key=association(n)
+            rows[key].append(n)
+            # Only a later exact reviewed association resolves a failed read;
+            # an unreviewed body requires its own exact content hash.
+            missing.discard(key)
+            unreviewed.discard(body(n))
+        missing.update(association(n) for n in h["review"]["missing_reads"])
+        unreviewed.update(body(n) for n in h["review"]["unreviewed"])
+    unresolved=missing|{x[:3] for x in unreviewed}
+    return {key for key,notes in rows.items() if key not in unresolved and key[2] not in changed_urls
             and all(n["classification"]=="SUPPORTS_CONTEXT" for n in notes)
             and len({n["text_sha256"] for n in notes})==1}
+
 
 
 def start(request,waves,directives,*,max_queries,max_urls_per_association,max_unique_urls,anchors,
@@ -93,7 +109,13 @@ def _prepare(request,validated,directives,*,max_queries,max_urls_per_association
     pending={t["task_id"]:t for t in work["next_tasks"]}
     all_tasks={t["task_id"]:t for t in work["tasks"]}
     ready={t["task_id"]:t for t in work["review_queue"]}
-    active_links=_active_reviewed_links(merged) if ready else set()
+    if ready and merged:
+        # Never suppress an old association when another active task captured
+        # a changed body at the same URL. Reuse the existing global body
+        # conflict index, even when a fresh-read budget is not selected.
+        if body_index is None:body_index=_retained_body_index(validated,merged)
+        active_links=_active_reviewed_links(merged,validated,changed_urls=body_index[1])
+    else:active_links=set()
     if not isinstance(directives,list) or len(directives)>36:
         raise ValueError("bounded explicit direct leads required")
     unresolved=[]; known=[]
