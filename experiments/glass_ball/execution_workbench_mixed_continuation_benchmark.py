@@ -15,6 +15,7 @@ from execution_workbench import build
 from execution_workbench_cache import plan_retained_reviews
 from execution_workbench_continuation import (
     prepare_multi_continuation_round, start_multi_continuation_round,
+    start_multi_continuation_retained_review_round,
 )
 from execution_workbench_round import start, complete, start_retained_review_round
 from execution_workbench_heldout_context_benchmark import ORACLE, req, url, ts, OPTS
@@ -40,7 +41,7 @@ def _parent(path):
 def _notes_with(r,classification):
     return [dict(n,classification=classification) for n in _notes(r)]
 
-def _case(case,mode,parent):
+def _case(case,mode,parent,*,bound_retained=False):
     q=req(case,case["w1"]);q["as_of"]=ts("09:00")
     a,b,c,d=(url(case,k) for k in ("mixed-a","mixed-b","mixed-c","mixed-d"))
     if mode==MODES[3]:
@@ -93,6 +94,7 @@ def _case(case,mode,parent):
     initial=prepare_multi_continuation_round(current,waves,origins,**BUDGET)
     initial_urls=initial["round_preview"]["fresh_source_urls"]
     exact_steps=0;reviews_old=reviews_new=0;catalog_match=True
+    forwarded_worksheet_bytes=retained_dispatches=exact_bound_origins=0
     original_links={(x["task_id"],x["alternative"],u) for x in [first_d,*second_d] for u in x["urls"]}
     for kind,directives,classification in schedule:
         p=prepare_multi_continuation_round(aq,aw,origins,**BUDGET)
@@ -105,7 +107,16 @@ def _case(case,mode,parent):
             manual=start_retained_review_round(mq,mw,sheet,sheet["batches"][0]["batch_fingerprint"])
             actual_sheet=p["continuation"]["retained_review_plan"]
             assert p["next_action"]=="START_EXACT_RETAINED_REVIEW_ROUND"
-            actual=start_retained_review_round(aq,aw,actual_sheet,actual_sheet["batches"][0]["batch_fingerprint"])
+            if bound_retained:
+                forwarded_worksheet_bytes+=len(json.dumps(sheet,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode("utf-8"))
+                retained_dispatches+=1
+                actual=start_multi_continuation_retained_review_round(aq,aw,origins,**BUDGET,
+                    expected_fingerprint=p["manifest_fingerprint"],
+                    batch_fingerprint=actual_sheet["batches"][0]["batch_fingerprint"])
+                exact_bound_origins+=int(actual["continuation_manifest_fingerprint"]==p["manifest_fingerprint"]
+                    and actual["continuation_origin_round_fingerprints"]==[o["round_fingerprint"] for o in origins])
+            else:
+                actual=start_retained_review_round(aq,aw,actual_sheet,actual_sheet["batches"][0]["batch_fingerprint"])
             cutoff=None
         else:
             manual=start(mq,mw,directives,**DIRECT,source_reader=baseline_reader)
@@ -131,6 +142,11 @@ def _case(case,mode,parent):
         manual_semantic_reviews=reviews_old,automatic_semantic_reviews=reviews_new,
         initial_automatic_fresh_requests=len(initial_urls),final_lead_rows=len(final["continuation"]["leads"]),
         new_searches=0,actual_cash=None)
+    if bound_retained:
+        row.update(manual_forwarded_worksheet_payload_bytes=forwarded_worksheet_bytes,
+                   automatic_forwarded_worksheet_payload_bytes=0,
+                   manual_forwarded_worksheets=retained_dispatches,automatic_forwarded_worksheets=0,
+                   added_manifest_selectors=retained_dispatches,exact_bound_origin_matches=exact_bound_origins)
     if parent_initial is not None:
         row.update(parent_initial_fresh_requests=len(parent_initial),
                    deferred_initial_parent_requests=len(set(parent_initial)-set(initial_urls)),
