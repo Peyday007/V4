@@ -1,0 +1,55 @@
+{
+  "actual_cash": null,
+  "actual_human_minutes": null,
+  "actual_superiority_proven": false,
+  "cases": [
+    {
+      "exact_completion": true,
+      "exact_search_and_read_vectors": true,
+      "fresh_reads": 3,
+      "mechanism": "Fixture specialty equipment access",
+      "search_calls": 3,
+      "semantic_notes": 3,
+      "session_completion_history_validations": 1,
+      "session_completion_wave_reviews": 2,
+      "standalone_completion_history_validations": 2,
+      "standalone_completion_wave_reviews": 3
+    },
+    {
+      "exact_completion": true,
+      "exact_search_and_read_vectors": true,
+      "fresh_reads": 1,
+      "mechanism": "Fixture inspection coordination",
+      "search_calls": 3,
+      "semantic_notes": 3,
+      "session_completion_history_validations": 1,
+      "session_completion_wave_reviews": 2,
+      "standalone_completion_history_validations": 2,
+      "standalone_completion_wave_reviews": 3
+    },
+    {
+      "exact_completion": true,
+      "exact_search_and_read_vectors": true,
+      "fresh_reads": 0,
+      "mechanism": "Fixture compatibility reporting",
+      "search_calls": 3,
+      "semantic_notes": 1,
+      "session_completion_history_validations": 1,
+      "session_completion_wave_reviews": 2,
+      "standalone_completion_history_validations": 2,
+      "standalone_completion_wave_reviews": 3
+    }
+  ],
+  "exact_completions": 3,
+  "exact_search_and_read_vectors": 3,
+  "execution_authorized": false,
+  "fresh_reads": 4,
+  "limitation": "Competent existing exact session with standalone completion, versus same-session completion. Both use the same optional current preview pin, explicit synthetic evidence and identical semantic notes. Counts deterministic work, not independent research or real-world superiority.",
+  "protocol": "goal5_controlled_initial_session_completion_v1",
+  "search_calls": 9,
+  "semantic_notes": 7,
+  "session_completion_history_validations": 3,
+  "session_completion_wave_reviews": 6,
+  "standalone_completion_history_validations": 6,
+  "standalone_completion_wave_reviews": 9
+}

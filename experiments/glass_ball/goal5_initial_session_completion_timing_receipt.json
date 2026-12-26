@@ -1,0 +1,68 @@
+{
+  "actual_superiority_proven": false,
+  "exact_paired_cases_per_repetition": 3,
+  "execution_authorized": false,
+  "limitation": "Local fixture timing includes each arm's initial preview, synthetic search, receipt attachment, pinned collection, explicit note construction and completion. Excludes setup, external retrieval, human and cash.",
+  "machine": "x86_64",
+  "medians_ns": {
+    "session_completion_cpu_ns": 74633387,
+    "session_completion_wall_ns": 82488423,
+    "standalone_completion_cpu_ns": 75130687,
+    "standalone_completion_wall_ns": 84575569
+  },
+  "protocol": "goal5_local_initial_completion_timing_v1",
+  "python": "3.12.16",
+  "repetitions": 7,
+  "samples": [
+    {
+      "repetition": 1,
+      "session_completion_cpu_ns": 75329310,
+      "session_completion_wall_ns": 89210629,
+      "standalone_completion_cpu_ns": 69219768,
+      "standalone_completion_wall_ns": 84575569
+    },
+    {
+      "repetition": 2,
+      "session_completion_cpu_ns": 74633387,
+      "session_completion_wall_ns": 79419446,
+      "standalone_completion_cpu_ns": 78951177,
+      "standalone_completion_wall_ns": 84951247
+    },
+    {
+      "repetition": 3,
+      "session_completion_cpu_ns": 70208256,
+      "session_completion_wall_ns": 83341615,
+      "standalone_completion_cpu_ns": 74732472,
+      "standalone_completion_wall_ns": 90031184
+    },
+    {
+      "repetition": 4,
+      "session_completion_cpu_ns": 68852494,
+      "session_completion_wall_ns": 82488423,
+      "standalone_completion_cpu_ns": 66706686,
+      "standalone_completion_wall_ns": 75311201
+    },
+    {
+      "repetition": 5,
+      "session_completion_cpu_ns": 62808391,
+      "session_completion_wall_ns": 72458726,
+      "standalone_completion_cpu_ns": 78528849,
+      "standalone_completion_wall_ns": 85262310
+    },
+    {
+      "repetition": 6,
+      "session_completion_cpu_ns": 76388501,
+      "session_completion_wall_ns": 84892420,
+      "standalone_completion_cpu_ns": 76057815,
+      "standalone_completion_wall_ns": 80951924
+    },
+    {
+      "repetition": 7,
+      "session_completion_cpu_ns": 76789490,
+      "session_completion_wall_ns": 77969306,
+      "standalone_completion_cpu_ns": 75130687,
+      "standalone_completion_wall_ns": 81483054
+    }
+  ],
+  "system": "Linux"
+}
