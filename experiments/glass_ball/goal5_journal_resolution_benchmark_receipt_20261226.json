@@ -1,0 +1,143 @@
+{
+  "actual_cash": null,
+  "actual_human_minutes": null,
+  "actual_superiority_proven": false,
+  "attempt_count_matches": 5,
+  "baseline_history_payload_bytes": 5102,
+  "baseline_history_records": 8,
+  "cases": [
+    {
+      "mechanism": "Fixture equipment access",
+      "retry_rule_match": null,
+      "stages": [
+        {
+          "baseline_history_payload_bytes": 718,
+          "baseline_history_records": 1,
+          "caller_choice_fields": 4,
+          "choices": 1,
+          "direct_history_payload_bytes": 0,
+          "direct_history_records": 0,
+          "direct_journal_path_fields": 1,
+          "exact_event_and_trace_match": true,
+          "exact_preparation_match": true,
+          "expected_pending_match": true,
+          "external_effects": 0,
+          "historical_attempt_count_match": true,
+          "journal_bytes_unchanged": true,
+          "manual_resolution_fields": 8,
+          "new_fixture_attempts": 0,
+          "preparation_history_unchanged": true,
+          "stage": 1
+        }
+      ]
+    },
+    {
+      "mechanism": "Fixture document processing",
+      "retry_rule_match": true,
+      "stages": [
+        {
+          "baseline_history_payload_bytes": 718,
+          "baseline_history_records": 1,
+          "caller_choice_fields": 4,
+          "choices": 1,
+          "direct_history_payload_bytes": 0,
+          "direct_history_records": 0,
+          "direct_journal_path_fields": 1,
+          "exact_event_and_trace_match": true,
+          "exact_preparation_match": true,
+          "expected_pending_match": true,
+          "external_effects": 0,
+          "historical_attempt_count_match": true,
+          "journal_bytes_unchanged": true,
+          "manual_resolution_fields": 8,
+          "new_fixture_attempts": 0,
+          "preparation_history_unchanged": true,
+          "stage": 1
+        }
+      ]
+    },
+    {
+      "mechanism": "Fixture media licensing",
+      "retry_rule_match": true,
+      "stages": [
+        {
+          "baseline_history_payload_bytes": 715,
+          "baseline_history_records": 1,
+          "caller_choice_fields": 4,
+          "choices": 1,
+          "direct_history_payload_bytes": 0,
+          "direct_history_records": 0,
+          "direct_journal_path_fields": 1,
+          "exact_event_and_trace_match": true,
+          "exact_preparation_match": true,
+          "expected_pending_match": true,
+          "external_effects": 0,
+          "historical_attempt_count_match": true,
+          "journal_bytes_unchanged": true,
+          "manual_resolution_fields": 8,
+          "new_fixture_attempts": 0,
+          "preparation_history_unchanged": true,
+          "stage": 1
+        },
+        {
+          "baseline_history_payload_bytes": 1660,
+          "baseline_history_records": 3,
+          "caller_choice_fields": 4,
+          "choices": 1,
+          "direct_history_payload_bytes": 0,
+          "direct_history_records": 0,
+          "direct_journal_path_fields": 1,
+          "exact_event_and_trace_match": true,
+          "exact_preparation_match": true,
+          "expected_pending_match": true,
+          "external_effects": 0,
+          "historical_attempt_count_match": true,
+          "journal_bytes_unchanged": true,
+          "manual_resolution_fields": 8,
+          "new_fixture_attempts": 0,
+          "preparation_history_unchanged": true,
+          "stage": 2
+        }
+      ]
+    },
+    {
+      "mechanism": "Fixture account setup",
+      "retry_rule_match": null,
+      "stages": [
+        {
+          "baseline_history_payload_bytes": 1291,
+          "baseline_history_records": 2,
+          "caller_choice_fields": 4,
+          "choices": 1,
+          "direct_history_payload_bytes": 0,
+          "direct_history_records": 0,
+          "direct_journal_path_fields": 1,
+          "exact_event_and_trace_match": true,
+          "exact_preparation_match": true,
+          "expected_pending_match": true,
+          "external_effects": 0,
+          "historical_attempt_count_match": true,
+          "journal_bytes_unchanged": true,
+          "manual_resolution_fields": 8,
+          "new_fixture_attempts": 0,
+          "preparation_history_unchanged": true,
+          "stage": 1
+        }
+      ]
+    }
+  ],
+  "comparison": "Caller-transferred canonical history records/bytes only; local history is still read and validated internally.",
+  "direct_history_payload_bytes": 0,
+  "direct_history_records": 0,
+  "direct_journal_path_fields": 5,
+  "exact_event_trace_matches": 5,
+  "exact_preparation_matches": 5,
+  "execution_authorized": false,
+  "external_effects": 0,
+  "journal_bytes_unchanged": 5,
+  "pending_matches": 5,
+  "protocol": "goal5_controlled_journal_resolution_comparison_v1",
+  "resolution_attempts": 0,
+  "retry_rule_matches": 2,
+  "stages": 5
+}

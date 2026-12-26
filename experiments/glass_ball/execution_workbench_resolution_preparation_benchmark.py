@@ -20,7 +20,7 @@ def _manual(e,outcome,eid):
             ambiguous_event_fingerprint=_fingerprint(e),outcome=outcome))
 
 
-def _exercise(case,i):
+def _exercise(case,i,*,journal_compare=None):
     args,b,rows,_,_=_fixture(case)
     a=dict(rows[0][0],event_id="fixture_ambiguous_a",fixture_effect="AMBIGUOUS",
         gates=dict.fromkeys(b["required_gates"],"FIXTURE_PASS"))
@@ -48,6 +48,9 @@ def _exercise(case,i):
             selections=[dict(request_id=e["request_id"],ambiguous_event_fingerprint=_fingerprint(e),
                              outcome=outcome,event_id=eid) for e,outcome,eid in choices]
             prepared=prepare_fixture_resolution(*args,_scenario(b,history),selections)
+            extra={}
+            if journal_compare is not None:
+                prepared,extra=journal_compare(path,args,b,history,selections,prepared)
             exact=prepared["resolution_scenario"]==_scenario(b,manual)
             reread=rehearse_persisted(path,*args,_scenario(b,[]))
             unchanged=reread["history_fingerprint"]==before["history_fingerprint"]
@@ -61,7 +64,7 @@ def _exercise(case,i):
                 choices=len(choices),exact_event_and_trace_match=exact,expected_pending_match=same,
                 historical_attempt_count_match=durable["fixture_attempts"]==attempts,
                 preparation_history_unchanged=unchanged,new_fixture_attempts=durable["new_fixture_attempts"],
-                external_effects=durable["external_effects"]))
+                external_effects=durable["external_effects"],**extra))
         # Check actual retry rule following selected NO_EFFECT in case 2.
         retry_same=None
         if i==1:
