@@ -1,0 +1,940 @@
+{
+  "actual_aggregate_sha256": "b907673662b04c5b12a2c04a59a8d0a85043eb40b88fd822ad62126fafb90c45",
+  "actual_native_dossier_count": 5,
+  "actual_paid_dossier_count": 5,
+  "actual_qualified_count": 0,
+  "cases": [
+    {
+      "case": "on_time_undercollection",
+      "fit": false,
+      "result": {
+        "actual_cash_verified": false,
+        "amount_checks": [
+          {
+            "buyer_id": "buyer-0",
+            "cash_class": "UNRESTRICTED_SALE_CASH",
+            "declared_gross": "100",
+            "discrepancy": true,
+            "event_id": "clear-0",
+            "expected_gross": "900",
+            "period_id": null,
+            "role": "SALE_CLEARANCE",
+            "transaction_id": "txn-0"
+          }
+        ],
+        "authority": "RECOVERED_EXPORT_CLAIMS_ARITHMETIC_ONLY; NO AUTHENTICATED OBSERVATION OR INDEPENDENT FORECAST PROOF",
+        "batch_unit_dispositions": [],
+        "evidence_verified": false,
+        "execution_authorized": false,
+        "forecasts_verified": false,
+        "issues": [
+          {
+            "buyer_id": "buyer-0",
+            "code": "GROSS_ROLE_AMOUNT_DIFFERS_FROM_MODEL:SALE_CLEARANCE",
+            "period_id": null,
+            "transaction_id": "txn-0"
+          }
+        ],
+        "limitations": "Declared full gross leg parity only; no summation, fees, net cash, cleared-funds authentication, intraday ordering, liability discharge, or completed actual transaction implied. Partial/multiple legs remain held; no credit to objective.",
+        "receipt_authenticated": false,
+        "semantic_scope_verified": false,
+        "status": "HOLD_DECLARED_CASH_DISCREPANCY",
+        "unresolved_roles": []
+      }
+    },
+    {
+      "case": "full_gross_sale",
+      "fit": false,
+      "result": {
+        "actual_cash_verified": false,
+        "amount_checks": [
+          {
+            "buyer_id": "buyer-0",
+            "cash_class": "UNRESTRICTED_SALE_CASH",
+            "declared_gross": "900",
+            "discrepancy": false,
+            "event_id": "clear-0",
+            "expected_gross": "900",
+            "period_id": null,
+            "role": "SALE_CLEARANCE",
+            "transaction_id": "txn-0"
+          }
+        ],
+        "authority": "RECOVERED_EXPORT_CLAIMS_ARITHMETIC_ONLY; NO AUTHENTICATED OBSERVATION OR INDEPENDENT FORECAST PROOF",
+        "batch_unit_dispositions": [],
+        "evidence_verified": false,
+        "execution_authorized": false,
+        "forecasts_verified": false,
+        "issues": [],
+        "limitations": "Declared full gross leg parity only; no summation, fees, net cash, cleared-funds authentication, intraday ordering, liability discharge, or completed actual transaction implied. Partial/multiple legs remain held; no credit to objective.",
+        "receipt_authenticated": false,
+        "semantic_scope_verified": false,
+        "status": "DECLARED_GROSS_ROLE_COMPARISON_ONLY",
+        "unresolved_roles": []
+      }
+    },
+    {
+      "case": "actual_aggregate_as_role_receipt",
+      "fit": false,
+      "result": {
+        "actual_cash_verified": false,
+        "amount_checks": [],
+        "authority": "RECOVERED_EXPORT_CLAIMS_ARITHMETIC_ONLY; NO AUTHENTICATED OBSERVATION OR INDEPENDENT FORECAST PROOF",
+        "batch_unit_dispositions": [],
+        "evidence_verified": false,
+        "execution_authorized": false,
+        "forecasts_verified": false,
+        "issues": [],
+        "receipt_authenticated": false,
+        "semantic_scope_verified": false,
+        "status": "HOLD_ROLE_RECEIPTS_OR_SCOPE_UNRESOLVED",
+        "unresolved_roles": []
+      }
+    },
+    {
+      "case": "partial_receipts_unsupported_not_counted",
+      "fit": false,
+      "result": {
+        "actual_cash_verified": false,
+        "amount_checks": [],
+        "authority": "RECOVERED_EXPORT_CLAIMS_ARITHMETIC_ONLY; NO AUTHENTICATED OBSERVATION OR INDEPENDENT FORECAST PROOF",
+        "batch_unit_dispositions": [],
+        "evidence_verified": false,
+        "execution_authorized": false,
+        "forecasts_verified": false,
+        "issues": [],
+        "receipt_authenticated": false,
+        "semantic_scope_verified": false,
+        "status": "HOLD_ROLE_RECEIPTS_OR_SCOPE_UNRESOLVED",
+        "unresolved_roles": []
+      }
+    },
+    {
+      "case": "on_time_undercollection",
+      "fit": true,
+      "result": {
+        "actual_cash_verified": false,
+        "amount_checks": [
+          {
+            "buyer_id": "buyer-0",
+            "cash_class": "UNRESTRICTED_SALE_CASH",
+            "declared_gross": "100",
+            "discrepancy": true,
+            "event_id": "clear-0",
+            "expected_gross": "900",
+            "period_id": null,
+            "role": "SALE_CLEARANCE",
+            "transaction_id": "txn-0"
+          }
+        ],
+        "authority": "RECOVERED_EXPORT_CLAIMS_ARITHMETIC_ONLY; NO AUTHENTICATED OBSERVATION OR INDEPENDENT FORECAST PROOF",
+        "batch_unit_dispositions": [],
+        "evidence_verified": false,
+        "execution_authorized": false,
+        "forecasts_verified": false,
+        "issues": [
+          {
+            "buyer_id": "buyer-0",
+            "code": "GROSS_ROLE_AMOUNT_DIFFERS_FROM_MODEL:SALE_CLEARANCE",
+            "period_id": null,
+            "transaction_id": "txn-0"
+          }
+        ],
+        "limitations": "Declared full gross leg parity only; no summation, fees, net cash, cleared-funds authentication, intraday ordering, liability discharge, or completed actual transaction implied. Partial/multiple legs remain held; no credit to objective.",
+        "receipt_authenticated": false,
+        "semantic_scope_verified": false,
+        "status": "HOLD_DECLARED_CASH_DISCREPANCY",
+        "unresolved_roles": []
+      }
+    },
+    {
+      "case": "full_gross_sale",
+      "fit": true,
+      "result": {
+        "actual_cash_verified": false,
+        "amount_checks": [
+          {
+            "buyer_id": "buyer-0",
+            "cash_class": "UNRESTRICTED_SALE_CASH",
+            "declared_gross": "900",
+            "discrepancy": false,
+            "event_id": "clear-0",
+            "expected_gross": "900",
+            "period_id": null,
+            "role": "SALE_CLEARANCE",
+            "transaction_id": "txn-0"
+          }
+        ],
+        "authority": "RECOVERED_EXPORT_CLAIMS_ARITHMETIC_ONLY; NO AUTHENTICATED OBSERVATION OR INDEPENDENT FORECAST PROOF",
+        "batch_unit_dispositions": [],
+        "evidence_verified": false,
+        "execution_authorized": false,
+        "forecasts_verified": false,
+        "issues": [],
+        "limitations": "Declared full gross leg parity only; no summation, fees, net cash, cleared-funds authentication, intraday ordering, liability discharge, or completed actual transaction implied. Partial/multiple legs remain held; no credit to objective.",
+        "receipt_authenticated": false,
+        "semantic_scope_verified": false,
+        "status": "DECLARED_GROSS_ROLE_COMPARISON_ONLY",
+        "unresolved_roles": []
+      }
+    },
+    {
+      "case": "actual_aggregate_as_role_receipt",
+      "fit": true,
+      "result": {
+        "actual_cash_verified": false,
+        "amount_checks": [],
+        "authority": "RECOVERED_EXPORT_CLAIMS_ARITHMETIC_ONLY; NO AUTHENTICATED OBSERVATION OR INDEPENDENT FORECAST PROOF",
+        "batch_unit_dispositions": [],
+        "evidence_verified": false,
+        "execution_authorized": false,
+        "forecasts_verified": false,
+        "issues": [],
+        "receipt_authenticated": false,
+        "semantic_scope_verified": false,
+        "status": "HOLD_ROLE_RECEIPTS_OR_SCOPE_UNRESOLVED",
+        "unresolved_roles": []
+      }
+    },
+    {
+      "case": "partial_receipts_unsupported_not_counted",
+      "fit": true,
+      "result": {
+        "actual_cash_verified": false,
+        "amount_checks": [],
+        "authority": "RECOVERED_EXPORT_CLAIMS_ARITHMETIC_ONLY; NO AUTHENTICATED OBSERVATION OR INDEPENDENT FORECAST PROOF",
+        "batch_unit_dispositions": [],
+        "evidence_verified": false,
+        "execution_authorized": false,
+        "forecasts_verified": false,
+        "issues": [],
+        "receipt_authenticated": false,
+        "semantic_scope_verified": false,
+        "status": "HOLD_ROLE_RECEIPTS_OR_SCOPE_UNRESOLVED",
+        "unresolved_roles": []
+      }
+    },
+    {
+      "case": "same_deposit_release",
+      "fit": null,
+      "result": {
+        "actual_cash_verified": false,
+        "amount_checks": [
+          {
+            "buyer_id": "buyer-0",
+            "cash_class": "RESTRICTED_CUSTOMER_FUNDS",
+            "declared_gross": "900",
+            "discrepancy": false,
+            "event_id": "dep-0",
+            "expected_gross": "900",
+            "period_id": null,
+            "role": "RESTRICTED_DEPOSIT",
+            "transaction_id": "txn-0"
+          },
+          {
+            "buyer_id": "buyer-0",
+            "cash_class": "UNRESTRICTED_BATCH_CASH",
+            "declared_gross": "900",
+            "discrepancy": false,
+            "event_id": "clear-0",
+            "expected_gross": "900",
+            "period_id": null,
+            "role": "BATCH_PAYOUT",
+            "transaction_id": "txn-0"
+          }
+        ],
+        "authority": "RECOVERED_EXPORT_CLAIMS_ARITHMETIC_ONLY; NO AUTHENTICATED OBSERVATION OR INDEPENDENT FORECAST PROOF",
+        "batch_unit_dispositions": [
+          {
+            "buyer_id": "buyer-0",
+            "deposit_event_id": "dep-0",
+            "disposition": "PAYOUT_RELEASE_OF_SAME_DECLARED_DEPOSIT_ONLY",
+            "payout_event_id": "clear-0",
+            "period_id": null,
+            "refund_event_id": null,
+            "transaction_id": "txn-0"
+          }
+        ],
+        "evidence_verified": false,
+        "execution_authorized": false,
+        "forecasts_verified": false,
+        "issues": [],
+        "limitations": "Declared full gross leg parity only; no summation, fees, net cash, cleared-funds authentication, intraday ordering, liability discharge, or completed actual transaction implied. Partial/multiple legs remain held; no credit to objective.",
+        "receipt_authenticated": false,
+        "semantic_scope_verified": false,
+        "status": "DECLARED_GROSS_ROLE_COMPARISON_ONLY",
+        "unresolved_roles": []
+      }
+    },
+    {
+      "case": "partial_deposit_vs_payout",
+      "fit": null,
+      "result": {
+        "actual_cash_verified": false,
+        "amount_checks": [
+          {
+            "buyer_id": "buyer-0",
+            "cash_class": "RESTRICTED_CUSTOMER_FUNDS",
+            "declared_gross": "400",
+            "discrepancy": true,
+            "event_id": "dep-0",
+            "expected_gross": "900",
+            "period_id": null,
+            "role": "RESTRICTED_DEPOSIT",
+            "transaction_id": "txn-0"
+          },
+          {
+            "buyer_id": "buyer-0",
+            "cash_class": "UNRESTRICTED_BATCH_CASH",
+            "declared_gross": "900",
+            "discrepancy": false,
+            "event_id": "clear-0",
+            "expected_gross": "900",
+            "period_id": null,
+            "role": "BATCH_PAYOUT",
+            "transaction_id": "txn-0"
+          }
+        ],
+        "authority": "RECOVERED_EXPORT_CLAIMS_ARITHMETIC_ONLY; NO AUTHENTICATED OBSERVATION OR INDEPENDENT FORECAST PROOF",
+        "batch_unit_dispositions": [
+          {
+            "buyer_id": "buyer-0",
+            "deposit_event_id": "dep-0",
+            "disposition": "AMOUNT_OR_ORDER_UNRESOLVED",
+            "payout_event_id": "clear-0",
+            "period_id": null,
+            "refund_event_id": null,
+            "transaction_id": "txn-0"
+          }
+        ],
+        "evidence_verified": false,
+        "execution_authorized": false,
+        "forecasts_verified": false,
+        "issues": [
+          {
+            "buyer_id": "buyer-0",
+            "code": "GROSS_ROLE_AMOUNT_DIFFERS_FROM_MODEL:RESTRICTED_DEPOSIT",
+            "period_id": null,
+            "transaction_id": "txn-0"
+          },
+          {
+            "buyer_id": "buyer-0",
+            "code": "BATCH_PAYOUT_AMOUNT_DIFFERS_FROM_DEPOSIT",
+            "period_id": null,
+            "transaction_id": "txn-0"
+          }
+        ],
+        "limitations": "Declared full gross leg parity only; no summation, fees, net cash, cleared-funds authentication, intraday ordering, liability discharge, or completed actual transaction implied. Partial/multiple legs remain held; no credit to objective.",
+        "receipt_authenticated": false,
+        "semantic_scope_verified": false,
+        "status": "HOLD_DECLARED_CASH_DISCREPANCY",
+        "unresolved_roles": []
+      }
+    },
+    {
+      "case": "no_original_deposit",
+      "fit": null,
+      "result": {
+        "actual_cash_verified": false,
+        "amount_checks": [
+          {
+            "buyer_id": "buyer-0",
+            "cash_class": "UNRESTRICTED_BATCH_CASH",
+            "declared_gross": "900",
+            "discrepancy": false,
+            "event_id": "clear-0",
+            "expected_gross": "900",
+            "period_id": null,
+            "role": "BATCH_PAYOUT",
+            "transaction_id": "txn-0"
+          }
+        ],
+        "authority": "RECOVERED_EXPORT_CLAIMS_ARITHMETIC_ONLY; NO AUTHENTICATED OBSERVATION OR INDEPENDENT FORECAST PROOF",
+        "batch_unit_dispositions": [
+          {
+            "buyer_id": "buyer-0",
+            "deposit_event_id": null,
+            "disposition": "AMOUNT_OR_ORDER_UNRESOLVED",
+            "payout_event_id": "clear-0",
+            "period_id": null,
+            "refund_event_id": null,
+            "transaction_id": "txn-0"
+          }
+        ],
+        "evidence_verified": false,
+        "execution_authorized": false,
+        "forecasts_verified": false,
+        "issues": [],
+        "limitations": "Declared full gross leg parity only; no summation, fees, net cash, cleared-funds authentication, intraday ordering, liability discharge, or completed actual transaction implied. Partial/multiple legs remain held; no credit to objective.",
+        "receipt_authenticated": false,
+        "semantic_scope_verified": false,
+        "status": "HOLD_CASH_ROLE_INCOMPLETE",
+        "unresolved_roles": [
+          {
+            "buyer_id": "buyer-0",
+            "period_id": null,
+            "reason": "MISSING_EXACT_FULL_ROLE",
+            "role": "RESTRICTED_DEPOSIT",
+            "transaction_id": "txn-0"
+          }
+        ]
+      }
+    },
+    {
+      "case": "payout_and_cancel_same_unit",
+      "fit": null,
+      "result": {
+        "actual_cash_verified": false,
+        "amount_checks": [
+          {
+            "buyer_id": "buyer-0",
+            "cash_class": "RESTRICTED_CUSTOMER_FUNDS",
+            "declared_gross": "900",
+            "discrepancy": false,
+            "event_id": "dep-0",
+            "expected_gross": "900",
+            "period_id": null,
+            "role": "RESTRICTED_DEPOSIT",
+            "transaction_id": "txn-0"
+          },
+          {
+            "buyer_id": "buyer-0",
+            "cash_class": "UNRESTRICTED_BATCH_CASH",
+            "declared_gross": "900",
+            "discrepancy": false,
+            "event_id": "clear-0",
+            "expected_gross": "900",
+            "period_id": null,
+            "role": "BATCH_PAYOUT",
+            "transaction_id": "txn-0"
+          }
+        ],
+        "authority": "RECOVERED_EXPORT_CLAIMS_ARITHMETIC_ONLY; NO AUTHENTICATED OBSERVATION OR INDEPENDENT FORECAST PROOF",
+        "batch_unit_dispositions": [
+          {
+            "buyer_id": "buyer-0",
+            "deposit_event_id": "dep-0",
+            "disposition": "CONFLICTING_RELEASE_AND_REFUND_HOLD",
+            "payout_event_id": "clear-0",
+            "period_id": null,
+            "refund_event_id": null,
+            "transaction_id": "txn-0"
+          }
+        ],
+        "evidence_verified": false,
+        "execution_authorized": false,
+        "forecasts_verified": false,
+        "issues": [
+          {
+            "buyer_id": "buyer-0",
+            "code": "BATCH_PAYOUT_AND_CANCELLATION_OR_REFUND",
+            "period_id": null,
+            "transaction_id": "txn-0"
+          }
+        ],
+        "limitations": "Declared full gross leg parity only; no summation, fees, net cash, cleared-funds authentication, intraday ordering, liability discharge, or completed actual transaction implied. Partial/multiple legs remain held; no credit to objective.",
+        "receipt_authenticated": false,
+        "semantic_scope_verified": false,
+        "status": "HOLD_DECLARED_CASH_DISCREPANCY",
+        "unresolved_roles": []
+      }
+    },
+    {
+      "case": "fee_disjoint_principal_recovery",
+      "fit": null,
+      "result": {
+        "actual_cash_verified": false,
+        "amount_checks": [
+          {
+            "buyer_id": "buyer-0",
+            "cash_class": "OWN_EARNED_FEE",
+            "declared_gross": "900",
+            "discrepancy": false,
+            "event_id": "clear-0",
+            "expected_gross": "900",
+            "period_id": null,
+            "role": "FEE_CLEARANCE",
+            "transaction_id": "txn-0"
+          },
+          {
+            "buyer_id": "buyer-0",
+            "cash_class": "OPERATOR_PRINCIPAL_DISBURSEMENT",
+            "declared_gross": "8.25",
+            "discrepancy": false,
+            "event_id": "advance-0",
+            "expected_gross": "8.25",
+            "period_id": null,
+            "role": "VENDOR_ADVANCE",
+            "transaction_id": "txn-0"
+          },
+          {
+            "buyer_id": "buyer-0",
+            "cash_class": "PRINCIPAL_RECOVERY",
+            "declared_gross": "8.25",
+            "discrepancy": false,
+            "event_id": "principal-0",
+            "expected_gross": "8.25",
+            "period_id": null,
+            "role": "PRINCIPAL_REIMBURSEMENT",
+            "transaction_id": "txn-0"
+          }
+        ],
+        "authority": "RECOVERED_EXPORT_CLAIMS_ARITHMETIC_ONLY; NO AUTHENTICATED OBSERVATION OR INDEPENDENT FORECAST PROOF",
+        "batch_unit_dispositions": [],
+        "evidence_verified": false,
+        "execution_authorized": false,
+        "forecasts_verified": false,
+        "issues": [],
+        "limitations": "Declared full gross leg parity only; no summation, fees, net cash, cleared-funds authentication, intraday ordering, liability discharge, or completed actual transaction implied. Partial/multiple legs remain held; no credit to objective.",
+        "receipt_authenticated": false,
+        "semantic_scope_verified": false,
+        "status": "DECLARED_GROSS_ROLE_COMPARISON_ONLY",
+        "unresolved_roles": []
+      }
+    },
+    {
+      "case": "principal_padded_fee",
+      "fit": null,
+      "result": {
+        "actual_cash_verified": false,
+        "amount_checks": [
+          {
+            "buyer_id": "buyer-0",
+            "cash_class": "OWN_EARNED_FEE",
+            "declared_gross": "908.25",
+            "discrepancy": true,
+            "event_id": "clear-0",
+            "expected_gross": "900",
+            "period_id": null,
+            "role": "FEE_CLEARANCE",
+            "transaction_id": "txn-0"
+          },
+          {
+            "buyer_id": "buyer-0",
+            "cash_class": "OPERATOR_PRINCIPAL_DISBURSEMENT",
+            "declared_gross": "8.25",
+            "discrepancy": false,
+            "event_id": "advance-0",
+            "expected_gross": "8.25",
+            "period_id": null,
+            "role": "VENDOR_ADVANCE",
+            "transaction_id": "txn-0"
+          },
+          {
+            "buyer_id": "buyer-0",
+            "cash_class": "PRINCIPAL_RECOVERY",
+            "declared_gross": "8.25",
+            "discrepancy": false,
+            "event_id": "principal-0",
+            "expected_gross": "8.25",
+            "period_id": null,
+            "role": "PRINCIPAL_REIMBURSEMENT",
+            "transaction_id": "txn-0"
+          }
+        ],
+        "authority": "RECOVERED_EXPORT_CLAIMS_ARITHMETIC_ONLY; NO AUTHENTICATED OBSERVATION OR INDEPENDENT FORECAST PROOF",
+        "batch_unit_dispositions": [],
+        "evidence_verified": false,
+        "execution_authorized": false,
+        "forecasts_verified": false,
+        "issues": [
+          {
+            "buyer_id": "buyer-0",
+            "code": "GROSS_ROLE_AMOUNT_DIFFERS_FROM_MODEL:FEE_CLEARANCE",
+            "period_id": null,
+            "transaction_id": "txn-0"
+          }
+        ],
+        "limitations": "Declared full gross leg parity only; no summation, fees, net cash, cleared-funds authentication, intraday ordering, liability discharge, or completed actual transaction implied. Partial/multiple legs remain held; no credit to objective.",
+        "receipt_authenticated": false,
+        "semantic_scope_verified": false,
+        "status": "HOLD_DECLARED_CASH_DISCREPANCY",
+        "unresolved_roles": []
+      }
+    },
+    {
+      "case": "principal_shortfall",
+      "fit": null,
+      "result": {
+        "actual_cash_verified": false,
+        "amount_checks": [
+          {
+            "buyer_id": "buyer-0",
+            "cash_class": "OWN_EARNED_FEE",
+            "declared_gross": "900",
+            "discrepancy": false,
+            "event_id": "clear-0",
+            "expected_gross": "900",
+            "period_id": null,
+            "role": "FEE_CLEARANCE",
+            "transaction_id": "txn-0"
+          },
+          {
+            "buyer_id": "buyer-0",
+            "cash_class": "OPERATOR_PRINCIPAL_DISBURSEMENT",
+            "declared_gross": "8.25",
+            "discrepancy": false,
+            "event_id": "advance-0",
+            "expected_gross": "8.25",
+            "period_id": null,
+            "role": "VENDOR_ADVANCE",
+            "transaction_id": "txn-0"
+          },
+          {
+            "buyer_id": "buyer-0",
+            "cash_class": "PRINCIPAL_RECOVERY",
+            "declared_gross": "8",
+            "discrepancy": true,
+            "event_id": "principal-0",
+            "expected_gross": "8.25",
+            "period_id": null,
+            "role": "PRINCIPAL_REIMBURSEMENT",
+            "transaction_id": "txn-0"
+          }
+        ],
+        "authority": "RECOVERED_EXPORT_CLAIMS_ARITHMETIC_ONLY; NO AUTHENTICATED OBSERVATION OR INDEPENDENT FORECAST PROOF",
+        "batch_unit_dispositions": [],
+        "evidence_verified": false,
+        "execution_authorized": false,
+        "forecasts_verified": false,
+        "issues": [
+          {
+            "buyer_id": "buyer-0",
+            "code": "GROSS_ROLE_AMOUNT_DIFFERS_FROM_MODEL:PRINCIPAL_REIMBURSEMENT",
+            "period_id": null,
+            "transaction_id": "txn-0"
+          },
+          {
+            "buyer_id": "buyer-0",
+            "code": "VENDOR_PRINCIPAL_AMOUNT_NOT_RECONCILED",
+            "period_id": null,
+            "transaction_id": "txn-0"
+          }
+        ],
+        "limitations": "Declared full gross leg parity only; no summation, fees, net cash, cleared-funds authentication, intraday ordering, liability discharge, or completed actual transaction implied. Partial/multiple legs remain held; no credit to objective.",
+        "receipt_authenticated": false,
+        "semantic_scope_verified": false,
+        "status": "HOLD_DECLARED_CASH_DISCREPANCY",
+        "unresolved_roles": []
+      }
+    }
+  ],
+  "classification": "Actual historical ledger negative controls and campaign aggregate; all per-unit role events, costs, escrow and receipt joins controlled. No actual paid order, settlement, qualification or independent reviewer.",
+  "current_native_controls": [
+    {
+      "binding": "PACKET_NOT_CURRENT",
+      "candidate": "fire_alarm_inspection_coordination",
+      "dossier_fingerprint": "da51fa3c0e6ffc76583587771a0786bb59d9f6d3f6c6f2ed7594d84aedf80f09",
+      "execution_authorized": false,
+      "source_verdict": "OPEN",
+      "verdict": "MISSING_INPUTS"
+    },
+    {
+      "binding": "PACKET_NOT_CURRENT",
+      "candidate": "digital_download_sales",
+      "dossier_fingerprint": "ae101935d99c74e25769596dba257db631b630f0f35c9a68b48ae284ee4b0999",
+      "execution_authorized": false,
+      "source_verdict": "OPEN",
+      "verdict": "MISSING_INPUTS"
+    },
+    {
+      "binding": "PACKET_NOT_CURRENT",
+      "candidate": "equipment_rental_intermediation",
+      "dossier_fingerprint": "7d6dea0537a1934577084b65943aa1c9f3af7db3fcddae748e0070b27468eb2d",
+      "execution_authorized": false,
+      "source_verdict": "OPEN",
+      "verdict": "MISSING_INPUTS"
+    },
+    {
+      "binding": "PACKET_NOT_CURRENT",
+      "candidate": "junk_removal_coordination",
+      "dossier_fingerprint": "99a00534a2d390a6188f424c28a76c7852fd029bafd2eb8617e627ccdcc24935",
+      "execution_authorized": false,
+      "source_verdict": "OPEN",
+      "verdict": "MISSING_INPUTS"
+    },
+    {
+      "binding": "PACKET_NOT_CURRENT",
+      "candidate": "niche_data_aggregation_licensing",
+      "dossier_fingerprint": "c75af69859ca3cfcda05b1363634a93ec477c54882b4d88661c8b7e180839e63",
+      "execution_authorized": false,
+      "source_verdict": "OPEN",
+      "verdict": "MISSING_INPUTS"
+    }
+  ],
+  "execution_authorized": false,
+  "prior_payer_negative_controls": {
+    "native": {
+      "execution_authorized": false,
+      "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+      "probes": [
+        {
+          "actual_frame": {
+            "biggest_doubt": "Licensed alarm contractors already offer all\u2011in\u2011one inspection packages, so a separate broker may seem unnecessary to the store owner.",
+            "business": "A coordination service that schedules, documents, and files the required annual fire\u2011alarm system inspection for small retail stores, charging a flat convenience fee per inspection.",
+            "customer": "Owner or manager of a small retail store (typically <5,000\u202fsq\u202fft) that must maintain a certified fire\u2011alarm system.",
+            "job": "One coordinated annual fire\u2011alarm inspection \u2013 includes contacting a licensed alarm contractor, arranging the visit, obtaining the inspection report, and filing any required municipal paperwork.",
+            "reached_by": "Targeted Facebook ads and local business\u2011association email newsletters that promote the convenience of a single\u2011fee inspection coordination."
+          },
+          "binding": {
+            "economic_input_verified": false,
+            "execution_authorized": false,
+            "independently_verified": false,
+            "objective_fit_verified": false,
+            "status": "PACKET_NOT_CURRENT"
+          },
+          "candidate": "fire_alarm_inspection_coordination",
+          "dossier_fingerprint": "da51fa3c0e6ffc76583587771a0786bb59d9f6d3f6c6f2ed7594d84aedf80f09",
+          "missing": [
+            "fulfillment",
+            "price",
+            "cost_per_sale",
+            "setup_cost",
+            "fee_rate",
+            "reply_rate",
+            "close_rate",
+            "setup_days",
+            "sales_days",
+            "collection_days",
+            "contacts_per_day",
+            "market_sales",
+            "capacity_per_day",
+            "customer_prepay",
+            "inventory_required"
+          ],
+          "verdict": "MISSING_INPUTS"
+        },
+        {
+          "actual_frame": {
+            "biggest_doubt": "An experienced operator will question whether a $20 fee can cover the inspection price, credit\u2011card fees, liability insurance, labor time and the cost of acquiring each lead.",
+            "business": "A California\u2011based concierge that schedules, pays for, and delivers the state\u2011mandated smog\u2011check certificate for a single vehicle owner, charging a flat $20 convenience fee per completed test.",
+            "customer": "California vehicle owners who must pass a smog check to renew registration, typically within 30\u202fdays of the renewal deadline.",
+            "job": "One completed smog\u2011check arrangement: the concierge books the appointment at an authorized station, pays the station\u2019s price, collects the certificate, and emails it to the driver.",
+            "reached_by": "Targeted Google Search and Facebook ads aimed at drivers 2\u202fweeks before their registration due date, plus local SEO landing page that captures phone/email leads."
+          },
+          "binding": {
+            "economic_input_verified": false,
+            "execution_authorized": false,
+            "independently_verified": false,
+            "objective_fit_verified": false,
+            "status": "PACKET_NOT_CURRENT"
+          },
+          "candidate": "vehicle_emissions_testing_arrangement",
+          "dossier_fingerprint": "33971b06a45a957c820d3ef56e1b5b1abe56d73ca03e88e5d7e7233b853fb0a6",
+          "missing": [
+            "fulfillment",
+            "price",
+            "cost_per_sale",
+            "setup_cost",
+            "fee_rate",
+            "reply_rate",
+            "close_rate",
+            "setup_days",
+            "sales_days",
+            "collection_days",
+            "contacts_per_day",
+            "market_sales",
+            "capacity_per_day",
+            "customer_prepay",
+            "inventory_required"
+          ],
+          "verdict": "MISSING_INPUTS"
+        },
+        {
+          "actual_frame": {
+            "biggest_doubt": "An experienced operator would first question whether the limited geographic market and seasonal weather constraints provide enough volume to sustain a profitable independent business.",
+            "business": "Coordinate and schedule state\u2011licensed septic system inspections for rural homeowners, charging a service fee for arranging the inspector, handling paperwork, and delivering the compliance report.",
+            "customer": "Homeowners in rural U.S. counties who have on\u2011site septic systems and must meet annual inspection requirements.",
+            "job": "One unit = arranging one annual septic inspection for a single property (scheduling the licensed inspector, filing required paperwork, and providing the homeowner with the inspection report).",
+            "reached_by": "Targeted direct mail to rural zip codes, local newspaper ads, localized SEO (\"rural septic inspection\"), partnerships with real\u2011estate agents and property\u2011management firms, and community\u2011board flyers."
+          },
+          "binding": {
+            "economic_input_verified": false,
+            "execution_authorized": false,
+            "independently_verified": false,
+            "objective_fit_verified": false,
+            "status": "PACKET_NOT_CURRENT"
+          },
+          "candidate": "septic_system_inspection_coordination",
+          "dossier_fingerprint": "43dbfd194475e2a8624f4e527e5c986815df0dc19cc1ef544168c532a70b20ea",
+          "missing": [
+            "fulfillment",
+            "price",
+            "cost_per_sale",
+            "setup_cost",
+            "fee_rate",
+            "reply_rate",
+            "close_rate",
+            "setup_days",
+            "sales_days",
+            "collection_days",
+            "contacts_per_day",
+            "market_sales",
+            "capacity_per_day",
+            "customer_prepay",
+            "inventory_required"
+          ],
+          "verdict": "MISSING_INPUTS"
+        },
+        {
+          "actual_frame": {
+            "biggest_doubt": "Whether the net revenue per ticket (after Eventbrite 3.7%\u202f+\u202f$1.79 service fee, 2.9% processing fee, and the proportional share of the $100 shelter rental) remains positive once potential refunds and payout timing (7\u201114\u202fday lag) are accounted for.",
+            "business": "Community Arts Collective (event organizer)",
+            "customer": "Individual attendee purchasing a prepaid general\u2011admission ticket",
+            "job": "Sale of one prepaid general\u2011admission ticket ($25) for a Saturday afternoon community concert held at the James Madison park shelter (full\u2011day rental $100). The ticket is sold via Eventbrite, collected, and the attendee receives entry to the event on the day of the concert.",
+            "reached_by": "Synthesis of legacy quotes on Eventbrite service and processing fees, Madison city shelter rental rates, and Eventbrite marketplace acquisition insights."
+          },
+          "binding": {
+            "economic_input_verified": false,
+            "execution_authorized": false,
+            "independently_verified": false,
+            "objective_fit_verified": false,
+            "status": "PACKET_NOT_CURRENT"
+          },
+          "candidate": "prepaid_event_access",
+          "dossier_fingerprint": "2f39ffa9a356ae7ff483e8368beb6d8a8254d5c914c749c5d689f2c7dbed8985",
+          "missing": [
+            "fulfillment",
+            "price",
+            "cost_per_sale",
+            "setup_cost",
+            "fee_rate",
+            "reply_rate",
+            "close_rate",
+            "setup_days",
+            "sales_days",
+            "collection_days",
+            "contacts_per_day",
+            "market_sales",
+            "capacity_per_day",
+            "customer_prepay",
+            "inventory_required"
+          ],
+          "verdict": "MISSING_INPUTS"
+        }
+      ],
+      "qualified": 0,
+      "selected_plan": null
+    },
+    "paid": {
+      "execution_authorized": false,
+      "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+      "probes": [
+        {
+          "actual_frame": {
+            "biggest_doubt": "Licensed alarm contractors already offer all\u2011in\u2011one inspection packages, so a separate broker may seem unnecessary to the store owner.",
+            "business": "A coordination service that schedules, documents, and files the required annual fire\u2011alarm system inspection for small retail stores, charging a flat convenience fee per inspection.",
+            "customer": "Owner or manager of a small retail store (typically <5,000\u202fsq\u202fft) that must maintain a certified fire\u2011alarm system.",
+            "job": "One coordinated annual fire\u2011alarm inspection \u2013 includes contacting a licensed alarm contractor, arranging the visit, obtaining the inspection report, and filing any required municipal paperwork.",
+            "reached_by": "Targeted Facebook ads and local business\u2011association email newsletters that promote the convenience of a single\u2011fee inspection coordination."
+          },
+          "binding": {
+            "economic_input_verified": false,
+            "execution_authorized": false,
+            "independently_verified": false,
+            "objective_fit_verified": false,
+            "status": "PACKET_NOT_CURRENT"
+          },
+          "candidate": "fire_alarm_inspection_coordination",
+          "dossier_fingerprint": "da51fa3c0e6ffc76583587771a0786bb59d9f6d3f6c6f2ed7594d84aedf80f09",
+          "missing": [
+            "fulfillment",
+            "price",
+            "cost_per_sale",
+            "setup_cost",
+            "fee_rate",
+            "reply_rate",
+            "close_rate",
+            "setup_days",
+            "sales_days",
+            "collection_days",
+            "contacts_per_day",
+            "market_sales",
+            "capacity_per_day",
+            "customer_prepay",
+            "inventory_required"
+          ],
+          "verdict": "MISSING_INPUTS"
+        },
+        {
+          "actual_frame": {
+            "biggest_doubt": "An experienced operator will question whether a $20 fee can cover the inspection price, credit\u2011card fees, liability insurance, labor time and the cost of acquiring each lead.",
+            "business": "A California\u2011based concierge that schedules, pays for, and delivers the state\u2011mandated smog\u2011check certificate for a single vehicle owner, charging a flat $20 convenience fee per completed test.",
+            "customer": "California vehicle owners who must pass a smog check to renew registration, typically within 30\u202fdays of the renewal deadline.",
+            "job": "One completed smog\u2011check arrangement: the concierge books the appointment at an authorized station, pays the station\u2019s price, collects the certificate, and emails it to the driver.",
+            "reached_by": "Targeted Google Search and Facebook ads aimed at drivers 2\u202fweeks before their registration due date, plus local SEO landing page that captures phone/email leads."
+          },
+          "binding": {
+            "economic_input_verified": false,
+            "execution_authorized": false,
+            "independently_verified": false,
+            "objective_fit_verified": false,
+            "status": "PACKET_NOT_CURRENT"
+          },
+          "candidate": "vehicle_emissions_testing_arrangement",
+          "dossier_fingerprint": "33971b06a45a957c820d3ef56e1b5b1abe56d73ca03e88e5d7e7233b853fb0a6",
+          "missing": [
+            "fulfillment",
+            "price",
+            "cost_per_sale",
+            "setup_cost",
+            "fee_rate",
+            "reply_rate",
+            "close_rate",
+            "setup_days",
+            "sales_days",
+            "collection_days",
+            "contacts_per_day",
+            "market_sales",
+            "capacity_per_day",
+            "customer_prepay",
+            "inventory_required"
+          ],
+          "verdict": "MISSING_INPUTS"
+        },
+        {
+          "actual_frame": {
+            "biggest_doubt": "An experienced operator would first question whether the limited geographic market and seasonal weather constraints provide enough volume to sustain a profitable independent business.",
+            "business": "Coordinate and schedule state\u2011licensed septic system inspections for rural homeowners, charging a service fee for arranging the inspector, handling paperwork, and delivering the compliance report.",
+            "customer": "Homeowners in rural U.S. counties who have on\u2011site septic systems and must meet annual inspection requirements.",
+            "job": "One unit = arranging one annual septic inspection for a single property (scheduling the licensed inspector, filing required paperwork, and providing the homeowner with the inspection report).",
+            "reached_by": "Targeted direct mail to rural zip codes, local newspaper ads, localized SEO (\"rural septic inspection\"), partnerships with real\u2011estate agents and property\u2011management firms, and community\u2011board flyers."
+          },
+          "binding": {
+            "economic_input_verified": false,
+            "execution_authorized": false,
+            "independently_verified": false,
+            "objective_fit_verified": false,
+            "status": "PACKET_NOT_CURRENT"
+          },
+          "candidate": "septic_system_inspection_coordination",
+          "dossier_fingerprint": "1a9b0f457d6013c4ee78b9d5d7b41ed99c17f4f46bc91a14653b668d1f27c8db",
+          "missing": [
+            "fulfillment",
+            "price",
+            "cost_per_sale",
+            "setup_cost",
+            "fee_rate",
+            "reply_rate",
+            "close_rate",
+            "setup_days",
+            "sales_days",
+            "collection_days",
+            "contacts_per_day",
+            "market_sales",
+            "capacity_per_day",
+            "customer_prepay",
+            "inventory_required"
+          ],
+          "verdict": "MISSING_INPUTS"
+        }
+      ],
+      "qualified": 0,
+      "selected_plan": null
+    }
+  },
+  "prior_receipt_sha256": "cb5659d2994dcb18a12ed6f3310bf619f63f9ab385e21e902be18e59905066a4",
+  "prior_role_clock_and_negative_projection_unchanged": true,
+  "protocol": "gb1_acquisition_role_cash_replay_v1",
+  "selected_plan": null
+}

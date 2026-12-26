@@ -577,10 +577,110 @@ def audit_recovered(canonical,supplied,matched,line_span):
     return dict(arithmetic,transaction_role_timing=audit_transaction_roles(doc,address,refs(row),supplied,matched,line_span,arithmetic,lineage),receipt_id=address[0],receipt_sha256=address[1],occurrence_lineage=lineage,remaining_horizon=audit_remaining_horizon(arithmetic,desc['cohort_scope']),dated_availability=dated)
 
 
+def _cash_role_hold():
+    return dict(DENIED,status='HOLD_ROLE_RECEIPTS_OR_SCOPE_UNRESOLVED',
+                actual_cash_verified=False,amount_checks=[],issues=[],unresolved_roles=[],
+                batch_unit_dispositions=[])
+
+
+def compare_declared_gross_roles(groups,scope):
+    """Conditional gross-unit comparisons ONLY after exact typed line matching.
+
+    The existing model counts price as gross sale/own fee and books processor
+    expense separately. A restricted deposit is not an additional sale when
+    its value is released. No observed account balances, actual liquidity,
+    liability discharge, net cash or authorization can be derived here.
+    """
+    mode=scope['model_mode'];terms=scope['stage_timing_terms']
+    price=Decimal(str(scope['price']))
+    if not price.is_finite() or price<=0:raise ValueError('positive modeled unit price required')
+    amounts=[];issues=[];missing=[];batch=[]
+    cancellations={'FULL_BATCH_CANCELLATION','UNIT_CANCELLATION_AT_CUTOFF','CANCELLATION'}
+    for key,g in sorted(groups.items()):
+        base=dict(buyer_id=key[0],transaction_id=key[1],period_id=key[2])
+        def issue(code):issues.append(dict(base,code=code))
+        def need(role,reason='MISSING_EXACT_FULL_ROLE'):
+            missing.append(dict(base,role=role,reason=reason))
+        def compare(role,expected,*,required=True):
+            if role not in g:
+                if required:need(role)
+                return
+            observed=Decimal(g[role]['amount'])
+            if expected is None:
+                need(role,'MODEL_GROSS_AMOUNT_UNMAPPED')
+                return
+            expected=Decimal(str(expected))
+            if not expected.is_finite() or expected<=0:raise ValueError('positive modeled gross amount required')
+            different=observed!=expected
+            amounts.append(dict(base,role=role,event_id=g[role]['event_id'],cash_class=g[role]['cash_class'],
+                                expected_gross=format(expected,'f'),declared_gross=format(observed,'f'),
+                                discrepancy=different))
+            if different:issue('GROSS_ROLE_AMOUNT_DIFFERS_FROM_MODEL:'+role)
+        cancelled=bool(cancellations&g.keys())
+        if 'PAID_ORDER' not in g:need('PAID_ORDER')
+        if mode=='joint_batch':
+            before_issues=len(issues);before_missing=len(missing)
+            compare('RESTRICTED_DEPOSIT',price)
+            dep=g.get('RESTRICTED_DEPOSIT');payout=g.get('BATCH_PAYOUT');refund=g.get('REFUND')
+            if payout:
+                compare('BATCH_PAYOUT',price)
+                if cancelled or refund:issue('BATCH_PAYOUT_AND_CANCELLATION_OR_REFUND')
+                if dep and Decimal(dep['amount'])!=Decimal(payout['amount']):issue('BATCH_PAYOUT_AMOUNT_DIFFERS_FROM_DEPOSIT')
+                if dep and day(payout['on'])<day(dep['on']):issue('BATCH_PAYOUT_BEFORE_DEPOSIT')
+                if 'ACCEPTANCE' not in g:need('ACCEPTANCE')
+                elif day(payout['on'])<day(g['ACCEPTANCE']['on']):issue('BATCH_PAYOUT_BEFORE_ACCEPTANCE')
+            if refund:
+                compare('REFUND',price)
+                if (not {'FULL_BATCH_CANCELLATION','UNIT_CANCELLATION_AT_CUTOFF'}&g.keys()
+                    or 'UNIT_CANCELLATION_AT_CUTOFF' in g and 'batch_contract.partial_refund_contract.partial_refund_days' not in terms):
+                    need('CANCELLATION','EXACT_MODELED_CANCELLATION_ROLE_REQUIRED')
+                if dep and Decimal(dep['amount'])!=Decimal(refund['amount']):issue('BATCH_REFUND_AMOUNT_DIFFERS_FROM_DEPOSIT')
+                if dep and day(refund['on'])<day(dep['on']):issue('BATCH_REFUND_BEFORE_DEPOSIT')
+                if any(day(refund['on'])<day(g[r]['on']) for r in cancellations&g.keys()):
+                    issue('BATCH_REFUND_BEFORE_CANCELLATION')
+            if dep and 'BOOKING' in g and day(dep['on'])<day(g['BOOKING']['on']):issue('BATCH_DEPOSIT_BEFORE_BOOKING')
+            if dep and 'ACCEPTANCE' in g and day(g['ACCEPTANCE']['on'])<day(dep['on']):issue('BATCH_ACCEPTANCE_BEFORE_DEPOSIT')
+            if len(cancellations&g.keys())>1:issue('CONFLICTING_CANCELLATION_ROLES')
+            if not payout and not refund:need('REFUND' if cancelled else 'BATCH_PAYOUT')
+            disposition=('CONFLICTING_RELEASE_AND_REFUND_HOLD' if payout and (cancelled or refund) else
+                         'AMOUNT_OR_ORDER_UNRESOLVED' if len(issues)>before_issues or len(missing)>before_missing else
+                         'PAYOUT_RELEASE_OF_SAME_DECLARED_DEPOSIT_ONLY' if payout and dep else
+                         'REFUND_OF_SAME_DECLARED_DEPOSIT_ONLY' if refund and dep else
+                         'RESTRICTED_OR_UNRESOLVED_DEPOSIT_HOLD')
+            batch.append(dict(base,disposition=disposition,deposit_event_id=dep['event_id'] if dep else None,
+                              payout_event_id=payout['event_id'] if payout else None,
+                              refund_event_id=refund['event_id'] if refund else None))
+        elif mode=='payer_route_one_off':
+            compare('FEE_CLEARANCE',price)
+            route=terms.get('payer_route_contract.route')
+            vendor=terms.get('payer_route_contract.vendor_amount_per_sale')
+            expected_roles={'COORDINATOR_ADVANCES_REIMBURSED':('VENDOR_ADVANCE','PRINCIPAL_REIMBURSEMENT'),
+                            'COORDINATOR_BEAR_UNREIMBURSED':('VENDOR_EXPENSE',),
+                            'BUYER_PAYS_VENDOR_DIRECT':('DIRECT_VENDOR_PAYMENT',)}[route]
+            for role in expected_roles:compare(role,vendor)
+            for role in ('VENDOR_ADVANCE','PRINCIPAL_REIMBURSEMENT','VENDOR_EXPENSE','DIRECT_VENDOR_PAYMENT'):
+                if role not in expected_roles and role in g:issue('CASH_ROLE_CONTRADICTS_PAYER_ROUTE:'+role)
+            if 'VENDOR_ADVANCE' in g and 'PRINCIPAL_REIMBURSEMENT' in g:
+                if Decimal(g['VENDOR_ADVANCE']['amount'])!=Decimal(g['PRINCIPAL_REIMBURSEMENT']['amount']):
+                    issue('VENDOR_PRINCIPAL_AMOUNT_NOT_RECONCILED')
+                if day(g['PRINCIPAL_REIMBURSEMENT']['on'])<day(g['VENDOR_ADVANCE']['on']):
+                    issue('PRINCIPAL_RECOVERY_BEFORE_ADVANCE')
+        else:
+            compare('SALE_CLEARANCE',price)
+        if mode!='joint_batch' and (cancelled or 'REFUND' in g):
+            need('REFUND','NO_MATCHED_MODEL_REFUND_LIABILITY_CONTRACT')
+    if not groups:missing.append(dict(role='TRANSACTION',reason='NO_DECLARED_FULL_TRANSACTION'))
+    status=('HOLD_DECLARED_CASH_DISCREPANCY' if issues else
+            'HOLD_CASH_ROLE_INCOMPLETE' if missing or not amounts else 'DECLARED_GROSS_ROLE_COMPARISON_ONLY')
+    return dict(DENIED,status=status,actual_cash_verified=False,amount_checks=amounts,issues=issues,
+                unresolved_roles=missing,batch_unit_dispositions=batch,
+                limitations='Declared full gross leg parity only; no summation, fees, net cash, cleared-funds authentication, intraday ordering, liability discharge, or completed actual transaction implied. Partial/multiple legs remain held; no credit to objective.')
+
+
 def audit_transaction_roles(doc,address,joint_support,supplied,matched,line_span,arithmetic,lineage):
     """Scope-bound read-only declared role clock. No actual cash credit."""
     def out(status,**kw):
-        return dict(DENIED,status=status,timing_verified=False,clock_checks=[],**kw)
+        return dict(DENIED,status=status,timing_verified=False,clock_checks=[],cash_reconciliation=_cash_role_hold(),**kw)
     if doc.get('protocol')!=PROTOCOL:return out('HOLD_NO_TRANSACTION_ROLE_DECLARATIONS')
     if arithmetic['status']=='HOLD_INVALID_MATCHED_COHORT':return out('HOLD_INVALID_MATCHED_COHORT')
     try:
@@ -730,6 +830,6 @@ def audit_transaction_roles(doc,address,joint_support,supplied,matched,line_span
         status=('HOLD_DECLARED_ROLE_CLOCK_DISCREPANCY' if issues or any(c['discrepancy'] for c in checks) else
                 'HOLD_TRANSACTION_ROLE_OR_STAGE_UNRESOLVED' if missing or not checks else 'DECLARED_ROLE_CLOCK_COMPARISON_ONLY')
         return dict(DENIED,status=status,timing_verified=False,lineage=line,clock_checks=checks,unresolved_clocks=missing,
-                    role_discrepancies=issues,limitations='Full-leg declared dates and amounts only; no actual cash aggregation, cleared-funds authentication, contractual completion, refund extinction, period renewal or forecast proof. Missing and partial roles held. As-of day censored.')
+                    role_discrepancies=issues,cash_reconciliation=compare_declared_gross_roles(groups,scope),limitations='Full-leg declared dates and amounts only; no actual cash aggregation, cleared-funds authentication, contractual completion, refund extinction, period renewal or forecast proof. Missing and partial roles held. As-of day censored.')
     except (ValueError,TypeError,KeyError,OverflowError,InvalidOperation,RecursionError):
         return out('HOLD_INVALID_TRANSACTION_ROLE_EXPORT')
