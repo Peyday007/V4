@@ -115,7 +115,7 @@ diff --git a/.github/workflows/gb2-research.yml b/.github/workflows/gb2-research
            if [ -s "$RUNNER_TEMP/gb2/prepared/preflight.json" ]; then
            python3 - "$RUNNER_TEMP/gb2/prepared/preflight.json" "$RUNNER_TEMP/gb2/out/preflight-summary.json" <<'PYSUMMARY'
            import json, sys
-@@ -145,11 +199,57 @@
+@@ -145,11 +199,59 @@
            summary={k:p[k] for k in ('protocol','ledger_fingerprint','query_count','attempted_queries','prepared_candidate_count','question_screened_candidate_count','decision_evidence_readiness','authority')}
            summary['freshly_retrieved_page_count']=len(p['pages'])
            summary['retrieval_error_count']=len(p['retrieval_errors'])
@@ -141,6 +141,8 @@ diff --git a/.github/workflows/gb2-research.yml b/.github/workflows/gb2-research
 +              python3 native_frame_packet.py --ledger /native-inputs/ledger.json \
 +                --bundle /prepared/preflight.json --catalog /v4/experiments/glass_ball/research-tick.json \
 +                --out /frame/request.json
++            mkdir -m 700 "$frame/public"
++            python3 scripts/gb2-native-frame-public.py "$frame/request.json" "$frame/public/request.json"
 +            python3 - "$RUNNER_TEMP/gb2/out/preflight-summary.json" "$frame/request.json" <<'PYROUTE'
 +          import json, os, sys
 +          p=json.load(open(sys.argv[1])); f=json.load(open(sys.argv[2]))
@@ -167,13 +169,13 @@ diff --git a/.github/workflows/gb2-research.yml b/.github/workflows/gb2-research
 +        uses: actions/upload-artifact@v4
 +        with:
 +          name: gb2-native-framing-request
-+          path: ${{ runner.temp }}/gb2-native-framing-request/request.json
++          path: ${{ runner.temp }}/gb2-native-framing-request/public/request.json
 +          if-no-files-found: error
 +          retention-days: 7
        - name: Check remaining authorized rental budget without touching pods
          if: ${{ success() && (github.event_name == 'push' || inputs.mode != 'prepare') }}
          env:
-@@ -163,6 +263,7 @@
+@@ -163,6 +265,7 @@
            [ "$use" -ge 10 ] && [ "$use" -le 180 ] || { echo "minutes must be 10-180"; exit 1; }
            GB2_MINUTES=$((use + 85)) npx tsx scripts/gb2-pod.ts budget
        - name: Export public-safe exact decision packet for independent Codex
@@ -181,7 +183,7 @@ diff --git a/.github/workflows/gb2-research.yml b/.github/workflows/gb2-research
          run: |
            set -euo pipefail
            # No raw page body is exported from the protected runner.
-@@ -170,13 +271,91 @@
+@@ -170,13 +273,91 @@
              --bundle "$RUNNER_TEMP/gb2/prepared/preflight.json" \
              --request "$RUNNER_TEMP/gb2-independent-request/request.json"
        - uses: actions/upload-artifact@v4
@@ -273,7 +275,7 @@ diff --git a/.github/workflows/gb2-research.yml b/.github/workflows/gb2-research
          timeout-minutes: 27
          env:
            GITHUB_TOKEN: ${{ github.token }}
-@@ -191,6 +370,7 @@
+@@ -191,6 +372,7 @@
              --summary "$RUNNER_TEMP/gb2/out/independent-preflight-summary.json"
        - name: Confirm exact authenticated review receipt and prepared bundle
          id: readiness
@@ -281,7 +283,7 @@ diff --git a/.github/workflows/gb2-research.yml b/.github/workflows/gb2-research
          env:
            GITHUB_TOKEN: ${{ github.token }}
          run: |
-@@ -200,6 +380,7 @@
+@@ -200,6 +382,7 @@
              --request "$RUNNER_TEMP/gb2-independent-request/request.json" \
              --receipt "$RUNNER_TEMP/gb2-private-review/receipt.json"
        - name: Check exact reviewed-source routing before rental
@@ -431,7 +433,7 @@ diff --git a/scripts/test_gb2_review_gate.py b/scripts/test_gb2_review_gate.py
  from unittest.mock import patch
  
  spec=importlib.util.spec_from_file_location('gb2_gate',Path(__file__).with_name('gb2-review-gate.py'))
-@@ -174,6 +175,134 @@
+@@ -174,6 +175,167 @@
          bad=copy.deepcopy(body);row=next(r for r in bad['responses'][0]['decisions'] if r['id']=='control-wrong-buyer')
          row.update(decision='ANSWERS_QUESTION',quote=gate.CONTROLS[0][-2])
          with self.assertRaisesRegex(ValueError,'calibration'):gate.external_receipt(b,req,bad,identity,CTX)
@@ -553,6 +555,39 @@ diff --git a/scripts/test_gb2_review_gate.py b/scripts/test_gb2_review_gate.py
 +                           env=dict(os.environ,GITHUB_OUTPUT=str(out)))
 +            self.assertIn('native_scoped=true',out.read_text())
 +            self.assertIn('native_frame_count=0',out.read_text())
++
++    def test_native_framing_public_artifact_has_no_source_excerpts(self):
++        spec=importlib.util.spec_from_file_location('native_frame_public',Path(__file__).with_name('gb2-native-frame-public.py'))
++        mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod)
++        quote='controlled confidential fixture raw excerpt should never be public'
++        source={'url':'https://example.org/pricing','kind':'web','body_sha256':'b'*64,'excerpt':quote}
++        task={'candidate':'fixture_candidate','task_id':'a'*24,'request_fingerprint':'c'*64,
++              'question':'Which operator buyer and unit are indicated?','sources':[source]}
++        task['id']=gate.fingerprint(task)
++        req={'protocol':mod.REQUEST,'authority':'FRAMING_HYPOTHESIS_ONLY_NOT_SOURCE_ADMISSION',
++             'ledger_fingerprint':'d'*64,'catalog_fingerprint':'e'*64,'bundle_fingerprint':'f'*64,
++             'tasks':[task],'instruction':'fixture','commercial_qualification':False,'rental_authorized':False,'paid_ready':0}
++        result=mod.public_packet(req,CTX,'2026-12-26T00:00:00Z')
++        self.assertNotIn(quote,json.dumps(result))
++        self.assertNotIn('excerpt',result['tasks'][0]['sources'][0])
++        self.assertEqual(result['private_request_fingerprint'],gate.fingerprint(req))
++        self.assertEqual(result['tasks'][0]['id'],task['id'])
++        index=result['tasks'][0]['sources'][0]['quote_window_index']
++        self.assertTrue(gate.quote_matches_index({'quote_window_indexes':{'b'*64:index}},
++                                                 {'text_sha256':'b'*64},quote))
++        self.assertFalse(gate.quote_matches_index({'quote_window_indexes':{'b'*64:index}},
++                                                  {'text_sha256':'b'*64},'another invented relevant quote'))
++        for url in ('https://user:pass@example.org/pricing','https://example.org/pricing?token=abc',
++                    'https://example.org/pricing#private','http://example.org/pricing','https://internal.local/pricing'):
++            changed=copy.deepcopy(req);t=changed['tasks'][0];t['sources'][0]['url']=url
++            t['id']=gate.fingerprint({k:v for k,v in t.items() if k!='id'})
++            with self.assertRaises(ValueError):mod.public_packet(changed,CTX,'2026-12-26T00:00:00Z')
++        changed=copy.deepcopy(req);changed['tasks'][0]['sources'][0]['excerpt']='Tampered fixture excerpt'
++        with self.assertRaises(ValueError):mod.public_packet(changed,CTX,'2026-12-26T00:00:00Z')
++        workflow=(Path(__file__).parents[1]/'.github/workflows/gb2-research.yml').read_text()
++        self.assertIn('python3 scripts/gb2-native-frame-public.py "$frame/request.json" "$frame/public/request.json"',workflow)
++        self.assertIn('path: ${{ runner.temp }}/gb2-native-framing-request/public/request.json',workflow)
++        self.assertNotIn('path: ${{ runner.temp }}/gb2-native-framing-request/request.json',workflow)
 +
 +    def test_native_unscoped_transport_has_free_framing_hold_not_generic_review(self):
 +        text=(Path(__file__).parents[1]/'.github/workflows/gb2-research.yml').read_text()
@@ -755,3 +790,84 @@ new file mode 100644
 +if __name__=='__main__':
 +    try:export(*(Path(x) for x in sys.argv[1:]))
 +    except (OSError,ValueError,TypeError,KeyError,AttributeError):raise SystemExit('native disposition public export refused')
+diff --git a/scripts/gb2-native-frame-public.py b/scripts/gb2-native-frame-public.py
+new file mode 100644
+--- /dev/null
++++ b/scripts/gb2-native-frame-public.py
+@@ -0,0 +1,76 @@
++"""Protected public framing transport: never export native private source excerpts."""
++import base64
++import importlib.util
++import json
++import re
++import sys
++from pathlib import Path
++from urllib.parse import urlsplit
++
++_spec=importlib.util.spec_from_file_location("gb2_review_gate",Path(__file__).with_name("gb2-review-gate.py"))
++gate=importlib.util.module_from_spec(_spec)
++_spec.loader.exec_module(gate)
++
++REQUEST="gb2_native_framing_request_v1"
++RESPONSE="gb2_native_framing_response_v1"
++PUBLIC="gb2_native_framing_public_request_v1"
++AUTHORITY="PUBLIC_SOURCE_LOCATORS_ONLY_NOT_ADMISSION_OR_RENTAL"
++
++def require(condition):
++    if not condition:
++        raise ValueError("invalid native public framing request")
++
++def ishash(x):
++    return isinstance(x,str) and bool(re.fullmatch(r"[a-f0-9]{64}",x))
++
++def public_packet(request,context,issued_at):
++    require(set(request)=={'protocol','authority','ledger_fingerprint','catalog_fingerprint','bundle_fingerprint','tasks','instruction','commercial_qualification','rental_authorized','paid_ready'}
++            and request["protocol"]==REQUEST and request["authority"]=="FRAMING_HYPOTHESIS_ONLY_NOT_SOURCE_ADMISSION"
++            and request["commercial_qualification"] is False and request["rental_authorized"] is False
++            and type(request["paid_ready"]) is int and request["paid_ready"]==0
++            and all(ishash(request[k]) for k in ("ledger_fingerprint","catalog_fingerprint","bundle_fingerprint")))
++    require(set(context)=={"GITHUB_RUN_ID","GITHUB_RUN_ATTEMPT","GITHUB_SHA"}
++            and all(isinstance(context[k],str) and re.fullmatch(r"[1-9][0-9]*",context[k]) for k in ("GITHUB_RUN_ID","GITHUB_RUN_ATTEMPT"))
++            and isinstance(context["GITHUB_SHA"],str) and bool(re.fullmatch(r"[a-f0-9]{40}",context["GITHUB_SHA"])))
++    require(isinstance(request["tasks"],list) and len(request["tasks"])<=36)
++    tasks=[];seen=set();total=0
++    for t in request["tasks"]:
++        require(set(t)=={"id","candidate","task_id","request_fingerprint","question","sources"} and ishash(t["id"])
++                and t["id"]==gate.fingerprint({k:v for k,v in t.items() if k!="id"}) and t["id"] not in seen
++                and isinstance(t["candidate"],str) and bool(re.fullmatch(r"[a-z][a-z0-9_]{2,63}",t["candidate"]))
++                and isinstance(t["task_id"],str) and bool(re.fullmatch(r"[a-f0-9]{24}",t["task_id"]))
++                and ishash(t["request_fingerprint"]) and isinstance(t["question"],str) and 1<=len(t["question"])<=500
++                and isinstance(t["sources"],list) and 1<=len(t["sources"])<=2)
++        seen.add(t["id"]);sources=[]
++        for s in t["sources"]:
++            require(set(s)=={"url","kind","body_sha256","excerpt"} and s["kind"] in ("web","filing")
++                    and ishash(s["body_sha256"]) and isinstance(s["excerpt"],str) and 1<=len(s["excerpt"])<=3300
++                    and isinstance(s["url"],str) and len(s["url"])<=2048)
++            # Same established protected URL safety plus no query or fragment
++            # for this pinned public native-mode source transport.
++            gate.public_item({"url":s["url"],"excerpts":[s["excerpt"]]})
++            u=urlsplit(s["url"])
++            require(u.scheme=="https" and not u.query and not u.fragment)
++            raw=gate.quote_window_index(s["excerpt"],s["body_sha256"])
++            total+=len(raw);require(total<=gate.MAX_QUOTE_INDEX_BYTES)
++            sources.append({"url":s["url"],"kind":s["kind"],"body_sha256":s["body_sha256"],
++                            "quote_window_index":base64.b64encode(raw).decode("ascii")})
++        tasks.append({**{k:t[k] for k in ("id","candidate","task_id","request_fingerprint","question")},"sources":sources})
++    return {"protocol":PUBLIC,"authority":AUTHORITY,"context":context,"issued_at":issued_at,
++            "private_request_fingerprint":gate.fingerprint(request),"response_protocol":RESPONSE,
++            **{k:request[k] for k in ("ledger_fingerprint","catalog_fingerprint","bundle_fingerprint")},
++            "tasks":tasks,"instruction":"Read the exact public URLs independently. For each task, propose one testable operator, payer and unit or INSUFFICIENT. Cite brief literal source quotes (4–25 words) with matching body SHA and URL; quote commitments are diagnostics, not proof. Bind response.request_fingerprint to private_request_fingerprint. No commercial claim or rental authority.",
++            "commercial_qualification":False,"rental_authorized":False,"paid_ready":0}
++
++def main():
++    try:
++        require(len(sys.argv)==3)
++        p,dest=map(Path,sys.argv[1:])
++        require(p.is_file() and not p.is_symlink() and p.stat().st_size<=1024*1024)
++        result=public_packet(json.loads(p.read_bytes()),gate.context(),gate.now())
++        with dest.open("x") as f:json.dump(result,f,sort_keys=True)
++    except (OSError,ValueError,TypeError,KeyError,AttributeError):
++        raise SystemExit("native framing public export refused")
++
++if __name__=="__main__":
++    main()
