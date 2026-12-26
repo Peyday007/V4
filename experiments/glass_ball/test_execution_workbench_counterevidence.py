@@ -112,4 +112,91 @@ class ExplicitEvidence(unittest.TestCase):
         self.assertFalse(any(x["task_id"]==d["task_id"] for x in replay["unresolved"]))
         self.assertIn(d["task_id"],{t["task_id"] for t in replay["workbench"]["review_queue"]})
         self.assertEqual(len(replay["history"]),3)
+    def test_carried_pending_only_hold_retired_after_exact_review(self):
+        from execution_workbench_retention import merge_context
+        from execution_workbench_sources import collect
+        req,ds=inputs();d=ds[2];tid=d["task_id"]
+        def capture(q,body,classification="SUPPORTS_CONTEXT",reviewed=True):
+            c=collect(q,[d],reader=Reader({A:body}))
+            n=notes(dict(collection=c)) if reviewed else []
+            for row in n:row["classification"]=classification
+            return dict(request=q,directives=[d],collection=c,notes=n,
+                        expected_fingerprint=c["collection_fingerprint"],recheck_by=CUTOFF)
+        old=capture(req,"Supporting body")
+        q2=dict(merge_context(req,[old])["next_request"],as_of="2026-12-26T00:00:00Z")
+        fail=capture(q2,None)
+        blocked=merge_context(q2,[old,fail])
+        q3=dict(blocked["next_request"],as_of="2026-12-27T00:00:00Z")
+        hold=blocked["findings"][0]
+        self.assertEqual(hold["status"],"UNRESOLVED")
+        good=capture(q3,"Recovered body")
+        for waves in ([old,fail,good],[good,fail,old]):
+            out=merge_context(q3,waves)
+            self.assertIn(tid,{t["task_id"] for t in out["workbench"]["review_queue"]})
+            self.assertNotIn(hold,out["next_request"]["findings"])
+            self.assertEqual(out["resolved_pending_holds"][0]["finding"],hold)
+            self.assertEqual(good["request"]["findings"],q3["findings"])
+            self.assertIn(hold,good["request"]["findings"])
+            self.assertFalse(out["execution_authorized"])
+            self.assertFalse(out["independent_review_authenticated"])
+            self.assertIn(tid,{t["task_id"] for t in build(out["next_request"])["review_queue"]})
+            # New unrelated lead still goes through exact packet preparation/review.
+            attempt=start(out["next_request"],waves,[dict(d,urls=[B])],**OPTS,source_reader=Reader({B:"New exact source"}))
+            completed=complete(attempt,notes(attempt),recheck_by=CUTOFF)
+            self.assertFalse(completed["execution_authorized"])
+        # A genuine independent hold is not retired by identical source recovery.
+        manual=dict(hold,summary="Unresolved independent receipt scope")
+        q4=dict(q3,findings=[*q3["findings"],manual])
+        held=merge_context(q4,[old,fail,good])
+        self.assertIn(manual,held["next_request"]["findings"])
+        self.assertIn(tid,{t["task_id"] for t in held["workbench"]["next_tasks"]})
+        forged=dict(hold,source_ids=["f"*64])
+        forged_req=dict(q3,findings=[f if f!=hold else forged for f in q3["findings"]])
+        forged_wave=capture(forged_req,"Recovered body")
+        held=merge_context(forged_req,[old,fail,forged_wave])
+        self.assertIn(forged,held["next_request"]["findings"])
+        self.assertNotIn("resolved_pending_holds",held)
+        # A later review without the carried finding's original archived
+        # request is not permission to remove the only copy of the hold.
+        no_copy=capture(dict(q3,findings=q2["findings"]),"Recovered body")
+        held=merge_context(q3,[old,fail,no_copy])
+        self.assertIn(hold,held["next_request"]["findings"])
+        # New failures must still re-open a previously recovered ready task.
+        clean=merge_context(q3,[old,fail,good])
+        q4=dict(clean["next_request"],as_of="2026-12-28T00:00:00Z")
+        newer=capture(q4,None)
+        held=merge_context(q4,[old,fail,good,newer])
+        self.assertIn(tid,{t["task_id"] for t in held["workbench"]["next_tasks"]})
+        self.assertTrue(any(x["task_id"]==tid and x["pending"] for x in held["unresolved"]))
+        for bad in (capture(q3,"Recovered body","PARTIAL"),
+                    capture(q3,"Recovered body","CONTRADICTS"),
+                    capture(q3,"Recovered body","UNKNOWN"),
+                    capture(q3,"Recovered body",reviewed=False)):
+            held=merge_context(q3,[old,fail,bad])
+            self.assertIn(hold,held["next_request"]["findings"])
+            self.assertIn(tid,{t["task_id"] for t in held["workbench"]["next_tasks"]})
+    def test_carried_unreviewed_hold_requires_same_body(self):
+        from execution_workbench_retention import merge_context
+        from execution_workbench_sources import collect
+        req,ds=inputs();d=ds[2];tid=d["task_id"]
+        def capture(q,body,reviewed=True):
+            c=collect(q,[d],reader=Reader({A:body}))
+            return dict(request=q,directives=[d],collection=c,
+                        notes=notes(dict(collection=c)) if reviewed else [],
+                        expected_fingerprint=c["collection_fingerprint"],recheck_by=CUTOFF)
+        old=capture(req,"Original reviewed body")
+        q2=dict(merge_context(req,[old])["next_request"],as_of="2026-12-26T00:00:00Z")
+        unread=capture(q2,"New unreviewed body",False)
+        blocked=merge_context(q2,[old,unread])
+        hold=blocked["findings"][0]
+        q3=dict(blocked["next_request"],as_of="2026-12-27T00:00:00Z")
+        wrong=capture(q3,"Different reviewed body")
+        held=merge_context(q3,[old,unread,wrong])
+        self.assertIn(hold,held["next_request"]["findings"])
+        self.assertNotIn("resolved_pending_holds",held)
+        exact=capture(q3,"New unreviewed body")
+        out=merge_context(q3,[old,unread,exact])
+        self.assertIn(tid,{t["task_id"] for t in out["workbench"]["review_queue"]})
+        self.assertEqual(out["resolved_pending_holds"][0]["finding"],hold)
+        self.assertIn(hold,exact["request"]["findings"])
 if __name__=='__main__':unittest.main()

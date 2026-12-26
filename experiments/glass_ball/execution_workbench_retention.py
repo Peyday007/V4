@@ -63,7 +63,60 @@ def _validate_history(waves):
     return waves,checked,duplicates
 
 
-def _project_history(request, validated):
+_PENDING_SUMMARY = ("Retained unresolved reads/reviews from active scoped waves; "
+                    "earlier support cannot resolve later pending context.")
+
+
+def _resolve_pending_holds(request, validated, ready_tasks, active_ids):
+    """Retire only a reproduced mechanical hold with later exact reviewed recovery.
+
+    The original finding must survive verbatim in a fully replayed archived
+    request. Reproduce its generation by removing that one finding and
+    replaying the preceding observations, then require genuinely later active
+    supporting reviews for every pending association (exact body if known).
+    No independent or semantic hold is retired; no authority is granted.
+    """
+    candidates = {_fingerprint(f): f for f in request["findings"]
+        if f["task_id"] in ready_tasks and f["status"] == "UNRESOLVED"
+        and f["summary"] == _PENDING_SUMMARY and _time(f["valid_until"]) > _time(request["as_of"]) }
+    if not candidates:
+        return []
+    ordered = sorted(validated[1], key=lambda w: (w[4], w[5]))
+    resolved = {}
+    for i, (wave, identity, _, _, _, _) in enumerate(ordered):
+        if not i or identity not in active_ids:
+            continue
+        carried = {_fingerprint(f) for f in wave["request"]["findings"]}
+        for key in (candidates.keys() & carried) - resolved.keys():
+            hold = candidates[key]
+            prior_request = {**wave["request"], "findings": [f for f in wave["request"]["findings"]
+                             if _fingerprint(f) != key]}
+            prefix = ordered[:i]
+            replay = _project_history(prior_request, ([x[0] for x in prefix], prefix, 0),
+                                      allow_hold_recovery=False)
+            if hold not in replay["findings"]:
+                continue
+            pending = next((x for x in replay["unresolved"] if x["task_id"] == hold["task_id"]), None)
+            if not pending or not pending["pending"] or pending["classifications"] != ["SUPPORTS_CONTEXT"]:
+                continue
+            reviews = [row for _, wid, receipt, _, _, _ in ordered[i:] if wid in active_ids
+                       for row in receipt["reviewed"] if row["task_id"] == hold["task_id"]
+                       and row["classification"] == "SUPPORTS_CONTEXT"]
+            recovery_ids = set()
+            for missing in pending["pending"]:
+                matching = [row for row in reviews if row["alternative"] == missing["alternative"]
+                            and row["url"] == missing["url"] and
+                            ("text_sha256" not in missing or row["text_sha256"] == missing["text_sha256"])]
+                if not matching:
+                    break
+                recovery_ids.update(row["review_id"] for row in matching)
+            else:
+                resolved[key] = {"finding": hold, "archived_request_wave": identity,
+                                 "recovery_review_ids": sorted(recovery_ids)}
+    return [resolved[key] for key in sorted(resolved)]
+
+
+def _project_history(request, validated, *, allow_hold_recovery=True):
     """Reevaluate current scope, task identity and time without rereading receipts."""
     current = build(request)
     now = _time(request["as_of"])
@@ -93,6 +146,7 @@ def _project_history(request, validated):
             active.append(entry)
 
     findings, unresolved = [], []
+    ready_tasks = set()
     # Previously context-ready tasks can receive new contrary evidence and must
     # re-enter conflict routing. Do not let a positive receipt immunize a task.
     # Index active associations once, preserving original order and every
@@ -132,6 +186,8 @@ def _project_history(request, validated):
             status = "CONFLICT"
         elif required == covered and not pending and not states.intersection({"PARTIAL", "UNKNOWN"}):
             status = "CONTEXT_READY"
+            if states == {"SUPPORTS_CONTEXT"}:
+                ready_tasks.add(tid)
         else:
             unresolved.append({"task_id": tid, "lever": task["lever"],
                                "uncovered_alternatives": sorted(required - covered, key=lambda x: str(x)),
@@ -146,19 +202,25 @@ def _project_history(request, validated):
             continue
         findings.append({"task_id": tid, "status": status,
                          "source_ids": sorted({x["review_id"] for x in rows}),
-                         "summary": ("Retained unresolved reads/reviews from active scoped waves; "
-                                     "earlier support cannot resolve later pending context."
+                         "summary": (_PENDING_SUMMARY
                                      if status=="UNRESOLVED" and pending else
                                      "Retained caller-reviewed exact quotes from active scoped waves; "
                                      "no source, reviewer, freshness, commercial or execution authority established."),
                          "valid_until": min([x["recheck_by"] for x in rows]+
                                             ([cutoff for _,cutoff in pending_receipts] if status=="UNRESOLVED" else []),key=_time)})
     # Repeat the same merge against the returned request without accumulating
-    # identical findings; preserve previous history exactly as supplied.
+    # identical findings; preserve previous history in the archive exactly as supplied.
     old = {_fingerprint(f) for f in request["findings"]}
     findings = [f for f in findings if _fingerprint(f) not in old]
-    updated = {**request, "findings": [*request["findings"], *findings]}
-    return {"protocol": "goal5_retained_exact_source_context_v1", "history": history,
+    # Original holds remain verbatim in the exact archived request, exposed
+    # in the resolution receipt. Only the active routing request is changed,
+    # so public prepare/review/complete can replay the identical packet.
+    recovered = (_resolve_pending_holds(request, validated, ready_tasks,
+                  {h["wave_fingerprint"] for h in active}) if allow_hold_recovery else [])
+    retired = {_fingerprint(r["finding"]) for r in recovered}
+    updated = {**request, "findings": [f for f in request["findings"]
+                if not retired or _fingerprint(f) not in retired] + findings}
+    return {**({"resolved_pending_holds": recovered} if recovered else {}),"protocol": "goal5_retained_exact_source_context_v1", "history": history,
             "duplicate_waves": duplicates, "unresolved": unresolved, "findings": findings,
             "next_request": updated, "workbench": build(updated),
             "source_context_authenticated": False, "independent_review_authenticated": False,
