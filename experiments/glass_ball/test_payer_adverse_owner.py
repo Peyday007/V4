@@ -33,7 +33,7 @@ class PayerAdverseOwner(unittest.TestCase):
         self.assertEqual(w['daily_upper_minutes'][5],190)
         self.assertEqual(w['daily_upper_minutes'][6],105)
         self.assertEqual(w['per_unit_branch_minutes'],{'accepted_retained_fee':23,'rejected':34,'accepted_fee_refunded':36})
-        self.assertEqual(a['joined_threshold_path']['owner_time']['total_minutes'],723)
+        self.assertEqual(a['joined_threshold_path']['owner_time']['total_minutes'],615)
         self.assertFalse(a['stop_go']['execution_authorized'])
 
     def test_independent_event_timing_enumeration_including_week_boundary(self):

@@ -2199,6 +2199,63 @@ def fixed_cohort_owner_envelope(L,p,rows,budget,labor):
     return out
 
 
+def terminal_contact_count(before,capacity,rate,gap,unit_gain,contact_cost):
+    """Find the smallest contact addition crossing this conditional target.
+
+    The fixed design's cumulative floor is not a smooth expected-value
+    curve: cash drops on unsuccessful contact increments. Check only the
+    first contact yielding each additional success. Monotonicity is proven
+    on that subsequence when gain covers the largest possible jump in
+    contact cost. Otherwise scan an exactly bounded relevant success range;
+    never claim a minimum after an incomplete search.
+    """
+    rate=Fraction(rate);gap=Fraction(gap);gain=Fraction(unit_gain);cost=Fraction(contact_cost)
+    previous=rational_floor(rate*before)
+    maximum=rational_floor(rate*(before+capacity))-previous
+    def no(status="NO_TARGET_CROSSING_IN_BOUND"):
+        return {"status":status,"minimum_target_contacts":None}
+    if gap<=0:return {"status":"MINIMUM_TARGET_COUNT","minimum_target_contacts":0}
+    if maximum<=0 or gain<=0:return no()
+    def contacts(k):return rational_ceil(Fraction(previous+k,1)/rate)-before
+    def value(k):return k*gain-contacts(k)*cost
+    def yes(k):return {"status":"MINIMUM_TARGET_COUNT","minimum_target_contacts":contacts(k)}
+    # First crossing occurs at a success boundary, not on the falling/flat
+    # contact-cost plateau immediately afterward. Includes collected-cash
+    # objective with cost zero in the metric (cash backing checked separately).
+    inverse=1/rate
+    if gain>=cost*rational_ceil(inverse):
+        if value(maximum)<gap:return no()
+        lo,hi=1,maximum
+        while lo<hi:
+            mid=(lo+hi)//2
+            if value(mid)>=gap:hi=mid
+            else:lo=mid+1
+        return yes(lo)
+    if gain<=cost*rational_floor(inverse):
+        return yes(1) if value(1)>=gap else no()
+    # Ambiguous staircase: exact linear upper bound from ceil(x)>=x.
+    # Skip only increments mathematically incapable of meeting the gap.
+    slope=gain-cost*inverse;offset=cost*(before-previous*inverse)
+    lo,hi=1,maximum
+    if slope>0:
+        lo=max(lo,rational_ceil((gap-offset)/slope))
+    elif slope<0:
+        hi=min(hi,rational_floor((offset-gap)/(-slope)))
+    elif offset<gap:
+        return no()
+    if lo>hi:return no()
+    if slope<=0:
+        # One period advances rate.numerator successes and rate.denominator
+        # contacts. With nonpositive slope later periods cannot improve
+        # any earlier phase, so earlier search can cover all possible wins.
+        hi=min(hi,rate.numerator)
+    if lo>hi:return no()
+    upper=min(hi,lo+4095)
+    for k in range(lo,upper+1):
+        if value(k)>=gap:return yes(k)
+    return no() if upper==hi else no("BOUNDED_SEARCH_INCOMPLETE")
+
+
 class JoinedOwnerReservation:
     """Incremental precommit capacity accounting on the same fixed-cohort
     envelope used by the final audit. Fixed and pilot work enter once.
@@ -2313,6 +2370,17 @@ def joined_pilot_threshold_path(p,L,canonical,zero,gross,*,budget=None,labor=Non
                  limit+received+principal_recovered-committed-reserved)
         if room<0:count=0
         elif envelope>0:count=min(count,max(0,floor(room/envelope)))
+        if not count:continue
+        # Terminal day: trim only when an exact smaller count reaches the
+        # target at this same declared cumulative floor. A larger call can
+        # actually miss a net target by spending on extra nonconversions.
+        projected=metric(received+pending_success*p["price"],committed+pending_success*direct,
+                         principal_recovered+pending_success*advance)
+        terminal=terminal_contact_count(scale_contacts,count,rate,L["target"]-projected,
+                                       p["price"] if L["mode"]=="collected_cash" else p["price"]+advance-direct,
+                                       ZERO if L["mode"]=="collected_cash" else contact)
+        raw_count=count
+        if terminal["minimum_target_contacts"] is not None:count=terminal["minimum_target_contacts"]
         if owner_reservation is not None:count=owner_reservation.reserve(day,count)
         if not count:continue
         before=scale_contacts;scale_contacts+=count
@@ -2325,6 +2393,10 @@ def joined_pilot_threshold_path(p,L,canonical,zero,gross,*,budget=None,labor=Non
              "full_incremental_cost_reserved":str(count*envelope),
              "cumulative_expense_and_reservation":str(committed+reserved),
              "cash_backed_available":str(L["cash"]+received+principal_recovered-committed-reserved)}
+        if terminal["status"]!="NO_TARGET_CROSSING_IN_BOUND":
+            row["terminal_contact_search"]=dict(terminal,cash_supply_contacts_before_target_limit=raw_count,
+                allocated_contacts=count,minimum_reached_in_this_cohort=terminal["minimum_target_contacts"]==count,
+                authority="CONDITIONAL EXACT FIXED-FLOOR TARGET CROSSING ONLY; NOT OBSERVED CONVERSION OR GLOBALLY MINIMAL SCHEDULE")
         if route:
             row.update(vendor_principal_clearance_day=day+lag+principal_lag if advance else None,
                        reconciliation_day=day+delay,

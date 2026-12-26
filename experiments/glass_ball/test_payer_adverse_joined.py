@@ -18,10 +18,15 @@ class JointPayerAdverse(unittest.TestCase):
             self.assertEqual(D(r['if_adverse_observed']['worst_gross_spend_and_reservation']),D(r['cumulative_expense_and_reservation']))
         first,second=j['scale_contact_schedule'][:2]
         self.assertEqual((first['contact_day'],first['reconciliation_day'],second['contact_day']),(8,14,9))
-        self.assertEqual(D(second['if_adverse_observed']['remaining_gross_reserved']),D('322.50'))
+        self.assertEqual(D(second['if_adverse_observed']['remaining_gross_reserved']),D('225.75'))
         self.assertEqual(D(second['cumulative_vendor_principal_already_recovered']),66)  # only prior pilot
         self.assertEqual(v['first_post_review_full_liability_reconciliation_day'],14)
         self.assertEqual(D(j['pilot']['full_envelope_reserved_before_review']),D('332.50'))
+        # Keep the prior 10-contact reserve proof for an objective that
+        # actually needs 10 contacts at the exact declared floor.
+        longer=fixed(q(payer_adverse_contract=adverse(refund_due_days_after_late_fee_clearance=2)),o(target=178))
+        self.assertEqual(longer['joined_threshold_path']['scale_contacts'],10)
+        self.assertEqual(D(longer['joined_threshold_path']['scale_contact_schedule'][1]['if_adverse_observed']['remaining_gross_reserved']),D('322.50'))
         self.assertEqual(j['adverse_stop_policy']['decision'],'STOP_NEW_COMMITMENTS_AND_RECONCILE_ALL_OUTSTANDING_LIABILITIES')
         self.assertFalse(j['adverse_stop_policy']['proof_released'])
         self.assertFalse(j['execution_authorized'])

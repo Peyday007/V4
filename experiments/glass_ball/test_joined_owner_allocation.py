@@ -13,7 +13,7 @@ class JoinedOwnerAllocation(unittest.TestCase):
         p=mixed();g=obj(available_minutes_by_day=daily)
         a=fixed(p,g);self.assertTrue(a['fits'],a['failures'])
         j=a['joined_threshold_path'];self.assertEqual([r['contact_day'] for r in j['scale_contact_schedule']],[9,10])
-        self.assertEqual(D(j['target_metric']),D('178'))
+        self.assertEqual(D(j['target_metric']),D('163'))
         self.assertTrue(j['owner_time']['fits'])
         self.assertEqual(j['owner_time']['daily_upper_minutes'][8],0)
         self.assertEqual(j['owner_capacity_allocation']['limited_days'][0]['allocated_contacts'],0)
