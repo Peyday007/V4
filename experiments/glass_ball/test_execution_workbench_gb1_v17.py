@@ -30,7 +30,9 @@ class CurrentG2Compatibility(unittest.TestCase):
                 r=c["wrapper"]["current_request"]
                 catalog=r["review_response_schema"]["checks"]
                 rb,rd=raw(r)
-                supplied=g.prepare(rb,rd,origin="GB1_SUPPLIED",as_of="2026-12-26T00:00:00Z",focus={})
+                with self.assertRaises(ValueError):
+                    g.prepare(rb,rd,origin="GB1_SUPPLIED",as_of="2026-12-26T00:00:00Z",focus={})
+                supplied=g.prepare(rb,rd,origin="FIXTURE",as_of="2026-12-26T00:00:00Z",focus={})
                 self.assertEqual(supplied["check_catalog"],catalog);self.assertFalse(supplied["execution_authorized"])
                 ids=[i for i in catalog if i in ("proof:acquisition","translation:acquisition",
                      "proof:source_contract_coherence","translation:source_contract_coherence",
@@ -52,7 +54,7 @@ class CurrentG2Compatibility(unittest.TestCase):
 
     def test_refuses_rehashed_deleted_or_changed_current_joint_scope(self):
         for c in self.cases:
-            r=c["wrapper"]["current_request"];p="proof:" if r["protocol"]==g.FIT else "translation:"
+            r=c["wrapper"]["current_request"];p="proof:" if r["protocol"]=="gb1_objective_fit_review_v17" else "translation:"
             for kind in ("missing_cohort","deadline","reply_rate","window","coherence_refs","coherence_flag","wrong_required_treatment"):
                 with self.subTest(case=c["label"],mutation=kind):
                     bad=copy.deepcopy(r);checks=bad["review_response_schema"]["checks"]

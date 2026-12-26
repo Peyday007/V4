@@ -10,7 +10,7 @@ import re
 
 from execution_intelligence import _exact_json, _ids, NOT_AUTHORIZED
 from execution_workbench import _fields
-from execution_workbench_gb1 import FIT, TRANSLATION, RESPONSE, _V15_RESPONSE, _MODERN_RESPONSES, SHA, _gb1_digest, prepare, prepare_checks, _start_prepared_gb1_checks
+from execution_workbench_gb1 import FIT, TRANSLATION, RESPONSE, _V17_RESPONSE, _V15_RESPONSE, _MODERN_RESPONSES, SHA, _gb1_digest, prepare, prepare_checks, _start_prepared_gb1_checks
 
 _WRAPPER = "gb1_protected_plan_review_request_v2"
 _ENVELOPE = "gb1_protected_plan_review_response_v1"
@@ -130,9 +130,12 @@ def _validate(w,res,origin):
         protocol in ("gb1_objective_fit_review_v14","gb1_source_to_local_translation_review_v9")
         and response_protocol=="gb1_plan_review_response_v6") or (
         protocol in ("gb1_objective_fit_review_v15","gb1_source_to_local_translation_review_v12")
-        and response_protocol==_V15_RESPONSE)))
+        and response_protocol==_V15_RESPONSE) or (
+        protocol in ("gb1_objective_fit_review_v17","gb1_source_to_local_translation_review_v14")
+        and response_protocol==_V17_RESPONSE)))
     _require(current or historical,"current G2 resolution interface required")
-    if protocol in (FIT,"gb1_objective_fit_review_v14","gb1_objective_fit_review_v15"):
+    requires_review_receipt=current or response_protocol==_V17_RESPONSE
+    if protocol in (FIT,"gb1_objective_fit_review_v14","gb1_objective_fit_review_v15","gb1_objective_fit_review_v17"):
         p=r["fit_admission_prerequisites"]
         missing=p["missing_declared_inputs"]
         complete=p["declared_inputs_complete"] is True
@@ -146,8 +149,8 @@ def _validate(w,res,origin):
                  "response_fingerprint","claimed_decision","claim_counts","checks","decisive_checks",
                  "external_receipt_requirements","cheapest_real_world_test_claim","next_action","authority",
                  "evidence_verified","independent_lineage_verified","execution_authorized")+
-                 (("review_receipt_fingerprint",) if current else ()))
-    if current:_require(_sha(res["review_receipt_fingerprint"]),"exact unverified review-receipt fingerprint required")
+                 (("review_receipt_fingerprint",) if requires_review_receipt else ()))
+    if requires_review_receipt:_require(_sha(res["review_receipt_fingerprint"]),"exact unverified review-receipt fingerprint required")
     _require(res["protected_request_fingerprint"]==w["fingerprint"] and
              all(_same(res[k],w[k]) for k in _BINDINGS) and all(_same(res[k],r[k]) for k in _IDENTITIES) and
              all(res[k] is False for k in ("evidence_verified","independent_lineage_verified","execution_authorized")) and
