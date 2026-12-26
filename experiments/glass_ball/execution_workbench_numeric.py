@@ -8,7 +8,7 @@ cleared cash, comparability, commercial superiority or execution authority.
 from decimal import Decimal, localcontext
 import re
 
-from execution_intelligence import _text, _ids, NOT_AUTHORIZED
+from execution_intelligence import _text, _ids, _fingerprint, NOT_AUTHORIZED
 from execution_workbench import _fields
 from execution_workbench_decisions import challenge
 
@@ -43,21 +43,23 @@ def _contains(note, value, basis):
                           note["quote"]))
 
 
-def _quoted_amounts(note, basis):
+def _literal_amounts(note, basis):
     unit = basis["currency"] if basis["unit"] == "currency" else basis["unit"]
     suffix = re.escape(" ".join((unit, basis["denominator"], basis["period"])))
     pattern = r"(?<![\w.,+−\-$€£])(" + _AMOUNT.pattern + r") " + suffix + r"(?![\w-]|[.,][0-9])"
-    return {_amount(m.group(1)) for m in re.finditer(pattern, note["quote"])}
+    return [m.group(1) for m in re.finditer(pattern, note["quote"])]
+
+
+def _quoted_amounts(note,basis):
+    return {_amount(value) for value in _literal_amounts(note,basis)}
 
 
 def compare(request, waves, task_id, criteria, mappings, measures, observations):
     return _compare(challenge(request,waves,task_id,criteria,mappings),measures,observations)
 
 
-def _compare(packet,measures,observations):
-    task_id=packet["task_id"]
-    cells = {(c["criterion"]["key"], c["alternative"]): c for c in packet["cells"]}
-    alternatives = packet["alternatives"]
+def _measure_definitions(packet,measures):
+    alternatives=packet["alternatives"]
     keys = {c["criterion"]["key"] for c in packet["cells"]}
     if not isinstance(measures, list) or not 1 <= len(measures) <= len(keys):
         raise ValueError("explicit numeric measure subset required")
@@ -69,6 +71,15 @@ def _compare(packet,measures,observations):
             raise ValueError("unique numeric criterion and explicit existing baseline required")
         _basis(m["basis"])
         defined[key] = m
+
+    return defined
+
+
+def _compare(packet,measures,observations):
+    task_id=packet["task_id"]
+    cells = {(c["criterion"]["key"], c["alternative"]): c for c in packet["cells"]}
+    alternatives = packet["alternatives"]
+    defined = _measure_definitions(packet,measures)
 
     known = {}
     permitted = {task_id, *(c["criterion_task_id"] for c in packet["cells"] if c["criterion_task_id"])}
@@ -149,3 +160,65 @@ def _compare(packet,measures,observations):
             "best_proven": False, "independent_review_authenticated": False,
             "matched_scope_authenticated": False, "execution_authorized": False, "authority": NOT_AUTHORIZED,
             "limitation": "Exact conditional arithmetic only; independent review of meaning, scope, qualifiers and all costs is required."}
+
+
+def extract_numeric_observations(request,waves,task_id,criteria,mappings,measures):
+    """Extract exact literal decimal candidates for explicitly mapped bases.
+
+    Only caller-mapped, active review notes are inspected; no inference of
+    semantic applicability, meaning, currency, unit, scope, or missing values.
+    Preserve all exact lexemes and held cells. The existing comparison gate
+    determines whether candidate observations permit conditional arithmetic.
+    """
+    packet=challenge(request,waves,task_id,criteria,mappings)
+    defined=_measure_definitions(packet,measures)
+    cells=[];observations=[]
+    for cell in packet["cells"]:
+        key=cell["criterion"]["key"]
+        if key not in defined:
+            continue
+        basis=defined[key]["basis"]
+        candidates=[];seen=set();missing=[]
+        for note in cell["evidence"]:
+            values=_literal_amounts(note,basis)
+            if not values:
+                missing.append(note["review_id"])
+            for value in values:
+                identity=(note["review_id"],value)
+                if identity not in seen:
+                    seen.add(identity)
+                    candidates.append(dict(criterion=key,alternative=cell["alternative"],
+                        review_id=note["review_id"],basis=basis,value=value))
+        ready=cell["status"]=="CONTEXT_FOR_INDEPENDENT_REVIEW"
+        if ready:
+            observations.extend(candidates)
+        cells.append(dict(cell_id=cell["cell_id"],criterion=key,alternative=cell["alternative"],
+            context_status=cell["status"],literal_candidates=candidates,
+            missing_literal_review_ids=sorted(set(missing)),inactive_review_ids=cell["inactive_review_ids"],
+            pending_source_context=cell.get("pending_source_context",[]),
+            status=("HELD_CONTEXT" if not ready else "MISSING_LITERAL_CONTEXT" if not candidates or missing
+                    else "LITERAL_CANDIDATES_FOR_CONDITIONAL_ARITHMETIC")))
+    count=len(observations)
+    # Never silently select a prefix of competing candidate values to meet
+    # the existing comparison API bound. All exact candidates remain above.
+    capacity=count>512
+    comparison=None if capacity else _compare(packet,measures,observations)
+    unresolved=[c["cell_id"] for c in cells if c["status"]!="LITERAL_CANDIDATES_FOR_CONDITIONAL_ARITHMETIC"]
+    if comparison is not None:
+        unresolved=list(dict.fromkeys([*unresolved,*(r["cell_id"] for m in comparison["comparisons"] for r in m["cells"]
+            if r["local_quote_value_for_triage"] is None)]))
+    else:
+        unresolved=[c["cell_id"] for c in cells]
+    out=dict(protocol="goal5_literal_numeric_observation_extraction_v1",
+        status="OBSERVATION_CAPACITY_DEFERRED" if capacity else "UNTRUSTED_LITERAL_OBSERVATIONS_ONLY",
+        cells=cells,candidate_observation_count=count,
+        all_literal_candidate_count=sum(len(c["literal_candidates"]) for c in cells),
+        observations=[] if capacity else observations,unresolved_cells=unresolved,comparison=comparison,
+        semantic_scope_verified=False,independent_review_authenticated=False,actual_outcome_proven=False,
+        best_proven=False,execution_authorized=False,authority=NOT_AUTHORIZED,
+        limitation="Literal quote extraction only; explicit scope/meaning and all qualifiers, actual costs and outcomes still need independent review.")
+    # The ordinary comparison already carries the original challenge;
+    # include it directly only when the capacity hold prevented comparison.
+    if capacity:
+        out["decision_challenge"]=packet
+    return dict(out,extraction_fingerprint=_fingerprint(out))

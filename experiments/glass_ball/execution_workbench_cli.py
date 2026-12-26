@@ -12,7 +12,7 @@ from pathlib import Path
 from execution_intelligence import _exact_json
 from execution_workbench import _fields, build
 from execution_workbench_decisions import challenge, map_criterion_context
-from execution_workbench_numeric import compare
+from execution_workbench_numeric import compare, extract_numeric_observations
 from execution_workbench_priority_value import prioritize
 from execution_workbench_priority_round import prepare_priority, start_priority
 from execution_workbench_gb1 import prepare as prepare_gb1, route as route_gb1, prepare_checks, start_gb1_checks
@@ -135,6 +135,10 @@ def dispatch(envelope):
     if op == "challenge":
         _fields(envelope, ("operation", "request", "waves", "task_id", "criteria", "mappings"))
         return challenge(*(envelope[k] for k in ("request", "waves", "task_id", "criteria", "mappings")))
+    if op == "extract_numeric_observations":
+        keys=("request","waves","task_id","criteria","mappings","measures")
+        _fields(envelope,("operation",)+keys)
+        return extract_numeric_observations(*(envelope[k] for k in keys))
     if op == "compare_numeric":
         keys = ("request", "waves", "task_id", "criteria", "mappings", "measures", "observations")
         _fields(envelope, ("operation",) + keys)

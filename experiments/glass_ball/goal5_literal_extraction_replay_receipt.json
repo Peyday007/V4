@@ -1,0 +1,202 @@
+{
+  "actual_market_superiority_proven": false,
+  "actual_retrievals_in_extraction": 0,
+  "cases": [
+    {
+      "auto_comparison_digest": "61d43d55f9c9b6c08490c1134f0d703a68e1b9a32071997a5484402dd66175af",
+      "auto_observation_digest": "8f8b40baab1d943b903a50be320a48e90de29e20de481383362c6435bb007e42",
+      "auto_transcribed_observations": 0,
+      "comparison_digest": "61d43d55f9c9b6c08490c1134f0d703a68e1b9a32071997a5484402dd66175af",
+      "execution_authorized": false,
+      "explicit_basis_count": 2,
+      "fixture": 0,
+      "literal_values": [
+        "12.50",
+        "9.25"
+      ],
+      "manual_observations": 2,
+      "mode": "clean",
+      "observation_digest": "8f8b40baab1d943b903a50be320a48e90de29e20de481383362c6435bb007e42",
+      "unresolved_cell_ids": [
+        "5f5821d6a9029b4c19e099851e704adbce52f242513afafad526f02e584f86e1",
+        "5361506366b993103218258d99a83f0b48d2498c0e8f4237bbf171eddcd60ea2"
+      ]
+    },
+    {
+      "auto_comparison_digest": "29d7fed96679b5756dc4d855f2a5f909910249a19c84c4fd583ebb5af9945f99",
+      "auto_observation_digest": "cab5acc3a155477e9ed101a6e0c564935cfb834bda7d5cc39bc204fa32cb5b5b",
+      "auto_transcribed_observations": 0,
+      "comparison_digest": "29d7fed96679b5756dc4d855f2a5f909910249a19c84c4fd583ebb5af9945f99",
+      "execution_authorized": false,
+      "explicit_basis_count": 2,
+      "fixture": 0,
+      "literal_values": [
+        "12.50",
+        "8.50",
+        "12.500",
+        "9.25"
+      ],
+      "manual_observations": 4,
+      "mode": "conflicting",
+      "observation_digest": "cab5acc3a155477e9ed101a6e0c564935cfb834bda7d5cc39bc204fa32cb5b5b",
+      "unresolved_cell_ids": [
+        "5f5821d6a9029b4c19e099851e704adbce52f242513afafad526f02e584f86e1",
+        "5361506366b993103218258d99a83f0b48d2498c0e8f4237bbf171eddcd60ea2",
+        "9974afbebbd2c7dc63d3d8ec138e235b32a294778a75e67034efbaea2ce70ddf"
+      ]
+    },
+    {
+      "auto_comparison_digest": "7d8feaf5759a3c9a19ef20eb2ec3870d43d356e386086309531182620c400a1d",
+      "auto_observation_digest": "b33c93ce6eb02b647db1168b1f3e16af12580f2fb82df9e55f127b8a31a39d8c",
+      "auto_transcribed_observations": 0,
+      "comparison_digest": "7d8feaf5759a3c9a19ef20eb2ec3870d43d356e386086309531182620c400a1d",
+      "execution_authorized": false,
+      "explicit_basis_count": 2,
+      "fixture": 0,
+      "literal_values": [
+        "9.25"
+      ],
+      "manual_observations": 1,
+      "mode": "unmatched",
+      "observation_digest": "b33c93ce6eb02b647db1168b1f3e16af12580f2fb82df9e55f127b8a31a39d8c",
+      "unresolved_cell_ids": [
+        "01316f4674ae6e50d3af1331127d5266330ad1ba5aba5b257024305d53a1c6b9",
+        "5f5821d6a9029b4c19e099851e704adbce52f242513afafad526f02e584f86e1",
+        "5361506366b993103218258d99a83f0b48d2498c0e8f4237bbf171eddcd60ea2"
+      ]
+    },
+    {
+      "auto_comparison_digest": "8a732e0f54c817521015106cc9a0542257fa62cf4da72d1520bb220edd738100",
+      "auto_observation_digest": "e02034e262d014d866c97139cf26cd9ef85acf30422701756442ffc197a94a3c",
+      "auto_transcribed_observations": 0,
+      "comparison_digest": "8a732e0f54c817521015106cc9a0542257fa62cf4da72d1520bb220edd738100",
+      "execution_authorized": false,
+      "explicit_basis_count": 2,
+      "fixture": 1,
+      "literal_values": [
+        "12.50",
+        "9.25"
+      ],
+      "manual_observations": 2,
+      "mode": "clean",
+      "observation_digest": "e02034e262d014d866c97139cf26cd9ef85acf30422701756442ffc197a94a3c",
+      "unresolved_cell_ids": [
+        "0bd1113f92767ae4d46a5e9ecb321e187409b87adf8366676e01bf6c705aa756",
+        "a7d568dbf0153693395f1fbed023a97fc668cfaf349cc62eceae270201cb19c0"
+      ]
+    },
+    {
+      "auto_comparison_digest": "2a902e4ffdbb5cf023deef7f5ad1aac23d52b68868d7c52f13a63bfd0b10cd27",
+      "auto_observation_digest": "a4405aa7cf977083c3ddca57965b9b41cdafe5338630f233b94f1c75a5f4483c",
+      "auto_transcribed_observations": 0,
+      "comparison_digest": "2a902e4ffdbb5cf023deef7f5ad1aac23d52b68868d7c52f13a63bfd0b10cd27",
+      "execution_authorized": false,
+      "explicit_basis_count": 2,
+      "fixture": 1,
+      "literal_values": [
+        "12.50",
+        "8.50",
+        "12.500",
+        "9.25"
+      ],
+      "manual_observations": 4,
+      "mode": "conflicting",
+      "observation_digest": "a4405aa7cf977083c3ddca57965b9b41cdafe5338630f233b94f1c75a5f4483c",
+      "unresolved_cell_ids": [
+        "0bd1113f92767ae4d46a5e9ecb321e187409b87adf8366676e01bf6c705aa756",
+        "a7d568dbf0153693395f1fbed023a97fc668cfaf349cc62eceae270201cb19c0",
+        "bea9ce7cca0565acb22d2712e0228b77148c14a1d80146cb67213ae7468ec2d6"
+      ]
+    },
+    {
+      "auto_comparison_digest": "4186753f7515c87d9f7e902cb0b6e760527b0696c77691ab4ffdec045cde5456",
+      "auto_observation_digest": "2301a6f24e3a7ffac8efb4399cc3b8b93495acfd93d41bbf92f83ab4a55dd15a",
+      "auto_transcribed_observations": 0,
+      "comparison_digest": "4186753f7515c87d9f7e902cb0b6e760527b0696c77691ab4ffdec045cde5456",
+      "execution_authorized": false,
+      "explicit_basis_count": 2,
+      "fixture": 1,
+      "literal_values": [
+        "9.25"
+      ],
+      "manual_observations": 1,
+      "mode": "unmatched",
+      "observation_digest": "2301a6f24e3a7ffac8efb4399cc3b8b93495acfd93d41bbf92f83ab4a55dd15a",
+      "unresolved_cell_ids": [
+        "185ccc93271eb28e6dd2ad43f5c267d1ef8ea2ea10548add31487877e2f3570a",
+        "0bd1113f92767ae4d46a5e9ecb321e187409b87adf8366676e01bf6c705aa756",
+        "a7d568dbf0153693395f1fbed023a97fc668cfaf349cc62eceae270201cb19c0"
+      ]
+    },
+    {
+      "auto_comparison_digest": "7ef9943e2374f11299200853bf27e3cc5c64d77887dc2a0530c72cefd914c4dd",
+      "auto_observation_digest": "96d07591cb40410218142d90f8d916ec2e580852d0f855e2042931ac177d5a85",
+      "auto_transcribed_observations": 0,
+      "comparison_digest": "7ef9943e2374f11299200853bf27e3cc5c64d77887dc2a0530c72cefd914c4dd",
+      "execution_authorized": false,
+      "explicit_basis_count": 2,
+      "fixture": 2,
+      "literal_values": [
+        "12.50",
+        "9.25"
+      ],
+      "manual_observations": 2,
+      "mode": "clean",
+      "observation_digest": "96d07591cb40410218142d90f8d916ec2e580852d0f855e2042931ac177d5a85",
+      "unresolved_cell_ids": [
+        "49d104e71ebf6d297ddc7175be40d6700c3a049693e50a745393b21eba78e779",
+        "17626f3d893d2db1bc56d35df0391141903c6147ff547b0f53fee146aed954d7"
+      ]
+    },
+    {
+      "auto_comparison_digest": "ec27c9736ab3162b1da36a1d286c61d0f808ebce817b9fe0ee7f484e12935211",
+      "auto_observation_digest": "2a441a520115014039f3baa2fbd415b197d2e66f12d277e549a1e82313d162dc",
+      "auto_transcribed_observations": 0,
+      "comparison_digest": "ec27c9736ab3162b1da36a1d286c61d0f808ebce817b9fe0ee7f484e12935211",
+      "execution_authorized": false,
+      "explicit_basis_count": 2,
+      "fixture": 2,
+      "literal_values": [
+        "12.50",
+        "8.50",
+        "12.500",
+        "9.25"
+      ],
+      "manual_observations": 4,
+      "mode": "conflicting",
+      "observation_digest": "2a441a520115014039f3baa2fbd415b197d2e66f12d277e549a1e82313d162dc",
+      "unresolved_cell_ids": [
+        "49d104e71ebf6d297ddc7175be40d6700c3a049693e50a745393b21eba78e779",
+        "17626f3d893d2db1bc56d35df0391141903c6147ff547b0f53fee146aed954d7",
+        "0667ea7768e7c7aa48aa488cd28b6e5002d78b43502884f2b9d80fdc2ad3973d"
+      ]
+    },
+    {
+      "auto_comparison_digest": "080fc721a44ad6ba23ec66efeb5c019afd661447e25f4e42de12b289fa1cf189",
+      "auto_observation_digest": "0b4ab6dd164692ccf984f043defddb7fd7fd7fc01617de621dcb10137ce36a0e",
+      "auto_transcribed_observations": 0,
+      "comparison_digest": "080fc721a44ad6ba23ec66efeb5c019afd661447e25f4e42de12b289fa1cf189",
+      "execution_authorized": false,
+      "explicit_basis_count": 2,
+      "fixture": 2,
+      "literal_values": [
+        "9.25"
+      ],
+      "manual_observations": 1,
+      "mode": "unmatched",
+      "observation_digest": "0b4ab6dd164692ccf984f043defddb7fd7fd7fc01617de621dcb10137ce36a0e",
+      "unresolved_cell_ids": [
+        "3c30ef3e22f2ebca801965fe270e2f277081c013f2c889b5d687ee0a63fa3133",
+        "49d104e71ebf6d297ddc7175be40d6700c3a049693e50a745393b21eba78e779",
+        "17626f3d893d2db1bc56d35df0391141903c6147ff547b0f53fee146aed954d7"
+      ]
+    }
+  ],
+  "exact_comparisons": 9,
+  "execution_authorized": false,
+  "explicit_bases_unchanged": true,
+  "manual_literal_value_rows_after": 0,
+  "manual_literal_value_rows_before": 21,
+  "protocol": "goal5_matched_literal_extraction_replay_v1",
+  "real_time_reduction_measured": false
+}
