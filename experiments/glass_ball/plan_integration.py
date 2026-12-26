@@ -655,15 +655,24 @@ def fit_admission_prerequisites(goal, audited):
     funding=L['funding']
     if funding['status']!='ASSERTED_INCREMENTAL_FUNDING_NOT_VERIFIED' or audited.get('objective_funding_basis')!=funding:
         missing.append('RECONCILED_OPENING_FUNDING')
+    pilot_matches=matching_pilot_design(goal,audited)
     if 'peak_funding_contract' in goal:
         try:
             peak=peak_funding_terms(goal,L)
             expected=peak_funding_audit(peak,L,audited)
-            if audited.get('conditional_peak_funding_audit')!=expected or not expected['base']['fits']:
+            # Keep exact comparator integrity, but use the recomputed joined
+            # peak allocation when a fixed design is the declared policy.
+            if 'pilot_design_contract' in audited['supplied_terms']:
+                fixed=audited['conditional_execution_sequence']['proof_gate']['validation_experiment']['fixed_design_audit']
+                joined=fixed.get('joined_threshold_path')
+                path_fits=pilot_matches and bool(joined and joined['peak_funding_check']['fits'])
+            else:
+                path_fits=expected['base']['fits']
+            if audited.get('conditional_peak_funding_audit')!=expected or not path_fits:
                 missing.append('MATCHED_PEAK_FUNDING_PATH')
         except (ValueError,KeyError,TypeError,InvalidOperation):
             missing.append('MATCHED_PEAK_FUNDING_PATH')
-    if not matching_pilot_design(goal,audited):missing.append('BOUNDED_FIXED_PILOT_DESIGN')
+    if not pilot_matches:missing.append('BOUNDED_FIXED_PILOT_DESIGN')
     return {'missing_declared_inputs':missing,'declared_inputs_complete':not missing,
             'candidate_qualification_authenticated':False,'objective_evidence_authenticated':False,
             'whole_plan_review_authenticated':False,'can_admit':False,

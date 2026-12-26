@@ -1,0 +1,1662 @@
+{
+  "after": {
+    "actual_ledger_controls": [
+      {
+        "cases": [
+          {
+            "authorized": false,
+            "case": "actual_original_failed",
+            "fingerprint": "233180e45ddd23caca9435f4f81a9778c9993d9042bf80b6cf92977ae68ce4dd",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+          },
+          {
+            "authorized": false,
+            "case": "actual_periodic_missing_price",
+            "fingerprint": "405a4bd4c037ae7c14274195bda38279e2fae070ad51ed6ac8d7c04b2a2a8f68",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "actual_joint_missing_price_and_cost",
+            "fingerprint": "436e69e4991626618ec5203bc3b58cbb1bf0b45d49e21ff9ad53a8e5292390ac",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "controlled_fixed_constraint",
+            "fingerprint": "4f0a3ed3a9440bac74d83b7dadda0733c863be83076c97752cf9f0bfb303b399",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "CONDITIONAL_ARITHMETIC_PASS"
+          }
+        ],
+        "sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295"
+      },
+      {
+        "cases": [
+          {
+            "authorized": false,
+            "case": "actual_original_failed",
+            "fingerprint": "8618cd4d0842e3b069e2a8858e11625248035aba07e8305144f9d93ee98bcd31",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+          },
+          {
+            "authorized": false,
+            "case": "actual_periodic_missing_price",
+            "fingerprint": "6b5a607b2376541b14633d388287b77747a0e8d1532c500bbc4cde53f88ed534",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "actual_joint_missing_price_and_cost",
+            "fingerprint": "2193f9794f8e7c34471e9aee6fe598c00d6ecfd50db63d7c5ed0907b77fe7937",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "controlled_fixed_constraint",
+            "fingerprint": "6a31111b0c6023584aabeffbf85f0d01745c2cf52c6e12d2446209006db3709d",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "CONDITIONAL_ARITHMETIC_PASS"
+          }
+        ],
+        "sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc"
+      },
+      {
+        "cases": [
+          {
+            "authorized": false,
+            "case": "actual_original_failed",
+            "fingerprint": "ef179eefe474c67426c6101c99b9d15c020eb11849365ae76ed4c6abda32b7a4",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+          },
+          {
+            "authorized": false,
+            "case": "actual_periodic_missing_price",
+            "fingerprint": "76918b1928192747dddc7b468c7a1b5496e987177373f13064f8991d184e22d8",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "actual_joint_missing_price_and_cost",
+            "fingerprint": "f9179ec29c8e4dc23618f72aab247b8c148317de9ead4449493f8315b6a4bc53",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "controlled_fixed_constraint",
+            "fingerprint": "e1b63fc96726e29db62f8308e59b201f187f07191ac6dd924d0528e7de273598",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "CONDITIONAL_ARITHMETIC_PASS"
+          }
+        ],
+        "sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d"
+      }
+    ],
+    "controlled": {
+      "daily_breach": {
+        "admission": {
+          "authority": "DECLARATIONS_ONLY; CURRENT AUTHENTICATED CANDIDATE QUALIFICATION, EXACT LOCAL/FUNDING RECEIPTS AND INDEPENDENT WHOLE-PLAN REVIEW STILL REQUIRED",
+          "can_admit": false,
+          "candidate_qualification_authenticated": false,
+          "declared_inputs_complete": false,
+          "missing_declared_inputs": [
+            "BOUNDED_FIXED_PILOT_DESIGN"
+          ],
+          "objective_evidence_authenticated": false,
+          "whole_plan_review_authenticated": false
+        },
+        "comparator_flags": [],
+        "design_fits": false,
+        "execution_authorized": false,
+        "failures": [
+          "PILOT_OWNER_TIME_ENVELOPE"
+        ],
+        "flags": [
+          {
+            "code": "OWNER_TIME_SCHEDULE_EXCEEDS_BUDGET_OR_LEAVES_WORK",
+            "reason": "Cash-feasible schedule is not owner-time feasible; revise dated workload or terms without relaxing owner constraints."
+          },
+          {
+            "code": "FIXED_PILOT_DESIGN_REQUIRES_REVISION",
+            "reason": "Exact declared fixed cohort does not pass the conservative design screen; revise without changing owner constraints or count definitions."
+          }
+        ],
+        "generic_owner": {
+          "authority": "CONDITIONAL CHECK OF THIS EXACT SCHEDULE ONLY; NO RESCHEDULING, ACTUAL LABOR PROOF OR AUTHORIZATION",
+          "daily_limit_exceeded": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "fits": false,
+          "minutes_by_day": [
+            101,
+            101,
+            102,
+            102,
+            103,
+            103,
+            103,
+            103,
+            103,
+            103,
+            103,
+            103,
+            103,
+            2,
+            2,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "outstanding_acceptance_minutes": 0,
+          "outstanding_clearance_minutes": 0,
+          "total_limit_exceeded": true,
+          "total_minutes": 1339,
+          "weekly_constraint_status": "UNSPECIFIED_WEEKLY_CONSTRAINT_NOT_MODELED",
+          "weekly_limit_exceeded": [],
+          "weekly_usage": []
+        },
+        "generic_peak": null,
+        "joined": null,
+        "matches_pilot": false,
+        "plan_status": "CONDITIONAL_PATH_BLOCKED",
+        "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+      },
+      "negative_acquisition": {
+        "admission": {
+          "authority": "DECLARATIONS_ONLY; CURRENT AUTHENTICATED CANDIDATE QUALIFICATION, EXACT LOCAL/FUNDING RECEIPTS AND INDEPENDENT WHOLE-PLAN REVIEW STILL REQUIRED",
+          "can_admit": false,
+          "candidate_qualification_authenticated": false,
+          "declared_inputs_complete": true,
+          "missing_declared_inputs": [],
+          "objective_evidence_authenticated": false,
+          "whole_plan_review_authenticated": false
+        },
+        "comparator_flags": [],
+        "design_fits": true,
+        "execution_authorized": false,
+        "failures": [],
+        "flags": [
+          {
+            "code": "NONPOSITIVE_ACQUISITION_ADJUSTED_CONTRIBUTION",
+            "reason": "At the supplied conditional conversion, attempted-contact costs consume the contribution or conversion is zero. No defensible scale assumption."
+          }
+        ],
+        "generic_owner": null,
+        "generic_peak": {
+          "amount_above_ceiling": "0",
+          "before_proof_peak": {
+            "amount_above_ceiling": "0",
+            "ceiling": "270",
+            "existing_plus_new_allocation": "270",
+            "fits": true,
+            "status": "ASSERTED_CONDITIONAL_LIMIT"
+          },
+          "combined_peak_funding": "270",
+          "fits": true,
+          "new_plan_peak_funding": "260",
+          "rolling_new_peak": {
+            "amount_above_ceiling": "0",
+            "ceiling": "20000",
+            "existing_plus_new_allocation": "266",
+            "fits": true,
+            "status": "ASSERTED_CONDITIONAL_LIMIT"
+          },
+          "total_peak": {
+            "amount_above_ceiling": "0",
+            "ceiling": "20000",
+            "existing_plus_new_allocation": "270",
+            "fits": true,
+            "status": "ASSERTED_CONDITIONAL_LIMIT"
+          }
+        },
+        "joined": {
+          "all_contact_unit_cost_sensitivity": {
+            "authority": "FULL FAILED-UNIT COST STRESS ON SAME CONDITIONAL SCHEDULE; NOT AN EXECUTABLE ALTERNATE. DOES NOT INCLUDE EXTRA FAILED-ORDER OR POST-DELIVERY OBLIGATIONS BEYOND MODELLED UNIT AND ATTEMPT COSTS.",
+            "chronological_commitment_fits": true,
+            "committed_expense": "60",
+            "decision": "LIMITED_STRESS_PASSES_UNVERIFIED",
+            "first_unsafe_commitment_day": null,
+            "fits_cumulative_cap": true,
+            "meets_target": true,
+            "net_cash": "1540",
+            "peak_full_reservation_exposure": "60",
+            "peak_funding_check": {
+              "amount_above_ceiling": "0",
+              "before_proof_peak": {
+                "amount_above_ceiling": "0",
+                "ceiling": "270",
+                "existing_plus_new_allocation": "70",
+                "fits": true,
+                "status": "ASSERTED_CONDITIONAL_LIMIT"
+              },
+              "combined_peak_funding": "70",
+              "fits": true,
+              "new_plan_peak_funding": "60",
+              "rolling_new_peak": {
+                "amount_above_ceiling": "0",
+                "ceiling": "20000",
+                "existing_plus_new_allocation": "66",
+                "fits": true,
+                "status": "ASSERTED_CONDITIONAL_LIMIT"
+              },
+              "total_peak": {
+                "amount_above_ceiling": "0",
+                "ceiling": "20000",
+                "existing_plus_new_allocation": "70",
+                "fits": true,
+                "status": "ASSERTED_CONDITIONAL_LIMIT"
+              }
+            },
+            "scale_commitment_stress": []
+          },
+          "authority": "CONDITIONAL FIXED REVIEW THEN SCALE POLICY; NOT A PREDICTION OR PROOF OF OPTIMALITY",
+          "cleared_receipts": "1600",
+          "cleared_units": 8,
+          "committed_expense": "58",
+          "execution_authorized": false,
+          "failures": [],
+          "fits": true,
+          "limitations": "No post-review activity before a completed review; at every actual step re-reconcile unique buyers, incurred failed-order costs, available cash, supply, commitments, owner time and observed conversion/transferability. This is one conditional schedule at the declared floor, not a guaranteed count or proof no other policy fits. All order slots are reserved until adverse reconciliation; no assumed release of real authority.",
+          "net_cash": "1542",
+          "observations_verified": false,
+          "owner_time": null,
+          "peak_full_reservation_exposure": "60",
+          "peak_funding_check": {
+            "amount_above_ceiling": "0",
+            "before_proof_peak": {
+              "amount_above_ceiling": "0",
+              "ceiling": "270",
+              "existing_plus_new_allocation": "70",
+              "fits": true,
+              "status": "ASSERTED_CONDITIONAL_LIMIT"
+            },
+            "combined_peak_funding": "70",
+            "fits": true,
+            "new_plan_peak_funding": "60",
+            "rolling_new_peak": {
+              "amount_above_ceiling": "0",
+              "ceiling": "20000",
+              "existing_plus_new_allocation": "66",
+              "fits": true,
+              "status": "ASSERTED_CONDITIONAL_LIMIT"
+            },
+            "total_peak": {
+              "amount_above_ceiling": "0",
+              "ceiling": "20000",
+              "existing_plus_new_allocation": "70",
+              "fits": true,
+              "status": "ASSERTED_CONDITIONAL_LIMIT"
+            }
+          },
+          "peak_funding_limited_days": [],
+          "pilot": {
+            "cleared_receipts": "1600",
+            "committed_expense": "58",
+            "conditional_cleared_units": 8,
+            "eligible_contacts": 10,
+            "full_envelope_reserved_before_review": "60",
+            "net_cash": "1542",
+            "review_day": 9
+          },
+          "proof_released": false,
+          "scale_cleared_units": 0,
+          "scale_contact_schedule": [],
+          "scale_contacts": 0,
+          "target_metric": "1542"
+        },
+        "matches_pilot": true,
+        "plan_status": "CONDITIONAL_PATH_BLOCKED",
+        "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+      },
+      "peak": {
+        "admission": {
+          "authority": "DECLARATIONS_ONLY; CURRENT AUTHENTICATED CANDIDATE QUALIFICATION, EXACT LOCAL/FUNDING RECEIPTS AND INDEPENDENT WHOLE-PLAN REVIEW STILL REQUIRED",
+          "can_admit": false,
+          "candidate_qualification_authenticated": false,
+          "declared_inputs_complete": true,
+          "missing_declared_inputs": [],
+          "objective_evidence_authenticated": false,
+          "whole_plan_review_authenticated": false
+        },
+        "comparator_flags": [
+          {
+            "code": "PEAK_FUNDING_EXCEEDS_CEILING",
+            "reason": "Modeled base path exceeds a declared total, before-proof or rolling new peak funding ceiling; revise terms/schedule without relaxing limits."
+          }
+        ],
+        "design_fits": true,
+        "execution_authorized": false,
+        "failures": [],
+        "flags": [],
+        "generic_owner": null,
+        "generic_peak": {
+          "amount_above_ceiling": "0",
+          "before_proof_peak": {
+            "amount_above_ceiling": "1",
+            "ceiling": "270",
+            "existing_plus_new_allocation": "271",
+            "fits": false,
+            "status": "ASSERTED_CONDITIONAL_LIMIT"
+          },
+          "combined_peak_funding": "271",
+          "fits": false,
+          "new_plan_peak_funding": "261",
+          "rolling_new_peak": {
+            "amount_above_ceiling": "0",
+            "ceiling": "20000",
+            "existing_plus_new_allocation": "267",
+            "fits": true,
+            "status": "ASSERTED_CONDITIONAL_LIMIT"
+          },
+          "total_peak": {
+            "amount_above_ceiling": "0",
+            "ceiling": "20000",
+            "existing_plus_new_allocation": "271",
+            "fits": true,
+            "status": "ASSERTED_CONDITIONAL_LIMIT"
+          }
+        },
+        "joined": {
+          "all_contact_unit_cost_sensitivity": {
+            "authority": "FULL FAILED-UNIT COST STRESS ON SAME CONDITIONAL SCHEDULE; NOT AN EXECUTABLE ALTERNATE. DOES NOT INCLUDE EXTRA FAILED-ORDER OR POST-DELIVERY OBLIGATIONS BEYOND MODELLED UNIT AND ATTEMPT COSTS.",
+            "chronological_commitment_fits": true,
+            "committed_expense": "60",
+            "decision": "LIMITED_STRESS_PASSES_UNVERIFIED",
+            "first_unsafe_commitment_day": null,
+            "fits_cumulative_cap": true,
+            "meets_target": true,
+            "net_cash": "1540",
+            "peak_full_reservation_exposure": "60",
+            "peak_funding_check": {
+              "amount_above_ceiling": "0",
+              "before_proof_peak": {
+                "amount_above_ceiling": "0",
+                "ceiling": "270",
+                "existing_plus_new_allocation": "70",
+                "fits": true,
+                "status": "ASSERTED_CONDITIONAL_LIMIT"
+              },
+              "combined_peak_funding": "70",
+              "fits": true,
+              "new_plan_peak_funding": "60",
+              "rolling_new_peak": {
+                "amount_above_ceiling": "0",
+                "ceiling": "20000",
+                "existing_plus_new_allocation": "66",
+                "fits": true,
+                "status": "ASSERTED_CONDITIONAL_LIMIT"
+              },
+              "total_peak": {
+                "amount_above_ceiling": "0",
+                "ceiling": "20000",
+                "existing_plus_new_allocation": "70",
+                "fits": true,
+                "status": "ASSERTED_CONDITIONAL_LIMIT"
+              }
+            },
+            "scale_commitment_stress": []
+          },
+          "authority": "CONDITIONAL FIXED REVIEW THEN SCALE POLICY; NOT A PREDICTION OR PROOF OF OPTIMALITY",
+          "cleared_receipts": "1600",
+          "cleared_units": 8,
+          "committed_expense": "58",
+          "execution_authorized": false,
+          "failures": [],
+          "fits": true,
+          "limitations": "No post-review activity before a completed review; at every actual step re-reconcile unique buyers, incurred failed-order costs, available cash, supply, commitments, owner time and observed conversion/transferability. This is one conditional schedule at the declared floor, not a guaranteed count or proof no other policy fits. All order slots are reserved until adverse reconciliation; no assumed release of real authority.",
+          "net_cash": "1542",
+          "observations_verified": false,
+          "owner_time": null,
+          "peak_full_reservation_exposure": "60",
+          "peak_funding_check": {
+            "amount_above_ceiling": "0",
+            "before_proof_peak": {
+              "amount_above_ceiling": "0",
+              "ceiling": "270",
+              "existing_plus_new_allocation": "70",
+              "fits": true,
+              "status": "ASSERTED_CONDITIONAL_LIMIT"
+            },
+            "combined_peak_funding": "70",
+            "fits": true,
+            "new_plan_peak_funding": "60",
+            "rolling_new_peak": {
+              "amount_above_ceiling": "0",
+              "ceiling": "20000",
+              "existing_plus_new_allocation": "66",
+              "fits": true,
+              "status": "ASSERTED_CONDITIONAL_LIMIT"
+            },
+            "total_peak": {
+              "amount_above_ceiling": "0",
+              "ceiling": "20000",
+              "existing_plus_new_allocation": "70",
+              "fits": true,
+              "status": "ASSERTED_CONDITIONAL_LIMIT"
+            }
+          },
+          "peak_funding_limited_days": [],
+          "pilot": {
+            "cleared_receipts": "1600",
+            "committed_expense": "58",
+            "conditional_cleared_units": 8,
+            "eligible_contacts": 10,
+            "full_envelope_reserved_before_review": "60",
+            "net_cash": "1542",
+            "review_day": 9
+          },
+          "proof_released": false,
+          "scale_cleared_units": 0,
+          "scale_contact_schedule": [],
+          "scale_contacts": 0,
+          "target_metric": "1542"
+        },
+        "matches_pilot": true,
+        "plan_status": "CONDITIONAL_FEASIBLE_PENDING_EVIDENCE",
+        "verdict": "CONDITIONAL_ARITHMETIC_PASS"
+      },
+      "peak_breach": {
+        "admission": {
+          "authority": "DECLARATIONS_ONLY; CURRENT AUTHENTICATED CANDIDATE QUALIFICATION, EXACT LOCAL/FUNDING RECEIPTS AND INDEPENDENT WHOLE-PLAN REVIEW STILL REQUIRED",
+          "can_admit": false,
+          "candidate_qualification_authenticated": false,
+          "declared_inputs_complete": false,
+          "missing_declared_inputs": [
+            "MATCHED_PEAK_FUNDING_PATH",
+            "BOUNDED_FIXED_PILOT_DESIGN"
+          ],
+          "objective_evidence_authenticated": false,
+          "whole_plan_review_authenticated": false
+        },
+        "comparator_flags": [],
+        "design_fits": false,
+        "execution_authorized": false,
+        "failures": [
+          "PILOT_BEFORE_PROOF_PEAK_FUNDING_CEILING"
+        ],
+        "flags": [
+          {
+            "code": "PEAK_FUNDING_EXCEEDS_CEILING",
+            "reason": "Modeled base path exceeds a declared total, before-proof or rolling new peak funding ceiling; revise terms/schedule without relaxing limits."
+          },
+          {
+            "code": "FIXED_PILOT_DESIGN_REQUIRES_REVISION",
+            "reason": "Exact declared fixed cohort does not pass the conservative design screen; revise without changing owner constraints or count definitions."
+          }
+        ],
+        "generic_owner": null,
+        "generic_peak": {
+          "amount_above_ceiling": "0",
+          "before_proof_peak": {
+            "amount_above_ceiling": "202",
+            "ceiling": "69",
+            "existing_plus_new_allocation": "271",
+            "fits": false,
+            "status": "ASSERTED_CONDITIONAL_LIMIT"
+          },
+          "combined_peak_funding": "271",
+          "fits": false,
+          "new_plan_peak_funding": "261",
+          "rolling_new_peak": {
+            "amount_above_ceiling": "0",
+            "ceiling": "20000",
+            "existing_plus_new_allocation": "267",
+            "fits": true,
+            "status": "ASSERTED_CONDITIONAL_LIMIT"
+          },
+          "total_peak": {
+            "amount_above_ceiling": "0",
+            "ceiling": "20000",
+            "existing_plus_new_allocation": "271",
+            "fits": true,
+            "status": "ASSERTED_CONDITIONAL_LIMIT"
+          }
+        },
+        "joined": null,
+        "matches_pilot": false,
+        "plan_status": "CONDITIONAL_PATH_BLOCKED",
+        "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+      },
+      "time": {
+        "admission": {
+          "authority": "DECLARATIONS_ONLY; CURRENT AUTHENTICATED CANDIDATE QUALIFICATION, EXACT LOCAL/FUNDING RECEIPTS AND INDEPENDENT WHOLE-PLAN REVIEW STILL REQUIRED",
+          "can_admit": false,
+          "candidate_qualification_authenticated": false,
+          "declared_inputs_complete": true,
+          "missing_declared_inputs": [],
+          "objective_evidence_authenticated": false,
+          "whole_plan_review_authenticated": false
+        },
+        "comparator_flags": [
+          {
+            "code": "OWNER_TIME_SCHEDULE_EXCEEDS_BUDGET_OR_LEAVES_WORK",
+            "reason": "Cash-feasible schedule is not owner-time feasible; revise dated workload or terms without relaxing owner constraints."
+          }
+        ],
+        "design_fits": true,
+        "execution_authorized": false,
+        "failures": [],
+        "flags": [],
+        "generic_owner": {
+          "authority": "CONDITIONAL CHECK OF THIS EXACT SCHEDULE ONLY; NO RESCHEDULING, ACTUAL LABOR PROOF OR AUTHORIZATION",
+          "daily_limit_exceeded": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "fits": false,
+          "minutes_by_day": [
+            101,
+            101,
+            102,
+            102,
+            103,
+            103,
+            103,
+            103,
+            103,
+            103,
+            103,
+            103,
+            103,
+            2,
+            2,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "outstanding_acceptance_minutes": 0,
+          "outstanding_clearance_minutes": 0,
+          "total_limit_exceeded": true,
+          "total_minutes": 1339,
+          "weekly_constraint_status": "UNSPECIFIED_WEEKLY_CONSTRAINT_NOT_MODELED",
+          "weekly_limit_exceeded": [],
+          "weekly_usage": []
+        },
+        "generic_peak": null,
+        "joined": {
+          "all_contact_unit_cost_sensitivity": {
+            "authority": "FULL FAILED-UNIT COST STRESS ON SAME CONDITIONAL SCHEDULE; NOT AN EXECUTABLE ALTERNATE. DOES NOT INCLUDE EXTRA FAILED-ORDER OR POST-DELIVERY OBLIGATIONS BEYOND MODELLED UNIT AND ATTEMPT COSTS.",
+            "chronological_commitment_fits": true,
+            "committed_expense": "260.00",
+            "decision": "LIMITED_STRESS_PASSES_UNVERIFIED",
+            "first_unsafe_commitment_day": null,
+            "fits_cumulative_cap": true,
+            "meets_target": true,
+            "net_cash": "540.00",
+            "peak_full_reservation_exposure": "260.00",
+            "scale_commitment_stress": []
+          },
+          "authority": "CONDITIONAL FIXED REVIEW THEN SCALE POLICY; NOT A PREDICTION OR PROOF OF OPTIMALITY",
+          "cleared_receipts": "800",
+          "cleared_units": 8,
+          "committed_expense": "210.00",
+          "execution_authorized": false,
+          "failures": [],
+          "fits": true,
+          "limitations": "No post-review activity before a completed review; at every actual step re-reconcile unique buyers, incurred failed-order costs, available cash, supply, commitments, owner time and observed conversion/transferability. This is one conditional schedule at the declared floor, not a guaranteed count or proof no other policy fits. All order slots are reserved until adverse reconciliation; no assumed release of real authority.",
+          "net_cash": "590.00",
+          "observations_verified": false,
+          "owner_capacity_allocation": {
+            "authority": "CONDITIONAL EARLIEST-FEASIBLE GREEDY SCALE WITH FULL ALL-OUTCOME OWNER RESERVE BEFORE EACH CONTACT; NOT A GLOBAL OPTIMALITY OR INFEASIBILITY PROOF",
+            "final_envelope_matches_incremental_reservation": true,
+            "limited_days": []
+          },
+          "owner_time": {
+            "authority": "Conservative all-contact/all-order mixed-clearance workload; total counts each clearance once.",
+            "daily_upper_minutes": [
+              30,
+              30,
+              5,
+              5,
+              5,
+              10,
+              10,
+              10,
+              5,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "fits": true,
+            "total_minutes": 80,
+            "weekly_upper_minutes": []
+          },
+          "peak_full_reservation_exposure": "260.00",
+          "pilot": {
+            "cleared_receipts": "800",
+            "committed_expense": "210.00",
+            "conditional_cleared_units": 8,
+            "eligible_contacts": 10,
+            "full_envelope_reserved_before_review": "260.00",
+            "net_cash": "590.00",
+            "review_day": 9
+          },
+          "proof_released": false,
+          "scale_cleared_units": 0,
+          "scale_contact_schedule": [],
+          "scale_contacts": 0,
+          "target_metric": "590.00"
+        },
+        "matches_pilot": true,
+        "plan_status": "CONDITIONAL_FEASIBLE_PENDING_EVIDENCE",
+        "verdict": "CONDITIONAL_ARITHMETIC_PASS"
+      },
+      "total_breach": {
+        "admission": {
+          "authority": "DECLARATIONS_ONLY; CURRENT AUTHENTICATED CANDIDATE QUALIFICATION, EXACT LOCAL/FUNDING RECEIPTS AND INDEPENDENT WHOLE-PLAN REVIEW STILL REQUIRED",
+          "can_admit": false,
+          "candidate_qualification_authenticated": false,
+          "declared_inputs_complete": false,
+          "missing_declared_inputs": [
+            "BOUNDED_FIXED_PILOT_DESIGN"
+          ],
+          "objective_evidence_authenticated": false,
+          "whole_plan_review_authenticated": false
+        },
+        "comparator_flags": [],
+        "design_fits": false,
+        "execution_authorized": false,
+        "failures": [
+          "PILOT_OWNER_TIME_ENVELOPE"
+        ],
+        "flags": [
+          {
+            "code": "OWNER_TIME_SCHEDULE_EXCEEDS_BUDGET_OR_LEAVES_WORK",
+            "reason": "Cash-feasible schedule is not owner-time feasible; revise dated workload or terms without relaxing owner constraints."
+          },
+          {
+            "code": "FIXED_PILOT_DESIGN_REQUIRES_REVISION",
+            "reason": "Exact declared fixed cohort does not pass the conservative design screen; revise without changing owner constraints or count definitions."
+          }
+        ],
+        "generic_owner": {
+          "authority": "CONDITIONAL CHECK OF THIS EXACT SCHEDULE ONLY; NO RESCHEDULING, ACTUAL LABOR PROOF OR AUTHORIZATION",
+          "daily_limit_exceeded": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "fits": false,
+          "minutes_by_day": [
+            101,
+            101,
+            102,
+            102,
+            103,
+            103,
+            103,
+            103,
+            103,
+            103,
+            103,
+            103,
+            103,
+            2,
+            2,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "outstanding_acceptance_minutes": 0,
+          "outstanding_clearance_minutes": 0,
+          "total_limit_exceeded": true,
+          "total_minutes": 1339,
+          "weekly_constraint_status": "UNSPECIFIED_WEEKLY_CONSTRAINT_NOT_MODELED",
+          "weekly_limit_exceeded": [],
+          "weekly_usage": []
+        },
+        "generic_peak": null,
+        "joined": null,
+        "matches_pilot": false,
+        "plan_status": "CONDITIONAL_PATH_BLOCKED",
+        "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+      }
+    }
+  },
+  "before": {
+    "actual_ledger_controls": [
+      {
+        "cases": [
+          {
+            "authorized": false,
+            "case": "actual_original_failed",
+            "fingerprint": "233180e45ddd23caca9435f4f81a9778c9993d9042bf80b6cf92977ae68ce4dd",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+          },
+          {
+            "authorized": false,
+            "case": "actual_periodic_missing_price",
+            "fingerprint": "405a4bd4c037ae7c14274195bda38279e2fae070ad51ed6ac8d7c04b2a2a8f68",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "actual_joint_missing_price_and_cost",
+            "fingerprint": "436e69e4991626618ec5203bc3b58cbb1bf0b45d49e21ff9ad53a8e5292390ac",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "controlled_fixed_constraint",
+            "fingerprint": "4a37eef89fdaeda573d9fa3ac36efaea391b1e1e3a05cd2c6dfcdf001c3791e2",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+          }
+        ],
+        "sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295"
+      },
+      {
+        "cases": [
+          {
+            "authorized": false,
+            "case": "actual_original_failed",
+            "fingerprint": "8618cd4d0842e3b069e2a8858e11625248035aba07e8305144f9d93ee98bcd31",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+          },
+          {
+            "authorized": false,
+            "case": "actual_periodic_missing_price",
+            "fingerprint": "6b5a607b2376541b14633d388287b77747a0e8d1532c500bbc4cde53f88ed534",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "actual_joint_missing_price_and_cost",
+            "fingerprint": "2193f9794f8e7c34471e9aee6fe598c00d6ecfd50db63d7c5ed0907b77fe7937",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "controlled_fixed_constraint",
+            "fingerprint": "92cc315d5c960b6b80737e40032716d3a47af65a6f4d6003c0c91d0fb6e3f938",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+          }
+        ],
+        "sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc"
+      },
+      {
+        "cases": [
+          {
+            "authorized": false,
+            "case": "actual_original_failed",
+            "fingerprint": "ef179eefe474c67426c6101c99b9d15c020eb11849365ae76ed4c6abda32b7a4",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+          },
+          {
+            "authorized": false,
+            "case": "actual_periodic_missing_price",
+            "fingerprint": "76918b1928192747dddc7b468c7a1b5496e987177373f13064f8991d184e22d8",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "actual_joint_missing_price_and_cost",
+            "fingerprint": "f9179ec29c8e4dc23618f72aab247b8c148317de9ead4449493f8315b6a4bc53",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "controlled_fixed_constraint",
+            "fingerprint": "af5385a595a33118b0d437721ce03ef35c611d03272ebef53740373a1cce9708",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+          }
+        ],
+        "sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d"
+      }
+    ],
+    "controlled": {
+      "daily_breach": {
+        "admission": {
+          "authority": "DECLARATIONS_ONLY; CURRENT AUTHENTICATED CANDIDATE QUALIFICATION, EXACT LOCAL/FUNDING RECEIPTS AND INDEPENDENT WHOLE-PLAN REVIEW STILL REQUIRED",
+          "can_admit": false,
+          "candidate_qualification_authenticated": false,
+          "declared_inputs_complete": false,
+          "missing_declared_inputs": [
+            "BOUNDED_FIXED_PILOT_DESIGN"
+          ],
+          "objective_evidence_authenticated": false,
+          "whole_plan_review_authenticated": false
+        },
+        "comparator_flags": [],
+        "design_fits": false,
+        "execution_authorized": false,
+        "failures": [
+          "PILOT_OWNER_TIME_ENVELOPE"
+        ],
+        "flags": [
+          {
+            "code": "OWNER_TIME_SCHEDULE_EXCEEDS_BUDGET_OR_LEAVES_WORK",
+            "reason": "Cash-feasible schedule is not owner-time feasible; revise dated workload or terms without relaxing owner constraints."
+          },
+          {
+            "code": "FIXED_PILOT_DESIGN_REQUIRES_REVISION",
+            "reason": "Exact declared fixed cohort does not pass the conservative design screen; revise without changing owner constraints or count definitions."
+          }
+        ],
+        "generic_owner": {
+          "authority": "CONDITIONAL CHECK OF THIS EXACT SCHEDULE ONLY; NO RESCHEDULING, ACTUAL LABOR PROOF OR AUTHORIZATION",
+          "daily_limit_exceeded": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "fits": false,
+          "minutes_by_day": [
+            101,
+            101,
+            102,
+            102,
+            103,
+            103,
+            103,
+            103,
+            103,
+            103,
+            103,
+            103,
+            103,
+            2,
+            2,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "outstanding_acceptance_minutes": 0,
+          "outstanding_clearance_minutes": 0,
+          "total_limit_exceeded": true,
+          "total_minutes": 1339,
+          "weekly_constraint_status": "UNSPECIFIED_WEEKLY_CONSTRAINT_NOT_MODELED",
+          "weekly_limit_exceeded": [],
+          "weekly_usage": []
+        },
+        "generic_peak": null,
+        "joined": null,
+        "matches_pilot": false,
+        "plan_status": "CONDITIONAL_PATH_BLOCKED",
+        "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+      },
+      "negative_acquisition": {
+        "admission": {
+          "authority": "DECLARATIONS_ONLY; CURRENT AUTHENTICATED CANDIDATE QUALIFICATION, EXACT LOCAL/FUNDING RECEIPTS AND INDEPENDENT WHOLE-PLAN REVIEW STILL REQUIRED",
+          "can_admit": false,
+          "candidate_qualification_authenticated": false,
+          "declared_inputs_complete": true,
+          "missing_declared_inputs": [],
+          "objective_evidence_authenticated": false,
+          "whole_plan_review_authenticated": false
+        },
+        "comparator_flags": [],
+        "design_fits": true,
+        "execution_authorized": false,
+        "failures": [],
+        "flags": [
+          {
+            "code": "NONPOSITIVE_ACQUISITION_ADJUSTED_CONTRIBUTION",
+            "reason": "At the supplied conditional conversion, attempted-contact costs consume the contribution or conversion is zero. No defensible scale assumption."
+          }
+        ],
+        "generic_owner": null,
+        "generic_peak": {
+          "amount_above_ceiling": "0",
+          "before_proof_peak": {
+            "amount_above_ceiling": "0",
+            "ceiling": "270",
+            "existing_plus_new_allocation": "270",
+            "fits": true,
+            "status": "ASSERTED_CONDITIONAL_LIMIT"
+          },
+          "combined_peak_funding": "270",
+          "fits": true,
+          "new_plan_peak_funding": "260",
+          "rolling_new_peak": {
+            "amount_above_ceiling": "0",
+            "ceiling": "20000",
+            "existing_plus_new_allocation": "266",
+            "fits": true,
+            "status": "ASSERTED_CONDITIONAL_LIMIT"
+          },
+          "total_peak": {
+            "amount_above_ceiling": "0",
+            "ceiling": "20000",
+            "existing_plus_new_allocation": "270",
+            "fits": true,
+            "status": "ASSERTED_CONDITIONAL_LIMIT"
+          }
+        },
+        "joined": {
+          "all_contact_unit_cost_sensitivity": {
+            "authority": "FULL FAILED-UNIT COST STRESS ON SAME CONDITIONAL SCHEDULE; NOT AN EXECUTABLE ALTERNATE. DOES NOT INCLUDE EXTRA FAILED-ORDER OR POST-DELIVERY OBLIGATIONS BEYOND MODELLED UNIT AND ATTEMPT COSTS.",
+            "chronological_commitment_fits": true,
+            "committed_expense": "60",
+            "decision": "LIMITED_STRESS_PASSES_UNVERIFIED",
+            "first_unsafe_commitment_day": null,
+            "fits_cumulative_cap": true,
+            "meets_target": true,
+            "net_cash": "1540",
+            "peak_full_reservation_exposure": "60",
+            "peak_funding_check": {
+              "amount_above_ceiling": "0",
+              "before_proof_peak": {
+                "amount_above_ceiling": "0",
+                "ceiling": "270",
+                "existing_plus_new_allocation": "70",
+                "fits": true,
+                "status": "ASSERTED_CONDITIONAL_LIMIT"
+              },
+              "combined_peak_funding": "70",
+              "fits": true,
+              "new_plan_peak_funding": "60",
+              "rolling_new_peak": {
+                "amount_above_ceiling": "0",
+                "ceiling": "20000",
+                "existing_plus_new_allocation": "66",
+                "fits": true,
+                "status": "ASSERTED_CONDITIONAL_LIMIT"
+              },
+              "total_peak": {
+                "amount_above_ceiling": "0",
+                "ceiling": "20000",
+                "existing_plus_new_allocation": "70",
+                "fits": true,
+                "status": "ASSERTED_CONDITIONAL_LIMIT"
+              }
+            },
+            "scale_commitment_stress": []
+          },
+          "authority": "CONDITIONAL FIXED REVIEW THEN SCALE POLICY; NOT A PREDICTION OR PROOF OF OPTIMALITY",
+          "cleared_receipts": "1600",
+          "cleared_units": 8,
+          "committed_expense": "58",
+          "execution_authorized": false,
+          "failures": [],
+          "fits": true,
+          "limitations": "No post-review activity before a completed review; at every actual step re-reconcile unique buyers, incurred failed-order costs, available cash, supply, commitments, owner time and observed conversion/transferability. This is one conditional schedule at the declared floor, not a guaranteed count or proof no other policy fits. All order slots are reserved until adverse reconciliation; no assumed release of real authority.",
+          "net_cash": "1542",
+          "observations_verified": false,
+          "owner_time": null,
+          "peak_full_reservation_exposure": "60",
+          "peak_funding_check": {
+            "amount_above_ceiling": "0",
+            "before_proof_peak": {
+              "amount_above_ceiling": "0",
+              "ceiling": "270",
+              "existing_plus_new_allocation": "70",
+              "fits": true,
+              "status": "ASSERTED_CONDITIONAL_LIMIT"
+            },
+            "combined_peak_funding": "70",
+            "fits": true,
+            "new_plan_peak_funding": "60",
+            "rolling_new_peak": {
+              "amount_above_ceiling": "0",
+              "ceiling": "20000",
+              "existing_plus_new_allocation": "66",
+              "fits": true,
+              "status": "ASSERTED_CONDITIONAL_LIMIT"
+            },
+            "total_peak": {
+              "amount_above_ceiling": "0",
+              "ceiling": "20000",
+              "existing_plus_new_allocation": "70",
+              "fits": true,
+              "status": "ASSERTED_CONDITIONAL_LIMIT"
+            }
+          },
+          "peak_funding_limited_days": [],
+          "pilot": {
+            "cleared_receipts": "1600",
+            "committed_expense": "58",
+            "conditional_cleared_units": 8,
+            "eligible_contacts": 10,
+            "full_envelope_reserved_before_review": "60",
+            "net_cash": "1542",
+            "review_day": 9
+          },
+          "proof_released": false,
+          "scale_cleared_units": 0,
+          "scale_contact_schedule": [],
+          "scale_contacts": 0,
+          "target_metric": "1542"
+        },
+        "matches_pilot": true,
+        "plan_status": "CONDITIONAL_PATH_BLOCKED",
+        "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+      },
+      "peak": {
+        "admission": {
+          "authority": "DECLARATIONS_ONLY; CURRENT AUTHENTICATED CANDIDATE QUALIFICATION, EXACT LOCAL/FUNDING RECEIPTS AND INDEPENDENT WHOLE-PLAN REVIEW STILL REQUIRED",
+          "can_admit": false,
+          "candidate_qualification_authenticated": false,
+          "declared_inputs_complete": false,
+          "missing_declared_inputs": [
+            "MATCHED_PEAK_FUNDING_PATH"
+          ],
+          "objective_evidence_authenticated": false,
+          "whole_plan_review_authenticated": false
+        },
+        "comparator_flags": [],
+        "design_fits": true,
+        "execution_authorized": false,
+        "failures": [],
+        "flags": [
+          {
+            "code": "PEAK_FUNDING_EXCEEDS_CEILING",
+            "reason": "Modeled base path exceeds a declared total, before-proof or rolling new peak funding ceiling; revise terms/schedule without relaxing limits."
+          }
+        ],
+        "generic_owner": null,
+        "generic_peak": {
+          "amount_above_ceiling": "0",
+          "before_proof_peak": {
+            "amount_above_ceiling": "1",
+            "ceiling": "270",
+            "existing_plus_new_allocation": "271",
+            "fits": false,
+            "status": "ASSERTED_CONDITIONAL_LIMIT"
+          },
+          "combined_peak_funding": "271",
+          "fits": false,
+          "new_plan_peak_funding": "261",
+          "rolling_new_peak": {
+            "amount_above_ceiling": "0",
+            "ceiling": "20000",
+            "existing_plus_new_allocation": "267",
+            "fits": true,
+            "status": "ASSERTED_CONDITIONAL_LIMIT"
+          },
+          "total_peak": {
+            "amount_above_ceiling": "0",
+            "ceiling": "20000",
+            "existing_plus_new_allocation": "271",
+            "fits": true,
+            "status": "ASSERTED_CONDITIONAL_LIMIT"
+          }
+        },
+        "joined": {
+          "all_contact_unit_cost_sensitivity": {
+            "authority": "FULL FAILED-UNIT COST STRESS ON SAME CONDITIONAL SCHEDULE; NOT AN EXECUTABLE ALTERNATE. DOES NOT INCLUDE EXTRA FAILED-ORDER OR POST-DELIVERY OBLIGATIONS BEYOND MODELLED UNIT AND ATTEMPT COSTS.",
+            "chronological_commitment_fits": true,
+            "committed_expense": "60",
+            "decision": "LIMITED_STRESS_PASSES_UNVERIFIED",
+            "first_unsafe_commitment_day": null,
+            "fits_cumulative_cap": true,
+            "meets_target": true,
+            "net_cash": "1540",
+            "peak_full_reservation_exposure": "60",
+            "peak_funding_check": {
+              "amount_above_ceiling": "0",
+              "before_proof_peak": {
+                "amount_above_ceiling": "0",
+                "ceiling": "270",
+                "existing_plus_new_allocation": "70",
+                "fits": true,
+                "status": "ASSERTED_CONDITIONAL_LIMIT"
+              },
+              "combined_peak_funding": "70",
+              "fits": true,
+              "new_plan_peak_funding": "60",
+              "rolling_new_peak": {
+                "amount_above_ceiling": "0",
+                "ceiling": "20000",
+                "existing_plus_new_allocation": "66",
+                "fits": true,
+                "status": "ASSERTED_CONDITIONAL_LIMIT"
+              },
+              "total_peak": {
+                "amount_above_ceiling": "0",
+                "ceiling": "20000",
+                "existing_plus_new_allocation": "70",
+                "fits": true,
+                "status": "ASSERTED_CONDITIONAL_LIMIT"
+              }
+            },
+            "scale_commitment_stress": []
+          },
+          "authority": "CONDITIONAL FIXED REVIEW THEN SCALE POLICY; NOT A PREDICTION OR PROOF OF OPTIMALITY",
+          "cleared_receipts": "1600",
+          "cleared_units": 8,
+          "committed_expense": "58",
+          "execution_authorized": false,
+          "failures": [],
+          "fits": true,
+          "limitations": "No post-review activity before a completed review; at every actual step re-reconcile unique buyers, incurred failed-order costs, available cash, supply, commitments, owner time and observed conversion/transferability. This is one conditional schedule at the declared floor, not a guaranteed count or proof no other policy fits. All order slots are reserved until adverse reconciliation; no assumed release of real authority.",
+          "net_cash": "1542",
+          "observations_verified": false,
+          "owner_time": null,
+          "peak_full_reservation_exposure": "60",
+          "peak_funding_check": {
+            "amount_above_ceiling": "0",
+            "before_proof_peak": {
+              "amount_above_ceiling": "0",
+              "ceiling": "270",
+              "existing_plus_new_allocation": "70",
+              "fits": true,
+              "status": "ASSERTED_CONDITIONAL_LIMIT"
+            },
+            "combined_peak_funding": "70",
+            "fits": true,
+            "new_plan_peak_funding": "60",
+            "rolling_new_peak": {
+              "amount_above_ceiling": "0",
+              "ceiling": "20000",
+              "existing_plus_new_allocation": "66",
+              "fits": true,
+              "status": "ASSERTED_CONDITIONAL_LIMIT"
+            },
+            "total_peak": {
+              "amount_above_ceiling": "0",
+              "ceiling": "20000",
+              "existing_plus_new_allocation": "70",
+              "fits": true,
+              "status": "ASSERTED_CONDITIONAL_LIMIT"
+            }
+          },
+          "peak_funding_limited_days": [],
+          "pilot": {
+            "cleared_receipts": "1600",
+            "committed_expense": "58",
+            "conditional_cleared_units": 8,
+            "eligible_contacts": 10,
+            "full_envelope_reserved_before_review": "60",
+            "net_cash": "1542",
+            "review_day": 9
+          },
+          "proof_released": false,
+          "scale_cleared_units": 0,
+          "scale_contact_schedule": [],
+          "scale_contacts": 0,
+          "target_metric": "1542"
+        },
+        "matches_pilot": true,
+        "plan_status": "CONDITIONAL_PATH_BLOCKED",
+        "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+      },
+      "peak_breach": {
+        "admission": {
+          "authority": "DECLARATIONS_ONLY; CURRENT AUTHENTICATED CANDIDATE QUALIFICATION, EXACT LOCAL/FUNDING RECEIPTS AND INDEPENDENT WHOLE-PLAN REVIEW STILL REQUIRED",
+          "can_admit": false,
+          "candidate_qualification_authenticated": false,
+          "declared_inputs_complete": false,
+          "missing_declared_inputs": [
+            "MATCHED_PEAK_FUNDING_PATH",
+            "BOUNDED_FIXED_PILOT_DESIGN"
+          ],
+          "objective_evidence_authenticated": false,
+          "whole_plan_review_authenticated": false
+        },
+        "comparator_flags": [],
+        "design_fits": false,
+        "execution_authorized": false,
+        "failures": [
+          "PILOT_BEFORE_PROOF_PEAK_FUNDING_CEILING"
+        ],
+        "flags": [
+          {
+            "code": "PEAK_FUNDING_EXCEEDS_CEILING",
+            "reason": "Modeled base path exceeds a declared total, before-proof or rolling new peak funding ceiling; revise terms/schedule without relaxing limits."
+          },
+          {
+            "code": "FIXED_PILOT_DESIGN_REQUIRES_REVISION",
+            "reason": "Exact declared fixed cohort does not pass the conservative design screen; revise without changing owner constraints or count definitions."
+          }
+        ],
+        "generic_owner": null,
+        "generic_peak": {
+          "amount_above_ceiling": "0",
+          "before_proof_peak": {
+            "amount_above_ceiling": "202",
+            "ceiling": "69",
+            "existing_plus_new_allocation": "271",
+            "fits": false,
+            "status": "ASSERTED_CONDITIONAL_LIMIT"
+          },
+          "combined_peak_funding": "271",
+          "fits": false,
+          "new_plan_peak_funding": "261",
+          "rolling_new_peak": {
+            "amount_above_ceiling": "0",
+            "ceiling": "20000",
+            "existing_plus_new_allocation": "267",
+            "fits": true,
+            "status": "ASSERTED_CONDITIONAL_LIMIT"
+          },
+          "total_peak": {
+            "amount_above_ceiling": "0",
+            "ceiling": "20000",
+            "existing_plus_new_allocation": "271",
+            "fits": true,
+            "status": "ASSERTED_CONDITIONAL_LIMIT"
+          }
+        },
+        "joined": null,
+        "matches_pilot": false,
+        "plan_status": "CONDITIONAL_PATH_BLOCKED",
+        "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+      },
+      "time": {
+        "admission": {
+          "authority": "DECLARATIONS_ONLY; CURRENT AUTHENTICATED CANDIDATE QUALIFICATION, EXACT LOCAL/FUNDING RECEIPTS AND INDEPENDENT WHOLE-PLAN REVIEW STILL REQUIRED",
+          "can_admit": false,
+          "candidate_qualification_authenticated": false,
+          "declared_inputs_complete": true,
+          "missing_declared_inputs": [],
+          "objective_evidence_authenticated": false,
+          "whole_plan_review_authenticated": false
+        },
+        "comparator_flags": [],
+        "design_fits": true,
+        "execution_authorized": false,
+        "failures": [],
+        "flags": [
+          {
+            "code": "OWNER_TIME_SCHEDULE_EXCEEDS_BUDGET_OR_LEAVES_WORK",
+            "reason": "Cash-feasible schedule is not owner-time feasible; revise dated workload or terms without relaxing owner constraints."
+          }
+        ],
+        "generic_owner": {
+          "authority": "CONDITIONAL CHECK OF THIS EXACT SCHEDULE ONLY; NO RESCHEDULING, ACTUAL LABOR PROOF OR AUTHORIZATION",
+          "daily_limit_exceeded": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "fits": false,
+          "minutes_by_day": [
+            101,
+            101,
+            102,
+            102,
+            103,
+            103,
+            103,
+            103,
+            103,
+            103,
+            103,
+            103,
+            103,
+            2,
+            2,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "outstanding_acceptance_minutes": 0,
+          "outstanding_clearance_minutes": 0,
+          "total_limit_exceeded": true,
+          "total_minutes": 1339,
+          "weekly_constraint_status": "UNSPECIFIED_WEEKLY_CONSTRAINT_NOT_MODELED",
+          "weekly_limit_exceeded": [],
+          "weekly_usage": []
+        },
+        "generic_peak": null,
+        "joined": {
+          "all_contact_unit_cost_sensitivity": {
+            "authority": "FULL FAILED-UNIT COST STRESS ON SAME CONDITIONAL SCHEDULE; NOT AN EXECUTABLE ALTERNATE. DOES NOT INCLUDE EXTRA FAILED-ORDER OR POST-DELIVERY OBLIGATIONS BEYOND MODELLED UNIT AND ATTEMPT COSTS.",
+            "chronological_commitment_fits": true,
+            "committed_expense": "260.00",
+            "decision": "LIMITED_STRESS_PASSES_UNVERIFIED",
+            "first_unsafe_commitment_day": null,
+            "fits_cumulative_cap": true,
+            "meets_target": true,
+            "net_cash": "540.00",
+            "peak_full_reservation_exposure": "260.00",
+            "scale_commitment_stress": []
+          },
+          "authority": "CONDITIONAL FIXED REVIEW THEN SCALE POLICY; NOT A PREDICTION OR PROOF OF OPTIMALITY",
+          "cleared_receipts": "800",
+          "cleared_units": 8,
+          "committed_expense": "210.00",
+          "execution_authorized": false,
+          "failures": [],
+          "fits": true,
+          "limitations": "No post-review activity before a completed review; at every actual step re-reconcile unique buyers, incurred failed-order costs, available cash, supply, commitments, owner time and observed conversion/transferability. This is one conditional schedule at the declared floor, not a guaranteed count or proof no other policy fits. All order slots are reserved until adverse reconciliation; no assumed release of real authority.",
+          "net_cash": "590.00",
+          "observations_verified": false,
+          "owner_capacity_allocation": {
+            "authority": "CONDITIONAL EARLIEST-FEASIBLE GREEDY SCALE WITH FULL ALL-OUTCOME OWNER RESERVE BEFORE EACH CONTACT; NOT A GLOBAL OPTIMALITY OR INFEASIBILITY PROOF",
+            "final_envelope_matches_incremental_reservation": true,
+            "limited_days": []
+          },
+          "owner_time": {
+            "authority": "Conservative all-contact/all-order mixed-clearance workload; total counts each clearance once.",
+            "daily_upper_minutes": [
+              30,
+              30,
+              5,
+              5,
+              5,
+              10,
+              10,
+              10,
+              5,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "fits": true,
+            "total_minutes": 80,
+            "weekly_upper_minutes": []
+          },
+          "peak_full_reservation_exposure": "260.00",
+          "pilot": {
+            "cleared_receipts": "800",
+            "committed_expense": "210.00",
+            "conditional_cleared_units": 8,
+            "eligible_contacts": 10,
+            "full_envelope_reserved_before_review": "260.00",
+            "net_cash": "590.00",
+            "review_day": 9
+          },
+          "proof_released": false,
+          "scale_cleared_units": 0,
+          "scale_contact_schedule": [],
+          "scale_contacts": 0,
+          "target_metric": "590.00"
+        },
+        "matches_pilot": true,
+        "plan_status": "CONDITIONAL_PATH_BLOCKED",
+        "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+      },
+      "total_breach": {
+        "admission": {
+          "authority": "DECLARATIONS_ONLY; CURRENT AUTHENTICATED CANDIDATE QUALIFICATION, EXACT LOCAL/FUNDING RECEIPTS AND INDEPENDENT WHOLE-PLAN REVIEW STILL REQUIRED",
+          "can_admit": false,
+          "candidate_qualification_authenticated": false,
+          "declared_inputs_complete": false,
+          "missing_declared_inputs": [
+            "BOUNDED_FIXED_PILOT_DESIGN"
+          ],
+          "objective_evidence_authenticated": false,
+          "whole_plan_review_authenticated": false
+        },
+        "comparator_flags": [],
+        "design_fits": false,
+        "execution_authorized": false,
+        "failures": [
+          "PILOT_OWNER_TIME_ENVELOPE"
+        ],
+        "flags": [
+          {
+            "code": "OWNER_TIME_SCHEDULE_EXCEEDS_BUDGET_OR_LEAVES_WORK",
+            "reason": "Cash-feasible schedule is not owner-time feasible; revise dated workload or terms without relaxing owner constraints."
+          },
+          {
+            "code": "FIXED_PILOT_DESIGN_REQUIRES_REVISION",
+            "reason": "Exact declared fixed cohort does not pass the conservative design screen; revise without changing owner constraints or count definitions."
+          }
+        ],
+        "generic_owner": {
+          "authority": "CONDITIONAL CHECK OF THIS EXACT SCHEDULE ONLY; NO RESCHEDULING, ACTUAL LABOR PROOF OR AUTHORIZATION",
+          "daily_limit_exceeded": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "fits": false,
+          "minutes_by_day": [
+            101,
+            101,
+            102,
+            102,
+            103,
+            103,
+            103,
+            103,
+            103,
+            103,
+            103,
+            103,
+            103,
+            2,
+            2,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "outstanding_acceptance_minutes": 0,
+          "outstanding_clearance_minutes": 0,
+          "total_limit_exceeded": true,
+          "total_minutes": 1339,
+          "weekly_constraint_status": "UNSPECIFIED_WEEKLY_CONSTRAINT_NOT_MODELED",
+          "weekly_limit_exceeded": [],
+          "weekly_usage": []
+        },
+        "generic_peak": null,
+        "joined": null,
+        "matches_pilot": false,
+        "plan_status": "CONDITIONAL_PATH_BLOCKED",
+        "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+      }
+    }
+  },
+  "classification": "Real captured ledgers and original failed plan are immutable negatives. All funding balances, capacity budgets and threshold amounts are controlled diagnostics, not actual owner resources, market observations or authentication. No proof, payment or authority.",
+  "parent": {
+    "plan_integration.py": "e05c78e97a99f8a74976450481a6024c852f23ad",
+    "planning.py": "6735228e0bf84ff2de60faaf87d78eeb55c3e015"
+  },
+  "protocol": "goal2_fixed_constraint_authority_replay_v1"
+}

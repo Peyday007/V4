@@ -2710,11 +2710,25 @@ def attach_pilot_design(p,L,raw,audited,*,budget=None,labor=None):
     if not design["fits"]:
         audited["verdict"]="STRUCTURAL_CORRECTION_REQUIRED"
         audited["flags"].append({"code":"FIXED_PILOT_DESIGN_REQUIRES_REVISION","reason":"Exact declared fixed cohort does not pass the conservative design screen; revise without changing owner constraints or count definitions."})
-    elif not audited["flags"]:
-        # The generic assumed-conversion path is not the fixed threshold
-        # schedule. Its target miss alone does not invalidate the latter.
-        # Preserve every substantive commercial, cash and labor flag.
-        audited["verdict"]="CONDITIONAL_ARITHMETIC_PASS"
+    else:
+        # The declared bounded schedule has its own full-outcome funding
+        # and owner-time reservation. A different generic daily-contact
+        # policy may exceed those limits even when the fixed path fits.
+        # Preserve the failed comparator and every substantive commercial
+        # flag; transfer ONLY the two exact schedule-specific flags when
+        # the corresponding fixed constraint is independently recomputed.
+        joined=design["joined_threshold_path"]
+        comparator_only=set()
+        if L.get("peak_funding") and joined.get("peak_funding_check",{}).get("fits") is True:
+            comparator_only.add("PEAK_FUNDING_EXCEEDS_CEILING")
+        if budget is not None and joined.get("owner_time",{}).get("fits") is True:
+            comparator_only.add("OWNER_TIME_SCHEDULE_EXCEEDS_BUDGET_OR_LEAVES_WORK")
+        comparator_flags=[flag for flag in audited["flags"] if flag["code"] in comparator_only]
+        if comparator_flags:
+            audited["generic_comparator_flags"]=comparator_flags
+            audited["flags"]=[flag for flag in audited["flags"] if flag["code"] not in comparator_only]
+        if not audited["flags"]:
+            audited["verdict"]="CONDITIONAL_ARITHMETIC_PASS"
     audited["conditional_cash_path_authority"]="GENERIC_COMPARATOR_ONLY; FIXED_THRESHOLD_NOT_OBSERVED"
 
 def validation_experiment_contract(p,L,traced_cash,no_release):
