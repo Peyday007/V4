@@ -2343,11 +2343,13 @@ def joined_pilot_threshold_path(p,L,canonical,zero,gross,*,budget=None,labor=Non
     reserved=ZERO;peak=gross;scale_contacts=cleared=pending_success=0;pending={};schedule=[]
     owner_reservation=JoinedOwnerReservation(L,p,canonical["contact_schedule"],budget,labor) if budget is not None else None
     peak_contract=L.get("peak_funding") or {}
-    limit=L["cash"]
-    for field,prior in (("total_peak_funding_ceiling","existing_inflight_peak_funding"),
-                        ("rolling_seven_day_new_peak_ceiling","existing_recent_inflight_peak_funding")):
-        if peak_contract.get(field) is not None:
-            limit=min(limit,D(peak_contract[field])-D(peak_contract[prior]))
+    # This objective declares ONE allocation of the entire new plan peak
+    # at its start. Pilot clearance does not allocate a second peak or
+    # release the asserted before-proof ceiling for the joined schedule.
+    # Consume the canonical minimum of all declared margins, rather than
+    # recalculate an incomplete subset of the peak contract here.
+    limit=min(L["cash"],D(peak_contract["remaining_new_plan_peak_funding"])) if peak_contract else L["cash"]
+    peak_limited_days=[]
     def metric(cash,expense,principal=ZERO):
         return cash if L["mode"]=="collected_cash" else cash+principal-expense
     def reconcile(day):
@@ -2366,10 +2368,13 @@ def joined_pilot_threshold_path(p,L,canonical,zero,gross,*,budget=None,labor=Non
         count=min(p["contacts_per_day"],p["capacity_per_day"],max(0,p["market_sales"]-n-scale_contacts))
         # All reserved future costs count toward cumulative cap and the
         # same single allocation's peak; do not reuse unsettled receipts.
-        room=min(L["cap"]-committed-reserved,L["cash"]+received+principal_recovered-committed-reserved,
-                 limit+received+principal_recovered-committed-reserved)
+        room=min(L["cap"]-committed-reserved,L["cash"]+received+principal_recovered-committed-reserved)
         if room<0:count=0
         elif envelope>0:count=min(count,max(0,floor(room/envelope)))
+        peak_room=limit+received+principal_recovered-committed-reserved
+        peak_count=0 if peak_room<0 else min(count,max(0,floor(peak_room/envelope))) if envelope>0 else count
+        if peak_contract and peak_count<count:peak_limited_days.append(day)
+        count=peak_count
         if not count:continue
         # Terminal day: trim only when an exact smaller count reaches the
         # target at this same declared cumulative floor. A larger call can
@@ -2424,7 +2429,10 @@ def joined_pilot_threshold_path(p,L,canonical,zero,gross,*,budget=None,labor=Non
         failure.append("TARGET_UNREACHED_AT_DECLARED_FLOOR_IN_JOINED_POLICY")
         if owner_reservation is not None and owner_reservation.limited_days:
             failure.append("JOINED_OWNER_TIME_LIMITED_SCALE")
-    if committed>L["cap"] or peak>limit:failure.append("JOINED_FUNDING_ENVELOPE_EXCEEDED")
+        if peak_limited_days:failure.append("JOINED_PEAK_FUNDING_LIMITED_SCALE")
+    full_peak_check=peak_funding_path_check(peak_contract,peak) if peak_contract else None
+    if committed>L["cap"] or peak>limit or (full_peak_check is not None and not full_peak_check["fits"]):
+        failure.append("JOINED_FUNDING_ENVELOPE_EXCEEDED")
     if received+principal_recovered<committed:failure.append("JOINED_LOSS_MAKING_COLLECTIONS")
     rows=canonical["contact_schedule"]+[{"day":r["contact_day"],"contacts":r["contacts"]} for r in schedule]
     owner=fixed_cohort_owner_envelope(L,p,rows,budget,labor)
@@ -2473,6 +2481,10 @@ def joined_pilot_threshold_path(p,L,canonical,zero,gross,*,budget=None,labor=Non
                 "authority":"FULL FAILED-UNIT COST STRESS ON SAME CONDITIONAL SCHEDULE; NOT AN EXECUTABLE ALTERNATE. DOES NOT INCLUDE EXTRA FAILED-ORDER OR POST-DELIVERY OBLIGATIONS BEYOND MODELLED UNIT AND ATTEMPT COSTS."},
             "limitations":"No post-review activity before a completed review; at every actual step re-reconcile unique buyers, incurred failed-order costs, available cash, supply, commitments, owner time and observed conversion/transferability. This is one conditional schedule at the declared floor, not a guaranteed count or proof no other policy fits. All order slots are reserved until adverse reconciliation; no assumed release of real authority.",
             "proof_released":False,"execution_authorized":False,"observations_verified":False}
+    if peak_contract:
+        out["peak_funding_check"]=full_peak_check
+        out["peak_funding_limited_days"]=peak_limited_days
+        out["all_contact_unit_cost_sensitivity"]["peak_funding_check"]=peak_funding_path_check(peak_contract,stress_peak)
     if owner_reservation is not None:
         out["owner_capacity_allocation"]={
             "limited_days":owner_reservation.limited_days,"final_envelope_matches_incremental_reservation":owner_reservation.matches(owner),

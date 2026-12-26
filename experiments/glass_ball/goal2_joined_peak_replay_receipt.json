@@ -1,0 +1,2349 @@
+{
+  "after": {
+    "actual_ledger_controls": [
+      {
+        "cases": [
+          {
+            "authorized": false,
+            "case": "actual_original_failed",
+            "fingerprint": "233180e45ddd23caca9435f4f81a9778c9993d9042bf80b6cf92977ae68ce4dd",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+          },
+          {
+            "authorized": false,
+            "case": "actual_periodic_missing_price",
+            "fingerprint": "405a4bd4c037ae7c14274195bda38279e2fae070ad51ed6ac8d7c04b2a2a8f68",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "actual_joint_missing_price_and_cost",
+            "fingerprint": "436e69e4991626618ec5203bc3b58cbb1bf0b45d49e21ff9ad53a8e5292390ac",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "controlled_bounded_peak",
+            "fingerprint": "bb385d6b1e7b183e6b4950cc12977e78cf1aeb0434fc35efdfa6e93adcedb035",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "CONDITIONAL_ARITHMETIC_PASS"
+          }
+        ],
+        "sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295"
+      },
+      {
+        "cases": [
+          {
+            "authorized": false,
+            "case": "actual_original_failed",
+            "fingerprint": "8618cd4d0842e3b069e2a8858e11625248035aba07e8305144f9d93ee98bcd31",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+          },
+          {
+            "authorized": false,
+            "case": "actual_periodic_missing_price",
+            "fingerprint": "6b5a607b2376541b14633d388287b77747a0e8d1532c500bbc4cde53f88ed534",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "actual_joint_missing_price_and_cost",
+            "fingerprint": "2193f9794f8e7c34471e9aee6fe598c00d6ecfd50db63d7c5ed0907b77fe7937",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "controlled_bounded_peak",
+            "fingerprint": "10d011abec596b9d4073c1ca67ba272c1a54fc915b37a1d4d665776667cde2f9",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "CONDITIONAL_ARITHMETIC_PASS"
+          }
+        ],
+        "sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc"
+      },
+      {
+        "cases": [
+          {
+            "authorized": false,
+            "case": "actual_original_failed",
+            "fingerprint": "ef179eefe474c67426c6101c99b9d15c020eb11849365ae76ed4c6abda32b7a4",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+          },
+          {
+            "authorized": false,
+            "case": "actual_periodic_missing_price",
+            "fingerprint": "76918b1928192747dddc7b468c7a1b5496e987177373f13064f8991d184e22d8",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "actual_joint_missing_price_and_cost",
+            "fingerprint": "f9179ec29c8e4dc23618f72aab247b8c148317de9ead4449493f8315b6a4bc53",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "controlled_bounded_peak",
+            "fingerprint": "6d6c4d7c5500cd3140e4b21b83e48fd0414202d1be78d7e8429c8e542552e762",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "CONDITIONAL_ARITHMETIC_PASS"
+          }
+        ],
+        "sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d"
+      }
+    ],
+    "controlled": {
+      "before_23": {
+        "design_fits": false,
+        "execution_authorized": false,
+        "failures": [
+          "TARGET_UNREACHED_AT_DECLARED_FLOOR_IN_JOINED_POLICY",
+          "JOINED_PEAK_FUNDING_LIMITED_SCALE"
+        ],
+        "generic_peak": "200.00",
+        "joined": {
+          "all_contact_unit_cost_sensitivity": {
+            "authority": "FULL FAILED-UNIT COST STRESS ON SAME CONDITIONAL SCHEDULE; NOT AN EXECUTABLE ALTERNATE. DOES NOT INCLUDE EXTRA FAILED-ORDER OR POST-DELIVERY OBLIGATIONS BEYOND MODELLED UNIT AND ATTEMPT COSTS.",
+            "chronological_commitment_fits": false,
+            "committed_expense": "1092.00",
+            "decision": "HOLD_RECONCILE_FAILED_COSTS_OR_REVISE",
+            "first_unsafe_commitment_day": 13,
+            "fits_cumulative_cap": true,
+            "meets_target": false,
+            "net_cash": "608.00",
+            "peak_full_reservation_exposure": "292.00",
+            "peak_funding_check": {
+              "amount_above_ceiling": "0",
+              "before_proof_peak": {
+                "amount_above_ceiling": "32.00",
+                "ceiling": "270",
+                "existing_plus_new_allocation": "302.00",
+                "fits": false,
+                "status": "ASSERTED_CONDITIONAL_LIMIT"
+              },
+              "combined_peak_funding": "302.00",
+              "fits": false,
+              "new_plan_peak_funding": "292.00",
+              "rolling_new_peak": {
+                "amount_above_ceiling": "0",
+                "ceiling": "20000",
+                "existing_plus_new_allocation": "298.00",
+                "fits": true,
+                "status": "ASSERTED_CONDITIONAL_LIMIT"
+              },
+              "total_peak": {
+                "amount_above_ceiling": "0",
+                "ceiling": "20000",
+                "existing_plus_new_allocation": "302.00",
+                "fits": true,
+                "status": "ASSERTED_CONDITIONAL_LIMIT"
+              }
+            },
+            "scale_commitment_stress": [
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "10280.00",
+                "contact_day": 10,
+                "cumulative_expense_and_reservation": "520.00",
+                "peak_own_funding_required": "0",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "10020.00",
+                "contact_day": 11,
+                "cumulative_expense_and_reservation": "780.00",
+                "peak_own_funding_required": "0",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "9760.00",
+                "contact_day": 12,
+                "cumulative_expense_and_reservation": "1040.00",
+                "peak_own_funding_required": "240.00",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [
+                  "CONSERVATIVE_PEAK_FUNDING_ENVELOPE"
+                ],
+                "cash_backed_available": "9708.00",
+                "contact_day": 13,
+                "cumulative_expense_and_reservation": "1092.00",
+                "peak_own_funding_required": "292.00",
+                "previous_failed_unit_costs": "50.00"
+              }
+            ]
+          },
+          "execution_authorized": false,
+          "failures": [
+            "TARGET_UNREACHED_AT_DECLARED_FLOOR_IN_JOINED_POLICY",
+            "JOINED_PEAK_FUNDING_LIMITED_SCALE"
+          ],
+          "fits": false,
+          "peak_full_reservation_exposure": "260.00",
+          "peak_funding_check": {
+            "amount_above_ceiling": "0",
+            "before_proof_peak": {
+              "amount_above_ceiling": "0",
+              "ceiling": "270",
+              "existing_plus_new_allocation": "270.00",
+              "fits": true,
+              "status": "ASSERTED_CONDITIONAL_LIMIT"
+            },
+            "combined_peak_funding": "270.00",
+            "fits": true,
+            "new_plan_peak_funding": "260.00",
+            "rolling_new_peak": {
+              "amount_above_ceiling": "0",
+              "ceiling": "20000",
+              "existing_plus_new_allocation": "266.00",
+              "fits": true,
+              "status": "ASSERTED_CONDITIONAL_LIMIT"
+            },
+            "total_peak": {
+              "amount_above_ceiling": "0",
+              "ceiling": "20000",
+              "existing_plus_new_allocation": "270.00",
+              "fits": true,
+              "status": "ASSERTED_CONDITIONAL_LIMIT"
+            }
+          },
+          "peak_funding_limited_days": [
+            13,
+            14,
+            15,
+            16
+          ],
+          "scale_contact_schedule": [
+            {
+              "acceptance_day": 12,
+              "adverse_clearance_day": 17,
+              "booking_day": 10,
+              "cash_backed_available": "10330.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 10,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "470.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 13,
+              "adverse_clearance_day": 18,
+              "booking_day": 11,
+              "cash_backed_available": "10070.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 11,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "730.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 14,
+              "adverse_clearance_day": 19,
+              "booking_day": 12,
+              "cash_backed_available": "9810.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 12,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "990.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 15,
+              "adverse_clearance_day": 20,
+              "booking_day": 13,
+              "cash_backed_available": "9758.00",
+              "conditional_cleared_units": 0,
+              "contact_day": 13,
+              "contacts": 2,
+              "cumulative_expense_and_reservation": "1042.00",
+              "full_incremental_cost_reserved": "52.00"
+            }
+          ],
+          "scale_contacts": 32,
+          "target_metric": "1233.00"
+        },
+        "matches_pilot": false,
+        "pilot_peak": "260.00",
+        "plan_status": "CONDITIONAL_PATH_BLOCKED"
+      },
+      "before_269": {
+        "design_fits": false,
+        "execution_authorized": false,
+        "failures": [
+          "PILOT_BEFORE_PROOF_PEAK_FUNDING_CEILING"
+        ],
+        "generic_peak": "200.00",
+        "joined": null,
+        "matches_pilot": false,
+        "pilot_peak": "260.00",
+        "plan_status": "CONDITIONAL_PATH_BLOCKED"
+      },
+      "before_90": {
+        "design_fits": true,
+        "execution_authorized": false,
+        "failures": [],
+        "generic_peak": "200.00",
+        "joined": {
+          "all_contact_unit_cost_sensitivity": {
+            "authority": "FULL FAILED-UNIT COST STRESS ON SAME CONDITIONAL SCHEDULE; NOT AN EXECUTABLE ALTERNATE. DOES NOT INCLUDE EXTRA FAILED-ORDER OR POST-DELIVERY OBLIGATIONS BEYOND MODELLED UNIT AND ATTEMPT COSTS.",
+            "chronological_commitment_fits": false,
+            "committed_expense": "2002.00",
+            "decision": "HOLD_RECONCILE_FAILED_COSTS_OR_REVISE",
+            "first_unsafe_commitment_day": 13,
+            "fits_cumulative_cap": true,
+            "meets_target": false,
+            "net_cash": "798.00",
+            "peak_full_reservation_exposure": "302.00",
+            "peak_funding_check": {
+              "amount_above_ceiling": "0",
+              "before_proof_peak": {
+                "amount_above_ceiling": "42.00",
+                "ceiling": "270",
+                "existing_plus_new_allocation": "312.00",
+                "fits": false,
+                "status": "ASSERTED_CONDITIONAL_LIMIT"
+              },
+              "combined_peak_funding": "312.00",
+              "fits": false,
+              "new_plan_peak_funding": "302.00",
+              "rolling_new_peak": {
+                "amount_above_ceiling": "0",
+                "ceiling": "20000",
+                "existing_plus_new_allocation": "308.00",
+                "fits": true,
+                "status": "ASSERTED_CONDITIONAL_LIMIT"
+              },
+              "total_peak": {
+                "amount_above_ceiling": "0",
+                "ceiling": "20000",
+                "existing_plus_new_allocation": "312.00",
+                "fits": true,
+                "status": "ASSERTED_CONDITIONAL_LIMIT"
+              }
+            },
+            "scale_commitment_stress": [
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "10280.00",
+                "contact_day": 10,
+                "cumulative_expense_and_reservation": "520.00",
+                "peak_own_funding_required": "0",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "10020.00",
+                "contact_day": 11,
+                "cumulative_expense_and_reservation": "780.00",
+                "peak_own_funding_required": "0",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "9760.00",
+                "contact_day": 12,
+                "cumulative_expense_and_reservation": "1040.00",
+                "peak_own_funding_required": "240.00",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [
+                  "CONSERVATIVE_PEAK_FUNDING_ENVELOPE"
+                ],
+                "cash_backed_available": "9708.00",
+                "contact_day": 13,
+                "cumulative_expense_and_reservation": "1092.00",
+                "peak_own_funding_required": "292.00",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "9748.00",
+                "contact_day": 17,
+                "cumulative_expense_and_reservation": "1352.00",
+                "peak_own_funding_required": "252.00",
+                "previous_failed_unit_costs": "225.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "9788.00",
+                "contact_day": 18,
+                "cumulative_expense_and_reservation": "1612.00",
+                "peak_own_funding_required": "212.00",
+                "previous_failed_unit_costs": "400.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "9828.00",
+                "contact_day": 19,
+                "cumulative_expense_and_reservation": "1872.00",
+                "peak_own_funding_required": "172.00",
+                "previous_failed_unit_costs": "575.00"
+              },
+              {
+                "breached_constraints": [
+                  "CONSERVATIVE_PEAK_FUNDING_ENVELOPE"
+                ],
+                "cash_backed_available": "9698.00",
+                "contact_day": 20,
+                "cumulative_expense_and_reservation": "2002.00",
+                "peak_own_funding_required": "302.00",
+                "previous_failed_unit_costs": "625.00"
+              }
+            ]
+          },
+          "execution_authorized": false,
+          "failures": [],
+          "fits": true,
+          "peak_full_reservation_exposure": "260.00",
+          "peak_funding_check": {
+            "amount_above_ceiling": "0",
+            "before_proof_peak": {
+              "amount_above_ceiling": "0",
+              "ceiling": "270",
+              "existing_plus_new_allocation": "270.00",
+              "fits": true,
+              "status": "ASSERTED_CONDITIONAL_LIMIT"
+            },
+            "combined_peak_funding": "270.00",
+            "fits": true,
+            "new_plan_peak_funding": "260.00",
+            "rolling_new_peak": {
+              "amount_above_ceiling": "0",
+              "ceiling": "20000",
+              "existing_plus_new_allocation": "266.00",
+              "fits": true,
+              "status": "ASSERTED_CONDITIONAL_LIMIT"
+            },
+            "total_peak": {
+              "amount_above_ceiling": "0",
+              "ceiling": "20000",
+              "existing_plus_new_allocation": "270.00",
+              "fits": true,
+              "status": "ASSERTED_CONDITIONAL_LIMIT"
+            }
+          },
+          "peak_funding_limited_days": [
+            13,
+            14,
+            15,
+            16
+          ],
+          "scale_contact_schedule": [
+            {
+              "acceptance_day": 12,
+              "adverse_clearance_day": 17,
+              "booking_day": 10,
+              "cash_backed_available": "10330.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 10,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "470.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 13,
+              "adverse_clearance_day": 18,
+              "booking_day": 11,
+              "cash_backed_available": "10070.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 11,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "730.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 14,
+              "adverse_clearance_day": 19,
+              "booking_day": 12,
+              "cash_backed_available": "9810.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 12,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "990.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 15,
+              "adverse_clearance_day": 20,
+              "booking_day": 13,
+              "cash_backed_available": "9758.00",
+              "conditional_cleared_units": 0,
+              "contact_day": 13,
+              "contacts": 2,
+              "cumulative_expense_and_reservation": "1042.00",
+              "full_incremental_cost_reserved": "52.00"
+            },
+            {
+              "acceptance_day": 19,
+              "adverse_clearance_day": 24,
+              "booking_day": 17,
+              "cash_backed_available": "9973.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 17,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "1127.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 20,
+              "adverse_clearance_day": 25,
+              "booking_day": 18,
+              "cash_backed_available": "10188.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 18,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "1212.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 21,
+              "adverse_clearance_day": 26,
+              "booking_day": 19,
+              "cash_backed_available": "10403.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 19,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "1297.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 22,
+              "adverse_clearance_day": 27,
+              "booking_day": 20,
+              "cash_backed_available": "10323.00",
+              "conditional_cleared_units": 2,
+              "contact_day": 20,
+              "contacts": 5,
+              "cumulative_expense_and_reservation": "1377.00",
+              "full_incremental_cost_reserved": "130.00",
+              "terminal_contact_search": {
+                "allocated_contacts": 5,
+                "authority": "CONDITIONAL EXACT FIXED-FLOOR TARGET CROSSING ONLY; NOT OBSERVED CONVERSION OR GLOBALLY MINIMAL SCHEDULE",
+                "cash_supply_contacts_before_target_limit": 10,
+                "minimum_reached_in_this_cohort": true,
+                "minimum_target_contacts": 5,
+                "status": "MINIMUM_TARGET_COUNT"
+              }
+            }
+          ],
+          "scale_contacts": 67,
+          "target_metric": "2023.00"
+        },
+        "matches_pilot": true,
+        "pilot_peak": "260.00",
+        "plan_status": "HYPOTHETICAL_PROOF_RELEASE_REQUIRED"
+      },
+      "total_90": {
+        "design_fits": true,
+        "execution_authorized": false,
+        "failures": [],
+        "generic_peak": "200.00",
+        "joined": {
+          "all_contact_unit_cost_sensitivity": {
+            "authority": "FULL FAILED-UNIT COST STRESS ON SAME CONDITIONAL SCHEDULE; NOT AN EXECUTABLE ALTERNATE. DOES NOT INCLUDE EXTRA FAILED-ORDER OR POST-DELIVERY OBLIGATIONS BEYOND MODELLED UNIT AND ATTEMPT COSTS.",
+            "chronological_commitment_fits": false,
+            "committed_expense": "2002.00",
+            "decision": "HOLD_RECONCILE_FAILED_COSTS_OR_REVISE",
+            "first_unsafe_commitment_day": 13,
+            "fits_cumulative_cap": true,
+            "meets_target": false,
+            "net_cash": "798.00",
+            "peak_full_reservation_exposure": "302.00",
+            "peak_funding_check": {
+              "amount_above_ceiling": "42.00",
+              "before_proof_peak": {
+                "amount_above_ceiling": null,
+                "ceiling": null,
+                "existing_plus_new_allocation": null,
+                "fits": true,
+                "status": "UNSPECIFIED_NOT_VERIFIED_ABSENT"
+              },
+              "combined_peak_funding": "312.00",
+              "fits": false,
+              "new_plan_peak_funding": "302.00",
+              "rolling_new_peak": {
+                "amount_above_ceiling": "0",
+                "ceiling": "20000",
+                "existing_plus_new_allocation": "308.00",
+                "fits": true,
+                "status": "ASSERTED_CONDITIONAL_LIMIT"
+              },
+              "total_peak": {
+                "amount_above_ceiling": "42.00",
+                "ceiling": "270",
+                "existing_plus_new_allocation": "312.00",
+                "fits": false,
+                "status": "ASSERTED_CONDITIONAL_LIMIT"
+              }
+            },
+            "scale_commitment_stress": [
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "10280.00",
+                "contact_day": 10,
+                "cumulative_expense_and_reservation": "520.00",
+                "peak_own_funding_required": "0",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "10020.00",
+                "contact_day": 11,
+                "cumulative_expense_and_reservation": "780.00",
+                "peak_own_funding_required": "0",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "9760.00",
+                "contact_day": 12,
+                "cumulative_expense_and_reservation": "1040.00",
+                "peak_own_funding_required": "240.00",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [
+                  "CONSERVATIVE_PEAK_FUNDING_ENVELOPE"
+                ],
+                "cash_backed_available": "9708.00",
+                "contact_day": 13,
+                "cumulative_expense_and_reservation": "1092.00",
+                "peak_own_funding_required": "292.00",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "9748.00",
+                "contact_day": 17,
+                "cumulative_expense_and_reservation": "1352.00",
+                "peak_own_funding_required": "252.00",
+                "previous_failed_unit_costs": "225.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "9788.00",
+                "contact_day": 18,
+                "cumulative_expense_and_reservation": "1612.00",
+                "peak_own_funding_required": "212.00",
+                "previous_failed_unit_costs": "400.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "9828.00",
+                "contact_day": 19,
+                "cumulative_expense_and_reservation": "1872.00",
+                "peak_own_funding_required": "172.00",
+                "previous_failed_unit_costs": "575.00"
+              },
+              {
+                "breached_constraints": [
+                  "CONSERVATIVE_PEAK_FUNDING_ENVELOPE"
+                ],
+                "cash_backed_available": "9698.00",
+                "contact_day": 20,
+                "cumulative_expense_and_reservation": "2002.00",
+                "peak_own_funding_required": "302.00",
+                "previous_failed_unit_costs": "625.00"
+              }
+            ]
+          },
+          "execution_authorized": false,
+          "failures": [],
+          "fits": true,
+          "peak_full_reservation_exposure": "260.00",
+          "peak_funding_check": {
+            "amount_above_ceiling": "0",
+            "before_proof_peak": {
+              "amount_above_ceiling": null,
+              "ceiling": null,
+              "existing_plus_new_allocation": null,
+              "fits": true,
+              "status": "UNSPECIFIED_NOT_VERIFIED_ABSENT"
+            },
+            "combined_peak_funding": "270.00",
+            "fits": true,
+            "new_plan_peak_funding": "260.00",
+            "rolling_new_peak": {
+              "amount_above_ceiling": "0",
+              "ceiling": "20000",
+              "existing_plus_new_allocation": "266.00",
+              "fits": true,
+              "status": "ASSERTED_CONDITIONAL_LIMIT"
+            },
+            "total_peak": {
+              "amount_above_ceiling": "0",
+              "ceiling": "270",
+              "existing_plus_new_allocation": "270.00",
+              "fits": true,
+              "status": "ASSERTED_CONDITIONAL_LIMIT"
+            }
+          },
+          "peak_funding_limited_days": [
+            13,
+            14,
+            15,
+            16
+          ],
+          "scale_contact_schedule": [
+            {
+              "acceptance_day": 12,
+              "adverse_clearance_day": 17,
+              "booking_day": 10,
+              "cash_backed_available": "10330.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 10,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "470.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 13,
+              "adverse_clearance_day": 18,
+              "booking_day": 11,
+              "cash_backed_available": "10070.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 11,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "730.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 14,
+              "adverse_clearance_day": 19,
+              "booking_day": 12,
+              "cash_backed_available": "9810.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 12,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "990.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 15,
+              "adverse_clearance_day": 20,
+              "booking_day": 13,
+              "cash_backed_available": "9758.00",
+              "conditional_cleared_units": 0,
+              "contact_day": 13,
+              "contacts": 2,
+              "cumulative_expense_and_reservation": "1042.00",
+              "full_incremental_cost_reserved": "52.00"
+            },
+            {
+              "acceptance_day": 19,
+              "adverse_clearance_day": 24,
+              "booking_day": 17,
+              "cash_backed_available": "9973.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 17,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "1127.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 20,
+              "adverse_clearance_day": 25,
+              "booking_day": 18,
+              "cash_backed_available": "10188.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 18,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "1212.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 21,
+              "adverse_clearance_day": 26,
+              "booking_day": 19,
+              "cash_backed_available": "10403.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 19,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "1297.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 22,
+              "adverse_clearance_day": 27,
+              "booking_day": 20,
+              "cash_backed_available": "10323.00",
+              "conditional_cleared_units": 2,
+              "contact_day": 20,
+              "contacts": 5,
+              "cumulative_expense_and_reservation": "1377.00",
+              "full_incremental_cost_reserved": "130.00",
+              "terminal_contact_search": {
+                "allocated_contacts": 5,
+                "authority": "CONDITIONAL EXACT FIXED-FLOOR TARGET CROSSING ONLY; NOT OBSERVED CONVERSION OR GLOBALLY MINIMAL SCHEDULE",
+                "cash_supply_contacts_before_target_limit": 10,
+                "minimum_reached_in_this_cohort": true,
+                "minimum_target_contacts": 5,
+                "status": "MINIMUM_TARGET_COUNT"
+              }
+            }
+          ],
+          "scale_contacts": 67,
+          "target_metric": "2023.00"
+        },
+        "matches_pilot": true,
+        "pilot_peak": "260.00",
+        "plan_status": "HYPOTHETICAL_PROOF_RELEASE_REQUIRED"
+      },
+      "unrestrictive": {
+        "design_fits": true,
+        "execution_authorized": false,
+        "failures": [],
+        "generic_peak": "200.00",
+        "joined": {
+          "all_contact_unit_cost_sensitivity": {
+            "authority": "FULL FAILED-UNIT COST STRESS ON SAME CONDITIONAL SCHEDULE; NOT AN EXECUTABLE ALTERNATE. DOES NOT INCLUDE EXTRA FAILED-ORDER OR POST-DELIVERY OBLIGATIONS BEYOND MODELLED UNIT AND ATTEMPT COSTS.",
+            "chronological_commitment_fits": true,
+            "committed_expense": "2002.00",
+            "decision": "HOLD_RECONCILE_FAILED_COSTS_OR_REVISE",
+            "first_unsafe_commitment_day": null,
+            "fits_cumulative_cap": true,
+            "meets_target": false,
+            "net_cash": "798.00",
+            "peak_full_reservation_exposure": "1202.00",
+            "peak_funding_check": {
+              "amount_above_ceiling": "0",
+              "before_proof_peak": {
+                "amount_above_ceiling": "0",
+                "ceiling": "20000",
+                "existing_plus_new_allocation": "1212.00",
+                "fits": true,
+                "status": "ASSERTED_CONDITIONAL_LIMIT"
+              },
+              "combined_peak_funding": "1212.00",
+              "fits": true,
+              "new_plan_peak_funding": "1202.00",
+              "rolling_new_peak": {
+                "amount_above_ceiling": "0",
+                "ceiling": "20000",
+                "existing_plus_new_allocation": "1208.00",
+                "fits": true,
+                "status": "ASSERTED_CONDITIONAL_LIMIT"
+              },
+              "total_peak": {
+                "amount_above_ceiling": "0",
+                "ceiling": "20000",
+                "existing_plus_new_allocation": "1212.00",
+                "fits": true,
+                "status": "ASSERTED_CONDITIONAL_LIMIT"
+              }
+            },
+            "scale_commitment_stress": [
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "10280.00",
+                "contact_day": 10,
+                "cumulative_expense_and_reservation": "520.00",
+                "peak_own_funding_required": "0",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "10020.00",
+                "contact_day": 11,
+                "cumulative_expense_and_reservation": "780.00",
+                "peak_own_funding_required": "0",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "9760.00",
+                "contact_day": 12,
+                "cumulative_expense_and_reservation": "1040.00",
+                "peak_own_funding_required": "240.00",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "9500.00",
+                "contact_day": 13,
+                "cumulative_expense_and_reservation": "1300.00",
+                "peak_own_funding_required": "500.00",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "9240.00",
+                "contact_day": 14,
+                "cumulative_expense_and_reservation": "1560.00",
+                "peak_own_funding_required": "760.00",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "8980.00",
+                "contact_day": 15,
+                "cumulative_expense_and_reservation": "1820.00",
+                "peak_own_funding_required": "1020.00",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "8798.00",
+                "contact_day": 16,
+                "cumulative_expense_and_reservation": "2002.00",
+                "peak_own_funding_required": "1202.00",
+                "previous_failed_unit_costs": "50.00"
+              }
+            ]
+          },
+          "execution_authorized": false,
+          "failures": [],
+          "fits": true,
+          "peak_full_reservation_exposure": "1152.00",
+          "peak_funding_check": {
+            "amount_above_ceiling": "0",
+            "before_proof_peak": {
+              "amount_above_ceiling": "0",
+              "ceiling": "20000",
+              "existing_plus_new_allocation": "1162.00",
+              "fits": true,
+              "status": "ASSERTED_CONDITIONAL_LIMIT"
+            },
+            "combined_peak_funding": "1162.00",
+            "fits": true,
+            "new_plan_peak_funding": "1152.00",
+            "rolling_new_peak": {
+              "amount_above_ceiling": "0",
+              "ceiling": "20000",
+              "existing_plus_new_allocation": "1158.00",
+              "fits": true,
+              "status": "ASSERTED_CONDITIONAL_LIMIT"
+            },
+            "total_peak": {
+              "amount_above_ceiling": "0",
+              "ceiling": "20000",
+              "existing_plus_new_allocation": "1162.00",
+              "fits": true,
+              "status": "ASSERTED_CONDITIONAL_LIMIT"
+            }
+          },
+          "peak_funding_limited_days": [],
+          "scale_contact_schedule": [
+            {
+              "acceptance_day": 12,
+              "adverse_clearance_day": 17,
+              "booking_day": 10,
+              "cash_backed_available": "10330.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 10,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "470.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 13,
+              "adverse_clearance_day": 18,
+              "booking_day": 11,
+              "cash_backed_available": "10070.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 11,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "730.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 14,
+              "adverse_clearance_day": 19,
+              "booking_day": 12,
+              "cash_backed_available": "9810.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 12,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "990.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 15,
+              "adverse_clearance_day": 20,
+              "booking_day": 13,
+              "cash_backed_available": "9550.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 13,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "1250.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 16,
+              "adverse_clearance_day": 21,
+              "booking_day": 14,
+              "cash_backed_available": "9290.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 14,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "1510.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 17,
+              "adverse_clearance_day": 22,
+              "booking_day": 15,
+              "cash_backed_available": "9030.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 15,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "1770.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 18,
+              "adverse_clearance_day": 23,
+              "booking_day": 16,
+              "cash_backed_available": "8848.00",
+              "conditional_cleared_units": 2,
+              "contact_day": 16,
+              "contacts": 7,
+              "cumulative_expense_and_reservation": "1952.00",
+              "full_incremental_cost_reserved": "182.00",
+              "terminal_contact_search": {
+                "allocated_contacts": 7,
+                "authority": "CONDITIONAL EXACT FIXED-FLOOR TARGET CROSSING ONLY; NOT OBSERVED CONVERSION OR GLOBALLY MINIMAL SCHEDULE",
+                "cash_supply_contacts_before_target_limit": 10,
+                "minimum_reached_in_this_cohort": true,
+                "minimum_target_contacts": 7,
+                "status": "MINIMUM_TARGET_COUNT"
+              }
+            }
+          ],
+          "scale_contacts": 67,
+          "target_metric": "2023.00"
+        },
+        "matches_pilot": true,
+        "pilot_peak": "260.00",
+        "plan_status": "HYPOTHETICAL_PROOF_RELEASE_REQUIRED"
+      },
+      "weekly_90": {
+        "design_fits": true,
+        "execution_authorized": false,
+        "failures": [],
+        "generic_peak": "200.00",
+        "joined": {
+          "all_contact_unit_cost_sensitivity": {
+            "authority": "FULL FAILED-UNIT COST STRESS ON SAME CONDITIONAL SCHEDULE; NOT AN EXECUTABLE ALTERNATE. DOES NOT INCLUDE EXTRA FAILED-ORDER OR POST-DELIVERY OBLIGATIONS BEYOND MODELLED UNIT AND ATTEMPT COSTS.",
+            "chronological_commitment_fits": false,
+            "committed_expense": "2002.00",
+            "decision": "HOLD_RECONCILE_FAILED_COSTS_OR_REVISE",
+            "first_unsafe_commitment_day": 13,
+            "fits_cumulative_cap": true,
+            "meets_target": false,
+            "net_cash": "798.00",
+            "peak_full_reservation_exposure": "302.00",
+            "peak_funding_check": {
+              "amount_above_ceiling": "0",
+              "before_proof_peak": {
+                "amount_above_ceiling": null,
+                "ceiling": null,
+                "existing_plus_new_allocation": null,
+                "fits": true,
+                "status": "UNSPECIFIED_NOT_VERIFIED_ABSENT"
+              },
+              "combined_peak_funding": "312.00",
+              "fits": false,
+              "new_plan_peak_funding": "302.00",
+              "rolling_new_peak": {
+                "amount_above_ceiling": "42.00",
+                "ceiling": "266",
+                "existing_plus_new_allocation": "308.00",
+                "fits": false,
+                "status": "ASSERTED_CONDITIONAL_LIMIT"
+              },
+              "total_peak": {
+                "amount_above_ceiling": "0",
+                "ceiling": "20000",
+                "existing_plus_new_allocation": "312.00",
+                "fits": true,
+                "status": "ASSERTED_CONDITIONAL_LIMIT"
+              }
+            },
+            "scale_commitment_stress": [
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "10280.00",
+                "contact_day": 10,
+                "cumulative_expense_and_reservation": "520.00",
+                "peak_own_funding_required": "0",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "10020.00",
+                "contact_day": 11,
+                "cumulative_expense_and_reservation": "780.00",
+                "peak_own_funding_required": "0",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "9760.00",
+                "contact_day": 12,
+                "cumulative_expense_and_reservation": "1040.00",
+                "peak_own_funding_required": "240.00",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [
+                  "CONSERVATIVE_PEAK_FUNDING_ENVELOPE"
+                ],
+                "cash_backed_available": "9708.00",
+                "contact_day": 13,
+                "cumulative_expense_and_reservation": "1092.00",
+                "peak_own_funding_required": "292.00",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "9748.00",
+                "contact_day": 17,
+                "cumulative_expense_and_reservation": "1352.00",
+                "peak_own_funding_required": "252.00",
+                "previous_failed_unit_costs": "225.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "9788.00",
+                "contact_day": 18,
+                "cumulative_expense_and_reservation": "1612.00",
+                "peak_own_funding_required": "212.00",
+                "previous_failed_unit_costs": "400.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "9828.00",
+                "contact_day": 19,
+                "cumulative_expense_and_reservation": "1872.00",
+                "peak_own_funding_required": "172.00",
+                "previous_failed_unit_costs": "575.00"
+              },
+              {
+                "breached_constraints": [
+                  "CONSERVATIVE_PEAK_FUNDING_ENVELOPE"
+                ],
+                "cash_backed_available": "9698.00",
+                "contact_day": 20,
+                "cumulative_expense_and_reservation": "2002.00",
+                "peak_own_funding_required": "302.00",
+                "previous_failed_unit_costs": "625.00"
+              }
+            ]
+          },
+          "execution_authorized": false,
+          "failures": [],
+          "fits": true,
+          "peak_full_reservation_exposure": "260.00",
+          "peak_funding_check": {
+            "amount_above_ceiling": "0",
+            "before_proof_peak": {
+              "amount_above_ceiling": null,
+              "ceiling": null,
+              "existing_plus_new_allocation": null,
+              "fits": true,
+              "status": "UNSPECIFIED_NOT_VERIFIED_ABSENT"
+            },
+            "combined_peak_funding": "270.00",
+            "fits": true,
+            "new_plan_peak_funding": "260.00",
+            "rolling_new_peak": {
+              "amount_above_ceiling": "0",
+              "ceiling": "266",
+              "existing_plus_new_allocation": "266.00",
+              "fits": true,
+              "status": "ASSERTED_CONDITIONAL_LIMIT"
+            },
+            "total_peak": {
+              "amount_above_ceiling": "0",
+              "ceiling": "20000",
+              "existing_plus_new_allocation": "270.00",
+              "fits": true,
+              "status": "ASSERTED_CONDITIONAL_LIMIT"
+            }
+          },
+          "peak_funding_limited_days": [
+            13,
+            14,
+            15,
+            16
+          ],
+          "scale_contact_schedule": [
+            {
+              "acceptance_day": 12,
+              "adverse_clearance_day": 17,
+              "booking_day": 10,
+              "cash_backed_available": "10330.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 10,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "470.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 13,
+              "adverse_clearance_day": 18,
+              "booking_day": 11,
+              "cash_backed_available": "10070.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 11,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "730.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 14,
+              "adverse_clearance_day": 19,
+              "booking_day": 12,
+              "cash_backed_available": "9810.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 12,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "990.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 15,
+              "adverse_clearance_day": 20,
+              "booking_day": 13,
+              "cash_backed_available": "9758.00",
+              "conditional_cleared_units": 0,
+              "contact_day": 13,
+              "contacts": 2,
+              "cumulative_expense_and_reservation": "1042.00",
+              "full_incremental_cost_reserved": "52.00"
+            },
+            {
+              "acceptance_day": 19,
+              "adverse_clearance_day": 24,
+              "booking_day": 17,
+              "cash_backed_available": "9973.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 17,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "1127.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 20,
+              "adverse_clearance_day": 25,
+              "booking_day": 18,
+              "cash_backed_available": "10188.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 18,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "1212.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 21,
+              "adverse_clearance_day": 26,
+              "booking_day": 19,
+              "cash_backed_available": "10403.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 19,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "1297.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 22,
+              "adverse_clearance_day": 27,
+              "booking_day": 20,
+              "cash_backed_available": "10323.00",
+              "conditional_cleared_units": 2,
+              "contact_day": 20,
+              "contacts": 5,
+              "cumulative_expense_and_reservation": "1377.00",
+              "full_incremental_cost_reserved": "130.00",
+              "terminal_contact_search": {
+                "allocated_contacts": 5,
+                "authority": "CONDITIONAL EXACT FIXED-FLOOR TARGET CROSSING ONLY; NOT OBSERVED CONVERSION OR GLOBALLY MINIMAL SCHEDULE",
+                "cash_supply_contacts_before_target_limit": 10,
+                "minimum_reached_in_this_cohort": true,
+                "minimum_target_contacts": 5,
+                "status": "MINIMUM_TARGET_COUNT"
+              }
+            }
+          ],
+          "scale_contacts": 67,
+          "target_metric": "2023.00"
+        },
+        "matches_pilot": true,
+        "pilot_peak": "260.00",
+        "plan_status": "HYPOTHETICAL_PROOF_RELEASE_REQUIRED"
+      }
+    }
+  },
+  "before": {
+    "actual_ledger_controls": [
+      {
+        "cases": [
+          {
+            "authorized": false,
+            "case": "actual_original_failed",
+            "fingerprint": "233180e45ddd23caca9435f4f81a9778c9993d9042bf80b6cf92977ae68ce4dd",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+          },
+          {
+            "authorized": false,
+            "case": "actual_periodic_missing_price",
+            "fingerprint": "405a4bd4c037ae7c14274195bda38279e2fae070ad51ed6ac8d7c04b2a2a8f68",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "actual_joint_missing_price_and_cost",
+            "fingerprint": "436e69e4991626618ec5203bc3b58cbb1bf0b45d49e21ff9ad53a8e5292390ac",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "controlled_bounded_peak",
+            "fingerprint": "862a31f5e84924c3ac2750291568b714e34dca74241c0522da6909fb0848568b",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "CONDITIONAL_ARITHMETIC_PASS"
+          }
+        ],
+        "sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295"
+      },
+      {
+        "cases": [
+          {
+            "authorized": false,
+            "case": "actual_original_failed",
+            "fingerprint": "8618cd4d0842e3b069e2a8858e11625248035aba07e8305144f9d93ee98bcd31",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+          },
+          {
+            "authorized": false,
+            "case": "actual_periodic_missing_price",
+            "fingerprint": "6b5a607b2376541b14633d388287b77747a0e8d1532c500bbc4cde53f88ed534",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "actual_joint_missing_price_and_cost",
+            "fingerprint": "2193f9794f8e7c34471e9aee6fe598c00d6ecfd50db63d7c5ed0907b77fe7937",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "controlled_bounded_peak",
+            "fingerprint": "321d455bfd06af637b87ddbba87b5a9e541a542030b0dc0444d357c1f1167328",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "CONDITIONAL_ARITHMETIC_PASS"
+          }
+        ],
+        "sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc"
+      },
+      {
+        "cases": [
+          {
+            "authorized": false,
+            "case": "actual_original_failed",
+            "fingerprint": "ef179eefe474c67426c6101c99b9d15c020eb11849365ae76ed4c6abda32b7a4",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+          },
+          {
+            "authorized": false,
+            "case": "actual_periodic_missing_price",
+            "fingerprint": "76918b1928192747dddc7b468c7a1b5496e987177373f13064f8991d184e22d8",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "actual_joint_missing_price_and_cost",
+            "fingerprint": "f9179ec29c8e4dc23618f72aab247b8c148317de9ead4449493f8315b6a4bc53",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "controlled_bounded_peak",
+            "fingerprint": "f6567a3b1be0bfa9bb44e50a508e7c89411e222eb7cb3cc477c1071aa184b3fe",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "CONDITIONAL_ARITHMETIC_PASS"
+          }
+        ],
+        "sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d"
+      }
+    ],
+    "controlled": {
+      "before_23": {
+        "design_fits": true,
+        "execution_authorized": false,
+        "failures": [],
+        "generic_peak": "200.00",
+        "joined": {
+          "all_contact_unit_cost_sensitivity": {
+            "authority": "FULL FAILED-UNIT COST STRESS ON SAME CONDITIONAL SCHEDULE; NOT AN EXECUTABLE ALTERNATE. DOES NOT INCLUDE EXTRA FAILED-ORDER OR POST-DELIVERY OBLIGATIONS BEYOND MODELLED UNIT AND ATTEMPT COSTS.",
+            "chronological_commitment_fits": true,
+            "committed_expense": "2002.00",
+            "decision": "HOLD_RECONCILE_FAILED_COSTS_OR_REVISE",
+            "first_unsafe_commitment_day": null,
+            "fits_cumulative_cap": true,
+            "meets_target": false,
+            "net_cash": "798.00",
+            "peak_full_reservation_exposure": "1202.00",
+            "scale_commitment_stress": [
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "10280.00",
+                "contact_day": 10,
+                "cumulative_expense_and_reservation": "520.00",
+                "peak_own_funding_required": "0",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "10020.00",
+                "contact_day": 11,
+                "cumulative_expense_and_reservation": "780.00",
+                "peak_own_funding_required": "0",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "9760.00",
+                "contact_day": 12,
+                "cumulative_expense_and_reservation": "1040.00",
+                "peak_own_funding_required": "240.00",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "9500.00",
+                "contact_day": 13,
+                "cumulative_expense_and_reservation": "1300.00",
+                "peak_own_funding_required": "500.00",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "9240.00",
+                "contact_day": 14,
+                "cumulative_expense_and_reservation": "1560.00",
+                "peak_own_funding_required": "760.00",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "8980.00",
+                "contact_day": 15,
+                "cumulative_expense_and_reservation": "1820.00",
+                "peak_own_funding_required": "1020.00",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "8798.00",
+                "contact_day": 16,
+                "cumulative_expense_and_reservation": "2002.00",
+                "peak_own_funding_required": "1202.00",
+                "previous_failed_unit_costs": "50.00"
+              }
+            ]
+          },
+          "execution_authorized": false,
+          "failures": [],
+          "fits": true,
+          "peak_full_reservation_exposure": "1152.00",
+          "scale_contact_schedule": [
+            {
+              "acceptance_day": 12,
+              "adverse_clearance_day": 17,
+              "booking_day": 10,
+              "cash_backed_available": "10330.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 10,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "470.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 13,
+              "adverse_clearance_day": 18,
+              "booking_day": 11,
+              "cash_backed_available": "10070.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 11,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "730.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 14,
+              "adverse_clearance_day": 19,
+              "booking_day": 12,
+              "cash_backed_available": "9810.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 12,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "990.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 15,
+              "adverse_clearance_day": 20,
+              "booking_day": 13,
+              "cash_backed_available": "9550.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 13,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "1250.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 16,
+              "adverse_clearance_day": 21,
+              "booking_day": 14,
+              "cash_backed_available": "9290.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 14,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "1510.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 17,
+              "adverse_clearance_day": 22,
+              "booking_day": 15,
+              "cash_backed_available": "9030.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 15,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "1770.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 18,
+              "adverse_clearance_day": 23,
+              "booking_day": 16,
+              "cash_backed_available": "8848.00",
+              "conditional_cleared_units": 2,
+              "contact_day": 16,
+              "contacts": 7,
+              "cumulative_expense_and_reservation": "1952.00",
+              "full_incremental_cost_reserved": "182.00",
+              "terminal_contact_search": {
+                "allocated_contacts": 7,
+                "authority": "CONDITIONAL EXACT FIXED-FLOOR TARGET CROSSING ONLY; NOT OBSERVED CONVERSION OR GLOBALLY MINIMAL SCHEDULE",
+                "cash_supply_contacts_before_target_limit": 10,
+                "minimum_reached_in_this_cohort": true,
+                "minimum_target_contacts": 7,
+                "status": "MINIMUM_TARGET_COUNT"
+              }
+            }
+          ],
+          "scale_contacts": 67,
+          "target_metric": "2023.00"
+        },
+        "matches_pilot": true,
+        "pilot_peak": "260.00",
+        "plan_status": "HYPOTHETICAL_PROOF_RELEASE_REQUIRED"
+      },
+      "before_269": {
+        "design_fits": false,
+        "execution_authorized": false,
+        "failures": [
+          "PILOT_BEFORE_PROOF_PEAK_FUNDING_CEILING"
+        ],
+        "generic_peak": "200.00",
+        "joined": null,
+        "matches_pilot": false,
+        "pilot_peak": "260.00",
+        "plan_status": "CONDITIONAL_PATH_BLOCKED"
+      },
+      "before_90": {
+        "design_fits": true,
+        "execution_authorized": false,
+        "failures": [],
+        "generic_peak": "200.00",
+        "joined": {
+          "all_contact_unit_cost_sensitivity": {
+            "authority": "FULL FAILED-UNIT COST STRESS ON SAME CONDITIONAL SCHEDULE; NOT AN EXECUTABLE ALTERNATE. DOES NOT INCLUDE EXTRA FAILED-ORDER OR POST-DELIVERY OBLIGATIONS BEYOND MODELLED UNIT AND ATTEMPT COSTS.",
+            "chronological_commitment_fits": true,
+            "committed_expense": "2002.00",
+            "decision": "HOLD_RECONCILE_FAILED_COSTS_OR_REVISE",
+            "first_unsafe_commitment_day": null,
+            "fits_cumulative_cap": true,
+            "meets_target": false,
+            "net_cash": "798.00",
+            "peak_full_reservation_exposure": "1202.00",
+            "scale_commitment_stress": [
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "10280.00",
+                "contact_day": 10,
+                "cumulative_expense_and_reservation": "520.00",
+                "peak_own_funding_required": "0",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "10020.00",
+                "contact_day": 11,
+                "cumulative_expense_and_reservation": "780.00",
+                "peak_own_funding_required": "0",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "9760.00",
+                "contact_day": 12,
+                "cumulative_expense_and_reservation": "1040.00",
+                "peak_own_funding_required": "240.00",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "9500.00",
+                "contact_day": 13,
+                "cumulative_expense_and_reservation": "1300.00",
+                "peak_own_funding_required": "500.00",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "9240.00",
+                "contact_day": 14,
+                "cumulative_expense_and_reservation": "1560.00",
+                "peak_own_funding_required": "760.00",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "8980.00",
+                "contact_day": 15,
+                "cumulative_expense_and_reservation": "1820.00",
+                "peak_own_funding_required": "1020.00",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "8798.00",
+                "contact_day": 16,
+                "cumulative_expense_and_reservation": "2002.00",
+                "peak_own_funding_required": "1202.00",
+                "previous_failed_unit_costs": "50.00"
+              }
+            ]
+          },
+          "execution_authorized": false,
+          "failures": [],
+          "fits": true,
+          "peak_full_reservation_exposure": "1152.00",
+          "scale_contact_schedule": [
+            {
+              "acceptance_day": 12,
+              "adverse_clearance_day": 17,
+              "booking_day": 10,
+              "cash_backed_available": "10330.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 10,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "470.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 13,
+              "adverse_clearance_day": 18,
+              "booking_day": 11,
+              "cash_backed_available": "10070.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 11,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "730.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 14,
+              "adverse_clearance_day": 19,
+              "booking_day": 12,
+              "cash_backed_available": "9810.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 12,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "990.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 15,
+              "adverse_clearance_day": 20,
+              "booking_day": 13,
+              "cash_backed_available": "9550.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 13,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "1250.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 16,
+              "adverse_clearance_day": 21,
+              "booking_day": 14,
+              "cash_backed_available": "9290.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 14,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "1510.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 17,
+              "adverse_clearance_day": 22,
+              "booking_day": 15,
+              "cash_backed_available": "9030.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 15,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "1770.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 18,
+              "adverse_clearance_day": 23,
+              "booking_day": 16,
+              "cash_backed_available": "8848.00",
+              "conditional_cleared_units": 2,
+              "contact_day": 16,
+              "contacts": 7,
+              "cumulative_expense_and_reservation": "1952.00",
+              "full_incremental_cost_reserved": "182.00",
+              "terminal_contact_search": {
+                "allocated_contacts": 7,
+                "authority": "CONDITIONAL EXACT FIXED-FLOOR TARGET CROSSING ONLY; NOT OBSERVED CONVERSION OR GLOBALLY MINIMAL SCHEDULE",
+                "cash_supply_contacts_before_target_limit": 10,
+                "minimum_reached_in_this_cohort": true,
+                "minimum_target_contacts": 7,
+                "status": "MINIMUM_TARGET_COUNT"
+              }
+            }
+          ],
+          "scale_contacts": 67,
+          "target_metric": "2023.00"
+        },
+        "matches_pilot": true,
+        "pilot_peak": "260.00",
+        "plan_status": "HYPOTHETICAL_PROOF_RELEASE_REQUIRED"
+      },
+      "total_90": {
+        "design_fits": true,
+        "execution_authorized": false,
+        "failures": [],
+        "generic_peak": "200.00",
+        "joined": {
+          "all_contact_unit_cost_sensitivity": {
+            "authority": "FULL FAILED-UNIT COST STRESS ON SAME CONDITIONAL SCHEDULE; NOT AN EXECUTABLE ALTERNATE. DOES NOT INCLUDE EXTRA FAILED-ORDER OR POST-DELIVERY OBLIGATIONS BEYOND MODELLED UNIT AND ATTEMPT COSTS.",
+            "chronological_commitment_fits": false,
+            "committed_expense": "2002.00",
+            "decision": "HOLD_RECONCILE_FAILED_COSTS_OR_REVISE",
+            "first_unsafe_commitment_day": 13,
+            "fits_cumulative_cap": true,
+            "meets_target": false,
+            "net_cash": "798.00",
+            "peak_full_reservation_exposure": "302.00",
+            "scale_commitment_stress": [
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "10280.00",
+                "contact_day": 10,
+                "cumulative_expense_and_reservation": "520.00",
+                "peak_own_funding_required": "0",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "10020.00",
+                "contact_day": 11,
+                "cumulative_expense_and_reservation": "780.00",
+                "peak_own_funding_required": "0",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "9760.00",
+                "contact_day": 12,
+                "cumulative_expense_and_reservation": "1040.00",
+                "peak_own_funding_required": "240.00",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [
+                  "CONSERVATIVE_PEAK_FUNDING_ENVELOPE"
+                ],
+                "cash_backed_available": "9708.00",
+                "contact_day": 13,
+                "cumulative_expense_and_reservation": "1092.00",
+                "peak_own_funding_required": "292.00",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "9748.00",
+                "contact_day": 17,
+                "cumulative_expense_and_reservation": "1352.00",
+                "peak_own_funding_required": "252.00",
+                "previous_failed_unit_costs": "225.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "9788.00",
+                "contact_day": 18,
+                "cumulative_expense_and_reservation": "1612.00",
+                "peak_own_funding_required": "212.00",
+                "previous_failed_unit_costs": "400.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "9828.00",
+                "contact_day": 19,
+                "cumulative_expense_and_reservation": "1872.00",
+                "peak_own_funding_required": "172.00",
+                "previous_failed_unit_costs": "575.00"
+              },
+              {
+                "breached_constraints": [
+                  "CONSERVATIVE_PEAK_FUNDING_ENVELOPE"
+                ],
+                "cash_backed_available": "9698.00",
+                "contact_day": 20,
+                "cumulative_expense_and_reservation": "2002.00",
+                "peak_own_funding_required": "302.00",
+                "previous_failed_unit_costs": "625.00"
+              }
+            ]
+          },
+          "execution_authorized": false,
+          "failures": [],
+          "fits": true,
+          "peak_full_reservation_exposure": "260.00",
+          "scale_contact_schedule": [
+            {
+              "acceptance_day": 12,
+              "adverse_clearance_day": 17,
+              "booking_day": 10,
+              "cash_backed_available": "10330.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 10,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "470.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 13,
+              "adverse_clearance_day": 18,
+              "booking_day": 11,
+              "cash_backed_available": "10070.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 11,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "730.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 14,
+              "adverse_clearance_day": 19,
+              "booking_day": 12,
+              "cash_backed_available": "9810.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 12,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "990.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 15,
+              "adverse_clearance_day": 20,
+              "booking_day": 13,
+              "cash_backed_available": "9758.00",
+              "conditional_cleared_units": 0,
+              "contact_day": 13,
+              "contacts": 2,
+              "cumulative_expense_and_reservation": "1042.00",
+              "full_incremental_cost_reserved": "52.00"
+            },
+            {
+              "acceptance_day": 19,
+              "adverse_clearance_day": 24,
+              "booking_day": 17,
+              "cash_backed_available": "9973.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 17,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "1127.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 20,
+              "adverse_clearance_day": 25,
+              "booking_day": 18,
+              "cash_backed_available": "10188.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 18,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "1212.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 21,
+              "adverse_clearance_day": 26,
+              "booking_day": 19,
+              "cash_backed_available": "10403.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 19,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "1297.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 22,
+              "adverse_clearance_day": 27,
+              "booking_day": 20,
+              "cash_backed_available": "10323.00",
+              "conditional_cleared_units": 2,
+              "contact_day": 20,
+              "contacts": 5,
+              "cumulative_expense_and_reservation": "1377.00",
+              "full_incremental_cost_reserved": "130.00",
+              "terminal_contact_search": {
+                "allocated_contacts": 5,
+                "authority": "CONDITIONAL EXACT FIXED-FLOOR TARGET CROSSING ONLY; NOT OBSERVED CONVERSION OR GLOBALLY MINIMAL SCHEDULE",
+                "cash_supply_contacts_before_target_limit": 10,
+                "minimum_reached_in_this_cohort": true,
+                "minimum_target_contacts": 5,
+                "status": "MINIMUM_TARGET_COUNT"
+              }
+            }
+          ],
+          "scale_contacts": 67,
+          "target_metric": "2023.00"
+        },
+        "matches_pilot": true,
+        "pilot_peak": "260.00",
+        "plan_status": "HYPOTHETICAL_PROOF_RELEASE_REQUIRED"
+      },
+      "unrestrictive": {
+        "design_fits": true,
+        "execution_authorized": false,
+        "failures": [],
+        "generic_peak": "200.00",
+        "joined": {
+          "all_contact_unit_cost_sensitivity": {
+            "authority": "FULL FAILED-UNIT COST STRESS ON SAME CONDITIONAL SCHEDULE; NOT AN EXECUTABLE ALTERNATE. DOES NOT INCLUDE EXTRA FAILED-ORDER OR POST-DELIVERY OBLIGATIONS BEYOND MODELLED UNIT AND ATTEMPT COSTS.",
+            "chronological_commitment_fits": true,
+            "committed_expense": "2002.00",
+            "decision": "HOLD_RECONCILE_FAILED_COSTS_OR_REVISE",
+            "first_unsafe_commitment_day": null,
+            "fits_cumulative_cap": true,
+            "meets_target": false,
+            "net_cash": "798.00",
+            "peak_full_reservation_exposure": "1202.00",
+            "scale_commitment_stress": [
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "10280.00",
+                "contact_day": 10,
+                "cumulative_expense_and_reservation": "520.00",
+                "peak_own_funding_required": "0",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "10020.00",
+                "contact_day": 11,
+                "cumulative_expense_and_reservation": "780.00",
+                "peak_own_funding_required": "0",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "9760.00",
+                "contact_day": 12,
+                "cumulative_expense_and_reservation": "1040.00",
+                "peak_own_funding_required": "240.00",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "9500.00",
+                "contact_day": 13,
+                "cumulative_expense_and_reservation": "1300.00",
+                "peak_own_funding_required": "500.00",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "9240.00",
+                "contact_day": 14,
+                "cumulative_expense_and_reservation": "1560.00",
+                "peak_own_funding_required": "760.00",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "8980.00",
+                "contact_day": 15,
+                "cumulative_expense_and_reservation": "1820.00",
+                "peak_own_funding_required": "1020.00",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "8798.00",
+                "contact_day": 16,
+                "cumulative_expense_and_reservation": "2002.00",
+                "peak_own_funding_required": "1202.00",
+                "previous_failed_unit_costs": "50.00"
+              }
+            ]
+          },
+          "execution_authorized": false,
+          "failures": [],
+          "fits": true,
+          "peak_full_reservation_exposure": "1152.00",
+          "scale_contact_schedule": [
+            {
+              "acceptance_day": 12,
+              "adverse_clearance_day": 17,
+              "booking_day": 10,
+              "cash_backed_available": "10330.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 10,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "470.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 13,
+              "adverse_clearance_day": 18,
+              "booking_day": 11,
+              "cash_backed_available": "10070.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 11,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "730.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 14,
+              "adverse_clearance_day": 19,
+              "booking_day": 12,
+              "cash_backed_available": "9810.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 12,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "990.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 15,
+              "adverse_clearance_day": 20,
+              "booking_day": 13,
+              "cash_backed_available": "9550.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 13,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "1250.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 16,
+              "adverse_clearance_day": 21,
+              "booking_day": 14,
+              "cash_backed_available": "9290.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 14,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "1510.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 17,
+              "adverse_clearance_day": 22,
+              "booking_day": 15,
+              "cash_backed_available": "9030.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 15,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "1770.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 18,
+              "adverse_clearance_day": 23,
+              "booking_day": 16,
+              "cash_backed_available": "8848.00",
+              "conditional_cleared_units": 2,
+              "contact_day": 16,
+              "contacts": 7,
+              "cumulative_expense_and_reservation": "1952.00",
+              "full_incremental_cost_reserved": "182.00",
+              "terminal_contact_search": {
+                "allocated_contacts": 7,
+                "authority": "CONDITIONAL EXACT FIXED-FLOOR TARGET CROSSING ONLY; NOT OBSERVED CONVERSION OR GLOBALLY MINIMAL SCHEDULE",
+                "cash_supply_contacts_before_target_limit": 10,
+                "minimum_reached_in_this_cohort": true,
+                "minimum_target_contacts": 7,
+                "status": "MINIMUM_TARGET_COUNT"
+              }
+            }
+          ],
+          "scale_contacts": 67,
+          "target_metric": "2023.00"
+        },
+        "matches_pilot": true,
+        "pilot_peak": "260.00",
+        "plan_status": "HYPOTHETICAL_PROOF_RELEASE_REQUIRED"
+      },
+      "weekly_90": {
+        "design_fits": true,
+        "execution_authorized": false,
+        "failures": [],
+        "generic_peak": "200.00",
+        "joined": {
+          "all_contact_unit_cost_sensitivity": {
+            "authority": "FULL FAILED-UNIT COST STRESS ON SAME CONDITIONAL SCHEDULE; NOT AN EXECUTABLE ALTERNATE. DOES NOT INCLUDE EXTRA FAILED-ORDER OR POST-DELIVERY OBLIGATIONS BEYOND MODELLED UNIT AND ATTEMPT COSTS.",
+            "chronological_commitment_fits": false,
+            "committed_expense": "2002.00",
+            "decision": "HOLD_RECONCILE_FAILED_COSTS_OR_REVISE",
+            "first_unsafe_commitment_day": 13,
+            "fits_cumulative_cap": true,
+            "meets_target": false,
+            "net_cash": "798.00",
+            "peak_full_reservation_exposure": "302.00",
+            "scale_commitment_stress": [
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "10280.00",
+                "contact_day": 10,
+                "cumulative_expense_and_reservation": "520.00",
+                "peak_own_funding_required": "0",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "10020.00",
+                "contact_day": 11,
+                "cumulative_expense_and_reservation": "780.00",
+                "peak_own_funding_required": "0",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "9760.00",
+                "contact_day": 12,
+                "cumulative_expense_and_reservation": "1040.00",
+                "peak_own_funding_required": "240.00",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [
+                  "CONSERVATIVE_PEAK_FUNDING_ENVELOPE"
+                ],
+                "cash_backed_available": "9708.00",
+                "contact_day": 13,
+                "cumulative_expense_and_reservation": "1092.00",
+                "peak_own_funding_required": "292.00",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "9748.00",
+                "contact_day": 17,
+                "cumulative_expense_and_reservation": "1352.00",
+                "peak_own_funding_required": "252.00",
+                "previous_failed_unit_costs": "225.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "9788.00",
+                "contact_day": 18,
+                "cumulative_expense_and_reservation": "1612.00",
+                "peak_own_funding_required": "212.00",
+                "previous_failed_unit_costs": "400.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "9828.00",
+                "contact_day": 19,
+                "cumulative_expense_and_reservation": "1872.00",
+                "peak_own_funding_required": "172.00",
+                "previous_failed_unit_costs": "575.00"
+              },
+              {
+                "breached_constraints": [
+                  "CONSERVATIVE_PEAK_FUNDING_ENVELOPE"
+                ],
+                "cash_backed_available": "9698.00",
+                "contact_day": 20,
+                "cumulative_expense_and_reservation": "2002.00",
+                "peak_own_funding_required": "302.00",
+                "previous_failed_unit_costs": "625.00"
+              }
+            ]
+          },
+          "execution_authorized": false,
+          "failures": [],
+          "fits": true,
+          "peak_full_reservation_exposure": "260.00",
+          "scale_contact_schedule": [
+            {
+              "acceptance_day": 12,
+              "adverse_clearance_day": 17,
+              "booking_day": 10,
+              "cash_backed_available": "10330.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 10,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "470.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 13,
+              "adverse_clearance_day": 18,
+              "booking_day": 11,
+              "cash_backed_available": "10070.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 11,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "730.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 14,
+              "adverse_clearance_day": 19,
+              "booking_day": 12,
+              "cash_backed_available": "9810.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 12,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "990.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 15,
+              "adverse_clearance_day": 20,
+              "booking_day": 13,
+              "cash_backed_available": "9758.00",
+              "conditional_cleared_units": 0,
+              "contact_day": 13,
+              "contacts": 2,
+              "cumulative_expense_and_reservation": "1042.00",
+              "full_incremental_cost_reserved": "52.00"
+            },
+            {
+              "acceptance_day": 19,
+              "adverse_clearance_day": 24,
+              "booking_day": 17,
+              "cash_backed_available": "9973.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 17,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "1127.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 20,
+              "adverse_clearance_day": 25,
+              "booking_day": 18,
+              "cash_backed_available": "10188.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 18,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "1212.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 21,
+              "adverse_clearance_day": 26,
+              "booking_day": 19,
+              "cash_backed_available": "10403.00",
+              "conditional_cleared_units": 3,
+              "contact_day": 19,
+              "contacts": 10,
+              "cumulative_expense_and_reservation": "1297.00",
+              "full_incremental_cost_reserved": "260.00"
+            },
+            {
+              "acceptance_day": 22,
+              "adverse_clearance_day": 27,
+              "booking_day": 20,
+              "cash_backed_available": "10323.00",
+              "conditional_cleared_units": 2,
+              "contact_day": 20,
+              "contacts": 5,
+              "cumulative_expense_and_reservation": "1377.00",
+              "full_incremental_cost_reserved": "130.00",
+              "terminal_contact_search": {
+                "allocated_contacts": 5,
+                "authority": "CONDITIONAL EXACT FIXED-FLOOR TARGET CROSSING ONLY; NOT OBSERVED CONVERSION OR GLOBALLY MINIMAL SCHEDULE",
+                "cash_supply_contacts_before_target_limit": 10,
+                "minimum_reached_in_this_cohort": true,
+                "minimum_target_contacts": 5,
+                "status": "MINIMUM_TARGET_COUNT"
+              }
+            }
+          ],
+          "scale_contacts": 67,
+          "target_metric": "2023.00"
+        },
+        "matches_pilot": true,
+        "pilot_peak": "260.00",
+        "plan_status": "HYPOTHETICAL_PROOF_RELEASE_REQUIRED"
+      }
+    }
+  },
+  "classification": "Real captured ledgers and original failed plan are immutable negatives. All peak amounts, deadlines and joined schedules are controlled conditional examples, not real owner balances or observations. No proof, payment or authority.",
+  "parent": {
+    "plan_integration.py": "8307941db2f4283c11111a19c128111643862b50",
+    "planning.py": "f13d27694a6f7a537e5be421b57e0c2c34665fa4"
+  },
+  "protocol": "goal2_joined_peak_replay_v1"
+}
