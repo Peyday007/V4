@@ -8,7 +8,7 @@ from collections import defaultdict
 from market_sources import Sources
 
 from execution_intelligence import _fingerprint, _time, _text, NOT_AUTHORIZED
-from execution_workbench_retention import _validate_history, _project_history
+from execution_workbench_retention import _validate_history, _project_history, _expired_original_changes
 from execution_workbench import _fields
 from execution_workbench_sources import prepare, _collect_packet
 
@@ -38,15 +38,15 @@ def _retained_body_index(validated,merged,*,urls=None):
                 "original_capture_origin": c.get("fresh_capture_origin",c["capture_origin"]),
                 "original_recheck_by": wave["recheck_by"]}
             candidates[url].append((p,root))
-    hits={}; changed=set()
+    hits={}; changed=set(_expired_original_changes(validated[1],merged["history"]))
     for url,available in candidates.items():
-        if len({p["text_sha256"] for p,_ in available})!=1:
+        if url in changed or len({p["text_sha256"] for p,_ in available})!=1:
             changed.add(url)
             continue
         p,root=min(available,key=lambda entry:(_time(entry[1]["original_recheck_by"]),
                                                 entry[1]["original_wave_fingerprint"]))
         hits[url]={"page":p,"lineage":root}
-    return hits,changed
+    return hits,changed if urls is None else changed.intersection(urls)
 
 
 def _plan_reuse(request,directives,validated,merged,*,index=None):

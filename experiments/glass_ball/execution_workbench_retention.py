@@ -141,6 +141,29 @@ def _association_pending(active, times):
     return missing,unreviewed
 
 
+def _expired_original_changes(checked, history):
+    """An expired competing newer observation invalidates resurrection of
+    an older cached body. Only a strictly newer active original read, or the
+    same exact current body, can remove the recheck barrier."""
+    states={h["wave_fingerprint"]:h["status"] for h in history}
+    active=defaultdict(list);expired=defaultdict(list)
+    for wave,wid,_,_,at,captured in checked:
+        state=states[wid]
+        if state not in ("ACTIVE","EXPIRED"):continue
+        reused={p["url"] for p in wave["collection"].get("reused_pages",[])}
+        for page in wave["collection"]["pages"]:
+            if page["url"] not in reused:
+                target=active if state=="ACTIVE" else expired
+                target[page["url"]].append(((at,captured),page["text_sha256"],wid))
+    barriers={}
+    for url, observations in active.items():
+        latest=max(t for t,_,_ in observations)
+        hashes={h for t,h,_ in observations if t==latest}
+        competing=[(h,wid) for t,h,wid in expired[url] if t>=latest and h not in hashes]
+        if competing:barriers[url]=sorted(set(competing))
+    return barriers
+
+
 def _project_history(request, validated, *, allow_hold_recovery=True):
     """Reevaluate current scope, task identity and time without rereading receipts."""
     current = build(request)
@@ -201,12 +224,22 @@ def _project_history(request, validated, *, allow_hold_recovery=True):
         for row in receipt["reviewed"]:
             reviewed_links[(row["task_id"],*link(row))].append((row["text_sha256"],(at,captured)))
     shared_pending=defaultdict(list)
+    expired_changes=_expired_original_changes(checked,history)
     for (tid,alt,url),reviews in reviewed_links.items():
         hashes={h for h,_ in reviews};earliest=min(t for _,t in reviews)
         for body_hash,seen,wid,cutoff in observed_by_url[url]:
             if body_hash not in hashes and seen>=earliest:
                 shared_pending[tid].append((dict(task_id=tid,alternative=alt,url=url,text_sha256=body_hash,
                     original_observation_wave=wid,reason="LATER_SHARED_BODY_REQUIRES_EXACT_ASSOCIATION_REVIEW"),cutoff))
+        # An expiry does not make a superseded cached body current again.
+        # Require a fresh read rather than review of already expired bytes.
+        if url in expired_changes:
+            cutoff=min((row["recheck_by"] for row in by_task[tid]
+                        if link(row)==(alt,url)),key=_time)
+            for body_hash,wid in expired_changes[url]:
+                shared_pending[tid].append((dict(task_id=tid,alternative=alt,url=url,
+                    expired_text_sha256=body_hash,original_observation_wave=wid,
+                    reason="EXPIRED_COMPETING_ORIGINAL_RECHECK_REQUIRED"),cutoff))
     for task in current["next_tasks"] + current["review_queue"]:
         tid = task["task_id"]
         rows=by_task[tid]
