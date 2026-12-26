@@ -48,6 +48,13 @@ def synthetic_pass_shape(req):
                 row['support_evidence'].append({'kind':'packet_finding','id':ident,'sha256':r['sha256']})
         if descriptor['item_kind']=='source_term':
             row['mapped_local_terms']=['price' if descriptor['term']=='price' or descriptor.get('allowed_local_terms')==['price'] else 'cost_per_sale']
+    # Synthetic joint-cohort proof explicitly cites each local claim.
+    for key,descriptor in schema['checks'].items():
+        if descriptor.get('cohort_term_names'):
+            for term in descriptor['cohort_term_names']:
+                for ref in response['checks']['local:'+term]['support_evidence']:
+                    if ref not in response['checks'][key]['support_evidence']:
+                        response['checks'][key]['support_evidence'].append(ref)
     # Explicit artificial monetary allocations only, never receipt proofs.
     contracts=schema['cash_allocation_contract']
     scalar=contracts.get('scalar_source')

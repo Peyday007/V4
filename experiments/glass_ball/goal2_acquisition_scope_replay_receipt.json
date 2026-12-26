@@ -1,0 +1,1125 @@
+{
+  "actual_cohorts": {
+    "native": {
+      "cases": [
+        {
+          "acquisition_declarations": {
+            "annualinspections": {
+              "mapping_constraint": {
+                "allowed_local_terms": [],
+                "require_all_candidate_findings_addressed": true,
+                "source_mapping_basis": "ACQUISITION_STAGE_OR_HORIZON_REQUIRES_EXACT_EQUIVALENCE"
+              },
+              "source": {
+                "computed_range": [
+                  30.0,
+                  70.0
+                ],
+                "coverage_categories": [],
+                "declared_input": {
+                  "finding_ids": [],
+                  "high": 70,
+                  "low": 30,
+                  "meaning": "Estimated number of inspections the service can handle per year.",
+                  "name": "annualInspections",
+                  "role": "assumption"
+                },
+                "dropped_reason": null,
+                "expression_roles": [
+                  "contribution"
+                ],
+                "finding_ids": [],
+                "local_allocation_and_payment_timing": "NOT_ESTABLISHED",
+                "missing_finding_ids": [],
+                "retained_findings": [],
+                "source_state": "ASSUMED_NOT_SOURCE_PROOF",
+                "widened_from": null
+              }
+            },
+            "closerate": {
+              "mapping_constraint": {
+                "allowed_local_terms": [],
+                "require_all_candidate_findings_addressed": true,
+                "source_mapping_basis": "ACQUISITION_STAGE_OR_HORIZON_REQUIRES_EXACT_EQUIVALENCE"
+              },
+              "source": {
+                "computed_range": [
+                  0.31,
+                  0.31
+                ],
+                "coverage_categories": [],
+                "declared_input": {
+                  "finding_ids": [
+                    "f1f0fbb6467"
+                  ],
+                  "high": 0.31,
+                  "low": 0.31,
+                  "meaning": "Fraction of leads that convert to a booked inspection (based on fast\u2011response contractors).",
+                  "name": "closeRate",
+                  "role": "rate"
+                },
+                "dropped_reason": null,
+                "expression_roles": [
+                  "contribution"
+                ],
+                "finding_ids": [
+                  "f1f0fbb6467"
+                ],
+                "local_allocation_and_payment_timing": "NOT_ESTABLISHED",
+                "missing_finding_ids": [],
+                "retained_findings": [
+                  {
+                    "basis": "observed",
+                    "high": 0.31,
+                    "id": "f1f0fbb6467",
+                    "low": 0.31,
+                    "quote": "According to Blue Grid Media, contractors who answer within an hour book roughly 31% of answered calls.",
+                    "scope": "contractors responding within an hour, United States, 2026",
+                    "source_kind": "guide",
+                    "supports": "acquisition",
+                    "unit": "per answered call",
+                    "url": "https://www.housecallpro.com/resources/generate-leads-googles-local-services-ads/",
+                    "what": "Booking rate for leads answered within an hour"
+                  }
+                ],
+                "source_state": "DOSSIER_COMPUTED_RANGE_NOT_LOCAL_TERMS",
+                "widened_from": null
+              }
+            }
+          },
+          "binding": {
+            "economic_input_verified": false,
+            "execution_authorized": false,
+            "independently_verified": false,
+            "objective_fit_verified": false,
+            "status": "PACKET_NOT_CURRENT"
+          },
+          "candidate": "fire_alarm_inspection_coordination",
+          "dossier_fingerprint": "da51fa3c0e6ffc76583587771a0786bb59d9f6d3f6c6f2ed7594d84aedf80f09",
+          "execution_authorized": false,
+          "source_reason": "unknown: rev; assumed, not found: adminhours, annualinspections; not evidenced: demand; 5 unresolved objection(s)",
+          "source_verdict": "OPEN",
+          "verdict": "MISSING_INPUTS"
+        },
+        {
+          "acquisition_declarations": {
+            "conversion_rate": {
+              "mapping_constraint": {
+                "allowed_local_terms": [],
+                "require_all_candidate_findings_addressed": true,
+                "source_mapping_basis": "ACQUISITION_STAGE_OR_HORIZON_REQUIRES_EXACT_EQUIVALENCE"
+              },
+              "source": {
+                "computed_range": null,
+                "coverage_categories": [],
+                "declared_input": {
+                  "finding_ids": [],
+                  "high": null,
+                  "low": null,
+                  "meaning": "Click\u2011through to purchase conversion for a creator\u2011shared direct link",
+                  "name": "conversion_rate",
+                  "role": "assumption"
+                },
+                "dropped_reason": null,
+                "expression_roles": [],
+                "finding_ids": [],
+                "local_allocation_and_payment_timing": "NOT_ESTABLISHED",
+                "missing_finding_ids": [],
+                "retained_findings": [],
+                "source_state": "UNRESOLVED_OR_UNCOMPUTED",
+                "widened_from": null
+              }
+            },
+            "demand_estimate": {
+              "mapping_constraint": {
+                "allowed_local_terms": [],
+                "require_all_candidate_findings_addressed": true,
+                "source_mapping_basis": "ACQUISITION_STAGE_OR_HORIZON_REQUIRES_EXACT_EQUIVALENCE"
+              },
+              "source": {
+                "computed_range": null,
+                "coverage_categories": [],
+                "declared_input": {
+                  "finding_ids": [],
+                  "high": null,
+                  "low": null,
+                  "meaning": "Estimated pool of potential buyers for a $20 ebook on Gumroad",
+                  "name": "demand_estimate",
+                  "role": "assumption"
+                },
+                "dropped_reason": null,
+                "expression_roles": [],
+                "finding_ids": [],
+                "local_allocation_and_payment_timing": "NOT_ESTABLISHED",
+                "missing_finding_ids": [],
+                "retained_findings": [],
+                "source_state": "UNRESOLVED_OR_UNCOMPUTED",
+                "widened_from": null
+              }
+            }
+          },
+          "binding": {
+            "economic_input_verified": false,
+            "execution_authorized": false,
+            "independently_verified": false,
+            "objective_fit_verified": false,
+            "status": "PACKET_NOT_CURRENT"
+          },
+          "candidate": "digital_download_sales",
+          "dossier_fingerprint": "ae101935d99c74e25769596dba257db631b630f0f35c9a68b48ae284ee4b0999",
+          "execution_authorized": false,
+          "source_reason": "unknown: sale_price, acquisition_cost, hosting_cost, overhead; assumed, not found: refund_fee; not evidenced: demand, acquisition, cash_timing, obligations; disputed as evidence: sale_price, acquisition_cost, hosting_cost, overhead, demand_estimate, working_capital; 6 unresolved objection(s)",
+          "source_verdict": "OPEN",
+          "verdict": "MISSING_INPUTS"
+        },
+        {
+          "acquisition_declarations": {
+            "demand_assumption": {
+              "mapping_constraint": {
+                "allowed_local_terms": [],
+                "require_all_candidate_findings_addressed": true,
+                "source_mapping_basis": "ACQUISITION_STAGE_OR_HORIZON_REQUIRES_EXACT_EQUIVALENCE"
+              },
+              "source": {
+                "computed_range": null,
+                "coverage_categories": [],
+                "declared_input": {
+                  "finding_ids": [],
+                  "high": null,
+                  "low": null,
+                  "meaning": "Assume sufficient market demand for a 3\u2011day $300\u2011per\u2011day camera kit rental",
+                  "name": "demand_assumption",
+                  "role": "assumption"
+                },
+                "dropped_reason": null,
+                "expression_roles": [],
+                "finding_ids": [],
+                "local_allocation_and_payment_timing": "NOT_ESTABLISHED",
+                "missing_finding_ids": [],
+                "retained_findings": [],
+                "source_state": "UNRESOLVED_OR_UNCOMPUTED",
+                "widened_from": null
+              }
+            }
+          },
+          "binding": {
+            "economic_input_verified": false,
+            "execution_authorized": false,
+            "independently_verified": false,
+            "objective_fit_verified": false,
+            "status": "PACKET_NOT_CURRENT"
+          },
+          "candidate": "equipment_rental_intermediation",
+          "dossier_fingerprint": "b2642416efc0abd225b654a489483d079c2daaa253742ba7091884cbc7b2a84e",
+          "execution_authorized": false,
+          "source_reason": "Two investigations and no new figure: unknown: acquisition_cost_per_transaction, overhead_cost_per_transaction, regulatory_obligation_cost_per_transaction, working_capital_interest_rate; assumed, not found: rental_price_total, fulfillment_cost_per_transaction; not evidenced: demand, acquisition, cash_timing, obligations",
+          "source_verdict": "PARKED",
+          "verdict": "MISSING_INPUTS"
+        },
+        {
+          "acquisition_declarations": {
+            "jobs_per_month": {
+              "mapping_constraint": {
+                "allowed_local_terms": [
+                  "cost_per_sale",
+                  "fee_rate"
+                ],
+                "require_all_candidate_findings_addressed": true,
+                "source_mapping_basis": "ACQUISITION_STAGE_OR_HORIZON_REQUIRES_EXACT_EQUIVALENCE"
+              },
+              "source": {
+                "computed_range": null,
+                "coverage_categories": [],
+                "declared_input": {
+                  "finding_ids": [],
+                  "high": null,
+                  "low": null,
+                  "meaning": "estimated number of single\u2011item jobs processed each month for allocating fixed overhead",
+                  "name": "jobs_per_month",
+                  "role": "quantity"
+                },
+                "dropped_reason": null,
+                "expression_roles": [
+                  "direct_costs",
+                  "contribution"
+                ],
+                "finding_ids": [],
+                "local_allocation_and_payment_timing": "NOT_ESTABLISHED",
+                "missing_finding_ids": [],
+                "retained_findings": [],
+                "source_state": "UNRESOLVED_OR_UNCOMPUTED",
+                "widened_from": null
+              }
+            },
+            "leads_per_job": {
+              "mapping_constraint": {
+                "allowed_local_terms": [
+                  "cost_per_sale",
+                  "fee_rate"
+                ],
+                "require_all_candidate_findings_addressed": true,
+                "source_mapping_basis": "ACQUISITION_STAGE_OR_HORIZON_REQUIRES_EXACT_EQUIVALENCE"
+              },
+              "source": {
+                "computed_range": [
+                  1.0,
+                  1.0
+                ],
+                "coverage_categories": [],
+                "declared_input": {
+                  "finding_ids": [],
+                  "high": 1,
+                  "low": 1,
+                  "meaning": "assumed number of leads required to close one single\u2011item job",
+                  "name": "leads_per_job",
+                  "role": "quantity"
+                },
+                "dropped_reason": null,
+                "expression_roles": [
+                  "direct_costs",
+                  "contribution"
+                ],
+                "finding_ids": [],
+                "local_allocation_and_payment_timing": "NOT_ESTABLISHED",
+                "missing_finding_ids": [],
+                "retained_findings": [],
+                "source_state": "ASSUMED_NOT_SOURCE_PROOF",
+                "widened_from": null
+              }
+            }
+          },
+          "binding": {
+            "economic_input_verified": false,
+            "execution_authorized": false,
+            "independently_verified": false,
+            "objective_fit_verified": false,
+            "status": "PACKET_NOT_CURRENT"
+          },
+          "candidate": "junk_removal_coordination",
+          "dossier_fingerprint": "868cd3e9e101fc258b4d510b3a1f840e35e029a0ebdaa0fb766655f3a89ab39e",
+          "execution_authorized": false,
+          "source_reason": "unknown: jobs_per_month; assumed, not found: leads_per_job; not evidenced: demand, acquisition, cash_timing, obligations; disputed as evidence: jobs_per_month, paid_demand, cash_timing, startup_vehicle_cost, liability_insurance; 6 unresolved objection(s)",
+          "source_verdict": "OPEN",
+          "verdict": "MISSING_INPUTS"
+        },
+        {
+          "acquisition_declarations": {
+            "demand_assumption": {
+              "mapping_constraint": {
+                "allowed_local_terms": [],
+                "require_all_candidate_findings_addressed": true,
+                "source_mapping_basis": "ACQUISITION_STAGE_OR_HORIZON_REQUIRES_EXACT_EQUIVALENCE"
+              },
+              "source": {
+                "computed_range": null,
+                "coverage_categories": [],
+                "declared_input": {
+                  "finding_ids": [],
+                  "high": null,
+                  "low": null,
+                  "meaning": "assumed market demand for a 10\u202fGB curated mobility dataset",
+                  "name": "demand_assumption",
+                  "role": "assumption"
+                },
+                "dropped_reason": null,
+                "expression_roles": [],
+                "finding_ids": [],
+                "local_allocation_and_payment_timing": "NOT_ESTABLISHED",
+                "missing_finding_ids": [],
+                "retained_findings": [],
+                "source_state": "UNRESOLVED_OR_UNCOMPUTED",
+                "widened_from": null
+              }
+            }
+          },
+          "binding": {
+            "economic_input_verified": false,
+            "execution_authorized": false,
+            "independently_verified": false,
+            "objective_fit_verified": false,
+            "status": "PACKET_NOT_CURRENT"
+          },
+          "candidate": "niche_data_aggregation_licensing",
+          "dossier_fingerprint": "c75af69859ca3cfcda05b1363634a93ec477c54882b4d88661c8b7e180839e63",
+          "execution_authorized": false,
+          "source_reason": "unknown: anonymization_cost, ccpa_compliance_cost, liability_insurance_cost, working_capital_need, general_overhead, price_per_dataset; assumed, not found: storage_quantity_gb, gateway_months, transaction_quantity; not evidenced: demand, acquisition, cash_timing, obligations; disputed as evidence: anonymization_cost, ccpa_compliance_cost, liability_insurance_cost, working_capital_need, general_overhead, price_per_dataset; 6 unresolved objection(s)",
+          "source_verdict": "OPEN",
+          "verdict": "MISSING_INPUTS"
+        }
+      ],
+      "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+      "qualified_count": 0,
+      "selected_plan": null
+    },
+    "paid": {
+      "cases": [
+        {
+          "acquisition_declarations": {
+            "annualinspections": {
+              "mapping_constraint": {
+                "allowed_local_terms": [],
+                "require_all_candidate_findings_addressed": true,
+                "source_mapping_basis": "ACQUISITION_STAGE_OR_HORIZON_REQUIRES_EXACT_EQUIVALENCE"
+              },
+              "source": {
+                "computed_range": [
+                  30.0,
+                  70.0
+                ],
+                "coverage_categories": [],
+                "declared_input": {
+                  "finding_ids": [],
+                  "high": 70,
+                  "low": 30,
+                  "meaning": "Estimated number of inspections the service can handle per year.",
+                  "name": "annualInspections",
+                  "role": "assumption"
+                },
+                "dropped_reason": null,
+                "expression_roles": [
+                  "contribution"
+                ],
+                "finding_ids": [],
+                "local_allocation_and_payment_timing": "NOT_ESTABLISHED",
+                "missing_finding_ids": [],
+                "retained_findings": [],
+                "source_state": "ASSUMED_NOT_SOURCE_PROOF",
+                "widened_from": null
+              }
+            },
+            "closerate": {
+              "mapping_constraint": {
+                "allowed_local_terms": [],
+                "require_all_candidate_findings_addressed": true,
+                "source_mapping_basis": "ACQUISITION_STAGE_OR_HORIZON_REQUIRES_EXACT_EQUIVALENCE"
+              },
+              "source": {
+                "computed_range": [
+                  0.31,
+                  0.31
+                ],
+                "coverage_categories": [],
+                "declared_input": {
+                  "finding_ids": [
+                    "f1f0fbb6467"
+                  ],
+                  "high": 0.31,
+                  "low": 0.31,
+                  "meaning": "Fraction of leads that convert to a booked inspection (based on fast\u2011response contractors).",
+                  "name": "closeRate",
+                  "role": "rate"
+                },
+                "dropped_reason": null,
+                "expression_roles": [
+                  "contribution"
+                ],
+                "finding_ids": [
+                  "f1f0fbb6467"
+                ],
+                "local_allocation_and_payment_timing": "NOT_ESTABLISHED",
+                "missing_finding_ids": [],
+                "retained_findings": [
+                  {
+                    "basis": "observed",
+                    "high": 0.31,
+                    "id": "f1f0fbb6467",
+                    "low": 0.31,
+                    "quote": "According to Blue Grid Media, contractors who answer within an hour book roughly 31% of answered calls.",
+                    "scope": "contractors responding within an hour, United States, 2026",
+                    "source_kind": "guide",
+                    "supports": "acquisition",
+                    "unit": "per answered call",
+                    "url": "https://www.housecallpro.com/resources/generate-leads-googles-local-services-ads/",
+                    "what": "Booking rate for leads answered within an hour"
+                  }
+                ],
+                "source_state": "DOSSIER_COMPUTED_RANGE_NOT_LOCAL_TERMS",
+                "widened_from": null
+              }
+            }
+          },
+          "binding": {
+            "economic_input_verified": false,
+            "execution_authorized": false,
+            "independently_verified": false,
+            "objective_fit_verified": false,
+            "status": "PACKET_NOT_CURRENT"
+          },
+          "candidate": "fire_alarm_inspection_coordination",
+          "dossier_fingerprint": "da51fa3c0e6ffc76583587771a0786bb59d9f6d3f6c6f2ed7594d84aedf80f09",
+          "execution_authorized": false,
+          "source_reason": "unknown: rev; assumed, not found: adminhours, annualinspections; not evidenced: demand; 5 unresolved objection(s)",
+          "source_verdict": "OPEN",
+          "verdict": "MISSING_INPUTS"
+        },
+        {
+          "acquisition_declarations": {
+            "conversion_rate": {
+              "mapping_constraint": {
+                "allowed_local_terms": [],
+                "require_all_candidate_findings_addressed": true,
+                "source_mapping_basis": "ACQUISITION_STAGE_OR_HORIZON_REQUIRES_EXACT_EQUIVALENCE"
+              },
+              "source": {
+                "computed_range": null,
+                "coverage_categories": [],
+                "declared_input": {
+                  "finding_ids": [],
+                  "high": null,
+                  "low": null,
+                  "meaning": "Click\u2011through to purchase conversion for a creator\u2011shared direct link",
+                  "name": "conversion_rate",
+                  "role": "assumption"
+                },
+                "dropped_reason": null,
+                "expression_roles": [],
+                "finding_ids": [],
+                "local_allocation_and_payment_timing": "NOT_ESTABLISHED",
+                "missing_finding_ids": [],
+                "retained_findings": [],
+                "source_state": "UNRESOLVED_OR_UNCOMPUTED",
+                "widened_from": null
+              }
+            },
+            "demand_estimate": {
+              "mapping_constraint": {
+                "allowed_local_terms": [],
+                "require_all_candidate_findings_addressed": true,
+                "source_mapping_basis": "ACQUISITION_STAGE_OR_HORIZON_REQUIRES_EXACT_EQUIVALENCE"
+              },
+              "source": {
+                "computed_range": null,
+                "coverage_categories": [],
+                "declared_input": {
+                  "finding_ids": [],
+                  "high": null,
+                  "low": null,
+                  "meaning": "Estimated pool of potential buyers for a $20 ebook on Gumroad",
+                  "name": "demand_estimate",
+                  "role": "assumption"
+                },
+                "dropped_reason": null,
+                "expression_roles": [],
+                "finding_ids": [],
+                "local_allocation_and_payment_timing": "NOT_ESTABLISHED",
+                "missing_finding_ids": [],
+                "retained_findings": [],
+                "source_state": "UNRESOLVED_OR_UNCOMPUTED",
+                "widened_from": null
+              }
+            }
+          },
+          "binding": {
+            "economic_input_verified": false,
+            "execution_authorized": false,
+            "independently_verified": false,
+            "objective_fit_verified": false,
+            "status": "PACKET_NOT_CURRENT"
+          },
+          "candidate": "digital_download_sales",
+          "dossier_fingerprint": "ae101935d99c74e25769596dba257db631b630f0f35c9a68b48ae284ee4b0999",
+          "execution_authorized": false,
+          "source_reason": "unknown: sale_price, acquisition_cost, hosting_cost, overhead; assumed, not found: refund_fee; not evidenced: demand, acquisition, cash_timing, obligations; disputed as evidence: sale_price, acquisition_cost, hosting_cost, overhead, demand_estimate, working_capital; 6 unresolved objection(s)",
+          "source_verdict": "OPEN",
+          "verdict": "MISSING_INPUTS"
+        },
+        {
+          "acquisition_declarations": {
+            "demand_assumption": {
+              "mapping_constraint": {
+                "allowed_local_terms": [],
+                "require_all_candidate_findings_addressed": true,
+                "source_mapping_basis": "ACQUISITION_STAGE_OR_HORIZON_REQUIRES_EXACT_EQUIVALENCE"
+              },
+              "source": {
+                "computed_range": null,
+                "coverage_categories": [],
+                "declared_input": {
+                  "finding_ids": [],
+                  "high": null,
+                  "low": null,
+                  "meaning": "Assume sufficient market demand for a 3\u2011day $300\u2011per\u2011day camera kit rental",
+                  "name": "demand_assumption",
+                  "role": "assumption"
+                },
+                "dropped_reason": null,
+                "expression_roles": [],
+                "finding_ids": [],
+                "local_allocation_and_payment_timing": "NOT_ESTABLISHED",
+                "missing_finding_ids": [],
+                "retained_findings": [],
+                "source_state": "UNRESOLVED_OR_UNCOMPUTED",
+                "widened_from": null
+              }
+            }
+          },
+          "binding": {
+            "economic_input_verified": false,
+            "execution_authorized": false,
+            "independently_verified": false,
+            "objective_fit_verified": false,
+            "status": "PACKET_NOT_CURRENT"
+          },
+          "candidate": "equipment_rental_intermediation",
+          "dossier_fingerprint": "7d6dea0537a1934577084b65943aa1c9f3af7db3fcddae748e0070b27468eb2d",
+          "execution_authorized": false,
+          "source_reason": "unknown: acquisition_cost_per_transaction, overhead_cost_per_transaction, regulatory_obligation_cost_per_transaction, working_capital_interest_rate; assumed, not found: rental_price_total, fulfillment_cost_per_transaction; not evidenced: demand, acquisition, cash_timing, obligations",
+          "source_verdict": "OPEN",
+          "verdict": "MISSING_INPUTS"
+        },
+        {
+          "acquisition_declarations": {
+            "jobs_per_month": {
+              "mapping_constraint": {
+                "allowed_local_terms": [
+                  "cost_per_sale",
+                  "fee_rate"
+                ],
+                "require_all_candidate_findings_addressed": true,
+                "source_mapping_basis": "ACQUISITION_STAGE_OR_HORIZON_REQUIRES_EXACT_EQUIVALENCE"
+              },
+              "source": {
+                "computed_range": null,
+                "coverage_categories": [],
+                "declared_input": {
+                  "finding_ids": [],
+                  "high": null,
+                  "low": null,
+                  "meaning": "estimated number of single\u2011item jobs processed each month for allocating fixed overhead",
+                  "name": "jobs_per_month",
+                  "role": "quantity"
+                },
+                "dropped_reason": null,
+                "expression_roles": [
+                  "direct_costs",
+                  "contribution"
+                ],
+                "finding_ids": [],
+                "local_allocation_and_payment_timing": "NOT_ESTABLISHED",
+                "missing_finding_ids": [],
+                "retained_findings": [],
+                "source_state": "UNRESOLVED_OR_UNCOMPUTED",
+                "widened_from": null
+              }
+            },
+            "leads_per_job": {
+              "mapping_constraint": {
+                "allowed_local_terms": [
+                  "cost_per_sale",
+                  "fee_rate"
+                ],
+                "require_all_candidate_findings_addressed": true,
+                "source_mapping_basis": "ACQUISITION_STAGE_OR_HORIZON_REQUIRES_EXACT_EQUIVALENCE"
+              },
+              "source": {
+                "computed_range": [
+                  1.0,
+                  1.0
+                ],
+                "coverage_categories": [],
+                "declared_input": {
+                  "finding_ids": [],
+                  "high": 1,
+                  "low": 1,
+                  "meaning": "assumed number of leads required to close one single\u2011item job",
+                  "name": "leads_per_job",
+                  "role": "quantity"
+                },
+                "dropped_reason": null,
+                "expression_roles": [
+                  "direct_costs",
+                  "contribution"
+                ],
+                "finding_ids": [],
+                "local_allocation_and_payment_timing": "NOT_ESTABLISHED",
+                "missing_finding_ids": [],
+                "retained_findings": [],
+                "source_state": "ASSUMED_NOT_SOURCE_PROOF",
+                "widened_from": null
+              }
+            }
+          },
+          "binding": {
+            "economic_input_verified": false,
+            "execution_authorized": false,
+            "independently_verified": false,
+            "objective_fit_verified": false,
+            "status": "PACKET_NOT_CURRENT"
+          },
+          "candidate": "junk_removal_coordination",
+          "dossier_fingerprint": "99a00534a2d390a6188f424c28a76c7852fd029bafd2eb8617e627ccdcc24935",
+          "execution_authorized": false,
+          "source_reason": "unknown: jobs_per_month; assumed, not found: leads_per_job; not evidenced: demand, acquisition, cash_timing, obligations; disputed as evidence: jobs_per_month, paid_demand, acquisition_cost, cash_timing, supplier_access, startup_vehicle_cost; 6 unresolved objection(s)",
+          "source_verdict": "OPEN",
+          "verdict": "MISSING_INPUTS"
+        },
+        {
+          "acquisition_declarations": {
+            "demand_assumption": {
+              "mapping_constraint": {
+                "allowed_local_terms": [],
+                "require_all_candidate_findings_addressed": true,
+                "source_mapping_basis": "ACQUISITION_STAGE_OR_HORIZON_REQUIRES_EXACT_EQUIVALENCE"
+              },
+              "source": {
+                "computed_range": null,
+                "coverage_categories": [],
+                "declared_input": {
+                  "finding_ids": [],
+                  "high": null,
+                  "low": null,
+                  "meaning": "assumed market demand for a 10\u202fGB curated mobility dataset",
+                  "name": "demand_assumption",
+                  "role": "assumption"
+                },
+                "dropped_reason": null,
+                "expression_roles": [],
+                "finding_ids": [],
+                "local_allocation_and_payment_timing": "NOT_ESTABLISHED",
+                "missing_finding_ids": [],
+                "retained_findings": [],
+                "source_state": "UNRESOLVED_OR_UNCOMPUTED",
+                "widened_from": null
+              }
+            }
+          },
+          "binding": {
+            "economic_input_verified": false,
+            "execution_authorized": false,
+            "independently_verified": false,
+            "objective_fit_verified": false,
+            "status": "PACKET_NOT_CURRENT"
+          },
+          "candidate": "niche_data_aggregation_licensing",
+          "dossier_fingerprint": "c75af69859ca3cfcda05b1363634a93ec477c54882b4d88661c8b7e180839e63",
+          "execution_authorized": false,
+          "source_reason": "unknown: anonymization_cost, ccpa_compliance_cost, liability_insurance_cost, working_capital_need, general_overhead, price_per_dataset; assumed, not found: storage_quantity_gb, gateway_months, transaction_quantity; not evidenced: demand, acquisition, cash_timing, obligations; disputed as evidence: anonymization_cost, ccpa_compliance_cost, liability_insurance_cost, working_capital_need, general_overhead, price_per_dataset; 6 unresolved objection(s)",
+          "source_verdict": "OPEN",
+          "verdict": "MISSING_INPUTS"
+        }
+      ],
+      "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+      "qualified_count": 0,
+      "selected_plan": null
+    }
+  },
+  "actual_declaration_controlled_mappings": [
+    {
+      "destination": "reply_rate",
+      "protocol": "gb1_objective_fit_review_v17",
+      "reason": "source:closerate: source component maps outside its local financial role",
+      "source": "closerate",
+      "valid_response": false
+    },
+    {
+      "destination": "close_rate",
+      "protocol": "gb1_objective_fit_review_v17",
+      "reason": "source:closerate: source component maps outside its local financial role",
+      "source": "closerate",
+      "valid_response": false
+    },
+    {
+      "destination": "market_sales",
+      "protocol": "gb1_objective_fit_review_v17",
+      "reason": "source:closerate: source component maps outside its local financial role",
+      "source": "closerate",
+      "valid_response": false
+    },
+    {
+      "destination": "sales_days",
+      "protocol": "gb1_objective_fit_review_v17",
+      "reason": "source:closerate: source component maps outside its local financial role",
+      "source": "closerate",
+      "valid_response": false
+    },
+    {
+      "destination": "reply_rate",
+      "protocol": "gb1_source_to_local_translation_review_v14",
+      "reason": "source:closerate: source component maps outside its local financial role",
+      "source": "closerate",
+      "valid_response": false
+    },
+    {
+      "destination": "close_rate",
+      "protocol": "gb1_source_to_local_translation_review_v14",
+      "reason": "source:closerate: source component maps outside its local financial role",
+      "source": "closerate",
+      "valid_response": false
+    },
+    {
+      "destination": "market_sales",
+      "protocol": "gb1_source_to_local_translation_review_v14",
+      "reason": "source:closerate: source component maps outside its local financial role",
+      "source": "closerate",
+      "valid_response": false
+    },
+    {
+      "destination": "sales_days",
+      "protocol": "gb1_source_to_local_translation_review_v14",
+      "reason": "source:closerate: source component maps outside its local financial role",
+      "source": "closerate",
+      "valid_response": false
+    }
+  ],
+  "classification": "Actual immutable source declarations and unqualified dossiers; synthetic claim controls, not observed local acquisition or authenticated review.",
+  "controlled_joint_proof": [
+    {
+      "cohort": {
+        "allow_not_applicable": false,
+        "candidate_finding_ids": [],
+        "cohort_scope": {
+          "acquisition_window_terms": {},
+          "buyer": "shipper",
+          "channel": "direct outreach",
+          "collection_days": 30,
+          "deadline_days": 60,
+          "declared_local_scope": null,
+          "model_mode": "one_off",
+          "objective_scope": null,
+          "offer": "one completed shipment",
+          "price": "900",
+          "setup_days": 0,
+          "transaction_unit": "one completed shipment",
+          "values": {
+            "close_rate": "0.5",
+            "contacts_per_day": 20,
+            "market_sales": 100,
+            "reply_rate": "0.2",
+            "sales_days": 0
+          }
+        },
+        "cohort_term_names": [
+          "reply_rate",
+          "close_rate",
+          "sales_days",
+          "contacts_per_day",
+          "market_sales"
+        ],
+        "external_receipt_required_for_resolved_status": true,
+        "item_kind": "objective_proof",
+        "required_treatment": "Independently reconcile one current exact offer, price, currency, buyer, channel and observation window to deduplicated eligible contacted prospects, distinct replies, linked distinct paid orders among replies and actual delivery/settlement/refund receipts; keep bookings, clicks, opens, unanswered deliveries and repeat buyers separate. Compare exact denominators and paid-order/reply fractions to modeled rates, including uncertainty, censoring and time from contact to sale. Reconcile reachable unique contacts/day and paid-demand ceiling for the exact remaining objective horizon; do not extrapolate total market size, annual throughput or a different price/cohort. Cite the exact receipts supporting every local acquisition term jointly; benchmark or a matched numeric rate alone is not scope or forecast proof.",
+        "term": "acquisition"
+      },
+      "execution_authorized": false,
+      "linked_shape_valid": true,
+      "protocol": "gb1_objective_fit_review_v17",
+      "refusal": "proof:acquisition: joint acquisition proof lacks exact supported local receipt for reply_rate",
+      "unrelated_proof_shape_valid": false
+    },
+    {
+      "cohort": {
+        "allow_not_applicable": false,
+        "candidate_finding_ids": [],
+        "cohort_scope": {
+          "acquisition_window_terms": {},
+          "buyer": "shipper",
+          "channel": "direct outreach",
+          "collection_days": 30,
+          "deadline_days": 60,
+          "declared_local_scope": null,
+          "model_mode": "one_off",
+          "objective_scope": null,
+          "offer": "one completed shipment",
+          "price": "900",
+          "setup_days": 0,
+          "transaction_unit": "one completed shipment",
+          "values": {
+            "close_rate": "0.5",
+            "contacts_per_day": 20,
+            "market_sales": 100,
+            "reply_rate": "0.2",
+            "sales_days": 0
+          }
+        },
+        "cohort_term_names": [
+          "reply_rate",
+          "close_rate",
+          "sales_days",
+          "contacts_per_day",
+          "market_sales"
+        ],
+        "external_receipt_required_for_resolved_status": true,
+        "item_kind": "translation_proof",
+        "required_treatment": "Independently reconcile one current exact offer, price, currency, buyer, channel and observation window to deduplicated eligible contacted prospects, distinct replies, linked distinct paid orders among replies and actual delivery/settlement/refund receipts; keep bookings, clicks, opens, unanswered deliveries and repeat buyers separate. Compare exact denominators and paid-order/reply fractions to modeled rates, including uncertainty, censoring and time from contact to sale. Reconcile reachable unique contacts/day and paid-demand ceiling for the exact remaining objective horizon; do not extrapolate total market size, annual throughput or a different price/cohort. Cite the exact receipts supporting every local acquisition term jointly; benchmark or a matched numeric rate alone is not scope or forecast proof.",
+        "term": "acquisition"
+      },
+      "execution_authorized": false,
+      "linked_shape_valid": true,
+      "protocol": "gb1_source_to_local_translation_review_v14",
+      "refusal": "translation:acquisition: joint acquisition proof lacks exact supported local receipt for reply_rate",
+      "unrelated_proof_shape_valid": false
+    }
+  ],
+  "execution_authorized": false,
+  "previous_real_receipt_sha256": "8d6ed50b612675ff8f553e6de9549d5e04d17316f4e120938975d64afa399da7",
+  "untouched_previous_real_probes": {
+    "native": {
+      "execution_authorized": false,
+      "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+      "probes": [
+        {
+          "actual_frame": {
+            "biggest_doubt": "Licensed alarm contractors already offer all\u2011in\u2011one inspection packages, so a separate broker may seem unnecessary to the store owner.",
+            "business": "A coordination service that schedules, documents, and files the required annual fire\u2011alarm system inspection for small retail stores, charging a flat convenience fee per inspection.",
+            "customer": "Owner or manager of a small retail store (typically <5,000\u202fsq\u202fft) that must maintain a certified fire\u2011alarm system.",
+            "job": "One coordinated annual fire\u2011alarm inspection \u2013 includes contacting a licensed alarm contractor, arranging the visit, obtaining the inspection report, and filing any required municipal paperwork.",
+            "reached_by": "Targeted Facebook ads and local business\u2011association email newsletters that promote the convenience of a single\u2011fee inspection coordination."
+          },
+          "binding": {
+            "economic_input_verified": false,
+            "execution_authorized": false,
+            "independently_verified": false,
+            "objective_fit_verified": false,
+            "status": "PACKET_NOT_CURRENT"
+          },
+          "candidate": "fire_alarm_inspection_coordination",
+          "dossier_fingerprint": "da51fa3c0e6ffc76583587771a0786bb59d9f6d3f6c6f2ed7594d84aedf80f09",
+          "missing": [
+            "fulfillment",
+            "price",
+            "cost_per_sale",
+            "setup_cost",
+            "fee_rate",
+            "reply_rate",
+            "close_rate",
+            "setup_days",
+            "sales_days",
+            "collection_days",
+            "contacts_per_day",
+            "market_sales",
+            "capacity_per_day",
+            "customer_prepay",
+            "inventory_required"
+          ],
+          "verdict": "MISSING_INPUTS"
+        },
+        {
+          "actual_frame": {
+            "biggest_doubt": "An experienced operator will question whether a $20 fee can cover the inspection price, credit\u2011card fees, liability insurance, labor time and the cost of acquiring each lead.",
+            "business": "A California\u2011based concierge that schedules, pays for, and delivers the state\u2011mandated smog\u2011check certificate for a single vehicle owner, charging a flat $20 convenience fee per completed test.",
+            "customer": "California vehicle owners who must pass a smog check to renew registration, typically within 30\u202fdays of the renewal deadline.",
+            "job": "One completed smog\u2011check arrangement: the concierge books the appointment at an authorized station, pays the station\u2019s price, collects the certificate, and emails it to the driver.",
+            "reached_by": "Targeted Google Search and Facebook ads aimed at drivers 2\u202fweeks before their registration due date, plus local SEO landing page that captures phone/email leads."
+          },
+          "binding": {
+            "economic_input_verified": false,
+            "execution_authorized": false,
+            "independently_verified": false,
+            "objective_fit_verified": false,
+            "status": "PACKET_NOT_CURRENT"
+          },
+          "candidate": "vehicle_emissions_testing_arrangement",
+          "dossier_fingerprint": "33971b06a45a957c820d3ef56e1b5b1abe56d73ca03e88e5d7e7233b853fb0a6",
+          "missing": [
+            "fulfillment",
+            "price",
+            "cost_per_sale",
+            "setup_cost",
+            "fee_rate",
+            "reply_rate",
+            "close_rate",
+            "setup_days",
+            "sales_days",
+            "collection_days",
+            "contacts_per_day",
+            "market_sales",
+            "capacity_per_day",
+            "customer_prepay",
+            "inventory_required"
+          ],
+          "verdict": "MISSING_INPUTS"
+        },
+        {
+          "actual_frame": {
+            "biggest_doubt": "An experienced operator would first question whether the limited geographic market and seasonal weather constraints provide enough volume to sustain a profitable independent business.",
+            "business": "Coordinate and schedule state\u2011licensed septic system inspections for rural homeowners, charging a service fee for arranging the inspector, handling paperwork, and delivering the compliance report.",
+            "customer": "Homeowners in rural U.S. counties who have on\u2011site septic systems and must meet annual inspection requirements.",
+            "job": "One unit = arranging one annual septic inspection for a single property (scheduling the licensed inspector, filing required paperwork, and providing the homeowner with the inspection report).",
+            "reached_by": "Targeted direct mail to rural zip codes, local newspaper ads, localized SEO (\"rural septic inspection\"), partnerships with real\u2011estate agents and property\u2011management firms, and community\u2011board flyers."
+          },
+          "binding": {
+            "economic_input_verified": false,
+            "execution_authorized": false,
+            "independently_verified": false,
+            "objective_fit_verified": false,
+            "status": "PACKET_NOT_CURRENT"
+          },
+          "candidate": "septic_system_inspection_coordination",
+          "dossier_fingerprint": "43dbfd194475e2a8624f4e527e5c986815df0dc19cc1ef544168c532a70b20ea",
+          "missing": [
+            "fulfillment",
+            "price",
+            "cost_per_sale",
+            "setup_cost",
+            "fee_rate",
+            "reply_rate",
+            "close_rate",
+            "setup_days",
+            "sales_days",
+            "collection_days",
+            "contacts_per_day",
+            "market_sales",
+            "capacity_per_day",
+            "customer_prepay",
+            "inventory_required"
+          ],
+          "verdict": "MISSING_INPUTS"
+        },
+        {
+          "actual_frame": {
+            "biggest_doubt": "Whether the net revenue per ticket (after Eventbrite 3.7%\u202f+\u202f$1.79 service fee, 2.9% processing fee, and the proportional share of the $100 shelter rental) remains positive once potential refunds and payout timing (7\u201114\u202fday lag) are accounted for.",
+            "business": "Community Arts Collective (event organizer)",
+            "customer": "Individual attendee purchasing a prepaid general\u2011admission ticket",
+            "job": "Sale of one prepaid general\u2011admission ticket ($25) for a Saturday afternoon community concert held at the James Madison park shelter (full\u2011day rental $100). The ticket is sold via Eventbrite, collected, and the attendee receives entry to the event on the day of the concert.",
+            "reached_by": "Synthesis of legacy quotes on Eventbrite service and processing fees, Madison city shelter rental rates, and Eventbrite marketplace acquisition insights."
+          },
+          "binding": {
+            "economic_input_verified": false,
+            "execution_authorized": false,
+            "independently_verified": false,
+            "objective_fit_verified": false,
+            "status": "PACKET_NOT_CURRENT"
+          },
+          "candidate": "prepaid_event_access",
+          "dossier_fingerprint": "2f39ffa9a356ae7ff483e8368beb6d8a8254d5c914c749c5d689f2c7dbed8985",
+          "missing": [
+            "fulfillment",
+            "price",
+            "cost_per_sale",
+            "setup_cost",
+            "fee_rate",
+            "reply_rate",
+            "close_rate",
+            "setup_days",
+            "sales_days",
+            "collection_days",
+            "contacts_per_day",
+            "market_sales",
+            "capacity_per_day",
+            "customer_prepay",
+            "inventory_required"
+          ],
+          "verdict": "MISSING_INPUTS"
+        }
+      ],
+      "qualified": 0,
+      "selected_plan": null
+    },
+    "paid": {
+      "execution_authorized": false,
+      "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+      "probes": [
+        {
+          "actual_frame": {
+            "biggest_doubt": "Licensed alarm contractors already offer all\u2011in\u2011one inspection packages, so a separate broker may seem unnecessary to the store owner.",
+            "business": "A coordination service that schedules, documents, and files the required annual fire\u2011alarm system inspection for small retail stores, charging a flat convenience fee per inspection.",
+            "customer": "Owner or manager of a small retail store (typically <5,000\u202fsq\u202fft) that must maintain a certified fire\u2011alarm system.",
+            "job": "One coordinated annual fire\u2011alarm inspection \u2013 includes contacting a licensed alarm contractor, arranging the visit, obtaining the inspection report, and filing any required municipal paperwork.",
+            "reached_by": "Targeted Facebook ads and local business\u2011association email newsletters that promote the convenience of a single\u2011fee inspection coordination."
+          },
+          "binding": {
+            "economic_input_verified": false,
+            "execution_authorized": false,
+            "independently_verified": false,
+            "objective_fit_verified": false,
+            "status": "PACKET_NOT_CURRENT"
+          },
+          "candidate": "fire_alarm_inspection_coordination",
+          "dossier_fingerprint": "da51fa3c0e6ffc76583587771a0786bb59d9f6d3f6c6f2ed7594d84aedf80f09",
+          "missing": [
+            "fulfillment",
+            "price",
+            "cost_per_sale",
+            "setup_cost",
+            "fee_rate",
+            "reply_rate",
+            "close_rate",
+            "setup_days",
+            "sales_days",
+            "collection_days",
+            "contacts_per_day",
+            "market_sales",
+            "capacity_per_day",
+            "customer_prepay",
+            "inventory_required"
+          ],
+          "verdict": "MISSING_INPUTS"
+        },
+        {
+          "actual_frame": {
+            "biggest_doubt": "An experienced operator will question whether a $20 fee can cover the inspection price, credit\u2011card fees, liability insurance, labor time and the cost of acquiring each lead.",
+            "business": "A California\u2011based concierge that schedules, pays for, and delivers the state\u2011mandated smog\u2011check certificate for a single vehicle owner, charging a flat $20 convenience fee per completed test.",
+            "customer": "California vehicle owners who must pass a smog check to renew registration, typically within 30\u202fdays of the renewal deadline.",
+            "job": "One completed smog\u2011check arrangement: the concierge books the appointment at an authorized station, pays the station\u2019s price, collects the certificate, and emails it to the driver.",
+            "reached_by": "Targeted Google Search and Facebook ads aimed at drivers 2\u202fweeks before their registration due date, plus local SEO landing page that captures phone/email leads."
+          },
+          "binding": {
+            "economic_input_verified": false,
+            "execution_authorized": false,
+            "independently_verified": false,
+            "objective_fit_verified": false,
+            "status": "PACKET_NOT_CURRENT"
+          },
+          "candidate": "vehicle_emissions_testing_arrangement",
+          "dossier_fingerprint": "33971b06a45a957c820d3ef56e1b5b1abe56d73ca03e88e5d7e7233b853fb0a6",
+          "missing": [
+            "fulfillment",
+            "price",
+            "cost_per_sale",
+            "setup_cost",
+            "fee_rate",
+            "reply_rate",
+            "close_rate",
+            "setup_days",
+            "sales_days",
+            "collection_days",
+            "contacts_per_day",
+            "market_sales",
+            "capacity_per_day",
+            "customer_prepay",
+            "inventory_required"
+          ],
+          "verdict": "MISSING_INPUTS"
+        },
+        {
+          "actual_frame": {
+            "biggest_doubt": "An experienced operator would first question whether the limited geographic market and seasonal weather constraints provide enough volume to sustain a profitable independent business.",
+            "business": "Coordinate and schedule state\u2011licensed septic system inspections for rural homeowners, charging a service fee for arranging the inspector, handling paperwork, and delivering the compliance report.",
+            "customer": "Homeowners in rural U.S. counties who have on\u2011site septic systems and must meet annual inspection requirements.",
+            "job": "One unit = arranging one annual septic inspection for a single property (scheduling the licensed inspector, filing required paperwork, and providing the homeowner with the inspection report).",
+            "reached_by": "Targeted direct mail to rural zip codes, local newspaper ads, localized SEO (\"rural septic inspection\"), partnerships with real\u2011estate agents and property\u2011management firms, and community\u2011board flyers."
+          },
+          "binding": {
+            "economic_input_verified": false,
+            "execution_authorized": false,
+            "independently_verified": false,
+            "objective_fit_verified": false,
+            "status": "PACKET_NOT_CURRENT"
+          },
+          "candidate": "septic_system_inspection_coordination",
+          "dossier_fingerprint": "1a9b0f457d6013c4ee78b9d5d7b41ed99c17f4f46bc91a14653b668d1f27c8db",
+          "missing": [
+            "fulfillment",
+            "price",
+            "cost_per_sale",
+            "setup_cost",
+            "fee_rate",
+            "reply_rate",
+            "close_rate",
+            "setup_days",
+            "sales_days",
+            "collection_days",
+            "contacts_per_day",
+            "market_sales",
+            "capacity_per_day",
+            "customer_prepay",
+            "inventory_required"
+          ],
+          "verdict": "MISSING_INPUTS"
+        }
+      ],
+      "qualified": 0,
+      "selected_plan": null
+    }
+  }
+}

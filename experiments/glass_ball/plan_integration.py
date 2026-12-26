@@ -122,6 +122,43 @@ def derived_source_contribution(name,expression):
     return False
 
 
+def acquisition_source_mapping(name,declared,source,local_cost_terms,formulas):
+    """Named acquisition dimensions are not interchangeable local funnel stages.
+
+    This is conservative semantic routing of declared terms, not admission of
+    observed demand. In particular an answered-call booking benchmark is not
+    paid orders among replies from a matched eligible-contact cohort.
+    """
+    key=re.sub(r"[^a-z0-9]","",name.casefold())
+    rates={"closerate","conversionrate","replyrate","responserate","leadconversionrate",
+           "bookingrate","purchaseconversionrate","paidconversionrate"}
+    volumes={"demandassumption","demandestimate","marketdemand","potentialbuyers",
+             "leadsperjob","jobspermonth","annualinspections","monthlyjobs","annualsales"}
+    if key not in rates|volumes:return None
+    meaning=normalized(declared.get("meaning"))
+    allowed=[]
+    # Only explicitly declared, compatible stage denominators can be direct
+    # mapping candidates. Ambiguous rates, assumptions, booking and click
+    # rates stay context. Independent local receipt proof remains mandatory.
+    if declared.get("role")=="rate":
+        if key in {"replyrate","responserate"} and (
+            meaning in {"fraction of distinct eligible contacted prospects who replied",
+                        "fraction of distinct eligible contacts who replied"}):
+            allowed.append("reply_rate")
+        if key in {"closerate","paidconversionrate"} and (
+            meaning in {"fraction of replies with paid orders",
+                        "fraction of distinct replying prospects with paid orders"}):
+            allowed.append("close_rate")
+    # A count or rate may enter an explicit source cost formula (e.g. leads
+    # per booked job). This is not a direct contact or paid-conversion rate.
+    if (declared.get("role") in ("rate","quantity") and
+        "direct_costs" in source["expression_roles"] and
+        derived_source_contribution(name,formulas.get("direct_costs"))):
+        allowed.extend(local_cost_terms)
+    return dict(source_mapping_basis="ACQUISITION_STAGE_OR_HORIZON_REQUIRES_EXACT_EQUIVALENCE",
+                allowed_local_terms=sorted(set(allowed)),
+                require_all_candidate_findings_addressed=True)
+
 def restrict_source_mapping(descriptor,name,source,local_cost_terms,formulas):
     """Constrain claims, not costs; actual source/local receipts still required."""
     declared=source.get("declared_input") or {}
@@ -130,6 +167,10 @@ def restrict_source_mapping(descriptor,name,source,local_cost_terms,formulas):
         descriptor.update(source_mapping_basis=basis,
             allowed_local_terms=["collection_days"] if basis=="CUSTOMER_COLLECTION_DURATION" else [],
             require_all_candidate_findings_addressed=True)
+        return
+    acquisition=acquisition_source_mapping(name,declared,source,local_cost_terms,formulas)
+    if acquisition is not None:
+        descriptor.update(acquisition)
         return
     if declared.get("role") not in ("rate","quantity"):
         return
@@ -320,9 +361,39 @@ def source_contract_binding_ids(manifest, packet_support=None):
     return sorted(ids)
 
 
+ACQUISITION_COHORT_TERMS=("reply_rate","close_rate","sales_days","contacts_per_day","market_sales")
+ACQUISITION_COHORT_PROOF=(
+    "Independently reconcile one current exact offer, price, currency, buyer, channel and observation window "
+    "to deduplicated eligible contacted prospects, distinct replies, linked distinct paid orders among replies "
+    "and actual delivery/settlement/refund receipts; keep bookings, clicks, opens, unanswered deliveries and "
+    "repeat buyers separate. Compare exact denominators and paid-order/reply fractions to modeled rates, "
+    "including uncertainty, censoring and time from contact to sale. Reconcile reachable unique contacts/day "
+    "and paid-demand ceiling for the exact remaining objective horizon; do not extrapolate total market size, "
+    "annual throughput or a different price/cohort. Cite the exact receipts supporting every local acquisition "
+    "term jointly; benchmark or a matched numeric rate alone is not scope or forecast proof.")
+
+def acquisition_cohort_descriptor(request):
+    """Bind the local modeled funnel and remaining horizon to one proof check."""
+    if request["protocol"]==FIT_REVIEW_PROTOCOL:
+        terms=request["supplied_terms"];packet=request["review_dossier"]["candidate_packet"]
+        audit=request["review_dossier"]["objective_plan_audit"]
+    else:
+        audit=request["local_plan_audit"];terms=audited_translation_terms(audit);packet=request["candidate_packet"]
+    mode=("payer_route_one_off" if "conditional_payer_route_audit" in audit else
+          "joint_batch" if "conditional_batch_audit" in audit else
+          "recurring_initial_cohort" if "conditional_recurring_audit" in audit else "one_off")
+    return dict(cohort_term_names=list(ACQUISITION_COHORT_TERMS),
+        cohort_scope=dict(buyer=terms["buyer"],offer=terms["offer"],price=terms["price"],
+            channel=terms["acquisition"],transaction_unit=packet["model"]["unit"],
+            declared_local_scope=terms.get("local_scope"),objective_scope=request["objective"].get("objective_scope"),
+            deadline_days=request["objective"]["deadline_days"],setup_days=terms["setup_days"],collection_days=terms["collection_days"],
+            model_mode=mode,acquisition_window_terms={k:terms[k] for k in ("recurring_contract.acquisition_days","batch_contract.booking_cutoff_day","pilot_design_contract") if k in terms},
+            values={k:terms[k] for k in ACQUISITION_COHORT_TERMS}),
+        required_treatment=ACQUISITION_COHORT_PROOF)
+
 def fit_required_proofs(audit):
     return {**{k:v['requirement'] for k,v in audit['plan_defensibility']['required_receipts'].items()},
-            'source_contract_coherence':SOURCE_CONTRACT_COHERENCE_PROOF}
+            'source_contract_coherence':SOURCE_CONTRACT_COHERENCE_PROOF,'acquisition':ACQUISITION_COHORT_PROOF}
 
 def construction_worksheet(goal, result, packet, ledger_sha256):
     """Create objective-specific, inspectable partial inputs without asserting fit.
@@ -718,6 +789,7 @@ def translation_required_checks(audit):
             'labor':'Where an owner time budget is declared, match all fixed and per-event work to net available dated time; no implicit free or duplicated owner labor.',
             'rejection':'If a term is unsupported, contradictory or scope-mismatched, identify decisive validation or refuse; do not select or approve the plan. An authority-authenticated translation is not candidate qualification or objective fit.'}
     checks['source_contract_coherence']=SOURCE_CONTRACT_COHERENCE_PROOF
+    checks['acquisition']=ACQUISITION_COHORT_PROOF
     checks.update(specialized_translation_proofs(audit))
     return checks
 
@@ -762,9 +834,9 @@ def source_to_local_translation_request(goal,packet,proposal,audited,binding,led
     return request
 
 
-PLAN_REVIEW_RESPONSE_PROTOCOL="gb1_plan_review_response_v9"
-FIT_REVIEW_PROTOCOL="gb1_objective_fit_review_v16"
-TRANSLATION_REVIEW_PROTOCOL="gb1_source_to_local_translation_review_v13"
+PLAN_REVIEW_RESPONSE_PROTOCOL="gb1_plan_review_response_v10"
+FIT_REVIEW_PROTOCOL="gb1_objective_fit_review_v17"
+TRANSLATION_REVIEW_PROTOCOL="gb1_source_to_local_translation_review_v14"
 REVIEW_RESPONSE_CHECK_STATUSES=("SUPPORTED","NOT_APPLICABLE","UNRESOLVED","CONTRADICTED")
 SHA256_HEX=re.compile(r"[0-9a-f]{64}")
 
@@ -1205,12 +1277,14 @@ def plan_review_response_schema(request):
         # Reviewer identity is deliberately NOT something the reviewer can
         # assert as a passing check. The authenticated authority must prove
         # it independently from exact orchestration/task/artifact lineage.
-        for k in ("scope","costs","cash","source_contract_coherence",*specialized_translation_proofs(request["local_plan_audit"])):
+        for k in ("scope","costs","cash","source_contract_coherence","acquisition",*specialized_translation_proofs(request["local_plan_audit"])):
             add("translation",k,"translation_proof")
         checks["translation:source_contract_coherence"]["candidate_finding_ids"]=source_contract_binding_ids(request["source_term_manifest"],packet.get("support"))
         checks["translation:source_contract_coherence"]["require_all_candidate_findings_addressed"]=True
         checks["translation:source_contract_coherence"]["coherence_check"]=True
     else:raise ValueError("unsupported current plan review request protocol")
+    acquisition_check=("proof:" if request["protocol"]==FIT_REVIEW_PROTOCOL else "translation:")+"acquisition"
+    checks[acquisition_check].update(acquisition_cohort_descriptor(request))
     for finding in packet["findings"]:
         ident=finding["id"]
         context["packet_finding:"+ident]={"sha256":fingerprint(finding),"authority":"CURRENT_CANDIDATE_CONTEXT_ONLY"}
@@ -1501,6 +1575,18 @@ def validate_plan_review_response(current_request,response):
                     return reject(key+": unresolved or contradicted check must name the decisive question")
                 if status=="CONTRADICTED" and not negative:
                     return reject(key+": contradiction needs a cited contrary reference")
+            if status=="SUPPORTED" and descriptor.get("cohort_term_names"):
+                # A pile of individually plausible rate assertions is not a
+                # joint cohort review. Require exact receipt addresses from
+                # each of the local checks in the independent proof claim.
+                # Byte retrieval and actual cohort reconciliation are still
+                # required by the authenticated authority.
+                cohort_refs={(r["id"],r["sha256"]) for r in check["support_evidence"] if r["kind"]=="external_receipt"}
+                for term in descriptor["cohort_term_names"]:
+                    local_check=response["checks"]["local:"+term]
+                    term_refs={(r["id"],r["sha256"]) for r in local_check["support_evidence"] if r["kind"]=="external_receipt"}
+                    if local_check["status"]!="SUPPORTED" or not cohort_refs&term_refs:
+                        return reject(key+": joint acquisition proof lacks exact supported local receipt for "+term)
             mapping=check["mapped_local_terms"]
             if not isinstance(mapping,list) or any(not isinstance(x,str) or x not in local for x in mapping) or len(mapping)!=len(set(mapping)):
                 return reject(key+": invalid local term mapping")
