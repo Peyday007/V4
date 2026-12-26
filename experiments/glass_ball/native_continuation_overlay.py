@@ -119,6 +119,9 @@ def _history(key,r,kind):
                     and all(is_hash(r[k]) for k in ('candidate_sha256','lead_id','lead_sha256','source_request_sha256','public_request_sha256',
                                                    'private_request_sha256','response_sha256')),'invalid frame history')
             parse(r['reviewed_at'])
+        elif protocol=='gb2_native_pending_review_hold_v1':
+            import native_pending_review as pending
+            pending.validate_shape(r)
         elif protocol=='gb2_native_discovery_retry_transition_v1':
             require(set(r)==TRANSITION_FIELDS and all(is_hash(r[k]) for k in ('prior_sha256','next_sha256','original_ledger_fingerprint'))
                     and isinstance(r['search_key'],str),'invalid discovery retry transition')
@@ -191,6 +194,12 @@ def _reconstruct(base,delta):
             if kind in HISTORIES:_history(key,r,kind)
             target[key]=copy.deepcopy(r)
     _validate_metadata(base,out,delta)
+    from native_pending_review import PROTOCOL as PENDING_REVIEW_PROTOCOL,bind
+    for row in delta.get('native_source_receipt_history',{}).values():
+        if row.get('protocol')!=PENDING_REVIEW_PROTOCOL:continue
+        matches=[x for x in out.get(transport.HISTORY,{}).values() if x.get('origin')==row['origin']]
+        require(len(matches)==1,'pending review overlay missing original protected transport')
+        bind(row,matches[0]['receipt'],matches[0]['origin'])
     require(_delta(base,out)==delta,'noncanonical overlay')
     return out
 

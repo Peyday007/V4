@@ -230,12 +230,14 @@ def _latest_retry_rows(state):
             t=_time(record['origin']['completed_at'])
             r=record['receipt']
             if r['protocol'] not in (PROTOCOL,PROTOCOL_V2) or r['authority']!=AUTHORITY:continue
-            valid.append((t,int(record['origin']['run_id']),int(record['origin']['run_attempt']),r))
+            valid.append((t,int(record['origin']['run_id']),int(record['origin']['run_attempt']),r,record['origin']))
         except (KeyError,ValueError,TypeError):continue
     if not valid:return []
-    latest=max(valid,key=lambda x:x[:3])[3]
-    return [r for r in latest.get('records',[]) if isinstance(r,dict) and set(r)==ROW_FIELDS
-            and r['status'] in FAILURES and is_hash(r['scope_sha256'])]
+    latest=max(valid,key=lambda x:x[:3]);receipt,origin=latest[3:]
+    from native_pending_review import scopes_for_latest
+    unresolved=scopes_for_latest(state,receipt,origin)
+    return [r for r in receipt.get('records',[]) if isinstance(r,dict) and set(r)==ROW_FIELDS
+            and (r['status'] in FAILURES or r['scope_sha256'] in unresolved) and is_hash(r['scope_sha256'])]
 
 
 def recent_retry_scopes(state):

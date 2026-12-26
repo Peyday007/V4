@@ -221,13 +221,15 @@ def authenticate_predecessor(auth,gate,identity,*,fetch,download,token,expected_
             and type(context['generation']) is int and context['generation']>=0,'invalid protected native selection context')
     selected=auth.stamp(context['selection_at'])
     require(selected.strftime('%Y-%m-%dT%H:%M:%SZ')==context['selection_at'] and cpu_start<=selected<=cpu_end,'original selection clock outside actual CPU step')
-    packet=auth.authenticate(gate,run_id,attempt,producer,token,fetch=fetch,download=cached,now=now,require_transport=True)
+    packet=auth.authenticate(gate,run_id,attempt,producer,token,fetch=fetch,download=cached,now=now,require_transport=True,allow_pending=True)
     receipt=packet['transport']['receipt']
     require(receipt['ledger_fingerprint']==context['ledger_fingerprint'] and receipt['catalog_fingerprint']==expected_catalog
             and receipt['bundle_fingerprint']==context['bundle_fingerprint'],'transport and starting context disagree')
     for lane in ('source','frame'):
         if packet[lane] is not None:require(selected<=auth.stamp(packet[lane]['request']['issued_at']),
                                              'review request predates selection')
+    for hold in packet.get('pending_reviews',[]):
+        if hold['request_issued_at'] is not None:require(selected<=auth.stamp(hold['request_issued_at']),'pending request predates selection')
     if context['generation']==0:
         require(context['starting_overlay_fingerprint'] is None and context['starting_overlay_sha256'] is None
                 and context['previous_origin'] is None and context['ledger_fingerprint']==expected_base,

@@ -273,7 +273,7 @@ def _compact(state,catalog,request,response,summary,records):
             'commercial_qualification':False,'rental_authorized':False,'paid_ready':0}
 
 
-def retain_public_run(state,catalog,*,source=None,frame=None):
+def retain_public_run(state,catalog,*,source=None,frame=None,transport_lane=None,transport_state=None):
     """Replay exactly ONE original protected native prepare run.
 
     Caller MUST first authenticate all present original artifacts and unique
@@ -310,7 +310,7 @@ def retain_public_run(state,catalog,*,source=None,frame=None):
         results.append(out);counts['source']=len(records)
     if frame is not None:
         import native_frame_replay
-        out,records=native_frame_replay.retain(state,catalog,frame['request'],frame['response'],frame['origin'],frame['reviewed_at'])
+        out,records=native_frame_replay.retain(state,catalog,frame['request'],frame['response'],frame['origin'],frame['reviewed_at'],transport_lane=transport_lane,transport_state=transport_state)
         results.append(out);counts['frame']=len(records)
     original=state.get('native_source_receipt_history',{})
     for out in results:

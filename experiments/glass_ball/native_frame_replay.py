@@ -86,8 +86,8 @@ def reviewed_insufficient(state,row,*,as_of=None):
     matches=_matching_records(state,row,as_of=as_of)
     return bool(matches) and all(r['protocol']==INSUFFICIENT_PROTOCOL for _,r in matches)
 
-def retain(state,catalog,request,response,origin,reviewed_at):
-    """Exact first direct frame only; no arbitrary opportunities or ledger evidence."""
+def retain(state,catalog,request,response,origin,reviewed_at,*,transport_lane=None,transport_state=None):
+    """Exact selected direct or authentically discovered source framing only."""
     import runtime
     import native_direct_preflight as direct
     import research_preflight as pre
@@ -103,33 +103,75 @@ def retain(state,catalog,request,response,origin,reviewed_at):
     request_tasks={t['task_id']:t for t in request['tasks']}
     if len(request_tasks)!=len(request['tasks']):raise ValueError('duplicate native framing task')
     book=state['investigations'];out=copy.deepcopy(state);records=[]
-    # Require exact currently selected direct task for every public row,
-    # including explicit insufficient frames. Never substitute a source search.
+    # Every framing task must bind the original frontier. For a same-run
+    # discovery, use only metadata already structurally rederived from the
+    # authenticated transport checkpoint, never a new search or arbitrary lead.
+    if (transport_lane is None)!=(transport_state is None):
+        raise ValueError('partial protected discovery transport input')
+    transport_receipt=transport_lane['receipt'] if transport_lane is not None else None
+    if transport_receipt is not None:
+        if transport_receipt['bundle_fingerprint']!=request['bundle_fingerprint']:
+            raise ValueError('framing/transport bundle mismatch')
+    anchors={}
     for task_id,t in request_tasks.items():
-        task=selected.get(task_id)
-        d=direct.retained_direct_task(state,task,catalog) if task else None
-        if (not d or d['scope_status']!='UNSCOPED_SOURCE_TRANSPORT_ONLY'
-                or t['candidate']!=d['candidate'] or t['request_fingerprint']!=pre.fingerprint(d['request'])
-                or t['question']!=d['request']['question'] or book.get('dossiers',{}).get(d['candidate'])
-                or len(t['sources'])!=1 or t['sources'][0]['url']!=d['direct_source']['url']
-                or t['sources'][0]['kind']!=d['direct_source']['kind']):
-            raise ValueError('frame not bound to exact selected direct source')
+        task=selected.get(task_id);name=t['candidate']
+        if not task or task['model']!=name or name not in book.get('candidates',{}) or book.get('dossiers',{}).get(name):
+            raise ValueError('unselected or already framed native candidate')
+        d=direct.retained_direct_task(state,task,catalog)
+        if d:
+            if (d['scope_status']!='UNSCOPED_SOURCE_TRANSPORT_ONLY'
+                    or t['candidate']!=d['candidate'] or t['request_fingerprint']!=pre.fingerprint(d['request'])
+                    or t['question']!=d['request']['question'] or len(t['sources'])!=1
+                    or t['sources'][0]['url']!=d['direct_source']['url'] or t['sources'][0]['kind']!=d['direct_source']['kind']):
+                raise ValueError('frame not bound to exact selected direct source')
+            if transport_receipt is not None:
+                matches=[r for r in transport_receipt['records'] if r['task_id']==task_id and r['lead_id']==d['lead_id']
+                         and r['body_sha256']==t['sources'][0]['body_sha256'] and r['status']=='READABLE_UNSCOPED_CONTEXT_ONLY']
+                if len(matches)!=1:raise ValueError('framing direct body not bound to actual transport')
+            anchors[task_id]=[(d['lead_id'],state['public_discovery_leads'][d['lead_id']],t['sources'][0])]
+        elif transport_receipt is not None and task.get('kind')=='source_search' and task.get('variant')=='decisive':
+            req=runtime.decisive_source_request(state,name,catalog)
+            matches=[r for r in transport_receipt.get('discovery_receipts',[]) if r['task_id']==task_id and r['candidate']==name
+                     and r['request_fingerprint']==pre.fingerprint(req) and r['query']==' '.join(req['query'].split())]
+            if len(matches)!=1 or t['question']!=req['question'] or t['request_fingerprint']!=pre.fingerprint(req):
+                raise ValueError('framing not bound to exact original selected discovery')
+            receipt=matches[0];record={'starting_ledger_fingerprint':pre.fingerprint(state),
+                    'catalog_fingerprint':pre.fingerprint(catalog),'receipt':receipt}
+            if transport_state.get('native_source_receipt_history',{}).get(pre.fingerprint(record))!=record:
+                raise ValueError('missing exact rederived original discovery receipt')
+            if not 1<=len(t['sources'])<=2 or len({s['url'] for s in t['sources']})!=len(t['sources']):
+                raise ValueError('invalid exact discovered framing source denominator')
+            links=[]
+            for source in t['sources']:
+                options=[l for l in receipt['leads'] if l['url']==source['url'] and
+                         {'bing_rss':'web','sec_full_text':'filing'}.get(l['provider'])==source['kind']]
+                key=lead_key(source['url']);lead=transport_state.get('public_discovery_leads',{}).get(key)
+                row={'url':source['url'],'business_model':name,'mechanism':req['facet'],'question':req['question']}
+                if len(options)!=1 or not lead or lead['row']!=row or lead['title']!=options[0]['title'] or lead['provider']!=options[0]['provider']:
+                    raise ValueError('foreign or mismatched discovered framing source')
+                links.append((key,lead,source))
+            anchors[task_id]=links
+        else:
+            raise ValueError('frame not bound to selected direct or authenticated discovery')
     framed={h['task_id']:h for h in hypotheses}
-    # validate_public already requires exactly one complete response per task.
-    # Negative framing reviews consume only this exact lead/question, and
-    # only for the same bounded recheck period. No invented frame or fact.
+    responses={r['id']:r for r in response['decisions']}
+    # Positive hypotheses are attached only to actual quote-contributing
+    # sources; not to other sources merely included in the request. Each
+    # anchor retains the full frame request/response commitment. Insufficient
+    # applies only to exact sources presented, never to the candidate.
     for task_id,t in request_tasks.items():
-        h=framed.get(task_id)
-        task=selected[task_id];d=direct.retained_direct_task(state,task,catalog)
-        name=d['candidate'];lead=state['public_discovery_leads'][d['lead_id']]
-        source={k:t['sources'][0][k] for k in ('url','kind','body_sha256')}
-        r={'protocol':PROTOCOL if h else INSUFFICIENT_PROTOCOL,'authority':AUTHORITY if h else INSUFFICIENT_AUTHORITY,'candidate':name,'candidate_sha256':fingerprint(book['candidates'][name]),
-           'task_id':task_id,'lead_id':d['lead_id'],'lead_sha256':fingerprint(lead),'row':dict(lead['row']),
-           'source':source,'source_request_sha256':t['request_fingerprint'],'public_request_sha256':fingerprint(request),
-           'private_request_sha256':request['private_request_fingerprint'],'response_sha256':fingerprint(response),
-           'quote_commitments':h['quote_commitments'] if h else [],'frame':h['frame'] if h else None,'reviewed_at':reviewed_at,'origin':dict(origin),
-           'commercial_qualification':False,'rental_authorized':False,'paid_ready':0}
-        rid=fingerprint(r);history=out.setdefault('native_source_receipt_history',{})
-        if history.setdefault(rid,r)!=r:raise ValueError('immutable frame receipt collision')
-        records.append(rid)
+        h=framed.get(task_id);name=t['candidate']
+        used={q['url'] for q in responses[t['id']]['quotes']} if h else {s['url'] for s in t['sources']}
+        for key,lead,raw_source in anchors[task_id]:
+            if raw_source['url'] not in used:continue
+            source={k:raw_source[k] for k in ('url','kind','body_sha256')}
+            r={'protocol':PROTOCOL if h else INSUFFICIENT_PROTOCOL,'authority':AUTHORITY if h else INSUFFICIENT_AUTHORITY,'candidate':name,'candidate_sha256':fingerprint(book['candidates'][name]),
+               'task_id':task_id,'lead_id':key,'lead_sha256':fingerprint(lead),'row':dict(lead['row']),
+               'source':source,'source_request_sha256':t['request_fingerprint'],'public_request_sha256':fingerprint(request),
+               'private_request_sha256':request['private_request_fingerprint'],'response_sha256':fingerprint(response),
+               'quote_commitments':h['quote_commitments'] if h else [],'frame':h['frame'] if h else None,'reviewed_at':reviewed_at,'origin':dict(origin),
+               'commercial_qualification':False,'rental_authorized':False,'paid_ready':0}
+            rid=fingerprint(r);history=out.setdefault('native_source_receipt_history',{})
+            if history.setdefault(rid,r)!=r:raise ValueError('immutable frame receipt collision')
+            records.append(rid)
     return out,records

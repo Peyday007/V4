@@ -57,7 +57,7 @@ def _apply(ledger,catalog,packet,output,*,ledger_sha256,catalog_sha256,packet_sh
     sources=read_pinned(catalog,catalog_sha256,MAX_CATALOG)['sources']
     value=read_pinned(packet,packet_sha256,MAX_PACKET)
     roles=set(value)
-    extended=roles=={'source','frame','transport'}
+    extended=roles in ({'source','frame','transport'},{'source','frame','transport','pending_reviews'})
     if (roles!={'source','frame'} and not extended) or not isinstance(sources,list):
         raise ValueError('invalid protected replay input roles')
     if extended:
@@ -81,7 +81,8 @@ def _apply(ledger,catalog,packet,output,*,ledger_sha256,catalog_sha256,packet_sh
         import copy
         updated=copy.deepcopy(state);counts={'source':0,'frame':0}
     else:
-        updated,counts=outcomes.retain_public_run(state,sources,source=value['source'],frame=value['frame'])
+        updated,counts=outcomes.retain_public_run(state,sources,source=value['source'],frame=value['frame'],
+            transport_lane=lane if extended else None,transport_state=transport_state if extended else None)
     if extended:
         # Transport may also preserve native discovery metadata. Both review
         # and discovery append to the SAME original source history; merge by
@@ -92,6 +93,9 @@ def _apply(ledger,catalog,packet,output,*,ledger_sha256,catalog_sha256,packet_sh
         for key,record in transport_state.get('native_source_receipt_history',{}).items():
             if updated.setdefault('native_source_receipt_history',{}).setdefault(key,record)!=record:
                 raise ValueError('conflicting original discovery / review history')
+        if 'pending_reviews' in value:
+            import native_pending_review as pending
+            updated=pending.retain(updated,lane['receipt'],origin,value['pending_reviews'],source=value['source'],frame=value['frame'])
     # A positive source review must not disappear when the ephemeral original
     # prepare job ends. Rebuild a private free-work packet from exact originals.
     source=value['source'];work=None
@@ -144,6 +148,7 @@ def _apply(ledger,catalog,packet,output,*,ledger_sha256,catalog_sha256,packet_sh
             'positive_work_sha256':hashlib.sha256(work_raw).hexdigest() if work_raw is not None else None,
             **({'transport_records':len(lane['receipt']['records']),
                 'pending_positive_records':len(updated.get(transport.PENDING,{})),
+                'pending_review_lane_count':len(value.get('pending_reviews',[])),
                 'literal_extracted_count':sum(r['literal_reference'] is not None for r in intake['results']) if work else 0} if extended else {}),
             'commercial_qualification':False,'rental_authorized':False,'paid_ready':0}
 

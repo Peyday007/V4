@@ -39,7 +39,7 @@ def advance(base_path,catalog_path,packet_path,output_dir,*,base_sha256,catalog_
     catalogue=replay.read_pinned(catalog_path,catalog_sha256,replay.MAX_CATALOG)
     catalog=catalogue['sources'];_require(isinstance(catalog,list),'invalid native catalog')
     packet=replay.read_pinned(packet_path,packet_sha256,replay.MAX_PACKET)
-    _require(set(packet)=={'source','frame','transport'} and isinstance(packet['transport'],dict)
+    _require(set(packet) in ({'source','frame','transport'},{'source','frame','transport','pending_reviews'}) and isinstance(packet['transport'],dict)
              and set(packet['transport'])=={'receipt','origin'},'new continuation requires complete protected transport lane')
     origin=packet['transport']['origin'];receipt=packet['transport']['receipt']
     _require(is_hash(expected_starting_state),'explicit authenticated original state fingerprint required')
@@ -92,7 +92,7 @@ def advance(base_path,catalog_path,packet_path,output_dir,*,base_sha256,catalog_
             'starting_overlay_fingerprint':semantic,'previous_overlay_fingerprint':previous_fingerprint,
             'selection_at':next_selection_at,'original_selection_at':selection_at,
             'source_records':result['source_records'],'frame_records':result['frame_records'],
-            'transport_records':result['transport_records'],'positive_free_tasks':result['positive_free_tasks'],
+            'transport_records':result['transport_records'],'pending_review_lane_count':result.get('pending_review_lane_count',0),'positive_free_tasks':result['positive_free_tasks'],
             'unrouted_positive_questions':result['unrouted_positive_questions'],
             'commercial_qualification':False,'rental_authorized':False,'paid_ready':0}
 

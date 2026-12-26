@@ -36,6 +36,17 @@ MAX_SUMMARY=1024*1024
 MAX_FRAME=4*1024*1024
 MAX_COMMENTS=5
 WINDOW=timedelta(days=7)
+SOURCE_STEPS=('Native CPU-only independent source review (no rental authority)',
+              'Native CPU-only reassert real independent source receipt',
+              'Prepare native selected tasks from exact protected originals (CPU only)')
+FRAME_STEP='Export bounded unscoped native framing request (free hypothesis only)'
+STEP_OUTCOMES={'success','failure','cancelled','timed_out','action_required','skipped','stale','neutral','startup_failure'}
+PENDING_PROTOCOL='gb2_native_pending_review_hold_v1'
+PENDING_AUTHORITY='PROTECTED_REVIEW_UNAVAILABLE_SCHEDULING_ONLY_NOT_A_VERDICT'
+
+class ReviewPending(ValueError):
+    """The authenticated request exists but no admissible response yet."""
+
 
 def require(ok,msg):
     if not ok:raise ValueError(msg)
@@ -75,8 +86,12 @@ def successful_steps(fetch,token,run_id,attempt,producer):
             and j.get('status')=='completed','foreign original job')
     steps=j.get('steps');require(isinstance(steps,list),'missing original job steps')
     index={s['name']:s.get('conclusion') for s in steps}
-    def exact(name,value):
-        require(sum(s.get('name')==name for s in steps)==1 and index.get(name)==value,'original job step not '+value+': '+name)
+    def exact(name,value=None):
+        require(sum(s.get('name')==name for s in steps)==1 and index.get(name) in STEP_OUTCOMES,
+                'missing or nonterminal original protected step: '+name)
+        status=index[name]
+        if value is not None:require(status==value,'original job step not '+value+': '+name)
+        return status
     for name in ('CPU evidence preparation before any GPU is rented','Every receipt, failures included'):exact(name,'success')
     for name in ('Rent the card','GB2 uses it','Give the card back'):exact(name,'skipped')
     # Require actual native branch success, not only a workflow name or test.
@@ -162,7 +177,7 @@ def frame_comment(gate,record,request):
         or body['response'].get('request_fingerprint')!=request['private_request_fingerprint']):return None
     return body['response'],record['id'],record['created_at']
 
-def authenticate_frame(gate,request,artifact,fetch,token,now):
+def authenticate_frame(gate,request,artifact,fetch,token,now,*,allow_missing=False):
     require(hash64(request.get('private_request_fingerprint'))
             and request.get('authority')=='PUBLIC_SOURCE_LOCATORS_ONLY_NOT_ADMISSION_OR_RENTAL'
             and request.get('commercial_qualification') is False and request.get('rental_authorized') is False
@@ -176,6 +191,7 @@ def authenticate_frame(gate,request,artifact,fetch,token,now):
         found.extend(x for r in rows if (x:=frame_comment(gate,r,request)) is not None)
         if len(rows)<100:break
     else:raise ValueError('unbounded original framing comment search')
+    if not found and allow_missing:raise ReviewPending('authenticated framing request has no admissible independent response yet')
     require(len(found)==1,'missing or ambiguous exact independent framing response')
     response,cid,created=found[0]
     require(stamp(created)<=now and stamp(created)<stamp(request['issued_at'])+WINDOW,
@@ -241,7 +257,29 @@ def authenticate_transport(gate,receipt,pre,artifact,ctx,end):
     return {'receipt':receipt,'origin':origin}
 
 
-def authenticate(gate,run_id,attempt,approved_producer_sha,token,*,fetch,download,now=None,require_transport=False):
+def pending_hold(gate,lane,reason,statuses,count,transport,request=None,artifact=None):
+    """Non-review scheduling metadata from genuine step outcomes only."""
+    r=transport['receipt'];o=transport['origin']
+    wanted=({'READABLE_SCOPED_PENDING_REVIEW','READABLE_CONSTRAINT_CONTEXT_PENDING_REVIEW'}
+            if lane=='source' else {'READABLE_UNSCOPED_CONTEXT_ONLY'})
+    scopes=sorted({row['scope_sha256'] for row in r['records'] if row['status'] in wanted})
+    discoveries=sorted({row['task_id'] for row in r.get('discovery_receipts',[]) if row['lead_count']>0})
+    require(type(count) is int and count>0 and bool(scopes or discoveries) and all(hash64(x) for x in scopes),
+            'pending review not tied to actual readable native transport')
+    require((request is None)==(artifact is None),'incomplete pending request origin')
+    if request is not None:
+        require(request['bundle_fingerprint']==r['bundle_fingerprint'],'pending request/transport bundle mismatch')
+    return {'protocol':PENDING_PROTOCOL,'authority':PENDING_AUTHORITY,'lane':lane,'reason':reason,
+            'expected_count':count,'step_statuses':list(statuses),'scope_sha256s':scopes,'discovery_task_ids':discoveries,
+            'bundle_fingerprint':r['bundle_fingerprint'],'origin':o,
+            'request_fingerprint':fingerprint(gate,request) if request is not None else None,
+            'request_issued_at':request['issued_at'] if request is not None else None,
+            'request_artifact_id':artifact['id'] if artifact is not None else None,
+            'request_artifact_sha256':artifact['digest'][7:] if artifact is not None else None,
+            'commercial_qualification':False,'rental_authorized':False,'paid_ready':0}
+
+def authenticate(gate,run_id,attempt,approved_producer_sha,token,*,fetch,download,now=None,require_transport=False,allow_pending=False):
+    require(not allow_pending or require_transport,'pending review recovery requires exact transport checkpoint')
     now=now or datetime.now(timezone.utc)
     require(now.tzinfo is not None,'timezone-aware original replay clock required')
     require(positive(run_id) and positive(attempt) and sha40(approved_producer_sha),'explicit original approved producer/run/attempt required')
@@ -265,8 +303,9 @@ def authenticate(gate,run_id,attempt,approved_producer_sha,token,*,fetch,downloa
     has_transport='native_transport_checkpoint_fingerprint' in pre
     require(not require_transport or has_transport,'missing required original native transport checkpoint')
     require(scoped or frames or has_transport,'no original native review or transport lane')
-    require((SOURCE in artifacts)==scoped and (FRAME in artifacts)==bool(frames),'missing or unexpected original lane artifact')
-    source=frame=transport=None
+    require((scoped or SOURCE not in artifacts) and (frames or FRAME not in artifacts),'unexpected original review artifact')
+    if not allow_pending:require((SOURCE in artifacts)==scoped and (FRAME in artifacts)==bool(frames),'missing original lane artifact')
+    source=frame=transport=None;pending=[]
     if has_transport:
         step('Export native transport checkpoint before review','success')
         receipt=original_files(artifacts[RECEIPTS],cached_download,token,
@@ -276,18 +315,41 @@ def authenticate(gate,run_id,attempt,approved_producer_sha,token,*,fetch,downloa
         if not frames:step('Export bounded unscoped native framing request (free hypothesis only)','skipped')
 
     if scoped:
-        for name in ('Native CPU-only independent source review (no rental authority)','Native CPU-only reassert real independent source receipt','Prepare native selected tasks from exact protected originals (CPU only)'):step(name,'success')
-        request=original_files(artifacts[SOURCE],cached_download,token,{'request.json':MAX_REQUEST})['request.json']
-        original_request(request,ctx,ledger,gate.REQUEST_PROTOCOL,artifacts[SOURCE],start,end,now)
-        summaries=original_files(artifacts[RECEIPTS],cached_download,token,{'independent-preflight-summary.json':MAX_SUMMARY,'native-reviewed-disposition-summary.json':MAX_SUMMARY})
-        source=authenticate_source(gate,request,summaries['independent-preflight-summary.json'],summaries['native-reviewed-disposition-summary.json'],fetch,token,end)
+        statuses=[step(name) for name in SOURCE_STEPS]
+        complete=all(x=='success' for x in statuses)
+        require(complete or allow_pending,'original source review steps not all successful')
+        # An authenticated request can survive a failed later step. Do not
+        # claim a successful review and do not treat missing review as a
+        # negative finding. A complete lane MUST authenticate normally.
+        request=None;artifact=artifacts.get(SOURCE)
+        if artifact is not None:
+            request=original_files(artifact,cached_download,token,{'request.json':MAX_REQUEST})['request.json']
+            original_request(request,ctx,ledger,gate.REQUEST_PROTOCOL,artifact,start,end,now)
+        if complete:
+            require(request is not None,'successful source lane missing original authenticated request')
+            summaries=original_files(artifacts[RECEIPTS],cached_download,token,{'independent-preflight-summary.json':MAX_SUMMARY,'native-reviewed-disposition-summary.json':MAX_SUMMARY})
+            source=authenticate_source(gate,request,summaries['independent-preflight-summary.json'],summaries['native-reviewed-disposition-summary.json'],fetch,token,end)
+        else:
+            first=next(i for i,x in enumerate(statuses) if x!='success')
+            require(all(x!='success' for x in statuses[first:]),'impossible original source step order')
+            require(request is not None or 'success' not in statuses,'lost original request after successful protected review')
+            pending.append(pending_hold(gate,'source','ORIGINAL_SOURCE_REVIEW_INCOMPLETE',statuses,counts[0]+counts[1],transport,request,artifact))
     if frames:
-        step('Export bounded unscoped native framing request (free hypothesis only)','success')
-        request=original_files(artifacts[FRAME],cached_download,token,{'request.json':MAX_FRAME})['request.json']
-        original_request(request,ctx,ledger,'gb2_native_framing_public_request_v1',artifacts[FRAME],start,end,now)
-        require(isinstance(request.get('tasks'),list) and len(request['tasks'])==frames and hash64(request.get('catalog_fingerprint')),
-                'original frame task denominator mismatch')
-        frame=authenticate_frame(gate,request,artifacts[FRAME],fetch,token,now)
+        status=step(FRAME_STEP)
+        require(status=='success' or allow_pending,'original framing request export unsuccessful')
+        request=None;artifact=artifacts.get(FRAME)
+        if artifact is not None:
+            request=original_files(artifact,cached_download,token,{'request.json':MAX_FRAME})['request.json']
+            original_request(request,ctx,ledger,'gb2_native_framing_public_request_v1',artifact,start,end,now)
+            require(isinstance(request.get('tasks'),list) and len(request['tasks'])==frames and hash64(request.get('catalog_fingerprint')),
+                    'original frame task denominator mismatch')
+        if status=='success':
+            require(request is not None,'successful framing export missing authenticated artifact')
+            try:frame=authenticate_frame(gate,request,artifact,fetch,token,now,allow_missing=allow_pending)
+            except ReviewPending:
+                pending.append(pending_hold(gate,'frame','INDEPENDENT_FRAME_RESPONSE_PENDING',[status],frames,transport,request,artifact))
+        else:
+            pending.append(pending_hold(gate,'frame','ORIGINAL_FRAME_EXPORT_INCOMPLETE',[status],frames,transport,request,artifact))
     if source and frame:
         require(source['request']['bundle_fingerprint']==frame['request']['bundle_fingerprint']
                 and source['disposition']['catalog_sha256']==frame['request']['catalog_fingerprint'],
@@ -297,7 +359,9 @@ def authenticate(gate,run_id,attempt,approved_producer_sha,token,*,fetch,downloa
             if lane is not None:
                 require(lane['request']['bundle_fingerprint']==transport['receipt']['bundle_fingerprint'],
                         'original transport/review bundle mismatch')
-        return {'source':source,'frame':frame,'transport':transport}
+        result={'source':source,'frame':frame,'transport':transport}
+        if pending:result['pending_reviews']=pending
+        return result
     return {'source':source,'frame':frame}
 
 def gh_download(ident,token):
