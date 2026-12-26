@@ -1,0 +1,245 @@
+{
+  "actual_canonical_3way_merge": false,
+  "actual_ledger_replay": false,
+  "actual_original_af2065_access": false,
+  "authority": "OFFLINE_EXACT_STACK_PROJECTION_NOT_ACTUAL_INTEGRATION",
+  "final_helper_tests": {
+    "authority": "SYNTHETIC_DISPOSABLE_REPO_HELPER_BEHAVIOR_ONLY",
+    "errors": 0,
+    "failures": 0,
+    "helper_git_blob": "a62c2d43b0a7f1520053f0497b986228978fdd6a",
+    "log_sha256": "3ef22196328f2f900fe32d2305c5f4bacfe3776f40ce70389fb9a2d5d0b348d1",
+    "new": 22,
+    "prior": 37,
+    "ran": 59,
+    "seconds": 92.25,
+    "skips": 0,
+    "test_git_blob": "8d114de150cee0ceb725b23814a6b036acb37fd7"
+  },
+  "g1_focus_variant_stage": {
+    "base_preflight_blob": "468956a550a49729ad3b69b99293c8b464ed54c2",
+    "patch": "experiments/glass_ball/integration_preflight/goal1_focus_variant_scope_handoff_v2.patch",
+    "patch_blob": "a2be2c59f2f15a9b8e66c972c99e66ded982cc98",
+    "patch_sha256": "b2017f675f90027f99c897eb99468fd56206fdec340170c99f720c27720d3fcb",
+    "projected_preflight_blob": "06a6bf15a54c3c63b0ee156b3fd996d81182268d",
+    "test": "experiments/glass_ball/test_goal1_focus_variant_scope.py",
+    "test_blob": "376099f29e7e083150c5218ba2240d9b126a99cb"
+  },
+  "g2_acceptance": {
+    "base_blob": "9b928252da6b9df3d76f60493a19ad0e1c4c7993",
+    "common_ancestor": "dd92aca4d711da73dc53395804454f0f32230dc4",
+    "head_blob": "0c5790beef0ca7c6d0c99374fec65da9066f3688",
+    "path": "experiments/glass_ball/test_acceptance.py",
+    "peer_merge_status": "EXACT_BASE_ADOPT_UPSTREAM",
+    "peer_result_blob": "0c5790beef0ca7c6d0c99374fec65da9066f3688"
+  },
+  "g2_current_rollforward": {
+    "authority": "EXACT_REMOTE_SUCCESSOR_BLOB_PINS_GIT_OBJECTS_REQUIRED_ORIGINAL_EXECUTOR",
+    "bounded_peer_verified_bytes": {
+      "experiments/glass_ball/goal2_payer_fixed_pilot_replay.py": "ef48af7f12c19f5a6bedde3b70620fba020fad8d",
+      "experiments/glass_ball/planning.py": "1621b73b57dd018e1e9b5726cd24cdd1e13a8eb6",
+      "experiments/glass_ball/test_payer_fixed_pilot.py": "1a18d1b71e576ac657f59cb3e04bbb69e45a49e9"
+    },
+    "files": {
+      "experiments/glass_ball/GOAL_2_CHECKPOINT.md": [
+        "b84f496d39c371f42bb032fa4566b44ec2d85efa",
+        "7bfb4b2c58c8b8f05e076e5c181a46ba25a0a0a2"
+      ],
+      "experiments/glass_ball/goal2_payer_fixed_pilot_replay.py": [
+        null,
+        "ef48af7f12c19f5a6bedde3b70620fba020fad8d"
+      ],
+      "experiments/glass_ball/goal2_payer_fixed_pilot_replay_receipt.json": [
+        null,
+        "a404387d8adaddd79e2fe03024d2f3ced061c26b"
+      ],
+      "experiments/glass_ball/planning.py": [
+        "a70717e6303e16be5b8910495b068211253aa70c",
+        "1621b73b57dd018e1e9b5726cd24cdd1e13a8eb6"
+      ],
+      "experiments/glass_ball/test_payer_fixed_pilot.py": [
+        null,
+        "1a18d1b71e576ac657f59cb3e04bbb69e45a49e9"
+      ]
+    },
+    "remaining_github_object_pins": {
+      "experiments/glass_ball/GOAL_2_CHECKPOINT.md": "7bfb4b2c58c8b8f05e076e5c181a46ba25a0a0a2",
+      "experiments/glass_ball/goal2_payer_fixed_pilot_replay_receipt.json": "a404387d8adaddd79e2fe03024d2f3ced061c26b"
+    }
+  },
+  "g2_owner_adoption": {
+    "authority": "EXACT_OWNER_BYTES_CONFIRMED_LOCAL_NO_REAPPLICATION_ON_OWNER_HEAD",
+    "files": {
+      "experiments/glass_ball/GOAL_2_CHECKPOINT.md": [
+        "1188f707db8c9c69472354f95356c7291cce5827",
+        "b84f496d39c371f42bb032fa4566b44ec2d85efa"
+      ],
+      "experiments/glass_ball/plan_integration.py": [
+        "cdb96bc22e6732754276708fcd8685e79b63dbae",
+        "883131a80c2bd705a670d4ada091922c2c227cdd"
+      ],
+      "experiments/glass_ball/test_candidate_review_set_alignment.py": [
+        null,
+        "e39b8150135dbc734918e80ff1dcf8d9a2e79664"
+      ],
+      "experiments/glass_ball/test_plan_review_set_alignment.py": [
+        null,
+        "c69b276a32ddf81720cfa9a122fb60b3dfe71eb3"
+      ]
+    },
+    "owner_head_blobs": {
+      "experiments/glass_ball/GOAL_2_CHECKPOINT.md": "b84f496d39c371f42bb032fa4566b44ec2d85efa",
+      "experiments/glass_ball/plan_integration.py": "883131a80c2bd705a670d4ada091922c2c227cdd",
+      "experiments/glass_ball/test_candidate_review_set_alignment.py": "e39b8150135dbc734918e80ff1dcf8d9a2e79664",
+      "experiments/glass_ball/test_plan_review_set_alignment.py": "c69b276a32ddf81720cfa9a122fb60b3dfe71eb3"
+    },
+    "worker_test_projection_blobs": {
+      "experiments/glass_ball/test_candidate_review_set_alignment.py": "18ddf3a170d9cef356119f01c483fc0df290e1c1",
+      "experiments/glass_ball/test_plan_review_set_alignment.py": "a0735e8cc320994f13a9e2c7efd678b025ee8be9"
+    }
+  },
+  "g2_plan_review_stage": {
+    "base_plan_blob": "afed1eb15be2331a1da0c49d71d233672d757642",
+    "patch": "experiments/glass_ball/integration_preflight/goal2_plan_review_set_hold_handoff.patch",
+    "patch_blob": "7ce3623fe55cf567853d56ad38898e58385ac605",
+    "patch_sha256": "4e1527cc646298d65af2b00858621de8716c3a3edb678e40df1ab2a1a6f4dc11",
+    "projected_plan_blob": "883131a80c2bd705a670d4ada091922c2c227cdd",
+    "test": "experiments/glass_ball/test_plan_review_set_alignment.py",
+    "test_blob": "a0735e8cc320994f13a9e2c7efd678b025ee8be9"
+  },
+  "g2_review_stage": {
+    "base_plan_blob": "cdb96bc22e6732754276708fcd8685e79b63dbae",
+    "patch": "experiments/glass_ball/integration_preflight/goal2_candidate_review_set_hold_handoff.patch",
+    "patch_blob": "2c9eb672d6677b877f91d056fda9c8fe5fc0f12d",
+    "patch_sha256": "c99d898bd0860f27562b735f035c133c744e069c43212dd96c47796aca09adbd",
+    "projected_plan_blob": "afed1eb15be2331a1da0c49d71d233672d757642",
+    "test": "experiments/glass_ball/test_candidate_review_set_alignment.py",
+    "test_blob": "18ddf3a170d9cef356119f01c483fc0df290e1c1"
+  },
+  "g4_base": "0e11387d3d9967d1fc831f4a3c7460faf5a14c67",
+  "g4_patch": "d087575ac458177e54a9cf3c38582f09201c6449",
+  "g4_projection": "b12d83242b2581a90f92a29b6e16c4eb3d4d82d5",
+  "investigation_scope_stages": [
+    {
+      "patch": "experiments/glass_ball/integration_preflight/goal1_source_metric_terms_handoff_v2.patch",
+      "patch_blob": "66066c937c33e7ae8fd04975f3c47b6fef947699",
+      "patch_sha256": "f392f0e5c1a954461dcae03244be0cf46120b2965e993f0a64027dc86cff7245",
+      "projected_investigation_blob": "553ceb22c54f91984e8c812b8d35a561f00bbf96",
+      "test": "experiments/glass_ball/test_goal1_roadie_scope.py",
+      "test_blob": "1b13405b6a0e6d9afd27086fe3d2d34dbe30ea8b"
+    },
+    {
+      "patch": "experiments/glass_ball/integration_preflight/goal1_explicit_other_payee_handoff.patch",
+      "patch_blob": "1f3ccb307fbbc68f106fc7098caf4780f6442b01",
+      "patch_sha256": "4b6e95bf9651a980a97dbb1e2cb87de66c4e6bb0672f73584481fa6fd957955c",
+      "projected_investigation_blob": "47add4409e65394c98a1d6cfc3bdaf0287eba7db",
+      "test": "experiments/glass_ball/test_goal1_payer_role_scope.py",
+      "test_blob": "226925990c1caa077d507b7692ea64363e056d88"
+    }
+  ],
+  "latest_g2_remote_owner_blob_pins": {
+    "experiments/glass_ball/GOAL_2_CHECKPOINT.md": "7bfb4b2c58c8b8f05e076e5c181a46ba25a0a0a2",
+    "experiments/glass_ball/goal2_payer_fixed_pilot_replay.py": "ef48af7f12c19f5a6bedde3b70620fba020fad8d",
+    "experiments/glass_ball/goal2_payer_fixed_pilot_replay_receipt.json": "a404387d8adaddd79e2fe03024d2f3ced061c26b",
+    "experiments/glass_ball/planning.py": "1621b73b57dd018e1e9b5726cd24cdd1e13a8eb6",
+    "experiments/glass_ball/test_payer_fixed_pilot.py": "1a18d1b71e576ac657f59cb3e04bbb69e45a49e9"
+  },
+  "peer_runtime_three_way": {
+    "base": "d1211743f298ba32414542bf34c8a9d19cded40e",
+    "ours_peer_not_canonical": "4ac2f15a1f09b4975dfb061c11e098458bedc2c0",
+    "result": "6f9ab70960ddd22b63b992d486532e5d44446f95",
+    "status": "CLEAN_THREE_WAY_REVIEW_REQUIRED",
+    "theirs": "1f00bd3c845d7cce277099fe97ed2e09f30e6390"
+  },
+  "preflight_recovery_handoff": {
+    "base_preflight_blob": "06a6bf15a54c3c63b0ee156b3fd996d81182268d",
+    "patch": "experiments/glass_ball/integration_preflight/goal4_preflight_recovery_peer_handoff.patch",
+    "patch_blob": "107712a2e4248f396bdf007c8c0965d0b7cced87",
+    "patch_sha256": "38c1e5be12e9dfd3a515b03ea091c829f21c19fcbcf55182f8d3ea8cb81a56de",
+    "projected_preflight_blob": "574afa3a6fadf7ab8f97ff7fa64e7e091406f51a",
+    "regression_files": {
+      "experiments/glass_ball/goal4_review_scope_replay.py": "e2bbaa07636e5489540ee10a1eb8dfacaeac3bf1",
+      "experiments/glass_ball/test_goal4_preflight_recovery_handoff.py": "9344c4cb8dc6f2b39de59c971b3440bb52537951"
+    }
+  },
+  "projected_final_blobs": {
+    "experiments/glass_ball/goal4_attempt_attribution.py": "ce1c6366c239797bfa6703f6c8745b1c58508e73",
+    "experiments/glass_ball/goal4_review_scope_replay.py": "e2bbaa07636e5489540ee10a1eb8dfacaeac3bf1",
+    "experiments/glass_ball/gpu_session.py": "2da49df7954fa528b0d808791ddf609b25a8b956",
+    "experiments/glass_ball/investigation.py": "47add4409e65394c98a1d6cfc3bdaf0287eba7db",
+    "experiments/glass_ball/market_sources.py": "ef4d2158f13718f23ddedf05a6a4553a3beb91ba",
+    "experiments/glass_ball/plan_integration.py": "883131a80c2bd705a670d4ada091922c2c227cdd",
+    "experiments/glass_ball/research_preflight.py": "574afa3a6fadf7ab8f97ff7fa64e7e091406f51a",
+    "experiments/glass_ball/runtime.py": "1f00bd3c845d7cce277099fe97ed2e09f30e6390",
+    "experiments/glass_ball/self_hosted.py": "85b7dfe5b7f8ee591856a8e90e363f0fa0667efd",
+    "experiments/glass_ball/test_candidate_review_set_alignment.py": "e39b8150135dbc734918e80ff1dcf8d9a2e79664",
+    "experiments/glass_ball/test_goal1_focus_variant_scope.py": "376099f29e7e083150c5218ba2240d9b126a99cb",
+    "experiments/glass_ball/test_goal1_payer_role_scope.py": "226925990c1caa077d507b7692ea64363e056d88",
+    "experiments/glass_ball/test_goal1_review_scope_alignment.py": "77bbb08e476493a652d2d7cbfd10918603035dc9",
+    "experiments/glass_ball/test_goal1_roadie_scope.py": "1b13405b6a0e6d9afd27086fe3d2d34dbe30ea8b",
+    "experiments/glass_ball/test_goal4_attempt_attribution.py": "89ad8f3487f79609f5b10cdb5cd1e907f9934dcf",
+    "experiments/glass_ball/test_goal4_preflight_recovery_handoff.py": "9344c4cb8dc6f2b39de59c971b3440bb52537951",
+    "experiments/glass_ball/test_goal4_source_snapshots.py": "2eefa3e493254fcfd7f67d982de9c7e5695b0ad6",
+    "experiments/glass_ball/test_peer_g4_source_trace.py": "80b7811e2bbad56d2700aa2f82b193667a07f231",
+    "experiments/glass_ball/test_plan_review_set_alignment.py": "c69b276a32ddf81720cfa9a122fb60b3dfe71eb3"
+  },
+  "refs": {
+    "g1": "86c81c5c386e18e324aadfd360fbc88a6ccc5072",
+    "g1_focus_handoff": "c3e513199e7d895f111c5fd67ce19a79fc17483c",
+    "g1_review_handoff": "1e313038a9865a099b8799d50eea0c3f166939de",
+    "g1_scope_handoff": "5dfe7d87c526d653af3bff9f5b9dd3005c3dec41",
+    "g2_base": "19d4a9b264a9b46bf3a30b300232f34cdca6d116",
+    "g2_current_head": "d9fdead9e4a2477cc73d83eccaf2b8ecb5d1aee9",
+    "g2_head": "8bc10cdb3a11e770207557f4960a2598202ceaad",
+    "g2_owner_head": "77a91738c85b9b981d1db1dca73be701e1e19fad",
+    "g2_plan_review_handoff": "a0a6a0ff68da5b5ed6911f59358b219a1b481ec8",
+    "g2_review_handoff": "6f282e141728d74d65f126886fb6bc03c2f60ae0",
+    "g4_head": "d1885894c2b10637d38d9fe80edc724db308c5e6",
+    "g4_preflight_recovery_handoff": "b7d57ef7e2d145b81d94ad63ef7245bcc594250c",
+    "g4_source_trace_handoff": "72510f63eff1ab714c7519ad62d3800dd0a3f5de"
+  },
+  "runtime_scope_stage": {
+    "base_runtime_blob": "d1211743f298ba32414542bf34c8a9d19cded40e",
+    "patch": "experiments/glass_ball/integration_preflight/goal1_review_scope_alignment_handoff_v2.patch",
+    "patch_blob": "6b66d8751bf18d6cb2db821d64b1a568412911e7",
+    "patch_sha256": "2297047e33b54a7e4cde87fe8d70f90ee47c15f4dacac0d040703a3db3abae2c",
+    "projected_runtime_blob": "1f00bd3c845d7cce277099fe97ed2e09f30e6390",
+    "test": "experiments/glass_ball/test_goal1_review_scope_alignment.py",
+    "test_blob": "77bbb08e476493a652d2d7cbfd10918603035dc9"
+  },
+  "source_trace_handoff": {
+    "files": {
+      "experiments/glass_ball/goal4_attempt_attribution.py": {
+        "base_blob": null,
+        "projected_blob": "ce1c6366c239797bfa6703f6c8745b1c58508e73"
+      },
+      "experiments/glass_ball/gpu_session.py": {
+        "base_blob": "4f5de05722e957ccd99d422b05aaa45d7ab5c346",
+        "projected_blob": "2da49df7954fa528b0d808791ddf609b25a8b956"
+      },
+      "experiments/glass_ball/market_sources.py": {
+        "base_blob": "1567d5dc8a0f201f81a7f7c12d219123acfd38ce",
+        "projected_blob": "ef4d2158f13718f23ddedf05a6a4553a3beb91ba"
+      },
+      "experiments/glass_ball/self_hosted.py": {
+        "base_blob": "5283c698ed52e50de8ad5000f9d2857d6a2a7c61",
+        "projected_blob": "85b7dfe5b7f8ee591856a8e90e363f0fa0667efd"
+      },
+      "experiments/glass_ball/test_goal4_attempt_attribution.py": {
+        "base_blob": null,
+        "projected_blob": "89ad8f3487f79609f5b10cdb5cd1e907f9934dcf"
+      },
+      "experiments/glass_ball/test_goal4_source_snapshots.py": {
+        "base_blob": null,
+        "projected_blob": "2eefa3e493254fcfd7f67d982de9c7e5695b0ad6"
+      },
+      "experiments/glass_ball/test_peer_g4_source_trace.py": {
+        "base_blob": null,
+        "projected_blob": "80b7811e2bbad56d2700aa2f82b193667a07f231"
+      }
+    },
+    "patch": "experiments/glass_ball/integration_preflight/goal4_source_trace_peer_handoff.patch",
+    "patch_blob": "6f4da2a0595ee1b27d0ca2746025d7c88e015b36",
+    "patch_sha256": "4f3f7c98d03d9638b0a667bd3ff7a2084e27f689a055f41028f2c4e79c11e38f"
+  }
+}

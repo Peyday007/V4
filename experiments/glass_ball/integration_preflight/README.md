@@ -6,13 +6,17 @@ comments 8080819683, 8081161550 and 8081285320 the exact references are:
 * integration: af2065b87367ebce484d5264ccdb46b384b7770c (not accessible in recovery)
 * G1: 86c81c5c386e18e324aadfd360fbc88a6ccc5072
 * G2 direct parent: 19d4a9b264a9b46bf3a30b300232f34cdca6d116
-* G2 payer route: 8bc10cdb3a11e770207557f4960a2598202ceaad
+* G2 payer route, predecessor of current owner adoption: 8bc10cdb3a11e770207557f4960a2598202ceaad
+* G2 owner adoption of both review-set handoffs: 77a91738c85b9b981d1db1dca73be701e1e19fad
+* G2 current direct-owner successor with fixed-pilot planning controls: d9fdead9e4a2477cc73d83eccaf2b8ecb5d1aee9
 * G4 superseding patch: d1885894c2b10637d38d9fe80edc724db308c5e6
 * G1 metric-v2 and final explicit-other-payer scope handoffs: 5dfe7d87c526d653af3bff9f5b9dd3005c3dec41
 * G1 superseding v2 review-scope runtime handoff: 1e313038a9865a099b8799d50eea0c3f166939de
 * G2 candidate-review set hold handoff: 6f282e141728d74d65f126886fb6bc03c2f60ae0
 * G2 protected plan-review set hold handoff: a0a6a0ff68da5b5ed6911f59358b219a1b481ec8
 * G1 superseding explicit focus-variant scope v2 handoff: c3e513199e7d895f111c5fd67ce19a79fc17483c
+* G4 source-trace/cache owner integration handoff: 72510f63eff1ab714c7519ad62d3800dd0a3f5de
+* G4 bounded preflight recovery integration handoff: b7d57ef7e2d145b81d94ad63ef7245bcc594250c
 * G1/G2 common ancestor for existing acceptance-test update: dd92aca4d711da73dc53395804454f0f32230dc4
 
 Latest issue/head changes require rechecking pins before execution. Do not update the
@@ -43,13 +47,34 @@ pins from guesswork or infer the bundle tree from its result report.
    protected plan-review set hold patch, are applied in exact sequence to the pinned
    G2 head `plan_integration.py`; both new test files and the intermediate projected
    blob are checked, then merged as a combined delta from the original G2 direct
-   parent. Never apply either patch directly to an already integrated file. The existing G2 acceptance-test update
+   parent. The current G2 owner head directly succeeds the pinned payer-route
+   head and already owns both handoffs. Verify its precise four-file delta and
+   actual plan and new owner test blobs against the pinned predecessor. Use
+   authoritative owner files in the combined three-way, never apply either patch
+   to the new owner plan. Prior worker projections are retained as lineage and
+   potential test merge bases only; if integrated tests differ, retain compatible
+   coverage in a real three-way or block on conflict. Latest G2 directly advances
+   the adopted owner head with the five-file fixed-pilot planning delta; verify
+   its direct parent and all exact old/new blobs. Merge the resulting current
+   owner planning and checkpoint files once, preserve the already-adopted plan
+   integration and review tests, and add the exact fixed-pilot artifacts with
+   conflict hold. The existing G2 acceptance-test update
    predates that direct delta, so it uses the unique verified G1/G2 common ancestor,
    whose exact acceptance bytes equal G1's, as the merge base. It performs per-file
    three-way merge against exact original/ours/new, including the added tests. The G1
    focus-variant preflight guard is projected separately against exact G1
    `research_preflight.py`, then merged with the actual integrated preflight code;
-   never overwrite source-search recovery from original af2065. A conflict or wrong pin
+   append the exact G4 bounded transport recovery handoff only to the pinned
+   focus-v2 projection, then merge the combined preflight delta with actual
+   af2065. Never overwrite source-search recovery from original af2065 or dilute
+   the protected focus scope. Add exact G4 recovery regression and helper from
+   the pinned G4 branch only if absent, retain equal existing bytes, and fail
+   on competing additions. The independent
+   seven-file G4 source trace/cache patch is projected only onto exact G1
+   `gpu_session.py`, `market_sources.py`, `self_hosted.py` and four absent paths,
+   pinning all outputs. Independently merge each existing file with its actual
+   integrated counterpart, and hold conflicting additions; never overwrite
+   protected focus or original source/payment semantics. A conflict or wrong pin
    emits only review.json; wholly or partly incorporated identical G4/scope changes are not applied twice.
    Competing content at an added scope/review test path or overlapping changed
    acceptance test also blocks the preview. Existing exact changes plus independent
@@ -219,3 +244,86 @@ its exact patch blob was independently confirmed. See combined projection receip
 The final combined helper suite of 37/37 synthetic tests passed (28 prior, five
 plan-set and four focus checks), no skips. This is helper behavior verification,
 not original integration, actual commercial qualification or external receipt proof.
+
+
+## Exact G4 source-trace/cache handoff and current G2 adoption
+
+A direct comparison against exact G1/G4 runtime found a missing G4 delta in
+the bounded peer: session-local coalesced guide snapshots and observed call and
+retry attribution. The seven-file handoff at
+`72510f63eff1ab714c7519ad62d3800dd0a3f5de` uses the exact G1 runtime as patch
+base; patch Git blob `6f4da2a0595ee1b27d0ca2746025d7c88e015b36`,
+SHA256 `4f3f7c98d03d9638b0a667bd3ff7a2084e27f689a055f41028f2c4e79c11e38f`.
+Three projected existing files and four added analysis/test files match every
+exact output pin. The controlled eight-fetch→one-fetch improvement is offline
+and does not establish GPU wall-time, commercial proof or authorization.
+Original af2065 may already have some or all changes; use the helper's per-file
+merge, preserve independent protections, and fail closed on competing edits.
+Nine focused synthetic helper tests covered partial/full application, overlapping
+runtime/addition conflicts, wrong base/patch/output pins, overlap with previous
+handoffs and absent publication. See combined projection receipt.
+
+The current G2 owner directly adopted both review-set protections at
+`77a91738c85b9b981d1db1dca73be701e1e19fad`; the exact plan runtime remains
+`883131a80c2bd705a670d4ada091922c2c227cdd`, and exact current owner test blobs
+are `e39b8150135dbc734918e80ff1dcf8d9a2e79664` and
+`c69b276a32ddf81720cfa9a122fb60b3dfe71eb3`, with owner checkpoint
+`b84f496d39c371f42bb032fa4566b44ec2d85efa`. The two prior worker test pins
+remain only as protected evidence of earlier projection and possible merge
+bases. If actual integration has no old test, adopt the authoritative new test.
+If it has a prior variant, three-way preserve compatible coverage against the
+exact worker test, or hold a content conflict. Do not reapply the worker patches
+to the adopted owner head. Five focused synthetic helper cases verified exact
+current owner adoption, compatible additional test coverage, conflict, wrong
+test pin and unexpected runtime. Original af2065 and real outcomes remain
+unavailable, no new business actions or paid compute.
+
+
+## Bounded preflight recovery and latest G2 fixed-pilot owner delta
+
+Exact G4 published recovery handoff `b7d57ef7e2d145b81d94ad63ef7245bcc594250c`
+is a one-file incremental patch: Git blob
+`107712a2e4248f396bdf007c8c0965d0b7cced87`, SHA256
+`38c1e5be12e9dfd3a515b03ea091c829f21c19fcbcf55182f8d3ea8cb81a56de`.
+Only apply it after exact focus-v2 projected `06a6bf15a54c3c63b0ee156b3fd996d81182268d`,
+producing exact preflight blob `574afa3a6fadf7ab8f97ff7fa64e7e091406f51a`.
+Earlier focus test remains unchanged; merge both preflight stages from the
+original pinned G1 base into actual integration. The exact original G4
+`test_goal4_preflight_recovery_handoff.py` and its import dependency
+`goal4_review_scope_replay.py` exist at the pinned G4 head and are absent in
+pinned G1. Add these exact two regression files separately; conflicting local
+additions block. The original regression is opt-in; run it explicitly after
+applying the independently reviewed preview:
+
+```sh
+cd /path/to/isolated-V4/experiments/glass_ball
+GOAL4_PREFLIGHT_SOURCE="$PWD/research_preflight.py" python -m unittest -v test_goal4_preflight_recovery_handoff
+python -m unittest -v test_payer_fixed_pilot
+```
+
+The recovery regression is not proof of new buyer demand or authorization.
+Five focused synthetic helper controls verified the combined preflight delta,
+partial earlier application, conflicting preflight/added regression, wrong
+predecessor and wrong G4 regression blob. Exact published patch projection and
+both exact G4 regression/helper hashes reproduce locally.
+
+Newest G2 owner head `d9fdead9e4a2477cc73d83eccaf2b8ecb5d1aee9` directly
+follows `77a91738c85b9b981d1db1dca73be701e1e19fad`. Current fixed-pilot
+`planning.py` advances `a70717e6303e16be5b8910495b068211253aa70c`
+to `1621b73b57dd018e1e9b5726cd24cdd1e13a8eb6`; no plan-integration or
+review-test delta in this direct step. Preserve the verified review-stage
+ancestor and exact current owner plan/test variants. Pin all five direct delta
+files (including checkpoint, replay, replay receipt and regression) and merge
+compatible independent original content. Existing exact predecessor content
+may be used as the merge base to avoid reapplying it. Three new focused
+synthetic tests covered latest owner adoption with independent financial
+control, conflicting fixed-pilot scope and wrong current file pin. The
+current planning, replay and regression bytes were verified locally against
+remote owner pins; the checkpoint and replay-receipt pins require the exact
+Git objects in the original executor. No new spend, deployment or external
+approval. Original af2065 remains required.
+
+Final combined helper regression: **59/59 passed**, 0 failures/errors/skips
+(37 previous + 22 new focused cases), 92.250 seconds. This verifies offline
+preview mechanics; actual original af2065 canonical integration is still not
+accessible here.

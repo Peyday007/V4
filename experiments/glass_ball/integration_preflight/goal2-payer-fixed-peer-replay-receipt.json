@@ -1,0 +1,135 @@
+{
+  "authority": "OFFLINE_EXACT_OWNER_G2_SUCCESSOR_PEER_TEST_NOT_LIVE_DEPLOYMENT_OR_COMMERCIAL_PROOF",
+  "base": "77a91738c85b9b981d1db1dca73be701e1e19fad",
+  "head": "d9fdead9e4a2477cc73d83eccaf2b8ecb5d1aee9",
+  "successor_ahead": 1,
+  "behind": 0,
+  "runtime_files_changed": [
+    "experiments/glass_ball/planning.py"
+  ],
+  "old_planning": {
+    "path": "g2-payer-fixed-peer.8HjF/before/planning.py",
+    "blob": "a70717e6303e16be5b8910495b068211253aa70c",
+    "sha256": "07448f0bd6e17feb172a11359ecf9733e9b55b33f04da25cb96be8840938160d"
+  },
+  "new_planning": {
+    "path": "g2-payer-fixed-peer.8HjF/after/planning.py",
+    "blob": "1621b73b57dd018e1e9b5726cd24cdd1e13a8eb6",
+    "sha256": "ff56a8723a77265f3bb840a5d084b60dc447cd90672d9bc60ae0eb4ed6c50d66"
+  },
+  "current_peer_planning_after_root_coordinated_update": {
+    "path": "peer-full-reconciliation/experiments/glass_ball/planning.py",
+    "blob": "1621b73b57dd018e1e9b5726cd24cdd1e13a8eb6",
+    "sha256": "ff56a8723a77265f3bb840a5d084b60dc447cd90672d9bc60ae0eb4ed6c50d66"
+  },
+  "new_test_and_dependencies": [
+    {
+      "path": "g2-payer-fixed-peer.8HjF/after/goal2_captured_dossiers.py",
+      "blob": "b6b6594d9a516a554033224378dee256962766d4",
+      "sha256": "6319f8194fc7c2cd0d2d839cae745e6279481807462306bf3087a0809df011c7"
+    },
+    {
+      "path": "g2-payer-fixed-peer.8HjF/after/goal2_payer_fixed_pilot_replay.py",
+      "blob": "ef48af7f12c19f5a6bedde3b70620fba020fad8d",
+      "sha256": "bea723ef3f175fc638e23381f1d4242fd7b8a98942fbba72c9cc55c4a0cec1b6"
+    },
+    {
+      "path": "g2-payer-fixed-peer.8HjF/after/test_acquisition_cash.py",
+      "blob": "a11f15de5007c6be01b10709ce8d71c829bc4b19",
+      "sha256": "8e784b8264055184dda40a0687ac3b2300009ac6da3fa54274be3f67677bc757"
+    },
+    {
+      "path": "g2-payer-fixed-peer.8HjF/after/test_batch_cash.py",
+      "blob": "f3ba42e2718b22080ddd2fc19ec56ea5f8584e72",
+      "sha256": "74f5cc420a22f9230e429ed34f5b4c440d36c8ca05c4e31b699282215c38779c"
+    },
+    {
+      "path": "g2-payer-fixed-peer.8HjF/after/test_fit_admission_prerequisites.py",
+      "blob": "29b49db2ad9a200258506f88ffaedbedcb851b6a",
+      "sha256": "301f1d02dc1456bdfb88517568f19bb125c2e33a371b9fcd51bf5bdba803e043"
+    },
+    {
+      "path": "g2-payer-fixed-peer.8HjF/after/test_fixed_pilot_design.py",
+      "blob": "fc7ca0b6a50170ba1d10dba13a5d1fc2168ed3d8",
+      "sha256": "2eb051a8175b87171f7e34168487cae78e69cde79f1c10a7bab3cbe0fd99aad0"
+    },
+    {
+      "path": "g2-payer-fixed-peer.8HjF/after/test_local_term_refs.py",
+      "blob": "669e389e33c4472da2ebff3f7a7ee66a0eed2b80",
+      "sha256": "06c6bfe662d5804beeaf3c0175c7dc2335b53ce6e7f295888c7a79140491fdf3"
+    },
+    {
+      "path": "g2-payer-fixed-peer.8HjF/after/test_objective_funding.py",
+      "blob": "e681102486200642fe2758d013e5972f51ecf0bb",
+      "sha256": "e95d3a7c6906764a8befef14b856f39b53304788210641bfdbe0bc2dba61cc6f"
+    },
+    {
+      "path": "g2-payer-fixed-peer.8HjF/after/test_objective_scope.py",
+      "blob": "0299533022a5b9a70177bac07c06565fee64f947",
+      "sha256": "542893494af99518f0629c89479f4914afbe3b7c1520bee0decd0ad658b47844"
+    },
+    {
+      "path": "g2-payer-fixed-peer.8HjF/after/test_payer_fixed_pilot.py",
+      "blob": "1a18d1b71e576ac657f59cb3e04bbb69e45a49e9",
+      "sha256": "e0285e1efa94792e894a823c2bed3c9b83d3c73bce355d41459bcde5e2876c65"
+    },
+    {
+      "path": "g2-payer-fixed-peer.8HjF/after/test_recurring_cash.py",
+      "blob": "efe6d1c7aeaa40500def5f2472785b2f80424264",
+      "sha256": "f2813703540e4c6bfb1204179567d5a8fd2a8c9fee8520a5401056b9abb05031"
+    },
+    {
+      "path": "g2-payer-fixed-peer.8HjF/after/test_scalar_delivery.py",
+      "blob": "7cdaeb701186302b6e80066da45186e13167e3e0",
+      "sha256": "f6838471f3e7312db25edbe031de31e2e45f3686ca6ab8b559693ecf14032803"
+    }
+  ],
+  "red": {
+    "tests": 8,
+    "errors": 9,
+    "log": {
+      "path": "g2-payer-fixed-peer.8HjF/red.log",
+      "blob": "948318a6eab3ba1d3ee847b68d57a413c1a4077d",
+      "sha256": "0acfaa3eec92a76303c44e4cfd0a6c1ca3a412de8fc2ab7cfcef2863e1804c95"
+    }
+  },
+  "green": {
+    "tests": 8,
+    "errors": 0,
+    "failures": 0,
+    "log": {
+      "path": "g2-payer-fixed-peer.8HjF/green.log",
+      "blob": "2b66bcf9e88444085b7e4b51e25507864e9e89ec",
+      "sha256": "61fb5fcf9d29519965d605ee9ad979b9476321aec5859077147c53383ab6f5f4"
+    }
+  },
+  "replay": {
+    "path": "g2-payer-fixed-peer.8HjF/peer-replay.json",
+    "blob": "a404387d8adaddd79e2fe03024d2f3ced061c26b",
+    "sha256": "bb313e6c76b2a3931b343668f188ace6a20ac7458536ba0409b68197697d66e2"
+  },
+  "exact_owner_replay_match": true,
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "scope_receipt_sha256": "130f1dd0a0913526655f01f9f5ddb9d9be4a1394cac070b18629e75316e55f37",
+  "actual_probe_states": [
+    [
+      "fire_alarm_inspection_coordination",
+      "MISSING_INPUTS",
+      "PACKET_NOT_CURRENT"
+    ],
+    [
+      "vehicle_emissions_testing_arrangement",
+      "MISSING_INPUTS",
+      "PACKET_NOT_CURRENT"
+    ],
+    [
+      "septic_system_inspection_coordination",
+      "MISSING_INPUTS",
+      "PACKET_NOT_CURRENT"
+    ]
+  ],
+  "authenticated_qualified_count": 0,
+  "selected_plan": null,
+  "execution_authorized": false,
+  "notes": "Own work in isolated copy; old peer planning verified equal exact owner base before testing; root subsequently updated shared peer to exact new owner blob. Original af2065 unexamined; reconcile existing correct integrated changes, never overwrite divergence. No new source/model/remote writes."
+}

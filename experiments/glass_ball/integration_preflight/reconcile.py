@@ -14,12 +14,16 @@ G1 = "86c81c5c386e18e324aadfd360fbc88a6ccc5072"
 BUNDLE_HEAD = "af2065b87367ebce484d5264ccdb46b384b7770c"
 G2_BASE = "19d4a9b264a9b46bf3a30b300232f34cdca6d116"
 G2_HEAD = "8bc10cdb3a11e770207557f4960a2598202ceaad"
+G2_OWNER_HEAD = "77a91738c85b9b981d1db1dca73be701e1e19fad"
+G2_CURRENT_HEAD = "d9fdead9e4a2477cc73d83eccaf2b8ecb5d1aee9"
 G4_HEAD = "d1885894c2b10637d38d9fe80edc724db308c5e6"
 G1_SCOPE_HEAD = "5dfe7d87c526d653af3bff9f5b9dd3005c3dec41"
 G1_REVIEW_HEAD = "1e313038a9865a099b8799d50eea0c3f166939de"
 G2_REVIEW_HEAD = "6f282e141728d74d65f126886fb6bc03c2f60ae0"
 G2_PLAN_REVIEW_HEAD = "a0a6a0ff68da5b5ed6911f59358b219a1b481ec8"
 G1_FOCUS_HEAD = "c3e513199e7d895f111c5fd67ce19a79fc17483c"
+G4_PREFLIGHT_RECOVERY_HEAD = "b7d57ef7e2d145b81d94ad63ef7245bcc594250c"
+G4_SOURCE_TRACE_HEAD = "72510f63eff1ab714c7519ad62d3800dd0a3f5de"
 G2_COMMON_ANCESTOR = "dd92aca4d711da73dc53395804454f0f32230dc4"
 PLAN = {
     "integration": BUNDLE_HEAD,
@@ -80,6 +84,24 @@ PLAN = {
         "test": PREFIX+"test_plan_review_set_alignment.py",
         "test_blob": "a0735e8cc320994f13a9e2c7efd678b025ee8be9",
     },
+    "g2_owner_head": G2_OWNER_HEAD,
+    "g2_owner_adoption": {
+        "checkpoint": PREFIX+"GOAL_2_CHECKPOINT.md",
+        "files": {
+            PREFIX+"GOAL_2_CHECKPOINT.md": ("1188f707db8c9c69472354f95356c7291cce5827","b84f496d39c371f42bb032fa4566b44ec2d85efa"),
+            PREFIX+"plan_integration.py": ("cdb96bc22e6732754276708fcd8685e79b63dbae","883131a80c2bd705a670d4ada091922c2c227cdd"),
+            PREFIX+"test_candidate_review_set_alignment.py": (None,"e39b8150135dbc734918e80ff1dcf8d9a2e79664"),
+            PREFIX+"test_plan_review_set_alignment.py": (None,"c69b276a32ddf81720cfa9a122fb60b3dfe71eb3"),
+        },
+    },
+    "g2_current_head": G2_CURRENT_HEAD,
+    "g2_current_files": {
+        PREFIX+"GOAL_2_CHECKPOINT.md": ("b84f496d39c371f42bb032fa4566b44ec2d85efa","7bfb4b2c58c8b8f05e076e5c181a46ba25a0a0a2"),
+        PREFIX+"planning.py": ("a70717e6303e16be5b8910495b068211253aa70c","1621b73b57dd018e1e9b5726cd24cdd1e13a8eb6"),
+        PREFIX+"goal2_payer_fixed_pilot_replay.py": (None,"ef48af7f12c19f5a6bedde3b70620fba020fad8d"),
+        PREFIX+"goal2_payer_fixed_pilot_replay_receipt.json": (None,"a404387d8adaddd79e2fe03024d2f3ced061c26b"),
+        PREFIX+"test_payer_fixed_pilot.py": (None,"1a18d1b71e576ac657f59cb3e04bbb69e45a49e9"),
+    },
     "g1_focus_handoff": G1_FOCUS_HEAD,
     "g1_focus_patch": {
         "path": PREFIX+"research_preflight.py",
@@ -90,6 +112,36 @@ PLAN = {
         "projected_preflight_blob": "06a6bf15a54c3c63b0ee156b3fd996d81182268d",
         "test": PREFIX+"test_goal1_focus_variant_scope.py",
         "test_blob": "376099f29e7e083150c5218ba2240d9b126a99cb",
+    },
+    "g4_preflight_recovery_handoff": G4_PREFLIGHT_RECOVERY_HEAD,
+    "g4_preflight_recovery_patch": {
+        "path": PREFIX+"research_preflight.py",
+        "base_blob": "06a6bf15a54c3c63b0ee156b3fd996d81182268d",
+        "patch": PREFIX+"integration_preflight/goal4_preflight_recovery_peer_handoff.patch",
+        "patch_blob": "107712a2e4248f396bdf007c8c0965d0b7cced87",
+        "patch_sha256": "38c1e5be12e9dfd3a515b03ea091c829f21c19fcbcf55182f8d3ea8cb81a56de",
+        "projected_preflight_blob": "574afa3a6fadf7ab8f97ff7fa64e7e091406f51a",
+        # Existing authoritative G4 regression and its import dependency,
+        # exactly absent in pinned G1. No other G4 replay/history is added.
+        "g4_files": {
+            PREFIX+"test_goal4_preflight_recovery_handoff.py":"9344c4cb8dc6f2b39de59c971b3440bb52537951",
+            PREFIX+"goal4_review_scope_replay.py":"e2bbaa07636e5489540ee10a1eb8dfacaeac3bf1",
+        },
+    },
+    "g4_source_trace_handoff": G4_SOURCE_TRACE_HEAD,
+    "g4_source_trace_patch": {
+        "patch": PREFIX+"integration_preflight/goal4_source_trace_peer_handoff.patch",
+        "patch_blob": "6f4da2a0595ee1b27d0ca2746025d7c88e015b36",
+        "patch_sha256": "4f3f7c98d03d9638b0a667bd3ff7a2084e27f689a055f41028f2c4e79c11e38f",
+        "files": {
+            PREFIX+"goal4_attempt_attribution.py": (None,"ce1c6366c239797bfa6703f6c8745b1c58508e73"),
+            PREFIX+"gpu_session.py": ("4f5de05722e957ccd99d422b05aaa45d7ab5c346","2da49df7954fa528b0d808791ddf609b25a8b956"),
+            PREFIX+"market_sources.py": ("1567d5dc8a0f201f81a7f7c12d219123acfd38ce","ef4d2158f13718f23ddedf05a6a4553a3beb91ba"),
+            PREFIX+"self_hosted.py": ("5283c698ed52e50de8ad5000f9d2857d6a2a7c61","85b7dfe5b7f8ee591856a8e90e363f0fa0667efd"),
+            PREFIX+"test_goal4_attempt_attribution.py": (None,"89ad8f3487f79609f5b10cdb5cd1e907f9934dcf"),
+            PREFIX+"test_goal4_source_snapshots.py": (None,"2eefa3e493254fcfd7f67d982de9c7e5695b0ad6"),
+            PREFIX+"test_peer_g4_source_trace.py": (None,"80b7811e2bbad56d2700aa2f82b193667a07f231"),
+        },
     },
     "g4_patch": PREFIX+"goal4_unknown_coverage_bind_handoff.patch",
     "g4_path": PREFIX+"investigation.py",
@@ -270,6 +322,62 @@ def project_g2_review_handoff(spec, base, patch):
     return outputs,receipts[0]
 
 
+def project_preflight_recovery(spec, focus_spec, focus_projected, patch):
+    """Preserve the earlier exact focus scope; append only bounded read recovery."""
+    pin("preflight recovery exact focus path",spec["path"],focus_spec["path"])
+    pin("preflight recovery exact focus predecessor",spec["base_blob"],focus_spec["projected_preflight_blob"])
+    pin("preflight recovery exact predecessor bytes",blob(focus_projected),spec["base_blob"])
+    pin(spec["patch"]+" git blob",blob(patch),spec["patch_blob"])
+    pin(spec["patch"]+" SHA256",hashlib.sha256(patch).hexdigest(),spec["patch_sha256"])
+    data=project(spec["path"],focus_projected,patch)
+    pin("preflight recovery projected bytes",blob(data),spec["projected_preflight_blob"])
+    receipt={"patch":spec["patch"],"patch_blob":spec["patch_blob"],"patch_sha256":spec["patch_sha256"],
+             "base_preflight_blob":spec["base_blob"],"projected_preflight_blob":blob(data)}
+    return data,receipt
+
+
+def project_source_trace_handoff(spec, bases, patch):
+    """Apply all seven pinned files only on disposable exact G1 inputs.
+
+    Existing files and additions are independently merged against af2065
+    later; never apply this handoff directly to a partially merged tree.
+    """
+    paths = sorted(spec["files"])
+    pin("source trace exact base paths", sorted(bases), paths)
+    pin(spec["patch"]+" git blob", blob(patch), spec["patch_blob"])
+    pin(spec["patch"]+" SHA256", hashlib.sha256(patch).hexdigest(), spec["patch_sha256"])
+    for name in paths:
+        path = Path(name)
+        if path.is_absolute() or ".." in path.parts or str(path) != name:
+            raise ValueError("invalid source trace path "+name)
+        pin("source trace exact G1 base "+name,blob(bases[name]),spec["files"][name][0])
+    before=[b"/dev/null" if bases[name] is None else b"a/"+name.encode() for name in paths]
+    after=[b"b/"+name.encode() for name in paths]
+    pin(spec["patch"]+" exact before scope",re.findall(br"^--- (.*?)$",patch,re.M),before)
+    pin(spec["patch"]+" exact after scope",re.findall(br"^\+\+\+ (.*?)$",patch,re.M),after)
+    with tempfile.TemporaryDirectory(prefix="brain-source-trace-projection-") as directory:
+        root=Path(directory)
+        for name,data in bases.items():
+            if data is not None:
+                dst = root/name
+                dst.parent.mkdir(parents=True,exist_ok=True)
+                dst.write_bytes(data)
+        git(directory,"apply","--check","--whitespace=error","-",data=patch)
+        git(directory,"apply","--whitespace=error","-",data=patch)
+        actual={str(f.relative_to(root)) for f in root.rglob("*") if f.is_file() or f.is_symlink()}
+        pin(spec["patch"]+" output paths",actual,set(paths))
+        outputs={}
+        for name in paths:
+            f=root/name
+            if f.is_symlink() or not f.is_file():
+                raise ValueError("unexpected source trace projection file type "+name)
+            outputs[name]=f.read_bytes()
+            pin(spec["patch"]+" output "+name,blob(outputs[name]),spec["files"][name][1])
+    receipt={"patch":spec["patch"],"patch_blob":spec["patch_blob"],"patch_sha256":spec["patch_sha256"],
+             "files":{name:{"base_blob":blob(bases[name]),"projected_blob":blob(outputs[name])} for name in paths}}
+    return outputs,receipt
+
+
 def merge(base, ours, theirs):
     if ours == theirs:
         return "ALREADY_PRESENT_OR_EQUAL", ours
@@ -350,12 +458,42 @@ def reconcile(repo, plan, output):
             if not isinstance(plan["g2_plan_review_handoff"],str) or not re.fullmatch(r"[0-9a-f]{40}",plan["g2_plan_review_handoff"]):
                 raise ValueError("exact published G2 plan-set handoff commit required")
             report["refs"]["g2_plan_review_handoff"]=plan["g2_plan_review_handoff"]
+        if ("g2_owner_head" in plan) != ("g2_owner_adoption" in plan):
+            raise ValueError("incomplete current G2 owner adoption pin set")
+        if "g2_owner_head" in plan:
+            if "g2_plan_review_handoff" not in plan:
+                raise ValueError("G2 owner adoption needs exact predecessor review-set handoffs")
+            if not isinstance(plan["g2_owner_head"],str) or not re.fullmatch(r"[0-9a-f]{40}",plan["g2_owner_head"]):
+                raise ValueError("exact current G2 owner commit required")
+            report["refs"]["g2_owner_head"]=plan["g2_owner_head"]
+        if ("g2_current_head" in plan) != ("g2_current_files" in plan):
+            raise ValueError("incomplete latest G2 direct-successor pin set")
+        if "g2_current_head" in plan:
+            if "g2_owner_head" not in plan:
+                raise ValueError("latest G2 head requires exact owner review adoption predecessor")
+            if not isinstance(plan["g2_current_head"],str) or not re.fullmatch(r"[0-9a-f]{40}",plan["g2_current_head"]):
+                raise ValueError("exact latest G2 current commit required")
+            report["refs"]["g2_current_head"]=plan["g2_current_head"]
         if ("g1_focus_handoff" in plan) != ("g1_focus_patch" in plan):
             raise ValueError("incomplete G1 focus-variant handoff pin set")
         if "g1_focus_handoff" in plan:
             if not isinstance(plan["g1_focus_handoff"],str) or not re.fullmatch(r"[0-9a-f]{40}",plan["g1_focus_handoff"]):
                 raise ValueError("exact published G1 focus-variant handoff commit required")
             report["refs"]["g1_focus_handoff"]=plan["g1_focus_handoff"]
+        if ("g4_preflight_recovery_handoff" in plan) != ("g4_preflight_recovery_patch" in plan):
+            raise ValueError("incomplete G4 preflight recovery handoff pin set")
+        if "g4_preflight_recovery_handoff" in plan:
+            if "g1_focus_handoff" not in plan:
+                raise ValueError("G4 preflight recovery requires exact focus-variant predecessor")
+            if not isinstance(plan["g4_preflight_recovery_handoff"],str) or not re.fullmatch(r"[0-9a-f]{40}",plan["g4_preflight_recovery_handoff"]):
+                raise ValueError("exact published G4 preflight recovery handoff commit required")
+            report["refs"]["g4_preflight_recovery_handoff"]=plan["g4_preflight_recovery_handoff"]
+        if ("g4_source_trace_handoff" in plan) != ("g4_source_trace_patch" in plan):
+            raise ValueError("incomplete G4 source-trace handoff pin set")
+        if "g4_source_trace_handoff" in plan:
+            if not isinstance(plan["g4_source_trace_handoff"],str) or not re.fullmatch(r"[0-9a-f]{40}",plan["g4_source_trace_handoff"]):
+                raise ValueError("exact published G4 source-trace handoff commit required")
+            report["refs"]["g4_source_trace_handoff"]=plan["g4_source_trace_handoff"]
         if "g2_acceptance" in plan:
             report["refs"]["g2_common_ancestor"]=plan["g2_acceptance"]["common_ancestor"]
         for name, sha in report["refs"].items():
@@ -441,9 +579,76 @@ def reconcile(repo, plan, output):
             report["review_plan_handoff"]=receipts[0]
             if plan_stage is not None:
                 report["review_plan_set_handoff"]=receipts[1]
-            triples[ppath]=(pbase,pours,outputs.pop(ppath))
-            for test,data in outputs.items():
-                triples[test]=(None,read(repo,plan["integration"],test),data)
+            if "g2_owner_head" in plan:
+                owner=plan["g2_owner_adoption"]; checkpoint=owner["checkpoint"]
+                # Owner has adopted the two worker handoffs in successor to
+                # exact G2 payer-route head. Verify actual owner objects and
+                # use them, not a re-application of worker patches to that head.
+                expected=set(outputs)|{checkpoint}
+                pin("current G2 owner exact changed paths",set(owner["files"]),expected)
+                pin("current G2 owner direct parent",
+                    git(repo,"rev-list","--parents","-n","1",plan["g2_owner_head"]).stdout.decode().split()[1:],
+                    [plan["g2_head"]])
+                changed=set(git(repo,"diff","--name-only","-z",plan["g2_head"],plan["g2_owner_head"],"--").stdout.decode().rstrip("\0").split("\0"))
+                pin("current G2 owner actual changed paths",changed,expected)
+                latest={}
+                for name,(old,new) in owner["files"].items():
+                    pin("current G2 owner parent blob "+name,blob(read(repo,plan["g2_head"],name)),old)
+                    actual=read(repo,plan["g2_owner_head"],name)
+                    pin("current G2 owner head blob "+name,blob(actual),new)
+                    latest[name]=actual
+                pin("current G2 owner plan matches exact projected worker runtime",
+                    blob(latest[ppath]),blob(outputs[ppath]))
+                triples[ppath]=(pbase,pours,latest.pop(ppath))
+                cpbase,cpours,cphead=triples[checkpoint]
+                pin("current G2 owner checkpoint parent",blob(cphead),owner["files"][checkpoint][0])
+                cp_merge_base=cphead if cpours == cphead else cpbase
+                triples[checkpoint]=(cp_merge_base,cpours,latest.pop(checkpoint))
+                outputs.pop(ppath)
+                rtest_bases={}
+                for name,data in latest.items():
+                    ours=read(repo,plan["integration"],name)
+                    # If absent, adopt the authoritative owner test exactly.
+                    # If old worker test or a local variant exists, merge from
+                    # the exact worker version to preserve compatible coverage.
+                    # Divergent overlapping content fails closed below.
+                    base=outputs[name] if ours is not None else None
+                    triples[name]=(base,ours,data)
+                    rtest_bases[name]={"worker_blob":blob(outputs[name]),"chosen_merge_base":blob(base),
+                                       "owner_blob":blob(data)}
+                report["g2_owner_adoption"]={"checkpoint":checkpoint,"checkpoint_merge_base":blob(cp_merge_base),"files":owner["files"],
+                                               "test_merge_bases":rtest_bases,
+                                               "authority":"EXACT_OWNER_FILES_NOT_PATCH_REAPPLY_TO_OWNER_HEAD"}
+            else:
+                triples[ppath]=(pbase,pours,outputs.pop(ppath))
+                for test,data in outputs.items():
+                    triples[test]=(None,read(repo,plan["integration"],test),data)
+
+        if "g2_current_head" in plan:
+            pin("latest G2 direct parent",
+                git(repo,"rev-list","--parents","-n","1",plan["g2_current_head"]).stdout.decode().split()[1:],
+                [plan["g2_owner_head"]])
+            changed=set(git(repo,"diff","--name-only","-z",plan["g2_owner_head"],plan["g2_current_head"],"--").stdout.decode().rstrip("\0").split("\0"))
+            pin("latest G2 direct changed paths",changed,set(plan["g2_current_files"]))
+            current_receipt={}
+            for name,(old_pin,new_pin) in plan["g2_current_files"].items():
+                previous=read(repo,plan["g2_owner_head"],name)
+                latest=read(repo,plan["g2_current_head"],name)
+                pin("latest G2 predecessor blob "+name,blob(previous),old_pin)
+                pin("latest G2 current blob "+name,blob(latest),new_pin)
+                if name in triples:
+                    base,ours,existing=triples[name]
+                    pin("latest G2 exact prior upstream "+name,blob(existing),old_pin)
+                    # Already integrated exact previous upstream is a safe
+                    # merge base; do not replay its delta twice.
+                    merge_base=previous if ours==previous else base
+                else:
+                    pin("latest G2 newly added path "+name,blob(previous),None)
+                    merge_base=None
+                    ours=read(repo,plan["integration"],name)
+                triples[name]=(merge_base,ours,latest)
+                current_receipt[name]={"predecessor_blob":old_pin,"current_blob":new_pin,"chosen_merge_base":blob(merge_base)}
+            report["g2_current_rollforward"]={"authority":"DIRECT_OWNER_SUCCESSOR_EXACT_CURRENT_FILES","files":current_receipt}
 
         if "g1_focus_handoff" in plan:
             spec=plan["g1_focus_patch"]; fpath=spec["path"]; test=spec["test"]
@@ -454,8 +659,34 @@ def reconcile(repo, plan, output):
             patch=read(repo,plan["g1_focus_handoff"],spec["patch"])
             outputs,receipt=project_focus_handoff(spec,fbase,patch)
             report["focus_variant_handoff"]=receipt
+            if "g4_preflight_recovery_handoff" in plan:
+                recovery=plan["g4_preflight_recovery_patch"]
+                patch=read(repo,plan["g4_preflight_recovery_handoff"],recovery["patch"])
+                outputs[fpath],recovered_receipt=project_preflight_recovery(recovery,spec,outputs[fpath],patch)
+                regression_files={}
+                for name,expected in recovery["g4_files"].items():
+                    if name in triples or name in outputs:
+                        raise ValueError("preflight recovery regression overlaps existing projection "+name)
+                    pin("preflight recovery regression absent on exact G1 "+name,
+                        blob(read(repo,plan["g1"],name)),None)
+                    data=read(repo,plan["g4_head"],name)
+                    pin("preflight recovery exact G4 regression "+name,blob(data),expected)
+                    regression_files[name]=blob(data)
+                    triples[name]=(None,read(repo,plan["integration"],name),data)
+                report["preflight_recovery_handoff"]=dict(recovered_receipt,regression_files=regression_files)
             triples[fpath]=(fbase,read(repo,plan["integration"],fpath),outputs[fpath])
             triples[test]=(None,read(repo,plan["integration"],test),outputs[test])
+
+        if "g4_source_trace_handoff" in plan:
+            spec=plan["g4_source_trace_patch"]
+            if set(spec["files"]) & set(triples):
+                raise ValueError("source trace handoff overlaps existing projection")
+            bases={name:read(repo,plan["g1"],name) for name in spec["files"]}
+            patch=read(repo,plan["g4_source_trace_handoff"],spec["patch"])
+            outputs,receipt=project_source_trace_handoff(spec,bases,patch)
+            report["source_trace_handoff"]=receipt
+            for name,data in outputs.items():
+                triples[name]=(bases[name],read(repo,plan["integration"],name),data)
 
         pairs, conflicts = {}, []
         for path, (base, ours, theirs) in triples.items():
