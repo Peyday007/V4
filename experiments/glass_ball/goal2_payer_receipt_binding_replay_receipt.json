@@ -1,0 +1,2691 @@
+{
+  "actual_probes": [
+    {
+      "binding": {
+        "economic_input_verified": false,
+        "execution_authorized": false,
+        "independently_verified": false,
+        "objective_fit_verified": false,
+        "status": "PACKET_NOT_CURRENT"
+      },
+      "candidate": "fire_alarm_inspection_coordination",
+      "declared_vendor_amount_diagnostic_only": null,
+      "dossier_fingerprint": "da51fa3c0e6ffc76583587771a0786bb59d9f6d3f6c6f2ed7594d84aedf80f09",
+      "missing": [
+        "price",
+        "cost_per_sale"
+      ],
+      "own_fee_established": false,
+      "source_scope": {
+        "candidate": "fire_alarm_inspection_coordination",
+        "decision": "Distinct separately invoiced coordination role exists as offer; no qualification or automatic preference.",
+        "limit": "Source is a provider offer only, not actual buyer payment, amount, independent price acceptance, entrant access or permission in a different jurisdiction.",
+        "locator": "Client portal & app, lines 70\u201375; Alarms, sprinklers & fire doors, lines 109\u2013115; footer line 201",
+        "observed": "Bergen County provider advertises separate quoted coordination invoices; clients directly hire/pay licensed field vendors. Scheduling and vendor report collection are offered.",
+        "url": "https://www.safetycitycompliance.com/services.html"
+      },
+      "verdict": "MISSING_INPUTS"
+    },
+    {
+      "binding": {
+        "economic_input_verified": false,
+        "execution_authorized": false,
+        "independently_verified": false,
+        "objective_fit_verified": false,
+        "status": "PACKET_NOT_CURRENT"
+      },
+      "candidate": "vehicle_emissions_testing_arrangement",
+      "declared_vendor_amount_diagnostic_only": null,
+      "dossier_fingerprint": "33971b06a45a957c820d3ef56e1b5b1abe56d73ca03e88e5d7e7233b853fb0a6",
+      "missing": [
+        "price",
+        "cost_per_sale"
+      ],
+      "own_fee_established": false,
+      "source_scope": {
+        "candidate": "vehicle_emissions_testing_arrangement",
+        "decision": "Hold same-scope buyer fee and legal/operating role.",
+        "limit": "Certificate fee is not coordinator income. $20 convenience fee remains unproven; conditional $11.75 difference only if fee actually charged and certificate borne separately, before any other obligations; no inference about actual fee or all-in cost.",
+        "locator": "Cost; Results and next steps",
+        "observed": "Official source distinguishes station inspection price from required $8.25 certificate fee. Station issues certificate to DMV.",
+        "url": "https://www.bar.ca.gov/Smog-Check"
+      },
+      "verdict": "MISSING_INPUTS"
+    },
+    {
+      "binding": {
+        "economic_input_verified": false,
+        "execution_authorized": false,
+        "independently_verified": false,
+        "objective_fit_verified": false,
+        "status": "PACKET_NOT_CURRENT"
+      },
+      "candidate": "septic_system_inspection_coordination",
+      "declared_vendor_amount_diagnostic_only": "300",
+      "dossier_fingerprint": "1a9b0f457d6013c4ee78b9d5d7b41ed99c17f4f46bc91a14653b668d1f27c8db",
+      "missing": [
+        "price",
+        "cost_per_sale"
+      ],
+      "own_fee_established": false,
+      "source_scope": {
+        "candidate": "septic_system_inspection_coordination",
+        "decision": "Close bounded public gate, preserve unknown actual private terms.",
+        "limit": "Not a standalone intermediary fee. No independent fee published by this provider; not proof none exists anywhere.",
+        "locator": "Septic Inspection, lines 61\u201368",
+        "observed": "Advertised $300 paid directly to licensed contractor. Home inspection firm synchronizes appointment.",
+        "url": "https://hazelbakerinspections.com/septic-inspection/"
+      },
+      "verdict": "MISSING_INPUTS"
+    }
+  ],
+  "authenticated_qualified_count": 0,
+  "authority": "ACTUAL LEDGER/SOURCE NEGATIVES; SEPARATE CONTROLLED CLAIM SHAPE ONLY; NO AUTHENTICATION, ACTUAL RECEIPT, QUALIFICATION OR PLAN",
+  "controlled_contracts": {
+    "BUYER_PAYS_VENDOR_DIRECT": {
+      "authority": "HELD LOCAL EVIDENCE REQUIREMENTS ONLY; NO REVIEW REQUEST, RECEIPT SEMANTICS OR COMMERCIAL AUTHORIZATION",
+      "candidate": "freight",
+      "candidate_packet_fingerprint": "e384b3bf8e634034bac6ff0763008a85e2b9da34de1406e71759e69b4a60d3cd",
+      "cash_allocation_contract": {
+        "complex_local": {
+          "authority": "ASSERTED_LOCAL_PAYMENT_TERMS_ONLY; NO SOURCE ADDITIVITY, ACTUAL PAYMENT, OR FUNDING FACILITY ESTABLISHED",
+          "check_id": "translation:costs",
+          "events": {
+            "acquisition_cost_per_contact": {
+              "amount": "1",
+              "event_scope": {
+                "as_of": "2026-12-25",
+                "basis": "expense_per_distinct_eligible_contact_including_unsuccessful",
+                "buyer": "shipper",
+                "candidate_transaction_unit": "one completed shipment",
+                "currency": "USD",
+                "due_day": null,
+                "fulfillment": "carrier arrangement",
+                "geography": "Michigan",
+                "model_mode": "payer_route_one_off",
+                "offer": "one completed shipment",
+                "payer_route": "BUYER_PAYS_VENDOR_DIRECT",
+                "timing_terms_sha256": "a044f813954a8ad17a8ae28aaf59e43cfd9010de3e0e4d5b38728d0fd3f9438b"
+              },
+              "local_term": "acquisition_cost_per_contact"
+            },
+            "cost_per_sale": {
+              "amount": "2",
+              "event_scope": {
+                "as_of": "2026-12-25",
+                "basis": "disjoint_nonvendor_expense_per_committed_engagement",
+                "buyer": "shipper",
+                "candidate_transaction_unit": "one completed shipment",
+                "currency": "USD",
+                "due_day": 0,
+                "economic_effect": "OPERATOR_EXPENSE",
+                "fulfillment": "carrier arrangement",
+                "geography": "Michigan",
+                "model_mode": "payer_route_one_off",
+                "offer": "one completed shipment",
+                "payee_role": "NONVENDOR_COST_RECIPIENT",
+                "payer_role": "COORDINATOR",
+                "payer_route": "BUYER_PAYS_VENDOR_DIRECT",
+                "timing_rule": "DAYS_AFTER_BOOKING",
+                "timing_terms_sha256": "a044f813954a8ad17a8ae28aaf59e43cfd9010de3e0e4d5b38728d0fd3f9438b"
+              },
+              "local_term": "cost_per_sale"
+            },
+            "fee_rate": {
+              "amount": "0",
+              "event_scope": {
+                "as_of": "2026-12-25",
+                "basis": "monetary_processor_fee_per_modeled_customer_payment",
+                "buyer": "shipper",
+                "candidate_transaction_unit": "one completed shipment",
+                "currency": "USD",
+                "due_day": null,
+                "fulfillment": "carrier arrangement",
+                "geography": "Michigan",
+                "model_mode": "payer_route_one_off",
+                "offer": "one completed shipment",
+                "payer_route": "BUYER_PAYS_VENDOR_DIRECT",
+                "timing_terms_sha256": "a044f813954a8ad17a8ae28aaf59e43cfd9010de3e0e4d5b38728d0fd3f9438b"
+              },
+              "local_term": "fee_rate"
+            },
+            "price": {
+              "amount": "20",
+              "event_scope": {
+                "as_of": "2026-12-25",
+                "basis": "cleared_own_fee_per_accepted_engagement",
+                "buyer": "shipper",
+                "candidate_transaction_unit": "one completed shipment",
+                "currency": "USD",
+                "due_day": 2,
+                "economic_effect": "OWN_EARNED_FEE",
+                "fulfillment": "carrier arrangement",
+                "geography": "Michigan",
+                "model_mode": "payer_route_one_off",
+                "offer": "one completed shipment",
+                "payee_role": "COORDINATOR",
+                "payer_role": "BUYER",
+                "payer_route": "BUYER_PAYS_VENDOR_DIRECT",
+                "timing_rule": "DAYS_AFTER_BOOKING_NOT_BEFORE_ACCEPTANCE",
+                "timing_terms_sha256": "a044f813954a8ad17a8ae28aaf59e43cfd9010de3e0e4d5b38728d0fd3f9438b"
+              },
+              "local_term": "price"
+            },
+            "setup_cost": {
+              "amount": "0",
+              "event_scope": {
+                "as_of": "2026-12-25",
+                "basis": "one_time_setup_expense",
+                "buyer": "shipper",
+                "candidate_transaction_unit": "one completed shipment",
+                "currency": "USD",
+                "due_day": null,
+                "fulfillment": "carrier arrangement",
+                "geography": "Michigan",
+                "model_mode": "payer_route_one_off",
+                "offer": "one completed shipment",
+                "payer_route": "BUYER_PAYS_VENDOR_DIRECT",
+                "timing_terms_sha256": "a044f813954a8ad17a8ae28aaf59e43cfd9010de3e0e4d5b38728d0fd3f9438b"
+              },
+              "local_term": "setup_cost"
+            },
+            "vendor_payment": {
+              "amount": "8.25",
+              "event_scope": {
+                "as_of": "2026-12-25",
+                "basis": "separate_vendor_obligation_per_engagement",
+                "buyer": "shipper",
+                "candidate_transaction_unit": "one completed shipment",
+                "currency": "USD",
+                "due_day": null,
+                "economic_effect": "OUTSIDE_OPERATOR_CASH",
+                "fulfillment": "carrier arrangement",
+                "geography": "Michigan",
+                "model_mode": "payer_route_one_off",
+                "offer": "one completed shipment",
+                "payee_role": "VENDOR",
+                "payer_role": "BUYER",
+                "payer_route": "BUYER_PAYS_VENDOR_DIRECT",
+                "timing_rule": "DIRECT_VENDOR_TIMING_UNESTABLISHED",
+                "timing_terms_sha256": "a044f813954a8ad17a8ae28aaf59e43cfd9010de3e0e4d5b38728d0fd3f9438b"
+              },
+              "local_term": "payer_route_contract.vendor_amount_per_sale"
+            }
+          },
+          "payer_role_authority": "DECLARED ROLE ONLY; ACTUAL LEGAL COUNTERPARTIES, OBLIGATIONS, EVENT DATES AND SETTLEMENT UNVERIFIED",
+          "principal_rule": "Vendor principal disbursement included in gross BOOK commitment; recovery is separate cash, never earned fee. Direct buyer/vendor money is outside operator cash. Do not sum these different roles as expenses or revenue.",
+          "row_fields": [
+            "event_id",
+            "amount",
+            "receipt",
+            "line_locator",
+            "event_scope"
+          ],
+          "timing_terms": {
+            "collection_days": 2,
+            "customer_prepay": false,
+            "deadline_days": 20,
+            "delivery_contract": {
+              "acceptance_lag_days": 1,
+              "late_clearance_sensitivity_days": 2,
+              "post_acceptance_clearance_days": 1,
+              "scope": "CASH_BACKED_SUPPLIER_COMMITMENT_THEN_ACCEPTED_SERVICE_THEN_CLEARANCE_NO_PREPAY_OR_POST_DELIVERY_CLAIMS_IN_SCENARIO"
+            },
+            "payer_route_contract": {
+              "reimbursement_lag_days": null,
+              "route": "BUYER_PAYS_VENDOR_DIRECT",
+              "scope": "OWN_EARNED_FEE_ONLY_VENDOR_PAYMENT_EXCLUDED_FROM_OTHER_COSTS",
+              "vendor_amount_per_sale": "8.25"
+            },
+            "pilot_design_contract": {
+              "contact_schedule": [
+                {
+                  "contacts": 5,
+                  "day": 0
+                },
+                {
+                  "contacts": 5,
+                  "day": 1
+                }
+              ],
+              "conversion_floor": "0.3",
+              "design_alternative_rate": "0.9",
+              "max_committed_expense": "112.50",
+              "minimum_paid_delivered_cleared": 8,
+              "minimum_power": "0.8",
+              "observation_cutoff_day": 8,
+              "one_sided_alpha": "0.05",
+              "review_day": 9,
+              "sample_size": 10,
+              "scope": "FIXED_ELIGIBLE_COHORT_NO_REPLACEMENT_NO_RECEIPT_REUSE_NO_EARLY_GO"
+            },
+            "sales_days": 0,
+            "setup_days": 0
+          },
+          "unresolved_events": [
+            "vendor_payment_timing"
+          ]
+        },
+        "receipt_line_locator_contract": {
+          "authority": "Claimed physical span only; matching bytes/spans do not prove independent origin, amount, scope, date, settlement, disjoint economic postings or completeness.",
+          "indexing": "One-based inclusive LF-delimited physical lines in exact SHA-256 UTF-8 receipt bytes. Even a single line uses lines:27-27.",
+          "limits": "Positive canonical decimal integers, maximum 10,000,000 line index and 1,000 lines per span.",
+          "overlap": "No intersecting line spans for the same receipt content digest in the same monetary reconciliation, including distinct address aliases.",
+          "recovery": "Recover original exact bytes through authorized transport. For nontext originals require separately authenticated extraction lineage to exact text artifact; do not invent lines.",
+          "syntax": "lines:<first>-<last>"
+        }
+      },
+      "evidence_requirements": {
+        "delivery_acceptance": "Exact completed service and customer acceptance on the same eligible transaction and actual dates; no paid/successful delivery inferred from booking.",
+        "earned_fee": "Separate accepted own-fee contract, invoice/cleared payment and acceptance receipt; quote or vendor fee alone cannot prove earnings.",
+        "other_costs": "Disjoint operator unit, setup, contact, fees, standing and any collection costs including failed contacts, refund/obligations and timing; no duplicated vendor amount.",
+        "payer_roles": "Actual legal buyer, coordinator, supplier and beneficiary identities, exact offer/unit/location/date and service obligation; no regulator or vendor price inferred as own fee.",
+        "receipt_integrity": "Use existing canonical disjoint physical receipt lines and exact byte digests; separate amounts, parties, dates and monetary postings; independent original retrieval and semantic adjudication still required.",
+        "vendor_payment": "Separate vendor agreement, due obligation and original dated payment by the declared payer; direct buyer/vendor money is not operator cost or revenue."
+      },
+      "evidence_verified": false,
+      "execution_authorized": false,
+      "fingerprint": "3e55ca666d6f5f6e35f0a4d4a5ea0bcf161844cb3fae7fb7bfcd07745e1f9f4f",
+      "independent_lineage_verified": false,
+      "ledger_sha256": "529baae7b97db8855921a0c38e3952521f7a25e4458e8cd8b2feac4520978b08",
+      "local_audit_sha256": "0b6f5bb7781bcc070c2ececf2d905ee2c2858eb3b81fc2150b0a1c87ad0a0302",
+      "local_evidence_links": {},
+      "local_reference_binding": {
+        "local_term_refs": {},
+        "transaction_unit": "one completed shipment"
+      },
+      "local_reference_errors": [],
+      "objective_proposal_fingerprint": "26df4e488bb1460edcb9478400e35a78f925c4dc1213585624b4c15faca1efb1",
+      "protocol": "gb1_held_payer_route_evidence_v1",
+      "reference_status": "RETAINED_CONTEXT_ONLY",
+      "source_term_manifest": {
+        "authority": "INPUT-DIAGNOSTIC ONLY; NO TRANSACTION QUALIFICATION OR LOCAL TERM PROOF",
+        "computed_result_present": true,
+        "local_translation_verified": false,
+        "original_formulas": {
+          "contribution": "price - (fulfillment + acquisition + payment + overhead + obligations)",
+          "direct_costs": "fulfillment + acquisition + payment + overhead + obligations",
+          "revenue": "price"
+        },
+        "protocol": "gb1_source_term_manifest_v2",
+        "required_translation": [
+          "Reconcile buyer/operator, exact transaction unit, date, geography and currency.",
+          "Map each used expression, rate, quantity, whole-batch or standing cost, cost allocation, unused input and startup item to actual local obligations; no missing cost becomes zero.",
+          "Separate disjoint fixed, per-contact (including unsuccessful contacts) and per-settled-unit costs. An allocated lead cost per job and a separate acquisition share may overlap; verify actual payment units, unique eligible contacts and full acquisition cash before transfer.",
+          "Disaggregate recurring fees into exact incurred commitment, dated payments and supported cancellation/obligation horizon. Do not allocate one assumed month to a sale unless equivalent and verified.",
+          "Reconcile demand/unique cohort, supplier delivery, commitment and clearing dates, taxes, fees, refunds, capital and downside."
+        ],
+        "source_coverage": {
+          "acquisition": [
+            "acquisition"
+          ],
+          "fulfillment": [
+            "fulfillment"
+          ],
+          "obligations": [
+            "obligations"
+          ],
+          "overhead": [
+            "overhead"
+          ],
+          "payment": [
+            "payment"
+          ]
+        },
+        "source_startup_declarations": [],
+        "source_support": {
+          "acquisition": {
+            "declared_support": {
+              "established": true,
+              "finding_ids": [
+                "acquisition_gate"
+              ],
+              "reads": "The quoted scope explicitly supports this gate."
+            },
+            "finding_ids": [
+              "acquisition_gate"
+            ],
+            "missing_finding_ids": [],
+            "retained_findings": [
+              {
+                "basis": "observed",
+                "high": null,
+                "id": "acquisition_gate",
+                "low": null,
+                "quote": "Brokers acquire paying shippers through customer referrals and direct sales to procurement managers.",
+                "scope": "s",
+                "source_kind": "guide",
+                "supports": "economics",
+                "unit": "u",
+                "url": "https://a.com/x",
+                "what": "w"
+              }
+            ]
+          },
+          "cash_timing": {
+            "declared_support": {
+              "established": true,
+              "finding_ids": [
+                "cash_timing"
+              ],
+              "reads": "The quoted scope explicitly supports this gate."
+            },
+            "finding_ids": [
+              "cash_timing"
+            ],
+            "missing_finding_ids": [],
+            "retained_findings": [
+              {
+                "basis": "observed",
+                "high": null,
+                "id": "cash_timing",
+                "low": null,
+                "quote": "Shippers pay invoices net 30; carrier payment is due after delivery.",
+                "scope": "s",
+                "source_kind": "guide",
+                "supports": "economics",
+                "unit": "u",
+                "url": "https://a.com/x",
+                "what": "w"
+              }
+            ]
+          },
+          "demand": {
+            "declared_support": {
+              "established": true,
+              "finding_ids": [
+                "demand"
+              ],
+              "reads": "The quoted scope explicitly supports this gate."
+            },
+            "finding_ids": [
+              "demand"
+            ],
+            "missing_finding_ids": [],
+            "retained_findings": [
+              {
+                "basis": "observed",
+                "high": null,
+                "id": "demand",
+                "low": null,
+                "quote": "The broker completed 500 paid shipments last month.",
+                "scope": "s",
+                "source_kind": "guide",
+                "supports": "economics",
+                "unit": "u",
+                "url": "https://a.com/x",
+                "what": "w"
+              }
+            ]
+          },
+          "obligations": {
+            "declared_support": {
+              "established": true,
+              "finding_ids": [
+                "obligation_gate"
+              ],
+              "reads": "The quoted scope explicitly supports this gate."
+            },
+            "finding_ids": [
+              "obligation_gate"
+            ],
+            "missing_finding_ids": [],
+            "retained_findings": [
+              {
+                "basis": "observed",
+                "high": null,
+                "id": "obligation_gate",
+                "low": null,
+                "quote": "A broker must maintain a surety bond for its freight brokerage licence.",
+                "scope": "s",
+                "source_kind": "guide",
+                "supports": "economics",
+                "unit": "u",
+                "url": "https://a.com/x",
+                "what": "w"
+              }
+            ]
+          }
+        },
+        "terms": {
+          "acquisition": {
+            "computed_range": [
+              50.0,
+              50.0
+            ],
+            "coverage_categories": [
+              "acquisition"
+            ],
+            "declared_input": {
+              "finding_ids": [
+                "acquisition"
+              ],
+              "high": 50,
+              "low": 50,
+              "meaning": "acquisition",
+              "name": "acquisition",
+              "role": "cost"
+            },
+            "dropped_reason": null,
+            "expression_roles": [
+              "direct_costs",
+              "contribution"
+            ],
+            "finding_ids": [
+              "acquisition"
+            ],
+            "local_allocation_and_payment_timing": "NOT_ESTABLISHED",
+            "missing_finding_ids": [],
+            "retained_findings": [
+              {
+                "basis": "observed",
+                "high": 50,
+                "id": "acquisition",
+                "low": 50,
+                "quote": "The broker pays $50 per completed shipment for acquisition.",
+                "scope": "s",
+                "source_kind": "guide",
+                "supports": "economics",
+                "unit": "u",
+                "url": "https://a.com/x",
+                "what": "w"
+              }
+            ],
+            "source_state": "DOSSIER_COMPUTED_RANGE_NOT_LOCAL_TERMS",
+            "widened_from": null
+          },
+          "fulfillment": {
+            "computed_range": [
+              500.0,
+              500.0
+            ],
+            "coverage_categories": [
+              "fulfillment"
+            ],
+            "declared_input": {
+              "finding_ids": [
+                "fulfillment"
+              ],
+              "high": 500,
+              "low": 500,
+              "meaning": "fulfillment",
+              "name": "fulfillment",
+              "role": "cost"
+            },
+            "dropped_reason": null,
+            "expression_roles": [
+              "direct_costs",
+              "contribution"
+            ],
+            "finding_ids": [
+              "fulfillment"
+            ],
+            "local_allocation_and_payment_timing": "NOT_ESTABLISHED",
+            "missing_finding_ids": [],
+            "retained_findings": [
+              {
+                "basis": "observed",
+                "high": 500,
+                "id": "fulfillment",
+                "low": 500,
+                "quote": "The broker pays $500 per completed shipment for fulfillment.",
+                "scope": "s",
+                "source_kind": "guide",
+                "supports": "economics",
+                "unit": "u",
+                "url": "https://a.com/x",
+                "what": "w"
+              }
+            ],
+            "source_state": "DOSSIER_COMPUTED_RANGE_NOT_LOCAL_TERMS",
+            "widened_from": null
+          },
+          "obligations": {
+            "computed_range": [
+              10.0,
+              10.0
+            ],
+            "coverage_categories": [
+              "obligations"
+            ],
+            "declared_input": {
+              "finding_ids": [
+                "obligations"
+              ],
+              "high": 10,
+              "low": 10,
+              "meaning": "obligations",
+              "name": "obligations",
+              "role": "cost"
+            },
+            "dropped_reason": null,
+            "expression_roles": [
+              "direct_costs",
+              "contribution"
+            ],
+            "finding_ids": [
+              "obligations"
+            ],
+            "local_allocation_and_payment_timing": "NOT_ESTABLISHED",
+            "missing_finding_ids": [],
+            "retained_findings": [
+              {
+                "basis": "observed",
+                "high": 10,
+                "id": "obligations",
+                "low": 10,
+                "quote": "The broker pays $10 per completed shipment for obligations.",
+                "scope": "s",
+                "source_kind": "guide",
+                "supports": "economics",
+                "unit": "u",
+                "url": "https://a.com/x",
+                "what": "w"
+              }
+            ],
+            "source_state": "DOSSIER_COMPUTED_RANGE_NOT_LOCAL_TERMS",
+            "widened_from": null
+          },
+          "overhead": {
+            "computed_range": [
+              40.0,
+              40.0
+            ],
+            "coverage_categories": [
+              "overhead"
+            ],
+            "declared_input": {
+              "finding_ids": [
+                "overhead"
+              ],
+              "high": 40,
+              "low": 40,
+              "meaning": "overhead",
+              "name": "overhead",
+              "role": "cost"
+            },
+            "dropped_reason": null,
+            "expression_roles": [
+              "direct_costs",
+              "contribution"
+            ],
+            "finding_ids": [
+              "overhead"
+            ],
+            "local_allocation_and_payment_timing": "NOT_ESTABLISHED",
+            "missing_finding_ids": [],
+            "retained_findings": [
+              {
+                "basis": "observed",
+                "high": 40,
+                "id": "overhead",
+                "low": 40,
+                "quote": "The broker pays $40 per completed shipment for overhead.",
+                "scope": "s",
+                "source_kind": "guide",
+                "supports": "economics",
+                "unit": "u",
+                "url": "https://a.com/x",
+                "what": "w"
+              }
+            ],
+            "source_state": "DOSSIER_COMPUTED_RANGE_NOT_LOCAL_TERMS",
+            "widened_from": null
+          },
+          "payment": {
+            "computed_range": [
+              20.0,
+              20.0
+            ],
+            "coverage_categories": [
+              "payment"
+            ],
+            "declared_input": {
+              "finding_ids": [
+                "payment"
+              ],
+              "high": 20,
+              "low": 20,
+              "meaning": "payment",
+              "name": "payment",
+              "role": "cost"
+            },
+            "dropped_reason": null,
+            "expression_roles": [
+              "direct_costs",
+              "contribution"
+            ],
+            "finding_ids": [
+              "payment"
+            ],
+            "local_allocation_and_payment_timing": "NOT_ESTABLISHED",
+            "missing_finding_ids": [],
+            "retained_findings": [
+              {
+                "basis": "observed",
+                "high": 20,
+                "id": "payment",
+                "low": 20,
+                "quote": "The broker pays $20 per completed shipment for payment.",
+                "scope": "s",
+                "source_kind": "guide",
+                "supports": "economics",
+                "unit": "u",
+                "url": "https://a.com/x",
+                "what": "w"
+              }
+            ],
+            "source_state": "DOSSIER_COMPUTED_RANGE_NOT_LOCAL_TERMS",
+            "widened_from": null
+          },
+          "price": {
+            "computed_range": [
+              900.0,
+              900.0
+            ],
+            "coverage_categories": [],
+            "declared_input": {
+              "finding_ids": [
+                "price"
+              ],
+              "high": 900,
+              "low": 900,
+              "meaning": "price",
+              "name": "price",
+              "role": "revenue"
+            },
+            "dropped_reason": null,
+            "expression_roles": [
+              "revenue",
+              "contribution"
+            ],
+            "finding_ids": [
+              "price"
+            ],
+            "local_allocation_and_payment_timing": "NOT_ESTABLISHED",
+            "missing_finding_ids": [],
+            "retained_findings": [
+              {
+                "basis": "observed",
+                "high": 900,
+                "id": "price",
+                "low": 900,
+                "quote": "The broker receives $900 per completed shipment for price.",
+                "scope": "s",
+                "source_kind": "guide",
+                "supports": "economics",
+                "unit": "u",
+                "url": "https://a.com/x",
+                "what": "w"
+              }
+            ],
+            "source_state": "DOSSIER_COMPUTED_RANGE_NOT_LOCAL_TERMS",
+            "widened_from": null
+          }
+        },
+        "unit": "one completed shipment",
+        "unparsed_source_support": null,
+        "unreadable_or_missing_formulas": []
+      }
+    },
+    "COORDINATOR_ADVANCES_REIMBURSED": {
+      "authority": "HELD LOCAL EVIDENCE REQUIREMENTS ONLY; NO REVIEW REQUEST, RECEIPT SEMANTICS OR COMMERCIAL AUTHORIZATION",
+      "candidate": "freight",
+      "candidate_packet_fingerprint": "e384b3bf8e634034bac6ff0763008a85e2b9da34de1406e71759e69b4a60d3cd",
+      "cash_allocation_contract": {
+        "complex_local": {
+          "authority": "ASSERTED_LOCAL_PAYMENT_TERMS_ONLY; NO SOURCE ADDITIVITY, ACTUAL PAYMENT, OR FUNDING FACILITY ESTABLISHED",
+          "check_id": "translation:costs",
+          "events": {
+            "acquisition_cost_per_contact": {
+              "amount": "1",
+              "event_scope": {
+                "as_of": "2026-12-25",
+                "basis": "expense_per_distinct_eligible_contact_including_unsuccessful",
+                "buyer": "shipper",
+                "candidate_transaction_unit": "one completed shipment",
+                "currency": "USD",
+                "due_day": null,
+                "fulfillment": "carrier arrangement",
+                "geography": "Michigan",
+                "model_mode": "payer_route_one_off",
+                "offer": "one completed shipment",
+                "payer_route": "COORDINATOR_ADVANCES_REIMBURSED",
+                "timing_terms_sha256": "507681109fd2b69b91a3603137ccc7c4c8e12ecd4ea929be64586eb43e56c6b5"
+              },
+              "local_term": "acquisition_cost_per_contact"
+            },
+            "cost_per_sale": {
+              "amount": "2",
+              "event_scope": {
+                "as_of": "2026-12-25",
+                "basis": "disjoint_nonvendor_expense_per_committed_engagement",
+                "buyer": "shipper",
+                "candidate_transaction_unit": "one completed shipment",
+                "currency": "USD",
+                "due_day": 0,
+                "economic_effect": "OPERATOR_EXPENSE",
+                "fulfillment": "carrier arrangement",
+                "geography": "Michigan",
+                "model_mode": "payer_route_one_off",
+                "offer": "one completed shipment",
+                "payee_role": "NONVENDOR_COST_RECIPIENT",
+                "payer_role": "COORDINATOR",
+                "payer_route": "COORDINATOR_ADVANCES_REIMBURSED",
+                "timing_rule": "DAYS_AFTER_BOOKING",
+                "timing_terms_sha256": "507681109fd2b69b91a3603137ccc7c4c8e12ecd4ea929be64586eb43e56c6b5"
+              },
+              "local_term": "cost_per_sale"
+            },
+            "fee_rate": {
+              "amount": "0",
+              "event_scope": {
+                "as_of": "2026-12-25",
+                "basis": "monetary_processor_fee_per_modeled_customer_payment",
+                "buyer": "shipper",
+                "candidate_transaction_unit": "one completed shipment",
+                "currency": "USD",
+                "due_day": null,
+                "fulfillment": "carrier arrangement",
+                "geography": "Michigan",
+                "model_mode": "payer_route_one_off",
+                "offer": "one completed shipment",
+                "payer_route": "COORDINATOR_ADVANCES_REIMBURSED",
+                "timing_terms_sha256": "507681109fd2b69b91a3603137ccc7c4c8e12ecd4ea929be64586eb43e56c6b5"
+              },
+              "local_term": "fee_rate"
+            },
+            "price": {
+              "amount": "20",
+              "event_scope": {
+                "as_of": "2026-12-25",
+                "basis": "cleared_own_fee_per_accepted_engagement",
+                "buyer": "shipper",
+                "candidate_transaction_unit": "one completed shipment",
+                "currency": "USD",
+                "due_day": 2,
+                "economic_effect": "OWN_EARNED_FEE",
+                "fulfillment": "carrier arrangement",
+                "geography": "Michigan",
+                "model_mode": "payer_route_one_off",
+                "offer": "one completed shipment",
+                "payee_role": "COORDINATOR",
+                "payer_role": "BUYER",
+                "payer_route": "COORDINATOR_ADVANCES_REIMBURSED",
+                "timing_rule": "DAYS_AFTER_BOOKING_NOT_BEFORE_ACCEPTANCE",
+                "timing_terms_sha256": "507681109fd2b69b91a3603137ccc7c4c8e12ecd4ea929be64586eb43e56c6b5"
+              },
+              "local_term": "price"
+            },
+            "setup_cost": {
+              "amount": "0",
+              "event_scope": {
+                "as_of": "2026-12-25",
+                "basis": "one_time_setup_expense",
+                "buyer": "shipper",
+                "candidate_transaction_unit": "one completed shipment",
+                "currency": "USD",
+                "due_day": null,
+                "fulfillment": "carrier arrangement",
+                "geography": "Michigan",
+                "model_mode": "payer_route_one_off",
+                "offer": "one completed shipment",
+                "payer_route": "COORDINATOR_ADVANCES_REIMBURSED",
+                "timing_terms_sha256": "507681109fd2b69b91a3603137ccc7c4c8e12ecd4ea929be64586eb43e56c6b5"
+              },
+              "local_term": "setup_cost"
+            },
+            "vendor_payment": {
+              "amount": "8.25",
+              "event_scope": {
+                "as_of": "2026-12-25",
+                "basis": "separate_vendor_obligation_per_engagement",
+                "buyer": "shipper",
+                "candidate_transaction_unit": "one completed shipment",
+                "currency": "USD",
+                "due_day": 0,
+                "economic_effect": "OPERATOR_PRINCIPAL_DISBURSEMENT",
+                "fulfillment": "carrier arrangement",
+                "geography": "Michigan",
+                "model_mode": "payer_route_one_off",
+                "offer": "one completed shipment",
+                "payee_role": "VENDOR",
+                "payer_role": "COORDINATOR",
+                "payer_route": "COORDINATOR_ADVANCES_REIMBURSED",
+                "timing_rule": "DAYS_AFTER_BOOKING",
+                "timing_terms_sha256": "507681109fd2b69b91a3603137ccc7c4c8e12ecd4ea929be64586eb43e56c6b5"
+              },
+              "local_term": "payer_route_contract.vendor_amount_per_sale"
+            },
+            "vendor_principal_clearance": {
+              "amount": "8.25",
+              "event_scope": {
+                "as_of": "2026-12-25",
+                "basis": "cleared_reimbursement_of_advanced_principal_per_engagement",
+                "buyer": "shipper",
+                "candidate_transaction_unit": "one completed shipment",
+                "currency": "USD",
+                "due_day": 5,
+                "economic_effect": "PRINCIPAL_RECOVERY_NOT_EARNED_REVENUE",
+                "fulfillment": "carrier arrangement",
+                "geography": "Michigan",
+                "model_mode": "payer_route_one_off",
+                "offer": "one completed shipment",
+                "payee_role": "COORDINATOR",
+                "payer_role": "REIMBURSING_PARTY",
+                "payer_route": "COORDINATOR_ADVANCES_REIMBURSED",
+                "timing_rule": "DAYS_AFTER_BOOKING",
+                "timing_terms_sha256": "507681109fd2b69b91a3603137ccc7c4c8e12ecd4ea929be64586eb43e56c6b5"
+              },
+              "local_term": "payer_route_contract.vendor_amount_per_sale"
+            }
+          },
+          "payer_role_authority": "DECLARED ROLE ONLY; ACTUAL LEGAL COUNTERPARTIES, OBLIGATIONS, EVENT DATES AND SETTLEMENT UNVERIFIED",
+          "principal_rule": "Vendor principal disbursement included in gross BOOK commitment; recovery is separate cash, never earned fee. Direct buyer/vendor money is outside operator cash. Do not sum these different roles as expenses or revenue.",
+          "row_fields": [
+            "event_id",
+            "amount",
+            "receipt",
+            "line_locator",
+            "event_scope"
+          ],
+          "timing_terms": {
+            "collection_days": 2,
+            "customer_prepay": false,
+            "deadline_days": 20,
+            "delivery_contract": {
+              "acceptance_lag_days": 1,
+              "late_clearance_sensitivity_days": 2,
+              "post_acceptance_clearance_days": 1,
+              "scope": "CASH_BACKED_SUPPLIER_COMMITMENT_THEN_ACCEPTED_SERVICE_THEN_CLEARANCE_NO_PREPAY_OR_POST_DELIVERY_CLAIMS_IN_SCENARIO"
+            },
+            "payer_route_contract": {
+              "reimbursement_lag_days": 5,
+              "route": "COORDINATOR_ADVANCES_REIMBURSED",
+              "scope": "OWN_EARNED_FEE_ONLY_VENDOR_PAYMENT_EXCLUDED_FROM_OTHER_COSTS",
+              "vendor_amount_per_sale": "8.25"
+            },
+            "pilot_design_contract": {
+              "contact_schedule": [
+                {
+                  "contacts": 5,
+                  "day": 0
+                },
+                {
+                  "contacts": 5,
+                  "day": 1
+                }
+              ],
+              "conversion_floor": "0.3",
+              "design_alternative_rate": "0.9",
+              "max_committed_expense": "112.50",
+              "minimum_paid_delivered_cleared": 8,
+              "minimum_power": "0.8",
+              "observation_cutoff_day": 8,
+              "one_sided_alpha": "0.05",
+              "review_day": 9,
+              "sample_size": 10,
+              "scope": "FIXED_ELIGIBLE_COHORT_NO_REPLACEMENT_NO_RECEIPT_REUSE_NO_EARLY_GO"
+            },
+            "sales_days": 0,
+            "setup_days": 0
+          },
+          "unresolved_events": []
+        },
+        "receipt_line_locator_contract": {
+          "authority": "Claimed physical span only; matching bytes/spans do not prove independent origin, amount, scope, date, settlement, disjoint economic postings or completeness.",
+          "indexing": "One-based inclusive LF-delimited physical lines in exact SHA-256 UTF-8 receipt bytes. Even a single line uses lines:27-27.",
+          "limits": "Positive canonical decimal integers, maximum 10,000,000 line index and 1,000 lines per span.",
+          "overlap": "No intersecting line spans for the same receipt content digest in the same monetary reconciliation, including distinct address aliases.",
+          "recovery": "Recover original exact bytes through authorized transport. For nontext originals require separately authenticated extraction lineage to exact text artifact; do not invent lines.",
+          "syntax": "lines:<first>-<last>"
+        }
+      },
+      "evidence_requirements": {
+        "delivery_acceptance": "Exact completed service and customer acceptance on the same eligible transaction and actual dates; no paid/successful delivery inferred from booking.",
+        "earned_fee": "Separate accepted own-fee contract, invoice/cleared payment and acceptance receipt; quote or vendor fee alone cannot prove earnings.",
+        "other_costs": "Disjoint operator unit, setup, contact, fees, standing and any collection costs including failed contacts, refund/obligations and timing; no duplicated vendor amount.",
+        "payer_roles": "Actual legal buyer, coordinator, supplier and beneficiary identities, exact offer/unit/location/date and service obligation; no regulator or vendor price inferred as own fee.",
+        "principal_recovery": "Authorized actual advance and independent dated repayment/clearance tied to that advance; not an earned fee, no assumed recovery on nonpayment or cap recycling.",
+        "receipt_integrity": "Use existing canonical disjoint physical receipt lines and exact byte digests; separate amounts, parties, dates and monetary postings; independent original retrieval and semantic adjudication still required.",
+        "vendor_payment": "Separate vendor agreement, due obligation and original dated payment by the declared payer; direct buyer/vendor money is not operator cost or revenue."
+      },
+      "evidence_verified": false,
+      "execution_authorized": false,
+      "fingerprint": "97de345210deb9f9f4b789871e84a3d5f340cf7508f1c012a355ae3f8c2daa8c",
+      "independent_lineage_verified": false,
+      "ledger_sha256": "529baae7b97db8855921a0c38e3952521f7a25e4458e8cd8b2feac4520978b08",
+      "local_audit_sha256": "0836958e2722941ab878ad65fcee06b51409c9f9a3e0eb2fe03d6fe061c6215b",
+      "local_evidence_links": {},
+      "local_reference_binding": {
+        "local_term_refs": {},
+        "transaction_unit": "one completed shipment"
+      },
+      "local_reference_errors": [],
+      "objective_proposal_fingerprint": "df5de29e8170a6f88d79383da5b94d38a0e2c2b3bc9e909021317e578852e138",
+      "protocol": "gb1_held_payer_route_evidence_v1",
+      "reference_status": "RETAINED_CONTEXT_ONLY",
+      "source_term_manifest": {
+        "authority": "INPUT-DIAGNOSTIC ONLY; NO TRANSACTION QUALIFICATION OR LOCAL TERM PROOF",
+        "computed_result_present": true,
+        "local_translation_verified": false,
+        "original_formulas": {
+          "contribution": "price - (fulfillment + acquisition + payment + overhead + obligations)",
+          "direct_costs": "fulfillment + acquisition + payment + overhead + obligations",
+          "revenue": "price"
+        },
+        "protocol": "gb1_source_term_manifest_v2",
+        "required_translation": [
+          "Reconcile buyer/operator, exact transaction unit, date, geography and currency.",
+          "Map each used expression, rate, quantity, whole-batch or standing cost, cost allocation, unused input and startup item to actual local obligations; no missing cost becomes zero.",
+          "Separate disjoint fixed, per-contact (including unsuccessful contacts) and per-settled-unit costs. An allocated lead cost per job and a separate acquisition share may overlap; verify actual payment units, unique eligible contacts and full acquisition cash before transfer.",
+          "Disaggregate recurring fees into exact incurred commitment, dated payments and supported cancellation/obligation horizon. Do not allocate one assumed month to a sale unless equivalent and verified.",
+          "Reconcile demand/unique cohort, supplier delivery, commitment and clearing dates, taxes, fees, refunds, capital and downside."
+        ],
+        "source_coverage": {
+          "acquisition": [
+            "acquisition"
+          ],
+          "fulfillment": [
+            "fulfillment"
+          ],
+          "obligations": [
+            "obligations"
+          ],
+          "overhead": [
+            "overhead"
+          ],
+          "payment": [
+            "payment"
+          ]
+        },
+        "source_startup_declarations": [],
+        "source_support": {
+          "acquisition": {
+            "declared_support": {
+              "established": true,
+              "finding_ids": [
+                "acquisition_gate"
+              ],
+              "reads": "The quoted scope explicitly supports this gate."
+            },
+            "finding_ids": [
+              "acquisition_gate"
+            ],
+            "missing_finding_ids": [],
+            "retained_findings": [
+              {
+                "basis": "observed",
+                "high": null,
+                "id": "acquisition_gate",
+                "low": null,
+                "quote": "Brokers acquire paying shippers through customer referrals and direct sales to procurement managers.",
+                "scope": "s",
+                "source_kind": "guide",
+                "supports": "economics",
+                "unit": "u",
+                "url": "https://a.com/x",
+                "what": "w"
+              }
+            ]
+          },
+          "cash_timing": {
+            "declared_support": {
+              "established": true,
+              "finding_ids": [
+                "cash_timing"
+              ],
+              "reads": "The quoted scope explicitly supports this gate."
+            },
+            "finding_ids": [
+              "cash_timing"
+            ],
+            "missing_finding_ids": [],
+            "retained_findings": [
+              {
+                "basis": "observed",
+                "high": null,
+                "id": "cash_timing",
+                "low": null,
+                "quote": "Shippers pay invoices net 30; carrier payment is due after delivery.",
+                "scope": "s",
+                "source_kind": "guide",
+                "supports": "economics",
+                "unit": "u",
+                "url": "https://a.com/x",
+                "what": "w"
+              }
+            ]
+          },
+          "demand": {
+            "declared_support": {
+              "established": true,
+              "finding_ids": [
+                "demand"
+              ],
+              "reads": "The quoted scope explicitly supports this gate."
+            },
+            "finding_ids": [
+              "demand"
+            ],
+            "missing_finding_ids": [],
+            "retained_findings": [
+              {
+                "basis": "observed",
+                "high": null,
+                "id": "demand",
+                "low": null,
+                "quote": "The broker completed 500 paid shipments last month.",
+                "scope": "s",
+                "source_kind": "guide",
+                "supports": "economics",
+                "unit": "u",
+                "url": "https://a.com/x",
+                "what": "w"
+              }
+            ]
+          },
+          "obligations": {
+            "declared_support": {
+              "established": true,
+              "finding_ids": [
+                "obligation_gate"
+              ],
+              "reads": "The quoted scope explicitly supports this gate."
+            },
+            "finding_ids": [
+              "obligation_gate"
+            ],
+            "missing_finding_ids": [],
+            "retained_findings": [
+              {
+                "basis": "observed",
+                "high": null,
+                "id": "obligation_gate",
+                "low": null,
+                "quote": "A broker must maintain a surety bond for its freight brokerage licence.",
+                "scope": "s",
+                "source_kind": "guide",
+                "supports": "economics",
+                "unit": "u",
+                "url": "https://a.com/x",
+                "what": "w"
+              }
+            ]
+          }
+        },
+        "terms": {
+          "acquisition": {
+            "computed_range": [
+              50.0,
+              50.0
+            ],
+            "coverage_categories": [
+              "acquisition"
+            ],
+            "declared_input": {
+              "finding_ids": [
+                "acquisition"
+              ],
+              "high": 50,
+              "low": 50,
+              "meaning": "acquisition",
+              "name": "acquisition",
+              "role": "cost"
+            },
+            "dropped_reason": null,
+            "expression_roles": [
+              "direct_costs",
+              "contribution"
+            ],
+            "finding_ids": [
+              "acquisition"
+            ],
+            "local_allocation_and_payment_timing": "NOT_ESTABLISHED",
+            "missing_finding_ids": [],
+            "retained_findings": [
+              {
+                "basis": "observed",
+                "high": 50,
+                "id": "acquisition",
+                "low": 50,
+                "quote": "The broker pays $50 per completed shipment for acquisition.",
+                "scope": "s",
+                "source_kind": "guide",
+                "supports": "economics",
+                "unit": "u",
+                "url": "https://a.com/x",
+                "what": "w"
+              }
+            ],
+            "source_state": "DOSSIER_COMPUTED_RANGE_NOT_LOCAL_TERMS",
+            "widened_from": null
+          },
+          "fulfillment": {
+            "computed_range": [
+              500.0,
+              500.0
+            ],
+            "coverage_categories": [
+              "fulfillment"
+            ],
+            "declared_input": {
+              "finding_ids": [
+                "fulfillment"
+              ],
+              "high": 500,
+              "low": 500,
+              "meaning": "fulfillment",
+              "name": "fulfillment",
+              "role": "cost"
+            },
+            "dropped_reason": null,
+            "expression_roles": [
+              "direct_costs",
+              "contribution"
+            ],
+            "finding_ids": [
+              "fulfillment"
+            ],
+            "local_allocation_and_payment_timing": "NOT_ESTABLISHED",
+            "missing_finding_ids": [],
+            "retained_findings": [
+              {
+                "basis": "observed",
+                "high": 500,
+                "id": "fulfillment",
+                "low": 500,
+                "quote": "The broker pays $500 per completed shipment for fulfillment.",
+                "scope": "s",
+                "source_kind": "guide",
+                "supports": "economics",
+                "unit": "u",
+                "url": "https://a.com/x",
+                "what": "w"
+              }
+            ],
+            "source_state": "DOSSIER_COMPUTED_RANGE_NOT_LOCAL_TERMS",
+            "widened_from": null
+          },
+          "obligations": {
+            "computed_range": [
+              10.0,
+              10.0
+            ],
+            "coverage_categories": [
+              "obligations"
+            ],
+            "declared_input": {
+              "finding_ids": [
+                "obligations"
+              ],
+              "high": 10,
+              "low": 10,
+              "meaning": "obligations",
+              "name": "obligations",
+              "role": "cost"
+            },
+            "dropped_reason": null,
+            "expression_roles": [
+              "direct_costs",
+              "contribution"
+            ],
+            "finding_ids": [
+              "obligations"
+            ],
+            "local_allocation_and_payment_timing": "NOT_ESTABLISHED",
+            "missing_finding_ids": [],
+            "retained_findings": [
+              {
+                "basis": "observed",
+                "high": 10,
+                "id": "obligations",
+                "low": 10,
+                "quote": "The broker pays $10 per completed shipment for obligations.",
+                "scope": "s",
+                "source_kind": "guide",
+                "supports": "economics",
+                "unit": "u",
+                "url": "https://a.com/x",
+                "what": "w"
+              }
+            ],
+            "source_state": "DOSSIER_COMPUTED_RANGE_NOT_LOCAL_TERMS",
+            "widened_from": null
+          },
+          "overhead": {
+            "computed_range": [
+              40.0,
+              40.0
+            ],
+            "coverage_categories": [
+              "overhead"
+            ],
+            "declared_input": {
+              "finding_ids": [
+                "overhead"
+              ],
+              "high": 40,
+              "low": 40,
+              "meaning": "overhead",
+              "name": "overhead",
+              "role": "cost"
+            },
+            "dropped_reason": null,
+            "expression_roles": [
+              "direct_costs",
+              "contribution"
+            ],
+            "finding_ids": [
+              "overhead"
+            ],
+            "local_allocation_and_payment_timing": "NOT_ESTABLISHED",
+            "missing_finding_ids": [],
+            "retained_findings": [
+              {
+                "basis": "observed",
+                "high": 40,
+                "id": "overhead",
+                "low": 40,
+                "quote": "The broker pays $40 per completed shipment for overhead.",
+                "scope": "s",
+                "source_kind": "guide",
+                "supports": "economics",
+                "unit": "u",
+                "url": "https://a.com/x",
+                "what": "w"
+              }
+            ],
+            "source_state": "DOSSIER_COMPUTED_RANGE_NOT_LOCAL_TERMS",
+            "widened_from": null
+          },
+          "payment": {
+            "computed_range": [
+              20.0,
+              20.0
+            ],
+            "coverage_categories": [
+              "payment"
+            ],
+            "declared_input": {
+              "finding_ids": [
+                "payment"
+              ],
+              "high": 20,
+              "low": 20,
+              "meaning": "payment",
+              "name": "payment",
+              "role": "cost"
+            },
+            "dropped_reason": null,
+            "expression_roles": [
+              "direct_costs",
+              "contribution"
+            ],
+            "finding_ids": [
+              "payment"
+            ],
+            "local_allocation_and_payment_timing": "NOT_ESTABLISHED",
+            "missing_finding_ids": [],
+            "retained_findings": [
+              {
+                "basis": "observed",
+                "high": 20,
+                "id": "payment",
+                "low": 20,
+                "quote": "The broker pays $20 per completed shipment for payment.",
+                "scope": "s",
+                "source_kind": "guide",
+                "supports": "economics",
+                "unit": "u",
+                "url": "https://a.com/x",
+                "what": "w"
+              }
+            ],
+            "source_state": "DOSSIER_COMPUTED_RANGE_NOT_LOCAL_TERMS",
+            "widened_from": null
+          },
+          "price": {
+            "computed_range": [
+              900.0,
+              900.0
+            ],
+            "coverage_categories": [],
+            "declared_input": {
+              "finding_ids": [
+                "price"
+              ],
+              "high": 900,
+              "low": 900,
+              "meaning": "price",
+              "name": "price",
+              "role": "revenue"
+            },
+            "dropped_reason": null,
+            "expression_roles": [
+              "revenue",
+              "contribution"
+            ],
+            "finding_ids": [
+              "price"
+            ],
+            "local_allocation_and_payment_timing": "NOT_ESTABLISHED",
+            "missing_finding_ids": [],
+            "retained_findings": [
+              {
+                "basis": "observed",
+                "high": 900,
+                "id": "price",
+                "low": 900,
+                "quote": "The broker receives $900 per completed shipment for price.",
+                "scope": "s",
+                "source_kind": "guide",
+                "supports": "economics",
+                "unit": "u",
+                "url": "https://a.com/x",
+                "what": "w"
+              }
+            ],
+            "source_state": "DOSSIER_COMPUTED_RANGE_NOT_LOCAL_TERMS",
+            "widened_from": null
+          }
+        },
+        "unit": "one completed shipment",
+        "unparsed_source_support": null,
+        "unreadable_or_missing_formulas": []
+      }
+    },
+    "COORDINATOR_BEAR_UNREIMBURSED": {
+      "authority": "HELD LOCAL EVIDENCE REQUIREMENTS ONLY; NO REVIEW REQUEST, RECEIPT SEMANTICS OR COMMERCIAL AUTHORIZATION",
+      "candidate": "freight",
+      "candidate_packet_fingerprint": "e384b3bf8e634034bac6ff0763008a85e2b9da34de1406e71759e69b4a60d3cd",
+      "cash_allocation_contract": {
+        "complex_local": {
+          "authority": "ASSERTED_LOCAL_PAYMENT_TERMS_ONLY; NO SOURCE ADDITIVITY, ACTUAL PAYMENT, OR FUNDING FACILITY ESTABLISHED",
+          "check_id": "translation:costs",
+          "events": {
+            "acquisition_cost_per_contact": {
+              "amount": "1",
+              "event_scope": {
+                "as_of": "2026-12-25",
+                "basis": "expense_per_distinct_eligible_contact_including_unsuccessful",
+                "buyer": "shipper",
+                "candidate_transaction_unit": "one completed shipment",
+                "currency": "USD",
+                "due_day": null,
+                "fulfillment": "carrier arrangement",
+                "geography": "Michigan",
+                "model_mode": "payer_route_one_off",
+                "offer": "one completed shipment",
+                "payer_route": "COORDINATOR_BEAR_UNREIMBURSED",
+                "timing_terms_sha256": "29c69aac755bff3a54cc10029c1bcd39ee865f23f94e13c2057e3005665b3ae4"
+              },
+              "local_term": "acquisition_cost_per_contact"
+            },
+            "cost_per_sale": {
+              "amount": "2",
+              "event_scope": {
+                "as_of": "2026-12-25",
+                "basis": "disjoint_nonvendor_expense_per_committed_engagement",
+                "buyer": "shipper",
+                "candidate_transaction_unit": "one completed shipment",
+                "currency": "USD",
+                "due_day": 0,
+                "economic_effect": "OPERATOR_EXPENSE",
+                "fulfillment": "carrier arrangement",
+                "geography": "Michigan",
+                "model_mode": "payer_route_one_off",
+                "offer": "one completed shipment",
+                "payee_role": "NONVENDOR_COST_RECIPIENT",
+                "payer_role": "COORDINATOR",
+                "payer_route": "COORDINATOR_BEAR_UNREIMBURSED",
+                "timing_rule": "DAYS_AFTER_BOOKING",
+                "timing_terms_sha256": "29c69aac755bff3a54cc10029c1bcd39ee865f23f94e13c2057e3005665b3ae4"
+              },
+              "local_term": "cost_per_sale"
+            },
+            "fee_rate": {
+              "amount": "0",
+              "event_scope": {
+                "as_of": "2026-12-25",
+                "basis": "monetary_processor_fee_per_modeled_customer_payment",
+                "buyer": "shipper",
+                "candidate_transaction_unit": "one completed shipment",
+                "currency": "USD",
+                "due_day": null,
+                "fulfillment": "carrier arrangement",
+                "geography": "Michigan",
+                "model_mode": "payer_route_one_off",
+                "offer": "one completed shipment",
+                "payer_route": "COORDINATOR_BEAR_UNREIMBURSED",
+                "timing_terms_sha256": "29c69aac755bff3a54cc10029c1bcd39ee865f23f94e13c2057e3005665b3ae4"
+              },
+              "local_term": "fee_rate"
+            },
+            "price": {
+              "amount": "20",
+              "event_scope": {
+                "as_of": "2026-12-25",
+                "basis": "cleared_own_fee_per_accepted_engagement",
+                "buyer": "shipper",
+                "candidate_transaction_unit": "one completed shipment",
+                "currency": "USD",
+                "due_day": 2,
+                "economic_effect": "OWN_EARNED_FEE",
+                "fulfillment": "carrier arrangement",
+                "geography": "Michigan",
+                "model_mode": "payer_route_one_off",
+                "offer": "one completed shipment",
+                "payee_role": "COORDINATOR",
+                "payer_role": "BUYER",
+                "payer_route": "COORDINATOR_BEAR_UNREIMBURSED",
+                "timing_rule": "DAYS_AFTER_BOOKING_NOT_BEFORE_ACCEPTANCE",
+                "timing_terms_sha256": "29c69aac755bff3a54cc10029c1bcd39ee865f23f94e13c2057e3005665b3ae4"
+              },
+              "local_term": "price"
+            },
+            "setup_cost": {
+              "amount": "0",
+              "event_scope": {
+                "as_of": "2026-12-25",
+                "basis": "one_time_setup_expense",
+                "buyer": "shipper",
+                "candidate_transaction_unit": "one completed shipment",
+                "currency": "USD",
+                "due_day": null,
+                "fulfillment": "carrier arrangement",
+                "geography": "Michigan",
+                "model_mode": "payer_route_one_off",
+                "offer": "one completed shipment",
+                "payer_route": "COORDINATOR_BEAR_UNREIMBURSED",
+                "timing_terms_sha256": "29c69aac755bff3a54cc10029c1bcd39ee865f23f94e13c2057e3005665b3ae4"
+              },
+              "local_term": "setup_cost"
+            },
+            "vendor_payment": {
+              "amount": "8.25",
+              "event_scope": {
+                "as_of": "2026-12-25",
+                "basis": "separate_vendor_obligation_per_engagement",
+                "buyer": "shipper",
+                "candidate_transaction_unit": "one completed shipment",
+                "currency": "USD",
+                "due_day": 0,
+                "economic_effect": "OPERATOR_EXPENSE",
+                "fulfillment": "carrier arrangement",
+                "geography": "Michigan",
+                "model_mode": "payer_route_one_off",
+                "offer": "one completed shipment",
+                "payee_role": "VENDOR",
+                "payer_role": "COORDINATOR",
+                "payer_route": "COORDINATOR_BEAR_UNREIMBURSED",
+                "timing_rule": "DAYS_AFTER_BOOKING",
+                "timing_terms_sha256": "29c69aac755bff3a54cc10029c1bcd39ee865f23f94e13c2057e3005665b3ae4"
+              },
+              "local_term": "payer_route_contract.vendor_amount_per_sale"
+            }
+          },
+          "payer_role_authority": "DECLARED ROLE ONLY; ACTUAL LEGAL COUNTERPARTIES, OBLIGATIONS, EVENT DATES AND SETTLEMENT UNVERIFIED",
+          "principal_rule": "Vendor principal disbursement included in gross BOOK commitment; recovery is separate cash, never earned fee. Direct buyer/vendor money is outside operator cash. Do not sum these different roles as expenses or revenue.",
+          "row_fields": [
+            "event_id",
+            "amount",
+            "receipt",
+            "line_locator",
+            "event_scope"
+          ],
+          "timing_terms": {
+            "collection_days": 2,
+            "customer_prepay": false,
+            "deadline_days": 20,
+            "delivery_contract": {
+              "acceptance_lag_days": 1,
+              "late_clearance_sensitivity_days": 2,
+              "post_acceptance_clearance_days": 1,
+              "scope": "CASH_BACKED_SUPPLIER_COMMITMENT_THEN_ACCEPTED_SERVICE_THEN_CLEARANCE_NO_PREPAY_OR_POST_DELIVERY_CLAIMS_IN_SCENARIO"
+            },
+            "payer_route_contract": {
+              "reimbursement_lag_days": null,
+              "route": "COORDINATOR_BEAR_UNREIMBURSED",
+              "scope": "OWN_EARNED_FEE_ONLY_VENDOR_PAYMENT_EXCLUDED_FROM_OTHER_COSTS",
+              "vendor_amount_per_sale": "8.25"
+            },
+            "pilot_design_contract": {
+              "contact_schedule": [
+                {
+                  "contacts": 5,
+                  "day": 0
+                },
+                {
+                  "contacts": 5,
+                  "day": 1
+                }
+              ],
+              "conversion_floor": "0.3",
+              "design_alternative_rate": "0.9",
+              "max_committed_expense": "112.50",
+              "minimum_paid_delivered_cleared": 8,
+              "minimum_power": "0.8",
+              "observation_cutoff_day": 8,
+              "one_sided_alpha": "0.05",
+              "review_day": 9,
+              "sample_size": 10,
+              "scope": "FIXED_ELIGIBLE_COHORT_NO_REPLACEMENT_NO_RECEIPT_REUSE_NO_EARLY_GO"
+            },
+            "sales_days": 0,
+            "setup_days": 0
+          },
+          "unresolved_events": []
+        },
+        "receipt_line_locator_contract": {
+          "authority": "Claimed physical span only; matching bytes/spans do not prove independent origin, amount, scope, date, settlement, disjoint economic postings or completeness.",
+          "indexing": "One-based inclusive LF-delimited physical lines in exact SHA-256 UTF-8 receipt bytes. Even a single line uses lines:27-27.",
+          "limits": "Positive canonical decimal integers, maximum 10,000,000 line index and 1,000 lines per span.",
+          "overlap": "No intersecting line spans for the same receipt content digest in the same monetary reconciliation, including distinct address aliases.",
+          "recovery": "Recover original exact bytes through authorized transport. For nontext originals require separately authenticated extraction lineage to exact text artifact; do not invent lines.",
+          "syntax": "lines:<first>-<last>"
+        }
+      },
+      "evidence_requirements": {
+        "delivery_acceptance": "Exact completed service and customer acceptance on the same eligible transaction and actual dates; no paid/successful delivery inferred from booking.",
+        "earned_fee": "Separate accepted own-fee contract, invoice/cleared payment and acceptance receipt; quote or vendor fee alone cannot prove earnings.",
+        "other_costs": "Disjoint operator unit, setup, contact, fees, standing and any collection costs including failed contacts, refund/obligations and timing; no duplicated vendor amount.",
+        "payer_roles": "Actual legal buyer, coordinator, supplier and beneficiary identities, exact offer/unit/location/date and service obligation; no regulator or vendor price inferred as own fee.",
+        "receipt_integrity": "Use existing canonical disjoint physical receipt lines and exact byte digests; separate amounts, parties, dates and monetary postings; independent original retrieval and semantic adjudication still required.",
+        "vendor_payment": "Separate vendor agreement, due obligation and original dated payment by the declared payer; direct buyer/vendor money is not operator cost or revenue."
+      },
+      "evidence_verified": false,
+      "execution_authorized": false,
+      "fingerprint": "6fa828abd8fb89a59c7a69e28515cff40fd9ed2c8366566a3fce2e548102a526",
+      "independent_lineage_verified": false,
+      "ledger_sha256": "529baae7b97db8855921a0c38e3952521f7a25e4458e8cd8b2feac4520978b08",
+      "local_audit_sha256": "3678cc8feb6b53ece2f53da93f50ef7968e8b26fe3994f178f39cb7574e4f102",
+      "local_evidence_links": {},
+      "local_reference_binding": {
+        "local_term_refs": {},
+        "transaction_unit": "one completed shipment"
+      },
+      "local_reference_errors": [],
+      "objective_proposal_fingerprint": "4b9feb8a982b8e006012ebf2dc265d7f8344af7dff436bd3681dda5134292300",
+      "protocol": "gb1_held_payer_route_evidence_v1",
+      "reference_status": "RETAINED_CONTEXT_ONLY",
+      "source_term_manifest": {
+        "authority": "INPUT-DIAGNOSTIC ONLY; NO TRANSACTION QUALIFICATION OR LOCAL TERM PROOF",
+        "computed_result_present": true,
+        "local_translation_verified": false,
+        "original_formulas": {
+          "contribution": "price - (fulfillment + acquisition + payment + overhead + obligations)",
+          "direct_costs": "fulfillment + acquisition + payment + overhead + obligations",
+          "revenue": "price"
+        },
+        "protocol": "gb1_source_term_manifest_v2",
+        "required_translation": [
+          "Reconcile buyer/operator, exact transaction unit, date, geography and currency.",
+          "Map each used expression, rate, quantity, whole-batch or standing cost, cost allocation, unused input and startup item to actual local obligations; no missing cost becomes zero.",
+          "Separate disjoint fixed, per-contact (including unsuccessful contacts) and per-settled-unit costs. An allocated lead cost per job and a separate acquisition share may overlap; verify actual payment units, unique eligible contacts and full acquisition cash before transfer.",
+          "Disaggregate recurring fees into exact incurred commitment, dated payments and supported cancellation/obligation horizon. Do not allocate one assumed month to a sale unless equivalent and verified.",
+          "Reconcile demand/unique cohort, supplier delivery, commitment and clearing dates, taxes, fees, refunds, capital and downside."
+        ],
+        "source_coverage": {
+          "acquisition": [
+            "acquisition"
+          ],
+          "fulfillment": [
+            "fulfillment"
+          ],
+          "obligations": [
+            "obligations"
+          ],
+          "overhead": [
+            "overhead"
+          ],
+          "payment": [
+            "payment"
+          ]
+        },
+        "source_startup_declarations": [],
+        "source_support": {
+          "acquisition": {
+            "declared_support": {
+              "established": true,
+              "finding_ids": [
+                "acquisition_gate"
+              ],
+              "reads": "The quoted scope explicitly supports this gate."
+            },
+            "finding_ids": [
+              "acquisition_gate"
+            ],
+            "missing_finding_ids": [],
+            "retained_findings": [
+              {
+                "basis": "observed",
+                "high": null,
+                "id": "acquisition_gate",
+                "low": null,
+                "quote": "Brokers acquire paying shippers through customer referrals and direct sales to procurement managers.",
+                "scope": "s",
+                "source_kind": "guide",
+                "supports": "economics",
+                "unit": "u",
+                "url": "https://a.com/x",
+                "what": "w"
+              }
+            ]
+          },
+          "cash_timing": {
+            "declared_support": {
+              "established": true,
+              "finding_ids": [
+                "cash_timing"
+              ],
+              "reads": "The quoted scope explicitly supports this gate."
+            },
+            "finding_ids": [
+              "cash_timing"
+            ],
+            "missing_finding_ids": [],
+            "retained_findings": [
+              {
+                "basis": "observed",
+                "high": null,
+                "id": "cash_timing",
+                "low": null,
+                "quote": "Shippers pay invoices net 30; carrier payment is due after delivery.",
+                "scope": "s",
+                "source_kind": "guide",
+                "supports": "economics",
+                "unit": "u",
+                "url": "https://a.com/x",
+                "what": "w"
+              }
+            ]
+          },
+          "demand": {
+            "declared_support": {
+              "established": true,
+              "finding_ids": [
+                "demand"
+              ],
+              "reads": "The quoted scope explicitly supports this gate."
+            },
+            "finding_ids": [
+              "demand"
+            ],
+            "missing_finding_ids": [],
+            "retained_findings": [
+              {
+                "basis": "observed",
+                "high": null,
+                "id": "demand",
+                "low": null,
+                "quote": "The broker completed 500 paid shipments last month.",
+                "scope": "s",
+                "source_kind": "guide",
+                "supports": "economics",
+                "unit": "u",
+                "url": "https://a.com/x",
+                "what": "w"
+              }
+            ]
+          },
+          "obligations": {
+            "declared_support": {
+              "established": true,
+              "finding_ids": [
+                "obligation_gate"
+              ],
+              "reads": "The quoted scope explicitly supports this gate."
+            },
+            "finding_ids": [
+              "obligation_gate"
+            ],
+            "missing_finding_ids": [],
+            "retained_findings": [
+              {
+                "basis": "observed",
+                "high": null,
+                "id": "obligation_gate",
+                "low": null,
+                "quote": "A broker must maintain a surety bond for its freight brokerage licence.",
+                "scope": "s",
+                "source_kind": "guide",
+                "supports": "economics",
+                "unit": "u",
+                "url": "https://a.com/x",
+                "what": "w"
+              }
+            ]
+          }
+        },
+        "terms": {
+          "acquisition": {
+            "computed_range": [
+              50.0,
+              50.0
+            ],
+            "coverage_categories": [
+              "acquisition"
+            ],
+            "declared_input": {
+              "finding_ids": [
+                "acquisition"
+              ],
+              "high": 50,
+              "low": 50,
+              "meaning": "acquisition",
+              "name": "acquisition",
+              "role": "cost"
+            },
+            "dropped_reason": null,
+            "expression_roles": [
+              "direct_costs",
+              "contribution"
+            ],
+            "finding_ids": [
+              "acquisition"
+            ],
+            "local_allocation_and_payment_timing": "NOT_ESTABLISHED",
+            "missing_finding_ids": [],
+            "retained_findings": [
+              {
+                "basis": "observed",
+                "high": 50,
+                "id": "acquisition",
+                "low": 50,
+                "quote": "The broker pays $50 per completed shipment for acquisition.",
+                "scope": "s",
+                "source_kind": "guide",
+                "supports": "economics",
+                "unit": "u",
+                "url": "https://a.com/x",
+                "what": "w"
+              }
+            ],
+            "source_state": "DOSSIER_COMPUTED_RANGE_NOT_LOCAL_TERMS",
+            "widened_from": null
+          },
+          "fulfillment": {
+            "computed_range": [
+              500.0,
+              500.0
+            ],
+            "coverage_categories": [
+              "fulfillment"
+            ],
+            "declared_input": {
+              "finding_ids": [
+                "fulfillment"
+              ],
+              "high": 500,
+              "low": 500,
+              "meaning": "fulfillment",
+              "name": "fulfillment",
+              "role": "cost"
+            },
+            "dropped_reason": null,
+            "expression_roles": [
+              "direct_costs",
+              "contribution"
+            ],
+            "finding_ids": [
+              "fulfillment"
+            ],
+            "local_allocation_and_payment_timing": "NOT_ESTABLISHED",
+            "missing_finding_ids": [],
+            "retained_findings": [
+              {
+                "basis": "observed",
+                "high": 500,
+                "id": "fulfillment",
+                "low": 500,
+                "quote": "The broker pays $500 per completed shipment for fulfillment.",
+                "scope": "s",
+                "source_kind": "guide",
+                "supports": "economics",
+                "unit": "u",
+                "url": "https://a.com/x",
+                "what": "w"
+              }
+            ],
+            "source_state": "DOSSIER_COMPUTED_RANGE_NOT_LOCAL_TERMS",
+            "widened_from": null
+          },
+          "obligations": {
+            "computed_range": [
+              10.0,
+              10.0
+            ],
+            "coverage_categories": [
+              "obligations"
+            ],
+            "declared_input": {
+              "finding_ids": [
+                "obligations"
+              ],
+              "high": 10,
+              "low": 10,
+              "meaning": "obligations",
+              "name": "obligations",
+              "role": "cost"
+            },
+            "dropped_reason": null,
+            "expression_roles": [
+              "direct_costs",
+              "contribution"
+            ],
+            "finding_ids": [
+              "obligations"
+            ],
+            "local_allocation_and_payment_timing": "NOT_ESTABLISHED",
+            "missing_finding_ids": [],
+            "retained_findings": [
+              {
+                "basis": "observed",
+                "high": 10,
+                "id": "obligations",
+                "low": 10,
+                "quote": "The broker pays $10 per completed shipment for obligations.",
+                "scope": "s",
+                "source_kind": "guide",
+                "supports": "economics",
+                "unit": "u",
+                "url": "https://a.com/x",
+                "what": "w"
+              }
+            ],
+            "source_state": "DOSSIER_COMPUTED_RANGE_NOT_LOCAL_TERMS",
+            "widened_from": null
+          },
+          "overhead": {
+            "computed_range": [
+              40.0,
+              40.0
+            ],
+            "coverage_categories": [
+              "overhead"
+            ],
+            "declared_input": {
+              "finding_ids": [
+                "overhead"
+              ],
+              "high": 40,
+              "low": 40,
+              "meaning": "overhead",
+              "name": "overhead",
+              "role": "cost"
+            },
+            "dropped_reason": null,
+            "expression_roles": [
+              "direct_costs",
+              "contribution"
+            ],
+            "finding_ids": [
+              "overhead"
+            ],
+            "local_allocation_and_payment_timing": "NOT_ESTABLISHED",
+            "missing_finding_ids": [],
+            "retained_findings": [
+              {
+                "basis": "observed",
+                "high": 40,
+                "id": "overhead",
+                "low": 40,
+                "quote": "The broker pays $40 per completed shipment for overhead.",
+                "scope": "s",
+                "source_kind": "guide",
+                "supports": "economics",
+                "unit": "u",
+                "url": "https://a.com/x",
+                "what": "w"
+              }
+            ],
+            "source_state": "DOSSIER_COMPUTED_RANGE_NOT_LOCAL_TERMS",
+            "widened_from": null
+          },
+          "payment": {
+            "computed_range": [
+              20.0,
+              20.0
+            ],
+            "coverage_categories": [
+              "payment"
+            ],
+            "declared_input": {
+              "finding_ids": [
+                "payment"
+              ],
+              "high": 20,
+              "low": 20,
+              "meaning": "payment",
+              "name": "payment",
+              "role": "cost"
+            },
+            "dropped_reason": null,
+            "expression_roles": [
+              "direct_costs",
+              "contribution"
+            ],
+            "finding_ids": [
+              "payment"
+            ],
+            "local_allocation_and_payment_timing": "NOT_ESTABLISHED",
+            "missing_finding_ids": [],
+            "retained_findings": [
+              {
+                "basis": "observed",
+                "high": 20,
+                "id": "payment",
+                "low": 20,
+                "quote": "The broker pays $20 per completed shipment for payment.",
+                "scope": "s",
+                "source_kind": "guide",
+                "supports": "economics",
+                "unit": "u",
+                "url": "https://a.com/x",
+                "what": "w"
+              }
+            ],
+            "source_state": "DOSSIER_COMPUTED_RANGE_NOT_LOCAL_TERMS",
+            "widened_from": null
+          },
+          "price": {
+            "computed_range": [
+              900.0,
+              900.0
+            ],
+            "coverage_categories": [],
+            "declared_input": {
+              "finding_ids": [
+                "price"
+              ],
+              "high": 900,
+              "low": 900,
+              "meaning": "price",
+              "name": "price",
+              "role": "revenue"
+            },
+            "dropped_reason": null,
+            "expression_roles": [
+              "revenue",
+              "contribution"
+            ],
+            "finding_ids": [
+              "price"
+            ],
+            "local_allocation_and_payment_timing": "NOT_ESTABLISHED",
+            "missing_finding_ids": [],
+            "retained_findings": [
+              {
+                "basis": "observed",
+                "high": 900,
+                "id": "price",
+                "low": 900,
+                "quote": "The broker receives $900 per completed shipment for price.",
+                "scope": "s",
+                "source_kind": "guide",
+                "supports": "economics",
+                "unit": "u",
+                "url": "https://a.com/x",
+                "what": "w"
+              }
+            ],
+            "source_state": "DOSSIER_COMPUTED_RANGE_NOT_LOCAL_TERMS",
+            "widened_from": null
+          }
+        },
+        "unit": "one completed shipment",
+        "unparsed_source_support": null,
+        "unreadable_or_missing_formulas": []
+      }
+    }
+  },
+  "controlled_invalid_claims": {
+    "amount": "translation:costs: distinct local event amounts must reconcile exactly, including asserted zeros",
+    "missing": "translation:costs: distinct local event amounts must reconcile exactly, including asserted zeros",
+    "overlap": "overlapping receipt content line spans in monetary reconciliation",
+    "role": "translation:costs: local event payment unit, timing or scope mismatch",
+    "time": "translation:costs: local event payment unit, timing or scope mismatch",
+    "unknown_vendor": "translation:costs: unresolved payer amount, timing or scope prevents complete local reconciliation",
+    "wrong_offer": "translation:costs: local event payment unit, timing or scope mismatch",
+    "wrong_unit": "translation:costs: local event payment unit, timing or scope mismatch"
+  },
+  "controlled_valid_claim_reconciliation": {
+    "authority": "CLAIM_RECONCILIATION_ONLY; RECEIPT BYTES, SCOPE AND DISJOINT POSTINGS REQUIRE INDEPENDENT RESOLUTION",
+    "complex_local_claims_complete": true,
+    "opening_claims_complete": false,
+    "receipt_lines_verified": false,
+    "scalar_claims_complete": false,
+    "startup_source_claims_count": 0
+  },
+  "execution_authorized": false,
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "prior_fixed_pilot_replay_sha256": "bb313e6c76b2a3931b343668f188ace6a20ac7458536ba0409b68197697d66e2",
+  "selected_plan": null,
+  "source_scope_receipt_sha256": "130f1dd0a0913526655f01f9f5ddb9d9be4a1394cac070b18629e75316e55f37",
+  "unknown_vendor_contract": {
+    "authority": "HELD LOCAL EVIDENCE REQUIREMENTS ONLY; NO REVIEW REQUEST, RECEIPT SEMANTICS OR COMMERCIAL AUTHORIZATION",
+    "candidate": "freight",
+    "candidate_packet_fingerprint": "e384b3bf8e634034bac6ff0763008a85e2b9da34de1406e71759e69b4a60d3cd",
+    "cash_allocation_contract": {
+      "complex_local": {
+        "authority": "ASSERTED_LOCAL_PAYMENT_TERMS_ONLY; NO SOURCE ADDITIVITY, ACTUAL PAYMENT, OR FUNDING FACILITY ESTABLISHED",
+        "check_id": "translation:costs",
+        "events": {
+          "acquisition_cost_per_contact": {
+            "amount": "1",
+            "event_scope": {
+              "as_of": "2026-12-25",
+              "basis": "expense_per_distinct_eligible_contact_including_unsuccessful",
+              "buyer": "shipper",
+              "candidate_transaction_unit": "one completed shipment",
+              "currency": "USD",
+              "due_day": null,
+              "fulfillment": "carrier arrangement",
+              "geography": "Michigan",
+              "model_mode": "payer_route_one_off",
+              "offer": "one completed shipment",
+              "payer_route": "BUYER_PAYS_VENDOR_DIRECT",
+              "timing_terms_sha256": "53aa9e11f97a5753a6afe6693c7cd49aa65bab7bbd697fad212e722adcc9c8d0"
+            },
+            "local_term": "acquisition_cost_per_contact"
+          },
+          "cost_per_sale": {
+            "amount": "2",
+            "event_scope": {
+              "as_of": "2026-12-25",
+              "basis": "disjoint_nonvendor_expense_per_committed_engagement",
+              "buyer": "shipper",
+              "candidate_transaction_unit": "one completed shipment",
+              "currency": "USD",
+              "due_day": 0,
+              "economic_effect": "OPERATOR_EXPENSE",
+              "fulfillment": "carrier arrangement",
+              "geography": "Michigan",
+              "model_mode": "payer_route_one_off",
+              "offer": "one completed shipment",
+              "payee_role": "NONVENDOR_COST_RECIPIENT",
+              "payer_role": "COORDINATOR",
+              "payer_route": "BUYER_PAYS_VENDOR_DIRECT",
+              "timing_rule": "DAYS_AFTER_BOOKING",
+              "timing_terms_sha256": "53aa9e11f97a5753a6afe6693c7cd49aa65bab7bbd697fad212e722adcc9c8d0"
+            },
+            "local_term": "cost_per_sale"
+          },
+          "fee_rate": {
+            "amount": "0",
+            "event_scope": {
+              "as_of": "2026-12-25",
+              "basis": "monetary_processor_fee_per_modeled_customer_payment",
+              "buyer": "shipper",
+              "candidate_transaction_unit": "one completed shipment",
+              "currency": "USD",
+              "due_day": null,
+              "fulfillment": "carrier arrangement",
+              "geography": "Michigan",
+              "model_mode": "payer_route_one_off",
+              "offer": "one completed shipment",
+              "payer_route": "BUYER_PAYS_VENDOR_DIRECT",
+              "timing_terms_sha256": "53aa9e11f97a5753a6afe6693c7cd49aa65bab7bbd697fad212e722adcc9c8d0"
+            },
+            "local_term": "fee_rate"
+          },
+          "price": {
+            "amount": "20",
+            "event_scope": {
+              "as_of": "2026-12-25",
+              "basis": "cleared_own_fee_per_accepted_engagement",
+              "buyer": "shipper",
+              "candidate_transaction_unit": "one completed shipment",
+              "currency": "USD",
+              "due_day": 2,
+              "economic_effect": "OWN_EARNED_FEE",
+              "fulfillment": "carrier arrangement",
+              "geography": "Michigan",
+              "model_mode": "payer_route_one_off",
+              "offer": "one completed shipment",
+              "payee_role": "COORDINATOR",
+              "payer_role": "BUYER",
+              "payer_route": "BUYER_PAYS_VENDOR_DIRECT",
+              "timing_rule": "DAYS_AFTER_BOOKING_NOT_BEFORE_ACCEPTANCE",
+              "timing_terms_sha256": "53aa9e11f97a5753a6afe6693c7cd49aa65bab7bbd697fad212e722adcc9c8d0"
+            },
+            "local_term": "price"
+          },
+          "setup_cost": {
+            "amount": "0",
+            "event_scope": {
+              "as_of": "2026-12-25",
+              "basis": "one_time_setup_expense",
+              "buyer": "shipper",
+              "candidate_transaction_unit": "one completed shipment",
+              "currency": "USD",
+              "due_day": null,
+              "fulfillment": "carrier arrangement",
+              "geography": "Michigan",
+              "model_mode": "payer_route_one_off",
+              "offer": "one completed shipment",
+              "payer_route": "BUYER_PAYS_VENDOR_DIRECT",
+              "timing_terms_sha256": "53aa9e11f97a5753a6afe6693c7cd49aa65bab7bbd697fad212e722adcc9c8d0"
+            },
+            "local_term": "setup_cost"
+          }
+        },
+        "payer_role_authority": "DECLARED ROLE ONLY; ACTUAL LEGAL COUNTERPARTIES, OBLIGATIONS, EVENT DATES AND SETTLEMENT UNVERIFIED",
+        "principal_rule": "Vendor principal disbursement included in gross BOOK commitment; recovery is separate cash, never earned fee. Direct buyer/vendor money is outside operator cash. Do not sum these different roles as expenses or revenue.",
+        "row_fields": [
+          "event_id",
+          "amount",
+          "receipt",
+          "line_locator",
+          "event_scope"
+        ],
+        "timing_terms": {
+          "collection_days": 2,
+          "customer_prepay": false,
+          "deadline_days": 20,
+          "delivery_contract": {
+            "acceptance_lag_days": 1,
+            "late_clearance_sensitivity_days": 2,
+            "post_acceptance_clearance_days": 1,
+            "scope": "CASH_BACKED_SUPPLIER_COMMITMENT_THEN_ACCEPTED_SERVICE_THEN_CLEARANCE_NO_PREPAY_OR_POST_DELIVERY_CLAIMS_IN_SCENARIO"
+          },
+          "payer_route_contract": {
+            "reimbursement_lag_days": null,
+            "route": "BUYER_PAYS_VENDOR_DIRECT",
+            "scope": "OWN_EARNED_FEE_ONLY_VENDOR_PAYMENT_EXCLUDED_FROM_OTHER_COSTS",
+            "vendor_amount_per_sale": null
+          },
+          "pilot_design_contract": {
+            "contact_schedule": [
+              {
+                "contacts": 5,
+                "day": 0
+              },
+              {
+                "contacts": 5,
+                "day": 1
+              }
+            ],
+            "conversion_floor": "0.3",
+            "design_alternative_rate": "0.9",
+            "max_committed_expense": "112.50",
+            "minimum_paid_delivered_cleared": 8,
+            "minimum_power": "0.8",
+            "observation_cutoff_day": 8,
+            "one_sided_alpha": "0.05",
+            "review_day": 9,
+            "sample_size": 10,
+            "scope": "FIXED_ELIGIBLE_COHORT_NO_REPLACEMENT_NO_RECEIPT_REUSE_NO_EARLY_GO"
+          },
+          "sales_days": 0,
+          "setup_days": 0
+        },
+        "unresolved_events": [
+          "vendor_payment",
+          "vendor_payment_timing"
+        ]
+      },
+      "receipt_line_locator_contract": {
+        "authority": "Claimed physical span only; matching bytes/spans do not prove independent origin, amount, scope, date, settlement, disjoint economic postings or completeness.",
+        "indexing": "One-based inclusive LF-delimited physical lines in exact SHA-256 UTF-8 receipt bytes. Even a single line uses lines:27-27.",
+        "limits": "Positive canonical decimal integers, maximum 10,000,000 line index and 1,000 lines per span.",
+        "overlap": "No intersecting line spans for the same receipt content digest in the same monetary reconciliation, including distinct address aliases.",
+        "recovery": "Recover original exact bytes through authorized transport. For nontext originals require separately authenticated extraction lineage to exact text artifact; do not invent lines.",
+        "syntax": "lines:<first>-<last>"
+      }
+    },
+    "evidence_requirements": {
+      "delivery_acceptance": "Exact completed service and customer acceptance on the same eligible transaction and actual dates; no paid/successful delivery inferred from booking.",
+      "earned_fee": "Separate accepted own-fee contract, invoice/cleared payment and acceptance receipt; quote or vendor fee alone cannot prove earnings.",
+      "other_costs": "Disjoint operator unit, setup, contact, fees, standing and any collection costs including failed contacts, refund/obligations and timing; no duplicated vendor amount.",
+      "payer_roles": "Actual legal buyer, coordinator, supplier and beneficiary identities, exact offer/unit/location/date and service obligation; no regulator or vendor price inferred as own fee.",
+      "receipt_integrity": "Use existing canonical disjoint physical receipt lines and exact byte digests; separate amounts, parties, dates and monetary postings; independent original retrieval and semantic adjudication still required.",
+      "vendor_payment": "Separate vendor agreement, due obligation and original dated payment by the declared payer; direct buyer/vendor money is not operator cost or revenue."
+    },
+    "evidence_verified": false,
+    "execution_authorized": false,
+    "fingerprint": "032ba7f8ad43288e0fe1f908a54b7cb4ed7f41f8ee63e70e1c194dec84508938",
+    "independent_lineage_verified": false,
+    "ledger_sha256": "529baae7b97db8855921a0c38e3952521f7a25e4458e8cd8b2feac4520978b08",
+    "local_audit_sha256": "f369e11df8f22379321740c7c2114a25039dd4b7f438bb05289a84308a51bd57",
+    "local_evidence_links": {},
+    "local_reference_binding": {
+      "local_term_refs": {},
+      "transaction_unit": "one completed shipment"
+    },
+    "local_reference_errors": [],
+    "objective_proposal_fingerprint": "c1287c94dd11d1dcee374d754d3d14c49b38d435096920add318fdd4d5d972cd",
+    "protocol": "gb1_held_payer_route_evidence_v1",
+    "reference_status": "RETAINED_CONTEXT_ONLY",
+    "source_term_manifest": {
+      "authority": "INPUT-DIAGNOSTIC ONLY; NO TRANSACTION QUALIFICATION OR LOCAL TERM PROOF",
+      "computed_result_present": true,
+      "local_translation_verified": false,
+      "original_formulas": {
+        "contribution": "price - (fulfillment + acquisition + payment + overhead + obligations)",
+        "direct_costs": "fulfillment + acquisition + payment + overhead + obligations",
+        "revenue": "price"
+      },
+      "protocol": "gb1_source_term_manifest_v2",
+      "required_translation": [
+        "Reconcile buyer/operator, exact transaction unit, date, geography and currency.",
+        "Map each used expression, rate, quantity, whole-batch or standing cost, cost allocation, unused input and startup item to actual local obligations; no missing cost becomes zero.",
+        "Separate disjoint fixed, per-contact (including unsuccessful contacts) and per-settled-unit costs. An allocated lead cost per job and a separate acquisition share may overlap; verify actual payment units, unique eligible contacts and full acquisition cash before transfer.",
+        "Disaggregate recurring fees into exact incurred commitment, dated payments and supported cancellation/obligation horizon. Do not allocate one assumed month to a sale unless equivalent and verified.",
+        "Reconcile demand/unique cohort, supplier delivery, commitment and clearing dates, taxes, fees, refunds, capital and downside."
+      ],
+      "source_coverage": {
+        "acquisition": [
+          "acquisition"
+        ],
+        "fulfillment": [
+          "fulfillment"
+        ],
+        "obligations": [
+          "obligations"
+        ],
+        "overhead": [
+          "overhead"
+        ],
+        "payment": [
+          "payment"
+        ]
+      },
+      "source_startup_declarations": [],
+      "source_support": {
+        "acquisition": {
+          "declared_support": {
+            "established": true,
+            "finding_ids": [
+              "acquisition_gate"
+            ],
+            "reads": "The quoted scope explicitly supports this gate."
+          },
+          "finding_ids": [
+            "acquisition_gate"
+          ],
+          "missing_finding_ids": [],
+          "retained_findings": [
+            {
+              "basis": "observed",
+              "high": null,
+              "id": "acquisition_gate",
+              "low": null,
+              "quote": "Brokers acquire paying shippers through customer referrals and direct sales to procurement managers.",
+              "scope": "s",
+              "source_kind": "guide",
+              "supports": "economics",
+              "unit": "u",
+              "url": "https://a.com/x",
+              "what": "w"
+            }
+          ]
+        },
+        "cash_timing": {
+          "declared_support": {
+            "established": true,
+            "finding_ids": [
+              "cash_timing"
+            ],
+            "reads": "The quoted scope explicitly supports this gate."
+          },
+          "finding_ids": [
+            "cash_timing"
+          ],
+          "missing_finding_ids": [],
+          "retained_findings": [
+            {
+              "basis": "observed",
+              "high": null,
+              "id": "cash_timing",
+              "low": null,
+              "quote": "Shippers pay invoices net 30; carrier payment is due after delivery.",
+              "scope": "s",
+              "source_kind": "guide",
+              "supports": "economics",
+              "unit": "u",
+              "url": "https://a.com/x",
+              "what": "w"
+            }
+          ]
+        },
+        "demand": {
+          "declared_support": {
+            "established": true,
+            "finding_ids": [
+              "demand"
+            ],
+            "reads": "The quoted scope explicitly supports this gate."
+          },
+          "finding_ids": [
+            "demand"
+          ],
+          "missing_finding_ids": [],
+          "retained_findings": [
+            {
+              "basis": "observed",
+              "high": null,
+              "id": "demand",
+              "low": null,
+              "quote": "The broker completed 500 paid shipments last month.",
+              "scope": "s",
+              "source_kind": "guide",
+              "supports": "economics",
+              "unit": "u",
+              "url": "https://a.com/x",
+              "what": "w"
+            }
+          ]
+        },
+        "obligations": {
+          "declared_support": {
+            "established": true,
+            "finding_ids": [
+              "obligation_gate"
+            ],
+            "reads": "The quoted scope explicitly supports this gate."
+          },
+          "finding_ids": [
+            "obligation_gate"
+          ],
+          "missing_finding_ids": [],
+          "retained_findings": [
+            {
+              "basis": "observed",
+              "high": null,
+              "id": "obligation_gate",
+              "low": null,
+              "quote": "A broker must maintain a surety bond for its freight brokerage licence.",
+              "scope": "s",
+              "source_kind": "guide",
+              "supports": "economics",
+              "unit": "u",
+              "url": "https://a.com/x",
+              "what": "w"
+            }
+          ]
+        }
+      },
+      "terms": {
+        "acquisition": {
+          "computed_range": [
+            50.0,
+            50.0
+          ],
+          "coverage_categories": [
+            "acquisition"
+          ],
+          "declared_input": {
+            "finding_ids": [
+              "acquisition"
+            ],
+            "high": 50,
+            "low": 50,
+            "meaning": "acquisition",
+            "name": "acquisition",
+            "role": "cost"
+          },
+          "dropped_reason": null,
+          "expression_roles": [
+            "direct_costs",
+            "contribution"
+          ],
+          "finding_ids": [
+            "acquisition"
+          ],
+          "local_allocation_and_payment_timing": "NOT_ESTABLISHED",
+          "missing_finding_ids": [],
+          "retained_findings": [
+            {
+              "basis": "observed",
+              "high": 50,
+              "id": "acquisition",
+              "low": 50,
+              "quote": "The broker pays $50 per completed shipment for acquisition.",
+              "scope": "s",
+              "source_kind": "guide",
+              "supports": "economics",
+              "unit": "u",
+              "url": "https://a.com/x",
+              "what": "w"
+            }
+          ],
+          "source_state": "DOSSIER_COMPUTED_RANGE_NOT_LOCAL_TERMS",
+          "widened_from": null
+        },
+        "fulfillment": {
+          "computed_range": [
+            500.0,
+            500.0
+          ],
+          "coverage_categories": [
+            "fulfillment"
+          ],
+          "declared_input": {
+            "finding_ids": [
+              "fulfillment"
+            ],
+            "high": 500,
+            "low": 500,
+            "meaning": "fulfillment",
+            "name": "fulfillment",
+            "role": "cost"
+          },
+          "dropped_reason": null,
+          "expression_roles": [
+            "direct_costs",
+            "contribution"
+          ],
+          "finding_ids": [
+            "fulfillment"
+          ],
+          "local_allocation_and_payment_timing": "NOT_ESTABLISHED",
+          "missing_finding_ids": [],
+          "retained_findings": [
+            {
+              "basis": "observed",
+              "high": 500,
+              "id": "fulfillment",
+              "low": 500,
+              "quote": "The broker pays $500 per completed shipment for fulfillment.",
+              "scope": "s",
+              "source_kind": "guide",
+              "supports": "economics",
+              "unit": "u",
+              "url": "https://a.com/x",
+              "what": "w"
+            }
+          ],
+          "source_state": "DOSSIER_COMPUTED_RANGE_NOT_LOCAL_TERMS",
+          "widened_from": null
+        },
+        "obligations": {
+          "computed_range": [
+            10.0,
+            10.0
+          ],
+          "coverage_categories": [
+            "obligations"
+          ],
+          "declared_input": {
+            "finding_ids": [
+              "obligations"
+            ],
+            "high": 10,
+            "low": 10,
+            "meaning": "obligations",
+            "name": "obligations",
+            "role": "cost"
+          },
+          "dropped_reason": null,
+          "expression_roles": [
+            "direct_costs",
+            "contribution"
+          ],
+          "finding_ids": [
+            "obligations"
+          ],
+          "local_allocation_and_payment_timing": "NOT_ESTABLISHED",
+          "missing_finding_ids": [],
+          "retained_findings": [
+            {
+              "basis": "observed",
+              "high": 10,
+              "id": "obligations",
+              "low": 10,
+              "quote": "The broker pays $10 per completed shipment for obligations.",
+              "scope": "s",
+              "source_kind": "guide",
+              "supports": "economics",
+              "unit": "u",
+              "url": "https://a.com/x",
+              "what": "w"
+            }
+          ],
+          "source_state": "DOSSIER_COMPUTED_RANGE_NOT_LOCAL_TERMS",
+          "widened_from": null
+        },
+        "overhead": {
+          "computed_range": [
+            40.0,
+            40.0
+          ],
+          "coverage_categories": [
+            "overhead"
+          ],
+          "declared_input": {
+            "finding_ids": [
+              "overhead"
+            ],
+            "high": 40,
+            "low": 40,
+            "meaning": "overhead",
+            "name": "overhead",
+            "role": "cost"
+          },
+          "dropped_reason": null,
+          "expression_roles": [
+            "direct_costs",
+            "contribution"
+          ],
+          "finding_ids": [
+            "overhead"
+          ],
+          "local_allocation_and_payment_timing": "NOT_ESTABLISHED",
+          "missing_finding_ids": [],
+          "retained_findings": [
+            {
+              "basis": "observed",
+              "high": 40,
+              "id": "overhead",
+              "low": 40,
+              "quote": "The broker pays $40 per completed shipment for overhead.",
+              "scope": "s",
+              "source_kind": "guide",
+              "supports": "economics",
+              "unit": "u",
+              "url": "https://a.com/x",
+              "what": "w"
+            }
+          ],
+          "source_state": "DOSSIER_COMPUTED_RANGE_NOT_LOCAL_TERMS",
+          "widened_from": null
+        },
+        "payment": {
+          "computed_range": [
+            20.0,
+            20.0
+          ],
+          "coverage_categories": [
+            "payment"
+          ],
+          "declared_input": {
+            "finding_ids": [
+              "payment"
+            ],
+            "high": 20,
+            "low": 20,
+            "meaning": "payment",
+            "name": "payment",
+            "role": "cost"
+          },
+          "dropped_reason": null,
+          "expression_roles": [
+            "direct_costs",
+            "contribution"
+          ],
+          "finding_ids": [
+            "payment"
+          ],
+          "local_allocation_and_payment_timing": "NOT_ESTABLISHED",
+          "missing_finding_ids": [],
+          "retained_findings": [
+            {
+              "basis": "observed",
+              "high": 20,
+              "id": "payment",
+              "low": 20,
+              "quote": "The broker pays $20 per completed shipment for payment.",
+              "scope": "s",
+              "source_kind": "guide",
+              "supports": "economics",
+              "unit": "u",
+              "url": "https://a.com/x",
+              "what": "w"
+            }
+          ],
+          "source_state": "DOSSIER_COMPUTED_RANGE_NOT_LOCAL_TERMS",
+          "widened_from": null
+        },
+        "price": {
+          "computed_range": [
+            900.0,
+            900.0
+          ],
+          "coverage_categories": [],
+          "declared_input": {
+            "finding_ids": [
+              "price"
+            ],
+            "high": 900,
+            "low": 900,
+            "meaning": "price",
+            "name": "price",
+            "role": "revenue"
+          },
+          "dropped_reason": null,
+          "expression_roles": [
+            "revenue",
+            "contribution"
+          ],
+          "finding_ids": [
+            "price"
+          ],
+          "local_allocation_and_payment_timing": "NOT_ESTABLISHED",
+          "missing_finding_ids": [],
+          "retained_findings": [
+            {
+              "basis": "observed",
+              "high": 900,
+              "id": "price",
+              "low": 900,
+              "quote": "The broker receives $900 per completed shipment for price.",
+              "scope": "s",
+              "source_kind": "guide",
+              "supports": "economics",
+              "unit": "u",
+              "url": "https://a.com/x",
+              "what": "w"
+            }
+          ],
+          "source_state": "DOSSIER_COMPUTED_RANGE_NOT_LOCAL_TERMS",
+          "widened_from": null
+        }
+      },
+      "unit": "one completed shipment",
+      "unparsed_source_support": null,
+      "unreadable_or_missing_formulas": []
+    }
+  }
+}

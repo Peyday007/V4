@@ -624,6 +624,14 @@ def objective_fit_request(goal, packet, proposal, audited, binding, ledger_sha25
 
 def audited_translation_terms(audited):
     """Only exact auditable inputs; batch subterms keep their own payment unit."""
+    if 'conditional_payer_route_audit' in audited:
+        route=audited['conditional_payer_route_audit']
+        supported={*FIELDS,*STRUCTURAL_INPUTS,*ACQUISITION_FIELDS,*STANDING_FIELDS,*LOCAL_SCOPE_FIELDS,"delivery_contract"}
+        terms={k:v for k,v in route['supplied_terms'].items() if k in supported}
+        terms.update({'payer_route_contract.'+k:v for k,v in route['contract'].items()})
+        if route.get('fixed_pilot_design_audit'):
+            terms['pilot_design_contract']=route['fixed_pilot_design_audit']['contract']
+        return terms
     if 'conditional_recurring_audit' in audited:
         cohort=audited['conditional_recurring_audit']
         supported={*FIELDS,*STRUCTURAL_INPUTS,*ACQUISITION_FIELDS,*STANDING_FIELDS,*LOCAL_SCOPE_FIELDS}
@@ -770,30 +778,68 @@ def complex_local_cash_contract(request):
     declared=terms.get("local_scope") or {}
     batch="conditional_batch_audit" in audit
     recurring="conditional_recurring_audit" in audit
-    mode="joint_batch" if batch else "recurring_period" if recurring else "one_off"
+    payer=audit.get("conditional_payer_route_audit")
+    mode="payer_route_one_off" if payer else "joint_batch" if batch else "recurring_period" if recurring else "one_off"
     timing_terms={k:v for k,v in terms.items() if k in ("setup_days","sales_days","collection_days","customer_prepay",
         "recurring_contract.acquisition_days","recurring_contract.periods","batch_contract.booking_cutoff_day",
         "batch_contract.fulfillment_days","batch_contract.refund_days","batch_contract.partial_refund_contract.partial_refund_days",
         "batch_contract.payout_contract.post_acceptance_payout_days")}
     timing_terms["deadline_days"]=request["objective"]["deadline_days"]
+    if payer:
+        # Asserted relative-to-booking rules, never actual payment dates.
+        timing_terms["payer_route_contract"]=payer["contract"]
+        timing_terms["delivery_contract"]=terms.get("delivery_contract")
+        timing_terms["pilot_design_contract"]=terms.get("pilot_design_contract")
     if terms.get("standing_cost_contract"):
         timing_terms["standing_payment_dates"]=[{k:row[k] for k in ("id","due_day")}
                          for row in terms["standing_cost_contract"]["payments"]]
     common={"buyer":terms["buyer"],"candidate_transaction_unit":unit,
         "currency":declared.get("currency"),"geography":declared.get("geography"),"as_of":declared.get("as_of"),
         "model_mode":mode,"timing_terms_sha256":fingerprint(timing_terms)}
+    if payer:
+        common.update(offer=terms["offer"],fulfillment=terms["fulfillment"],
+                      payer_route=payer["contract"]["route"])
     # The request's exact audit binds the full chronological event schedule,
     # including stress/cancellation branches; these rows establish local
     # unit/contract obligations, not that any future event occurred.
     events={}
-    def add(event_id,local_term,value,basis,due_day=None):
+    def add(event_id,local_term,value,basis,due_day=None,**role):
         if value is None:return
         events[event_id]={"local_term":local_term,"amount":format(Decimal(str(value)),"f"),
-            "event_scope":dict(common,basis=basis,due_day=due_day)}
-    add("price","price",terms.get("price"),"gross_customer_payment_per_unit_not_necessarily_unrestricted")
-    add("cost_per_sale","cost_per_sale",terms.get("cost_per_sale"),
-        "expense_per_committed_service_period_unit" if recurring else
-        "expense_per_retained_committed_batch_unit" if batch else "expense_per_modeled_sale")
+            "event_scope":dict(common,basis=basis,due_day=due_day,**role)}
+    if payer:
+        advance=payer["contract"]["route"]=="COORDINATOR_ADVANCES_REIMBURSED"
+        direct=payer["contract"]["route"]=="BUYER_PAYS_VENDOR_DIRECT"
+        vendor=payer["contract"]["vendor_amount_per_sale"]
+        delivery=terms.get("delivery_contract")
+        add("price","price",terms.get("price"),"cleared_own_fee_per_accepted_engagement",
+            terms["collection_days"],payer_role="BUYER",payee_role="COORDINATOR",
+            economic_effect="OWN_EARNED_FEE",timing_rule="DAYS_AFTER_BOOKING_NOT_BEFORE_ACCEPTANCE")
+        add("vendor_payment","payer_route_contract.vendor_amount_per_sale",vendor,
+            "separate_vendor_obligation_per_engagement",None if direct else 0,
+            payer_role="BUYER" if direct else "COORDINATOR",payee_role="VENDOR",
+            economic_effect="OUTSIDE_OPERATOR_CASH" if direct else "OPERATOR_PRINCIPAL_DISBURSEMENT" if advance else "OPERATOR_EXPENSE",
+            timing_rule="DIRECT_VENDOR_TIMING_UNESTABLISHED" if direct else "DAYS_AFTER_BOOKING")
+        if advance:
+            add("vendor_principal_clearance","payer_route_contract.vendor_amount_per_sale",vendor,
+                "cleared_reimbursement_of_advanced_principal_per_engagement",
+                payer["contract"]["reimbursement_lag_days"],payer_role="REIMBURSING_PARTY",payee_role="COORDINATOR",
+                economic_effect="PRINCIPAL_RECOVERY_NOT_EARNED_REVENUE",timing_rule="DAYS_AFTER_BOOKING")
+        unresolved=[]
+        if vendor is None:unresolved.append("vendor_payment")
+        if direct:unresolved.append("vendor_payment_timing")
+        if delivery is None:unresolved.append("delivery_acceptance_timing")
+        if not declared or not request["objective"].get("objective_scope"):unresolved.append("local_objective_scope")
+    else:
+        add("price","price",terms.get("price"),"gross_customer_payment_per_unit_not_necessarily_unrestricted")
+    if payer:
+        add("cost_per_sale","cost_per_sale",terms.get("cost_per_sale"),
+            "disjoint_nonvendor_expense_per_committed_engagement",0,payer_role="COORDINATOR",
+            payee_role="NONVENDOR_COST_RECIPIENT",economic_effect="OPERATOR_EXPENSE",timing_rule="DAYS_AFTER_BOOKING")
+    else:
+        add("cost_per_sale","cost_per_sale",terms.get("cost_per_sale"),
+            "expense_per_committed_service_period_unit" if recurring else
+            "expense_per_retained_committed_batch_unit" if batch else "expense_per_modeled_sale")
     add("fee_rate","fee_rate",Decimal(str(terms["price"]))*Decimal(str(terms["fee_rate"])),
         "monetary_processor_fee_per_modeled_customer_payment")
     add("setup_cost","setup_cost",terms.get("setup_cost"),"one_time_setup_expense")
@@ -809,9 +855,14 @@ def complex_local_cash_contract(request):
                 "one_noncancellable_standing_payment",row["due_day"])
     # A funding principal is NOT a financing fee or operating expense.
     # No unsupported loan/facility or principal flow is inferred from these rows.
-    return {"check_id":"translation:costs","events":events,"timing_terms":timing_terms,
+    result={"check_id":"translation:costs","events":events,"timing_terms":timing_terms,
         "authority":"ASSERTED_LOCAL_PAYMENT_TERMS_ONLY; NO SOURCE ADDITIVITY, ACTUAL PAYMENT, OR FUNDING FACILITY ESTABLISHED",
         "row_fields":["event_id","amount","receipt","line_locator","event_scope"]}
+    if payer:
+        result.update(unresolved_events=unresolved,
+            payer_role_authority="DECLARED ROLE ONLY; ACTUAL LEGAL COUNTERPARTIES, OBLIGATIONS, EVENT DATES AND SETTLEMENT UNVERIFIED",
+            principal_rule="Vendor principal disbursement included in gross BOOK commitment; recovery is separate cash, never earned fee. Direct buyer/vendor money is outside operator cash. Do not sum these different roles as expenses or revenue.")
+    return result
 
 
 def cash_allocation_contract(request):
@@ -996,6 +1047,8 @@ def validate_cash_allocations(schema,response):
             if not rows or mapped!=set(check["mapped_local_terms"]):
                 raise ValueError(key+": supported startup expense must have disjoint monetary allocations for all mapped local terms")
         elif is_complex:
+            if complex_local.get("unresolved_events"):
+                raise ValueError(key+": unresolved payer amount, timing or scope prevents complete local reconciliation")
             events=complex_local["events"]
             summed={k:Fraction(0) for k in events};counts={k:0 for k in events}
             for row in rows:
@@ -1528,6 +1581,44 @@ def work_at_risk_hold(audited):
             'next_action':action,'evidence_verified':False,'independent_lineage_verified':False,'execution_authorized':False}
 
 
+def payer_route_evidence_contract(goal,packet,proposal,audited,ledger_sha256,retained_context,claims):
+    """Held projection of the existing source/cash allocation contract.
+
+    Bind the candidate, objective, scope, retained sources and monetary terms
+    without dispatching a review. Actual contract and settled transaction
+    lines must still be recovered, interpreted and authenticated.
+    """
+    terms=audited_translation_terms(audited)
+    manifest=source_term_manifest(packet["model"],packet["computed"],packet["findings"])
+    links,errors=local_evidence_links(proposal["gb2_binding"],proposal,terms,retained_context,claims,
+                                    translation=True,objective_scope=goal.get("objective_scope"))
+    request={"protocol":TRANSLATION_REVIEW_PROTOCOL,"local_plan_audit":audited,
+             "candidate_packet":packet,"objective":goal,"source_term_manifest":manifest}
+    route=audited["conditional_payer_route_audit"]["contract"]["route"]
+    allocation=cash_allocation_contract(request)
+    requirements={
+        "payer_roles":"Actual legal buyer, coordinator, supplier and beneficiary identities, exact offer/unit/location/date and service obligation; no regulator or vendor price inferred as own fee.",
+        "earned_fee":"Separate accepted own-fee contract, invoice/cleared payment and acceptance receipt; quote or vendor fee alone cannot prove earnings.",
+        "vendor_payment":"Separate vendor agreement, due obligation and original dated payment by the declared payer; direct buyer/vendor money is not operator cost or revenue.",
+        "delivery_acceptance":"Exact completed service and customer acceptance on the same eligible transaction and actual dates; no paid/successful delivery inferred from booking.",
+        "other_costs":"Disjoint operator unit, setup, contact, fees, standing and any collection costs including failed contacts, refund/obligations and timing; no duplicated vendor amount.",
+        "receipt_integrity":"Use existing canonical disjoint physical receipt lines and exact byte digests; separate amounts, parties, dates and monetary postings; independent original retrieval and semantic adjudication still required."}
+    if route=="COORDINATOR_ADVANCES_REIMBURSED":
+        requirements["principal_recovery"]="Authorized actual advance and independent dated repayment/clearance tied to that advance; not an earned fee, no assumed recovery on nonpayment or cap recycling."
+    result={"protocol":"gb1_held_payer_route_evidence_v1","candidate":packet["candidate"],
+            "candidate_packet_fingerprint":packet["fingerprint"],"ledger_sha256":ledger_sha256,
+            "objective_proposal_fingerprint":bound_proposal_fingerprint(goal,ledger_proposals([proposal])[0],packet,local_reference_binding(proposal)),
+            "local_audit_sha256":fingerprint(audited["conditional_payer_route_audit"]),
+            "source_term_manifest":manifest,"local_reference_binding":local_reference_binding(proposal),
+            "local_evidence_links":links,"local_reference_errors":errors,
+            "reference_status":"INVALID_LOCAL_TERM_REFERENCES" if errors else "RETAINED_CONTEXT_ONLY",
+            "cash_allocation_contract":allocation,"evidence_requirements":requirements,
+            "authority":"HELD LOCAL EVIDENCE REQUIREMENTS ONLY; NO REVIEW REQUEST, RECEIPT SEMANTICS OR COMMERCIAL AUTHORIZATION",
+            "evidence_verified":False,"independent_lineage_verified":False,"execution_authorized":False}
+    result["fingerprint"]=fingerprint(result)
+    return result
+
+
 def binding_audit(goal, proposal, audited, by_name, ledger_sha256=None, *, retained_context=None, claims=None):
     out={'status':'NO_PACKET_BINDING','independently_verified':False,'objective_fit_verified':False,
          'economic_input_verified':False,'execution_authorized':False}
@@ -1552,7 +1643,14 @@ def binding_audit(goal, proposal, audited, by_name, ledger_sha256=None, *, retai
                     missing=['authenticated independent candidate review',*hold['missing_whole_plan_proofs']])
     if audited['verdict']=='PAYER_ROUTE_CONDITIONAL_AUDIT_NOT_FIT_VERIFIED':
         route=audited['conditional_payer_route_audit']
+        try:
+            evidence_contract=payer_route_evidence_contract(goal,packet,proposal,audited,ledger_sha256,retained_context or {},claims or {})
+        except (ValueError,KeyError,TypeError,AttributeError,InvalidOperation,OverflowError):
+            evidence_contract={"status":"INVALID_PAYER_EVIDENCE_CONTRACT","reference_status":"INVALID_LOCAL_TERM_REFERENCES",
+                "local_reference_errors":["Unable to bind exact canonical payer evidence declarations."],
+                "evidence_verified":False,"independent_lineage_verified":False,"execution_authorized":False}
         hold={'status':route['status'],'authority':route['authority'],'audit_sha256':fingerprint(route),
+              'payer_route_evidence_contract':evidence_contract,
               'missing_whole_plan_proofs':route['missing_whole_plan_proofs'],
               'next_action':'Resolve the exact payer, separate own fee and vendor obligation, bounded joint cash/operating model and local evidence; revise or stop on a declared limit or goal miss. No plan review dispatch.',
               'evidence_verified':False,'independent_lineage_verified':False,'execution_authorized':False}
