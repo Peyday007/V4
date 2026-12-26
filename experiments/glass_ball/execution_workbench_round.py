@@ -260,11 +260,13 @@ def _prepare(request,validated,directives,*,max_queries,max_urls_per_association
                           for t in pending.values() for a in (t["alternatives"] or [None]))
     if search_result is not None and routed is None:
         raise ValueError("search receipt supplied without exact pending queries")
-    return dict(waves=waves,merged=merged,current=current,work=work,picked=picked,query_plan=query_plan,
+    p=dict(waves=waves,merged=merged,current=current,work=work,picked=picked,query_plan=query_plan,
                 search_result=search_result,routed=routed,unresolved=unresolved,phase=phase,
                 lead_policy=lead_policy,direct_allocation=direct_allocation,body_index=body_index,
                 cached_urls=cached_urls,max_fresh_reads=max_fresh_reads,
                 retained_plan=retained_plan,retained_first=retained_first)
+    if routed is not None:_defer_retained_search(p)
+    return p
 
 
 def preview(request,waves,directives,*,max_queries,max_urls_per_association,max_unique_urls,anchors,
@@ -360,6 +362,28 @@ def _attach_result(p,result,max_urls_per_association,max_unique_urls):
         max_unique_urls,p["cached_urls"],p["max_fresh_reads"])
     p["search_result"]=result;p["routed"]=routed;p["picked"]=routed["directives"]
     p["unresolved"]+=routed["unresolved_associations"]
+    _defer_retained_search(p)
+
+
+def _defer_retained_search(p):
+    # Preserve the exact provider allocation receipt. The collection list
+    # alone may defer a returned URL in favor of original-body adjudication.
+    plan=p["retained_plan"]
+    if not plan or not p["picked"]:return
+    links={(d["task_id"],d["alternative"],u) for b in plan["batches"]
+           for d in b["directives"] for u in d["urls"]}
+    hits=p["body_index"][0] if p["body_index"] is not None else {}
+    collect_now=[]
+    for d in p["picked"]:
+        withheld=[u for u in d["urls"] if (d["task_id"],d["alternative"],u) in links and u not in hits]
+        if withheld:
+            p["retained_first"]=True
+            p["unresolved"].append(dict(task_id=d["task_id"],alternative=d["alternative"],urls=withheld,
+                                        reason="SEARCH_RETAINED_REVIEW_REQUIRED"))
+        remaining=[u for u in d["urls"] if u not in withheld]
+        if remaining:collect_now.append(dict(d,urls=remaining))
+    p["picked"]=collect_now
+    if not collect_now and p["retained_first"]:p["phase"]="RETAINED_REVIEW_PENDING"
 
 
 def _collect_prepared(p,validated,*,source_reader,source_capture_origin,cache=None):

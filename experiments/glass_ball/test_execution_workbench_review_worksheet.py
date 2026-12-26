@@ -229,6 +229,51 @@ class ReviewWorksheet(unittest.TestCase):
         self.assertFalse(after["execution_authorized"])
         self.assertEqual(done["waves"][:len(h)],h)
 
+    def test_search_receipt_selected_retained_lead_keeps_exact_route_lineage(self):
+        from execution_workbench_queries import search
+        from test_execution_workbench_queries import Search
+        from execution_workbench_round import ResearchRoundSession
+        req,ds=inputs();d=ds[0];q=dict(req,as_of="2026-12-26T00:00:00Z")
+        h=[wave(req,d,"Original"),wave(req,ds[2],"Changed",stamp="2026-12-25T02:00:00Z")]
+        current=merge_context(q,h)["workbench"];key=(d["task_id"],d["alternative"])
+        deferrals=[dict(task_id=t["task_id"],alternative=a) for t in current["next_tasks"]
+                   for a in t["alternatives"] or [None] if (t["task_id"],a)!=key]
+        anchor=dict(task_id=key[0],alternative=key[1],scope_anchor=req["scope"]["business"],
+                    alternative_anchor=key[1],intent="operator access")
+        opts=dict(OPTS,max_queries=1,anchors=[anchor],defer_associations=deferrals)
+        p=preview(q,h,[],**opts)
+        receipt=search(p["active_request"],p["query_plan"],reader=Search([dict(kind="web",url=A)]))
+        after=preview(q,h,[],**opts,search_result=receipt)
+        self.assertEqual(after["fresh_source_urls"],[])
+        self.assertEqual(after["directives"],[])
+        self.assertEqual(after["lead_routing"]["directives"],[d])
+        session=ResearchRoundSession(q,h,[],**opts)
+        session.attach_search_result(receipt)
+        self.assertEqual(session.preview(),after)
+        r=session.collect()
+        self.assertIsNone(r["collection"])
+        self.assertEqual(r["search_result"],receipt)
+        import copy
+        forged=copy.deepcopy(r)
+        for row in forged["unresolved"]:
+            if row["reason"]=="SEARCH_RETAINED_REVIEW_REQUIRED":row["urls"]=[B]
+        forged["round_fingerprint"]=_fingerprint({k:v for k,v in forged.items() if k!="round_fingerprint"})
+        with self.assertRaises(ValueError):
+            plan_continuation(q,h,forged,max_urls_per_association=2,max_unique_urls=2)
+        c=plan_continuation(q,h,r,max_urls_per_association=2,max_unique_urls=2,retry_failed=True)
+        self.assertEqual(c["leads"][0]["status"],"BODY_CAPTURED_REVIEW_REQUIRED")
+        self.assertFalse(c["directives"])
+        mixed=search(p["active_request"],p["query_plan"],reader=Search([dict(kind="web",url=A),dict(kind="web",url=B)]))
+        reader=Reader({B:"Newly supplied lead"})
+        r=start(q,h,[],**opts,search_result=mixed,source_reader=reader)
+        self.assertEqual(reader.reads,[B])
+        self.assertEqual(r["directives"],[dict(d,urls=[B])])
+        self.assertEqual(r["lead_routing"]["directives"],[dict(d,urls=[A,B])])
+        done=complete(r,notes(r),recheck_by=CUTOFF)
+        c=plan_continuation(done["next_request"],done["waves"],r,max_urls_per_association=2,max_unique_urls=2)
+        self.assertTrue(c["retained_review_plan"]["batches"])
+        self.assertFalse(c["directives"])
+
     def test_failed_read_uses_exact_post_failure_cached_original_without_rereading(self):
         req,ds=inputs();d=ds[2];tid=d["task_id"]
         old=wave(req,d,"Same body",cutoff="2026-12-29T00:00:00Z")

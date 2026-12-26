@@ -49,7 +49,29 @@ def _prior_leads(round_):
                 raise ValueError("original search lead allocation mismatch")
             if urls:selected.append(dict(task_id=assoc["task_id"],alternative=assoc["alternative"],urls=urls))
             add(assoc,c["safe"],dict(kind="RETAINED_SEARCH_LEAD",query_id=row["query_id"],search_fingerprint=sr["search_fingerprint"]))
-        if selected!=round_["directives"] or selected!=routing["directives"]:
+        # The original provider allocation is immutable, even when the
+        # collection deferred a selected URL for exact retained review.
+        if selected!=routing["directives"]:
+            raise ValueError("original selected search links mismatch")
+        withheld=set()
+        admitted={(d["task_id"],d["alternative"],u) for d in selected for u in d["urls"]}
+        retained={(d["task_id"],d["alternative"],u)
+                  for b in round_.get("retained_review_plan",{}).get("batches",[])
+                  for d in b["directives"] for u in d["urls"]}
+        for d in round_["unresolved"]:
+            if d["reason"]!="SEARCH_RETAINED_REVIEW_REQUIRED":continue
+            _fields(d,("task_id","alternative","urls","reason"))
+            if not isinstance(d["urls"],list) or not d["urls"]:raise ValueError("invalid retained search deferral")
+            for u in d["urls"]:
+                key=(d["task_id"],d["alternative"],u)
+                if key not in admitted or key not in retained or key in withheld:
+                    raise ValueError("unmatched retained search deferral")
+                withheld.add(key)
+        remaining=[]
+        for d in selected:
+            urls=[u for u in d["urls"] if (d["task_id"],d["alternative"],u) not in withheld]
+            if urls:remaining.append(dict(d,urls=urls))
+        if remaining!=round_["directives"]:
             raise ValueError("original selected direct links mismatch")
     elif qp and qp["queries"]:
         raise ValueError("prior round missing search response")
