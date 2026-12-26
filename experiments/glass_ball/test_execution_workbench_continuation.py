@@ -69,6 +69,24 @@ class ContinuationTests(unittest.TestCase):
         self.assertEqual({u for d in resumed["directives"] for u in d["urls"]},{B,D})
         with self.assertRaises(ValueError):plan_continuation(current,waves,first,**opts,resume_associations=[defer,defer])
 
+    def test_later_failed_or_changed_reviewed_lead_is_not_suppressed(self):
+        from execution_workbench_continuation import plan_continuation
+        from test_execution_workbench_simultaneous import wave
+        req,ds=inputs();d=ds[2];opts=dict(max_urls_per_association=1,max_unique_urls=2)
+        first=start(req,[],[d],**OPTIONS,source_reader=Reader({A:"Original fixture"}))
+        done=complete(first,notes(first),recheck_by="2027-01-01T00:00:00Z")
+        q=dict(done["next_request"],as_of="2026-12-26T00:00:00Z")
+        missing=wave(q,d,None,stamp="2026-12-26T01:00:00Z")
+        plan=plan_continuation(q,done["waves"]+[missing],first,**opts)
+        self.assertEqual(plan["leads"][0]["status"],"FAILED_READ_EXPLICIT_RETRY_REQUIRED")
+        retry=plan_continuation(q,done["waves"]+[missing],first,**opts,retry_failed=True)
+        self.assertEqual(retry["directives"],[d])
+        changed=wave(q,ds[0],"New fixture",stamp="2026-12-26T01:00:00Z")
+        plan=plan_continuation(q,done["waves"]+[changed],first,**opts)
+        self.assertEqual(plan["leads"][0]["status"],"BODY_CAPTURED_REVIEW_REQUIRED")
+        self.assertTrue(plan["leads"][0]["pending_observations"])
+        self.assertFalse(plan["directives"])
+
     def test_zero_read_round_retains_all_returned_leads_and_bounded_replay(self):
         from execution_workbench_continuation import plan_continuation
         req,_=inputs()

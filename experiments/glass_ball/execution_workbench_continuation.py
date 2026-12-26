@@ -101,8 +101,11 @@ def plan_continuation(request,waves,prior_round,*,max_urls_per_association,max_u
         key=(a["task_id"],a["alternative"])
         if key not in explicit or key in resume:raise ValueError("resume must match unique original explicit deferral")
         resume.add(key)
-    active_bodies=defaultdict(set);reviewed=defaultdict(set);missing=set()
+    active_bodies=defaultdict(set);reviewed=defaultdict(set);missing=set();pending_observations=defaultdict(list)
     if merged:
+        for row in merged["unresolved"]:
+            for item in row["pending"]:
+                pending_observations[(row["task_id"],item["alternative"],item["url"])].append(item)
         for h in merged["history"]:
             if h["status"]!="ACTIVE":continue
             for row in h["review"]["reviewed"]:
@@ -113,7 +116,14 @@ def plan_continuation(request,waves,prior_round,*,max_urls_per_association,max_u
     leads=[];eligible=defaultdict(list)
     for (tid,alt,url),sources in rows.items():
         k=(tid,alt,url);key=k[:2];t=pending.get(tid)
+        observations=pending_observations[k]
+        fresh_required=any("text_sha256" not in x for x in observations)
         if key in explicit-resume:status="EXPLICIT_DEFERRAL_RETAINED"
+        elif fresh_required:
+            if t is None or alt not in (t["alternatives"] or [None]):status="CURRENT_TASK_DEFERRED_OR_CHANGED"
+            elif not retry_failed:status="FAILED_READ_EXPLICIT_RETRY_REQUIRED"
+            else:status="CONTINUATION_BUDGET_DEFERRED";eligible[key].append(url)
+        elif observations:status="BODY_CAPTURED_REVIEW_REQUIRED"
         elif active_bodies[k]-reviewed[k]:status="BODY_CAPTURED_REVIEW_REQUIRED"
         elif reviewed[k]:status="BODY_ALREADY_REVIEWED"
         elif t is None or alt not in (t["alternatives"] or [None]):status="CURRENT_TASK_DEFERRED_OR_CHANGED"
@@ -121,7 +131,8 @@ def plan_continuation(request,waves,prior_round,*,max_urls_per_association,max_u
         elif k in missing and not retry_failed:status="FAILED_READ_EXPLICIT_RETRY_REQUIRED"
         else:
             status="CONTINUATION_BUDGET_DEFERRED";eligible[key].append(url)
-        leads.append(dict(task_id=tid,alternative=alt,url=url,sources=sources,status=status))
+        leads.append(dict(task_id=tid,alternative=alt,url=url,sources=sources,status=status,
+                          **({"pending_observations":observations} if observations else {})))
     keys=list(eligible);tiers=("BLOCKING","MATERIAL","LATER")
     cached=frozenset(_retained_body_index(validated,merged)[0]) if merged and max_fresh_reads is not None else frozenset()
     picked,metrics,optimization=_allocate_priority_coverage(list(eligible.values()),
