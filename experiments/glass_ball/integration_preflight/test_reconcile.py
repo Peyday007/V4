@@ -125,5 +125,24 @@ class ReconcileTest(unittest.TestCase):
         self.assertIn("G4 patch SHA256",r["error"])
         self.assertFalse((self.output/"candidate.patch").exists())
 
+    def test_replace_ref_cannot_substitute_pinned_integration(self):
+        actual = self.commit({PATH:G1_INTEGRATED, G2_PATH:G2_INTEGRATED}, "integration")
+        substituted_bytes = G1_INTEGRATED.replace(
+            b"commission-only-deny", b"counterfeit-authorization")
+        substitute = self.commit({PATH:substituted_bytes}, "substitution")
+        self.plan["integration"] = actual
+        git(self.repo, "replace", actual, substitute)
+        # The requested commit exists and independently names the genuine data.
+        pin = git(self.repo, "--no-replace-objects", "rev-parse", actual+"^{commit}").stdout.decode().strip()
+        self.assertEqual(pin, actual)
+        genuine = git(self.repo, "--no-replace-objects", "show", actual+":"+PATH).stdout
+        self.assertEqual(genuine, G1_INTEGRATED)
+        result = reconcile(self.repo, self.plan, self.output)
+        self.assertEqual(result["status"], "PREVIEW_READY_REVIEW_AND_TEST_REQUIRED")
+        self.assertEqual(result["files"][PATH]["integration_blob"], blob(genuine),
+                         "Pinned commit read resolved a substituted tree")
+        self.assertEqual(result["files"][PATH]["preview_blob"], blob(EXPECTED))
+        self.assertNotIn(b"counterfeit-authorization", (self.output/"candidate.patch").read_bytes())
+
 if __name__=="__main__":
     unittest.main()

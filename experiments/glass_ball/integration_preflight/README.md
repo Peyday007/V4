@@ -72,3 +72,9 @@ covering safe non-overlapping textual guard preservation, no repeated integrated
 patch (wholly and partially applied), overlapping conflict, competing added file, wrong projection hash and wrong
 patch hash. Input repo head and working tree/status unchanged in each. This is
 strictly helper behavior evidence, not actual Brain integration.
+
+Independent adversarial follow-up: Git replace refs previously allowed an alternate
+integration tree to resolve even while the requested commit SHA matched. All helper
+Git calls now disable replace refs; the eighth synthetic test asserts the genuine
+integration blob and preview result are used, not replacement content. The exact
+original integration bundle is still required for real execution.
