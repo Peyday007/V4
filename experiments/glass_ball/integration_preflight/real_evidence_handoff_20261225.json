@@ -1,0 +1,157 @@
+{
+  "schema": "g1_read_only_commercial_evidence_handoff_v1",
+  "authority": "PRIMARY_PUBLIC_SOURCE_CONTEXT_ONLY; NOT_AUTHENTICATED_INDEPENDENT_REVIEW; NO_LEDGER_MUTATION_OR_QUALIFICATION",
+  "as_of": "2026-12-25",
+  "g1_checkpoint": "86c81c5c386e18e324aadfd360fbc88a6ccc5072",
+  "prior_ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "source_run": "51836815409",
+  "prior_residual_receipt_sha256": "4594a9074d5603d0b266a251104d4872f602581b8624e0cb0fe964137b9b7c32",
+  "candidate_rows": [
+    {
+      "prior_row": {
+        "candidate_id": "last_mile_delivery_services",
+        "historical_verdict": "UNINVESTIGATED",
+        "historical_dossiers": 0,
+        "criterion_status_counts": {
+          "missing": 20
+        },
+        "wrong_payer_criteria": [],
+        "paid_demand_pointers": [],
+        "candidate_record_canonical_sha256": "b87416eb3e6a14bb3f560eb739b6eb5fc5d9968e821d1b3c283e2f23cadc0a6d"
+      },
+      "issue_comment_id": 8080996188,
+      "route": "Roadie driver organization/delegated delivery; conditions apply",
+      "disposition": "CONDITIONAL_RESEARCH_INPUT_ONLY",
+      "sources": [
+        {
+          "url": "https://www.roadie.com/terms",
+          "type": "official platform terms",
+          "locator": "Driver Helpers and Driver Personnel, lines 260–272; payment and operator cost sections 183–200, 366–392",
+          "observed_excerpt": "A Driver is not required to perform Gigs personally",
+          "excerpt_sha256": "d23e3245a77457afd9ffebcc489bcdf45fd2c213f27cbbb05596852627b1ca14",
+          "claim": "An eligible contracted driver may use personnel subject to law, sender constraints, advance notice/further direction, individual authorization and no account sharing. Operator bears personnel payment, tax, liability and insurance. Completion precedes payout; holds and unreimbursed costs possible.",
+          "does_not_establish": [
+            "current local eligibility",
+            "actual approval of operator or personnel",
+            "legal status in any jurisdiction",
+            "entrant paid demand",
+            "gig compensation",
+            "net economics",
+            "cleared payment timing"
+          ]
+        },
+        {
+          "url": "https://www.roadie.com/press-releases/blains-farm-fleet-improves-customer-experience-and-sales-with-roadie-same-day-delivery",
+          "type": "first-party named customer deployment statement",
+          "locator": "2024-07-11 press release, retailer deployment and year-round adoption",
+          "claim": "Named retailer reported historical operational adoption.",
+          "does_not_establish": [
+            "entrant-specific paid gig",
+            "current buyer demand",
+            "gig compensation",
+            "entrant economics"
+          ]
+        },
+        {
+          "url": "https://investors.ups.com/sec-filings/all-sec-filings/content/0001090727-25-000019/ups-20241231.htm",
+          "type": "annual report",
+          "locator": "2024 10-K p40 revenue / goodwill activity",
+          "claim": "Combined digital business revenue growth of $163m attributed to Roadie volume and Happy Returns; 2023 Roadie goodwill impairment $56m.",
+          "does_not_establish": [
+            "Roadie standalone revenue amount",
+            "entrant revenue",
+            "entrant net margin",
+            "current demand"
+          ]
+        }
+      ],
+      "unit": "one actually accepted, delivered, settled eligible gig with all costs on matched route",
+      "known_gross": null,
+      "known_unit_cost": null,
+      "known_cleared_cash": null,
+      "next_decisive_requirements": [
+        "current owner objective, geography, entity, exposure and authority",
+        "actual approved account/personnel and local legal/insurance conditions",
+        "matched accepted gig compensation, delivery route and actual wages/vehicle/fuel/risk/refund exposures",
+        "lawful assignment proof, actual cleared payout and reconciliation"
+      ]
+    },
+    {
+      "prior_row": {
+        "candidate_id": "paid_tutoring_sessions",
+        "historical_verdict": "OPEN",
+        "historical_dossiers": 1,
+        "criterion_status_counts": {
+          "missing": 20
+        },
+        "wrong_payer_criteria": [],
+        "paid_demand_pointers": [],
+        "candidate_record_canonical_sha256": "6b63464d589a1c41c3c6e6f9e5fe39e82b82f56bb298578fc71f0df85e8c56ab"
+      },
+      "issue_comment_id": 8081050457,
+      "route": "Outschool educator organization tutoring with approved adult teachers",
+      "disposition": "CONDITIONAL_RESEARCH_INPUT_ONLY",
+      "sources": [
+        {
+          "url": "https://support.outschool.com/en/articles/4451081-organizations-on-outschool",
+          "type": "official organization policy",
+          "locator": "2026-11-06, requirements and pricing/payment sections lines 19–27, 79–99",
+          "observed_excerpt": "organizations receive 70%",
+          "excerpt_sha256": "2f51cce20e6babe7934e364461596429ea5d85ac857d45aab3afaacd6a75f959",
+          "claim": "Entity plus at least two eligible adult teachers and approved background/ID/training required, including admin. Application processing 5 business days, setup typical 2–3 weeks after approval; ordinary organization revenue share 70% of actual enrollment class price, teachers paid by organization; typical payout 7–8 days after section start. Communications remain on platform; learner privacy and required safety controls apply.",
+          "does_not_establish": [
+            "approval",
+            "active buyer acquisition",
+            "paid enrollments",
+            "entrant unit price",
+            "teacher pay",
+            "funds cleared"
+          ]
+        },
+        {
+          "url": "https://teach.outschool.com/wp-content/uploads/2024/12/2024-Outschools-Best-in-Class-Educator-Edition.pdf",
+          "type": "first-party platform historical outcomes report",
+          "locator": "2024 report pp. 9,12–13, organization and one-on-one enrollment categories",
+          "claim": "Mind over Math identified among highest earning organizations and one-to-one math tutoring as top enrollment category. Historical reported earnings and enrollment, not individual transactions or bank clearing.",
+          "does_not_establish": [
+            "exact number of paid learners",
+            "unit price",
+            "entrant conversion",
+            "settlement",
+            "profitability"
+          ]
+        },
+        {
+          "url": "https://support.outschool.com/en/articles/2382129-teacher-earnings-and-payments-policy",
+          "type": "official payment policy",
+          "locator": "Teacher Fee, Payout Logistics, Educator Organizations, Refunds after Payout",
+          "claim": "Standard gross organization share depends on actual agreement; normal 70% × class price × paid enrollment excludes marketplace fee. Stripe and post-payout refund liability affect cash.",
+          "does_not_establish": [
+            "actual current agreement",
+            "teacher costs",
+            "cleared cash",
+            "refund rate",
+            "net income"
+          ]
+        }
+      ],
+      "unit": "one paid, delivered, non-refunded tutoring learner section of defined duration, with teacher pay/administrative costs and actual clearance",
+      "gross_formula_conditional": "0.70 * actual_class_price * actual_paid_enrollment_count (subject to actual organization agreement; exclude marketplace fee)",
+      "known_gross": null,
+      "known_unit_cost": null,
+      "known_cleared_cash": null,
+      "next_decisive_requirements": [
+        "current owner objective, time deadline, geography, entity, preproof exposure",
+        "approved organization and two or more eligible approved teachers, privacy/safety obligations",
+        "matched paid enrollment price/unit and verified teacher rates/availability; no direct learner outreach",
+        "cash timing and refund/administration/tax exposure; actual evidence and independent review"
+      ]
+    }
+  ],
+  "limitations": [
+    "No full original source body digest obtained from search excerpts; excerpt hash is excerpt only.",
+    "No authorized private receipts, signup, contact, charge, spend, live execution or independent protected approval.",
+    "Original ledger unchanged; zero qualified opportunities; cannot rank against an unconfirmed financial objective.",
+    "G1 owner must bind actual source bodies and verify source scope under existing admission/qualification gates before using any fact as commercially verified."
+  ]
+}
