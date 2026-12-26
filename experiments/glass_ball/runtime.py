@@ -1728,7 +1728,14 @@ def mechanism_frontier(state, sources, *, autonomous=False):
         if m:return (1,0,counts[r['mechanism']])
         return (2,0,counts[r['mechanism']])
     seen_ids={source_identity(u) for u in seen}-{None}
-    fresh=sorted((r for u,r in rows.items() if source_identity(u) not in seen_ids and available(r)),key=priority)
+    # A protected review that could not answer one exact direct question
+    # consumes that proof attempt only, never the URL globally or the model.
+    # A different role, frame, question or version remains eligible.
+    from native_review_outcomes import insufficient_scopes,scope_key
+    reviewed_scopes=insufficient_scopes(state) if autonomous else set()
+    fresh=sorted((r for u,r in rows.items()
+                  if source_identity(u) not in seen_ids and available(r)
+                  and (not reviewed_scopes or scope_key(state,r) not in reviewed_scopes)),key=priority)
     retained={c.get('url') for c in state['claims'].values() if c.get('intelligence_status')=='money_knowledge'}
     order=sorted((u for u in rows if u in retained and u not in exhausted and deepens.get(u,0)<2 and available(rows[u])),
                  key=lambda u:(priority(rows[u]),last.get(u,-1)))

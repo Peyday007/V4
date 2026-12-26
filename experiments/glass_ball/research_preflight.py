@@ -478,11 +478,33 @@ def collect(plan,sources,parse,max_queries=36,pages_per_query=3,max_anchors=12):
         for receipt in recovery_receipts:
             if receipt['status']=='RECOVERY_READ_SELECTED':
                 receipt['status']='RECOVERY_READABLE' if outcomes[(receipt['source_kind'],receipt['url'])] is not None else 'RECOVERY_FAILED'
+    native_transport_outcomes=[]
+    if plan.get('native_only') is True:
+        for receipt in direct_receipts:
+            name=receipt['candidate'];native=by_candidate[name]['native_decisive_task']
+            kind=native['direct_source']['kind'];url=receipt['url']
+            page=saved.get((kind,url))
+            readable=bool(page and url in candidate_pages.get(name,set())
+                          and any(r.get('candidate')==name and r.get('url')==url
+                                  and r.get('text_sha256')==page['text_sha256']
+                                  and r.get('own_question') is True for r in screen_receipts))
+            if readable:
+                status=('READABLE_SCOPED_PENDING_REVIEW' if native['scope_status']=='EXACT_RETAINED_FRAME_HYPOTHESIS'
+                        else 'READABLE_UNSCOPED_CONTEXT_ONLY')
+            elif any(r.get('url')==url and name in r.get('candidates',[]) for r in failures):
+                status='RETRYABLE_TRANSPORT_ERROR'
+            else:
+                status='NO_READABLE_PACKET_HOLD'
+            native_transport_outcomes.append({'task_id':receipt['task_id'],'candidate':name,
+                'lead_id':receipt['lead_id'],'request_fingerprint':receipt['request_fingerprint'],
+                'url':url,'source_kind':kind,'body_sha256':page['text_sha256'] if readable else None,
+                'status':status,'authority':'TRANSPORT_ONLY_NOT_REVIEW_NOT_CANDIDATE_VERDICT'})
     screened={r['candidate'] for r in screen_receipts if r['status']=='LEXICAL_MATCH_ONLY' and r['own_question']}
     packets={(r['candidate'],r['kind'],r['phrase'].lower()) for r in screen_receipts
              if r['status']=='LEXICAL_MATCH_ONLY' and r['own_question']}
     return dict(plan,search_cache=rows,pages=list(saved.values()),
                 native_source_search_receipts=native_receipts,native_direct_source_receipts=direct_receipts,
+                **({'native_direct_transport_outcomes':native_transport_outcomes} if plan.get('native_only') is True else {}),
                 recovery_read_count=len(recovery),recovery_receipts=recovery_receipts,
                 candidate_pages={name:sorted(urls) for name,urls in candidate_pages.items()},
                 prepared_candidate_count=len(candidate_pages),transport_ready_candidate_count=len(candidate_pages),
