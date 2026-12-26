@@ -1,4 +1,4 @@
-"""Current G2-generated controlled interfaces; no actual source or reviewer proof."""
+"""Historical v15 G2-generated controlled interfaces; no actual source or reviewer proof."""
 import copy,gzip,hashlib,json,unittest
 from pathlib import Path
 from execution_workbench_gb1 import prepare,prepare_checks,_gb1_digest
@@ -15,12 +15,13 @@ def resolve(case,ids,origin='FIXTURE'):
     return prepare_resolution(raw(w),digest(w),raw(r),digest(r),origin=origin,as_of='2026-12-25T23:00:00Z',focus={},check_ids=ids,waves=[])
 
 class CurrentGB1(unittest.TestCase):
-    def test_current_exact_request_and_resolution_all_checks_retained(self):
+    def test_v15_historical_exact_request_and_resolution_all_checks_retained(self):
         for name,c in cases().items():
             with self.subTest(name=name):
                 req=c['request']; self.assertEqual(digest(req),c['request_sha256'])
                 self.assertEqual(digest(c['protected_request']),c['protected_request_sha256']);self.assertEqual(digest(c['resolution']),c['resolution_sha256'])
-                p=prepare_req(req,'GB1_SUPPLIED') # shape only; no receipt provenance or authority
+                with self.assertRaises(ValueError):prepare_req(req,'GB1_SUPPLIED')
+                p=prepare_req(req,'FIXTURE') # historical shape only, no receipt provenance or authority
                 self.assertEqual(p['original_gb1_request'],req)
                 self.assertEqual(p['check_catalog'],req['review_response_schema']['checks'])
                 q=resolve(c,list(req['review_response_schema']['checks']))

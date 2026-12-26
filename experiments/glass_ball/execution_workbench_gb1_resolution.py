@@ -10,7 +10,7 @@ import re
 
 from execution_intelligence import _exact_json, _ids, NOT_AUTHORIZED
 from execution_workbench import _fields
-from execution_workbench_gb1 import FIT, TRANSLATION, RESPONSE, SHA, _gb1_digest, prepare, prepare_checks, _start_prepared_gb1_checks
+from execution_workbench_gb1 import FIT, TRANSLATION, RESPONSE, _V15_RESPONSE, _MODERN_RESPONSES, SHA, _gb1_digest, prepare, prepare_checks, _start_prepared_gb1_checks
 
 _WRAPPER = "gb1_protected_plan_review_request_v2"
 _ENVELOPE = "gb1_protected_plan_review_response_v1"
@@ -86,7 +86,7 @@ def _group_claims(rows,response_protocol):
             g=grouped[(ident,sha)]
             entry={"check_id":cid,"claim":claim,"declared_physical_line_span":_declared_span(claim),
                    "receipt_byte_resolution_status":"PENDING_AUTHORIZED_ORIGINAL_BYTES_AND_LINEAGE"}
-            if response_protocol==RESPONSE and row["descriptor"]["item_kind"]=="source_startup":
+            if response_protocol in _MODERN_RESPONSES and row["descriptor"]["item_kind"]=="source_startup":
                 entry["allocation_role"]="STARTUP_SOURCE_SUBALLOCATION_NOT_ADDITIONAL_COST"
             g.setdefault("unverified_cash_allocations",[]).append(entry)
     return grouped
@@ -126,10 +126,13 @@ def _validate(w,res,origin):
     _require(isinstance(r,dict),"current G2 resolution interface required")
     protocol=r.get("protocol");response_protocol=r["review_response_schema"]["response_protocol"]
     current=protocol in (FIT,TRANSLATION) and response_protocol==RESPONSE
-    historical=(origin=="FIXTURE" and protocol in ("gb1_objective_fit_review_v14","gb1_source_to_local_translation_review_v9")
-                and response_protocol=="gb1_plan_review_response_v6")
+    historical=(origin=="FIXTURE" and ((
+        protocol in ("gb1_objective_fit_review_v14","gb1_source_to_local_translation_review_v9")
+        and response_protocol=="gb1_plan_review_response_v6") or (
+        protocol in ("gb1_objective_fit_review_v15","gb1_source_to_local_translation_review_v12")
+        and response_protocol==_V15_RESPONSE)))
     _require(current or historical,"current G2 resolution interface required")
-    if protocol in (FIT,"gb1_objective_fit_review_v14"):
+    if protocol in (FIT,"gb1_objective_fit_review_v14","gb1_objective_fit_review_v15"):
         p=r["fit_admission_prerequisites"]
         missing=p["missing_declared_inputs"]
         complete=p["declared_inputs_complete"] is True
@@ -142,7 +145,9 @@ def _validate(w,res,origin):
     _fields(res,("status","protected_request_fingerprint",*_BINDINGS,*_IDENTITIES,"review_comment_id",
                  "response_fingerprint","claimed_decision","claim_counts","checks","decisive_checks",
                  "external_receipt_requirements","cheapest_real_world_test_claim","next_action","authority",
-                 "evidence_verified","independent_lineage_verified","execution_authorized"))
+                 "evidence_verified","independent_lineage_verified","execution_authorized")+
+                 (("review_receipt_fingerprint",) if current else ()))
+    if current:_require(_sha(res["review_receipt_fingerprint"]),"exact unverified review-receipt fingerprint required")
     _require(res["protected_request_fingerprint"]==w["fingerprint"] and
              all(_same(res[k],w[k]) for k in _BINDINGS) and all(_same(res[k],r[k]) for k in _IDENTITIES) and
              all(res[k] is False for k in ("evidence_verified","independent_lineage_verified","execution_authorized")) and
@@ -160,7 +165,7 @@ def _validate(w,res,origin):
         status=row["claimed_status"]
         _require(row["check_id"]==cid and _same(row["descriptor"],catalog[cid]) and
                  row["verified"] is False and status in _STATUS,"changed or verified check claim")
-        if current and status=="SUPPORTED" and row["descriptor"]["item_kind"]=="local_term":
+        if response_protocol in _MODERN_RESPONSES and status=="SUPPORTED" and row["descriptor"]["item_kind"]=="local_term":
             _require(row["descriptor"].get("allow_supported") is True,"absent declared local term cannot be claimed supported")
         counts[status]+=1
         nested[cid]={"status":status,**{k:row[k] for k in _CLAIM_FIELDS}}

@@ -13,11 +13,13 @@ from execution_intelligence import _exact_json, _fingerprint, _text, _ids, NOT_A
 from execution_workbench import build, _fields
 from execution_workbench_decisions import challenge
 
-FIT = "gb1_objective_fit_review_v15"
-TRANSLATION = "gb1_source_to_local_translation_review_v12"
-RESPONSE = "gb1_plan_review_response_v8"
+FIT = "gb1_objective_fit_review_v17"
+TRANSLATION = "gb1_source_to_local_translation_review_v14"
+RESPONSE = "gb1_plan_review_response_v10"
+_V15_RESPONSE = "gb1_plan_review_response_v8"
+_MODERN_RESPONSES = (RESPONSE,_V15_RESPONSE)
 _PREVIOUS_ROLE_RESPONSE = "gb1_plan_review_response_v6"
-_STARTUP_RESPONSES = (RESPONSE,_PREVIOUS_ROLE_RESPONSE,"gb1_plan_review_response_v5")
+_STARTUP_RESPONSES = (*_MODERN_RESPONSES,_PREVIOUS_ROLE_RESPONSE,"gb1_plan_review_response_v5")
 _PHYSICAL_RESPONSES = (*_STARTUP_RESPONSES,"gb1_plan_review_response_v4")
 # Historic shapes are retained strictly for labeled fixture replay. G2's
 # current interface does not accept old response shapes for actual review.
@@ -30,7 +32,9 @@ _LEGACY_FIXTURE = {"gb1_objective_fit_review_v8":("FIT","gb1_plan_review_respons
                    "gb1_objective_fit_review_v13":("FIT","gb1_plan_review_response_v5"),
                    "gb1_source_to_local_translation_review_v8":("TRANSLATION","gb1_plan_review_response_v5"),
                    "gb1_objective_fit_review_v14":("FIT",_PREVIOUS_ROLE_RESPONSE),
-                   "gb1_source_to_local_translation_review_v9":("TRANSLATION",_PREVIOUS_ROLE_RESPONSE)}
+                   "gb1_source_to_local_translation_review_v9":("TRANSLATION",_PREVIOUS_ROLE_RESPONSE),
+                   "gb1_objective_fit_review_v15":("FIT",_V15_RESPONSE),
+                   "gb1_source_to_local_translation_review_v12":("TRANSLATION",_V15_RESPONSE)}
 # Exact G2 v4 contract identity (8d8fd613); route it as metadata rather
 # than adding another physical-span/receipt or semantic verifier.
 _RECEIPT_LOCATOR_DIGEST = "c5e3d8a07d78880da287143445f2850a0395cb96c32cc2b3b7f5f6d58aa70644"
@@ -60,7 +64,7 @@ def _allocation_requirements(r,checks,kind,response_protocol):
         if (not isinstance(contract,dict) or
                 _gb1_digest(contract.get("receipt_line_locator_contract"))!=_RECEIPT_LOCATOR_DIGEST):
             raise ValueError("exact current GB1 physical receipt-line contract required")
-    startup_expected=(response_protocol==RESPONSE and kind=="TRANSLATION" and
+    startup_expected=(response_protocol in _MODERN_RESPONSES and kind=="TRANSLATION" and
                       bool(r["source_term_manifest"]["source_startup_declarations"]))
     if startup_expected:allowed.add("startup_source")
     if (not isinstance(contract,dict) or startup_expected!=("startup_source" in contract) or mandatory not in contract or
@@ -141,9 +145,9 @@ def _check_startup_catalog(r,packet,checks,kind,response_protocol):
         refs=row.get("finding_ids",[]) if isinstance(row,dict) else []
         refs={ref for ref in refs if isinstance(ref,str)} if isinstance(refs,list) else set()
         basis=c.get("source_mapping_basis")
-        if response_protocol==RESPONSE and basis is not None and basis not in _STARTUP_HOLD_BASES:
+        if response_protocol in _MODERN_RESPONSES and basis is not None and basis not in _STARTUP_HOLD_BASES:
             raise ValueError("unknown current startup declaration scope")
-        allowed=[] if response_protocol==RESPONSE and basis in _STARTUP_HOLD_BASES else expense_terms
+        allowed=[] if response_protocol in _MODERN_RESPONSES and basis in _STARTUP_HOLD_BASES else expense_terms
         if (c.get("item_kind")!="source_startup" or c["source_declaration"]!=row
                 or c["source_declaration_sha256"]!=_gb1_digest(row)
                 or c.get("require_all_candidate_findings_addressed") is not True
@@ -159,6 +163,9 @@ _COLLECTION_BASIS="CUSTOMER_COLLECTION_DURATION"
 _NON_CASH_BASES={"CAPITAL_BALANCE_NOT_INCOME_OR_EXPENSE","SUPPLIER_PAYMENT_DURATION_NOT_MODELED_AS_COLLECTION",
                  "CASH_CONVERSION_GAP_NOT_MODELED_AS_COLLECTION"}
 _DERIVED_BASIS="RATE_OR_QUANTITY_REQUIRES_EXPLICIT_DERIVED_CONTRIBUTION"
+_ACQUISITION_BASIS="ACQUISITION_STAGE_OR_HORIZON_REQUIRES_EXACT_EQUIVALENCE"
+_ACQUISITION_TERMS=["reply_rate","close_rate","sales_days","contacts_per_day","market_sales"]
+_ACQUISITION_REQUIREMENT_SHA="ee6ceccb9fa08e6d8e06bc82c27ba421e2926c16c0b56543d5dd6774221de28d"
 
 
 def _source_role_contract(check):
@@ -181,6 +188,10 @@ def _source_role_contract(check):
     if basis==_COLLECTION_BASIS or basis in _NON_CASH_BASES:
         if check.get("allowed_local_terms")!=(["collection_days"] if basis==_COLLECTION_BASIS else []) or "forbidden_local_terms" in check:
             raise ValueError("exact current GB1 non-cash/collection mapping contract required")
+    elif basis==_ACQUISITION_BASIS:
+        allowed=_ids(check.get("allowed_local_terms"))
+        if allowed!=sorted(set(allowed)) or "forbidden_local_terms" in check:
+            raise ValueError("exact acquisition source dimension mapping required")
     elif basis==_DERIVED_BASIS:
         forbidden=_ids(check.get("forbidden_local_terms"))
         if not forbidden or forbidden!=sorted(set(forbidden)):
@@ -190,6 +201,43 @@ def _source_role_contract(check):
             if len(set(allowed))!=len(allowed):
                 raise ValueError("duplicate current GB1 source mapping term")
     else:raise ValueError("unsupported current GB1 source mapping basis")
+
+
+def _current_joint_proof_contracts(r,packet,checks,kind,local):
+    """Exact G2 v17/v14 declared scope only; no cohort or receipt adjudication."""
+    prefix="proof:" if kind=="FIT" else "translation:"
+    audit=r["review_dossier"]["objective_plan_audit"] if kind=="FIT" else r["local_plan_audit"]
+    manifest=r["review_dossier"]["source_term_manifest"] if kind=="FIT" else r["source_term_manifest"]
+    cohort=checks[prefix+"acquisition"];coherence=checks[prefix+"source_contract_coherence"]
+    values={k:row["proposed_value"] for k,row in local.items()}
+    mode=("payer_route_one_off" if "conditional_payer_route_audit" in audit else
+          "joint_batch" if "conditional_batch_audit" in audit else
+          "recurring_initial_cohort" if "conditional_recurring_audit" in audit else "one_off")
+    windows={k:values[k] for k in ("recurring_contract.acquisition_days","batch_contract.booking_cutoff_day","pilot_design_contract")
+             if k in values}
+    expected={"buyer":values["buyer"],"offer":values["offer"],"price":values["price"],"channel":values["acquisition"],
+              "transaction_unit":packet["model"]["unit"],"declared_local_scope":values.get("local_scope"),
+              "objective_scope":r["objective"].get("objective_scope"),"deadline_days":r["objective"]["deadline_days"],
+              "setup_days":values["setup_days"],"collection_days":values["collection_days"],"model_mode":mode,
+              "acquisition_window_terms":windows,"values":{k:values[k] for k in _ACQUISITION_TERMS}}
+    if (cohort.get("cohort_term_names")!=_ACQUISITION_TERMS
+            or _gb1_digest(cohort.get("cohort_scope"))!=_gb1_digest(expected)
+            or _gb1_digest(cohort.get("required_treatment"))!=_ACQUISITION_REQUIREMENT_SHA
+            or cohort.get("allow_not_applicable") is not False):
+        raise ValueError("exact current joint acquisition cohort and horizon required")
+    refs={i for term in manifest["terms"].values() if "revenue" in term["expression_roles"] for i in term["finding_ids"]}
+    refs.update(i for group in manifest["source_support"].values() for i in group["finding_ids"])
+    for group in packet.get("support",{}).values():
+        if isinstance(group,dict):
+            refs.update(i for i in group.get("finding_ids",[]) if isinstance(i,str))
+    if (coherence.get("coherence_check") is not True or coherence.get("allow_not_applicable") is not False
+            or coherence.get("require_all_candidate_findings_addressed") is not True
+            or coherence.get("candidate_finding_ids")!=sorted(refs)):
+        raise ValueError("exact coherent source-contract claim catalog required")
+    for c in checks.values():
+        if c.get("source_mapping_basis")==_ACQUISITION_BASIS:
+            if any("local:"+k not in checks for k in c["allowed_local_terms"]):
+                raise ValueError("acquisition source mapping references unknown local term")
 
 
 def _read(raw, digest, *, origin):
@@ -235,9 +283,9 @@ def _read(raw, digest, *, origin):
                 raise ValueError("expected exact unresolved external-receipt check")
         if response_protocol in _STARTUP_RESPONSES:
             _check_startup_catalog(r,packet,checks,kind,response_protocol)
-        if response_protocol in (RESPONSE,_PREVIOUS_ROLE_RESPONSE):
+        if response_protocol in (*_MODERN_RESPONSES,_PREVIOUS_ROLE_RESPONSE):
             for check in checks.values():_source_role_contract(check)
-        if response_protocol==RESPONSE:
+        if response_protocol in _MODERN_RESPONSES:
             # Missing declared local terms are not permitted to be claimed supported.
             # Verify the owner-side mechanical descriptor binding, not evidence truth.
             local=(r["review_dossier"]["local_term_evidence"] if kind=="FIT" else r["local_terms"])
@@ -248,6 +296,7 @@ def _read(raw, digest, *, origin):
                              (kind=="FIT" or row["status"]!="LOCAL_TERM_NOT_SUPPLIED"))
                 if checks["local:"+term].get("allow_supported") is not can_support:
                     raise ValueError("local supported-status permission must match declared value")
+            if response_protocol==RESPONSE:_current_joint_proof_contracts(r,packet,checks,kind,local)
         allocations=(_allocation_requirements(r,checks,kind,response_protocol)
                      if response_protocol in (*_PHYSICAL_RESPONSES,"gb1_plan_review_response_v3") else None)
     except (KeyError, TypeError, AttributeError) as exc:
@@ -367,7 +416,7 @@ def prepare_checks(raw,digest,request,waves,check_ids):
     routes={};links={}
     for cid,descriptor in checks.items():
         route="NOT_SELECTED_RETAINED"
-        source_basis=descriptor.get("source_mapping_basis") if r["review_response_schema"]["response_protocol"] in (RESPONSE,_PREVIOUS_ROLE_RESPONSE) else None
+        source_basis=descriptor.get("source_mapping_basis") if r["review_response_schema"]["response_protocol"] in (*_MODERN_RESPONSES,_PREVIOUS_ROLE_RESPONSE) else None
         public_lever="payment" if source_basis==_COLLECTION_BASIS else PUBLIC_CONTEXT.get(cid)
         if cid in selected:
             if expected_kind.get(cid.split(":",1)[0])!=descriptor.get("item_kind"):
@@ -375,6 +424,8 @@ def prepare_checks(raw,digest,request,waves,check_ids):
             elif descriptor.get("item_kind")=="source_startup":
                 route="ACTUAL_STARTUP_EXPENSE_AND_CAPITAL_REVIEW_REQUIRED"
             elif cid in INDEPENDENT:route="INDEPENDENT_AUTHORITY_REQUIRED"
+            elif "cohort_scope" in descriptor:route="ACTUAL_MATCHED_ACQUISITION_COHORT_AND_RECEIPTS_REQUIRED"
+            elif descriptor.get("coherence_check") is True:route="ACTUAL_COHERENT_SOURCE_CONTRACT_AND_RECEIPTS_REQUIRED"
             elif allocations and any(row.get("check_id")==cid for row in allocations[0].values()):
                 # Exact opening and aggregate complex receipt-line obligations
                 # are not satisfied by public prices or speculative research.
