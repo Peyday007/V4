@@ -13,7 +13,7 @@ from execution_workbench_retention import _validate_history,_project_history
 from execution_workbench_cache import _retained_body_index, _pending_review_plan
 from execution_workbench_queries import _validated_route_candidates,_allocate_priority_coverage
 from execution_workbench_round import (_covered_associations,_prepare,_cache_plan,_preview_prepared,_collect_prepared,
-                                        _collect_retained_review_batch,_isolate)
+                                        _collect_retained_review_batch,_isolate,_complete)
 
 
 def _prior_leads(round_):
@@ -426,6 +426,8 @@ class ContinuationRoundSession:
             request,waves,prior_round,options,multi=multi)
         self.__multi=multi
         self.__attempted=False
+        self.__collected=None
+        self.__completed=False
         self.__claim_lock=Lock()
 
     def preview(self):
@@ -440,14 +442,32 @@ class ContinuationRoundSession:
             self.__attempted=True
 
     def collect(self,*,expected_fingerprint,source_reader=None,source_capture_origin="CALLER_SUPPLIED_READER"):
-        return _isolate(_dispatch_bound_direct(self.__manifest,self.__prepared,self.__validated,self.__cache,
+        return self.__retain(_dispatch_bound_direct(self.__manifest,self.__prepared,self.__validated,self.__cache,
             multi=self.__multi,expected_fingerprint=expected_fingerprint,source_reader=source_reader,
             source_capture_origin=source_capture_origin,claim=self.__claim))
 
     def collect_retained(self,*,expected_fingerprint,batch_fingerprint):
-        return _isolate(_dispatch_bound_retained(self.__manifest,self.__prepared,self.__validated,
+        return self.__retain(_dispatch_bound_retained(self.__manifest,self.__prepared,self.__validated,
             multi=self.__multi,expected_fingerprint=expected_fingerprint,batch_fingerprint=batch_fingerprint,
             claim=self.__claim))
+
+
+    def __retain(self,round_):
+        with self.__claim_lock:
+            self.__collected=round_
+        return _isolate(round_)
+
+    def complete(self,notes,*,expected_round_fingerprint,recheck_by=None):
+        """Complete one exact collected round with explicit review notes."""
+        with self.__claim_lock:
+            if self.__collected is None or self.__completed:
+                raise ValueError("one collected and not completed session round required")
+            if self.__collected["round_fingerprint"]!=expected_round_fingerprint:
+                raise ValueError("exact collected session round fingerprint required")
+            result=_complete(self.__collected,_isolate(notes),recheck_by=recheck_by,
+                             validated=self.__validated)
+            self.__completed=True
+            return _isolate(result)
 
 
 def _bind_continuation_round(round_,manifest,*,multi):

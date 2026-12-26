@@ -9,7 +9,7 @@ from copy import deepcopy
 
 from execution_intelligence import _fingerprint, NOT_AUTHORIZED
 from execution_workbench import build, _fields
-from execution_workbench_retention import merge_context, _validate_history, _project_history, _association_pending, _capture_times
+from execution_workbench_retention import merge_context, _validate_history, _project_history, _association_pending, _capture_times, _extend_validated_wave
 from execution_workbench_archive import MAX_RETAINED_WAVES
 from execution_workbench_sources import _prepare_from_work, collect
 from execution_workbench_cache import _plan_reuse, _collect_from_plan, _retained_body_index, _pending_review_plan, _collect_selected_versions
@@ -575,6 +575,10 @@ def _continuation_references(round_):
 
 
 def complete(round_,notes,*,recheck_by=None):
+    return _complete(round_,notes,recheck_by=recheck_by)
+
+
+def _complete(round_,notes,*,recheck_by=None,validated=None):
     if (not isinstance(round_,dict) or round_.get("protocol")!="goal5_bounded_research_round_v1"
             or round_.get("round_fingerprint")!=_fingerprint({k:v for k,v in round_.items() if k!="round_fingerprint"})
             or round_.get("execution_authorized") is not False or round_.get("collection") is None):
@@ -593,6 +597,11 @@ def complete(round_,notes,*,recheck_by=None):
     wave={"request":round_["active_request"],"directives":round_["directives"],"collection":c,
           "notes":notes,"expected_fingerprint":c["collection_fingerprint"],"recheck_by":recheck_by}
     waves=[*round_["prior_waves"],wave]
-    merged=merge_context(round_["active_request"],waves)
+    if validated is None:
+        merged=merge_context(round_["active_request"],waves)
+    else:
+        if round_["prior_waves"]!=validated[0]:
+            raise ValueError("exact session prior history required")
+        merged=_project_history(round_["active_request"],_extend_validated_wave(validated,wave))
     return {**merged,"waves":waves,"round_fingerprint":round_["round_fingerprint"],
             "original_unresolved":round_["unresolved"],"execution_authorized":False,**continuation}

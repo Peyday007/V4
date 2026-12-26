@@ -33,35 +33,54 @@ def _validate_history(waves):
             duplicates += 1
             continue
         seen.add(identity)
-        original = w["request"]
-        routed = review(original, w["directives"], w["collection"], w["notes"],
-                        expected_fingerprint=w["expected_fingerprint"])
-        cutoff = _time(w["recheck_by"])
-        original_at = _time(original["as_of"])
-        captured = _time(w["collection"]["captured_at"])
-        for lineage in validate_reused_pages(original, w["collection"]):
-            root = origins.get(lineage["original_wave_fingerprint"])
-            if root is None or root is w:
-                raise ValueError("missing original retained body wave")
-            rc = root["collection"]
-            page = next((p for p in rc["pages"] if p["url"] == lineage["url"]), None)
-            current_page = next((p for p in w["collection"]["pages"] if p["url"] == lineage["url"]), None)
-            if (page is None or page != current_page or page["text_sha256"] != lineage["text_sha256"]
-                    or any(p["url"] == lineage["url"] for p in rc.get("reused_pages", []))
-                    or rc["collection_fingerprint"] != lineage["original_collection_fingerprint"]
-                    or root["expected_fingerprint"] != lineage["original_collection_fingerprint"]
-                    or rc["captured_at"] != lineage["original_captured_at"]
-                    or rc.get("fresh_capture_origin", rc["capture_origin"]) != lineage["original_capture_origin"]
-                    or root["recheck_by"] != lineage["original_recheck_by"]
-                    or cutoff > _time(root["recheck_by"])
-                    or root["request"]["origin"] != original["origin"]
-                    or rc["scope_fingerprint"] != w["collection"]["scope_fingerprint"]
-                    or _time(root["request"]["as_of"]) > original_at):
-                raise ValueError("original retained body, scope or cutoff mismatch")
-        if cutoff <= original_at or (original["origin"] != "FIXTURE" and cutoff <= captured):
-            raise ValueError("invalid original declared review cutoff")
-        checked.append((w,identity,routed,cutoff,original_at,captured))
+        checked.append(_check_wave(w,identity,origins))
     return waves,checked,duplicates
+
+
+def _check_wave(w,identity,origins):
+    """Validate one exact wave against its complete, internal lineage roots."""
+    original = w["request"]
+    routed = review(original, w["directives"], w["collection"], w["notes"],
+                    expected_fingerprint=w["expected_fingerprint"])
+    cutoff = _time(w["recheck_by"])
+    original_at = _time(original["as_of"])
+    captured = _time(w["collection"]["captured_at"])
+    for lineage in validate_reused_pages(original, w["collection"]):
+        root = origins.get(lineage["original_wave_fingerprint"])
+        if root is None or root is w:
+            raise ValueError("missing original retained body wave")
+        rc = root["collection"]
+        page = next((p for p in rc["pages"] if p["url"] == lineage["url"]), None)
+        current_page = next((p for p in w["collection"]["pages"] if p["url"] == lineage["url"]), None)
+        if (page is None or page != current_page or page["text_sha256"] != lineage["text_sha256"]
+                or any(p["url"] == lineage["url"] for p in rc.get("reused_pages", []))
+                or rc["collection_fingerprint"] != lineage["original_collection_fingerprint"]
+                or root["expected_fingerprint"] != lineage["original_collection_fingerprint"]
+                or rc["captured_at"] != lineage["original_captured_at"]
+                or rc.get("fresh_capture_origin", rc["capture_origin"]) != lineage["original_capture_origin"]
+                or root["recheck_by"] != lineage["original_recheck_by"]
+                or cutoff > _time(root["recheck_by"])
+                or root["request"]["origin"] != original["origin"]
+                or rc["scope_fingerprint"] != w["collection"]["scope_fingerprint"]
+                or _time(root["request"]["as_of"]) > original_at):
+            raise ValueError("original retained body, scope or cutoff mismatch")
+    if cutoff <= original_at or (original["origin"] != "FIXTURE" and cutoff <= captured):
+        raise ValueError("invalid original declared review cutoff")
+    return w,identity,routed,cutoff,original_at,captured
+
+
+def _extend_validated_wave(validated,wave):
+    """Private same-invocation append; do not accept external validation receipts."""
+    previous,checked,duplicates=validated
+    w=deepcopy(wave)
+    waves=normalize([*previous,w])
+    _fields(w,WAVE_FIELDS)
+    identity=_fingerprint(w)
+    origins={wid:root for root,wid,*_ in checked}
+    if identity in origins:
+        return waves,checked,duplicates+1
+    origins[identity]=w
+    return waves,[*checked,_check_wave(w,identity,origins)],duplicates
 
 
 _PENDING_SUMMARY = ("Retained unresolved reads/reviews from active scoped waves; "

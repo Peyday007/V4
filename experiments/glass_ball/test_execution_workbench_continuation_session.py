@@ -95,3 +95,45 @@ class ContinuationSessionTests(unittest.TestCase):
             results=list(pool.map(attempt,readers))
         self.assertEqual(sum(r is not None for r in results),1)
         self.assertEqual(sorted(len(reader.reads) for reader in readers),[0,2])
+
+    def test_completion_reuses_frozen_old_reviews_but_validates_new_wave(self):
+        import execution_workbench_retention as retention
+        from execution_workbench_round import complete
+        f=fixture.BoundContinuation("test_direct_exact_round_no_search_and_repeat_continuation");f.setUp()
+        # Duplicated prior wave is a real archived-history state, not a second review.
+        waves=f.waves+[f.waves[0]]
+        s=api.ContinuationRoundSession(f.req,waves,f.first,**f.opts)
+        with self.assertRaises(ValueError):s.complete([],expected_round_fingerprint="0"*64,recheck_by="2027-01-01T00:00:00Z")
+        p=s.preview();r=s.collect(expected_fingerprint=p["manifest_fingerprint"],source_reader=Reader({B:"Fixture B",D:"Fixture D"}))
+        original=copy.deepcopy(r);fid=r["round_fingerprint"]
+        with patch.object(retention,"review",wraps=retention.review) as checked:
+            expected=complete(original,[],recheck_by="2027-01-01T00:00:00Z")
+            self.assertEqual(checked.call_count,2)
+        r["prior_waves"].clear();r["collection"]["pages"].clear()
+        with self.assertRaises(ValueError):s.complete([],expected_round_fingerprint="0"*64,recheck_by="2027-01-01T00:00:00Z")
+        with self.assertRaises(ValueError):s.complete([{"bad":"note"}],expected_round_fingerprint=fid,recheck_by="2027-01-01T00:00:00Z")
+        with patch.object(retention,"review",wraps=retention.review) as checked:
+            got=s.complete([],expected_round_fingerprint=fid,recheck_by="2027-01-01T00:00:00Z")
+            self.assertEqual(checked.call_count,1)
+        self.assertEqual(got,expected)
+        self.assertEqual(got["duplicate_waves"],1)
+        with self.assertRaises(ValueError):s.complete([],expected_round_fingerprint=fid,recheck_by="2027-01-01T00:00:00Z")
+
+    def test_retained_completion_preserves_original_cutoff_and_review_parity(self):
+        import execution_workbench_retention as retention
+        from execution_workbench_round import complete
+        from test_execution_workbench_round import notes
+        q,waves,origins,_,_=setup(json.loads(ORACLE.read_text())["cases"][3],MODES[3])
+        a=pack(waves,rounds=origins)
+        selector=dict(archive_fingerprint=a["archive_fingerprint"],round_fingerprints=[r["round_fingerprint"] for r in origins])
+        s=api.ContinuationRoundSession(q,a,selector,multi=True,**BUDGET)
+        p=s.preview();batch=p["continuation"]["retained_review_plan"]["batches"][0]["batch_fingerprint"]
+        r=s.collect_retained(expected_fingerprint=p["manifest_fingerprint"],batch_fingerprint=batch)
+        review=[dict(n,classification="PARTIAL") for n in notes(r)];fid=r["round_fingerprint"]
+        expected=complete(r,review)
+        with self.assertRaises(ValueError):
+            s.complete(review,expected_round_fingerprint=fid,recheck_by="2027-01-03T00:00:00Z")
+        with patch.object(retention,"review",wraps=retention.review) as checked:
+            got=s.complete(review,expected_round_fingerprint=fid)
+            self.assertEqual(checked.call_count,1)
+        self.assertEqual(got,expected)
