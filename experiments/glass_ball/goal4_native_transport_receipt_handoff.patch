@@ -1,0 +1,287 @@
+diff --git a/experiments/glass_ball/research_preflight.py b/experiments/glass_ball/research_preflight.py
+index 2b74939..3d56611 100644
+--- a/experiments/glass_ball/research_preflight.py
++++ b/experiments/glass_ball/research_preflight.py
+@@ -4,6 +4,7 @@ ledger and retrieval functions that the GPU session uses."""
+ import argparse
+ import hashlib
+ import json
++import math
+ import os
+ import stat
+ import re
+@@ -599,6 +600,105 @@ def connector_copy_for_preflight(state, origin_paths, catalog_path, envelope):
+     raise ValueError('no exact original starting ledger bytes for connector envelope')
+ 
+ 
++
++# This diagnostic is deliberately separate from the exact private review bundle.
++# Routes are advisory for the next CPU decision; none permits a new read,
++# overrides robots/access policy, increases the retry budget or proves readiness.
++_TRANSPORT_ROUTES={
++    'POLICY_PATH_DENIED':'HOLD_ACCESS_SEEK_ALLOWED_ALTERNATIVE',
++    'POLICY_HTTP_ACCESS':'HOLD_ACCESS_SEEK_ALLOWED_ALTERNATIVE',
++    'PAGE_HTTP_ACCESS':'HOLD_ACCESS_SEEK_ALLOWED_ALTERNATIVE',
++    'POLICY_HTTP_RATE_LIMIT':'DEFER_RECHECK_POLICY',
++    'PAGE_HTTP_RATE_LIMIT':'DEFER_RECHECK_POLICY',
++    **{phase+'_'+cause:'BOUNDED_RETRY_OR_ALTERNATIVE'
++       for phase in ('POLICY','PAGE') for cause in ('TIMEOUT','HTTP_SERVER','IO_ERROR')},
++    **{cause:'SEEK_READABLE_ORIGINAL_OR_ALTERNATIVE' for cause in
++       ('PAGE_HTTP_NOT_FOUND','PAGE_SHORT_BODY','PAGE_PARSE_ERROR','PAGE_VALIDATION_ERROR')},
++    **{phase+'_'+cause:'HOLD_CAUSE_REQUIRES_CPU_INSPECTION'
++       for phase in ('POLICY','PAGE') for cause in ('HTTP_OTHER','UNCLASSIFIED_ERROR')},
++    'POLICY_VALIDATION_ERROR':'HOLD_CAUSE_REQUIRES_CPU_INSPECTION',
++    'POLICY_HTTP_NOT_FOUND':'HOLD_CAUSE_REQUIRES_CPU_INSPECTION',
++    'READABLE':'REVIEW_ONLY',
++}
++_TRANSPORT_READABLE={
++    'READABLE_SCOPED_PENDING_REVIEW','READABLE_CONSTRAINT_CONTEXT_PENDING_REVIEW',
++    'READABLE_UNSCOPED_CONTEXT_ONLY',
++}
++_TRANSPORT_PHASES=('policy_attempt_seconds','page_fetch_seconds','parse_seconds')
++
++
++def transport_diagnostic_receipt(bundle,metrics,wall=None):
++    """Hash-only exact task-to-transport attribution; ambiguous means hold.
++
++    A live read count is not necessarily a task count (e.g. shared URL, cache,
++    multiple attempts). Attribute only an exact kind+URL with one consistent
++    observed attempt, never an exception message or a guessed historical cause.
++    """
++    if bundle.get('native_only') is not True or not re.fullmatch(
++        '[0-9a-f]{64}',str(bundle.get('ledger_fingerprint',''))):
++        raise ValueError('transport diagnostic requires exact native-only bundle')
++    tasks=[];seen=set()
++    for task in bundle.get('native_direct_transport_outcomes',[]):
++        task_id=task.get('task_id');kind=task.get('source_kind');url=task.get('url')
++        status=task.get('status')
++        if (not isinstance(task_id,str) or not re.fullmatch('[a-f0-9]{24}',task_id)
++            or task_id in seen or kind not in ('web','guide','filing','contracts','wage')
++            or not isinstance(url,str) or not url
++            or status not in _TRANSPORT_READABLE|{'RETRYABLE_TRANSPORT_ERROR','NO_READABLE_PACKET_HOLD'}):
++            raise ValueError('invalid or duplicate native transport task')
++        seen.add(task_id)
++        digest=hashlib.sha256(url.encode()).hexdigest()
++        matches=[row for row in metrics.get('sources',[])
++                 if row.get('kind')==kind and row.get('url_sha256')==digest]
++        record={'task_id':task_id,'source_kind':kind,'url_sha256':digest,'bundle_status':status,
++                'cause':'UNKNOWN_OR_AMBIGUOUS','advisory_route':'HOLD_UNATTRIBUTED'}
++        if len(matches)==1:
++            row=matches[0];counts=row.get('outcomes',{})
++            if type(row.get('attempts')) is int and row['attempts']==1 and isinstance(counts,dict) and len(counts)==1:
++                cause,count=next(iter(counts.items()))
++                fetches=row.get('page_fetch_attempts')
++                if (cause in _TRANSPORT_ROUTES and type(count) is int and count==1
++                    and type(fetches) is int and fetches==int(not cause.startswith('POLICY_'))
++                    and ((cause=='READABLE' and status in _TRANSPORT_READABLE)
++                         or (cause!='READABLE' and status=='RETRYABLE_TRANSPORT_ERROR'))):
++                    record.update(cause=cause,advisory_route=_TRANSPORT_ROUTES[cause],
++                                  matched_source_live_attempts=1,matched_source_page_fetch_attempts=fetches)
++                    # Only fixed, numeric phase fields; overlapping durations
++                    # must not be added to whole-run wall time.
++                    for key in _TRANSPORT_PHASES:
++                        value=row.get(key)
++                        if type(value) in (int,float) and math.isfinite(value) and value>=0:
++                            record[key]=value
++        tasks.append(record)
++    receipt={'protocol':'gb2_native_transport_diagnostic_v1',
++             'authority':'CPU_TRANSPORT_DIAGNOSTIC_ONLY_NOT_REVIEW_NOT_RETRY_AUTHORITY',
++             'ledger_fingerprint':bundle['ledger_fingerprint'],'bundle_fingerprint':fingerprint(bundle),
++             'rental_authorized':False,'native_tasks':tasks,
++             'attempt_count_scope':'SOURCE_IDENTITY_CAN_BE_SHARED_BY_TASKS_DO_NOT_SUM_TASK_ROWS'}
++    if wall is not None:
++        receipt['wall_seconds']={key:round(wall[key],6) for key in
++            ('plan','source_init','collect') if type(wall.get(key)) in (int,float)
++            and math.isfinite(wall[key]) and wall[key]>=0}
++    return receipt
++
++
++def validate_transport_receipt_output(args,gpu_session):
++    output=args.transport_receipt_output
++    if not output:return
++    if not (args.fetch and args.transport_only and args.native_only) or args.prepared_bundle:
++        raise ValueError('transport receipt requires a fresh native-only CPU transport run')
++    reserved={args.state.resolve(),args.output.resolve(),gpu_session.CATALOG.resolve(),
++              (args.output.parent/'native-source-resume.json').resolve()}
++    reserved.update(p.resolve() for p in (args.focus,args.prepared_bundle,args.connector_envelope,
++                                          args.effective_ledger_output) if p)
++    if args.prior:reserved.add((Path(args.prior)/gpu_session.LEDGER.name).resolve())
++    if output.resolve() in reserved or output.exists() or output.is_symlink():
++        raise ValueError('transport receipt requires a new output distinct from all inputs and outputs')
++    parent=output.parent.stat()
++    if parent.st_uid!=os.getuid() or parent.st_mode & 0o077 or not stat.S_ISDIR(parent.st_mode):
++        raise ValueError('transport receipt requires existing owner-only directory')
++
++
+ def main():
+     import gpu_session
+     p=argparse.ArgumentParser()
+@@ -611,11 +711,13 @@ def main():
+     p.add_argument('--fetch',action='store_true');p.add_argument('--max-queries',type=int,default=36)
+     p.add_argument('--min-prepared',type=int,default=0,help='minimum candidate count; rental requires verified decision-ready packets')
+     p.add_argument('--transport-only',action='store_true',help='CPU-only diagnostic; explicitly NOT a rental authorization')
++    p.add_argument('--transport-receipt-output',type=Path,help='new hash-only native CPU diagnostic, separate from reviewed bundle')
+     p.add_argument('--prepared-bundle',type=Path,help='reuse the exact CPU-only bundle; do not fetch again')
+     p.add_argument('--review-comment-id',type=int,help='authenticated review receipt in V4')
+     p.add_argument('--review-issue',type=int,default=2)
+     p.add_argument('--min-screened',type=int,default=0,help='optional diagnostic floor for candidates with matching question text; NOT semantic evidence and not a stand-alone readiness gate')
+     args=p.parse_args()
++    validate_transport_receipt_output(args,gpu_session)
+     state,_=gpu_session.starting_ledger(json.loads(args.state.read_text()),args.prior)
+     if args.native_only and (not args.transport_only or args.focus or args.prepared_bundle or not args.effective_ledger_output):
+         raise ValueError('native-only requires private effective capture in default CPU-only transport preparation')
+@@ -655,6 +757,7 @@ def main():
+             collect_seconds=time.monotonic()-collect_started
+             # Side-channel count/time only, outside exact fingerprinted review
+             # packets. Aggregate worker times overlap; do not add them to wall.
++            metrics=source_client.transport_attempt_metrics()
+             print(json.dumps({'protocol':'gb2_cpu_preflight_transport_timing_v1',
+                               'authority':'LOCAL_PHASE_WALL_SECONDS_AND_OVERLAPPING_RULE_ATTEMPTS_NOT_COMMERCIAL_READINESS',
+                               'plan_wall_seconds':round(plan_seconds,6),
+@@ -662,11 +765,16 @@ def main():
+                               'collect_wall_seconds':round(collect_seconds,6),
+                               'generic_index':source_client.index_snapshot_metrics(),
+                               'robots':source_client.robots_snapshot_metrics(),
+-                              'source_attempts':source_client.transport_attempt_metrics()}))
++                              'source_attempts':metrics}))
++            if args.transport_receipt_output:
++                diagnostic=transport_diagnostic_receipt(result,metrics,
++                    {'plan':plan_seconds,'source_init':source_init_seconds,'collect':collect_seconds})
+         else:
+             result=plan
+     args.output.parent.mkdir(parents=True,exist_ok=True)
+     args.output.write_text(json.dumps(result,indent=2)+'\n')
++    if args.transport_receipt_output:
++        capture_effective_ledger(diagnostic,args.transport_receipt_output)
+     if args.fetch and not args.prepared_bundle and focus is None and result.get('native_source_search_receipts'):
+         import native_source_resume
+         import runtime
+diff --git a/experiments/glass_ball/test_goal4_transport_receipt.py b/experiments/glass_ball/test_goal4_transport_receipt.py
+new file mode 100644
+index 0000000..cf2be2b
+--- /dev/null
++++ b/experiments/glass_ball/test_goal4_transport_receipt.py
+@@ -0,0 +1,123 @@
++"""Controlled sidecar contract; no network or qualified candidate evidence."""
++import contextlib
++import copy
++import hashlib
++import io
++import json
++from pathlib import Path
++import sys
++import tempfile
++import unittest
++from unittest.mock import patch
++
++import gpu_session
++import research_preflight as pre
++import market_sources as sources
++
++URL='https://example.com/private?secret=CONTROLLED'
++TASK='9b802b282d8e420e20008e97'
++DIGEST=hashlib.sha256(URL.encode()).hexdigest()
++STATE={}
++BUNDLE={'ledger_fingerprint':pre.fingerprint(STATE),'native_only':True,
++        'native_direct_transport_outcomes':[dict(task_id=TASK,source_kind='web',url=URL,
++            status='RETRYABLE_TRANSPORT_ERROR',candidate='PRIVATE candidate')],
++        'native_source_search_receipts':[],'prepared_candidate_count':0,
++        'question_screened_candidate_count':0}
++ROW={'kind':'web','url_sha256':DIGEST,'attempts':1,'page_fetch_attempts':0,
++     'outcomes':{'POLICY_PATH_DENIED':1},'policy_attempt_seconds':0.01,
++     'page_fetch_seconds':0.,'parse_seconds':0.}
++
++
++class TransportReceipt(unittest.TestCase):
++    def test_bound_cause_and_safe_route(self):
++        for cause,route in [('POLICY_PATH_DENIED','HOLD_ACCESS_SEEK_ALLOWED_ALTERNATIVE'),
++                            ('POLICY_HTTP_RATE_LIMIT','DEFER_RECHECK_POLICY'),
++                            ('PAGE_TIMEOUT','BOUNDED_RETRY_OR_ALTERNATIVE'),
++                            ('PAGE_SHORT_BODY','SEEK_READABLE_ORIGINAL_OR_ALTERNATIVE'),
++                            ('POLICY_HTTP_OTHER','HOLD_CAUSE_REQUIRES_CPU_INSPECTION')]:
++            with self.subTest(cause=cause):
++                row=dict(ROW,outcomes={cause:1},page_fetch_attempts=int(cause.startswith('PAGE')))
++                r=pre.transport_diagnostic_receipt(BUNDLE,{'sources':[row]})
++                self.assertEqual(r['ledger_fingerprint'],pre.fingerprint(STATE))
++                self.assertEqual(r['bundle_fingerprint'],pre.fingerprint(BUNDLE))
++                self.assertEqual(r['native_tasks'][0]['task_id'],TASK)
++                self.assertEqual(r['native_tasks'][0]['url_sha256'],DIGEST)
++                self.assertEqual(r['native_tasks'][0]['cause'],cause)
++                self.assertEqual(r['native_tasks'][0]['advisory_route'],route)
++                self.assertFalse(r['rental_authorized'])
++                self.assertNotIn('CONTROLLED',json.dumps(r))
++                self.assertNotIn('PRIVATE',json.dumps(r))
++
++    def test_unknown_ambiguous_or_contradictory_not_routed(self):
++        for rows in ([],[ROW,ROW],[dict(ROW,attempts=2,outcomes={'POLICY_PATH_DENIED':2})],
++                     [dict(ROW,kind='guide')],[dict(ROW,outcomes={'READABLE':1})],
++                     [dict(ROW,outcomes={'PRIVATE arbitrary error':1})]):
++            with self.subTest(rows=rows):
++                r=pre.transport_diagnostic_receipt(BUNDLE,{'sources':rows})['native_tasks'][0]
++                self.assertEqual(r['cause'],'UNKNOWN_OR_AMBIGUOUS')
++                self.assertEqual(r['advisory_route'],'HOLD_UNATTRIBUTED')
++        dup=copy.deepcopy(BUNDLE)
++        dup['native_direct_transport_outcomes']*=2
++        with self.assertRaises(ValueError):
++            pre.transport_diagnostic_receipt(dup,{'sources':[ROW]})
++
++    def test_shared_source_attempt_is_not_two_reads(self):
++        b=copy.deepcopy(BUNDLE)
++        b['native_direct_transport_outcomes'].append(dict(b['native_direct_transport_outcomes'][0],
++                                                          task_id='299234c16367a900214b941f'))
++        r=pre.transport_diagnostic_receipt(b,{'sources':[ROW]})
++        self.assertEqual(len(r['native_tasks']),2)
++        self.assertEqual({t['url_sha256'] for t in r['native_tasks']},{DIGEST})
++        self.assertTrue(all(t['matched_source_live_attempts']==1 for t in r['native_tasks']))
++        self.assertIn('DO_NOT_SUM_TASK_ROWS',r['attempt_count_scope'])
++
++    def test_cli_receipt_survives_failed_floor_without_changing_bundle(self):
++        with tempfile.TemporaryDirectory() as directory:
++            root=Path(directory)
++            state=root/'state.json';state.write_text('{}')
++            catalog=root/'catalog.json';catalog.write_text('{"sources":[]}')
++            out=root/'bundle.json';receipt=root/'diagnostic.json';capture=root/'effective.json'
++            src=sources.Sources(fetch=lambda *a,**k:self.fail('no network'))
++            args=['research_preflight','--state',str(state),'--output',str(out),
++                  '--effective-ledger-output',str(capture),'--native-only','--transport-only',
++                  '--fetch','--min-prepared','1','--transport-receipt-output',str(receipt)]
++            with patch.object(sys,'argv',args),patch.object(gpu_session,'CATALOG',catalog), \
++                 patch.object(gpu_session,'starting_ledger',return_value=({},None)), \
++                 patch.object(sources,'catalogue',return_value={}), \
++                 patch.object(sources,'Sources',return_value=src), \
++                 patch.object(pre,'prepare_plan',return_value={'queries':[]}), \
++                 patch.object(pre,'collect',return_value=BUNDLE) as collect, \
++                 contextlib.redirect_stdout(io.StringIO()):
++                with self.assertRaises(SystemExit):
++                    pre.main()
++            collect.assert_called_once()
++            self.assertEqual(json.loads(out.read_text()),BUNDLE)
++            r=json.loads(receipt.read_text())
++            self.assertEqual(r['bundle_fingerprint'],pre.fingerprint(BUNDLE))
++            self.assertEqual(r['native_tasks'][0]['advisory_route'],'HOLD_UNATTRIBUTED')
++            # Existing output cannot be overwritten; no new source read.
++            before=receipt.read_bytes()
++            capture.unlink()
++            with patch.object(sys,'argv',args),patch.object(pre,'collect') as collect:
++                with self.assertRaises(ValueError):pre.main()
++            collect.assert_not_called()
++            self.assertEqual(receipt.read_bytes(),before)
++
++    def test_cli_rejects_input_output_alias_before_collection(self):
++        with tempfile.TemporaryDirectory() as directory:
++            root=Path(directory);state=root/'state.json';state.write_text('{}')
++            out=root/'bundle.json';capture=root/'effective.json'
++            for target in (state,out,capture,root/'native-source-resume.json'):
++                with self.subTest(target=target),patch.object(sys,'argv',[
++                    'research_preflight','--state',str(state),'--output',str(out),
++                    '--effective-ledger-output',str(capture),'--native-only',
++                    '--transport-only','--fetch','--transport-receipt-output',str(target)]), \
++                    patch.object(pre,'collect') as collect:
++                    with self.assertRaises(ValueError):pre.main()
++                    collect.assert_not_called()
++            self.assertEqual(state.read_text(),'{}')
++            self.assertFalse(out.exists())
++            self.assertFalse(capture.exists())
++
++
++if __name__=='__main__':unittest.main()
