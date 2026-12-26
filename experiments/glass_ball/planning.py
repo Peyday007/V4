@@ -583,7 +583,7 @@ PAYER_ROUTE_FIELDS={"payer_route_contract":
     "vendor_amount_per_sale and reimbursement_lag_days (only for reimbursed advances). Price is ONLY separately earned coordinator fee; "
     "cost_per_sale includes all other costs, including any reimbursement collection costs, and excludes this vendor payment. "
     "Conditional diagnostic only; not a supplier quote, approved pilot or fit.",
-    "payer_adverse_contract":"Optional exact fixed nonprepaid payer liability scope FIXED_NONPREPAID_PAYER_FULL_REJECTION_OR_FULL_POSTCLEARANCE_FEE_REFUND: explicit max_additional_rejection_cost_per_booked_unit, rejection_resolution_days_after_acceptance_due, max_additional_refund_cost_per_refunded_unit, refund_due_days_after_late_fee_clearance. Full gross own fee reversal and no principal recovery in either adverse branch; explicit finite costs only, no scale or mixed owner labor support."}
+    "payer_adverse_contract":"Optional exact fixed nonprepaid payer liability scope FIXED_NONPREPAID_PAYER_FULL_REJECTION_OR_FULL_POSTCLEARANCE_FEE_REFUND: explicit max_additional_rejection_cost_per_booked_unit, rejection_resolution_days_after_acceptance_due, max_additional_refund_cost_per_refunded_unit, refund_due_days_after_late_fee_clearance. Full gross own fee reversal and no principal recovery in either adverse branch; explicit finite costs only, joined conditional no-adverse path reserves through every declared tail and stops on adverse observation; mixed owner liability labor still refused."}
 PAYER_ADVERSE_SCOPE="FIXED_NONPREPAID_PAYER_FULL_REJECTION_OR_FULL_POSTCLEARANCE_FEE_REFUND"
 
 def payer_adverse_terms(raw):
@@ -1107,8 +1107,8 @@ def payer_route_audit(p,L,peak_terms=None,*,pilot=None,budget=None,labor=None):
         late=path(p,False,p["delivery_contract"]["late_clearance_sensitivity_days"])
         out["late_fee_clearance_no_proof_release"]=late
         if "payer_adverse_contract" in p:
-            out["adverse_cash_authority"]="ONLY FIXED PILOT ADVERSE LIABILITY ENVELOPE; ORDINARY CASH PATHS EXCLUDE REJECTION/REFUND AND DO NOT ESTABLISH SAFE SCALE"
-            out["missing_whole_plan_proofs"].append("actual rejection/remedy/refund and processor terms, disjoint incurred extra costs/fee reversals, dates and residual liability; joined scale and owner workload remain unresolved")
+            out["adverse_cash_authority"]="FIXED PILOT AND JOINED NO-ADVERSE CONDITIONAL RESERVATION/STOP ENVELOPE; ORDINARY CASH PATHS EXCLUDE REJECTION/REFUND AND DO NOT ESTABLISH SAFE SCALE"
+            out["missing_whole_plan_proofs"].append("actual rejection/remedy/refund and processor terms, disjoint incurred extra costs/fee reversals, dates and residual liability; conditional joined policy and owner workload still require independent commercial proof")
         if late["peak_funding_check"] is not None and not late["peak_funding_check"]["fits"]:
             out["failed_peak_paths"].append("late_fee_clearance")
         if not late["meets_target"] or out["failed_peak_paths"]:
@@ -2137,7 +2137,13 @@ def joined_pilot_threshold_path(p,L,canonical,zero,gross,*,budget=None,labor=Non
     # dates remain visible; no credit for a faster unproven partial receipt.
     delay=lag+max(clear+adverse,principal_lag)
     direct=p["cost_per_sale"]+p["price"]*p["fee_rate"]+borne+advance;contact=p["acquisition_cost_per_contact"]
-    envelope=direct+contact
+    liability=p.get("payer_adverse_contract")
+    reserve_direct=direct
+    if liability:
+        risk=payer_adverse_unit_terms(p)
+        reserve_direct=risk["maximum"]
+        delay=lag+max(delay-lag,risk["rejection_lag"],risk["refund_lag"])
+    envelope=reserve_direct+contact
     # Setup, all standing commitments and all pilot contacts charged once.
     # At review, only the declared threshold paid units are modeled cleared.
     committed=zero+k*direct;received=k*p["price"];principal_recovered=k*advance
@@ -2161,7 +2167,7 @@ def joined_pilot_threshold_path(p,L,canonical,zero,gross,*,budget=None,labor=Non
         nonlocal reserved,committed,received,cleared,pending_success,principal_recovered
         for row in pending.pop(day,[]):
             c,b=row["contacts"],row["conditional_cleared_units"]
-            reserved-=c*direct;committed+=b*direct;received+=b*p["price"];cleared+=b;pending_success-=b
+            reserved-=c*reserve_direct;committed+=b*direct;received+=b*p["price"];cleared+=b;pending_success-=b
             principal_recovered+=b*advance
     # Conservative distinct cohort allocation: reserve market/fulfillment
     # slots for all possible orders, including all original pilot contacts.
@@ -2180,7 +2186,7 @@ def joined_pilot_threshold_path(p,L,canonical,zero,gross,*,budget=None,labor=Non
         if not count:continue
         before=scale_contacts;scale_contacts+=count
         success=rational_floor(rate*scale_contacts)-rational_floor(rate*before)
-        committed+=count*contact;reserved+=count*direct
+        committed+=count*contact;reserved+=count*reserve_direct
         peak=max(peak,committed+reserved-received-principal_recovered)
         row={"contact_day":day,"contacts":count,"booking_day":day+lag,
              "acceptance_day":day+lag+p["delivery_contract"]["acceptance_lag_days"],
@@ -2195,6 +2201,18 @@ def joined_pilot_threshold_path(p,L,canonical,zero,gross,*,budget=None,labor=Non
                        conditional_earned_fee_receipt=str(success*p["price"]),
                        conditional_vendor_principal_receipt=str(success*advance),
                        cumulative_vendor_principal_already_recovered=str(principal_recovered))
+        if liability:
+            row.update(adverse_rejection_resolution_day=day+lag+risk["rejection_lag"],
+                       adverse_fee_refund_due_day=day+lag+risk["refund_lag"],
+                       gross_adverse_reserve_per_contact=str(reserve_direct),
+                       if_adverse_observed={
+                           "decision":"STOP_NEW_COMMITMENTS_AND_RECONCILE_ALL_OUTSTANDING_LIABILITIES",
+                           "worst_gross_spend_and_reservation":str(committed+reserved),
+                           "cash_floor_after_all_current_reserved_outflows_no_new_receipts":str(L["cash"]+received+principal_recovered-committed-reserved),
+                           "net_cash_floor_after_all_current_reserved_outflows_no_new_receipts":str(received+principal_recovered-committed-reserved),
+                           "remaining_gross_reserved":str(reserved),
+                           "new_commitments_authorized":False,"proof_released":False,
+                           "authority":"Cash-backed stop envelope for this conditional reached state with all in-flight liabilities reserved and no future fee or principal recovery credit; not an observed event."})
         schedule.append(row);pending.setdefault(day+delay,[]).append(row);pending_success+=success
         if not delay:reconcile(day)
     failure=[]
@@ -2267,7 +2285,31 @@ def joined_pilot_threshold_path(p,L,canonical,zero,gross,*,budget=None,labor=Non
                 "all_contact_cost_exposure_net_cash":str(k*p["price"]-gross),
                 "scale_authorized":False,"execution_authorized":False,
                 "authority":"FIXED_THRESHOLD_COHORT_EXPOSURE_ONLY_NOT_A_NEW_REACHABLE_SCHEDULE"}
+    if liability:
+        out["all_contact_unit_cost_sensitivity"]["authority"]+=" Ordinary unit-cost diagnostic only; explicit adverse liability uses the distinct stop-and-reserve policy, never continuation after rejection/refund."
+        out["reconciliation_policy"]="CASH_AND_CAP_BACKED_MAXIMUM_MUTUALLY_EXCLUSIVE_OUTFLOWS_UNTIL_FEE_PRINCIPAL_REJECTION_AND_REFUND_TAILS_CLOSED; NO PRINCIPAL_IN_EARNED_COLLECTIONS"
+        out["adverse_stop_policy"]={
+            "decision":"STOP_NEW_COMMITMENTS_AND_RECONCILE_ALL_OUTSTANDING_LIABILITIES",
+            "conditional_threshold_requires":"No rejected service or fee refunded; all modeled obligations and principal cleared through the declared tail, fixed cohort reconciled and independently reviewed before any scale.",
+            "maximum_outflow_reserved_per_contact":str(reserve_direct),
+            "bound_recovery_policy":"No new fee or principal credit on adverse stop; existing reconciled fee/principal considered only after declared tail. If unresolved at due, retain reserves, stop and reconstruct; no automatic scale.",
+            "scale_authorized":False,"proof_released":False,"execution_authorized":False,
+            "limitations":"Conditional no-adverse path at exact threshold only. STOP snapshots are conservative reserved-cash floors, not observed outcomes or alternate target-reaching schedules. Additional later debts, actual terms and combined adverse owner labor remain unverified."}
     return out
+
+
+def payer_adverse_unit_terms(p):
+    """Same shared maximum per-unit exposure and relative tails at pilot and scale."""
+    r=p["payer_adverse_contract"];d=p["delivery_contract"];borne,advance=payer_route_cash_terms(p)
+    booking=p["cost_per_sale"]+borne+advance;fee=p["price"]*p["fee_rate"]
+    reject_extra=D(r["max_additional_rejection_cost_per_booked_unit"])
+    refund_extra=D(r["max_additional_refund_cost_per_refunded_unit"])
+    ordinary=booking+fee;rejected=booking+reject_extra;refunded=ordinary+p["price"]+refund_extra
+    return {"booking":booking,"fee":fee,"reject_extra":reject_extra,"refund_extra":refund_extra,
+            "ordinary":ordinary,"rejected":rejected,"refunded":refunded,
+            "maximum":max(ordinary,rejected,refunded),
+            "rejection_lag":d["acceptance_lag_days"]+r["rejection_resolution_days_after_acceptance_due"],
+            "refund_lag":p["collection_days"]+d["late_clearance_sensitivity_days"]+r["refund_due_days_after_late_fee_clearance"]}
 
 
 def fixed_payer_adverse_exposure(p,rows,zero):
@@ -2277,15 +2319,12 @@ def fixed_payer_adverse_exposure(p,rows,zero):
     Reserve the maximum gross outbound commitments with no receipt reuse.
     """
     r=p["payer_adverse_contract"];delivery=p["delivery_contract"]
-    reject_extra=D(r["max_additional_rejection_cost_per_booked_unit"])
-    refund_extra=D(r["max_additional_refund_cost_per_refunded_unit"])
-    borne,advance=payer_route_cash_terms(p)
-    booking=p["cost_per_sale"]+borne+advance
-    fee=p["price"]*p["fee_rate"]
+    risk=payer_adverse_unit_terms(p);_,advance=payer_route_cash_terms(p)
+    booking=risk["booking"];fee=risk["fee"];reject_extra=risk["reject_extra"];refund_extra=risk["refund_extra"]
     n=sum(row["contacts"] for row in rows)
-    reject_gross=zero+n*(booking+reject_extra)
-    refund_gross=zero+n*(booking+fee+p["price"]+refund_extra)
-    ordinary_gross=zero+n*(booking+fee)
+    reject_gross=zero+n*risk["rejected"]
+    refund_gross=zero+n*risk["refunded"]
+    ordinary_gross=zero+n*risk["ordinary"]
     cohorts=[]
     for row in rows:
         c=row["contacts"];book=row["day"]+p["sales_days"];accept=book+delivery["acceptance_lag_days"]
@@ -2402,11 +2441,7 @@ def pilot_design_audit(p,L,raw,*,budget=None,labor=None):
     joined=None
     if liability is not None:
         liability["pilot_exposure_fits"]=not failures
-        # The existing joined policy lacks this remedy/refund reserve and
-        # failure stop. Never pass it a larger gross pilot envelope while
-        # silently dropping the same obligations from later scale.
-        failures.append("JOINED_ADVERSE_OBLIGATION_PATH_NOT_MODELED")
-    elif not failures:
+    if not failures:
         joined=joined_pilot_threshold_path(p,L,canonical,zero,gross,budget=budget,labor=labor)
         if not joined["fits"]:failures.extend(joined["failures"])
     def displayed(x):return str(D(x.numerator)/D(x.denominator))
@@ -2426,6 +2461,8 @@ def pilot_design_audit(p,L,raw,*,budget=None,labor=None):
     if liability is not None:
         out["adverse_liability_audit"]=liability
         out["last_adverse_clearance_day"]=max(out["last_adverse_clearance_day"],liability["last_rejection_or_refund_due_day"])
+        risk=payer_adverse_unit_terms(p)
+        out["first_post_review_full_liability_reconciliation_day"]=review+1+lag+max(joint_delay,risk["rejection_lag"],risk["refund_lag"])
         out["stop_go"]["stop"]+=" Any rejected or refunded accepted fee: stop new commitments, reconcile gross additional remedy/refund and outstanding principal, no proof or scale."
     return out
 

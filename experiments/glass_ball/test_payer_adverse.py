@@ -35,9 +35,9 @@ class PayerAdverse(unittest.TestCase):
         self.assertEqual(D(a['maximum_all_outcome_commitment']),D('332.50'))
         self.assertEqual(v['cohort_rows'][-1]['rejection_resolution_day'],3)
         self.assertEqual(v['cohort_rows'][-1]['refund_due_day'],6)
-        self.assertTrue(v['pilot_exposure_fits']);self.assertFalse(a['fits'])
-        self.assertIsNone(a['joined_threshold_path'])
-        self.assertIn('JOINED_ADVERSE_OBLIGATION_PATH_NOT_MODELED',a['failures'])
+        self.assertTrue(v['pilot_exposure_fits']);self.assertTrue(a['fits'])
+        self.assertIsNotNone(a['joined_threshold_path'])
+        self.assertFalse(a['joined_threshold_path']['adverse_stop_policy']['scale_authorized'])
         self.assertFalse(v['execution_authorized']);self.assertFalse(v['scale_authorized'])
     def test_gross_not_netted_and_cutoff_failures(self):
         for gg,pp,reason in (
