@@ -1,0 +1,138 @@
+{
+  "actual_cash": null,
+  "actual_human_minutes": null,
+  "actual_superiority_proven": false,
+  "cases": [
+    {
+      "checklist": {
+        "attempts": 1,
+        "pending": 0,
+        "statuses": [
+          "FIXTURE_AMBIGUOUS",
+          "FIXTURE_RECONCILED_ACKNOWLEDGED",
+          "ALREADY_ACKNOWLEDGED",
+          "EXACT_EVENT_REPLAY"
+        ]
+      },
+      "distinct_assigned_fixture_units": 1,
+      "durable_pure_trace_match": true,
+      "external_effects": 0,
+      "forged_resolution_rejected": true,
+      "invalid_history_unchanged": true,
+      "matched": true,
+      "mechanism": "Fixture equipment access",
+      "mode": "confirmed_effect",
+      "workbench": {
+        "attempts": 1,
+        "pending": 0,
+        "statuses": [
+          "FIXTURE_AMBIGUOUS",
+          "FIXTURE_RECONCILED_ACKNOWLEDGED",
+          "ALREADY_ACKNOWLEDGED",
+          "EXACT_EVENT_REPLAY"
+        ]
+      }
+    },
+    {
+      "checklist": {
+        "attempts": 2,
+        "pending": 0,
+        "statuses": [
+          "FIXTURE_AMBIGUOUS",
+          "FIXTURE_RECONCILED_NO_EFFECT",
+          "GATE_HOLD",
+          "FIXTURE_ACKNOWLEDGED",
+          "ALREADY_ACKNOWLEDGED"
+        ]
+      },
+      "distinct_assigned_fixture_units": 1,
+      "durable_pure_trace_match": true,
+      "external_effects": 0,
+      "forged_resolution_rejected": true,
+      "invalid_history_unchanged": true,
+      "matched": true,
+      "mechanism": "Fixture document processing",
+      "mode": "confirmed_no_effect_gates_and_retry",
+      "workbench": {
+        "attempts": 2,
+        "pending": 0,
+        "statuses": [
+          "FIXTURE_AMBIGUOUS",
+          "FIXTURE_RECONCILED_NO_EFFECT",
+          "GATE_HOLD",
+          "FIXTURE_ACKNOWLEDGED",
+          "ALREADY_ACKNOWLEDGED"
+        ]
+      }
+    },
+    {
+      "checklist": {
+        "attempts": 2,
+        "pending": 0,
+        "statuses": [
+          "FIXTURE_AMBIGUOUS",
+          "FIXTURE_RECONCILED_NO_EFFECT",
+          "FIXTURE_AMBIGUOUS",
+          "FIXTURE_RECONCILED_NO_EFFECT",
+          "RETRY_LIMIT_HOLD"
+        ]
+      },
+      "distinct_assigned_fixture_units": 1,
+      "durable_pure_trace_match": true,
+      "external_effects": 0,
+      "forged_resolution_rejected": true,
+      "invalid_history_unchanged": true,
+      "matched": true,
+      "mechanism": "Fixture media licensing",
+      "mode": "second_ambiguous_at_retry_limit",
+      "workbench": {
+        "attempts": 2,
+        "pending": 0,
+        "statuses": [
+          "FIXTURE_AMBIGUOUS",
+          "FIXTURE_RECONCILED_NO_EFFECT",
+          "FIXTURE_AMBIGUOUS",
+          "FIXTURE_RECONCILED_NO_EFFECT",
+          "RETRY_LIMIT_HOLD"
+        ]
+      }
+    },
+    {
+      "checklist": {
+        "attempts": 1,
+        "pending": 1,
+        "statuses": [
+          "FIXTURE_AMBIGUOUS",
+          "RECONCILIATION_HOLD",
+          "DUPLICATE_UNIT_HOLD",
+          "EXACT_EVENT_REPLAY"
+        ]
+      },
+      "distinct_assigned_fixture_units": 1,
+      "durable_pure_trace_match": true,
+      "external_effects": 0,
+      "forged_resolution_rejected": true,
+      "invalid_history_unchanged": true,
+      "matched": true,
+      "mechanism": "Fixture account setup",
+      "mode": "unresolved_cannot_repeat",
+      "workbench": {
+        "attempts": 1,
+        "pending": 1,
+        "statuses": [
+          "FIXTURE_AMBIGUOUS",
+          "RECONCILIATION_HOLD",
+          "DUPLICATE_UNIT_HOLD",
+          "EXACT_EVENT_REPLAY"
+        ]
+      }
+    }
+  ],
+  "checklist_attempts": 6,
+  "durable_pure_matches": 4,
+  "execution_authorized": false,
+  "immutability_controls": 4,
+  "matched_cases": 4,
+  "protocol": "goal5_controlled_automation_recovery_benchmark_v1",
+  "workbench_attempts": 6
+}
