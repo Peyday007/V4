@@ -89,9 +89,17 @@ class NativeFrameReplayTests(unittest.TestCase):
                 if mutation=='run':origin['run_id']='2'
                 with self.assertRaises(ValueError):self.retain(req,response,origin)
 
-    def test_insufficient_frame_adds_no_history(self):
+    def test_insufficient_frame_only_consumes_exact_attempt(self):
         self.response['decisions'][0].update(decision='INSUFFICIENT',frame=None,quotes=[])
         out,ids=self.retain()
-        self.assertEqual(out,self.f.state);self.assertEqual(ids,[])
+        self.assertEqual(len(ids),1)
+        self.assertEqual({k:v for k,v in out.items() if k!='native_source_receipt_history'},self.f.state)
+        self.assertIsNone(replay.resolve(out,self.row,as_of=self.now))
+        self.assertTrue(replay.reviewed_insufficient(out,self.row,as_of=self.now))
+        self.assertFalse(replay.reviewed_insufficient(out,self.row,as_of=self.now+timedelta(days=7)))
+        changed=copy.deepcopy(out);changed['public_discovery_leads'][self.f.key]['title']='different'
+        self.assertFalse(replay.reviewed_insufficient(changed,self.row,as_of=self.now))
+        changed=copy.deepcopy(out);changed['native_source_receipt_history'][ids[0]]['source']['body_sha256']='e'*64
+        self.assertFalse(replay.reviewed_insufficient(changed,self.row,as_of=self.now))
 
 if __name__=='__main__':unittest.main()

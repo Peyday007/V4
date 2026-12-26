@@ -199,12 +199,71 @@ def export_same_run(state,catalog,bundle,request,summary,receipt):
                  and x.get('body_sha256')==q['text_sha256']
                  and x.get('status')==('READABLE_CONSTRAINT_CONTEXT_PENDING_REVIEW' if r['disposition']=='REVIEWED_CONSTRAINT_CONTEXT' else 'READABLE_SCOPED_PENDING_REVIEW')]
         if len(matches)!=1:raise ValueError('review outcome has no exact readable direct transport')
+    return _compact(state,catalog,request,response,summary,records)
+
+
+def _compact(state,catalog,request,response,summary,records):
+    import research_preflight as pre
     return {'protocol':'gb2_native_direct_review_outcomes_v1',
             'authority':'HASH_ONLY_SCHEDULING_METADATA_REQUIRES_PROTECTED_REAUTHENTICATION',
             'starting_ledger_sha256':pre.fingerprint(state),'catalog_sha256':pre.fingerprint(catalog),
             'request_sha256':fingerprint(request),'response_sha256':fingerprint(response),
             'summary_sha256':fingerprint(summary),'records':records,
             'commercial_qualification':False,'rental_authorized':False,'paid_ready':0}
+
+
+def retain_public_run(state,catalog,*,source=None,frame=None):
+    """Replay exactly ONE original protected native prepare run.
+
+    Caller MUST first authenticate all present original artifacts and unique
+    reviewer comments from the canonical protected run. This structural
+    worker receives only public-safe originals; no token, no raw private
+    receipt, no source admission. Both lanes bind the SAME starting state:
+    applying one first would incorrectly invalidate the other fingerprint.
+    Missing lanes must be explicit (None); no cross-run mix or partial replay.
+    """
+    if source is None and frame is None:raise ValueError('no replay lanes')
+    if source is not None and set(source)!={'request','response','summary','disposition'}:
+        raise ValueError('invalid public source review input')
+    if frame is not None and set(frame)!={'request','response','origin','reviewed_at'}:
+        raise ValueError('invalid public framing input')
+    if source is not None and frame is not None and source['request']['context']!=frame['request']['context']:
+        raise ValueError('mixed original native run contexts')
+    merged=copy.deepcopy(state);counts={'source':0,'frame':0}
+    results=[]
+    if source is not None:
+        request,response,summary,disposition=(source[k] for k in ('request','response','summary','disposition'))
+        out,records=retain(state,catalog,request,response,summary)
+        compact=_compact(state,catalog,request,response,summary,records)
+        # Match exact bytes serialization of the same-run protected exporter.
+        # The compact private file itself was deliberately never uploaded.
+        expected={'protocol':'gb2_native_reviewed_disposition_summary_v1','authority':'HASH_ONLY_REPLAY_LINK_NOT_QUALIFICATION',
+                  'direct_insufficient_count':sum(r['disposition']=='REVIEWED_INSUFFICIENT' for r in records),
+                  'constraint_context_reviewed_count':sum(r['disposition']=='REVIEWED_CONSTRAINT_CONTEXT' for r in records),
+                  'compact_private_sha256':hashlib.sha256(json.dumps(compact,sort_keys=True).encode()).hexdigest(),
+                  'starting_ledger_sha256':compact['starting_ledger_sha256'],'catalog_sha256':compact['catalog_sha256'],
+                  'source_request_fingerprint':compact['request_sha256'],'source_response_fingerprint':compact['response_sha256'],
+                  'source_summary_fingerprint':compact['summary_sha256'],'commercial_qualification':False,'rental_authorized':False,'paid_ready':0}
+        if not isinstance(disposition,dict) or type(disposition.get('paid_ready')) is not int or any(type(disposition.get(k)) is not int for k in ('direct_insufficient_count','constraint_context_reviewed_count')) or disposition!=expected:
+            raise ValueError('exact same-run protected compact disposition did not reproduce')
+        results.append(out);counts['source']=len(records)
+    if frame is not None:
+        import native_frame_replay
+        out,records=native_frame_replay.retain(state,catalog,frame['request'],frame['response'],frame['origin'],frame['reviewed_at'])
+        results.append(out);counts['frame']=len(records)
+    original=state.get('native_source_receipt_history',{})
+    for out in results:
+        if ({k:v for k,v in state.items() if k!='native_source_receipt_history'}!=
+                {k:v for k,v in out.items() if k!='native_source_receipt_history'}):
+            raise ValueError('public replay attempted non-history state change')
+        history=out.get('native_source_receipt_history',{})
+        if any(history.get(k)!=v for k,v in original.items()):
+            raise ValueError('public replay tried replacing original history')
+        for rid,value in history.items():
+            if rid in original:continue
+            if rid!=fingerprint(value) or merged.setdefault('native_source_receipt_history',{}).setdefault(rid,value)!=value:
+                raise ValueError('public replay immutable history collision')
+    return merged,counts
 
 
 def main():

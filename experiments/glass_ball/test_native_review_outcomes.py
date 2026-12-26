@@ -1,6 +1,8 @@
 """Controlled receipt controls only; not authenticated commercial evidence."""
 import base64
 import copy
+import hashlib
+import json
 import unittest
 from datetime import datetime,timezone
 from unittest.mock import patch
@@ -107,6 +109,29 @@ class ReviewOutcomeTests(unittest.TestCase):
         self.f['source_request']['quote_window_indexes']={q['text_sha256']:base64.b64encode(adapter._window(quote,q['text_sha256'])).decode()}
         refresh(self.f)
         out,records=self.retain();self.assertEqual(records,[]);self.assertEqual(out,self.state)
+
+    def test_exact_public_disposition_reproduction_and_fail_closed(self):
+        _,records=self.retain()
+        req,res,summary=(self.f[k] for k in ('source_request','source_response','source_summary'))
+        compact=outcomes._compact(self.state,self.catalog,req,res,summary,records)
+        public={'protocol':'gb2_native_reviewed_disposition_summary_v1','authority':'HASH_ONLY_REPLAY_LINK_NOT_QUALIFICATION',
+                'direct_insufficient_count':1,'constraint_context_reviewed_count':0,
+                'compact_private_sha256':hashlib.sha256(json.dumps(compact,sort_keys=True).encode()).hexdigest(),
+                'starting_ledger_sha256':compact['starting_ledger_sha256'],'catalog_sha256':compact['catalog_sha256'],
+                'source_request_fingerprint':compact['request_sha256'],'source_response_fingerprint':compact['response_sha256'],
+                'source_summary_fingerprint':compact['summary_sha256'],'commercial_qualification':False,'rental_authorized':False,'paid_ready':0}
+        with patch.object(runtime,'mechanism_frontier',return_value=([],{'selected':[self.task]})),patch.object(runtime,'decisive_source_request',return_value=self.native_request):
+            src={'request':req,'response':res,'summary':summary,'disposition':public}
+            out,counts=outcomes.retain_public_run(self.state,self.catalog,source=src)
+            self.assertEqual(counts,{'source':1,'frame':0})
+            self.assertEqual(out['investigations'],self.state['investigations'])
+            self.assertIn(outcomes.scope_key(out,self.row()),outcomes.insufficient_scopes(out))
+            for k,v in [('compact_private_sha256','0'*64),('direct_insufficient_count',2),('paid_ready',False)]:
+                with self.subTest(k=k):
+                    bad=dict(src,disposition=dict(public,**{k:v}))
+                    with self.assertRaises(ValueError):outcomes.retain_public_run(self.state,self.catalog,source=bad)
+            with self.assertRaises(ValueError):outcomes.retain_public_run(self.state,self.catalog,source=src,
+                    frame={'request':{'context':{}},'response':{},'origin':{},'reviewed_at':req['issued_at']})
 
 
 if __name__=='__main__':

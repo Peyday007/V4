@@ -1732,10 +1732,14 @@ def mechanism_frontier(state, sources, *, autonomous=False):
     # consumes that proof attempt only, never the URL globally or the model.
     # A different role, frame, question or version remains eligible.
     from native_review_outcomes import insufficient_scopes,scope_key
+    from native_frame_replay import reviewed_insufficient
     reviewed_scopes=insufficient_scopes(state) if autonomous else set()
+    has_negative_frame=autonomous and any(isinstance(r,dict) and r.get('protocol')=='gb2_native_insufficient_frame_receipt_v1'
+                                        for r in state.get('native_source_receipt_history',{}).values())
     fresh=sorted((r for u,r in rows.items()
                   if source_identity(u) not in seen_ids and available(r)
-                  and (not reviewed_scopes or scope_key(state,r) not in reviewed_scopes)),key=priority)
+                  and (not reviewed_scopes or scope_key(state,r) not in reviewed_scopes)
+                  and (not has_negative_frame or not reviewed_insufficient(state,r))),key=priority)
     retained={c.get('url') for c in state['claims'].values() if c.get('intelligence_status')=='money_knowledge'}
     order=sorted((u for u in rows if u in retained and u not in exhausted and deepens.get(u,0)<2 and available(rows[u])),
                  key=lambda u:(priority(rows[u]),last.get(u,-1)))
