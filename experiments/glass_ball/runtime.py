@@ -989,6 +989,8 @@ def candidate_lifecycle(state,name,m):
     record=state.get('candidate_reviews',{}).get(name,{})
     packet=candidate_packet(state,name,m)
     if record.get('fingerprint')!=packet['fingerprint'] or record.get('review_protocol')!=CANDIDATE_REVIEW_PROTOCOL:
+        gap=pruned_unresolved_anchor(state,name,m)
+        if gap:return {'stage':'TARGETED_EVIDENCE_CORRECTION','next_facets':[anchor],'critical_unknowns':[gap['question']]}
         return {'stage':'COMMERCIAL_REVIEW_DUE','next_facets':[]}
     review=record.get('review',{})
     if record.get('ready_to_compare') is True and validate_candidate_review(packet,review):
@@ -1081,6 +1083,7 @@ def review_due_candidate(args,sources,target=None):
     for name,m in sorted(maps.items(),key=lambda item:tuple(-x for x in priority_key(state,*item)[0])):
         if target is not None and name!=target:continue
         if m['status']!='FACETS_PRESENT_NOT_COMMERCIALLY_VALIDATED':continue
+        if pruned_unresolved_anchor(state,name,m):continue
         packet=candidate_packet(state,name,m)
         previous=records.get(name,{})
         same=previous.get('fingerprint')==packet['fingerprint']
@@ -1137,10 +1140,55 @@ def economics_refusal_gap(state,name,m,evidence=None):
             'search_terms':f'direct cost price {topic} operator per service','authority':'SCOPE_MATCHED_ECONOMICS_EVIDENCE_REQUEST_NOT_A_VERDICT'}
 
 
+def pruned_unresolved_anchor(state,name,m):
+    """Do not re-review a known missing anchor merely because evidence was removed.
+    Require the exact previous economics AND review packet hashes to be recoverable
+    by adding one excluded anchor quote. All other source evidence is unchanged.
+    A new/edited source, changed facet, stale or invalid-shaped record,
+    removed used input, or completed arithmetic leaves normal review available.
+    This only routes an evidence request; it creates no new review or verdict.
+    """
+    econ=state.get('unit_economics',{}).get(name,{})
+    review=state.get('candidate_reviews',{}).get(name,{})
+    if (econ.get('error') or not isinstance(econ.get('result'),dict)
+        or econ['result'].get('verdict')!='UNRESOLVED' or review.get('review_protocol')!=CANDIDATE_REVIEW_PROTOCOL
+        or review.get('ready_to_compare') is True):return None
+    old=review.get('review') or {}
+    if old.get('decision')!='NEEDS_EVIDENCE':return None
+    anchor=next((f for f in ('brokerage_spread','service_unit_economics') if f in m.get('facets',{})),None)
+    if not anchor or (old.get('facets',{}).get(anchor) or {}).get('supported') is not False:return None
+    packet=candidate_packet(state,name,m)
+    if packet['fingerprint']==review.get('fingerprint'):return None
+    evidence={e['id']:e['quote'] for rows in packet['evidence'].values() for e in rows if e.get('quote')}
+    removed=m.get('excluded_evidence_ids',[])
+    rows=packet['evidence'][anchor]
+    if not removed or len(removed)>32 or len(rows)>32:return None
+    try:result=unit_economics.assess(econ.get('model'),evidence)
+    except (ValueError,TypeError,KeyError,OSError):return None
+    if result.get('verdict')!='UNRESOLVED' or result.get('unknown')!=econ['result'].get('unknown'):return None
+    # Rebuild only the original packet with the single now-excluded quote.
+    core={k:v for k,v in packet.items() if k!='fingerprint'}
+    for cid in removed:
+        claim=state.get('claims',{}).get(cid,{})
+        q=claim.get('quote')
+        if not q or cid in evidence or unit_economics.fingerprint(dict(evidence,**{cid:q}))!=econ.get('fingerprint'):continue
+        entry={'id':cid,'url':claim.get('url'),'quote':q}
+        for i in range(len(rows)+1):
+            prev=dict(core,evidence=dict(packet['evidence'],**{anchor:rows[:i]+[entry]+rows[i:]}))
+            mark=hashlib.sha256(json.dumps(prev,sort_keys=True).encode()).hexdigest()
+            if mark!=review.get('fingerprint') or not candidate_review_shape(prev,old):continue
+            topic,_=public_discovery.transaction_topic(name,state.get('research_hypotheses',{}).get(name))
+            return {'question':f'What price does an independent {topic} operator collect, and what direct costs apply to that same specific transaction, payer and unit?',
+                    'search_terms':f'direct cost price {topic} operator per transaction',
+                    'authority':'EXACT_PRUNED_UNRESOLVED_ANCHOR_EVIDENCE_REQUEST_NOT_A_VERDICT',
+                    'excluded_claim_id':cid,'unknown_inputs':result['unknown']}
+    return None
+
+
 def decisive_question(state,name,m):
     result=economics_of(state,name,m)
     if result and result['verdict']=='UNRESOLVED':return result.get('question')
-    gap=economics_refusal_gap(state,name,m)
+    gap=economics_refusal_gap(state,name,m) or pruned_unresolved_anchor(state,name,m)
     return gap.get('question') if gap else None
 
 def model_economics(args,sources,target):
@@ -1148,6 +1196,7 @@ def model_economics(args,sources,target):
     if not m:raise ValueError('unknown economics target')
     evidence=economics_evidence(state,target,m);mark=unit_economics.fingerprint(evidence)
     if economics_refusal_gap(state,target,m,evidence):raise ValueError('unchanged revenue-only range: scoped economic evidence missing; re-open on new evidence')
+    if pruned_unresolved_anchor(state,target,m):raise ValueError('exact prior unresolved anchor only lost evidence: source correction required')
     records=state.setdefault('unit_economics',{});old=records.get(target,{})
     packet={'mechanism':target,'evidence':[{'evidence_id':k,'quote':v} for k,v in evidence.items()]}
     error=None;model=None
@@ -1313,6 +1362,7 @@ def review_priority_due(args,sources,target=None):
     for name,m in maps.items():
         if target is not None and name!=target:continue
         if name in ESTABLISHED_MODELS or m['status']=='GENERAL_REFERENCE_ONLY' or not m['evidence_ids']:continue
+        if pruned_unresolved_anchor(state,name,m):continue
         packet=priority_packet(state,name,m);previous=screens.get(name,{})
         same=previous.get('fingerprint')==packet['fingerprint']
         if same and (validate_priority_screen(packet,previous.get('screen')) or previous.get('attempts',0)>=2):continue
@@ -1429,7 +1479,7 @@ def search_decisive_action(args,name,sources):
     """Look for the one number the candidate turns on, not for its category of evidence."""
     state=state_at(args.state);m=commercial_model_maps(state,sources).get(name)
     result=economics_of(state,name,m) if m else None
-    if not result or result['verdict']!='UNRESOLVED':result=economics_refusal_gap(state,name,m) if m else None
+    if not result or result['verdict']!='UNRESOLVED':result=(economics_refusal_gap(state,name,m) or pruned_unresolved_anchor(state,name,m)) if m else None
     if not result:raise ValueError('no decisive unknown to search for')
     facet=next(f for f in ('brokerage_spread','service_unit_economics') if f in m['facets'])
     topic,groups=public_discovery.transaction_topic(name,state.get('research_hypotheses',{}).get(name))
@@ -1619,7 +1669,7 @@ def mechanism_frontier(state, sources, *, autonomous=False):
     phases={name:candidate_lifecycle(state,name,m) for name,m in maps.items()}
     economics={name:economics_of(state,name,m) for name,m in maps.items()} if autonomous else {}
     deciding={name:e['question'] for name,e in economics.items() if e and e['verdict']=='UNRESOLVED'}
-    refusal_gaps={name:gap for name,m in maps.items() if autonomous and economics.get(name) is None and (gap:=economics_refusal_gap(state,name,m))}
+    refusal_gaps={name:gap for name,m in maps.items() if autonomous and economics.get(name) is None and (gap:=economics_refusal_gap(state,name,m) or pruned_unresolved_anchor(state,name,m))}
     deciding.update({name:gap['question'] for name,gap in refusal_gaps.items()})
     abandoned={name for name,e in economics.items() if e and e['verdict']=='LOSES_MONEY_ON_PUBLISHED_FIGURES' and name not in ESTABLISHED_MODELS}
     def decides(r):return r.get('question') is not None and deciding.get(r.get('business_model'))==r['question']
@@ -1771,7 +1821,7 @@ def mechanism_frontier(state, sources, *, autonomous=False):
                         fingerprint=packet['fingerprint'],question='Does the whole mechanism satisfy the commercial evidence gates?',
                         options=['--candidate-review-action',name],lane='REVIEW',method='independent_candidate_review'))
             screen=state.get('priority_screens',{}).get(name,{})
-            if m['evidence_ids'] and not screened and (screen.get('fingerprint')!=packet['fingerprint'] or screen.get('attempts',0)<2):
+            if m['evidence_ids'] and not screened and refusal_gaps.get(name,{}).get('authority')!='EXACT_PRUNED_UNRESOLVED_ANCHOR_EVIDENCE_REQUEST_NOT_A_VERDICT' and (screen.get('fingerprint')!=packet['fingerprint'] or screen.get('attempts',0)<2):
                 actions.append(dict(base,kind='priority_review',facet=None,root=None,uncertain=True,
                     fingerprint=packet['fingerprint'],question='Which evidence-supported advantages or constraints change research priority?',
                     options=['--priority-review-action',name],lane='REVIEW',method='priority_assessment'))

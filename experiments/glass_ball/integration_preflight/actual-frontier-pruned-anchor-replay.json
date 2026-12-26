@@ -1,0 +1,38 @@
+{
+  "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+  "base": "d06c9e0282d1d02d553731e793d7f37f1c88fce9",
+  "candidate": "prepaid_event_access",
+  "prior_review_fingerprint": "a2b4d4a1402cd90d7d821337651ef82644321622bbce2b229df2b097cb9c67f7",
+  "prior_economics_fingerprint": "57e1471cd530566d683217efaad23ac82a7ae547102665020ec5dc4147fa1e74",
+  "current_packet_fingerprint": "6e61ddc789604c549336381b8468d93339fc128740dcd1c9d541c4b83a2872ce",
+  "current_economics_fingerprint": "2e0698f5791d8542da1b09f5bb10ebc5499a5fe98c15e756deb00b260bd1312b",
+  "source_gap": {
+    "question": "What price does an independent paid event ticket sales venue rental operator collect, and what direct costs apply to that same specific transaction, payer and unit?",
+    "search_terms": "direct cost price paid event ticket sales venue rental operator per transaction",
+    "authority": "EXACT_PRUNED_UNRESOLVED_ANCHOR_EVIDENCE_REQUEST_NOT_A_VERDICT",
+    "excluded_claim_id": "source-fd44aa1fcf93a039",
+    "unknown_inputs": [
+      "ticket_revenue"
+    ]
+  },
+  "selected": [
+    {
+      "model": "last_mile_delivery_services",
+      "kind": "source_search",
+      "question": "What price does an independent last mile courier delivery operator collect, and what direct costs apply to that same specific service, payer and unit?",
+      "decision_id": "1735235e27395ceed716e688"
+    },
+    {
+      "model": "prepaid_event_access",
+      "kind": "source_search",
+      "question": "What price does an independent paid event ticket sales venue rental operator collect, and what direct costs apply to that same specific transaction, payer and unit?",
+      "decision_id": "ad5ba80742b05b8cadbef06c"
+    }
+  ],
+  "model_calls": 0,
+  "direct_review_priority_and_economics_dispatch_guarded": true,
+  "real_ledger_unchanged": true,
+  "qualification_claim": false,
+  "paid": false,
+  "authority": "ACTUAL_RETAINED_LEDGER_REPLAY_ONLY"
+}
