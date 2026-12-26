@@ -9,7 +9,7 @@ from copy import deepcopy
 
 from execution_intelligence import _fingerprint, NOT_AUTHORIZED
 from execution_workbench import build, _fields
-from execution_workbench_retention import merge_context, _validate_history, _project_history
+from execution_workbench_retention import merge_context, _validate_history, _project_history, _association_pending
 from execution_workbench_archive import MAX_RETAINED_WAVES
 from execution_workbench_sources import _prepare_from_work, collect
 from execution_workbench_cache import _plan_reuse, _collect_from_plan, _retained_body_index
@@ -52,25 +52,25 @@ def _active_reviewed_links(merged,validated=None,*,changed_urls=()):
     rows=defaultdict(list);missing=set();unreviewed=set()
     def association(n):return n["task_id"],n["alternative"],n["url"]
     def body(n):return (*association(n),n["text_sha256"])
-    # The retained list can be imported in any order. Resolve failure
-    # history using original validated observation times; ties retain archive
-    # order (e.g. a separately completed review of the identical collection).
-    history=merged["history"]
+    history=[h for h in merged["history"] if h["status"]=="ACTIVE"]
     if validated is not None:
         times={identity:(original_at,captured) for _,identity,_,_,original_at,captured in validated[1]}
-        history=sorted(history,key=lambda h:times[h["wave_fingerprint"]])
-    for h in history:
-        if h["status"]!="ACTIVE":continue
-        for n in h["review"]["reviewed"]:
-            key=association(n)
-            rows[key].append(n)
-            # Only a later exact reviewed association resolves a failed read;
-            # an unreviewed body requires its own exact content hash.
-            missing.discard(key)
-            unreviewed.discard(body(n))
-        missing.update(association(n) for n in h["review"]["missing_reads"])
-        unreviewed.update(body(n) for n in h["review"]["unreviewed"])
-    unresolved=missing|{x[:3] for x in unreviewed}
+        m,u=_association_pending(history,times)
+        unresolved={(tid,*k) for tid,links in m.items() for k in links}
+        unresolved.update((tid,*k[:2]) for tid,links in u.items() for k in links)
+        for h in history:
+            for n in h["review"]["reviewed"]:rows[association(n)].append(n)
+    else:
+        # Private ordered helper fallback for synthetic unit-level receipts.
+        for h in history:
+            for n in h["review"]["reviewed"]:
+                key=association(n)
+                rows[key].append(n)
+                missing.discard(key)
+                unreviewed.discard(body(n))
+            missing.update(association(n) for n in h["review"]["missing_reads"])
+            unreviewed.update(body(n) for n in h["review"]["unreviewed"])
+        unresolved=missing|{x[:3] for x in unreviewed}
     return {key for key,notes in rows.items() if key not in unresolved and key[2] not in changed_urls
             and all(n["classification"]=="SUPPORTS_CONTEXT" for n in notes)
             and len({n["text_sha256"] for n in notes})==1}

@@ -6,6 +6,7 @@ sources, implicit expiry, independent admission or external action.
 """
 from collections import defaultdict
 from copy import deepcopy
+from itertools import groupby
 from execution_workbench_archive import normalize, WAVE_FIELDS
 from execution_intelligence import NOT_AUTHORIZED, _fingerprint, _time
 from execution_workbench import _fields, build
@@ -91,7 +92,7 @@ def _resolve_pending_holds(request, validated, ready_tasks, active_ids):
             hold = candidates[key]
             prior_request = {**wave["request"], "findings": [f for f in wave["request"]["findings"]
                              if _fingerprint(f) != key]}
-            prefix = ordered[:i]
+            prefix = [x for x in ordered[:i] if (x[4],x[5]) < (ordered[i][4],ordered[i][5])]
             replay = _project_history(prior_request, ([x[0] for x in prefix], prefix, 0),
                                       allow_hold_recovery=False)
             if hold not in replay["findings"]:
@@ -99,7 +100,8 @@ def _resolve_pending_holds(request, validated, ready_tasks, active_ids):
             pending = next((x for x in replay["unresolved"] if x["task_id"] == hold["task_id"]), None)
             if not pending or not pending["pending"] or pending["classifications"] != ["SUPPORTS_CONTEXT"]:
                 continue
-            reviews = [row for _, wid, receipt, _, _, _ in ordered[i:] if wid in active_ids
+            reviews = [row for _, wid, receipt, _, at, captured in ordered if wid in active_ids
+                       and (at,captured)>=(ordered[i][4],ordered[i][5])
                        for row in receipt["reviewed"] if row["task_id"] == hold["task_id"]
                        and row["classification"] == "SUPPORTS_CONTEXT"]
             recovery_ids = set()
@@ -114,6 +116,29 @@ def _resolve_pending_holds(request, validated, ready_tasks, active_ids):
                 resolved[key] = {"finding": hold, "archived_request_wave": identity,
                                  "recovery_review_ids": sorted(recovery_ids)}
     return [resolved[key] for key in sorted(resolved)]
+
+
+def _association_pending(active, times):
+    """A simultaneous failed read remains pending; exact body review is decisive
+    for that same association and version, even when capture times tie."""
+    missing=defaultdict(lambda: defaultdict(list))
+    unreviewed=defaultdict(lambda: defaultdict(list))
+    def link(row):return row["alternative"],row["url"]
+    def body_link(row):return (*link(row),row["text_sha256"])
+    key=lambda h:times[h["wave_fingerprint"]]
+    for _,batch in groupby(sorted(active,key=key),key=key):
+        group=list(batch)
+        reviewed=[r for h in group for r in h["review"]["reviewed"]]
+        for row in reviewed:
+            missing[row["task_id"]].pop(link(row),None)
+        for h in group:
+            for row in h["review"]["missing_reads"]:
+                missing[row["task_id"]][link(row)].append((row,h["recheck_by"]))
+            for row in h["review"]["unreviewed"]:
+                unreviewed[row["task_id"]][body_link(row)].append((row,h["recheck_by"]))
+        for row in reviewed:
+            unreviewed[row["task_id"]].pop(body_link(row),None)
+    return missing,unreviewed
 
 
 def _project_history(request, validated, *, allow_hold_recovery=True):
@@ -159,20 +184,8 @@ def _project_history(request, validated, *, allow_hold_recovery=True):
     # be imported out of order; earlier support cannot retire a newer failed
     # read, and an unreviewed version needs its own exact content hash.
     times={identity:(original_at,captured) for _,identity,_,_,original_at,captured in checked}
-    missing=defaultdict(lambda: defaultdict(list))
-    unreviewed=defaultdict(lambda: defaultdict(list))
+    missing,unreviewed=_association_pending(active,times)
     def link(x):return x["alternative"],x["url"]
-    def body_link(x):return (*link(x),x["text_sha256"])
-    for entry in sorted(active,key=lambda h:times[h["wave_fingerprint"]]):
-        receipt=entry["review"]
-        for row in receipt["reviewed"]:
-            tid=row["task_id"]
-            missing[tid].pop(link(row),None)
-            unreviewed[tid].pop(body_link(row),None)
-        for row in receipt["missing_reads"]:
-            missing[row["task_id"]][link(row)].append((row,entry["recheck_by"]))
-        for row in receipt["unreviewed"]:
-            unreviewed[row["task_id"]][body_link(row)].append((row,entry["recheck_by"]))
     # A different later original body explicitly retained for another task
     # is not evidence reviewed for this task. Preserve its actual capture
     # identity as a new review requirement, never as a fabricated review.
@@ -191,7 +204,7 @@ def _project_history(request, validated, *, allow_hold_recovery=True):
     for (tid,alt,url),reviews in reviewed_links.items():
         hashes={h for h,_ in reviews};earliest=min(t for _,t in reviews)
         for body_hash,seen,wid,cutoff in observed_by_url[url]:
-            if body_hash not in hashes and seen>earliest:
+            if body_hash not in hashes and seen>=earliest:
                 shared_pending[tid].append((dict(task_id=tid,alternative=alt,url=url,text_sha256=body_hash,
                     original_observation_wave=wid,reason="LATER_SHARED_BODY_REQUIRES_EXACT_ASSOCIATION_REVIEW"),cutoff))
     for task in current["next_tasks"] + current["review_queue"]:
