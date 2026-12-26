@@ -1,0 +1,470 @@
+--- a/.github/workflows/gb2-research.yml
++++ b/.github/workflows/gb2-research.yml
+@@ -37,6 +37,10 @@
+         description: 'Optional exact V4 ledger-bound commercial-focus-YYYY-MM-DD.json'
+         required: false
+         default: ''
++      connector_envelope:
++        description: 'Optional exact retained GB2 connector metadata filename (pinned native CPU prepare only)'
++        required: false
++        default: ''
+       recipe:
+         description: 'The self-hosted model (server/services/cheap/runpodRestore.ts RECIPES).'
+         required: false
+@@ -96,14 +100,6 @@
+           ref: ${{ steps.request.outputs.v4_ref || inputs.v4_ref }}
+           path: v4
+           persist-credentials: false
+-      - name: V4 passes its own tests before anything is rented
+-        run: |
+-          set -euo pipefail
+-          python3 -m unittest discover -s scripts -p test_gb2_review_gate.py -q
+-          test -f v4/experiments/glass_ball/gpu_session.py || { echo "::error::this V4 revision has no gpu_session.py"; exit 1; }
+-          mkdir -p "$RUNNER_TEMP/gb2/out" "$RUNNER_TEMP/gb2/prior" "$RUNNER_TEMP/gb2/prepared"
+-          docker run --rm --network none -v "$PWD/v4:/v4" -w /v4/experiments/glass_ball python:3.12-slim \
+-            python3 -m unittest discover -q
+       - uses: actions/setup-node@v4
+         with:
+           node-version: 22
+@@ -114,16 +110,30 @@
+           GH_TOKEN: ${{ github.token }}
+         run: |
+           set -euo pipefail
++          mkdir -p "$RUNNER_TEMP/gb2/out" "$RUNNER_TEMP/gb2/prior" "$RUNNER_TEMP/gb2/prepared"
+           id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=gb2-ledger&per_page=100" \
+             --jq '[.artifacts[] | select(.expired | not)] | sort_by(.created_at) | last | .id // empty')
+           if [ -z "$id" ]; then echo "no earlier ledger; V4's committed one is used"; exit 0; fi
+           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/gb2/prior.zip"
+           unzip -qo "$RUNNER_TEMP/gb2/prior.zip" -d "$RUNNER_TEMP/gb2/prior"
+           ls -l "$RUNNER_TEMP/gb2/prior"
++      - name: V4 passes its own tests before anything is rented
++        run: |
++          set -euo pipefail
++          python3 -m unittest discover -s scripts -p test_gb2_review_gate.py -q
++          test -f v4/experiments/glass_ball/gpu_session.py || { echo "::error::this V4 revision has no gpu_session.py"; exit 1; }
++          mkdir -p "$RUNNER_TEMP/gb2/out" "$RUNNER_TEMP/gb2/prior" "$RUNNER_TEMP/gb2/prepared"
++          test_ledger=/v4/experiments/glass_ball/public-research-state.json
++          if [ -s "$RUNNER_TEMP/gb2/prior/public-research-state.json" ]; then test_ledger=/prior/public-research-state.json; fi
++          docker run --rm --network none -e PYTHONDONTWRITEBYTECODE=1 -v "$PWD/v4:/v4" -v "$RUNNER_TEMP/gb2/prior:/prior:ro" \
++            -e GOAL2_REAL_LEDGER="$test_ledger" -e GOAL4_PREFLIGHT_SOURCE=/v4/experiments/glass_ball/research_preflight.py \
++            -w /v4/experiments/glass_ball python:3.12-slim python3 -m unittest discover -q
+       - name: CPU evidence preparation before any GPU is rented
+         timeout-minutes: 15
+         env:
+           FOCUS_FILE: ${{ steps.request.outputs.focus_file || inputs.focus_file }}
++          CONNECTOR_ENVELOPE: ${{ inputs.connector_envelope }}
++          NATIVE_PREPARE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare' && inputs.focus_file == '' && inputs.v4_ref == '06aa8997cf7e12ead6b3d1921c44de07f4090704' }}
+         run: |
+           set -euo pipefail
+           # Search/fetch public sources only. The full untrusted page bodies stay
+@@ -134,9 +144,28 @@
+             [[ "$FOCUS_FILE" =~ ^commercial-focus-[0-9]{4}-[0-9]{2}-[0-9]{2}(-[0-9]{2})?\.json$ ]] || { echo "invalid focus filename"; exit 1; }
+             focus_args=(--focus "/v4/experiments/glass_ball/$FOCUS_FILE")
+           fi
+-          docker run --rm -v "$PWD/v4:/v4:ro" -v "$RUNNER_TEMP/gb2/prior:/prior:ro" \
+-            -v "$RUNNER_TEMP/gb2/prepared:/prepared" -w /v4/experiments/glass_ball python:3.12-slim \
+-            python3 research_preflight.py --prior /prior --fetch --max-queries 36 --min-prepared 6 --transport-only --output /prepared/preflight.json "${focus_args[@]}" || rc=$?
++          native_mounts=()
++          native_args=()
++          min_transport=6
++          if [ "$NATIVE_PREPARE" = true ]; then
++            min_transport=1
++            test "$(git -C v4 rev-parse HEAD)" = 06aa8997cf7e12ead6b3d1921c44de07f4090704
++            test -f "$PWD/v4/experiments/glass_ball/exclusive_native_runner.py"
++            umask 077
++            mkdir -m 700 "$RUNNER_TEMP/gb2-native-private-input"
++            native_mounts=(--user "$(id -u):$(id -g)" -v "$RUNNER_TEMP/gb2-native-private-input:/native-inputs")
++            native_args=(--effective-ledger-output /native-inputs/ledger.json)
++            if [ -n "${CONNECTOR_ENVELOPE:-}" ]; then
++              [[ "$CONNECTOR_ENVELOPE" =~ ^[a-z0-9][a-z0-9-]{1,100}\.json$ ]] || { echo "invalid connector metadata filename"; exit 1; }
++              test -f "$PWD/v4/experiments/glass_ball/integration_preflight/$CONNECTOR_ENVELOPE"
++              native_args+=(--connector-envelope "/v4/experiments/glass_ball/integration_preflight/$CONNECTOR_ENVELOPE")
++            fi
++          elif [ -n "${CONNECTOR_ENVELOPE:-}" ]; then
++            echo "connector metadata is allowed only in pinned native CPU prepare"; exit 1
++          fi
++          docker run --rm -e PYTHONDONTWRITEBYTECODE=1 -v "$PWD/v4:/v4:ro" -v "$RUNNER_TEMP/gb2/prior:/prior:ro" \
++            -v "$RUNNER_TEMP/gb2/prepared:/prepared" "${native_mounts[@]}" -w /v4/experiments/glass_ball python:3.12-slim \
++            python3 research_preflight.py --prior /prior --fetch --max-queries 36 --min-prepared "$min_transport" --transport-only --output /prepared/preflight.json "${focus_args[@]}" "${native_args[@]}" || rc=$?
+           if [ -s "$RUNNER_TEMP/gb2/prepared/preflight.json" ]; then
+           python3 - "$RUNNER_TEMP/gb2/prepared/preflight.json" "$RUNNER_TEMP/gb2/out/preflight-summary.json" <<'PYSUMMARY'
+           import json, sys
+@@ -175,8 +204,74 @@
+           path: ${{ runner.temp }}/gb2-independent-request/request.json
+           if-no-files-found: error
+           retention-days: 7
++      - name: Native CPU-only independent source review (no rental authority)
++        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare' && inputs.focus_file == '' && inputs.v4_ref == '06aa8997cf7e12ead6b3d1921c44de07f4090704' }}
++        timeout-minutes: 27
++        env:
++          GITHUB_TOKEN: ${{ github.token }}
++        run: |
++          set -euo pipefail
++          umask 077
++          test "$(git -C v4 rev-parse HEAD)" = 06aa8997cf7e12ead6b3d1921c44de07f4090704
++          python3 scripts/gb2-review-gate.py review-prepare \
++            --bundle "$RUNNER_TEMP/gb2/prepared/preflight.json" \
++            --request "$RUNNER_TEMP/gb2-independent-request/request.json" \
++            --receipt "$RUNNER_TEMP/gb2-private-review/receipt.json" \
++            --summary "$RUNNER_TEMP/gb2/out/independent-preflight-summary.json"
++      - name: Native CPU-only reassert real independent source receipt
++        id: native_readiness
++        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare' && inputs.focus_file == '' && inputs.v4_ref == '06aa8997cf7e12ead6b3d1921c44de07f4090704' }}
++        env:
++          GITHUB_TOKEN: ${{ github.token }}
++        run: |
++          set -euo pipefail
++          umask 077
++          python3 scripts/gb2-review-gate.py assert-prepare \
++            --bundle "$RUNNER_TEMP/gb2/prepared/preflight.json" \
++            --request "$RUNNER_TEMP/gb2-independent-request/request.json" \
++            --receipt "$RUNNER_TEMP/gb2-private-review/receipt.json" \
++            --summary "$RUNNER_TEMP/gb2/out/independent-preflight-summary.json"
++      - name: Prepare native selected tasks from exact protected originals (CPU only)
++        if: ${{ success() && github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare' && inputs.focus_file == '' && inputs.v4_ref == '06aa8997cf7e12ead6b3d1921c44de07f4090704' && steps.native_readiness.outcome == 'success' }}
++        run: |
++          set -euo pipefail
++          umask 077
++          input="$RUNNER_TEMP/gb2-native-private-input"
++          output="$RUNNER_TEMP/gb2-native-private-output"
++          test "$(git -C v4 rev-parse HEAD)" = 06aa8997cf7e12ead6b3d1921c44de07f4090704
++          # Reset only this ephemeral job checkout to the reviewed pin.
++          git -C v4 reset --hard 06aa8997cf7e12ead6b3d1921c44de07f4090704 >/dev/null
++          git -C v4 clean -ffdx >/dev/null
++          test -z "$(git -C v4 status --porcelain --untracked-files=all)"
++          test -s "$input/ledger.json"
++          mkdir -m 700 "$output"
++          install -m 600 "$RUNNER_TEMP/gb2/prepared/preflight.json" "$input/bundle.json"
++          install -m 600 "$RUNNER_TEMP/gb2-independent-request/request.json" "$input/source_request.json"
++          install -m 600 "$RUNNER_TEMP/gb2-private-review/receipt.json" "$input/private_receipt.json"
++          install -m 600 "$RUNNER_TEMP/gb2/out/independent-preflight-summary.json" "$input/source_summary.json"
++          manifest=$(python3 - "$input" <<'PYMANIFEST'
++          import hashlib,json,pathlib,sys
++          root=pathlib.Path(sys.argv[1])
++          roles=('ledger','source_request','source_summary','bundle','private_receipt')
++          artifacts={}
++          for role in roles:
++              with (root/(role+'.json')).open('rb') as f:
++                  artifacts[role]=hashlib.file_digest(f,'sha256').hexdigest()
++          value={'protocol':'gb2_cpu_preflight_free_preparation_inputs_v1','artifacts':artifacts}
++          print(hashlib.sha256((json.dumps(value,sort_keys=True,ensure_ascii=False,allow_nan=False,separators=(',',':'))+'\n').encode()).hexdigest())
++          PYMANIFEST
++          )
++          docker run --rm --network none --user "$(id -u):$(id -g)" \
++            -e PYTHONDONTWRITEBYTECODE=1 \
++            -v "$PWD/v4:/v4:ro" -v "$input:/native-inputs:ro" -v "$output:/native-output" \
++            -w /v4/experiments/glass_ball python:3.12-slim \
++            python3 -m exclusive_native_runner --mode prepare --inputs /native-inputs \
++              --private-output-dir /native-output --expect-manifest-sha256 "$manifest" \
++              > "$output/runner-stdout.json" 2> "$output/runner-stderr.log"
++          python3 scripts/gb2-native-prepare-public.py "$input" "$output" "$RUNNER_TEMP/gb2/out/native-preparation-summary.json"
+       - name: Independently review the exact GB2 evidence before any rental
+         id: independent
++        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare' && inputs.focus_file == '' && inputs.v4_ref == '06aa8997cf7e12ead6b3d1921c44de07f4090704') }}
+         timeout-minutes: 27
+         env:
+           GITHUB_TOKEN: ${{ github.token }}
+@@ -191,6 +286,7 @@
+             --summary "$RUNNER_TEMP/gb2/out/independent-preflight-summary.json"
+       - name: Confirm exact authenticated review receipt and prepared bundle
+         id: readiness
++        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare' && inputs.focus_file == '' && inputs.v4_ref == '06aa8997cf7e12ead6b3d1921c44de07f4090704') }}
+         env:
+           GITHUB_TOKEN: ${{ github.token }}
+         run: |
+@@ -200,6 +296,7 @@
+             --request "$RUNNER_TEMP/gb2-independent-request/request.json" \
+             --receipt "$RUNNER_TEMP/gb2-private-review/receipt.json"
+       - name: Check exact reviewed-source routing before rental
++        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare' && inputs.focus_file == '' && inputs.v4_ref == '06aa8997cf7e12ead6b3d1921c44de07f4090704') }}
+         run: |
+           set -euo pipefail
+           if [ -f "$PWD/v4/experiments/glass_ball/reviewed_source_priority.py" ]; then
+--- a/scripts/gb2-review-gate.py
++++ b/scripts/gb2-review-gate.py
+@@ -310,6 +310,46 @@
+     if expected!=receipt:raise GateError('private receipt differs from actual authenticated comment')
+     return validate_receipt(bundle,receipt,ctx)
+ 
++NATIVE_PREPARE_PIN = '06aa8997cf7e12ead6b3d1921c44de07f4090704'
++
++
++def require_native_prepare_context():
++    context()
++    if os.environ.get('GITHUB_EVENT_NAME') != 'workflow_dispatch':
++        raise GateError('native free prepare requires explicit protected prepare dispatch')
++    event=json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text())
++    inputs=event.get('inputs',{})
++    if (inputs.get('mode') != 'prepare' or inputs.get('focus_file','') != ''
++        or inputs.get('v4_ref') != NATIVE_PREPARE_PIN):
++        raise GateError('native free prepare requires exact reviewed nonfocused V4 pin')
++
++
++def assert_native_prepare_authenticated(bundle,request,receipt,ctx,token,fetch=github_get):
++    # Re-list bounded matching comments even if the saved original still
++    # exists: a competing exact-request receipt is an ambiguity, not consent.
++    validate_request(bundle,request,ctx)
++    listed=wait_review(request,token,wait_seconds=0,fetch=fetch)
++    cid=(receipt.get('reviewer_identity') or {}).get('id')
++    if type(cid) is not int or cid<=0:
++        raise GateError('missing authenticated independent reviewer')
++    record=fetch(f'/repos/{REVIEW_REPO}/issues/comments/{cid}',token)
++    got=comment_response(record,request)
++    if not got or got != listed:
++        raise GateError('independent receipt edited, missing, stale, ambiguous or unauthenticated')
++    body,identity=got
++    expected=external_receipt(bundle,request,body,identity,ctx)
++    if expected!=receipt:
++        raise GateError('private receipt differs from actual authenticated comment')
++    return validate_receipt(bundle,receipt,ctx,enforce_minimum=False)
++
++
++def native_prepare_summary(bundle,receipt,admitted,count):
++    value=summary(bundle,receipt,admitted,count)
++    value.update(authority='PROTECTED_AUTHENTICATED_NATIVE_CPU_PREPARE_ONLY_NOT_QUALIFICATION_OR_RENTAL',
++                 gate_mode='NATIVE_CPU_PREPARE_ONLY',rental_authorized=False,paid_ready=0)
++    return value
++
++
+ def context():
+     if os.environ.get('GITHUB_REF')!='refs/heads/production' or not os.environ.get('GITHUB_RUN_ID') or not os.environ.get('GITHUB_RUN_ATTEMPT') or not re.fullmatch(r'[a-f0-9]{40}',os.environ.get('GITHUB_SHA','')):
+         raise GateError('must execute inside canonical protected V5 workflow')
+@@ -352,7 +392,7 @@
+ 
+ def main():
+     parser=argparse.ArgumentParser()
+-    parser.add_argument('action',choices=('export','review','assert'))
++    parser.add_argument('action',choices=('export','review','assert','review-prepare','assert-prepare'))
+     parser.add_argument('--bundle',required=True,type=Path)
+     parser.add_argument('--request',required=True,type=Path)
+     parser.add_argument('--receipt',type=Path)
+@@ -360,6 +400,10 @@
+     args=parser.parse_args()
+     try:
+         ctx=context()
++        free_only=args.action in ('review-prepare','assert-prepare')
++        if free_only:
++            require_native_prepare_context()
++            if not args.summary:raise GateError('native free prepare requires separate summary')
+         bundle=load_bundle(args.bundle)
+         if args.action=='export':
+             request=review_request(bundle,ctx,now())
+@@ -371,7 +415,7 @@
+         request=json.loads(args.request.read_text())
+         validate_request(bundle,request,ctx)
+         token=os.environ.get('GITHUB_TOKEN','').strip()
+-        if args.action=='review':
++        if args.action in ('review','review-prepare'):
+             body,identity=wait_review(request,token)
+             receipt=external_receipt(bundle,request,body,identity,ctx)
+             admitted,count=validate_receipt(bundle,receipt,ctx,enforce_minimum=False)
+@@ -379,11 +423,14 @@
+             with args.receipt.open('x') as out:json.dump(receipt,out)
+         else:
+             receipt=json.loads(args.receipt.read_text())
+-            admitted,count=assert_authenticated(bundle,request,receipt,ctx,token)
+-        result=summary(bundle,receipt,admitted,count)
++            if free_only:
++                admitted,count=assert_native_prepare_authenticated(bundle,request,receipt,ctx,token)
++            else:
++                admitted,count=assert_authenticated(bundle,request,receipt,ctx,token)
++        result=(native_prepare_summary if free_only else summary)(bundle,receipt,admitted,count)
+         if args.summary:args.summary.write_text(json.dumps(result,indent=2)+'\n')
+         print(json.dumps({'protocol':PROTOCOL,'decision_ready_candidates':count,'ledger_fingerprint':bundle['ledger_fingerprint']}))
+-        if count<MIN_READY:raise GateError('insufficient independently reviewed decision-ready candidates; no rental')
++        if not free_only and count<MIN_READY:raise GateError('insufficient independently reviewed decision-ready candidates; no rental')
+     except (ValueError,TypeError,AttributeError,KeyError,OSError) as e:
+         print('GB2 independent preflight failed; no rental. '+ (str(e) if isinstance(e,GateError) else type(e).__name__))
+         raise SystemExit(1) from None
+--- a/scripts/test_gb2_review_gate.py
++++ b/scripts/test_gb2_review_gate.py
+@@ -7,6 +7,7 @@
+ import json
+ import os
+ import unittest
++import tempfile
+ from unittest.mock import patch
+ 
+ spec=importlib.util.spec_from_file_location('gb2_gate',Path(__file__).with_name('gb2-review-gate.py'))
+@@ -174,6 +175,60 @@
+         bad=copy.deepcopy(body);row=next(r for r in bad['responses'][0]['decisions'] if r['id']=='control-wrong-buyer')
+         row.update(decision='ANSWERS_QUESTION',quote=gate.CONTROLS[0][-2])
+         with self.assertRaisesRegex(ValueError,'calibration'):gate.external_receipt(b,req,bad,identity,CTX)
++
++    def test_native_low_evidence_reassertion_keeps_paid_floor_and_refuses_ambiguity(self):
++        b=bundle(1);req,record=self.actual_comment(b)
++        body,identity=gate.comment_response(record,req)
++        received=gate.external_receipt(b,req,body,identity,CTX)
++        with self.assertRaisesRegex(ValueError,'insufficient'):
++            gate.assert_authenticated(b,req,received,CTX,'test-only',fetch=lambda *a:record)
++        def fetch(path,token):
++            return [record] if 'comments?' in path else record
++        admitted,count=gate.assert_native_prepare_authenticated(b,req,received,CTX,'test-only',fetch=fetch)
++        value=gate.native_prepare_summary(b,received,admitted,count)
++        self.assertEqual(count,1)
++        self.assertEqual(value['gate_status'],'INSUFFICIENT_DECISION_EVIDENCE')
++        self.assertEqual(value['gate_mode'],'NATIVE_CPU_PREPARE_ONLY')
++        self.assertIs(value['rental_authorized'],False)
++        self.assertEqual(value['paid_ready'],0)
++        with self.assertRaisesRegex(ValueError,'ambiguous'):
++            gate.assert_native_prepare_authenticated(b,req,received,CTX,'test-only',
++                fetch=lambda path,token:[record,dict(record,id=43)] if 'comments?' in path else record)
++        with self.assertRaisesRegex(ValueError,'differs|ambiguous|unauthenticated'):
++            gate.assert_native_prepare_authenticated(b,req,received,CTX,'test-only',
++                fetch=lambda path,token:[dict(record,id=43)] if 'comments?' in path else record)
++        with self.assertRaisesRegex(ValueError,'ambiguous|unauthenticated'):
++            gate.assert_native_prepare_authenticated(b,req,received,CTX,'test-only',
++                fetch=lambda path,token:[record] if 'comments?' in path else dict(record,user={'id':1}))
++
++    def test_native_prepare_checks_actual_protected_dispatch_inputs(self):
++        with tempfile.TemporaryDirectory() as d:
++            p=Path(d)/'event.json'
++            valid={'mode':'prepare','focus_file':'','v4_ref':gate.NATIVE_PREPARE_PIN}
++            env=dict(CTX,GITHUB_REF='refs/heads/production',GITHUB_EVENT_NAME='workflow_dispatch',GITHUB_EVENT_PATH=str(p))
++            with patch.dict(os.environ,env,clear=True):
++                p.write_text(json.dumps({'inputs':valid}))
++                gate.require_native_prepare_context()
++                for change in ({'mode':'research'},{'focus_file':'anything'},{'v4_ref':'a'*40}):
++                    p.write_text(json.dumps({'inputs':dict(valid,**change)}))
++                    with self.assertRaisesRegex(ValueError,'exact reviewed nonfocused'):
++                        gate.require_native_prepare_context()
++                p.write_text(json.dumps({'inputs':valid}))
++                with patch.dict(os.environ,{'GITHUB_EVENT_NAME':'push'}):
++                    with self.assertRaisesRegex(ValueError,'explicit protected prepare'):
++                        gate.require_native_prepare_context()
++
++    def test_native_transport_floor_does_not_change_paid_mode(self):
++        text=(Path(__file__).parents[1]/'.github/workflows/gb2-research.yml').read_text()
++        cpu=text.split('      - name: CPU evidence preparation',1)[1].split('      - name: Check remaining authorized rental budget',1)[0]
++        self.assertIn('min_transport=6',cpu)
++        self.assertIn('if [ "$NATIVE_PREPARE" = true ]; then',cpu)
++        self.assertIn('min_transport=1',cpu)
++        self.assertIn("inputs.mode == 'prepare' && inputs.focus_file == '' && inputs.v4_ref == '"+gate.NATIVE_PREPARE_PIN+"'",cpu)
++        self.assertIn('--min-prepared "$min_transport" --transport-only',cpu)
++        rent=text.split('      - name: Rent the card',1)[1].split('      - name: GB2 uses it',1)[0]
++        self.assertIn("steps.readiness.outcome == 'success'",rent)
++        self.assertNotIn('native_readiness',rent)
+ 
+     def test_protected_context_only(self):
+         with patch.dict(os.environ,dict(CTX,GITHUB_REF='refs/heads/production'),clear=True):
+--- /dev/null
++++ b/scripts/gb2-native-prepare-public.py
+@@ -0,0 +1,118 @@
++"""Protected, independent public export of native CPU preparation only.
++
++No V4 imports, no credentials, no network. Recompute the complete expected
++public object from pinned original inputs and the private result. Never echo
++raw producer output or errors; do not interpret the result as qualification.
++"""
++import hashlib
++import json
++import re
++import sys
++from pathlib import Path
++
++ROLES={'ledger':64,'source_request':64,'source_summary':16,'bundle':40,'private_receipt':16}
++FLAGS=('reviewer_authenticated','requires_task_review','commercial_qualification','rental_authorized')
++COUNTS=('native_scoped','outside_native','selected_source_questions','other_source_questions','free_drafts','proposed','paid_ready')
++AUTHORITY='PROTECTED_AUTHENTICATED_NATIVE_CPU_PREPARE_ONLY_NOT_QUALIFICATION_OR_RENTAL'
++
++
++def require(value):
++    if not value:
++        raise ValueError('invalid native public export')
++
++
++def sha(raw):
++    return hashlib.sha256(raw).hexdigest()
++
++
++def fp(obj):
++    return sha(json.dumps(obj,sort_keys=True,ensure_ascii=False).encode())
++
++
++def read(path, limit):
++    require(path.is_file() and not path.is_symlink() and path.stat().st_size<=limit)
++    raw=path.read_bytes()
++    require(len(raw)<=limit)
++    return json.loads(raw),sha(raw)
++
++
++def fixed_hash(value):
++    require(isinstance(value,str) and re.fullmatch('[0-9a-f]{64}',value))
++    return value
++
++
++def expected(input_dir,output_dir):
++    original={}; hashes={}
++    for key,mb in ROLES.items():
++        original[key],hashes[key]=read(input_dir/(key+'.json'),mb*1024*1024)
++    manifest={'protocol':'gb2_cpu_preflight_free_preparation_inputs_v1','artifacts':hashes}
++    pin=sha((json.dumps(manifest,sort_keys=True,ensure_ascii=False,allow_nan=False,separators=(',',':'))+'\n').encode())
++    result,private_sha=read(output_dir/'native-preparation-private.json',64*1024*1024)
++    summary=original['source_summary'];request=original['source_request'];receipt=original['private_receipt']
++    bundle=original['bundle'];ledger=original['ledger']
++    require(summary['authority']==AUTHORITY and summary['gate_mode']=='NATIVE_CPU_PREPARE_ONLY'
++            and summary['rental_authorized'] is False and type(summary['paid_ready']) is int and summary['paid_ready']==0)
++    require(result['protocol']=='gb2_cpu_preflight_free_preparation_v1'
++            and result['authority']=='CPU_FREE_PREPARATION_STRUCTURE_ONLY_NOT_AUTHENTICATED'
++            and result['mode']=='PINNED_NATIVE_PROTECTED_INPUTS_FREE_ONLY'
++            and result['hold']=='PROTECTED_COORDINATOR_MUST_ASSERT_REAL_INDEPENDENT_REVIEW'
++            and result['missing_original_inputs']==[] and result['manifest_sha256']==pin
++            and result['artifact_sha256']==hashes and all(result[k] is False for k in FLAGS)
++            and type(result['paid_ready']) is int and result['paid_ready']==0)
++    p=result['preparation']; ledger_fp=fp(ledger); bundle_fp=fp(bundle)
++    response={'protocol':'gb2_codex_external_review_v1','context':receipt['context'],
++              'bundle_fingerprint':receipt['bundle_fingerprint'],
++              'request_fingerprint':receipt['request_fingerprint'],'responses':receipt['responses']}
++    response_fp=fp(response);request_fp=fp(request)
++    require(ledger_fp==bundle['ledger_fingerprint']==summary['ledger_fingerprint']==request['ledger_fingerprint']==p['ledger_fingerprint']
++            and bundle_fp==summary['bundle_fingerprint']==request['bundle_fingerprint']==receipt['bundle_fingerprint']==p['bundle_fingerprint']
++            and request_fp==receipt['request_fingerprint']==p['source_request_fingerprint']
++            and response_fp==receipt['reviewer_identity']['body_fingerprint']==summary['reviewer_identity']['body_fingerprint']
++                ==result['source_response_fingerprint']==p['source_response_fingerprint']
++            and fp(summary)==p['source_summary_fingerprint'] and p['ledger_sha256']==hashes['ledger']
++            and p['protocol']=='gb2_native_exclusive_free_preparation_v1'
++            and 'focus_fingerprint' not in p and 'proposals' not in p
++            and all(p[k] is False for k in FLAGS))
++    ids=[q['id'] for batch in request['batches'] for q in batch
++         if not q['id'].startswith('control') and q.get('candidate')!='__CONTROL__']
++    selected=p['native_selected_source_question_ids'];other=p['other_source_question_ids']
++    require(len(ids)==len(set(ids))==len(selected)+len(other)
++            and set(ids)==set(selected+other))
++    records=p['records'];outside=p['outside_native'];drafts=p['native_free_drafts']
++    require(not set(records)&set(outside) and set(records)|set(outside)==set(ledger['investigations']['candidates'])
++            and set(drafts)<=set(records))
++    counts=dict(native_scoped=len(records),outside_native=len(outside),
++                selected_source_questions=len(selected),other_source_questions=len(other),
++                free_drafts=len(drafts),proposed=0,paid_ready=0)
++    require(set(counts)==set(p['counts']) and all(type(p['counts'][k]) is int and p['counts'][k]==v for k,v in counts.items()))
++    qcount=len(summary['accepted'])
++    require(all(type(result[k]) is int and result[k]==qcount for k in ('quote_commitments_checked','actual_body_quotes_checked')))
++    native_fp=fp({k:v for k,v in p.items() if k!='native_preparation_fingerprint'})
++    require(native_fp==p['native_preparation_fingerprint'])
++    return {'protocol':'gb2_native_private_cpu_receipt_v1','authority':'PUBLIC_SAFE_NATIVE_COUNTS_AND_HASHES_ONLY',
++            'mode':'prepare','hold':'PROTECTED_REVIEW_ASSERTION_REMAINS_REQUIRED',
++            'manifest_sha256':fixed_hash(pin),'artifact_sha256':{k:fixed_hash(v) for k,v in hashes.items()},
++            'effective_starting_ledger_fingerprint':fixed_hash(ledger_fp),'bundle_fingerprint':fixed_hash(bundle_fp),
++            'source_request_fingerprint':fixed_hash(request_fp),'source_response_fingerprint':fixed_hash(response_fp),
++            'source_summary_fingerprint':fixed_hash(fp(summary)),'native_preparation_fingerprint':fixed_hash(native_fp),
++            'private_result_sha256':fixed_hash(private_sha),'counts':counts,
++            'quote_commitments_checked':qcount,'actual_body_quotes_checked':qcount,
++            **{k:False for k in FLAGS},'paid_ready':0}
++
++
++def export(input_dir,output_dir,destination):
++    target=expected(input_dir,output_dir)
++    got,_=read(output_dir/'runner-stdout.json',16384)
++    # JSON comparison via canonical encoding also rejects booleans vs integers.
++    require(json.dumps(got,sort_keys=True)==json.dumps(target,sort_keys=True))
++    with destination.open('x') as out:
++        json.dump(target,out,sort_keys=True);out.write('\n')
++
++
++if __name__=='__main__':
++    try:
++        require(len(sys.argv)==4)
++        export(*(Path(arg) for arg in sys.argv[1:]))
++    except (OSError,ValueError,TypeError,KeyError,AttributeError,OverflowError,RecursionError):
++        print('Native CPU public export refused.',file=sys.stderr)
++        sys.exit(1)
