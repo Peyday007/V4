@@ -25,7 +25,7 @@ diff --git a/.github/workflows/gb2-research.yml b/.github/workflows/gb2-research
 -          docker run --rm --network none -v "$PWD/v4:/v4" -w /v4/experiments/glass_ball python:3.12-slim \
 -            python3 -m unittest discover -q
 +      - name: Exact retained canonical ledger for native CPU replay
-+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare' && inputs.focus_file == '' && inputs.v4_ref == '7945b85bd769806254aa6e0d04dc0c3254775e51' }}
++        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare' && inputs.focus_file == '' && inputs.v4_ref == 'a225a7c7784fa7084650105fb1a9371d221d5b0d' }}
 +        uses: actions/checkout@v4
 +        with:
 +          repository: Peyday007/V4
@@ -63,7 +63,7 @@ diff --git a/.github/workflows/gb2-research.yml b/.github/workflows/gb2-research
          env:
            FOCUS_FILE: ${{ steps.request.outputs.focus_file || inputs.focus_file }}
 +          CONNECTOR_ENVELOPE: ${{ inputs.connector_envelope }}
-+          NATIVE_PREPARE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare' && inputs.focus_file == '' && inputs.v4_ref == '7945b85bd769806254aa6e0d04dc0c3254775e51' }}
++          NATIVE_PREPARE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare' && inputs.focus_file == '' && inputs.v4_ref == 'a225a7c7784fa7084650105fb1a9371d221d5b0d' }}
          run: |
            set -euo pipefail
            # Search/fetch public sources only. The full untrusted page bodies stay
@@ -80,7 +80,7 @@ diff --git a/.github/workflows/gb2-research.yml b/.github/workflows/gb2-research
 +          min_transport=6
 +          if [ "$NATIVE_PREPARE" = true ]; then
 +            min_transport=1
-+            test "$(git -C v4 rev-parse HEAD)" = 7945b85bd769806254aa6e0d04dc0c3254775e51
++            test "$(git -C v4 rev-parse HEAD)" = a225a7c7784fa7084650105fb1a9371d221d5b0d
 +            test -f "$PWD/v4/experiments/glass_ball/exclusive_native_runner.py"
 +            umask 077
 +            mkdir -m 700 "$RUNNER_TEMP/gb2-native-private-input"
@@ -115,7 +115,7 @@ diff --git a/.github/workflows/gb2-research.yml b/.github/workflows/gb2-research
            if [ -s "$RUNNER_TEMP/gb2/prepared/preflight.json" ]; then
            python3 - "$RUNNER_TEMP/gb2/prepared/preflight.json" "$RUNNER_TEMP/gb2/out/preflight-summary.json" <<'PYSUMMARY'
            import json, sys
-@@ -145,11 +199,55 @@
+@@ -145,11 +199,57 @@
            summary={k:p[k] for k in ('protocol','ledger_fingerprint','query_count','attempted_queries','prepared_candidate_count','question_screened_candidate_count','decision_evidence_readiness','authority')}
            summary['freshly_retrieved_page_count']=len(p['pages'])
            summary['retrieval_error_count']=len(p['retrieval_errors'])
@@ -124,7 +124,9 @@ diff --git a/.github/workflows/gb2-research.yml b/.github/workflows/gb2-research
 +              summary['native_only']=True
 +              summary['native_selected_task_count']=len(p['native_decisive_source_tasks'])
 +              summary['native_scoped_association_count']=sum(r.get('own_question') is True and bool(r.get('decision_target')) and r.get('candidate') in names for r in p['question_screen_receipts'])
-+              summary['native_acquisition_status']='SCOPED_REVIEW_INPUTS_PRESENT' if summary['native_scoped_association_count'] else 'NO_NATIVE_SCOPED_BODIES_HOLD'
++              constraints={c['name'] for c in p['candidates'] if c.get('native_decisive_task') and c['native_decisive_task']['scope_status']=='RETAINED_CONSTRAINT_CONTEXT_HYPOTHESIS'}
++              summary['native_constraint_association_count']=sum(r.get('own_question') is True and r.get('decision_target')=='dimension_legality' and r.get('candidate') in constraints for r in p['question_screen_receipts'])
++              summary['native_acquisition_status']='SCOPED_REVIEW_INPUTS_PRESENT' if summary['native_scoped_association_count'] else ('CONSTRAINT_REVIEW_INPUTS_PRESENT' if summary['native_constraint_association_count'] else 'NO_NATIVE_SCOPED_BODIES_HOLD')
            with open(sys.argv[2],'w') as f:
                json.dump(summary,f,indent=2)
            PYSUMMARY
@@ -146,7 +148,7 @@ diff --git a/.github/workflows/gb2-research.yml b/.github/workflows/gb2-research
 +          assert f.get('authority')=='FRAMING_HYPOTHESIS_ONLY_NOT_SOURCE_ADMISSION'
 +          assert f.get('rental_authorized') is False and f.get('commercial_qualification') is False and f.get('paid_ready')==0
 +          assert f.get('ledger_fingerprint')==p['ledger_fingerprint']
-+          scoped=p['native_scoped_association_count']>0
++          scoped=p['native_scoped_association_count']>0 or p['native_constraint_association_count']>0
 +          frames=len(f['tasks'])
 +          p['native_frame_request_count']=frames
 +          if not scoped and frames:
@@ -161,7 +163,7 @@ diff --git a/.github/workflows/gb2-research.yml b/.github/workflows/gb2-research
 +          fi
            exit "$rc"
 +      - name: Export bounded unscoped native framing request (free hypothesis only)
-+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare' && inputs.focus_file == '' && inputs.v4_ref == '7945b85bd769806254aa6e0d04dc0c3254775e51' && steps.cpu_preflight.outputs.native_frame_count != '0' && steps.cpu_preflight.outputs.native_frame_count != '' }}
++        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare' && inputs.focus_file == '' && inputs.v4_ref == 'a225a7c7784fa7084650105fb1a9371d221d5b0d' && steps.cpu_preflight.outputs.native_frame_count != '0' && steps.cpu_preflight.outputs.native_frame_count != '' }}
 +        uses: actions/upload-artifact@v4
 +        with:
 +          name: gb2-native-framing-request
@@ -171,7 +173,7 @@ diff --git a/.github/workflows/gb2-research.yml b/.github/workflows/gb2-research
        - name: Check remaining authorized rental budget without touching pods
          if: ${{ success() && (github.event_name == 'push' || inputs.mode != 'prepare') }}
          env:
-@@ -163,6 +261,7 @@
+@@ -163,6 +263,7 @@
            [ "$use" -ge 10 ] && [ "$use" -le 180 ] || { echo "minutes must be 10-180"; exit 1; }
            GB2_MINUTES=$((use + 85)) npx tsx scripts/gb2-pod.ts budget
        - name: Export public-safe exact decision packet for independent Codex
@@ -179,7 +181,7 @@ diff --git a/.github/workflows/gb2-research.yml b/.github/workflows/gb2-research
          run: |
            set -euo pipefail
            # No raw page body is exported from the protected runner.
-@@ -170,13 +269,91 @@
+@@ -170,13 +271,91 @@
              --bundle "$RUNNER_TEMP/gb2/prepared/preflight.json" \
              --request "$RUNNER_TEMP/gb2-independent-request/request.json"
        - uses: actions/upload-artifact@v4
@@ -190,14 +192,14 @@ diff --git a/.github/workflows/gb2-research.yml b/.github/workflows/gb2-research
            if-no-files-found: error
            retention-days: 7
 +      - name: Native CPU-only independent source review (no rental authority)
-+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare' && inputs.focus_file == '' && inputs.v4_ref == '7945b85bd769806254aa6e0d04dc0c3254775e51' && steps.cpu_preflight.outputs.native_scoped == 'true' }}
++        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare' && inputs.focus_file == '' && inputs.v4_ref == 'a225a7c7784fa7084650105fb1a9371d221d5b0d' && steps.cpu_preflight.outputs.native_scoped == 'true' }}
 +        timeout-minutes: 27
 +        env:
 +          GITHUB_TOKEN: ${{ github.token }}
 +        run: |
 +          set -euo pipefail
 +          umask 077
-+          test "$(git -C v4 rev-parse HEAD)" = 7945b85bd769806254aa6e0d04dc0c3254775e51
++          test "$(git -C v4 rev-parse HEAD)" = a225a7c7784fa7084650105fb1a9371d221d5b0d
 +          python3 scripts/gb2-review-gate.py review-prepare \
 +            --bundle "$RUNNER_TEMP/gb2/prepared/preflight.json" \
 +            --request "$RUNNER_TEMP/gb2-independent-request/request.json" \
@@ -205,7 +207,7 @@ diff --git a/.github/workflows/gb2-research.yml b/.github/workflows/gb2-research
 +            --summary "$RUNNER_TEMP/gb2/out/independent-preflight-summary.json"
 +      - name: Native CPU-only reassert real independent source receipt
 +        id: native_readiness
-+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare' && inputs.focus_file == '' && inputs.v4_ref == '7945b85bd769806254aa6e0d04dc0c3254775e51' && steps.cpu_preflight.outputs.native_scoped == 'true' }}
++        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare' && inputs.focus_file == '' && inputs.v4_ref == 'a225a7c7784fa7084650105fb1a9371d221d5b0d' && steps.cpu_preflight.outputs.native_scoped == 'true' }}
 +        env:
 +          GITHUB_TOKEN: ${{ github.token }}
 +        run: |
@@ -217,15 +219,15 @@ diff --git a/.github/workflows/gb2-research.yml b/.github/workflows/gb2-research
 +            --receipt "$RUNNER_TEMP/gb2-private-review/receipt.json" \
 +            --summary "$RUNNER_TEMP/gb2/out/independent-preflight-summary.json"
 +      - name: Prepare native selected tasks from exact protected originals (CPU only)
-+        if: ${{ success() && github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare' && inputs.focus_file == '' && inputs.v4_ref == '7945b85bd769806254aa6e0d04dc0c3254775e51' && steps.native_readiness.outcome == 'success' }}
++        if: ${{ success() && github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare' && inputs.focus_file == '' && inputs.v4_ref == 'a225a7c7784fa7084650105fb1a9371d221d5b0d' && steps.native_readiness.outcome == 'success' }}
 +        run: |
 +          set -euo pipefail
 +          umask 077
 +          input="$RUNNER_TEMP/gb2-native-private-input"
 +          output="$RUNNER_TEMP/gb2-native-private-output"
-+          test "$(git -C v4 rev-parse HEAD)" = 7945b85bd769806254aa6e0d04dc0c3254775e51
++          test "$(git -C v4 rev-parse HEAD)" = a225a7c7784fa7084650105fb1a9371d221d5b0d
 +          # Reset only this ephemeral job checkout to the reviewed pin.
-+          git -C v4 reset --hard 7945b85bd769806254aa6e0d04dc0c3254775e51 >/dev/null
++          git -C v4 reset --hard a225a7c7784fa7084650105fb1a9371d221d5b0d >/dev/null
 +          git -C v4 clean -ffdx >/dev/null
 +          test -z "$(git -C v4 status --porcelain --untracked-files=all)"
 +          test -s "$input/ledger.json"
@@ -267,34 +269,34 @@ diff --git a/.github/workflows/gb2-research.yml b/.github/workflows/gb2-research
 +          python3 scripts/gb2-native-dispositions-public.py "$input" "$output/native-reviewed-dispositions.json" "$RUNNER_TEMP/gb2/out/native-reviewed-disposition-summary.json"
        - name: Independently review the exact GB2 evidence before any rental
          id: independent
-+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare' && inputs.focus_file == '' && inputs.v4_ref == '7945b85bd769806254aa6e0d04dc0c3254775e51') }}
++        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare' && inputs.focus_file == '' && inputs.v4_ref == 'a225a7c7784fa7084650105fb1a9371d221d5b0d') }}
          timeout-minutes: 27
          env:
            GITHUB_TOKEN: ${{ github.token }}
-@@ -191,6 +368,7 @@
+@@ -191,6 +370,7 @@
              --summary "$RUNNER_TEMP/gb2/out/independent-preflight-summary.json"
        - name: Confirm exact authenticated review receipt and prepared bundle
          id: readiness
-+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare' && inputs.focus_file == '' && inputs.v4_ref == '7945b85bd769806254aa6e0d04dc0c3254775e51') }}
++        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare' && inputs.focus_file == '' && inputs.v4_ref == 'a225a7c7784fa7084650105fb1a9371d221d5b0d') }}
          env:
            GITHUB_TOKEN: ${{ github.token }}
          run: |
-@@ -200,6 +378,7 @@
+@@ -200,6 +380,7 @@
              --request "$RUNNER_TEMP/gb2-independent-request/request.json" \
              --receipt "$RUNNER_TEMP/gb2-private-review/receipt.json"
        - name: Check exact reviewed-source routing before rental
-+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare' && inputs.focus_file == '' && inputs.v4_ref == '7945b85bd769806254aa6e0d04dc0c3254775e51') }}
++        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare' && inputs.focus_file == '' && inputs.v4_ref == 'a225a7c7784fa7084650105fb1a9371d221d5b0d') }}
          run: |
            set -euo pipefail
            if [ -f "$PWD/v4/experiments/glass_ball/reviewed_source_priority.py" ]; then
 diff --git a/scripts/gb2-review-gate.py b/scripts/gb2-review-gate.py
 --- a/scripts/gb2-review-gate.py
 +++ b/scripts/gb2-review-gate.py
-@@ -310,6 +310,72 @@
+@@ -310,6 +310,77 @@
      if expected!=receipt:raise GateError('private receipt differs from actual authenticated comment')
      return validate_receipt(bundle,receipt,ctx)
  
-+NATIVE_PREPARE_PIN = '7945b85bd769806254aa6e0d04dc0c3254775e51'
++NATIVE_PREPARE_PIN = 'a225a7c7784fa7084650105fb1a9371d221d5b0d'
 +
 +
 +def require_native_prepare_context():
@@ -330,7 +332,12 @@ diff --git a/scripts/gb2-review-gate.py b/scripts/gb2-review-gate.py
 +        raise GateError('no exact scoped native decision packets; preserve acquisition hold')
 +    # The non-scoped transport lane does not claim semantic decision evidence.
 +    scoped={c['name'] for c in candidates if c['native_decisive_task'].get('scope_status')=='EXACT_RETAINED_FRAME_HYPOTHESIS'}
-+    if any(r['candidate'] not in scoped for batch in batches for r in batch):
++    constraints={c['name'] for c in candidates
++                 if c['native_decisive_task'].get('scope_status')=='RETAINED_CONSTRAINT_CONTEXT_HYPOTHESIS'
++                 and tasks[c['name']].get('status')=='RETAINED_DIRECT_TRANSPORT'
++                 and c['queries'][0].get('decision_target')=='dimension_legality'}
++    if any(r['candidate'] not in scoped and not (r['candidate'] in constraints and r['decision_target']=='dimension_legality')
++           for batch in batches for r in batch):
 +        raise GateError('review packet lacks native retained transaction scope')
 +
 +
@@ -363,7 +370,7 @@ diff --git a/scripts/gb2-review-gate.py b/scripts/gb2-review-gate.py
  def context():
      if os.environ.get('GITHUB_REF')!='refs/heads/production' or not os.environ.get('GITHUB_RUN_ID') or not os.environ.get('GITHUB_RUN_ATTEMPT') or not re.fullmatch(r'[a-f0-9]{40}',os.environ.get('GITHUB_SHA','')):
          raise GateError('must execute inside canonical protected V5 workflow')
-@@ -352,7 +418,7 @@
+@@ -352,7 +423,7 @@
  
  def main():
      parser=argparse.ArgumentParser()
@@ -372,7 +379,7 @@ diff --git a/scripts/gb2-review-gate.py b/scripts/gb2-review-gate.py
      parser.add_argument('--bundle',required=True,type=Path)
      parser.add_argument('--request',required=True,type=Path)
      parser.add_argument('--receipt',type=Path)
-@@ -360,7 +426,13 @@
+@@ -360,7 +431,13 @@
      args=parser.parse_args()
      try:
          ctx=context()
@@ -386,7 +393,7 @@ diff --git a/scripts/gb2-review-gate.py b/scripts/gb2-review-gate.py
          if args.action=='export':
              request=review_request(bundle,ctx,now())
              args.request.parent.mkdir(parents=True,exist_ok=True)
-@@ -371,7 +443,7 @@
+@@ -371,7 +448,7 @@
          request=json.loads(args.request.read_text())
          validate_request(bundle,request,ctx)
          token=os.environ.get('GITHUB_TOKEN','').strip()
@@ -395,7 +402,7 @@ diff --git a/scripts/gb2-review-gate.py b/scripts/gb2-review-gate.py
              body,identity=wait_review(request,token)
              receipt=external_receipt(bundle,request,body,identity,ctx)
              admitted,count=validate_receipt(bundle,receipt,ctx,enforce_minimum=False)
-@@ -379,11 +451,14 @@
+@@ -379,11 +456,14 @@
              with args.receipt.open('x') as out:json.dump(receipt,out)
          else:
              receipt=json.loads(args.receipt.read_text())
@@ -424,7 +431,7 @@ diff --git a/scripts/test_gb2_review_gate.py b/scripts/test_gb2_review_gate.py
  from unittest.mock import patch
  
  spec=importlib.util.spec_from_file_location('gb2_gate',Path(__file__).with_name('gb2-review-gate.py'))
-@@ -174,6 +175,102 @@
+@@ -174,6 +175,134 @@
          bad=copy.deepcopy(body);row=next(r for r in bad['responses'][0]['decisions'] if r['id']=='control-wrong-buyer')
          row.update(decision='ANSWERS_QUESTION',quote=gate.CONTROLS[0][-2])
          with self.assertRaisesRegex(ValueError,'calibration'):gate.external_receipt(b,req,bad,identity,CTX)
@@ -514,6 +521,38 @@ diff --git a/scripts/test_gb2_review_gate.py b/scripts/test_gb2_review_gate.py
 +        missing=copy.deepcopy(b);missing['question_screen_receipts']=[]
 +        with self.assertRaisesRegex(ValueError,'no exact scoped native'):
 +            gate.require_native_only_bundle(missing)
++
++    def test_constraint_only_native_review_and_workflow_routing(self):
++        import subprocess,sys,textwrap
++        b=bundle(1);name=b['candidates'][0]['name'];b['native_only']=True
++        c=b['candidates'][0];c['native_decisive_task']={'task_id':'test-only','scope_status':'RETAINED_CONSTRAINT_CONTEXT_HYPOTHESIS'}
++        b['native_decisive_source_tasks']=[{'candidate':name,'task_id':'test-only','status':'RETAINED_DIRECT_TRANSPORT'}]
++        for q in (c['queries'][0],b['question_screen_receipts'][0]):q['decision_target']='dimension_legality'
++        b['queries']=[dict(c['queries'][0],candidates=[name])]
++        gate.require_native_only_bundle(b)
++        for bad_status,bad_target in (('SCOPED_QUESTION_TRANSPORT','dimension_legality'),('RETAINED_DIRECT_TRANSPORT','dimension_unit_margin')):
++            bad=copy.deepcopy(b);bad['native_decisive_source_tasks'][0]['status']=bad_status
++            bad['candidates'][0]['queries'][0]['decision_target']=bad['question_screen_receipts'][0]['decision_target']=bad_target
++            bad['queries']=[dict(bad['candidates'][0]['queries'][0],candidates=[name])]
++            with self.assertRaisesRegex(ValueError,'lacks native retained'):gate.require_native_only_bundle(bad)
++        workflow=(Path(__file__).parents[1]/'.github/workflows/gb2-research.yml').read_text()
++        body=lambda tag:textwrap.dedent(workflow.split("<<'"+tag+"'\n",1)[1].split('          '+tag,1)[0])
++        b.update(query_count=1,attempted_queries=1,prepared_candidate_count=1,question_screened_candidate_count=1,
++                 decision_evidence_readiness='NOT_VERIFIED',authority='fixture',retrieval_errors=[])
++        with tempfile.TemporaryDirectory() as tmp:
++            p=Path(tmp);bundle_path=p/'bundle.json';summary_path=p/'summary.json';frame=p/'frame.json';out=p/'out.txt'
++            bundle_path.write_text(json.dumps(b));frame.write_text(json.dumps({'protocol':'gb2_native_framing_request_v1',
++                'authority':'FRAMING_HYPOTHESIS_ONLY_NOT_SOURCE_ADMISSION','commercial_qualification':False,'rental_authorized':False,
++                'paid_ready':0,'ledger_fingerprint':b['ledger_fingerprint'],'tasks':[]}))
++            subprocess.run([sys.executable,'-c',body('PYSUMMARY'),str(bundle_path),str(summary_path)],check=True)
++            summary=json.loads(summary_path.read_text())
++            self.assertEqual(summary['native_scoped_association_count'],0)
++            self.assertEqual(summary['native_constraint_association_count'],1)
++            self.assertEqual(summary['native_acquisition_status'],'CONSTRAINT_REVIEW_INPUTS_PRESENT')
++            subprocess.run([sys.executable,'-c',body('PYROUTE'),str(summary_path),str(frame)],check=True,
++                           env=dict(os.environ,GITHUB_OUTPUT=str(out)))
++            self.assertIn('native_scoped=true',out.read_text())
++            self.assertIn('native_frame_count=0',out.read_text())
 +
 +    def test_native_unscoped_transport_has_free_framing_hold_not_generic_review(self):
 +        text=(Path(__file__).parents[1]/'.github/workflows/gb2-research.yml').read_text()
@@ -654,7 +693,7 @@ diff --git a/scripts/gb2-native-dispositions-public.py b/scripts/gb2-native-disp
 new file mode 100644
 --- /dev/null
 +++ b/scripts/gb2-native-dispositions-public.py
-@@ -0,0 +1,57 @@
+@@ -0,0 +1,61 @@
 +"""Allowlist public-safe native exact outcome metadata; no V4 imports."""
 +import hashlib,json,re,sys
 +from pathlib import Path
@@ -682,26 +721,30 @@ new file mode 100644
 +            and result.get('summary_sha256')==fp(summary)
 +            and summary.get('gate_mode')=='NATIVE_CPU_PREPARE_ONLY' and bundle.get('native_only') is True)
 +    questions={q['id']:q for batch in request['batches'] for q in batch}
-+    negative={d['id'] for batch in receipt['responses'] for d in batch['decisions'] if d['decision']=='INSUFFICIENT'}
-+    records=result['records'];seen=set()
++    decisions={d['id']:d['decision'] for batch in receipt['responses'] for d in batch['decisions']}
++    records=result['records'];seen=set();counts={"REVIEWED_INSUFFICIENT":0,"REVIEWED_CONSTRAINT_CONTEXT":0}
 +    for r in records:
 +        ident=r['question_id'];q=questions.get(ident)
-+        require(q is not None and ident not in seen and ident in negative and r['disposition']=='REVIEWED_INSUFFICIENT'
++        disposition=r['disposition'];context=disposition=='REVIEWED_CONSTRAINT_CONTEXT'
++        expected_status='READABLE_CONSTRAINT_CONTEXT_PENDING_REVIEW' if context else 'READABLE_SCOPED_PENDING_REVIEW'
++        require(q is not None and ident not in seen and disposition in counts
++                and ((context and q['decision_target']=='dimension_legality' and decisions.get(ident) in ('INSUFFICIENT','ANSWERS_QUESTION','CONTRADICTS_ASSUMPTION'))
++                     or (not context and decisions.get(ident)=='INSUFFICIENT'))
 +                and r['source_sha256']==q['text_sha256'] and r['request_sha256']==fp(request)
 +                and r['response_sha256']==fp(response) and r['summary_sha256']==fp(summary)
 +                and r['ledger_sha256']==bundle['ledger_fingerprint'] and r['catalog_sha256']==bundle['native_catalog_fingerprint']
 +                and r['reviewed_at']==summary['reviewer_identity']['created_at']
 +                and any(x['candidate']==q['candidate'] and x['url']==q['url'] and x['body_sha256']==q['text_sha256']
-+                        and x['status']=='READABLE_SCOPED_PENDING_REVIEW' for x in bundle.get('native_direct_transport_outcomes',[])))
++                        and x['status']==expected_status for x in bundle.get('native_direct_transport_outcomes',[])))
 +        expected_origin={'run_id':request['context']['GITHUB_RUN_ID'],'run_attempt':request['context']['GITHUB_RUN_ATTEMPT'],
 +                         'producer_sha':request['context']['GITHUB_SHA'],'review_comment_id':summary['reviewer_identity']['id'],
 +                         'reviewer_id':summary['reviewer_identity']['reviewer_id'],'review_issue':summary['reviewer_identity']['issue']}
 +        require(r['origin']==expected_origin)
-+        seen.add(ident)
++        seen.add(ident);counts[disposition]+=1
 +    # Only aggregate count plus independently computed fingerprints, never
 +    # emit producer-controlled raw strings, source bodies, URLs or quotes.
 +    public={'protocol':'gb2_native_reviewed_disposition_summary_v1','authority':'HASH_ONLY_REPLAY_LINK_NOT_QUALIFICATION',
-+            'direct_insufficient_count':len(seen),'compact_private_sha256':hashlib.sha256(raw).hexdigest(),
++            'direct_insufficient_count':counts['REVIEWED_INSUFFICIENT'],'constraint_context_reviewed_count':counts['REVIEWED_CONSTRAINT_CONTEXT'],'compact_private_sha256':hashlib.sha256(raw).hexdigest(),
 +            'starting_ledger_sha256':fp(roles['ledger']),'catalog_sha256':bundle['native_catalog_fingerprint'],
 +            'source_request_fingerprint':fp(request),'source_response_fingerprint':fp(response),'source_summary_fingerprint':fp(summary),
 +            'commercial_qualification':False,'rental_authorized':False,'paid_ready':0}
