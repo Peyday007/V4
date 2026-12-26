@@ -29,7 +29,8 @@ class RetryBenchmark(unittest.TestCase):
         wf=dict(request=now,directives=[buyer],collection=c,notes=notes(dict(collection=c)),expected_fingerprint=c['collection_fingerprint'],recheck_by=ts('12:00'))
         later=dict(now,as_of=ts('11:00'))
         changed=preview(later,[*old['waves'],wf],[a,b],**OPTS)
-        self.assertCountEqual(changed['fresh_source_urls'],[A,B])
+        self.assertCountEqual(changed['fresh_source_urls'],[B])
+        self.assertTrue(any(A in d['urls'] for batch in changed['retained_review_plan']['batches'] for d in batch['directives']))
         # Exact old review expires, so neither original link is suppressed.
         stale=preview(dict(now,as_of=ts('12:00')),old['waves'],[a,b],**OPTS)
         self.assertCountEqual(stale['fresh_source_urls'],[A,B])

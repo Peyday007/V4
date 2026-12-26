@@ -271,6 +271,12 @@ def _project_history(request, validated, *, allow_hold_recovery=True):
         states = {x["classification"] for x in rows}
         if "CONTRADICTS" in states:
             status = "CONFLICT"
+            # A contrary note changes the decision route, not whether other
+            # captured or missing originals still need independent review.
+            if pending:
+                unresolved.append({"task_id": tid, "lever": task["lever"],
+                                   "uncovered_alternatives": sorted(required - covered, key=lambda x: str(x)),
+                                   "pending": pending, "classifications": sorted(states)})
         elif required == covered and not pending and not states.intersection({"PARTIAL", "UNKNOWN"}):
             status = "CONTEXT_READY"
             if states == {"SUPPORTS_CONTEXT"}:

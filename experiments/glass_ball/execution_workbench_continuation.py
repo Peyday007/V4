@@ -59,7 +59,7 @@ def _prior_leads(round_):
         reason=d["reason"]
         if reason=="EXPLICIT_RESEARCH_DEFERRAL_RETAINED":
             explicit.add((d["task_id"],d["alternative"]))
-        elif reason=="DIRECT_READ_BUDGET_DEFERRED":
+        elif reason in ("DIRECT_READ_BUDGET_DEFERRED","DIRECT_RETAINED_REVIEW_REQUIRED"):
             add(d,d["urls"],dict(kind="ORIGINAL_UNREAD_DIRECT_LEAD"))
         elif reason in ("EXPLICIT_DIRECT_LEAD_DEFERRAL_RETAINED","READY_OR_PREREQUISITE_DEFERRED") and "directive" in d:
             lead=d["directive"]

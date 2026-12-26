@@ -182,6 +182,53 @@ class ReviewWorksheet(unittest.TestCase):
         done=complete(r,notes(r),recheck_by=None)
         self.assertFalse(pending(done,d["task_id"]))
 
+    def test_direct_lead_retained_first_preserves_novel_and_expired_work(self):
+        req,ds=inputs();d=ds[2];q=dict(req,as_of="2026-12-26T00:00:00Z")
+        h=[wave(req,d,None,stamp="2026-12-25T01:00:00Z"),
+           wave(req,ds[0],"Earlier recovered",stamp="2026-12-25T02:00:00Z"),
+           wave(req,ds[0],"Later recovered",stamp="2026-12-25T03:00:00Z")]
+        opts=dict(OPTS,max_queries=2)
+        p=preview(q,h,[d],**opts)
+        self.assertEqual(p["phase"],"RETAINED_REVIEW_PENDING")
+        self.assertEqual(p["fresh_source_urls"],[])
+        self.assertFalse(p["search_phrases"])
+        self.assertEqual(len(p["retained_review_plan"]["batches"]),2)
+        r=start(q,h,[d],**opts)
+        self.assertIsNone(r["collection"])
+        self.assertEqual(r["retained_review_plan"],p["retained_review_plan"])
+        c=plan_continuation(q,h,r,max_urls_per_association=2,max_unique_urls=2,retry_failed=True)
+        self.assertFalse(c["directives"])
+        self.assertEqual(c["leads"][0]["status"],"BODY_CAPTURED_REVIEW_REQUIRED")
+        self.assertFalse(r["execution_authorized"])
+        # A novel URL remains eligible; the old exact originals are still
+        # independently adjudicated, including any contradictory note.
+        mixed=dict(d,urls=[A,B]);reader=Reader({B:"Novel fixture"})
+        r=start(q,h,[mixed],**opts,source_reader=reader)
+        self.assertEqual(reader.reads,[B])
+        self.assertEqual(r["directives"],[dict(d,urls=[B])])
+        self.assertEqual(len(r["retained_review_plan"]["batches"]),2)
+        # A newer expired competing original requires a genuine recheck,
+        # not resurrection of an older retained original.
+        expired=wave(req,ds[0],"Later recovered",stamp="2026-12-25T03:00:00Z",
+                     cutoff="2026-12-26T00:00:00Z")
+        mixed_history=[wave(req,d,"Original"),h[1],expired]
+        p=preview(q,mixed_history,[d],**opts)
+        self.assertEqual(p["fresh_source_urls"],[A])
+        self.assertFalse(p["retained_review_plan"]["batches"])
+        self.assertTrue(p["retained_review_plan"]["fresh_rechecks"])
+        # Reviewing one of two eligible originals cannot discard the other
+        # one even when the first exact note is contradictory.
+        p=preview(q,h,[d],**opts);b=p["retained_review_plan"]["batches"][0]
+        r=dispatch(dict(operation="start_retained_review_round",request=q,waves=h,
+                        worksheet=p["retained_review_plan"],batch_fingerprint=b["batch_fingerprint"]))
+        n=notes(r);n[0]["classification"]="CONTRADICTS"
+        done=complete(r,n,recheck_by=None)
+        after=preview(done["next_request"],done["waves"],[d],**OPTS)
+        self.assertFalse(after["fresh_source_urls"])
+        self.assertEqual(len(after["retained_review_plan"]["batches"]),1)
+        self.assertFalse(after["execution_authorized"])
+        self.assertEqual(done["waves"][:len(h)],h)
+
     def test_failed_read_uses_exact_post_failure_cached_original_without_rereading(self):
         req,ds=inputs();d=ds[2];tid=d["task_id"]
         old=wave(req,d,"Same body",cutoff="2026-12-29T00:00:00Z")

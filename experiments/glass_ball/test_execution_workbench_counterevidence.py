@@ -63,7 +63,7 @@ class ExplicitEvidence(unittest.TestCase):
         self.assertEqual(_active_reviewed_links({"history":[w(reviewed=[good]),w(missing=[row])]}),set())
         self.assertEqual(_active_reviewed_links({"history":[w(unreviewed=[dict(row,text_sha256="b"*64)]),w(reviewed=[good])]}),set())
         self.assertEqual(_active_reviewed_links({"history":[w(reviewed=[dict(good,classification="CONTRADICTS")]),w(reviewed=[good])]}),set())
-    def test_cross_task_changed_body_forces_new_read_even_ready(self):
+    def test_cross_task_changed_body_requires_exact_review_even_ready(self):
         from execution_workbench_sources import collect
         def captured(req,d,body):
             c=collect(req,[d],reader=Reader({A:body}))
@@ -75,8 +75,15 @@ class ExplicitEvidence(unittest.TestCase):
         for opts in (OPTS,{k:v for k,v in OPTS.items() if k not in ("lead_policy","max_fresh_reads")}):
             r=Reader({A:"Current source body"})
             actual=start(req,[first,changed],[d],**opts,source_reader=r)
-            self.assertEqual(r.reads,[A])
-            self.assertEqual(len(actual["collection"]["review_items"]),1)
+            self.assertEqual(r.reads,[])
+            self.assertIsNone(actual["collection"])
+            self.assertEqual(actual["phase"],"RETAINED_REVIEW_PENDING")
+            from execution_workbench_round import start_retained_review_round
+            plan=actual["retained_review_plan"]
+            exact=start_retained_review_round(req,[first,changed],plan,plan["batches"][0]["batch_fingerprint"])
+            self.assertEqual(len(exact["collection"]["review_items"]),1)
+            self.assertEqual(exact["collection"]["pages"][0]["text"],"Changed source body")
+            self.assertEqual(exact["collection"]["metrics"]["reader_calls"],0)
             self.assertFalse(actual["execution_authorized"])
 
     def test_reordered_history_cannot_hide_later_failure(self):

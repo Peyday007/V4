@@ -164,6 +164,30 @@ def _prepare(request,validated,directives,*,max_queries,max_urls_per_association
                             "urls":repeated,"reason":"EXACT_ACTIVE_ASSOCIATION_ALREADY_REVIEWED"})
             if fresh:known.append({**d,"urls":fresh})
         else:known.append(d)
+    # Ordinary direct rounds must not reread an ambiguous URL just to
+    # recover an already captured original. A unique active cache hit can
+    # still use the existing zero-read path; exact competing originals need
+    # the worksheet and its separate, original-cutoff review batches.
+    retained_plan=None;retained_direct=False
+    if merged and known and any(r["pending"] for r in merged["unresolved"]):
+        _prepare_from_work(current,known,work)
+        excluded={(a["task_id"],a["alternative"]) for a in defer_associations}
+        retained_plan=_pending_review_plan(current,validated,merged,excluded=excluded)
+        links={(d["task_id"],d["alternative"],u)
+               for batch in retained_plan["batches"]+retained_plan["deferred_batches"]
+               for d in batch["directives"] for u in d["urls"]}
+        if body_index is None:body_index=_retained_body_index(validated,merged)
+        remaining=[]
+        for d in known:
+            withheld=[u for u in d["urls"] if (d["task_id"],d["alternative"],u) in links
+                      and u not in body_index[0]]
+            if withheld:
+                retained_direct=True
+                unresolved.append(dict(task_id=d["task_id"],alternative=d["alternative"],
+                    urls=withheld,reason="DIRECT_RETAINED_REVIEW_REQUIRED"))
+            urls=[u for u in d["urls"] if u not in withheld]
+            if urls:remaining.append(dict(d,urls=urls))
+        known=remaining
     picked=[]; used=set();direct_allocation=None
     if known:
         prepared=_prepare_from_work(current,known,work)
@@ -196,6 +220,10 @@ def _prepare(request,validated,directives,*,max_queries,max_urls_per_association
         unresolved.extend({"task_id":t["task_id"],"alternative":a,"reason":"DIRECT_LEADS_FIRST"}
                           for t in pending.values() for a in (t["alternatives"] or [None])
                           if (t["task_id"],a) not in selected_keys)
+    elif retained_direct:
+        phase="RETAINED_REVIEW_PENDING"
+        unresolved.extend({"task_id":t["task_id"],"alternative":a,"reason":"RETAINED_REVIEW_FIRST"}
+                          for t in pending.values() for a in (t["alternatives"] or [None]))
     elif max_queries and pending:
         phase="SEARCH_LEADS"
         # Automatic queries must not defer an association whose reviewed
@@ -219,7 +247,8 @@ def _prepare(request,validated,directives,*,max_queries,max_urls_per_association
     return dict(waves=waves,merged=merged,current=current,work=work,picked=picked,query_plan=query_plan,
                 search_result=search_result,routed=routed,unresolved=unresolved,phase=phase,
                 lead_policy=lead_policy,direct_allocation=direct_allocation,body_index=body_index,
-                cached_urls=cached_urls,max_fresh_reads=max_fresh_reads)
+                cached_urls=cached_urls,max_fresh_reads=max_fresh_reads,
+                retained_plan=retained_plan,retained_direct=retained_direct)
 
 
 def preview(request,waves,directives,*,max_queries,max_urls_per_association,max_unique_urls,anchors,
@@ -282,12 +311,13 @@ def _preview_prepared(p,validated,cache=None):
         directives=picked,lead_routing=p["routed"],fresh_source_urls=fresh,reused_source_urls=reused,changed_source_urls=changed,
         task_worksheet=worksheet,unresolved=p["unresolved"],metrics=work["metrics"],
         next_action=("IMPORT_EXACT_SEARCH_RESULT" if needs_search else "IMPORT_EXACT_FRESH_SOURCE_SNAPSHOTS" if fresh
-                     else "REVIEW_REUSED_SOURCE_ASSOCIATIONS" if picked else "REVIEW_DEFERRED_TASKS_AND_CONTEXT"),
+                     else "REVIEW_REUSED_SOURCE_ASSOCIATIONS" if picked else "START_EXACT_RETAINED_REVIEW_ROUND"
+                     if p["retained_direct"] else "REVIEW_DEFERRED_TASKS_AND_CONTEXT"),
         execution_authorized=False,source_context_authenticated=False,best_proven=False,authority=NOT_AUTHORIZED)
     if p["merged"] and any(r["pending"] for r in p["merged"]["unresolved"]):
         excluded={(row["task_id"],row["alternative"]) for row in p["unresolved"]
                   if row.get("reason")=="EXPLICIT_RESEARCH_DEFERRAL_RETAINED"}
-        out["retained_review_plan"]=_pending_review_plan(current,validated,p["merged"],excluded=excluded)
+        out["retained_review_plan"]=p["retained_plan"] or _pending_review_plan(current,validated,p["merged"],excluded=excluded)
     if p["lead_policy"]!="ORDERED":out.update(lead_policy=p["lead_policy"],direct_allocation=p["direct_allocation"])
     if p["max_fresh_reads"] is not None:out["max_fresh_reads"]=p["max_fresh_reads"]
     return dict(out,preview_fingerprint=_fingerprint(out))
@@ -337,6 +367,9 @@ def _collect_prepared(p,validated,*,source_reader,source_capture_origin,cache=No
             "unresolved":unresolved,"source_context_authenticated":False,
             "independent_review_authenticated":False,"execution_authorized":False,"authority":NOT_AUTHORIZED,
             "next_step":"Bind exact quote notes to every new review receipt; use complete_round with original history. No inferred semantic review."}
+    if p["retained_direct"]:
+        result["retained_review_plan"]=p["retained_plan"]
+        if not picked:result["next_step"]="Start a current exact retained review batch and replan; no fresh collection required yet."
     if p["lead_policy"]!="ORDERED":result.update(lead_policy=p["lead_policy"],direct_allocation=p["direct_allocation"])
     if p["max_fresh_reads"] is not None:result["max_fresh_reads"]=p["max_fresh_reads"]
     return dict(result,round_fingerprint=_fingerprint(result))
