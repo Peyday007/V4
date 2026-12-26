@@ -104,6 +104,35 @@ class NativePreflight(unittest.TestCase):
         self.assertEqual(bundle['prepared_candidate_count'],0)
         self.assertEqual(self.state,before)
 
+    def test_native_only_preserves_duplicate_candidate_selection_as_explicit_hold(self):
+        # Candidate-keyed schema admits only one transport task per candidate.
+        # Two selected tasks must not silently overwrite each other's receipt.
+        second=dict(self.tasks[1],decision_id='event-second')
+        self.tasks=[self.tasks[1],second]
+        p=self.plan(native_only=True)
+        self.assertEqual([c['name'] for c in p['candidates']],['event'])
+        self.assertEqual(p['native_decisive_source_tasks'],[
+            {'candidate':'event','task_id':'event-id','status':'SCOPED_QUESTION_TRANSPORT'}])
+        self.assertEqual(p['native_candidate_slot_holds'],[
+            {'candidate':'event','task_id':'event-second','status':'NATIVE_CANDIDATE_SLOT_HOLD',
+             'prior_status':'SCOPED_QUESTION_TRANSPORT'}])
+        class Offline:
+            errors=[]
+            def search(self,request):raise AssertionError('generic search forbidden')
+            def read(self,item,parse):raise AssertionError('no results to read')
+        with patch.object(runtime,'retrieve_decisive_sources',return_value={
+                'query':self.requests['event']['query'],'leads':[],'provider_errors':[]}) as fetch:
+            bundle=pre.collect(p,Offline(),str)
+        self.assertEqual(fetch.call_count,1)
+        self.assertEqual([r['task_id'] for r in bundle['native_source_search_receipts']],['event-id'])
+        self.assertEqual(bundle['native_candidate_slot_holds'],p['native_candidate_slot_holds'])
+        self.assertIsNone(bundle['decision_evidence_ready_candidate_count'])
+
+    def test_native_only_refuses_duplicate_exact_task_identity(self):
+        self.tasks=[self.tasks[1],dict(self.tasks[1])]
+        with self.assertRaisesRegex(ValueError,'duplicate exact native task ID'):
+            self.plan(native_only=True)
+
     def test_native_only_does_not_fall_back_when_no_native_task_exists(self):
         with patch.object(runtime,'mechanism_frontier',return_value=([],{'selected':[]})):
             p=pre.prepare_plan(self.state,native_catalog=[],native_only=True)

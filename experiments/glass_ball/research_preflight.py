@@ -141,7 +141,31 @@ def prepend_native_decisive_queries(state, candidates, screening, catalog, *, na
                                      **({'working_frame_receipt_id':direct['working_frame_receipt_id']} if direct and direct.get('working_frame_receipt_id') else {})})
         front.append(c)
         rows.append({'candidate':name,'task_id':task['decision_id'],'status':'RETAINED_DIRECT_TRANSPORT' if direct else ('SCOPED_QUESTION_TRANSPORT' if scoped else 'UNSCOPED_SOURCE_TRANSPORT_ONLY')})
-    return front+[c for c in candidates if c['name'] not in {r['name'] for r in front}], rows
+    # Native v1 bundles and review consumers are candidate-keyed, not
+    # task-keyed. A second selected task for the same candidate otherwise
+    # overwrites the first in collect(), then fails the exact denominator
+    # after source reads. Keep the first transportable task (or first hold)
+    # in the existing slot and retain every overflow task as explicit,
+    # unsolved scheduling metadata. Never mark it searched or qualified.
+    slot_holds=[]
+    if native_only:
+        if len({r['task_id'] for r in rows})!=len(rows):
+            raise ValueError('duplicate exact native task ID')
+        chosen={}
+        for c in front:
+            chosen.setdefault(c['name'],c['native_decisive_task']['task_id'])
+        for row in rows:
+            chosen.setdefault(row['candidate'],row['task_id'])
+        unique=[]
+        for row in rows:
+            if row['task_id']==chosen[row['candidate']]:
+                unique.append(row)
+            else:
+                slot_holds.append({**row,'prior_status':row['status'],
+                                   'status':'NATIVE_CANDIDATE_SLOT_HOLD'})
+        rows=unique
+        front=[c for c in front if c['native_decisive_task']['task_id']==chosen[c['name']]]
+    return front+[c for c in candidates if c['name'] not in {r['name'] for r in front}], rows, slot_holds
 
 
 def prepare_plan(state, facts=None, focus=None, *, native_catalog=None, native_only=False):
@@ -229,9 +253,9 @@ def prepare_plan(state, facts=None, focus=None, *, native_catalog=None, native_o
         if set(by)!=set(focused):
             raise ValueError('a focused candidate is settled or ineligible; refresh the exact focus receipt')
         candidates=[by[n] for n in focused]
-    native_rows=[]
+    native_rows=[];native_slot_holds=[]
     if native_catalog is not None and not focused:
-        candidates,native_rows=prepend_native_decisive_queries(state,candidates,screening,native_catalog,native_only=native_only)
+        candidates,native_rows,native_slot_holds=prepend_native_decisive_queries(state,candidates,screening,native_catalog,native_only=native_only)
     if native_only:
         # A decisive-only run must not silently spend its remaining budget on
         # generic searches or unmatched guide anchors. Preserve the complete
@@ -250,6 +274,7 @@ def prepare_plan(state, facts=None, focus=None, *, native_catalog=None, native_o
     return {'protocol':'gb2_cpu_preflight_v1','ledger_fingerprint':fingerprint(state),
             'commercial_dimension_policy':commercial_screen.policy_packet(), 'commercial_screening':screening,
             **({'native_only':True} if native_only else {}),
+            **({'native_candidate_slot_holds':native_slot_holds} if native_slot_holds else {}),
             **({'focus':{'manifest_fingerprint':fingerprint(focus),'names':list(focused)}} if focused else {}),
             **({'native_decisive_source_tasks':native_rows,'native_catalog_fingerprint':fingerprint(native_catalog)} if native_catalog is not None and not focused else {}),
             'candidates':candidates,'queries':list(queries.values()),'query_count':len(queries),
