@@ -98,14 +98,16 @@ def plan_continuation(request,waves,prior_round,*,max_urls_per_association,max_u
         retry_failed=retry_failed,resume_associations=resume_associations,max_fresh_reads=max_fresh_reads)
 
 
-def _plan_continuation(request,validated,prior_round,*,max_urls_per_association,max_unique_urls,
-                       retry_failed=False,resume_associations=None,max_fresh_reads=None):
+def _check_continuation_budget(max_urls_per_association,max_unique_urls,retry_failed,max_fresh_reads):
     if (type(max_urls_per_association) is not int or not 1<=max_urls_per_association<=4
         or type(max_unique_urls) is not int or not 1<=max_unique_urls<=36 or type(retry_failed) is not bool
         or (max_fresh_reads is not None and (type(max_fresh_reads) is not int or not 0<=max_fresh_reads<=max_unique_urls))):
         raise ValueError("explicit bounded continuation budgets required")
+
+
+def _checked_origin(request,records,prior_round):
     prior,rows,explicit=_prior_leads(prior_round)
-    records=validated[0];old=prior_round["prior_waves"]
+    old=prior_round["prior_waves"]
     if records[:len(old)]!=old:raise ValueError("original round history not preserved")
     if prior_round["collection"] is not None:
         # The original round must have been closed into a validated wave, even
@@ -116,10 +118,13 @@ def _plan_continuation(request,validated,prior_round,*,max_urls_per_association,
     if (build(request)["scope_fingerprint"]!=build(prior)["scope_fingerprint"]
             or request["origin"]!=prior["origin"] or _time(request["as_of"])<_time(prior["as_of"])):
         raise ValueError("continuation requires current original opportunity scope")
-    merged=_project_history(request,validated) if records else None
-    current=merged["next_request"] if merged else request
-    work=build(current);pending={t["task_id"]:t for t in work["next_tasks"]}
-    covered={(a["task_id"],a["alternative"]) for a in _covered_associations(merged,work)}
+    return rows,explicit
+
+
+def _plan_continuation(request,validated,prior_round,*,max_urls_per_association,max_unique_urls,
+                       retry_failed=False,resume_associations=None,max_fresh_reads=None):
+    _check_continuation_budget(max_urls_per_association,max_unique_urls,retry_failed,max_fresh_reads)
+    rows,explicit=_checked_origin(request,validated[0],prior_round)
     resume_associations=[] if resume_associations is None else resume_associations
     if not isinstance(resume_associations,list) or len(resume_associations)>1024:
         raise ValueError("bounded explicit resumption required")
@@ -129,6 +134,68 @@ def _plan_continuation(request,validated,prior_round,*,max_urls_per_association,
         key=(a["task_id"],a["alternative"])
         if key not in explicit or key in resume:raise ValueError("resume must match unique original explicit deferral")
         resume.add(key)
+    return _plan_merged_leads(request,validated,rows,explicit-resume,
+        receipt_fields=dict(protocol="goal5_exact_prior_lead_continuation_v1",
+            prior_round_fingerprint=prior_round["round_fingerprint"],prior_unresolved=prior_round["unresolved"]),
+        max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,
+        retry_failed=retry_failed,max_fresh_reads=max_fresh_reads)
+
+
+def plan_multi_continuation(request,waves,prior_rounds,*,max_urls_per_association,max_unique_urls,
+                            retry_failed=False,resume_origins=None,max_fresh_reads=None):
+    """Union bounded exact original lead receipts, then allocate one shared budget.
+
+    A repeated URL/association is one opportunity to review, with every original
+    attribution intact. Deferrals remain held until each declaring origin is
+    explicitly resumed. No search or semantic adjudication is performed.
+    """
+    return _plan_multi_continuation(request,_validate_history(waves),prior_rounds,
+        max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,
+        retry_failed=retry_failed,resume_origins=resume_origins,max_fresh_reads=max_fresh_reads)
+
+
+def _plan_multi_continuation(request,validated,prior_rounds,*,max_urls_per_association,max_unique_urls,
+                             retry_failed=False,resume_origins=None,max_fresh_reads=None):
+    _check_continuation_budget(max_urls_per_association,max_unique_urls,retry_failed,max_fresh_reads)
+    if not isinstance(prior_rounds,list) or not 1<=len(prior_rounds)<=16:
+        raise ValueError("one to sixteen explicit original rounds required")
+    rows={};origin_ids=[];unresolved=[];deferrals=[]
+    for r in prior_rounds:
+        original,explicit=_checked_origin(request,validated[0],r)
+        fid=r["round_fingerprint"]
+        if fid in origin_ids:raise ValueError("unique original rounds required")
+        origin_ids.append(fid)
+        unresolved.append(dict(origin_round_fingerprint=fid,unresolved=r["unresolved"]))
+        deferrals.extend((fid,t,a) for t,a in sorted(explicit,key=lambda k:(k[0],str(k[1]))))
+        for key,sources in original.items():
+            rows.setdefault(key,[]).extend(dict(source,origin_round_fingerprint=fid) for source in sources)
+    allowed=set(deferrals);resumed=set()
+    resume_origins=[] if resume_origins is None else resume_origins
+    if not isinstance(resume_origins,list) or len(resume_origins)>1024:
+        raise ValueError("bounded explicit origin resumption required")
+    for item in resume_origins:
+        _fields(item,("origin_round_fingerprint","task_id","alternative"))
+        key=(item["origin_round_fingerprint"],item["task_id"],item["alternative"])
+        if key not in allowed or key in resumed:
+            raise ValueError("resume must match unique original explicit deferral")
+        resumed.add(key)
+    held={(t,a) for fid,t,a in allowed-resumed}
+    origin_deferrals=[dict(origin_round_fingerprint=fid,task_id=t,alternative=a,resumed=(fid,t,a) in resumed)
+                     for fid,t,a in deferrals]
+    return _plan_merged_leads(request,validated,rows,held,
+        receipt_fields=dict(protocol="goal5_exact_multi_prior_lead_continuation_v1",
+            prior_round_fingerprints=origin_ids,prior_unresolved_by_origin=unresolved,origin_deferrals=origin_deferrals),
+        max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,
+        retry_failed=retry_failed,max_fresh_reads=max_fresh_reads)
+
+
+def _plan_merged_leads(request,validated,rows,held,*,receipt_fields,max_urls_per_association,max_unique_urls,
+                       retry_failed,max_fresh_reads):
+    records=validated[0]
+    merged=_project_history(request,validated) if records else None
+    current=merged["next_request"] if merged else request
+    work=build(current);pending={t["task_id"]:t for t in work["next_tasks"]}
+    covered={(a["task_id"],a["alternative"]) for a in _covered_associations(merged,work)}
     active_bodies=defaultdict(set);reviewed=defaultdict(set);missing=set();pending_observations=defaultdict(list)
     if merged:
         for row in merged["unresolved"]:
@@ -141,7 +208,7 @@ def _plan_continuation(request,validated,prior_round,*,max_urls_per_association,
             for row in h["review"]["unreviewed"]:
                 k=(row["task_id"],row["alternative"],row["url"]);active_bodies[k].add(row["text_sha256"])
             for row in h["review"]["missing_reads"]:missing.add((row["task_id"],row["alternative"],row["url"]))
-    retained_plan=(_pending_review_plan(current,validated,merged,excluded=explicit-resume)
+    retained_plan=(_pending_review_plan(current,validated,merged,excluded=held)
                    if merged and any(r["pending"] for r in merged["unresolved"]) else None)
     retained_links=set();fresh_links=set()
     if retained_plan:
@@ -154,7 +221,7 @@ def _plan_continuation(request,validated,prior_round,*,max_urls_per_association,
         k=(tid,alt,url);key=k[:2];t=pending.get(tid)
         observations=pending_observations[k]
         fresh_required=k in fresh_links or any("text_sha256" not in x for x in observations)
-        if key in explicit-resume:status="EXPLICIT_DEFERRAL_RETAINED"
+        if key in held:status="EXPLICIT_DEFERRAL_RETAINED"
         # A later original may satisfy the retry without a read; leave its
         # fresh-only competing barriers on the same worksheet, then replan.
         elif k in retained_links:status="BODY_CAPTURED_REVIEW_REQUIRED"
@@ -182,13 +249,13 @@ def _plan_continuation(request,validated,prior_round,*,max_urls_per_association,
     admitted={(d["task_id"],d["alternative"],u) for d in directives for u in d["urls"]}
     for row in leads:
         if (row["task_id"],row["alternative"],row["url"]) in admitted:row["status"]="SELECTED_FOR_NEXT_REVIEW_WAVE"
-    deferred=[dict(task_id=t,alternative=a) for t,a in sorted(explicit-resume,key=lambda k:(k[0],str(k[1])))
+    deferred=[dict(task_id=t,alternative=a) for t,a in sorted(held,key=lambda k:(k[0],str(k[1])))
               if t in pending and a in (pending[t]["alternatives"] or [None])]
     options=dict(max_queries=0,max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,
                  anchors=[],lead_policy="BOUNDED_PRIORITY_COVERAGE",defer_associations=deferred)
     if max_fresh_reads is not None:options["max_fresh_reads"]=max_fresh_reads
-    result=dict(protocol="goal5_exact_prior_lead_continuation_v1",prior_round_fingerprint=prior_round["round_fingerprint"],
-        active_request=current,directives=directives,next_round_options=options,leads=leads,prior_unresolved=prior_round["unresolved"],
+    result=dict(**receipt_fields,
+        active_request=current,directives=directives,next_round_options=options,leads=leads,
         allocation_metrics=metrics,first_cover_optimization=optimization,search_calls=0,
         source_context_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED,
         limitation="Explicit already returned leads only; independent review still required. Keep original round and exact history to replan remaining leads, not a claim of source freshness or relevance.")
@@ -196,10 +263,10 @@ def _plan_continuation(request,validated,prior_round,*,max_urls_per_association,
         result["retained_review_plan"]=retained_plan
     return dict(result,continuation_fingerprint=_fingerprint(result))
 
-def _prepare_continuation(request,waves,prior_round,options):
+def _prepare_continuation(request,waves,prior_round,options,*,multi=False):
     """One invocation-local history validation for planning and preview/collection."""
     validated=_validate_history(waves)
-    plan=_plan_continuation(request,validated,prior_round,**options)
+    plan=(_plan_multi_continuation if multi else _plan_continuation)(request,validated,prior_round,**options)
     prepared=_prepare(request,validated,plan["directives"],**plan["next_round_options"])
     cache=_cache_plan(prepared,validated) if prepared["picked"] and prepared["waves"] else None
     preview=_preview_prepared(prepared,validated,cache)
@@ -209,7 +276,7 @@ def _prepare_continuation(request,waves,prior_round,options):
     action=preview["next_action"]
     if not preview["directives"] and retained and retained["batches"]:
         action="START_EXACT_RETAINED_REVIEW_ROUND"
-    manifest=dict(protocol="goal5_bound_prior_lead_continuation_v1",
+    manifest=dict(protocol="goal5_bound_multi_prior_lead_continuation_v1" if multi else "goal5_bound_prior_lead_continuation_v1",
         request_fingerprint=_fingerprint(request),history_fingerprint=_fingerprint(validated[0]),
         options_fingerprint=_fingerprint(options),
         continuation=plan,round_preview=preview,next_action=action,
@@ -222,6 +289,18 @@ def prepare_continuation_round(request,waves,prior_round,**options):
     return _prepare_continuation(request,waves,prior_round,options)[0]
 
 
+def prepare_multi_continuation_round(request,waves,prior_rounds,**options):
+    """Prepare one exact bounded round from multiple retained origin receipts."""
+    return _prepare_continuation(request,waves,prior_rounds,options,multi=True)[0]
+
+
+def start_multi_continuation_round(request,waves,prior_rounds,*,expected_fingerprint,source_reader=None,
+                                   source_capture_origin="CALLER_SUPPLIED_READER",**options):
+    """Validate and start only the exact current multi-origin manifest; no search."""
+    return _start_bound_continuation(request,waves,prior_rounds,options,multi=True,
+        expected_fingerprint=expected_fingerprint,source_reader=source_reader,source_capture_origin=source_capture_origin)
+
+
 def start_continuation_round(request,waves,prior_round,*,expected_fingerprint,source_reader=None,
                              source_capture_origin="CALLER_SUPPLIED_READER",**options):
     """Dispatch only the exact current preview of a prior-lead continuation.
@@ -230,7 +309,12 @@ def start_continuation_round(request,waves,prior_round,*,expected_fingerprint,so
     If no collection is available, the explicit retained worksheet or deferred
     task review is the next action, not a new empty round.
     """
-    manifest,p,validated,cache=_prepare_continuation(request,waves,prior_round,options)
+    return _start_bound_continuation(request,waves,prior_round,options,multi=False,
+        expected_fingerprint=expected_fingerprint,source_reader=source_reader,source_capture_origin=source_capture_origin)
+
+
+def _start_bound_continuation(request,waves,prior_round,options,*,multi,expected_fingerprint,source_reader,source_capture_origin):
+    manifest,p,validated,cache=_prepare_continuation(request,waves,prior_round,options,multi=multi)
     if manifest["manifest_fingerprint"]!=expected_fingerprint:
         raise ValueError("exact current continuation manifest required before reads")
     if not p["picked"]:
@@ -238,6 +322,9 @@ def start_continuation_round(request,waves,prior_round,*,expected_fingerprint,so
     round_=_collect_prepared(p,validated,source_reader=source_reader,
                               source_capture_origin=source_capture_origin,cache=cache)
     original={k:v for k,v in round_.items() if k!="round_fingerprint"}
-    original.update(continuation_manifest_fingerprint=expected_fingerprint,
-                    continuation_origin_round_fingerprint=prior_round["round_fingerprint"])
+    original["continuation_manifest_fingerprint"]=expected_fingerprint
+    if multi:
+        original["continuation_origin_round_fingerprints"]=manifest["continuation"]["prior_round_fingerprints"]
+    else:
+        original["continuation_origin_round_fingerprint"]=prior_round["round_fingerprint"]
     return dict(original,round_fingerprint=_fingerprint(original))

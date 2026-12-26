@@ -30,7 +30,7 @@ from execution_workbench_cache import plan_reuse, _collect_from_plan, collect_re
 from execution_workbench_sources import prepare, collect, review, ingest_context
 from execution_workbench_queries import plan as plan_queries, search as search_queries, route as route_leads, route_coverage, route_bounded_coverage, suggest_anchors, suggest_anchor_components, apply_anchor_review
 from execution_workbench_round import start as start_round, complete as complete_round, preview as preview_round, start_retained_review_round
-from execution_workbench_continuation import plan_continuation, prepare_continuation_round, start_continuation_round
+from execution_workbench_continuation import plan_continuation, plan_multi_continuation, prepare_continuation_round, start_continuation_round, prepare_multi_continuation_round, start_multi_continuation_round
 
 
 class SnapshotReader:
@@ -234,11 +234,14 @@ def dispatch(envelope):
         _fields(envelope, ("operation", "request", "query_plan", "search_result", "max_urls_per_association", "max_unique_urls"))
         return (route_bounded_coverage if op=="route_leads_bounded_coverage" else route_coverage if op=="route_leads_coverage" else route_leads)(envelope["request"],envelope["query_plan"],envelope["search_result"],
                            max_urls_per_association=envelope["max_urls_per_association"],max_unique_urls=envelope["max_unique_urls"])
-    if op=="prepare_continuation_round":
-        _fields(envelope,("operation","request","waves","prior_round","options"))
-        return prepare_continuation_round(envelope["request"],envelope["waves"],envelope["prior_round"],**envelope["options"])
-    if op=="continuation_round_snapshot":
-        _fields(envelope,("operation","request","waves","prior_round","options","expected_fingerprint","source_snapshots"))
+    if op in ("prepare_continuation_round","prepare_multi_continuation_round"):
+        multi=op=="prepare_multi_continuation_round";key="prior_rounds" if multi else "prior_round"
+        _fields(envelope,("operation","request","waves",key,"options"))
+        return (prepare_multi_continuation_round if multi else prepare_continuation_round)(
+            envelope["request"],envelope["waves"],envelope[key],**envelope["options"])
+    if op in ("continuation_round_snapshot","multi_continuation_round_snapshot"):
+        multi=op=="multi_continuation_round_snapshot";key="prior_rounds" if multi else "prior_round"
+        _fields(envelope,("operation","request","waves",key,"options","expected_fingerprint","source_snapshots"))
         sources=envelope["source_snapshots"]
         if (not isinstance(sources,dict) or any(v is not None and (not isinstance(v,str) or not v.strip()) for v in sources.values())):
             raise ValueError("explicit source snapshots required")
@@ -246,12 +249,15 @@ def dispatch(envelope):
         class ContinuationSnapshots(SnapshotReader):
             def read(self,item,parse):
                 used.add(item["url"]);return super().read(item,parse)
-        result=start_continuation_round(envelope["request"],envelope["waves"],envelope["prior_round"],
+        result=(start_multi_continuation_round if multi else start_continuation_round)(envelope["request"],envelope["waves"],envelope[key],
             expected_fingerprint=envelope["expected_fingerprint"],source_reader=ContinuationSnapshots(sources),
             source_capture_origin="IMPORTED_EXPLICIT_SNAPSHOT",**envelope["options"])
         if used!=set(sources):
             raise ValueError("snapshots must exactly match requested fresh continuation URLs")
         return result
+    if op=="plan_multi_round_continuation":
+        _fields(envelope,("operation","request","waves","prior_rounds","options"))
+        return plan_multi_continuation(envelope["request"],envelope["waves"],envelope["prior_rounds"],**envelope["options"])
     if op=="plan_round_continuation":
         _fields(envelope,("operation","request","waves","prior_round","options"))
         return plan_continuation(envelope["request"],envelope["waves"],envelope["prior_round"],**envelope["options"])
