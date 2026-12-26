@@ -1,0 +1,68 @@
+{
+  "actual_superiority_proven": false,
+  "exact_paired_stages_per_repetition": 7,
+  "execution_authorized": false,
+  "limitation": "Measured local uninstrumented fixture-only preview plus dispatch, includes own isolation, validation, planning and synthetic source collection; excludes setup, completion and archive persistence, external retrieval, human minutes and cash. No production or 120B speed claim.",
+  "machine": "x86_64",
+  "medians_ns": {
+    "session_cpu_ns": 71522931,
+    "session_wall_ns": 73390870,
+    "standalone_cpu_ns": 115084777,
+    "standalone_wall_ns": 115320896
+  },
+  "protocol": "goal5_local_continuation_session_timing_v1",
+  "python": "3.12.16",
+  "repetitions": 7,
+  "samples": [
+    {
+      "repetition": 1,
+      "session_cpu_ns": 70295802,
+      "session_wall_ns": 70583338,
+      "standalone_cpu_ns": 118940034,
+      "standalone_wall_ns": 121383331
+    },
+    {
+      "repetition": 2,
+      "session_cpu_ns": 71550136,
+      "session_wall_ns": 75336746,
+      "standalone_cpu_ns": 116762027,
+      "standalone_wall_ns": 116946033
+    },
+    {
+      "repetition": 3,
+      "session_cpu_ns": 105733185,
+      "session_wall_ns": 108131953,
+      "standalone_cpu_ns": 151360588,
+      "standalone_wall_ns": 151550658
+    },
+    {
+      "repetition": 4,
+      "session_cpu_ns": 71522931,
+      "session_wall_ns": 73390870,
+      "standalone_cpu_ns": 103992889,
+      "standalone_wall_ns": 106909448
+    },
+    {
+      "repetition": 5,
+      "session_cpu_ns": 62255491,
+      "session_wall_ns": 62620108,
+      "standalone_cpu_ns": 115084777,
+      "standalone_wall_ns": 115320896
+    },
+    {
+      "repetition": 6,
+      "session_cpu_ns": 71187185,
+      "session_wall_ns": 71433559,
+      "standalone_cpu_ns": 107301318,
+      "standalone_wall_ns": 107682324
+    },
+    {
+      "repetition": 7,
+      "session_cpu_ns": 89099756,
+      "session_wall_ns": 89118060,
+      "standalone_cpu_ns": 111417152,
+      "standalone_wall_ns": 111624794
+    }
+  ],
+  "system": "Linux"
+}
