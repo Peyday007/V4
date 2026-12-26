@@ -12,7 +12,7 @@ from execution_workbench import build, _fields
 from execution_workbench_retention import merge_context, _validate_history, _project_history, _association_pending, _capture_times
 from execution_workbench_archive import MAX_RETAINED_WAVES
 from execution_workbench_sources import _prepare_from_work, collect
-from execution_workbench_cache import _plan_reuse, _collect_from_plan, _retained_body_index, _pending_review_plan
+from execution_workbench_cache import _plan_reuse, _collect_from_plan, _retained_body_index, _pending_review_plan, _collect_selected_versions
 from execution_workbench_queries import (_plan_from_work, search, route, route_coverage,
     route_bounded_coverage, _allocate_priority_coverage, _priority_route, _QUERY_POLICIES)
 
@@ -400,12 +400,70 @@ class ResearchRoundSession:
         self.__collected=True
         return _isolate(result)
 
-def complete(round_,notes,*,recheck_by):
+def start_retained_review_round(request,waves,worksheet,batch_fingerprint):
+    """Rebuild a current generated worksheet, then collect only its selected local batch.
+
+    A caller's fingerprint is an integrity selector, not independent authority.
+    No search or source reader exists on this path. All other observations and
+    explicitly deferred associations remain pending against original history.
+    """
+    if not isinstance(worksheet,dict) or worksheet.get("protocol")!="goal5_exact_retained_review_worksheet_v1":
+        raise ValueError("exact generated retained-review worksheet required")
+    validated=_validate_history(waves)
+    if not validated[0] or len(validated[0])>=MAX_RETAINED_WAVES:
+        raise ValueError("bounded retained review archive required")
+    merged=_project_history(request,validated)
+    current=merged["next_request"];work=merged["workbench"]
+    exclusions=worksheet.get("excluded_associations")
+    if not isinstance(exclusions,list) or len(exclusions)>1024:
+        raise ValueError("bounded explicit retained review deferrals required")
+    excluded=set()
+    for a in exclusions:
+        _fields(a,("task_id","alternative"))
+        if (not isinstance(a["task_id"],str) or not a["task_id"] or
+            (a["alternative"] is not None and not isinstance(a["alternative"],str))):
+            raise ValueError("exact deferred task and alternative required")
+        excluded.add((a["task_id"],a["alternative"]))
+    plan=_pending_review_plan(current,validated,merged,max_batches=worksheet.get("max_batches"),excluded=excluded)
+    if plan!=worksheet:
+        raise ValueError("retained review worksheet no longer matches current request, history and deferrals")
+    batches=[b for b in plan["batches"] if b["batch_fingerprint"]==batch_fingerprint]
+    if len(batches)!=1:
+        raise ValueError("one exact currently admitted worksheet batch required")
+    b=batches[0]
+    collected=_collect_selected_versions(current,b["directives"],validated,merged,b["selections"],current_work=work)
+    unresolved=[dict(task_id=t,alternative=a,reason="EXPLICIT_RESEARCH_DEFERRAL_RETAINED")
+                for t,a in sorted(excluded,key=lambda k:(k[0],str(k[1])))]
+    unresolved.extend(dict(reason="RETAINED_REVIEW_BATCH_PENDING",batch_fingerprint=x["batch_fingerprint"],
+                           selections=x["selections"],directives=x["directives"])
+                      for x in [*plan["batches"],*plan["deferred_batches"]] if x!=b)
+    unresolved.extend(dict(reason="RETAINED_REVIEW_FRESH_RECHECK_REQUIRED",**x) for x in plan["fresh_rechecks"])
+    unresolved.extend(dict(reason="RETAINED_REVIEW_OBSERVATION_DEFERRED",**x) for x in plan["deferred_observations"])
+    result=dict(protocol="goal5_bounded_research_round_v1",phase="EXACT_RETAINED_REVIEW",active_request=current,
+        prior_waves=validated[0],workbench=work,directives=b["directives"],query_plan=None,search_result=None,
+        lead_routing=None,collection=collected,unresolved=unresolved,source_context_authenticated=False,
+        independent_review_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED,
+        retained_review_selection=dict(worksheet_fingerprint=plan["worksheet_fingerprint"],
+            batch_fingerprint=batch_fingerprint,recheck_by=b["recheck_by"]),
+        next_step="Review each exact quote; complete with original cutoff and replan. No inferred semantic review.")
+    return dict(result,round_fingerprint=_fingerprint(result))
+
+
+def complete(round_,notes,*,recheck_by=None):
     if (not isinstance(round_,dict) or round_.get("protocol")!="goal5_bounded_research_round_v1"
             or round_.get("round_fingerprint")!=_fingerprint({k:v for k,v in round_.items() if k!="round_fingerprint"})
             or round_.get("execution_authorized") is not False or round_.get("collection") is None):
         raise ValueError("exact round with collected review context required")
     c=round_["collection"]
+    if recheck_by is None:
+        if round_.get("phase")!="EXACT_RETAINED_REVIEW":
+            raise ValueError("explicit original review cutoff required")
+        roots=c.get("reused_pages",[])
+        if not roots or len(roots)!=len(c["pages"]) or len({r["original_recheck_by"] for r in roots})!=1:
+            raise ValueError("exact shared original cutoff required")
+        recheck_by=roots[0]["original_recheck_by"]
+        if round_.get("retained_review_selection",{}).get("recheck_by")!=recheck_by:
+            raise ValueError("selected worksheet cutoff mismatch")
     wave={"request":round_["active_request"],"directives":round_["directives"],"collection":c,
           "notes":notes,"expected_fingerprint":c["collection_fingerprint"],"recheck_by":recheck_by}
     waves=[*round_["prior_waves"],wave]

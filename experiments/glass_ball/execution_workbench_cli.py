@@ -27,7 +27,7 @@ from execution_workbench_measurement import prepare_local_fixture, compare_local
 from execution_workbench_cache import plan_reuse, _collect_from_plan, collect_retained_version, plan_retained_reviews
 from execution_workbench_sources import prepare, collect, review, ingest_context
 from execution_workbench_queries import plan as plan_queries, search as search_queries, route as route_leads, route_coverage, route_bounded_coverage, suggest_anchors, suggest_anchor_components, apply_anchor_review
-from execution_workbench_round import start as start_round, complete as complete_round, preview as preview_round
+from execution_workbench_round import start as start_round, complete as complete_round, preview as preview_round, start_retained_review_round
 from execution_workbench_continuation import plan_continuation
 
 
@@ -165,6 +165,10 @@ def dispatch(envelope):
     if op=="plan_retained_reviews":
         _fields(envelope,("operation","request","waves","max_batches"))
         return plan_retained_reviews(envelope["request"],envelope["waves"],max_batches=envelope["max_batches"])
+    if op=="start_retained_review_round":
+        keys=("request","waves","worksheet","batch_fingerprint")
+        _fields(envelope,("operation",)+keys)
+        return start_retained_review_round(*(envelope[k] for k in keys))
     if op=="collect_retained_version":
         keys=("request","directives","waves","selections")
         _fields(envelope,("operation",*keys))

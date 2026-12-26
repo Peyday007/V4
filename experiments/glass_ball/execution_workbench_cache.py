@@ -199,6 +199,8 @@ def _pending_review_plan(current,validated,merged,*,max_batches=36,excluded=()):
         entry["batch_fingerprint"]=_fingerprint(entry)
     cap=min(max_batches,MAX_RETAINED_WAVES-len(validated[0]))
     result=dict(protocol="goal5_exact_retained_review_worksheet_v1",active_request=current,batches=batches[:cap],
+        history_fingerprint=_fingerprint(validated[0]),max_batches=max_batches,
+        excluded_associations=[dict(task_id=t,alternative=a) for t,a in sorted(excluded,key=lambda k:(k[0],str(k[1])))],
         deferred_batches=batches[cap:],deferred_observations=deferred_observations,fresh_rechecks=fresh,source_context_authenticated=False,
         independent_review_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED,
         limitation="Caller must review exact quotes and replan after each wave. Selected bodies are not proof of source freshness.")
@@ -218,7 +220,12 @@ def collect_retained_version(request,directives,waves,selections):
     if not validated[0] or len(validated[0])>=MAX_RETAINED_WAVES:
         raise ValueError("bounded original archive capacity required")
     merged=_project_history(request,validated)
-    work=prepare(request,directives)
+    return _collect_selected_versions(request,directives,validated,merged,selections)
+
+
+def _collect_selected_versions(request,directives,validated,merged,selections,*,current_work=None):
+    from execution_workbench_sources import _prepare_from_work
+    work=prepare(request,directives) if current_work is None else _prepare_from_work(request,directives,current_work)
     urls=list(dict.fromkeys(u for item in work["work_items"] for u in item["urls"]))
     if not isinstance(selections,list) or not 1<=len(selections)<=36:
         raise ValueError("explicit bounded original version selectors required")

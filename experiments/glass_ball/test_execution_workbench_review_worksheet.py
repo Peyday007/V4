@@ -16,6 +16,52 @@ def worksheet(q,h,limit=36):
     return dispatch(dict(operation="plan_retained_reviews",request=q,waves=h,max_batches=limit))
 
 class ReviewWorksheet(unittest.TestCase):
+    def test_preview_to_exact_round_without_manual_reassembly(self):
+        req,ds=inputs();d=ds[2]
+        h=[wave(req,d,"Original"),wave(req,ds[0],"Changed",stamp="2026-12-25T02:00:00Z")]
+        q=dict(req,as_of="2026-12-26T00:00:00Z")
+        plan=preview(q,h,[],**OPTS)["retained_review_plan"]
+        b=plan["batches"][0]
+        env=dict(operation="start_retained_review_round",request=q,waves=h,worksheet=plan,
+                 batch_fingerprint=b["batch_fingerprint"])
+        r=dispatch(env)
+        self.assertEqual(r["phase"],"EXACT_RETAINED_REVIEW")
+        self.assertEqual(r["collection"]["metrics"]["reader_calls"],0)
+        self.assertEqual(r["directives"],b["directives"])
+        self.assertEqual(r["prior_waves"],h)
+        self.assertFalse(r["execution_authorized"])
+        out=dispatch(dict(operation="complete_round",round=r,notes=notes(r),recheck_by=None))
+        self.assertEqual(out["waves"][:len(h)],h)
+        self.assertEqual(out["waves"][-1]["recheck_by"],b["recheck_by"])
+        self.assertFalse(pending(out,d["task_id"]))
+        self.assertFalse(out["execution_authorized"])
+        self.assertFalse(plan_continuation(out["next_request"],out["waves"],r,
+            max_urls_per_association=2,max_unique_urls=2).get("retained_review_plan",{}).get("batches"))
+        import copy
+        forged=copy.deepcopy(plan)
+        forged["batches"][0]["recheck_by"]="2028-01-01T00:00:00Z"
+        forged["worksheet_fingerprint"]=_fingerprint({k:v for k,v in forged.items() if k!="worksheet_fingerprint"})
+        for bad in (dict(env,worksheet=forged),dict(env,waves=out["waves"]),
+                    dict(env,batch_fingerprint="0"*64),dict(env,request=dict(q,as_of="2026-12-27T00:00:00Z"))):
+            with self.subTest(kind=str(bad.keys())),self.assertRaises(ValueError):
+                dispatch(bad)
+
+    def test_retained_round_preserves_explicit_deferrals_and_other_versions(self):
+        req,ds=inputs();buyer=ds[2];owner=ds[0]
+        h=[wave(req,buyer,"Original",reviewed=False),wave(req,owner,"Original",reviewed=False),
+           wave(req,owner,"Changed",stamp="2026-12-25T02:00:00Z",reviewed=False)]
+        q=dict(req,as_of="2026-12-26T00:00:00Z")
+        plan=preview(q,h,[],**OPTS,defer_associations=[dict(task_id=buyer["task_id"],alternative=None)])["retained_review_plan"]
+        r=dispatch(dict(operation="start_retained_review_round",request=q,waves=h,worksheet=plan,
+            batch_fingerprint=plan["batches"][0]["batch_fingerprint"]))
+        self.assertTrue(r["unresolved"])
+        self.assertNotIn(buyer["task_id"],{x["task_id"] for x in r["collection"]["review_items"]})
+        out=complete(r,notes(r),recheck_by=None)
+        con=plan_continuation(out["next_request"],out["waves"],r,max_urls_per_association=2,max_unique_urls=2)
+        self.assertTrue(con["retained_review_plan"]["deferred_observations"])
+        self.assertTrue(con["retained_review_plan"]["batches"])
+        self.assertTrue(pending(out,buyer["task_id"]))
+
     def test_empty_archive_still_requires_explicit_valid_opportunity(self):
         req,_=inputs()
         self.assertFalse(worksheet(req,[])["batches"])
