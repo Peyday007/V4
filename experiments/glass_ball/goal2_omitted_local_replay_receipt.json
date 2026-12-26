@@ -1,0 +1,271 @@
+{
+  "actual_candidates": [
+    {
+      "binding_status": "PACKET_NOT_CURRENT",
+      "candidate": "niche_data_aggregation_licensing",
+      "dossier_sha256": "c75af69859ca3cfcda05b1363634a93ec477c54882b4d88661c8b7e180839e63",
+      "execution_authorized": false,
+      "terms": {
+        "gateway_monthly_fee": {
+          "computed_range": [
+            20.0,
+            30.0
+          ],
+          "meaning": null,
+          "role": null,
+          "source_state": "DOSSIER_COMPUTED_RANGE_NOT_LOCAL_TERMS"
+        },
+        "gateway_months": {
+          "computed_range": [
+            1.0,
+            1.0
+          ],
+          "meaning": null,
+          "role": null,
+          "source_state": "ASSUMED_NOT_SOURCE_PROOF"
+        },
+        "price_per_dataset": {
+          "computed_range": null,
+          "meaning": null,
+          "role": null,
+          "source_state": "UNRESOLVED_OR_UNCOMPUTED"
+        },
+        "working_capital_need": {
+          "computed_range": null,
+          "meaning": null,
+          "role": null,
+          "source_state": "UNRESOLVED_OR_UNCOMPUTED"
+        }
+      },
+      "verdict": "OPEN"
+    },
+    {
+      "binding_status": "PACKET_NOT_CURRENT",
+      "candidate": "venue_rental_coordination",
+      "dossier_sha256": "d8ef0ff731cee85d9877f3ccc924f74eb1daed026f411d10208a3d965bd56dd7",
+      "execution_authorized": false,
+      "terms": {
+        "acquisition_cost_per_venue": {
+          "computed_range": null,
+          "meaning": null,
+          "role": null,
+          "source_state": "UNRESOLVED_OR_UNCOMPUTED"
+        },
+        "event_total_value": {
+          "computed_range": null,
+          "meaning": null,
+          "role": null,
+          "source_state": "UNRESOLVED_OR_UNCOMPUTED"
+        },
+        "working_capital_needed": {
+          "computed_range": null,
+          "meaning": null,
+          "role": null,
+          "source_state": "UNRESOLVED_OR_UNCOMPUTED"
+        }
+      },
+      "verdict": "OPEN"
+    },
+    {
+      "binding_status": "PACKET_NOT_CURRENT",
+      "candidate": "freight_brokerage",
+      "dossier_sha256": "3e9fd0bde678473a599a53844ef6245cd91b930d872062c2b0c8e0657726b3e4",
+      "execution_authorized": false,
+      "terms": {
+        "carrier_cost_per_load": {
+          "computed_range": null,
+          "meaning": null,
+          "role": null,
+          "source_state": "UNRESOLVED_OR_UNCOMPUTED"
+        },
+        "financing_cost_per_load": {
+          "computed_range": null,
+          "meaning": null,
+          "role": null,
+          "source_state": "UNRESOLVED_OR_UNCOMPUTED"
+        },
+        "shipper_acquisition_cost_per_load": {
+          "computed_range": null,
+          "meaning": null,
+          "role": null,
+          "source_state": "UNRESOLVED_OR_UNCOMPUTED"
+        },
+        "working_capital_amount_per_load": {
+          "computed_range": null,
+          "meaning": null,
+          "role": null,
+          "source_state": "UNRESOLVED_OR_UNCOMPUTED"
+        }
+      },
+      "verdict": "OPEN"
+    },
+    {
+      "binding_status": "PACKET_NOT_CURRENT",
+      "candidate": "security_camera_install",
+      "dossier_sha256": "f8eaa727000cd743e1a7564c52963bf01e6875be0d13141709de19c2bd0bc277",
+      "execution_authorized": false,
+      "terms": {
+        "over_insurance": {
+          "computed_range": [
+            2.5,
+            26.0
+          ],
+          "meaning": null,
+          "role": null,
+          "source_state": "COMPUTED_WITHOUT_DECLARED_LOCAL_TERM"
+        },
+        "over_winning_the_customer": {
+          "computed_range": [
+            191.7293233082707,
+            278.4711388455538
+          ],
+          "meaning": null,
+          "role": null,
+          "source_state": "COMPUTED_WITHOUT_DECLARED_LOCAL_TERM"
+        },
+        "person_hours": {
+          "computed_range": [
+            21.3,
+            53.3
+          ],
+          "meaning": null,
+          "role": null,
+          "source_state": "ASSUMED_NOT_SOURCE_PROOF"
+        },
+        "revenue_range": {
+          "computed_range": [
+            4800.0,
+            10000.0
+          ],
+          "meaning": null,
+          "role": null,
+          "source_state": "DOSSIER_COMPUTED_RANGE_NOT_LOCAL_TERMS"
+        }
+      },
+      "verdict": "OPEN"
+    },
+    {
+      "binding_status": "PACKET_NOT_CURRENT",
+      "candidate": "kiosk_touch_screen_installation",
+      "dossier_sha256": "8973f9dd453df3c162f00e5ff8a0b48fc96b071db3b7539414ecf02bd350ecc0",
+      "execution_authorized": false,
+      "terms": {
+        "licensing_fee": {
+          "computed_range": [
+            500.0,
+            500.0
+          ],
+          "meaning": null,
+          "role": null,
+          "source_state": "DOSSIER_COMPUTED_RANGE_NOT_LOCAL_TERMS"
+        },
+        "permit_cost": {
+          "computed_range": [
+            0.0,
+            200.0
+          ],
+          "meaning": null,
+          "role": null,
+          "source_state": "ASSUMED_NOT_SOURCE_PROOF"
+        },
+        "selling_price": {
+          "computed_range": null,
+          "meaning": null,
+          "role": null,
+          "source_state": "UNRESOLVED_OR_UNCOMPUTED"
+        }
+      },
+      "verdict": "OPEN"
+    }
+  ],
+  "actual_ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "actual_qualified_count": 0,
+  "classification": "Actual immutable unqualified candidate dossiers; separate controlled malformed reviewer and cash scenario, no receipts or qualification fabricated",
+  "controlled_cost_revision": {
+    "amount": 20.0,
+    "new_request": "3af90ccb0899816cc2d171a70fb2609fc4f5a1839518e123f3a62756df8b9972",
+    "old_request": "0eb969f26de2634b014261936612939f0f14d75da0eb41abbf0e696b4ccafe54",
+    "stale_response_refused": true,
+    "without_proof_release_after": {
+      "committed_spend": "640.0",
+      "meets_target": false,
+      "net_cash": "260.0",
+      "settled_sales": 1,
+      "standing_cost_spend": "20.0"
+    },
+    "without_proof_release_before": {
+      "committed_spend": "1240",
+      "meets_target": true,
+      "net_cash": "560",
+      "settled_sales": 2,
+      "standing_cost_spend": "0"
+    }
+  },
+  "execution_authorized": false,
+  "omitted_local_controls": [
+    {
+      "check": "local:acquisition_cost_per_contact",
+      "evidence_verified": false,
+      "execution_authorized": false,
+      "explicit_nonapplicability_shape_valid": true,
+      "rejected": "local:acquisition_cost_per_contact: local value or obligation is not represented by the current plan; prove non-applicability if allowed, or amend the proposal and recompute before support",
+      "request": "gb1_objective_fit_review_v15",
+      "unresolved_shape_valid": true
+    },
+    {
+      "check": "local:acquisition_cost_scope",
+      "evidence_verified": false,
+      "execution_authorized": false,
+      "explicit_nonapplicability_shape_valid": true,
+      "rejected": "local:acquisition_cost_scope: local value or obligation is not represented by the current plan; prove non-applicability if allowed, or amend the proposal and recompute before support",
+      "request": "gb1_objective_fit_review_v15",
+      "unresolved_shape_valid": true
+    },
+    {
+      "check": "local:standing_cost_contract",
+      "evidence_verified": false,
+      "execution_authorized": false,
+      "explicit_nonapplicability_shape_valid": true,
+      "rejected": "local:standing_cost_contract: local value or obligation is not represented by the current plan; prove non-applicability if allowed, or amend the proposal and recompute before support",
+      "request": "gb1_objective_fit_review_v15",
+      "unresolved_shape_valid": true
+    },
+    {
+      "check": "local:local_scope",
+      "evidence_verified": false,
+      "execution_authorized": false,
+      "explicit_nonapplicability_shape_valid": true,
+      "rejected": "local:local_scope: local value or obligation is not represented by the current plan; prove non-applicability if allowed, or amend the proposal and recompute before support",
+      "request": "gb1_objective_fit_review_v15",
+      "unresolved_shape_valid": true
+    },
+    {
+      "check": "local:delivery_contract",
+      "evidence_verified": false,
+      "execution_authorized": false,
+      "explicit_nonapplicability_shape_valid": true,
+      "rejected": "local:delivery_contract: local value or obligation is not represented by the current plan; prove non-applicability if allowed, or amend the proposal and recompute before support",
+      "request": "gb1_objective_fit_review_v15",
+      "unresolved_shape_valid": true
+    },
+    {
+      "check": "local:local_scope",
+      "evidence_verified": false,
+      "execution_authorized": false,
+      "explicit_nonapplicability_shape_valid": true,
+      "rejected": "local:local_scope: local value or obligation is not represented by the current plan; prove non-applicability if allowed, or amend the proposal and recompute before support",
+      "request": "gb1_source_to_local_translation_review_v10",
+      "unresolved_shape_valid": true
+    },
+    {
+      "check": "local:standing_cost_contract",
+      "evidence_verified": false,
+      "execution_authorized": false,
+      "explicit_nonapplicability_shape_valid": true,
+      "rejected": "local:standing_cost_contract: local value or obligation is not represented by the current plan; prove non-applicability if allowed, or amend the proposal and recompute before support",
+      "request": "gb1_source_to_local_translation_review_v10",
+      "unresolved_shape_valid": true
+    }
+  ],
+  "selected_plan": null
+}

@@ -716,9 +716,9 @@ def source_to_local_translation_request(goal,packet,proposal,audited,binding,led
     return request
 
 
-PLAN_REVIEW_RESPONSE_PROTOCOL="gb1_plan_review_response_v6"
-FIT_REVIEW_PROTOCOL="gb1_objective_fit_review_v14"
-TRANSLATION_REVIEW_PROTOCOL="gb1_source_to_local_translation_review_v9"
+PLAN_REVIEW_RESPONSE_PROTOCOL="gb1_plan_review_response_v7"
+FIT_REVIEW_PROTOCOL="gb1_objective_fit_review_v15"
+TRANSLATION_REVIEW_PROTOCOL="gb1_source_to_local_translation_review_v10"
 REVIEW_RESPONSE_CHECK_STATUSES=("SUPPORTED","NOT_APPLICABLE","UNRESOLVED","CONTRADICTED")
 SHA256_HEX=re.compile(r"[0-9a-f]{64}")
 
@@ -995,6 +995,7 @@ def plan_review_response_schema(request):
         packet=dossier["candidate_packet"];retained=dossier["retained_source_context"]
         for k,v in dossier["local_term_evidence"].items():
             add("local",k,"local_term",v["proposed_value"] is None)
+            checks["local:"+k]["allow_supported"]=v["proposed_value"] is not None
         # An exact aggregate amount is not a source-to-local mapping.
         parts=scalar_components(packet)
         if parts is None:raise ValueError("fit requires exact scalar source components")
@@ -1034,6 +1035,7 @@ def plan_review_response_schema(request):
             restrict_source_mapping(checks["source:"+k],k,source,local_cost_terms,request["source_term_manifest"]["original_formulas"])
         for k,v in request["local_terms"].items():
             add("local",k,"local_term",v["status"]=="LOCAL_TERM_NOT_SUPPLIED")
+            checks["local:"+k]["allow_supported"]=(v["status"]!="LOCAL_TERM_NOT_SUPPLIED" and v["proposed_value"] is not None)
         # All source startup declarations need individual adjudication, not
         # merely the quote-priced subset in packet.startup. A refundable
         # deposit, bond face value or borrowing principal is not an expense.
@@ -1319,6 +1321,9 @@ def validate_plan_review_response(current_request,response):
                 return reject(key+": invalid check status or reason")
             if status=="NOT_APPLICABLE" and not descriptor["allow_not_applicable"]:
                 return reject(key+": supplied material term or proof cannot be declared non-applicable")
+            if status=="SUPPORTED" and descriptor["item_kind"]=="local_term" and not descriptor["allow_supported"]:
+                return reject(key+": local value or obligation is not represented by the current plan; "
+                              "prove non-applicability if allowed, or amend the proposal and recompute before support")
             positive=refs(check["support_evidence"]);negative=refs(check["counterevidence"])
             if positive&negative:return reject(key+": same evidence presented as both support and counterevidence")
             resolved=status in ("SUPPORTED","NOT_APPLICABLE")
