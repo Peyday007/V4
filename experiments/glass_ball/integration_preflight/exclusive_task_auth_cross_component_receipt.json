@@ -1,0 +1,43 @@
+{
+  "actual_retained_source_status": {
+    "explicit_prerequisite_packets": 29,
+    "focused": 30,
+    "no_task_review_required": true,
+    "outside_focus": 110,
+    "proposed": 0
+  },
+  "authority": "SYNTHETIC_EXACT_CROSS_COMPONENT_TEST_NO_REAL_AUTHENTICATION_OR_AUTHORIZATION",
+  "cases": [
+    {
+      "paid_ready": 0,
+      "proposed": 0,
+      "same_stage": true,
+      "traffic": 0
+    },
+    {
+      "controlled_authenticated_admits": 1,
+      "controlled_comment_reads": 6,
+      "paid_ready": 0,
+      "proposed": 2,
+      "same_stage": true,
+      "structural_admits": 1
+    }
+  ],
+  "cross_component_result_sha256": "05ae31f8ea7a403761273e6d0acca06ac7a31b9f7c7b3468a477f8d338e90ec0",
+  "cross_component_script_sha256": "c28d6d907e9b6ef8b04e5676ea0bf4af88abe2758117f937f4b3105106aa4471",
+  "g1_base": "86c81c5c386e18e324aadfd360fbc88a6ccc5072",
+  "g1_cli_blob": "b99d91cede60dc95d2f73cab5933b20ebd3d6c05",
+  "g1_stage_v2_blob": "ceddd27d09c1aa5fe025e2584a5325a37d0c6b43",
+  "library_title_exact_matches": 0,
+  "next": "Original Cloud executor private-safe exact af2065 bundle/receipt/guide transfer remains necessary for canonical merge; normal owner review and wiring of credential-free pinned reconstruction + protected V5 public-safe request/response transport, workload/budget gates only with actual proposed task. Source evidence all deferred, no real qualified candidate; confirm objective and obtain matched payer/provider/settlement proof or separate inquiry authorization.",
+  "original_af2065_available": false,
+  "real_external_provider_calls": 0,
+  "scope": "Two controlled task-gate fixtures reconstructed through actual patched G1 CLI; source and task comment readers mocked only. Pending task receipt not authenticated until separate re-fetch/assert; still never qualifies or grants rent. Existing V5 production unchanged; no V4 peer branch writes, no workflow/CLI protected wiring, no new provider calls or spend.",
+  "v5_gate_parent_blob": "77e27307f98c6cfb4111a176ec65cc75ec67bdba",
+  "v5_gate_projected_blob": "b2192694ac179fab4fff02d2f7dc9cf8e73fabd0",
+  "v5_production_parent": "f68dc288b0f73bacf83cab1073c73d13fd3e9e63",
+  "v5_root_strict_apply_log_sha256": "6e4c697d7326d97519db23d9188f3f06cb7bbe394f132a0eebf5ee1ba0e37de3",
+  "v5_root_strict_apply_tests": 28,
+  "v5_test_projected_blob": "1e9071357e8d6b673d770a89d09d06fd3a1121b9",
+  "v5_unmodified_workflow_blob": "94164baee39c9e8fcc9acd1636070caca5e8b84c"
+}

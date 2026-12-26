@@ -1,0 +1,569 @@
+--- a/scripts/gb2-review-gate.py
++++ b/scripts/gb2-review-gate.py
+@@ -25,6 +25,14 @@
+ PROTOCOL = 'gb2_protected_codex_preflight_v2'
+ REQUEST_PROTOCOL = 'gb2_codex_review_request_v1'
+ REVIEW_PROTOCOL = 'gb2_codex_external_review_v1'
++TASK_REQUEST_PROTOCOL = 'gb2_protected_exclusive_task_review_request_v1'
++TASK_REVIEW_PROTOCOL = 'gb2_protected_exclusive_task_external_review_v1'
++TASK_RECEIPT_PROTOCOL = 'gb2_protected_exclusive_task_review_receipt_v1'
++TASK_PACKET_PROTOCOL = 'gb2_exclusive_task_review_request_v1'
++TASK_RESPONSE_PROTOCOL = 'gb2_exclusive_task_review_response_v1'
++TASK_SHAPE_AUTHORITY = 'TASK_REVIEW_STRUCTURE_ONLY_NOT_AUTHENTICATED_OR_QUALIFIED'
++TASK_PENDING_RECEIPT_AUTHORITY = 'TASK_RESPONSE_RECEIPT_REQUIRES_PROTECTED_ASSERT'
++TASK_RECEIPT_AUTHORITY = 'PROTECTED_TASK_RESPONSE_AUTHENTICATION_ONLY_NOT_RENTAL_OR_QUALIFICATION'
+ # Stable numeric identities. The separately approved Codex GitHub account
+ # is not the isolated GB2 producer (no repository credentials in that container).
+ # This configuration itself requires the existing protected release approval.
+@@ -258,23 +266,44 @@
+     req=Request('https://api.github.com'+path,headers={'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'})
+     with urlopen(req,timeout=20) as response:return json.load(response)
+ 
+-def comment_response(record,request):
++def unique_json_object(pairs):
++    result={}
++    for key,value in pairs:
++        if key in result:raise ValueError('duplicate comment key')
++        result[key]=value
++    return result
++
++def reject_json_constant(value):
++    raise ValueError('nonfinite comment value')
++
++def approved_comment(record,issued_at):
++    # Shared identity check; no content protocol can create reviewer authority.
+     if not isinstance(record,dict):return None
+-    if (record.get('user') or {}).get('id')!=APPROVED_CODEX_ID:return None
++    user=record.get('user')
++    if not isinstance(user,dict) or user.get('id')!=APPROVED_CODEX_ID:return None
+     if record.get('issue_url')!=f'https://api.github.com/repos/{REVIEW_REPO}/issues/{REVIEW_ISSUE}':return None
+-    if not isinstance(record.get('id'),int) or record['id']<=0:return None
++    if type(record.get('id')) is not int or record['id']<=0:return None
+     created=record.get('created_at')
+-    if not isinstance(created,str) or created<request['issued_at'] or record.get('updated_at')!=created:return None
+-    try:body=json.loads(record.get('body',''))
++    if not isinstance(created,str) or created<issued_at or record.get('updated_at')!=created:return None
++    try:
++        if datetime.strptime(created,'%Y-%m-%dT%H:%M:%SZ').strftime('%Y-%m-%dT%H:%M:%SZ')!=created:return None
++        body=json.loads(record.get('body',''),object_pairs_hook=unique_json_object,parse_constant=reject_json_constant)
+     except (TypeError,ValueError):return None
++    if not isinstance(body,dict):return None
++    return body,{'id':record['id'],'reviewer_id':APPROVED_CODEX_ID,'created_at':created,'issue':REVIEW_ISSUE,
++                 'body_fingerprint':fingerprint(body)}
++
++def comment_response(record,request):
++    matched=approved_comment(record,request['issued_at'])
++    if not matched:return None
++    body,identity=matched
+     if (not isinstance(body,dict) or set(body)!={'protocol','context','bundle_fingerprint','request_fingerprint','responses'}
+         or body.get('protocol')!=REVIEW_PROTOCOL or body.get('context')!=request['context']
+         or body.get('bundle_fingerprint')!=request['bundle_fingerprint'] or body.get('request_fingerprint')!=fingerprint(request)):
+         return None
+-    return body,{'id':record['id'],'reviewer_id':APPROVED_CODEX_ID,'created_at':created,'issue':REVIEW_ISSUE,
+-                 'body_fingerprint':fingerprint(body)}
++    return body,identity
+ 
+-def wait_review(request,token,*,wait_seconds=MAX_WAIT_SECONDS,fetch=github_get):
++def wait_bound_review(request,token,matcher,*,wait_seconds,fetch):
+     until=time.monotonic()+min(MAX_WAIT_SECONDS,max(0,wait_seconds))
+     while True:
+         matches=[]
+@@ -282,7 +311,7 @@
+             query=urlencode({'since':request['issued_at'],'per_page':100,'page':page})
+             records=fetch(f'/repos/{REVIEW_REPO}/issues/{REVIEW_ISSUE}/comments?'+query,token)
+             if not isinstance(records,list):raise GateError('unreadable authenticated reviewer comments')
+-            matches.extend(x for record in records if (x:=comment_response(record,request)) is not None)
++            matches.extend(x for record in records if (x:=matcher(record,request)) is not None)
+             if len(records)<100:break
+         else:raise GateError('unbounded review comment search; no rental')
+         if len(matches)>1:raise GateError('ambiguous multiple independent receipts for this exact request')
+@@ -290,6 +319,9 @@
+         if time.monotonic()>=until:raise GateError('no independently authenticated Codex review before deadline; no rental')
+         time.sleep(min(15,max(0,until-time.monotonic())))
+ 
++def wait_review(request,token,*,wait_seconds=MAX_WAIT_SECONDS,fetch=github_get):
++    return wait_bound_review(request,token,comment_response,wait_seconds=wait_seconds,fetch=fetch)
++
+ def external_receipt(bundle,request,body,authority,ctx):
+     validate_request(bundle,request,ctx)
+     receipt={'protocol':PROTOCOL,'context':ctx,'bundle_fingerprint':fingerprint(bundle),
+@@ -350,6 +382,265 @@
+                          'source_sha256':r['text_sha256'],'quote_sha256':digest(flat(r['quote'])),
+                          'decision':r['decision']} for r in admitted]}
+ 
++# Task review is an authentication-only owner handoff, intentionally unhooked.
++# The protected caller must independently reconstruct stage_packet with the
++# exact reviewed V4 ref in a credential-free, network-none process, not accept
++# a producer-built packet. No V4 imports or credentials enter that process.
++def task_require(ok, message):
++    if not ok:raise GateError(message)
++
++def task_text(value, limit=2000):
++    return isinstance(value,str) and bool(value.strip()) and len(value)<=limit
++
++def task_hash(value):
++    return isinstance(value,str) and re.fullmatch(r'[a-f0-9]{64}',value) is not None
++
++def task_time(value):
++    try:return isinstance(value,str) and datetime.strptime(value,'%Y-%m-%dT%H:%M:%SZ').strftime('%Y-%m-%dT%H:%M:%SZ')==value
++    except (TypeError,ValueError):return False
++
++def task_context_valid(ctx):
++    return (isinstance(ctx,dict) and set(ctx)=={'GITHUB_RUN_ID','GITHUB_RUN_ATTEMPT','GITHUB_SHA'} and
++            all(isinstance(ctx[k],str) and re.fullmatch(r'[1-9][0-9]*',ctx[k]) for k in ('GITHUB_RUN_ID','GITHUB_RUN_ATTEMPT')) and
++            isinstance(ctx['GITHUB_SHA'],str) and re.fullmatch(r'[a-f0-9]{40}',ctx['GITHUB_SHA']))
++
++def task_proposal_scope(spec,question,reviewed,unaccepted):
++    """Check proposed declarations' bound structure only, not their truth."""
++    required={'buyer','transaction','focus_question','decision_options','required_output','why_not_free',
++              'literal_facts','prerequisites','unresolved','unaccepted_source_dispositions'}
++    task_require(isinstance(spec,dict) and set(spec)==required and spec['focus_question']==question and
++                 reviewed and all((spec['buyer'],spec['transaction'])==(r['buyer'],r['transaction']) for r in reviewed),
++                 'proposed task has no exact reviewed buyer/transaction/question')
++    options=spec['decision_options']
++    task_require(isinstance(options,list) and 2<=len(options)<=8 and all(task_text(x,500) for x in options) and
++                 len(options)==len(set(options)) and task_text(spec['required_output']) and task_text(spec['why_not_free']),
++                 'invalid proposed judgment alternatives/output')
++    ids={r['question_id']:r for r in reviewed}
++    facts=spec['literal_facts']; seen=set()
++    task_require(isinstance(facts,list) and 1<=len(facts)<=300,'literal extraction missing')
++    for row in facts:
++        task_require(isinstance(row,dict) and set(row)=={'question_id','quote_sha256','finding','role'} and
++                     isinstance(row['question_id'],str) and row['question_id'] in ids and row['question_id'] not in seen and
++                     row['quote_sha256']==ids[row['question_id']]['quote_sha256'] and task_text(row['finding']) and
++                     row['role'] in ('USED','DEFERRED_WITH_REASON'),'unbound or duplicate literal fact')
++        seen.add(row['question_id'])
++    task_require(seen==set(ids) and any(r['role']=='USED' for r in facts),'literal extraction incomplete')
++    names={'scope','literal_fact_extraction','deterministic_calculation','decision_prerequisites'}
++    rows=spec['prerequisites']; seen=set()
++    task_require(isinstance(rows,list) and len(rows)==len(names),'task prerequisites incomplete')
++    for row in rows:
++        task_require(isinstance(row,dict) and set(row)=={'name','status','source_question_ids','result'} and
++                     isinstance(row['name'],str) and row['name'] in names and row['name'] not in seen and
++                     row['status'] in ('SATISFIED','NOT_APPLICABLE') and task_text(row['result']) and
++                     isinstance(row['source_question_ids'],list) and all(isinstance(i,str) and i in ids for i in row['source_question_ids']) and
++                     len(row['source_question_ids'])==len(set(row['source_question_ids'])) and
++                     (row['status']!='SATISFIED' or bool(row['source_question_ids'])) and
++                     (row['status']!='NOT_APPLICABLE' or row['name'] not in ('scope','literal_fact_extraction')),
++                     'unresolved or unbound task prerequisite')
++        seen.add(row['name'])
++    rows=spec['unaccepted_source_dispositions'];seen=set()
++    task_require(isinstance(rows,list) and len(rows)<=300,'invalid unaccepted source dispositions')
++    for row in rows:
++        task_require(isinstance(row,dict) and set(row)=={'question_id','status','reason'} and
++                     isinstance(row['question_id'],str) and row['question_id'] in unaccepted and row['question_id'] not in seen and
++                     row['status'] in ('NON_MATERIAL_DUPLICATE','NON_MATERIAL_OUT_OF_SCOPE') and task_text(row['reason']),
++                     'unresolved or unbound unaccepted source')
++        seen.add(row['question_id'])
++    task_require(seen==unaccepted,'unaccepted sources not fully accounted')
++    rows=spec['unresolved']
++    task_require(isinstance(rows,list) and 1<=len(rows)<=36 and all(isinstance(r,dict) and
++        set(r)=={'kind','question','decision_effect'} and r['kind']=='JUDGMENT_ONLY' and
++        task_text(r['question']) and task_text(r['decision_effect']) for r in rows),
++        'no exclusive judgment or unresolved free/external work')
++
++def task_envelope(bundle,source_request,source_receipt,focus,stage_packet,ctx,v4_ref,issued_at,token,*,fetch=github_get):
++    """Return a bound request for authenticated task comments, or no request.
++
++    Authentication-only, no public export, no paid admission. The caller must
++    use the pinned protected reconstruction described above. An all-deferred
++    packet needs no network/identity poll because it can authorize nothing.
++    """
++    task_require(task_context_valid(ctx),'malformed protected task run context')
++    validate_request(bundle,source_request,ctx)
++    admitted,count=validate_receipt(bundle,source_receipt,ctx)
++    source_summary=summary(bundle,source_receipt,admitted,count)
++    source_body={'protocol':REVIEW_PROTOCOL,'context':ctx,'bundle_fingerprint':fingerprint(bundle),
++                 'request_fingerprint':fingerprint(source_request),'responses':source_receipt['responses']}
++    identity=source_receipt.get('reviewer_identity')
++    task_require(isinstance(identity,dict) and identity.get('body_fingerprint')==fingerprint(source_body) and
++                 source_receipt.get('request_fingerprint')==fingerprint(source_request) and
++                 task_time(identity.get('created_at')) and task_time(issued_at) and issued_at>=identity['created_at'] and
++                 isinstance(v4_ref,str) and re.fullmatch('[a-f0-9]{40}',v4_ref),
++                 'invalid task issuance or source receipt ancestry')
++    task_require(isinstance(focus,dict) and focus.get('protocol')=='gb2_codex_focus_v1' and
++                 focus.get('ledger_fingerprint')==bundle['ledger_fingerprint'] and
++                 isinstance(focus.get('focus'),dict) and 1<=len(focus['focus'])<=MAX_CANDIDATES and
++                 isinstance(focus.get('other_candidates'),list),'task requires exact bounded focus')
++    scoped=focus['focus'];outside=focus['other_candidates']
++    task_require(all(isinstance(row,dict) and isinstance(row.get('question'),dict) and
++                     all(task_text(row['question'].get(k)) for k in ('kind','phrase','decision_target','to_learn'))
++                     for row in scoped.values()),'malformed material focus question')
++    names=list(scoped);outside_names=[x.get('candidate') if isinstance(x,dict) else x for x in outside]
++    task_require(all(task_text(n,256) for n in names+outside_names) and len(outside_names)==len(set(outside_names)) and
++                 not set(names)&set(outside_names) and focus.get('indexed_count')==len(names)+len(outside_names) and
++                 bundle.get('focus')=={'manifest_fingerprint':fingerprint(focus),'names':names},
++                 'task focus accounting differs from prepared bundle')
++    expected={'protocol':TASK_PACKET_PROTOCOL,'authority':TASK_SHAPE_AUTHORITY,'context':ctx,
++              'ledger_fingerprint':bundle['ledger_fingerprint'],'focus_fingerprint':fingerprint(focus),
++              'source_request_fingerprint':fingerprint(source_request),'source_response_fingerprint':fingerprint(source_body),
++              'source_summary_fingerprint':fingerprint(source_summary),'outside_focus':outside,
++              'commercial_qualification':False,'rental_authorized':False}
++    task_require(isinstance(stage_packet,dict) and set(stage_packet)==set(expected)|{'items','counts'} and
++                 all(stage_packet.get(k)==v for k,v in expected.items()) and
++                 stage_packet['commercial_qualification'] is False and stage_packet['rental_authorized'] is False,
++                 'task packet does not bind reconstructed protected source ancestry')
++    active={};known={}
++    candidates={c['name']:c for c in bundle['candidates']}
++    for batch in source_request['batches']:
++        for q in batch:
++            if q['id'].startswith('control-'):continue
++            name=q['candidate']
++            task_require(name in scoped and q['id'] not in active and name in candidates,'source question outside exact task focus')
++            question=scoped[name]['question'];frame=candidates[name].get('frame') or {}
++            task_require(all(q[k]==question.get(k) for k in ('kind','phrase','decision_target')) and
++                         q['question']==question['to_learn'] and q['buyer']==flat(frame.get('customer') or '') and
++                         q['transaction']==flat(frame.get('job') or '') and task_text(q['buyer']) and task_text(q['transaction']),
++                         'source scope differs from task focus')
++            supplied=scoped[name].get('research_frame')
++            if supplied is not None:
++                task_require(isinstance(supplied,dict) and task_text(supplied.get('customer')) and task_text(supplied.get('job')) and
++                             (flat(supplied['customer']),flat(supplied['job']))==(q['buyer'],q['transaction']),
++                             'explicit focus frame differs from authenticated source scope')
++            active[q['id']]=q
++    for row in admitted:
++        q=active[row['id']]
++        # Match the existing G1 exact source contract, not a new transcript.
++        task_require(row['quote']==flat(row['quote']),'task source quote must use the stage exact normalized span')
++        known[row['id']]={'question_id':row['id'],'buyer':q['buyer'],'transaction':q['transaction'],
++                          'question':q['question'],'source_sha256':q['text_sha256'],'source_url':q['url'],
++                          'quote_sha256':digest(row['quote']),'quote':row['quote'],'source_review_decision':row['decision']}
++    items=stage_packet['items']
++    task_require(isinstance(items,list) and len(items)==len(names),'task items do not cover exact focus')
++    proposed=[]
++    for name,item in zip(names,items):
++        task_require(isinstance(item,dict) and set(item)=={'candidate','focus_question','proposal','reviewed_source_receipts',
++                     'unanswered_source_question_ids','deferred_reasons','task_id','route'} and item['candidate']==name and
++                     item['focus_question']==scoped[name]['question'],'task scope or set mismatch')
++        all_ids={i for i,q in active.items() if q['candidate']==name};reviewed=[known[i] for i in sorted(all_ids&set(known))]
++        unaccepted=all_ids-set(known)
++        reasons=item['deferred_reasons']
++        task_require(item['reviewed_source_receipts']==reviewed and item['unanswered_source_question_ids']==sorted(unaccepted) and
++                     isinstance(reasons,list) and len(reasons)<=128 and all(task_text(r,256) for r in reasons) and
++                     len(reasons)==len(set(reasons)), 'task source identity or unresolved scope mismatch')
++        material={k:v for k,v in item.items() if k not in ('route','task_id')}
++        task_require(item['task_id']==fingerprint([ctx,fingerprint(focus),fingerprint(source_request),
++                      fingerprint(source_summary),material]),'task identity differs from exact material')
++        if reasons:
++            task_require(item['route']=='DEFER_FREE_OR_EXTERNAL_WORK','deferred task may not be reviewed')
++        else:
++            task_require(item['route']=='PROPOSE_INDEPENDENT_EXCLUSIVE_TASK_REVIEW','invalid task routing')
++            task_proposal_scope(item['proposal'],item['focus_question'],reviewed,unaccepted)
++            proposed.append(item['task_id'])
++    counts={'focused':len(items),'outside_focus':len(outside),'proposed':len(proposed),'paid_ready':0}
++    task_require(stage_packet['counts']==counts and all(type(v) is int for v in stage_packet['counts'].values()) and
++                 len(proposed)==len(set(proposed)), 'task counts or identities mismatch')
++    if not proposed:return None
++    # Reauthenticate the actual source comment; neither summary nor producer
++    # task rehash grants authority. The stage packet itself stays private.
++    assert_authenticated(bundle,source_request,source_receipt,ctx,token,fetch=fetch)
++    return {'protocol':TASK_REQUEST_PROTOCOL,'context':ctx,'issued_at':issued_at,'v4_ref':v4_ref,
++            'source_request_fingerprint':fingerprint(source_request),'source_receipt_fingerprint':fingerprint(source_receipt),
++            'source_summary_fingerprint':fingerprint(source_summary),'focus_fingerprint':fingerprint(focus),
++            'task_packet_fingerprint':fingerprint(stage_packet),'proposed_task_ids':proposed,
++            'review_issue':f'https://github.com/{REVIEW_REPO}/issues/{REVIEW_ISSUE}',
++            'response_protocol':TASK_REVIEW_PROTOCOL}
++
++def validate_task_envelope(request):
++    keys={'protocol','context','issued_at','v4_ref','source_request_fingerprint','source_receipt_fingerprint',
++          'source_summary_fingerprint','focus_fingerprint','task_packet_fingerprint','proposed_task_ids','review_issue','response_protocol'}
++    task_require(isinstance(request,dict) and set(request)==keys and request['protocol']==TASK_REQUEST_PROTOCOL and
++                 request['response_protocol']==TASK_REVIEW_PROTOCOL and task_time(request['issued_at']) and
++                 isinstance(request['v4_ref'],str) and re.fullmatch('[a-f0-9]{40}',request['v4_ref']) and
++                 task_context_valid(request['context']) and
++                 request['review_issue']==f'https://github.com/{REVIEW_REPO}/issues/{REVIEW_ISSUE}' and
++                 all(task_hash(request[k]) for k in keys if k.endswith('_fingerprint')) and
++                 isinstance(request['proposed_task_ids'],list) and 1<=len(request['proposed_task_ids'])<=MAX_CANDIDATES and
++                 all(task_hash(i) for i in request['proposed_task_ids']) and
++                 len(request['proposed_task_ids'])==len(set(request['proposed_task_ids'])),'malformed task review envelope')
++
++def task_comment_response(record,request):
++    match=approved_comment(record,request['issued_at'])
++    if not match:return None
++    body,identity=match
++    if (body.get('protocol')!=TASK_REVIEW_PROTOCOL or body.get('context')!=request['context'] or
++        body.get('request_fingerprint')!=fingerprint(request)):return None
++    # Matching outer responses count even if the inner decision is malformed;
++    # do not skip an ambiguous/malformed second response in favor of a good one.
++    return body,identity
++
++def task_decisions(request,body):
++    task_require(set(body)=={'protocol','context','request_fingerprint','response'} and
++                 body['protocol']==TASK_REVIEW_PROTOCOL and body['context']==request['context'] and
++                 body['request_fingerprint']==fingerprint(request),'invalid bound task comment envelope')
++    response=body['response'];ids=request['proposed_task_ids']
++    task_require(isinstance(response,dict) and set(response)=={'protocol','context','request_fingerprint','decisions'} and
++                 response['protocol']==TASK_RESPONSE_PROTOCOL and response['context']==request['context'] and
++                 response['request_fingerprint']==request['task_packet_fingerprint'] and
++                 isinstance(response['decisions'],list) and len(response['decisions'])==len(ids),'invalid bound task response')
++    seen=set()
++    for row in response['decisions']:
++        task_require(isinstance(row,dict) and set(row)=={'task_id','decision','reason'} and
++                     isinstance(row['task_id'],str) and row['task_id'] in ids and row['task_id'] not in seen and
++                     row['decision'] in ('ADMIT_EXCLUSIVE_TASK','FREE_WORK','HOLD_MISSING_PREREQUISITE','REFRESH_SCOPE') and
++                     task_text(row['reason']),'duplicate, deferred, unbound or malformed task decision')
++        seen.add(row['task_id'])
++    task_require(seen==set(ids),'task response does not cover exact proposed tasks')
++    return response['decisions']
++
++def wait_task_review(request,token,*,wait_seconds=MAX_WAIT_SECONDS,fetch=github_get):
++    if request is None:return None
++    validate_task_envelope(request)
++    body,identity=wait_bound_review(request,token,task_comment_response,wait_seconds=wait_seconds,fetch=fetch)
++    task_decisions(request,body)
++    return body,identity
++
++def task_receipt(request,stage_packet,body,identity):
++    decisions=task_decisions(request,body)
++    admitted=[r['task_id'] for r in decisions if r['decision']=='ADMIT_EXCLUSIVE_TASK']
++    return {'protocol':TASK_RECEIPT_PROTOCOL,'authority':TASK_PENDING_RECEIPT_AUTHORITY,'context':request['context'],
++            'request_fingerprint':fingerprint(request),'task_packet_fingerprint':request['task_packet_fingerprint'],
++            'source_receipt_fingerprint':request['source_receipt_fingerprint'],'v4_ref':request['v4_ref'],
++            'reviewer_identity':identity,'response_fingerprint':fingerprint(body),'decisions':decisions,
++            'responded_admit_task_ids':admitted,'responded_admit_count':len(admitted),'reviewer_asserted':False,
++            'deferred_names':[x['candidate'] for x in stage_packet['items'] if x['task_id'] not in admitted],
++            'outside_focus':stage_packet['outside_focus'],'paid_ready':0,'rental_authorized':False,'commercial_qualification':False}
++
++def receive_task_review(bundle,source_request,source_receipt,focus,stage_packet,ctx,v4_ref,request,token,*,wait_seconds=MAX_WAIT_SECONDS,fetch=github_get):
++    if request is None:return None
++    validate_task_envelope(request)
++    expected=task_envelope(bundle,source_request,source_receipt,focus,stage_packet,ctx,v4_ref,request['issued_at'],token,fetch=fetch)
++    task_require(expected==request,'task request differs from exact reconstructed protected inputs')
++    body,identity=wait_task_review(request,token,wait_seconds=wait_seconds,fetch=fetch)
++    return task_receipt(request,stage_packet,body,identity)
++
++def assert_task_authenticated(bundle,source_request,source_receipt,focus,stage_packet,ctx,v4_ref,request,receipt,token,*,fetch=github_get):
++    validate_task_envelope(request)
++    expected=task_envelope(bundle,source_request,source_receipt,focus,stage_packet,ctx,v4_ref,request['issued_at'],token,fetch=fetch)
++    task_require(expected==request and isinstance(receipt,dict),'task request or receipt does not bind current inputs')
++    authority=receipt.get('reviewer_identity')
++    task_require(isinstance(authority,dict) and type(authority.get('id')) is int and authority['id']>0,
++                 'missing authenticated task comment identity')
++    # Reject even a second exact matching receipt posted after initial poll.
++    body,identity=wait_task_review(request,token,wait_seconds=0,fetch=fetch)
++    record=fetch(f'/repos/{REVIEW_REPO}/issues/comments/{authority["id"]}',token)
++    task_require(task_comment_response(record,request)==(body,identity),'task comment changed, missing or ambiguous')
++    verified=task_receipt(request,stage_packet,body,identity)
++    task_require(verified==receipt,'private task receipt differs from actual authenticated comment')
++    return dict(verified,authority=TASK_RECEIPT_AUTHORITY,reviewer_asserted=True,
++                authenticated_admit_task_ids=verified['responded_admit_task_ids'],
++                authenticated_admit_count=verified['responded_admit_count'])
++
++
+ def main():
+     parser=argparse.ArgumentParser()
+     parser.add_argument('action',choices=('export','review','assert'))
+--- /dev/null
++++ b/scripts/test_gb2_task_review_gate.py
+@@ -0,0 +1,211 @@
++"""Controlled transport and task claims only: no real reviewer, request or action."""
++import copy
++import json
++import unittest
++from test_gb2_review_gate import gate, bundle as source_bundle, response as source_response, CTX
++
++V4='d'*40
++SOURCE_TIME='2026-12-25T00:00:00Z'
++SOURCE_COMMENT_TIME='2026-12-25T00:00:01Z'
++TASK_TIME='2026-12-25T00:00:02Z'
++TASK_COMMENT_TIME='2026-12-25T00:00:03Z'
++ISSUE=f'https://api.github.com/repos/{gate.REVIEW_REPO}/issues/{gate.REVIEW_ISSUE}'
++
++def comment(body,cid,created):
++    return {'id':cid,'user':{'id':gate.APPROVED_CODEX_ID},'body':json.dumps(body),
++            'issue_url':ISSUE,'created_at':created,'updated_at':created}
++
++def fixture(propose=2, explicit_frame=None):
++    b=source_bundle()
++    names=[c['name'] for c in b['candidates']]
++    focus={'protocol':'gb2_codex_focus_v1','ledger_fingerprint':b['ledger_fingerprint'],'indexed_count':len(names)+1,
++           'focus':{c['name']:{'question':copy.deepcopy(c['queries'][0])} for c in b['candidates']},
++           'other_candidates':[{'candidate':'outside-fixture'}]}
++    if explicit_frame is not None:focus['focus'][names[0]]['research_frame']=explicit_frame
++    b['focus']={'manifest_fingerprint':gate.fingerprint(focus),'names':names}
++    sr=gate.review_request(b,CTX,SOURCE_TIME)
++    sb={'protocol':gate.REVIEW_PROTOCOL,'context':CTX,'bundle_fingerprint':gate.fingerprint(b),
++        'request_fingerprint':gate.fingerprint(sr),'responses':[source_response(items) for items in gate.build_batches(b)]}
++    sc=comment(sb,42,SOURCE_COMMENT_TIME)
++    body,ident=gate.comment_response(sc,sr)
++    receipt=gate.external_receipt(b,sr,body,ident,CTX)
++    admitted,n=gate.validate_receipt(b,receipt,CTX)
++    ss=gate.summary(b,receipt,admitted,n)
++    # Exact G1 stage wire representation from explicitly synthetic declarations.
++    stage={'protocol':gate.TASK_PACKET_PROTOCOL,'authority':gate.TASK_SHAPE_AUTHORITY,'context':CTX,
++           'ledger_fingerprint':b['ledger_fingerprint'],'focus_fingerprint':gate.fingerprint(focus),
++           'source_request_fingerprint':gate.fingerprint(sr),'source_response_fingerprint':gate.fingerprint(sb),
++           'source_summary_fingerprint':gate.fingerprint(ss),'outside_focus':focus['other_candidates'],
++           'commercial_qualification':False,'rental_authorized':False,'items':[],
++           'counts':{'focused':len(names),'outside_focus':1,'proposed':propose,'paid_ready':0}}
++    qs={q['id']:q for batch in sr['batches'] for q in batch if not q['id'].startswith('control-')}
++    for i,name in enumerate(names):
++        a=next(r for r in admitted if r['candidate']==name);q=qs[a['id']];quote=a['quote']
++        rr={'question_id':q['id'],'buyer':q['buyer'],'transaction':q['transaction'],'question':q['question'],
++            'source_sha256':q['text_sha256'],'source_url':q['url'],'quote_sha256':gate.digest(quote),'quote':quote,
++            'source_review_decision':a['decision']}
++        fq=focus['focus'][name]['question']
++        spec=None if i>=propose else {'buyer':q['buyer'],'transaction':q['transaction'],'focus_question':fq,
++            'decision_options':['A','B'],'required_output':'Controlled comparison','why_not_free':'Controlled remaining judgment',
++            'literal_facts':[{'question_id':q['id'],'quote_sha256':gate.digest(quote),'finding':quote,'role':'USED'}],
++            'prerequisites':[{'name':n,'status':'SATISFIED','source_question_ids':[q['id']],'result':'Fixture declaration'} for n in
++                             ('scope','literal_fact_extraction','deterministic_calculation','decision_prerequisites')],
++            'unresolved':[{'kind':'JUDGMENT_ONLY','question':'Which alternative?', 'decision_effect':'Changes choice'}],
++            'unaccepted_source_dispositions':[]}
++        material={'candidate':name,'focus_question':fq,'proposal':spec,'reviewed_source_receipts':[rr],
++                  'unanswered_source_question_ids':[],'deferred_reasons':[] if spec else ['NO_EXPLICIT_TASK_PROPOSAL']}
++        item={**material,'task_id':gate.fingerprint([CTX,gate.fingerprint(focus),gate.fingerprint(sr),gate.fingerprint(ss),material]),
++              'route':'PROPOSE_INDEPENDENT_EXCLUSIVE_TASK_REVIEW' if spec else 'DEFER_FREE_OR_EXTERNAL_WORK'}
++        stage['items'].append(item)
++    return [b,sr,receipt,focus,stage,CTX,V4],sc
++
++def task_body(request):
++    ids=request['proposed_task_ids']
++    return {'protocol':gate.TASK_REVIEW_PROTOCOL,'context':request['context'],'request_fingerprint':gate.fingerprint(request),
++            'response':{'protocol':gate.TASK_RESPONSE_PROTOCOL,'context':request['context'],
++                        'request_fingerprint':request['task_packet_fingerprint'],
++                        'decisions':[{'task_id':i,'decision':'ADMIT_EXCLUSIVE_TASK' if n==0 else 'FREE_WORK',
++                                      'reason':'Controlled task decision only'} for n,i in enumerate(ids)]}}
++
++def rehash_item(stage,item):
++    material={k:v for k,v in item.items() if k not in ('task_id','route')}
++    item['task_id']=gate.fingerprint([stage['context'],stage['focus_fingerprint'],stage['source_request_fingerprint'],
++                                    stage['source_summary_fingerprint'],material])
++
++class TaskGate(unittest.TestCase):
++    def setUp(self):
++        self.args,self.source=fixture();self.calls=[]
++    def fetch(self,path,token):
++        self.calls.append(path)
++        if path.endswith('/comments/42'):return self.source
++        if path.endswith('/comments/43'):return self.task
++        if '/comments?' in path:return [self.task]
++        raise AssertionError('unexpected fetch: '+path)
++    def envelope(self):
++        return gate.task_envelope(*self.args,TASK_TIME,'test-read-only',fetch=self.fetch)
++    def complete(self):
++        req=self.envelope();self.task=comment(task_body(req),43,TASK_COMMENT_TIME)
++        rec=gate.receive_task_review(*self.args,req,'test-read-only',wait_seconds=0,fetch=self.fetch)
++        return req,rec
++    def test_exact_envelope_and_complete_authenticated_receipt_no_authority(self):
++        req,rec=self.complete()
++        self.assertNotIn(self.args[0]['pages'][0]['text'],json.dumps(req))
++        self.assertEqual(req['source_receipt_fingerprint'],gate.fingerprint(self.args[2]))
++        self.assertEqual(req['task_packet_fingerprint'],gate.fingerprint(self.args[4]))
++        self.assertEqual(rec['responded_admit_count'],1)
++        self.assertNotIn('authenticated_admit_count',rec)
++        self.assertEqual(rec['authority'],gate.TASK_PENDING_RECEIPT_AUTHORITY)
++        self.assertFalse(rec['reviewer_asserted'])
++        self.assertEqual(rec['deferred_names'],[c['name'] for c in self.args[0]['candidates'][1:]])
++        self.assertEqual(rec['outside_focus'],self.args[3]['other_candidates'])
++        self.assertFalse(rec['rental_authorized']);self.assertFalse(rec['commercial_qualification']);self.assertEqual(rec['paid_ready'],0)
++        verified=gate.assert_task_authenticated(*self.args,req,rec,'test-read-only',fetch=self.fetch)
++        self.assertEqual(verified['authority'],gate.TASK_RECEIPT_AUTHORITY)
++        self.assertTrue(verified['reviewer_asserted'])
++        self.assertEqual(verified['authenticated_admit_count'],1)
++        self.assertEqual(verified['authenticated_admit_task_ids'],rec['responded_admit_task_ids'])
++        self.assertFalse(verified['rental_authorized']);self.assertEqual(verified['paid_ready'],0)
++        self.assertEqual(sum(p.endswith('/comments/42') for p in self.calls),3)
++        self.assertTrue(any(p.endswith('/comments/43') for p in self.calls))
++    def test_all_deferred_no_request_or_review_traffic(self):
++        args,_=fixture(0)
++        def no_fetch(*a):raise AssertionError('all-DEFER must not fetch')
++        self.assertIsNone(gate.task_envelope(*args,TASK_TIME,'unused',fetch=no_fetch))
++        self.assertIsNone(gate.wait_task_review(None,'unused',fetch=no_fetch))
++        self.assertIsNone(gate.receive_task_review(*args,None,'unused',fetch=no_fetch))
++    def test_stale_edited_wrong_reviewer_or_issue_and_context(self):
++        req=self.envelope();r=comment(task_body(req),43,TASK_COMMENT_TIME)
++        for changed in (dict(r,user={'id':1}),dict(r,issue_url=ISSUE+'0'),dict(r,updated_at='2026-12-25T00:00:04Z'),
++                        dict(r,created_at=SOURCE_COMMENT_TIME,updated_at=SOURCE_COMMENT_TIME),
++                        dict(r,created_at='xyz',updated_at='xyz'),dict(r,id=True)):
++            with self.subTest(record=changed),self.assertRaisesRegex(gate.GateError,'no independently authenticated'):
++                gate.wait_task_review(req,'unused',wait_seconds=0,fetch=lambda *a:[changed])
++        for field,value in [('context',dict(CTX,GITHUB_RUN_ID='2')),('request_fingerprint','e'*64)]:
++            body=task_body(req);body[field]=value
++            with self.assertRaisesRegex(gate.GateError,'no independently authenticated'):
++                gate.wait_task_review(req,'unused',wait_seconds=0,fetch=lambda *a:[comment(body,43,TASK_COMMENT_TIME)])
++    def test_malformed_exact_or_conflicting_review_never_favors_subset(self):
++        req=self.envelope();good=task_body(req);r=comment(good,43,TASK_COMMENT_TIME)
++        for mode in ('missing','deferred','duplicate','wrong_inner_hash','wrong_inner_context','missing_reason'):
++            bad=copy.deepcopy(good);resp=bad['response'];rows=resp['decisions']
++            if mode=='missing':rows.pop()
++            elif mode=='deferred':rows[0]['task_id']=self.args[4]['items'][-1]['task_id']
++            elif mode=='duplicate':rows[1]=copy.deepcopy(rows[0])
++            elif mode=='wrong_inner_hash':resp['request_fingerprint']='0'*64
++            elif mode=='wrong_inner_context':resp['context']=dict(CTX,GITHUB_RUN_ATTEMPT='2')
++            else:rows[0]['reason']=''
++            br=comment(bad,44,TASK_COMMENT_TIME)
++            with self.subTest(mode=mode),self.assertRaises(gate.GateError):
++                gate.wait_task_review(req,'unused',wait_seconds=0,fetch=lambda *a:[br])
++            with self.assertRaisesRegex(gate.GateError,'ambiguous'):
++                gate.wait_task_review(req,'unused',wait_seconds=0,fetch=lambda *a:[r,br])
++    def test_duplicate_json_keys_and_nonfinite_rejected_by_shared_reader(self):
++        req=self.envelope();r=comment(task_body(req),43,TASK_COMMENT_TIME)
++        # Two exact outer protocol keys still make the text ambiguous. Nested
++        # duplicate fields and nonfinite values are invalid even if rehashed.
++        dup_outer=r['body'].replace('{','{"protocol":"ambiguous",',1)
++        dup_nested=r['body'].replace('"decisions":','"decisions":[],"decisions":',1)
++        nonfinite=r['body'].replace('"reason": "Controlled task decision only"','"reason": NaN',1)
++        for raw in (dup_outer,dup_nested,nonfinite):
++            with self.subTest(raw=raw),self.assertRaisesRegex(gate.GateError,'no independently authenticated'):
++                gate.wait_task_review(req,'unused',wait_seconds=0,fetch=lambda *a:[dict(r,body=raw)])
++        self.assertIsNone(gate.comment_response(dict(self.source,body=self.source['body'].replace('{','{"protocol":"ambiguous",',1)),self.args[1]))
++
++    def test_rehashed_bad_task_input_fails_before_fetch(self):
++        for mode in ('source_lineage','focus_scope','malformed_focus','wrong_source_quote','missing_task','duplicate_task','deferred_route',
++                     'missing_prerequisite','unresolved_free_fact','wrong_literal_digest','scope_changed','counts'):
++            args,_=fixture();stage=args[4];i=stage['items'][0]
++            if mode=='source_lineage':stage['source_summary_fingerprint']='0'*64
++            elif mode=='focus_scope':args[3]['focus'][i['candidate']]['question']['to_learn']='changed objective'
++            elif mode=='malformed_focus':args[3]['focus'][i['candidate']]={}
++            elif mode=='wrong_source_quote':i['reviewed_source_receipts'][0]['quote']='changed quote'
++            elif mode=='missing_task':stage['items'].pop()
++            elif mode=='duplicate_task':stage['items'][1]=copy.deepcopy(i)
++            elif mode=='deferred_route':i['deferred_reasons']=['MISSING'];i['route']='PROPOSE_INDEPENDENT_EXCLUSIVE_TASK_REVIEW'
++            elif mode=='missing_prerequisite':i['proposal']['prerequisites'][0]['status']='MISSING'
++            elif mode=='unresolved_free_fact':i['proposal']['unresolved'][0]['kind']='FREE_FACT'
++            elif mode=='wrong_literal_digest':i['proposal']['literal_facts'][0]['quote_sha256']='0'*64
++            elif mode=='scope_changed':i['proposal']['buyer']='Unrelated homeowner'
++            else:stage['counts']['paid_ready']=1
++            rehash_item(stage,i)
++            with self.subTest(mode=mode),self.assertRaises(gate.GateError):
++                gate.task_envelope(*args,TASK_TIME,'unused',fetch=lambda *a:self.fail('invalid packet fetched'))
++    def test_explicit_focus_payer_and_unit_must_match_even_if_all_digests_recomputed(self):
++        for frame in ({'customer':'Unrelated homeowner','job':'One completed inspection'},
++                      {'customer':'Property managers','job':'One unrelated job'},
++                      {'customer':'Property managers'}):
++            args,_=fixture(explicit_frame=frame)
++            with self.subTest(frame=frame),self.assertRaisesRegex(gate.GateError,'explicit focus frame'):
++                gate.task_envelope(*args,TASK_TIME,'unused',fetch=lambda *a:self.fail('mismatched focus fetched'))
++        args,source=fixture(explicit_frame={'customer':' Property   managers ','job':' One  completed inspection '})
++        self.assertIsNotNone(gate.task_envelope(*args,TASK_TIME,'unused',fetch=lambda *a:source))
++
++    def test_source_reauthentication_is_mandatory(self):
++        for changed in (dict(self.source,updated_at=TASK_TIME),dict(self.source,user={'id':1})):
++            with self.assertRaisesRegex(gate.GateError,'unauthenticated'):
++                gate.task_envelope(*self.args,TASK_TIME,'unused',fetch=lambda *a:changed)
++        with self.assertRaisesRegex(gate.GateError,'issuance'):
++            gate.task_envelope(*self.args,'2026-12-24T00:00:00Z','unused',fetch=self.fetch)
++    def test_assert_refetches_source_and_task_and_rejects_late_ambiguity(self):
++        req,rec=self.complete()
++        for mode in ('edited_task','missing_task','late_duplicate','edited_source'):
++            def fetch(path,token):
++                if path.endswith('/comments/42'):return dict(self.source,updated_at=TASK_TIME) if mode=='edited_source' else self.source
++                if path.endswith('/comments/43'):
++                    if mode=='missing_task':return None
++                    return dict(self.task,updated_at='2026-12-25T00:00:05Z') if mode=='edited_task' else self.task
++                return [self.task,dict(self.task,id=44)] if mode=='late_duplicate' else [self.task]
++            with self.subTest(mode=mode),self.assertRaises(gate.GateError):
++                gate.assert_task_authenticated(*self.args,req,rec,'unused',fetch=fetch)
++        altered=copy.deepcopy(rec);altered['paid_ready']=1
++        with self.assertRaisesRegex(gate.GateError,'private task receipt'):
++            gate.assert_task_authenticated(*self.args,req,altered,'unused',fetch=self.fetch)
++    def test_v4_ref_and_reissued_envelope_must_match(self):
++        req,rec=self.complete();args=list(self.args);args[-1]='e'*40
++        with self.assertRaisesRegex(gate.GateError,'differs'):
++            gate.receive_task_review(*args,req,'unused',wait_seconds=0,fetch=self.fetch)
++        newer=copy.deepcopy(req);newer['issued_at']='2026-12-25T00:00:04Z'
++        with self.assertRaisesRegex(gate.GateError,'no independently authenticated'):
++            gate.wait_task_review(newer,'unused',wait_seconds=0,fetch=self.fetch)
++
++if __name__=='__main__':unittest.main()

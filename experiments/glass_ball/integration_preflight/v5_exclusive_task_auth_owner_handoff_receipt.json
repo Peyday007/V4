@@ -1,0 +1,94 @@
+{
+  "authority": "OFFLINE_OWNER_ONLY_PROTECTED_V5_AUTHENTICATION_ADAPTER_PROJECTION_NOT_DEPLOYED",
+  "base_production_commit": "f68dc288b0f73bacf83cab1073c73d13fd3e9e63",
+  "approved_source_reviewer_identity_unchanged": true,
+  "source_review_issue_unchanged": 1781,
+  "exact_base_gate": {
+    "path": "v5-exclusive-task-auth.5oAT/before/scripts/gb2-review-gate.py",
+    "git_blob": "77e27307f98c6cfb4111a176ec65cc75ec67bdba",
+    "sha256": "589b2b138b3373c58c453b8217f256ef55534924874dc1cf27ea75b84665dc14"
+  },
+  "exact_new_gate": {
+    "path": "v5-exclusive-task-auth.5oAT/after/scripts/gb2-review-gate.py",
+    "git_blob": "b2192694ac179fab4fff02d2f7dc9cf8e73fabd0",
+    "sha256": "62f4e3fc07676266f4898dbdaa8026f6359751af3ae4c789a6f94dfb5dc0a527"
+  },
+  "exact_existing_test_unchanged": {
+    "path": "v5-exclusive-task-auth.5oAT/before/scripts/test_gb2_review_gate.py",
+    "git_blob": "1a68fa264d4225a9f6a5b5c155c2077c5ed7f29f",
+    "sha256": "a227b8eb433bad944648dd95bae2eca611fac3b71ac3f7a252f0d9191dd8846f"
+  },
+  "new_task_test": {
+    "path": "v5-exclusive-task-auth.5oAT/after/scripts/test_gb2_task_review_gate.py",
+    "git_blob": "1e9071357e8d6b673d770a89d09d06fd3a1121b9",
+    "sha256": "9b17551e5e9de6230ca00324552ee722ed57c76296aec51acf9fd22ab00735f4"
+  },
+  "exact_workflow_unchanged": {
+    "path": "v5-exclusive-task-auth.5oAT/before/.github/workflows/gb2-research.yml",
+    "git_blob": "94164baee39c9e8fcc9acd1636070caca5e8b84c",
+    "sha256": "69f5c79de08a35e51a9e1bf221b842da1e0ccc3fb5697d08ef170dfb825351b0"
+  },
+  "patch": {
+    "path": "v5-exclusive-task-auth.5oAT/v5_exclusive_task_auth_owner_handoff.patch",
+    "git_blob": "bff748f7b5ed846f4cdc120bea49620d96964f26",
+    "sha256": "f901b2c44cda7405936669e9ddef4714606258a8732715fddf51ec3d9d74996f"
+  },
+  "strict_apply_byte_identical": true,
+  "baseline_existing_tests": {
+    "passed": 18,
+    "log": {
+      "path": "v5-exclusive-task-auth.5oAT/baseline.log",
+      "git_blob": "eaec80b50a362d23157f4fd4c0f194c60eefd7b6",
+      "sha256": "7b8a87e633b864f3d15b3c05dd9ffe82dee97fcd9da9b91483959f69d10417b6"
+    }
+  },
+  "projected_tests": {
+    "passed": 28,
+    "existing": 18,
+    "new": 10,
+    "log": {
+      "path": "v5-exclusive-task-auth.5oAT/green.log",
+      "git_blob": "6b6165c63be4b58aa97487727c66970253ffac25",
+      "sha256": "d844c95a6432a431f262e08c310d8fd85217cf01dfbebe50ab65058c5f4c3f45"
+    }
+  },
+  "parent_missing_adapter": {
+    "path": "v5-exclusive-task-auth.5oAT/parent-missing-adapter.log",
+    "git_blob": "04491792331cee307996ff8614a9301114658061",
+    "sha256": "15ad7a7a5bd10b9fe71e8bd08f84d2a57b4b112281a88406675a13c67f1c306e"
+  },
+  "task_envelope": {
+    "protocol": "gb2_protected_exclusive_task_review_request_v1",
+    "binds": [
+      "context",
+      "issued_at",
+      "v4_ref",
+      "source_request_fingerprint",
+      "source_receipt_fingerprint",
+      "source_summary_fingerprint",
+      "focus_fingerprint",
+      "task_packet_fingerprint",
+      "proposed_task_ids",
+      "review_issue",
+      "response_protocol"
+    ],
+    "comment_wrapper_protocol": "gb2_protected_exclusive_task_external_review_v1",
+    "nested_response_protocol": "gb2_exclusive_task_review_response_v1",
+    "pending_authority": "TASK_RESPONSE_RECEIPT_REQUIRES_PROTECTED_ASSERT",
+    "asserted_authority": "PROTECTED_TASK_RESPONSE_AUTHENTICATION_ONLY_NOT_RENTAL_OR_QUALIFICATION"
+  },
+  "controlled_tests": "Exact fixture source review + calibrated quotes and task declarations, mocked identity and transport only. Reject wrong reviewer/issue/context, stale/edited/malformed/duplicate JSON/nonfinite, missing/duplicate/deferred/misbound task, incomplete prerequisites/unresolved free work, rehashed mismatched explicit payer/job, missing/bad source reauthentication, changed V4 ref/digest, late duplicate response, private receipt tamper. Exact valid disjoint task decisions preserved. All-DEFER no request or traffic. Authentication only; no actual independent response or money.",
+  "remaining_integration": [
+    "Owner independently review and apply through normal V5 protected approval; no protected change made.",
+    "Protected workflow must pin reviewed V4 reconstruction CLI and exact code ref; invoke network-none uncredentialed with original source request/body/summary, focus and actual proposals. Use canonical reconstruction output rather than externally supplied stage; no V4 import into credential process.",
+    "Deliver only explicitly approved public-safe task material to existing independent reviewer; private stage/artifacts and raw pages remain private. No export, post, CLI dispatch or workflow hook provided in this slice.",
+    "Only after real nondeferred tasks: protected owner wires task_envelope, receive_task_review, assert_task_authenticated; positive task identity not commercial qualification/rental authority. Independently approved exact workload, budget, and release checks remain separate; keep interim paid-work hold.",
+    "Actual original private source manifest unavailable in this executor; current retained tasks all DEFER and no task review required. No duplication of actual public source reviews."
+  ],
+  "actual_authenticated_new_tasks": 0,
+  "paid_ready": 0,
+  "rental_authorized": false,
+  "commercial_qualification": false,
+  "external_actions_or_new_spend": false,
+  "remote_writes": false
+}

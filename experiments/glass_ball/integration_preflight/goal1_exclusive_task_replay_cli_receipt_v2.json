@@ -1,0 +1,60 @@
+{
+  "actual_run_id": 51836815409,
+  "added_blobs": {
+    "exclusive_task_replay.py": "b99d91cede60dc95d2f73cab5933b20ebd3d6c05",
+    "test_exclusive_task_replay.py": "3fbb89d2026ac867ffc5aef013d0abf383c3edd0"
+  },
+  "additional_adversarial_controls": 7,
+  "authority": "EXACT_G1_STAGE_CREDENTIAL_FREE_RECONSTRUCTION_ONLY_NOT_AUTHENTICATED_REVIEW_OR_RENTAL",
+  "base_blobs": {
+    "exclusive_task_review.py": "fa9345f2cce3fedc044fb49516fae54e0e23030b",
+    "reviewed_source_priority.py": "a6d0402f189cc42e4ef66a436458cb2f486c76eb",
+    "test_exclusive_task_review.py": "55ca961f5194f35c3ed1e131a65137cdc019a06f"
+  },
+  "base_g1_ref": "86c81c5c386e18e324aadfd360fbc88a6ccc5072",
+  "commercial_qualification": false,
+  "counts": {
+    "focused": 30,
+    "outside_focus": 110,
+    "paid_ready": 0,
+    "proposed": 0
+  },
+  "declared_frame_scope": "Explicit present customer/job must match normalized exact source buyer/transaction, partial or different refused. Absent historical frame remains valid, actual declared frame matched. New stage output byte-identical to prior actual e40cd36f...",
+  "explicit_prerequisite_packets": 29,
+  "incremental_spend": 0,
+  "limits": "All original retained source artifacts are read-only; exact prior curated proposal script regenerated deferred input without any fresh research. Controlled positive task shape not approval. Raw inputs/quote-bearing packet not published. Protected V5 owner must independently assert original source reviewer, pin reviewed V4 revision and input manifest, run isolated uncredentialed stage, verify task envelope and approved reviewer, then enable only through normal review. Current all-DEFER requires no task comment, paid workload or workflow run.",
+  "modified_blobs": {
+    "exclusive_task_review.py": "ceddd27d09c1aa5fe025e2584a5325a37d0c6b43",
+    "test_exclusive_task_review.py": "06de139fddf959d3c67f7108d054a9c7530ec9f7"
+  },
+  "observations": 44,
+  "paid_ready": 0,
+  "patch_sha256": "d3575d369dfd512d83e5562b2317cf352d3477b3a881e049f15ca459b0e64fc8",
+  "prior_triage_exact_json_equal": true,
+  "protected_workflow_deployed": false,
+  "rental_authorized": false,
+  "repeat_output_sha256": "e40cd36fc678a2f947a684abd8bc9a3aac447ac394feb399497c29b8181a1ab8",
+  "requires_task_review": false,
+  "retained_manifest_sha256": "dde5dedc4ebb2286dd6c6337265fe4814c2e43f4f3a4976d961017efceb27b24",
+  "retained_prior_triage_receipt_sha256": "7c3b746f0e19775c2d05196e2287ca51ddc337df5f7bb077e17db631976e3205",
+  "retained_proposal_generation_script_sha256": "bc07cbbcc7500f05ec7add8f20f2c4aa78dbfc8ece2832a3e9517121abf540da",
+  "retained_source_artifact_raw_sha256": {
+    "focus": "9d13fa33b9a0079532b1a3644e0daed4a7f05da674b8ef9106a44a4d5f23c211",
+    "proposals": "abeaef72908d3ef3e77c9c9d28bfe46d330462095c9562cb7a86ee636eceb6bf",
+    "source_request": "8a796991aea36f05f871d3b52f342d67d987ddf3ccee943edf6deca0a8b32f82",
+    "source_response": "d052f29291762c9b81ee58970f196ea370fba0d9f25961977f00f0d7593dec4d",
+    "source_summary": "0a4433dabb648aaff657096481dbf417812907241b5d4763853d8df92850b5a2"
+  },
+  "reviewer_authenticated": false,
+  "root_focused": {
+    "log_sha256": "74af6939f844c7763ebcefb1c13cd4be441889851d06e7a52e5a61d29d9fb4cc",
+    "red_three_subcases_log_sha256": "a6e1e9dcbd0bb4466b12819a979e18b88bdcf2531f112158256254d139e341bf",
+    "strict_patch_applied_tests": 12,
+    "strict_patch_log_sha256": "8331745326e98533af23b7fefffed6ef47576e309dbcf52683e4f56de912f177",
+    "tests": 12
+  },
+  "source_or_task_review_posted": false,
+  "stage_fingerprint": "bfdad12eb131d3a3533ea154d6a76c089f95bb644a74049e675e12fe2a65acff",
+  "supersedes": "goal1_exclusive_task_replay_cli_handoff.patch (v1), do not apply both; exact G1 base only",
+  "v2_actual_replay_sha256": "e40cd36fc678a2f947a684abd8bc9a3aac447ac394feb399497c29b8181a1ab8"
+}
