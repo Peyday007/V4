@@ -1,0 +1,134 @@
+{
+  "after_sha256": "ba1b73571be95622786fdf426703a70f23ab8979683cc8c53c8a8d54211d8c8e",
+  "authority": "ACTUAL_CAPTURED_INPUTS_PAIRED_CONTROLLED_TRANSPORT_NO_NETWORK_OR_NEW_EVIDENCE",
+  "before_sha256": "543df0700a30139b9fd14a34eab11b6af95112f00230d9046f6a776c39b84cac",
+  "controlled_plan_urls": {
+    "299234c16367a900214b941f": "https://www.cityofmadison.com/parks/special-events/parks/park-event-permit",
+    "9b802b282d8e420e20008e97": "https://www.flowgilelogistics.com/pricing/"
+  },
+  "effective_ledger": "8c30ec3573e16aca5205cf7759ca48d0bce9eaab2bc0800151a9cea8ec410228",
+  "native_actual_run": 51910002967,
+  "paid_calls": 0,
+  "pairs": [
+    {
+      "native_direct": {
+        "after": {
+          "bundle_fingerprint": "c8170c9f1e20e9da29b67ff7341773b433c2ab620914abb0248045bf8aa632bc",
+          "direct_page_requests": 2,
+          "distinct_sitemaps": 0,
+          "init_and_collect_wall_seconds": 0.00488,
+          "init_wall_seconds": 4e-05,
+          "outcome_statuses": {
+            "299234c16367a900214b941f": "READABLE_CONSTRAINT_CONTEXT_PENDING_REVIEW",
+            "9b802b282d8e420e20008e97": "RETRYABLE_TRANSPORT_ERROR"
+          },
+          "robots_requests": 2,
+          "sitemap_requests": 0
+        },
+        "before": {
+          "bundle_fingerprint": "c8170c9f1e20e9da29b67ff7341773b433c2ab620914abb0248045bf8aa632bc",
+          "direct_page_requests": 2,
+          "distinct_sitemaps": 41,
+          "init_and_collect_wall_seconds": 0.052392,
+          "init_wall_seconds": 0.046653,
+          "outcome_statuses": {
+            "299234c16367a900214b941f": "READABLE_CONSTRAINT_CONTEXT_PENDING_REVIEW",
+            "9b802b282d8e420e20008e97": "RETRYABLE_TRANSPORT_ERROR"
+          },
+          "robots_requests": 2,
+          "sitemap_requests": 41
+        }
+      },
+      "order": [
+        "before",
+        "after"
+      ],
+      "ordinary_web": {
+        "after": {
+          "direct_page_requests": 0,
+          "distinct_hit_urls": 79,
+          "distinct_sitemaps": 41,
+          "ranked_hit_count": 108,
+          "ranked_results_fingerprint": "b40a257f24eeec83f541db559c149e3a888dbd134f22e8ae36c5162dc8176466",
+          "robots_requests": 0,
+          "sitemap_requests": 41
+        },
+        "before": {
+          "direct_page_requests": 0,
+          "distinct_hit_urls": 79,
+          "distinct_sitemaps": 41,
+          "ranked_hit_count": 108,
+          "ranked_results_fingerprint": "b40a257f24eeec83f541db559c149e3a888dbd134f22e8ae36c5162dc8176466",
+          "robots_requests": 0,
+          "sitemap_requests": 41
+        }
+      }
+    },
+    {
+      "native_direct": {
+        "after": {
+          "bundle_fingerprint": "c8170c9f1e20e9da29b67ff7341773b433c2ab620914abb0248045bf8aa632bc",
+          "direct_page_requests": 2,
+          "distinct_sitemaps": 0,
+          "init_and_collect_wall_seconds": 0.002258,
+          "init_wall_seconds": 3.1e-05,
+          "outcome_statuses": {
+            "299234c16367a900214b941f": "READABLE_CONSTRAINT_CONTEXT_PENDING_REVIEW",
+            "9b802b282d8e420e20008e97": "RETRYABLE_TRANSPORT_ERROR"
+          },
+          "robots_requests": 2,
+          "sitemap_requests": 0
+        },
+        "before": {
+          "bundle_fingerprint": "c8170c9f1e20e9da29b67ff7341773b433c2ab620914abb0248045bf8aa632bc",
+          "direct_page_requests": 2,
+          "distinct_sitemaps": 41,
+          "init_and_collect_wall_seconds": 0.058809,
+          "init_wall_seconds": 0.054326,
+          "outcome_statuses": {
+            "299234c16367a900214b941f": "READABLE_CONSTRAINT_CONTEXT_PENDING_REVIEW",
+            "9b802b282d8e420e20008e97": "RETRYABLE_TRANSPORT_ERROR"
+          },
+          "robots_requests": 2,
+          "sitemap_requests": 41
+        }
+      },
+      "order": [
+        "after",
+        "before"
+      ],
+      "ordinary_web": {
+        "after": {
+          "direct_page_requests": 0,
+          "distinct_hit_urls": 79,
+          "distinct_sitemaps": 41,
+          "ranked_hit_count": 108,
+          "ranked_results_fingerprint": "b40a257f24eeec83f541db559c149e3a888dbd134f22e8ae36c5162dc8176466",
+          "robots_requests": 0,
+          "sitemap_requests": 41
+        },
+        "before": {
+          "direct_page_requests": 0,
+          "distinct_hit_urls": 79,
+          "distinct_sitemaps": 41,
+          "ranked_hit_count": 108,
+          "ranked_results_fingerprint": "b40a257f24eeec83f541db559c149e3a888dbd134f22e8ae36c5162dc8176466",
+          "robots_requests": 0,
+          "sitemap_requests": 41
+        }
+      }
+    }
+  ],
+  "plan_fingerprint": "277a7f86cca390290fcf60f00fcf20b850409cb69699da42f55323b98f4fb4ee",
+  "real_qualification_proven": false,
+  "run21_actual_run": 51900525119,
+  "run21_captured_rows": 92,
+  "run21_distinct_hosts": 18,
+  "run21_distinct_queries": 35,
+  "run21_distinct_urls": 79,
+  "run21_request_sha256": "0585f835b6f50b4727cbff8931d92261e6f733663dbbc4db3829eceb9ac5bad5",
+  "source_read_status_counts_from_actual_run": {
+    "reviewed_constraint_only": 1,
+    "transport_error": 1
+  }
+}

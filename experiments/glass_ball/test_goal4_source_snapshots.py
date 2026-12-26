@@ -184,6 +184,63 @@ class Sessions(unittest.TestCase):
             self.assertEqual(len(timing),1)
             self.assertGreaterEqual(timing[0]['plan_wall_seconds'],0)
             self.assertGreaterEqual(timing[0]['collect_wall_seconds'],0)
+            self.assertGreaterEqual(timing[0]['source_init_wall_seconds'],0)
+            self.assertEqual(timing[0]['generic_index']['completed_build_sitemap_requests'],0)
             self.assertEqual(timing[0]['robots']['rule_fetches'],0)
+
+class LazyIndex(unittest.TestCase):
+    def test_exact_direct_reads_do_not_initialize_unrelated_guide_index(self):
+        from unittest.mock import patch
+        calls=[]
+        def fetch(url,**kwargs):
+            calls.append(url)
+            if url.endswith('/robots.txt'):return b'User-agent: *\nAllow: /'
+            if url in m.SITEMAPS:return b'<urlset/>'
+            return BODY.encode()
+        with patch.object(m,'web_search',side_effect=AssertionError('unexpected generic search')):
+            src=m.Sources(fetch=fetch)
+            self.assertEqual(src.read({'kind':'web','url':URL},str),BODY)
+            self.assertEqual(calls,['https://example.com/robots.txt',URL])
+            self.assertEqual(src.index_snapshot_metrics()['completed_build_sitemap_requests'],0)
+            self.assertFalse(src.index_snapshot_metrics()['catalogue_available'])
+            # A later explicit request for the existing catalogue still builds it.
+            self.assertEqual(src.index.pages,[])
+            self.assertEqual(set(calls[2:]),set(m.SITEMAPS))
+            self.assertEqual(len(calls),2+len(m.SITEMAPS))
+            self.assertEqual(src.index_snapshot_metrics()['completed_build_sitemap_requests'],len(m.SITEMAPS))
+
+    def test_prepared_cache_and_nonweb_search_do_not_build_index(self):
+        from unittest.mock import patch
+        calls=[]
+        def fetch(url,**kwargs):
+            calls.append(url)
+            return b'<urlset/>'
+        prepared={'search_cache':[{'kind':'web','phrase':'retained query','hits':[{'url':URL}]}]}
+        with patch.object(m,'filings',return_value=[{'kind':'filing','url':URL}]):
+            src=m.Sources(fetch=fetch,prepared=prepared)
+            self.assertEqual(src.search({'kind':'web','phrase':'retained query'}),[{'url':URL}])
+            self.assertEqual(src.search({'kind':'filing','phrase':'supplier contract'}),[{'kind':'filing','url':URL}])
+            self.assertEqual(calls,[])
+
+    def test_late_concurrent_web_search_keeps_full_index_and_ranked_hits(self):
+        from unittest.mock import patch
+        calls=[];guard=threading.Lock()
+        def fetch(url,**kwargs):
+            with guard:calls.append(url)
+            time.sleep(.001)
+            return b'<urlset><loc>https://example.com/courier-delivery-rates</loc><loc>https://example.com/fence-installation-prices</loc></urlset>'
+        with patch.object(m,'web_search',side_effect=lambda q,fetch:[{'kind':'web','url':'https://example.com/search','title':q,'snippet':''}]):
+            src=m.Sources(fetch=fetch)
+            self.assertEqual(calls,[])
+            queries=[{'kind':'web','phrase':'courier delivery rates'},{'kind':'web','phrase':'fence installation prices'}]
+            with ThreadPoolExecutor(2) as pool:
+                results=list(pool.map(src.search,queries))
+            self.assertEqual(len(calls),len(m.SITEMAPS))
+            self.assertEqual(set(calls),set(m.SITEMAPS))
+            self.assertEqual([r[0]['url'] for r in results],['https://example.com/courier-delivery-rates','https://example.com/fence-installation-prices'])
+            self.assertEqual([r[-1]['title'] for r in results],[q['phrase'] for q in queries])
+            self.assertEqual(src.search(queries[0]),results[0])
+            self.assertEqual(len(calls),len(m.SITEMAPS))
+
 
 if __name__=='__main__':unittest.main()

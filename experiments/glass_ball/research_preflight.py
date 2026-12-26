@@ -647,7 +647,9 @@ def main():
         if result.get('focus')!=plan.get('focus'):raise SystemExit('prepared source packet belongs to a different focus receipt')
     else:
         if args.fetch:
+            source_init_started=time.monotonic()
             source_client=market_sources.Sources()
+            source_init_seconds=time.monotonic()-source_init_started
             collect_started=time.monotonic()
             result=collect(plan,source_client,parse_page,max_queries=min(80,max(1,args.max_queries)))
             collect_seconds=time.monotonic()-collect_started
@@ -656,7 +658,9 @@ def main():
             print(json.dumps({'protocol':'gb2_cpu_preflight_transport_timing_v1',
                               'authority':'LOCAL_PHASE_WALL_SECONDS_AND_OVERLAPPING_RULE_ATTEMPTS_NOT_COMMERCIAL_READINESS',
                               'plan_wall_seconds':round(plan_seconds,6),
+                              'source_init_wall_seconds':round(source_init_seconds,6),
                               'collect_wall_seconds':round(collect_seconds,6),
+                              'generic_index':source_client.index_snapshot_metrics(),
                               'robots':source_client.robots_snapshot_metrics()}))
         else:
             result=plan
