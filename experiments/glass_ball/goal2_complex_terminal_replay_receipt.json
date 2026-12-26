@@ -1,0 +1,857 @@
+{
+  "after": {
+    "actual_negative_controls": [
+      {
+        "cases": [
+          {
+            "case": "actual_original_failed",
+            "conditional_status": "CONDITIONAL_PATH_BLOCKED",
+            "execution_authorized": false,
+            "qualified": 0,
+            "result_fingerprint": "233180e45ddd23caca9435f4f81a9778c9993d9042bf80b6cf92977ae68ce4dd",
+            "selected": null,
+            "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+          },
+          {
+            "case": "actual_periodic_missing_price",
+            "conditional_status": null,
+            "execution_authorized": false,
+            "qualified": 0,
+            "result_fingerprint": "405a4bd4c037ae7c14274195bda38279e2fae070ad51ed6ac8d7c04b2a2a8f68",
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "case": "actual_joint_missing_price_and_cost",
+            "conditional_status": null,
+            "execution_authorized": false,
+            "qualified": 0,
+            "result_fingerprint": "436e69e4991626618ec5203bc3b58cbb1bf0b45d49e21ff9ad53a8e5292390ac",
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "case": "controlled_fixed_recurring",
+            "conditional_status": "CONDITIONAL_FEASIBLE_PENDING_EVIDENCE",
+            "execution_authorized": false,
+            "qualified": 0,
+            "result_fingerprint": "a0ec7c4e5df640843d90b22ce967e52dfd8275786d64a7d2eb2bddda847136f3",
+            "selected": null,
+            "verdict": "RECURRING_CONDITIONAL_AUDIT_NOT_FIT_VERIFIED"
+          },
+          {
+            "case": "controlled_fixed_batch",
+            "conditional_status": "CONDITIONAL_FEASIBLE_PENDING_EVIDENCE",
+            "execution_authorized": false,
+            "qualified": 0,
+            "result_fingerprint": "ef85f07381bedd38850e1a1e50a8f79b7059fa38eeb16b61c6e4b7077fcc216f",
+            "selected": null,
+            "verdict": "BATCH_CONDITIONAL_AUDIT_NOT_FIT_VERIFIED"
+          }
+        ],
+        "joint_dossier_fingerprint": "d9fe9314056105122ed33bee0c9d19602b21fd2ab7c1ec29e07de56ac4de79f8",
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "recurring_dossier_fingerprint": "c65f867b1dfa648000dacc3fec3ec74c73121d6bbe9b57f1b7b805341e4cae3a"
+      },
+      {
+        "cases": [
+          {
+            "case": "actual_original_failed",
+            "conditional_status": "CONDITIONAL_PATH_BLOCKED",
+            "execution_authorized": false,
+            "qualified": 0,
+            "result_fingerprint": "8618cd4d0842e3b069e2a8858e11625248035aba07e8305144f9d93ee98bcd31",
+            "selected": null,
+            "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+          },
+          {
+            "case": "actual_periodic_missing_price",
+            "conditional_status": null,
+            "execution_authorized": false,
+            "qualified": 0,
+            "result_fingerprint": "6b5a607b2376541b14633d388287b77747a0e8d1532c500bbc4cde53f88ed534",
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "case": "actual_joint_missing_price_and_cost",
+            "conditional_status": null,
+            "execution_authorized": false,
+            "qualified": 0,
+            "result_fingerprint": "2193f9794f8e7c34471e9aee6fe598c00d6ecfd50db63d7c5ed0907b77fe7937",
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "case": "controlled_fixed_recurring",
+            "conditional_status": "CONDITIONAL_FEASIBLE_PENDING_EVIDENCE",
+            "execution_authorized": false,
+            "qualified": 0,
+            "result_fingerprint": "c8d55f19cd5a65c302b1bce70f99120efc33c064fdc0404721fd4a9f79059a7b",
+            "selected": null,
+            "verdict": "RECURRING_CONDITIONAL_AUDIT_NOT_FIT_VERIFIED"
+          },
+          {
+            "case": "controlled_fixed_batch",
+            "conditional_status": "CONDITIONAL_FEASIBLE_PENDING_EVIDENCE",
+            "execution_authorized": false,
+            "qualified": 0,
+            "result_fingerprint": "2584b8f0edb9cb2a6e1576288256b78ebb37769007c6528cbbbedbe62f089f7b",
+            "selected": null,
+            "verdict": "BATCH_CONDITIONAL_AUDIT_NOT_FIT_VERIFIED"
+          }
+        ],
+        "joint_dossier_fingerprint": "d9fe9314056105122ed33bee0c9d19602b21fd2ab7c1ec29e07de56ac4de79f8",
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "recurring_dossier_fingerprint": "c65f867b1dfa648000dacc3fec3ec74c73121d6bbe9b57f1b7b805341e4cae3a"
+      },
+      {
+        "cases": [
+          {
+            "case": "actual_original_failed",
+            "conditional_status": "CONDITIONAL_PATH_BLOCKED",
+            "execution_authorized": false,
+            "qualified": 0,
+            "result_fingerprint": "ef179eefe474c67426c6101c99b9d15c020eb11849365ae76ed4c6abda32b7a4",
+            "selected": null,
+            "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+          },
+          {
+            "case": "actual_periodic_missing_price",
+            "conditional_status": null,
+            "execution_authorized": false,
+            "qualified": 0,
+            "result_fingerprint": "76918b1928192747dddc7b468c7a1b5496e987177373f13064f8991d184e22d8",
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "case": "actual_joint_missing_price_and_cost",
+            "conditional_status": null,
+            "execution_authorized": false,
+            "qualified": 0,
+            "result_fingerprint": "f9179ec29c8e4dc23618f72aab247b8c148317de9ead4449493f8315b6a4bc53",
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "case": "controlled_fixed_recurring",
+            "conditional_status": "CONDITIONAL_FEASIBLE_PENDING_EVIDENCE",
+            "execution_authorized": false,
+            "qualified": 0,
+            "result_fingerprint": "40b177bdc3bd469b9c6fd84ee163d68d06c4538aa3fcd1a3713533c339bf8037",
+            "selected": null,
+            "verdict": "RECURRING_CONDITIONAL_AUDIT_NOT_FIT_VERIFIED"
+          },
+          {
+            "case": "controlled_fixed_batch",
+            "conditional_status": "CONDITIONAL_FEASIBLE_PENDING_EVIDENCE",
+            "execution_authorized": false,
+            "qualified": 0,
+            "result_fingerprint": "803d920e76fec4f47d2a0b0d8d3d9b2bac61e1562395e156ea445cae5b88b12b",
+            "selected": null,
+            "verdict": "BATCH_CONDITIONAL_AUDIT_NOT_FIT_VERIFIED"
+          }
+        ],
+        "joint_dossier_fingerprint": "d9fe9314056105122ed33bee0c9d19602b21fd2ab7c1ec29e07de56ac4de79f8",
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "recurring_dossier_fingerprint": "c65f867b1dfa648000dacc3fec3ec74c73121d6bbe9b57f1b7b805341e4cae3a"
+      }
+    ],
+    "controls": {
+      "batch": {
+        "execution_authorized": false,
+        "fixed_cash_fingerprint": "f127f79433ed50c6a989b22a8fff7416d272ddd0880d21d9af4195854b2bac94",
+        "generic_result": "4f86d607c791a249f03b06de8f597109bdd8c23dd6570e69a8c4d0990ae73847",
+        "modeled_outcome_fingerprint": "f722359aa415cbc8d8b433f67d7cf435d0c45112246b155a4240ba193782638f",
+        "status": "CONDITIONAL_FEASIBLE_PENDING_EVIDENCE",
+        "terminal_stages": {
+          "accepted_delivery": {
+            "conditional_day": 5,
+            "conditional_dependency_on_cutoff_decision": "COMMIT_AUTHORIZED_FIXED_BATCH",
+            "depends_on": [
+              "batch_cutoff"
+            ],
+            "established": false,
+            "id": "accepted_delivery",
+            "on_rejection": "RECORD_REJECTED_DELIVERY; RETAIN_INCURRED_COST_AND_REFUND_REMAINING_DEPOSITS; NO_PAYOUT",
+            "required_evidence": "Actual complete joint delivery/customer acceptance before funds become eligible for release; verify residual obligations and payout.",
+            "responsible_role": "supplier and fulfillment operator"
+          },
+          "batch_cutoff": {
+            "allowed_cutoff_decisions": [
+              "NOT_RUN",
+              "CANCEL_OR_HOLD",
+              "COMMIT_AUTHORIZED_FIXED_BATCH"
+            ],
+            "commit_rule": "Only actual completed acquisition and matched cleared refundable deposits, verified retained supplier minimum, exact supplier terms, cash, all costs and reserves, no prior stop, and current explicit authorization within the original fixed pilot may permit commitment. If missing, cancel or hold and reconcile; never release escrow or proof.",
+            "day": 3,
+            "depends_on": [],
+            "established": false,
+            "id": "batch_cutoff",
+            "maximum_fixed_pilot_committed_expense": "288",
+            "maximum_paid_units": 6,
+            "partial_refund_contract": {
+              "cancelled_paid_units_at_cutoff": 1,
+              "partial_refund_days": 1,
+              "refund_fee_per_unit": "2",
+              "scope": "FULL_GROSS_REFUND_ON_CANCELLED_UNITS_NO_POST_DELIVERY_CLAIMS_IN_SCENARIO"
+            },
+            "required_evidence": "Verify cleared paid unit threshold, exact shared supplier expense, unrestricted cash, deadline, obligations, preproof cap and any independently verified authorization. Otherwise cancel. Fixed pilot: no above-preproof commitment, even if deposits clear.",
+            "required_minimum_paid_units": 4,
+            "required_resolutions_by_cutoff_branch": {
+              "CANCEL_OR_HOLD": [
+                "record_actual_retained_cleared_paid_units_or_none",
+                "do_not_commit_supplier",
+                "keep_full_refund_and_fee_obligations_cash_backed"
+              ],
+              "COMMIT_AUTHORIZED_FIXED_BATCH": [
+                "verify_actual_retained_cleared_paid_units_after_cancellations",
+                "verify_actual_supplier_terms_unrestricted_cash_and_preproof_capacity",
+                "verify_current_explicit_bounded_owner_authority"
+              ],
+              "NOT_RUN": [
+                "record_denied_missing_prerequisite_or_earlier_stop",
+                "record_no_actual_deposit_or_reconcile_any_incurred_expense"
+              ]
+            },
+            "resolution_rule": "RECORD_CUTOFF_EVEN_IF_NOT_RUN_ZERO_DEPOSITS_OR_UNRECONCILED; NO_SUCCESS_PREREQUISITE",
+            "responsible_role": "owner and independent reviewer",
+            "threshold_basis": "RETAINED_CLEARED_PAID_UNITS_AFTER_CUTOFF_CANCELLATIONS"
+          },
+          "payout_clearance": {
+            "conditional_day": 7,
+            "conditional_dependency_on_delivery_resolution": "ACCEPTED",
+            "depends_on": [
+              "accepted_delivery"
+            ],
+            "established": false,
+            "id": "payout_clearance",
+            "required_evidence": "Actual cleared unrestricted payment; accepted but held funds are not available cash or objective collections.",
+            "responsible_role": "collecting operator and processor"
+          },
+          "proof_review": {
+            "allowed_review_decisions": [
+              "STOP_OR_HOLD",
+              "OBJECTIVE_MET_NO_FURTHER_COMMITMENT"
+            ],
+            "conditional_review_day": 8,
+            "depends_on": [],
+            "established": false,
+            "go_requires": [
+              "matched_paid_fulfilled_cohort",
+              "exact_obligation_and_cash_receipts",
+              "authenticated_independent_review",
+              "explicit_owner_authorization"
+            ],
+            "go_rule": "Only complete reconciled independently verified retained paid-unit threshold, accepted delivery, unrestricted cash and current objective may support a positive conclusion. No further batch, expansion or proof release is permitted by this review.",
+            "id": "proof_review",
+            "minimum_paid_delivered_cleared": 4,
+            "required_evidence": "After fixed review only: verify distinct eligible contacts, every deposit, retained paid unit, accepted joint delivery, unrestricted payout, refund and fee, failed-order costs, full post-commitment delivery rejection (no supplier cost recovery or earned cash assumed), gross refunds, and standing obligations; below threshold, no proof, even if the supplier minimum was met. If objective is unmet, revise or stop; no second batch or scale inferred.",
+            "required_resolutions_by_cutoff_branch": {
+              "CANCELLED": [
+                "refund_all_deposits_or_record_none",
+                "delivery_and_payout_not_applicable"
+              ],
+              "CENSORED_OR_UNRECONCILED": [
+                "record_missing_cutoff_acceptance_payout_or_refund",
+                "hold_new_commitments_and_reconcile_remaining_liabilities"
+              ],
+              "COMMITTED": [
+                "accepted_delivery",
+                "payout_clearance",
+                "refund_if_applicable"
+              ],
+              "NOT_RUN": [
+                "record_denied_missing_prerequisite_or_earlier_stop",
+                "record_no_actual_cohort_or_reconcile_incurred_setup"
+              ],
+              "REJECTED_DELIVERY": [
+                "refund_all_remaining_deposits",
+                "reconcile_nonrecoverable_supplier_costs",
+                "record_rejection_and_no_payout_no_proof"
+              ]
+            },
+            "resolution_rule": "RECORD_REVIEW_EVEN_IF_NOT_RUN_CANCELLED_OR_NO_PAYMENT; MARK_HOLD_ON_UNRECONCILED_LIABILITY; NO_SUCCESS_PREREQUISITE",
+            "responsible_role": "independent reviewer and owner"
+          },
+          "reconcile": {
+            "day": 10,
+            "depends_on": [
+              "proof_review"
+            ],
+            "depends_on_any": [],
+            "established": false,
+            "id": "reconcile",
+            "required_evidence": "Reconcile actual accepted delivery or cancellation, cleared/earned cash, all outstanding obligations, expenses and objective result. Distinguish unpaid/refundable balances.",
+            "required_resolutions_by_review_branch": {
+              "OBJECTIVE_MET_NO_FURTHER_COMMITMENT": [
+                "record_actual_current_objective_result",
+                "reconcile_all_incurred_obligations_no_new_batch"
+              ],
+              "STOP_OR_HOLD": [
+                "record_not_run_cancelled_rejected_or_incomplete_batch",
+                "reconcile_all_refunds_escrow_incurred_costs_and_remaining_liabilities"
+              ]
+            },
+            "resolution_rule": "RECORD_DEADLINE_RESULT_EVEN_IF_NOT_RUN_CANCELLED_REJECTED_OR_UNRECONCILED; KEEP_OUTSTANDING_LIABILITIES_OPEN; NO_SUCCESS_PREREQUISITE",
+            "responsible_role": "plan owner and independent reviewer"
+          },
+          "refund": {
+            "conditional_cancellation_refund_day": 5,
+            "conditional_partial_refund_day": 5,
+            "conditional_post_commitment_rejection_refund_day": 7,
+            "depends_on": [
+              "batch_cutoff"
+            ],
+            "established": false,
+            "id": "refund",
+            "required_evidence": "Upon full cancellation, refund every cleared deposit in full; in a retained batch refund the explicitly cancelled units at their separate due date. Keep gross refunds and extra refund fee reserves cash-backed until paid. Full cancellation is alternative to delivery; partial cancellation may coexist with delivery. On rejected delivery, keep supplier costs incurred and refund all remaining deposits; no payout or proof.",
+            "required_refund_triggers": [
+              "CANCELLED_WITH_CLEARED_DEPOSITS",
+              "PARTIAL_CANCELLATION_WITH_CLEARED_DEPOSITS",
+              "REJECTED_DELIVERY_WITH_OUTSTANDING_DEPOSITS"
+            ],
+            "responsible_role": "collecting operator",
+            "trigger_rule": "Resolve actual refund triggers irrespective of delivery success; if no deposit or cancellation, record none, not an invented refund. Keep any unresolved liability open; no new payment authority."
+          }
+        }
+      },
+      "recurring": {
+        "execution_authorized": false,
+        "fixed_cash_fingerprint": "4aa5e4d227eb799e5ea520a43ce4712b25b227e9b1798decacedd3340fdd66af",
+        "generic_result": "5bcb84cbfb9adf6252c3f1ac487ccae8a393db8843435bbe2385fa3646dcd3e4",
+        "modeled_outcome_fingerprint": "96547294777f0ad6da3ee84d111b9810e0627683991f1dabadd6da2cf5487a15",
+        "status": "CONDITIONAL_FEASIBLE_PENDING_EVIDENCE",
+        "terminal_stages": {
+          "period_0_review": {
+            "allowed_review_decisions": [
+              "STOP_OR_HOLD",
+              "CONTINUE_AUTHORIZED_FIXED_COHORT"
+            ],
+            "conditional_review_day": 9,
+            "continue_rule": "Only a complete current reconciled period meeting its own threshold, every prior review continued, matched cleared buyer identities, verified next separate opt-in, current actual capacity and funding, and still-valid explicit owner authority within the fixed original cohort may permit the scheduled next commitment. No proof release or restart after any stop/hold; reconstruct a new plan before reconsideration.",
+            "depends_on": [],
+            "established": false,
+            "id": "period_0_review",
+            "on_threshold_failure": "STOP_NEW_COMMITMENTS_RECONCILE_PRIOR_LIABILITIES",
+            "period_id": "initial",
+            "required_evidence": "Reconcile exact accepted and cleared units, fees, liabilities and buyer identities; verify new separate renewal opt-in before subsequent commitment. If threshold or adverse constraints fail, stop new commitments and retain existing obligations; no proof or authority release.",
+            "required_resolutions_by_period_branch": {
+              "CENSORED_OR_UNRECONCILED": [
+                "record_missing_acceptance_clearance_or_open_liability",
+                "hold_all_new_commitments_and_continue_reconciliation"
+              ],
+              "COMPLETE": [
+                "reconcile_exact_period_threshold_eligible_previous_cleared_buyers_and_new_opt_in",
+                "recheck_available_cash_capacity_costs_and_all_constraints"
+              ],
+              "NOT_RUN": [
+                "record_denied_missing_prerequisite_or_prior_stop",
+                "record_no_new_commitment_or_reconcile_any_incurred_expense"
+              ],
+              "STOPPED_REJECTED_OR_BELOW_THRESHOLD": [
+                "record_actual_cohort_acceptance_rejection_and_payment",
+                "reconcile_incurred_cost_remedies_and_liabilities",
+                "stop_all_new_period_commitments"
+              ]
+            },
+            "resolution_rule": "RECORD_DATED_REVIEW_EVEN_IF_NOT_RUN_STOPPED_REJECTED_OR_UNCLEARED; NO_SUCCESS_PREREQUISITE",
+            "responsible_role": "collecting operator and independent reviewer"
+          },
+          "period_1_commit": {
+            "conditional_day": 10,
+            "conditional_dependency_on_review_decision": "CONTINUE_AUTHORIZED_FIXED_COHORT",
+            "depends_on": [
+              "period_0_review"
+            ],
+            "established": false,
+            "id": "period_1_commit",
+            "maximum_fixed_pilot_committed_expense": "472",
+            "minimum_paid_delivered_cleared": 3,
+            "on_prior_hold": "DO_NOT_COMMIT; RECORD_NOT_RUN_AND_RECONCILE",
+            "period_id": "renew1",
+            "prior_stop_rule": "STICKY_STOP_OR_HOLD_IN_ANY_PRIOR_PERIOD; NO_RESTART_WITHIN_THIS_PLAN",
+            "required_evidence": "Check separate opt-in and prior cleared cohort identities before commitment, actual costs, permissions and funding. No commitment above the original preproof/whole-cohort limits; no replacement or first-receipt release.",
+            "responsible_role": "supplier and collecting operator"
+          },
+          "period_1_review": {
+            "allowed_review_decisions": [
+              "STOP_OR_HOLD",
+              "CONTINUE_AUTHORIZED_FIXED_COHORT"
+            ],
+            "conditional_review_day": 16,
+            "continue_rule": "Only a complete current reconciled period meeting its own threshold, every prior review continued, matched cleared buyer identities, verified next separate opt-in, current actual capacity and funding, and still-valid explicit owner authority within the fixed original cohort may permit the scheduled next commitment. No proof release or restart after any stop/hold; reconstruct a new plan before reconsideration.",
+            "depends_on": [],
+            "established": false,
+            "id": "period_1_review",
+            "on_threshold_failure": "STOP_NEW_COMMITMENTS_RECONCILE_PRIOR_LIABILITIES",
+            "period_id": "renew1",
+            "required_evidence": "Reconcile exact accepted and cleared units, fees, liabilities and buyer identities; verify new separate renewal opt-in before subsequent commitment. If threshold or adverse constraints fail, stop new commitments and retain existing obligations; no proof or authority release.",
+            "required_resolutions_by_period_branch": {
+              "CENSORED_OR_UNRECONCILED": [
+                "record_missing_acceptance_clearance_or_open_liability",
+                "hold_all_new_commitments_and_continue_reconciliation"
+              ],
+              "COMPLETE": [
+                "reconcile_exact_period_threshold_eligible_previous_cleared_buyers_and_new_opt_in",
+                "recheck_available_cash_capacity_costs_and_all_constraints"
+              ],
+              "NOT_RUN": [
+                "record_denied_missing_prerequisite_or_prior_stop",
+                "record_no_new_commitment_or_reconcile_any_incurred_expense"
+              ],
+              "STOPPED_REJECTED_OR_BELOW_THRESHOLD": [
+                "record_actual_cohort_acceptance_rejection_and_payment",
+                "reconcile_incurred_cost_remedies_and_liabilities",
+                "stop_all_new_period_commitments"
+              ]
+            },
+            "resolution_rule": "RECORD_DATED_REVIEW_EVEN_IF_NOT_RUN_STOPPED_REJECTED_OR_UNCLEARED; NO_SUCCESS_PREREQUISITE",
+            "responsible_role": "collecting operator and independent reviewer"
+          },
+          "period_2_commit": {
+            "conditional_day": 17,
+            "conditional_dependency_on_review_decision": "CONTINUE_AUTHORIZED_FIXED_COHORT",
+            "depends_on": [
+              "period_1_review"
+            ],
+            "established": false,
+            "id": "period_2_commit",
+            "maximum_fixed_pilot_committed_expense": "472",
+            "minimum_paid_delivered_cleared": 2,
+            "on_prior_hold": "DO_NOT_COMMIT; RECORD_NOT_RUN_AND_RECONCILE",
+            "period_id": "renew2",
+            "prior_stop_rule": "STICKY_STOP_OR_HOLD_IN_ANY_PRIOR_PERIOD; NO_RESTART_WITHIN_THIS_PLAN",
+            "required_evidence": "Check separate opt-in and prior cleared cohort identities before commitment, actual costs, permissions and funding. No commitment above the original preproof/whole-cohort limits; no replacement or first-receipt release.",
+            "responsible_role": "supplier and collecting operator"
+          },
+          "proof_review": {
+            "allowed_review_decisions": [
+              "STOP_OR_HOLD",
+              "OBJECTIVE_MET_NO_FURTHER_COMMITMENT"
+            ],
+            "conditional_review_day": 23,
+            "depends_on": [],
+            "established": false,
+            "go_requires": [
+              "matched_paid_fulfilled_cohort",
+              "exact_obligation_and_cash_receipts",
+              "authenticated_independent_review",
+              "explicit_owner_authorization"
+            ],
+            "go_rule": "Only complete reconciled independently verified evidence of every declared period and current objective can support a positive conclusion. This is the terminal review of the fixed cohort; even a positive result permits no further period, new cohort or proof release.",
+            "id": "proof_review",
+            "required_evidence": "At every period check separately opted-in prior cleared buyer identities, accepted service, unrestricted cash, disjoint fees/costs, failed attempts and all obligations. Reconcile previous clearance before next renewal; reject any new commitment after a failed service, retain its sunk cost and verify remedies, fee release and any residual liabilities; no automatic billing, authority release or replacements. After fixed cohort review require every declared threshold and independently verified cash, risks and remaining objective. No higher-rate extrapolation, new cohort or further periods; revise or stop if any threshold or objective fails even when initial receipts were positive.",
+            "required_resolutions_by_pilot_branch": {
+              "CENSORED_OR_UNRECONCILED": [
+                "record_unresolved_period_or_outstanding_liability",
+                "hold_new_commitments_continue_reconciliation"
+              ],
+              "COMPLETE": [
+                "reconcile_every_period_threshold_and_exact_eligible_cohort",
+                "compare_actual_remaining_objective_without_imputed_payment"
+              ],
+              "NOT_RUN": [
+                "record_denied_or_missing_prerequisite",
+                "record_no_actual_cohort_or_reconcile_incurred_setup"
+              ],
+              "STOPPED_REJECTED_OR_BELOW_THRESHOLD": [
+                "retain_all_original_cohort_and_period_outcomes",
+                "reconcile_incurred_cost_and_all_liabilities",
+                "record_no_proof_no_new_period"
+              ]
+            },
+            "resolution_rule": "REVIEW_EVEN_IF_STOPPED_OR_NO_PAYMENT; NO_SUCCESS_PREREQUISITE",
+            "responsible_role": "independent reviewer and owner"
+          },
+          "reconcile": {
+            "day": 24,
+            "depends_on": [
+              "proof_review"
+            ],
+            "established": false,
+            "id": "reconcile",
+            "required_evidence": "Reconcile every period's accepted/cleared cohort, acquisition, incurred costs, unpaid fees and standing liability; preserve late payouts and missing or cancelled renewals.",
+            "required_resolutions_by_review_branch": {
+              "OBJECTIVE_MET_NO_FURTHER_COMMITMENT": [
+                "record_actual_current_objective_result",
+                "reconcile_all_incurred_obligations_no_new_commitment"
+              ],
+              "STOP_OR_HOLD": [
+                "record_not_run_or_stopped_periods",
+                "reconcile_all_incurred_obligations"
+              ]
+            },
+            "resolution_rule": "RECORD_DEADLINE_RESULT_EVEN_IF_NOT_RUN_STOPPED_OR_UNRECONCILED; KEEP_OUTSTANDING_LIABILITIES_OPEN; NO_SUCCESS_PREREQUISITE",
+            "responsible_role": "plan owner and independent reviewer"
+          }
+        }
+      }
+    }
+  },
+  "before": {
+    "actual_negative_controls": [
+      {
+        "cases": [
+          {
+            "case": "actual_original_failed",
+            "conditional_status": "CONDITIONAL_PATH_BLOCKED",
+            "execution_authorized": false,
+            "qualified": 0,
+            "result_fingerprint": "233180e45ddd23caca9435f4f81a9778c9993d9042bf80b6cf92977ae68ce4dd",
+            "selected": null,
+            "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+          },
+          {
+            "case": "actual_periodic_missing_price",
+            "conditional_status": null,
+            "execution_authorized": false,
+            "qualified": 0,
+            "result_fingerprint": "405a4bd4c037ae7c14274195bda38279e2fae070ad51ed6ac8d7c04b2a2a8f68",
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "case": "actual_joint_missing_price_and_cost",
+            "conditional_status": null,
+            "execution_authorized": false,
+            "qualified": 0,
+            "result_fingerprint": "436e69e4991626618ec5203bc3b58cbb1bf0b45d49e21ff9ad53a8e5292390ac",
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "case": "controlled_fixed_recurring",
+            "conditional_status": "CONDITIONAL_FEASIBLE_PENDING_EVIDENCE",
+            "execution_authorized": false,
+            "qualified": 0,
+            "result_fingerprint": "71a7c1450af8a4344ed02bacc08d0267846654a24995466e868bea0ad396fcf5",
+            "selected": null,
+            "verdict": "RECURRING_CONDITIONAL_AUDIT_NOT_FIT_VERIFIED"
+          },
+          {
+            "case": "controlled_fixed_batch",
+            "conditional_status": "CONDITIONAL_FEASIBLE_PENDING_EVIDENCE",
+            "execution_authorized": false,
+            "qualified": 0,
+            "result_fingerprint": "6e41788cb54f5cc5a9345f7d4618c673e96d748e52ad3028488b5a8f76f617f8",
+            "selected": null,
+            "verdict": "BATCH_CONDITIONAL_AUDIT_NOT_FIT_VERIFIED"
+          }
+        ],
+        "joint_dossier_fingerprint": "d9fe9314056105122ed33bee0c9d19602b21fd2ab7c1ec29e07de56ac4de79f8",
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "recurring_dossier_fingerprint": "c65f867b1dfa648000dacc3fec3ec74c73121d6bbe9b57f1b7b805341e4cae3a"
+      },
+      {
+        "cases": [
+          {
+            "case": "actual_original_failed",
+            "conditional_status": "CONDITIONAL_PATH_BLOCKED",
+            "execution_authorized": false,
+            "qualified": 0,
+            "result_fingerprint": "8618cd4d0842e3b069e2a8858e11625248035aba07e8305144f9d93ee98bcd31",
+            "selected": null,
+            "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+          },
+          {
+            "case": "actual_periodic_missing_price",
+            "conditional_status": null,
+            "execution_authorized": false,
+            "qualified": 0,
+            "result_fingerprint": "6b5a607b2376541b14633d388287b77747a0e8d1532c500bbc4cde53f88ed534",
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "case": "actual_joint_missing_price_and_cost",
+            "conditional_status": null,
+            "execution_authorized": false,
+            "qualified": 0,
+            "result_fingerprint": "2193f9794f8e7c34471e9aee6fe598c00d6ecfd50db63d7c5ed0907b77fe7937",
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "case": "controlled_fixed_recurring",
+            "conditional_status": "CONDITIONAL_FEASIBLE_PENDING_EVIDENCE",
+            "execution_authorized": false,
+            "qualified": 0,
+            "result_fingerprint": "bbaf66562fdeac611cd4cc3ae9d8ea35b5d88bb6a890865ceac92508b50b410b",
+            "selected": null,
+            "verdict": "RECURRING_CONDITIONAL_AUDIT_NOT_FIT_VERIFIED"
+          },
+          {
+            "case": "controlled_fixed_batch",
+            "conditional_status": "CONDITIONAL_FEASIBLE_PENDING_EVIDENCE",
+            "execution_authorized": false,
+            "qualified": 0,
+            "result_fingerprint": "22f7c0afa45e03f24c64bca8558b14dcd35bb247f089af8d42920406787eb44d",
+            "selected": null,
+            "verdict": "BATCH_CONDITIONAL_AUDIT_NOT_FIT_VERIFIED"
+          }
+        ],
+        "joint_dossier_fingerprint": "d9fe9314056105122ed33bee0c9d19602b21fd2ab7c1ec29e07de56ac4de79f8",
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "recurring_dossier_fingerprint": "c65f867b1dfa648000dacc3fec3ec74c73121d6bbe9b57f1b7b805341e4cae3a"
+      },
+      {
+        "cases": [
+          {
+            "case": "actual_original_failed",
+            "conditional_status": "CONDITIONAL_PATH_BLOCKED",
+            "execution_authorized": false,
+            "qualified": 0,
+            "result_fingerprint": "ef179eefe474c67426c6101c99b9d15c020eb11849365ae76ed4c6abda32b7a4",
+            "selected": null,
+            "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+          },
+          {
+            "case": "actual_periodic_missing_price",
+            "conditional_status": null,
+            "execution_authorized": false,
+            "qualified": 0,
+            "result_fingerprint": "76918b1928192747dddc7b468c7a1b5496e987177373f13064f8991d184e22d8",
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "case": "actual_joint_missing_price_and_cost",
+            "conditional_status": null,
+            "execution_authorized": false,
+            "qualified": 0,
+            "result_fingerprint": "f9179ec29c8e4dc23618f72aab247b8c148317de9ead4449493f8315b6a4bc53",
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "case": "controlled_fixed_recurring",
+            "conditional_status": "CONDITIONAL_FEASIBLE_PENDING_EVIDENCE",
+            "execution_authorized": false,
+            "qualified": 0,
+            "result_fingerprint": "eaff330adbf46729f991c463e002a525b6a2b70c101b2f67ad697d45bb19bf1c",
+            "selected": null,
+            "verdict": "RECURRING_CONDITIONAL_AUDIT_NOT_FIT_VERIFIED"
+          },
+          {
+            "case": "controlled_fixed_batch",
+            "conditional_status": "CONDITIONAL_FEASIBLE_PENDING_EVIDENCE",
+            "execution_authorized": false,
+            "qualified": 0,
+            "result_fingerprint": "2560023ef0a78779e507a1be2e43fd3636f96aa260a7a6194e20960c1d1449f4",
+            "selected": null,
+            "verdict": "BATCH_CONDITIONAL_AUDIT_NOT_FIT_VERIFIED"
+          }
+        ],
+        "joint_dossier_fingerprint": "d9fe9314056105122ed33bee0c9d19602b21fd2ab7c1ec29e07de56ac4de79f8",
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "recurring_dossier_fingerprint": "c65f867b1dfa648000dacc3fec3ec74c73121d6bbe9b57f1b7b805341e4cae3a"
+      }
+    ],
+    "controls": {
+      "batch": {
+        "execution_authorized": false,
+        "fixed_cash_fingerprint": "f127f79433ed50c6a989b22a8fff7416d272ddd0880d21d9af4195854b2bac94",
+        "generic_result": "4f86d607c791a249f03b06de8f597109bdd8c23dd6570e69a8c4d0990ae73847",
+        "modeled_outcome_fingerprint": "f722359aa415cbc8d8b433f67d7cf435d0c45112246b155a4240ba193782638f",
+        "status": "CONDITIONAL_FEASIBLE_PENDING_EVIDENCE",
+        "terminal_stages": {
+          "accepted_delivery": {
+            "conditional_day": 5,
+            "depends_on": [
+              "batch_cutoff"
+            ],
+            "established": false,
+            "id": "accepted_delivery",
+            "required_evidence": "Actual complete joint delivery/customer acceptance before funds become eligible for release; verify residual obligations and payout.",
+            "responsible_role": "supplier and fulfillment operator"
+          },
+          "batch_cutoff": {
+            "day": 3,
+            "depends_on": [
+              "refundable_deposits"
+            ],
+            "established": false,
+            "id": "batch_cutoff",
+            "maximum_fixed_pilot_committed_expense": "288",
+            "maximum_paid_units": 6,
+            "partial_refund_contract": {
+              "cancelled_paid_units_at_cutoff": 1,
+              "partial_refund_days": 1,
+              "refund_fee_per_unit": "2",
+              "scope": "FULL_GROSS_REFUND_ON_CANCELLED_UNITS_NO_POST_DELIVERY_CLAIMS_IN_SCENARIO"
+            },
+            "required_evidence": "Verify cleared paid unit threshold, exact shared supplier expense, unrestricted cash, deadline, obligations, preproof cap and any independently verified authorization. Otherwise cancel. Fixed pilot: no above-preproof commitment, even if deposits clear.",
+            "required_minimum_paid_units": 4,
+            "responsible_role": "owner and independent reviewer",
+            "threshold_basis": "RETAINED_CLEARED_PAID_UNITS_AFTER_CUTOFF_CANCELLATIONS"
+          },
+          "payout_clearance": {
+            "conditional_day": 7,
+            "depends_on": [
+              "accepted_delivery"
+            ],
+            "established": false,
+            "id": "payout_clearance",
+            "required_evidence": "Actual cleared unrestricted payment; accepted but held funds are not available cash or objective collections.",
+            "responsible_role": "collecting operator and processor"
+          },
+          "proof_review": {
+            "conditional_review_day": 8,
+            "depends_on": [
+              "batch_cutoff"
+            ],
+            "established": false,
+            "id": "proof_review",
+            "minimum_paid_delivered_cleared": 4,
+            "required_evidence": "After fixed review only: verify distinct eligible contacts, every deposit, retained paid unit, accepted joint delivery, unrestricted payout, refund and fee, failed-order costs, full post-commitment delivery rejection (no supplier cost recovery or earned cash assumed), gross refunds, and standing obligations; below threshold, no proof, even if the supplier minimum was met. If objective is unmet, revise or stop; no second batch or scale inferred.",
+            "required_resolutions_by_cutoff_branch": {
+              "CANCELLED": [
+                "refund_all_deposits_or_record_none",
+                "delivery_and_payout_not_applicable"
+              ],
+              "COMMITTED": [
+                "accepted_delivery",
+                "payout_clearance",
+                "refund_if_applicable"
+              ],
+              "REJECTED_DELIVERY": [
+                "refund_all_remaining_deposits",
+                "reconcile_nonrecoverable_supplier_costs",
+                "record_rejection_and_no_payout_no_proof"
+              ]
+            },
+            "requires": [
+              "matched_paid_fulfilled_cohort",
+              "exact_obligation_and_cash_receipts",
+              "authenticated_independent_review",
+              "explicit_owner_authorization"
+            ],
+            "resolution_rule": "RECORD_REVIEW_EVEN_IF_CANCELLED_OR_NO_PAYMENT; MARK_HOLD_ON_UNRECONCILED_LIABILITY; NO_SUCCESS_PREREQUISITE",
+            "responsible_role": "independent reviewer and owner"
+          },
+          "reconcile": {
+            "day": 10,
+            "depends_on": [
+              "proof_review"
+            ],
+            "depends_on_any": [],
+            "established": false,
+            "id": "reconcile",
+            "required_evidence": "Reconcile actual accepted delivery or cancellation, cleared/earned cash, all outstanding obligations, expenses and objective result. Distinguish unpaid/refundable balances.",
+            "responsible_role": "plan owner and independent reviewer"
+          },
+          "refund": {
+            "conditional_cancellation_refund_day": 5,
+            "conditional_partial_refund_day": 5,
+            "conditional_post_commitment_rejection_refund_day": 7,
+            "depends_on": [
+              "batch_cutoff"
+            ],
+            "established": false,
+            "id": "refund",
+            "required_evidence": "Upon full cancellation, refund every cleared deposit in full; in a retained batch refund the explicitly cancelled units at their separate due date. Keep gross refunds and extra refund fee reserves cash-backed until paid. Full cancellation is alternative to delivery; partial cancellation may coexist with delivery. On rejected delivery, keep supplier costs incurred and refund all remaining deposits; no payout or proof.",
+            "responsible_role": "collecting operator"
+          }
+        }
+      },
+      "recurring": {
+        "execution_authorized": false,
+        "fixed_cash_fingerprint": "4aa5e4d227eb799e5ea520a43ce4712b25b227e9b1798decacedd3340fdd66af",
+        "generic_result": "5bcb84cbfb9adf6252c3f1ac487ccae8a393db8843435bbe2385fa3646dcd3e4",
+        "modeled_outcome_fingerprint": "96547294777f0ad6da3ee84d111b9810e0627683991f1dabadd6da2cf5487a15",
+        "status": "CONDITIONAL_FEASIBLE_PENDING_EVIDENCE",
+        "terminal_stages": {
+          "period_0_review": {
+            "conditional_review_day": 9,
+            "depends_on": [
+              "period_0_clear"
+            ],
+            "established": false,
+            "id": "period_0_review",
+            "on_threshold_failure": "STOP_NEW_COMMITMENTS_RECONCILE_PRIOR_LIABILITIES",
+            "period_id": "initial",
+            "required_evidence": "Reconcile exact accepted and cleared units, fees, liabilities and buyer identities; verify new separate renewal opt-in before subsequent commitment. If threshold or adverse constraints fail, stop new commitments and retain existing obligations; no proof or authority release.",
+            "responsible_role": "collecting operator and independent reviewer"
+          },
+          "period_1_commit": {
+            "conditional_day": 10,
+            "depends_on": [
+              "period_0_review"
+            ],
+            "established": false,
+            "id": "period_1_commit",
+            "maximum_fixed_pilot_committed_expense": "472",
+            "minimum_paid_delivered_cleared": 3,
+            "on_prior_hold": "DO_NOT_COMMIT; RECORD_NOT_RUN_AND_RECONCILE",
+            "period_id": "renew1",
+            "required_evidence": "Check separate opt-in and prior cleared cohort identities before commitment, actual costs, permissions and funding. No commitment above the original preproof/whole-cohort limits; no replacement or first-receipt release.",
+            "responsible_role": "supplier and collecting operator"
+          },
+          "period_1_review": {
+            "conditional_review_day": 16,
+            "depends_on": [
+              "period_1_clear"
+            ],
+            "established": false,
+            "id": "period_1_review",
+            "on_threshold_failure": "STOP_NEW_COMMITMENTS_RECONCILE_PRIOR_LIABILITIES",
+            "period_id": "renew1",
+            "required_evidence": "Reconcile exact accepted and cleared units, fees, liabilities and buyer identities; verify new separate renewal opt-in before subsequent commitment. If threshold or adverse constraints fail, stop new commitments and retain existing obligations; no proof or authority release.",
+            "responsible_role": "collecting operator and independent reviewer"
+          },
+          "period_2_commit": {
+            "conditional_day": 17,
+            "depends_on": [
+              "period_1_review"
+            ],
+            "established": false,
+            "id": "period_2_commit",
+            "maximum_fixed_pilot_committed_expense": "472",
+            "minimum_paid_delivered_cleared": 2,
+            "on_prior_hold": "DO_NOT_COMMIT; RECORD_NOT_RUN_AND_RECONCILE",
+            "period_id": "renew2",
+            "required_evidence": "Check separate opt-in and prior cleared cohort identities before commitment, actual costs, permissions and funding. No commitment above the original preproof/whole-cohort limits; no replacement or first-receipt release.",
+            "responsible_role": "supplier and collecting operator"
+          },
+          "proof_review": {
+            "conditional_review_day": 23,
+            "depends_on": [
+              "period_0_clear",
+              "period_1_clear",
+              "period_2_clear"
+            ],
+            "established": false,
+            "id": "proof_review",
+            "required_evidence": "At every period check separately opted-in prior cleared buyer identities, accepted service, unrestricted cash, disjoint fees/costs, failed attempts and all obligations. Reconcile previous clearance before next renewal; reject any new commitment after a failed service, retain its sunk cost and verify remedies, fee release and any residual liabilities; no automatic billing, authority release or replacements. After fixed cohort review require every declared threshold and independently verified cash, risks and remaining objective. No higher-rate extrapolation, new cohort or further periods; revise or stop if any threshold or objective fails even when initial receipts were positive.",
+            "requires": [
+              "matched_paid_fulfilled_cohort",
+              "exact_obligation_and_cash_receipts",
+              "authenticated_independent_review",
+              "explicit_owner_authorization"
+            ],
+            "resolution_rule": "REVIEW_EVEN_IF_STOPPED_OR_NO_PAYMENT; NO_SUCCESS_PREREQUISITE",
+            "responsible_role": "independent reviewer and owner"
+          },
+          "reconcile": {
+            "day": 24,
+            "depends_on": [
+              "proof_review"
+            ],
+            "established": false,
+            "id": "reconcile",
+            "required_evidence": "Reconcile every period's accepted/cleared cohort, acquisition, incurred costs, unpaid fees and standing liability; preserve late payouts and missing or cancelled renewals.",
+            "responsible_role": "plan owner and independent reviewer"
+          }
+        }
+      }
+    }
+  },
+  "classification": "Actual immutable historical GB2 ledgers and captured unpriced joint/periodic dossiers plus original failed GB1 proposal; fixed-cohort dates, branch statuses and cash are controlled conditional terms not actual outcomes; no scheduler execution, review or authority.",
+  "parent": {
+    "plan_integration.py": "8307941db2f4283c11111a19c128111643862b50",
+    "planning.py": "f6ec9bb1467bae92dba154b3bf6ed5016ef73d36"
+  },
+  "protocol": "goal2_complex_terminal_replay_v1"
+}

@@ -133,7 +133,7 @@ class JointBatchOwnerTime(unittest.TestCase):
     def test_fixed_review_and_reconciliation_follow_failed_cutoff_too(self):
         a=audit(batch_fixture.FixedBatchPilotTest().terms(),batch_fixture.FixedBatchPilotTest().goal())
         stages={s['id']:s for s in a['conditional_operating_plan']['stages']}
-        self.assertEqual(stages['proof_review']['depends_on'],['batch_cutoff'])
+        self.assertEqual(stages['proof_review']['depends_on'],[])
         self.assertEqual(stages['proof_review']['required_resolutions_by_cutoff_branch']['CANCELLED'],
                          ['refund_all_deposits_or_record_none','delivery_and_payout_not_applicable'])
         self.assertIn('NO_SUCCESS_PREREQUISITE',stages['proof_review']['resolution_rule'])

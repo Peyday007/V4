@@ -3272,12 +3272,23 @@ def conditional_operating_plan(goal,p,L,audited,*,batch=None,recurring=None):
                 commit_stage["minimum_paid_delivered_cleared"]=fixed["contract"]["minimum_paid_delivered_cleared_by_period"][index]["units"]
                 commit_stage["maximum_fixed_pilot_committed_expense"]=fixed["contract"]["max_committed_expense"]
                 commit_stage["on_prior_hold"]="DO_NOT_COMMIT; RECORD_NOT_RUN_AND_RECONCILE"
+                if index:
+                    commit_stage["conditional_dependency_on_review_decision"]="CONTINUE_AUTHORIZED_FIXED_COHORT"
+                    commit_stage["prior_stop_rule"]="STICKY_STOP_OR_HOLD_IN_ANY_PRIOR_PERIOD; NO_RESTART_WITHIN_THIS_PLAN"
                 stages[-1]["resolution_rule"]="RECORD_CLEARED_OR_UNCLEARED_OR_NOT_RUN; NO_IMPUTED_PAYMENT"
                 commit_stage["required_evidence"]="Check separate opt-in and prior cleared cohort identities before commitment, actual costs, permissions and funding. No commitment above the original preproof/whole-cohort limits; no replacement or first-receipt release."
                 if index<len(timeline)-1:
                     prior=f"period_{index}_review"
                     stages.append({"id":prior,"period_id":row["id"],"responsible_role":"collecting operator and independent reviewer",
-                        "depends_on":[clear],"conditional_review_day":row["inter_period_review_day"],
+                        "depends_on":[],"conditional_review_day":row["inter_period_review_day"],
+                        "resolution_rule":"RECORD_DATED_REVIEW_EVEN_IF_NOT_RUN_STOPPED_REJECTED_OR_UNCLEARED; NO_SUCCESS_PREREQUISITE",
+                        "required_resolutions_by_period_branch":{
+                            "NOT_RUN":["record_denied_missing_prerequisite_or_prior_stop","record_no_new_commitment_or_reconcile_any_incurred_expense"],
+                            "STOPPED_REJECTED_OR_BELOW_THRESHOLD":["record_actual_cohort_acceptance_rejection_and_payment","reconcile_incurred_cost_remedies_and_liabilities","stop_all_new_period_commitments"],
+                            "CENSORED_OR_UNRECONCILED":["record_missing_acceptance_clearance_or_open_liability","hold_all_new_commitments_and_continue_reconciliation"],
+                            "COMPLETE":["reconcile_exact_period_threshold_eligible_previous_cleared_buyers_and_new_opt_in","recheck_available_cash_capacity_costs_and_all_constraints"]},
+                        "allowed_review_decisions":["STOP_OR_HOLD","CONTINUE_AUTHORIZED_FIXED_COHORT"],
+                        "continue_rule":"Only a complete current reconciled period meeting its own threshold, every prior review continued, matched cleared buyer identities, verified next separate opt-in, current actual capacity and funding, and still-valid explicit owner authority within the fixed original cohort may permit the scheduled next commitment. No proof release or restart after any stop/hold; reconstruct a new plan before reconsideration.",
                         "on_threshold_failure":"STOP_NEW_COMMITMENTS_RECONCILE_PRIOR_LIABILITIES",
                         "required_evidence":"Reconcile exact accepted and cleared units, fees, liabilities and buyer identities; verify new separate renewal opt-in before subsequent commitment. If threshold or adverse constraints fail, stop new commitments and retain existing obligations; no proof or authority release.","established":False})
                     if "owner_time" in fixed:
@@ -3289,12 +3300,24 @@ def conditional_operating_plan(goal,p,L,audited,*,batch=None,recurring=None):
                 stages.append({"id":proof,"responsible_role":"independent reviewer and owner","depends_on":[clear],
                                "required_evidence":"Validate initial cohort and all obligations; separately authorize any scale or above-preproof renewal. Initial cleared receipts alone do not prove renewal.","requires":proofs,"established":False})
         if fixed is not None:
-            stages.append({"id":"proof_review","responsible_role":"independent reviewer and owner","depends_on":all_clearances,
-                "conditional_review_day":fixed["contract"]["review_day"],"required_evidence":fixed["proof_rule"],"requires":proofs,
+            stages.append({"id":"proof_review","responsible_role":"independent reviewer and owner","depends_on":[],
+                "conditional_review_day":fixed["contract"]["review_day"],"required_evidence":fixed["proof_rule"],
+                "required_resolutions_by_pilot_branch":{
+                    "NOT_RUN":["record_denied_or_missing_prerequisite","record_no_actual_cohort_or_reconcile_incurred_setup"],
+                    "STOPPED_REJECTED_OR_BELOW_THRESHOLD":["retain_all_original_cohort_and_period_outcomes","reconcile_incurred_cost_and_all_liabilities","record_no_proof_no_new_period"],
+                    "CENSORED_OR_UNRECONCILED":["record_unresolved_period_or_outstanding_liability","hold_new_commitments_continue_reconciliation"],
+                    "COMPLETE":["reconcile_every_period_threshold_and_exact_eligible_cohort","compare_actual_remaining_objective_without_imputed_payment"]},
+                "go_requires":proofs,
+                "go_rule":"Only complete reconciled independently verified evidence of every declared period and current objective can support a positive conclusion. This is the terminal review of the fixed cohort; even a positive result permits no further period, new cohort or proof release.",
+                "allowed_review_decisions":["STOP_OR_HOLD","OBJECTIVE_MET_NO_FURTHER_COMMITMENT"],
                 "resolution_rule":"REVIEW_EVEN_IF_STOPPED_OR_NO_PAYMENT; NO_SUCCESS_PREREQUISITE","established":False})
             if "owner_time" in fixed:stages[-1]["conditional_owner_final_review_minutes"]=fixed["owner_time"]["labor"]["final_review_minutes"]
         stages.append({"id":"reconcile","responsible_role":"plan owner and independent reviewer","depends_on":["proof_review"] if fixed is not None else all_clearances,
                        "day":L["deadline"],"required_evidence":"Reconcile every period's accepted/cleared cohort, acquisition, incurred costs, unpaid fees and standing liability; preserve late payouts and missing or cancelled renewals.","established":False})
+        if fixed is not None:
+            stages[-1].update(resolution_rule="RECORD_DEADLINE_RESULT_EVEN_IF_NOT_RUN_STOPPED_OR_UNRECONCILED; KEEP_OUTSTANDING_LIABILITIES_OPEN; NO_SUCCESS_PREREQUISITE",
+                required_resolutions_by_review_branch={"STOP_OR_HOLD":["record_not_run_or_stopped_periods","reconcile_all_incurred_obligations"],
+                    "OBJECTIVE_MET_NO_FURTHER_COMMITMENT":["record_actual_current_objective_result","reconcile_all_incurred_obligations_no_new_commitment"]})
         return {"protocol":"gb1_conditional_operating_plan_v1","objective":goal,"status":status,
                 "authority":"OPERATING DEPENDENCIES AND CONDITIONAL MILESTONES; NOT A VERIFIED COMMERCIAL PLAN",
                 "roles_assigned":False,"stages":stages,"modeled_outcome":outcome,
@@ -3429,17 +3452,36 @@ def conditional_operating_plan(goal,p,L,audited,*,batch=None,recurring=None):
             by_id["batch_cutoff"].pop("conditional_dependency_if_above_preproof")
             by_id["batch_cutoff"]["required_evidence"]+=" Fixed pilot: no above-preproof commitment, even if deposits clear."
             by_id["batch_cutoff"]["maximum_fixed_pilot_committed_expense"]=fixed["contract"]["max_committed_expense"]
+            by_id["batch_cutoff"].update(depends_on=[],
+                resolution_rule="RECORD_CUTOFF_EVEN_IF_NOT_RUN_ZERO_DEPOSITS_OR_UNRECONCILED; NO_SUCCESS_PREREQUISITE",
+                required_resolutions_by_cutoff_branch={
+                    "NOT_RUN":["record_denied_missing_prerequisite_or_earlier_stop","record_no_actual_deposit_or_reconcile_any_incurred_expense"],
+                    "CANCEL_OR_HOLD":["record_actual_retained_cleared_paid_units_or_none","do_not_commit_supplier","keep_full_refund_and_fee_obligations_cash_backed"],
+                    "COMMIT_AUTHORIZED_FIXED_BATCH":["verify_actual_retained_cleared_paid_units_after_cancellations","verify_actual_supplier_terms_unrestricted_cash_and_preproof_capacity","verify_current_explicit_bounded_owner_authority"]},
+                allowed_cutoff_decisions=["NOT_RUN","CANCEL_OR_HOLD","COMMIT_AUTHORIZED_FIXED_BATCH"],
+                commit_rule="Only actual completed acquisition and matched cleared refundable deposits, verified retained supplier minimum, exact supplier terms, cash, all costs and reserves, no prior stop, and current explicit authorization within the original fixed pilot may permit commitment. If missing, cancel or hold and reconcile; never release escrow or proof.")
+            by_id["accepted_delivery"]["conditional_dependency_on_cutoff_decision"]="COMMIT_AUTHORIZED_FIXED_BATCH"
+            by_id["accepted_delivery"]["on_rejection"]="RECORD_REJECTED_DELIVERY; RETAIN_INCURRED_COST_AND_REFUND_REMAINING_DEPOSITS; NO_PAYOUT"
+            by_id["payout_clearance"]["conditional_dependency_on_delivery_resolution"]="ACCEPTED"
+            by_id["refund"]["required_refund_triggers"]=["CANCELLED_WITH_CLEARED_DEPOSITS","PARTIAL_CANCELLATION_WITH_CLEARED_DEPOSITS","REJECTED_DELIVERY_WITH_OUTSTANDING_DEPOSITS"]
+            by_id["refund"]["trigger_rule"]="Resolve actual refund triggers irrespective of delivery success; if no deposit or cancellation, record none, not an invented refund. Keep any unresolved liability open; no new payment authority."
             by_id["proof_review"]["minimum_paid_delivered_cleared"]=fixed["contract"]["minimum_paid_delivered_cleared"]
             body.remove(by_id["cutoff_approval"])
             by_id["proof_review"]["conditional_review_day"]=fixed["contract"]["review_day"]
             by_id["proof_review"]["required_evidence"]=fixed["proof_rule"]
-            by_id["proof_review"]["depends_on"]=["batch_cutoff"]
+            by_id["proof_review"]["depends_on"]=[]
             by_id["proof_review"].pop("conditional_dependency_if_partial_refunds",None)
+            by_id["proof_review"].pop("requires")
+            by_id["proof_review"]["go_requires"]=proofs
+            by_id["proof_review"]["allowed_review_decisions"]=["STOP_OR_HOLD","OBJECTIVE_MET_NO_FURTHER_COMMITMENT"]
+            by_id["proof_review"]["go_rule"]="Only complete reconciled independently verified retained paid-unit threshold, accepted delivery, unrestricted cash and current objective may support a positive conclusion. No further batch, expansion or proof release is permitted by this review."
             by_id["proof_review"]["required_resolutions_by_cutoff_branch"]={
+                "NOT_RUN":["record_denied_missing_prerequisite_or_earlier_stop","record_no_actual_cohort_or_reconcile_incurred_setup"],
                 "COMMITTED":["accepted_delivery","payout_clearance","refund_if_applicable"],
                 "CANCELLED":["refund_all_deposits_or_record_none","delivery_and_payout_not_applicable"],
-                "REJECTED_DELIVERY":["refund_all_remaining_deposits","reconcile_nonrecoverable_supplier_costs","record_rejection_and_no_payout_no_proof"]}
-            by_id["proof_review"]["resolution_rule"]="RECORD_REVIEW_EVEN_IF_CANCELLED_OR_NO_PAYMENT; MARK_HOLD_ON_UNRECONCILED_LIABILITY; NO_SUCCESS_PREREQUISITE"
+                "REJECTED_DELIVERY":["refund_all_remaining_deposits","reconcile_nonrecoverable_supplier_costs","record_rejection_and_no_payout_no_proof"],
+                "CENSORED_OR_UNRECONCILED":["record_missing_cutoff_acceptance_payout_or_refund","hold_new_commitments_and_reconcile_remaining_liabilities"]}
+            by_id["proof_review"]["resolution_rule"]="RECORD_REVIEW_EVEN_IF_NOT_RUN_CANCELLED_OR_NO_PAYMENT; MARK_HOLD_ON_UNRECONCILED_LIABILITY; NO_SUCCESS_PREREQUISITE"
             by_id["payout_clearance"]["conditional_day"]=fixed["adverse_timeline"]["payout_day"]
             by_id["refund"]["conditional_cancellation_refund_day"]=fixed["adverse_timeline"]["full_refund_day"]
             by_id["refund"]["conditional_partial_refund_day"]=fixed["adverse_timeline"]["partial_refund_day"]
@@ -3465,6 +3507,9 @@ def conditional_operating_plan(goal,p,L,audited,*,batch=None,recurring=None):
     if batch_audit_result is not None and audited.get("conditional_batch_pilot_audit") is not None:
         stages[-1]["depends_on"]=["proof_review"]
         stages[-1]["depends_on_any"]=[]
+        stages[-1].update(resolution_rule="RECORD_DEADLINE_RESULT_EVEN_IF_NOT_RUN_CANCELLED_REJECTED_OR_UNRECONCILED; KEEP_OUTSTANDING_LIABILITIES_OPEN; NO_SUCCESS_PREREQUISITE",
+            required_resolutions_by_review_branch={"STOP_OR_HOLD":["record_not_run_cancelled_rejected_or_incomplete_batch","reconcile_all_refunds_escrow_incurred_costs_and_remaining_liabilities"],
+                "OBJECTIVE_MET_NO_FURTHER_COMMITMENT":["record_actual_current_objective_result","reconcile_all_incurred_obligations_no_new_batch"]})
     if batch_audit_result is None and pilot is not None:
         stages[-1].update(scalar_fixed_pilot_terminal_stages(pilot)["reconcile"])
     return {"protocol":"gb1_conditional_operating_plan_v1","objective":goal,"status":status,
