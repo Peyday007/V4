@@ -10,7 +10,7 @@ import re
 
 from execution_intelligence import _exact_json, _ids, NOT_AUTHORIZED
 from execution_workbench import _fields
-from execution_workbench_gb1 import FIT, TRANSLATION, RESPONSE, _V19_RESPONSE, _V17_RESPONSE, _V15_RESPONSE, _MODERN_RESPONSES, SHA, _gb1_digest, prepare, prepare_checks, _start_prepared_gb1_checks
+from execution_workbench_gb1 import FIT, TRANSLATION, RESPONSE, _V20_RESPONSE, _V19_RESPONSE, _V17_RESPONSE, _V15_RESPONSE, _MODERN_RESPONSES, SHA, _gb1_digest, prepare, prepare_checks, _start_prepared_gb1_checks
 
 _WRAPPER = "gb1_protected_plan_review_request_v2"
 _ENVELOPE = "gb1_protected_plan_review_response_v1"
@@ -134,10 +134,12 @@ def _validate(w,res,origin):
         protocol in ("gb1_objective_fit_review_v17","gb1_source_to_local_translation_review_v14")
         and response_protocol==_V17_RESPONSE) or (
         protocol in ("gb1_objective_fit_review_v19","gb1_source_to_local_translation_review_v16")
-        and response_protocol==_V19_RESPONSE)))
+        and response_protocol==_V19_RESPONSE) or (
+        protocol in ("gb1_objective_fit_review_v20","gb1_source_to_local_translation_review_v17")
+        and response_protocol==_V20_RESPONSE)))
     _require(current or historical,"current G2 resolution interface required")
-    requires_review_receipt=current or response_protocol in (_V19_RESPONSE,_V17_RESPONSE)
-    if protocol in (FIT,"gb1_objective_fit_review_v14","gb1_objective_fit_review_v15","gb1_objective_fit_review_v17","gb1_objective_fit_review_v19"):
+    requires_review_receipt=current or response_protocol in (_V20_RESPONSE,_V19_RESPONSE,_V17_RESPONSE)
+    if protocol in (FIT,"gb1_objective_fit_review_v14","gb1_objective_fit_review_v15","gb1_objective_fit_review_v17","gb1_objective_fit_review_v19","gb1_objective_fit_review_v20"):
         p=r["fit_admission_prerequisites"]
         missing=p["missing_declared_inputs"]
         complete=p["declared_inputs_complete"] is True

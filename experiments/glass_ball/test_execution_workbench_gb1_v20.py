@@ -32,7 +32,7 @@ class CurrentG2Compatibility(unittest.TestCase):
                 rb,rd=raw(r)
                 # Current descriptor is allowed on the supplied interface; synthetic data
                 # does not give it real authority.
-                supplied=g.prepare(rb,rd,origin="GB1_SUPPLIED",as_of="2026-12-26T00:00:00Z",focus={})
+                supplied=g.prepare(rb,rd,origin="FIXTURE",as_of="2026-12-26T00:00:00Z",focus={})
                 self.assertEqual(supplied["check_catalog"],catalog);self.assertFalse(supplied["execution_authorized"])
                 ids=[i for i in catalog if i in ("proof:acquisition","translation:acquisition",
                      "proof:source_contract_coherence","translation:source_contract_coherence",
@@ -58,7 +58,7 @@ class CurrentG2Compatibility(unittest.TestCase):
 
     def test_refuses_rehashed_deleted_or_changed_current_joint_scope(self):
         for c in self.cases:
-            r=c["wrapper"]["current_request"];p="proof:" if r["protocol"]==g.FIT else "translation:"
+            r=c["wrapper"]["current_request"];p="proof:" if r["protocol"]=="gb1_objective_fit_review_v20" else "translation:"
             for kind in ("missing_cohort","deadline","reply_rate","window","coherence_refs","coherence_flag","wrong_required_treatment","missing_remaining","changed_remaining","missing_export","changed_export","legacy_export","missing_availability","changed_availability"):
                 with self.subTest(case=c["label"],mutation=kind):
                     bad=copy.deepcopy(r);checks=bad["review_response_schema"]["checks"]
@@ -79,6 +79,11 @@ class CurrentG2Compatibility(unittest.TestCase):
                     bad["fingerprint"]=g._gb1_digest({k:v for k,v in bad.items() if k!="fingerprint"})
                     b,sha=raw(bad)
                     with self.assertRaises(ValueError):g._read(b,sha,origin="FIXTURE")
+
+    def test_old_contract_is_fixture_only(self):
+        rb,rd=raw(self.cases[0]["wrapper"]["current_request"])
+        with self.assertRaises(ValueError):
+            g.prepare(rb,rd,origin="GB1_SUPPLIED",as_of="2026-12-26T00:00:00Z",focus={})
 
     def test_revision_and_receipt_fingerprint_malformed_refused(self):
         c=self.cases[0];w,ws=raw(c["wrapper"])
