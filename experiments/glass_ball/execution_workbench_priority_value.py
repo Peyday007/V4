@@ -89,7 +89,7 @@ def _prioritize(packet,policy):
         # criteria are not demoted by numeric assumptions.
         nondeferrable=cell["criterion"]["key"] in protected
         unmapped=bool(set(cell["available_child_review_ids"])-set(cell["review_ids"]))
-        contradiction=(unmapped or bool(cell.get("pending_source_context")) or cell["status"] in ("CONTRARY_CONTEXT","SCOPE_RECHECK_REQUIRED","INCOMPLETE_CONTEXT")
+        contradiction=(unmapped or bool(cell.get("unmapped_parent_counterevidence_ids")) or bool(cell.get("pending_source_context")) or cell["status"] in ("CONTRARY_CONTEXT","SCOPE_RECHECK_REQUIRED","INCOMPLETE_CONTEXT")
                        or bool(set(reasons)&{"CONFLICTING_VALUES","BASIS_MISMATCH","TASK_CONTEXT_CONFLICT_OR_PREREQUISITE"}))
         defer=bool(tests and related and not decisive_breach and not decision["blocked_by"]
                    and not nondeferrable and not contradiction)
@@ -118,6 +118,8 @@ def _prioritize(packet,policy):
                       "nondeferrable":nondeferrable,
                       "independent_review_required":True,"resolved":False,
                       "reopen_on":"Any change, expiry, contradiction or independent rejection of a blocking quote or objective constraint." if defer else None})
+        if cell.get("unmapped_parent_counterevidence_ids"):
+            queue[-1]["unmapped_parent_counterevidence_ids"]=cell["unmapped_parent_counterevidence_ids"]
     queue.sort(key=lambda r:ORDER[r["route"]])
     result={"protocol":"goal5_untrusted_decision_value_queue_v1","objective":policy["objective"],
             "constraint_logic":"ALL_DECLARED_CONSTRAINTS_NECESSARY_ONLY_NOT_SUFFICIENT",

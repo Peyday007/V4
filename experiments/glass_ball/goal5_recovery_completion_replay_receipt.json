@@ -1,0 +1,602 @@
+{
+  "actual_market_superiority_proven": false,
+  "cases": [
+    {
+      "fixture": "Fixture assigned equipment",
+      "mode": "failed_parent",
+      "original_history_preserved": true,
+      "outcome": "SUPPORTS_CONTEXT",
+      "recovered_cell_status": "CONTEXT_FOR_INDEPENDENT_REVIEW",
+      "source_reads": 1,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture assigned equipment",
+      "mode": "failed_parent",
+      "original_history_preserved": true,
+      "outcome": "PARTIAL",
+      "recovered_cell_status": "UNMAPPED_ACTIVE_PARENT_COUNTEREVIDENCE",
+      "source_reads": 1,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture assigned equipment",
+      "mode": "failed_parent",
+      "original_history_preserved": true,
+      "outcome": "CONTRADICTS",
+      "recovered_cell_status": "UNMAPPED_ACTIVE_PARENT_COUNTEREVIDENCE",
+      "source_reads": 1,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture assigned equipment",
+      "mode": "failed_parent",
+      "original_history_preserved": true,
+      "outcome": "UNKNOWN",
+      "recovered_cell_status": "UNMAPPED_ACTIVE_PARENT_COUNTEREVIDENCE",
+      "source_reads": 1,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture assigned equipment",
+      "mode": "failed_parent",
+      "original_history_preserved": true,
+      "outcome": "UNREVIEWED",
+      "recovered_cell_status": "PENDING_RETAINED_SOURCE_CONTEXT",
+      "source_reads": 1,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture assigned equipment",
+      "mode": "failed_parent",
+      "original_history_preserved": true,
+      "outcome": "FAILED",
+      "recovered_cell_status": "PENDING_RETAINED_SOURCE_CONTEXT",
+      "source_reads": 1,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture assigned equipment",
+      "mode": "failed_child",
+      "original_history_preserved": true,
+      "outcome": "SUPPORTS_CONTEXT",
+      "recovered_cell_status": "UNMAPPED_ACTIVE_CHILD_CONTEXT",
+      "source_reads": 1,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture assigned equipment",
+      "mode": "failed_child",
+      "original_history_preserved": true,
+      "outcome": "PARTIAL",
+      "recovered_cell_status": "UNMAPPED_ACTIVE_CHILD_CONTEXT",
+      "source_reads": 1,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture assigned equipment",
+      "mode": "failed_child",
+      "original_history_preserved": true,
+      "outcome": "CONTRADICTS",
+      "recovered_cell_status": "UNMAPPED_ACTIVE_CHILD_CONTEXT",
+      "source_reads": 1,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture assigned equipment",
+      "mode": "failed_child",
+      "original_history_preserved": true,
+      "outcome": "UNKNOWN",
+      "recovered_cell_status": "UNMAPPED_ACTIVE_CHILD_CONTEXT",
+      "source_reads": 1,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture assigned equipment",
+      "mode": "failed_child",
+      "original_history_preserved": true,
+      "outcome": "UNREVIEWED",
+      "recovered_cell_status": "PENDING_RETAINED_SOURCE_CONTEXT",
+      "source_reads": 1,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture assigned equipment",
+      "mode": "failed_child",
+      "original_history_preserved": true,
+      "outcome": "FAILED",
+      "recovered_cell_status": "PENDING_RETAINED_SOURCE_CONTEXT",
+      "source_reads": 1,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture assigned equipment",
+      "mode": "unreviewed_parent",
+      "original_history_preserved": true,
+      "outcome": "SUPPORTS_CONTEXT",
+      "recovered_cell_status": "CONTEXT_FOR_INDEPENDENT_REVIEW",
+      "source_reads": 0,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture assigned equipment",
+      "mode": "unreviewed_parent",
+      "original_history_preserved": true,
+      "outcome": "PARTIAL",
+      "recovered_cell_status": "UNMAPPED_ACTIVE_PARENT_COUNTEREVIDENCE",
+      "source_reads": 0,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture assigned equipment",
+      "mode": "unreviewed_parent",
+      "original_history_preserved": true,
+      "outcome": "CONTRADICTS",
+      "recovered_cell_status": "UNMAPPED_ACTIVE_PARENT_COUNTEREVIDENCE",
+      "source_reads": 0,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture assigned equipment",
+      "mode": "unreviewed_parent",
+      "original_history_preserved": true,
+      "outcome": "UNKNOWN",
+      "recovered_cell_status": "UNMAPPED_ACTIVE_PARENT_COUNTEREVIDENCE",
+      "source_reads": 0,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture assigned equipment",
+      "mode": "unreviewed_parent",
+      "original_history_preserved": true,
+      "outcome": "UNREVIEWED",
+      "recovered_cell_status": "PENDING_RETAINED_SOURCE_CONTEXT",
+      "source_reads": 0,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture assigned equipment",
+      "mode": "unreviewed_child",
+      "original_history_preserved": true,
+      "outcome": "SUPPORTS_CONTEXT",
+      "recovered_cell_status": "UNMAPPED_ACTIVE_CHILD_CONTEXT",
+      "source_reads": 0,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture assigned equipment",
+      "mode": "unreviewed_child",
+      "original_history_preserved": true,
+      "outcome": "PARTIAL",
+      "recovered_cell_status": "UNMAPPED_ACTIVE_CHILD_CONTEXT",
+      "source_reads": 0,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture assigned equipment",
+      "mode": "unreviewed_child",
+      "original_history_preserved": true,
+      "outcome": "CONTRADICTS",
+      "recovered_cell_status": "UNMAPPED_ACTIVE_CHILD_CONTEXT",
+      "source_reads": 0,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture assigned equipment",
+      "mode": "unreviewed_child",
+      "original_history_preserved": true,
+      "outcome": "UNKNOWN",
+      "recovered_cell_status": "UNMAPPED_ACTIVE_CHILD_CONTEXT",
+      "source_reads": 0,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture assigned equipment",
+      "mode": "unreviewed_child",
+      "original_history_preserved": true,
+      "outcome": "UNREVIEWED",
+      "recovered_cell_status": "PENDING_RETAINED_SOURCE_CONTEXT",
+      "source_reads": 0,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture recurring document handling",
+      "mode": "failed_parent",
+      "original_history_preserved": true,
+      "outcome": "SUPPORTS_CONTEXT",
+      "recovered_cell_status": "CONTEXT_FOR_INDEPENDENT_REVIEW",
+      "source_reads": 1,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture recurring document handling",
+      "mode": "failed_parent",
+      "original_history_preserved": true,
+      "outcome": "PARTIAL",
+      "recovered_cell_status": "UNMAPPED_ACTIVE_PARENT_COUNTEREVIDENCE",
+      "source_reads": 1,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture recurring document handling",
+      "mode": "failed_parent",
+      "original_history_preserved": true,
+      "outcome": "CONTRADICTS",
+      "recovered_cell_status": "UNMAPPED_ACTIVE_PARENT_COUNTEREVIDENCE",
+      "source_reads": 1,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture recurring document handling",
+      "mode": "failed_parent",
+      "original_history_preserved": true,
+      "outcome": "UNKNOWN",
+      "recovered_cell_status": "UNMAPPED_ACTIVE_PARENT_COUNTEREVIDENCE",
+      "source_reads": 1,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture recurring document handling",
+      "mode": "failed_parent",
+      "original_history_preserved": true,
+      "outcome": "UNREVIEWED",
+      "recovered_cell_status": "PENDING_RETAINED_SOURCE_CONTEXT",
+      "source_reads": 1,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture recurring document handling",
+      "mode": "failed_parent",
+      "original_history_preserved": true,
+      "outcome": "FAILED",
+      "recovered_cell_status": "PENDING_RETAINED_SOURCE_CONTEXT",
+      "source_reads": 1,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture recurring document handling",
+      "mode": "failed_child",
+      "original_history_preserved": true,
+      "outcome": "SUPPORTS_CONTEXT",
+      "recovered_cell_status": "UNMAPPED_ACTIVE_CHILD_CONTEXT",
+      "source_reads": 1,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture recurring document handling",
+      "mode": "failed_child",
+      "original_history_preserved": true,
+      "outcome": "PARTIAL",
+      "recovered_cell_status": "UNMAPPED_ACTIVE_CHILD_CONTEXT",
+      "source_reads": 1,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture recurring document handling",
+      "mode": "failed_child",
+      "original_history_preserved": true,
+      "outcome": "CONTRADICTS",
+      "recovered_cell_status": "UNMAPPED_ACTIVE_CHILD_CONTEXT",
+      "source_reads": 1,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture recurring document handling",
+      "mode": "failed_child",
+      "original_history_preserved": true,
+      "outcome": "UNKNOWN",
+      "recovered_cell_status": "UNMAPPED_ACTIVE_CHILD_CONTEXT",
+      "source_reads": 1,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture recurring document handling",
+      "mode": "failed_child",
+      "original_history_preserved": true,
+      "outcome": "UNREVIEWED",
+      "recovered_cell_status": "PENDING_RETAINED_SOURCE_CONTEXT",
+      "source_reads": 1,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture recurring document handling",
+      "mode": "failed_child",
+      "original_history_preserved": true,
+      "outcome": "FAILED",
+      "recovered_cell_status": "PENDING_RETAINED_SOURCE_CONTEXT",
+      "source_reads": 1,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture recurring document handling",
+      "mode": "unreviewed_parent",
+      "original_history_preserved": true,
+      "outcome": "SUPPORTS_CONTEXT",
+      "recovered_cell_status": "CONTEXT_FOR_INDEPENDENT_REVIEW",
+      "source_reads": 0,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture recurring document handling",
+      "mode": "unreviewed_parent",
+      "original_history_preserved": true,
+      "outcome": "PARTIAL",
+      "recovered_cell_status": "UNMAPPED_ACTIVE_PARENT_COUNTEREVIDENCE",
+      "source_reads": 0,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture recurring document handling",
+      "mode": "unreviewed_parent",
+      "original_history_preserved": true,
+      "outcome": "CONTRADICTS",
+      "recovered_cell_status": "UNMAPPED_ACTIVE_PARENT_COUNTEREVIDENCE",
+      "source_reads": 0,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture recurring document handling",
+      "mode": "unreviewed_parent",
+      "original_history_preserved": true,
+      "outcome": "UNKNOWN",
+      "recovered_cell_status": "UNMAPPED_ACTIVE_PARENT_COUNTEREVIDENCE",
+      "source_reads": 0,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture recurring document handling",
+      "mode": "unreviewed_parent",
+      "original_history_preserved": true,
+      "outcome": "UNREVIEWED",
+      "recovered_cell_status": "PENDING_RETAINED_SOURCE_CONTEXT",
+      "source_reads": 0,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture recurring document handling",
+      "mode": "unreviewed_child",
+      "original_history_preserved": true,
+      "outcome": "SUPPORTS_CONTEXT",
+      "recovered_cell_status": "UNMAPPED_ACTIVE_CHILD_CONTEXT",
+      "source_reads": 0,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture recurring document handling",
+      "mode": "unreviewed_child",
+      "original_history_preserved": true,
+      "outcome": "PARTIAL",
+      "recovered_cell_status": "UNMAPPED_ACTIVE_CHILD_CONTEXT",
+      "source_reads": 0,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture recurring document handling",
+      "mode": "unreviewed_child",
+      "original_history_preserved": true,
+      "outcome": "CONTRADICTS",
+      "recovered_cell_status": "UNMAPPED_ACTIVE_CHILD_CONTEXT",
+      "source_reads": 0,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture recurring document handling",
+      "mode": "unreviewed_child",
+      "original_history_preserved": true,
+      "outcome": "UNKNOWN",
+      "recovered_cell_status": "UNMAPPED_ACTIVE_CHILD_CONTEXT",
+      "source_reads": 0,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture recurring document handling",
+      "mode": "unreviewed_child",
+      "original_history_preserved": true,
+      "outcome": "UNREVIEWED",
+      "recovered_cell_status": "PENDING_RETAINED_SOURCE_CONTEXT",
+      "source_reads": 0,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture licensed digital delivery",
+      "mode": "failed_parent",
+      "original_history_preserved": true,
+      "outcome": "SUPPORTS_CONTEXT",
+      "recovered_cell_status": "CONTEXT_FOR_INDEPENDENT_REVIEW",
+      "source_reads": 1,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture licensed digital delivery",
+      "mode": "failed_parent",
+      "original_history_preserved": true,
+      "outcome": "PARTIAL",
+      "recovered_cell_status": "UNMAPPED_ACTIVE_PARENT_COUNTEREVIDENCE",
+      "source_reads": 1,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture licensed digital delivery",
+      "mode": "failed_parent",
+      "original_history_preserved": true,
+      "outcome": "CONTRADICTS",
+      "recovered_cell_status": "UNMAPPED_ACTIVE_PARENT_COUNTEREVIDENCE",
+      "source_reads": 1,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture licensed digital delivery",
+      "mode": "failed_parent",
+      "original_history_preserved": true,
+      "outcome": "UNKNOWN",
+      "recovered_cell_status": "UNMAPPED_ACTIVE_PARENT_COUNTEREVIDENCE",
+      "source_reads": 1,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture licensed digital delivery",
+      "mode": "failed_parent",
+      "original_history_preserved": true,
+      "outcome": "UNREVIEWED",
+      "recovered_cell_status": "PENDING_RETAINED_SOURCE_CONTEXT",
+      "source_reads": 1,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture licensed digital delivery",
+      "mode": "failed_parent",
+      "original_history_preserved": true,
+      "outcome": "FAILED",
+      "recovered_cell_status": "PENDING_RETAINED_SOURCE_CONTEXT",
+      "source_reads": 1,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture licensed digital delivery",
+      "mode": "failed_child",
+      "original_history_preserved": true,
+      "outcome": "SUPPORTS_CONTEXT",
+      "recovered_cell_status": "UNMAPPED_ACTIVE_CHILD_CONTEXT",
+      "source_reads": 1,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture licensed digital delivery",
+      "mode": "failed_child",
+      "original_history_preserved": true,
+      "outcome": "PARTIAL",
+      "recovered_cell_status": "UNMAPPED_ACTIVE_CHILD_CONTEXT",
+      "source_reads": 1,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture licensed digital delivery",
+      "mode": "failed_child",
+      "original_history_preserved": true,
+      "outcome": "CONTRADICTS",
+      "recovered_cell_status": "UNMAPPED_ACTIVE_CHILD_CONTEXT",
+      "source_reads": 1,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture licensed digital delivery",
+      "mode": "failed_child",
+      "original_history_preserved": true,
+      "outcome": "UNKNOWN",
+      "recovered_cell_status": "UNMAPPED_ACTIVE_CHILD_CONTEXT",
+      "source_reads": 1,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture licensed digital delivery",
+      "mode": "failed_child",
+      "original_history_preserved": true,
+      "outcome": "UNREVIEWED",
+      "recovered_cell_status": "PENDING_RETAINED_SOURCE_CONTEXT",
+      "source_reads": 1,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture licensed digital delivery",
+      "mode": "failed_child",
+      "original_history_preserved": true,
+      "outcome": "FAILED",
+      "recovered_cell_status": "PENDING_RETAINED_SOURCE_CONTEXT",
+      "source_reads": 1,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture licensed digital delivery",
+      "mode": "unreviewed_parent",
+      "original_history_preserved": true,
+      "outcome": "SUPPORTS_CONTEXT",
+      "recovered_cell_status": "CONTEXT_FOR_INDEPENDENT_REVIEW",
+      "source_reads": 0,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture licensed digital delivery",
+      "mode": "unreviewed_parent",
+      "original_history_preserved": true,
+      "outcome": "PARTIAL",
+      "recovered_cell_status": "UNMAPPED_ACTIVE_PARENT_COUNTEREVIDENCE",
+      "source_reads": 0,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture licensed digital delivery",
+      "mode": "unreviewed_parent",
+      "original_history_preserved": true,
+      "outcome": "CONTRADICTS",
+      "recovered_cell_status": "UNMAPPED_ACTIVE_PARENT_COUNTEREVIDENCE",
+      "source_reads": 0,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture licensed digital delivery",
+      "mode": "unreviewed_parent",
+      "original_history_preserved": true,
+      "outcome": "UNKNOWN",
+      "recovered_cell_status": "UNMAPPED_ACTIVE_PARENT_COUNTEREVIDENCE",
+      "source_reads": 0,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture licensed digital delivery",
+      "mode": "unreviewed_parent",
+      "original_history_preserved": true,
+      "outcome": "UNREVIEWED",
+      "recovered_cell_status": "PENDING_RETAINED_SOURCE_CONTEXT",
+      "source_reads": 0,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture licensed digital delivery",
+      "mode": "unreviewed_child",
+      "original_history_preserved": true,
+      "outcome": "SUPPORTS_CONTEXT",
+      "recovered_cell_status": "UNMAPPED_ACTIVE_CHILD_CONTEXT",
+      "source_reads": 0,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture licensed digital delivery",
+      "mode": "unreviewed_child",
+      "original_history_preserved": true,
+      "outcome": "PARTIAL",
+      "recovered_cell_status": "UNMAPPED_ACTIVE_CHILD_CONTEXT",
+      "source_reads": 0,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture licensed digital delivery",
+      "mode": "unreviewed_child",
+      "original_history_preserved": true,
+      "outcome": "CONTRADICTS",
+      "recovered_cell_status": "UNMAPPED_ACTIVE_CHILD_CONTEXT",
+      "source_reads": 0,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture licensed digital delivery",
+      "mode": "unreviewed_child",
+      "original_history_preserved": true,
+      "outcome": "UNKNOWN",
+      "recovered_cell_status": "UNMAPPED_ACTIVE_CHILD_CONTEXT",
+      "source_reads": 0,
+      "unrelated_pending_preserved": true
+    },
+    {
+      "fixture": "Fixture licensed digital delivery",
+      "mode": "unreviewed_child",
+      "original_history_preserved": true,
+      "outcome": "UNREVIEWED",
+      "recovered_cell_status": "PENDING_RETAINED_SOURCE_CONTEXT",
+      "source_reads": 0,
+      "unrelated_pending_preserved": true
+    }
+  ],
+  "count": 66,
+  "execution_authorized": false,
+  "protocol": "goal5_recovery_completion_replay_v1"
+}

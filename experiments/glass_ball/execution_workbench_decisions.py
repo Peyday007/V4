@@ -91,6 +91,14 @@ def _challenge(request,validated,task_id,criteria,mappings,*,retained=None):
     for unresolved in retained.get("unresolved", []):
         for item in unresolved["pending"]:
             pending_by_association.setdefault((item["task_id"], item["alternative"]), []).append(item)
+    # Parent notes lack criterion identity. A newly recovered adverse or
+    # incomplete note must not disappear from a cell's review gate merely
+    # because an older mapped quote is supportive. Retain exact IDs for
+    # explicit scope adjudication; do not infer contradiction for a criterion.
+    adverse_parent={}
+    for note in counterevidence:
+        if note["task_id"]==task_id:
+            adverse_parent.setdefault(note["alternative"],set()).add(note["review_id"])
     cells, research, review_queue = [], [], []
     for key, criterion in defined.items():
         for alternative in task["alternatives"]:
@@ -99,6 +107,7 @@ def _challenge(request,validated,task_id,criteria,mappings,*,retained=None):
             evidence = [row for rid in ids for row in active.get(rid, {}).values()]
             states = {row["classification"] for row in evidence}
             expired_or_inactive = [rid for rid in ids if rid not in active]
+            unmapped_parent=sorted(adverse_parent.get(alternative,set())-set(ids))
             child=children.get(key)
             available_child_ids=sorted(rid for rid,notes in active.items()
                 if child and any(n["task_id"]==child["task_id"] and n["alternative"]==alternative for n in notes.values()))
@@ -111,6 +120,8 @@ def _challenge(request,validated,task_id,criteria,mappings,*,retained=None):
                 status = "PENDING_RETAINED_SOURCE_CONTEXT"
             elif set(available_child_ids)-set(ids):
                 status = "UNMAPPED_ACTIVE_CHILD_CONTEXT"
+            elif unmapped_parent:
+                status = "UNMAPPED_ACTIVE_PARENT_COUNTEREVIDENCE"
             elif not m or not evidence or expired_or_inactive:
                 status = "MISSING_ACTIVE_CONTEXT"
             elif m["scope_match"] != "MATCHED_CONTEXT":
@@ -132,6 +143,8 @@ def _challenge(request,validated,task_id,criteria,mappings,*,retained=None):
                                        "counterevidence and decision consequence; no assumption of actual performance.")}
             if pending:
                 cell["pending_source_context"] = pending
+            if unmapped_parent:
+                cell["unmapped_parent_counterevidence_ids"] = unmapped_parent
             # Retain v1 IDs for the original parent-only challenge. A newly
             # supplied exact refinement changes the cell's evidence scope.
             original_cell = {k:v for k,v in cell.items() if k not in
