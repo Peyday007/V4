@@ -101,6 +101,12 @@ def plan_pending_review(request, *, reviewers, expected_request_fingerprint):
         original_counts.append({'batch':i,'questions':question_count,'snapshots':len(snapshots),'calibration_slots':len(batch_controls)})
     if not groups or ordinary!=set(items) or set(request['quote_window_indexes'])!={k[2] for k in groups}:
         fail('incomplete exact source review partition')
+    # Capacity is an upper bound, not a mandate to dispatch empty packets.
+    # Each active worker must receive an indivisible exact snapshot AND
+    # an original complete calibration batch. No synthetic/reused controls.
+    # In particular the native one-task path can have one ordinary question
+    # and one protected calibration set, regardless of available reviewers.
+    reviewers=min(reviewers,len(groups),len(original_counts))
     workers=[{'worker_slot':i,'source_groups':[],'calibration_slots':[],
               'actual_question_count':0,'snapshot_count':0} for i in range(reviewers)]
     # Largest indivisible shared-page groups first, balance exact question

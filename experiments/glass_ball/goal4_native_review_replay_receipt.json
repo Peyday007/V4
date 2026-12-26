@@ -1,0 +1,45 @@
+{
+  "artifact_zip_sha256": {
+    "receipts": "92edc8fd8a6ee74e514b4cef0e963f8accb662cd69112274df1e1f356102024d",
+    "request": "c5d87d17033caa9503076c16cad98f2a2b1eced91225fa020b26b1ee07d0d112"
+  },
+  "authority": "CAPTURED_PUBLIC_RECEIPT_PAIR_AND_TRANSPORT_ONLY_NOT_SOURCE_OR_REVIEW_AUTHENTICATION",
+  "current_unique_candidates": 1,
+  "exact_source_snapshot_overlap": 0,
+  "limitations": "Different task cohorts, not a controlled throughput comparison. A generic protected ready count of one is conditional permit context only; no paid-ready or qualified candidate. No fresh source reads, review, new agents, execution or time savings attributed to packet partition.",
+  "native_cpu_preparation": {
+    "actual_logical_packets": 1,
+    "calibration_slots": 4,
+    "canonical_judgment_packet_bytes": 5283,
+    "canonical_original_request_bytes": 25575,
+    "commercial_qualification": false,
+    "commercial_source_questions_ready": 0,
+    "conditional_constraint_contexts": 1,
+    "current_exact_source_questions": 1,
+    "native_selected_tasks": 2,
+    "original_response_exact": true,
+    "paid_ready": 0,
+    "positive_quote_prechecks": 1,
+    "protected_generic_ready_candidate_count_not_commercial_readiness": 1,
+    "rental_authorized": false,
+    "requested_worker_capacity": 3,
+    "retrieval_errors": 1,
+    "retrieved_pages": 1,
+    "review_authenticated_by_this_replay": false
+  },
+  "native_run": "51910002967",
+  "prior_actual_questions": 92,
+  "prior_reviewed_insufficient": 92,
+  "prior_run": "51900525119",
+  "prior_unique_candidates": 35,
+  "protected_gate_blob": "0e5c6c51be959e0ef53a4face0ca7f3e4287e6bb",
+  "protocol": "gb2_goal4_native_successor_replay_v1",
+  "request_fingerprint": "a2be5959d3346e3e1b110ad2c669cdbb0d7ad1c5c33a820b304e2b6334eb89d4",
+  "response_fingerprint": "c1b7c97ca6326452f9a72523532737ab37b9fbce84c93f22f8fc793ac64b515d",
+  "same_candidate_count": 0,
+  "scope_revisit_counts": {
+    "new_or_changed_source_questions": 1,
+    "questions_retained_for_current_review": 1,
+    "unchanged_reviewed_source_questions": 0
+  }
+}
