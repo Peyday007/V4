@@ -1,0 +1,233 @@
+diff --git a/experiments/glass_ball/market_sources.py b/experiments/glass_ball/market_sources.py
+--- a/experiments/glass_ball/market_sources.py
++++ b/experiments/glass_ball/market_sources.py
+@@ -284,6 +284,12 @@
+         self.fetch, self.post = fetch, post
+         self.index = index if index is not None else Index(fetch)
+         self.lock, self.robots, self.cache, self.errors = threading.Lock(), {}, {}, []
++        # One confirmed robots policy per host/session, not one HTTP request
++        # per simultaneously scheduled URL. Waiters still test their own path.
++        self._robots_inflight = {}
++        self._robots_metrics = {'rule_fetches':0,'cache_hits':0,'coalesced_waits':0,
++                                'failed_rule_fetches':0,'rule_fetch_seconds':0.0,
++                                'coalesced_wait_seconds':0.0}
+         self.prepared_pages = {}
+         self.reviewed = reviewed
+         # Read-only price-guide body snapshots for THIS Sources instance (one
+@@ -327,21 +333,55 @@
+             self.cache[key] = rows
+         return rows
+ 
++    def robots_snapshot_metrics(self):
++        with self.lock:
++            return dict(self._robots_metrics, cached_hosts=len(self.robots),
++                        authority='SESSION_HOST_RULE_TRANSPORT_ONLY_AGGREGATE_NOT_WALL_TIME')
++
+     def allowed(self, url):
+         host = urlsplit(url).hostname
+         with self.lock:
+             rules = self.robots.get(host)
+-        if rules is None:
++            if rules is not None:
++                self._robots_metrics['cache_hits'] += 1
++                return rules.can_fetch(web.CLIENT, url)
++            pending = self._robots_inflight.get(host)
++            owner = pending is None
++            if owner:
++                pending = self._robots_inflight[host] = Future()
++                self._robots_metrics['rule_fetches'] += 1
++            else:
++                self._robots_metrics['coalesced_waits'] += 1
++        started = time.monotonic()
++        if not owner:
++            try:
++                return pending.result().can_fetch(web.CLIENT, url)
++            finally:
++                with self.lock:
++                    self._robots_metrics['coalesced_wait_seconds'] += time.monotonic()-started
++        try:
+             rules = urllib.robotparser.RobotFileParser()
+             try:
+                 rules.parse(self.fetch(f'https://{host}/robots.txt').decode('utf8', 'replace').splitlines())
+             except web.HTTPError as exc:
++                # Preserve the existing explicit absent/denied HTTP policy.
+                 rules.parse([] if exc.code in (404, 410) else ['User-agent: *', 'Disallow: /'])
+-            except (OSError, ValueError):
+-                rules.parse([])
++            # An unobserved policy (timeout, invalid/blocked URL, etc.) is
++            # not an empty allow-all file. Let the existing transport error
++            # path hold each caller, without caching a permissive guess.
+             with self.lock:
+                 self.robots[host] = rules
+-        return rules.can_fetch(web.CLIENT, url)
++            pending.set_result(rules)
++            return rules.can_fetch(web.CLIENT, url)
++        except BaseException as exc:
++            with self.lock:
++                self._robots_metrics['failed_rule_fetches'] += 1
++            pending.set_exception(exc)
++            raise
++        finally:
++            with self.lock:
++                self._robots_metrics['rule_fetch_seconds'] += time.monotonic()-started
++                self._robots_inflight.pop(host,None)
+ 
+     def _retrieve(self, item, parse):
+         if not self.allowed(item['url']):
+diff --git a/experiments/glass_ball/research_preflight.py b/experiments/glass_ball/research_preflight.py
+--- a/experiments/glass_ball/research_preflight.py
++++ b/experiments/glass_ball/research_preflight.py
+@@ -7,6 +7,7 @@
+ import os
+ import stat
+ import re
++import time
+ from concurrent.futures import ThreadPoolExecutor
+ from pathlib import Path
+ from urllib.parse import urlsplit
+@@ -637,13 +638,28 @@
+         capture_effective_ledger(state,args.effective_ledger_output)
+     focus=json.loads(args.focus.read_text()) if args.focus else None
+     catalog=json.loads(gpu_session.CATALOG.read_text())['sources'] if focus is None else None
++    plan_started=time.monotonic()
+     plan=prepare_plan(state,market_sources.catalogue(),focus,native_catalog=catalog,native_only=args.native_only)
++    plan_seconds=time.monotonic()-plan_started
+     if args.prepared_bundle:
+         result=json.loads(args.prepared_bundle.read_text())
+         if result.get('ledger_fingerprint')!=fingerprint(state):raise SystemExit('reviewed preparation belongs to a different starting ledger')
+         if result.get('focus')!=plan.get('focus'):raise SystemExit('prepared source packet belongs to a different focus receipt')
+     else:
+-        result=collect(plan,market_sources.Sources(),parse_page,max_queries=min(80,max(1,args.max_queries))) if args.fetch else plan
++        if args.fetch:
++            source_client=market_sources.Sources()
++            collect_started=time.monotonic()
++            result=collect(plan,source_client,parse_page,max_queries=min(80,max(1,args.max_queries)))
++            collect_seconds=time.monotonic()-collect_started
++            # Side-channel count/time only, outside exact fingerprinted review
++            # packets. Aggregate worker times overlap; do not add them to wall.
++            print(json.dumps({'protocol':'gb2_cpu_preflight_transport_timing_v1',
++                              'authority':'LOCAL_PHASE_WALL_SECONDS_AND_OVERLAPPING_RULE_ATTEMPTS_NOT_COMMERCIAL_READINESS',
++                              'plan_wall_seconds':round(plan_seconds,6),
++                              'collect_wall_seconds':round(collect_seconds,6),
++                              'robots':source_client.robots_snapshot_metrics()}))
++        else:
++            result=plan
+     args.output.parent.mkdir(parents=True,exist_ok=True)
+     args.output.write_text(json.dumps(result,indent=2)+'\n')
+     if args.fetch and not args.prepared_bundle and focus is None and result.get('native_source_search_receipts'):
+diff --git a/experiments/glass_ball/test_goal4_source_snapshots.py b/experiments/glass_ball/test_goal4_source_snapshots.py
+--- a/experiments/glass_ball/test_goal4_source_snapshots.py
++++ b/experiments/glass_ball/test_goal4_source_snapshots.py
+@@ -78,4 +78,112 @@
+                 s.read({'kind':'guide','url':URL},str)
+         self.assertEqual(len(calls),2)
+         self.assertEqual(s.read_snapshot_metrics()['cached_pages'],0)
++    def test_parallel_distinct_paths_share_exact_host_rules(self):
++        # Representative actual Run21 reviewed URLs, with controlled rules.
++        urls=['https://homeguide.com/costs/garage-floor-repair-cost',
++              'https://homeguide.com/costs/ac-coil-cleaning-cost']
++        calls=[]; start=threading.Barrier(2)
++        def fetch(url,**kwargs):
++            calls.append(url)
++            if url.endswith('/robots.txt'):
++                time.sleep(.06)
++                return b'User-agent: *\nDisallow: /costs/ac-coil-cleaning-cost'
++            return BODY.encode()
++        src=self.source(fetch)
++        def run(url):
++            start.wait()
++            try:return src.read({'kind':'guide','url':url},str)
++            except ValueError:return 'BLOCKED'
++        with ThreadPoolExecutor(2) as ex:
++            self.assertEqual(list(ex.map(run,urls)),[BODY,'BLOCKED'])
++        self.assertEqual(calls.count('https://homeguide.com/robots.txt'),1)
++        self.assertNotIn(urls[1],calls)
++        self.assertEqual(src.robots_snapshot_metrics()['rule_fetches'],1)
++        self.assertEqual(src.robots_snapshot_metrics()['coalesced_waits'],1)
++
++    def test_transient_robots_error_holds_all_waiters_then_retries(self):
++        calls=[]; start=threading.Barrier(2)
++        urls=['https://example.com/a','https://example.com/b']
++        def fetch(url,**kwargs):
++            calls.append(url)
++            if url.endswith('/robots.txt'):
++                if calls.count(url)==1:
++                    time.sleep(.06)
++                    raise OSError('controlled timeout obtaining host policy')
++                return b'User-agent: *\nAllow: /'
++            return BODY.encode()
++        src=self.source(fetch)
++        def run(url):
++            start.wait()
++            try:return src.read({'kind':'web','url':url},str)
++            except OSError:return 'RETRYABLE'
++        with ThreadPoolExecutor(2) as ex:
++            self.assertEqual(list(ex.map(run,urls)),['RETRYABLE','RETRYABLE'])
++        self.assertEqual(calls,['https://example.com/robots.txt'])
++        self.assertEqual(src.robots_snapshot_metrics()['failed_rule_fetches'],1)
++        self.assertEqual(src.read({'kind':'web','url':urls[0]},str),BODY)
++        self.assertEqual(calls.count('https://example.com/robots.txt'),2)
++
++    def test_http_rule_status_preserves_allow_absent_and_deny_errors(self):
++        for code,allowed in [(404,True),(410,True),(403,False),(429,False),(503,False)]:
++            with self.subTest(code=code):
++                calls=[]
++                def fetch(url,**kwargs):
++                    calls.append(url)
++                    if url.endswith('/robots.txt'):
++                        raise m.web.HTTPError(url,code,'control',None,None)
++                    return BODY.encode()
++                src=self.source(fetch)
++                self.assertEqual(src.allowed(URL),allowed)
++                self.assertEqual(src.allowed(URL+'?new=1'),allowed)
++                self.assertEqual(calls,['https://example.com/robots.txt'])
++                self.assertEqual(src.robots_snapshot_metrics()['cache_hits'],1)
++
++    def test_no_rule_reuse_across_hosts_or_sessions(self):
++        calls=[]
++        def fetch(url,**kwargs):
++            calls.append(url)
++            return b'User-agent: *\nDisallow: /' if 'restricted.example.com' in url else b'User-agent: *\nAllow: /'
++        s=self.source(fetch)
++        self.assertTrue(s.allowed(URL))
++        self.assertFalse(s.allowed('https://restricted.example.com/a'))
++        self.assertTrue(self.source(fetch).allowed(URL))
++        self.assertEqual(calls.count('https://example.com/robots.txt'),2)
++
++    def test_preflight_timing_is_not_part_of_review_bundle(self):
++        import contextlib, io, json, sys, tempfile
++        from pathlib import Path
++        from unittest.mock import patch
++        import research_preflight as pre
++        import gpu_session
++        src=self.source(lambda *a,**k: self.fail('no network in CLI control'))
++        plan={'queries':[]}
++        bundle={'ledger_fingerprint':'exact-control','query_count':0,
++                'prepared_candidate_count':0,'question_screened_candidate_count':0,
++                'native_source_search_receipts':[]}
++        with tempfile.TemporaryDirectory() as d:
++            root=Path(d)
++            state=root/'state.json'; state.write_text('{}')
++            catalog=root/'catalog.json'; catalog.write_text('{"sources":[]}')
++            out=root/'bundle.json'; stdout=io.StringIO()
++            with patch.object(sys,'argv',['research_preflight','--state',str(state),
++                        '--output',str(out),'--fetch','--transport-only']), \
++                 patch.object(gpu_session,'CATALOG',catalog), \
++                 patch.object(gpu_session,'starting_ledger',return_value=({},None)), \
++                 patch.object(m,'catalogue',return_value={}), \
++                 patch.object(m,'Sources',return_value=src), \
++                 patch.object(pre,'prepare_plan',return_value=plan), \
++                 patch.object(pre,'collect',return_value=bundle) as collect, \
++                 contextlib.redirect_stdout(stdout):
++                pre.main()
++            self.assertEqual(json.loads(out.read_text()),bundle)
++            self.assertEqual(pre.fingerprint(json.loads(out.read_text())),pre.fingerprint(bundle))
++            collect.assert_called_once()
++            summaries=[json.loads(line) for line in stdout.getvalue().splitlines()]
++            timing=[r for r in summaries if r.get('protocol')=='gb2_cpu_preflight_transport_timing_v1']
++            self.assertEqual(len(timing),1)
++            self.assertGreaterEqual(timing[0]['plan_wall_seconds'],0)
++            self.assertGreaterEqual(timing[0]['collect_wall_seconds'],0)
++            self.assertEqual(timing[0]['robots']['rule_fetches'],0)
++
+ if __name__=='__main__':unittest.main()

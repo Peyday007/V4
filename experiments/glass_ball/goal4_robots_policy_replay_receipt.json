@@ -1,0 +1,147 @@
+{
+  "after_blob_sha256": "543df0700a30139b9fd14a34eab11b6af95112f00230d9046f6a776c39b84cac",
+  "authority": "ACTUAL_CAPTURED_URLS_CONTROLLED_HOST_POLICY_BODY_AND_LATENCY_NO_SOURCE_RETRIEVAL_OR_ADMISSION",
+  "before_blob_sha256": "613a26b5a23a39c7bba694aa1d10e3f020f0f17e7bcaa2333348615b558213e7",
+  "cohorts": [
+    {
+      "actual_run": 51900525119,
+      "controlled_denied_path": "https://homeguide.com/costs/ac-coil-cleaning-cost",
+      "exact_distinct_hosts": 18,
+      "exact_distinct_source_kind_urls": 79,
+      "input_fingerprint": "9da722b32689da0efa6ee35569234e424ccff021a238d0f0be639203ca0fe7df",
+      "packet_rows": 92,
+      "pair_results": [
+        {
+          "after": {
+            "denied": 1,
+            "distinct_rule_hosts": 18,
+            "page_requests": 78,
+            "result_fingerprint": "122b726c3327f31de25b87f9ce81aa14d14a7bf4d39256fca450876c8706c44a",
+            "rule_metrics": {
+              "authority": "SESSION_HOST_RULE_TRANSPORT_ONLY_AGGREGATE_NOT_WALL_TIME",
+              "cache_hits": 51,
+              "cached_hosts": 18,
+              "coalesced_wait_seconds": 0.27159137499620556,
+              "coalesced_waits": 10,
+              "failed_rule_fetches": 0,
+              "rule_fetch_seconds": 0.6364409959969635,
+              "rule_fetches": 18
+            },
+            "rule_requests": 18,
+            "wall_seconds_controlled": 0.213759
+          },
+          "before": {
+            "denied": 1,
+            "distinct_rule_hosts": 18,
+            "page_requests": 78,
+            "result_fingerprint": "122b726c3327f31de25b87f9ce81aa14d14a7bf4d39256fca450876c8706c44a",
+            "rule_requests": 28,
+            "wall_seconds_controlled": 0.231602
+          },
+          "reverse": false
+        },
+        {
+          "after": {
+            "denied": 1,
+            "distinct_rule_hosts": 18,
+            "page_requests": 78,
+            "result_fingerprint": "122b726c3327f31de25b87f9ce81aa14d14a7bf4d39256fca450876c8706c44a",
+            "rule_metrics": {
+              "authority": "SESSION_HOST_RULE_TRANSPORT_ONLY_AGGREGATE_NOT_WALL_TIME",
+              "cache_hits": 57,
+              "cached_hosts": 18,
+              "coalesced_wait_seconds": 0.13158642400230747,
+              "coalesced_waits": 4,
+              "failed_rule_fetches": 0,
+              "rule_fetch_seconds": 0.6438194509937603,
+              "rule_fetches": 18
+            },
+            "rule_requests": 18,
+            "wall_seconds_controlled": 0.191025
+          },
+          "before": {
+            "denied": 1,
+            "distinct_rule_hosts": 18,
+            "page_requests": 78,
+            "result_fingerprint": "122b726c3327f31de25b87f9ce81aa14d14a7bf4d39256fca450876c8706c44a",
+            "rule_requests": 22,
+            "wall_seconds_controlled": 0.186338
+          },
+          "reverse": true
+        }
+      ],
+      "request_sha256": "0585f835b6f50b4727cbff8931d92261e6f733663dbbc4db3829eceb9ac5bad5"
+    },
+    {
+      "actual_run": 51910002967,
+      "controlled_denied_path": null,
+      "exact_distinct_hosts": 1,
+      "exact_distinct_source_kind_urls": 1,
+      "input_fingerprint": "c39473d267ba7611c3ba057bdfe6d23d9a49b4e00d607358fd6ddabe65135aa5",
+      "packet_rows": 1,
+      "pair_results": [
+        {
+          "after": {
+            "denied": 0,
+            "distinct_rule_hosts": 1,
+            "page_requests": 1,
+            "result_fingerprint": "62f5b0521d052ad3962dabd9b3ade14b1831bb7dde7a981a5bdc9ab44571493e",
+            "rule_metrics": {
+              "authority": "SESSION_HOST_RULE_TRANSPORT_ONLY_AGGREGATE_NOT_WALL_TIME",
+              "cache_hits": 0,
+              "cached_hosts": 1,
+              "coalesced_wait_seconds": 0.0,
+              "coalesced_waits": 0,
+              "failed_rule_fetches": 0,
+              "rule_fetch_seconds": 0.03522646400233498,
+              "rule_fetches": 1
+            },
+            "rule_requests": 1,
+            "wall_seconds_controlled": 0.04311
+          },
+          "before": {
+            "denied": 0,
+            "distinct_rule_hosts": 1,
+            "page_requests": 1,
+            "result_fingerprint": "62f5b0521d052ad3962dabd9b3ade14b1831bb7dde7a981a5bdc9ab44571493e",
+            "rule_requests": 1,
+            "wall_seconds_controlled": 0.040886
+          },
+          "reverse": false
+        },
+        {
+          "after": {
+            "denied": 0,
+            "distinct_rule_hosts": 1,
+            "page_requests": 1,
+            "result_fingerprint": "62f5b0521d052ad3962dabd9b3ade14b1831bb7dde7a981a5bdc9ab44571493e",
+            "rule_metrics": {
+              "authority": "SESSION_HOST_RULE_TRANSPORT_ONLY_AGGREGATE_NOT_WALL_TIME",
+              "cache_hits": 0,
+              "cached_hosts": 1,
+              "coalesced_wait_seconds": 0.0,
+              "coalesced_waits": 0,
+              "failed_rule_fetches": 0,
+              "rule_fetch_seconds": 0.03519237300133682,
+              "rule_fetches": 1
+            },
+            "rule_requests": 1,
+            "wall_seconds_controlled": 0.039569
+          },
+          "before": {
+            "denied": 0,
+            "distinct_rule_hosts": 1,
+            "page_requests": 1,
+            "result_fingerprint": "62f5b0521d052ad3962dabd9b3ade14b1831bb7dde7a981a5bdc9ab44571493e",
+            "rule_requests": 1,
+            "wall_seconds_controlled": 0.039017
+          },
+          "reverse": true
+        }
+      ],
+      "request_sha256": "bd9e9d52487fe028bb07a0818e2e02fe4072804ae808d611fd667fa5cc7df749"
+    }
+  ],
+  "commercial_qualification": false,
+  "paid_ready": 0
+}
