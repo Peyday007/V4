@@ -1,0 +1,84 @@
+{
+  "actual_superiority_proven": false,
+  "exact_paired_stages_per_repetition": 7,
+  "execution_authorized": false,
+  "limitation": "Measured local uninstrumented fixture-only preview, dispatch, explicit note binding, completion and archive append/snapshot construction; excludes fixture setup, serialization to disk/network, external retrieval, human minutes and cash. No production or 120B speed claim.",
+  "machine": "x86_64",
+  "medians_ns": {
+    "bound_archive_cpu_ns": 128411636,
+    "bound_archive_wall_ns": 136994508,
+    "session_cpu_ns": 164028177,
+    "session_wall_ns": 172416676,
+    "standalone_cpu_ns": 194447941,
+    "standalone_wall_ns": 199676383
+  },
+  "protocol": "goal5_local_bound_archive_session_timing_v1",
+  "python": "3.12.16",
+  "repetitions": 7,
+  "samples": [
+    {
+      "bound_archive_cpu_ns": 399051816,
+      "bound_archive_wall_ns": 405847542,
+      "repetition": 1,
+      "session_cpu_ns": 405699705,
+      "session_wall_ns": 414174096,
+      "standalone_cpu_ns": 491087848,
+      "standalone_wall_ns": 502854553
+    },
+    {
+      "bound_archive_cpu_ns": 457297054,
+      "bound_archive_wall_ns": 469052872,
+      "repetition": 2,
+      "session_cpu_ns": 436445033,
+      "session_wall_ns": 455851740,
+      "standalone_cpu_ns": 540655669,
+      "standalone_wall_ns": 555010702
+    },
+    {
+      "bound_archive_cpu_ns": 282330489,
+      "bound_archive_wall_ns": 292043134,
+      "repetition": 3,
+      "session_cpu_ns": 347752851,
+      "session_wall_ns": 353234760,
+      "standalone_cpu_ns": 433280133,
+      "standalone_wall_ns": 438954839
+    },
+    {
+      "bound_archive_cpu_ns": 128411636,
+      "bound_archive_wall_ns": 136994508,
+      "repetition": 4,
+      "session_cpu_ns": 164028177,
+      "session_wall_ns": 172416676,
+      "standalone_cpu_ns": 194447941,
+      "standalone_wall_ns": 199676383
+    },
+    {
+      "bound_archive_cpu_ns": 112389599,
+      "bound_archive_wall_ns": 117837945,
+      "repetition": 5,
+      "session_cpu_ns": 124619776,
+      "session_wall_ns": 125804852,
+      "standalone_cpu_ns": 160526291,
+      "standalone_wall_ns": 161280334
+    },
+    {
+      "bound_archive_cpu_ns": 120713874,
+      "bound_archive_wall_ns": 123652393,
+      "repetition": 6,
+      "session_cpu_ns": 131727843,
+      "session_wall_ns": 133148967,
+      "standalone_cpu_ns": 168586134,
+      "standalone_wall_ns": 168994318
+    },
+    {
+      "bound_archive_cpu_ns": 119944981,
+      "bound_archive_wall_ns": 121097083,
+      "repetition": 7,
+      "session_cpu_ns": 125764191,
+      "session_wall_ns": 130505044,
+      "standalone_cpu_ns": 179252500,
+      "standalone_wall_ns": 183986828
+    }
+  ],
+  "system": "Linux"
+}

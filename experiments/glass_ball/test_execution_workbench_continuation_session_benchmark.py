@@ -58,3 +58,26 @@ class ContinuationSessionBenchmarkTests(unittest.TestCase):
             self.assertTrue(all(s[k]>0 for s in r["samples"]))
         self.assertFalse(r["actual_superiority_proven"])
         self.assertFalse(r["execution_authorized"])
+
+    def test_bound_archive_full_three_arm_parity(self):
+        r=evaluate(full=True,archive_bound=True)
+        self.assertEqual(r,json.loads(Path(__file__).with_name("goal5_bound_archive_session_receipt.json").read_text()))
+        self.assertEqual((r["exact_stages"],r["final_exact_originals"],r["exact_reader_vectors"]),(7,13,4))
+        self.assertEqual((r["standalone_archive_decodes"],r["session_archive_decodes"],r["bound_archive_archive_decodes"]),(21,14,7))
+        for key,value in (("fresh_reads",4),("semantic_reviews",8),("wave_review_replays",17),
+                          ("history_validations",7),("preparations",7),("round_record_checks",21)):
+            self.assertEqual(r["bound_archive_"+key],value)
+            self.assertEqual(r["session_"+key],value)
+        self.assertFalse(r["actual_superiority_proven"])
+        self.assertFalse(r["execution_authorized"])
+
+    def test_three_arm_timing_receipt_arithmetic(self):
+        r=json.loads(Path(__file__).with_name("goal5_bound_archive_session_timing_receipt.json").read_text())
+        self.assertEqual((r["repetitions"],r["exact_paired_stages_per_repetition"]),(7,7))
+        self.assertEqual(len(r["samples"]),7)
+        self.assertEqual(set(r["medians_ns"]),{f"{a}_{k}_ns" for a in ("standalone","session","bound_archive") for k in ("cpu","wall")})
+        for k,median in r["medians_ns"].items():
+            self.assertEqual(median,int(statistics.median(s[k] for s in r["samples"])))
+            self.assertTrue(all(s[k]>0 for s in r["samples"]))
+        self.assertFalse(r["actual_superiority_proven"])
+        self.assertFalse(r["execution_authorized"])
