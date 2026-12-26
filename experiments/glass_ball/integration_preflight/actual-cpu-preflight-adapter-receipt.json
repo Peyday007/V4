@@ -1,0 +1,55 @@
+{
+  "adapter_base": "808ee800",
+  "byte_exact_repeat": true,
+  "commercial_qualification": false,
+  "controlled_exact_v5_generated_contract": {
+    "actual_fixture_body_quotes_checked": 6,
+    "claim": "Real V5 gate functions exercised offline with synthetic input and no approved identity, no live authentication.",
+    "explicit_synthetic_fixture": true,
+    "free_drafts": 6,
+    "paid_ready": 0,
+    "proposed": 0,
+    "reviewer_authenticated": false
+  },
+  "exact_composition_with_existing_producer_result": true,
+  "exact_v5_gate_blob": "77e27307f98c6cfb4111a176ec65cc75ec67bdba",
+  "exact_v5_protected_gate_commit": "f68dc288b0f73bacf83cab1073c73d13fd3e9e63",
+  "exact_v5_workflow_blob": "94164baee39c9e8fcc9acd1636070caca5e8b84c",
+  "historical_actual_body_quotes_checked": null,
+  "historical_captured_run_id": "51836815409",
+  "historical_counts": {
+    "focused": 30,
+    "free_drafts": 30,
+    "outside_focus": 110,
+    "paid_ready": 0,
+    "proposed": 0
+  },
+  "historical_hold": "HISTORICAL_ONLY_PRIVATE_INPUTS_UNAVAILABLE",
+  "historical_manifest_sha256": "3f3715445cb153519c88c1fff16068309fd5ea8d63195fc98c82a915c11f3936",
+  "historical_mode": "HISTORICAL_CAPTURE_ONLY",
+  "historical_quote_commitments_checked": 44,
+  "historical_raw_artifact_sha256": {
+    "focus": "9d13fa33b9a0079532b1a3644e0daed4a7f05da674b8ef9106a44a4d5f23c211",
+    "ledger": "7424295dc5f62c7606e71f67f3a66b25dea55aeb9ce740f931769969b91777a8",
+    "source_request": "8a796991aea36f05f871d3b52f342d67d987ddf3ccee943edf6deca0a8b32f82",
+    "source_response": "d052f29291762c9b81ee58970f196ea370fba0d9f25961977f00f0d7593dec4d",
+    "source_summary": "0a4433dabb648aaff657096481dbf417812907241b5d4763853d8df92850b5a2"
+  },
+  "historical_repeat_sha256": "34db967cbe4d3d1a0396ac6182ea720966fddb285f3593228862b806c1585d24",
+  "historical_task_packet_fingerprint": "c67ba00fcfc277d16b9bf165cbbc8449bc4d3c84d6e1f7e636fb78e6f9e03976",
+  "missing_original_inputs": [
+    "bundle",
+    "private_receipt"
+  ],
+  "new_blobs": {
+    "exclusive_task_preflight.py": "443c3899f268d886dab6b00ef979985ff2e541c5",
+    "test_exclusive_task_preflight.py": "12d32310129b8c5a4f59ab715e66cbf7c413a6ad"
+  },
+  "new_paid_compute": false,
+  "new_source_calls": 0,
+  "patch_sha256": "58ab428e0557f9ef0fddd6dafefd36f06770374a425ef41aff71de37eeab801e",
+  "producer_blob": "01a79c2650dc6b63f45fc1e83e870a9b18a6c597",
+  "rental_authorized": false,
+  "reviewer_authenticated": false,
+  "tests": "26/26 focused; strict apply + rerun"
+}

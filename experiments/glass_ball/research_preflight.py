@@ -80,7 +80,59 @@ def focus_entries(state, focus):
     return rows
 
 
-def prepare_plan(state, facts=None, focus=None):
+def prepend_native_decisive_queries(state, candidates, screening, catalog):
+    """Route existing GB2-selected source work into the free CPU budget.
+
+    No new chooser or hand-picked candidate. Unframed tasks can acquire
+    untrusted bodies, but cannot become scoped review questions. Existing
+    dossier scope is hypothesis context, not verified price/cost.
+    """
+    import runtime
+    _, frontier=runtime.mechanism_frontier(state,catalog,autonomous=True)
+    book=state['investigations']; by={c['name']:c for c in candidates}
+    rows=[]; front=[]
+    for task in frontier['selected']:
+        if task.get('kind')!='source_search' or task.get('variant')!='decisive':continue
+        name=task['model']
+        if name not in book.get('candidates',{}):continue
+        request=runtime.decisive_source_request(state,name,catalog)
+        if request['question']!=task['question'] or request['facet']!=task['facet']:raise ValueError('native source selection changed')
+        phrase=' '.join(request['query'].split())
+        if not 3<=len(phrase)<=80:
+            rows.append({'candidate':name,'task_id':task['decision_id'],'status':'NATIVE_QUERY_LENGTH_HOLD'})
+            continue
+        candidate=book['candidates'][name];prior=book.get('dossiers',{}).get(name,[])
+        valid=inv.compatible_dossiers(candidate,prior)
+        latest=valid[-1] if valid else {}
+        frame=latest.get('frame') or None
+        c=by.get(name)
+        if c is None:
+            # A separate native mechanism view cannot reopen a settled or
+            # ineligible investigation and override the existing gate.
+            if valid or prior:
+                rows.append({'candidate':name,'task_id':task['decision_id'],'status':'EXISTING_INVESTIGATION_GATE_HOLD'})
+                continue
+            c={'name':name,'commercial_screen':commercial_screen.compact(screening[name]),'verdict':'UNINVESTIGATED',
+               'frame':None,'price_page':None,'price_page_title':None,'price_catalogue_lead':None,
+               'source_recovery_due':False,'integrity_recheck':None,'retained_findings':[],
+               'decisive_gap':request['question'],'queries':[],
+               'stored_economics_for_scheduling_only':{k:None for k in ('middle','worst','unknown','assumed','turns_on')}}
+        scoped=bool(isinstance(frame,dict) and all(isinstance(frame.get(k),str) and frame[k].strip() for k in ('customer','job','business')))
+        q={'kind':'web','phrase':phrase,'to_learn':request['question']+
+           (' Treat every price and cost in the historical frame as an unverified hypothesis; verify the same buyer, transaction, operator role and unit or explicitly contradict the assumption.' if scoped else
+            ' No exact buyer or transaction frame is established. Collect untrusted source context only; do not admit a commercial finding.'),
+           'decision_target':'dimension_unit_margin' if scoped else None}
+        if ('web',phrase.lower()) in inv.completed_search_keys(prior):
+            rows.append({'candidate':name,'task_id':task['decision_id'],'status':'ALREADY_RESEARCHED_HOLD'})
+            continue
+        c=dict(c,queries=[q]+[a for a in c['queries'] if (a.get('kind'),a.get('phrase','').lower())!=('web',phrase.lower())],
+               native_decisive_task={'task_id':task['decision_id'],'request':request,'scope_status':'EXACT_RETAINED_FRAME_HYPOTHESIS' if scoped else 'UNSCOPED_SOURCE_TRANSPORT_ONLY'})
+        front.append(c)
+        rows.append({'candidate':name,'task_id':task['decision_id'],'status':'SCOPED_QUESTION_TRANSPORT' if scoped else 'UNSCOPED_SOURCE_TRANSPORT_ONLY'})
+    return front+[c for c in candidates if c['name'] not in {r['name'] for r in front}], rows
+
+
+def prepare_plan(state, facts=None, focus=None, *, native_catalog=None):
     book=state.get('investigations', {})
     candidates=[]
     focused=focus_entries(state,focus)
@@ -163,6 +215,9 @@ def prepare_plan(state, facts=None, focus=None):
         if set(by)!=set(focused):
             raise ValueError('a focused candidate is settled or ineligible; refresh the exact focus receipt')
         candidates=[by[n] for n in focused]
+    native_rows=[]
+    if native_catalog is not None and not focused:
+        candidates,native_rows=prepend_native_decisive_queries(state,candidates,screening,native_catalog)
     queries={}
     # Round-robin across candidates so one uncertain candidate does not consume
     # all of the bounded source collection budget.
@@ -175,6 +230,7 @@ def prepare_plan(state, facts=None, focus=None):
     return {'protocol':'gb2_cpu_preflight_v1','ledger_fingerprint':fingerprint(state),
             'commercial_dimension_policy':commercial_screen.policy_packet(), 'commercial_screening':screening,
             **({'focus':{'manifest_fingerprint':fingerprint(focus),'names':list(focused)}} if focused else {}),
+            **({'native_decisive_source_tasks':native_rows} if native_catalog is not None and not focused else {}),
             'candidates':candidates,'queries':list(queries.values()),'query_count':len(queries),
             'prepared_candidate_count':0,'transport_ready_candidate_count':0,
             'question_screened_candidate_count':0,'question_screened_packet_count':0,
@@ -268,7 +324,7 @@ def collect(plan,sources,parse,max_queries=36,pages_per_query=3,max_anchors=12):
     selected=plan['queries'][:max_queries]
     rows=[];pages={};candidate_pages={};failures=[];screen_receipts=[]
     by_candidate={c['name']:c for c in plan['candidates']}
-    query_attempts=[]; outcomes={}; recovery_receipts=[]
+    query_attempts=[]; outcomes={}; recovery_receipts=[]; native_receipts=[]
     def key(h):return h.get('kind'),h.get('url')
     def associate(container,h,q):
         k=key(h)
@@ -287,10 +343,37 @@ def collect(plan,sources,parse,max_queries=36,pages_per_query=3,max_anchors=12):
                 own_question=own is not None)
         return k
     def find(q):
-        try:return q,sources.search(q),None
-        except (OSError,ValueError,TypeError,KeyError) as e:return q,[],str(e)[:180]
+        try:
+            native=[by_candidate[n]['native_decisive_task'] for n in q['candidates']
+                    if n in by_candidate and by_candidate[n].get('native_decisive_task') and
+                    by_candidate[n]['queries'][0]['phrase'].lower()==q['phrase'].lower() and q['kind']=='web']
+            if native:
+                import runtime
+                receipts=[]
+                for task in native:
+                    found=runtime.retrieve_decisive_sources(task['request'],fetcher=getattr(sources,'fetch',None))
+                    hits=[{'kind':'filing' if h['provider']=='sec_full_text' else 'web','url':h['url'],
+                           'title':h['title'],'snippet':'Native source lead; independently read and verify'} for h in found['leads']]
+                    receipts.append((task['task_id'],task['request']['model'],hits,found['provider_errors']))
+                ordinary=[n for n in q['candidates'] if n not in {r[1] for r in receipts}]
+                generic=sources.search(q) if ordinary else []
+                return q,generic,None,receipts
+            return q,sources.search(q),None,[]
+        except (OSError,ValueError,TypeError,KeyError) as e:return q,[],str(e)[:180],[]
     with ThreadPoolExecutor(6) as pool:
-        for q,hits,error in pool.map(find,selected):
+        results=[]
+        for q,hits,error,natives in pool.map(find,selected):
+            if natives:
+                handled={r[1] for r in natives}
+                for task_id,name,leads,errors in natives:
+                    native_receipts.append({'task_id':task_id,'candidate':name,'query':q['phrase'],'lead_count':len(leads),
+                                            'provider_errors':errors,'authority':'UNVERIFIED_NATIVE_DISCOVERY_METADATA_ONLY'})
+                    failures.extend(dict(e,task_id=task_id,candidate=name,query=q['phrase']) for e in errors)
+                    results.append((dict(q,candidates=[name]),leads,None))
+                ordinary=[n for n in q['candidates'] if n not in handled]
+                if ordinary:results.append((dict(q,candidates=ordinary),hits,error))
+            else:results.append((q,hits,error))
+        for q,hits,error in results:
             if error:failures.append({'query':q['phrase'],'error':error})
             # Preserve all lead choices for the model, fetch a small bounded
             # subset now. Model may still choose another page later.
@@ -367,6 +450,7 @@ def collect(plan,sources,parse,max_queries=36,pages_per_query=3,max_anchors=12):
     packets={(r['candidate'],r['kind'],r['phrase'].lower()) for r in screen_receipts
              if r['status']=='LEXICAL_MATCH_ONLY' and r['own_question']}
     return dict(plan,search_cache=rows,pages=list(saved.values()),
+                native_source_search_receipts=native_receipts,
                 recovery_read_count=len(recovery),recovery_receipts=recovery_receipts,
                 candidate_pages={name:sorted(urls) for name,urls in candidate_pages.items()},
                 prepared_candidate_count=len(candidate_pages),transport_ready_candidate_count=len(candidate_pages),
@@ -401,7 +485,8 @@ def main():
     args=p.parse_args()
     state,_=gpu_session.starting_ledger(json.loads(args.state.read_text()),args.prior)
     focus=json.loads(args.focus.read_text()) if args.focus else None
-    plan=prepare_plan(state,market_sources.catalogue(),focus)
+    catalog=json.loads(gpu_session.CATALOG.read_text())['sources'] if focus is None else None
+    plan=prepare_plan(state,market_sources.catalogue(),focus,native_catalog=catalog)
     if args.prepared_bundle:
         result=json.loads(args.prepared_bundle.read_text())
         if result.get('ledger_fingerprint')!=fingerprint(state):raise SystemExit('reviewed preparation belongs to a different starting ledger')

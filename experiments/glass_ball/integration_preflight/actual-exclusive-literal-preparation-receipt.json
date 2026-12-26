@@ -1,0 +1,108 @@
+{
+  "accepted_quote_count": 44,
+  "additional_spend": 0,
+  "after_packet_fingerprint": "b27f415a6fb3beaf9e35285300f6414459b4dec65fdf8794b14c89ef90cbb031",
+  "artifact_sha256": {
+    "focus": "9d13fa33b9a0079532b1a3644e0daed4a7f05da674b8ef9106a44a4d5f23c211",
+    "ledger": "7424295dc5f62c7606e71f67f3a66b25dea55aeb9ce740f931769969b91777a8",
+    "source_request": "8a796991aea36f05f871d3b52f342d67d987ddf3ccee943edf6deca0a8b32f82",
+    "source_response": "d052f29291762c9b81ee58970f196ea370fba0d9f25961977f00f0d7593dec4d",
+    "source_summary": "0a4433dabb648aaff657096481dbf417812907241b5d4763853d8df92850b5a2"
+  },
+  "authority": "CPU_REPLAY_ONLY_NOT_COMMERCIAL_QUALIFICATION_OR_PAID_ADMISSION",
+  "before_packet_fingerprint": "c67ba00fcfc277d16b9bf165cbbc8449bc4d3c84d6e1f7e636fb78e6f9e03976",
+  "candidate_partition_preserved_count": 140,
+  "commercial_qualification": false,
+  "counts": {
+    "focused": 30,
+    "free_drafts": 30,
+    "outside_focus": 110,
+    "paid_ready": 0,
+    "proposed": 0
+  },
+  "manifest_sha256": "0a9f992fff45bb6ef1b2bfcd0b77c9e74bbd51c716be5f0978135d221ecda492",
+  "other_proposals_byte_equivalent_structures": 27,
+  "protocol": "local_exact_historical_free_literal_extraction_replay_v1",
+  "remaining_operator_applicability_or_calculation_proof": "NONE_ESTABLISHED",
+  "rental_authorized": false,
+  "reviewer_authenticated": false,
+  "source_literal_prerequisites_resolved": {
+    "equipment_rental_intermediation": {
+      "quote_sha256": [
+        "0b3d5f4e37450fd657c2c17f2d8320fc5a98a59c6d719a204f249700e9f1d1cf",
+        "753c465c36d0bcfeca3438900f0061ae17ffb9e2deaf52fdce91f300b503950a"
+      ],
+      "remaining_gates": [
+        "NO_DECISIVE_HARD_JUDGMENT",
+        "PREREQUISITE_OPEN:decision_prerequisites",
+        "PREREQUISITE_OPEN:deterministic_calculation",
+        "PREREQUISITE_OPEN:scope",
+        "UNACCEPTED_SOURCE_QUESTION_UNRESOLVED",
+        "UNRESOLVED_FREE_FACT"
+      ],
+      "source_literal_prerequisite_after": "SATISFIED",
+      "source_literal_prerequisite_before": "MISSING",
+      "source_question_ids": [
+        "6816c74e8476fa8546613784c794ed9c902254d328cda85eadbbf44a09a65928",
+        "9fa3357fb9ad0e6555c4ccffba76bc23dbb1da5c9e65cd6805a3c47c1112a1fa"
+      ],
+      "types": [
+        "rental_coverage_required",
+        "owner_listing_insurance_not_required"
+      ],
+      "unanswered_count": 1
+    },
+    "furniture_assembly_services": {
+      "quote_sha256": [
+        "088d663f08f74efb0ed9db795555dfa14d1a995df49c6eac55696b3ff3511f22",
+        "a240a83e2c431681fa9673dc97fb031df1c7820a95c2fd3316ce889b5f22f842"
+      ],
+      "remaining_gates": [
+        "NO_DECISIVE_HARD_JUDGMENT",
+        "PREREQUISITE_OPEN:decision_prerequisites",
+        "PREREQUISITE_OPEN:deterministic_calculation",
+        "PREREQUISITE_OPEN:scope",
+        "UNACCEPTED_SOURCE_QUESTION_UNRESOLVED",
+        "UNRESOLVED_FREE_FACT"
+      ],
+      "source_literal_prerequisite_after": "SATISFIED",
+      "source_literal_prerequisite_before": "MISSING",
+      "source_question_ids": [
+        "5731ee6021c7e15074d900a6456c97ed22563338a854ec4056969569c5674645",
+        "9c87b6affd52bd058749c0fa960d605a32ce1d9e11f9b1beaae840367ac6e85c"
+      ],
+      "types": [
+        "assistant_registration_requirement",
+        "assistant_permission_condition"
+      ],
+      "unanswered_count": 1
+    },
+    "independent_service_delivery": {
+      "quote_sha256": [
+        "ec9faac8f436ce31fc2a731e1652ae2e9f5e2fd168882546833c6ebfc0664192",
+        "1e25a426a5e33d2e4223f432a1ae78c256ee5d5e1566ec694caf2e2ed0bed137"
+      ],
+      "remaining_gates": [
+        "NO_DECISIVE_HARD_JUDGMENT",
+        "PREREQUISITE_OPEN:decision_prerequisites",
+        "PREREQUISITE_OPEN:deterministic_calculation",
+        "PREREQUISITE_OPEN:scope",
+        "UNACCEPTED_SOURCE_QUESTION_UNRESOLVED",
+        "UNRESOLVED_FREE_FACT"
+      ],
+      "source_literal_prerequisite_after": "SATISFIED",
+      "source_literal_prerequisite_before": "MISSING",
+      "source_question_ids": [
+        "6963654f65ed1d0b415d937f9f685e4acec509041e7ba218ea727652e88b8e77",
+        "816475d4989b215dc99bc121637a6449b518d04b8edca1c870d5d6dafbe4d1c3"
+      ],
+      "types": [
+        "marketplace_fee_percent",
+        "prepayment_hold_condition"
+      ],
+      "unanswered_count": 1
+    }
+  },
+  "source_run_id": "51836815409",
+  "unanswered_preserved_count": 36
+}

@@ -55,6 +55,107 @@ def write_roles(path, roles, protocol, name):
     return hashlib.sha256(raw).hexdigest()
 
 
+def replace_quote(inputs, quote):
+    _,_,r,a,s=inputs
+    q=r['batches'][0][0];q['text_sha256']=digest(quote)
+    ident=fingerprint([q[k] for k in KEYS]);q['id']=ident
+    a['responses'][0]['decisions'][0].update(id=ident,quote=quote)
+    s['accepted'][0].update(question_sha256=ident,source_sha256=q['text_sha256'],quote_sha256=digest(quote))
+    a['request_fingerprint']=fingerprint(r)
+    s['reviewer_identity']['body_fingerprint']=fingerprint(a)
+    return ident
+
+
+class ExactLiteralExtractionTests(unittest.TestCase):
+    def test_explicit_marketplace_fee_is_source_fact_not_operator_receipt(self):
+        i=input_fixture()
+        quote='Our MarketPlace Fee is calculated as a 12.5% cut from the total amount paid by the Customer for the Services.'
+        ident=replace_quote(i,quote);missing=add_unanswered(i)
+        out=prep.prepare(*i);p=out['proposals']['fixture']
+        row=out['records']['fixture']['literal_extractions'][0]
+        self.assertEqual(row['question_id'],ident)
+        self.assertEqual(row['quote_sha256'],digest(quote))
+        self.assertEqual(row['type'],'marketplace_fee_percent')
+        self.assertEqual(row['percent'],'12.5')
+        self.assertEqual(row['basis'],'total amount paid by the Customer for the Services')
+        self.assertEqual(p['literal_facts'][0]['role'],'USED')
+        self.assertIn('\"percent\": \"12.5\"', p['literal_facts'][0]['finding'])
+        self.assertIn(quote,p['literal_facts'][0]['finding'])
+        self.assertEqual([r['status'] for r in p['prerequisites']],['MISSING','SATISFIED','MISSING','MISSING'])
+        self.assertEqual(p['unaccepted_source_dispositions'][0]['question_id'],missing)
+        self.assertEqual(p['unaccepted_source_dispositions'][0]['status'],'UNRESOLVED')
+        self.assertEqual(out['counts']['proposed'],0)
+        self.assertEqual(out['counts']['paid_ready'],0)
+
+    def test_whole_span_parser_refuses_hypothetical_competing_amounts(self):
+        for quote in (
+            'Example: Our MarketPlace Fee is calculated as a 12.5% cut from the total amount paid by the Customer for the Services.',
+            'Our MarketPlace Fee is calculated as a 12.5% cut from the total amount paid by the Customer for the Services. Additional 15% charge applies.',
+            'Our MarketPlace Fee is calculated as a 12.5% cut from the total amount paid by the Customer for the Services, if eligible.',
+            'Our MarketPlace Fee is calculated as a 112.5% cut from the total amount paid by the Customer for the Services.',
+        ):
+            with self.subTest(quote=quote):
+                i=input_fixture();replace_quote(i,quote)
+                out=prep.prepare(*i)
+                p=out['proposals']['fixture']
+                self.assertEqual(p['literal_facts'][0]['role'],'DEFERRED_WITH_REASON')
+                self.assertEqual(p['prerequisites'][1]['status'],'MISSING')
+
+    def test_role_and_timing_predicates_preserve_limiting_conditions(self):
+        examples=(
+            ('The Payment Code is a 6-digit code that holds your prepaid funds until the job has been completed.',
+             'prepayment_hold_condition','condition','holds your prepaid funds until the job has been completed'),
+            ('Where approved in advance by the Client in the Chat Thread for the Task, Providers may engage assistants, helpers, subcontractors or other personnel',
+             'assistant_permission_condition','condition','Where approved in advance by the Client in the Chat Thread for the Task'),
+            ('Owners are not required to carry insurance to list their gear on Example.',
+             'owner_listing_insurance_not_required','scope','listing gear only'),
+            ('All rentals require some type of coverage. Other coverage options include Short Term, Annual, and Third-Party Insurance.',
+             'rental_coverage_required','scope','rentals; owner obligations not stated'),
+        )
+        for quote,kind,key,value in examples:
+            with self.subTest(kind=kind):
+                i=input_fixture();ident=replace_quote(i,quote)
+                out=prep.prepare(*i);p=out['proposals']['fixture']
+                row=out['records']['fixture']['literal_extractions'][0]
+                self.assertEqual(row['question_id'],ident)
+                self.assertEqual(row['type'],kind)
+                self.assertEqual(row[key],value)
+                self.assertIn(quote,p['literal_facts'][0]['finding'])
+                self.assertEqual(p['prerequisites'][0]['status'],'MISSING')
+                self.assertEqual(p['prerequisites'][2]['status'],'MISSING')
+                self.assertEqual(p['prerequisites'][3]['status'],'MISSING')
+                self.assertEqual(out['counts']['paid_ready'],0)
+
+    def test_partial_literal_extraction_retains_unparsed_accepted_span(self):
+        i=input_fixture();replace_quote(i,'Our MarketPlace Fee is calculated as a 12.5% cut from the total amount paid by the Customer for the Services.')
+        _,_,r,a,s=i;new=add_unanswered(i)
+        other='Published pricing is subject to a separate conditional contract.'
+        q=r['batches'][0][-1];q['text_sha256']=digest(other)
+        ident=fingerprint([q[k] for k in KEYS]);q['id']=ident
+        a['responses'][0]['decisions'][-1].update(id=ident,quote=other,decision='ANSWERS_QUESTION')
+        s['accepted'].append(dict(candidate='fixture',question_sha256=ident,source_sha256=q['text_sha256'],quote_sha256=digest(other),decision='ANSWERS_QUESTION'))
+        a['request_fingerprint']=fingerprint(r);s['reviewer_identity']['body_fingerprint']=fingerprint(a)
+        out=prep.prepare(*i);p=out['proposals']['fixture']
+        self.assertEqual(len(out['records']['fixture']['literal_extractions']),1)
+        self.assertEqual({f['role'] for f in p['literal_facts']},{'USED','DEFERRED_WITH_REASON'})
+        self.assertEqual(p['prerequisites'][1]['status'],'MISSING')
+        self.assertEqual(out['counts']['proposed'],0)
+
+    def test_conditional_permission_is_not_operator_authorization(self):
+        i=input_fixture()
+        q='All Assistants must be registered as a Tasker through the Example Platform and follow our identity policy'
+        ident=replace_quote(i,q)
+        out=prep.prepare(*i);p=out['proposals']['fixture']
+        row=out['records']['fixture']['literal_extractions'][0]
+        self.assertEqual(row['question_id'],ident)
+        self.assertEqual(row['type'],'assistant_registration_requirement')
+        self.assertEqual(row['platform'],'Example')
+        self.assertEqual(row['registered_role'],'Tasker')
+        self.assertEqual(p['prerequisites'][0]['status'],'MISSING')
+        self.assertEqual(p['prerequisites'][3]['status'],'MISSING')
+        self.assertEqual(out['counts']['paid_ready'],0)
+
+
 class FreePreparationTests(unittest.TestCase):
     def test_exact_source_context_is_deferred_and_no_candidate_disappears(self):
         i=input_fixture();before=copy.deepcopy(i)

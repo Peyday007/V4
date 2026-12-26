@@ -1,0 +1,52 @@
+{
+  "authority": "EXACT_RETAINED_LEDGER_ROUTING_AND_CONTROLLED_TRANSPORT_ONLY_NOT_FRESH_SOURCE_ADMISSION",
+  "base": "808ee800eb0ef5a089d95e7030246f352e388d8b",
+  "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+  "old_candidate_count": 126,
+  "new_candidate_count": 127,
+  "old_query_count": 330,
+  "new_query_count": 332,
+  "all_previous_candidate_questions_retained": true,
+  "native_selected_tasks": [
+    {
+      "candidate": "last_mile_delivery_services",
+      "task_id": "1735235e27395ceed716e688",
+      "status": "UNSCOPED_SOURCE_TRANSPORT_ONLY"
+    },
+    {
+      "candidate": "prepaid_event_access",
+      "task_id": "ad5ba80742b05b8cadbef06c",
+      "status": "SCOPED_QUESTION_TRANSPORT"
+    }
+  ],
+  "native_selected_first_two_budget_slots": true,
+  "ordinary_budget_unchanged": 36,
+  "old_event_first_query_index_zero_based": 114,
+  "controlled_source_transport_only": {
+    "queries": 2,
+    "readable_fixture_bodies": 2,
+    "actual_v5_gate_blob": "77e27307f98c6cfb4111a176ec65cc75ec67bdba",
+    "scope_bound_fixture_review_rows": 1,
+    "unscoped_rows_exported": 0,
+    "actual_source_admissions": 0
+  },
+  "composed_historical_adapter": {
+    "quote_commitments_checked": 44,
+    "actual_body_quotes_checked": null,
+    "missing_original_inputs": [
+      "bundle",
+      "private_receipt"
+    ],
+    "counts": {
+      "focused": 30,
+      "free_drafts": 30,
+      "outside_focus": 110,
+      "paid_ready": 0,
+      "proposed": 0
+    },
+    "task_packet_fingerprint": "b27f415a6fb3beaf9e35285300f6414459b4dec65fdf8794b14c89ef90cbb031"
+  },
+  "real_ledger_unchanged": true,
+  "qualification_claim": false,
+  "paid": false
+}

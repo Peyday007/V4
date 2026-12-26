@@ -1475,9 +1475,9 @@ def discovery_question(state,name,facet):
         return f'What price or fee does an independent {topic} operator collect, and what direct costs constrain its margin?'
     return gap_question(name,facet)
 
-def search_decisive_action(args,name,sources):
-    """Look for the one number the candidate turns on, not for its category of evidence."""
-    state=state_at(args.state);m=commercial_model_maps(state,sources).get(name)
+def decisive_source_request(state,name,sources):
+    """Exact read-only request shared by native actions and free CPU preparation."""
+    m=commercial_model_maps(state,sources).get(name)
     result=economics_of(state,name,m) if m else None
     if not result or result['verdict']!='UNRESOLVED':result=(economics_refusal_gap(state,name,m) or pruned_unresolved_anchor(state,name,m)) if m else None
     if not result:raise ValueError('no decisive unknown to search for')
@@ -1486,10 +1486,29 @@ def search_decisive_action(args,name,sources):
     known=set()
     for url in [r.get('url') for r in catalog_with_discovered(state,sources) if isinstance(r,dict)]+[c.get('url') for c in state['claims'].values()]+[c.get('source_url') for c in state['cycles']]:
         if source_identity(url):u=urlsplit(url);known.add((u.hostname.lower(),u.path.rstrip('/'),u.query))
-    found=public_discovery.find_leads(result['search_terms'],known,topic_groups=groups,filings=public_discovery.filing_query(topic,' '.join(result['search_terms'].split()[:3])))
+    return {'model':name,'facet':facet,'question':result['question'],'query':result['search_terms'],
+            'known':[list(x) for x in sorted(known)],'topic_groups':[list(g) for g in groups],
+            'filings':list(public_discovery.filing_query(topic,' '.join(result['search_terms'].split()[:3])))}
+
+
+def retrieve_decisive_sources(request, *, fetcher=None):
+    # Same native provider, topic, already-seen and owner-policy filters.
+    # Results remain discovery metadata; only the separate source gate can admit a quote.
+    known={tuple(x) for x in request['known']}
+    opts={'topic_groups':request['topic_groups'],'filings':request['filings']}
+    if fetcher is not None:opts['fetcher']=fetcher
+    found=public_discovery.find_leads(request['query'],known,**opts)
+    found['leads']=[lead for lead in found['leads'] if not excluded_affiliate(lead['url'],lead['title'],request['question'])]
+    return found
+
+
+def search_decisive_action(args,name,sources):
+    """Look for the one number the candidate turns on, not for its category of evidence."""
+    state=state_at(args.state);request=decisive_source_request(state,name,sources)
+    facet=request['facet'];result=request
+    found=retrieve_decisive_sources(request)
     accepted=[]
     for lead in found['leads']:
-        if excluded_affiliate(lead['url'],lead['title'],result['question']):continue
         key=hashlib.sha256(json.dumps(source_identity(lead['url'])).encode()).hexdigest()
         if key in state.setdefault('public_discovery_leads',{}):continue
         state['public_discovery_leads'][key]={'row':{'url':lead['url'],'business_model':name,'mechanism':facet,'question':result['question']},
