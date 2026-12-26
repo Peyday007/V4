@@ -32,3 +32,29 @@ class ContinuationSessionBenchmarkTests(unittest.TestCase):
         self.assertFalse(r["actual_superiority_proven"])
         self.assertFalse(r["execution_authorized"])
         # Never assert that variable wall time must improve on another machine.
+
+    def test_full_completion_and_append_fixture_parity(self):
+        r=evaluate(full=True)
+        self.assertEqual(r,json.loads(Path(__file__).with_name("goal5_full_continuation_session_receipt.json").read_text()))
+        self.assertEqual(len(r["cases"]),4)
+        self.assertEqual(r["exact_stages"],7)
+        self.assertEqual(r["final_exact_originals"],13)
+        self.assertEqual(r["exact_reader_vectors"],4)
+        for k,expected in {
+            "history_validations":(21,7),"wave_review_replays":(37,17),
+            "preparations":(14,7),"archive_decodes":(21,14),"round_record_checks":(21,21),
+            "fresh_reads":(4,4),"semantic_reviews":(8,8),
+        }.items():
+            self.assertEqual((r["standalone_"+k],r["session_"+k]),expected)
+        self.assertFalse(r["actual_superiority_proven"])
+        self.assertFalse(r["execution_authorized"])
+
+    def test_full_timing_receipt_arithmetic(self):
+        r=json.loads(Path(__file__).with_name("goal5_full_continuation_session_timing_receipt.json").read_text())
+        self.assertEqual(r["repetitions"],7)
+        self.assertEqual(r["exact_paired_stages_per_repetition"],7)
+        for k,median in r["medians_ns"].items():
+            self.assertEqual(median,int(statistics.median(s[k] for s in r["samples"])))
+            self.assertTrue(all(s[k]>0 for s in r["samples"]))
+        self.assertFalse(r["actual_superiority_proven"])
+        self.assertFalse(r["execution_authorized"])

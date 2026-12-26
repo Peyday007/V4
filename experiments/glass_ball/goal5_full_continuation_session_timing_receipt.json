@@ -1,0 +1,68 @@
+{
+  "actual_superiority_proven": false,
+  "exact_paired_stages_per_repetition": 7,
+  "execution_authorized": false,
+  "limitation": "Measured local uninstrumented fixture-only preview, dispatch, explicit note binding, completion and archive append/snapshot construction; excludes fixture setup, serialization to disk/network, external retrieval, human minutes and cash. No production or 120B speed claim.",
+  "machine": "x86_64",
+  "medians_ns": {
+    "session_cpu_ns": 119101626,
+    "session_wall_ns": 123508218,
+    "standalone_cpu_ns": 161581178,
+    "standalone_wall_ns": 162875888
+  },
+  "protocol": "goal5_local_full_continuation_session_timing_v1",
+  "python": "3.12.16",
+  "repetitions": 7,
+  "samples": [
+    {
+      "repetition": 1,
+      "session_cpu_ns": 118796821,
+      "session_wall_ns": 125193114,
+      "standalone_cpu_ns": 161581178,
+      "standalone_wall_ns": 162875888
+    },
+    {
+      "repetition": 2,
+      "session_cpu_ns": 118829607,
+      "session_wall_ns": 119415451,
+      "standalone_cpu_ns": 160911421,
+      "standalone_wall_ns": 163418437
+    },
+    {
+      "repetition": 3,
+      "session_cpu_ns": 122950306,
+      "session_wall_ns": 123508218,
+      "standalone_cpu_ns": 160958768,
+      "standalone_wall_ns": 162846210
+    },
+    {
+      "repetition": 4,
+      "session_cpu_ns": 119101626,
+      "session_wall_ns": 121095798,
+      "standalone_cpu_ns": 160647760,
+      "standalone_wall_ns": 161295708
+    },
+    {
+      "repetition": 5,
+      "session_cpu_ns": 121599489,
+      "session_wall_ns": 122530476,
+      "standalone_cpu_ns": 163148396,
+      "standalone_wall_ns": 163562334
+    },
+    {
+      "repetition": 6,
+      "session_cpu_ns": 126273924,
+      "session_wall_ns": 126905273,
+      "standalone_cpu_ns": 164242448,
+      "standalone_wall_ns": 164880856
+    },
+    {
+      "repetition": 7,
+      "session_cpu_ns": 118724032,
+      "session_wall_ns": 123594103,
+      "standalone_cpu_ns": 161636589,
+      "standalone_wall_ns": 162016297
+    }
+  ],
+  "system": "Linux"
+}
