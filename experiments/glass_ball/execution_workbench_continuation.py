@@ -239,9 +239,30 @@ def _plan_merged_leads(request,validated,rows,held,*,receipt_fields,max_urls_per
             status="CONTINUATION_BUDGET_DEFERRED";eligible[key].append(url)
         leads.append(dict(task_id=tid,alternative=alt,url=url,sources=sources,status=status,
                           **({"pending_observations":observations} if observations else {})))
-    keys=list(eligible);tiers=("BLOCKING","MATERIAL","LATER")
+    tiers=("BLOCKING","MATERIAL","LATER")
+    # Review actual admitted retained bodies before spending a read on a
+    # novel lead for the same association, or on lower-priority work. Do
+    # not infer that the retained bytes support the proposition. Replan
+    # after exact semantic review, retaining every original lead.
+    # A separate known failed/changed observation must still be resolved;
+    # reviewing one URL cannot erase another observed barrier.
+    if retained_plan and retained_plan["batches"]:
+        retained_tasks={t["task_id"]:t for t in work["next_tasks"]+work["review_queue"]}
+        ready_retained={(d["task_id"],d["alternative"])
+                        for batch in retained_plan["batches"] for d in batch["directives"]}
+        best_retained_tier=min(tiers.index(retained_tasks[tid].get("priority","MATERIAL"))
+                               for tid,_ in ready_retained)
+        for row in leads:
+            if row["status"]!="CONTINUATION_BUDGET_DEFERRED":continue
+            key=(row["task_id"],row["alternative"]);url=row["url"]
+            rank=tiers.index(pending[key[0]].get("priority","MATERIAL"))
+            if (rank>best_retained_tier or
+                    (key in ready_retained and not row.get("pending_observations") and (*key,url) not in missing)):
+                eligible[key].remove(url)
+                row["status"]="DEFERRED_PENDING_EXACT_RETAINED_REVIEW"
+    keys=[k for k,urls in eligible.items() if urls]
     cached=frozenset(_retained_body_index(validated,merged)[0]) if merged and max_fresh_reads is not None else frozenset()
-    picked,metrics,optimization=_allocate_priority_coverage(list(eligible.values()),
+    picked,metrics,optimization=_allocate_priority_coverage([eligible[k] for k in keys],
         [tiers.index(pending[k[0]].get("priority","MATERIAL")) for k in keys],max_urls_per_association,max_unique_urls,
         bounded=True,cached_urls=cached,max_fresh_reads=max_fresh_reads)
     directives=[dict(task_id=k[0],alternative=k[1],urls=urls) for k,urls in zip(keys,picked) if urls]

@@ -3,7 +3,7 @@ import copy
 import unittest
 from test_execution_workbench_sources import inputs,Reader,A,B
 from test_execution_workbench_round import OPTIONS,notes
-from execution_workbench_round import start,complete
+from execution_workbench_round import start,complete,start_retained_review_round
 from execution_intelligence import _fingerprint
 
 C="https://three.example/terms"
@@ -40,8 +40,14 @@ class ContinuationTests(unittest.TestCase):
         self.assertEqual(len(reader.calls),3)
         done2=complete(second,[],recheck_by="2027-01-01T00:00:00Z")
         again=plan_continuation(done2["next_request"],done2["waves"],first,**opts)
-        self.assertEqual({u for d in again["directives"] for u in d["urls"]},{C})
+        self.assertEqual(again["directives"],[])
+        self.assertTrue(any(x["url"]==C and x["status"]=="DEFERRED_PENDING_EXACT_RETAINED_REVIEW" for x in again["leads"]))
         self.assertTrue(any(x["url"]==B and x["status"]=="BODY_CAPTURED_REVIEW_REQUIRED" for x in again["leads"]))
+        sheet=again["retained_review_plan"]
+        retained=start_retained_review_round(done2["next_request"],done2["waves"],sheet,sheet["batches"][0]["batch_fingerprint"])
+        partial=complete(retained,[dict(n,classification="PARTIAL") for n in notes(retained)])
+        replan=plan_continuation(partial["next_request"],partial["waves"],first,**opts)
+        self.assertEqual({u for d in replan["directives"] for u in d["urls"]},{C})
         self.assertFalse(again["execution_authorized"])
         with self.assertRaises(ValueError):plan_continuation(current,[],first,**opts)
         changed=copy.deepcopy(current);changed["scope"]["business"]="Changed scope"

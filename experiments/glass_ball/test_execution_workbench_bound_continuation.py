@@ -44,7 +44,13 @@ class BoundContinuation(unittest.TestCase):
         self.assertEqual(r["continuation_origin_round_fingerprint"],self.first["round_fingerprint"])
         done=complete(r,[],recheck_by="2027-01-01T00:00:00Z")
         next_p=self.preview(done["next_request"],done["waves"])
-        self.assertEqual(next_p["round_preview"]["fresh_source_urls"],[C])
+        self.assertEqual(next_p["round_preview"]["fresh_source_urls"],[])
+        self.assertEqual(next_p["next_action"],"START_EXACT_RETAINED_REVIEW_ROUND")
+        sheet=next_p["continuation"]["retained_review_plan"]
+        retained=start_retained_review_round(done["next_request"],done["waves"],sheet,sheet["batches"][0]["batch_fingerprint"])
+        partial=complete(retained,[dict(n,classification="PARTIAL") for n in notes(retained)])
+        after=self.preview(partial["next_request"],partial["waves"])
+        self.assertEqual(after["round_preview"]["fresh_source_urls"],[C])
         self.assertNotEqual(p["manifest_fingerprint"],next_p["manifest_fingerprint"])
         class NoRead:
             def read(self,*args):raise AssertionError("stale manifest must fail before reader")
