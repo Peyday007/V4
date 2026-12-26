@@ -633,6 +633,8 @@ def audited_translation_terms(audited):
             terms['pilot_design_contract']=route['fixed_pilot_design_audit']['contract']
         if 'fixed_pilot_owner_labor_contract' in route:
             terms['owner_labor_contract']=route['fixed_pilot_owner_labor_contract']
+        if 'payer_adverse_contract' in route['supplied_terms']:
+            terms['payer_adverse_contract']=route['supplied_terms']['payer_adverse_contract']
         return terms
     if 'conditional_recurring_audit' in audited:
         cohort=audited['conditional_recurring_audit']
@@ -792,6 +794,8 @@ def complex_local_cash_contract(request):
         timing_terms["payer_route_contract"]=payer["contract"]
         timing_terms["delivery_contract"]=terms.get("delivery_contract")
         timing_terms["pilot_design_contract"]=terms.get("pilot_design_contract")
+        if "payer_adverse_contract" in terms:
+            timing_terms["payer_adverse_contract"]=terms["payer_adverse_contract"]
     if terms.get("standing_cost_contract"):
         timing_terms["standing_payment_dates"]=[{k:row[k] for k in ("id","due_day")}
                          for row in terms["standing_cost_contract"]["payments"]]
@@ -831,6 +835,10 @@ def complex_local_cash_contract(request):
         if vendor is None:unresolved.append("vendor_payment")
         if direct:unresolved.append("vendor_payment_timing")
         if delivery is None:unresolved.append("delivery_acceptance_timing")
+        if "payer_adverse_contract" in terms:
+            # These are mutually exclusive conditional liabilities, not
+            # simultaneous physical receipts for a successful unit.
+            unresolved.append("adverse_obligation_scope")
         if not declared or not request["objective"].get("objective_scope"):unresolved.append("local_objective_scope")
     else:
         add("price","price",terms.get("price"),"gross_customer_payment_per_unit_not_necessarily_unrestricted")
@@ -1605,6 +1613,8 @@ def payer_route_evidence_contract(goal,packet,proposal,audited,ledger_sha256,ret
         "delivery_acceptance":"Exact completed service and customer acceptance on the same eligible transaction and actual dates; no paid/successful delivery inferred from booking.",
         "other_costs":"Disjoint operator unit, setup, contact, fees, standing and any collection costs including failed contacts, refund/obligations and timing; no duplicated vendor amount.",
         "receipt_integrity":"Use existing canonical disjoint physical receipt lines and exact byte digests; separate amounts, parties, dates and monetary postings; independent original retrieval and semantic adjudication still required."}
+    if "payer_adverse_contract" in terms:
+        requirements["adverse_obligations"]="Independent original supplier rejection/remedy, own-fee full-refund and processor obligations, disjoint amounts and actual due dates; each observed adverse transaction separately reconciled, no presumed recovery or proof. Do not require mutually exclusive adverse receipts on a successful unit."
     if route=="COORDINATOR_ADVANCES_REIMBURSED":
         requirements["principal_recovery"]="Authorized actual advance and independent dated repayment/clearance tied to that advance; not an earned fee, no assumed recovery on nonpayment or cap recycling."
     result={"protocol":"gb1_held_payer_route_evidence_v1","candidate":packet["candidate"],

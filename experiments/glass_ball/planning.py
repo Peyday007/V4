@@ -582,7 +582,19 @@ PAYER_ROUTE_FIELDS={"payer_route_contract":
     "route BUYER_PAYS_VENDOR_DIRECT, COORDINATOR_BEAR_UNREIMBURSED or COORDINATOR_ADVANCES_REIMBURSED, "
     "vendor_amount_per_sale and reimbursement_lag_days (only for reimbursed advances). Price is ONLY separately earned coordinator fee; "
     "cost_per_sale includes all other costs, including any reimbursement collection costs, and excludes this vendor payment. "
-    "Conditional diagnostic only; not a supplier quote, approved pilot or fit."}
+    "Conditional diagnostic only; not a supplier quote, approved pilot or fit.",
+    "payer_adverse_contract":"Optional exact fixed nonprepaid payer liability scope FIXED_NONPREPAID_PAYER_FULL_REJECTION_OR_FULL_POSTCLEARANCE_FEE_REFUND: explicit max_additional_rejection_cost_per_booked_unit, rejection_resolution_days_after_acceptance_due, max_additional_refund_cost_per_refunded_unit, refund_due_days_after_late_fee_clearance. Full gross own fee reversal and no principal recovery in either adverse branch; explicit finite costs only, no scale or mixed owner labor support."}
+PAYER_ADVERSE_SCOPE="FIXED_NONPREPAID_PAYER_FULL_REJECTION_OR_FULL_POSTCLEARANCE_FEE_REFUND"
+
+def payer_adverse_terms(raw):
+    amounts=("max_additional_rejection_cost_per_booked_unit","max_additional_refund_cost_per_refunded_unit")
+    dates=("rejection_resolution_days_after_acceptance_due","refund_due_days_after_late_fee_clearance")
+    if not isinstance(raw,dict) or set(raw)!={"scope",*amounts,*dates} or raw["scope"]!=PAYER_ADVERSE_SCOPE:
+        raise ValueError("exact bounded rejection/remedy and post-clearance full own-fee refund contract required")
+    timing={k:integer(raw[k],k) for k in dates}
+    if any(v>3660 for v in timing.values()):raise ValueError("adverse remedy or refund lag outside model bounds")
+    return {"scope":PAYER_ADVERSE_SCOPE,**{k:str(num(raw[k],k)) for k in amounts},**timing}
+
 PAYER_ROUTE_NAMES={"BUYER_PAYS_VENDOR_DIRECT","COORDINATOR_BEAR_UNREIMBURSED","COORDINATOR_ADVANCES_REIMBURSED"}
 
 def payer_route_terms(raw):
@@ -619,6 +631,8 @@ def candidate(raw, evidence, excluded, *, allow_payer_route=False, allow_payer_o
         raise ValueError("candidate not an object")
     if "payer_route_contract" in raw and not allow_payer_route:
         raise ValueError("payer route requires its exact structural audit; never flatten into ordinary seller economics")
+    if "payer_adverse_contract" in raw and ("payer_route_contract" not in raw or not allow_payer_route):
+        raise ValueError("payer adverse liability cannot be detached from exact payer route")
     if "batch_contract" in raw:
         raise ValueError("batch contract requires explicit structural batch audit; never flatten into independent sales")
     if "recurring_contract" in raw:
@@ -671,6 +685,10 @@ def candidate(raw, evidence, excluded, *, allow_payer_route=False, allow_payer_o
         if "pilot_design_contract" in raw and ("delivery_contract" not in p or "acquisition_cost_per_contact" not in p):
             raise ValueError("fixed payer-route pilot requires explicit delivery and distinct eligible-contact costs")
         p["payer_route_contract"]=payer_route_terms(raw["payer_route_contract"])
+        if "payer_adverse_contract" in raw:
+            if "pilot_design_contract" not in raw or "owner_labor_contract" in raw:
+                raise ValueError("payer adverse contract requires fixed pilot; joined rejection/refund labor not yet modeled")
+            p["payer_adverse_contract"]=payer_adverse_terms(raw["payer_adverse_contract"])
     return p
 
 
@@ -1088,6 +1106,9 @@ def payer_route_audit(p,L,peak_terms=None,*,pilot=None,budget=None,labor=None):
     if "delivery_contract" in p:
         late=path(p,False,p["delivery_contract"]["late_clearance_sensitivity_days"])
         out["late_fee_clearance_no_proof_release"]=late
+        if "payer_adverse_contract" in p:
+            out["adverse_cash_authority"]="ONLY FIXED PILOT ADVERSE LIABILITY ENVELOPE; ORDINARY CASH PATHS EXCLUDE REJECTION/REFUND AND DO NOT ESTABLISH SAFE SCALE"
+            out["missing_whole_plan_proofs"].append("actual rejection/remedy/refund and processor terms, disjoint incurred extra costs/fee reversals, dates and residual liability; joined scale and owner workload remain unresolved")
         if late["peak_funding_check"] is not None and not late["peak_funding_check"]["fits"]:
             out["failed_peak_paths"].append("late_fee_clearance")
         if not late["meets_target"] or out["failed_peak_paths"]:
@@ -2249,6 +2270,50 @@ def joined_pilot_threshold_path(p,L,canonical,zero,gross,*,budget=None,labor=Non
     return out
 
 
+def fixed_payer_adverse_exposure(p,rows,zero):
+    """Both mutually exclusive full-cohort endpoints. No accepted own fee
+    on rejected service; refund gross fee on post-clearance reversal.
+    Conservatively assume no vendor recovery in either adverse endpoint.
+    Reserve the maximum gross outbound commitments with no receipt reuse.
+    """
+    r=p["payer_adverse_contract"];delivery=p["delivery_contract"]
+    reject_extra=D(r["max_additional_rejection_cost_per_booked_unit"])
+    refund_extra=D(r["max_additional_refund_cost_per_refunded_unit"])
+    borne,advance=payer_route_cash_terms(p)
+    booking=p["cost_per_sale"]+borne+advance
+    fee=p["price"]*p["fee_rate"]
+    n=sum(row["contacts"] for row in rows)
+    reject_gross=zero+n*(booking+reject_extra)
+    refund_gross=zero+n*(booking+fee+p["price"]+refund_extra)
+    ordinary_gross=zero+n*(booking+fee)
+    cohorts=[]
+    for row in rows:
+        c=row["contacts"];book=row["day"]+p["sales_days"];accept=book+delivery["acceptance_lag_days"]
+        clear=book+p["collection_days"]+delivery["late_clearance_sensitivity_days"]
+        cohorts.append({"contact_day":row["day"],"contacts":c,"booking_day":book,
+            "gross_booking_cost":str(c*booking),"acceptance_due_day":accept,
+            "rejection_resolution_day":accept+r["rejection_resolution_days_after_acceptance_due"],
+            "additional_rejection_outflow":str(c*reject_extra),
+            "adverse_fee_clearance_day":clear,"conditional_gross_fee_collected":str(c*p["price"]),
+            "fee_processing_cost":str(c*fee),
+            "refund_due_day":clear+r["refund_due_days_after_late_fee_clearance"],
+            "gross_fee_refund":str(c*p["price"]),"additional_refund_outflow":str(c*refund_extra)})
+    principal=str(n*advance)
+    def endpoint(gross,receipts,refunded):
+        return {"gross_outflow":str(gross),"gross_own_fee_collected":str(receipts),
+                "own_fee_refunded":str(refunded),"retained_own_fee":str(receipts-refunded),
+                "principal_recovered":"0","principal_outstanding":principal,"net_cash":str(receipts-gross),
+                "decision":"STOP_NO_SCALE_RECONCILE_ALL_OBLIGATIONS","meets_accepted_retained_fee_proof":False}
+    return {"contract":r,"full_cohort_size":n,
+            "maximum_gross_outflow_across_mutually_exclusive_endpoints":str(max(ordinary_gross,reject_gross,refund_gross)),
+            "fixed_setup_standing_and_contact_outflow":str(zero),
+            "cohort_rows":cohorts,"all_rejected":endpoint(reject_gross,ZERO,ZERO),
+            "all_fee_refunded":endpoint(refund_gross,n*p["price"],n*p["price"]),
+            "last_rejection_or_refund_due_day":max(max(x["rejection_resolution_day"],x["refund_due_day"]) for x in cohorts),
+            "authority":"CONTROLLED FINITE LIABILITY EXPOSURE; conservative gross backing without receipt reuse, no principal recovery. Mutually exclusive per-engagement adverse endpoints, maximum per-unit exposure also bounds mixtures; other remedies, disputes, legal rights, longer tails and owner work are unverified.",
+            "execution_authorized":False,"scale_authorized":False,"observations_verified":False}
+
+
 def pilot_design_audit(p,L,raw,*,budget=None,labor=None):
     if not isinstance(raw,dict) or set(raw)!={"scope","sample_size","contact_schedule","observation_cutoff_day","review_day",
             "max_committed_expense","minimum_paid_delivered_cleared","conversion_floor","one_sided_alpha",
@@ -2298,6 +2363,14 @@ def pilot_design_audit(p,L,raw,*,budget=None,labor=None):
     standing=StandingFlow(p,L).total
     zero=p["setup_cost"]+standing+n*p["acquisition_cost_per_contact"]
     gross=zero+n*(p["cost_per_sale"]+p["price"]*p["fee_rate"]+borne+advance)
+    liability=None
+    if "payer_adverse_contract" in p:
+        if budget is not None or labor is not None:
+            raise ValueError("joined payer adverse and owner work remains unmodeled")
+        liability=fixed_payer_adverse_exposure(p,rows,zero)
+        gross=D(liability["maximum_gross_outflow_across_mutually_exclusive_endpoints"])
+        if liability["last_rejection_or_refund_due_day"]>cutoff:
+            failures.append("CUTOFF_CENSORS_ADVERSE_REMEDY_OR_REFUND")
     if gross>min(cap,L["preproof"],L["cap"]):failures.append("ALL_CONVERSION_COMMITMENT_CAP")
     if gross>L["cash"]:failures.append("ALL_CONVERSION_CASH_BACKING_WITHOUT_RECEIPTS")
     # Reserve the full envelope once, even if there are zero or delayed
@@ -2327,11 +2400,17 @@ def pilot_design_audit(p,L,raw,*,budget=None,labor=None):
     if not alpha_fits:failures.append("FALSE_POSITIVE_RULE_EXCEEDS_DECLARED_ALPHA")
     if not power_fits:failures.append("SAMPLE_UNDERPOWERED_AT_DECLARED_ALTERNATIVE")
     joined=None
-    if not failures:
+    if liability is not None:
+        liability["pilot_exposure_fits"]=not failures
+        # The existing joined policy lacks this remedy/refund reserve and
+        # failure stop. Never pass it a larger gross pilot envelope while
+        # silently dropping the same obligations from later scale.
+        failures.append("JOINED_ADVERSE_OBLIGATION_PATH_NOT_MODELED")
+    elif not failures:
         joined=joined_pilot_threshold_path(p,L,canonical,zero,gross,budget=budget,labor=labor)
         if not joined["fits"]:failures.extend(joined["failures"])
     def displayed(x):return str(D(x.numerator)/D(x.denominator))
-    return {"contract":canonical,"status":"CONDITIONAL_ONLY_NOT_AUTHORIZED","fits":not failures,"failures":failures,
+    out={"contract":canonical,"status":"CONDITIONAL_ONLY_NOT_AUTHORIZED","fits":not failures,"failures":failures,
         "sample_size":n,"maximum_all_outcome_commitment":str(gross),"zero_conversion_commitment":str(zero),
         "funding_basis":"FULL_COMMITTED_COST_CASH_BACKED_WITHOUT_ANY_RECEIPT_REUSE; sufficient conservative envelope, not exact net peak",
         "peak_funding_checks":peak_checks,"owner_time":owner,"joined_threshold_path":joined,"last_adverse_clearance_day":last+lag+joint_delay,
@@ -2344,6 +2423,11 @@ def pilot_design_audit(p,L,raw,*,budget=None,labor=None):
             "review":"After fixed cutoff reconcile unique eligible assigned buyers, accepted delivery, cleared cash, refunds/liabilities and all costs; count at most one completed paid delivered unit per buyer. Require the declared threshold, validated sample assumptions, actual net economics, fresh remaining objective schedule and funding, independent review and explicit owner authorization; no automatic go.",
             "observations_verified":False,"proof_released":False,"execution_authorized":False},
         "verified":False}
+    if liability is not None:
+        out["adverse_liability_audit"]=liability
+        out["last_adverse_clearance_day"]=max(out["last_adverse_clearance_day"],liability["last_rejection_or_refund_due_day"])
+        out["stop_go"]["stop"]+=" Any rejected or refunded accepted fee: stop new commitments, reconcile gross additional remedy/refund and outstanding principal, no proof or scale."
+    return out
 
 
 def attach_pilot_design(p,L,raw,audited,*,budget=None,labor=None):
@@ -3204,7 +3288,7 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
         one={"index":index,"commercially_supported":False,"execution_authorized":False,"objective_funding_basis":L["funding"]}
         try:
             if not isinstance(raw,dict):raise ValueError("proposal not an object")
-            if "payer_route_contract" in raw and "preproof_work_contract" in raw:
+            if ("payer_route_contract" in raw or "payer_adverse_contract" in raw) and "preproof_work_contract" in raw:
                 raise ValueError("payer route cannot overlap preproof work diagnostic")
             if "preproof_work_contract" in raw:
                 # This distinct structure cannot be silently projected into

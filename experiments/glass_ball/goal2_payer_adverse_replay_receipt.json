@@ -1,0 +1,986 @@
+{
+  "actual_probes": [
+    {
+      "adverse_terms_controlled_not_sourced": true,
+      "binding": {
+        "economic_input_verified": false,
+        "execution_authorized": false,
+        "independently_verified": false,
+        "objective_fit_verified": false,
+        "status": "PACKET_NOT_CURRENT"
+      },
+      "candidate": "fire_alarm_inspection_coordination",
+      "dossier_fingerprint": "da51fa3c0e6ffc76583587771a0786bb59d9f6d3f6c6f2ed7594d84aedf80f09",
+      "missing": [
+        "price",
+        "cost_per_sale"
+      ],
+      "verdict": "MISSING_INPUTS"
+    },
+    {
+      "adverse_terms_controlled_not_sourced": true,
+      "binding": {
+        "economic_input_verified": false,
+        "execution_authorized": false,
+        "independently_verified": false,
+        "objective_fit_verified": false,
+        "status": "PACKET_NOT_CURRENT"
+      },
+      "candidate": "vehicle_emissions_testing_arrangement",
+      "dossier_fingerprint": "33971b06a45a957c820d3ef56e1b5b1abe56d73ca03e88e5d7e7233b853fb0a6",
+      "missing": [
+        "price",
+        "cost_per_sale"
+      ],
+      "verdict": "MISSING_INPUTS"
+    },
+    {
+      "adverse_terms_controlled_not_sourced": true,
+      "binding": {
+        "economic_input_verified": false,
+        "execution_authorized": false,
+        "independently_verified": false,
+        "objective_fit_verified": false,
+        "status": "PACKET_NOT_CURRENT"
+      },
+      "candidate": "septic_system_inspection_coordination",
+      "dossier_fingerprint": "1a9b0f457d6013c4ee78b9d5d7b41ed99c17f4f46bc91a14653b668d1f27c8db",
+      "missing": [
+        "price",
+        "cost_per_sale"
+      ],
+      "verdict": "MISSING_INPUTS"
+    }
+  ],
+  "authenticated_qualified_count": 0,
+  "authority": "Actual retained source negative probes with expressly controlled liability assumptions; separate controlled cash endpoints, no actual rejection/refund observation or transaction",
+  "controlled_failures": {
+    "cash": {
+      "adverse_liability_audit": {
+        "all_fee_refunded": {
+          "decision": "STOP_NO_SCALE_RECONCILE_ALL_OBLIGATIONS",
+          "gross_outflow": "332.50",
+          "gross_own_fee_collected": "200",
+          "meets_accepted_retained_fee_proof": false,
+          "net_cash": "-132.50",
+          "own_fee_refunded": "200",
+          "principal_outstanding": "82.50",
+          "principal_recovered": "0",
+          "retained_own_fee": "0"
+        },
+        "all_rejected": {
+          "decision": "STOP_NO_SCALE_RECONCILE_ALL_OBLIGATIONS",
+          "gross_outflow": "142.50",
+          "gross_own_fee_collected": "0",
+          "meets_accepted_retained_fee_proof": false,
+          "net_cash": "-142.50",
+          "own_fee_refunded": "0",
+          "principal_outstanding": "82.50",
+          "principal_recovered": "0",
+          "retained_own_fee": "0"
+        },
+        "authority": "CONTROLLED FINITE LIABILITY EXPOSURE; conservative gross backing without receipt reuse, no principal recovery. Mutually exclusive per-engagement adverse endpoints, maximum per-unit exposure also bounds mixtures; other remedies, disputes, legal rights, longer tails and owner work are unverified.",
+        "cohort_rows": [
+          {
+            "acceptance_due_day": 1,
+            "additional_refund_outflow": "10",
+            "additional_rejection_outflow": "15",
+            "adverse_fee_clearance_day": 4,
+            "booking_day": 0,
+            "conditional_gross_fee_collected": "100",
+            "contact_day": 0,
+            "contacts": 5,
+            "fee_processing_cost": "0",
+            "gross_booking_cost": "51.25",
+            "gross_fee_refund": "100",
+            "refund_due_day": 5,
+            "rejection_resolution_day": 2
+          },
+          {
+            "acceptance_due_day": 2,
+            "additional_refund_outflow": "10",
+            "additional_rejection_outflow": "15",
+            "adverse_fee_clearance_day": 5,
+            "booking_day": 1,
+            "conditional_gross_fee_collected": "100",
+            "contact_day": 1,
+            "contacts": 5,
+            "fee_processing_cost": "0",
+            "gross_booking_cost": "51.25",
+            "gross_fee_refund": "100",
+            "refund_due_day": 6,
+            "rejection_resolution_day": 3
+          }
+        ],
+        "contract": {
+          "max_additional_refund_cost_per_refunded_unit": "2",
+          "max_additional_rejection_cost_per_booked_unit": "3",
+          "refund_due_days_after_late_fee_clearance": 1,
+          "rejection_resolution_days_after_acceptance_due": 1,
+          "scope": "FIXED_NONPREPAID_PAYER_FULL_REJECTION_OR_FULL_POSTCLEARANCE_FEE_REFUND"
+        },
+        "execution_authorized": false,
+        "fixed_setup_standing_and_contact_outflow": "10",
+        "full_cohort_size": 10,
+        "last_rejection_or_refund_due_day": 6,
+        "maximum_gross_outflow_across_mutually_exclusive_endpoints": "332.50",
+        "observations_verified": false,
+        "pilot_exposure_fits": false,
+        "scale_authorized": false
+      },
+      "contract": {
+        "contact_schedule": [
+          {
+            "contacts": 5,
+            "day": 0
+          },
+          {
+            "contacts": 5,
+            "day": 1
+          }
+        ],
+        "conversion_floor": "0.3",
+        "design_alternative_rate": "0.9",
+        "max_committed_expense": "332.50",
+        "minimum_paid_delivered_cleared": 8,
+        "minimum_power": "0.8",
+        "observation_cutoff_day": 7,
+        "one_sided_alpha": "0.05",
+        "review_day": 7,
+        "sample_size": 10,
+        "scope": "FIXED_ELIGIBLE_COHORT_NO_REPLACEMENT_NO_RECEIPT_REUSE_NO_EARLY_GO"
+      },
+      "failures": [
+        "ALL_CONVERSION_CASH_BACKING_WITHOUT_RECEIPTS",
+        "JOINED_ADVERSE_OBLIGATION_PATH_NOT_MODELED"
+      ],
+      "first_possible_post_review_clearance_day": 13,
+      "fits": false,
+      "funding_basis": "FULL_COMMITTED_COST_CASH_BACKED_WITHOUT_ANY_RECEIPT_REUSE; sufficient conservative envelope, not exact net peak",
+      "joined_threshold_path": null,
+      "last_adverse_clearance_day": 6,
+      "maximum_all_outcome_commitment": "332.50",
+      "objective_conversion_necessary_fraction": {
+        "denominator": 144,
+        "numerator": 23
+      },
+      "owner_time": null,
+      "peak_funding_checks": {},
+      "sample_size": 10,
+      "statistical_rule": {
+        "alpha_fits": true,
+        "authority": "Exact rational comparisons under a proposed fixed IID Bernoulli design; no observed probability, representative sample or transferability established.",
+        "independence_verified": false,
+        "minimum_completed_paid_units": 8,
+        "null_upper_tail_approx": "0.0015903864",
+        "power_at_declared_alternative_approx": "0.9298091736",
+        "power_fits": true
+      },
+      "status": "CONDITIONAL_ONLY_NOT_AUTHORIZED",
+      "stop_go": {
+        "execution_authorized": false,
+        "observations_verified": false,
+        "proof_released": false,
+        "review": "After fixed cutoff reconcile unique eligible assigned buyers, accepted delivery, cleared cash, refunds/liabilities and all costs; count at most one completed paid delivered unit per buyer. Require the declared threshold, validated sample assumptions, actual net economics, fresh remaining objective schedule and funding, independent review and explicit owner authorization; no automatic go.",
+        "stop": "Stop new commitments on scope/permission/cost/capacity/cash/deadline breach or safety stop. Keep all assigned eligible units including nondelivery and zero outcome. No replacement or early success; incomplete/censored cohort cannot pass. No funding expansion. Any rejected or refunded accepted fee: stop new commitments, reconcile gross additional remedy/refund and outstanding principal, no proof or scale."
+      },
+      "verified": false,
+      "zero_conversion_commitment": "10"
+    },
+    "late_refund": {
+      "adverse_liability_audit": {
+        "all_fee_refunded": {
+          "decision": "STOP_NO_SCALE_RECONCILE_ALL_OBLIGATIONS",
+          "gross_outflow": "332.50",
+          "gross_own_fee_collected": "200",
+          "meets_accepted_retained_fee_proof": false,
+          "net_cash": "-132.50",
+          "own_fee_refunded": "200",
+          "principal_outstanding": "82.50",
+          "principal_recovered": "0",
+          "retained_own_fee": "0"
+        },
+        "all_rejected": {
+          "decision": "STOP_NO_SCALE_RECONCILE_ALL_OBLIGATIONS",
+          "gross_outflow": "142.50",
+          "gross_own_fee_collected": "0",
+          "meets_accepted_retained_fee_proof": false,
+          "net_cash": "-142.50",
+          "own_fee_refunded": "0",
+          "principal_outstanding": "82.50",
+          "principal_recovered": "0",
+          "retained_own_fee": "0"
+        },
+        "authority": "CONTROLLED FINITE LIABILITY EXPOSURE; conservative gross backing without receipt reuse, no principal recovery. Mutually exclusive per-engagement adverse endpoints, maximum per-unit exposure also bounds mixtures; other remedies, disputes, legal rights, longer tails and owner work are unverified.",
+        "cohort_rows": [
+          {
+            "acceptance_due_day": 1,
+            "additional_refund_outflow": "10",
+            "additional_rejection_outflow": "15",
+            "adverse_fee_clearance_day": 4,
+            "booking_day": 0,
+            "conditional_gross_fee_collected": "100",
+            "contact_day": 0,
+            "contacts": 5,
+            "fee_processing_cost": "0",
+            "gross_booking_cost": "51.25",
+            "gross_fee_refund": "100",
+            "refund_due_day": 7,
+            "rejection_resolution_day": 2
+          },
+          {
+            "acceptance_due_day": 2,
+            "additional_refund_outflow": "10",
+            "additional_rejection_outflow": "15",
+            "adverse_fee_clearance_day": 5,
+            "booking_day": 1,
+            "conditional_gross_fee_collected": "100",
+            "contact_day": 1,
+            "contacts": 5,
+            "fee_processing_cost": "0",
+            "gross_booking_cost": "51.25",
+            "gross_fee_refund": "100",
+            "refund_due_day": 8,
+            "rejection_resolution_day": 3
+          }
+        ],
+        "contract": {
+          "max_additional_refund_cost_per_refunded_unit": "2",
+          "max_additional_rejection_cost_per_booked_unit": "3",
+          "refund_due_days_after_late_fee_clearance": 3,
+          "rejection_resolution_days_after_acceptance_due": 1,
+          "scope": "FIXED_NONPREPAID_PAYER_FULL_REJECTION_OR_FULL_POSTCLEARANCE_FEE_REFUND"
+        },
+        "execution_authorized": false,
+        "fixed_setup_standing_and_contact_outflow": "10",
+        "full_cohort_size": 10,
+        "last_rejection_or_refund_due_day": 8,
+        "maximum_gross_outflow_across_mutually_exclusive_endpoints": "332.50",
+        "observations_verified": false,
+        "pilot_exposure_fits": false,
+        "scale_authorized": false
+      },
+      "contract": {
+        "contact_schedule": [
+          {
+            "contacts": 5,
+            "day": 0
+          },
+          {
+            "contacts": 5,
+            "day": 1
+          }
+        ],
+        "conversion_floor": "0.3",
+        "design_alternative_rate": "0.9",
+        "max_committed_expense": "332.50",
+        "minimum_paid_delivered_cleared": 8,
+        "minimum_power": "0.8",
+        "observation_cutoff_day": 7,
+        "one_sided_alpha": "0.05",
+        "review_day": 7,
+        "sample_size": 10,
+        "scope": "FIXED_ELIGIBLE_COHORT_NO_REPLACEMENT_NO_RECEIPT_REUSE_NO_EARLY_GO"
+      },
+      "failures": [
+        "CUTOFF_CENSORS_ADVERSE_REMEDY_OR_REFUND",
+        "JOINED_ADVERSE_OBLIGATION_PATH_NOT_MODELED"
+      ],
+      "first_possible_post_review_clearance_day": 13,
+      "fits": false,
+      "funding_basis": "FULL_COMMITTED_COST_CASH_BACKED_WITHOUT_ANY_RECEIPT_REUSE; sufficient conservative envelope, not exact net peak",
+      "joined_threshold_path": null,
+      "last_adverse_clearance_day": 8,
+      "maximum_all_outcome_commitment": "332.50",
+      "objective_conversion_necessary_fraction": {
+        "denominator": 144,
+        "numerator": 23
+      },
+      "owner_time": null,
+      "peak_funding_checks": {},
+      "sample_size": 10,
+      "statistical_rule": {
+        "alpha_fits": true,
+        "authority": "Exact rational comparisons under a proposed fixed IID Bernoulli design; no observed probability, representative sample or transferability established.",
+        "independence_verified": false,
+        "minimum_completed_paid_units": 8,
+        "null_upper_tail_approx": "0.0015903864",
+        "power_at_declared_alternative_approx": "0.9298091736",
+        "power_fits": true
+      },
+      "status": "CONDITIONAL_ONLY_NOT_AUTHORIZED",
+      "stop_go": {
+        "execution_authorized": false,
+        "observations_verified": false,
+        "proof_released": false,
+        "review": "After fixed cutoff reconcile unique eligible assigned buyers, accepted delivery, cleared cash, refunds/liabilities and all costs; count at most one completed paid delivered unit per buyer. Require the declared threshold, validated sample assumptions, actual net economics, fresh remaining objective schedule and funding, independent review and explicit owner authorization; no automatic go.",
+        "stop": "Stop new commitments on scope/permission/cost/capacity/cash/deadline breach or safety stop. Keep all assigned eligible units including nondelivery and zero outcome. No replacement or early success; incomplete/censored cohort cannot pass. No funding expansion. Any rejected or refunded accepted fee: stop new commitments, reconcile gross additional remedy/refund and outstanding principal, no proof or scale."
+      },
+      "verified": false,
+      "zero_conversion_commitment": "10"
+    },
+    "late_rejection": {
+      "adverse_liability_audit": {
+        "all_fee_refunded": {
+          "decision": "STOP_NO_SCALE_RECONCILE_ALL_OBLIGATIONS",
+          "gross_outflow": "332.50",
+          "gross_own_fee_collected": "200",
+          "meets_accepted_retained_fee_proof": false,
+          "net_cash": "-132.50",
+          "own_fee_refunded": "200",
+          "principal_outstanding": "82.50",
+          "principal_recovered": "0",
+          "retained_own_fee": "0"
+        },
+        "all_rejected": {
+          "decision": "STOP_NO_SCALE_RECONCILE_ALL_OBLIGATIONS",
+          "gross_outflow": "142.50",
+          "gross_own_fee_collected": "0",
+          "meets_accepted_retained_fee_proof": false,
+          "net_cash": "-142.50",
+          "own_fee_refunded": "0",
+          "principal_outstanding": "82.50",
+          "principal_recovered": "0",
+          "retained_own_fee": "0"
+        },
+        "authority": "CONTROLLED FINITE LIABILITY EXPOSURE; conservative gross backing without receipt reuse, no principal recovery. Mutually exclusive per-engagement adverse endpoints, maximum per-unit exposure also bounds mixtures; other remedies, disputes, legal rights, longer tails and owner work are unverified.",
+        "cohort_rows": [
+          {
+            "acceptance_due_day": 1,
+            "additional_refund_outflow": "10",
+            "additional_rejection_outflow": "15",
+            "adverse_fee_clearance_day": 4,
+            "booking_day": 0,
+            "conditional_gross_fee_collected": "100",
+            "contact_day": 0,
+            "contacts": 5,
+            "fee_processing_cost": "0",
+            "gross_booking_cost": "51.25",
+            "gross_fee_refund": "100",
+            "refund_due_day": 5,
+            "rejection_resolution_day": 8
+          },
+          {
+            "acceptance_due_day": 2,
+            "additional_refund_outflow": "10",
+            "additional_rejection_outflow": "15",
+            "adverse_fee_clearance_day": 5,
+            "booking_day": 1,
+            "conditional_gross_fee_collected": "100",
+            "contact_day": 1,
+            "contacts": 5,
+            "fee_processing_cost": "0",
+            "gross_booking_cost": "51.25",
+            "gross_fee_refund": "100",
+            "refund_due_day": 6,
+            "rejection_resolution_day": 9
+          }
+        ],
+        "contract": {
+          "max_additional_refund_cost_per_refunded_unit": "2",
+          "max_additional_rejection_cost_per_booked_unit": "3",
+          "refund_due_days_after_late_fee_clearance": 1,
+          "rejection_resolution_days_after_acceptance_due": 7,
+          "scope": "FIXED_NONPREPAID_PAYER_FULL_REJECTION_OR_FULL_POSTCLEARANCE_FEE_REFUND"
+        },
+        "execution_authorized": false,
+        "fixed_setup_standing_and_contact_outflow": "10",
+        "full_cohort_size": 10,
+        "last_rejection_or_refund_due_day": 9,
+        "maximum_gross_outflow_across_mutually_exclusive_endpoints": "332.50",
+        "observations_verified": false,
+        "pilot_exposure_fits": false,
+        "scale_authorized": false
+      },
+      "contract": {
+        "contact_schedule": [
+          {
+            "contacts": 5,
+            "day": 0
+          },
+          {
+            "contacts": 5,
+            "day": 1
+          }
+        ],
+        "conversion_floor": "0.3",
+        "design_alternative_rate": "0.9",
+        "max_committed_expense": "332.50",
+        "minimum_paid_delivered_cleared": 8,
+        "minimum_power": "0.8",
+        "observation_cutoff_day": 7,
+        "one_sided_alpha": "0.05",
+        "review_day": 7,
+        "sample_size": 10,
+        "scope": "FIXED_ELIGIBLE_COHORT_NO_REPLACEMENT_NO_RECEIPT_REUSE_NO_EARLY_GO"
+      },
+      "failures": [
+        "CUTOFF_CENSORS_ADVERSE_REMEDY_OR_REFUND",
+        "JOINED_ADVERSE_OBLIGATION_PATH_NOT_MODELED"
+      ],
+      "first_possible_post_review_clearance_day": 13,
+      "fits": false,
+      "funding_basis": "FULL_COMMITTED_COST_CASH_BACKED_WITHOUT_ANY_RECEIPT_REUSE; sufficient conservative envelope, not exact net peak",
+      "joined_threshold_path": null,
+      "last_adverse_clearance_day": 9,
+      "maximum_all_outcome_commitment": "332.50",
+      "objective_conversion_necessary_fraction": {
+        "denominator": 144,
+        "numerator": 23
+      },
+      "owner_time": null,
+      "peak_funding_checks": {},
+      "sample_size": 10,
+      "statistical_rule": {
+        "alpha_fits": true,
+        "authority": "Exact rational comparisons under a proposed fixed IID Bernoulli design; no observed probability, representative sample or transferability established.",
+        "independence_verified": false,
+        "minimum_completed_paid_units": 8,
+        "null_upper_tail_approx": "0.0015903864",
+        "power_at_declared_alternative_approx": "0.9298091736",
+        "power_fits": true
+      },
+      "status": "CONDITIONAL_ONLY_NOT_AUTHORIZED",
+      "stop_go": {
+        "execution_authorized": false,
+        "observations_verified": false,
+        "proof_released": false,
+        "review": "After fixed cutoff reconcile unique eligible assigned buyers, accepted delivery, cleared cash, refunds/liabilities and all costs; count at most one completed paid delivered unit per buyer. Require the declared threshold, validated sample assumptions, actual net economics, fresh remaining objective schedule and funding, independent review and explicit owner authorization; no automatic go.",
+        "stop": "Stop new commitments on scope/permission/cost/capacity/cash/deadline breach or safety stop. Keep all assigned eligible units including nondelivery and zero outcome. No replacement or early success; incomplete/censored cohort cannot pass. No funding expansion. Any rejected or refunded accepted fee: stop new commitments, reconcile gross additional remedy/refund and outstanding principal, no proof or scale."
+      },
+      "verified": false,
+      "zero_conversion_commitment": "10"
+    },
+    "preproof": {
+      "adverse_liability_audit": {
+        "all_fee_refunded": {
+          "decision": "STOP_NO_SCALE_RECONCILE_ALL_OBLIGATIONS",
+          "gross_outflow": "332.50",
+          "gross_own_fee_collected": "200",
+          "meets_accepted_retained_fee_proof": false,
+          "net_cash": "-132.50",
+          "own_fee_refunded": "200",
+          "principal_outstanding": "82.50",
+          "principal_recovered": "0",
+          "retained_own_fee": "0"
+        },
+        "all_rejected": {
+          "decision": "STOP_NO_SCALE_RECONCILE_ALL_OBLIGATIONS",
+          "gross_outflow": "142.50",
+          "gross_own_fee_collected": "0",
+          "meets_accepted_retained_fee_proof": false,
+          "net_cash": "-142.50",
+          "own_fee_refunded": "0",
+          "principal_outstanding": "82.50",
+          "principal_recovered": "0",
+          "retained_own_fee": "0"
+        },
+        "authority": "CONTROLLED FINITE LIABILITY EXPOSURE; conservative gross backing without receipt reuse, no principal recovery. Mutually exclusive per-engagement adverse endpoints, maximum per-unit exposure also bounds mixtures; other remedies, disputes, legal rights, longer tails and owner work are unverified.",
+        "cohort_rows": [
+          {
+            "acceptance_due_day": 1,
+            "additional_refund_outflow": "10",
+            "additional_rejection_outflow": "15",
+            "adverse_fee_clearance_day": 4,
+            "booking_day": 0,
+            "conditional_gross_fee_collected": "100",
+            "contact_day": 0,
+            "contacts": 5,
+            "fee_processing_cost": "0",
+            "gross_booking_cost": "51.25",
+            "gross_fee_refund": "100",
+            "refund_due_day": 5,
+            "rejection_resolution_day": 2
+          },
+          {
+            "acceptance_due_day": 2,
+            "additional_refund_outflow": "10",
+            "additional_rejection_outflow": "15",
+            "adverse_fee_clearance_day": 5,
+            "booking_day": 1,
+            "conditional_gross_fee_collected": "100",
+            "contact_day": 1,
+            "contacts": 5,
+            "fee_processing_cost": "0",
+            "gross_booking_cost": "51.25",
+            "gross_fee_refund": "100",
+            "refund_due_day": 6,
+            "rejection_resolution_day": 3
+          }
+        ],
+        "contract": {
+          "max_additional_refund_cost_per_refunded_unit": "2",
+          "max_additional_rejection_cost_per_booked_unit": "3",
+          "refund_due_days_after_late_fee_clearance": 1,
+          "rejection_resolution_days_after_acceptance_due": 1,
+          "scope": "FIXED_NONPREPAID_PAYER_FULL_REJECTION_OR_FULL_POSTCLEARANCE_FEE_REFUND"
+        },
+        "execution_authorized": false,
+        "fixed_setup_standing_and_contact_outflow": "10",
+        "full_cohort_size": 10,
+        "last_rejection_or_refund_due_day": 6,
+        "maximum_gross_outflow_across_mutually_exclusive_endpoints": "332.50",
+        "observations_verified": false,
+        "pilot_exposure_fits": false,
+        "scale_authorized": false
+      },
+      "contract": {
+        "contact_schedule": [
+          {
+            "contacts": 5,
+            "day": 0
+          },
+          {
+            "contacts": 5,
+            "day": 1
+          }
+        ],
+        "conversion_floor": "0.3",
+        "design_alternative_rate": "0.9",
+        "max_committed_expense": "332.50",
+        "minimum_paid_delivered_cleared": 8,
+        "minimum_power": "0.8",
+        "observation_cutoff_day": 7,
+        "one_sided_alpha": "0.05",
+        "review_day": 7,
+        "sample_size": 10,
+        "scope": "FIXED_ELIGIBLE_COHORT_NO_REPLACEMENT_NO_RECEIPT_REUSE_NO_EARLY_GO"
+      },
+      "failures": [
+        "ALL_CONVERSION_COMMITMENT_CAP",
+        "JOINED_ADVERSE_OBLIGATION_PATH_NOT_MODELED"
+      ],
+      "first_possible_post_review_clearance_day": 13,
+      "fits": false,
+      "funding_basis": "FULL_COMMITTED_COST_CASH_BACKED_WITHOUT_ANY_RECEIPT_REUSE; sufficient conservative envelope, not exact net peak",
+      "joined_threshold_path": null,
+      "last_adverse_clearance_day": 6,
+      "maximum_all_outcome_commitment": "332.50",
+      "objective_conversion_necessary_fraction": {
+        "denominator": 144,
+        "numerator": 23
+      },
+      "owner_time": null,
+      "peak_funding_checks": {},
+      "sample_size": 10,
+      "statistical_rule": {
+        "alpha_fits": true,
+        "authority": "Exact rational comparisons under a proposed fixed IID Bernoulli design; no observed probability, representative sample or transferability established.",
+        "independence_verified": false,
+        "minimum_completed_paid_units": 8,
+        "null_upper_tail_approx": "0.0015903864",
+        "power_at_declared_alternative_approx": "0.9298091736",
+        "power_fits": true
+      },
+      "status": "CONDITIONAL_ONLY_NOT_AUTHORIZED",
+      "stop_go": {
+        "execution_authorized": false,
+        "observations_verified": false,
+        "proof_released": false,
+        "review": "After fixed cutoff reconcile unique eligible assigned buyers, accepted delivery, cleared cash, refunds/liabilities and all costs; count at most one completed paid delivered unit per buyer. Require the declared threshold, validated sample assumptions, actual net economics, fresh remaining objective schedule and funding, independent review and explicit owner authorization; no automatic go.",
+        "stop": "Stop new commitments on scope/permission/cost/capacity/cash/deadline breach or safety stop. Keep all assigned eligible units including nondelivery and zero outcome. No replacement or early success; incomplete/censored cohort cannot pass. No funding expansion. Any rejected or refunded accepted fee: stop new commitments, reconcile gross additional remedy/refund and outstanding principal, no proof or scale."
+      },
+      "verified": false,
+      "zero_conversion_commitment": "10"
+    }
+  },
+  "controlled_routes": {
+    "BUYER_PAYS_VENDOR_DIRECT": {
+      "adverse_liability_audit": {
+        "all_fee_refunded": {
+          "decision": "STOP_NO_SCALE_RECONCILE_ALL_OBLIGATIONS",
+          "gross_outflow": "250",
+          "gross_own_fee_collected": "200",
+          "meets_accepted_retained_fee_proof": false,
+          "net_cash": "-50",
+          "own_fee_refunded": "200",
+          "principal_outstanding": "0",
+          "principal_recovered": "0",
+          "retained_own_fee": "0"
+        },
+        "all_rejected": {
+          "decision": "STOP_NO_SCALE_RECONCILE_ALL_OBLIGATIONS",
+          "gross_outflow": "60",
+          "gross_own_fee_collected": "0",
+          "meets_accepted_retained_fee_proof": false,
+          "net_cash": "-60",
+          "own_fee_refunded": "0",
+          "principal_outstanding": "0",
+          "principal_recovered": "0",
+          "retained_own_fee": "0"
+        },
+        "authority": "CONTROLLED FINITE LIABILITY EXPOSURE; conservative gross backing without receipt reuse, no principal recovery. Mutually exclusive per-engagement adverse endpoints, maximum per-unit exposure also bounds mixtures; other remedies, disputes, legal rights, longer tails and owner work are unverified.",
+        "cohort_rows": [
+          {
+            "acceptance_due_day": 1,
+            "additional_refund_outflow": "10",
+            "additional_rejection_outflow": "15",
+            "adverse_fee_clearance_day": 4,
+            "booking_day": 0,
+            "conditional_gross_fee_collected": "100",
+            "contact_day": 0,
+            "contacts": 5,
+            "fee_processing_cost": "0",
+            "gross_booking_cost": "10",
+            "gross_fee_refund": "100",
+            "refund_due_day": 5,
+            "rejection_resolution_day": 2
+          },
+          {
+            "acceptance_due_day": 2,
+            "additional_refund_outflow": "10",
+            "additional_rejection_outflow": "15",
+            "adverse_fee_clearance_day": 5,
+            "booking_day": 1,
+            "conditional_gross_fee_collected": "100",
+            "contact_day": 1,
+            "contacts": 5,
+            "fee_processing_cost": "0",
+            "gross_booking_cost": "10",
+            "gross_fee_refund": "100",
+            "refund_due_day": 6,
+            "rejection_resolution_day": 3
+          }
+        ],
+        "contract": {
+          "max_additional_refund_cost_per_refunded_unit": "2",
+          "max_additional_rejection_cost_per_booked_unit": "3",
+          "refund_due_days_after_late_fee_clearance": 1,
+          "rejection_resolution_days_after_acceptance_due": 1,
+          "scope": "FIXED_NONPREPAID_PAYER_FULL_REJECTION_OR_FULL_POSTCLEARANCE_FEE_REFUND"
+        },
+        "execution_authorized": false,
+        "fixed_setup_standing_and_contact_outflow": "10",
+        "full_cohort_size": 10,
+        "last_rejection_or_refund_due_day": 6,
+        "maximum_gross_outflow_across_mutually_exclusive_endpoints": "250",
+        "observations_verified": false,
+        "pilot_exposure_fits": true,
+        "scale_authorized": false
+      },
+      "contract": {
+        "contact_schedule": [
+          {
+            "contacts": 5,
+            "day": 0
+          },
+          {
+            "contacts": 5,
+            "day": 1
+          }
+        ],
+        "conversion_floor": "0.3",
+        "design_alternative_rate": "0.9",
+        "max_committed_expense": "332.50",
+        "minimum_paid_delivered_cleared": 8,
+        "minimum_power": "0.8",
+        "observation_cutoff_day": 7,
+        "one_sided_alpha": "0.05",
+        "review_day": 7,
+        "sample_size": 10,
+        "scope": "FIXED_ELIGIBLE_COHORT_NO_REPLACEMENT_NO_RECEIPT_REUSE_NO_EARLY_GO"
+      },
+      "failures": [
+        "JOINED_ADVERSE_OBLIGATION_PATH_NOT_MODELED"
+      ],
+      "first_possible_post_review_clearance_day": 10,
+      "fits": false,
+      "funding_basis": "FULL_COMMITTED_COST_CASH_BACKED_WITHOUT_ANY_RECEIPT_REUSE; sufficient conservative envelope, not exact net peak",
+      "joined_threshold_path": null,
+      "last_adverse_clearance_day": 6,
+      "maximum_all_outcome_commitment": "250",
+      "objective_conversion_necessary_fraction": {
+        "denominator": 342,
+        "numerator": 49
+      },
+      "owner_time": null,
+      "peak_funding_checks": {},
+      "sample_size": 10,
+      "statistical_rule": {
+        "alpha_fits": true,
+        "authority": "Exact rational comparisons under a proposed fixed IID Bernoulli design; no observed probability, representative sample or transferability established.",
+        "independence_verified": false,
+        "minimum_completed_paid_units": 8,
+        "null_upper_tail_approx": "0.0015903864",
+        "power_at_declared_alternative_approx": "0.9298091736",
+        "power_fits": true
+      },
+      "status": "CONDITIONAL_ONLY_NOT_AUTHORIZED",
+      "stop_go": {
+        "execution_authorized": false,
+        "observations_verified": false,
+        "proof_released": false,
+        "review": "After fixed cutoff reconcile unique eligible assigned buyers, accepted delivery, cleared cash, refunds/liabilities and all costs; count at most one completed paid delivered unit per buyer. Require the declared threshold, validated sample assumptions, actual net economics, fresh remaining objective schedule and funding, independent review and explicit owner authorization; no automatic go.",
+        "stop": "Stop new commitments on scope/permission/cost/capacity/cash/deadline breach or safety stop. Keep all assigned eligible units including nondelivery and zero outcome. No replacement or early success; incomplete/censored cohort cannot pass. No funding expansion. Any rejected or refunded accepted fee: stop new commitments, reconcile gross additional remedy/refund and outstanding principal, no proof or scale."
+      },
+      "verified": false,
+      "zero_conversion_commitment": "10"
+    },
+    "COORDINATOR_ADVANCES_REIMBURSED": {
+      "adverse_liability_audit": {
+        "all_fee_refunded": {
+          "decision": "STOP_NO_SCALE_RECONCILE_ALL_OBLIGATIONS",
+          "gross_outflow": "332.50",
+          "gross_own_fee_collected": "200",
+          "meets_accepted_retained_fee_proof": false,
+          "net_cash": "-132.50",
+          "own_fee_refunded": "200",
+          "principal_outstanding": "82.50",
+          "principal_recovered": "0",
+          "retained_own_fee": "0"
+        },
+        "all_rejected": {
+          "decision": "STOP_NO_SCALE_RECONCILE_ALL_OBLIGATIONS",
+          "gross_outflow": "142.50",
+          "gross_own_fee_collected": "0",
+          "meets_accepted_retained_fee_proof": false,
+          "net_cash": "-142.50",
+          "own_fee_refunded": "0",
+          "principal_outstanding": "82.50",
+          "principal_recovered": "0",
+          "retained_own_fee": "0"
+        },
+        "authority": "CONTROLLED FINITE LIABILITY EXPOSURE; conservative gross backing without receipt reuse, no principal recovery. Mutually exclusive per-engagement adverse endpoints, maximum per-unit exposure also bounds mixtures; other remedies, disputes, legal rights, longer tails and owner work are unverified.",
+        "cohort_rows": [
+          {
+            "acceptance_due_day": 1,
+            "additional_refund_outflow": "10",
+            "additional_rejection_outflow": "15",
+            "adverse_fee_clearance_day": 4,
+            "booking_day": 0,
+            "conditional_gross_fee_collected": "100",
+            "contact_day": 0,
+            "contacts": 5,
+            "fee_processing_cost": "0",
+            "gross_booking_cost": "51.25",
+            "gross_fee_refund": "100",
+            "refund_due_day": 5,
+            "rejection_resolution_day": 2
+          },
+          {
+            "acceptance_due_day": 2,
+            "additional_refund_outflow": "10",
+            "additional_rejection_outflow": "15",
+            "adverse_fee_clearance_day": 5,
+            "booking_day": 1,
+            "conditional_gross_fee_collected": "100",
+            "contact_day": 1,
+            "contacts": 5,
+            "fee_processing_cost": "0",
+            "gross_booking_cost": "51.25",
+            "gross_fee_refund": "100",
+            "refund_due_day": 6,
+            "rejection_resolution_day": 3
+          }
+        ],
+        "contract": {
+          "max_additional_refund_cost_per_refunded_unit": "2",
+          "max_additional_rejection_cost_per_booked_unit": "3",
+          "refund_due_days_after_late_fee_clearance": 1,
+          "rejection_resolution_days_after_acceptance_due": 1,
+          "scope": "FIXED_NONPREPAID_PAYER_FULL_REJECTION_OR_FULL_POSTCLEARANCE_FEE_REFUND"
+        },
+        "execution_authorized": false,
+        "fixed_setup_standing_and_contact_outflow": "10",
+        "full_cohort_size": 10,
+        "last_rejection_or_refund_due_day": 6,
+        "maximum_gross_outflow_across_mutually_exclusive_endpoints": "332.50",
+        "observations_verified": false,
+        "pilot_exposure_fits": true,
+        "scale_authorized": false
+      },
+      "contract": {
+        "contact_schedule": [
+          {
+            "contacts": 5,
+            "day": 0
+          },
+          {
+            "contacts": 5,
+            "day": 1
+          }
+        ],
+        "conversion_floor": "0.3",
+        "design_alternative_rate": "0.9",
+        "max_committed_expense": "332.50",
+        "minimum_paid_delivered_cleared": 8,
+        "minimum_power": "0.8",
+        "observation_cutoff_day": 7,
+        "one_sided_alpha": "0.05",
+        "review_day": 7,
+        "sample_size": 10,
+        "scope": "FIXED_ELIGIBLE_COHORT_NO_REPLACEMENT_NO_RECEIPT_REUSE_NO_EARLY_GO"
+      },
+      "failures": [
+        "JOINED_ADVERSE_OBLIGATION_PATH_NOT_MODELED"
+      ],
+      "first_possible_post_review_clearance_day": 13,
+      "fits": false,
+      "funding_basis": "FULL_COMMITTED_COST_CASH_BACKED_WITHOUT_ANY_RECEIPT_REUSE; sufficient conservative envelope, not exact net peak",
+      "joined_threshold_path": null,
+      "last_adverse_clearance_day": 6,
+      "maximum_all_outcome_commitment": "332.50",
+      "objective_conversion_necessary_fraction": {
+        "denominator": 144,
+        "numerator": 23
+      },
+      "owner_time": null,
+      "peak_funding_checks": {},
+      "sample_size": 10,
+      "statistical_rule": {
+        "alpha_fits": true,
+        "authority": "Exact rational comparisons under a proposed fixed IID Bernoulli design; no observed probability, representative sample or transferability established.",
+        "independence_verified": false,
+        "minimum_completed_paid_units": 8,
+        "null_upper_tail_approx": "0.0015903864",
+        "power_at_declared_alternative_approx": "0.9298091736",
+        "power_fits": true
+      },
+      "status": "CONDITIONAL_ONLY_NOT_AUTHORIZED",
+      "stop_go": {
+        "execution_authorized": false,
+        "observations_verified": false,
+        "proof_released": false,
+        "review": "After fixed cutoff reconcile unique eligible assigned buyers, accepted delivery, cleared cash, refunds/liabilities and all costs; count at most one completed paid delivered unit per buyer. Require the declared threshold, validated sample assumptions, actual net economics, fresh remaining objective schedule and funding, independent review and explicit owner authorization; no automatic go.",
+        "stop": "Stop new commitments on scope/permission/cost/capacity/cash/deadline breach or safety stop. Keep all assigned eligible units including nondelivery and zero outcome. No replacement or early success; incomplete/censored cohort cannot pass. No funding expansion. Any rejected or refunded accepted fee: stop new commitments, reconcile gross additional remedy/refund and outstanding principal, no proof or scale."
+      },
+      "verified": false,
+      "zero_conversion_commitment": "10"
+    },
+    "COORDINATOR_BEAR_UNREIMBURSED": {
+      "adverse_liability_audit": {
+        "all_fee_refunded": {
+          "decision": "STOP_NO_SCALE_RECONCILE_ALL_OBLIGATIONS",
+          "gross_outflow": "332.50",
+          "gross_own_fee_collected": "200",
+          "meets_accepted_retained_fee_proof": false,
+          "net_cash": "-132.50",
+          "own_fee_refunded": "200",
+          "principal_outstanding": "0",
+          "principal_recovered": "0",
+          "retained_own_fee": "0"
+        },
+        "all_rejected": {
+          "decision": "STOP_NO_SCALE_RECONCILE_ALL_OBLIGATIONS",
+          "gross_outflow": "142.50",
+          "gross_own_fee_collected": "0",
+          "meets_accepted_retained_fee_proof": false,
+          "net_cash": "-142.50",
+          "own_fee_refunded": "0",
+          "principal_outstanding": "0",
+          "principal_recovered": "0",
+          "retained_own_fee": "0"
+        },
+        "authority": "CONTROLLED FINITE LIABILITY EXPOSURE; conservative gross backing without receipt reuse, no principal recovery. Mutually exclusive per-engagement adverse endpoints, maximum per-unit exposure also bounds mixtures; other remedies, disputes, legal rights, longer tails and owner work are unverified.",
+        "cohort_rows": [
+          {
+            "acceptance_due_day": 1,
+            "additional_refund_outflow": "10",
+            "additional_rejection_outflow": "15",
+            "adverse_fee_clearance_day": 4,
+            "booking_day": 0,
+            "conditional_gross_fee_collected": "100",
+            "contact_day": 0,
+            "contacts": 5,
+            "fee_processing_cost": "0",
+            "gross_booking_cost": "51.25",
+            "gross_fee_refund": "100",
+            "refund_due_day": 5,
+            "rejection_resolution_day": 2
+          },
+          {
+            "acceptance_due_day": 2,
+            "additional_refund_outflow": "10",
+            "additional_rejection_outflow": "15",
+            "adverse_fee_clearance_day": 5,
+            "booking_day": 1,
+            "conditional_gross_fee_collected": "100",
+            "contact_day": 1,
+            "contacts": 5,
+            "fee_processing_cost": "0",
+            "gross_booking_cost": "51.25",
+            "gross_fee_refund": "100",
+            "refund_due_day": 6,
+            "rejection_resolution_day": 3
+          }
+        ],
+        "contract": {
+          "max_additional_refund_cost_per_refunded_unit": "2",
+          "max_additional_rejection_cost_per_booked_unit": "3",
+          "refund_due_days_after_late_fee_clearance": 1,
+          "rejection_resolution_days_after_acceptance_due": 1,
+          "scope": "FIXED_NONPREPAID_PAYER_FULL_REJECTION_OR_FULL_POSTCLEARANCE_FEE_REFUND"
+        },
+        "execution_authorized": false,
+        "fixed_setup_standing_and_contact_outflow": "10",
+        "full_cohort_size": 10,
+        "last_rejection_or_refund_due_day": 6,
+        "maximum_gross_outflow_across_mutually_exclusive_endpoints": "332.50",
+        "observations_verified": false,
+        "pilot_exposure_fits": true,
+        "scale_authorized": false
+      },
+      "contract": {
+        "contact_schedule": [
+          {
+            "contacts": 5,
+            "day": 0
+          },
+          {
+            "contacts": 5,
+            "day": 1
+          }
+        ],
+        "conversion_floor": "0.3",
+        "design_alternative_rate": "0.9",
+        "max_committed_expense": "332.50",
+        "minimum_paid_delivered_cleared": 8,
+        "minimum_power": "0.8",
+        "observation_cutoff_day": 7,
+        "one_sided_alpha": "0.05",
+        "review_day": 7,
+        "sample_size": 10,
+        "scope": "FIXED_ELIGIBLE_COHORT_NO_REPLACEMENT_NO_RECEIPT_REUSE_NO_EARLY_GO"
+      },
+      "failures": [
+        "JOINED_ADVERSE_OBLIGATION_PATH_NOT_MODELED"
+      ],
+      "first_possible_post_review_clearance_day": 10,
+      "fits": false,
+      "funding_basis": "FULL_COMMITTED_COST_CASH_BACKED_WITHOUT_ANY_RECEIPT_REUSE; sufficient conservative envelope, not exact net peak",
+      "joined_threshold_path": null,
+      "last_adverse_clearance_day": 6,
+      "maximum_all_outcome_commitment": "332.50",
+      "objective_conversion_necessary_fraction": {
+        "denominator": 741,
+        "numerator": 196
+      },
+      "owner_time": null,
+      "peak_funding_checks": {},
+      "sample_size": 10,
+      "statistical_rule": {
+        "alpha_fits": true,
+        "authority": "Exact rational comparisons under a proposed fixed IID Bernoulli design; no observed probability, representative sample or transferability established.",
+        "independence_verified": false,
+        "minimum_completed_paid_units": 8,
+        "null_upper_tail_approx": "0.0015903864",
+        "power_at_declared_alternative_approx": "0.9298091736",
+        "power_fits": true
+      },
+      "status": "CONDITIONAL_ONLY_NOT_AUTHORIZED",
+      "stop_go": {
+        "execution_authorized": false,
+        "observations_verified": false,
+        "proof_released": false,
+        "review": "After fixed cutoff reconcile unique eligible assigned buyers, accepted delivery, cleared cash, refunds/liabilities and all costs; count at most one completed paid delivered unit per buyer. Require the declared threshold, validated sample assumptions, actual net economics, fresh remaining objective schedule and funding, independent review and explicit owner authorization; no automatic go.",
+        "stop": "Stop new commitments on scope/permission/cost/capacity/cash/deadline breach or safety stop. Keep all assigned eligible units including nondelivery and zero outcome. No replacement or early success; incomplete/censored cohort cannot pass. No funding expansion. Any rejected or refunded accepted fee: stop new commitments, reconcile gross additional remedy/refund and outstanding principal, no proof or scale."
+      },
+      "verified": false,
+      "zero_conversion_commitment": "10"
+    }
+  },
+  "execution_authorized": false,
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "selected_plan": null,
+  "source_scope_receipt_sha256": "130f1dd0a0913526655f01f9f5ddb9d9be4a1394cac070b18629e75316e55f37"
+}
