@@ -1,0 +1,232 @@
+{
+  "actual_superiority_proven": false,
+  "baseline_reads": 1,
+  "baseline_reviews": 7,
+  "cases": [
+    {
+      "baseline": {
+        "batches": 2,
+        "fresh": [],
+        "pending": [
+          [
+            "buyer",
+            "b"
+          ],
+          [
+            "buyer",
+            "c"
+          ]
+        ],
+        "reads": 0,
+        "reviews": 2
+      },
+      "baseline_index_cpu_ms": 0.019583,
+      "case": "optical-pattern-cutouts",
+      "exact": true,
+      "expected": {
+        "batches": 2,
+        "fresh": [],
+        "pending": [
+          [
+            "buyer",
+            "b"
+          ],
+          [
+            "buyer",
+            "c"
+          ]
+        ],
+        "reads": 0,
+        "reviews": 2
+      },
+      "gates": {
+        "execution_authorized": false,
+        "original_history_preserved": true,
+        "remaining_target_pending": 0
+      },
+      "mode": "competing_shared_originals",
+      "workbench": {
+        "batches": 2,
+        "fresh": [],
+        "pending": [
+          [
+            "buyer",
+            "b"
+          ],
+          [
+            "buyer",
+            "c"
+          ]
+        ],
+        "reads": 0,
+        "reviews": 2
+      },
+      "workbench_full_fixture_replay_cpu_ms": 52.8479
+    },
+    {
+      "baseline": {
+        "batches": 1,
+        "fresh": [],
+        "pending": [
+          [
+            "buyer",
+            "shared"
+          ],
+          [
+            "permissions",
+            "shared"
+          ]
+        ],
+        "reads": 0,
+        "reviews": 2
+      },
+      "baseline_index_cpu_ms": 0.018537,
+      "case": "thermal-sample-insert-kits",
+      "exact": true,
+      "expected": {
+        "batches": 1,
+        "fresh": [],
+        "pending": [
+          [
+            "buyer",
+            "shared"
+          ],
+          [
+            "permissions",
+            "shared"
+          ]
+        ],
+        "reads": 0,
+        "reviews": 2
+      },
+      "gates": {
+        "execution_authorized": false,
+        "original_history_preserved": true,
+        "remaining_target_pending": 0
+      },
+      "mode": "same_body_distinct_questions",
+      "workbench": {
+        "batches": 1,
+        "fresh": [],
+        "pending": [
+          [
+            "buyer",
+            "shared"
+          ],
+          [
+            "permissions",
+            "shared"
+          ]
+        ],
+        "reads": 0,
+        "reviews": 2
+      },
+      "workbench_full_fixture_replay_cpu_ms": 20.237099
+    },
+    {
+      "baseline": {
+        "batches": 0,
+        "fresh": [
+          "buyer"
+        ],
+        "pending": [],
+        "reads": 1,
+        "reviews": 1
+      },
+      "baseline_index_cpu_ms": 0.014285,
+      "case": "group-cue-sequence-handoff",
+      "exact": true,
+      "expected": {
+        "batches": 0,
+        "fresh": [
+          "buyer"
+        ],
+        "pending": [],
+        "reads": 1,
+        "reviews": 1
+      },
+      "gates": {
+        "execution_authorized": false,
+        "original_history_preserved": true,
+        "remaining_target_pending": 0
+      },
+      "mode": "expired_competing_original",
+      "workbench": {
+        "batches": 0,
+        "fresh": [
+          "buyer"
+        ],
+        "pending": [],
+        "reads": 1,
+        "reviews": 1
+      },
+      "workbench_full_fixture_replay_cpu_ms": 20.964985
+    },
+    {
+      "baseline": {
+        "batches": 2,
+        "fresh": [],
+        "pending": [
+          [
+            "buyer",
+            "b"
+          ],
+          [
+            "buyer",
+            "c"
+          ]
+        ],
+        "reads": 0,
+        "reviews": 2
+      },
+      "baseline_index_cpu_ms": 0.015281,
+      "case": "loop-return-capsule-exchange",
+      "exact": true,
+      "expected": {
+        "batches": 2,
+        "fresh": [],
+        "pending": [
+          [
+            "buyer",
+            "b"
+          ],
+          [
+            "buyer",
+            "c"
+          ]
+        ],
+        "reads": 0,
+        "reviews": 2
+      },
+      "gates": {
+        "execution_authorized": false,
+        "original_history_preserved": true,
+        "remaining_target_pending": 0
+      },
+      "mode": "multiple_post_failure_originals",
+      "workbench": {
+        "batches": 2,
+        "fresh": [],
+        "pending": [
+          [
+            "buyer",
+            "b"
+          ],
+          [
+            "buyer",
+            "c"
+          ]
+        ],
+        "reads": 0,
+        "reviews": 2
+      },
+      "workbench_full_fixture_replay_cpu_ms": 38.029222
+    }
+  ],
+  "exact_cases": 4,
+  "execution_authorized": false,
+  "limitation": "Baseline timed index only; workbench timed full fixture capture, validation, planning, review and replay. CPU times not like-for-like; compare work/accuracy only. No live/commercial improvement proven.",
+  "protocol": "goal5_controlled_version_worksheet_benchmark_v1",
+  "workbench_reads": 1,
+  "workbench_reviews": 7
+}
