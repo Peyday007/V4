@@ -9,7 +9,7 @@ from execution_dry_run import _public_urls
 from execution_workbench import build, _fields
 from execution_workbench_sources import prepare
 from execution_workbench_retention import _validate_history,_project_history
-from execution_workbench_cache import _retained_body_index
+from execution_workbench_cache import _retained_body_index, _pending_review_plan
 from execution_workbench_queries import _validated_route_candidates,_allocate_priority_coverage
 from execution_workbench_round import _covered_associations
 
@@ -153,4 +153,6 @@ def plan_continuation(request,waves,prior_round,*,max_urls_per_association,max_u
         allocation_metrics=metrics,first_cover_optimization=optimization,search_calls=0,
         source_context_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED,
         limitation="Explicit already returned leads only; independent review still required. Keep original round and exact history to replan remaining leads, not a claim of source freshness or relevance.")
+    if merged and any(r["pending"] for r in merged["unresolved"]):
+        result["retained_review_plan"]=_pending_review_plan(current,validated,merged,excluded=explicit-resume)
     return dict(result,continuation_fingerprint=_fingerprint(result))

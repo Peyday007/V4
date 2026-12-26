@@ -86,6 +86,92 @@ def collect_reusing(request, directives, waves, *, reader, capture_origin="CALLE
     return _collect_from_plan(request,directives,plan_reuse(request,directives,waves),reader=reader,capture_origin=capture_origin)
 
 
+def _selectable_original_versions(validated,merged):
+    """Index only exact active original bodies eligible for zero-read review."""
+    active={h["wave_fingerprint"] for h in merged["history"] if h["status"]=="ACTIVE"}
+    blocked=_expired_original_changes(validated[1],merged["history"])
+    latest_failed={}
+    for _,wid,receipt,_,at,captured in validated[1]:
+        if wid not in active:continue
+        for row in receipt["missing_reads"]:
+            url=row["url"];observed=(at,captured)
+            latest_failed[url]=max(latest_failed.get(url,observed),observed)
+    hits={}
+    for wave,wid,_,_,at,captured in validated[1]:
+        if wid not in active:continue
+        c=wave["collection"];reused={r["url"] for r in c.get("reused_pages",[])}
+        for page in c["pages"]:
+            url=page["url"]
+            if (url in reused or url in blocked or
+                    (url in latest_failed and latest_failed[url]>=(at,captured))):continue
+            hits[url,page["text_sha256"],wid]=dict(page=page,lineage=dict(
+                url=url,text_sha256=page["text_sha256"],original_wave_fingerprint=wid,
+                original_collection_fingerprint=c["collection_fingerprint"],
+                original_captured_at=c["captured_at"],original_capture_origin=c.get("fresh_capture_origin",c["capture_origin"]),
+                original_recheck_by=wave["recheck_by"]))
+    return hits
+
+
+def plan_retained_reviews(request,waves,*,max_batches=36):
+    """Generate exact review jobs; no retrieval, semantics or execution."""
+    validated=_validate_history(waves)
+    merged=_project_history(request,validated) if validated[0] else None
+    return _pending_review_plan(request if merged is None else merged["next_request"],validated,merged,
+                                max_batches=max_batches)
+
+
+def _pending_review_plan(current,validated,merged,*,max_batches=36,excluded=()):
+    from execution_workbench_archive import MAX_RETAINED_WAVES
+    from execution_workbench_sources import _prepare_from_work
+    if type(max_batches) is not int or not 0<=max_batches<=36:
+        raise ValueError("bounded exact retained review batch count required")
+    work=merged["workbench"] if merged else None
+    # Resolve independently scoped associations only; no broad URL-level
+    # inference. Prefer the earliest cutoff among equally eligible originals.
+    versions=defaultdict(list)
+    if merged:
+        for (url,h,wid),hit in _selectable_original_versions(validated,merged).items():
+            versions[url,h].append(hit["lineage"])
+    grouped=defaultdict(dict);fresh=[];deferred_observations=[]
+    excluded=set(excluded)
+    tasks={t["task_id"]:t for t in work["next_tasks"]+work["review_queue"]} if work else {}
+    for row in merged["unresolved"] if merged else []:
+        tid=row["task_id"]
+        for obs in row["pending"]:
+            alt=obs["alternative"];url=obs["url"];h=obs.get("text_sha256")
+            if tid not in tasks or (tid,alt) in excluded:
+                deferred_observations.append(dict(task_id=tid,alternative=alt,url=url,
+                    route="EXPLICIT_RESEARCH_DEFERRAL_RETAINED" if (tid,alt) in excluded else "CURRENT_TASK_DEFERRED_OR_CHANGED",
+                    observation=obs))
+                continue
+            if h is None or not versions[url,h]:
+                route="FRESH_READ_OR_POST_FAILURE_ORIGINAL_REQUIRED" if h is None else "EXACT_VERSION_NOT_ELIGIBLE_FOR_REUSE"
+                fresh.append(dict(task_id=tid,alternative=alt,url=url,route=route,observation=obs))
+                continue
+            grouped[url,h].setdefault((tid,alt),[]).append(obs)
+    tiers={"BLOCKING":0,"MATERIAL":1,"LATER":2}
+    priority=lambda key:(tiers[tasks[key[0]].get("priority","MATERIAL")],key[0],str(key[1]))
+    batches=[]
+    for (url,h),by_assoc in sorted(grouped.items(),key=lambda item:(min(priority(k) for k in item[1]),item[0])):
+        root=min(versions[url,h],key=lambda r:(_time(r["original_recheck_by"]),r["original_wave_fingerprint"]))
+        selector={k:root[k] for k in ("url","text_sha256","original_wave_fingerprint")}
+        ordered=sorted(by_assoc,key=priority)
+        for offset in range(0,len(ordered),36):
+            assoc=ordered[offset:offset+36]
+            directives=[dict(task_id=tid,alternative=alt,urls=[url]) for tid,alt in assoc]
+            _prepare_from_work(current,directives,work)
+            entry=dict(directives=directives,selections=[selector],recheck_by=root["original_recheck_by"],
+                review_associations=len(assoc),reader_calls=0,
+                pending_observations=[obs for k in assoc for obs in by_assoc[k]])
+            batches.append(dict(entry,batch_fingerprint=_fingerprint(entry)))
+    cap=min(max_batches,MAX_RETAINED_WAVES-len(validated[0]))
+    result=dict(protocol="goal5_exact_retained_review_worksheet_v1",active_request=current,batches=batches[:cap],
+        deferred_batches=batches[cap:],deferred_observations=deferred_observations,fresh_rechecks=fresh,source_context_authenticated=False,
+        independent_review_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED,
+        limitation="Caller must review exact quotes and replan after each wave. Selected bodies are not proof of source freshness.")
+    return dict(result,worksheet_fingerprint=_fingerprint(result))
+
+
 def collect_retained_version(request,directives,waves,selections):
     """Opt-in review of exact still-active original versions, zero fresh reads.
 
@@ -112,31 +198,14 @@ def collect_retained_version(request,directives,waves,selections):
         by_url[url]=row
     if set(by_url)!=set(urls):
         raise ValueError("select an exact retained original for every directed URL")
-    active={h["wave_fingerprint"] for h in merged["history"] if h["status"]=="ACTIVE"}
-    originals={wid:(wave,at,captured) for wave,wid,_,_,at,captured in validated[1] if wid in active}
-    blocked=_expired_original_changes(validated[1],merged["history"])
-    latest_failed={}
-    for _,wid,receipt,_,at,captured in validated[1]:
-        if wid not in active:continue
-        for row in receipt["missing_reads"]:
-            url=row["url"];observed=(at,captured)
-            latest_failed[url]=max(latest_failed.get(url,observed),observed)
+    originals=_selectable_original_versions(validated,merged)
     hits=[]
     for url in urls:
-        choice=by_url[url];wid=_text(choice["original_wave_fingerprint"])
-        if url in blocked or wid not in originals:
-            raise ValueError("fresh read required or selected original is not active in current scope")
-        wave,at,captured=originals[wid];c=wave["collection"]
-        if url in latest_failed and latest_failed[url]>=(at,captured):
-            raise ValueError("selected original precedes unresolved read observation; fresh read required")
-        page=next((p for p in c["pages"] if p["url"]==url),None)
-        if (page is None or page["text_sha256"]!=choice["text_sha256"]
-                or any(r["url"]==url for r in c.get("reused_pages",[]))):
-            raise ValueError("exact original wave and body digest required")
-        hits.append(dict(page=page,lineage=dict(url=url,text_sha256=page["text_sha256"],
-            original_wave_fingerprint=wid,original_collection_fingerprint=c["collection_fingerprint"],
-            original_captured_at=c["captured_at"],original_capture_origin=c.get("fresh_capture_origin",c["capture_origin"]),
-            original_recheck_by=wave["recheck_by"])))
+        choice=by_url[url]
+        key=(url,_text(choice["text_sha256"]),_text(choice["original_wave_fingerprint"]))
+        if key not in originals:
+            raise ValueError("exact active original body required; later failure or expiry may require a fresh read")
+        hits.append(originals[key])
     # All directed URLs must be served by the validated local cache. No
     # external reader exists on this route, including on unexpected misses.
     class NoReader:

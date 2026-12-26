@@ -12,7 +12,7 @@ from execution_workbench import build, _fields
 from execution_workbench_retention import merge_context, _validate_history, _project_history, _association_pending, _capture_times
 from execution_workbench_archive import MAX_RETAINED_WAVES
 from execution_workbench_sources import _prepare_from_work, collect
-from execution_workbench_cache import _plan_reuse, _collect_from_plan, _retained_body_index
+from execution_workbench_cache import _plan_reuse, _collect_from_plan, _retained_body_index, _pending_review_plan
 from execution_workbench_queries import (_plan_from_work, search, route, route_coverage,
     route_bounded_coverage, _allocate_priority_coverage, _priority_route, _QUERY_POLICIES)
 
@@ -284,6 +284,10 @@ def _preview_prepared(p,validated,cache=None):
         next_action=("IMPORT_EXACT_SEARCH_RESULT" if needs_search else "IMPORT_EXACT_FRESH_SOURCE_SNAPSHOTS" if fresh
                      else "REVIEW_REUSED_SOURCE_ASSOCIATIONS" if picked else "REVIEW_DEFERRED_TASKS_AND_CONTEXT"),
         execution_authorized=False,source_context_authenticated=False,best_proven=False,authority=NOT_AUTHORIZED)
+    if p["merged"] and any(r["pending"] for r in p["merged"]["unresolved"]):
+        excluded={(row["task_id"],row["alternative"]) for row in p["unresolved"]
+                  if row.get("reason")=="EXPLICIT_RESEARCH_DEFERRAL_RETAINED"}
+        out["retained_review_plan"]=_pending_review_plan(current,validated,p["merged"],excluded=excluded)
     if p["lead_policy"]!="ORDERED":out.update(lead_policy=p["lead_policy"],direct_allocation=p["direct_allocation"])
     if p["max_fresh_reads"] is not None:out["max_fresh_reads"]=p["max_fresh_reads"]
     return dict(out,preview_fingerprint=_fingerprint(out))

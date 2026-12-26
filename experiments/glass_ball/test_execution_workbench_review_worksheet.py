@@ -1,0 +1,79 @@
+"""Exact queued retained-version work; controlled synthetic archives only."""
+import unittest
+from execution_workbench_cli import dispatch
+from execution_workbench_round import start,complete,preview
+from execution_workbench_continuation import plan_continuation
+from execution_workbench_retention import merge_context
+from execution_intelligence import _fingerprint
+from test_execution_workbench_simultaneous import wave,pending,CUTOFF
+from test_execution_workbench_retained_versions import collect_version
+from test_execution_workbench_sources import inputs,Reader,A
+from test_execution_workbench_cache import later_wave
+from test_execution_workbench_round import notes
+from test_execution_workbench_counterevidence import OPTS
+
+def worksheet(q,h,limit=36):
+    return dispatch(dict(operation="plan_retained_reviews",request=q,waves=h,max_batches=limit))
+
+class ReviewWorksheet(unittest.TestCase):
+    def test_generated_exact_versions_route_and_replan_without_reads(self):
+        req,ds=inputs();d=ds[2];tid=d["task_id"]
+        old=wave(req,d,"Original")
+        b=wave(req,ds[0],"Second",stamp="2026-12-25T02:00:00Z",cutoff="2026-12-29T00:00:00Z")
+        c=wave(req,ds[0],"Third",stamp="2026-12-25T03:00:00Z")
+        h=[old,b,c];q=dict(req,as_of="2026-12-26T00:00:00Z")
+        plan=worksheet(q,h,1)
+        self.assertEqual(len(plan["batches"]),1)
+        self.assertEqual(len(plan["deferred_batches"]),1)
+        self.assertEqual(plan["fresh_rechecks"],[])
+        self.assertFalse(plan["execution_authorized"])
+        observed=set()
+        for _ in range(2):
+            plan=worksheet(q,h,1);batch=plan["batches"][0]
+            self.assertEqual(batch["directives"],[d])
+            col=collect_version(plan["active_request"],batch["directives"],h,batch["selections"])
+            self.assertEqual(col["metrics"]["reader_calls"],0)
+            observed.add(col["pages"][0]["text_sha256"])
+            h.append(later_wave(plan["active_request"],batch["directives"],col,cutoff=batch["recheck_by"]))
+        self.assertEqual(observed,{b["collection"]["pages"][0]["text_sha256"],c["collection"]["pages"][0]["text_sha256"]})
+        self.assertFalse(pending(merge_context(q,h),tid))
+        self.assertFalse(worksheet(q,h)["batches"])
+        self.assertEqual(len(h),5)
+
+    def test_shared_version_groups_distinct_review_associations(self):
+        req,ds=inputs()
+        h=[wave(req,ds[0],"Shared exact fixture",reviewed=False),
+           wave(req,ds[2],"Shared exact fixture",reviewed=False)]
+        plan=worksheet(req,h)
+        self.assertEqual(len(plan["batches"]),1)
+        batch=plan["batches"][0];self.assertEqual(len(batch["directives"]),2)
+        col=collect_version(plan["active_request"],batch["directives"],h,batch["selections"])
+        self.assertEqual(len(col["review_items"]),2)
+        self.assertEqual(col["metrics"]["reader_calls"],0)
+        self.assertEqual(len({i["review_id"] for i in col["review_items"]}),2)
+        self.assertEqual(len(batch["selections"]),1)
+
+    def test_expiry_failure_and_preview_continuation_hold_exact_pending(self):
+        req,ds=inputs();d=ds[2]
+        first=start(req,[],[d],**OPTS,source_reader=Reader({A:"Original"}))
+        done=complete(first,notes(first),recheck_by=CUTOFF)
+        q=dict(done["next_request"],as_of="2026-12-26T00:00:00Z")
+        new=wave(q,ds[0],"New version",stamp="2026-12-26T01:00:00Z",cutoff="2026-12-27T00:00:00Z")
+        h=done["waves"]+[new]
+        p=preview(q,h,[],**OPTS)
+        self.assertEqual(len(p["retained_review_plan"]["batches"]),1)
+        deferred=preview(q,h,[],**OPTS,defer_associations=[dict(task_id=d["task_id"],alternative=d["alternative"])])
+        self.assertFalse(deferred["retained_review_plan"]["batches"])
+        self.assertTrue(deferred["retained_review_plan"]["deferred_observations"])
+        con=plan_continuation(q,h,first,max_urls_per_association=2,max_unique_urls=2)
+        self.assertEqual(con["retained_review_plan"]["batches"],p["retained_review_plan"]["batches"])
+        after=dict(q,as_of="2026-12-27T00:00:00Z")
+        expired=worksheet(after,h)
+        self.assertFalse(expired["batches"]);self.assertTrue(expired["fresh_rechecks"])
+        failed=wave(q,d,None,stamp="2026-12-26T02:00:00Z")
+        blocked=worksheet(q,h+[failed])
+        self.assertFalse(blocked["batches"])
+        self.assertTrue(blocked["fresh_rechecks"])
+        self.assertTrue(any(x["route"]=="EXACT_VERSION_NOT_ELIGIBLE_FOR_REUSE" for x in blocked["fresh_rechecks"]))
+
+if __name__=="__main__":unittest.main()
