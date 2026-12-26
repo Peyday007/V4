@@ -1,0 +1,406 @@
+{
+  "affected_followup_seconds": 29.27,
+  "authority": "CAPTURED_PATCH_REPLAY_NOT_COMMERCIAL_PROOF",
+  "calls_sha256": "0b1b6a6545664f92fe72ab0798c5d5ca59b74f201680e6f428b90ffecaf7048c",
+  "cases": 87,
+  "changed": 1,
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "measured_live_savings": null,
+  "qualification_proven": false,
+  "rows": [
+    {
+      "call": 19,
+      "changed": false
+    },
+    {
+      "call": 20,
+      "changed": false
+    },
+    {
+      "call": 22,
+      "changed": false
+    },
+    {
+      "call": 24,
+      "changed": false
+    },
+    {
+      "call": 30,
+      "changed": false
+    },
+    {
+      "call": 31,
+      "changed": false
+    },
+    {
+      "call": 32,
+      "changed": false
+    },
+    {
+      "call": 33,
+      "changed": false
+    },
+    {
+      "call": 37,
+      "changed": false
+    },
+    {
+      "call": 39,
+      "changed": false
+    },
+    {
+      "call": 41,
+      "changed": false
+    },
+    {
+      "call": 42,
+      "changed": false
+    },
+    {
+      "call": 43,
+      "changed": false
+    },
+    {
+      "call": 44,
+      "changed": false
+    },
+    {
+      "call": 45,
+      "changed": false
+    },
+    {
+      "call": 46,
+      "changed": false
+    },
+    {
+      "call": 48,
+      "changed": false
+    },
+    {
+      "call": 49,
+      "changed": false
+    },
+    {
+      "call": 50,
+      "changed": false
+    },
+    {
+      "call": 51,
+      "changed": false
+    },
+    {
+      "call": 54,
+      "changed": false
+    },
+    {
+      "call": 59,
+      "changed": false
+    },
+    {
+      "call": 62,
+      "changed": false
+    },
+    {
+      "call": 63,
+      "changed": false
+    },
+    {
+      "call": 64,
+      "changed": false
+    },
+    {
+      "call": 70,
+      "changed": false
+    },
+    {
+      "call": 71,
+      "changed": false
+    },
+    {
+      "call": 77,
+      "changed": false
+    },
+    {
+      "call": 78,
+      "changed": false
+    },
+    {
+      "call": 83,
+      "changed": false
+    },
+    {
+      "call": 84,
+      "changed": false
+    },
+    {
+      "call": 85,
+      "changed": false
+    },
+    {
+      "call": 86,
+      "changed": false
+    },
+    {
+      "call": 87,
+      "changed": false
+    },
+    {
+      "call": 88,
+      "changed": false
+    },
+    {
+      "call": 89,
+      "changed": false
+    },
+    {
+      "call": 90,
+      "changed": false
+    },
+    {
+      "call": 91,
+      "changed": false
+    },
+    {
+      "call": 92,
+      "changed": false
+    },
+    {
+      "call": 93,
+      "changed": false
+    },
+    {
+      "call": 94,
+      "changed": false
+    },
+    {
+      "call": 95,
+      "changed": false
+    },
+    {
+      "call": 96,
+      "changed": false
+    },
+    {
+      "call": 97,
+      "changed": false
+    },
+    {
+      "call": 99,
+      "changed": false
+    },
+    {
+      "call": 117,
+      "changed": false
+    },
+    {
+      "call": 118,
+      "changed": false
+    },
+    {
+      "call": 119,
+      "changed": false
+    },
+    {
+      "call": 120,
+      "changed": false
+    },
+    {
+      "call": 121,
+      "changed": false
+    },
+    {
+      "call": 122,
+      "changed": false
+    },
+    {
+      "call": 123,
+      "changed": false
+    },
+    {
+      "call": 126,
+      "changed": false
+    },
+    {
+      "call": 128,
+      "changed": false
+    },
+    {
+      "call": 129,
+      "changed": false
+    },
+    {
+      "call": 140,
+      "changed": false
+    },
+    {
+      "call": 142,
+      "changed": false
+    },
+    {
+      "call": 146,
+      "changed": false
+    },
+    {
+      "call": 148,
+      "changed": false
+    },
+    {
+      "call": 155,
+      "changed": false
+    },
+    {
+      "call": 156,
+      "changed": false
+    },
+    {
+      "call": 159,
+      "changed": false
+    },
+    {
+      "call": 160,
+      "changed": false
+    },
+    {
+      "call": 161,
+      "changed": false
+    },
+    {
+      "call": 163,
+      "changed": false
+    },
+    {
+      "call": 164,
+      "changed": false
+    },
+    {
+      "call": 166,
+      "changed": false
+    },
+    {
+      "call": 170,
+      "changed": false
+    },
+    {
+      "call": 171,
+      "changed": false
+    },
+    {
+      "call": 173,
+      "changed": false
+    },
+    {
+      "call": 176,
+      "changed": false
+    },
+    {
+      "call": 177,
+      "changed": false
+    },
+    {
+      "call": 181,
+      "changed": false
+    },
+    {
+      "call": 182,
+      "candidate": "emergency_generator_monthly_test",
+      "changed": true,
+      "held_findings": 22,
+      "next_call": 187,
+      "next_seconds": 29.27,
+      "notes": [
+        {
+          "authority": "UNAPPLIED_DERIVED_CHARGE_REMOVAL_NOT_A_RESOLVED_OBJECTION",
+          "objection": {
+            "concerns": "over_travel",
+            "correction": "Obtain real travel distance data for the service area before applying a travel overhead.",
+            "high": null,
+            "kind": "not_evidence",
+            "low": null,
+            "what_is_wrong": "Travel cost is estimated from a generic mileage rate (20\u201160\u202fmi) without any evidence of actual distances to target hospitals."
+          },
+          "objection_resolved": false,
+          "retained_automatic_bounds": [
+            15.2,
+            45.6
+          ],
+          "unapplied_removal": "over_travel"
+        },
+        {
+          "authority": "UNAPPLIED_DERIVED_CHARGE_REMOVAL_NOT_A_RESOLVED_OBJECTION",
+          "objection": null,
+          "objection_resolved": false,
+          "retained_automatic_bounds": [
+            2.5,
+            26.0
+          ],
+          "unapplied_removal": "over_insurance"
+        }
+      ],
+      "original_refusal": "input_remove must name existing inputs",
+      "revised_arithmetic_refusal": null,
+      "revised_assumed": [
+        "person_hours",
+        "material_cost",
+        "insurance_per_test"
+      ],
+      "revised_conditional_ranges": {
+        "best": 1901.76,
+        "middle": -72.0,
+        "worst": -2060.33
+      },
+      "revised_unknown": []
+    },
+    {
+      "call": 183,
+      "changed": false
+    },
+    {
+      "call": 187,
+      "changed": false
+    },
+    {
+      "call": 188,
+      "changed": false
+    },
+    {
+      "call": 192,
+      "changed": false
+    },
+    {
+      "call": 194,
+      "changed": false
+    },
+    {
+      "call": 195,
+      "changed": false
+    },
+    {
+      "call": 197,
+      "changed": false
+    },
+    {
+      "call": 198,
+      "changed": false
+    },
+    {
+      "call": 201,
+      "changed": false
+    },
+    {
+      "call": 203,
+      "changed": false
+    },
+    {
+      "call": 204,
+      "changed": false
+    },
+    {
+      "call": 207,
+      "changed": false
+    },
+    {
+      "call": 208,
+      "changed": false
+    }
+  ]
+}

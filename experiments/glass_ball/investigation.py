@@ -589,10 +589,10 @@ def normalize_home_service_patch(previous, patch, standing):
 def preserve_derived_charge_removal(previous, patch, result, objections, standing):
     """A computed standing charge is not an editable model input.
 
-    Keep the exact unresolved objection and unapplied removal in a receipt.
-    Project only a nonexistent code-supplied charge with the exact current
-    computed basis; other edits still face the normal full validator and the
-    resulting model still faces the normal challenge. Never reduce a charge.
+    Keep unresolved objections and unapplied removals in receipts. Project
+    only nonexistent code-supplied charges with the exact current computed
+    basis. Other edits face all normal gates. Never reduce a charge or claim
+    that its basis or a possible duplicate cost has been resolved.
     """
     if not standing or not all(isinstance(x,dict) for x in (previous,patch,result)):
         return patch,[]
@@ -600,40 +600,49 @@ def preserve_derived_charge_removal(previous, patch, result, objections, standin
     removals=patch.get('input_remove')
     updates=patch.get('input_updates',[])
     fields=patch.get('set',{})
-    if (not isinstance(rows,list) or not isinstance(removals,list) or len(removals)!=1
-        or not isinstance(removals[0],str) or removals[0] not in AUTOMATIC_CHARGES
+    if (not isinstance(rows,list) or not isinstance(removals,list) or not removals
+        or any(not isinstance(n,str) or n not in AUTOMATIC_CHARGES for n in removals)
+        or len(set(removals))!=len(removals)
         or not isinstance(updates,list) or not isinstance(fields,dict)
         or not isinstance(objections,list)):
         return patch,[]
-    name=removals[0]
     if any(not isinstance(r,dict) or not isinstance(r.get('name'),str) for r in rows+updates):
         return patch,[]
-    # No persisted input, replacement, or change to the economic expression
-    # or trade that generates its automatic cost.
-    if any(r['name'].lower()==name for r in rows+updates) or any(
+    # No real row, replacement, formula or trade change; every proposed
+    # removal must be read-only, not a mixed batch of legitimate row edits.
+    if any(r['name'].lower() in removals for r in rows+updates) or any(
         k in fields and fields[k]!=previous.get(k) for k in ('revenue','direct_costs','contribution','lead_trade')):
         return patch,[]
+    notes=[]
     try:
-        if any(name in unit_economics.names_in(previous[k].lower()) for k in ('revenue','direct_costs')):
-            return patch,[]
-        expected=overheads(standing,previous.get('lead_trade'))[name]
-        known=result['known'][name]
-        recorded=result['overheads'][name]
-        if (not isinstance(known,(list,tuple)) or tuple(known)!=tuple(expected[:2])
-            or not isinstance(recorded,(list,tuple)) or tuple(recorded)!=tuple([round(expected[0],4),round(expected[1],4),expected[2]])):
-            return patch,[]
+        for name in removals:
+            if any(name in unit_economics.names_in(previous[k].lower()) for k in ('revenue','direct_costs')):
+                return patch,[]
+            expected=overheads(standing,previous.get('lead_trade'))[name]
+            known=result['known'][name]
+            recorded=result['overheads'][name]
+            if (not isinstance(known,(list,tuple)) or tuple(known)!=tuple(expected[:2])
+                or not isinstance(recorded,(list,tuple)) or tuple(recorded)!=tuple([round(expected[0],4),round(expected[1],4),expected[2]])):
+                return patch,[]
+            related=[o for o in objections if isinstance(o,dict) and o.get('concerns')==name]
+            if len(related)>1:return patch,[]
+            o=related[0] if related else None
+            exact_wrong = o is not None and o.get('kind')=='wrong_value' and (o.get('low'),o.get('high'))==tuple(known)
+            explicit_unknown = o is not None and o.get('kind')=='not_evidence' and 'low' in o and 'high' in o and o['low'] is None and o['high'] is None
+            if len(removals)==1 and not exact_wrong:return patch,[]
+            if len(removals)>1 and o is not None and not (exact_wrong or explicit_unknown):return patch,[]
+            notes.append({'authority':'UNAPPLIED_DERIVED_CHARGE_REMOVAL_NOT_A_RESOLVED_OBJECTION',
+                          'unapplied_removal':name,'retained_automatic_bounds':list(known),
+                          'objection':copy.deepcopy(o)})
+            if len(removals)>1:notes[-1]['objection_resolved']=False
     except (TypeError,ValueError,KeyError,AttributeError,IndexError,SyntaxError):
         return patch,[]
-    matches=[o for o in objections if isinstance(o,dict) and o.get('concerns')==name
-             and o.get('kind')=='wrong_value' and (o.get('low'),o.get('high'))==tuple(known)]
-    if len(matches)!=1:return patch,[]
-    # Do not label this objection resolved. The actual cost stays in code;
-    # accepting this representation change alone cannot establish support.
-    return dict(patch,input_remove=[]),[{
-        'authority':'UNAPPLIED_DERIVED_CHARGE_REMOVAL_NOT_A_RESOLVED_OBJECTION',
-        'unapplied_removal':name,'retained_automatic_bounds':list(known),
-        'objection':copy.deepcopy(matches[0])}]
-
+    # A batch extension requires an explicit challenge to at least one exact
+    # cost's provenance. Unmatched removal intent is retained but never
+    # interpreted as an obligation waiver or duplicate-cost adjudication.
+    if len(removals)>1 and not any(n['objection'] is not None and n['objection'].get('kind')=='not_evidence' for n in notes):
+        return patch,[]
+    return dict(patch,input_remove=[]),notes
 
 def preserve_challenged_price_proxy(previous, delta, objections, findings, customer):
     """Keep an already cited, explicitly wrong-buyer proxy as a proxy, not a
