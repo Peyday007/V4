@@ -6,6 +6,7 @@ semantic classification, permission, action, or commercial recommendation.
 """
 from collections import defaultdict
 from copy import deepcopy
+from threading import Lock
 
 from execution_intelligence import _fingerprint, NOT_AUTHORIZED
 from execution_workbench import build, _fields
@@ -386,20 +387,35 @@ def _defer_retained_search(p):
     if not collect_now and p["retained_first"]:p["phase"]="RETAINED_REVIEW_PENDING"
 
 
-def _collect_prepared(p,validated,*,source_reader,source_capture_origin,cache=None):
-    waves=p["waves"];merged=p["merged"];current=p["current"];work=p["work"];picked=p["picked"]
-    query_plan=p["query_plan"];routed=p["routed"];unresolved=p["unresolved"];phase=p["phase"];collection=None
-    search_result=p["search_result"]
-    if query_plan and query_plan["queries"] and search_result is None:
+def _collection_prerequisites(p,validated,source_reader,cache=None):
+    """Validate deterministic prerequisites before consuming a transport attempt."""
+    query_plan=p["query_plan"]
+    if query_plan and query_plan["queries"] and p["search_result"] is None:
         raise ValueError("exact pending search receipt required before collection")
-    if picked:
-        if waves:
+    if p["picked"]:
+        if p["waves"]:
             if cache is None:cache=_cache_plan(p,validated)
             if cache["fresh_urls"] and source_reader is None:raise ValueError("explicit fresh source reader required")
-            collection=_collect_from_plan(current,picked,cache,reader=source_reader,capture_origin=source_capture_origin)
         else:
             _cache_plan(p,validated)
             if source_reader is None:raise ValueError("explicit source reader required")
+    return cache
+
+
+def _collect_prepared(p,validated,*,source_reader,source_capture_origin,cache=None):
+    cache=_collection_prerequisites(p,validated,source_reader,cache)
+    return _collect_ready(p,source_reader=source_reader,source_capture_origin=source_capture_origin,cache=cache)
+
+
+def _collect_ready(p,*,source_reader,source_capture_origin,cache):
+    """Only a prepared invocation whose deterministic prerequisites passed."""
+    waves=p["waves"];current=p["current"];work=p["work"];picked=p["picked"]
+    query_plan=p["query_plan"];routed=p["routed"];unresolved=p["unresolved"];phase=p["phase"];collection=None
+    search_result=p["search_result"]
+    if picked:
+        if waves:
+            collection=_collect_from_plan(current,picked,cache,reader=source_reader,capture_origin=source_capture_origin)
+        else:
             collection=collect(current,picked,reader=source_reader,capture_origin=source_capture_origin)
     result={"protocol":"goal5_bounded_research_round_v1","phase":phase,"active_request":current,
             "prior_waves":waves,"workbench":work,"directives":picked,"query_plan":query_plan,
@@ -450,7 +466,9 @@ class ResearchRoundSession:
         self.__p=_prepare(_isolate(request),self.__validated,_isolate(directives),max_queries=max_queries,
             max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,anchors=_isolate(anchors),
             defer_associations=_isolate(defer_associations),lead_policy=lead_policy,max_fresh_reads=max_fresh_reads,query_policy=query_policy)
-        self.__limits=(max_urls_per_association,max_unique_urls);self.__cache=None;self.__collected=False
+        self.__limits=(max_urls_per_association,max_unique_urls);self.__cache=None
+        self.__attempted=False;self.__result=None;self.__completed=False
+        self.__lock=Lock()
 
     def __cache_plan(self):
         p=self.__p
@@ -459,19 +477,46 @@ class ResearchRoundSession:
         return self.__cache
 
     def preview(self):
-        return _isolate(_preview_prepared(self.__p,self.__validated,self.__cache_plan()))
+        with self.__lock:
+            return _isolate(_preview_prepared(self.__p,self.__validated,self.__cache_plan()))
 
     def attach_search_result(self,result):
-        if self.__collected:raise ValueError("completed research session")
-        _attach_result(self.__p,_isolate(result),*self.__limits)
-        self.__cache=None
+        with self.__lock:
+            if self.__attempted:raise ValueError("research session already attempted; retain original result")
+            _attach_result(self.__p,_isolate(result),*self.__limits)
+            self.__cache=None
 
-    def collect(self,*,source_reader=None,source_capture_origin="CALLER_SUPPLIED_READER"):
-        if self.__collected:raise ValueError("research session already collected; retain original result")
-        result=_collect_prepared(self.__p,self.__validated,source_reader=source_reader,
-            source_capture_origin=source_capture_origin,cache=self.__cache_plan())
-        self.__collected=True
+    def collect(self,*,source_reader=None,source_capture_origin="CALLER_SUPPLIED_READER",expected_preview_fingerprint=None):
+        with self.__lock:
+            if self.__attempted:raise ValueError("research session already attempted; retain original result")
+            cache=self.__cache_plan()
+            if expected_preview_fingerprint is not None:
+                p=_preview_prepared(self.__p,self.__validated,cache)
+                if p["preview_fingerprint"]!=expected_preview_fingerprint:
+                    raise ValueError("exact current research preview required before reads")
+            cache=_collection_prerequisites(self.__p,self.__validated,source_reader,cache)
+            # Claim only after deterministic prerequisites. Release the lock
+            # before transport, but prohibit another collection or attachment
+            # even if the reader or construction raises after a real read.
+            self.__attempted=True
+        result=_collect_ready(self.__p,source_reader=source_reader,
+                              source_capture_origin=source_capture_origin,cache=cache)
+        with self.__lock:
+            self.__result=result
         return _isolate(result)
+
+    def complete(self,notes,*,expected_round_fingerprint,recheck_by=None):
+        """Bind explicit notes to this session's exact collected private round."""
+        with self.__lock:
+            if self.__result is None or self.__completed:
+                raise ValueError("one collected and not completed research session round required")
+            if self.__result["round_fingerprint"]!=expected_round_fingerprint:
+                raise ValueError("exact collected research session round fingerprint required")
+            result=_isolate(_complete(self.__result,_isolate(notes),recheck_by=recheck_by,
+                                     validated=self.__validated))
+            self.__completed=True
+            return result
+
 
 def start_retained_review_round(request,waves,worksheet,batch_fingerprint):
     """Rebuild a current generated worksheet, then collect only its selected local batch.

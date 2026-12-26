@@ -345,3 +345,91 @@ class RoundTests(unittest.TestCase):
             none=preview(req,[],ds[:1],**options)
             self.assertEqual(none["directives"],[])
             self.assertEqual(none["fresh_source_urls"],[])
+
+
+    def test_initial_session_does_not_repeat_transport_after_post_read_exception(self):
+        import execution_workbench_round as api
+        from unittest.mock import patch
+        req,ds=inputs();s=api.ResearchRoundSession(req,[],ds[:1],**OPTIONS)
+        reader=Reader({A:"Fixture A"})
+        original=api.collect
+        def post_read_failure(*a,**kw):
+            original(*a,**kw)
+            raise RuntimeError("controlled failure after actual synthetic read")
+        with patch.object(api,"collect",side_effect=post_read_failure) as collector:
+            # Missing reader is a correctable prerequisite, not an attempt.
+            with self.assertRaises(ValueError):s.collect()
+            self.assertEqual(collector.call_count,0)
+            with self.assertRaises(RuntimeError):s.collect(source_reader=reader)
+            self.assertEqual(reader.reads,[A])
+            with self.assertRaises(ValueError):s.collect(source_reader=reader)
+            self.assertEqual(collector.call_count,1)
+            self.assertEqual(reader.reads,[A])
+
+    def test_initial_session_concurrent_collection_claim_is_single_attempt(self):
+        import execution_workbench_round as api
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Event
+        from unittest.mock import patch
+        req,ds=inputs();s=api.ResearchRoundSession(req,[],ds[:1],**OPTIONS)
+        reader=Reader({A:"Fixture A"});entered=Event();release=Event()
+        original=api.collect
+        def held(*a,**kw):
+            entered.set()
+            if not release.wait(5):raise RuntimeError("fixture timed out")
+            return original(*a,**kw)
+        with patch.object(api,"collect",side_effect=held) as collector, ThreadPoolExecutor(max_workers=2) as pool:
+            first=pool.submit(s.collect,source_reader=reader)
+            try:
+                self.assertTrue(entered.wait(3))
+                second=pool.submit(s.collect,source_reader=reader)
+                with self.assertRaises(ValueError):second.result(timeout=2)
+            finally:
+                release.set()
+            self.assertIsNotNone(first.result(timeout=3)["collection"])
+            self.assertEqual(collector.call_count,1)
+            self.assertEqual(reader.reads,[A])
+
+    def test_initial_session_preview_pin_and_explicit_completion_reuse(self):
+        import execution_workbench_round as api
+        import execution_workbench_retention as retention
+        from unittest.mock import patch
+        req,ds=inputs();cutoff="2027-01-01T00:00:00Z"
+        first=api.start(req,[],ds[:1],**OPTIONS,source_reader=Reader({A:"Fixture A"}))
+        done=api.complete(first,notes(first),recheck_by=cutoff)
+        s=api.ResearchRoundSession(done["next_request"],done["waves"],[dict(ds[1],urls=[A])],**OPTIONS)
+        p=s.preview();reader=Reader({})
+        with self.assertRaises(ValueError):s.collect(source_reader=reader,expected_preview_fingerprint="0"*64)
+        got=s.collect(source_reader=reader,expected_preview_fingerprint=p["preview_fingerprint"])
+        self.assertEqual(reader.reads,[])
+        review=notes(got);fid=got["round_fingerprint"]
+        with patch.object(retention,"review",wraps=retention.review) as check:
+            expected=copy.deepcopy(api.complete(got,review,recheck_by=cutoff))
+            self.assertEqual(check.call_count,2)
+        got["collection"]["pages"].clear();got["prior_waves"].clear()
+        with self.assertRaises(ValueError):s.complete(review,expected_round_fingerprint="0"*64,recheck_by=cutoff)
+        with self.assertRaises(ValueError):s.complete([{"wrong":"note"}],expected_round_fingerprint=fid,recheck_by=cutoff)
+        with patch.object(retention,"review",wraps=retention.review) as check:
+            completed=s.complete(review,expected_round_fingerprint=fid,recheck_by=cutoff)
+            self.assertEqual(check.call_count,1)
+        self.assertEqual(completed,expected)
+        with self.assertRaises(ValueError):s.complete(review,expected_round_fingerprint=fid,recheck_by=cutoff)
+
+
+    def test_search_session_rejects_actual_stale_preview_after_receipt_attachment(self):
+        from execution_workbench_round import ResearchRoundSession,complete
+        from execution_workbench_queries import search as query_search
+        req,_=inputs();s=ResearchRoundSession(req,[],[],**OPTIONS)
+        prior=s.preview()
+        receipt=query_search(prior["active_request"],prior["query_plan"],reader=Search([{"kind":"web","url":A}]))
+        s.attach_search_result(receipt)
+        current=s.preview();self.assertNotEqual(prior["preview_fingerprint"],current["preview_fingerprint"])
+        reader=Reader({A:"Fixture A"})
+        with self.assertRaises(ValueError):s.collect(source_reader=reader,expected_preview_fingerprint=prior["preview_fingerprint"])
+        self.assertEqual(reader.reads,[])
+        with self.assertRaises(ValueError):s.complete([],expected_round_fingerprint="0"*64,recheck_by="2027-01-01T00:00:00Z")
+        r=s.collect(source_reader=reader,expected_preview_fingerprint=current["preview_fingerprint"])
+        self.assertEqual(reader.reads,[A])
+        review=notes(r);cutoff="2027-01-01T00:00:00Z"
+        self.assertEqual(s.complete(review,expected_round_fingerprint=r["round_fingerprint"],recheck_by=cutoff),
+                         complete(r,review,recheck_by=cutoff))
