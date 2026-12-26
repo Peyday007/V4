@@ -31,6 +31,28 @@ class TransportReplayTests(unittest.TestCase):
                          'lead_id':f.key,'request_fingerprint':fingerprint(f.request),'url':f.url,'source_kind':'web',
                          'status':'RETRYABLE_TRANSPORT_ERROR','body_sha256':None,'authority':t.ROW_AUTHORITY}]}
 
+    def test_one_native_plan_per_boundary_not_cross_call_cache(self):
+        # The full plan already runs a frontier internally; here it is mocked
+        # as in the surrounding fixtures. Keep the independent discovery-resume
+        # frontier check, but do not rerun plan for direct/discovery validation.
+        with patch.object(pre,'prepare_plan',wraps=pre.prepare_plan) as plan, \
+             patch.object(runtime,'mechanism_frontier',wraps=runtime.mechanism_frontier) as frontier:
+            receipt=t.export(self.f.state,self.f.catalog,self.bundle)
+            self.assertEqual((plan.call_count,frontier.call_count),(1,2))
+            plan.reset_mock();frontier.reset_mock()
+            t.retain(self.f.state,self.f.catalog,receipt,self.origin)
+            self.assertEqual((plan.call_count,frontier.call_count),(1,2))
+            plan.reset_mock();frontier.reset_mock()
+            # Changed selected scope must be freshly checked and refused even
+            # if the same receipt was valid in the immediately prior call.
+            changed=copy.deepcopy(self.f.state)
+            changed['public_discovery_leads'][self.f.key]['title']='Changed source identity'
+            forged=copy.deepcopy(receipt)
+            forged['ledger_fingerprint']=fingerprint(changed)
+            with self.assertRaises(ValueError):
+                t.retain(changed,self.f.catalog,forged,self.origin)
+            self.assertEqual(plan.call_count,1)
+
     def test_exact_failure_records_unknown_and_retry_does_not_change_ledger_facts(self):
         f=self.f;before=copy.deepcopy(f.state);receipt=t.export(f.state,f.catalog,self.bundle)
         out=t.retain(f.state,f.catalog,receipt,self.origin)
