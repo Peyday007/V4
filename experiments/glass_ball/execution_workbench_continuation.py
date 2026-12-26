@@ -11,7 +11,7 @@ from execution_workbench_sources import prepare
 from execution_workbench_retention import _validate_history,_project_history
 from execution_workbench_cache import _retained_body_index, _pending_review_plan
 from execution_workbench_queries import _validated_route_candidates,_allocate_priority_coverage
-from execution_workbench_round import _covered_associations
+from execution_workbench_round import (_covered_associations,_prepare,_cache_plan,_preview_prepared,_collect_prepared)
 
 
 def _prior_leads(round_):
@@ -93,12 +93,18 @@ def _prior_leads(round_):
 def plan_continuation(request,waves,prior_round,*,max_urls_per_association,max_unique_urls,
                       retry_failed=False,resume_associations=None,max_fresh_reads=None):
     """Recompute from the original round as the exact append-only history grows."""
+    return _plan_continuation(request,_validate_history(waves),prior_round,
+        max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,
+        retry_failed=retry_failed,resume_associations=resume_associations,max_fresh_reads=max_fresh_reads)
+
+
+def _plan_continuation(request,validated,prior_round,*,max_urls_per_association,max_unique_urls,
+                       retry_failed=False,resume_associations=None,max_fresh_reads=None):
     if (type(max_urls_per_association) is not int or not 1<=max_urls_per_association<=4
         or type(max_unique_urls) is not int or not 1<=max_unique_urls<=36 or type(retry_failed) is not bool
         or (max_fresh_reads is not None and (type(max_fresh_reads) is not int or not 0<=max_fresh_reads<=max_unique_urls))):
         raise ValueError("explicit bounded continuation budgets required")
     prior,rows,explicit=_prior_leads(prior_round)
-    validated=_validate_history(waves)
     records=validated[0];old=prior_round["prior_waves"]
     if records[:len(old)]!=old:raise ValueError("original round history not preserved")
     if prior_round["collection"] is not None:
@@ -189,3 +195,49 @@ def plan_continuation(request,waves,prior_round,*,max_urls_per_association,max_u
     if retained_plan is not None:
         result["retained_review_plan"]=retained_plan
     return dict(result,continuation_fingerprint=_fingerprint(result))
+
+def _prepare_continuation(request,waves,prior_round,options):
+    """One invocation-local history validation for planning and preview/collection."""
+    validated=_validate_history(waves)
+    plan=_plan_continuation(request,validated,prior_round,**options)
+    prepared=_prepare(request,validated,plan["directives"],**plan["next_round_options"])
+    cache=_cache_plan(prepared,validated) if prepared["picked"] and prepared["waves"] else None
+    preview=_preview_prepared(prepared,validated,cache)
+    if preview["search_phrases"]:
+        raise ValueError("prior-lead continuation cannot initiate search")
+    retained=plan.get("retained_review_plan")
+    action=preview["next_action"]
+    if not preview["directives"] and retained and retained["batches"]:
+        action="START_EXACT_RETAINED_REVIEW_ROUND"
+    manifest=dict(protocol="goal5_bound_prior_lead_continuation_v1",
+        request_fingerprint=_fingerprint(request),history_fingerprint=_fingerprint(validated[0]),
+        options_fingerprint=_fingerprint(options),
+        continuation=plan,round_preview=preview,next_action=action,
+        source_context_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED)
+    return dict(manifest,manifest_fingerprint=_fingerprint(manifest)),prepared,validated,cache
+
+
+def prepare_continuation_round(request,waves,prior_round,**options):
+    """Prepare exact already-returned leads and read/reuse requirements; no readers."""
+    return _prepare_continuation(request,waves,prior_round,options)[0]
+
+
+def start_continuation_round(request,waves,prior_round,*,expected_fingerprint,source_reader=None,
+                             source_capture_origin="CALLER_SUPPLIED_READER",**options):
+    """Dispatch only the exact current preview of a prior-lead continuation.
+
+    No search reader, new lead selection, inferred review, or authorization.
+    If no collection is available, the explicit retained worksheet or deferred
+    task review is the next action, not a new empty round.
+    """
+    manifest,p,validated,cache=_prepare_continuation(request,waves,prior_round,options)
+    if manifest["manifest_fingerprint"]!=expected_fingerprint:
+        raise ValueError("exact current continuation manifest required before reads")
+    if not p["picked"]:
+        raise ValueError("no direct continuation collection; follow current manifest next action")
+    round_=_collect_prepared(p,validated,source_reader=source_reader,
+                              source_capture_origin=source_capture_origin,cache=cache)
+    original={k:v for k,v in round_.items() if k!="round_fingerprint"}
+    original.update(continuation_manifest_fingerprint=expected_fingerprint,
+                    continuation_origin_round_fingerprint=prior_round["round_fingerprint"])
+    return dict(original,round_fingerprint=_fingerprint(original))
