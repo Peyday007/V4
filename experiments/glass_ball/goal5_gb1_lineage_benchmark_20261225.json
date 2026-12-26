@@ -1,0 +1,141 @@
+{
+  "cases": [
+    {
+      "case": "joint_batch_refund",
+      "counts": {
+        "full_recompletion": {
+          "archived_review_replays": 4,
+          "history_validation_calls": 3
+        },
+        "index": {
+          "archived_review_replays": 2,
+          "history_validation_calls": 1
+        },
+        "metadata_checklist": {
+          "archived_review_replays": 0,
+          "history_validation_calls": 0
+        }
+      },
+      "exact_lineage_projection_equal": true,
+      "initial_fixture_reads": 1,
+      "linked_waves": 2,
+      "matched_reviewed_check_associations": 2,
+      "median_cpu_ns": {
+        "full_recompletion": 58947081,
+        "index": 84930827,
+        "metadata_checklist": 5928
+      },
+      "origin": "FIXTURE",
+      "repeat_fixture_reads": 0
+    },
+    {
+      "case": "recurring_service_period",
+      "counts": {
+        "full_recompletion": {
+          "archived_review_replays": 4,
+          "history_validation_calls": 3
+        },
+        "index": {
+          "archived_review_replays": 2,
+          "history_validation_calls": 1
+        },
+        "metadata_checklist": {
+          "archived_review_replays": 0,
+          "history_validation_calls": 0
+        }
+      },
+      "exact_lineage_projection_equal": true,
+      "initial_fixture_reads": 1,
+      "linked_waves": 2,
+      "matched_reviewed_check_associations": 2,
+      "median_cpu_ns": {
+        "full_recompletion": 71605038,
+        "index": 70627519,
+        "metadata_checklist": 5979
+      },
+      "origin": "FIXTURE",
+      "repeat_fixture_reads": 0
+    },
+    {
+      "case": "complete_declarations_unresolved",
+      "counts": {
+        "full_recompletion": {
+          "archived_review_replays": 4,
+          "history_validation_calls": 3
+        },
+        "index": {
+          "archived_review_replays": 2,
+          "history_validation_calls": 1
+        },
+        "metadata_checklist": {
+          "archived_review_replays": 0,
+          "history_validation_calls": 0
+        }
+      },
+      "exact_lineage_projection_equal": true,
+      "initial_fixture_reads": 1,
+      "linked_waves": 2,
+      "matched_reviewed_check_associations": 2,
+      "median_cpu_ns": {
+        "full_recompletion": 92075795,
+        "index": 88591860,
+        "metadata_checklist": 10526
+      },
+      "origin": "FIXTURE",
+      "repeat_fixture_reads": 0
+    },
+    {
+      "case": "current_startup_suballocation_to_shared_counter",
+      "counts": {
+        "full_recompletion": {
+          "archived_review_replays": 4,
+          "history_validation_calls": 3
+        },
+        "index": {
+          "archived_review_replays": 2,
+          "history_validation_calls": 1
+        },
+        "metadata_checklist": {
+          "archived_review_replays": 0,
+          "history_validation_calls": 0
+        }
+      },
+      "exact_lineage_projection_equal": true,
+      "initial_fixture_reads": 1,
+      "linked_waves": 2,
+      "matched_reviewed_check_associations": 2,
+      "median_cpu_ns": {
+        "full_recompletion": 47046936,
+        "index": 49565550,
+        "metadata_checklist": 5688
+      },
+      "origin": "FIXTURE",
+      "repeat_fixture_reads": 0
+    }
+  ],
+  "execution_authorized": false,
+  "external_provider_calls": 0,
+  "limitation": "Four previously used, synthetic upstream fixture structures, not independent held-out businesses. All arms use retained exact inputs and project identical selected notes/lineage. Metadata checklist trusts stored links; index verifies archive and selected claim associations, not the exact original round fingerprint's content. Full recompletion additionally verifies original round scope and contents, so different assurance. Counts are per pass; CPU is local overhead, not research time.",
+  "protocol": "goal5_controlled_gb1_lineage_benchmark_v1",
+  "real_world_improvement_proven": false,
+  "repeats": 3,
+  "sum_case_median_cpu_ns": {
+    "full_recompletion": 269674850,
+    "index": 293715756,
+    "metadata_checklist": 28121
+  },
+  "totals": {
+    "full_recompletion": {
+      "archived_review_replays": 16,
+      "history_validation_calls": 12
+    },
+    "index": {
+      "archived_review_replays": 8,
+      "history_validation_calls": 4
+    },
+    "metadata_checklist": {
+      "archived_review_replays": 0,
+      "history_validation_calls": 0
+    }
+  }
+}
