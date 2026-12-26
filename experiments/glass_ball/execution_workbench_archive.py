@@ -2,15 +2,20 @@
 
 A serialized archive is an immutable snapshot: content addressed records,
 complete sequence (including repetitions), and exact manifest fingerprint.
-Only caller-supplied original receipts are stored. The archive is not source
-authenticity or semantic review; all use replays the original evidence gates.
+V2 optionally retains original research rounds using exact prior-wave prefix
+references, never replacing a round or reviewed wave with an asserted result.
+Only caller-supplied originals are stored. This is not source authenticity,
+semantic review, qualification or action authority.
 """
 from copy import deepcopy
 from execution_intelligence import _fingerprint
 from execution_workbench import _fields
 
 MAX_RETAINED_WAVES=512
+MAX_RETAINED_ROUNDS=512
+MAX_RECOVERED_ROUNDS=16
 PROTOCOL="goal5_exact_wave_archive_v1"
+ROUND_PROTOCOL="goal5_exact_wave_round_archive_v2"
 WAVE_FIELDS=("request","directives","collection","notes","expected_fingerprint","recheck_by")
 
 
@@ -20,8 +25,27 @@ def _bounded(waves):
     return waves
 
 
-def pack(waves):
-    """Store one copy of each complete exact record, retaining every position."""
+def _bounded_rounds(rounds):
+    if not isinstance(rounds,list) or len(rounds)>MAX_RETAINED_ROUNDS:
+        raise ValueError("bounded exact round history required; preserve full history when capacity reached")
+    return rounds
+
+
+def _round_id(value):
+    return isinstance(value,str) and len(value)==64 and all(c in "0123456789abcdef" for c in value)
+
+
+def _checked_round(waves,round_):
+    # Local import avoids the existing archive/retention/continuation cycle.
+    from execution_workbench_continuation import _checked_origin
+    if not isinstance(round_,dict) or not isinstance(round_.get("prior_waves"),list):
+        raise ValueError("exact original round required")
+    _checked_origin(round_["active_request"],waves,round_)
+    return round_["round_fingerprint"]
+
+
+def pack(waves,*,rounds=None):
+    """Store one copy of each exact record; retain every position and optional round."""
     records={};order=[]
     for w in _bounded(waves):
         _fields(w,WAVE_FIELDS)
@@ -29,14 +53,27 @@ def pack(waves):
         records.setdefault(key,deepcopy(w))
         order.append(key)
     body={"protocol":PROTOCOL,"order":order,"records":records}
+    if rounds is not None:
+        ids=[];round_records={}
+        for r in _bounded_rounds(rounds):
+            key=_checked_round(waves,r)
+            item={"prior_wave_count":len(r["prior_waves"]),
+                  "body":{k:deepcopy(v) for k,v in r.items() if k!="prior_waves"}}
+            if round_records.setdefault(key,item)!=item:
+                raise ValueError("conflicting exact round identity")
+            ids.append(key)
+        body.update(protocol=ROUND_PROTOCOL,round_order=ids,round_records=round_records)
     return dict(body,archive_fingerprint=_fingerprint(body))
 
 
-def unpack(archive):
-    _fields(archive,("protocol","order","records","archive_fingerprint"))
+def _decode(archive):
+    if not isinstance(archive,dict):raise ValueError("exact wave archive required")
+    extended=archive.get("protocol")==ROUND_PROTOCOL
+    _fields(archive,("protocol","order","records","archive_fingerprint")+
+            (("round_order","round_records") if extended else ()))
     body={k:v for k,v in archive.items() if k!="archive_fingerprint"}
     order=_bounded(archive["order"]);records=archive["records"]
-    if (archive["protocol"]!=PROTOCOL or not isinstance(records,dict)
+    if (archive["protocol"] not in (PROTOCOL,ROUND_PROTOCOL) or not isinstance(records,dict)
         or any(not isinstance(k,str) for k in order)
         or set(order)!=set(records)
         or archive["archive_fingerprint"]!=_fingerprint(body)):
@@ -45,7 +82,30 @@ def unpack(archive):
         _fields(record,WAVE_FIELDS)
         if _fingerprint(record)!=key:
             raise ValueError("changed exact wave archive record")
-    return [records[k] for k in order]
+    waves=[records[k] for k in order]
+    if not extended:return waves,None
+    ids=_bounded_rounds(archive["round_order"]);retained=archive["round_records"]
+    if (not isinstance(retained,dict) or any(not _round_id(k) for k in ids)
+            or set(ids)!=set(retained)):
+        raise ValueError("invalid exact round archive manifest")
+    rounds={}
+    for key,record in retained.items():
+        _fields(record,("prior_wave_count","body"))
+        n=record["prior_wave_count"];r=record["body"]
+        if (type(n) is not int or not 0<=n<=len(waves) or not isinstance(r,dict)
+                or "prior_waves" in r or r.get("round_fingerprint")!=key
+                or r.get("protocol")!="goal5_bounded_research_round_v1"
+                or r.get("execution_authorized") is not False):
+            raise ValueError("invalid exact original round archive record")
+        original=dict(r,prior_waves=waves[:n])
+        if _fingerprint({k:v for k,v in original.items() if k!="round_fingerprint"})!=key:
+            raise ValueError("changed exact round archive record or prior-wave prefix")
+        rounds[key]=original
+    return waves,[rounds[k] for k in ids]
+
+
+def unpack(archive):
+    return _decode(archive)[0]
 
 
 def normalize(waves):
@@ -53,9 +113,29 @@ def normalize(waves):
     return unpack(waves) if isinstance(waves,dict) else _bounded(waves)
 
 
-def append(archive,new_waves,*,expected_fingerprint):
-    """Return a new snapshot only when the caller pins the previous manifest."""
-    old=unpack(archive)
+def append(archive,new_waves,*,expected_fingerprint,rounds=None):
+    """New append-only snapshot with exact parent; preserve even unselected rounds."""
+    old,originals=_decode(archive)
     if expected_fingerprint!=archive["archive_fingerprint"]:
         raise ValueError("archive parent fingerprint changed")
-    return pack([*old,*_bounded(new_waves)])
+    new_rounds=None if originals is None and rounds is None else [
+        *(originals or []),*(_bounded_rounds(rounds) if rounds is not None else [])]
+    return pack([*old,*_bounded(new_waves)],rounds=new_rounds)
+
+
+def recover_rounds(archive,round_fingerprints,*,expected_fingerprint):
+    """Reload explicitly selected complete originals; never treat references as evidence."""
+    waves,rounds=_decode(archive)
+    if expected_fingerprint!=archive["archive_fingerprint"]:
+        raise ValueError("archive parent fingerprint changed")
+    if (rounds is None or not isinstance(round_fingerprints,list)
+            or not 1<=len(round_fingerprints)<=MAX_RECOVERED_ROUNDS
+            or any(not _round_id(k) for k in round_fingerprints)
+            or len(set(round_fingerprints))!=len(round_fingerprints)):
+        raise ValueError("explicit distinct original round selectors required")
+    by_id={r["round_fingerprint"]:r for r in rounds}
+    if not set(round_fingerprints)<=set(by_id):
+        raise ValueError("missing exact original round")
+    selected=[by_id[k] for k in round_fingerprints]
+    for r in selected:_checked_round(waves,r)
+    return deepcopy(selected)

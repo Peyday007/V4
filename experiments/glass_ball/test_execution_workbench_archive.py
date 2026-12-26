@@ -75,3 +75,77 @@ class ArchiveTests(unittest.TestCase):
         self.assertEqual(dispatch(dict(operation="archive_history",request=req,waves=waves))["archive"],a)
         self.assertEqual(dispatch(dict(operation="append_history",request=req,archive=a,waves=done["waves"][-1:],
                                        expected_fingerprint=a["archive_fingerprint"]))["archive"],extended)
+
+class ContinuationArchiveTests(unittest.TestCase):
+    def make_origins(self):
+        from test_execution_workbench_sources import inputs, A
+        from test_execution_workbench_mixed_continuation import make,C,CUTOFF,OPTS
+        from execution_workbench_round import complete
+        from execution_workbench_continuation import prepare_continuation_round,start_continuation_retained_review_round
+        from test_execution_workbench_round import notes
+        req,ds=inputs()
+        first=make(req,[dict(ds[2],urls=[A,C])],{A:"Synthetic retained context"})
+        closed=complete(first,[],recheck_by=CUTOFF)
+        p=prepare_continuation_round(closed["next_request"],closed["waves"],first,**OPTS)
+        second=start_continuation_retained_review_round(closed["next_request"],closed["waves"],first,
+            expected_fingerprint=p["manifest_fingerprint"],batch_fingerprint=p["continuation"]["retained_review_plan"]["batches"][0]["batch_fingerprint"],**OPTS)
+        end=complete(second,[dict(n,classification="PARTIAL") for n in notes(second)])
+        return end,first,second
+
+    def test_restart_originals_are_exact_and_prefix_is_not_duplicated(self):
+        import json
+        from execution_workbench_archive import pack,unpack,recover_rounds
+        from execution_workbench_continuation import prepare_continuation_round
+        from test_execution_workbench_mixed_continuation import OPTS
+        end,first,second=self.make_origins()
+        a=pack(end["waves"],rounds=[first,second,first])
+        a=json.loads(json.dumps(a))
+        self.assertEqual(unpack(a),end["waves"])
+        self.assertEqual(len(a["round_order"]),3)
+        self.assertEqual(len(a["round_records"]),2)
+        self.assertNotIn("prior_waves",a["round_records"][second["round_fingerprint"]]["body"])
+        self.assertEqual(a["round_records"][second["round_fingerprint"]]["prior_wave_count"],1)
+        ids=[end["continuation_origin_round_fingerprint"],second["round_fingerprint"]]
+        recovered=recover_rounds(a,ids,expected_fingerprint=a["archive_fingerprint"])
+        self.assertEqual(recovered,[first,second])
+        self.assertEqual(prepare_continuation_round(end["next_request"],a,recovered[0],**OPTS),
+                         prepare_continuation_round(end["next_request"],end["waves"],first,**OPTS))
+        recovered[0]["prior_waves"].append({"invalid":"caller mutation"})
+        self.assertEqual(recover_rounds(a,ids,expected_fingerprint=a["archive_fingerprint"]),[first,second])
+
+    def test_archive_append_keeps_existing_origins_and_refuses_bad_links(self):
+        from execution_workbench_archive import pack,append,recover_rounds,unpack
+        end,first,second=self.make_origins()
+        old=pack(end["waves"][:1],rounds=[first])
+        a=append(old,end["waves"][1:],rounds=[second],expected_fingerprint=old["archive_fingerprint"])
+        ids=[first["round_fingerprint"],second["round_fingerprint"]]
+        self.assertEqual(recover_rounds(a,ids,expected_fingerprint=a["archive_fingerprint"]),[first,second])
+        self.assertEqual(unpack(old),end["waves"][:1])
+        plain=pack(end["waves"][:1])
+        upgraded=append(plain,end["waves"][1:],rounds=[first,second],expected_fingerprint=plain["archive_fingerprint"])
+        self.assertEqual(upgraded,a)
+        with self.assertRaises(ValueError):pack(end["waves"][:1],rounds=[second])
+        for selectors,expected in ((ids,"0"*64),([ids[0],ids[0]],a["archive_fingerprint"]),
+                                   (["0"*64],a["archive_fingerprint"]),([],a["archive_fingerprint"])):
+            with self.assertRaises(ValueError):recover_rounds(a,selectors,expected_fingerprint=expected)
+        bad=copy.deepcopy(a);bad["round_records"][ids[1]]["prior_wave_count"]=0
+        bad["archive_fingerprint"]=_fingerprint({k:v for k,v in bad.items() if k!="archive_fingerprint"})
+        with self.assertRaises(ValueError):unpack(bad)
+        bad=copy.deepcopy(a);bad["round_records"][ids[0]]["body"]["unresolved"]=[]
+        bad["archive_fingerprint"]=_fingerprint({k:v for k,v in bad.items() if k!="archive_fingerprint"})
+        with self.assertRaises(ValueError):recover_rounds(bad,ids,expected_fingerprint=bad["archive_fingerprint"])
+        with self.assertRaises(ValueError):append(a,[],rounds=[first],expected_fingerprint=old["archive_fingerprint"])
+
+    def test_cli_round_archive_and_recovery_preserve_legacy_route(self):
+        from execution_workbench_cli import dispatch
+        end,first,second=self.make_origins()
+        req=end["next_request"]
+        a=dispatch(dict(operation="archive_history",request=req,waves=end["waves"][:1],rounds=[first]))["archive"]
+        b=dispatch(dict(operation="append_history",request=req,archive=a,waves=end["waves"][1:],
+                        expected_fingerprint=a["archive_fingerprint"],rounds=[second]))["archive"]
+        ids=[first["round_fingerprint"],second["round_fingerprint"]]
+        got=dispatch(dict(operation="recover_continuation_rounds",archive=b,expected_fingerprint=b["archive_fingerprint"],
+                          round_fingerprints=ids))
+        self.assertEqual(got["rounds"],[first,second])
+        self.assertEqual(got["round_fingerprints"],ids)
+        self.assertFalse(got["execution_authorized"])

@@ -22,7 +22,7 @@ from execution_workbench_gb1_whole_challenge import prepare_whole_challenge,prep
 from execution_workbench_cohort import design as design_cohort, compare as compare_cohort
 from execution_workbench_g3 import prepare_g3_cohort_review, review_g3_money_exports, review_g3_cohort_records, review_g3_journey_exports, review_g3_cohort_evidence
 from execution_workbench_retention import merge_context
-from execution_workbench_archive import pack,unpack,append
+from execution_workbench_archive import pack,unpack,append,recover_rounds
 from execution_workbench_automation import prepare as prepare_automation, rehearse as rehearse_automation, prepare_fixture_resolution, prepare_persisted_fixture_resolution
 from execution_workbench_tools import prepare_tool_choice, start_tool_choice, map_tool_choice_context, compare_tool_terms
 from execution_workbench_measurement import prepare_local_fixture, compare_local_fixture, review_local_fixture
@@ -109,13 +109,22 @@ def dispatch(envelope):
         return review(*args, **options)
     if op in ("archive_history","append_history"):
         extra=() if op=="archive_history" else ("archive","expected_fingerprint")
-        _fields(envelope,("operation","request","waves")+extra)
-        archive=(pack(envelope["waves"]) if op=="archive_history" else
-                 append(envelope["archive"],envelope["waves"],expected_fingerprint=envelope["expected_fingerprint"]))
+        _fields(envelope,("operation","request","waves")+extra+(("rounds",) if "rounds" in envelope else ()))
+        rounds=envelope.get("rounds")
+        if "rounds" in envelope and not isinstance(rounds,list):
+            raise ValueError("explicit original round list required")
+        archive=(pack(envelope["waves"],rounds=rounds) if op=="archive_history" else
+                 append(envelope["archive"],envelope["waves"],expected_fingerprint=envelope["expected_fingerprint"],rounds=rounds))
         waves=unpack(archive)
         replay=merge_context(envelope["request"],waves) if waves else None
         if replay is None:build(envelope["request"])
         return {"archive":archive,"replay":replay,"execution_authorized":False}
+    if op == "recover_continuation_rounds":
+        _fields(envelope,("operation","archive","expected_fingerprint","round_fingerprints"))
+        originals=recover_rounds(envelope["archive"],envelope["round_fingerprints"],
+                                expected_fingerprint=envelope["expected_fingerprint"])
+        return {"rounds":originals,"round_fingerprints":envelope["round_fingerprints"],
+                "archive_fingerprint":envelope["expected_fingerprint"],"execution_authorized":False}
     if op == "merge":
         _fields(envelope, ("operation", "request", "waves"))
         return merge_context(envelope["request"], envelope["waves"])
