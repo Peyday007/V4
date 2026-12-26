@@ -1,0 +1,159 @@
+{
+  "actual_execution_authorized": false,
+  "actual_qualified_count": 0,
+  "actual_replay_matches_pinned": true,
+  "actual_replay_sha256": "1b61d2133482bc1224685b3c445d83ddb5a08a370c159ffe97cc9e1314e2efca",
+  "actual_retained_ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "actual_selected_plan": null,
+  "authority": "LOCAL_PEER_COMPOSITION_TEST_ONLY_NOT_CANONICAL_INTEGRATION_OR_QUALIFICATION",
+  "common_ancestor_merge": {
+    "plan_integration.py": "ADD_FROM_G2_HEAD",
+    "planning.py": "EXACT_G1_EQUAL_COMMON_ANCESTOR_ADOPT_G2_HEAD",
+    "runtime.py": "ONE_UNION_CLI_OPTION_CONFLICT_RESOLVED_WITH_EXACT_ADDITIVE_FLAGS",
+    "test_planning.py": "EXACT_G1_EQUAL_COMMON_ANCESTOR_ADOPT_G2_HEAD"
+  },
+  "direct_parent_merge": {
+    "plan_integration.py": "DELETE_MODIFY_CONFLICT_ON_OLDER_G1_PEER",
+    "planning.py": "17_CONTENT_CONFLICTS"
+  },
+  "file_hashes_note": "null remote blob means not fetched or absent, not a statement of commit-tree absence; added-file status independently obtained through pinned remote comparison",
+  "files": {
+    "goal2_payer_route_replay.py": {
+      "G2_head_remote_blob": "84516c9d48cb5e1d552460692d4ac3e6ab94a8c8",
+      "common_ancestor_remote_blob": null,
+      "direct_G2_parent_remote_blob": null,
+      "local_composed_blob": "84516c9d48cb5e1d552460692d4ac3e6ab94a8c8",
+      "projected_G1_ours_blob": null
+    },
+    "investigation.py": {
+      "G2_head_remote_blob": null,
+      "common_ancestor_remote_blob": null,
+      "direct_G2_parent_remote_blob": null,
+      "local_composed_blob": "47add4409e65394c98a1d6cfc3bdaf0287eba7db",
+      "projected_G1_ours_blob": "47add4409e65394c98a1d6cfc3bdaf0287eba7db"
+    },
+    "plan_integration.py": {
+      "G2_head_remote_blob": "cdb96bc22e6732754276708fcd8685e79b63dbae",
+      "common_ancestor_remote_blob": null,
+      "direct_G2_parent_remote_blob": "8fd782d9567d0451027a53d3a24d1da50c49248a",
+      "local_composed_blob": "cdb96bc22e6732754276708fcd8685e79b63dbae",
+      "projected_G1_ours_blob": null
+    },
+    "planning.py": {
+      "G2_head_remote_blob": "a70717e6303e16be5b8910495b068211253aa70c",
+      "common_ancestor_remote_blob": "b050a0d86ca671db6861bc2e1ac1cb2bca0b7c60",
+      "direct_G2_parent_remote_blob": "10377669835eb5ec8aa501fa7904a2b4e5dfe256",
+      "local_composed_blob": "a70717e6303e16be5b8910495b068211253aa70c",
+      "projected_G1_ours_blob": "b050a0d86ca671db6861bc2e1ac1cb2bca0b7c60"
+    },
+    "qualification.py": {
+      "G2_head_remote_blob": null,
+      "common_ancestor_remote_blob": null,
+      "direct_G2_parent_remote_blob": null,
+      "local_composed_blob": "3ac3da31964eb9cfe17246759a5aa844f5c2ff06",
+      "projected_G1_ours_blob": "3ac3da31964eb9cfe17246759a5aa844f5c2ff06"
+    },
+    "runtime.py": {
+      "G2_head_remote_blob": "6be0aef17ac3e0ddd920851b7d72652938b249f8",
+      "common_ancestor_remote_blob": "b68c0bd0fef83ccb7b614b88b5104acc249d46d9",
+      "direct_G2_parent_remote_blob": null,
+      "local_composed_blob": "4ac2f15a1f09b4975dfb061c11e098458bedc2c0",
+      "projected_G1_ours_blob": "d1211743f298ba32414542bf34c8a9d19cded40e"
+    },
+    "test_candidate_review_bridge.py": {
+      "G2_head_remote_blob": "dcce5a0112461e42f9ea50a440646ed4fa7129af",
+      "common_ancestor_remote_blob": null,
+      "direct_G2_parent_remote_blob": null,
+      "local_composed_blob": "dcce5a0112461e42f9ea50a440646ed4fa7129af",
+      "projected_G1_ours_blob": null
+    },
+    "test_objective_fit_packet.py": {
+      "G2_head_remote_blob": "6942d35844e3e012823b2c8dde02c0bbffb8f074",
+      "common_ancestor_remote_blob": null,
+      "direct_G2_parent_remote_blob": null,
+      "local_composed_blob": "6942d35844e3e012823b2c8dde02c0bbffb8f074",
+      "projected_G1_ours_blob": null
+    },
+    "test_payer_route.py": {
+      "G2_head_remote_blob": "4e3e35a773789164d785a3f14e2b984512e911f0",
+      "common_ancestor_remote_blob": null,
+      "direct_G2_parent_remote_blob": null,
+      "local_composed_blob": "4e3e35a773789164d785a3f14e2b984512e911f0",
+      "projected_G1_ours_blob": null
+    },
+    "test_plan_integration.py": {
+      "G2_head_remote_blob": "87786590a817946230fdc5480cc75e6af37c1a1f",
+      "common_ancestor_remote_blob": null,
+      "direct_G2_parent_remote_blob": null,
+      "local_composed_blob": "87786590a817946230fdc5480cc75e6af37c1a1f",
+      "projected_G1_ours_blob": null
+    },
+    "test_plan_review_response.py": {
+      "G2_head_remote_blob": "a5001ce7a6464f723b57aaef432975ff30eee7cc",
+      "common_ancestor_remote_blob": null,
+      "direct_G2_parent_remote_blob": null,
+      "local_composed_blob": "a5001ce7a6464f723b57aaef432975ff30eee7cc",
+      "projected_G1_ours_blob": null
+    },
+    "test_planning.py": {
+      "G2_head_remote_blob": "7b0ee2a735f56ec799f746bad86827551643a364",
+      "common_ancestor_remote_blob": "b1c6b430ca0f28819a9da29a9a0a17cc99bf4ec1",
+      "direct_G2_parent_remote_blob": null,
+      "local_composed_blob": "7b0ee2a735f56ec799f746bad86827551643a364",
+      "projected_G1_ours_blob": "b1c6b430ca0f28819a9da29a9a0a17cc99bf4ec1"
+    },
+    "test_protected_plan_review_bridge.py": {
+      "G2_head_remote_blob": "9174a6df37bf72dbf0eaa721858ce26749b73154",
+      "common_ancestor_remote_blob": null,
+      "direct_G2_parent_remote_blob": null,
+      "local_composed_blob": "9174a6df37bf72dbf0eaa721858ce26749b73154",
+      "projected_G1_ours_blob": null
+    },
+    "work_at_risk_timeline.py": {
+      "G2_head_remote_blob": "b572c61f94c5d8931369d5f622be0ecccd92a54a",
+      "common_ancestor_remote_blob": null,
+      "direct_G2_parent_remote_blob": null,
+      "local_composed_blob": "b572c61f94c5d8931369d5f622be0ecccd92a54a",
+      "projected_G1_ours_blob": null
+    }
+  },
+  "focused_log_sha256": "2eb510f1fc20230ebda92732a426bac5ff135d78ab5fb1c3edfa6d65da3b74b2",
+  "g1": "86c81c5c386e18e324aadfd360fbc88a6ccc5072",
+  "g2_direct_parent": "19d4a9b264a9b46bf3a30b300232f34cdca6d116",
+  "g2_head": "8bc10cdb3a11e770207557f4960a2598202ceaad",
+  "missing_canonical_integration": "af2065b87367ebce484d5264ccdb46b384b7770c",
+  "new_costs": 0,
+  "original_receipt_accessed": false,
+  "remote_merge_base": "dd92aca4d711da73dc53395804454f0f32230dc4",
+  "remote_writes": false,
+  "root_independent_recheck": {
+    "comment": "Root ran complete named modules; worker had 65 focused checks. No canonical integration claims.",
+    "focused_tests_passed": 68,
+    "ledger_sha256_after_run": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+    "log_sha256": "24221c40f7bb24c410ab6b79ed087ed530308e9acf78549813f05a24883c1d08",
+    "remote_compare_g2_ahead": 62,
+    "remote_compare_g2_behind": 39,
+    "remote_compare_merge_base": "dd92aca4d711da73dc53395804454f0f32230dc4",
+    "seconds": 3.916,
+    "selected_modules": [
+      "test_candidate_review_bridge",
+      "test_goal1_payer_role_scope",
+      "test_goal1_roadie_scope",
+      "test_objective_fit_packet",
+      "test_payer_route",
+      "test_plan_integration",
+      "test_plan_review_response",
+      "test_preflight_qualification",
+      "test_protected_plan_review_bridge"
+    ],
+    "skipped": 0
+  },
+  "runtime_union": [
+    "--review-comment-id",
+    "--review-issue",
+    "--gb1-candidate-review",
+    "--gb1-plan-review"
+  ],
+  "worker_focused_tests_passed": 65,
+  "worker_skipped": 0
+}

@@ -124,3 +124,16 @@ stages and both new test outputs matched all Git blob/SHA256 pins. Final investi
 `226925990c1caa077d507b7692ea64363e056d88`. See `actual-projection-receipt.json`.
 This proves ordered exact local projection; actual integration and real-ledger replay
 remain unperformed here because the original af2065 bundle is unavailable.
+
+## Bounded actual peer compatibility (not a substitute for the bundle)
+The G1 and G2 published branches diverged 39/62 commits from common ancestor
+`dd92aca4d711da73dc53395804454f0f32230dc4`. The direct-parent G2 delta against
+older G1 alone correctly conflicts (planning.py and missing plan_integration.py).
+A disposable **peer-only** composition using exact common ancestor and G2 runtime
+files retained both G1 and G2 review CLI flags with one additive parser-line
+resolution; it preserved the exact G1/G4/scope investigation projection. See
+`peer-composition-verified-receipt.json` for the actual source and result blobs,
+65 worker and 68 root focused checks against the immutable latest run ledger,
+and byte-identical published payer-route replay. This does not reconstruct or
+replace af2065. The actual original integration still needs exact access, review
+of the real three-way result, clean-checkout reproduction and real evidence gates.
