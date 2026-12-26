@@ -352,6 +352,7 @@ class RoundTests(unittest.TestCase):
         from unittest.mock import patch
         req,ds=inputs();s=api.ResearchRoundSession(req,[],ds[:1],**OPTIONS)
         reader=Reader({A:"Fixture A"})
+        self.assertEqual(s.status()["state"],"PREPARED")
         original=api.collect
         def post_read_failure(*a,**kw):
             original(*a,**kw)
@@ -360,11 +361,15 @@ class RoundTests(unittest.TestCase):
             # Missing reader is a correctable prerequisite, not an attempt.
             with self.assertRaises(ValueError):s.collect()
             self.assertEqual(collector.call_count,0)
+            self.assertEqual(s.status()["state"],"PREPARED")
             with self.assertRaises(RuntimeError):s.collect(source_reader=reader)
             self.assertEqual(reader.reads,[A])
             with self.assertRaises(ValueError):s.collect(source_reader=reader)
             self.assertEqual(collector.call_count,1)
             self.assertEqual(reader.reads,[A])
+            status=s.status();self.assertEqual(status["state"],"FAILED_NO_ROUND")
+            self.assertTrue(status["attempt_consumed"]);self.assertIsNone(status["round_fingerprint"])
+            with self.assertRaises(ValueError):s.recover_collected(expected_round_fingerprint="0"*64)
 
     def test_initial_session_concurrent_collection_claim_is_single_attempt(self):
         import execution_workbench_round as api
@@ -382,11 +387,15 @@ class RoundTests(unittest.TestCase):
             first=pool.submit(s.collect,source_reader=reader)
             try:
                 self.assertTrue(entered.wait(3))
+                self.assertEqual(s.status()["state"],"IN_FLIGHT")
                 second=pool.submit(s.collect,source_reader=reader)
                 with self.assertRaises(ValueError):second.result(timeout=2)
             finally:
                 release.set()
-            self.assertIsNotNone(first.result(timeout=3)["collection"])
+            r=first.result(timeout=3);self.assertIsNotNone(r["collection"])
+            self.assertEqual(s.status()["state"],"COLLECTED")
+            recovered=s.recover_collected(expected_round_fingerprint=r["round_fingerprint"]);self.assertEqual(recovered,r)
+            recovered["directives"].clear();self.assertEqual(s.recover_collected(expected_round_fingerprint=r["round_fingerprint"]),r)
             self.assertEqual(collector.call_count,1)
             self.assertEqual(reader.reads,[A])
 
@@ -413,6 +422,8 @@ class RoundTests(unittest.TestCase):
             completed=s.complete(review,expected_round_fingerprint=fid,recheck_by=cutoff)
             self.assertEqual(check.call_count,1)
         self.assertEqual(completed,expected)
+        self.assertEqual(s.status()["state"],"COMPLETED")
+        self.assertFalse(s.status()["execution_authorized"])
         with self.assertRaises(ValueError):s.complete(review,expected_round_fingerprint=fid,recheck_by=cutoff)
 
 
@@ -433,3 +444,17 @@ class RoundTests(unittest.TestCase):
         review=notes(r);cutoff="2027-01-01T00:00:00Z"
         self.assertEqual(s.complete(review,expected_round_fingerprint=r["round_fingerprint"],recheck_by=cutoff),
                          complete(r,review,recheck_by=cutoff))
+
+    def test_session_recovery_of_empty_round_never_claims_collection(self):
+        from execution_workbench_round import ResearchRoundSession
+        from execution_workbench_queries import search as query_search
+        req,_=inputs();s=ResearchRoundSession(req,[],[],**dict(OPTIONS,max_queries=1))
+        p=s.preview()
+        s.attach_search_result(query_search(p["active_request"],p["query_plan"],reader=Search()))
+        r=s.collect(source_reader=Reader({}))
+        status=s.status();self.assertEqual(status["state"],"RETURNED_NO_COLLECTION")
+        self.assertFalse(status["collection_receipt_available"])
+        with self.assertRaises(ValueError):s.recover_collected(expected_round_fingerprint="0"*64)
+        self.assertEqual(s.recover_collected(expected_round_fingerprint=r["round_fingerprint"]),r)
+        with self.assertRaises(ValueError):s.complete([],expected_round_fingerprint=r["round_fingerprint"],recheck_by="2027-01-01T00:00:00Z")
+        self.assertEqual(s.status(),status)

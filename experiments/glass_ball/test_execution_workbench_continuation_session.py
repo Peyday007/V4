@@ -69,10 +69,14 @@ class ContinuationSessionTests(unittest.TestCase):
         f=fixture.BoundContinuation("test_direct_exact_round_no_search_and_repeat_continuation");f.setUp()
         s=api.ContinuationRoundSession(f.req,f.waves,f.first,**f.opts)
         p=s.preview()
+        self.assertEqual(s.status()["state"],"PREPARED")
         with patch.object(api,"_collect_prepared",side_effect=RuntimeError("controlled collector exception")) as run:
             with self.assertRaises(RuntimeError):s.collect(expected_fingerprint=p["manifest_fingerprint"],source_reader=Reader({}))
             with self.assertRaises(ValueError):s.collect(expected_fingerprint=p["manifest_fingerprint"],source_reader=Reader({}))
             self.assertEqual(run.call_count,1)
+            self.assertEqual(s.status()["state"],"FAILED_NO_ROUND")
+            self.assertIsNone(s.status()["round_fingerprint"])
+            with self.assertRaises(ValueError):s.recover_collected(expected_round_fingerprint="0"*64)
         with self.assertRaises(ValueError):
             api.ContinuationRoundSession(f.req,{"archive_path":"unused","archive_sha256":"0"*64},f.first,**f.opts)
         with self.assertRaises(ValueError):
@@ -94,6 +98,9 @@ class ContinuationSessionTests(unittest.TestCase):
         with ThreadPoolExecutor(max_workers=2) as pool:
             results=list(pool.map(attempt,readers))
         self.assertEqual(sum(r is not None for r in results),1)
+        r=next(r for r in results if r is not None)
+        self.assertEqual(s.status()["state"],"COLLECTED")
+        self.assertEqual(s.recover_collected(expected_round_fingerprint=r["round_fingerprint"]),r)
         self.assertEqual(sorted(len(reader.reads) for reader in readers),[0,2])
 
     def test_completion_reuses_frozen_old_reviews_but_validates_new_wave(self):
@@ -164,6 +171,8 @@ class ContinuationSessionTests(unittest.TestCase):
             self.assertEqual(decodes.call_count,1)
         want=archives.complete_and_archive(original,r,review,expected_fingerprint=root)
         self.assertEqual(got,want)
+        self.assertEqual(s.status()["state"],"COMPLETED")
+        self.assertEqual(s.recover_collected(expected_round_fingerprint=fid),r)
         self.assertEqual(got["archive"]["round_order"],[*original["round_order"],fid])
         self.assertEqual(got["archive"]["round_records"][origins[1]["round_fingerprint"]],original["round_records"][origins[1]["round_fingerprint"]])
         with self.assertRaises(ValueError):s.complete(review,expected_round_fingerprint=fid)
@@ -214,3 +223,27 @@ class ContinuationSessionTests(unittest.TestCase):
             s.complete_and_archive([],expected_round_fingerprint=r["round_fingerprint"],
                                    expected_archive_fingerprint=pack(f.waves)["archive_fingerprint"],recheck_by=cutoff)
         self.assertEqual(s.complete([],expected_round_fingerprint=r["round_fingerprint"],recheck_by=cutoff)["waves"][:len(f.waves)],f.waves)
+
+    def test_rejected_second_attempt_does_not_mark_active_continuation_failed(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Event
+        f=fixture.BoundContinuation("test_direct_exact_round_no_search_and_repeat_continuation");f.setUp()
+        s=api.ContinuationRoundSession(f.req,f.waves,f.first,**f.opts)
+        p=s.preview();entered=Event();release=Event()
+        original=api._collect_prepared
+        def held(*a,**kw):
+            entered.set()
+            if not release.wait(5):raise RuntimeError("controlled fixture timeout")
+            return original(*a,**kw)
+        with patch.object(api,"_collect_prepared",side_effect=held) as collect,ThreadPoolExecutor(max_workers=2) as pool:
+            first=pool.submit(s.collect,expected_fingerprint=p["manifest_fingerprint"],source_reader=Reader({B:"Fixture B",D:"Fixture D"}))
+            try:
+                self.assertTrue(entered.wait(3));self.assertEqual(s.status()["state"],"IN_FLIGHT")
+                second=pool.submit(s.collect,expected_fingerprint=p["manifest_fingerprint"],source_reader=Reader({}))
+                with self.assertRaises(ValueError):second.result(timeout=2)
+                self.assertEqual(s.status()["state"],"IN_FLIGHT")
+            finally:
+                release.set()
+            r=first.result(timeout=3);self.assertEqual(collect.call_count,1)
+            self.assertEqual(s.status()["state"],"COLLECTED")
+            self.assertEqual(s.recover_collected(expected_round_fingerprint=r["round_fingerprint"]),r)

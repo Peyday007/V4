@@ -455,6 +455,31 @@ def _isolate(value, memo=None):
     return deepcopy(value,memo)
 
 
+def _session_status(attempted,failed,round_,completed):
+    """Read-only invocation-local recovery state, never a persisted proof."""
+    if completed:
+        state,action="COMPLETED","RETAIN_COMPLETION_OR_RECOVER_ORIGINAL_FOR_READ_ONLY_REPLAY"
+    elif round_ is not None:
+        state,action=(("COLLECTED","RECOVER_EXACT_ROUND_AND_BIND_EXPLICIT_REVIEW") if round_["collection"] is not None
+                      else ("RETURNED_NO_COLLECTION","RECOVER_EXACT_ROUND_AND_FOLLOW_PREVIEW_NEXT_ACTION"))
+    elif failed:
+        state,action="FAILED_NO_ROUND","RECONCILE_ATTEMPT_BEFORE_ANY_EXPLICIT_NEW_SESSION"
+    elif attempted:
+        state,action="IN_FLIGHT","AWAIT_OR_RECONCILE_CURRENT_ATTEMPT"
+    else:
+        state,action="PREPARED","CHECK_CURRENT_PREVIEW_AND_PREREQUISITES"
+    return dict(protocol="goal5_invocation_session_status_v1",state=state,next_action=action,
+                attempt_consumed=attempted,round_fingerprint=None if round_ is None else round_["round_fingerprint"],
+                collection_receipt_available=round_ is not None and round_["collection"] is not None,
+                execution_authorized=False)
+
+
+def _recover_session_round(round_,expected_round_fingerprint):
+    if round_ is None or round_["round_fingerprint"]!=expected_round_fingerprint:
+        raise ValueError("exact returned session round required; no recovery without original receipt")
+    return _isolate(round_)
+
+
 class ResearchRoundSession:
     """Invocation-local, single-collection coordinator over immutable input copies.
 
@@ -467,7 +492,7 @@ class ResearchRoundSession:
             max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,anchors=_isolate(anchors),
             defer_associations=_isolate(defer_associations),lead_policy=lead_policy,max_fresh_reads=max_fresh_reads,query_policy=query_policy)
         self.__limits=(max_urls_per_association,max_unique_urls);self.__cache=None
-        self.__attempted=False;self.__result=None;self.__completed=False
+        self.__attempted=False;self.__failed=False;self.__result=None;self.__completed=False
         self.__lock=Lock()
 
     def __cache_plan(self):
@@ -479,6 +504,14 @@ class ResearchRoundSession:
     def preview(self):
         with self.__lock:
             return _isolate(_preview_prepared(self.__p,self.__validated,self.__cache_plan()))
+
+    def status(self):
+        with self.__lock:
+            return _session_status(self.__attempted,self.__failed,self.__result,self.__completed)
+
+    def recover_collected(self,*,expected_round_fingerprint):
+        with self.__lock:
+            return _recover_session_round(self.__result,expected_round_fingerprint)
 
     def attach_search_result(self,result):
         with self.__lock:
@@ -499,8 +532,12 @@ class ResearchRoundSession:
             # before transport, but prohibit another collection or attachment
             # even if the reader or construction raises after a real read.
             self.__attempted=True
-        result=_collect_ready(self.__p,source_reader=source_reader,
-                              source_capture_origin=source_capture_origin,cache=cache)
+        try:
+            result=_collect_ready(self.__p,source_reader=source_reader,
+                                  source_capture_origin=source_capture_origin,cache=cache)
+        except BaseException:
+            with self.__lock:self.__failed=True
+            raise
         with self.__lock:
             self.__result=result
         return _isolate(result)

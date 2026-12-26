@@ -13,7 +13,7 @@ from execution_workbench_retention import _validate_history,_project_history
 from execution_workbench_cache import _retained_body_index, _pending_review_plan
 from execution_workbench_queries import _validated_route_candidates,_allocate_priority_coverage
 from execution_workbench_round import (_covered_associations,_prepare,_cache_plan,_preview_prepared,_collect_prepared,
-                                        _collect_retained_review_batch,_isolate,_complete)
+                                        _collect_retained_review_batch,_isolate,_complete,_session_status,_recover_session_round)
 
 
 def _prior_leads(round_):
@@ -435,6 +435,7 @@ class ContinuationRoundSession:
             request,waves,prior_round,options,multi=multi,keep_archive=True)
         self.__multi=multi
         self.__attempted=False
+        self.__failed=False
         self.__collected=None
         self.__completed=False
         self.__claim_lock=Lock()
@@ -450,16 +451,38 @@ class ContinuationRoundSession:
                 raise ValueError("continuation session already attempted; retain original result")
             self.__attempted=True
 
+    def status(self):
+        with self.__claim_lock:
+            return _session_status(self.__attempted,self.__failed,self.__collected,self.__completed)
+
+    def recover_collected(self,*,expected_round_fingerprint):
+        with self.__claim_lock:
+            return _recover_session_round(self.__collected,expected_round_fingerprint)
+
+    def __run_collection(self,dispatch,*args,**kwargs):
+        # Only the caller which successfully claimed the attempt can mark it
+        # failed; stale or concurrent rejected callers cannot change status.
+        claimed=False
+        def claim():
+            nonlocal claimed
+            self.__claim()
+            claimed=True
+        try:
+            result=dispatch(*args,**kwargs,claim=claim)
+        except BaseException:
+            if claimed:
+                with self.__claim_lock:self.__failed=True
+            raise
+        return self.__retain(result)
+
     def collect(self,*,expected_fingerprint,source_reader=None,source_capture_origin="CALLER_SUPPLIED_READER"):
-        return self.__retain(_dispatch_bound_direct(self.__manifest,self.__prepared,self.__validated,self.__cache,
+        return self.__run_collection(_dispatch_bound_direct,self.__manifest,self.__prepared,self.__validated,self.__cache,
             multi=self.__multi,expected_fingerprint=expected_fingerprint,source_reader=source_reader,
-            source_capture_origin=source_capture_origin,claim=self.__claim))
+            source_capture_origin=source_capture_origin)
 
     def collect_retained(self,*,expected_fingerprint,batch_fingerprint):
-        return self.__retain(_dispatch_bound_retained(self.__manifest,self.__prepared,self.__validated,
-            multi=self.__multi,expected_fingerprint=expected_fingerprint,batch_fingerprint=batch_fingerprint,
-            claim=self.__claim))
-
+        return self.__run_collection(_dispatch_bound_retained,self.__manifest,self.__prepared,self.__validated,
+            multi=self.__multi,expected_fingerprint=expected_fingerprint,batch_fingerprint=batch_fingerprint)
 
     def __retain(self,round_):
         with self.__claim_lock:
