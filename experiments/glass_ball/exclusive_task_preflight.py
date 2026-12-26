@@ -147,7 +147,7 @@ def _verify_commitments(request, rows):
 
 def _verify_bundle(bundle, focus, request, summary, rows):
     # Reuse G1 source-routing contract (body hash, admitted scope and frame).
-    reviewed=ReviewedSources(bundle, request, summary)
+    reviewed=ReviewedSources(bundle, request, summary, native_prepare_only=(focus is None))
     if focus is None:
         _require('focus' not in bundle and isinstance(bundle.get('native_decisive_source_tasks'),list),
                  'original default CPU bundle lacks exact native selection metadata')

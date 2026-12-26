@@ -72,6 +72,62 @@ class PrivateRunnerTests(unittest.TestCase):
             self.assertEqual([p.name for p in output.iterdir()],[runner.RESULT_NAME])
             self.assertEqual({p.name:p.read_bytes() for p in source.iterdir()},before)
 
+    def test_prepare_only_insufficient_source_review_structural_handoff(self):
+        from reviewed_source_priority import ReviewedSources
+        with tempfile.TemporaryDirectory() as a,tempfile.TemporaryDirectory() as b:
+            p,out=Path(a),Path(b);f=write_inputs(p)
+            summary=f['source_summary']
+            self.assertEqual(summary['ready_candidate_count'],1)
+            summary.update(authority='PROTECTED_AUTHENTICATED_NATIVE_CPU_PREPARE_ONLY_NOT_QUALIFICATION_OR_RENTAL',
+                gate_mode='NATIVE_CPU_PREPARE_ONLY',gate_status='INSUFFICIENT_DECISION_EVIDENCE',
+                rental_authorized=False,paid_ready=0)
+            (p/'source_summary.json').write_text(json.dumps(summary))
+            # The general paid-source routing surface must refuse even a
+            # structurally sound free-only authenticated summary.
+            with self.assertRaises(ValueError):
+                ReviewedSources(f['bundle'],f['source_request'],summary)
+            result=runner.run(p,out,mode='prepare',expected_manifest_sha256=manifest_hash(raw_hashes(p)))
+            self.assertEqual(result['counts']['free_drafts'],1)
+            self.assertEqual(result['counts']['paid_ready'],0)
+            self.assertFalse(result['rental_authorized'])
+            self.assertFalse(result['reviewer_authenticated'])
+            self.assertFalse(result['commercial_qualification'])
+            for change in ({'rental_authorized':True},{'paid_ready':1},{'gate_mode':'research'},
+                           {'ready_candidate_count':6},{'gate_status':'PASS'}):
+                with self.subTest(change=change), tempfile.TemporaryDirectory() as c:
+                    (p/'source_summary.json').write_text(json.dumps(dict(summary,**change)))
+                    with self.assertRaises(ValueError):
+                        runner.run(p,c,mode='prepare',expected_manifest_sha256=manifest_hash(raw_hashes(p)))
+                    self.assertFalse(list(Path(c).iterdir()))
+
+    def test_prepare_only_zero_accepted_retains_all_questions_without_paid_authority(self):
+        from reviewed_source_priority import ReviewedSources
+        with tempfile.TemporaryDirectory() as a,tempfile.TemporaryDirectory() as b:
+            p,out=Path(a),Path(b);f=write_inputs(p)
+            summary=f['source_summary']
+            summary.update(authority='PROTECTED_AUTHENTICATED_NATIVE_CPU_PREPARE_ONLY_NOT_QUALIFICATION_OR_RENTAL',
+                gate_mode='NATIVE_CPU_PREPARE_ONLY',gate_status='INSUFFICIENT_DECISION_EVIDENCE',
+                rental_authorized=False,paid_ready=0,accepted=[],ready_candidate_count=0)
+            d=f['source_response']['responses'][0]['decisions'][0]
+            d.update(decision='INSUFFICIENT',quote='',reason='Synthetic unresolved question.')
+            rebind(f)
+            for role in runner.adapter.NATIVE:
+                (p/(role+'.json')).write_text(json.dumps(f[role]))
+            result=runner.run(p,out,mode='prepare',expected_manifest_sha256=manifest_hash(raw_hashes(p)))
+            self.assertEqual(result['counts']['free_drafts'],1)
+            private=json.loads((out/runner.RESULT_NAME).read_text())
+            record=private['preparation']['records']['fixture']
+            self.assertEqual(record['reviewed_sources'],[])
+            self.assertEqual(record['unanswered_source_question_ids'],[d['id']])
+            self.assertIn('NO_REVIEWED_SOURCE_SCOPE',record['deferred_reasons'])
+            self.assertEqual(record['route'],'DEFER_FREE_OR_EXTERNAL_WORK')
+            self.assertEqual(result['counts']['selected_source_questions'],1)
+            self.assertEqual(result['counts']['other_source_questions'],1)
+            self.assertFalse(result['rental_authorized'])
+            self.assertFalse(result['commercial_qualification'])
+            with self.assertRaises(ValueError):
+                ReviewedSources(f['bundle'],f['source_request'],dict(summary,gate_status='PASS',ready_candidate_count=6))
+
     def test_cli_stdout_is_public_only_and_failed_payload_is_not_echoed(self):
         with tempfile.TemporaryDirectory() as a,tempfile.TemporaryDirectory() as b,tempfile.TemporaryDirectory() as c:
             source=Path(a);write_inputs(source)

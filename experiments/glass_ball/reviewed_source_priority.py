@@ -10,6 +10,30 @@ import re
 KEYS = ('candidate', 'kind', 'phrase', 'decision_target', 'url', 'text_sha256')
 DECISIONS = {'ANSWERS_QUESTION', 'CONTRADICTS_ASSUMPTION'}
 
+# Separate structural routing for native free preparation. This authority is
+# never accepted on ordinary or focused research dispatch. Authentication is
+# still owned by the protected coordinator, not by this consumer.
+FREE_PREP_AUTHORITY = 'PROTECTED_AUTHENTICATED_NATIVE_CPU_PREPARE_ONLY_NOT_QUALIFICATION_OR_RENTAL'
+FREE_PREP_MODE = 'NATIVE_CPU_PREPARE_ONLY'
+NORMAL_AUTHORITY = 'PROTECTED_AUTHENTICATED_CODEX_PREFLIGHT_ONLY_NOT_QUALIFICATION'
+
+
+def _routing_authority(summary, native_prepare_only):
+    if summary.get('authority') == NORMAL_AUTHORITY:
+        return (summary.get('gate_status') == 'PASS'
+                and 'gate_mode' not in summary)
+    count = summary.get('ready_candidate_count')
+    return (native_prepare_only is True
+            and summary.get('authority') == FREE_PREP_AUTHORITY
+            and summary.get('gate_mode') == FREE_PREP_MODE
+            and summary.get('rental_authorized') is False
+            and type(summary.get('paid_ready')) is int
+            and summary['paid_ready'] == 0
+            and type(count) is int and count >= 0
+            and summary.get('gate_status') ==
+                ('PASS' if count >= 6 else 'INSUFFICIENT_DECISION_EVIDENCE'))
+
+
 def digest(text):
     return hashlib.sha256(text.encode()).hexdigest()
 
@@ -23,14 +47,13 @@ def is_hash(value):
     return isinstance(value, str) and re.fullmatch('[a-f0-9]{64}', value)
 
 class ReviewedSources:
-    def __init__(self, bundle, request, summary):
+    def __init__(self, bundle, request, summary, *, native_prepare_only=False):
         self.rows = []
         if (not isinstance(bundle, dict) or not isinstance(request, dict) or not isinstance(summary, dict)
             or bundle.get('protocol') != 'gb2_cpu_preflight_v1'
             or request.get('protocol') != 'gb2_codex_review_request_v1'
             or summary.get('protocol') != 'gb2_protected_codex_preflight_v2'
-            or summary.get('authority') != 'PROTECTED_AUTHENTICATED_CODEX_PREFLIGHT_ONLY_NOT_QUALIFICATION'
-            or summary.get('gate_status') != 'PASS'
+            or not _routing_authority(summary, native_prepare_only)
             or not request.get('context') or request['context'] != summary.get('run_context')
             or not is_hash(bundle.get('ledger_fingerprint'))
             or bundle['ledger_fingerprint'] != request.get('ledger_fingerprint')
