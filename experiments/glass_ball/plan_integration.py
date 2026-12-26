@@ -5,6 +5,8 @@ or a structurally valid review response is not an authenticated review. No
 caller-supplied flag, fingerprint, or numerical agreement authorizes a plan.
 """
 import ast
+import base64
+import binascii
 import hashlib
 import json
 import re
@@ -2167,7 +2169,132 @@ def bind_plan_review_receipt_bytes(target, receipt, resolution, recovered):
         return hold(invalid,'Malformed current review or receipt recovery input.')
 
 
-def attach(goal, proposals, state, result, ledger_sha256, *, retained_context=None,candidate_review_refs=None,plan_review_refs=None):
+RECOVERY_PROTOCOL='gb1_plan_receipt_recovery_v1'
+RECOVERY_TOTAL_BYTES=64*1024*1024
+RECOVERY_MANIFEST_BYTES=90*1024*1024
+
+
+def read_recovery_manifest(path):
+    """Explicit coordinator-local input only: no URL or receipt-defined path IO."""
+    from acquisition_cohort import unique_json
+    try:
+        with open(path,'rb') as stream:
+            raw=stream.read(RECOVERY_MANIFEST_BYTES+1)
+        if len(raw)>RECOVERY_MANIFEST_BYTES:return {}
+        doc=json.loads(raw,object_pairs_hook=unique_json)
+        # Distinguish explicit malformed/null input from absent CLI option.
+        return doc if isinstance(doc,dict) else {}
+    except (OSError,ValueError,UnicodeError,RecursionError):
+        return {}
+
+
+def apply_current_receipt_recovery(routes, manifest):
+    """Bind the complete supplied set to fresh internally generated routes.
+
+    Bytes are claims from the caller, not authenticated originals. Stale,
+    duplicate or unrequested addresses invalidate the entire supplied set.
+    Missing or hash-discrepant bytes remain visible as per-route holds.
+    Never expose the supplied raw data in the planning output.
+    """
+    invalid={'status':'HOLD_INVALID_RECEIPT_RECOVERY_SET','execution_authorized':False}
+    try:
+        if (not isinstance(manifest,dict) or set(manifest)!={'protocol','routes'}
+            or manifest['protocol']!=RECOVERY_PROTOCOL or not isinstance(manifest['routes'],list)
+            or not manifest['routes'] or len(manifest['routes'])>len(routes)):
+            return invalid,{}
+        supplied={};total=0
+        for entry in manifest['routes']:
+            if (not isinstance(entry,dict) or set(entry)!={'protected_request_fingerprint','review_receipt_fingerprint','response_fingerprint','receipts'}
+                or not isinstance(entry['protected_request_fingerprint'],str) or not isinstance(entry['receipts'],list)):
+                return invalid,{}
+            key=entry['protected_request_fingerprint']
+            if key not in routes or key in supplied:return invalid,{}
+            target,receipt,route=routes[key]
+            if (entry['review_receipt_fingerprint']!=fingerprint(receipt)
+                or entry['response_fingerprint']!=receipt['response_fingerprint']):
+                return invalid,{}
+            required={(row['id'],row['sha256']) for row in route['external_receipt_requirements']}
+            if len(entry['receipts'])>len(required):return invalid,{}
+            seen=set();docs=[]
+            for row in entry['receipts']:
+                if (not isinstance(row,dict) or set(row)!={'id','sha256','data_base64'}
+                    or not all(isinstance(row[k],str) for k in row)):
+                    return invalid,{}
+                addr=(row['id'],row['sha256'])
+                encoded=row['data_base64']
+                if addr not in required or addr in seen or len(encoded)>4*((32*1024*1024+2)//3):
+                    return invalid,{}
+                raw=base64.b64decode(encoded,validate=True)
+                if not raw or len(raw)>32*1024*1024:return invalid,{}
+                total+=len(raw)
+                if total>RECOVERY_TOTAL_BYTES:return invalid,{}
+                seen.add(addr);docs.append(dict(id=addr[0],sha256=addr[1],data=raw))
+            supplied[key]=docs
+        bindings={key:bind_plan_review_receipt_bytes(*routes[key],docs) for key,docs in supplied.items()}
+        if any(b['status'] in ('HOLD_INVALID_CURRENT_REVIEW_BINDING','HOLD_INVALID_RECOVERY_SET') for b in bindings.values()):
+            return invalid,{}
+        return {'status':'CURRENT_RECOVERY_ADDRESSES_BOUND_ONLY','supplied_route_count':len(bindings),
+                'current_route_count':len(routes),'execution_authorized':False},bindings
+    except (ValueError,TypeError,KeyError,AttributeError,binascii.Error,OverflowError):
+        return invalid,{}
+
+
+def whole_plan_review_preparation(target,receipt,route,recovery_set):
+    """Expose the earliest unresolved gate, not a whole-plan approval.
+
+    A byte match alone can coexist with an invalid cohort, cash-role mismatch,
+    insufficient reachability or timing. Retain those current deterministic
+    holds before an independent whole-plan assessment is prepared.
+    """
+    binding=route['receipt_byte_binding']
+    cohort=binding.get('acquisition_cohort_arithmetic',{})
+    paths=[('acquisition',cohort)]
+    for key in ('stage_timing','occurrence_lineage','remaining_horizon','dated_availability','transaction_role_timing'):
+        value=cohort.get(key,{})
+        paths.append(('acquisition.'+key,value))
+        for sub in ('lineage','cash_reconciliation'):
+            if sub in value:paths.append(('acquisition.'+key+'.'+sub,value[sub]))
+    holds=[{'path':path,'status':value['status']} for path,value in paths
+           if value.get('status','').startswith('HOLD_')]
+    audit=target['current_request'].get('review_dossier',{}).get('objective_plan_audit',{})
+    operating_status=audit.get('conditional_operating_plan',{}).get('status')
+    if recovery_set['status']=='HOLD_INVALID_RECEIPT_RECOVERY_SET':
+        status='HOLD_RECEIPT_RECOVERY_SET'
+    elif target['review_purpose']!='WHOLE_PLAN_EVIDENCE_REVIEW_INPUT_ONLY':
+        status='HOLD_NOT_WHOLE_PLAN_REVIEW'
+    elif route['status']!='HOLD_CLAIMED_PASS_PENDING_EXTERNAL_PROOF' or route['claimed_decision']!='PASS':
+        status='HOLD_REVIEW_CLAIM_OR_DECLARATIONS'
+    elif (audit.get('verdict')!='CONDITIONAL_ARITHMETIC_PASS'
+          or operating_status!='CONDITIONAL_FEASIBLE_PENDING_EVIDENCE'
+          or audit.get('conditional_cash',{}).get('meets_target') is not True):
+        status='HOLD_CONDITIONAL_PLAN_INFEASIBLE'
+    elif binding['status']!='ALL_REQUESTED_BYTES_MATCH_ONLY':
+        status='HOLD_RECEIPT_BYTES'
+    elif holds:
+        status='HOLD_DETERMINISTIC_RECONCILIATION'
+    else:
+        status='INDEPENDENT_WHOLE_PLAN_CHALLENGE_INPUT_ONLY'
+    actions={
+        'HOLD_RECEIPT_RECOVERY_SET':'Recover the exact current protected address set; do not reuse stale or invalid receipt bindings.',
+        'HOLD_NOT_WHOLE_PLAN_REVIEW':'Finish translation or missing objective-specific declarations; regenerate the current request.',
+        'HOLD_REVIEW_CLAIM_OR_DECLARATIONS':'Resolve the current review contradictions or missing checks; revise or stop.',
+        'HOLD_CONDITIONAL_PLAN_INFEASIBLE':'Revise infeasible conditional economics and operating sequence before requesting fit approval.',
+        'HOLD_RECEIPT_BYTES':'Recover every exact required original receipt; retain missing and mismatched addresses.',
+        'HOLD_DETERMINISTIC_RECONCILIATION':'Resolve the named deterministic holds using current exact observations; revise or stop.',
+        'INDEPENDENT_WHOLE_PLAN_CHALLENGE_INPUT_ONLY':'Independently challenge the exact full objective, audit, receipts, counterevidence and reviewer lineage; no approval.'}
+    packet={'protocol':'gb1_whole_plan_review_preparation_v1','status':status,'next_action':actions[status],
+        'conditional_operating_status':operating_status,
+        'protected_request_fingerprint':target['fingerprint'],'review_receipt_fingerprint':fingerprint(receipt),
+        'response_fingerprint':receipt['response_fingerprint'],'receipt_binding_fingerprint':fingerprint(binding),
+        'ledger_sha256':route['ledger_sha256'],'objective_proposal_fingerprint':route['objective_proposal_fingerprint'],
+        'deterministic_holds':holds,'whole_plan_review_verified':False,'evidence_verified':False,
+        'independent_lineage_verified':False,'execution_authorized':False,
+        'authority':'CURRENT_DIAGNOSTIC_INPUT_ONLY; ORIGINAL_RECEIPT_AUTHORITY_AND_INDEPENDENT_WHOLE_PLAN_CHALLENGE_REQUIRED'}
+    packet['fingerprint']=fingerprint(packet)
+    return packet
+
+
+def attach(goal, proposals, state, result, ledger_sha256, *, retained_context=None,candidate_review_refs=None,plan_review_refs=None,receipt_recovery_manifest=None):
     if result['verdict']=='OUT_OF_SCOPE':
         return result
     packets=qualification.review_packets(state)
@@ -2248,12 +2375,29 @@ def attach(goal, proposals, state, result, ledger_sha256, *, retained_context=No
         result['gb2_integration']['next_action']='Resolve the invalid, misaddressed or unavailable supplied plan-review references and revalidate the complete current set, preserving all claims. Do not route external receipt work from a partial set.'
     by_target={r['protected_request_fingerprint']:r for r in review_records
                if r.get('status')=='AUTHENTICATED_COMMENT_CLAIM_UNRESOLVED'}
+    current_routes={}
     for item in result.get('proposals',[]):
         link=item.get('gb2_binding',{})
         target=link.get('protected_plan_review_request')
         if target and target['fingerprint'] in by_target:
             receipt=by_target[target['fingerprint']]
             route=plan_review_resolution(target,receipt)
-            route['receipt_byte_binding']=bind_plan_review_receipt_bytes(target,receipt,route,[])
+            current_routes[target['fingerprint']]=(target,receipt,route)
+    recovery_set,bindings=None,{}
+    if receipt_recovery_manifest is not None:
+        recovery_set,bindings=apply_current_receipt_recovery(current_routes,receipt_recovery_manifest)
+        result['gb2_integration']['receipt_recovery_set']=recovery_set
+        if recovery_set['status']=='HOLD_INVALID_RECEIPT_RECOVERY_SET':
+            result['gb2_integration']['next_action']='Resolve the stale or invalid complete recovery address set against current protected reviews. No plan selected.'
+    for item in result.get('proposals',[]):
+        link=item.get('gb2_binding',{})
+        target=link.get('protected_plan_review_request')
+        if target and target['fingerprint'] in current_routes:
+            _,receipt,core=current_routes[target['fingerprint']]
+            route=dict(core)
+            binding=bindings.get(target['fingerprint'])
+            route['receipt_byte_binding']=binding if binding is not None else bind_plan_review_receipt_bytes(target,receipt,core,[])
             link['plan_review_resolution']=route
+            if recovery_set is not None:
+                link['whole_plan_review_preparation']=whole_plan_review_preparation(target,receipt,route,recovery_set)
     return result

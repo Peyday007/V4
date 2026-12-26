@@ -1,0 +1,165 @@
+{
+  "actual_aggregate_sha256": "b907673662b04c5b12a2c04a59a8d0a85043eb40b88fd822ad62126fafb90c45",
+  "actual_ledger_negatives": [
+    {
+      "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+      "qualified": 0,
+      "recovery_set": {
+        "execution_authorized": false,
+        "status": "HOLD_INVALID_RECEIPT_RECOVERY_SET"
+      },
+      "review_packets": 0,
+      "selected_plan": null
+    },
+    {
+      "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+      "qualified": 0,
+      "recovery_set": {
+        "execution_authorized": false,
+        "status": "HOLD_INVALID_RECEIPT_RECOVERY_SET"
+      },
+      "review_packets": 0,
+      "selected_plan": null
+    },
+    {
+      "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+      "qualified": 0,
+      "recovery_set": {
+        "execution_authorized": false,
+        "status": "HOLD_INVALID_RECEIPT_RECOVERY_SET"
+      },
+      "review_packets": 0,
+      "selected_plan": null
+    }
+  ],
+  "aggregate_bytes": {
+    "matched": 43,
+    "required": 43,
+    "stage": {
+      "authority": "CURRENT_DIAGNOSTIC_INPUT_ONLY; ORIGINAL_RECEIPT_AUTHORITY_AND_INDEPENDENT_WHOLE_PLAN_CHALLENGE_REQUIRED",
+      "conditional_operating_status": "CONDITIONAL_FEASIBLE_PENDING_EVIDENCE",
+      "deterministic_holds": [
+        {
+          "path": "acquisition",
+          "status": "HOLD_NO_MATCHED_TYPED_COHORT"
+        }
+      ],
+      "evidence_verified": false,
+      "execution_authorized": false,
+      "fingerprint": "4183f50c5dcc115691b21dc1c3b0ea0e84ed5ec5eb6b5409461368a9f54dbef8",
+      "independent_lineage_verified": false,
+      "ledger_sha256": "85643cf2c452e12225a32b3bdf9bdabb5e716f107c2b13307279e38589cd9208",
+      "next_action": "Resolve the named deterministic holds using current exact observations; revise or stop.",
+      "objective_proposal_fingerprint": "347b8c59a2ebedb383d9779075f021c59c3fc381030d9300426b59868c1320d6",
+      "protected_request_fingerprint": "8cc3aa0f625bd32fd6bf918788f252ac81960ad10201f4ef2e8f800d907dafa5",
+      "protocol": "gb1_whole_plan_review_preparation_v1",
+      "receipt_binding_fingerprint": "a2ec2740d691f670de667063752d47d5a577d998b08cbadf3f9c232762a0bed3",
+      "response_fingerprint": "7a02cf033cbedd4b603eda2f35ae068e61668362209464c0dd63edc9ae81ca3f",
+      "review_receipt_fingerprint": "3ee1f2491f70ba7a4e4b7416ee8170807072025375c899c8321b633f54faa478",
+      "status": "HOLD_DETERMINISTIC_RECONCILIATION",
+      "whole_plan_review_verified": false
+    }
+  },
+  "classification": "Actual historical ledger negatives and observed campaign aggregate; companion receipt bytes, reviewer identities and per-unit role events controlled. No market qualification, plan approval, or external effect.",
+  "controlled_cash": {
+    "cash": {
+      "actual_cash_verified": false,
+      "amount_checks": [
+        {
+          "buyer_id": "buyer-0",
+          "cash_class": "UNRESTRICTED_SALE_CASH",
+          "declared_gross": "100",
+          "discrepancy": true,
+          "event_id": "clear-0",
+          "expected_gross": "900",
+          "period_id": null,
+          "role": "SALE_CLEARANCE",
+          "transaction_id": "txn-0"
+        }
+      ],
+      "authority": "RECOVERED_EXPORT_CLAIMS_ARITHMETIC_ONLY; NO AUTHENTICATED OBSERVATION OR INDEPENDENT FORECAST PROOF",
+      "batch_unit_dispositions": [],
+      "evidence_verified": false,
+      "execution_authorized": false,
+      "forecasts_verified": false,
+      "issues": [
+        {
+          "buyer_id": "buyer-0",
+          "code": "GROSS_ROLE_AMOUNT_DIFFERS_FROM_MODEL:SALE_CLEARANCE",
+          "period_id": null,
+          "transaction_id": "txn-0"
+        }
+      ],
+      "limitations": "Declared full gross leg parity only; no summation, fees, net cash, cleared-funds authentication, intraday ordering, liability discharge, or completed actual transaction implied. Partial/multiple legs remain held; no credit to objective.",
+      "receipt_authenticated": false,
+      "semantic_scope_verified": false,
+      "status": "HOLD_DECLARED_CASH_DISCREPANCY",
+      "unresolved_roles": []
+    },
+    "matched": 42,
+    "required": 42,
+    "stage": {
+      "authority": "CURRENT_DIAGNOSTIC_INPUT_ONLY; ORIGINAL_RECEIPT_AUTHORITY_AND_INDEPENDENT_WHOLE_PLAN_CHALLENGE_REQUIRED",
+      "conditional_operating_status": "CONDITIONAL_FEASIBLE_PENDING_EVIDENCE",
+      "deterministic_holds": [
+        {
+          "path": "acquisition.stage_timing",
+          "status": "HOLD_STAGE_CLOCK_MAPPING_UNPROVEN"
+        },
+        {
+          "path": "acquisition.remaining_horizon",
+          "status": "HOLD_DATED_REACHABILITY_UNPROVEN"
+        },
+        {
+          "path": "acquisition.transaction_role_timing.cash_reconciliation",
+          "status": "HOLD_DECLARED_CASH_DISCREPANCY"
+        }
+      ],
+      "evidence_verified": false,
+      "execution_authorized": false,
+      "fingerprint": "99d7a4d33713dfd14a62ce01d6e278b08488530482d5da240fb7d687e8a2bd8f",
+      "independent_lineage_verified": false,
+      "ledger_sha256": "94439606b1497c3d52e758fffcde264f890a2c0483762f3732b43c6bf7f03043",
+      "next_action": "Finish translation or missing objective-specific declarations; regenerate the current request.",
+      "objective_proposal_fingerprint": "6653dec031eee2bfb312415bfbc7922ad32356589ba4357bd2ba945afdcd97d7",
+      "protected_request_fingerprint": "ba7b2805136b2202d5229ea3ea9fcd9280841d972a9a3a56cac84c1acbf558b7",
+      "protocol": "gb1_whole_plan_review_preparation_v1",
+      "receipt_binding_fingerprint": "f0a5edbdd3a131dbcae079bc03d305ca5238fb29839b93b71739e11277f6f120",
+      "response_fingerprint": "82e53776f08bea3750af45c0e3eb75f5a10a34a0aadb37ac04f13eccab659d5e",
+      "review_receipt_fingerprint": "750b8c0601ccebc6b29e31e3dbc03f7585c25891c96e811654ae8cf8893fbcaf",
+      "status": "HOLD_NOT_WHOLE_PLAN_REVIEW",
+      "whole_plan_review_verified": false
+    }
+  },
+  "execution_authorized": false,
+  "prior_role_cash_receipt_sha256": "90ee0e800602ca5e80cbcb68163ced3deb895b446f6e02e833498a5cf6d7d97e",
+  "protocol": "gb1_whole_plan_recovery_replay_v1",
+  "selected_plan": null,
+  "stale_set": {
+    "matched": 0,
+    "stage": {
+      "authority": "CURRENT_DIAGNOSTIC_INPUT_ONLY; ORIGINAL_RECEIPT_AUTHORITY_AND_INDEPENDENT_WHOLE_PLAN_CHALLENGE_REQUIRED",
+      "conditional_operating_status": "CONDITIONAL_FEASIBLE_PENDING_EVIDENCE",
+      "deterministic_holds": [
+        {
+          "path": "acquisition",
+          "status": "HOLD_NO_MATCHED_TYPED_COHORT"
+        }
+      ],
+      "evidence_verified": false,
+      "execution_authorized": false,
+      "fingerprint": "2c0c046277073778899650d1f3711aea4023be64223448dfad656cbebef235b5",
+      "independent_lineage_verified": false,
+      "ledger_sha256": "94439606b1497c3d52e758fffcde264f890a2c0483762f3732b43c6bf7f03043",
+      "next_action": "Recover the exact current protected address set; do not reuse stale or invalid receipt bindings.",
+      "objective_proposal_fingerprint": "6653dec031eee2bfb312415bfbc7922ad32356589ba4357bd2ba945afdcd97d7",
+      "protected_request_fingerprint": "ba7b2805136b2202d5229ea3ea9fcd9280841d972a9a3a56cac84c1acbf558b7",
+      "protocol": "gb1_whole_plan_review_preparation_v1",
+      "receipt_binding_fingerprint": "a34c7c0d0f8710bca5533ed9b76d335a05a58eec06143e63b8b4a46aa3148c4e",
+      "response_fingerprint": "82e53776f08bea3750af45c0e3eb75f5a10a34a0aadb37ac04f13eccab659d5e",
+      "review_receipt_fingerprint": "750b8c0601ccebc6b29e31e3dbc03f7585c25891c96e811654ae8cf8893fbcaf",
+      "status": "HOLD_RECEIPT_RECOVERY_SET",
+      "whole_plan_review_verified": false
+    }
+  }
+}
