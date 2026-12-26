@@ -162,6 +162,26 @@ class ReviewWorksheet(unittest.TestCase):
         self.assertTrue(blocked["fresh_rechecks"])
         self.assertTrue(any(x["route"]=="EXACT_VERSION_NOT_ELIGIBLE_FOR_REUSE" for x in blocked["fresh_rechecks"]))
 
+    def test_continuation_prefers_available_original_to_redundant_retry(self):
+        req,ds=inputs();d=ds[2]
+        first=start(req,[],[d],**OPTS,source_reader=Reader({A:None}))
+        done=complete(first,[],recheck_by=CUTOFF)
+        first_wave=done["waves"][0]
+        # Both capture times are explicit fixtures; later source capture
+        # follows failure by logical request clock.
+        later_q=dict(req,as_of="2026-12-26T00:00:00Z")
+        later=wave(later_q,ds[0],"Recovered fixture",stamp="2026-12-26T01:00:00Z")
+        h=[first_wave,later];q=dict(req,as_of="2026-12-26T02:00:00Z")
+        c=plan_continuation(q,h,first,max_urls_per_association=2,max_unique_urls=2,retry_failed=True)
+        self.assertTrue(c["retained_review_plan"]["batches"])
+        self.assertFalse(c["directives"])
+        self.assertEqual(c["leads"][0]["status"],"BODY_CAPTURED_REVIEW_REQUIRED")
+        r=dispatch(dict(operation="start_retained_review_round",request=q,waves=h,
+             worksheet=c["retained_review_plan"],batch_fingerprint=c["retained_review_plan"]["batches"][0]["batch_fingerprint"]))
+        self.assertEqual(r["collection"]["metrics"]["reader_calls"],0)
+        done=complete(r,notes(r),recheck_by=None)
+        self.assertFalse(pending(done,d["task_id"]))
+
     def test_failed_read_uses_exact_post_failure_cached_original_without_rereading(self):
         req,ds=inputs();d=ds[2];tid=d["task_id"]
         old=wave(req,d,"Same body",cutoff="2026-12-29T00:00:00Z")

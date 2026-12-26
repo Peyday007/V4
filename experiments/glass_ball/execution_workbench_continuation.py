@@ -113,12 +113,23 @@ def plan_continuation(request,waves,prior_round,*,max_urls_per_association,max_u
             for row in h["review"]["unreviewed"]:
                 k=(row["task_id"],row["alternative"],row["url"]);active_bodies[k].add(row["text_sha256"])
             for row in h["review"]["missing_reads"]:missing.add((row["task_id"],row["alternative"],row["url"]))
+    retained_plan=(_pending_review_plan(current,validated,merged,excluded=explicit-resume)
+                   if merged and any(r["pending"] for r in merged["unresolved"]) else None)
+    retained_links=set();fresh_links=set()
+    if retained_plan:
+        retained_links={(d["task_id"],d["alternative"],u)
+                        for b in [*retained_plan["batches"],*retained_plan["deferred_batches"]]
+                        for d in b["directives"] for u in d["urls"]}
+        fresh_links={(d["task_id"],d["alternative"],d["url"]) for d in retained_plan["fresh_rechecks"]}
     leads=[];eligible=defaultdict(list)
     for (tid,alt,url),sources in rows.items():
         k=(tid,alt,url);key=k[:2];t=pending.get(tid)
         observations=pending_observations[k]
-        fresh_required=any("text_sha256" not in x for x in observations)
+        fresh_required=k in fresh_links or any("text_sha256" not in x for x in observations)
         if key in explicit-resume:status="EXPLICIT_DEFERRAL_RETAINED"
+        # A later original may satisfy the retry without a read; leave its
+        # fresh-only competing barriers on the same worksheet, then replan.
+        elif k in retained_links:status="BODY_CAPTURED_REVIEW_REQUIRED"
         elif fresh_required:
             if t is None or alt not in (t["alternatives"] or [None]):status="CURRENT_TASK_DEFERRED_OR_CHANGED"
             elif not retry_failed:status="FAILED_READ_EXPLICIT_RETRY_REQUIRED"
@@ -153,6 +164,6 @@ def plan_continuation(request,waves,prior_round,*,max_urls_per_association,max_u
         allocation_metrics=metrics,first_cover_optimization=optimization,search_calls=0,
         source_context_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED,
         limitation="Explicit already returned leads only; independent review still required. Keep original round and exact history to replan remaining leads, not a claim of source freshness or relevance.")
-    if merged and any(r["pending"] for r in merged["unresolved"]):
-        result["retained_review_plan"]=_pending_review_plan(current,validated,merged,excluded=explicit-resume)
+    if retained_plan is not None:
+        result["retained_review_plan"]=retained_plan
     return dict(result,continuation_fingerprint=_fingerprint(result))
