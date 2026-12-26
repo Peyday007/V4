@@ -83,7 +83,7 @@ def _prioritize(packet,policy):
         # criteria are not demoted by numeric assumptions.
         nondeferrable=cell["criterion"]["key"] in protected
         unmapped=bool(set(cell["available_child_review_ids"])-set(cell["review_ids"]))
-        contradiction=(unmapped or cell["status"] in ("CONTRARY_CONTEXT","SCOPE_RECHECK_REQUIRED","INCOMPLETE_CONTEXT")
+        contradiction=(unmapped or bool(cell.get("pending_source_context")) or cell["status"] in ("CONTRARY_CONTEXT","SCOPE_RECHECK_REQUIRED","INCOMPLETE_CONTEXT")
                        or bool(set(reasons)&{"CONFLICTING_VALUES","BASIS_MISMATCH","TASK_CONTEXT_CONFLICT_OR_PREREQUISITE"}))
         defer=bool(tests and related and not decisive_breach and not decision["blocked_by"]
                    and not nondeferrable and not contradiction)

@@ -103,7 +103,7 @@ def _compare(packet,measures,observations):
             reasons = []
             if cell["status"] != "CONTEXT_FOR_INDEPENDENT_REVIEW":
                 reasons.append(cell["status"])
-            if set(cell["available_child_review_ids"])-set(cell["review_ids"]):
+            if set(cell["available_child_review_ids"])-set(cell["review_ids"]) and "UNMAPPED_ACTIVE_CHILD_CONTEXT" not in reasons:
                 reasons.append("UNMAPPED_ACTIVE_CHILD_CONTEXT")
             if any(o["basis"] != measure["basis"] for o in obs):
                 reasons.append("BASIS_MISMATCH")

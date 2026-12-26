@@ -80,6 +80,16 @@ def _challenge(request,validated,task_id,criteria,mappings):
                 raise ValueError("review ID is not bound to this task and alternative")
         assigned[key] = m
 
+    # The retained replay already resolves source chronology, missing reads
+    # and newer unreviewed exact body versions. Preserve the scoped pending
+    # receipts here instead of promoting an older mapped quote by itself.
+    # Parent associations have no criterion identity, so pending parent
+    # context for an alternative is relevant to each of its declared cells
+    # until separately reviewed; refined child context is cell-specific.
+    pending_by_association = {}
+    for unresolved in retained.get("unresolved", []):
+        for item in unresolved["pending"]:
+            pending_by_association.setdefault((item["task_id"], item["alternative"]), []).append(item)
     cells, research, review_queue = [], [], []
     for key, criterion in defined.items():
         for alternative in task["alternatives"]:
@@ -88,8 +98,18 @@ def _challenge(request,validated,task_id,criteria,mappings):
             evidence = [row for rid in ids for row in active.get(rid, {}).values()]
             states = {row["classification"] for row in evidence}
             expired_or_inactive = [rid for rid in ids if rid not in active]
+            child=children.get(key)
+            available_child_ids=sorted(rid for rid,notes in active.items()
+                if child and any(n["task_id"]==child["task_id"] and n["alternative"]==alternative for n in notes.values()))
+            pending=list(pending_by_association.get((task_id, alternative), []))
+            if child:
+                pending.extend(pending_by_association.get((child["task_id"], alternative), []))
             if "CONTRADICTS" in states:
                 status = "CONTRARY_CONTEXT"
+            elif pending:
+                status = "PENDING_RETAINED_SOURCE_CONTEXT"
+            elif set(available_child_ids)-set(ids):
+                status = "UNMAPPED_ACTIVE_CHILD_CONTEXT"
             elif not m or not evidence or expired_or_inactive:
                 status = "MISSING_ACTIVE_CONTEXT"
             elif m["scope_match"] != "MATCHED_CONTEXT":
@@ -100,9 +120,6 @@ def _challenge(request,validated,task_id,criteria,mappings):
                 status = "PREREQUISITES_UNRESOLVED"
             else:
                 status = "CONTEXT_FOR_INDEPENDENT_REVIEW"
-            child=children.get(key)
-            available_child_ids=sorted(rid for rid,notes in active.items()
-                if child and any(n["task_id"]==child["task_id"] and n["alternative"]==alternative for n in notes.values()))
             cell = {"task_id": task_id, "criterion": criterion, "alternative": alternative,
                     "criterion_task_id":child["task_id"] if child else None,
                     "available_child_review_ids":available_child_ids,
@@ -112,6 +129,8 @@ def _challenge(request,validated,task_id,criteria,mappings):
                     "evidence": evidence, "status": status,
                     "required_check": ("Independently check exact source, matched basis, applicability, "
                                        "counterevidence and decision consequence; no assumption of actual performance.")}
+            if pending:
+                cell["pending_source_context"] = pending
             # Retain v1 IDs for the original parent-only challenge. A newly
             # supplied exact refinement changes the cell's evidence scope.
             original_cell = {k:v for k,v in cell.items() if k not in
