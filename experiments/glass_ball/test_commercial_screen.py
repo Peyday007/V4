@@ -11,6 +11,30 @@ def book(candidates, dossiers=None):
 
 
 class CommercialScreen(unittest.TestCase):
+    def test_explicit_probe_avoids_full_retained_screen(self):
+        from unittest.mock import patch
+        c={'name':'equipment','value':'platform resale','biggest_doubt':'platform permissions'}
+        d=[{'findings':[{'id':'p','url':'https://example.com/terms','quote':'Terms of use for resellers.'}]}]
+        with patch.object(cs,'assessment',side_effect=AssertionError('eager full screen')):
+            q=cs.priority_probe(c,d,set())
+        self.assertEqual(q['decision_target'],'dimension_platform_permissions')
+        self.assertEqual(cs.assessment(c,d)['dimensions']['platform_permissions']['finding_count'],1)
+
+    def test_context_probe_preserves_exact_last_pointer_and_explicit_conflict(self):
+        from unittest.mock import patch
+        c={'name':'equipment','value':'marketplace'}
+        ptr={'id':'p','url':'https://example.com/terms','quote':'Terms of use for resellers.'}
+        other=dict(ptr,quote='Unrelated delivery schedule.')
+        with patch.object(cs,'assessment',side_effect=AssertionError('eager full screen')):
+            self.assertIsNone(cs.priority_probe(c,[{'findings':[ptr]}],set()))
+            self.assertIsNone(cs.priority_probe(c,[{'findings':[dict(other,commercial_dimensions=['platform_permissions'])]}],set()))
+            q=cs.priority_probe(c,[{'findings':[ptr]},{'findings':[other]}],set())
+            self.assertEqual(q['decision_target'],'dimension_platform_permissions')
+            self.assertIsNone(cs.priority_probe(c,[{'findings':[other]},{'findings':[ptr]}],set()))
+            self.assertEqual(cs.priority_probe(dict(c,biggest_doubt='platform permissions'),[{'findings':[ptr]}],set())['decision_target'],
+                             'dimension_platform_permissions')
+            self.assertIsNone(cs.priority_probe(c,[{'findings':[ptr],'rounds':[{'searches':[q]}]}],set()))
+
     def test_complete_inventory_includes_even_unpriced_and_historical_rejection(self):
         candidates={'unpriced':{'business':'Unverified idea'},
                     'historical':{'origin':'existing_ledger','payer':'buyer','value':'service'}}

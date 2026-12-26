@@ -86,18 +86,34 @@ def valid_tags(value):
     return [k for k in KEYS if k in value]
 
 
+def _retained_findings(dossiers):
+    """Same exact finding identity and last-retained-record semantics for both readers."""
+    found = {}
+    for dossier in dossiers:
+        for f in dossier.get('findings') or []:
+            if isinstance(f, dict) and f.get('id') and f.get('url') and f.get('quote'):
+                found[f['id']] = f
+    return found
+
+
+def _has_retained_lead(found, dim):
+    """Only the relevant dimension; the complete inventory is unchanged."""
+    for f in found.values():
+        if dim in valid_tags(f.get('commercial_dimensions')) or dim in _SUPPORT.get(f.get('supports'), ()):
+            return True
+        text = ' '.join(str(f.get(k) or '') for k in ('what','quote','scope'))
+        if _MATCH[dim].search(text):
+            return True
+    return False
+
+
 def assessment(candidate, dossiers=()):
     """Pure bounded indexing over retained rows, no network or reasoning call.
     A quote pointer may be irrelevant, hypothetical or wrong-scope: review it.
     Do not infer a PASS, applicability or a negative finding from its existence.
     """
     pointers = {k: [] for k in KEYS}
-    # Preserve different historical findings (IDs are exact quote identities).
-    found = {}
-    for dossier in dossiers:
-        for f in dossier.get('findings') or []:
-            if isinstance(f, dict) and f.get('id') and f.get('url') and f.get('quote'):
-                found[f['id']] = f
+    found = _retained_findings(dossiers)
     for f in found.values():
         text = ' '.join(str(f.get(k) or '') for k in ('what','quote','scope'))
         labels = set(valid_tags(f.get('commercial_dimensions'))) | set(_SUPPORT.get(f.get('supports'), ()))
@@ -197,8 +213,8 @@ def priority_probe(candidate, dossiers, done):
     """
     latest=dossiers[-1] if dossiers else {}
     frame=latest.get('frame') or {}
-    screen=assessment(candidate,dossiers)
     _, actionable=attention_signals(candidate,dossiers)
+    found=None
     # Retained exact leads should be read and challenged; a new search is only
     # warranted where the recorded doubt remains explicit.
     doubt=_text(candidate.get('falsifier'),candidate.get('biggest_doubt'),frame.get('biggest_doubt'),
@@ -220,8 +236,15 @@ def priority_probe(candidate, dossiers, done):
         _,suffix,question=_QUERY_SPEC[dim]
         if dim not in actionable or 'dimension_'+dim in historic:
             continue
-        if screen['dimensions'][dim]['finding_count'] and not _QUERY_SPEC[dim][0].search(doubt):
-            continue
+        # An explicit unresolved doubt drives the same question regardless
+        # of any retained pointer. Only context-only actionable dimensions
+        # need a pointer-existence check. Do not rescan all twenty dimensions
+        # or recompute the inventory; retain the identical deduplication.
+        if not _QUERY_SPEC[dim][0].search(doubt):
+            if found is None:
+                found=_retained_findings(dossiers)
+            if _has_retained_lead(found,dim):
+                continue
         topic=base
         if dim.startswith('platform_') and frame.get('business'):
             topic=re.split(r'\s*\(|\s+[–—]\s+|\s+marketplace\b',str(frame['business']),maxsplit=1,flags=re.I)[0]
