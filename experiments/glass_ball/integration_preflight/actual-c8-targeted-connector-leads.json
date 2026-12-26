@@ -1,0 +1,73 @@
+{
+  "protocol": "gb2_targeted_public_connector_v1",
+  "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+  "catalog_sha256": "a2b13e227720cdb0a1d18f3c4a21cd518e621d0fe17f70e6ae2565332a490c87",
+  "checkpoint_url": "https://github.com/Peyday007/V4/issues/2#issuecomment-8084091481",
+  "entries": [
+    {
+      "task_id": "1735235e27395ceed716e688",
+      "model": "last_mile_delivery_services",
+      "facet": "service_unit_economics",
+      "question": "What price does an independent last mile courier delivery operator collect, and what direct costs apply to that same specific service, payer and unit?",
+      "native_query": "direct cost price last mile courier delivery operator per service",
+      "connector_command": "search",
+      "connector_query": "direct cost price last mile courier delivery operator per service independent courier rate courier service cost primary provider pricing",
+      "connector_ref": "turn614769479search2",
+      "url": "https://www.flowgilelogistics.com/pricing/",
+      "title": "Pricing | Courier And Express Delivery Service",
+      "title_authority": "PROVIDER_TITLE_AS_RECORDED"
+    },
+    {
+      "task_id": "1735235e27395ceed716e688",
+      "model": "last_mile_delivery_services",
+      "facet": "service_unit_economics",
+      "question": "What price does an independent last mile courier delivery operator collect, and what direct costs apply to that same specific service, payer and unit?",
+      "native_query": "direct cost price last mile courier delivery operator per service",
+      "connector_command": "find",
+      "connector_query": "last-mile delivery",
+      "connector_ref": "turn651242618view0",
+      "url": "https://www.sec.gov/Archives/edgar/data/2079000/000121390026114238/ea0250353-10.htm",
+      "title": "Combined warehousing/delivery and third-party courier charges, not independent courier cost",
+      "title_authority": "CHECKPOINT_DESCRIPTION_NOT_PROVIDER_TITLE"
+    },
+    {
+      "task_id": "ad5ba80742b05b8cadbef06c",
+      "model": "prepaid_event_access",
+      "facet": "service_unit_economics",
+      "question": "What price does an independent paid event ticket sales venue rental operator collect, and what direct costs apply to that same specific transaction, payer and unit?",
+      "native_query": "direct cost price paid event ticket sales venue rental operator per transaction",
+      "connector_command": "search",
+      "connector_query": "site:cityofmadison.com/parks park event permit admission charged James Madison park event fee application exact park",
+      "connector_ref": "turn400151859search0",
+      "url": "https://www.cityofmadison.com/parks/special-events/parks/park-event-permit",
+      "title": "Exact retained venue scope only; permit/fee/lead-time constraints",
+      "title_authority": "CHECKPOINT_DESCRIPTION_NOT_PROVIDER_TITLE"
+    },
+    {
+      "task_id": "ad5ba80742b05b8cadbef06c",
+      "model": "prepaid_event_access",
+      "facet": "service_unit_economics",
+      "question": "What price does an independent paid event ticket sales venue rental operator collect, and what direct costs apply to that same specific transaction, payer and unit?",
+      "native_query": "direct cost price paid event ticket sales venue rental operator per transaction",
+      "connector_command": "search",
+      "connector_query": "site:cityofmadison.com/parks park event permit admission charged James Madison park event fee application exact park",
+      "connector_ref": "turn400151859search1",
+      "url": "https://www.cityofmadison.com/parks/special-events/parks/park-event-permit/fee-schedule",
+      "title": "Exact retained venue scope only; permit/fee/lead-time constraints",
+      "title_authority": "CHECKPOINT_DESCRIPTION_NOT_PROVIDER_TITLE"
+    },
+    {
+      "task_id": "ad5ba80742b05b8cadbef06c",
+      "model": "prepaid_event_access",
+      "facet": "service_unit_economics",
+      "question": "What price does an independent paid event ticket sales venue rental operator collect, and what direct costs apply to that same specific transaction, payer and unit?",
+      "native_query": "direct cost price paid event ticket sales venue rental operator per transaction",
+      "connector_command": "search",
+      "connector_query": "site:cityofmadison.com/parks park event permit admission charged James Madison park event fee application exact park",
+      "connector_ref": "turn400151859search14",
+      "url": "https://www.cityofmadison.com/SpecialEvents/documents/ParkEventInfoPacket.pdf#page=3",
+      "title": "Exact retained venue scope only; permit/fee/lead-time constraints",
+      "title_authority": "CHECKPOINT_DESCRIPTION_NOT_PROVIDER_TITLE"
+    }
+  ]
+}

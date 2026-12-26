@@ -41,11 +41,13 @@ def retained_direct_task(state, task, catalog):
     lead=state.get('public_discovery_leads',{}).get(key,{})
     row=lead.get('row',{})
     provider=lead.get('provider')
-    kind={'bing_rss':'web','duckduckgo_html':'web','sec_full_text':'filing'}.get(provider)
+    kind={'bing_rss':'web','duckduckgo_html':'web','sec_full_text':'filing','public_connector':'web'}.get(provider)
     if not (kind and lead.get('authority')=='UNVERIFIED_DISCOVERY_METADATA_ONLY'
             and lead.get('query')==receipt['query'] and isinstance(lead.get('title'),str)
             and row=={'url':url,'business_model':name,'mechanism':facet,'question':question}
             and not runtime.excluded_affiliate(url,lead['title'],question)):
+        return None
+    if provider=='public_connector' and lead.get('connector_receipt_id') not in receipt.get('connector_receipt_ids',[]):
         return None
     # Reuse native scope eligibility, never a generic existing catalog row.
     if not any(r.get('url')==url and r.get('business_model')==name and r.get('mechanism')==facet

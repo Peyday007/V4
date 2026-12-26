@@ -4,6 +4,8 @@ ledger and retrieval functions that the GPU session uses."""
 import argparse
 import hashlib
 import json
+import os
+import stat
 import re
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -490,11 +492,58 @@ def parse_page(markup):
     return body if len(body)*4>len(everything) else everything
 
 
+def capture_effective_ledger(state, output):
+    """Private exact effective ledger for coordinator's original CPU bundle.
+    Only a new owner-only file may be written; never overwrite a canonical
+    ledger or existing receipt. The protected coordinator owns authorization.
+    """
+    output=Path(output)
+    parent=output.parent.stat()
+    if parent.st_uid!=os.getuid() or parent.st_mode & 0o077 or not stat.S_ISDIR(parent.st_mode):
+        raise ValueError('effective ledger capture requires existing owner-only directory')
+    data=(json.dumps(state,indent=2,ensure_ascii=False)+'\n').encode()
+    fd=os.open(output,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)
+    try:
+        with os.fdopen(fd,'wb') as f:
+            f.write(data);f.flush();os.fsync(f.fileno())
+    except BaseException:
+        output.unlink(missing_ok=True)
+        raise
+    return hashlib.sha256(data).hexdigest()
+
+
+def connector_copy_for_preflight(state, origin_paths, catalog_path, envelope):
+    """Attach scoped retained discovery metadata only to exact effective input.
+
+    Metadata is bound to original raw ledger and catalog bytes. A merged/newer
+    ledger or merely equal-looking JSON must not silently adopt a stale task.
+    The existing importer re-evaluates the selected native frontier; no source
+    body, decision fact or authority is admitted by this preparation.
+    """
+    from connector_discovery_import import import_targeted_connector_leads
+    if not isinstance(envelope,dict):
+        raise ValueError('explicit connector envelope required')
+    wanted=envelope.get('ledger_sha256')
+    for path in origin_paths:
+        path=Path(path)
+        if not path.is_file():
+            continue
+        raw=path.read_bytes()
+        if hashlib.sha256(raw).hexdigest()!=wanted:
+            continue
+        if json.loads(raw)!=state:
+            raise ValueError('connector envelope belongs to a different effective starting ledger')
+        return import_targeted_connector_leads(raw,Path(catalog_path).read_bytes(),envelope)
+    raise ValueError('no exact original starting ledger bytes for connector envelope')
+
+
 def main():
     import gpu_session
     p=argparse.ArgumentParser()
     p.add_argument('--state',type=Path,default=gpu_session.LEDGER)
     p.add_argument('--prior');p.add_argument('--output',type=Path,required=True)
+    p.add_argument('--effective-ledger-output',type=Path,help='optional new owner-only exact starting ledger capture for private CPU review adapter')
+    p.add_argument('--connector-envelope',type=Path,help='explicit exact-ledger prior native metadata, CPU-only default prepare')
     p.add_argument('--focus',type=Path,help='exact ledger-bound Codex focus manifest; optional, not qualification')
     p.add_argument('--fetch',action='store_true');p.add_argument('--max-queries',type=int,default=36)
     p.add_argument('--min-prepared',type=int,default=0,help='minimum candidate count; rental requires verified decision-ready packets')
@@ -505,6 +554,23 @@ def main():
     p.add_argument('--min-screened',type=int,default=0,help='optional diagnostic floor for candidates with matching question text; NOT semantic evidence and not a stand-alone readiness gate')
     args=p.parse_args()
     state,_=gpu_session.starting_ledger(json.loads(args.state.read_text()),args.prior)
+    if args.connector_envelope:
+        if not args.transport_only or args.focus or args.prepared_bundle or not args.effective_ledger_output:
+            raise ValueError('connector envelope requires private effective capture in default CPU-only transport preparation')
+        paths=[args.state]
+        if args.prior:paths.append(Path(args.prior)/gpu_session.LEDGER.name)
+        state,connector_receipt=connector_copy_for_preflight(state,paths,gpu_session.CATALOG,
+                                                           json.loads(args.connector_envelope.read_bytes()))
+        # Count-only diagnostics; no raw source or decision evidence.
+        print(json.dumps({'authority':connector_receipt['authority'],
+                          'new_retained_connector_leads':len(connector_receipt['new_lead_ids']),
+                          'connector_metadata_receipts':len(connector_receipt['receipt_ids'])}))
+    if args.effective_ledger_output:
+        reserved={args.state.resolve(),args.output.resolve(),(args.output.parent/'native-source-resume.json').resolve()}
+        reserved.update(p.resolve() for p in (args.focus,args.prepared_bundle,args.connector_envelope) if p)
+        if args.effective_ledger_output.resolve() in reserved:
+            raise ValueError('effective ledger output must be separate from all input and output packets')
+        capture_effective_ledger(state,args.effective_ledger_output)
     focus=json.loads(args.focus.read_text()) if args.focus else None
     catalog=json.loads(gpu_session.CATALOG.read_text())['sources'] if focus is None else None
     plan=prepare_plan(state,market_sources.catalogue(),focus,native_catalog=catalog)

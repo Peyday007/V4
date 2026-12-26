@@ -1,0 +1,59 @@
+{
+  "byte_identical_repeat": true,
+  "controlled_fixture_only": true,
+  "dependencies": {
+    "exclusive_native_prepare.py": "c0ecfca8241bfc78968f7b83e3729a21297af54a",
+    "exclusive_task_preflight.py": "5ed42cb73abc7f0b087e84219e03da466ac2b26a",
+    "exclusive_task_prepare.py": "dc3763bc5556afc0013510c9e7e67d30b0dba67c",
+    "test_exclusive_native_prepare.py": "d2a0ef598da5d6e0a800c9fd119d077334035320"
+  },
+  "exact_original_bytes_unchanged": true,
+  "leak_controls": "Adversarial exact quote, URL, frame and extra input value remain private; unsafe authority/mode/hash/count rejected; generic error stderr.",
+  "new_blobs": {
+    "exclusive_native_runner.py": "25b369d4faabdc7f24ac0195ed1bda1ec77571ea",
+    "test_exclusive_native_runner.py": "194f2083eed9971b4d7ab28ff1f03d53556055a3"
+  },
+  "no_deploy_or_spend": true,
+  "no_live_source_or_private_receipt_access": true,
+  "patch_sha256": "50ab5f9474a1ae02e5e9557c41de88fbe22d35a8d799ca4383f0ce520eae26d8",
+  "private_result_permission": "0600 owner-only file in 0700 directory",
+  "remaining_boundary": "Protected coordinator must capture exact effective starting ledger, separately authenticate complete original V5 source review, pin raw original inputs, run uncredentialed network-none in private mounts, independently approve workflow changes.",
+  "stdout_receipt_sample": {
+    "actual_body_quotes_checked": 1,
+    "artifact_sha256": {
+      "bundle": "c98efe6d74570cbb7301c103766593a58e6dfb74e96bcadf60e50f179777be75",
+      "ledger": "613de95c89ea6160c28208ad93d301ccd716714990f44b0df29467fa14c67275",
+      "private_receipt": "db70ad55ba1d12456bbb6ca21771307ba9d0117423e12d988b370d58174ee884",
+      "source_request": "58b6827db9cfcc608f9d08813820abeb5c7ddae8b15a58f37f12acbf8e2133e4",
+      "source_summary": "13182fa5384ae63c13c0e54891a2e5a367ef73511ee89ff3379a36cbf0b29b0b"
+    },
+    "authority": "PUBLIC_SAFE_NATIVE_COUNTS_AND_HASHES_ONLY",
+    "bundle_fingerprint": "0b55b089ddf680e2be45d9ac6166f12def7ee7552605078268498df4b9665a98",
+    "commercial_qualification": false,
+    "counts": {
+      "free_drafts": 1,
+      "native_scoped": 1,
+      "other_source_questions": 1,
+      "outside_native": 2,
+      "paid_ready": 0,
+      "proposed": 0,
+      "selected_source_questions": 1
+    },
+    "effective_starting_ledger_fingerprint": "3dc5133d9712f0bab026638dde665cec368050bd21a9debe41c6aa558985fb3d",
+    "hold": "PROTECTED_REVIEW_ASSERTION_REMAINS_REQUIRED",
+    "manifest_sha256": "73ecd477b8865ffa69817d47ca4aed86843a32d04756a5614c9ee89ea171b69f",
+    "mode": "prepare",
+    "native_preparation_fingerprint": "f6bd6710b8d29439e80fe23a4f270be38d2161fdc517582eacd778a16632c8f4",
+    "paid_ready": 0,
+    "private_result_sha256": "b8901802b2300686be58b5362912b3b26e60eece0a5407dab05c490814b4f244",
+    "protocol": "gb2_native_private_cpu_receipt_v1",
+    "quote_commitments_checked": 1,
+    "rental_authorized": false,
+    "requires_task_review": false,
+    "reviewer_authenticated": false,
+    "source_request_fingerprint": "2da75aa4e382e5a1e5d591d17e16f2db5a02ad8d5f01fa6e3c219d9f7984a5e8",
+    "source_response_fingerprint": "2497107bab947098b35a12bc2f23c4a3f9f3cfdae5c5cc2f4a02d61f1f2d9ce7",
+    "source_summary_fingerprint": "d1e09e6c9aa1f416148c60a3d2717a2a5dc8f8e6e9593c61fb2d8ae6e1d46769"
+  },
+  "strict_focused_tests": "42/42"
+}

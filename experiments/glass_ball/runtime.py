@@ -814,9 +814,18 @@ def catalog_with_discovered(state,sources):
         if row.get('mechanism') not in MECHANISMS or not isinstance(row.get('question'),str):continue
         url=row.get('url')
         if url in known or not public_discovery.public_url(url) or excluded_affiliate(url,row['question']):continue
-        if lead.get('authority')!='UNVERIFIED_DISCOVERY_METADATA_ONLY' or lead.get('provider') not in {'duckduckgo_html','bing_rss','sec_full_text'} or not isinstance(lead.get('query'),str):continue
+        if lead.get('authority')!='UNVERIFIED_DISCOVERY_METADATA_ONLY' or not isinstance(lead.get('query'),str):continue
         _,groups=public_discovery.transaction_topic(name,hypotheses.get(name))
-        metadata_eligible=public_discovery.lead_eligible(lead['provider'],url,lead.get('title',''),groups)
+        if lead.get('provider')=='public_connector':
+            # A connector title/URL is transport metadata only, never a native
+            # search-provider response or an original source body. Explicit
+            # immutable task/receipt binding is required even for a lead.
+            from connector_discovery_import import connector_lead_valid
+            if not connector_lead_valid(state,lead,groups):continue
+            metadata_eligible=True
+        elif lead.get('provider') in {'duckduckgo_html','bing_rss','sec_full_text'}:
+            metadata_eligible=public_discovery.lead_eligible(lead['provider'],url,lead.get('title',''),groups)
+        else:continue
         rows.append(dict(row,public_discovery=True,topic_groups=groups,metadata_eligible=metadata_eligible));known.add(url);models.add(name)
     for cycle in state['cycles']:
         row=cycle.get('frontier_source')

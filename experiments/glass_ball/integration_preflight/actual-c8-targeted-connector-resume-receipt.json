@@ -1,0 +1,90 @@
+{
+  "authority": "ACTUAL_TARGETED_PUBLIC_CONNECTOR_METADATA_ONLY_NO_SOURCE_BODY_OR_ADMISSION",
+  "original_ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+  "catalog_sha256": "a2b13e227720cdb0a1d18f3c4a21cd518e621d0fe17f70e6ae2565332a490c87",
+  "envelope_sha256": "5f165de5c5981a0afebb4fa33531b45b04a6b9a1dcee1af73c70f97f8a6cb167",
+  "copy_fingerprint": "3b667e4c46ba087940832200707638b3c49f7a6c60c624d34e3a9b0c6d8ee108",
+  "new_unverified_lead_count": 3,
+  "dispositions": [
+    {
+      "task_id": "1735235e27395ceed716e688",
+      "url": "https://www.flowgilelogistics.com/pricing/",
+      "disposition": "UNVERIFIED_LEAD_RETAINED",
+      "receipt_id": "682cb6ac4c3c08c54fc370019770ac877b138844d8c84fac2afcb59a7dc82396"
+    },
+    {
+      "task_id": "1735235e27395ceed716e688",
+      "url": "https://www.sec.gov/Archives/edgar/data/2079000/000121390026114238/ea0250353-10.htm",
+      "disposition": "ALREADY_KNOWN_URL",
+      "receipt_id": "682cb6ac4c3c08c54fc370019770ac877b138844d8c84fac2afcb59a7dc82396"
+    },
+    {
+      "task_id": "ad5ba80742b05b8cadbef06c",
+      "url": "https://www.cityofmadison.com/parks/special-events/parks/park-event-permit",
+      "disposition": "UNVERIFIED_LEAD_RETAINED",
+      "receipt_id": "467faa2828aff880672b495b4cf542fd6d0709a027bda2899d97f04212edf93d"
+    },
+    {
+      "task_id": "ad5ba80742b05b8cadbef06c",
+      "url": "https://www.cityofmadison.com/parks/special-events/parks/park-event-permit/fee-schedule",
+      "disposition": "UNVERIFIED_LEAD_RETAINED",
+      "receipt_id": "467faa2828aff880672b495b4cf542fd6d0709a027bda2899d97f04212edf93d"
+    },
+    {
+      "task_id": "ad5ba80742b05b8cadbef06c",
+      "url": "https://www.cityofmadison.com/SpecialEvents/documents/ParkEventInfoPacket.pdf#page=3",
+      "disposition": "UNSUPPORTED_PDF_FORMAT_HOLD",
+      "receipt_id": "467faa2828aff880672b495b4cf542fd6d0709a027bda2899d97f04212edf93d"
+    }
+  ],
+  "selected_next_native_tasks": [
+    {
+      "id": "9b802b282d8e420e20008e97",
+      "model": "last_mile_delivery_services",
+      "kind": "direct_deep",
+      "root": "https://www.flowgilelogistics.com/pricing/",
+      "direct": {
+        "kind": "web",
+        "url": "https://www.flowgilelogistics.com/pricing/",
+        "title": "Pricing | Courier And Express Delivery Service"
+      },
+      "scope_status": "UNSCOPED_SOURCE_TRANSPORT_ONLY"
+    },
+    {
+      "id": "299234c16367a900214b941f",
+      "model": "prepaid_event_access",
+      "kind": "direct_deep",
+      "root": "https://www.cityofmadison.com/parks/special-events/parks/park-event-permit",
+      "direct": {
+        "kind": "web",
+        "url": "https://www.cityofmadison.com/parks/special-events/parks/park-event-permit",
+        "title": "Exact retained venue scope only; permit/fee/lead-time constraints"
+      },
+      "scope_status": "EXACT_RETAINED_FRAME_HYPOTHESIS"
+    }
+  ],
+  "next_cpu_queries": [
+    {
+      "phrase": "direct cost price last mile courier delivery operator per service",
+      "candidates": [
+        "last_mile_delivery_services"
+      ],
+      "decision_target": null
+    },
+    {
+      "phrase": "direct cost price paid event ticket sales venue rental operator per transaction",
+      "candidates": [
+        "prepaid_event_access"
+      ],
+      "decision_target": "dimension_unit_margin"
+    }
+  ],
+  "new_claims": 0,
+  "new_cycles": 0,
+  "new_dossiers": 0,
+  "new_research_decisions": 0,
+  "qualified": 0,
+  "original_body_reads": 0,
+  "new_searches": 0,
+  "paid": false
+}

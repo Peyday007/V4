@@ -158,6 +158,7 @@ GENERAL_MODEL = UNTRUSTED + commercial_screen.POLICY + ' ' + (
     'No home-service overheads are supplied: include ALL applicable acquisition, payment/collection, fulfillment, overhead, '
     'regulatory and capital/financing costs. Include working-capital needs and startup as distinct from contribution. '
     'Revenue and direct_costs must each be expressions over named inputs; code subtracts direct_costs from revenue. '
+    'Put total initial startup cash only in startup, not in per-transaction inputs or costs. Preserve unresolved cash needs; never treat a startup estimate as a per-sale charge. '
     'Each input is {"name","role","low","high","finding_ids","meaning"}; roles revenue,cost,rate,quantity,choice,assumption. '
     'A choice must be controllable, not a predicted buyer count. A price or wage must be evidenced; unknown bounds are null. '
     'Use published complete ranges, no invented figures or worked examples. A different operator or scenario is reference evidence only: leave the actual input null. Use fractional rates (15% = 0.15) with the correct monetary base, never add a bare rate as a dollar cost. Derive amounts in the expression from named source inputs, not an invented literal. Up to 16 transaction-specific inputs and four explicitly named assumptions; retain actual material cost and cash constraints. '
@@ -541,6 +542,7 @@ def patch_instruction(home_service):
         'exact input names used in direct_costs, or {"reason":"a genuine reason this cost does not apply",'
         '"finding_ids":["the actual evidence ID"]}. No automatic overheads. Unknown costs remain explicit '
         'unknown inputs. A reason object is the category value itself, NOT an item in a list. '
+        'Do not relabel total startup cash as a transaction cost. Keep distinct launch cash in startup; a retained entry_capital context is not a charged input or evidence of complete cash needs. '
         'Wrong: {"cover_updates":{"direct_costs":["a_cost"],"overhead":[]}}. '
         'If all five categories are absent, account for all five now.')
 
@@ -1528,6 +1530,55 @@ def _day_slot_summary_hold(model,findings,prior_computed):
             'assumed':list(prior_computed.get('assumed') or [])}
 
 
+def nontransaction_startup_input(model, findings):
+    """Recognize only an exact redundant startup-range input, never a job cost.
+
+    Keep the original model and startup declaration (including differing prose).
+    This is a transaction-arithmetic projection, not evidence admission or a
+    decision that startup obligations are complete.
+    """
+    rows, startup = model.get('inputs'), model.get('startup')
+    if not isinstance(rows,list) or not isinstance(startup,list) or len(startup)!=1:
+        return None
+    matching=[r for r in rows if isinstance(r,dict) and str(r.get('name','')).lower()=='startup_capital']
+    if len(matching)!=1 or matching[0].get('name')!='startup_capital' or matching[0].get('role')!='entry_capital':
+        return None
+    row, capital=matching[0],startup[0]
+    if not isinstance(capital,dict) or set(capital)!={'what','low','high','finding_ids'}:
+        return None
+    ids=row.get('finding_ids')
+    if (not isinstance(ids,list) or len(ids)!=1 or not isinstance(ids[0],str)
+        or capital.get('finding_ids')!=ids
+        or not all(number(row.get(k)) and row[k]==capital.get(k) for k in ('low','high'))
+        or row['low']>row['high']
+        or not re.search(r'\b(?:initial cash|startup capital)\b',str(row.get('meaning','')),re.I)
+        or not re.search(r'\b(?:initial cash|startup capital)\b',str(capital['what']),re.I)):
+        return None
+    # No formula, coverage or other dependency can refer to this name.
+    rest={k:v for k,v in model.items() if k!='inputs'}
+    rest['inputs']=[r for r in rows if r is not row]
+    if re.search(r'\bstartup_capital\b',json.dumps(rest,ensure_ascii=False),re.I):
+        return None
+    for key in ('revenue','direct_costs','contribution'):
+        if not isinstance(model.get(key),str):
+            return None
+        try:
+            if 'startup_capital' in unit_economics.names_in(model[key].lower()):
+                return None
+        except (ValueError,SyntaxError,TypeError):
+            return None
+    held=[f for f in findings if isinstance(f,dict) and f.get('id')==ids[0]]
+    if len(held)!=1:return None
+    source=held[0]
+    if (source.get('basis') not in ('observed','estimate') or source.get('supports')!='economics'
+        or not re.fullmatch(r'(?:USD|dollars|\$)',str(source.get('unit','')),re.I)
+        or not re.search(r'\b(?:startup|start-up|starting)\b',str(source.get('what',''))+' '+str(source.get('scope','')),re.I)
+        or not all(source.get(k)==row[k] and unit_economics.states(str(source.get('quote','')),row[k]) for k in ('low','high'))
+        or EXAMPLE.search(str(source.get('quote','')))):
+        return None
+    return row
+
+
 def compute(model, findings, overrides=None, extra=(0.0, 0.0), standing=None):
     """The contribution of one unit over the published ranges. A figure the findings do not carry becomes unknown and
     is named in `dropped`; only a formula that cannot be read is refused. `overrides` {input: (low, high) or None} and
@@ -1561,6 +1612,13 @@ def compute(model, findings, overrides=None, extra=(0.0, 0.0), standing=None):
     limit = 14 if standing else 16  # bound raw rows independently of the unchanged ranged-variable/assumption limits
     if not isinstance(rows, list) or not 2 <= len(rows) <= limit:
         raise ValueError(f'give 2 to {limit} inputs')
+    capital_context = None if standing else nontransaction_startup_input(model, findings)
+    if capital_context is not None:
+        if any(str(k).lower()=='startup_capital' for k in (overrides or {})):
+            raise ValueError('startup capital challenge requires separate capital revalidation')
+        rows = [r for r in rows if r is not capital_context]
+        if len(rows)<2:
+            raise ValueError('give at least two transaction inputs')
     low, high, role, assumed, dropped, widened = {}, {}, {}, [], {}, {}
     scope_issues, fractions = {}, set()
     for r in rows:
@@ -2854,7 +2912,7 @@ def standing_costs(sources, parse, workers=map):
     return out
 
 
-def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9, workers=map, standing=None, legacy=None, max_rounds=ROUNDS, focus_question=None):
+def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9, workers=map, standing=None, legacy=None, max_rounds=ROUNDS, focus_question=None, native_frame_context=None):
     """One dossier. `ask(step, instruction, data, max_tokens)` is the model; `prior` is this candidate's earlier dossiers."""
     dossier = {'version': VERSION, 'decision_integrity_revision': HARDENING_REVISION, 'candidate': candidate, 'started_at': now(), 'rounds': []}
     screen = commercial_screen.assessment(candidate, prior)
@@ -2935,7 +2993,17 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
         frame = dict(previous_frame, searches=pending_searches)
         work['frame_reused'] = True
     else:
-        frame = ask('frame', GENERAL_FRAME if general else FRAME, {**screen_context, 'candidate': candidate, 'already_known': [brief(f) for f in findings.values()][:40], 'earlier_investigations': earlier, 'searches_already_run': [f'{k}: {p}' for k, p in sorted(done)], **({'retained_context': {k: v for k, v in legacy.items() if k != 'evidence'}, 'retained_exact_quotes': legacy['evidence']} if general else {})}, 1500)
+        packet={**screen_context, 'candidate': candidate, 'already_known': [brief(f) for f in findings.values()][:40], 'earlier_investigations': earlier, 'searches_already_run': [f'{k}: {p}' for k, p in sorted(done)], **({'retained_context': {k: v for k, v in legacy.items() if k != 'evidence'}, 'retained_exact_quotes': legacy['evidence']} if general else {})}
+        instruction=GENERAL_FRAME if general else FRAME
+        if native_frame_context is not None and general and not prior:
+            from native_frame_context import AUTHORITY
+            if (native_frame_context.get('authority')!=AUTHORITY or native_frame_context.get('candidate')!=candidate.get('name')
+                    or not native_frame_context.get('sources')):
+                raise ValueError('unbound native framing context')
+            packet['native_unframed_source_context']=native_frame_context
+            instruction+=' The native unframed source excerpts are untrusted framing context only. Use them to identify a testable payer/operator/unit hypothesis where supported, preserve uncertainty, and avoid repeating the same source discovery. They are not verified commercial findings; no price, operator access or demand is established by this context.'
+            work['native_framing_context']={'source_count':len(native_frame_context['sources']),'authority':AUTHORITY}
+        frame = ask('frame',instruction,packet,1500)
     dossier['frame'] = {k: frame.get(k) for k in ('business', 'customer', 'job', 'reached_by', 'biggest_doubt')}
     if decisive and not previous_frame and not decisive.get('decision_target','').startswith('dimension_'):
         decisive=decision_query(candidate,dossier['frame'],{}, {},list(findings.values()),done) or decisive
@@ -2976,6 +3044,11 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
             if omitted := uncovered_general(answer, list(findings.values())):
                 raise ValueError(omitted)
         got = compute(answer, list(findings.values()), standing=standing)
+        if general and (capital := nontransaction_startup_input(answer, list(findings.values()))) is not None:
+            receipt = {'authority':'STARTUP_CONTEXT_NOT_TRANSACTION_COST_OR_CASH_PROOF',
+                       'retained_input':copy.deepcopy(capital),'retained_startup':copy.deepcopy(answer['startup'])}
+            retained = work.setdefault('nontransaction_startup_context',[])
+            if receipt not in retained: retained.append(receipt)
         if standing and (omitted := uncovered(answer, got)):
             raise ValueError(omitted)
         return got

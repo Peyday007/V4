@@ -1,0 +1,42 @@
+{
+  "authority": "ACTUAL_LEDGER_CPU_PLAN_ONLY_NO_SOURCE_BODY_REVIEW_OR_COMMERCIAL_FACT",
+  "original_ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+  "effective_copy_sha256": "be43326778bf598fea84732d03550e103bd182b122e0226fbb0bb42aa8670b7a",
+  "plan_sha256": "60f04b4895eea371e51d473c3be52d5874187f62508332d99370d21492ed89c2",
+  "effective_ledger_fingerprint": "3b667e4c46ba087940832200707638b3c49f7a6c60c624d34e3a9b0c6d8ee108",
+  "new_unverified_leads": 3,
+  "selected": [
+    {
+      "name": "last_mile_delivery_services",
+      "task_id": "9b802b282d8e420e20008e97",
+      "scope": "UNSCOPED_SOURCE_TRANSPORT_ONLY",
+      "search_required": null
+    },
+    {
+      "name": "prepaid_event_access",
+      "task_id": "299234c16367a900214b941f",
+      "scope": "EXACT_RETAINED_FRAME_HYPOTHESIS",
+      "search_required": null
+    }
+  ],
+  "query_count": 332,
+  "source_reads": 0,
+  "model_calls": 0,
+  "qualified": 0,
+  "claims_cycles_decisions_dossiers_unchanged": true,
+  "private_ledger_mode": "0o600",
+  "entry_capital_replay": {
+    "run": 51836815409,
+    "input_sha256": "0b1b6a6545664f92fe72ab0798c5d5ca59b74f201680e6f428b90ffecaf7048c",
+    "unchanged": 34,
+    "changed_calls": [
+      41,
+      46
+    ],
+    "before_investigation_blob": "72a460fc25a2605e53a7f46940365cca4ddb0a5a",
+    "after_investigation_blob": "05c4bdd67bd9f3ab9c58c02154afe84f4efacc32",
+    "conditional_original_capture_role_retry_exposure_seconds": 29.01,
+    "actual_commercial_inputs_still_unresolved": true
+  },
+  "actual_test_log_sha256": "0f2df30e8fe1860d70fe1fe3b30e159dfc355f91b6f0bab9da79ae9e2c3c9c08"
+}

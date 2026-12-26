@@ -1,0 +1,28 @@
+{
+  "actual_candidate": "last_mile_delivery_services",
+  "actual_catalog_file_sha256": "a2b13e227720cdb0a1d18f3c4a21cd518e621d0fe17f70e6ae2565332a490c87",
+  "actual_ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+  "actual_native_selected_task_id": "1735235e27395ceed716e688",
+  "actual_prior_dossier_count": 0,
+  "actual_readable_native_body_count": 0,
+  "actual_retained_legacy_evidence_id": "source-5e271d3445abb5d6",
+  "additional_spend": 0,
+  "authority": "CONTROLLED_TRANSPORT_PROOF_ONLY_NOT_NEW_COMMERCIAL_EVIDENCE",
+  "commercial_qualification": false,
+  "controlled_existing_calls": [
+    "read",
+    "frame"
+  ],
+  "findings_admitted": 0,
+  "new_model_calls_added": 0,
+  "new_network_calls": 0,
+  "no_body_context_count": 0,
+  "original_ledger_mutated": false,
+  "private_excerpt_characters": 3300,
+  "protocol": "native_unframed_source_context_controlled_replay_v1",
+  "real_scope_resolved": false,
+  "rental_authorized": false,
+  "synthetic_body_bound_sha256": "96f0e6360bb3f22fc2cec8074eeb2d5e104470bc4e19f2e647e0fb53d362c03d",
+  "synthetic_only_body_count": 1,
+  "synthetic_only_context_count": 1
+}

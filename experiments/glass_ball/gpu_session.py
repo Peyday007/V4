@@ -153,7 +153,7 @@ def rounds(state, endpoint, model, out, *, reserve=120):
 EFFORT = {'pick': 'low', 'read': 'low', 'frame': 'medium', 'model': 'medium', 'correct': 'medium', 'patch': 'medium', 'choose': 'medium', 'challenge': 'medium'}
 
 
-def investigations(state, endpoint, model, out, *, count=None, reserve=150, width=9, prepared=None, reviewed=None):
+def investigations(state, endpoint, model, out, *, count=None, reserve=150, width=9, prepared=None, reviewed=None, native_frames=None):
     """Choose, investigate and decide until the session's time is spent. Several candidates are worked at once: the
     rented GPU answers many requests together for the price of one. The ledger is saved after every dossier."""
     ledger = runtime.state_at(state)
@@ -211,7 +211,7 @@ def investigations(state, endpoint, model, out, *, count=None, reserve=150, widt
                     candidate['focus_research_frame']=focus_row['focus_research_frame']
                     candidate.setdefault('payer',focus_row['focus_research_frame'].get('customer'))
                     candidate.setdefault('value',focus_row['focus_research_frame'].get('job'))
-                d = investigation.investigate(candidate, prior, candidate_ask, sources, page_text, time_left=left, standing=held, legacy=legacy.get(name), max_rounds=1, workers=lambda f, xs: list(pool.map(f, xs)),focus_question=focus_row.get('focus_question'))
+                d = investigation.investigate(candidate, prior, candidate_ask, sources, page_text, time_left=left, standing=held, legacy=legacy.get(name), max_rounds=1, workers=lambda f, xs: list(pool.map(f, xs)),focus_question=focus_row.get('focus_question'),native_frame_context=(native_frames or {}).get(name))
             except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
                 row = {'name': name, 'error': f'{type(exc).__name__}: {exc}'[:400], 'seconds': round(time.time() - started)}
             else:
@@ -393,9 +393,15 @@ def main():
     state = out / 'isolated-state.json' if a.mode == 'evaluate' else LEDGER_OUT / LEDGER.name
     state.parent.mkdir(parents=True, exist_ok=True)
     resumed=before
-    if prepared and not prepared.get('focus') and prepared.get('native_source_search_receipts'):
-        from native_source_resume import resume
-        resumed=resume(before,prepared,json.loads(CATALOG.read_text())['sources'])
+    native_frames={}
+    if prepared and not prepared.get('focus'):
+        catalog=json.loads(CATALOG.read_text())['sources']
+        if prepared.get('native_source_search_receipts'):
+            from native_source_resume import resume
+            resumed=resume(before,prepared,catalog)
+        if a.mode=='research':
+            from native_frame_context import contexts
+            native_frames=contexts(before,prepared,catalog,resumed)
     runtime.persist_state(state,resumed)
     summary = {'mode': a.mode, 'model': model, 'ledger_origin': origin, 'started_with_cycles': len(before['cycles']),
                'started_with_claims': len(before['claims']), 'prepared_candidate_count': (prepared or {}).get('prepared_candidate_count',0),
@@ -421,7 +427,7 @@ def main():
         summary['bounded_discovery']=bounded_discovery(state,endpoint,model,out)
         save()
     if (prepared or {}).get('focus'):summary['focus']=prepared['focus']
-    summary['investigations'] = investigations(state, endpoint, model, out, prepared=prepared, reviewed=reviewed)
+    summary['investigations'] = investigations(state, endpoint, model, out, prepared=prepared, reviewed=reviewed, native_frames=native_frames)
     after = json.loads(state.read_text())
     if not extends(after, resumed):
         raise SystemExit('prior research history changed; this ledger is not kept')
