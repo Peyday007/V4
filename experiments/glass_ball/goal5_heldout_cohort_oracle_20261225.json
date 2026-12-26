@@ -1,0 +1,1590 @@
+{
+  "baseline": "Independent exact indexed checklist: index all preassigned units and one-to-one matched pairs; require each complete observation once at common close, distinct eligibility/assignment/outcome IDs, preserve all failures and unknowns. Sum Decimal cash receipts minus paid refunds minus paid costs across all rows per arm, then subtract all unpaid committed costs and outstanding refund obligations. Gross conversion count customer_payments>0 across all assigned units, cleared count settled_receipts>0 separately; preserve no-sale, unpaid, nondelivery, rejected/pending, complaints and minutes. Guard regressions per eligible unit, HIGHER for paid_conversion/accepted_delivery/customer_met, LOWER for others; any explicit unknown field makes corresponding guardrail UNKNOWN_OUTCOMES; threshold inclusive, no automatic best or authorization. Conditional practical requires sample+adjusted cash effect+all predeclared guardrails+both arm compliance. Do not simulate real cash or human time.",
+  "cases": [
+    {
+      "design_options": {
+        "assignment_receipt_id": "fixture_assignment_tactile_marker",
+        "assignments": [
+          {
+            "arm": "control",
+            "eligibility_checked_at": "2027-01-04T08:00:00Z",
+            "eligibility_receipt_ids": [
+              "fixture_elig_fixture_tactile_marker_c1"
+            ],
+            "eligible": true,
+            "match_id": "fixture_tactile_marker_pair1",
+            "matched_basis": "fixture matched stratum 1",
+            "unit_id": "fixture_tactile_marker_c1"
+          },
+          {
+            "arm": "control",
+            "eligibility_checked_at": "2027-01-04T08:00:00Z",
+            "eligibility_receipt_ids": [
+              "fixture_elig_fixture_tactile_marker_c2"
+            ],
+            "eligible": true,
+            "match_id": "fixture_tactile_marker_pair2",
+            "matched_basis": "fixture matched stratum 2",
+            "unit_id": "fixture_tactile_marker_c2"
+          },
+          {
+            "arm": "control",
+            "eligibility_checked_at": "2027-01-04T08:00:00Z",
+            "eligibility_receipt_ids": [
+              "fixture_elig_fixture_tactile_marker_c3"
+            ],
+            "eligible": true,
+            "match_id": "fixture_tactile_marker_pair3",
+            "matched_basis": "fixture matched stratum 3",
+            "unit_id": "fixture_tactile_marker_c3"
+          },
+          {
+            "arm": "variant",
+            "eligibility_checked_at": "2027-01-04T08:00:00Z",
+            "eligibility_receipt_ids": [
+              "fixture_elig_fixture_tactile_marker_v1"
+            ],
+            "eligible": true,
+            "match_id": "fixture_tactile_marker_pair1",
+            "matched_basis": "fixture matched stratum 1",
+            "unit_id": "fixture_tactile_marker_v1"
+          },
+          {
+            "arm": "variant",
+            "eligibility_checked_at": "2027-01-04T08:00:00Z",
+            "eligibility_receipt_ids": [
+              "fixture_elig_fixture_tactile_marker_v2"
+            ],
+            "eligible": true,
+            "match_id": "fixture_tactile_marker_pair2",
+            "matched_basis": "fixture matched stratum 2",
+            "unit_id": "fixture_tactile_marker_v2"
+          },
+          {
+            "arm": "variant",
+            "eligibility_checked_at": "2027-01-04T08:00:00Z",
+            "eligibility_receipt_ids": [
+              "fixture_elig_fixture_tactile_marker_v3"
+            ],
+            "eligible": true,
+            "match_id": "fixture_tactile_marker_pair3",
+            "matched_basis": "fixture matched stratum 3",
+            "unit_id": "fixture_tactile_marker_v3"
+          }
+        ],
+        "conversion_basis": "GROSS_CUSTOMER_PAYMENT",
+        "currency": "USD",
+        "eligibility_rule": "Fixture fixed eligible units before observation; no converted-only sampling.",
+        "eligible_unit": "one eligible marker request",
+        "guardrails": [
+          {
+            "maximum_regression_per_eligible": "0",
+            "metric": "paid_conversion"
+          },
+          {
+            "maximum_regression_per_eligible": "0",
+            "metric": "accepted_delivery"
+          },
+          {
+            "maximum_regression_per_eligible": "0",
+            "metric": "nondelivery"
+          },
+          {
+            "maximum_regression_per_eligible": "0",
+            "metric": "customer_met"
+          },
+          {
+            "maximum_regression_per_eligible": "0",
+            "metric": "customer_not_met"
+          },
+          {
+            "maximum_regression_per_eligible": "0",
+            "metric": "reliability_failed"
+          },
+          {
+            "maximum_regression_per_eligible": "0",
+            "metric": "complaints"
+          },
+          {
+            "maximum_regression_per_eligible": "0",
+            "metric": "human_minutes"
+          }
+        ],
+        "locked_at": "2027-01-04T08:00:00Z",
+        "minimum_effect": "21",
+        "minimum_units_per_arm": 3
+      },
+      "expected": {
+        "actual_receipts_authenticated": false,
+        "arms": {
+          "control": {
+            "accepted_delivery_count": 2,
+            "adjusted_net_per_eligible_unit": {
+              "denominator": 3,
+              "numerator": "16"
+            },
+            "cleared_net_cash": "25",
+            "cleared_payment_count": 1,
+            "complaints": 0,
+            "complaints_unknown_count": 0,
+            "compliance_breach_count": 0,
+            "compliance_unknown_count": 0,
+            "customer_met_count": 2,
+            "customer_not_met_count": 0,
+            "customer_payments": "100",
+            "customer_unknown_count": 0,
+            "delivered_count": 2,
+            "delivery_pending_count": 0,
+            "eligible_count": 3,
+            "human_minutes": 13,
+            "no_sale_count": 1,
+            "nondelivery_count": 0,
+            "obligation_adjusted_net_cash": "16",
+            "outstanding_refund_obligations": "0",
+            "paid_conversion": {
+              "denominator": 3,
+              "numerator": "2"
+            },
+            "paid_costs": "35",
+            "paid_count": 2,
+            "paid_refunds": "0",
+            "reliability_failed_count": 0,
+            "reliability_unknown_count": 0,
+            "settled_receipts": "60",
+            "unpaid_cost_commitments": "9",
+            "unpaid_sale_count": 0
+          },
+          "variant": {
+            "accepted_delivery_count": 2,
+            "adjusted_net_per_eligible_unit": {
+              "denominator": 3,
+              "numerator": "79"
+            },
+            "cleared_net_cash": "88",
+            "cleared_payment_count": 2,
+            "complaints": 0,
+            "complaints_unknown_count": 0,
+            "compliance_breach_count": 0,
+            "compliance_unknown_count": 0,
+            "customer_met_count": 2,
+            "customer_not_met_count": 0,
+            "customer_payments": "130",
+            "customer_unknown_count": 0,
+            "delivered_count": 2,
+            "delivery_pending_count": 0,
+            "eligible_count": 3,
+            "human_minutes": 11,
+            "no_sale_count": 1,
+            "nondelivery_count": 0,
+            "obligation_adjusted_net_cash": "79",
+            "outstanding_refund_obligations": "2",
+            "paid_conversion": {
+              "denominator": 3,
+              "numerator": "2"
+            },
+            "paid_costs": "37",
+            "paid_count": 2,
+            "paid_refunds": "5",
+            "reliability_failed_count": 0,
+            "reliability_unknown_count": 0,
+            "settled_receipts": "130",
+            "unpaid_cost_commitments": "7",
+            "unpaid_sale_count": 0
+          }
+        },
+        "assignment_authenticated": false,
+        "best_proven": false,
+        "commercial_failure_attributed": false,
+        "conditional_cash_effect_met": true,
+        "conditional_compliance_met": true,
+        "conditional_practical_effect_met": true,
+        "conversion_basis": "GROSS_CUSTOMER_PAYMENT",
+        "declared_minimum_sample_met": true,
+        "difference_variant_minus_control": {
+          "denominator": 3,
+          "numerator": "63"
+        },
+        "execution_authorized": false,
+        "guardrail_expected_status": {
+          "accepted_delivery": "CONDITIONAL_WITHIN_TOLERANCE",
+          "complaints": "CONDITIONAL_WITHIN_TOLERANCE",
+          "customer_met": "CONDITIONAL_WITHIN_TOLERANCE",
+          "customer_not_met": "CONDITIONAL_WITHIN_TOLERANCE",
+          "human_minutes": "CONDITIONAL_WITHIN_TOLERANCE",
+          "nondelivery": "CONDITIONAL_WITHIN_TOLERANCE",
+          "paid_conversion": "CONDITIONAL_WITHIN_TOLERANCE",
+          "reliability_failed": "CONDITIONAL_WITHIN_TOLERANCE"
+        },
+        "guardrail_status": "CONDITIONAL_WITHIN_TOLERANCE"
+      },
+      "experiment_options": {
+        "assigned": {
+          "control": [
+            "fixture_tactile_marker_c1",
+            "fixture_tactile_marker_c2",
+            "fixture_tactile_marker_c3"
+          ],
+          "variant": [
+            "fixture_tactile_marker_v1",
+            "fixture_tactile_marker_v2",
+            "fixture_tactile_marker_v3"
+          ]
+        },
+        "closes_at": "2027-01-11T09:00:00Z",
+        "control": "Fixture control alternative tactile_marker",
+        "lever": "offer",
+        "starts_at": "2027-01-04T09:00:00Z",
+        "variant": "Fixture variant alternative tactile_marker"
+      },
+      "id": "tactile_marker",
+      "observed_through": "2027-01-11T09:00:00Z",
+      "records": [
+        {
+          "arm": "control",
+          "complaints": 0,
+          "complete": true,
+          "compliance": "MET",
+          "customer_outcome": "MET",
+          "customer_payments": "60",
+          "fulfillment_status": "DELIVERED_ACCEPTED",
+          "human_minutes": 6,
+          "outstanding_refund_obligations": "0",
+          "paid_costs": "20",
+          "paid_refunds": "0",
+          "receipt_ids": [
+            "fixture_outcome_fixture_tactile_marker_c1"
+          ],
+          "reliability": "MET",
+          "sale_status": "PAID",
+          "settled_receipts": "60",
+          "unit_id": "fixture_tactile_marker_c1",
+          "unpaid_cost_commitments": "5"
+        },
+        {
+          "arm": "control",
+          "complaints": 0,
+          "complete": true,
+          "compliance": "MET",
+          "customer_outcome": "MET",
+          "customer_payments": "40",
+          "fulfillment_status": "DELIVERED_ACCEPTED",
+          "human_minutes": 4,
+          "outstanding_refund_obligations": "0",
+          "paid_costs": "8",
+          "paid_refunds": "0",
+          "receipt_ids": [
+            "fixture_outcome_fixture_tactile_marker_c2"
+          ],
+          "reliability": "MET",
+          "sale_status": "PAID",
+          "settled_receipts": "0",
+          "unit_id": "fixture_tactile_marker_c2",
+          "unpaid_cost_commitments": "4"
+        },
+        {
+          "arm": "control",
+          "complaints": 0,
+          "complete": true,
+          "compliance": "MET",
+          "customer_outcome": "NOT_APPLICABLE",
+          "customer_payments": "0",
+          "fulfillment_status": "NOT_APPLICABLE",
+          "human_minutes": 3,
+          "outstanding_refund_obligations": "0",
+          "paid_costs": "7",
+          "paid_refunds": "0",
+          "receipt_ids": [
+            "fixture_outcome_fixture_tactile_marker_c3"
+          ],
+          "reliability": "MET",
+          "sale_status": "NO_SALE",
+          "settled_receipts": "0",
+          "unit_id": "fixture_tactile_marker_c3",
+          "unpaid_cost_commitments": "0"
+        },
+        {
+          "arm": "variant",
+          "complaints": 0,
+          "complete": true,
+          "compliance": "MET",
+          "customer_outcome": "MET",
+          "customer_payments": "80",
+          "fulfillment_status": "DELIVERED_ACCEPTED",
+          "human_minutes": 5,
+          "outstanding_refund_obligations": "0",
+          "paid_costs": "20",
+          "paid_refunds": "5",
+          "receipt_ids": [
+            "fixture_outcome_fixture_tactile_marker_v1"
+          ],
+          "reliability": "MET",
+          "sale_status": "PAID",
+          "settled_receipts": "80",
+          "unit_id": "fixture_tactile_marker_v1",
+          "unpaid_cost_commitments": "5"
+        },
+        {
+          "arm": "variant",
+          "complaints": 0,
+          "complete": true,
+          "compliance": "MET",
+          "customer_outcome": "MET",
+          "customer_payments": "50",
+          "fulfillment_status": "DELIVERED_ACCEPTED",
+          "human_minutes": 3,
+          "outstanding_refund_obligations": "2",
+          "paid_costs": "10",
+          "paid_refunds": "0",
+          "receipt_ids": [
+            "fixture_outcome_fixture_tactile_marker_v2"
+          ],
+          "reliability": "MET",
+          "sale_status": "PAID",
+          "settled_receipts": "50",
+          "unit_id": "fixture_tactile_marker_v2",
+          "unpaid_cost_commitments": "0"
+        },
+        {
+          "arm": "variant",
+          "complaints": 0,
+          "complete": true,
+          "compliance": "MET",
+          "customer_outcome": "NOT_APPLICABLE",
+          "customer_payments": "0",
+          "fulfillment_status": "NOT_APPLICABLE",
+          "human_minutes": 3,
+          "outstanding_refund_obligations": "0",
+          "paid_costs": "7",
+          "paid_refunds": "0",
+          "receipt_ids": [
+            "fixture_outcome_fixture_tactile_marker_v3"
+          ],
+          "reliability": "MET",
+          "sale_status": "NO_SALE",
+          "settled_receipts": "0",
+          "unit_id": "fixture_tactile_marker_v3",
+          "unpaid_cost_commitments": "2"
+        }
+      ],
+      "scope": {
+        "business": "Fixture modular tactile marker assembly",
+        "buyer": "Fixture marker station",
+        "channel": "Fixture explicitly assigned route",
+        "fulfillment": "Fixture exact fulfillment classification",
+        "geography": "Fixture zone tactile_marker",
+        "objective": "Fixture adjusted net cash per all eligible assigned units",
+        "offer": "Fixture assembled marker pack",
+        "payment": "Fixture payment and clearance distinguished",
+        "plan_id": "fixture-heldout-tactile_marker"
+      }
+    },
+    {
+      "design_options": {
+        "assignment_receipt_id": "fixture_assignment_braided_texture",
+        "assignments": [
+          {
+            "arm": "control",
+            "eligibility_checked_at": "2027-01-04T08:00:00Z",
+            "eligibility_receipt_ids": [
+              "fixture_elig_fixture_braided_texture_c1"
+            ],
+            "eligible": true,
+            "match_id": "fixture_braided_texture_pair1",
+            "matched_basis": "fixture matched stratum 1",
+            "unit_id": "fixture_braided_texture_c1"
+          },
+          {
+            "arm": "control",
+            "eligibility_checked_at": "2027-01-04T08:00:00Z",
+            "eligibility_receipt_ids": [
+              "fixture_elig_fixture_braided_texture_c2"
+            ],
+            "eligible": true,
+            "match_id": "fixture_braided_texture_pair2",
+            "matched_basis": "fixture matched stratum 2",
+            "unit_id": "fixture_braided_texture_c2"
+          },
+          {
+            "arm": "control",
+            "eligibility_checked_at": "2027-01-04T08:00:00Z",
+            "eligibility_receipt_ids": [
+              "fixture_elig_fixture_braided_texture_c3"
+            ],
+            "eligible": true,
+            "match_id": "fixture_braided_texture_pair3",
+            "matched_basis": "fixture matched stratum 3",
+            "unit_id": "fixture_braided_texture_c3"
+          },
+          {
+            "arm": "variant",
+            "eligibility_checked_at": "2027-01-04T08:00:00Z",
+            "eligibility_receipt_ids": [
+              "fixture_elig_fixture_braided_texture_v1"
+            ],
+            "eligible": true,
+            "match_id": "fixture_braided_texture_pair1",
+            "matched_basis": "fixture matched stratum 1",
+            "unit_id": "fixture_braided_texture_v1"
+          },
+          {
+            "arm": "variant",
+            "eligibility_checked_at": "2027-01-04T08:00:00Z",
+            "eligibility_receipt_ids": [
+              "fixture_elig_fixture_braided_texture_v2"
+            ],
+            "eligible": true,
+            "match_id": "fixture_braided_texture_pair2",
+            "matched_basis": "fixture matched stratum 2",
+            "unit_id": "fixture_braided_texture_v2"
+          },
+          {
+            "arm": "variant",
+            "eligibility_checked_at": "2027-01-04T08:00:00Z",
+            "eligibility_receipt_ids": [
+              "fixture_elig_fixture_braided_texture_v3"
+            ],
+            "eligible": true,
+            "match_id": "fixture_braided_texture_pair3",
+            "matched_basis": "fixture matched stratum 3",
+            "unit_id": "fixture_braided_texture_v3"
+          }
+        ],
+        "conversion_basis": "GROSS_CUSTOMER_PAYMENT",
+        "currency": "USD",
+        "eligibility_rule": "Fixture fixed eligible units before observation; no converted-only sampling.",
+        "eligible_unit": "one eligible sample request",
+        "guardrails": [
+          {
+            "maximum_regression_per_eligible": "0",
+            "metric": "paid_conversion"
+          },
+          {
+            "maximum_regression_per_eligible": "0",
+            "metric": "accepted_delivery"
+          },
+          {
+            "maximum_regression_per_eligible": "0",
+            "metric": "nondelivery"
+          },
+          {
+            "maximum_regression_per_eligible": "0",
+            "metric": "customer_met"
+          },
+          {
+            "maximum_regression_per_eligible": "0",
+            "metric": "customer_not_met"
+          },
+          {
+            "maximum_regression_per_eligible": "0",
+            "metric": "reliability_failed"
+          },
+          {
+            "maximum_regression_per_eligible": "0",
+            "metric": "complaints"
+          },
+          {
+            "maximum_regression_per_eligible": "0",
+            "metric": "human_minutes"
+          }
+        ],
+        "locked_at": "2027-01-04T08:00:00Z",
+        "minimum_effect": "1",
+        "minimum_units_per_arm": 3
+      },
+      "expected": {
+        "actual_receipts_authenticated": false,
+        "arms": {
+          "control": {
+            "accepted_delivery_count": 2,
+            "adjusted_net_per_eligible_unit": {
+              "denominator": 3,
+              "numerator": "52"
+            },
+            "cleared_net_cash": "55",
+            "cleared_payment_count": 2,
+            "complaints": 0,
+            "complaints_unknown_count": 0,
+            "compliance_breach_count": 0,
+            "compliance_unknown_count": 0,
+            "customer_met_count": 2,
+            "customer_not_met_count": 0,
+            "customer_payments": "90",
+            "customer_unknown_count": 0,
+            "delivered_count": 2,
+            "delivery_pending_count": 0,
+            "eligible_count": 3,
+            "human_minutes": 9,
+            "no_sale_count": 1,
+            "nondelivery_count": 0,
+            "obligation_adjusted_net_cash": "52",
+            "outstanding_refund_obligations": "1",
+            "paid_conversion": {
+              "denominator": 3,
+              "numerator": "2"
+            },
+            "paid_costs": "30",
+            "paid_count": 2,
+            "paid_refunds": "5",
+            "reliability_failed_count": 0,
+            "reliability_unknown_count": 0,
+            "settled_receipts": "90",
+            "unpaid_cost_commitments": "2",
+            "unpaid_sale_count": 0
+          },
+          "variant": {
+            "accepted_delivery_count": 2,
+            "adjusted_net_per_eligible_unit": {
+              "denominator": 3,
+              "numerator": "10"
+            },
+            "cleared_net_cash": "110",
+            "cleared_payment_count": 2,
+            "complaints": 0,
+            "complaints_unknown_count": 0,
+            "compliance_breach_count": 0,
+            "compliance_unknown_count": 0,
+            "customer_met_count": 2,
+            "customer_not_met_count": 0,
+            "customer_payments": "135",
+            "customer_unknown_count": 0,
+            "delivered_count": 2,
+            "delivery_pending_count": 0,
+            "eligible_count": 3,
+            "human_minutes": 8,
+            "no_sale_count": 1,
+            "nondelivery_count": 0,
+            "obligation_adjusted_net_cash": "10",
+            "outstanding_refund_obligations": "20",
+            "paid_conversion": {
+              "denominator": 3,
+              "numerator": "2"
+            },
+            "paid_costs": "20",
+            "paid_count": 2,
+            "paid_refunds": "5",
+            "reliability_failed_count": 0,
+            "reliability_unknown_count": 0,
+            "settled_receipts": "135",
+            "unpaid_cost_commitments": "80",
+            "unpaid_sale_count": 0
+          }
+        },
+        "assignment_authenticated": false,
+        "best_proven": false,
+        "commercial_failure_attributed": false,
+        "conditional_cash_effect_met": false,
+        "conditional_compliance_met": true,
+        "conditional_practical_effect_met": false,
+        "conversion_basis": "GROSS_CUSTOMER_PAYMENT",
+        "declared_minimum_sample_met": true,
+        "difference_variant_minus_control": {
+          "denominator": 3,
+          "numerator": "-42"
+        },
+        "execution_authorized": false,
+        "guardrail_expected_status": {
+          "accepted_delivery": "CONDITIONAL_WITHIN_TOLERANCE",
+          "complaints": "CONDITIONAL_WITHIN_TOLERANCE",
+          "customer_met": "CONDITIONAL_WITHIN_TOLERANCE",
+          "customer_not_met": "CONDITIONAL_WITHIN_TOLERANCE",
+          "human_minutes": "CONDITIONAL_WITHIN_TOLERANCE",
+          "nondelivery": "CONDITIONAL_WITHIN_TOLERANCE",
+          "paid_conversion": "CONDITIONAL_WITHIN_TOLERANCE",
+          "reliability_failed": "CONDITIONAL_WITHIN_TOLERANCE"
+        },
+        "guardrail_status": "CONDITIONAL_WITHIN_TOLERANCE"
+      },
+      "experiment_options": {
+        "assigned": {
+          "control": [
+            "fixture_braided_texture_c1",
+            "fixture_braided_texture_c2",
+            "fixture_braided_texture_c3"
+          ],
+          "variant": [
+            "fixture_braided_texture_v1",
+            "fixture_braided_texture_v2",
+            "fixture_braided_texture_v3"
+          ]
+        },
+        "closes_at": "2027-01-11T09:00:00Z",
+        "control": "Fixture control alternative braided_texture",
+        "lever": "offer",
+        "starts_at": "2027-01-04T09:00:00Z",
+        "variant": "Fixture variant alternative braided_texture"
+      },
+      "id": "braided_texture",
+      "observed_through": "2027-01-11T09:00:00Z",
+      "records": [
+        {
+          "arm": "control",
+          "complaints": 0,
+          "complete": true,
+          "compliance": "MET",
+          "customer_outcome": "MET",
+          "customer_payments": "60",
+          "fulfillment_status": "DELIVERED_ACCEPTED",
+          "human_minutes": 4,
+          "outstanding_refund_obligations": "0",
+          "paid_costs": "15",
+          "paid_refunds": "0",
+          "receipt_ids": [
+            "fixture_outcome_fixture_braided_texture_c1"
+          ],
+          "reliability": "MET",
+          "sale_status": "PAID",
+          "settled_receipts": "60",
+          "unit_id": "fixture_braided_texture_c1",
+          "unpaid_cost_commitments": "0"
+        },
+        {
+          "arm": "control",
+          "complaints": 0,
+          "complete": true,
+          "compliance": "MET",
+          "customer_outcome": "MET",
+          "customer_payments": "30",
+          "fulfillment_status": "DELIVERED_ACCEPTED",
+          "human_minutes": 3,
+          "outstanding_refund_obligations": "1",
+          "paid_costs": "10",
+          "paid_refunds": "5",
+          "receipt_ids": [
+            "fixture_outcome_fixture_braided_texture_c2"
+          ],
+          "reliability": "MET",
+          "sale_status": "PAID",
+          "settled_receipts": "30",
+          "unit_id": "fixture_braided_texture_c2",
+          "unpaid_cost_commitments": "2"
+        },
+        {
+          "arm": "control",
+          "complaints": 0,
+          "complete": true,
+          "compliance": "MET",
+          "customer_outcome": "NOT_APPLICABLE",
+          "customer_payments": "0",
+          "fulfillment_status": "NOT_APPLICABLE",
+          "human_minutes": 2,
+          "outstanding_refund_obligations": "0",
+          "paid_costs": "5",
+          "paid_refunds": "0",
+          "receipt_ids": [
+            "fixture_outcome_fixture_braided_texture_c3"
+          ],
+          "reliability": "MET",
+          "sale_status": "NO_SALE",
+          "settled_receipts": "0",
+          "unit_id": "fixture_braided_texture_c3",
+          "unpaid_cost_commitments": "0"
+        },
+        {
+          "arm": "variant",
+          "complaints": 0,
+          "complete": true,
+          "compliance": "MET",
+          "customer_outcome": "MET",
+          "customer_payments": "90",
+          "fulfillment_status": "DELIVERED_ACCEPTED",
+          "human_minutes": 3,
+          "outstanding_refund_obligations": "0",
+          "paid_costs": "10",
+          "paid_refunds": "0",
+          "receipt_ids": [
+            "fixture_outcome_fixture_braided_texture_v1"
+          ],
+          "reliability": "MET",
+          "sale_status": "PAID",
+          "settled_receipts": "90",
+          "unit_id": "fixture_braided_texture_v1",
+          "unpaid_cost_commitments": "45"
+        },
+        {
+          "arm": "variant",
+          "complaints": 0,
+          "complete": true,
+          "compliance": "MET",
+          "customer_outcome": "MET",
+          "customer_payments": "45",
+          "fulfillment_status": "DELIVERED_ACCEPTED",
+          "human_minutes": 3,
+          "outstanding_refund_obligations": "20",
+          "paid_costs": "10",
+          "paid_refunds": "5",
+          "receipt_ids": [
+            "fixture_outcome_fixture_braided_texture_v2"
+          ],
+          "reliability": "MET",
+          "sale_status": "PAID",
+          "settled_receipts": "45",
+          "unit_id": "fixture_braided_texture_v2",
+          "unpaid_cost_commitments": "25"
+        },
+        {
+          "arm": "variant",
+          "complaints": 0,
+          "complete": true,
+          "compliance": "MET",
+          "customer_outcome": "NOT_APPLICABLE",
+          "customer_payments": "0",
+          "fulfillment_status": "NOT_APPLICABLE",
+          "human_minutes": 2,
+          "outstanding_refund_obligations": "0",
+          "paid_costs": "0",
+          "paid_refunds": "0",
+          "receipt_ids": [
+            "fixture_outcome_fixture_braided_texture_v3"
+          ],
+          "reliability": "MET",
+          "sale_status": "NO_SALE",
+          "settled_receipts": "0",
+          "unit_id": "fixture_braided_texture_v3",
+          "unpaid_cost_commitments": "10"
+        }
+      ],
+      "scope": {
+        "business": "Fixture braided texture sample exchange",
+        "buyer": "Fixture texture matching station",
+        "channel": "Fixture explicitly assigned route",
+        "fulfillment": "Fixture exact fulfillment classification",
+        "geography": "Fixture zone braided_texture",
+        "objective": "Fixture adjusted net cash per all eligible assigned units",
+        "offer": "Fixture paired texture sample",
+        "payment": "Fixture payment and clearance distinguished",
+        "plan_id": "fixture-heldout-braided_texture"
+      }
+    },
+    {
+      "design_options": {
+        "assignment_receipt_id": "fixture_assignment_spatial_sequence",
+        "assignments": [
+          {
+            "arm": "control",
+            "eligibility_checked_at": "2027-01-04T08:00:00Z",
+            "eligibility_receipt_ids": [
+              "fixture_elig_fixture_spatial_sequence_c1"
+            ],
+            "eligible": true,
+            "match_id": "fixture_spatial_sequence_pair1",
+            "matched_basis": "fixture matched stratum 1",
+            "unit_id": "fixture_spatial_sequence_c1"
+          },
+          {
+            "arm": "control",
+            "eligibility_checked_at": "2027-01-04T08:00:00Z",
+            "eligibility_receipt_ids": [
+              "fixture_elig_fixture_spatial_sequence_c2"
+            ],
+            "eligible": true,
+            "match_id": "fixture_spatial_sequence_pair2",
+            "matched_basis": "fixture matched stratum 2",
+            "unit_id": "fixture_spatial_sequence_c2"
+          },
+          {
+            "arm": "control",
+            "eligibility_checked_at": "2027-01-04T08:00:00Z",
+            "eligibility_receipt_ids": [
+              "fixture_elig_fixture_spatial_sequence_c3"
+            ],
+            "eligible": true,
+            "match_id": "fixture_spatial_sequence_pair3",
+            "matched_basis": "fixture matched stratum 3",
+            "unit_id": "fixture_spatial_sequence_c3"
+          },
+          {
+            "arm": "variant",
+            "eligibility_checked_at": "2027-01-04T08:00:00Z",
+            "eligibility_receipt_ids": [
+              "fixture_elig_fixture_spatial_sequence_v1"
+            ],
+            "eligible": true,
+            "match_id": "fixture_spatial_sequence_pair1",
+            "matched_basis": "fixture matched stratum 1",
+            "unit_id": "fixture_spatial_sequence_v1"
+          },
+          {
+            "arm": "variant",
+            "eligibility_checked_at": "2027-01-04T08:00:00Z",
+            "eligibility_receipt_ids": [
+              "fixture_elig_fixture_spatial_sequence_v2"
+            ],
+            "eligible": true,
+            "match_id": "fixture_spatial_sequence_pair2",
+            "matched_basis": "fixture matched stratum 2",
+            "unit_id": "fixture_spatial_sequence_v2"
+          },
+          {
+            "arm": "variant",
+            "eligibility_checked_at": "2027-01-04T08:00:00Z",
+            "eligibility_receipt_ids": [
+              "fixture_elig_fixture_spatial_sequence_v3"
+            ],
+            "eligible": true,
+            "match_id": "fixture_spatial_sequence_pair3",
+            "matched_basis": "fixture matched stratum 3",
+            "unit_id": "fixture_spatial_sequence_v3"
+          }
+        ],
+        "conversion_basis": "GROSS_CUSTOMER_PAYMENT",
+        "currency": "USD",
+        "eligibility_rule": "Fixture fixed eligible units before observation; no converted-only sampling.",
+        "eligible_unit": "one eligible sequence request",
+        "guardrails": [
+          {
+            "maximum_regression_per_eligible": "0",
+            "metric": "paid_conversion"
+          },
+          {
+            "maximum_regression_per_eligible": "0",
+            "metric": "accepted_delivery"
+          },
+          {
+            "maximum_regression_per_eligible": "0",
+            "metric": "nondelivery"
+          },
+          {
+            "maximum_regression_per_eligible": "0",
+            "metric": "customer_met"
+          },
+          {
+            "maximum_regression_per_eligible": "0",
+            "metric": "customer_not_met"
+          },
+          {
+            "maximum_regression_per_eligible": "0",
+            "metric": "reliability_failed"
+          },
+          {
+            "maximum_regression_per_eligible": "0",
+            "metric": "complaints"
+          },
+          {
+            "maximum_regression_per_eligible": "0",
+            "metric": "human_minutes"
+          }
+        ],
+        "locked_at": "2027-01-04T08:00:00Z",
+        "minimum_effect": "5",
+        "minimum_units_per_arm": 3
+      },
+      "expected": {
+        "actual_receipts_authenticated": false,
+        "arms": {
+          "control": {
+            "accepted_delivery_count": 3,
+            "adjusted_net_per_eligible_unit": {
+              "denominator": 3,
+              "numerator": "10"
+            },
+            "cleared_net_cash": "10",
+            "cleared_payment_count": 1,
+            "complaints": 0,
+            "complaints_unknown_count": 0,
+            "compliance_breach_count": 0,
+            "compliance_unknown_count": 0,
+            "customer_met_count": 3,
+            "customer_not_met_count": 0,
+            "customer_payments": "180",
+            "customer_unknown_count": 0,
+            "delivered_count": 3,
+            "delivery_pending_count": 0,
+            "eligible_count": 3,
+            "human_minutes": 6,
+            "no_sale_count": 0,
+            "nondelivery_count": 0,
+            "obligation_adjusted_net_cash": "10",
+            "outstanding_refund_obligations": "0",
+            "paid_conversion": {
+              "denominator": 3,
+              "numerator": "3"
+            },
+            "paid_costs": "20",
+            "paid_count": 3,
+            "paid_refunds": "0",
+            "reliability_failed_count": 0,
+            "reliability_unknown_count": 0,
+            "settled_receipts": "30",
+            "unpaid_cost_commitments": "0",
+            "unpaid_sale_count": 0
+          },
+          "variant": {
+            "accepted_delivery_count": 1,
+            "adjusted_net_per_eligible_unit": {
+              "denominator": 3,
+              "numerator": "126"
+            },
+            "cleared_net_cash": "151",
+            "cleared_payment_count": 2,
+            "complaints": 3,
+            "complaints_unknown_count": 0,
+            "compliance_breach_count": 1,
+            "compliance_unknown_count": 0,
+            "customer_met_count": 1,
+            "customer_not_met_count": 1,
+            "customer_payments": "210",
+            "customer_unknown_count": 0,
+            "delivered_count": 1,
+            "delivery_pending_count": 0,
+            "eligible_count": 3,
+            "human_minutes": 13,
+            "no_sale_count": 1,
+            "nondelivery_count": 1,
+            "obligation_adjusted_net_cash": "126",
+            "outstanding_refund_obligations": "15",
+            "paid_conversion": {
+              "denominator": 3,
+              "numerator": "2"
+            },
+            "paid_costs": "34",
+            "paid_count": 2,
+            "paid_refunds": "15",
+            "reliability_failed_count": 1,
+            "reliability_unknown_count": 0,
+            "settled_receipts": "200",
+            "unpaid_cost_commitments": "10",
+            "unpaid_sale_count": 0
+          }
+        },
+        "assignment_authenticated": false,
+        "best_proven": false,
+        "commercial_failure_attributed": false,
+        "conditional_cash_effect_met": true,
+        "conditional_compliance_met": false,
+        "conditional_practical_effect_met": false,
+        "conversion_basis": "GROSS_CUSTOMER_PAYMENT",
+        "declared_minimum_sample_met": true,
+        "difference_variant_minus_control": {
+          "denominator": 3,
+          "numerator": "116"
+        },
+        "execution_authorized": false,
+        "guardrail_expected_status": {
+          "accepted_delivery": "CONDITIONAL_REGRESSION",
+          "complaints": "CONDITIONAL_REGRESSION",
+          "customer_met": "CONDITIONAL_REGRESSION",
+          "customer_not_met": "CONDITIONAL_REGRESSION",
+          "human_minutes": "CONDITIONAL_REGRESSION",
+          "nondelivery": "CONDITIONAL_REGRESSION",
+          "paid_conversion": "CONDITIONAL_REGRESSION",
+          "reliability_failed": "CONDITIONAL_REGRESSION"
+        },
+        "guardrail_status": "CONDITIONAL_HOLD"
+      },
+      "experiment_options": {
+        "assigned": {
+          "control": [
+            "fixture_spatial_sequence_c1",
+            "fixture_spatial_sequence_c2",
+            "fixture_spatial_sequence_c3"
+          ],
+          "variant": [
+            "fixture_spatial_sequence_v1",
+            "fixture_spatial_sequence_v2",
+            "fixture_spatial_sequence_v3"
+          ]
+        },
+        "closes_at": "2027-01-11T09:00:00Z",
+        "control": "Fixture control alternative spatial_sequence",
+        "lever": "offer",
+        "starts_at": "2027-01-04T09:00:00Z",
+        "variant": "Fixture variant alternative spatial_sequence"
+      },
+      "id": "spatial_sequence",
+      "observed_through": "2027-01-11T09:00:00Z",
+      "records": [
+        {
+          "arm": "control",
+          "complaints": 0,
+          "complete": true,
+          "compliance": "MET",
+          "customer_outcome": "MET",
+          "customer_payments": "90",
+          "fulfillment_status": "DELIVERED_ACCEPTED",
+          "human_minutes": 2,
+          "outstanding_refund_obligations": "0",
+          "paid_costs": "10",
+          "paid_refunds": "0",
+          "receipt_ids": [
+            "fixture_outcome_fixture_spatial_sequence_c1"
+          ],
+          "reliability": "MET",
+          "sale_status": "PAID",
+          "settled_receipts": "30",
+          "unit_id": "fixture_spatial_sequence_c1",
+          "unpaid_cost_commitments": "0"
+        },
+        {
+          "arm": "control",
+          "complaints": 0,
+          "complete": true,
+          "compliance": "MET",
+          "customer_outcome": "MET",
+          "customer_payments": "70",
+          "fulfillment_status": "DELIVERED_ACCEPTED",
+          "human_minutes": 2,
+          "outstanding_refund_obligations": "0",
+          "paid_costs": "5",
+          "paid_refunds": "0",
+          "receipt_ids": [
+            "fixture_outcome_fixture_spatial_sequence_c2"
+          ],
+          "reliability": "MET",
+          "sale_status": "PAID",
+          "settled_receipts": "0",
+          "unit_id": "fixture_spatial_sequence_c2",
+          "unpaid_cost_commitments": "0"
+        },
+        {
+          "arm": "control",
+          "complaints": 0,
+          "complete": true,
+          "compliance": "MET",
+          "customer_outcome": "MET",
+          "customer_payments": "20",
+          "fulfillment_status": "DELIVERED_ACCEPTED",
+          "human_minutes": 2,
+          "outstanding_refund_obligations": "0",
+          "paid_costs": "5",
+          "paid_refunds": "0",
+          "receipt_ids": [
+            "fixture_outcome_fixture_spatial_sequence_c3"
+          ],
+          "reliability": "MET",
+          "sale_status": "PAID",
+          "settled_receipts": "0",
+          "unit_id": "fixture_spatial_sequence_c3",
+          "unpaid_cost_commitments": "0"
+        },
+        {
+          "arm": "variant",
+          "complaints": 0,
+          "complete": true,
+          "compliance": "MET",
+          "customer_outcome": "MET",
+          "customer_payments": "130",
+          "fulfillment_status": "DELIVERED_ACCEPTED",
+          "human_minutes": 2,
+          "outstanding_refund_obligations": "5",
+          "paid_costs": "20",
+          "paid_refunds": "5",
+          "receipt_ids": [
+            "fixture_outcome_fixture_spatial_sequence_v1"
+          ],
+          "reliability": "MET",
+          "sale_status": "PAID",
+          "settled_receipts": "120",
+          "unit_id": "fixture_spatial_sequence_v1",
+          "unpaid_cost_commitments": "5"
+        },
+        {
+          "arm": "variant",
+          "complaints": 2,
+          "complete": true,
+          "compliance": "BREACH",
+          "customer_outcome": "NOT_MET",
+          "customer_payments": "80",
+          "fulfillment_status": "NOT_DELIVERED",
+          "human_minutes": 10,
+          "outstanding_refund_obligations": "10",
+          "paid_costs": "10",
+          "paid_refunds": "10",
+          "receipt_ids": [
+            "fixture_outcome_fixture_spatial_sequence_v2"
+          ],
+          "reliability": "FAILED",
+          "sale_status": "PAID",
+          "settled_receipts": "80",
+          "unit_id": "fixture_spatial_sequence_v2",
+          "unpaid_cost_commitments": "5"
+        },
+        {
+          "arm": "variant",
+          "complaints": 1,
+          "complete": true,
+          "compliance": "MET",
+          "customer_outcome": "NOT_APPLICABLE",
+          "customer_payments": "0",
+          "fulfillment_status": "NOT_APPLICABLE",
+          "human_minutes": 1,
+          "outstanding_refund_obligations": "0",
+          "paid_costs": "4",
+          "paid_refunds": "0",
+          "receipt_ids": [
+            "fixture_outcome_fixture_spatial_sequence_v3"
+          ],
+          "reliability": "MET",
+          "sale_status": "NO_SALE",
+          "settled_receipts": "0",
+          "unit_id": "fixture_spatial_sequence_v3",
+          "unpaid_cost_commitments": "0"
+        }
+      ],
+      "scope": {
+        "business": "Fixture guided spatial sequence coaching tokens",
+        "buyer": "Fixture sequence rehearsal cohort",
+        "channel": "Fixture explicitly assigned route",
+        "fulfillment": "Fixture exact fulfillment classification",
+        "geography": "Fixture zone spatial_sequence",
+        "objective": "Fixture adjusted net cash per all eligible assigned units",
+        "offer": "Fixture guided spatial sequence token",
+        "payment": "Fixture payment and clearance distinguished",
+        "plan_id": "fixture-heldout-spatial_sequence"
+      }
+    },
+    {
+      "design_options": {
+        "assignment_receipt_id": "fixture_assignment_vibration_return",
+        "assignments": [
+          {
+            "arm": "control",
+            "eligibility_checked_at": "2027-01-04T08:00:00Z",
+            "eligibility_receipt_ids": [
+              "fixture_elig_fixture_vibration_return_c1"
+            ],
+            "eligible": true,
+            "match_id": "fixture_vibration_return_pair1",
+            "matched_basis": "fixture matched stratum 1",
+            "unit_id": "fixture_vibration_return_c1"
+          },
+          {
+            "arm": "control",
+            "eligibility_checked_at": "2027-01-04T08:00:00Z",
+            "eligibility_receipt_ids": [
+              "fixture_elig_fixture_vibration_return_c2"
+            ],
+            "eligible": true,
+            "match_id": "fixture_vibration_return_pair2",
+            "matched_basis": "fixture matched stratum 2",
+            "unit_id": "fixture_vibration_return_c2"
+          },
+          {
+            "arm": "control",
+            "eligibility_checked_at": "2027-01-04T08:00:00Z",
+            "eligibility_receipt_ids": [
+              "fixture_elig_fixture_vibration_return_c3"
+            ],
+            "eligible": true,
+            "match_id": "fixture_vibration_return_pair3",
+            "matched_basis": "fixture matched stratum 3",
+            "unit_id": "fixture_vibration_return_c3"
+          },
+          {
+            "arm": "variant",
+            "eligibility_checked_at": "2027-01-04T08:00:00Z",
+            "eligibility_receipt_ids": [
+              "fixture_elig_fixture_vibration_return_v1"
+            ],
+            "eligible": true,
+            "match_id": "fixture_vibration_return_pair1",
+            "matched_basis": "fixture matched stratum 1",
+            "unit_id": "fixture_vibration_return_v1"
+          },
+          {
+            "arm": "variant",
+            "eligibility_checked_at": "2027-01-04T08:00:00Z",
+            "eligibility_receipt_ids": [
+              "fixture_elig_fixture_vibration_return_v2"
+            ],
+            "eligible": true,
+            "match_id": "fixture_vibration_return_pair2",
+            "matched_basis": "fixture matched stratum 2",
+            "unit_id": "fixture_vibration_return_v2"
+          },
+          {
+            "arm": "variant",
+            "eligibility_checked_at": "2027-01-04T08:00:00Z",
+            "eligibility_receipt_ids": [
+              "fixture_elig_fixture_vibration_return_v3"
+            ],
+            "eligible": true,
+            "match_id": "fixture_vibration_return_pair3",
+            "matched_basis": "fixture matched stratum 3",
+            "unit_id": "fixture_vibration_return_v3"
+          }
+        ],
+        "conversion_basis": "GROSS_CUSTOMER_PAYMENT",
+        "currency": "USD",
+        "eligibility_rule": "Fixture fixed eligible units before observation; no converted-only sampling.",
+        "eligible_unit": "one eligible isolator request",
+        "guardrails": [
+          {
+            "maximum_regression_per_eligible": "0",
+            "metric": "paid_conversion"
+          },
+          {
+            "maximum_regression_per_eligible": "0",
+            "metric": "accepted_delivery"
+          },
+          {
+            "maximum_regression_per_eligible": "0",
+            "metric": "nondelivery"
+          },
+          {
+            "maximum_regression_per_eligible": "0",
+            "metric": "customer_met"
+          },
+          {
+            "maximum_regression_per_eligible": "0",
+            "metric": "customer_not_met"
+          },
+          {
+            "maximum_regression_per_eligible": "0",
+            "metric": "reliability_failed"
+          },
+          {
+            "maximum_regression_per_eligible": "0",
+            "metric": "complaints"
+          },
+          {
+            "maximum_regression_per_eligible": "1",
+            "metric": "human_minutes"
+          }
+        ],
+        "locked_at": "2027-01-04T08:00:00Z",
+        "minimum_effect": "10",
+        "minimum_units_per_arm": 4
+      },
+      "expected": {
+        "actual_receipts_authenticated": false,
+        "arms": {
+          "control": {
+            "accepted_delivery_count": 1,
+            "adjusted_net_per_eligible_unit": {
+              "denominator": 3,
+              "numerator": "11"
+            },
+            "cleared_net_cash": "17",
+            "cleared_payment_count": 1,
+            "complaints": 1,
+            "complaints_unknown_count": 0,
+            "compliance_breach_count": 0,
+            "compliance_unknown_count": 0,
+            "customer_met_count": 1,
+            "customer_not_met_count": 1,
+            "customer_payments": "30",
+            "customer_unknown_count": 0,
+            "delivered_count": 1,
+            "delivery_pending_count": 0,
+            "eligible_count": 3,
+            "human_minutes": 6,
+            "no_sale_count": 1,
+            "nondelivery_count": 1,
+            "obligation_adjusted_net_cash": "11",
+            "outstanding_refund_obligations": "0",
+            "paid_conversion": {
+              "denominator": 3,
+              "numerator": "1"
+            },
+            "paid_costs": "13",
+            "paid_count": 1,
+            "paid_refunds": "0",
+            "reliability_failed_count": 1,
+            "reliability_unknown_count": 0,
+            "settled_receipts": "30",
+            "unpaid_cost_commitments": "6",
+            "unpaid_sale_count": 1
+          },
+          "variant": {
+            "accepted_delivery_count": 1,
+            "adjusted_net_per_eligible_unit": {
+              "denominator": 3,
+              "numerator": "76"
+            },
+            "cleared_net_cash": "82",
+            "cleared_payment_count": 2,
+            "complaints": null,
+            "complaints_unknown_count": 1,
+            "compliance_breach_count": 0,
+            "compliance_unknown_count": 1,
+            "customer_met_count": 1,
+            "customer_not_met_count": 0,
+            "customer_payments": "130",
+            "customer_unknown_count": 1,
+            "delivered_count": 2,
+            "delivery_pending_count": 1,
+            "eligible_count": 3,
+            "human_minutes": 9,
+            "no_sale_count": 1,
+            "nondelivery_count": 0,
+            "obligation_adjusted_net_cash": "76",
+            "outstanding_refund_obligations": "5",
+            "paid_conversion": {
+              "denominator": 3,
+              "numerator": "2"
+            },
+            "paid_costs": "18",
+            "paid_count": 2,
+            "paid_refunds": "0",
+            "reliability_failed_count": 0,
+            "reliability_unknown_count": 1,
+            "settled_receipts": "100",
+            "unpaid_cost_commitments": "1",
+            "unpaid_sale_count": 0
+          }
+        },
+        "assignment_authenticated": false,
+        "best_proven": false,
+        "commercial_failure_attributed": false,
+        "conditional_cash_effect_met": true,
+        "conditional_compliance_met": false,
+        "conditional_practical_effect_met": false,
+        "conversion_basis": "GROSS_CUSTOMER_PAYMENT",
+        "declared_minimum_sample_met": false,
+        "difference_variant_minus_control": {
+          "denominator": 3,
+          "numerator": "65"
+        },
+        "execution_authorized": false,
+        "guardrail_expected_status": {
+          "accepted_delivery": "UNKNOWN_OUTCOMES",
+          "complaints": "UNKNOWN_OUTCOMES",
+          "customer_met": "UNKNOWN_OUTCOMES",
+          "customer_not_met": "UNKNOWN_OUTCOMES",
+          "human_minutes": "CONDITIONAL_WITHIN_TOLERANCE",
+          "nondelivery": "CONDITIONAL_WITHIN_TOLERANCE",
+          "paid_conversion": "CONDITIONAL_WITHIN_TOLERANCE",
+          "reliability_failed": "UNKNOWN_OUTCOMES"
+        },
+        "guardrail_status": "CONDITIONAL_HOLD"
+      },
+      "experiment_options": {
+        "assigned": {
+          "control": [
+            "fixture_vibration_return_c1",
+            "fixture_vibration_return_c2",
+            "fixture_vibration_return_c3"
+          ],
+          "variant": [
+            "fixture_vibration_return_v1",
+            "fixture_vibration_return_v2",
+            "fixture_vibration_return_v3"
+          ]
+        },
+        "closes_at": "2027-01-11T09:00:00Z",
+        "control": "Fixture control alternative vibration_return",
+        "lever": "offer",
+        "starts_at": "2027-01-04T09:00:00Z",
+        "variant": "Fixture variant alternative vibration_return"
+      },
+      "id": "vibration_return",
+      "observed_through": "2027-01-11T09:00:00Z",
+      "records": [
+        {
+          "arm": "control",
+          "complaints": 0,
+          "complete": true,
+          "compliance": "MET",
+          "customer_outcome": "MET",
+          "customer_payments": "30",
+          "fulfillment_status": "DELIVERED_ACCEPTED",
+          "human_minutes": 2,
+          "outstanding_refund_obligations": "0",
+          "paid_costs": "8",
+          "paid_refunds": "0",
+          "receipt_ids": [
+            "fixture_outcome_fixture_vibration_return_c1"
+          ],
+          "reliability": "MET",
+          "sale_status": "PAID",
+          "settled_receipts": "30",
+          "unit_id": "fixture_vibration_return_c1",
+          "unpaid_cost_commitments": "2"
+        },
+        {
+          "arm": "control",
+          "complaints": 1,
+          "complete": true,
+          "compliance": "MET",
+          "customer_outcome": "NOT_MET",
+          "customer_payments": "0",
+          "fulfillment_status": "NOT_DELIVERED",
+          "human_minutes": 3,
+          "outstanding_refund_obligations": "0",
+          "paid_costs": "3",
+          "paid_refunds": "0",
+          "receipt_ids": [
+            "fixture_outcome_fixture_vibration_return_c2"
+          ],
+          "reliability": "FAILED",
+          "sale_status": "UNPAID",
+          "settled_receipts": "0",
+          "unit_id": "fixture_vibration_return_c2",
+          "unpaid_cost_commitments": "4"
+        },
+        {
+          "arm": "control",
+          "complaints": 0,
+          "complete": true,
+          "compliance": "MET",
+          "customer_outcome": "NOT_APPLICABLE",
+          "customer_payments": "0",
+          "fulfillment_status": "NOT_APPLICABLE",
+          "human_minutes": 1,
+          "outstanding_refund_obligations": "0",
+          "paid_costs": "2",
+          "paid_refunds": "0",
+          "receipt_ids": [
+            "fixture_outcome_fixture_vibration_return_c3"
+          ],
+          "reliability": "MET",
+          "sale_status": "NO_SALE",
+          "settled_receipts": "0",
+          "unit_id": "fixture_vibration_return_c3",
+          "unpaid_cost_commitments": "0"
+        },
+        {
+          "arm": "variant",
+          "complaints": null,
+          "complete": true,
+          "compliance": "UNKNOWN",
+          "customer_outcome": "UNKNOWN",
+          "customer_payments": "100",
+          "fulfillment_status": "DELIVERED_PENDING",
+          "human_minutes": 3,
+          "outstanding_refund_obligations": "5",
+          "paid_costs": "12",
+          "paid_refunds": "0",
+          "receipt_ids": [
+            "fixture_outcome_fixture_vibration_return_v1"
+          ],
+          "reliability": "UNKNOWN",
+          "sale_status": "PAID",
+          "settled_receipts": "70",
+          "unit_id": "fixture_vibration_return_v1",
+          "unpaid_cost_commitments": "0"
+        },
+        {
+          "arm": "variant",
+          "complaints": 0,
+          "complete": true,
+          "compliance": "MET",
+          "customer_outcome": "MET",
+          "customer_payments": "30",
+          "fulfillment_status": "DELIVERED_ACCEPTED",
+          "human_minutes": 3,
+          "outstanding_refund_obligations": "0",
+          "paid_costs": "5",
+          "paid_refunds": "0",
+          "receipt_ids": [
+            "fixture_outcome_fixture_vibration_return_v2"
+          ],
+          "reliability": "MET",
+          "sale_status": "PAID",
+          "settled_receipts": "30",
+          "unit_id": "fixture_vibration_return_v2",
+          "unpaid_cost_commitments": "0"
+        },
+        {
+          "arm": "variant",
+          "complaints": 0,
+          "complete": true,
+          "compliance": "MET",
+          "customer_outcome": "NOT_APPLICABLE",
+          "customer_payments": "0",
+          "fulfillment_status": "NOT_APPLICABLE",
+          "human_minutes": 3,
+          "outstanding_refund_obligations": "0",
+          "paid_costs": "1",
+          "paid_refunds": "0",
+          "receipt_ids": [
+            "fixture_outcome_fixture_vibration_return_v3"
+          ],
+          "reliability": "MET",
+          "sale_status": "NO_SALE",
+          "settled_receipts": "0",
+          "unit_id": "fixture_vibration_return_v3",
+          "unpaid_cost_commitments": "1"
+        }
+      ],
+      "scope": {
+        "business": "Fixture reusable vibration isolator return cycle",
+        "buyer": "Fixture vibration-isolator staging station",
+        "channel": "Fixture explicitly assigned route",
+        "fulfillment": "Fixture exact fulfillment classification",
+        "geography": "Fixture zone vibration_return",
+        "objective": "Fixture adjusted net cash per all eligible assigned units",
+        "offer": "Fixture returnable isolator unit",
+        "payment": "Fixture payment and clearance distinguished",
+        "plan_id": "fixture-heldout-vibration_return"
+      }
+    }
+  ],
+  "labels": "SYNTHETIC_ONLY_NOT_COMMERCIAL_EVIDENCE",
+  "negative_controls": [
+    {
+      "case": "vibration_return",
+      "expected": "ValueError; do not impute zero outcomes",
+      "mutation": "remove last preassigned row",
+      "operation": "compare"
+    },
+    {
+      "case": "tactile_marker",
+      "expected": "ValueError",
+      "mutation": "set records[0].complete=false",
+      "operation": "compare"
+    },
+    {
+      "case": "braided_texture",
+      "expected": "ValueError",
+      "mutation": "duplicate records[0] replacing records[1]",
+      "operation": "compare"
+    },
+    {
+      "case": "spatial_sequence",
+      "expected": "ValueError",
+      "mutation": "change records[0].arm to variant",
+      "operation": "compare"
+    },
+    {
+      "case": "tactile_marker",
+      "expected": "ValueError",
+      "mutation": "observed_through=starts_at rather than common close",
+      "operation": "compare"
+    },
+    {
+      "case": "tactile_marker",
+      "expected": "ValueError",
+      "mutation": "records[0].customer_payments=59 while settled_receipts=60",
+      "operation": "compare"
+    },
+    {
+      "case": "braided_texture",
+      "expected": "ValueError; no duplicate shared cost/evidence reference",
+      "mutation": "records[1].receipt_ids=records[0].receipt_ids",
+      "operation": "compare"
+    },
+    {
+      "case": "vibration_return",
+      "expected": "ValueError",
+      "mutation": "replace records[0].receipt_ids with its preassignment eligibility ID",
+      "operation": "compare"
+    },
+    {
+      "case": "tactile_marker",
+      "expected": "ValueError",
+      "mutation": "assignments[0].eligibility_checked_at=starts_at, after lock",
+      "operation": "design"
+    },
+    {
+      "case": "tactile_marker",
+      "expected": "ValueError",
+      "mutation": "remove variant pair assignment",
+      "operation": "design"
+    },
+    {
+      "case": "tactile_marker",
+      "expected": "ValueError",
+      "mutation": "provide changed guardrail tolerance without rebuilding exact design",
+      "operation": "compare"
+    },
+    {
+      "case": "tactile_marker",
+      "expected": "cash/sample/compliance arithmetic unchanged; guardrail_status NOT_PREDECLARED, practical False, actual flags False",
+      "mutation": "omit all guardrails from predeclared design",
+      "operation": "design+compare"
+    }
+  ],
+  "note": "This file is the independent predeclared oracle; do not adjust against implementation output. All amounts and events are fabricated fixture inputs, no real outcomes. Existing generic effect-state dry-run benchmark separate.",
+  "protocol": "goal5_heldout_cohort_oracle_independently_predeclared_v1"
+}
