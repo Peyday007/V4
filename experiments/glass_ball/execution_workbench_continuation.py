@@ -92,29 +92,38 @@ def _prior_leads(round_):
     return prior,rows,explicit
 
 
-def _continuation_inputs(waves,prior_round,*,multi):
+def _continuation_inputs(waves,prior_round,*,multi,keep_archive=False):
     """Resolve full originals or explicit selectors against the same exact archive.
 
     Do not re-decode the archive for history validation or accept a precomputed
     decision/manifest as an original. The existing current-scope, exact closed
     wave and lead validation still runs on the selected originals.
     """
+    bound_archive=None
     if isinstance(prior_round,dict) and ("archive_fingerprint" in prior_round or multi):
-        from execution_workbench_archive import _select_rounds,_validate_round_selectors,_resolve_archive_input
+        from execution_workbench_archive import _select_archive_context,_validate_round_selectors,_resolve_archive_input
         key="round_fingerprints" if multi else "round_fingerprint"
         _fields(prior_round,("archive_fingerprint",key))
         ids=prior_round[key] if multi else [prior_round[key]]
         _validate_round_selectors(ids,prior_round["archive_fingerprint"])
         waves=_resolve_archive_input(waves)
-        waves,selected=_select_rounds(waves,ids,expected_fingerprint=prior_round["archive_fingerprint"])
+        waves,selected,originals=_select_archive_context(waves,ids,expected_fingerprint=prior_round["archive_fingerprint"])
+        if keep_archive:
+            bound_archive=(prior_round["archive_fingerprint"],waves,originals)
         prior_round=selected if multi else selected[0]
-    return _validate_history(waves),prior_round
+    elif keep_archive and isinstance(waves,dict):
+        # Only isolated in-memory archives reach this private session path.
+        from execution_workbench_archive import _decode
+        root=waves.get("archive_fingerprint")
+        waves,originals=_decode(waves)
+        bound_archive=(root,waves,originals)
+    return _validate_history(waves),prior_round,bound_archive
 
 
 def plan_continuation(request,waves,prior_round,*,max_urls_per_association,max_unique_urls,
                       retry_failed=False,resume_associations=None,max_fresh_reads=None):
     """Recompute from the original round as the exact append-only history grows."""
-    validated,prior_round=_continuation_inputs(waves,prior_round,multi=False)
+    validated,prior_round,_=_continuation_inputs(waves,prior_round,multi=False)
     return _plan_continuation(request,validated,prior_round,
         max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,
         retry_failed=retry_failed,resume_associations=resume_associations,max_fresh_reads=max_fresh_reads)
@@ -171,7 +180,7 @@ def plan_multi_continuation(request,waves,prior_rounds,*,max_urls_per_associatio
     attribution intact. Deferrals remain held until each declaring origin is
     explicitly resumed. No search or semantic adjudication is performed.
     """
-    validated,prior_rounds=_continuation_inputs(waves,prior_rounds,multi=True)
+    validated,prior_rounds,_=_continuation_inputs(waves,prior_rounds,multi=True)
     return _plan_multi_continuation(request,validated,prior_rounds,
         max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,
         retry_failed=retry_failed,resume_origins=resume_origins,max_fresh_reads=max_fresh_reads)
@@ -307,9 +316,9 @@ def _plan_merged_leads(request,validated,rows,held,*,receipt_fields,max_urls_per
         result["retained_review_plan"]=retained_plan
     return dict(result,continuation_fingerprint=_fingerprint(result))
 
-def _prepare_continuation(request,waves,prior_round,options,*,multi=False):
+def _prepare_continuation(request,waves,prior_round,options,*,multi=False,keep_archive=False):
     """One invocation-local history validation for planning and preview/collection."""
-    validated,prior_round=_continuation_inputs(waves,prior_round,multi=multi)
+    validated,prior_round,bound_archive=_continuation_inputs(waves,prior_round,multi=multi,keep_archive=keep_archive)
     plan=(_plan_multi_continuation if multi else _plan_continuation)(request,validated,prior_round,**options)
     prepared=_prepare(request,validated,plan["directives"],**plan["next_round_options"])
     cache=_cache_plan(prepared,validated) if prepared["picked"] and prepared["waves"] else None
@@ -325,7 +334,7 @@ def _prepare_continuation(request,waves,prior_round,options,*,multi=False):
         options_fingerprint=_fingerprint(options),
         continuation=plan,round_preview=preview,next_action=action,
         source_context_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED)
-    return dict(manifest,manifest_fingerprint=_fingerprint(manifest)),prepared,validated,cache
+    return dict(manifest,manifest_fingerprint=_fingerprint(manifest)),prepared,validated,cache,bound_archive
 
 
 def prepare_continuation_round(request,waves,prior_round,**options):
@@ -358,7 +367,7 @@ def start_continuation_round(request,waves,prior_round,*,expected_fingerprint,so
 
 
 def _start_bound_continuation(request,waves,prior_round,options,*,multi,expected_fingerprint,source_reader,source_capture_origin):
-    manifest,p,validated,cache=_prepare_continuation(request,waves,prior_round,options,multi=multi)
+    manifest,p,validated,cache,_=_prepare_continuation(request,waves,prior_round,options,multi=multi)
     return _dispatch_bound_direct(manifest,p,validated,cache,multi=multi,expected_fingerprint=expected_fingerprint,
         source_reader=source_reader,source_capture_origin=source_capture_origin)
 
@@ -388,7 +397,7 @@ def start_multi_continuation_retained_review_round(request,waves,prior_rounds,*,
 
 
 def _start_bound_retained(request,waves,prior_round,options,*,multi,expected_fingerprint,batch_fingerprint):
-    manifest,p,validated,_=_prepare_continuation(request,waves,prior_round,options,multi=multi)
+    manifest,p,validated,_,_=_prepare_continuation(request,waves,prior_round,options,multi=multi)
     return _dispatch_bound_retained(manifest,p,validated,multi=multi,expected_fingerprint=expected_fingerprint,
         batch_fingerprint=batch_fingerprint)
 
@@ -422,8 +431,8 @@ class ContinuationRoundSession:
         if isinstance(waves,dict) and "archive_path" in waves:
             raise ValueError("session requires an explicit in-memory archive snapshot")
         request,waves,prior_round,options=_isolate([request,waves,prior_round,options])
-        self.__manifest,self.__prepared,self.__validated,self.__cache=_prepare_continuation(
-            request,waves,prior_round,options,multi=multi)
+        self.__manifest,self.__prepared,self.__validated,self.__cache,self.__archive=_prepare_continuation(
+            request,waves,prior_round,options,multi=multi,keep_archive=True)
         self.__multi=multi
         self.__attempted=False
         self.__collected=None
@@ -457,17 +466,46 @@ class ContinuationRoundSession:
             self.__collected=round_
         return _isolate(round_)
 
+    def __check_completion(self,expected_round_fingerprint):
+        if self.__collected is None or self.__completed:
+            raise ValueError("one collected and not completed session round required")
+        if self.__collected["round_fingerprint"]!=expected_round_fingerprint:
+            raise ValueError("exact collected session round fingerprint required")
+
+    def __completion(self,notes,recheck_by):
+        return _complete(self.__collected,_isolate(notes),recheck_by=recheck_by,
+                         validated=self.__validated)
+
     def complete(self,notes,*,expected_round_fingerprint,recheck_by=None):
         """Complete one exact collected round with explicit review notes."""
         with self.__claim_lock:
-            if self.__collected is None or self.__completed:
-                raise ValueError("one collected and not completed session round required")
-            if self.__collected["round_fingerprint"]!=expected_round_fingerprint:
-                raise ValueError("exact collected session round fingerprint required")
-            result=_complete(self.__collected,_isolate(notes),recheck_by=recheck_by,
-                             validated=self.__validated)
+            self.__check_completion(expected_round_fingerprint)
+            result=_isolate(self.__completion(notes,recheck_by))
             self.__completed=True
-            return _isolate(result)
+            return result
+
+    def complete_and_archive(self,notes,*,expected_round_fingerprint,expected_archive_fingerprint,recheck_by=None):
+        """Complete and append to the exact in-memory archive bound at preparation.
+
+        Explicitly pin both immutable inputs. Preserve every old original
+        (including unselected and repeated records); use the existing complete
+        pack validation. No file writes, live archive claims or action authority.
+        """
+        from execution_workbench_archive import _bounded,_bounded_rounds,pack
+        with self.__claim_lock:
+            self.__check_completion(expected_round_fingerprint)
+            if self.__archive is None or self.__archive[0]!=expected_archive_fingerprint:
+                raise ValueError("exact session archive parent fingerprint required")
+            _,old,originals=self.__archive
+            if self.__collected["prior_waves"]!=old:
+                raise ValueError("round must use exact current archive history")
+            _bounded([*old,None])
+            all_originals=_bounded_rounds([*(originals or []),self.__collected])
+            result=self.__completion(notes,recheck_by)
+            updated=pack(result["waves"],rounds=all_originals)
+            detached=_isolate(result)
+            self.__completed=True
+            return {"archive":updated,"completion":detached,"execution_authorized":False}
 
 
 def _bind_continuation_round(round_,manifest,*,multi):

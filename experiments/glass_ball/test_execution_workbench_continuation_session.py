@@ -137,3 +137,80 @@ class ContinuationSessionTests(unittest.TestCase):
             got=s.complete(review,expected_round_fingerprint=fid)
             self.assertEqual(checked.call_count,1)
         self.assertEqual(got,expected)
+
+    def test_exact_archived_completion_preserves_unselected_originals_and_reuses_decode(self):
+        import execution_workbench_archive as archives
+        import execution_workbench_retention as retention
+        from test_execution_workbench_round import notes
+        q,waves,origins,_,_=setup(json.loads(ORACLE.read_text())["cases"][3],MODES[3])
+        archive=pack(waves,rounds=[*origins,origins[0]])
+        original=copy.deepcopy(archive)
+        root=archive["archive_fingerprint"]
+        selector=dict(archive_fingerprint=root,round_fingerprints=[origins[0]["round_fingerprint"]])
+        with patch.object(archives,"_decode",wraps=archives._decode) as decodes:
+            s=api.ContinuationRoundSession(q,archive,selector,multi=True,**BUDGET)
+            p=s.preview()
+            b=p["continuation"]["retained_review_plan"]["batches"][0]["batch_fingerprint"]
+            r=s.collect_retained(expected_fingerprint=p["manifest_fingerprint"],batch_fingerprint=b)
+            fid=r["round_fingerprint"]
+            review=[dict(n,classification="PARTIAL") for n in notes(r)]
+            archive["round_order"].clear()
+            with self.assertRaises(ValueError):s.complete_and_archive(review,expected_round_fingerprint=fid,expected_archive_fingerprint="0"*64)
+            with self.assertRaises(ValueError):s.complete_and_archive(review,expected_round_fingerprint="0"*64,expected_archive_fingerprint=root)
+            with self.assertRaises(ValueError):s.complete_and_archive([{"invalid":"note"}],expected_round_fingerprint=fid,expected_archive_fingerprint=root)
+            with patch.object(retention,"review",wraps=retention.review) as checked:
+                got=s.complete_and_archive(review,expected_round_fingerprint=fid,expected_archive_fingerprint=root)
+                self.assertEqual(checked.call_count,1)
+            self.assertEqual(decodes.call_count,1)
+        want=archives.complete_and_archive(original,r,review,expected_fingerprint=root)
+        self.assertEqual(got,want)
+        self.assertEqual(got["archive"]["round_order"],[*original["round_order"],fid])
+        self.assertEqual(got["archive"]["round_records"][origins[1]["round_fingerprint"]],original["round_records"][origins[1]["round_fingerprint"]])
+        with self.assertRaises(ValueError):s.complete(review,expected_round_fingerprint=fid)
+        with self.assertRaises(ValueError):s.complete_and_archive(review,expected_round_fingerprint=fid,expected_archive_fingerprint=root)
+
+    def test_archive_completion_still_rejects_rehashed_invalid_unselected_origin(self):
+        import execution_workbench_archive as archives
+        from execution_intelligence import _fingerprint
+        from test_execution_workbench_round import notes
+        q,waves,origins,_,_=setup(json.loads(ORACLE.read_text())["cases"][3],MODES[3])
+        archive=pack(waves,rounds=origins)
+        bad=copy.deepcopy(origins[1]);old=bad["round_fingerprint"]
+        bad["workbench"]={}
+        bad["round_fingerprint"]=_fingerprint({k:v for k,v in bad.items() if k!="round_fingerprint"})
+        new=bad["round_fingerprint"]
+        archive["round_order"][1]=new
+        archive["round_records"].pop(old)
+        archive["round_records"][new]={"prior_wave_count":len(bad["prior_waves"]),
+            "body":{k:v for k,v in bad.items() if k!="prior_waves"}}
+        archive["archive_fingerprint"]=_fingerprint({k:v for k,v in archive.items() if k!="archive_fingerprint"})
+        root=archive["archive_fingerprint"]
+        selector=dict(archive_fingerprint=root,round_fingerprints=[origins[0]["round_fingerprint"]])
+        s=api.ContinuationRoundSession(q,archive,selector,multi=True,**BUDGET)
+        p=s.preview();b=p["continuation"]["retained_review_plan"]["batches"][0]["batch_fingerprint"]
+        r=s.collect_retained(expected_fingerprint=p["manifest_fingerprint"],batch_fingerprint=b)
+        review=[dict(n,classification="PARTIAL") for n in notes(r)];fid=r["round_fingerprint"]
+        with self.assertRaises(ValueError):archives.complete_and_archive(archive,r,review,expected_fingerprint=root)
+        with self.assertRaises(ValueError):s.complete_and_archive(review,expected_round_fingerprint=fid,expected_archive_fingerprint=root)
+
+    def test_direct_bound_archive_completion_v1_v2_and_raw_list_refusal(self):
+        import execution_workbench_archive as archives
+        f=fixture.BoundContinuation("test_direct_exact_round_no_search_and_repeat_continuation");f.setUp()
+        cutoff="2027-01-01T00:00:00Z"
+        for a in (pack(f.waves),pack(f.waves,rounds=[f.first])):
+            with self.subTest(protocol=a["protocol"]):
+                root=a["archive_fingerprint"]
+                s=api.ContinuationRoundSession(f.req,a,f.first,**f.opts)
+                p=s.preview()
+                r=s.collect(expected_fingerprint=p["manifest_fingerprint"],source_reader=Reader({B:"Fixture B",D:"Fixture D"}))
+                want=archives.complete_and_archive(a,r,[],expected_fingerprint=root,recheck_by=cutoff)
+                got=s.complete_and_archive([],expected_round_fingerprint=r["round_fingerprint"],
+                                           expected_archive_fingerprint=root,recheck_by=cutoff)
+                self.assertEqual(got,want)
+        s=api.ContinuationRoundSession(f.req,f.waves,f.first,**f.opts)
+        p=s.preview()
+        r=s.collect(expected_fingerprint=p["manifest_fingerprint"],source_reader=Reader({B:"Fixture B",D:"Fixture D"}))
+        with self.assertRaises(ValueError):
+            s.complete_and_archive([],expected_round_fingerprint=r["round_fingerprint"],
+                                   expected_archive_fingerprint=pack(f.waves)["archive_fingerprint"],recheck_by=cutoff)
+        self.assertEqual(s.complete([],expected_round_fingerprint=r["round_fingerprint"],recheck_by=cutoff)["waves"][:len(f.waves)],f.waves)

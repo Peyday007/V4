@@ -194,8 +194,8 @@ def _resolve_archive_input(archive):
     return archive
 
 
-def _select_rounds(archive,round_fingerprints,*,expected_fingerprint):
-    """Resolve exact archive identities only; consumer still checks current scope/history."""
+def _select_archive_context(archive,round_fingerprints,*,expected_fingerprint):
+    """Internal exact decoded archive and selected identities; consumer checks scope/history."""
     _validate_round_selectors(round_fingerprints,expected_fingerprint)
     waves,rounds=_decode(archive)
     if expected_fingerprint!=archive["archive_fingerprint"]:
@@ -205,7 +205,12 @@ def _select_rounds(archive,round_fingerprints,*,expected_fingerprint):
     by_id={r["round_fingerprint"]:r for r in rounds}
     if not set(round_fingerprints)<=set(by_id):
         raise ValueError("missing exact original round")
-    return waves,[by_id[k] for k in round_fingerprints]
+    return waves,[by_id[k] for k in round_fingerprints],rounds
+
+
+def _select_rounds(archive,round_fingerprints,*,expected_fingerprint):
+    waves,selected,_=_select_archive_context(archive,round_fingerprints,expected_fingerprint=expected_fingerprint)
+    return waves,selected
 
 
 def recover_rounds(archive,round_fingerprints,*,expected_fingerprint):
