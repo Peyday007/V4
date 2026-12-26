@@ -387,10 +387,19 @@ def audit_remaining_horizon(arithmetic,scope):
                 d=row[day_key];c=row['contacts']
                 if type(d) is not int or type(c) is not int or not 0<=d<=scope['deadline_days'] or c<=0 or d in seen:raise ValueError('invalid conditional schedule')
                 seen.add(d);total+=c
-            return total
-        fixed=fixed_count(r['fixed_pilot_contact_schedule'],'day')
-        scale=fixed_count(r['conditional_post_review_contact_schedule'],'contact_day')
-        lower=max((v for v in (n,fixed) if v is not None),default=None)
+            return total,seen
+        pilot_row=fixed_count(r['fixed_pilot_contact_schedule'],'day')
+        scale_row=fixed_count(r['conditional_post_review_contact_schedule'],'contact_day')
+        fixed=pilot_row[0] if pilot_row is not None else None
+        scale=scale_row[0] if scale_row is not None else None
+        if fixed==0 or (fixed is None and scale is not None):
+            raise ValueError('empty or absent pilot')
+        if pilot_row is not None and scale_row is not None and scale_row[1] and max(pilot_row[1])>=min(scale_row[1]):
+            raise ValueError('overlapping or unordered phases')
+        # A fixed policy already has an exact conditional denominator. The
+        # generic assumed-conversion requirement is a DIFFERENT policy,
+        # not an additional restriction on that fixed threshold schedule.
+        lower=fixed if fixed is not None else n
         # The joined path's post-review cohort must be distinct from the
         # fixed pilot cohort; it is conditional, not a proof-release approval.
         joined=(fixed+scale if fixed is not None and scale is not None else None)
@@ -398,9 +407,13 @@ def audit_remaining_horizon(arithmetic,scope):
         joined_gap=max(0,joined-pool) if joined is not None else None
         status=('HOLD_REMAINING_DISTINCT_CONTACT_SHORTFALL' if gap or joined_gap else
                 'HOLD_CONTACT_REQUIREMENT_UNRESOLVED' if lower is None and joined is None else 'HOLD_DATED_REACHABILITY_UNPROVEN')
+        comparator=({'contact_requirement_authority':'EXACT_FIXED_CONDITIONAL_SCHEDULE_NOT_ASSUMED_CONVERSION',
+                     'generic_comparator_contact_shortfall':max(0,n-pool) if n is not None else None}
+                    if fixed is not None else {})
         return dict(denied,status=status,declared_remaining_contact_count=pool,
                     minimum_required_contacts_at_assumed_conversion=n,fixed_pilot_contacts=fixed,
                     conditional_joined_path_contacts=joined,minimum_contact_shortfall=gap,conditional_joined_path_contact_shortfall=joined_gap,
+                    **comparator,
                     modeled_windows={k:r[k] for k in ('assumed_booking_window_days','modeled_contact_purchase_window','conditional_acquisition_window_days')},
                     limitations='Availability on model-specific actual contact days, eligibility, operational capacity and actual paid demand require separate scope-matched evidence; no invented dates or automatic scale.')
     except (ValueError,TypeError,KeyError,OverflowError):
@@ -476,6 +489,7 @@ def audit_dated_availability(doc,scope):
         scale=fixed(req['conditional_post_review_contact_schedule'],'contact_day')
         checks={}
         if pilot is not None:
+            if not pilot:raise ValueError('empty fixed pilot')
             checks['fixed_pilot']=match_contact_windows(windows,pilot)
             if scale is not None:
                 if set(pilot)&set(scale) or (pilot and scale and max(pilot)>=min(scale)):raise ValueError('overlapping or unordered phase')

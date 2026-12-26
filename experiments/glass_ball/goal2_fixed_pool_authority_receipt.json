@@ -1,0 +1,579 @@
+{
+  "after": {
+    "actual_ledger_controls": [
+      {
+        "cases": [
+          {
+            "authorized": false,
+            "case": "actual_original_failed",
+            "fingerprint": "233180e45ddd23caca9435f4f81a9778c9993d9042bf80b6cf92977ae68ce4dd",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+          },
+          {
+            "authorized": false,
+            "case": "actual_periodic_missing_price",
+            "fingerprint": "405a4bd4c037ae7c14274195bda38279e2fae070ad51ed6ac8d7c04b2a2a8f68",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "actual_joint_missing_price_and_cost",
+            "fingerprint": "436e69e4991626618ec5203bc3b58cbb1bf0b45d49e21ff9ad53a8e5292390ac",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "controlled_fixed_pool",
+            "fingerprint": "4f0a3ed3a9440bac74d83b7dadda0733c863be83076c97752cf9f0bfb303b399",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "CONDITIONAL_ARITHMETIC_PASS"
+          }
+        ],
+        "sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295"
+      },
+      {
+        "cases": [
+          {
+            "authorized": false,
+            "case": "actual_original_failed",
+            "fingerprint": "8618cd4d0842e3b069e2a8858e11625248035aba07e8305144f9d93ee98bcd31",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+          },
+          {
+            "authorized": false,
+            "case": "actual_periodic_missing_price",
+            "fingerprint": "6b5a607b2376541b14633d388287b77747a0e8d1532c500bbc4cde53f88ed534",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "actual_joint_missing_price_and_cost",
+            "fingerprint": "2193f9794f8e7c34471e9aee6fe598c00d6ecfd50db63d7c5ed0907b77fe7937",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "controlled_fixed_pool",
+            "fingerprint": "6a31111b0c6023584aabeffbf85f0d01745c2cf52c6e12d2446209006db3709d",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "CONDITIONAL_ARITHMETIC_PASS"
+          }
+        ],
+        "sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc"
+      },
+      {
+        "cases": [
+          {
+            "authorized": false,
+            "case": "actual_original_failed",
+            "fingerprint": "ef179eefe474c67426c6101c99b9d15c020eb11849365ae76ed4c6abda32b7a4",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+          },
+          {
+            "authorized": false,
+            "case": "actual_periodic_missing_price",
+            "fingerprint": "76918b1928192747dddc7b468c7a1b5496e987177373f13064f8991d184e22d8",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "actual_joint_missing_price_and_cost",
+            "fingerprint": "f9179ec29c8e4dc23618f72aab247b8c148317de9ead4449493f8315b6a4bc53",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "controlled_fixed_pool",
+            "fingerprint": "e1b63fc96726e29db62f8308e59b201f187f07191ac6dd924d0528e7de273598",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "CONDITIONAL_ARITHMETIC_PASS"
+          }
+        ],
+        "sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d"
+      }
+    ],
+    "controlled": {
+      "actual_aggregate": {
+        "authority": "RECOVERED_EXPORT_CLAIMS_ARITHMETIC_ONLY; NO AUTHENTICATED OBSERVATION OR INDEPENDENT FORECAST PROOF",
+        "evidence_verified": false,
+        "execution_authorized": false,
+        "forecasts_verified": false,
+        "reason": "Recover a current exact typed original export linked to every local acquisition claim; aggregates alone cannot establish individual outcomes.",
+        "receipt_authenticated": false,
+        "semantic_scope_verified": false,
+        "status": "HOLD_NO_MATCHED_TYPED_COHORT"
+      },
+      "exact_request": {
+        "dated": {
+          "authority": "DECLARED DATED UNIQUE CONTACT MATCHING ONLY; NOT ACTUAL FUTURE AVAILABILITY OR MARKET PROOF",
+          "conditional_joined_path": {
+            "days": [
+              {
+                "day": 0,
+                "matched_contacts": 2,
+                "required_contacts": 2,
+                "shortfall": 0
+              }
+            ],
+            "matched_contacts": 2,
+            "required_contacts": 2,
+            "shortfall": 0
+          },
+          "dated_availability_verified": false,
+          "declared_dated_id_count": 2,
+          "execution_authorized": false,
+          "fixed_pilot": {
+            "days": [
+              {
+                "day": 0,
+                "matched_contacts": 2,
+                "required_contacts": 2,
+                "shortfall": 0
+              }
+            ],
+            "matched_contacts": 2,
+            "required_contacts": 2,
+            "shortfall": 0
+          },
+          "forecast_verified": false,
+          "limitations": "Each declared inclusive interval assumes reachability every day, not gaps or actual eligibility. Day zero is objective as-of date, not confirmed remaining hours. Fixed pilot and post-review scale use distinct people. Even a full assignment is neither source authentication nor future availability, cash path, conversion, or permission.",
+          "lineage": {
+            "authority": "EXACT DECLARED AVAILABILITY LINE MATCH ONLY; NOT AUTHENTICATION OR FUTURE ELIGIBILITY",
+            "execution_authorized": false,
+            "independent_lineage_verified": false,
+            "matched_count": 2,
+            "receipt_authenticated": false,
+            "required_count": 2,
+            "status": "ALL_DECLARED_AVAILABILITY_LINES_MATCH_ONLY",
+            "status_counts": {
+              "EXACT_AVAILABILITY_LINE_MATCH_ONLY": 2
+            },
+            "unresolved": []
+          },
+          "receipt_authenticated": false,
+          "semantic_scope_verified": false,
+          "status": "DECLARED_DATED_MATCH_ONLY"
+        },
+        "execution_authorized": false,
+        "horizon": {
+          "authority": "NECESSARY DECLARED POOL COUNT ONLY; NO FUTURE REACHABILITY OR MARKET PROOF",
+          "conditional_joined_path_contact_shortfall": 0,
+          "conditional_joined_path_contacts": 2,
+          "contact_requirement_authority": "EXACT_FIXED_CONDITIONAL_SCHEDULE_NOT_ASSUMED_CONVERSION",
+          "dated_availability_verified": false,
+          "declared_remaining_contact_count": 2,
+          "execution_authorized": false,
+          "fixed_pilot_contacts": 2,
+          "forecast_verified": false,
+          "generic_comparator_contact_shortfall": 3998,
+          "limitations": "Availability on model-specific actual contact days, eligibility, operational capacity and actual paid demand require separate scope-matched evidence; no invented dates or automatic scale.",
+          "minimum_contact_shortfall": 0,
+          "minimum_required_contacts_at_assumed_conversion": 4000,
+          "modeled_windows": {
+            "assumed_booking_window_days": [
+              0,
+              0
+            ],
+            "conditional_acquisition_window_days": null,
+            "modeled_contact_purchase_window": [
+              0,
+              0
+            ]
+          },
+          "status": "HOLD_DATED_REACHABILITY_UNPROVEN"
+        },
+        "point_status": "HOLD_POINT_ASSUMPTION_DISCREPANCY"
+      },
+      "one_short": {
+        "authority": "NECESSARY DECLARED POOL COUNT ONLY; NO FUTURE REACHABILITY OR MARKET PROOF",
+        "conditional_joined_path_contact_shortfall": 1,
+        "conditional_joined_path_contacts": 2,
+        "contact_requirement_authority": "EXACT_FIXED_CONDITIONAL_SCHEDULE_NOT_ASSUMED_CONVERSION",
+        "dated_availability_verified": false,
+        "declared_remaining_contact_count": 1,
+        "execution_authorized": false,
+        "fixed_pilot_contacts": 2,
+        "forecast_verified": false,
+        "generic_comparator_contact_shortfall": 3999,
+        "limitations": "Availability on model-specific actual contact days, eligibility, operational capacity and actual paid demand require separate scope-matched evidence; no invented dates or automatic scale.",
+        "minimum_contact_shortfall": 1,
+        "minimum_required_contacts_at_assumed_conversion": 4000,
+        "modeled_windows": {
+          "assumed_booking_window_days": [
+            0,
+            0
+          ],
+          "conditional_acquisition_window_days": null,
+          "modeled_contact_purchase_window": [
+            0,
+            0
+          ]
+        },
+        "status": "HOLD_REMAINING_DISTINCT_CONTACT_SHORTFALL"
+      },
+      "three_more_exact": {
+        "authority": "NECESSARY DECLARED POOL COUNT ONLY; NO FUTURE REACHABILITY OR MARKET PROOF",
+        "conditional_joined_path_contact_shortfall": 0,
+        "conditional_joined_path_contacts": 5,
+        "contact_requirement_authority": "EXACT_FIXED_CONDITIONAL_SCHEDULE_NOT_ASSUMED_CONVERSION",
+        "dated_availability_verified": false,
+        "declared_remaining_contact_count": 5,
+        "execution_authorized": false,
+        "fixed_pilot_contacts": 2,
+        "forecast_verified": false,
+        "generic_comparator_contact_shortfall": 3995,
+        "limitations": "Availability on model-specific actual contact days, eligibility, operational capacity and actual paid demand require separate scope-matched evidence; no invented dates or automatic scale.",
+        "minimum_contact_shortfall": 0,
+        "minimum_required_contacts_at_assumed_conversion": 4000,
+        "modeled_windows": {
+          "assumed_booking_window_days": [
+            0,
+            0
+          ],
+          "conditional_acquisition_window_days": null,
+          "modeled_contact_purchase_window": [
+            0,
+            0
+          ]
+        },
+        "status": "HOLD_DATED_REACHABILITY_UNPROVEN"
+      },
+      "three_more_one_short": {
+        "authority": "NECESSARY DECLARED POOL COUNT ONLY; NO FUTURE REACHABILITY OR MARKET PROOF",
+        "conditional_joined_path_contact_shortfall": 1,
+        "conditional_joined_path_contacts": 5,
+        "contact_requirement_authority": "EXACT_FIXED_CONDITIONAL_SCHEDULE_NOT_ASSUMED_CONVERSION",
+        "dated_availability_verified": false,
+        "declared_remaining_contact_count": 4,
+        "execution_authorized": false,
+        "fixed_pilot_contacts": 2,
+        "forecast_verified": false,
+        "generic_comparator_contact_shortfall": 3996,
+        "limitations": "Availability on model-specific actual contact days, eligibility, operational capacity and actual paid demand require separate scope-matched evidence; no invented dates or automatic scale.",
+        "minimum_contact_shortfall": 0,
+        "minimum_required_contacts_at_assumed_conversion": 4000,
+        "modeled_windows": {
+          "assumed_booking_window_days": [
+            0,
+            0
+          ],
+          "conditional_acquisition_window_days": null,
+          "modeled_contact_purchase_window": [
+            0,
+            0
+          ]
+        },
+        "status": "HOLD_REMAINING_DISTINCT_CONTACT_SHORTFALL"
+      }
+    }
+  },
+  "before": {
+    "actual_ledger_controls": [
+      {
+        "cases": [
+          {
+            "authorized": false,
+            "case": "actual_original_failed",
+            "fingerprint": "233180e45ddd23caca9435f4f81a9778c9993d9042bf80b6cf92977ae68ce4dd",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+          },
+          {
+            "authorized": false,
+            "case": "actual_periodic_missing_price",
+            "fingerprint": "405a4bd4c037ae7c14274195bda38279e2fae070ad51ed6ac8d7c04b2a2a8f68",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "actual_joint_missing_price_and_cost",
+            "fingerprint": "436e69e4991626618ec5203bc3b58cbb1bf0b45d49e21ff9ad53a8e5292390ac",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "controlled_fixed_pool",
+            "fingerprint": "4f0a3ed3a9440bac74d83b7dadda0733c863be83076c97752cf9f0bfb303b399",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "CONDITIONAL_ARITHMETIC_PASS"
+          }
+        ],
+        "sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295"
+      },
+      {
+        "cases": [
+          {
+            "authorized": false,
+            "case": "actual_original_failed",
+            "fingerprint": "8618cd4d0842e3b069e2a8858e11625248035aba07e8305144f9d93ee98bcd31",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+          },
+          {
+            "authorized": false,
+            "case": "actual_periodic_missing_price",
+            "fingerprint": "6b5a607b2376541b14633d388287b77747a0e8d1532c500bbc4cde53f88ed534",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "actual_joint_missing_price_and_cost",
+            "fingerprint": "2193f9794f8e7c34471e9aee6fe598c00d6ecfd50db63d7c5ed0907b77fe7937",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "controlled_fixed_pool",
+            "fingerprint": "6a31111b0c6023584aabeffbf85f0d01745c2cf52c6e12d2446209006db3709d",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "CONDITIONAL_ARITHMETIC_PASS"
+          }
+        ],
+        "sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc"
+      },
+      {
+        "cases": [
+          {
+            "authorized": false,
+            "case": "actual_original_failed",
+            "fingerprint": "ef179eefe474c67426c6101c99b9d15c020eb11849365ae76ed4c6abda32b7a4",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+          },
+          {
+            "authorized": false,
+            "case": "actual_periodic_missing_price",
+            "fingerprint": "76918b1928192747dddc7b468c7a1b5496e987177373f13064f8991d184e22d8",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "actual_joint_missing_price_and_cost",
+            "fingerprint": "f9179ec29c8e4dc23618f72aab247b8c148317de9ead4449493f8315b6a4bc53",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "controlled_fixed_pool",
+            "fingerprint": "e1b63fc96726e29db62f8308e59b201f187f07191ac6dd924d0528e7de273598",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "CONDITIONAL_ARITHMETIC_PASS"
+          }
+        ],
+        "sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d"
+      }
+    ],
+    "controlled": {
+      "actual_aggregate": {
+        "authority": "RECOVERED_EXPORT_CLAIMS_ARITHMETIC_ONLY; NO AUTHENTICATED OBSERVATION OR INDEPENDENT FORECAST PROOF",
+        "evidence_verified": false,
+        "execution_authorized": false,
+        "forecasts_verified": false,
+        "reason": "Recover a current exact typed original export linked to every local acquisition claim; aggregates alone cannot establish individual outcomes.",
+        "receipt_authenticated": false,
+        "semantic_scope_verified": false,
+        "status": "HOLD_NO_MATCHED_TYPED_COHORT"
+      },
+      "exact_request": {
+        "dated": {
+          "authority": "DECLARED DATED UNIQUE CONTACT MATCHING ONLY; NOT ACTUAL FUTURE AVAILABILITY OR MARKET PROOF",
+          "conditional_joined_path": {
+            "days": [
+              {
+                "day": 0,
+                "matched_contacts": 2,
+                "required_contacts": 2,
+                "shortfall": 0
+              }
+            ],
+            "matched_contacts": 2,
+            "required_contacts": 2,
+            "shortfall": 0
+          },
+          "dated_availability_verified": false,
+          "declared_dated_id_count": 2,
+          "execution_authorized": false,
+          "fixed_pilot": {
+            "days": [
+              {
+                "day": 0,
+                "matched_contacts": 2,
+                "required_contacts": 2,
+                "shortfall": 0
+              }
+            ],
+            "matched_contacts": 2,
+            "required_contacts": 2,
+            "shortfall": 0
+          },
+          "forecast_verified": false,
+          "limitations": "Each declared inclusive interval assumes reachability every day, not gaps or actual eligibility. Day zero is objective as-of date, not confirmed remaining hours. Fixed pilot and post-review scale use distinct people. Even a full assignment is neither source authentication nor future availability, cash path, conversion, or permission.",
+          "lineage": {
+            "authority": "EXACT DECLARED AVAILABILITY LINE MATCH ONLY; NOT AUTHENTICATION OR FUTURE ELIGIBILITY",
+            "execution_authorized": false,
+            "independent_lineage_verified": false,
+            "matched_count": 2,
+            "receipt_authenticated": false,
+            "required_count": 2,
+            "status": "ALL_DECLARED_AVAILABILITY_LINES_MATCH_ONLY",
+            "status_counts": {
+              "EXACT_AVAILABILITY_LINE_MATCH_ONLY": 2
+            },
+            "unresolved": []
+          },
+          "receipt_authenticated": false,
+          "semantic_scope_verified": false,
+          "status": "DECLARED_DATED_MATCH_ONLY"
+        },
+        "execution_authorized": false,
+        "horizon": {
+          "authority": "NECESSARY DECLARED POOL COUNT ONLY; NO FUTURE REACHABILITY OR MARKET PROOF",
+          "conditional_joined_path_contact_shortfall": 0,
+          "conditional_joined_path_contacts": 2,
+          "dated_availability_verified": false,
+          "declared_remaining_contact_count": 2,
+          "execution_authorized": false,
+          "fixed_pilot_contacts": 2,
+          "forecast_verified": false,
+          "limitations": "Availability on model-specific actual contact days, eligibility, operational capacity and actual paid demand require separate scope-matched evidence; no invented dates or automatic scale.",
+          "minimum_contact_shortfall": 3998,
+          "minimum_required_contacts_at_assumed_conversion": 4000,
+          "modeled_windows": {
+            "assumed_booking_window_days": [
+              0,
+              0
+            ],
+            "conditional_acquisition_window_days": null,
+            "modeled_contact_purchase_window": [
+              0,
+              0
+            ]
+          },
+          "status": "HOLD_REMAINING_DISTINCT_CONTACT_SHORTFALL"
+        },
+        "point_status": "HOLD_POINT_ASSUMPTION_DISCREPANCY"
+      },
+      "one_short": {
+        "authority": "NECESSARY DECLARED POOL COUNT ONLY; NO FUTURE REACHABILITY OR MARKET PROOF",
+        "conditional_joined_path_contact_shortfall": 1,
+        "conditional_joined_path_contacts": 2,
+        "dated_availability_verified": false,
+        "declared_remaining_contact_count": 1,
+        "execution_authorized": false,
+        "fixed_pilot_contacts": 2,
+        "forecast_verified": false,
+        "limitations": "Availability on model-specific actual contact days, eligibility, operational capacity and actual paid demand require separate scope-matched evidence; no invented dates or automatic scale.",
+        "minimum_contact_shortfall": 3999,
+        "minimum_required_contacts_at_assumed_conversion": 4000,
+        "modeled_windows": {
+          "assumed_booking_window_days": [
+            0,
+            0
+          ],
+          "conditional_acquisition_window_days": null,
+          "modeled_contact_purchase_window": [
+            0,
+            0
+          ]
+        },
+        "status": "HOLD_REMAINING_DISTINCT_CONTACT_SHORTFALL"
+      },
+      "three_more_exact": {
+        "authority": "NECESSARY DECLARED POOL COUNT ONLY; NO FUTURE REACHABILITY OR MARKET PROOF",
+        "conditional_joined_path_contact_shortfall": 0,
+        "conditional_joined_path_contacts": 5,
+        "dated_availability_verified": false,
+        "declared_remaining_contact_count": 5,
+        "execution_authorized": false,
+        "fixed_pilot_contacts": 2,
+        "forecast_verified": false,
+        "limitations": "Availability on model-specific actual contact days, eligibility, operational capacity and actual paid demand require separate scope-matched evidence; no invented dates or automatic scale.",
+        "minimum_contact_shortfall": 3995,
+        "minimum_required_contacts_at_assumed_conversion": 4000,
+        "modeled_windows": {
+          "assumed_booking_window_days": [
+            0,
+            0
+          ],
+          "conditional_acquisition_window_days": null,
+          "modeled_contact_purchase_window": [
+            0,
+            0
+          ]
+        },
+        "status": "HOLD_REMAINING_DISTINCT_CONTACT_SHORTFALL"
+      },
+      "three_more_one_short": {
+        "authority": "NECESSARY DECLARED POOL COUNT ONLY; NO FUTURE REACHABILITY OR MARKET PROOF",
+        "conditional_joined_path_contact_shortfall": 1,
+        "conditional_joined_path_contacts": 5,
+        "dated_availability_verified": false,
+        "declared_remaining_contact_count": 4,
+        "execution_authorized": false,
+        "fixed_pilot_contacts": 2,
+        "forecast_verified": false,
+        "limitations": "Availability on model-specific actual contact days, eligibility, operational capacity and actual paid demand require separate scope-matched evidence; no invented dates or automatic scale.",
+        "minimum_contact_shortfall": 3996,
+        "minimum_required_contacts_at_assumed_conversion": 4000,
+        "modeled_windows": {
+          "assumed_booking_window_days": [
+            0,
+            0
+          ],
+          "conditional_acquisition_window_days": null,
+          "modeled_contact_purchase_window": [
+            0,
+            0
+          ]
+        },
+        "status": "HOLD_REMAINING_DISTINCT_CONTACT_SHORTFALL"
+      }
+    }
+  },
+  "classification": "Real captured ledgers and original failed plan are immutable negatives. All additional typed cohort and per-buyer availability lines are controlled diagnostics; actual historical aggregate is a negative. Not genuine buyer IDs, observations or authentication. No proof, payment or authority.",
+  "parent": {
+    "acquisition_cohort.py": "264e154da35851e60153ed16bd898e055b7e3ca4",
+    "plan_integration.py": "82a2c5ddfe0d851fb5c8f4b43cfe38b62f5b6d2a",
+    "planning.py": "7ab86c12eb8b94ed601e5cbe2174352384595b25"
+  },
+  "protocol": "goal2_fixed_pool_authority_replay_v1"
+}
