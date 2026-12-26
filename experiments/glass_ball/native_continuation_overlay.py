@@ -220,7 +220,7 @@ def export(base,catalog,state,*,origin,selection_at,previous=None,expected_previ
         prior=restore(base,catalog,previous,expected_sha256=expected_previous_sha256)
         generation=previous['generation']+1
         old=previous['origin']
-        require(int(origin['run_id'])>int(old['run_id']) and parse(selection_at)>=parse(old['completed_at']),
+        require(origin['run_id']!=old['run_id'] and origin['run_id'] not in {r.get('origin',{}).get('run_id') for r in prior.get(transport.HISTORY,{}).values()} and parse(selection_at)>=parse(old['completed_at']),
                 'non-successor original run or time')
     increment=_delta(prior,state)
     for key in increment.get('search_receipts',{}):

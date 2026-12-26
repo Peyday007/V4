@@ -52,7 +52,7 @@ def _write_new(path,raw):
         raise
 
 
-def _apply(ledger,catalog,packet,output,*,ledger_sha256,catalog_sha256,packet_sha256,positive_work_out=None):
+def _apply(ledger,catalog,packet,output,*,ledger_sha256,catalog_sha256,packet_sha256,positive_work_out=None,next_selection_at=None):
     state=read_pinned(ledger,ledger_sha256,MAX_LEDGER)
     sources=read_pinned(catalog,catalog_sha256,MAX_CATALOG)['sources']
     value=read_pinned(packet,packet_sha256,MAX_PACKET)
@@ -106,7 +106,19 @@ def _apply(ledger,catalog,packet,output,*,ledger_sha256,catalog_sha256,packet_sh
             source_origin={'run_id':origin['run_id'],'run_attempt':origin['run_attempt'],
                            'producer_sha':origin['producer_sha'],'review_comment_id':identity['id'],
                            'reviewer_id':identity['reviewer_id'],'review_issue':identity['issue']}
-            updated,intake=consumer.consume(updated,sources,work,source_origin)
+            # Original-lane structural rederivation uses the original clock.
+            # The NEXT task link must see the just-retained source and late
+            # frame review; their actual review times are never overwritten.
+            if next_selection_at is not None:
+                from native_selection_clock import at,parse
+                minimum=[parse(origin['completed_at']),parse(identity['created_at'])]
+                if value['frame'] is not None:minimum.append(parse(value['frame']['reviewed_at']))
+                if parse(next_selection_at)<max(minimum):
+                    raise ValueError('next selection predates authenticated original review/transport completion')
+                with at(next_selection_at):
+                    updated,intake=consumer.consume(updated,sources,work,source_origin)
+            else:
+                updated,intake=consumer.consume(updated,sources,work,source_origin)
     # Only write after all lanes and all original/positive question accounting
     # validate. Never put the source quote or private draft into public stdout.
     _private_dir(output.parent)
@@ -135,16 +147,21 @@ def _apply(ledger,catalog,packet,output,*,ledger_sha256,catalog_sha256,packet_sh
                 'literal_extracted_count':sum(r['literal_reference'] is not None for r in intake['results']) if work else 0} if extended else {}),
             'commercial_qualification':False,'rental_authorized':False,'paid_ready':0}
 
-def apply(ledger,catalog,packet,output,*,ledger_sha256,catalog_sha256,packet_sha256,positive_work_out=None,selection_at=None):
+def apply(ledger,catalog,packet,output,*,ledger_sha256,catalog_sha256,packet_sha256,positive_work_out=None,selection_at=None,next_selection_at=None):
     """Reconstruct the original selection clock when a protected caller has authenticated it.
 
     Legacy calls remain byte-compatible. This context cannot authenticate a
     timestamp or authorize review, research, qualification or rent.
     """
     args=dict(ledger_sha256=ledger_sha256,catalog_sha256=catalog_sha256,
-              packet_sha256=packet_sha256,positive_work_out=positive_work_out)
-    if selection_at is None:return _apply(ledger,catalog,packet,output,**args)
+              packet_sha256=packet_sha256,positive_work_out=positive_work_out,next_selection_at=next_selection_at)
+    if selection_at is None:
+        if next_selection_at is not None:raise ValueError('next clock without original clock')
+        return _apply(ledger,catalog,packet,output,**args)
     from native_selection_clock import at
+    if next_selection_at is None:raise ValueError('original replay clock requires separately recorded next selection clock')
+    from native_selection_clock import parse
+    if parse(next_selection_at)<parse(selection_at):raise ValueError('next selection predates original')
     with at(selection_at):
         return _apply(ledger,catalog,packet,output,**args)
 
@@ -154,10 +171,10 @@ def main():
     for role in ('ledger','catalog','packet'):
         p.add_argument('--'+role,type=Path,required=True)
         p.add_argument('--expect-'+role+'-sha256',required=True)
-    p.add_argument('--out',type=Path,required=True);p.add_argument('--positive-work-out',type=Path);p.add_argument('--selection-at');a=p.parse_args()
+    p.add_argument('--out',type=Path,required=True);p.add_argument('--positive-work-out',type=Path);p.add_argument('--selection-at');p.add_argument('--next-selection-at');a=p.parse_args()
     try:
         value=apply(a.ledger,a.catalog,a.packet,a.out,ledger_sha256=a.expect_ledger_sha256,
-                    catalog_sha256=a.expect_catalog_sha256,packet_sha256=a.expect_packet_sha256,positive_work_out=a.positive_work_out,selection_at=a.selection_at)
+                    catalog_sha256=a.expect_catalog_sha256,packet_sha256=a.expect_packet_sha256,positive_work_out=a.positive_work_out,selection_at=a.selection_at,next_selection_at=a.next_selection_at)
         print(json.dumps(value,sort_keys=True))
     except (OSError,ValueError,KeyError,TypeError,AttributeError):
         raise SystemExit('Original native scheduling replay refused; no commercial admission or rental.')

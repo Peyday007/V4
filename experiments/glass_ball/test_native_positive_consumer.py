@@ -85,6 +85,28 @@ class PositiveConsumerTests(unittest.TestCase):
                 self.assertEqual(len(out[c.HISTORY]),1);self.assertEqual(len(out[transport.PENDING]),1)
                 self.assertEqual(out['investigations'],f.state['investigations'])
                 self.assertNotIn(self.item['source']['quote'],str(out[c.HISTORY]))
+                # Original selection predates accepted review. Next task
+                # consumption must use the subsequent protected clock.
+                from native_selection_clock import now,parse
+                from datetime import timedelta
+                checked=parse(summary['reviewer_identity']['created_at'])
+                original=(checked-timedelta(seconds=1)).strftime('%Y-%m-%dT%H:%M:%SZ')
+                next_time=(checked+timedelta(seconds=1)).strftime('%Y-%m-%dT%H:%M:%SZ')
+                packet['transport']['origin']['completed_at']=summary['reviewer_identity']['created_at']
+                raw=json.dumps(packet).encode();paths[2].write_bytes(raw)
+                seen=[];original_consume=c.consume
+                def capture(*args,**kwargs):
+                    seen.append(now());return original_consume(*args,**kwargs)
+                with patch.object(c,'consume',side_effect=capture):
+                    runner.apply(*paths,root/'clocked.json',ledger_sha256=hashes[0],catalog_sha256=hashes[1],
+                        packet_sha256=hashlib.sha256(raw).hexdigest(),positive_work_out=root/'clocked-private.json',
+                        selection_at=original,next_selection_at=next_time)
+                self.assertEqual(seen,[parse(next_time)])
+                with self.assertRaises(ValueError):
+                    runner.apply(*paths,root/'bad-clock.json',ledger_sha256=hashes[0],catalog_sha256=hashes[1],
+                        packet_sha256=hashlib.sha256(raw).hexdigest(),positive_work_out=root/'bad-private.json',
+                        selection_at=original,next_selection_at=original)
+                self.assertFalse((root/'bad-clock.json').exists())
 
     def test_no_demand_or_cost_inference_from_conditional(self):
         source=copy.deepcopy(self.item['source'])
