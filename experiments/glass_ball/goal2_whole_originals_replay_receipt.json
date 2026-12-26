@@ -1,0 +1,134 @@
+{
+  "after": {
+    "actual": [
+      {
+        "current_result_sha256": "766ce43db0ddd49a593cd7783b2c08e6c277017513e800d16270271f1fec340a",
+        "execution_authorized": false,
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "qualified": 0,
+        "selected": null,
+        "whole_review_request": null
+      },
+      {
+        "current_result_sha256": "3f70d9d89f79a6e1b993dc8b0b441d7d571bd219635d805853d8825553b55912",
+        "execution_authorized": false,
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "qualified": 0,
+        "selected": null,
+        "whole_review_request": null
+      },
+      {
+        "current_result_sha256": "2d69a27c5d9d9e829fefad02cef5c9db4a9998821fbf881528e107d73cc9affb",
+        "execution_authorized": false,
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "qualified": 0,
+        "selected": null,
+        "whole_review_request": null
+      },
+      {
+        "current_result_sha256": "5e36dcdcdc4fc02f14f42954c5e0a0fe989e276ca6f9d5c0978cc70780d3ce3b",
+        "execution_authorized": false,
+        "ledger_sha256": "3225167bd42186060c68883d07740eab61681f0242a93f157fae75e498f07b94",
+        "qualified": 0,
+        "selected": null,
+        "whole_review_request": null
+      },
+      {
+        "current_result_sha256": "218aec518f356c867bf6b7a62062c73b2a5cbe95164ae15f675a9e549c504584",
+        "execution_authorized": false,
+        "ledger_sha256": "937f130dac077882b9ecd252d240b39741f57dfdfa9dddb2adbc46239d7783d3",
+        "qualified": 0,
+        "selected": null,
+        "whole_review_request": null
+      }
+    ],
+    "actual_aggregate_sha256": "5963231b652d6eebeef2420688486e0753de4cdda7c6671d5f29a01e1e58fd3e",
+    "controlled_current_snapshot": "d8cf955e6ffc37f3e8b5ae1b3c78becc193344b607fe36b6cab5df80b6cd0e2e",
+    "originals": {
+      "actual_rehashed_wrong_scope_controls": [
+        {
+          "content_matches_current_document": false,
+          "exact_bytes_match": true,
+          "execution_authorized": false,
+          "name": "request.json",
+          "role": "task",
+          "sha256": "5d6552d4177d59a4f2327a8aec29d14da2fbe267c3eb07c1c9e71ff80eafba98"
+        },
+        {
+          "content_matches_current_document": false,
+          "exact_bytes_match": true,
+          "execution_authorized": false,
+          "name": "response.json",
+          "role": "response",
+          "sha256": "1372f9709323c20b39bd3b5d912d9de1e3270a45664f497fb9fceb8dba800b8e"
+        }
+      ],
+      "controlled_binding_status": "EXACT_WHOLE_ORIGINALS_MATCH_ONLY_PENDING_PROTECTED_LINEAGE",
+      "execution_authorized": false,
+      "matched": 47,
+      "new_receipts": 3,
+      "prior_reused": 44,
+      "real_ledgers_no_task_or_binding": 5,
+      "reference_artifacts": {
+        "public-review.zip": "912bcd6c3b4502348ddaa51a1a8ab9c3e21b718c1d5cddecf5a09993c733129b",
+        "receipts.zip": "672caf453088bbd9aa57aea4371517196f4207251f0cbe30bccf0d340b24571a",
+        "request.json": "5d6552d4177d59a4f2327a8aec29d14da2fbe267c3eb07c1c9e71ff80eafba98",
+        "response.json": "1372f9709323c20b39bd3b5d912d9de1e3270a45664f497fb9fceb8dba800b8e"
+      },
+      "verified": false
+    }
+  },
+  "before": {
+    "actual": [
+      {
+        "current_result_sha256": "766ce43db0ddd49a593cd7783b2c08e6c277017513e800d16270271f1fec340a",
+        "execution_authorized": false,
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "qualified": 0,
+        "selected": null,
+        "whole_review_request": null
+      },
+      {
+        "current_result_sha256": "3f70d9d89f79a6e1b993dc8b0b441d7d571bd219635d805853d8825553b55912",
+        "execution_authorized": false,
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "qualified": 0,
+        "selected": null,
+        "whole_review_request": null
+      },
+      {
+        "current_result_sha256": "2d69a27c5d9d9e829fefad02cef5c9db4a9998821fbf881528e107d73cc9affb",
+        "execution_authorized": false,
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "qualified": 0,
+        "selected": null,
+        "whole_review_request": null
+      },
+      {
+        "current_result_sha256": "5e36dcdcdc4fc02f14f42954c5e0a0fe989e276ca6f9d5c0978cc70780d3ce3b",
+        "execution_authorized": false,
+        "ledger_sha256": "3225167bd42186060c68883d07740eab61681f0242a93f157fae75e498f07b94",
+        "qualified": 0,
+        "selected": null,
+        "whole_review_request": null
+      },
+      {
+        "current_result_sha256": "218aec518f356c867bf6b7a62062c73b2a5cbe95164ae15f675a9e549c504584",
+        "execution_authorized": false,
+        "ledger_sha256": "937f130dac077882b9ecd252d240b39741f57dfdfa9dddb2adbc46239d7783d3",
+        "qualified": 0,
+        "selected": null,
+        "whole_review_request": null
+      }
+    ],
+    "actual_aggregate_sha256": "5963231b652d6eebeef2420688486e0753de4cdda7c6671d5f29a01e1e58fd3e",
+    "controlled_current_snapshot": "d8cf955e6ffc37f3e8b5ae1b3c78becc193344b607fe36b6cab5df80b6cd0e2e"
+  },
+  "classification": "Positive originals and review identities controlled. Actual captured G1 source-review request/response are wrong-scope negative byte controls only, not whole-plan reviews; Run23 prospective reconstruction not an admitted live result. No live effects or provenance claimed.",
+  "parent": {
+    "plan_integration.py": "308feedaf9960ee4338b3d2b3dde8b0b344dca5c",
+    "runtime.py": "cb919d2b720b6cfa62c10d60da66f40fb3e21a03",
+    "whole_plan_review.py": "e2b3ed51a9f8ba5547149bebb6535796d67a6aa2"
+  },
+  "protocol": "goal2_whole_originals_replay_v1"
+}

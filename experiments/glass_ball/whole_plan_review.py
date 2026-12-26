@@ -9,6 +9,8 @@ from datetime import datetime
 from plan_integration import fingerprint, whole_plan_challenge_matches_inputs
 PROTOCOL='gb1_whole_objective_review_response_v1'
 REQUEST='gb1_whole_objective_review_request_v1'
+TASK_PROTOCOL='gb1_whole_objective_review_task_v1'
+DETACHED_RESPONSE_PROTOCOL='gb1_whole_objective_review_original_response_v1'
 DENIED=dict(independent_lineage_verified=False,original_receipts_verified=False,
             whole_plan_review_verified=False,evidence_verified=False,selected_plan=None,execution_authorized=False)
 HASH=re.compile('[a-f0-9]{64}')
@@ -58,7 +60,7 @@ def request(goal,proposals,result):
                 'semantic_challenge_fields':['path','status','finding','analysis','support','counterevidence'],
                 'semantic_findings':['SUPPORTED','CONTRADICTED','UNRESOLVED'],
                 'receipt_address_fields':['id','sha256'],
-                'original_task_and_response_artifacts':'Two distinct exact receipt addresses, original bytes and protected task/response lineage still required.',
+                'original_task_and_response_artifacts':'Task bytes: protocol '+TASK_PROTOCOL+', exact request, original objective, ordered proposals and full current result. Response bytes: protocol '+DETACHED_RESPONSE_PROTOCOL+' with review_response excluding its own response_artifact address but including task_artifact. Publish the exact task first, then detached response, then protected comment naming both hashes. Original evidence, protected task/response origin and independent lineage still required.',
                 'alternatives':'Every ordered index exactly once, including nonready and rejected alternatives; exact original receipt addresses, all check roles and every named semantic challenge retained. Explain no action separately. SUPPORTED requires exact supporting original references and no unresolved contrary original; CONTRADICTED requires contrary original. Shape and addresses do not prove source semantics.'})
         q['fingerprint']=fingerprint(q)
         return q
@@ -76,7 +78,7 @@ def validate(q,response):
         if artifacts[0][0]==artifacts[1][0] or artifacts[0][1]==artifacts[1][1]:raise ValueError('distinct artifacts required')
         rows=response['alternatives'];expected=q['alternatives']
         if not isinstance(rows,list) or len(rows)!=len(expected):raise ValueError('must cover all alternatives')
-        selected=response['recommended_index'];decision=response['decision'];recommendations=[]
+        selected=response['recommended_index'];decision=response['decision'];recommendations=[];evidence=set()
         if decision not in ('RECOMMEND_CONDITIONAL_PATH','NEEDS_EVIDENCE','REJECT'):raise ValueError('unknown decision')
         for r,e in zip(rows,expected):
             if (not isinstance(r,dict) or set(r)!={'index','proposal_sha256','disposition','analysis','considered_original_receipts','semantic_challenges'}
@@ -85,6 +87,7 @@ def validate(q,response):
                 or not exact_text(r['analysis'])):raise ValueError('invalid alternative')
             required={(x['id'],x['sha256']) for x in e['original_receipt_addresses']}
             if addresses(r['considered_original_receipts'],unique_digests=False)!=required:raise ValueError('original addresses omitted or changed')
+            evidence.update(required)
             challenges=r['semantic_challenges'];needed=e['mandatory_semantic_challenges']
             if not isinstance(challenges,list) or len(challenges)!=len(needed):raise ValueError('missing semantic challenge')
             for c,n in zip(challenges,needed):
@@ -92,6 +95,7 @@ def validate(q,response):
                     or c['path']!=n['path'] or c['status']!=n['status'] or not exact_text(c['analysis'])
                     or c['finding'] not in ('SUPPORTED','CONTRADICTED','UNRESOLVED')):raise ValueError('invalid challenge')
                 supporting=addresses(c['support']);contrary=addresses(c['counterevidence'])
+                evidence.update(supporting|contrary)
                 if (supporting&contrary or {x[1] for x in supporting}&{x[1] for x in contrary}
                     or {x[0] for x in supporting}&{x[0] for x in contrary}):raise ValueError('aliased support and counterevidence')
                 if c['finding']=='SUPPORTED' and (not supporting or contrary):raise ValueError('unsupported or contradicted support')
@@ -99,6 +103,9 @@ def validate(q,response):
             if r['disposition']=='CONDITIONAL_PATH':
                 if not e['ready'] or any(c['finding']!='SUPPORTED' for c in challenges):raise ValueError('unready or unresolved recommendation')
                 recommendations.append(r['index'])
+        if (any(e[0]==a[0] or e[1]==a[1] for e in evidence for a in artifacts)
+            or len({e[0] for e in evidence})!=len(evidence)):
+            raise ValueError('ambiguous original evidence identity or task/response alias')
         if decision=='RECOMMEND_CONDITIONAL_PATH':
             if type(selected) is not int or recommendations!=[selected]:raise ValueError('one ready recommendation required')
         elif selected is not None or recommendations:raise ValueError('hold/reject cannot recommend')
