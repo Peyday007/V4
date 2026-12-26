@@ -1,0 +1,182 @@
+{
+  "actual_preflight_summary_sha256": "70b1c55632c5b11fa321c54e8c629279938d1dcb2eb73970440d2b1981e3d7b1",
+  "actual_run": 51910002967,
+  "authority": "PRIOR_ACTUAL_INPUT_CONTROLLED_DIAGNOSTICS_PUBLICATION_NEGATIVE_CONTROLS_NOT_LIVE_EVIDENCE",
+  "cases": [
+    {
+      "bundle_fingerprint": "59d4a398178fc5a632ab69aad6c4ae782bfee7b9d9155a6c863ccafe7614d698",
+      "cause": "POLICY_HTTP_RATE_LIMIT",
+      "controlled_fault": "policy_http",
+      "denominator_preserved": true,
+      "forged_publications_rejected": 4,
+      "raw_private_content_absent": true,
+      "source_request_counts": {
+        "direct_page_requests": 1,
+        "robots_requests": 2,
+        "sitemap_requests": 0
+      },
+      "task_advisory_counts": {
+        "DEFER_RECHECK_POLICY": 1,
+        "REVIEW_ONLY": 1
+      },
+      "task_ids": [
+        "9b802b282d8e420e20008e97",
+        "299234c16367a900214b941f"
+      ]
+    },
+    {
+      "bundle_fingerprint": "d59843519b7ed2b11f2485fd07cd4575d24d85f15bf80cd75d82c7ad9cce2a53",
+      "cause": "POLICY_TIMEOUT",
+      "controlled_fault": "policy_timeout",
+      "denominator_preserved": true,
+      "forged_publications_rejected": 4,
+      "raw_private_content_absent": true,
+      "source_request_counts": {
+        "direct_page_requests": 1,
+        "robots_requests": 2,
+        "sitemap_requests": 0
+      },
+      "task_advisory_counts": {
+        "BOUNDED_RETRY_OR_ALTERNATIVE": 1,
+        "REVIEW_ONLY": 1
+      },
+      "task_ids": [
+        "9b802b282d8e420e20008e97",
+        "299234c16367a900214b941f"
+      ]
+    },
+    {
+      "bundle_fingerprint": "59d4a398178fc5a632ab69aad6c4ae782bfee7b9d9155a6c863ccafe7614d698",
+      "cause": "POLICY_PATH_DENIED",
+      "controlled_fault": "policy_denied",
+      "denominator_preserved": true,
+      "forged_publications_rejected": 4,
+      "raw_private_content_absent": true,
+      "source_request_counts": {
+        "direct_page_requests": 1,
+        "robots_requests": 2,
+        "sitemap_requests": 0
+      },
+      "task_advisory_counts": {
+        "HOLD_ACCESS_SEEK_ALLOWED_ALTERNATIVE": 1,
+        "REVIEW_ONLY": 1
+      },
+      "task_ids": [
+        "9b802b282d8e420e20008e97",
+        "299234c16367a900214b941f"
+      ]
+    },
+    {
+      "bundle_fingerprint": "d59843519b7ed2b11f2485fd07cd4575d24d85f15bf80cd75d82c7ad9cce2a53",
+      "cause": "PAGE_TIMEOUT",
+      "controlled_fault": "page_timeout",
+      "denominator_preserved": true,
+      "forged_publications_rejected": 4,
+      "raw_private_content_absent": true,
+      "source_request_counts": {
+        "direct_page_requests": 2,
+        "robots_requests": 2,
+        "sitemap_requests": 0
+      },
+      "task_advisory_counts": {
+        "BOUNDED_RETRY_OR_ALTERNATIVE": 1,
+        "REVIEW_ONLY": 1
+      },
+      "task_ids": [
+        "9b802b282d8e420e20008e97",
+        "299234c16367a900214b941f"
+      ]
+    },
+    {
+      "bundle_fingerprint": "d34a50aa91f5bed687118317269cbdba7ea9fd72483032abefcc9afe0157871d",
+      "cause": "PAGE_HTTP_SERVER",
+      "controlled_fault": "page_http",
+      "denominator_preserved": true,
+      "forged_publications_rejected": 4,
+      "raw_private_content_absent": true,
+      "source_request_counts": {
+        "direct_page_requests": 2,
+        "robots_requests": 2,
+        "sitemap_requests": 0
+      },
+      "task_advisory_counts": {
+        "BOUNDED_RETRY_OR_ALTERNATIVE": 1,
+        "REVIEW_ONLY": 1
+      },
+      "task_ids": [
+        "9b802b282d8e420e20008e97",
+        "299234c16367a900214b941f"
+      ]
+    },
+    {
+      "bundle_fingerprint": "8224d5a5323e71b7c94990709ba016670cb93c87d2496782f05ee2cbaa5944e2",
+      "cause": "PAGE_SHORT_BODY",
+      "controlled_fault": "short_body",
+      "denominator_preserved": true,
+      "forged_publications_rejected": 4,
+      "raw_private_content_absent": true,
+      "source_request_counts": {
+        "direct_page_requests": 2,
+        "robots_requests": 2,
+        "sitemap_requests": 0
+      },
+      "task_advisory_counts": {
+        "REVIEW_ONLY": 1,
+        "SEEK_READABLE_ORIGINAL_OR_ALTERNATIVE": 1
+      },
+      "task_ids": [
+        "9b802b282d8e420e20008e97",
+        "299234c16367a900214b941f"
+      ]
+    },
+    {
+      "bundle_fingerprint": "d59843519b7ed2b11f2485fd07cd4575d24d85f15bf80cd75d82c7ad9cce2a53",
+      "cause": "PAGE_IO_ERROR",
+      "controlled_fault": "page_io",
+      "denominator_preserved": true,
+      "forged_publications_rejected": 4,
+      "raw_private_content_absent": true,
+      "source_request_counts": {
+        "direct_page_requests": 2,
+        "robots_requests": 2,
+        "sitemap_requests": 0
+      },
+      "task_advisory_counts": {
+        "BOUNDED_RETRY_OR_ALTERNATIVE": 1,
+        "REVIEW_ONLY": 1
+      },
+      "task_ids": [
+        "9b802b282d8e420e20008e97",
+        "299234c16367a900214b941f"
+      ]
+    },
+    {
+      "bundle_fingerprint": "d59843519b7ed2b11f2485fd07cd4575d24d85f15bf80cd75d82c7ad9cce2a53",
+      "cause": "PAGE_VALIDATION_ERROR",
+      "controlled_fault": "page_validation",
+      "denominator_preserved": true,
+      "forged_publications_rejected": 4,
+      "raw_private_content_absent": true,
+      "source_request_counts": {
+        "direct_page_requests": 2,
+        "robots_requests": 2,
+        "sitemap_requests": 0
+      },
+      "task_advisory_counts": {
+        "REVIEW_ONLY": 1,
+        "SEEK_READABLE_ORIGINAL_OR_ALTERNATIVE": 1
+      },
+      "task_ids": [
+        "9b802b282d8e420e20008e97",
+        "299234c16367a900214b941f"
+      ]
+    }
+  ],
+  "effective_ledger": "8c30ec3573e16aca5205cf7759ca48d0bce9eaab2bc0800151a9cea8ec410228",
+  "external_reads": 0,
+  "historical_error_cause": "UNAVAILABLE_FROM_PUBLIC_RECEIPT",
+  "paid_calls": 0,
+  "plan_fingerprint": "277a7f86cca390290fcf60f00fcf20b850409cb69699da42f55323b98f4fb4ee",
+  "prior_replay_sha256": "fe5626cf0b9426b76699ef80fd076d8a68a99024c4de3aa2b41c80f7de34d003",
+  "real_qualification_proven": false
+}

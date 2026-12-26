@@ -1,0 +1,188 @@
+diff --git a/experiments/glass_ball/native_transport_diagnostic.py b/experiments/glass_ball/native_transport_diagnostic.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..abfa43fcafaccf7f58e49ea9d13b333afbeea445
+--- /dev/null
++++ b/experiments/glass_ball/native_transport_diagnostic.py
+@@ -0,0 +1,95 @@
++"""Publish only the exact native CPU transport diagnostic, never private originals.
++
++A same-run protected caller pins the original effective ledger, private bundle
++and sidecar byte digests. This checks scope, denominator and safe type/shape;
++matching hashes do not authenticate GitHub provenance or the diagnostic cause.
++Routes are task-level advisory holds/work directions, not retry, review,
++evidence, qualification or rental authorization. No network or effects.
++"""
++import argparse
++from collections import Counter
++import json
++from pathlib import Path
++
++from native_public_replay_runner import read_pinned, _private_dir, _write_new, MAX_LEDGER, MAX_PACKET
++import research_preflight as pre
++
++MAX_DIAGNOSTIC=1024*1024
++
++
++def _canonical(obj):
++    return json.dumps(obj,sort_keys=True,ensure_ascii=False,allow_nan=False).encode()
++
++
++def validate(state,bundle,diagnostic):
++    """Reconstruct the producer's exact safe projection, then compare bytes.
++
++    Deriving the typed fields through the existing producer prevents drift
++    between publisher and collector. The supplied causes still require the
++    protected original producer; this cannot independently observe a read.
++    """
++    try:
++        if not all(isinstance(x,dict) for x in (state,bundle,diagnostic)):
++            raise ValueError('native diagnostic objects required')
++        if bundle.get('native_only') is not True or bundle.get('ledger_fingerprint')!=pre.fingerprint(state):
++            raise ValueError('native diagnostic not bound to exact effective ledger')
++        if not isinstance(bundle.get('native_direct_transport_outcomes'),list) or not isinstance(diagnostic.get('native_tasks'),list):
++            raise ValueError('exact native task denominator required')
++        keyed={}
++        for row in diagnostic['native_tasks']:
++            if row['cause']=='UNKNOWN_OR_AMBIGUOUS':continue
++            metric={'kind':row['source_kind'],'url_sha256':row['url_sha256'],
++                    'attempts':row['matched_source_live_attempts'],
++                    'page_fetch_attempts':row['matched_source_page_fetch_attempts'],
++                    'outcomes':{row['cause']:1}}
++            metric.update({k:row[k] for k in pre._TRANSPORT_PHASES if k in row})
++            key=(metric['kind'],metric['url_sha256'])
++            # A shared source identity may support several task rows, but
++            # cannot describe conflicting observed live attempts.
++            if key in keyed and _canonical(keyed[key])!=_canonical(metric):
++                raise ValueError('conflicting shared-source diagnostic')
++            keyed[key]=metric
++        safe=pre.transport_diagnostic_receipt(bundle,{'sources':list(keyed.values())},diagnostic.get('wall_seconds'))
++        if _canonical(safe)!=_canonical(diagnostic):
++            raise ValueError('native diagnostic mismatch')
++        return safe
++    except (AttributeError,KeyError,TypeError,OverflowError,ValueError):
++        # Do not report arbitrary diagnostic fields, source text or URL.
++        raise ValueError('native transport diagnostic refused') from None
++
++
++def advisory_counts(validated):
++    """Counts per exact task, never network reads or completed judgments."""
++    return dict(sorted(Counter(r['advisory_route'] for r in validated['native_tasks']).items()))
++
++
++def publish(ledger,bundle,diagnostic,out,*,ledger_sha256,bundle_sha256,diagnostic_sha256):
++    ledger,bundle,diagnostic,out=map(Path,(ledger,bundle,diagnostic,out))
++    if len({p.resolve() for p in (ledger,bundle,diagnostic,out)})!=4:
++        raise ValueError('distinct originals and publication path required')
++    _private_dir(out.parent)
++    state=read_pinned(ledger,ledger_sha256,MAX_LEDGER)
++    b=read_pinned(bundle,bundle_sha256,MAX_PACKET)
++    d=read_pinned(diagnostic,diagnostic_sha256,MAX_DIAGNOSTIC)
++    safe=validate(state,b,d)
++    _write_new(out,_canonical(safe)+b'\n')
++    return advisory_counts(safe)
++
++
++def main():
++    p=argparse.ArgumentParser()
++    for role in ('ledger','bundle','diagnostic'):
++        p.add_argument('--'+role,type=Path,required=True)
++        p.add_argument('--'+role+'-sha256',required=True)
++    p.add_argument('--out',type=Path,required=True)
++    a=p.parse_args()
++    counts=publish(a.ledger,a.bundle,a.diagnostic,a.out,ledger_sha256=a.ledger_sha256,
++                   bundle_sha256=a.bundle_sha256,diagnostic_sha256=a.diagnostic_sha256)
++    print(json.dumps({'authority':'TASK_ADVISORY_COUNTS_ONLY_NOT_TRANSPORT_ATTEMPT_COUNTS',
++                      'advisory_task_counts':counts,'rental_authorized':False,'paid_ready':0},sort_keys=True))
++
++
++if __name__=='__main__':
++    try:main()
++    except (OSError,ValueError,KeyError,TypeError,AttributeError):
++        raise SystemExit('Native transport publication refused; no diagnostic published or rental authorized.')
+diff --git a/experiments/glass_ball/test_goal4_transport_publication.py b/experiments/glass_ball/test_goal4_transport_publication.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..72bc1f9b831fd5719d5a2c203bbfdd872ce50937
+--- /dev/null
++++ b/experiments/glass_ball/test_goal4_transport_publication.py
+@@ -0,0 +1,81 @@
++"""Controlled publisher boundary tests; not authenticated commercial evidence."""
++import copy, hashlib, json, pathlib, tempfile, unittest
++from test_goal4_transport_receipt import BUNDLE, ROW, STATE, TASK
++import research_preflight as pre
++import native_transport_diagnostic as pub
++
++
++class Publication(unittest.TestCase):
++    def setUp(self):
++        self.state=copy.deepcopy(STATE);self.bundle=copy.deepcopy(BUNDLE)
++        self.diagnostic=pre.transport_diagnostic_receipt(self.bundle,{'sources':[ROW]}, {'plan':.1,'collect':.3})
++
++    def test_exact_safe_receipt_and_route_denominator(self):
++        r=pub.validate(self.state,self.bundle,self.diagnostic)
++        self.assertEqual(r,self.diagnostic)
++        self.assertEqual(pub.advisory_counts(r),{'HOLD_ACCESS_SEEK_ALLOWED_ALTERNATIVE':1})
++        self.assertNotIn('PRIVATE',json.dumps(r));self.assertNotIn('CONTROLLED',json.dumps(r))
++        self.assertFalse(r['rental_authorized'])
++
++    def test_wrong_original_or_raw_data_or_route_or_denominator_refused(self):
++        def mutate(f):
++            r=copy.deepcopy(self.diagnostic);f(r);return r
++        mutations=[lambda r:r.update(ledger_fingerprint='0'*64),lambda r:r.update(bundle_fingerprint='0'*64),
++                   lambda r:r.update(rental_authorized=True),lambda r:r.update(raw='PRIVATE'),
++                   lambda r:r['native_tasks'].clear(),lambda r:r['native_tasks'].append(r['native_tasks'][0]),
++                   lambda r:r['native_tasks'][0].update(task_id='0'*24),
++                   lambda r:r['native_tasks'][0].update(source_kind='filing'),
++                   lambda r:r['native_tasks'][0].update(url_sha256='0'*64),
++                   lambda r:r['native_tasks'][0].update(url='https://example.org/PRIVATE'),
++                   lambda r:r['native_tasks'][0].update(advisory_route='BOUNDED_RETRY_OR_ALTERNATIVE'),
++                   lambda r:r['native_tasks'][0].update(bundle_status='READABLE_SCOPED_PENDING_REVIEW'),
++                   lambda r:r['native_tasks'][0].update(cause='READABLE'),
++                   lambda r:r['native_tasks'][0].update(matched_source_live_attempts=True),
++                   lambda r:r['native_tasks'][0].update(matched_source_page_fetch_attempts=1),
++                   lambda r:r['native_tasks'][0].update(policy_attempt_seconds=float('nan')),
++                   lambda r:r['wall_seconds'].update(collect='PRIVATE'),
++                   lambda r:r['wall_seconds'].update(other=123)]
++        for n,f in enumerate(mutations):
++            with self.subTest(n=n),self.assertRaises(ValueError):pub.validate(self.state,self.bundle,mutate(f))
++        for s,b in (({'changed':True},self.bundle),(self.state,dict(self.bundle,native_only=False)),
++                    (self.state,dict(self.bundle,prepared_candidate_count=1))):
++            with self.assertRaises(ValueError):pub.validate(s,b,self.diagnostic)
++
++    def test_unknown_does_not_become_retry_or_readiness(self):
++        r=pre.transport_diagnostic_receipt(self.bundle,{'sources':[]})
++        self.assertEqual(pub.advisory_counts(pub.validate(self.state,self.bundle,r)),{'HOLD_UNATTRIBUTED':1})
++        r['native_tasks'][0]['matched_source_live_attempts']=1
++        with self.assertRaises(ValueError):pub.validate(self.state,self.bundle,r)
++
++    def test_shared_identity_conflicting_live_attempt_does_not_publish(self):
++        b=copy.deepcopy(self.bundle)
++        b['native_direct_transport_outcomes'].append(dict(b['native_direct_transport_outcomes'][0],task_id='299234c16367a900214b941f'))
++        r=pre.transport_diagnostic_receipt(b,{'sources':[ROW]})
++        self.assertEqual(pub.advisory_counts(pub.validate(self.state,b,r)),{'HOLD_ACCESS_SEEK_ALLOWED_ALTERNATIVE':2})
++        r['native_tasks'][1].update(cause='POLICY_HTTP_RATE_LIMIT',advisory_route='DEFER_RECHECK_POLICY')
++        with self.assertRaises(ValueError):pub.validate(self.state,b,r)
++
++    def test_pinned_cli_preserves_original_and_refuses_unsafe_output(self):
++        with tempfile.TemporaryDirectory() as d:
++            root=pathlib.Path(d);paths=[root/(x+'.json') for x in ('ledger','bundle','diagnostic')]
++            hashes=[]
++            for path,value in zip(paths,(self.state,self.bundle,self.diagnostic)):
++                raw=json.dumps(value).encode();path.write_bytes(raw);hashes.append(hashlib.sha256(raw).hexdigest())
++            kwargs=dict(ledger_sha256=hashes[0],bundle_sha256=hashes[1],diagnostic_sha256=hashes[2])
++            output=root/'published.json'
++            self.assertEqual(pub.publish(*paths,output,**kwargs),{'HOLD_ACCESS_SEEK_ALLOWED_ALTERNATIVE':1})
++            self.assertEqual(json.loads(output.read_bytes()),self.diagnostic)
++            self.assertEqual(output.stat().st_mode & 0o077,0)
++            raw=output.read_bytes()
++            for dest in (output,paths[0]):
++                with self.assertRaises((ValueError,OSError)):pub.publish(*paths,dest,**kwargs)
++            self.assertEqual(output.read_bytes(),raw)
++            self.assertEqual(hashlib.sha256(paths[0].read_bytes()).hexdigest(),hashes[0])
++            forged=dict(self.diagnostic,raw='PRIVATE');forged_raw=json.dumps(forged).encode();paths[2].write_bytes(forged_raw)
++            invalid=root/'invalid.json'
++            with self.assertRaises(ValueError):pub.publish(*paths,invalid,**kwargs)
++            with self.assertRaises(ValueError):pub.publish(*paths,invalid,**dict(kwargs,diagnostic_sha256=hashlib.sha256(forged_raw).hexdigest()))
++            self.assertFalse(invalid.exists())
++
++
++if __name__=='__main__':unittest.main()
