@@ -22,14 +22,22 @@ def _retained_body_index(validated,merged,*,urls=None):
     """Exact active-body identities only; expired, mismatched and conflicting bodies excluded."""
     active = {h["wave_fingerprint"] for h in merged["history"] if h["status"] == "ACTIVE"}
     candidates = defaultdict(list)
-    for wave,identity,*_ in validated[1]:
+    latest_original={};latest_failed={}
+    original_times={wid:(at,captured) for _,wid,_,_,at,captured in validated[1]}
+    for wave,identity,receipt,_,at,captured in validated[1]:
         if identity not in active:
             continue
+        observed=(at,captured)
+        for row in receipt["missing_reads"]:
+            url=row["url"]
+            latest_failed[url]=max(latest_failed.get(url,observed),observed)
         c = wave["collection"]
         reused = {p["url"]:p for p in c.get("reused_pages",[])}
         for p in c["pages"]:
             url = p["url"]
             if urls is not None and url not in urls:continue
+            if url not in reused:
+                latest_original[url]=max(latest_original.get(url,observed),observed)
             root = reused.get(url) or {
                 "url": url, "text_sha256": p["text_sha256"],
                 "original_wave_fingerprint": identity,
@@ -39,10 +47,20 @@ def _retained_body_index(validated,merged,*,urls=None):
                 "original_recheck_by": wave["recheck_by"]}
             candidates[url].append((p,root))
     hits={}; changed=set(_expired_original_changes(validated[1],merged["history"]))
+    # A failed read at or after the newest original requires a fresh retry;
+    # a newly reviewed copy of that older body cannot clear the failed read.
+    changed.update(url for url,t in latest_failed.items()
+                   if url in latest_original and t>=latest_original[url])
     for url,available in candidates.items():
         if url in changed or len({p["text_sha256"] for p,_ in available})!=1:
             changed.add(url)
             continue
+        if url in latest_failed:
+            available=[entry for entry in available
+                       if original_times[entry[1]["original_wave_fingerprint"]]>latest_failed[url]]
+            if not available:
+                changed.add(url)
+                continue
         p,root=min(available,key=lambda entry:(_time(entry[1]["original_recheck_by"]),
                                                 entry[1]["original_wave_fingerprint"]))
         hits[url]={"page":p,"lineage":root}

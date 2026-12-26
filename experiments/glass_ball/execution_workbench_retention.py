@@ -118,7 +118,14 @@ def _resolve_pending_holds(request, validated, ready_tasks, active_ids):
     return [resolved[key] for key in sorted(resolved)]
 
 
-def _association_pending(active, times):
+def _capture_times(checked):
+    times={wid:(at,captured) for _,wid,_,_,at,captured in checked}
+    roots={(wid,r["url"]):times[r["original_wave_fingerprint"]]
+           for wave,wid,*_ in checked for r in wave["collection"].get("reused_pages",[])}
+    return times,roots
+
+
+def _association_pending(active, times, roots):
     """A simultaneous failed read remains pending; exact body review is decisive
     for that same association and version, even when capture times tie."""
     missing=defaultdict(lambda: defaultdict(list))
@@ -126,18 +133,27 @@ def _association_pending(active, times):
     def link(row):return row["alternative"],row["url"]
     def body_link(row):return (*link(row),row["text_sha256"])
     key=lambda h:times[h["wave_fingerprint"]]
-    for _,batch in groupby(sorted(active,key=key),key=key):
+    for observed,batch in groupby(sorted(active,key=key),key=key):
         group=list(batch)
-        reviewed=[r for h in group for r in h["review"]["reviewed"]]
-        for row in reviewed:
-            missing[row["task_id"]].pop(link(row),None)
+        reviewed=[(r,h["wave_fingerprint"]) for h in group for r in h["review"]["reviewed"]]
+        for row,wid in reviewed:
+            # A review of reused bytes cannot establish a new successful read.
+            original=roots.get((wid,row["url"]),times[wid])
+            by_link=missing[row["task_id"]]
+            k=link(row)
+            if k in by_link:
+                remaining=[item for item in by_link[k] if item[2]>=original]
+                if remaining:by_link[k]=remaining
+                else:del by_link[k]
         for h in group:
             for row in h["review"]["missing_reads"]:
-                missing[row["task_id"]][link(row)].append((row,h["recheck_by"]))
+                missing[row["task_id"]][link(row)].append((row,h["recheck_by"],observed))
             for row in h["review"]["unreviewed"]:
                 unreviewed[row["task_id"]][body_link(row)].append((row,h["recheck_by"]))
-        for row in reviewed:
+        for row,_ in reviewed:
             unreviewed[row["task_id"]].pop(body_link(row),None)
+    for links in missing.values():
+        for k,items in links.items():links[k]=[(r,c) for r,c,_ in items]
     return missing,unreviewed
 
 
@@ -206,8 +222,8 @@ def _project_history(request, validated, *, allow_hold_recovery=True):
     # Same chronology as explicit association routing. A replayed archive can
     # be imported out of order; earlier support cannot retire a newer failed
     # read, and an unreviewed version needs its own exact content hash.
-    times={identity:(original_at,captured) for _,identity,_,_,original_at,captured in checked}
-    missing,unreviewed=_association_pending(active,times)
+    times,roots=_capture_times(checked)
+    missing,unreviewed=_association_pending(active,times,roots)
     def link(x):return x["alternative"],x["url"]
     # A different later original body explicitly retained for another task
     # is not evidence reviewed for this task. Preserve its actual capture
@@ -222,7 +238,7 @@ def _project_history(request, validated, *, allow_hold_recovery=True):
             if page["url"] not in reused:
                 observed_by_url[page["url"]].append((page["text_sha256"],(at,captured),wid,wave["recheck_by"]))
         for row in receipt["reviewed"]:
-            reviewed_links[(row["task_id"],*link(row))].append((row["text_sha256"],(at,captured)))
+            reviewed_links[(row["task_id"],*link(row))].append((row["text_sha256"],roots.get((wid,row["url"]),(at,captured))))
     shared_pending=defaultdict(list)
     expired_changes=_expired_original_changes(checked,history)
     for (tid,alt,url),reviews in reviewed_links.items():

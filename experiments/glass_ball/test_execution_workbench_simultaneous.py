@@ -30,7 +30,9 @@ class SimultaneousObservation(unittest.TestCase):
             p=merge_context(req,list(history))
             self.assertEqual(len(pending(p,tid)),1)
             self.assertIn(tid,{t["task_id"] for t in p["workbench"]["next_tasks"]})
-            retry=start(req,list(history),[d],**OPTS,source_reader=Reader({}))
+            reader=Reader({A:"Fresh retry fixture"})
+            retry=start(req,list(history),[d],**OPTS,source_reader=reader)
+            self.assertEqual(reader.reads,[A])
             self.assertEqual(len(retry["collection"]["review_items"]),1)
         later=wave(req,d,"Reviewed fixture",stamp="2026-12-25T01:00:01Z")
         self.assertFalse(pending(merge_context(req,[later,missing,good]),tid))
@@ -93,5 +95,45 @@ class SimultaneousObservation(unittest.TestCase):
         self.assertFalse(pending(replay,tid))
         self.assertEqual(plan_reuse(current,[d],[old,newer,fresh])["fresh_urls"],[])
 
+
+    def test_cached_review_cannot_clear_later_failed_original_read(self):
+        from execution_workbench_cache import collect_reusing,plan_reuse
+        from test_execution_workbench_cache import later_wave
+        req,ds=inputs();d=ds[2];tid=d["task_id"]
+        old=wave(req,d,"Old fixture body")
+        missing=wave(req,d,None,stamp="2026-12-25T02:00:00Z")
+        current=dict(req,as_of="2026-12-26T00:00:00Z")
+        # Construct a reuse review from the old original alone, then replay the
+        # full archive including the intervening failed read.
+        cached=collect_reusing(current,[d],[old],reader=Reader({}))
+        reused=later_wave(current,[d],cached)
+        full=[old,missing,reused]
+        self.assertTrue(pending(merge_context(current,full),tid))
+        plan=plan_reuse(current,[d],full)
+        self.assertEqual(plan["fresh_urls"],[A])
+        r=Reader({A:"Newly available fixture"})
+        retry=start(current,full,[d],**OPTS,source_reader=r)
+        self.assertEqual(r.reads,[A])
+        from execution_workbench_round import complete
+        out=complete(retry,notes(retry),recheck_by=CUTOFF)
+        self.assertFalse(pending(merge_context(out["next_request"],out["waves"]),tid))
+        self.assertIn(tid,{t["task_id"] for t in out["workbench"]["review_queue"]})
+
+    def test_same_body_reuse_chooses_original_after_failure_not_earlier_cutoff(self):
+        from execution_workbench_cache import plan_reuse
+        from execution_workbench_round import complete
+        req,ds=inputs();d=ds[2];tid=d["task_id"]
+        old=wave(req,d,"Same body",cutoff="2026-12-29T00:00:00Z")
+        failure=wave(req,d,None,stamp="2026-12-25T02:00:00Z")
+        later=wave(req,ds[0],"Same body",stamp="2026-12-25T03:00:00Z")
+        q=dict(req,as_of="2026-12-26T00:00:00Z")
+        h=[old,failure,later]
+        plan=plan_reuse(q,[d],h)
+        self.assertFalse(plan["fresh_urls"])
+        self.assertEqual(plan["hits"][0]["lineage"]["original_wave_fingerprint"],_fingerprint(later))
+        retry=start(q,h,[d],**OPTS,source_reader=Reader({}))
+        out=complete(retry,notes(retry),recheck_by=CUTOFF)
+        self.assertFalse(pending(merge_context(out["next_request"],out["waves"]),tid))
+        self.assertIn(tid,{t["task_id"] for t in out["workbench"]["review_queue"]})
 
 if __name__=="__main__":unittest.main()

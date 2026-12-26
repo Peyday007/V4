@@ -9,7 +9,7 @@ from copy import deepcopy
 
 from execution_intelligence import _fingerprint, NOT_AUTHORIZED
 from execution_workbench import build, _fields
-from execution_workbench_retention import merge_context, _validate_history, _project_history, _association_pending
+from execution_workbench_retention import merge_context, _validate_history, _project_history, _association_pending, _capture_times
 from execution_workbench_archive import MAX_RETAINED_WAVES
 from execution_workbench_sources import _prepare_from_work, collect
 from execution_workbench_cache import _plan_reuse, _collect_from_plan, _retained_body_index
@@ -54,8 +54,8 @@ def _active_reviewed_links(merged,validated=None,*,changed_urls=()):
     def body(n):return (*association(n),n["text_sha256"])
     history=[h for h in merged["history"] if h["status"]=="ACTIVE"]
     if validated is not None:
-        times={identity:(original_at,captured) for _,identity,_,_,original_at,captured in validated[1]}
-        m,u=_association_pending(history,times)
+        times,roots=_capture_times(validated[1])
+        m,u=_association_pending(history,times,roots)
         unresolved={(tid,*k) for tid,links in m.items() for k in links}
         unresolved.update((tid,*k[:2]) for tid,links in u.items() for k in links)
         for h in history:
