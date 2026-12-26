@@ -1,0 +1,138 @@
+{
+  "actual_artifact_pins": {
+    "consumed.zip": "001c6753f9edc811696e2663919ef9249ad63c5ce258c278f1e40655d2526609",
+    "public-review.zip": "912bcd6c3b4502348ddaa51a1a8ab9c3e21b718c1d5cddecf5a09993c733129b",
+    "receipts.zip": "672caf453088bbd9aa57aea4371517196f4207251f0cbe30bccf0d340b24571a"
+  },
+  "actual_historical_cause": "UNKNOWN",
+  "actual_run_id": 51989924463,
+  "actual_summary_sha256": "73965e39bb79019e4a595ecb54c3a3bcdc6cf2c781965096ec1705356ca4f8d3",
+  "authority": "SELF_VERIFIED_REAL_TASK_SELECTION_CONTROLLED_TRANSPORT_NOT_HISTORICAL_CAUSE",
+  "cases": [
+    {
+      "adversaries": [
+        {
+          "new_refused": true,
+          "old_accepted": true,
+          "omitted_from": "native_direct_transport_outcomes"
+        },
+        {
+          "new_refused": true,
+          "old_accepted": true,
+          "omitted_from": "native_decisive_source_tasks"
+        },
+        {
+          "new_refused": true,
+          "old_accepted": true,
+          "omitted_from": "candidates"
+        }
+      ],
+      "bundle_fingerprint": "458622539ad550af5bb59fcc398ce253ed73773fad48ff793ed47f152a046f7f",
+      "case": "actual_run23",
+      "controlled_transport": "controlled_policy_rate_limit",
+      "ledger_fingerprint": "3225167bd42186060c68883d07740eab61681f0242a93f157fae75e498f07b94",
+      "plan_fingerprint": "b0b3df5f280494200929bcbde061741afe2a8ab91941193c08d80695f709297f",
+      "selected_ids": [
+        "9b802b282d8e420e20008e97",
+        "ca2f14c0797b80f6d1d9308c"
+      ],
+      "source_cause_not_historical": true,
+      "valid_projection_unchanged": true
+    },
+    {
+      "adversaries": [
+        {
+          "new_refused": true,
+          "old_accepted": true,
+          "omitted_from": "native_direct_transport_outcomes"
+        },
+        {
+          "new_refused": true,
+          "old_accepted": true,
+          "omitted_from": "native_decisive_source_tasks"
+        },
+        {
+          "new_refused": true,
+          "old_accepted": true,
+          "omitted_from": "candidates"
+        }
+      ],
+      "bundle_fingerprint": "046e662e2624a18427a0921428d106bc318a3acc1f32579650a8fd28e7ed9b21",
+      "case": "actual_run23",
+      "controlled_transport": "controlled_readable",
+      "ledger_fingerprint": "3225167bd42186060c68883d07740eab61681f0242a93f157fae75e498f07b94",
+      "plan_fingerprint": "b0b3df5f280494200929bcbde061741afe2a8ab91941193c08d80695f709297f",
+      "selected_ids": [
+        "9b802b282d8e420e20008e97",
+        "ca2f14c0797b80f6d1d9308c"
+      ],
+      "source_cause_not_historical": true,
+      "valid_projection_unchanged": true
+    },
+    {
+      "adversaries": [
+        {
+          "new_refused": true,
+          "old_accepted": true,
+          "omitted_from": "native_direct_transport_outcomes"
+        },
+        {
+          "new_refused": true,
+          "old_accepted": true,
+          "omitted_from": "native_decisive_source_tasks"
+        },
+        {
+          "new_refused": true,
+          "old_accepted": true,
+          "omitted_from": "candidates"
+        }
+      ],
+      "bundle_fingerprint": "2b4b542f6622a8e1512460f31e35eb498cf02abc4c3e2ed7e75907865b84ac94",
+      "case": "proposed_run23_successor",
+      "controlled_transport": "controlled_policy_rate_limit",
+      "ledger_fingerprint": "937f130dac077882b9ecd252d240b39741f57dfdfa9dddb2adbc46239d7783d3",
+      "plan_fingerprint": "2a7e30ee461f48e0d077a4abd90646c3138ec5259d13e49803df71747b1f0411",
+      "selected_ids": [
+        "9b802b282d8e420e20008e97"
+      ],
+      "source_cause_not_historical": true,
+      "valid_projection_unchanged": true
+    },
+    {
+      "adversaries": [
+        {
+          "new_refused": true,
+          "old_accepted": true,
+          "omitted_from": "native_direct_transport_outcomes"
+        },
+        {
+          "new_refused": true,
+          "old_accepted": true,
+          "omitted_from": "native_decisive_source_tasks"
+        },
+        {
+          "new_refused": true,
+          "old_accepted": true,
+          "omitted_from": "candidates"
+        }
+      ],
+      "bundle_fingerprint": "fa7b71f150eb5f5a3e82098a9ab7d8f41f83a16fe38c5c43dfca5359e45a9bfa",
+      "case": "proposed_run23_successor",
+      "controlled_transport": "controlled_readable",
+      "ledger_fingerprint": "937f130dac077882b9ecd252d240b39741f57dfdfa9dddb2adbc46239d7783d3",
+      "plan_fingerprint": "2a7e30ee461f48e0d077a4abd90646c3138ec5259d13e49803df71747b1f0411",
+      "selected_ids": [
+        "9b802b282d8e420e20008e97"
+      ],
+      "source_cause_not_historical": true,
+      "valid_projection_unchanged": true
+    }
+  ],
+  "commercial_qualification": false,
+  "controlled_valid_receipts": 4,
+  "external_reads": 0,
+  "next_state_sha256": "aab813f80cff4ebde2846850290b46b5604de5f1f488f26cf5721385f9b9354c",
+  "paid_calls": 0,
+  "rental_authorized": false,
+  "truncated_rehashed_refused": 12
+}

@@ -1,0 +1,86 @@
+{
+  "authority": "LOCAL_SHELL_FRAGMENT_WITH_ACTUAL_PUBLISHER_AND_CONTROLLED_SOURCE_NOT_HOSTED_PROOF",
+  "cases": [
+    {
+      "case": "unmodified_current_generic_pin",
+      "clocked": true,
+      "collector_rc": 0,
+      "final_rc": 0,
+      "originals_unchanged": true,
+      "safe_published": false
+    },
+    {
+      "case": "non_native_with_publisher",
+      "clocked": false,
+      "collector_rc": 0,
+      "final_rc": 0,
+      "originals_unchanged": true,
+      "safe_published": false
+    },
+    {
+      "case": "legacy_native_with_publisher",
+      "clocked": false,
+      "collector_rc": 0,
+      "final_rc": 0,
+      "originals_unchanged": true,
+      "safe_published": true
+    },
+    {
+      "case": "clocked_generic_valid",
+      "clocked": true,
+      "collector_rc": 0,
+      "final_rc": 0,
+      "originals_unchanged": true,
+      "safe_published": true
+    },
+    {
+      "case": "clocked_generic_failed_preflight_preserved",
+      "clocked": true,
+      "collector_rc": 7,
+      "final_rc": 7,
+      "originals_unchanged": true,
+      "safe_published": true
+    },
+    {
+      "case": "clocked_generic_missing_receipt_hold",
+      "clocked": true,
+      "collector_rc": 0,
+      "final_rc": 1,
+      "originals_unchanged": true,
+      "safe_published": false
+    },
+    {
+      "case": "clocked_generic_failed_missing_preserved",
+      "clocked": true,
+      "collector_rc": 7,
+      "final_rc": 7,
+      "originals_unchanged": true,
+      "safe_published": false
+    },
+    {
+      "case": "clocked_generic_rehashed_omission_hold",
+      "clocked": true,
+      "collector_rc": 0,
+      "final_rc": 1,
+      "originals_unchanged": true,
+      "safe_published": false
+    },
+    {
+      "case": "clocked_generic_existing_destination_hold",
+      "clocked": true,
+      "collector_rc": 0,
+      "final_rc": 1,
+      "originals_unchanged": true,
+      "safe_published": false
+    }
+  ],
+  "commercial_qualification": false,
+  "external_reads": 0,
+  "historical_cause_unknown": true,
+  "paid_calls": 0,
+  "plan_fingerprint": "2a7e30ee461f48e0d077a4abd90646c3138ec5259d13e49803df71747b1f0411",
+  "proposed_workflow_sha256": "13d0ea1ee77d89870853113bb7110ade0f189717ad1f5b2d907a6e8b7e94c404",
+  "prospective_state_fingerprint": "937f130dac077882b9ecd252d240b39741f57dfdfa9dddb2adbc46239d7783d3",
+  "rental_authorized": false,
+  "selected_task_id": "9b802b282d8e420e20008e97"
+}

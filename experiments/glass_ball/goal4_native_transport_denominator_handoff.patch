@@ -1,0 +1,145 @@
+diff --git a/experiments/glass_ball/native_transport_diagnostic.py b/experiments/glass_ball/native_transport_diagnostic.py
+index abfa43fcafaccf7f58e49ea9d13b333afbeea445..606665ee18108cc6e74dc990b9d7877fa1653162 100644
+--- a/experiments/glass_ball/native_transport_diagnostic.py
++++ b/experiments/glass_ball/native_transport_diagnostic.py
+@@ -21,6 +21,52 @@ def _canonical(obj):
+     return json.dumps(obj,sort_keys=True,ensure_ascii=False,allow_nan=False).encode()
+ 
+ 
++def _validate_direct_denominator(bundle):
++    """Check independent plan projections within the exact original bundle.
++
++    A diagnostic over outcomes alone can silently omit an entire selected
++    task, even if both the truncated bundle and diagnostic were rehashed.
++    The protected collector is still responsible for authenticating the
++    original plan; this is a consistency/coverage gate, not source proof.
++    """
++    selected=bundle.get('native_decisive_source_tasks')
++    candidates=bundle.get('candidates')
++    outcomes=bundle.get('native_direct_transport_outcomes')
++    if not all(isinstance(x,list) for x in (selected,candidates,outcomes)):
++        raise ValueError('missing selection or direct transport denominator')
++    seen=set();expected={}
++    for row in selected:
++        task=row['task_id'];name=row['candidate']
++        if not isinstance(task,str) or not isinstance(name,str) or task in seen:
++            raise ValueError('invalid or duplicate selected task')
++        seen.add(task)
++        if row['status']=='RETAINED_DIRECT_TRANSPORT':
++            expected[task]=name
++    planned={}
++    for candidate in candidates:
++        task=candidate.get('native_decisive_task')
++        if not isinstance(task,dict):
++            raise ValueError('native plan candidate lacks task')
++        direct=task.get('direct_source')
++        if direct is None:continue
++        task_id=task['task_id']
++        if task_id in planned:
++            raise ValueError('duplicate native planned direct task')
++        planned[task_id]=(candidate['name'],direct['kind'],direct['url'],
++                          task['lead_id'],pre.fingerprint(task['request']))
++    if {task:row[0] for task,row in planned.items()}!=expected:
++        raise ValueError('selected direct task differs from planned candidates')
++    actual={}
++    for row in outcomes:
++        task=row['task_id']
++        if task in actual:
++            raise ValueError('duplicate direct transport outcome')
++        actual[task]=(row['candidate'],row['source_kind'],row['url'],
++                      row['lead_id'],row['request_fingerprint'])
++    if actual!=planned:
++        raise ValueError('missing or mismatched selected direct outcome')
++
++
+ def validate(state,bundle,diagnostic):
+     """Reconstruct the producer's exact safe projection, then compare bytes.
+ 
+@@ -35,6 +81,7 @@ def validate(state,bundle,diagnostic):
+             raise ValueError('native diagnostic not bound to exact effective ledger')
+         if not isinstance(bundle.get('native_direct_transport_outcomes'),list) or not isinstance(diagnostic.get('native_tasks'),list):
+             raise ValueError('exact native task denominator required')
++        _validate_direct_denominator(bundle)
+         keyed={}
+         for row in diagnostic['native_tasks']:
+             if row['cause']=='UNKNOWN_OR_AMBIGUOUS':continue
+diff --git a/experiments/glass_ball/test_goal4_transport_publication.py b/experiments/glass_ball/test_goal4_transport_publication.py
+index 72bc1f9b831fd5719d5a2c203bbfdd872ce50937..32fa9e1a9a0a00ad9c6c843114880d19ea2d85e0 100644
+--- a/experiments/glass_ball/test_goal4_transport_publication.py
++++ b/experiments/glass_ball/test_goal4_transport_publication.py
+@@ -41,6 +41,46 @@ class Publication(unittest.TestCase):
+                     (self.state,dict(self.bundle,prepared_candidate_count=1))):
+             with self.assertRaises(ValueError):pub.validate(s,b,self.diagnostic)
+ 
++    def test_selected_direct_task_cannot_disappear_with_rehashed_bundle_and_receipt(self):
++        # A matched hash of a truncated bundle is not the selected denominator.
++        b=copy.deepcopy(self.bundle)
++        b['native_decisive_source_tasks']=[{'task_id':TASK,'candidate':'PRIVATE candidate','status':'RETAINED_DIRECT_TRANSPORT'}]
++        b['native_direct_transport_outcomes']=[]
++        r={'protocol':'gb2_native_transport_diagnostic_v1',
++           'authority':'CPU_TRANSPORT_DIAGNOSTIC_ONLY_NOT_REVIEW_NOT_RETRY_AUTHORITY',
++           'ledger_fingerprint':b['ledger_fingerprint'],'bundle_fingerprint':pre.fingerprint(b),
++           'rental_authorized':False,'native_tasks':[],
++           'attempt_count_scope':'SOURCE_IDENTITY_CAN_BE_SHARED_BY_TASKS_DO_NOT_SUM_TASK_ROWS'}
++        with self.assertRaises(ValueError):pub.validate(self.state,b,r)
++
++    def test_rehashed_plan_outcomes_must_match_exact_direct_task(self):
++        def change(f):
++            b=copy.deepcopy(self.bundle);f(b)
++            return b
++        for mutate in (
++            lambda b:b['native_decisive_source_tasks'].clear(),
++            lambda b:b['candidates'].clear(),
++            lambda b:b['native_decisive_source_tasks'][0].update(candidate='other'),
++            lambda b:b['native_direct_transport_outcomes'][0].update(lead_id='other'),
++            lambda b:b['native_direct_transport_outcomes'][0].update(request_fingerprint='0'*64),
++            lambda b:b['native_direct_transport_outcomes'][0].update(url='https://example.org/other'),
++            lambda b:b['native_decisive_source_tasks'].append(b['native_decisive_source_tasks'][0]),
++        ):
++            b=change(mutate)
++            # Rebuild a safe-looking diagnostic with a *valid* new digest.
++            r=pre.transport_diagnostic_receipt(b,{'sources':[ROW]})
++            with self.subTest(mutate=mutate),self.assertRaises(ValueError):
++                pub.validate(self.state,b,r)
++
++    def test_empty_or_discovery_only_is_not_a_false_rejection(self):
++        for discovery in (False,True):
++            b=copy.deepcopy(self.bundle)
++            b['native_direct_transport_outcomes']=[]
++            b['native_decisive_source_tasks']=([dict(task_id=TASK,candidate='PRIVATE candidate',status='SCOPED_QUESTION_TRANSPORT')] if discovery else [])
++            b['candidates']=[dict(name='PRIVATE candidate',native_decisive_task=dict(task_id=TASK))] if discovery else []
++            r=pre.transport_diagnostic_receipt(b,{'sources':[]})
++            self.assertEqual(pub.validate(self.state,b,r)['native_tasks'],[])
++
+     def test_unknown_does_not_become_retry_or_readiness(self):
+         r=pre.transport_diagnostic_receipt(self.bundle,{'sources':[]})
+         self.assertEqual(pub.advisory_counts(pub.validate(self.state,self.bundle,r)),{'HOLD_UNATTRIBUTED':1})
+@@ -49,7 +89,10 @@ class Publication(unittest.TestCase):
+ 
+     def test_shared_identity_conflicting_live_attempt_does_not_publish(self):
+         b=copy.deepcopy(self.bundle)
+-        b['native_direct_transport_outcomes'].append(dict(b['native_direct_transport_outcomes'][0],task_id='299234c16367a900214b941f'))
++        task2='299234c16367a900214b941f'
++        b['native_direct_transport_outcomes'].append(dict(b['native_direct_transport_outcomes'][0],task_id=task2,candidate='second candidate'))
++        b['native_decisive_source_tasks'].append(dict(task_id=task2,candidate='second candidate',status='RETAINED_DIRECT_TRANSPORT'))
++        c=copy.deepcopy(b['candidates'][0]);c['name']='second candidate';c['native_decisive_task']['task_id']=task2;b['candidates'].append(c)
+         r=pre.transport_diagnostic_receipt(b,{'sources':[ROW]})
+         self.assertEqual(pub.advisory_counts(pub.validate(self.state,b,r)),{'HOLD_ACCESS_SEEK_ALLOWED_ALTERNATIVE':2})
+         r['native_tasks'][1].update(cause='POLICY_HTTP_RATE_LIMIT',advisory_route='DEFER_RECHECK_POLICY')
+diff --git a/experiments/glass_ball/test_goal4_transport_receipt.py b/experiments/glass_ball/test_goal4_transport_receipt.py
+index cf2be2bf79437511fa32d6c2434ad4b557f71c99..dbad2a6e75fe392cd76b5336b5f89a1dcf7ed3f7 100644
+--- a/experiments/glass_ball/test_goal4_transport_receipt.py
++++ b/experiments/glass_ball/test_goal4_transport_receipt.py
+@@ -20,7 +20,11 @@ DIGEST=hashlib.sha256(URL.encode()).hexdigest()
+ STATE={}
+ BUNDLE={'ledger_fingerprint':pre.fingerprint(STATE),'native_only':True,
+         'native_direct_transport_outcomes':[dict(task_id=TASK,source_kind='web',url=URL,
+-            status='RETRYABLE_TRANSPORT_ERROR',candidate='PRIVATE candidate')],
++            status='RETRYABLE_TRANSPORT_ERROR',candidate='PRIVATE candidate',lead_id='controlled lead',
++            request_fingerprint=pre.fingerprint({'controlled':'request'}))],
++        'native_decisive_source_tasks':[dict(task_id=TASK,candidate='PRIVATE candidate',status='RETAINED_DIRECT_TRANSPORT')],
++        'candidates':[dict(name='PRIVATE candidate',native_decisive_task=dict(task_id=TASK,
++             direct_source={'kind':'web','url':URL},lead_id='controlled lead',request={'controlled':'request'}))],
+         'native_source_search_receipts':[],'prepared_candidate_count':0,
+         'question_screened_candidate_count':0}
+ ROW={'kind':'web','url_sha256':DIGEST,'attempts':1,'page_fetch_attempts':0,
