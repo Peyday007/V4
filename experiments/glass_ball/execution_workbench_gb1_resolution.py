@@ -60,7 +60,7 @@ def _declared_span(claim):
     return {"first":first,"last":last}
 
 
-def _group_claims(rows):
+def _group_claims(rows,response_protocol):
     """Check the redundant routing index preserves every original claim/role.
 
     Only metadata: no original receipt bytes or economic reconciliation.
@@ -84,9 +84,11 @@ def _group_claims(rows):
             _require(ref["kind"]=="external_receipt" and ref in row["support_evidence"],
                      "allocation lost exact supporting receipt")
             g=grouped[(ident,sha)]
-            g.setdefault("unverified_cash_allocations",[]).append({
-                "check_id":cid,"claim":claim,"declared_physical_line_span":_declared_span(claim),
-                "receipt_byte_resolution_status":"PENDING_AUTHORIZED_ORIGINAL_BYTES_AND_LINEAGE"})
+            entry={"check_id":cid,"claim":claim,"declared_physical_line_span":_declared_span(claim),
+                   "receipt_byte_resolution_status":"PENDING_AUTHORIZED_ORIGINAL_BYTES_AND_LINEAGE"}
+            if response_protocol==RESPONSE and row["descriptor"]["item_kind"]=="source_startup":
+                entry["allocation_role"]="STARTUP_SOURCE_SUBALLOCATION_NOT_ADDITIONAL_COST"
+            g.setdefault("unverified_cash_allocations",[]).append(entry)
     return grouped
 
 
@@ -121,9 +123,13 @@ def _validate(w,res,origin):
              and _comment(w["candidate_review_comment_id"],origin) and _sha(w["candidate_review_receipt_sha256"])
              and isinstance(w["candidate_review_identity"],dict),"invalid unverified candidate review binding")
     r=w["current_request"]
-    _require(isinstance(r,dict) and r.get("protocol") in (FIT,TRANSLATION) and
-             r["review_response_schema"]["response_protocol"]==RESPONSE,"current G2 resolution interface required")
-    if r["protocol"]==FIT:
+    _require(isinstance(r,dict),"current G2 resolution interface required")
+    protocol=r.get("protocol");response_protocol=r["review_response_schema"]["response_protocol"]
+    current=protocol in (FIT,TRANSLATION) and response_protocol==RESPONSE
+    historical=(origin=="FIXTURE" and protocol in ("gb1_objective_fit_review_v14","gb1_source_to_local_translation_review_v9")
+                and response_protocol=="gb1_plan_review_response_v6")
+    _require(current or historical,"current G2 resolution interface required")
+    if protocol in (FIT,"gb1_objective_fit_review_v14"):
         p=r["fit_admission_prerequisites"]
         missing=p["missing_declared_inputs"]
         complete=p["declared_inputs_complete"] is True
@@ -154,6 +160,8 @@ def _validate(w,res,origin):
         status=row["claimed_status"]
         _require(row["check_id"]==cid and _same(row["descriptor"],catalog[cid]) and
                  row["verified"] is False and status in _STATUS,"changed or verified check claim")
+        if current and status=="SUPPORTED" and row["descriptor"]["item_kind"]=="local_term":
+            _require(row["descriptor"].get("allow_supported") is True,"absent declared local term cannot be claimed supported")
         counts[status]+=1
         nested[cid]={"status":status,**{k:row[k] for k in _CLAIM_FIELDS}}
     _require(_same(counts,res["claim_counts"]),"declared check counts inconsistent")
@@ -170,13 +178,13 @@ def _validate(w,res,origin):
              "claimed decision or hold inconsistent")
     # Reconstruct only the canonical response fingerprint. Never dispatch
     # the reconstructed claim or reimplement G2 economic validity checks.
-    reconstructed={"protocol":RESPONSE,"request_fingerprint":r["fingerprint"],
+    reconstructed={"protocol":response_protocol,"request_fingerprint":r["fingerprint"],
                    **{k:r[k] for k in _IDENTITIES},"decision":decision,"checks":nested,
                    "cheapest_real_world_test":res["cheapest_real_world_test_claim"]}
     _require(_gb1_digest({"protocol":_ENVELOPE,"protected_request_fingerprint":w["fingerprint"],
                          "plan_review_response":reconstructed})==res["response_fingerprint"],
              "review response fingerprint does not reproduce")
-    grouped=_group_claims(rows)
+    grouped=_group_claims(rows,response_protocol)
     _require(_same(_normalized_index(list(grouped.values())),_normalized_index(res["external_receipt_requirements"])),
              "receipt roles, allocation claims or declared physical spans not preserved")
     return r

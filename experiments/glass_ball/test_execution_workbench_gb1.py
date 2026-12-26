@@ -111,13 +111,12 @@ class GB1ContextTests(unittest.TestCase):
                     bad["fingerprint"]=_gb1_digest({k:v for k,v in bad.items() if k!="fingerprint"})
                     x,y=raw(bad)
                     with self.assertRaises(ValueError):prepare(x,y,origin="FIXTURE",as_of="2026-12-25T13:00:00Z",focus={})
-        # Supplied-current ingestion is tested against labeled synthetic bytes only;
-        # the origin field is not approval or provenance.
+        # v14/v9 is historical after G2 rolled forward. Still replay every fixture,
+        # but do not permit it as today's supplied GB1 request.
         for case in fixture["cases"].values():
             b,d=raw(case["request"])
-            p=prepare(b,d,origin="GB1_SUPPLIED",as_of="2026-12-25T13:00:00Z",focus={})
-            self.assertFalse(p["execution_authorized"])
-            self.assertFalse(p["source_context_authenticated"])
+            with self.assertRaises(ValueError):
+                prepare(b,d,origin="GB1_SUPPLIED",as_of="2026-12-25T13:00:00Z",focus={})
         for filename in ("goal5_g2_v11_v6_fixture_20261225.json.gz","goal5_g2_v12_v7_fixture_20261225.json.gz","goal5_g2_v13_v8_fixture_20261225.json.gz"):
             historic=json.loads(gzip.decompress(Path(__file__).with_name(filename).read_bytes()))
             for case in historic["cases"].values():
