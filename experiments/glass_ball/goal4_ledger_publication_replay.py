@@ -9,7 +9,7 @@ from unittest.mock import patch
 def sha(raw): return hashlib.sha256(raw).hexdigest()
 def blob(raw): return hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
 def digest(v): return sha(json.dumps(v,sort_keys=True).encode())
-def main(before,after,ledger_path):
+def main(before,after,ledger_path,*,observe=None):
     sys.path.insert(0,str(after.parent))
     import market_sources
     import runtime
@@ -62,7 +62,9 @@ def main(before,after,ledger_path):
                  contextlib.redirect_stdout(io.StringIO()):
                 rows=gpu.investigations(state,'https://example.invalid/no-network','replay-only',out,width=width,prepared=prepared,reviewed=reviewed)
             assert len(rows)==len(persist_calls)==2
-            assert json.loads((out/'investigations.json').read_text())==rows
+            raw_rows=json.loads((out/'investigations.json').read_text())
+            assert raw_rows==rows
+            if observe is not None:observe(version,width,raw_rows)
             result=json.loads(state.read_bytes())
             for n in names:
                 history=result['investigations']['dossiers'][n]

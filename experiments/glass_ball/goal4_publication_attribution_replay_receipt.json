@@ -1,0 +1,305 @@
+{
+  "classification": "Historical paid Run 51680324762 raw receipts; actual preserved candidate dossiers through controlled local producer replay with no model/fetch calls. Mutations are controlled adversarial negatives; no qualification, independent assessment or measured hosted improvement.",
+  "historical": {
+    "archive_sha256": "a85269d11072ee61163e0541fcf1527f5bea25d799c5f81db26520ba01486f20",
+    "artifact": 17809315724,
+    "calls_sha256": "f0ac8b7d13d5a7933c61a84e7941d6eb56a9506f03e34c8dd3b89c3772df2275",
+    "investigation_count": 77,
+    "model_attempt_count": 542,
+    "new_attempt_report_exact_equal": true,
+    "old_attempt_report_sha256": "a96f6f52b1951e9f7b08af0481c4198c5f8d46956b2fee0e61df3cd79459fd5e",
+    "publication_attribution": {
+      "invalid_model_attempt_rows": 0,
+      "invalid_publication_rows": 0,
+      "legacy_model_attempt_rows_without_intervals": 542,
+      "legacy_publication_rows_without_intervals": 77,
+      "limits": "Observed completed intervals only. A candidate attempt without a valid publication is unresolved in the supplied receipts, not proof of termination, interruption or a missing ledger write. Completely unlogged work is unobservable. Worker waits can overlap each other and model requests; never add them to paid wall time. No later output/queue work, GPU utilization or cost attribution claimed.",
+      "protocol": "goal4-publication-attribution-v1",
+      "sessions": {},
+      "supplied_publication_rows": 77
+    },
+    "publications_sha256": "c0965b4014a6748a01b1b9fa3e95f6b70de792b5d0d69bf250b87f9a307983b2",
+    "run": 51680324762,
+    "unique_candidate_count": 45,
+    "verdicts": {
+      "ABANDONED": 8,
+      "OPEN": 50,
+      "PARKED": 19
+    }
+  },
+  "negative_challenges": [
+    {
+      "capture": "new_serial",
+      "mutation": "duplicate",
+      "reasons": [
+        "DUPLICATE_PUBLICATION_IDENTITY",
+        "OVERLAPPING_SERIALIZED_LOCK_INTERVALS"
+      ]
+    },
+    {
+      "capture": "new_serial",
+      "mutation": "negative_persist_interval",
+      "reasons": [
+        "MALFORMED_OR_UNSUPPORTED_PUBLICATION"
+      ]
+    },
+    {
+      "capture": "new_serial",
+      "mutation": "cross_candidate_dossier_alias",
+      "reasons": [
+        "DUPLICATE_PUBLICATION_IDENTITY"
+      ]
+    },
+    {
+      "capture": "new_two_workers",
+      "mutation": "duplicate",
+      "reasons": [
+        "DUPLICATE_PUBLICATION_IDENTITY",
+        "OVERLAPPING_SERIALIZED_LOCK_INTERVALS"
+      ]
+    },
+    {
+      "capture": "new_two_workers",
+      "mutation": "negative_persist_interval",
+      "reasons": [
+        "MALFORMED_OR_UNSUPPORTED_PUBLICATION"
+      ]
+    },
+    {
+      "capture": "new_two_workers",
+      "mutation": "cross_candidate_dossier_alias",
+      "reasons": [
+        "DUPLICATE_PUBLICATION_IDENTITY"
+      ]
+    }
+  ],
+  "producer_replay": {
+    "after_blob": "69b69134d09647f039744091535ac0f15aafb42f",
+    "before_blob": "0d0561badc6851824ab1dfe16be18f56698b6150",
+    "captured": {
+      "niche_data_aggregation_licensing": {
+        "sha256": "318f3ef732b1dd161f9e9fa8e248f5b75e07763980973d880a1132e54bcb707c",
+        "verdict": "OPEN"
+      },
+      "regulatory_compliance_documentation_verification": {
+        "sha256": "3ccbc6e75f30ae50125adc2b4dae5a8734c849e32ec1e4da2b15c1886c8f55cf",
+        "verdict": "PARKED"
+      }
+    },
+    "classification": "Actual retained ledger and two captured dossier outputs; controlled dispatch and output substitution on temporary copies only. No live judgment or source review; timing scope limited to dossier-append lock, final publication lock and successful persisted ledger writes.",
+    "input_bytes": 17770343,
+    "input_sha256": "7424295dc5f62c7606e71f67f3a66b25dea55aeb9ce740f931769969b91777a8",
+    "new_serial": {
+      "actual_persist_ns": [
+        367081340,
+        358226808
+      ],
+      "intervals": [
+        {
+          "actual_call_ns": 367081340,
+          "append_finished": 64162505495977,
+          "append_lock_acquired": 64162505495073,
+          "append_lock_requested": 64162505494359,
+          "append_lock_wait_ns": 714,
+          "candidate": "regulatory_compliance_documentation_verification",
+          "lock_acquired": 64162505501515,
+          "lock_requested": 64162505501311,
+          "lock_wait_ns": 204,
+          "persist_finished": 64162872607902,
+          "persist_ns": 367104863,
+          "persist_started": 64162505503039
+        },
+        {
+          "actual_call_ns": 358226808,
+          "append_finished": 64162874637468,
+          "append_lock_acquired": 64162874636707,
+          "append_lock_requested": 64162874636013,
+          "append_lock_wait_ns": 694,
+          "candidate": "niche_data_aggregation_licensing",
+          "lock_acquired": 64162874642933,
+          "lock_requested": 64162874642676,
+          "lock_wait_ns": 257,
+          "persist_finished": 64163232897515,
+          "persist_ns": 358252903,
+          "persist_started": 64162874644612
+        }
+      ],
+      "output_sha256": "c931fd3e0ab2b32315a8a6a251f31c9d27b5496a338185762aa04ef1448d2b57",
+      "persisted_dossiers": [
+        {
+          "name": "regulatory_compliance_documentation_verification",
+          "original_count": 8,
+          "replayed_count": 9
+        },
+        {
+          "name": "niche_data_aggregation_licensing",
+          "original_count": 3,
+          "replayed_count": 4
+        }
+      ],
+      "queue_count": 0,
+      "queue_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "result_sha256": "6d95b9908f84911f6f7b876ebf16473d40352b0f3271bcccfed0a5e08f85d579"
+    },
+    "new_two_workers": {
+      "actual_persist_ns": [
+        372731163,
+        398295061
+      ],
+      "intervals": [
+        {
+          "actual_call_ns": 372731163,
+          "append_finished": 64163688804909,
+          "append_lock_acquired": 64163688804095,
+          "append_lock_requested": 64163688803545,
+          "append_lock_wait_ns": 550,
+          "candidate": "regulatory_compliance_documentation_verification",
+          "lock_acquired": 64163688811063,
+          "lock_requested": 64163688810849,
+          "lock_wait_ns": 214,
+          "persist_finished": 64164061566688,
+          "persist_ns": 372754169,
+          "persist_started": 64163688812519
+        },
+        {
+          "actual_call_ns": 398295061,
+          "append_finished": 64164062364726,
+          "append_lock_acquired": 64164062358495,
+          "append_lock_requested": 64163693071361,
+          "append_lock_wait_ns": 369287134,
+          "candidate": "niche_data_aggregation_licensing",
+          "lock_acquired": 64164062397684,
+          "lock_requested": 64164062397229,
+          "lock_wait_ns": 455,
+          "persist_finished": 64164460754426,
+          "persist_ns": 398354101,
+          "persist_started": 64164062400325
+        }
+      ],
+      "output_sha256": "c931fd3e0ab2b32315a8a6a251f31c9d27b5496a338185762aa04ef1448d2b57",
+      "persisted_dossiers": [
+        {
+          "name": "regulatory_compliance_documentation_verification",
+          "original_count": 8,
+          "replayed_count": 9
+        },
+        {
+          "name": "niche_data_aggregation_licensing",
+          "original_count": 3,
+          "replayed_count": 4
+        }
+      ],
+      "queue_count": 0,
+      "queue_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "result_sha256": "6d95b9908f84911f6f7b876ebf16473d40352b0f3271bcccfed0a5e08f85d579"
+    },
+    "old_serial": {
+      "actual_persist_ns": [
+        417131978,
+        355851529
+      ],
+      "intervals": [],
+      "output_sha256": "c931fd3e0ab2b32315a8a6a251f31c9d27b5496a338185762aa04ef1448d2b57",
+      "persisted_dossiers": [
+        {
+          "name": "regulatory_compliance_documentation_verification",
+          "original_count": 8,
+          "replayed_count": 9
+        },
+        {
+          "name": "niche_data_aggregation_licensing",
+          "original_count": 3,
+          "replayed_count": 4
+        }
+      ],
+      "queue_count": 0,
+      "queue_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "result_sha256": "6d95b9908f84911f6f7b876ebf16473d40352b0f3271bcccfed0a5e08f85d579"
+    },
+    "protocol": "goal4_ledger_publication_replay_v1",
+    "runtime_blob": "a4371839a31aea589eda9944c2c77334311aac34"
+  },
+  "protocol": "goal4_publication_attribution_replay_v1",
+  "reports": {
+    "new_serial": {
+      "actual_serialized_row_digest": "eb7499266812e4740a313ade14f69f11024074e52c9cc0818446271269805336",
+      "candidate_output_sha256": "c931fd3e0ab2b32315a8a6a251f31c9d27b5496a338185762aa04ef1448d2b57",
+      "capture_result_sha256": "6d95b9908f84911f6f7b876ebf16473d40352b0f3271bcccfed0a5e08f85d579",
+      "independent_review_queue_count": 0,
+      "report": {
+        "invalid_model_attempt_rows": 0,
+        "invalid_publication_rows": 0,
+        "legacy_model_attempt_rows_without_intervals": 0,
+        "legacy_publication_rows_without_intervals": 0,
+        "limits": "Observed completed intervals only. A candidate attempt without a valid publication is unresolved in the supplied receipts, not proof of termination, interruption or a missing ledger write. Completely unlogged work is unobservable. Worker waits can overlap each other and model requests; never add them to paid wall time. No later output/queue work, GPU utilization or cost attribution claimed.",
+        "protocol": "goal4-publication-attribution-v1",
+        "sessions": {
+          "replay-session": {
+            "error_publications": 0,
+            "ledger_model_request_overlap_seconds": null,
+            "ledger_or_model_request_union_seconds": null,
+            "ledger_persist_union_seconds": 0.725357766,
+            "matched_candidate_attempt_identities": 0,
+            "observed_candidate_attempt_identities_without_valid_publication": 0,
+            "observed_model_request_union_seconds": null,
+            "observed_valid_model_attempts": 0,
+            "publication_identities_without_candidate_attempt": 2,
+            "status": "OBSERVED_PUBLICATION_INTERVALS",
+            "valid_publications": 2,
+            "worker_lock_wait_aggregate_seconds": 1.869e-06,
+            "worker_lock_wait_union_seconds": 1.869e-06
+          }
+        },
+        "supplied_publication_rows": 2
+      }
+    },
+    "new_two_workers": {
+      "actual_serialized_row_digest": "f2ec52ce344e434c89a76d8ece51dbb345c497753901101364e9a6e9ccbd6115",
+      "candidate_output_sha256": "c931fd3e0ab2b32315a8a6a251f31c9d27b5496a338185762aa04ef1448d2b57",
+      "capture_result_sha256": "6d95b9908f84911f6f7b876ebf16473d40352b0f3271bcccfed0a5e08f85d579",
+      "independent_review_queue_count": 0,
+      "report": {
+        "invalid_model_attempt_rows": 0,
+        "invalid_publication_rows": 0,
+        "legacy_model_attempt_rows_without_intervals": 0,
+        "legacy_publication_rows_without_intervals": 0,
+        "limits": "Observed completed intervals only. A candidate attempt without a valid publication is unresolved in the supplied receipts, not proof of termination, interruption or a missing ledger write. Completely unlogged work is unobservable. Worker waits can overlap each other and model requests; never add them to paid wall time. No later output/queue work, GPU utilization or cost attribution claimed.",
+        "protocol": "goal4-publication-attribution-v1",
+        "sessions": {
+          "replay-session": {
+            "error_publications": 0,
+            "ledger_model_request_overlap_seconds": null,
+            "ledger_or_model_request_union_seconds": null,
+            "ledger_persist_union_seconds": 0.77110827,
+            "matched_candidate_attempt_identities": 0,
+            "observed_candidate_attempt_identities_without_valid_publication": 0,
+            "observed_model_request_union_seconds": null,
+            "observed_valid_model_attempts": 0,
+            "publication_identities_without_candidate_attempt": 2,
+            "status": "OBSERVED_PUBLICATION_INTERVALS",
+            "valid_publications": 2,
+            "worker_lock_wait_aggregate_seconds": 0.369288353,
+            "worker_lock_wait_union_seconds": 0.369288353
+          }
+        },
+        "supplied_publication_rows": 2
+      }
+    },
+    "old_serial": {
+      "actual_serialized_row_digest": "e5c6376aa69107c1cf399bd676d56bfdffc4ab0b957fa68030a0c7b22fd44ad7",
+      "candidate_output_sha256": "c931fd3e0ab2b32315a8a6a251f31c9d27b5496a338185762aa04ef1448d2b57",
+      "capture_result_sha256": "6d95b9908f84911f6f7b876ebf16473d40352b0f3271bcccfed0a5e08f85d579",
+      "independent_review_queue_count": 0,
+      "report": {
+        "invalid_model_attempt_rows": 0,
+        "invalid_publication_rows": 0,
+        "legacy_model_attempt_rows_without_intervals": 0,
+        "legacy_publication_rows_without_intervals": 2,
+        "limits": "Observed completed intervals only. A candidate attempt without a valid publication is unresolved in the supplied receipts, not proof of termination, interruption or a missing ledger write. Completely unlogged work is unobservable. Worker waits can overlap each other and model requests; never add them to paid wall time. No later output/queue work, GPU utilization or cost attribution claimed.",
+        "protocol": "goal4-publication-attribution-v1",
+        "sessions": {},
+        "supplied_publication_rows": 2
+      }
+    }
+  }
+}
