@@ -500,6 +500,21 @@ def start_retained_review_round(request,waves,worksheet,batch_fingerprint):
     plan=_pending_review_plan(current,validated,merged,max_batches=worksheet.get("max_batches"),excluded=excluded)
     if plan!=worksheet:
         raise ValueError("retained review worksheet no longer matches current request, history and deferrals")
+    return _collect_retained_review_batch(validated,merged,plan,batch_fingerprint)
+
+
+def _collect_retained_review_batch(validated,merged,plan,batch_fingerprint):
+    """Collect only an invocation-local generated/verified exact worksheet.
+
+    Public callers must regenerate and bind the worksheet before this helper.
+    No transport, review semantics or extension of the original cutoff.
+    """
+    if (not validated[0] or len(validated[0])>=MAX_RETAINED_WAVES or merged is None
+            or plan["active_request"]!=merged["next_request"]
+            or plan["history_fingerprint"]!=_fingerprint(validated[0])):
+        raise ValueError("exact current retained review context required")
+    current=merged["next_request"];work=merged["workbench"]
+    excluded={(a["task_id"],a["alternative"]) for a in plan["excluded_associations"]}
     batches=[b for b in plan["batches"] if b["batch_fingerprint"]==batch_fingerprint]
     if len(batches)!=1:
         raise ValueError("one exact currently admitted worksheet batch required")

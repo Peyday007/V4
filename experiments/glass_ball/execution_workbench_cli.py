@@ -30,7 +30,7 @@ from execution_workbench_cache import plan_reuse, _collect_from_plan, collect_re
 from execution_workbench_sources import prepare, collect, review, ingest_context
 from execution_workbench_queries import plan as plan_queries, search as search_queries, route as route_leads, route_coverage, route_bounded_coverage, suggest_anchors, suggest_anchor_components, apply_anchor_review
 from execution_workbench_round import start as start_round, complete as complete_round, preview as preview_round, start_retained_review_round
-from execution_workbench_continuation import plan_continuation, plan_multi_continuation, prepare_continuation_round, start_continuation_round, prepare_multi_continuation_round, start_multi_continuation_round
+from execution_workbench_continuation import plan_continuation, plan_multi_continuation, prepare_continuation_round, start_continuation_round, prepare_multi_continuation_round, start_multi_continuation_round, start_continuation_retained_review_round, start_multi_continuation_retained_review_round
 
 
 class SnapshotReader:
@@ -239,6 +239,12 @@ def dispatch(envelope):
         _fields(envelope,("operation","request","waves",key,"options"))
         return (prepare_multi_continuation_round if multi else prepare_continuation_round)(
             envelope["request"],envelope["waves"],envelope[key],**envelope["options"])
+    if op in ("start_continuation_retained_review_round","start_multi_continuation_retained_review_round"):
+        multi=op=="start_multi_continuation_retained_review_round";key="prior_rounds" if multi else "prior_round"
+        _fields(envelope,("operation","request","waves",key,"options","expected_fingerprint","batch_fingerprint"))
+        return (start_multi_continuation_retained_review_round if multi else start_continuation_retained_review_round)(
+            envelope["request"],envelope["waves"],envelope[key],expected_fingerprint=envelope["expected_fingerprint"],
+            batch_fingerprint=envelope["batch_fingerprint"],**envelope["options"])
     if op in ("continuation_round_snapshot","multi_continuation_round_snapshot"):
         multi=op=="multi_continuation_round_snapshot";key="prior_rounds" if multi else "prior_round"
         _fields(envelope,("operation","request","waves",key,"options","expected_fingerprint","source_snapshots"))

@@ -11,7 +11,8 @@ from execution_workbench_sources import prepare
 from execution_workbench_retention import _validate_history,_project_history
 from execution_workbench_cache import _retained_body_index, _pending_review_plan
 from execution_workbench_queries import _validated_route_candidates,_allocate_priority_coverage
-from execution_workbench_round import (_covered_associations,_prepare,_cache_plan,_preview_prepared,_collect_prepared)
+from execution_workbench_round import (_covered_associations,_prepare,_cache_plan,_preview_prepared,_collect_prepared,
+                                        _collect_retained_review_batch)
 
 
 def _prior_leads(round_):
@@ -342,8 +343,39 @@ def _start_bound_continuation(request,waves,prior_round,options,*,multi,expected
         raise ValueError("no direct continuation collection; follow current manifest next action")
     round_=_collect_prepared(p,validated,source_reader=source_reader,
                               source_capture_origin=source_capture_origin,cache=cache)
+    return _bind_continuation_round(round_,manifest,prior_round,multi=multi)
+
+
+def start_continuation_retained_review_round(request,waves,prior_round,*,expected_fingerprint,batch_fingerprint,**options):
+    """Dispatch an explicitly chosen local batch from an exact retained-first manifest."""
+    return _start_bound_retained(request,waves,prior_round,options,multi=False,
+        expected_fingerprint=expected_fingerprint,batch_fingerprint=batch_fingerprint)
+
+
+def start_multi_continuation_retained_review_round(request,waves,prior_rounds,*,expected_fingerprint,batch_fingerprint,**options):
+    """Same retained-only dispatch, bound to every exact original round."""
+    return _start_bound_retained(request,waves,prior_rounds,options,multi=True,
+        expected_fingerprint=expected_fingerprint,batch_fingerprint=batch_fingerprint)
+
+
+def _start_bound_retained(request,waves,prior_round,options,*,multi,expected_fingerprint,batch_fingerprint):
+    manifest,p,validated,_=_prepare_continuation(request,waves,prior_round,options,multi=multi)
+    if manifest["manifest_fingerprint"]!=expected_fingerprint:
+        raise ValueError("exact current continuation manifest required before review collection")
+    plan=manifest["continuation"].get("retained_review_plan")
+    if manifest["next_action"]!="START_EXACT_RETAINED_REVIEW_ROUND" or not plan:
+        raise ValueError("current manifest does not route to retained review")
+    if sum(b["batch_fingerprint"]==batch_fingerprint for b in plan["batches"])!=1:
+        raise ValueError("one exact currently admitted worksheet batch required")
+    # The manifest and worksheet were generated from the same immutable
+    # invocation-local history. No caller-provided worksheet or reader.
+    round_=_collect_retained_review_batch(validated,p["merged"],plan,batch_fingerprint)
+    return _bind_continuation_round(round_,manifest,prior_round,multi=multi)
+
+
+def _bind_continuation_round(round_,manifest,prior_round,*,multi):
     original={k:v for k,v in round_.items() if k!="round_fingerprint"}
-    original["continuation_manifest_fingerprint"]=expected_fingerprint
+    original["continuation_manifest_fingerprint"]=manifest["manifest_fingerprint"]
     if multi:
         original["continuation_origin_round_fingerprints"]=manifest["continuation"]["prior_round_fingerprints"]
     else:
