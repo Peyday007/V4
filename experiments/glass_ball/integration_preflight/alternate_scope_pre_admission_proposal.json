@@ -1,0 +1,123 @@
+{
+  "authority": "PRE_ADMISSION_HYPOTHESIS_PROPOSAL_ONLY_NOT_DISCOVERY_SCREEN_APPROVED_OR_LIVE_INPUT",
+  "prior_ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "evidence_handoff": {
+    "commit": "1a4e1fd9b49fdfadc940a973096f87621237758a",
+    "path": "experiments/glass_ball/integration_preflight/real_evidence_handoff_20261225.json",
+    "blob": "dc56c1fbea2fa696c8966fb530627b5280e2212e",
+    "sha256": "a39cb697719ebcf1da2094388e8ba4a56a6d734ee162f3235e6c7e403d714a41",
+    "issue_comment_id": 8081050457,
+    "source_context": [
+      {
+        "url": "https://support.outschool.com/en/articles/4451081-organizations-on-outschool",
+        "type": "official organization policy",
+        "locator": "2026-11-06, requirements and pricing/payment sections lines 19–27, 79–99",
+        "observed_excerpt": "organizations receive 70%",
+        "excerpt_sha256": "2f51cce20e6babe7934e364461596429ea5d85ac857d45aab3afaacd6a75f959",
+        "claim": "Entity plus at least two eligible adult teachers and approved background/ID/training required, including admin. Application processing 5 business days, setup typical 2–3 weeks after approval; ordinary organization revenue share 70% of actual enrollment class price, teachers paid by organization; typical payout 7–8 days after section start. Communications remain on platform; learner privacy and required safety controls apply.",
+        "does_not_establish": [
+          "approval",
+          "active buyer acquisition",
+          "paid enrollments",
+          "entrant unit price",
+          "teacher pay",
+          "funds cleared"
+        ]
+      },
+      {
+        "url": "https://teach.outschool.com/wp-content/uploads/2024/12/2024-Outschools-Best-in-Class-Educator-Edition.pdf",
+        "type": "first-party platform historical outcomes report",
+        "locator": "2024 report pp. 9,12–13, organization and one-on-one enrollment categories",
+        "claim": "Mind over Math identified among highest earning organizations and one-to-one math tutoring as top enrollment category. Historical reported earnings and enrollment, not individual transactions or bank clearing.",
+        "does_not_establish": [
+          "exact number of paid learners",
+          "unit price",
+          "entrant conversion",
+          "settlement",
+          "profitability"
+        ]
+      },
+      {
+        "url": "https://support.outschool.com/en/articles/2382129-teacher-earnings-and-payments-policy",
+        "type": "official payment policy",
+        "locator": "Teacher Fee, Payout Logistics, Educator Organizations, Refunds after Payout",
+        "claim": "Standard gross organization share depends on actual agreement; normal 70% × class price × paid enrollment excludes marketplace fee. Stripe and post-payout refund liability affect cash.",
+        "does_not_establish": [
+          "actual current agreement",
+          "teacher costs",
+          "cleared cash",
+          "refund rate",
+          "net income"
+        ]
+      }
+    ]
+  },
+  "prior_scope": {
+    "name": "paid_tutoring_sessions",
+    "record_sha256": "6b63464d589a1c41c3c6e6f9e5fe39e82b82f56bb298578fc71f0df85e8c56ab",
+    "frame": {
+      "business": "Wyzant (online tutoring marketplace)",
+      "customer": "Student who books a tutoring session through Wyzant",
+      "job": "One 60‑minute tutoring session booked at the tutor’s posted hourly rate (e.g., $80)",
+      "reached_by": "Student discovers the tutor via Wyzant’s search/marketing channels, books the session, pays the posted rate, Wyzant retains its 25% Platform Fee and remits the remaining 75% to the tutor after deducting taxes.",
+      "biggest_doubt": "Absence of verifiable data on how Wyzant acquires paying students (marketing spend, acquisition cost per student) and the conversion rate from site visitor to paying session, which determines the true profitability of the 25% fee."
+    }
+  },
+  "proposal": {
+    "name": "outschool_educator_organization_tutoring",
+    "payer": "Families paying for a class enrollment through Outschool",
+    "value": "one paid, delivered, non-refunded tutoring learner section of defined duration, with teacher pay/administrative costs and actual clearance",
+    "collector": "Prospective approved Outschool educator organization; teachers must be paid by that organization",
+    "anchor": "service_unit_economics",
+    "cash_capture": "Conditional public normal organization share: 0.70 * actual_class_price * actual_paid_enrollment_count (subject to actual organization agreement; exclude marketplace fee)",
+    "direct_cost": "Teacher pay, acquisition, administration, payment/refund exposure and applicable taxes/coverage remain unknown",
+    "cash_sequence": "Prospective enrollment charge through Outschool, approved teacher delivery, platform payout subject to actual agreement and refund exposure, bank clearance and all commitments to reconcile; no cash amount or timing is verified",
+    "falsifier": "Do cleared organization earnings from a matched paid section exceed actual teacher pay and all incurred direct costs?",
+    "advantage": "Test whether an approved multi-teacher organization delivers a useful scheduling or teaching alternative; why families switch and pay is unverified",
+    "access": "Verify approved entity, at least two eligible teachers, platform identity/background/safety obligations, owner location and applicable rules; no signup or learner contact",
+    "test_terms": "Outschool educator organization tutoring"
+  },
+  "basis": null,
+  "basis_note": "Reserve for actual G1 discovery context indices or owner-approved admission equivalent; no fabricated indices or challenge result.",
+  "focus_row_after_admission": {
+    "question": {
+      "kind": "web",
+      "phrase": "Outschool educator organization teacher approval terms",
+      "decision_target": "dimension_platform_permissions",
+      "to_learn": "For the prospective organization and exact tutoring section, what actual platform conditions govern entity and eligible teacher approval, operator role, teacher pay, enrollment, learner safety/privacy and payout/refund obligations? What remains unverified about entrant authorization?"
+    },
+    "sources": [
+      {
+        "url": "https://support.outschool.com/en/articles/4451081-organizations-on-outschool"
+      },
+      {
+        "url": "https://teach.outschool.com/wp-content/uploads/2024/12/2024-Outschools-Best-in-Class-Educator-Edition.pdf"
+      },
+      {
+        "url": "https://support.outschool.com/en/articles/2382129-teacher-earnings-and-payments-policy"
+      }
+    ],
+    "research_frame": {
+      "business": "Prospective Outschool educator organization (not platform operator)",
+      "customer": "Families paying for a class enrollment through Outschool",
+      "job": "one paid, delivered, non-refunded tutoring learner section of defined duration, with teacher pay/administrative costs and actual clearance",
+      "reached_by": "Hypothesis: family discovery and paid enrollment through Outschool; access and acquisition not verified; no off-platform learner contact",
+      "biggest_doubt": "Approved entity and teachers, matched family paid demand and actual price, teacher costs, compliance, clearance and objective fit remain unresolved"
+    }
+  },
+  "known_gross": null,
+  "known_unit_cost": null,
+  "known_cleared_cash": null,
+  "next_decisive_requirements": [
+    "current owner objective, time deadline, geography, entity, preproof exposure",
+    "approved organization and two or more eligible approved teachers, privacy/safety obligations",
+    "matched paid enrollment price/unit and verified teacher rates/availability; no direct learner outreach",
+    "cash timing and refund/administration/tax exposure; actual evidence and independent review"
+  ],
+  "limitations": [
+    "No full original source body digest obtained from search excerpts; excerpt hash is excerpt only.",
+    "No authorized private receipts, signup, contact, charge, spend, live execution or independent protected approval.",
+    "Original ledger unchanged; zero qualified opportunities; cannot rank against an unconfirmed financial objective.",
+    "G1 owner must bind actual source bodies and verify source scope under existing admission/qualification gates before using any fact as commercially verified."
+  ]
+}

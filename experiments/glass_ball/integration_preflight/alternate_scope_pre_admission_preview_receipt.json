@@ -1,0 +1,59 @@
+{
+  "authority": "READ_ONLY_OFFLINE_PRE_ADMISSION_PREVIEW_NEVER_LIVE_LEDGER_OR_REVIEW",
+  "prior_ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "handoff_sha256": "a39cb697719ebcf1da2094388e8ba4a56a6d734ee162f3235e6c7e403d714a41",
+  "retained_candidate_counts": [
+    140,
+    141
+  ],
+  "retained_dossier_records_unchanged": true,
+  "all_prior_candidate_records_unchanged": true,
+  "research_hypotheses_unchanged": true,
+  "claims_unchanged": true,
+  "old_wyzant_scope": {
+    "business": "Wyzant (online tutoring marketplace)",
+    "customer": "Student who books a tutoring session through Wyzant",
+    "job": "One 60‑minute tutoring session booked at the tutor’s posted hourly rate (e.g., $80)",
+    "reached_by": "Student discovers the tutor via Wyzant’s search/marketing channels, books the session, pays the posted rate, Wyzant retains its 25% Platform Fee and remits the remaining 75% to the tutor after deducting taxes.",
+    "biggest_doubt": "Absence of verifiable data on how Wyzant acquires paying students (marketing spend, acquisition cost per student) and the conversion rate from site visitor to paying session, which determines the true profitability of the 25% fee."
+  },
+  "new_candidate_name": "outschool_educator_organization_tutoring",
+  "new_candidate_priced_for_probe": true,
+  "focus_fingerprint_preview_only": "5c68fa8ab48b0ae6c4f4c1356f144ffaa053a7a96c896a1624aebc6304826901",
+  "new_candidate_verdict": "UNINVESTIGATED",
+  "new_candidate_frame": {
+    "business": "Prospective Outschool educator organization (not platform operator)",
+    "customer": "Families paying for a class enrollment through Outschool",
+    "job": "one paid, delivered, non-refunded tutoring learner section of defined duration, with teacher pay/administrative costs and actual clearance",
+    "reached_by": "Hypothesis: family discovery and paid enrollment through Outschool; access and acquisition not verified; no off-platform learner contact",
+    "biggest_doubt": "Approved entity and teachers, matched family paid demand and actual price, teacher costs, compliance, clearance and objective fit remain unresolved"
+  },
+  "new_candidate_retained_findings": 0,
+  "source_dispatch": {
+    "authority": "FOCUS_ROUTING_ACCOUNTING_ONLY_NOT_QUALIFICATION",
+    "planned_count": 1,
+    "ready_count": 0,
+    "dispatched_count": 0,
+    "completed_count": 0,
+    "error_count": 0,
+    "running_count": 0,
+    "not_dispatched_count": 1,
+    "stop_reason": null,
+    "items": [
+      {
+        "name": "outschool_educator_organization_tutoring",
+        "reviewed_question_ids": [],
+        "readiness": "NEEDS_SOURCE_REVIEW",
+        "status": "NOT_DISPATCHED"
+      }
+    ]
+  },
+  "review_ready_packets_before_after": [
+    0,
+    0
+  ],
+  "source_calls": 0,
+  "live_ledger_writes": 0,
+  "roadie": "Existing last_mile_delivery_services has zero retained dossiers; exact scoped source prep can use that record, no duplicate candidate needed.",
+  "next_action": "Actual G1 owner supplies source-backed proposal to existing hypothesis admission screen, no favorable challenge or basis ID fabricated; then existing adoption and exact-ledger focus prep; bind original source bodies and independent review before any authority."
+}
