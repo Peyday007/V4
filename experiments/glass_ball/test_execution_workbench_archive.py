@@ -370,3 +370,51 @@ class ArchiveCompletionTests(unittest.TestCase):
             with patch("execution_workbench_archive."+limit,0),patch("execution_workbench_round.complete") as review:
                 with self.assertRaises(ValueError):complete_and_archive(*args,**options,recheck_by=CUTOFF)
                 review.assert_not_called()
+
+    def test_pinned_file_completion_matches_in_memory_and_keeps_file_unchanged(self):
+        import hashlib,json,tempfile
+        from pathlib import Path
+        from execution_workbench_archive import pack,complete_and_archive
+        from execution_workbench_cli import dispatch
+        from test_execution_workbench_round import notes
+        from test_execution_workbench_mixed_continuation import CUTOFF
+        end,first,second=self.make_origins()
+        for archive,round_,review,cutoff in (
+            (pack(first["prior_waves"],rounds=[]),first,[],CUTOFF),
+            (pack(end["waves"][:1],rounds=[first]),second,[dict(n,classification="PARTIAL") for n in notes(second)],None)):
+            with tempfile.TemporaryDirectory() as tmp:
+                path=Path(tmp)/"archive.json";raw=json.dumps(archive,sort_keys=True).encode()
+                path.write_bytes(raw)
+                ref={"archive_path":str(path),"archive_sha256":hashlib.sha256(raw).hexdigest()}
+                options=dict(expected_fingerprint=archive["archive_fingerprint"],recheck_by=cutoff)
+                expected=complete_and_archive(archive,round_,review,**options)
+                self.assertEqual(complete_and_archive(ref,round_,review,**options),expected)
+                self.assertEqual(dispatch(dict(operation="complete_archived_round",archive=ref,round=round_,
+                    notes=review,**options)),expected)
+                self.assertEqual(path.read_bytes(),raw)
+
+    def test_pinned_file_completion_refuses_changed_digest_parent_and_descriptor_before_review(self):
+        import hashlib,json,tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        from execution_workbench_archive import pack,complete_and_archive
+        end,first,second=self.make_origins()
+        archive=pack(end["waves"][:1],rounds=[first])
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"archive.json";raw=json.dumps(archive,sort_keys=True).encode()
+            path.write_bytes(raw)
+            ref={"archive_path":str(path),"archive_sha256":hashlib.sha256(raw).hexdigest()}
+            good=archive["archive_fingerprint"]
+            for bad,pin in ((dict(ref,archive_sha256="0"*64),good),(ref,"0"*64),
+                            (dict(ref,untrusted="extra"),good),(dict(ref,archive_sha256=None),good),
+                            ({"archive_path":str(path)},good)):
+                with patch("execution_workbench_round.complete") as review:
+                    with self.assertRaises(ValueError):
+                        complete_and_archive(bad,second,[],expected_fingerprint=pin)
+                    review.assert_not_called()
+            path.write_bytes(raw+b" ")
+            with patch("execution_workbench_round.complete") as review:
+                with self.assertRaises(ValueError):
+                    complete_and_archive(ref,second,[],expected_fingerprint=good)
+                review.assert_not_called()
+            self.assertEqual(path.read_bytes(),raw+b" ")

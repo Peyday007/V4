@@ -129,10 +129,14 @@ def append(archive,new_waves,*,expected_fingerprint,rounds=None):
 def complete_and_archive(archive,round_,notes,*,expected_fingerprint,recheck_by=None):
     """Complete explicit review and retain the exact original in one snapshot.
 
-    Requires the complete current archive, not a historical prefix. No file
-    writes, inferred review, or authority; caller persists returned snapshot.
+    Requires the complete current archive, not a historical prefix. An exact
+    pinned local v2 file descriptor is also accepted, read-only. No file writes,
+    inferred review, or authority; caller persists returned snapshot.
     """
     from execution_workbench_round import complete
+    if not _round_id(expected_fingerprint):
+        raise ValueError("exact archive parent fingerprint required")
+    archive=_resolve_archive_input(archive)
     old,originals=_decode(archive)
     if expected_fingerprint!=archive["archive_fingerprint"]:
         raise ValueError("archive parent fingerprint changed")
@@ -180,6 +184,14 @@ def load_archive_file(path,*,expected_sha256):
     if value.get("protocol")!=ROUND_PROTOCOL:
         raise ValueError("exact original-round archive file required")
     return value
+
+
+def _resolve_archive_input(archive):
+    """Resolve only the exact explicit local file descriptor, or original object."""
+    if isinstance(archive,dict) and "archive_path" in archive:
+        _fields(archive,("archive_path","archive_sha256"))
+        return load_archive_file(archive["archive_path"],expected_sha256=archive["archive_sha256"])
+    return archive
 
 
 def _select_rounds(archive,round_fingerprints,*,expected_fingerprint):
