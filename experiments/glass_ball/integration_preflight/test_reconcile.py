@@ -18,6 +18,17 @@ G2_BASE = b"lineage=old\n\na\n\nb\n\npayer=old\n"
 G2_INTEGRATED = b"lineage=receipt-bound\n\na\n\nb\n\npayer=old\n"
 G2_HEAD = b"lineage=old\n\na\n\nb\n\npayer=dated-principal\n"
 G2_EXPECT = b"lineage=receipt-bound\n\na\n\nb\n\npayer=dated-principal\n"
+# Separate G2 review-set guard from the already pinned payer-route delta.
+G2_REVIEW_SUFFIX = b"\n1\n\n2\n\n3\n\n4\n\nreview_set=old\n"
+G2_BASE += G2_REVIEW_SUFFIX
+G2_INTEGRATED += G2_REVIEW_SUFFIX
+G2_HEAD += G2_REVIEW_SUFFIX
+G2_EXPECT += G2_REVIEW_SUFFIX
+G2_REVIEW_PROJECTED = G2_HEAD.replace(b"review_set=old",b"review_set=atomic-ref-set")
+G2_REVIEW_EXPECT = G2_EXPECT.replace(b"review_set=old",b"review_set=atomic-ref-set")
+G2_REVIEW_PATCH = "g2_review.patch"
+G2_REVIEW_TEST = "src/test_candidate_review_set.py"
+G2_REVIEW_TEST_BYTES = b"assert misplaced_candidate_review_holds_set()\n"
 NEW_TEST = b"assert pressure_guard_is_active()\n"
 METRIC_PATCH = "metric.patch"
 PAYER_PATCH = "payer.patch"
@@ -28,6 +39,19 @@ PAYER_BYTES = b"assert other_payee_is_not_own_receipt()\n"
 METRIC_PROJECTED = G4_PROJECTED.replace(b"\nfirst\n",b"\nmetric=span-preserving\n")
 PAYER_PROJECTED = METRIC_PROJECTED.replace(b"\ny\n",b"\npayer=distinct-receipt\n")
 SCOPE_EXPECT = PAYER_PROJECTED.replace(b"guard=old",b"guard=commission-only-deny")
+RUNTIME_PATH = "src/runtime.py"
+RUNTIME_TEST = "src/test_review_runtime.py"
+RUNTIME_PATCH = "runtime.patch"
+RUNTIME_BASE = b"cli=old\n\n1\n\n2\n\n3\n\n4\n\nreview_scope=old\n\n5\n\n6\n\n7\n\n8\n\nidentity=old\n"
+RUNTIME_SCOPE = RUNTIME_BASE.replace(b"review_scope=old",b"review_scope=unique-current-packet")
+RUNTIME_PROJECTED = RUNTIME_SCOPE.replace(b"identity=old",b"identity=exact-authority")
+RUNTIME_PARTIAL = RUNTIME_SCOPE.replace(b"cli=old",b"cli=protected-integrated")
+RUNTIME_EXPECT = RUNTIME_PROJECTED.replace(b"cli=old",b"cli=protected-integrated")
+REVIEW_TEST_BYTES = b"assert conflicting_candidate_reviews_are_held()\n"
+ACCEPTANCE_PATH = "src/test_acceptance.py"
+ACCEPTANCE_BASE = b"receipt_guard=old\n\n1\n\n2\n\n3\n\n4\n\npreproof_cap=old\n"
+ACCEPTANCE_HEAD = ACCEPTANCE_BASE.replace(b"preproof_cap=old",b"preproof_cap=bounded")
+ACCEPTANCE_EXPECT = ACCEPTANCE_HEAD.replace(b"receipt_guard=old",b"receipt_guard=external-proof")
 
 
 class ReconcileTest(unittest.TestCase):
@@ -39,8 +63,9 @@ class ReconcileTest(unittest.TestCase):
         git(self.repo,"init","--quiet")
         git(self.repo,"config","user.name","synthetic")
         git(self.repo,"config","user.email","synthetic@example.invalid")
-        self.g1 = self.commit({PATH: BASE, G2_PATH: G2_BASE},"base")
-        self.g2_base = self.g1
+        self.g1 = self.commit({PATH: BASE, G2_PATH: G2_BASE,RUNTIME_PATH:RUNTIME_BASE,ACCEPTANCE_PATH:ACCEPTANCE_BASE},"base")
+        # Acceptance regression predates the direct G2 delta, as in the real graph.
+        self.g2_base = self.commit({ACCEPTANCE_PATH:ACCEPTANCE_HEAD},"prior Goal2 acceptance")
         self.g2_head = self.commit({G2_PATH: G2_HEAD,G2_TEST: NEW_TEST},"Goal2")
         git(self.repo,"checkout","--detach",self.g1)
         self.write(PATH,G4_PROJECTED)
@@ -108,6 +133,137 @@ class ReconcileTest(unittest.TestCase):
             {"patch":PAYER_PATCH,"patch_blob":blob(payer),"patch_sha256":hashlib.sha256(payer).hexdigest(),
              "projected_investigation_blob":blob(PAYER_PROJECTED),"test":PAYER_TEST,"test_blob":blob(PAYER_BYTES)}
         ]
+
+    def add_runtime_and_acceptance(self):
+        self.write(RUNTIME_PATH,RUNTIME_PROJECTED)
+        self.write(RUNTIME_TEST,REVIEW_TEST_BYTES)
+        git(self.repo,"add","--all")
+        patch_bytes=git(self.repo,"diff","--cached","--",RUNTIME_PATH,RUNTIME_TEST).stdout
+        git(self.repo,"commit","--quiet","-m","synthetic G1 review scope stage")
+        handoff=self.commit({RUNTIME_PATCH:patch_bytes},"synthetic review runtime handoff")
+        git(self.repo,"checkout","--detach",self.g1)
+        self.plan["g1_review_handoff"]=handoff
+        self.plan["g1_review_patch"]={"path":RUNTIME_PATH,"base_blob":blob(RUNTIME_BASE),
+            "patch":RUNTIME_PATCH,"patch_blob":blob(patch_bytes),"patch_sha256":hashlib.sha256(patch_bytes).hexdigest(),
+            "projected_runtime_blob":blob(RUNTIME_PROJECTED),"test":RUNTIME_TEST,"test_blob":blob(REVIEW_TEST_BYTES)}
+        self.plan["g2_acceptance"]={"common_ancestor":self.g1,"path":ACCEPTANCE_PATH,
+            "base_blob":blob(ACCEPTANCE_BASE),"head_blob":blob(ACCEPTANCE_HEAD)}
+
+    def add_g2_review_stack(self):
+        git(self.repo,"checkout","--detach",self.g2_head)
+        self.write(G2_PATH,G2_REVIEW_PROJECTED)
+        self.write(G2_REVIEW_TEST,G2_REVIEW_TEST_BYTES)
+        git(self.repo,"add","--all")
+        patch_bytes=git(self.repo,"diff","--cached","--",G2_PATH,G2_REVIEW_TEST).stdout
+        git(self.repo,"commit","--quiet","-m","synthetic G2 candidate-set stage")
+        handoff=self.commit({G2_REVIEW_PATCH:patch_bytes},"synthetic G2 candidate-set handoff")
+        git(self.repo,"checkout","--detach",self.g1)
+        self.plan["g2_review_handoff"]=handoff
+        self.plan["g2_review_patch"]={"path":G2_PATH,"base_blob":blob(G2_HEAD),
+            "patch":G2_REVIEW_PATCH,"patch_blob":blob(patch_bytes),"patch_sha256":hashlib.sha256(patch_bytes).hexdigest(),
+            "projected_plan_blob":blob(G2_REVIEW_PROJECTED),"test":G2_REVIEW_TEST,"test_blob":blob(G2_REVIEW_TEST_BYTES)}
+
+    def test_all_handoffs_partial_prior_application_merge_without_repeating_g2_payer(self):
+        self.add_scope_stack();self.add_runtime_and_acceptance();self.add_g2_review_stack()
+        r=self.run_preview({PATH:G1_INTEGRATED,G2_PATH:G2_EXPECT,RUNTIME_PATH:RUNTIME_PARTIAL,
+                           ACCEPTANCE_PATH:ACCEPTANCE_EXPECT, RUNTIME_TEST:REVIEW_TEST_BYTES})
+        self.assertEqual(r["status"],"PREVIEW_READY_REVIEW_AND_TEST_REQUIRED",r)
+        self.assertEqual(r["files"][G2_PATH]["base_blob"],blob(G2_BASE))
+        self.assertEqual(r["review_plan_handoff"]["base_plan_blob"],blob(G2_HEAD))
+        self.assertEqual(r["review_plan_handoff"]["projected_plan_blob"],blob(G2_REVIEW_PROJECTED))
+        self.assertEqual(r["files"][G2_PATH]["preview_blob"],blob(G2_REVIEW_EXPECT))
+        self.apply_preview()
+        for name,expected in ((PATH,SCOPE_EXPECT),(G2_PATH,G2_REVIEW_EXPECT),(RUNTIME_PATH,RUNTIME_EXPECT),(RUNTIME_TEST,REVIEW_TEST_BYTES),
+            (ACCEPTANCE_PATH,ACCEPTANCE_EXPECT),(G2_REVIEW_TEST,G2_REVIEW_TEST_BYTES)):
+            self.assertEqual((self.repo/name).read_bytes(),expected)
+        self.assertEqual((self.repo/G2_PATH).read_bytes().count(b"payer=dated-principal"),1)
+
+    def test_g2_candidate_set_conflicting_guard_fails_closed(self):
+        self.add_g2_review_stack()
+        competing=G2_EXPECT.replace(b"review_set=old",b"review_set=choose-favorable-subset")
+        r=self.run_preview({PATH:G1_INTEGRATED,G2_PATH:competing})
+        self.assertEqual(r["status"],"BLOCKED_CONFLICT",r)
+        self.assertEqual(r["conflicts"],[G2_PATH])
+        self.assertFalse((self.output/"candidate.patch").exists())
+
+    def test_g2_candidate_set_conflicting_test_fails_closed(self):
+        self.add_g2_review_stack()
+        r=self.run_preview({PATH:G1_INTEGRATED,G2_PATH:G2_EXPECT,G2_REVIEW_TEST:b"conflicting test\n"})
+        self.assertEqual(r["status"],"BLOCKED_CONFLICT",r)
+        self.assertEqual(r["files"][G2_REVIEW_TEST]["status"],"CONFLICT_ADD_DELETE")
+        self.assertFalse((self.output/"candidate.patch").exists())
+
+    def test_g2_wrong_combined_projection_pin_blocks(self):
+        self.add_g2_review_stack()
+        self.plan["g2_review_patch"]["projected_plan_blob"]="0"*40
+        r=self.run_preview({PATH:G1_INTEGRATED,G2_PATH:G2_EXPECT})
+        self.assertEqual(r["status"],"BLOCKED_PIN_OR_ARTIFACT",r)
+        self.assertIn("g2_review.patch output "+G2_PATH,r["error"])
+        self.assertFalse((self.output/"candidate.patch").exists())
+
+    def test_runtime_partial_overlap_preserves_cli_and_acceptance_adds_missing_hunk(self):
+        self.add_runtime_and_acceptance()
+        r=self.run_preview({PATH:G1_INTEGRATED,G2_PATH:G2_INTEGRATED,RUNTIME_PATH:RUNTIME_PARTIAL,
+             ACCEPTANCE_PATH:ACCEPTANCE_BASE.replace(b"receipt_guard=old",b"receipt_guard=external-proof")})
+        self.assertEqual(r["status"],"PREVIEW_READY_REVIEW_AND_TEST_REQUIRED",r)
+        self.assertEqual(r["files"][RUNTIME_PATH]["base_blob"],blob(RUNTIME_BASE))
+        self.assertEqual(r["files"][RUNTIME_PATH]["preview_blob"],blob(RUNTIME_EXPECT))
+        self.assertEqual(r["review_runtime_handoff"]["projected_runtime_blob"],blob(RUNTIME_PROJECTED))
+        self.assertEqual(r["files"][ACCEPTANCE_PATH]["preview_blob"],blob(ACCEPTANCE_EXPECT))
+        self.apply_preview()
+        self.assertEqual((self.repo/RUNTIME_PATH).read_bytes(),RUNTIME_EXPECT)
+        self.assertEqual((self.repo/RUNTIME_TEST).read_bytes(),REVIEW_TEST_BYTES)
+        self.assertEqual((self.repo/ACCEPTANCE_PATH).read_bytes(),ACCEPTANCE_EXPECT)
+        self.assertEqual((self.repo/RUNTIME_PATH).read_bytes().count(b"review_scope=unique-current-packet"),1)
+
+    def test_runtime_competing_scope_guard_fails_closed(self):
+        self.add_runtime_and_acceptance()
+        competing=RUNTIME_PARTIAL.replace(b"identity=old",b"identity=untrusted-transport")
+        r=self.run_preview({PATH:G1_INTEGRATED,G2_PATH:G2_INTEGRATED,RUNTIME_PATH:competing})
+        self.assertEqual(r["status"],"BLOCKED_CONFLICT",r)
+        self.assertEqual(r["conflicts"],[RUNTIME_PATH])
+        self.assertFalse((self.output/"candidate.patch").exists())
+
+    def test_runtime_added_test_competing_content_fails_closed(self):
+        self.add_runtime_and_acceptance()
+        r=self.run_preview({PATH:G1_INTEGRATED,G2_PATH:G2_INTEGRATED,RUNTIME_TEST:b"conflicting prior test\n"})
+        self.assertEqual(r["status"],"BLOCKED_CONFLICT",r)
+        self.assertEqual(r["files"][RUNTIME_TEST]["status"],"CONFLICT_ADD_DELETE")
+        self.assertFalse((self.output/"candidate.patch").exists())
+
+    def test_existing_g2_acceptance_and_additional_receipt_test_is_preserved(self):
+        self.add_runtime_and_acceptance()
+        r=self.run_preview({PATH:G1_INTEGRATED,G2_PATH:G2_INTEGRATED,RUNTIME_PATH:RUNTIME_EXPECT,
+                            RUNTIME_TEST:REVIEW_TEST_BYTES,ACCEPTANCE_PATH:ACCEPTANCE_EXPECT})
+        self.assertEqual(r["status"],"PREVIEW_READY_REVIEW_AND_TEST_REQUIRED",r)
+        patch_bytes=(self.output/"candidate.patch").read_bytes()
+        for path in (RUNTIME_PATH,RUNTIME_TEST,ACCEPTANCE_PATH):
+            self.assertNotIn(b"diff --git a/"+path.encode(),patch_bytes)
+        self.assertEqual(r["files"][ACCEPTANCE_PATH]["preview_blob"],blob(ACCEPTANCE_EXPECT))
+
+    def test_competing_acceptance_edit_fails_closed(self):
+        self.add_runtime_and_acceptance()
+        competing=ACCEPTANCE_BASE.replace(b"preproof_cap=old",b"preproof_cap=unbounded")
+        r=self.run_preview({PATH:G1_INTEGRATED,G2_PATH:G2_INTEGRATED,ACCEPTANCE_PATH:competing})
+        self.assertEqual(r["status"],"BLOCKED_CONFLICT",r)
+        self.assertEqual(r["conflicts"],[ACCEPTANCE_PATH])
+        self.assertFalse((self.output/"candidate.patch").exists())
+
+    def test_wrong_runtime_patch_digest_blocks(self):
+        self.add_runtime_and_acceptance()
+        self.plan["g1_review_patch"]["patch_sha256"]="0"*64
+        r=self.run_preview({PATH:G1_INTEGRATED,G2_PATH:G2_INTEGRATED})
+        self.assertEqual(r["status"],"BLOCKED_PIN_OR_ARTIFACT",r)
+        self.assertIn("runtime.patch SHA256",r["error"])
+        self.assertFalse((self.output/"candidate.patch").exists())
+
+    def test_wrong_g2_acceptance_ancestor_blocks(self):
+        self.add_runtime_and_acceptance()
+        self.plan["g2_acceptance"]["common_ancestor"]=self.g2_base
+        r=self.run_preview({PATH:G1_INTEGRATED,G2_PATH:G2_INTEGRATED})
+        self.assertEqual(r["status"],"BLOCKED_PIN_OR_ARTIFACT",r)
+        self.assertIn("unique common ancestor",r["error"])
+        self.assertFalse((self.output/"candidate.patch").exists())
 
     def test_scope_stack_and_g2_merge_preserve_guards(self):
         self.add_scope_stack()

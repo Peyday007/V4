@@ -16,6 +16,9 @@ G2_BASE = "19d4a9b264a9b46bf3a30b300232f34cdca6d116"
 G2_HEAD = "8bc10cdb3a11e770207557f4960a2598202ceaad"
 G4_HEAD = "d1885894c2b10637d38d9fe80edc724db308c5e6"
 G1_SCOPE_HEAD = "5dfe7d87c526d653af3bff9f5b9dd3005c3dec41"
+G1_REVIEW_HEAD = "1e313038a9865a099b8799d50eea0c3f166939de"
+G2_REVIEW_HEAD = "6f282e141728d74d65f126886fb6bc03c2f60ae0"
+G2_COMMON_ANCESTOR = "dd92aca4d711da73dc53395804454f0f32230dc4"
 PLAN = {
     "integration": BUNDLE_HEAD,
     "g1": G1,
@@ -35,6 +38,34 @@ PLAN = {
             None, "435402cfff7543e1af2d44869b6950c5c75587b6"),
         PREFIX+"test_payer_route.py": (
             None, "4e3e35a773789164d785a3f14e2b984512e911f0"),
+    },
+    "g2_acceptance": {
+        "common_ancestor": G2_COMMON_ANCESTOR,
+        "path": PREFIX+"test_acceptance.py",
+        "base_blob": "9b928252da6b9df3d76f60493a19ad0e1c4c7993",
+        "head_blob": "0c5790beef0ca7c6d0c99374fec65da9066f3688",
+    },
+    "g1_review_handoff": G1_REVIEW_HEAD,
+    "g1_review_patch": {
+        "path": PREFIX+"runtime.py",
+        "base_blob": "d1211743f298ba32414542bf34c8a9d19cded40e",
+        "patch": PREFIX+"integration_preflight/goal1_review_scope_alignment_handoff_v2.patch",
+        "patch_blob": "6b66d8751bf18d6cb2db821d64b1a568412911e7",
+        "patch_sha256": "2297047e33b54a7e4cde87fe8d70f90ee47c15f4dacac0d040703a3db3abae2c",
+        "projected_runtime_blob": "1f00bd3c845d7cce277099fe97ed2e09f30e6390",
+        "test": PREFIX+"test_goal1_review_scope_alignment.py",
+        "test_blob": "77bbb08e476493a652d2d7cbfd10918603035dc9",
+    },
+    "g2_review_handoff": G2_REVIEW_HEAD,
+    "g2_review_patch": {
+        "path": PREFIX+"plan_integration.py",
+        "base_blob": "cdb96bc22e6732754276708fcd8685e79b63dbae",
+        "patch": PREFIX+"integration_preflight/goal2_candidate_review_set_hold_handoff.patch",
+        "patch_blob": "2c9eb672d6677b877f91d056fda9c8fe5fc0f12d",
+        "patch_sha256": "c99d898bd0860f27562b735f035c133c744e069c43212dd96c47796aca09adbd",
+        "projected_plan_blob": "afed1eb15be2331a1da0c49d71d233672d757642",
+        "test": PREFIX+"test_candidate_review_set_alignment.py",
+        "test_blob": "18ddf3a170d9cef356119f01c483fc0df290e1c1",
     },
     "g4_patch": PREFIX+"goal4_unknown_coverage_bind_handoff.patch",
     "g4_path": PREFIX+"investigation.py",
@@ -158,6 +189,37 @@ def project_scope_stack(path, g4_projected, stages):
     return outputs, receipts
 
 
+def project_runtime_handoff(spec, base, patch):
+    """Project the two-file runtime handoff onto exact G1, not integration.
+
+    Reuse the existing scoped patch and output-blob checks. The runtime and
+    test are then ordinary three-way merge inputs; the integrated CLI/receipt
+    gates are never overwritten with the G1 projection.
+    """
+    path=spec["path"]
+    pin("review runtime exact G1 base", blob(base), spec["base_blob"])
+    stage=dict(spec, projected_investigation_blob=spec["projected_runtime_blob"])
+    outputs, receipts=project_scope_stack(path,base,[(stage,patch)])
+    receipt=dict(receipts[0], base_runtime_blob=blob(base))
+    receipt["projected_runtime_blob"]=receipt.pop("projected_investigation_blob")
+    return outputs,receipt
+
+
+def project_g2_review_handoff(spec, base, patch):
+    """Project the candidate-set guard on the already-pinned G2 head.
+
+    The eventual merge uses the direct G2 parent as common input, thereby
+    retaining the existing payer-route delta and the exact new set guard.
+    """
+    path=spec["path"]
+    pin("review plan exact G2 head",blob(base),spec["base_blob"])
+    stage=dict(spec,projected_investigation_blob=spec["projected_plan_blob"])
+    outputs,receipts=project_scope_stack(path,base,[(stage,patch)])
+    receipt=dict(receipts[0],base_plan_blob=blob(base))
+    receipt["projected_plan_blob"]=receipt.pop("projected_investigation_blob")
+    return outputs,receipt
+
+
 def merge(base, ours, theirs):
     if ours == theirs:
         return "ALREADY_PRESENT_OR_EQUAL", ours
@@ -218,6 +280,20 @@ def reconcile(repo, plan, output):
             if len(plan["g1_scope_patches"]) != 2:
                 raise ValueError("scope stack must contain both ordered owner handoffs")
             report["refs"]["g1_scope_handoff"] = plan["g1_scope_handoff"]
+        if ("g1_review_handoff" in plan) != ("g1_review_patch" in plan):
+            raise ValueError("incomplete review runtime handoff pin set")
+        if "g1_review_handoff" in plan:
+            if not isinstance(plan["g1_review_handoff"],str) or not re.fullmatch(r"[0-9a-f]{40}",plan["g1_review_handoff"]):
+                raise ValueError("exact published review runtime handoff commit required")
+            report["refs"]["g1_review_handoff"]=plan["g1_review_handoff"]
+        if ("g2_review_handoff" in plan) != ("g2_review_patch" in plan):
+            raise ValueError("incomplete G2 candidate-set handoff pin set")
+        if "g2_review_handoff" in plan:
+            if not isinstance(plan["g2_review_handoff"],str) or not re.fullmatch(r"[0-9a-f]{40}",plan["g2_review_handoff"]):
+                raise ValueError("exact published G2 candidate-set handoff commit required")
+            report["refs"]["g2_review_handoff"]=plan["g2_review_handoff"]
+        if "g2_acceptance" in plan:
+            report["refs"]["g2_common_ancestor"]=plan["g2_acceptance"]["common_ancestor"]
         for name, sha in report["refs"].items():
             pin(name, git(repo, "rev-parse", "--verify", sha+"^{commit}").stdout.decode().strip(), sha)
         pin("G2 direct parent",
@@ -255,6 +331,44 @@ def reconcile(repo, plan, output):
             for test, data in outputs.items():
                 triples[test] = (None, read(repo, plan["integration"], test), data)
         triples[path] = (base, read(repo, plan["integration"], path), theirs)
+
+        # The acceptance regression predates the direct G2 payer-route
+        # delta. Reconcile it independently from the exact common ancestor,
+        # confirmed byte-identical to G1, rather than pretending it changed
+        # in the direct payer-route commit. No silent overwrite of newer tests.
+        if "g2_acceptance" in plan:
+            spec=plan["g2_acceptance"]; apath=spec["path"]
+            if apath in triples:raise ValueError("acceptance test overlaps existing projection")
+            pin("G1/G2 unique common ancestor",git(repo,"merge-base","--all",plan["g1"],plan["g2_head"]).stdout.decode().split(),[spec["common_ancestor"]])
+            ancestor=read(repo,spec["common_ancestor"],apath)
+            acceptance=read(repo,plan["g2_head"],apath)
+            pin("G2 acceptance common ancestor",blob(ancestor),spec["base_blob"])
+            pin("G2 acceptance exact G1",blob(read(repo,plan["g1"],apath)),spec["base_blob"])
+            pin("G2 acceptance head",blob(acceptance),spec["head_blob"])
+            triples[apath]=(ancestor,read(repo,plan["integration"],apath),acceptance)
+        if "g1_review_handoff" in plan:
+            spec=plan["g1_review_patch"]; rpath=spec["path"]; test=spec["test"]
+            if rpath==test or rpath in triples or test in triples:
+                raise ValueError("review runtime or test overlaps existing projection")
+            rbase=read(repo,plan["g1"],rpath)
+            pin("review scope test absent on exact G1",blob(read(repo,plan["g1"],test)),None)
+            patch=read(repo,plan["g1_review_handoff"],spec["patch"])
+            outputs,receipt=project_runtime_handoff(spec,rbase,patch)
+            report["review_runtime_handoff"]=receipt
+            triples[rpath]=(rbase,read(repo,plan["integration"],rpath),outputs[rpath])
+            triples[test]=(None,read(repo,plan["integration"],test),outputs[test])
+        if "g2_review_handoff" in plan:
+            spec=plan["g2_review_patch"]; ppath=spec["path"]; test=spec["test"]
+            if ppath not in plan["g2_files"] or test in triples or test==ppath:
+                raise ValueError("G2 candidate-set projection must extend exact pinned G2 file")
+            pbase,pours,phead=triples[ppath]
+            pin("G2 set test absent on exact G2 base",blob(read(repo,plan["g2_base"],test)),None)
+            pin("G2 set test absent on exact G2 head",blob(read(repo,plan["g2_head"],test)),None)
+            patch=read(repo,plan["g2_review_handoff"],spec["patch"])
+            outputs,receipt=project_g2_review_handoff(spec,phead,patch)
+            report["review_plan_handoff"]=receipt
+            triples[ppath]=(pbase,pours,outputs[ppath])
+            triples[test]=(None,read(repo,plan["integration"],test),outputs[test])
 
         pairs, conflicts = {}, []
         for path, (base, ours, theirs) in triples.items():

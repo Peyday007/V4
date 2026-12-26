@@ -9,6 +9,9 @@ comments 8080819683, 8081161550 and 8081285320 the exact references are:
 * G2 payer route: 8bc10cdb3a11e770207557f4960a2598202ceaad
 * G4 superseding patch: d1885894c2b10637d38d9fe80edc724db308c5e6
 * G1 metric-v2 and final explicit-other-payer scope handoffs: 5dfe7d87c526d653af3bff9f5b9dd3005c3dec41
+* G1 superseding v2 review-scope runtime handoff: 1e313038a9865a099b8799d50eea0c3f166939de
+* G2 candidate-review set hold handoff: 6f282e141728d74d65f126886fb6bc03c2f60ae0
+* G1/G2 common ancestor for existing acceptance-test update: dd92aca4d711da73dc53395804454f0f32230dc4
 
 Latest issue/head changes require rechecking pins before execution. Do not update the
 pins from guesswork or infer the bundle tree from its result report.
@@ -18,7 +21,7 @@ pins from guesswork or infer the bundle tree from its result report.
    `git -C <local-V4> bundle verify /workspace/shared/brain-engineering-readiness.bundle`
    and `git bundle list-heads /workspace/shared/brain-engineering-readiness.bundle`.
    Recover exact integration commit into an authorized local clone/object store; verify
-   exact af2065 SHA, check bundle receipt and guide. Fetch missing exact G1/G2/G4 and scope-handoff objects
+   exact af2065 SHA, check bundle receipt and guide. Fetch missing exact G1/G2/G4, common ancestor and all scope/review-handoff objects
    through approved repo access; no remote write or private receipt publication.
 2. Create a new **local** isolated worktree at af2065, preserve original bundle/commit.
    Confirm clean status and head. After copying this helper to the original executor,
@@ -32,10 +35,18 @@ pins from guesswork or infer the bundle tree from its result report.
    projection. It then projects exact metric-v2 followed by final explicit-other-payer
    handoffs on the disposable G4 projection, validating individual patch Git blob
    and SHA256, exact scope, stage investigation and both added test blobs. It never
-   applies the combined stack to the already integrated file. It performs per-file
+   applies the combined stack to the already integrated file. It separately projects
+   the superseding review-scope runtime patch and new test onto exact G1 runtime
+   (not the integrated runtime). The G2 candidate-review set hold patch and test are
+   applied to the exact pinned G2 head `plan_integration.py`, then merged as a combined
+   delta from the original G2 direct parent. The existing G2 acceptance-test update
+   predates that direct delta, so it uses the unique verified G1/G2 common ancestor,
+   whose exact acceptance bytes equal G1's, as the merge base. It performs per-file
    three-way merge against exact original/ours/new, including the two new tests. A conflict or wrong pin
    emits only review.json; wholly or partly incorporated identical G4/scope changes are not applied twice.
-   Competing content at an added scope test path also blocks the preview. A clean textual merge writes candidate.patch with exact Git
+   Competing content at an added scope/review test path or overlapping changed
+   acceptance test also blocks the preview. Existing exact changes plus independent
+   local receipt/CLI changes are preserved, subject to review. A clean textual merge writes candidate.patch with exact Git
    blob IDs and a review.json manifest; this is not an approval.
 3. If blocked, resolve conflicts deliberately against the actual integration, not by
    overwriting with either branch. Preserve newly-authenticated GB1 receipt lineage
@@ -44,7 +55,13 @@ pins from guesswork or infer the bundle tree from its result report.
    FIT v15, translation v12, response v8. Preserve G4 unknown costs and read-only
    automatic charges. Preserve G1 adverse source-span and explicit different-payer
    amount restrictions without blocking matched entrant receipt evidence or
-   turning ambiguous roles into negative facts. Re-check current peers and scope. If no conflict, inspect
+   turning ambiguous roles into negative facts. Preserve exact protected CLI flags,
+   authenticated identity metadata, unique current packet references, and G2's atomic
+   candidate review set; a supplied unresolved/misaddressed review reference invalidates
+   active dispositions even if an individual PASS was authenticated. An unresolved set
+   does not mean a candidate was rejected, and review identity is not external receipt
+   or funding proof. Preserve the updated G2 acceptance checks preventing first-order
+   commitments from exceeding the declared preproof cap. Re-check current peers and scope. If no conflict, inspect
    review.json and candidate.patch and verify current checkout still exactly af2065.
    Apply only in new isolated worktree: `git apply --check /tmp/.../candidate.patch`;
    `git apply /tmp/.../candidate.patch`. If patch empty do not apply anything. Check
@@ -82,6 +99,12 @@ pins from guesswork or infer the bundle tree from its result report.
    other payee evidence, genuine entrant positive controls, ambiguity and mixed
    source controls, preserving complete original quote text. Previous 96-test exact
    stack results (issue #2 comment 8081285320) are not integrated results.
+   Run both new review scope/identity and candidate review set alignment tests, the
+   existing protected plan/candidate bridge tests, G2 acceptance, and relevant
+   original retained-ledger actual tests. Confirm conflicting comments, wrong issue,
+   invalid identity, misaddressed/invalid references are held without a favorable
+   subset being admitted, while disjoint current valid references remain usable.
+   These controls must not become actual funding, receipt or fit proof.
    Exercise a held-out
    control with all prerequisites and adversarial cases excluding real authorization.
    Verify root acceptance register and exact resulting commit/tree, reviewable diff,
@@ -125,15 +148,27 @@ stages and both new test outputs matched all Git blob/SHA256 pins. Final investi
 This proves ordered exact local projection; actual integration and real-ledger replay
 remain unperformed here because the original af2065 bundle is unavailable.
 
-## Bounded actual peer compatibility (not a substitute for the bundle)
-The G1 and G2 published branches diverged 39/62 commits from common ancestor
-`dd92aca4d711da73dc53395804454f0f32230dc4`. The direct-parent G2 delta against
-older G1 alone correctly conflicts (planning.py and missing plan_integration.py).
-A disposable **peer-only** composition using exact common ancestor and G2 runtime
-files retained both G1 and G2 review CLI flags with one additive parser-line
-resolution; it preserved the exact G1/G4/scope investigation projection. See
-`peer-composition-verified-receipt.json` for the actual source and result blobs,
-65 worker and 68 root focused checks against the immutable latest run ledger,
-and byte-identical published payer-route replay. This does not reconstruct or
-replace af2065. The actual original integration still needs exact access, review
-of the real three-way result, clean-checkout reproduction and real evidence gates.
+## Review-boundary and acceptance extension
+The G1 v2 runtime and G2 candidate-set patch pins are immutable and independent. The
+exact local production projection confirms G1 runtime
+`1f00bd3c845d7cce277099fe97ed2e09f30e6390`, its added test
+`77bbb08e476493a652d2d7cbfd10918603035dc9`; G2 plan integration
+`afed1eb15be2331a1da0c49d71d233672d757642` and its added test
+`18ddf3a170d9cef356119f01c483fc0df290e1c1`. The prior investigation scope final
+`47add4409e65394c98a1d6cfc3bdaf0287eba7db` and two test pins are unchanged.
+The G2 acceptance update uses exact G1/common ancestor test blob
+`9b928252da6b9df3d76f60493a19ad0e1c4c7993` and G2 head test blob
+`0c5790beef0ca7c6d0c99374fec65da9066f3688`. The exact known local peer runtime
+three-way preview also matched `6f9ab70960ddd22b63b992d486532e5d44446f95` without
+losing protected peer CLI additions; this peer is NOT the missing original af2065.
+See `actual-projection-receipt.json` for exact pinned blobs and this measured local
+peer result. Neither the original canonical integration nor actual latest-run
+commercial replay occurred in this helper environment.
+
+Measured helper focused suite: 28/28 synthetic disposable-repo tests passed
+(17 existing checks plus 11 review-runtime, G2-acceptance and candidate-set
+composition checks). New controls include partial earlier application, full earlier
+application with newer independent content, actual merge-base pin, overlapping
+runtime/plan/acceptance conflicts, conflicting added tests, and wrong projected
+bytes. No candidate patch is emitted on a conflict or pin failure. These verify
+the helper, not actual canonical Brain integration or commercial outcomes.
