@@ -1,0 +1,77 @@
+diff --git a/experiments/glass_ball/test_candidate_review_bridge.py b/experiments/glass_ball/test_candidate_review_bridge.py
+index dcce5a0112461e42f9ea50a440646ed4fa7129af..5aae5b80d77e3d893ffd3156e663efb0af124ef1 100644
+--- a/experiments/glass_ball/test_candidate_review_bridge.py
++++ b/experiments/glass_ball/test_candidate_review_bridge.py
+@@ -9,11 +9,11 @@ import unittest
+ 
+ import qualification
+ import runtime
+-from test_objective_fit_packet import ObjectiveFitPacket
++import test_objective_fit_packet as fixtures_objective_fit_packet
+ 
+ 
+ def fixture():
+-    s,packet,p,g=ObjectiveFitPacket().feasible()
++    s,packet,p,g=fixtures_objective_fit_packet.ObjectiveFitPacket().feasible()
+     return s,packet,p,g
+ 
+ 
+diff --git a/experiments/glass_ball/test_native_frame_replay.py b/experiments/glass_ball/test_native_frame_replay.py
+index f939cdda0d58f7f320ccb16d878040573d96bdc8..9e58fb69eece71d80ddef7bebdfe9af20fe16449 100644
+--- a/experiments/glass_ball/test_native_frame_replay.py
++++ b/experiments/glass_ball/test_native_frame_replay.py
+@@ -12,11 +12,11 @@ import native_direct_preflight as direct
+ import runtime
+ from exclusive_task_preflight import _window
+ from reviewed_source_priority import fingerprint
+-from test_native_direct_preflight import NativeDirectPreflightTest
++import test_native_direct_preflight as fixtures_native_direct_preflight
+ 
+ class NativeFrameReplayTests(unittest.TestCase):
+     def setUp(self):
+-        f=NativeDirectPreflightTest();f.setUp();self.f=f
++        f=fixtures_native_direct_preflight.NativeDirectPreflightTest();f.setUp();self.f=f
+         self.now=datetime.now(timezone.utc).replace(microsecond=0)
+         self.stamp=self.now.strftime('%Y-%m-%dT%H:%M:%SZ')
+         self.origin={'run_id':'1','run_attempt':'1','producer_sha':'a'*40,
+diff --git a/experiments/glass_ball/test_native_public_replay_runner.py b/experiments/glass_ball/test_native_public_replay_runner.py
+index e0139638f254048aa3bf0e2b125db5d3acf1406c..7a3e53112156f59f8981b3243073d98ad133b5ff 100644
+--- a/experiments/glass_ball/test_native_public_replay_runner.py
++++ b/experiments/glass_ball/test_native_public_replay_runner.py
+@@ -9,13 +9,13 @@ from unittest.mock import patch
+ import native_public_replay_runner as runner
+ import native_frame_replay
+ import runtime
+-from test_native_frame_replay import NativeFrameReplayTests
++import test_native_frame_replay as fixtures_native_frame_replay
+ import test_native_review_outcomes as fixture_outcomes
+ import native_review_outcomes as outcomes
+ 
+ class NativePublicRunnerTests(unittest.TestCase):
+     def setUp(self):
+-        fixture=NativeFrameReplayTests();fixture.setUp();self.f=fixture
++        fixture=fixtures_native_frame_replay.NativeFrameReplayTests();fixture.setUp();self.f=fixture
+ 
+     def run_replay(self,root,mutate=None):
+         f=self.f;input_paths=[root/(k+'.json') for k in ('ledger','catalog','packet')]
+diff --git a/experiments/glass_ball/test_source_role_translation.py b/experiments/glass_ball/test_source_role_translation.py
+index d4585e85d0627391a20edacbd9aafcdc291c26fa..da47e63bac178aa11df659ee343a241b7e2cd14f 100644
+--- a/experiments/glass_ball/test_source_role_translation.py
++++ b/experiments/glass_ball/test_source_role_translation.py
+@@ -2,14 +2,14 @@
+ import copy, unittest
+ import investigation, qualification
+ import plan_integration as p
+-from test_objective_fit_packet import ObjectiveFitPacket
++import test_objective_fit_packet as fixtures_objective_fit_packet
+ from test_plan_integration import invoke
+ from test_plan_review_response import shaped, fake_receipt
+ from test_investigation import finding
+ 
+ 
+ def role_case(complex=True):
+-    s,_,proposal,g=ObjectiveFitPacket().feasible()
++    s,_,proposal,g=fixtures_objective_fit_packet.ObjectiveFitPacket().feasible()
+     d=s['investigations']['dossiers']['freight'][-1]
+     d['findings'].append(dict(finding('remittance','Shippers take 30 to 90 days to remit payment.',30,90),unit='days'))
+     d['model']['inputs'].extend([

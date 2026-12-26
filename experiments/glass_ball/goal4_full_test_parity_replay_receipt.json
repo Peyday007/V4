@@ -1,0 +1,382 @@
+{
+  "authority": "LOCAL_OFFLINE_PARITY_AND_HISTORICAL_TIMING_ONLY_NOT_COMMERCIAL_QUALIFICATION_OR_PROTECTED_RELEASE",
+  "baseline_pre_guard_parallel_DISCARDED_NOT_PARITY_PROOF": {
+    "authority": "OFFLINE_TEST_PARITY_ONLY_NOT_PROTECTED_RELEASE_OR_COMMERCIAL_PROOF",
+    "elapsed_seconds": 44.909159,
+    "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+    "ok": true,
+    "result_sha256": "5c9125f6b76fa047c18866b91676761a4ea58d6068b4a560a2851d07337206f0",
+    "source_files": 427,
+    "source_inventory_sha256": "f94162e5c914545fca87a0bdcacfdb35ece2e34d1cb9bdaa8b20f23c25715020",
+    "status_counts": {
+      "PASS": 982
+    },
+    "test_count": 982,
+    "test_inventory_sha256": "72a995cd8917224d11c306ea98cdecb65d4dde7b051f1871ad81b3d02bb4dff3",
+    "unique_status_sha256": "0dc378eb6eb7f86e36a090d74b9f6721f7676c504f7a18438d7368ca2a1ac8ae",
+    "unique_test_count": 968,
+    "unique_test_inventory_sha256": "ba017018ec1d54b5f08e8fd3b674f5f7e0f0b52ba4703f2384cea8512188fe02",
+    "workers": [
+      {
+        "assigned": 491,
+        "ok": true,
+        "returncode": 0,
+        "status_counts": {
+          "PASS": 491
+        },
+        "wall_seconds": 42.006218
+      },
+      {
+        "assigned": 491,
+        "ok": true,
+        "returncode": 0,
+        "status_counts": {
+          "PASS": 491
+        },
+        "wall_seconds": 27.988901
+      }
+    ]
+  },
+  "baseline_serial": {
+    "authority": "OFFLINE_TEST_PARITY_ONLY_NOT_PROTECTED_RELEASE_OR_COMMERCIAL_PROOF",
+    "elapsed_seconds": 54.754046,
+    "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+    "ok": true,
+    "result_sha256": "5c9125f6b76fa047c18866b91676761a4ea58d6068b4a560a2851d07337206f0",
+    "source_files": 427,
+    "source_inventory_sha256": "f94162e5c914545fca87a0bdcacfdb35ece2e34d1cb9bdaa8b20f23c25715020",
+    "status_counts": {
+      "PASS": 982
+    },
+    "test_count": 982,
+    "test_inventory_sha256": "72a995cd8917224d11c306ea98cdecb65d4dde7b051f1871ad81b3d02bb4dff3",
+    "unique_status_sha256": "0dc378eb6eb7f86e36a090d74b9f6721f7676c504f7a18438d7368ca2a1ac8ae",
+    "unique_test_count": 968,
+    "unique_test_inventory_sha256": "ba017018ec1d54b5f08e8fd3b674f5f7e0f0b52ba4703f2384cea8512188fe02",
+    "workers": [
+      {
+        "assigned": 982,
+        "ok": true,
+        "returncode": 0,
+        "status_counts": {
+          "PASS": 982
+        },
+        "wall_seconds": 52.794143
+      }
+    ]
+  },
+  "checker": {
+    "controlled_tests_passed": 4,
+    "log_sha256": "78512ba97dd7fd1f23c81334153538943cd99a1fac8ba35ae767bddfb7ef395e",
+    "negative_controls": "Duplicate/re-entering fixture scope, invalid worker count, skipped/expected-failure/fail/subtest/fixture error, invalid discovery, abrupt exit. Exact per-worker counts and order.",
+    "runner_sha256": "4b3bf94fbe76d88b511921ba9cec236fd1cacfa1cf90ea6bbc875d30e216083d",
+    "seconds": 3.613,
+    "tests_sha256": "c7080b94b45700afcac7206a0fb7a4ba068ff3f8678e7fc5875bb7f9e1a875e3"
+  },
+  "commands": {
+    "checker_tests": "python -m unittest -q test_goal4_parallel_preflight_tests",
+    "ordinary_gate": "cd EXACT_GLASS_BALL && GOAL2_REAL_LEDGER=RETAINED_LEDGER GOAL4_PREFLIGHT_SOURCE=\"$PWD/research_preflight.py\" PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -q",
+    "parallel_wrapper": "python goal4_parallel_preflight_tests.py --source EXACT_GLASS_BALL --ledger RETAINED_LEDGER --workers 2",
+    "serial_wrapper": "python goal4_parallel_preflight_tests.py --source EXACT_GLASS_BALL --ledger RETAINED_LEDGER --workers 1"
+  },
+  "defect": {
+    "cause": "Directly imported unittest TestCase fixture classes are rediscovered as test classes in importing modules. Parallel sharding original suite is unsafe because fixture scopes re-enter.",
+    "changed_blobs": [
+      {
+        "after": "5aae5b80d77e3d893ffd3156e663efb0af124ef1",
+        "before": "dcce5a0112461e42f9ea50a440646ed4fa7129af",
+        "path": "experiments/glass_ball/test_candidate_review_bridge.py"
+      },
+      {
+        "after": "9e58fb69eece71d80ddef7bebdfe9af20fe16449",
+        "before": "f939cdda0d58f7f320ccb16d878040573d96bdc8",
+        "path": "experiments/glass_ball/test_native_frame_replay.py"
+      },
+      {
+        "after": "7a3e53112156f59f8981b3243073d98ad133b5ff",
+        "before": "e0139638f254048aa3bf0e2b125db5d3acf1406c",
+        "path": "experiments/glass_ball/test_native_public_replay_runner.py"
+      },
+      {
+        "after": "da47e63bac178aa11df659ee343a241b7e2cd14f",
+        "before": "d4585e85d0627391a20edacbd9aafcdc291c26fa",
+        "path": "experiments/glass_ball/test_source_role_translation.py"
+      }
+    ],
+    "compatible_with_prior_consolidated_and_denominator_preview_apply_check": true,
+    "distinct_repeated_ids": [
+      [
+        "test_objective_fit_packet.ObjectiveFitPacket.test_exact_conditional_plan_exposes_separate_review_packet",
+        3
+      ],
+      [
+        "test_objective_fit_packet.ObjectiveFitPacket.test_different_goal_or_evidence_snapshot_invalidates_fit_request",
+        3
+      ],
+      [
+        "test_objective_fit_packet.ObjectiveFitPacket.test_infeasible_mismatched_or_forged_receipt_not_ready_for_fit_review",
+        3
+      ],
+      [
+        "test_native_direct_preflight.NativeDirectPreflightTest.test_exact_retained_lead_unscoped_no_search",
+        2
+      ],
+      [
+        "test_native_direct_preflight.NativeDirectPreflightTest.test_existing_compatible_frame_is_hypothesis_only",
+        2
+      ],
+      [
+        "test_native_direct_preflight.NativeDirectPreflightTest.test_explicit_checkpoint_constraint_hint_is_not_provider_fact_or_margin",
+        2
+      ],
+      [
+        "test_native_direct_preflight.NativeDirectPreflightTest.test_wrong_receipt_scope_and_source_rejected",
+        2
+      ],
+      [
+        "test_native_frame_replay.NativeFrameReplayTests.test_retains_only_unverified_frame_and_pin",
+        2
+      ],
+      [
+        "test_native_frame_replay.NativeFrameReplayTests.test_tampered_or_expired_scope_refuses",
+        2
+      ],
+      [
+        "test_native_frame_replay.NativeFrameReplayTests.test_rejects_unbound_review_and_unmatched_quote",
+        2
+      ],
+      [
+        "test_native_frame_replay.NativeFrameReplayTests.test_insufficient_frame_only_consumes_exact_attempt",
+        2
+      ]
+    ],
+    "observed_original_test_occurrences": 982,
+    "observed_original_unique_test_ids": 968,
+    "patch_sha256": "ac4226eb3a53760233b23dd58c09ee444c0f5c0d7d55fad2ed94f23965b27301",
+    "redundant_occurrences": 14,
+    "repair": "Module-qualified fixture imports only; no product or test body removal.",
+    "whitespace_check": true
+  },
+  "first_parallel": {
+    "authority": "OFFLINE_TEST_PARITY_ONLY_NOT_PROTECTED_RELEASE_OR_COMMERCIAL_PROOF",
+    "elapsed_seconds": 30.48267,
+    "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+    "ok": true,
+    "result_sha256": "7ef649b6917c0cf1d822c1706a828b43d25afbfce5f4295b620a459edf64589f",
+    "source_files": 427,
+    "source_inventory_sha256": "46be2f9d2df64d4cbe1a888d0041e15f84a31e69e381ef027bce70aaf713acad",
+    "status_counts": {
+      "PASS": 968
+    },
+    "test_count": 968,
+    "test_inventory_sha256": "e13ecd12b66d9de1ddef8b03e8e54468fae2d510fe159385a6a0c21fcb181eb6",
+    "unique_status_sha256": "0dc378eb6eb7f86e36a090d74b9f6721f7676c504f7a18438d7368ca2a1ac8ae",
+    "unique_test_count": 968,
+    "unique_test_inventory_sha256": "ba017018ec1d54b5f08e8fd3b674f5f7e0f0b52ba4703f2384cea8512188fe02",
+    "workers": [
+      {
+        "assigned": 484,
+        "ok": true,
+        "returncode": 0,
+        "status_counts": {
+          "PASS": 484
+        },
+        "wall_seconds": 28.345442
+      },
+      {
+        "assigned": 484,
+        "ok": true,
+        "returncode": 0,
+        "status_counts": {
+          "PASS": 484
+        },
+        "wall_seconds": 26.441337
+      }
+    ]
+  },
+  "first_serial": {
+    "authority": "OFFLINE_TEST_PARITY_ONLY_NOT_PROTECTED_RELEASE_OR_COMMERCIAL_PROOF",
+    "elapsed_seconds": 49.099669,
+    "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+    "ok": true,
+    "result_sha256": "7ef649b6917c0cf1d822c1706a828b43d25afbfce5f4295b620a459edf64589f",
+    "source_files": 427,
+    "source_inventory_sha256": "46be2f9d2df64d4cbe1a888d0041e15f84a31e69e381ef027bce70aaf713acad",
+    "status_counts": {
+      "PASS": 968
+    },
+    "test_count": 968,
+    "test_inventory_sha256": "e13ecd12b66d9de1ddef8b03e8e54468fae2d510fe159385a6a0c21fcb181eb6",
+    "unique_status_sha256": "0dc378eb6eb7f86e36a090d74b9f6721f7676c504f7a18438d7368ca2a1ac8ae",
+    "unique_test_count": 968,
+    "unique_test_inventory_sha256": "ba017018ec1d54b5f08e8fd3b674f5f7e0f0b52ba4703f2384cea8512188fe02",
+    "workers": [
+      {
+        "assigned": 968,
+        "ok": true,
+        "returncode": 0,
+        "status_counts": {
+          "PASS": 968
+        },
+        "wall_seconds": 46.944763
+      }
+    ]
+  },
+  "historical_review_attribution": [
+    {
+      "command_start_utc": "2026-12-26T06:37:47.9148496Z",
+      "comment_created_utc": "2026-12-26T06:38:45Z",
+      "comment_id": 8086765864,
+      "comment_to_gate_output_s": 4.289,
+      "gate_output_utc": "2026-12-26T06:38:49.2891443Z",
+      "job_id": 160492862308,
+      "label": "Run22",
+      "reassert_utc": "2026-12-26T06:38:50.0364233Z",
+      "request_utc": "2026-12-26T06:37:46.4882937Z",
+      "run_id": 51910002967,
+      "start_to_comment_s": 57.085,
+      "start_to_gate_output_s": 61.374
+    },
+    {
+      "command_start_utc": "2026-12-26T18:30:38.8419955Z",
+      "comment_created_utc": "2026-12-26T18:31:44Z",
+      "comment_id": 8100280762,
+      "comment_to_gate_output_s": 11.765,
+      "gate_output_utc": "2026-12-26T18:31:55.7646144Z",
+      "job_id": 160745566994,
+      "label": "Run23",
+      "reassert_utc": "2026-12-26T18:31:56.6184527Z",
+      "request_utc": "2026-12-26T18:30:37.681329Z",
+      "run_id": 51989924463,
+      "start_to_comment_s": 65.158,
+      "start_to_gate_output_s": 76.923
+    }
+  ],
+  "limitations": [
+    "Original serial and patched ordinary gate retained.",
+    "Source directory private per worker; shared original ledger is read-only by test convention and hashed before/after; this diagnostic is not OS-level isolation or adversarial sandbox.",
+    "No independent review of this code, no protected workflow run or change, no commercial positive qualification, no paid model calls or new spend.",
+    "Parallel cannot independently exclude cross-module serial order dependencies; do not replace normal gate without owner review and actual hosted no-effect parity.",
+    "Do not add local savings to real historical stage times; pin and environment differ."
+  ],
+  "local_environment": {
+    "not_hosted_runner": true,
+    "python": "3.12.16",
+    "reported_nproc": 9,
+    "worker_counts": [
+      1,
+      2
+    ]
+  },
+  "original_final_parallel_guard": {
+    "exit_code": 1,
+    "log_sha256": "36f65df3ccc583de215184ff4f20a03044a80c805952c0c286415b6bd56309e3",
+    "reason": "duplicate or re-entering fixture scope; retain serial gate"
+  },
+  "paired_patched": [
+    "serial then parallel",
+    "parallel then serial"
+  ],
+  "paired_speed": {
+    "caveat": "Local wall time includes complete source copying/discovery/execution; first pair overlapped brief harness test activity; no direct estimate of protected workflow or commercial speedup.",
+    "first_pct_reduction": 37.917,
+    "first_seconds_saved": 18.616999,
+    "second_pct_reduction": 31.784,
+    "second_seconds_saved": 15.125548
+  },
+  "patched_ordinary_discover": {
+    "count": 968,
+    "errors": 0,
+    "failures": 0,
+    "log_sha256": "f329f62cef419370a24a57da645982ce19fb72b7dcc92a2f1002071212aa3216",
+    "skips": 0,
+    "unittest_reported_seconds": 48.471
+  },
+  "review_latency_decision": "Second-resolution comment timestamps; before-post interval contains unknown queue+review work. After-post includes pickup+auth validation, not pure poll delay. Most observed time before eligible comment. Retain 15-second polling and independent review; no inferred faster reviewer.",
+  "run23_actual_stage_seconds": {
+    "cost_per_good_candidate": null,
+    "cpu_preparation": 33.371,
+    "independent_review_wait_step": 76.941,
+    "observed_total": 200.177,
+    "qualified_candidates": 0,
+    "test_occurrences": 942,
+    "test_step": 53.123,
+    "test_unittest_seconds": 40.684,
+    "time_to_good_candidate": null
+  },
+  "second_parallel": {
+    "authority": "OFFLINE_TEST_PARITY_ONLY_NOT_PROTECTED_RELEASE_OR_COMMERCIAL_PROOF",
+    "elapsed_seconds": 32.462353,
+    "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+    "ok": true,
+    "result_sha256": "7ef649b6917c0cf1d822c1706a828b43d25afbfce5f4295b620a459edf64589f",
+    "source_files": 427,
+    "source_inventory_sha256": "46be2f9d2df64d4cbe1a888d0041e15f84a31e69e381ef027bce70aaf713acad",
+    "status_counts": {
+      "PASS": 968
+    },
+    "test_count": 968,
+    "test_inventory_sha256": "e13ecd12b66d9de1ddef8b03e8e54468fae2d510fe159385a6a0c21fcb181eb6",
+    "unique_status_sha256": "0dc378eb6eb7f86e36a090d74b9f6721f7676c504f7a18438d7368ca2a1ac8ae",
+    "unique_test_count": 968,
+    "unique_test_inventory_sha256": "ba017018ec1d54b5f08e8fd3b674f5f7e0f0b52ba4703f2384cea8512188fe02",
+    "workers": [
+      {
+        "assigned": 484,
+        "ok": true,
+        "returncode": 0,
+        "status_counts": {
+          "PASS": 484
+        },
+        "wall_seconds": 30.792016
+      },
+      {
+        "assigned": 484,
+        "ok": true,
+        "returncode": 0,
+        "status_counts": {
+          "PASS": 484
+        },
+        "wall_seconds": 20.084402
+      }
+    ]
+  },
+  "second_serial": {
+    "authority": "OFFLINE_TEST_PARITY_ONLY_NOT_PROTECTED_RELEASE_OR_COMMERCIAL_PROOF",
+    "elapsed_seconds": 47.587901,
+    "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+    "ok": true,
+    "result_sha256": "7ef649b6917c0cf1d822c1706a828b43d25afbfce5f4295b620a459edf64589f",
+    "source_files": 427,
+    "source_inventory_sha256": "46be2f9d2df64d4cbe1a888d0041e15f84a31e69e381ef027bce70aaf713acad",
+    "status_counts": {
+      "PASS": 968
+    },
+    "test_count": 968,
+    "test_inventory_sha256": "e13ecd12b66d9de1ddef8b03e8e54468fae2d510fe159385a6a0c21fcb181eb6",
+    "unique_status_sha256": "0dc378eb6eb7f86e36a090d74b9f6721f7676c504f7a18438d7368ca2a1ac8ae",
+    "unique_test_count": 968,
+    "unique_test_inventory_sha256": "ba017018ec1d54b5f08e8fd3b674f5f7e0f0b52ba4703f2384cea8512188fe02",
+    "workers": [
+      {
+        "assigned": 968,
+        "ok": true,
+        "returncode": 0,
+        "status_counts": {
+          "PASS": 968
+        },
+        "wall_seconds": 45.644791
+      }
+    ]
+  },
+  "source": {
+    "baseline_inventory_sha256": "f94162e5c914545fca87a0bdcacfdb35ece2e34d1cb9bdaa8b20f23c25715020",
+    "generic_preview_sha": "6fe807cd6e9ad021f848eaee89d1c4b9a0b8437e",
+    "glass_ball_tree": "1db5762cf9a24a03ced6bbb79d2c924b3da25e6c",
+    "ledger_role": "Retained actual unqualified GB2 ledger; no fabricated commercial evidence",
+    "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+    "patched_inventory_sha256": "46be2f9d2df64d4cbe1a888d0041e15f84a31e69e381ef027bce70aaf713acad",
+    "remote_regular_blobs_verified_exact": 427,
+    "repository": "Peyday007/V4"
+  }
+}
