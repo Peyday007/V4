@@ -1,0 +1,482 @@
+{
+  "affected_followup_seconds": 47.89,
+  "authority": "ACTUAL_CAPTURED_MERGE_REPAIR_NOT_COMMERCIAL_PROOF",
+  "calls_sha256": "0b1b6a6545664f92fe72ab0798c5d5ca59b74f201680e6f428b90ffecaf7048c",
+  "cases": 87,
+  "changed": 2,
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "measured_live_savings": null,
+  "qualification_proven": false,
+  "rows": [
+    {
+      "applied": false,
+      "call": 19
+    },
+    {
+      "applied": false,
+      "call": 20
+    },
+    {
+      "applied": false,
+      "call": 22
+    },
+    {
+      "applied": false,
+      "call": 24
+    },
+    {
+      "applied": false,
+      "call": 30
+    },
+    {
+      "applied": false,
+      "call": 31
+    },
+    {
+      "applied": false,
+      "call": 32
+    },
+    {
+      "applied": false,
+      "call": 33
+    },
+    {
+      "applied": false,
+      "call": 37
+    },
+    {
+      "applied": false,
+      "call": 39
+    },
+    {
+      "applied": false,
+      "call": 41
+    },
+    {
+      "applied": false,
+      "call": 42
+    },
+    {
+      "applied": false,
+      "call": 43
+    },
+    {
+      "applied": false,
+      "call": 44
+    },
+    {
+      "applied": false,
+      "call": 45
+    },
+    {
+      "applied": false,
+      "call": 46
+    },
+    {
+      "applied": false,
+      "call": 48
+    },
+    {
+      "applied": false,
+      "call": 49
+    },
+    {
+      "applied": false,
+      "call": 50
+    },
+    {
+      "applied": false,
+      "call": 51
+    },
+    {
+      "applied": false,
+      "call": 54,
+      "merge_refusal": "support_updates contains an unknown category"
+    },
+    {
+      "applied": false,
+      "call": 59
+    },
+    {
+      "applied": false,
+      "call": 62
+    },
+    {
+      "applied": false,
+      "call": 63
+    },
+    {
+      "applied": false,
+      "call": 64
+    },
+    {
+      "applied": false,
+      "call": 70,
+      "merge_refusal": "cover_updates contains an unknown category"
+    },
+    {
+      "applied": false,
+      "call": 71
+    },
+    {
+      "applied": false,
+      "call": 77
+    },
+    {
+      "applied": false,
+      "call": 78
+    },
+    {
+      "applied": false,
+      "call": 83
+    },
+    {
+      "applied": false,
+      "call": 84,
+      "merge_refusal": "cover_updates contains an unknown category"
+    },
+    {
+      "applied": false,
+      "call": 85
+    },
+    {
+      "applied": false,
+      "call": 86
+    },
+    {
+      "applied": false,
+      "call": 87
+    },
+    {
+      "applied": false,
+      "call": 88
+    },
+    {
+      "applied": false,
+      "call": 89
+    },
+    {
+      "applied": false,
+      "call": 90
+    },
+    {
+      "applied": false,
+      "call": 91
+    },
+    {
+      "applied": false,
+      "call": 92
+    },
+    {
+      "applied": false,
+      "call": 93
+    },
+    {
+      "applied": false,
+      "call": 94
+    },
+    {
+      "applied": false,
+      "call": 95
+    },
+    {
+      "applied": false,
+      "call": 96
+    },
+    {
+      "applied": false,
+      "call": 97
+    },
+    {
+      "applied": false,
+      "call": 99
+    },
+    {
+      "applied": false,
+      "call": 117
+    },
+    {
+      "applied": false,
+      "call": 118
+    },
+    {
+      "applied": false,
+      "call": 119
+    },
+    {
+      "applied": false,
+      "call": 120
+    },
+    {
+      "applied": false,
+      "call": 121
+    },
+    {
+      "applied": false,
+      "call": 122
+    },
+    {
+      "applied": false,
+      "call": 123
+    },
+    {
+      "applied": false,
+      "call": 126
+    },
+    {
+      "applied": false,
+      "call": 128
+    },
+    {
+      "applied": false,
+      "call": 129
+    },
+    {
+      "applied": false,
+      "call": 140
+    },
+    {
+      "applied": false,
+      "call": 142
+    },
+    {
+      "applied": false,
+      "call": 146
+    },
+    {
+      "applied": false,
+      "call": 148
+    },
+    {
+      "applied": false,
+      "call": 155
+    },
+    {
+      "applied": false,
+      "call": 156
+    },
+    {
+      "applied": false,
+      "call": 159
+    },
+    {
+      "applied": false,
+      "call": 160
+    },
+    {
+      "applied": false,
+      "call": 161,
+      "merge_refusal": "support_updates contains an unknown category"
+    },
+    {
+      "applied": false,
+      "call": 163,
+      "merge_refusal": "support_updates contains an unknown category"
+    },
+    {
+      "applied": true,
+      "call": 164,
+      "candidate": "venue_rental_coordination",
+      "followup_call": 173,
+      "followup_seconds": 28.02,
+      "held_findings": 34,
+      "notes": [
+        {
+          "authority": "RESTORED_STILL_REFERENCED_UNKNOWN_COST_NOT_ADMITTED_EVIDENCE",
+          "category": "acquisition",
+          "input": "customer_access_cost",
+          "prior_input": {
+            "finding_ids": [],
+            "high": null,
+            "low": null,
+            "meaning": "Cost to reach venue decision\u2011makers (e.g., sales calls, events, advertising)",
+            "name": "customer_access_cost",
+            "role": "cost"
+          },
+          "proposed_coverage": [
+            "acquisition_cost_per_venue"
+          ],
+          "scope_verified": false
+        }
+      ],
+      "prior_arithmetic_refusal": "contribution uses names that are not inputs: customer_access_cost",
+      "profile": "transaction_specific",
+      "recorded_followup_delta": {
+        "cover_updates": {},
+        "input_remove": [],
+        "input_updates": [],
+        "set": {
+          "direct_costs": "(acquisition_cost_per_venue) + (event_total_value * platform_fee_percent) + liability_insurance_cost + working_capital_needed + legal_compliance_cost + fulfillment_coordination_cost + payment_financing_cost + obligation_admin_cost"
+        },
+        "support_updates": {}
+      },
+      "revised_arithmetic_refusal": null,
+      "revised_conditional_ranges": {
+        "best": null,
+        "middle": null,
+        "worst": null
+      },
+      "revised_unknown": [
+        "event_total_value",
+        "acquisition_cost_per_venue",
+        "platform_fee_percent",
+        "liability_insurance_cost",
+        "working_capital_needed",
+        "legal_compliance_cost",
+        "fulfillment_coordination_cost",
+        "payment_financing_cost",
+        "obligation_admin_cost",
+        "customer_access_cost"
+      ]
+    },
+    {
+      "applied": false,
+      "call": 166
+    },
+    {
+      "applied": false,
+      "call": 170
+    },
+    {
+      "applied": true,
+      "call": 171,
+      "candidate": "window_replacement",
+      "followup_call": 176,
+      "followup_seconds": 19.87,
+      "held_findings": 36,
+      "notes": [
+        {
+          "authority": "RESTORED_STILL_REFERENCED_UNKNOWN_COST_NOT_ADMITTED_EVIDENCE",
+          "category": "disposal",
+          "input": "disposal_cost",
+          "prior_input": {
+            "finding_ids": [],
+            "high": 60,
+            "low": 30,
+            "meaning": "Estimated cost to dispose of the removed glass and frame (no published figure found).",
+            "name": "disposal_cost",
+            "role": "assumption"
+          },
+          "proposed_coverage": "Disposal of the existing window is included in the standard installation labour scope (see finding fd770544676), so no separate disposal input is needed.",
+          "scope_verified": false
+        }
+      ],
+      "prior_arithmetic_refusal": "contribution uses names that are not inputs: disposal_cost",
+      "profile": "home_service",
+      "recorded_followup_delta": {
+        "cover_updates": {
+          "disposal": [
+            "disposal_cost"
+          ],
+          "equipment": "No separate equipment cost beyond hand tools and ladders, which are covered by the labour rate.",
+          "labour": [
+            "person_hours",
+            "hired_wage",
+            "payroll_burden"
+          ],
+          "materials": [
+            "material_cost"
+          ],
+          "permit": [
+            "permit_cost"
+          ]
+        },
+        "input_remove": [],
+        "input_updates": [
+          {
+            "finding_ids": [],
+            "high": 60,
+            "low": 30,
+            "meaning": "Estimated disposal cost for the removed window glass and framing.",
+            "name": "disposal_cost",
+            "role": "cost"
+          }
+        ],
+        "set": {},
+        "support_updates": {}
+      },
+      "revised_arithmetic_refusal": null,
+      "revised_conditional_ranges": {
+        "best": 973.19,
+        "middle": -167.03,
+        "worst": null
+      },
+      "revised_unknown": [
+        "disposal_cost"
+      ]
+    },
+    {
+      "applied": false,
+      "call": 173
+    },
+    {
+      "applied": false,
+      "call": 176
+    },
+    {
+      "applied": false,
+      "call": 177
+    },
+    {
+      "applied": false,
+      "call": 181
+    },
+    {
+      "applied": false,
+      "call": 182,
+      "merge_refusal": "input_remove must name existing inputs"
+    },
+    {
+      "applied": false,
+      "call": 183
+    },
+    {
+      "applied": false,
+      "call": 187
+    },
+    {
+      "applied": false,
+      "call": 188
+    },
+    {
+      "applied": false,
+      "call": 192
+    },
+    {
+      "applied": false,
+      "call": 194
+    },
+    {
+      "applied": false,
+      "call": 195
+    },
+    {
+      "applied": false,
+      "call": 197
+    },
+    {
+      "applied": false,
+      "call": 198
+    },
+    {
+      "applied": false,
+      "call": 201
+    },
+    {
+      "applied": false,
+      "call": 203
+    },
+    {
+      "applied": false,
+      "call": 204
+    },
+    {
+      "applied": false,
+      "call": 207
+    },
+    {
+      "applied": false,
+      "call": 208
+    }
+  ]
+}

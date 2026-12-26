@@ -937,6 +937,79 @@ def apply_model_patch(previous, patch):
     return m
 
 
+def preserve_still_referenced_cost(previous, delta, merged, standing=None):
+    """An explicit additive cost cannot disappear solely by dropping its row.
+
+    Preserve the old unresolved term, not its guessed amount or the proposed
+    nonapplicability claim. This is a narrow correction of a malformed merge,
+    not a decision that the cost applies or an approval of any other change.
+    All ordinary arithmetic, source, coverage and qualification gates follow.
+    """
+    try:
+        if not all(isinstance(x, dict) for x in (previous, delta, merged)):
+            return merged, []
+        if any(previous.get(k) != merged.get(k) for k in ('revenue','direct_costs','unit','lead_trade')):
+            return merged, []
+        direct = ast.parse(previous['direct_costs'].lower(), mode='eval').body
+        gross = ast.parse(previous['revenue'].lower(), mode='eval').body
+        def terms(node):
+            return (terms(node.left) + terms(node.right) if
+                    isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add) else [node])
+        counts = {}
+        for node in ast.walk(direct):
+            if isinstance(node, ast.Name):
+                counts[node.id] = counts.get(node.id, 0) + 1
+        bare = {node.id for node in terms(direct) if isinstance(node, ast.Name)}
+        gross_names = {node.id for node in ast.walk(gross) if isinstance(node, ast.Name)}
+        old, new = previous['inputs'], merged['inputs']
+        old_names = [r['name'].lower() for r in old]
+        new_names = [r['name'].lower() for r in new]
+        if len(set(old_names)) != len(old_names) or len(set(new_names)) != len(new_names):
+            return merged, []
+        updated = {r['name'].lower() for r in delta.get('input_updates', [])}
+        removed = delta.get('input_remove', [])
+        if len(set(removed)) != len(removed):
+            return merged, []
+        old_covers, new_covers = previous['covers'], merged['covers']
+        restored, notes = copy.deepcopy(merged), []
+        for row in old:
+            name = row['name']
+            if (name != name.lower() or name not in removed or name in updated or name in new_names
+                    or name not in bare or counts[name] != 1 or name in gross_names
+                    or row.get('finding_ids') != [] or row.get('role') not in ('cost','assumption')):
+                continue
+            lo, hi = row.get('low'), row.get('high')
+            if not ('low' in row and 'high' in row and (lo is None and hi is None or
+                    row['role'] == 'assumption' and number(lo) and number(hi) and lo <= hi)):
+                continue
+            hits = [k for k,v in old_covers.items() if isinstance(v,list) and name in v]
+            if len(hits) != 1:
+                continue
+            k = hits[0]
+            prior, proposed = old_covers[k], new_covers.get(k)
+            if (len(set(prior)) != len(prior) or any(not isinstance(v,str) or v not in counts for v in prior)
+                    or not (proposed == [v for v in prior if v != name]
+                            or proposed == prior or isinstance(proposed,str) and bool(proposed.strip()))):
+                continue
+            # If the new category has a substantive change to other terms, do
+            # not overwrite it. Prose is only retained as a rejected proposal.
+            if isinstance(proposed,str) and prior != [name]:
+                continue
+            if any(isinstance(v,list) and name in v for other,v in new_covers.items() if other != k):
+                continue
+            if len(restored['inputs']) >= (14 if standing else 16):
+                return merged, []
+            restored['inputs'].append(dict(copy.deepcopy(row), low=None, high=None, finding_ids=[]))
+            restored['covers'][k] = copy.deepcopy(prior)
+            notes.append({'authority':'RESTORED_STILL_REFERENCED_UNKNOWN_COST_NOT_ADMITTED_EVIDENCE',
+                          'input':name,'prior_input':copy.deepcopy(row),'category':k,
+                          'proposed_coverage':copy.deepcopy(proposed),
+                          'scope_verified':False})
+        return (restored, notes) if notes else (merged, [])
+    except (ValueError, TypeError, KeyError, AttributeError, SyntaxError, OverflowError, RecursionError):
+        return merged, []
+
+
 def coverage_names(value):
     """Accept an exact formula fragment in a coverage list, not just an input
     name; it must still resolve to real names in the charged expression."""
@@ -2330,6 +2403,9 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
                                     anothers_price(answer,list(findings.values()),dossier['frame'].get('customer')))
                                 if permit_receipt:
                                     work.setdefault('unpriced_retry_permit_restorations',[]).append(permit_receipt)
+                        answer, carried_costs = preserve_still_referenced_cost(patch_base, delta, answer, standing)
+                        if carried_costs:
+                            work.setdefault('still_referenced_unknown_costs', []).extend(carried_costs)
                     except ValueError as exc:
                         work['patch_errors'] += 1
                         malformed_patch = True
