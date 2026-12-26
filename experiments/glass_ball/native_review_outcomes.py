@@ -163,3 +163,57 @@ def retain(state,catalog,request,response,summary):
         history=out.setdefault('native_source_receipt_history',{})
         if history.setdefault(rid,r)!=r:raise ValueError('immutable native review outcome collision')
     return out,records
+
+
+def export_same_run(state,catalog,bundle,request,summary,receipt):
+    """Compute compact hash-only outcomes while protected originals exist.
+
+    Caller runs only after the actual V5 independent reassertion. Recheck the
+    original structural receipt, full body/quote binding and explicit native
+    transport status, not just the public summary.
+    """
+    import exclusive_task_preflight as adapter
+    import research_preflight as pre
+    if (bundle.get('native_only') is not True
+            or bundle.get('ledger_fingerprint')!=pre.fingerprint(state)
+            or bundle.get('native_catalog_fingerprint')!=pre.fingerprint(catalog)):
+        raise ValueError('same-run native bundle identity mismatch')
+    response=adapter._response_from_receipt(request,receipt,summary)
+    rows=adapter._commercial_rows(request,response,summary)
+    adapter._verify_commitments(request,rows)
+    adapter._verify_bundle(bundle,None,request,summary,rows)
+    records=recover(state,catalog,request,response,summary)
+    # Each applied record must have a literal readable/scoped association
+    # before the protected review. Do not promote an unscoped or failed read.
+    question_rows={q['id']:q for q,_,_ in rows}
+    for r in records:
+        q=question_rows[r['question_id']]
+        matches=[x for x in bundle.get('native_direct_transport_outcomes',[])
+                 if x.get('candidate')==q['candidate'] and x.get('url')==q['url']
+                 and x.get('source_kind')==q['source_kind']
+                 and x.get('body_sha256')==q['text_sha256']
+                 and x.get('status')=='READABLE_SCOPED_PENDING_REVIEW']
+        if len(matches)!=1:raise ValueError('review outcome has no exact readable direct transport')
+    return {'protocol':'gb2_native_direct_review_outcomes_v1',
+            'authority':'HASH_ONLY_SCHEDULING_METADATA_REQUIRES_PROTECTED_REAUTHENTICATION',
+            'starting_ledger_sha256':pre.fingerprint(state),'catalog_sha256':pre.fingerprint(catalog),
+            'request_sha256':fingerprint(request),'response_sha256':fingerprint(response),
+            'summary_sha256':fingerprint(summary),'records':records,
+            'commercial_qualification':False,'rental_authorized':False,'paid_ready':0}
+
+
+def main():
+    import argparse
+    from pathlib import Path
+    p=argparse.ArgumentParser()
+    for role in ('ledger','catalog','bundle','request','summary','receipt','out'):
+        p.add_argument('--'+role,type=Path,required=True)
+    args=p.parse_args()
+    load=lambda path:json.loads(path.read_bytes())
+    result=export_same_run(load(args.ledger),load(args.catalog)['sources'],load(args.bundle),
+                           load(args.request),load(args.summary),load(args.receipt))
+    with args.out.open('x') as f:json.dump(result,f,sort_keys=True)
+    print(json.dumps({'reviewed_insufficient':len(result['records']),'authority':result['authority']}))
+
+
+if __name__=='__main__':main()
