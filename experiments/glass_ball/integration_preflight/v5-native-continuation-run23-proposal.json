@@ -1,0 +1,93 @@
+{
+  "authority": "ISOLATED_PROPOSAL_ONLY_NO_DEPLOYMENT_OR_RENTAL",
+  "bootstrap": {
+    "delta_sha256": "f23644fda1737c008fca72806582475932c9b4f3884a706befcabb654d9b9090",
+    "exact_semantic_materialization_verified": true,
+    "legacy_transport_error_preserved_unknown": true,
+    "new_source_consumption": "HOLD_EXACT_SCOPE_OR_EXTRACTION",
+    "original_raw_local_reconstructed": false,
+    "original_raw_protected_sha256": "3fd01fa55bd50adb54e53b74412f2be2e156b5d153b5c218eac3b72c3cdbbf18",
+    "original_semantic_fingerprint": "8c30ec3573e16aca5205cf7759ca48d0bce9eaab2bc0800151a9cea8ec410228",
+    "result_sha256": "937f130dac077882b9ecd252d240b39741f57dfdfa9dddb2adbc46239d7783d3"
+  },
+  "changed_paths": {
+    ".github/gb2-native-bootstrap-delta.json": {
+      "new_blob": "0d27668953f07e088f9a6b6ef44f25ebe7619e7b",
+      "new_sha256": "f23644fda1737c008fca72806582475932c9b4f3884a706befcabb654d9b9090"
+    },
+    ".github/gb2-native-continuation-policy.json": {
+      "new_blob": "4801e573465b33e13171924deffdeb872ddf1286",
+      "new_sha256": "f4d2a284b574bf83f3e5a48efd3e734d69442d744026b40666c4ff0ba11e1d2b"
+    },
+    ".github/workflows/gb2-research.yml": {
+      "new_blob": "ebae6073b3ecfdfab6e69320b323d55a4bcebef3",
+      "new_sha256": "b1caaa9b08383d017acad929822e428ae5e6899701910d440e26aaa6c53b1bd3",
+      "old_blob": "32773af80eb274a56669eb8a6acf9387bc2f460c"
+    },
+    "scripts/gb2-native-continuation-host.py": {
+      "new_blob": "4a56b936b9daeb01369c0f61b2948eafcb197533",
+      "new_sha256": "cb38697a294ff8a8e790b5035740fa832125e4c4fd0718cc469fb44fb34b6176"
+    },
+    "scripts/gb2-native-continuation.py": {
+      "new_blob": "70b106d4fbd3c01e7467d2e504755b75a7b17cf0",
+      "new_sha256": "473792a3eb6d1908614d4430ed11a8dd9acfd6861041bb9dc4a5b3b7fcbf6143"
+    },
+    "scripts/gb2-native-replay-origin.py": {
+      "new_blob": "dd626afe5a1ae3dc3655ee3b27d8183edefce940",
+      "new_sha256": "223d8ed390736c7fd01c8f2889f235da8cf23abfd22fde4eac7f5db6ec1a0902",
+      "old_blob": "6a6df1931b6b0b3d6c99d5b52b0113866d568251"
+    },
+    "scripts/gb2-review-gate.py": {
+      "new_blob": "01dcaaee59d520224bf8bb145ea4ce9b468b93b8",
+      "new_sha256": "dfb0b4697a44b23075e83d710bd4bebf989fd864b73841e0ca5212ee8c78ef1d",
+      "old_blob": "b6164999dc4ac85d378f81da22407fc1448468b2"
+    },
+    "scripts/test_gb2_native_continuation.py": {
+      "new_blob": "f17ca23e6b20477cdbe09194f65c351a4a476b76",
+      "new_sha256": "72473bd4650c927b08f6b9f03f04c533da913f08943c11e1af6e1e2f594cb81b"
+    },
+    "scripts/test_gb2_review_gate.py": {
+      "new_blob": "8c10e8aa61f2c338b8965ba776a130549010b6aa",
+      "new_sha256": "45c878af6266e3e36547356a232046d1299cde461aa6f67b188c7012615b8485",
+      "old_blob": "e967ec6465afc8046cfc9172e2cae4cfcbe20782"
+    }
+  },
+  "commercial_qualification": false,
+  "next": "Obtain explicit authorization to submit exact patch to normal protected V5 PR; independent reviewer and CI required before normal merge and free prepare of exact V4 code pin. No replay of hard-coded legacy prepare.",
+  "paid_ready": 0,
+  "patch_sha256": "595e7d6405247862d2d2a783e5eef4bd7304455c546ebeb413189dc2757e5f51",
+  "patch_size": 104906,
+  "protocol": "gb2_native_continuation_protected_review_proposal_v1",
+  "rental_authorized": false,
+  "run23": {
+    "attempt": 1,
+    "id": 51989924463,
+    "new_qualification": false,
+    "new_reviewed_constraints": 1,
+    "paid_ready": 0,
+    "prepared_tasks": 2,
+    "prior_positive_artifact": 17927264181,
+    "prior_positive_artifact_sha256": "001c6753f9edc811696e2663919ef9249ad63c5ce258c278f1e40655d2526609",
+    "public_receipts_artifact": 17927814141,
+    "public_request_artifact": 17928621703,
+    "receipts_artifact_sha256": "672caf453088bbd9aa57aea4371517196f4207251f0cbe30bccf0d340b24571a",
+    "request_artifact_sha256": "912bcd6c3b4502348ddaa51a1a8ab9c3e21b718c1d5cddecf5a09993c733129b",
+    "retrieval_errors": 1,
+    "retrieved_pages": 1,
+    "review_comment": 8100280762,
+    "reviewer_id": 364682195
+  },
+  "tests": {
+    "clocked_no_fetch_selection_at": "2026-12-26T18:42:16Z",
+    "clocked_selected_tasks": [
+      "9b802b282d8e420e20008e97"
+    ],
+    "hosted_generic_run": false,
+    "paid_steps_permissions_concurrency_handback_equal": true,
+    "patch_apply_and_byte_regeneration": true,
+    "protected_focused": 54,
+    "workflow_builder": 2
+  },
+  "v4_native_code_pin": "6fe807cd6e9ad021f848eaee89d1c4b9a0b8437e",
+  "v5_base": "2ddf3cddd8801adbfc9e00784c863e30d139508d"
+}

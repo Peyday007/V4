@@ -7,7 +7,7 @@ actual generated patch and pins before deployment.
 import re
 
 OLD='a225a7c7784fa7084650105fb1a9371d221d5b0d'
-REPLAY='ebd9adc22034295da05296bf907d000cc1979e53'
+REPLAY='2b9f039332f5e99ca3665d89ff21cbcc25e14a50'
 ORIGINAL_SHA='3fd01fa55bd50adb54e53b74412f2be2e156b5d153b5c218eac3b72c3cdbbf18'
 ORIGINAL_FP='8c30ec3573e16aca5205cf7759ca48d0bce9eaab2bc0800151a9cea8ec410228'
 CATALOG_RAW='a2b13e227720cdb0a1d18f3c4a21cd518e621d0fe17f70e6ae2565332a490c87'
@@ -51,15 +51,29 @@ def build(workflow,gate,pin,bootstrap_delta_sha256,base_sha256,base_fp,catalog_f
           preflight_command=(python3 research_preflight.py)
           frame_command=(python3 native_frame_packet.py)
 ''')
-    w=one(w,'            if [ "$NATIVE_REPLAY" = true ]; then\n              mkdir -m 700',
-          '            if [ "$NATIVE_REPLAY" = true ] || [ "$NATIVE_GENERIC" = true ]; then\n              mkdir -m 700')
     advance=r'''            if [ "$NATIVE_GENERIC" = true ]; then
               min_transport=0
               test -z "${CONNECTOR_ENVELOPE:-}"
               selection_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-              printf '%s\n' "$selection_at" > "$RUNNER_TEMP/gb2-native-private-input/selection-at"
               origin="$RUNNER_TEMP/gb2-native-continuation-origin"
               input="$RUNNER_TEMP/gb2-native-private-input"
+              mkdir -m 700 "$input" "$input/original" "$input/replayed"
+              printf '%s\n' "$selection_at" > "$input/selection-at"
+              test "$(git -C v4-retained-canonical rev-parse HEAD)" = 8f06d62bb15c09ad7eb3f2c299a160a77f8a7e7f
+              echo '39adb2854c9aace62eebee483975f1f9cd07c438127942df4fa3066aee10729f  '"$RUNNER_TEMP/gb2/prior.zip" | sha256sum -c -
+              docker run --rm --network none -e PYTHONDONTWRITEBYTECODE=1 \
+                -v "$PWD/v4:/v4:ro" -v "$PWD/v4-retained-canonical:/canonical:ro" -v "$RUNNER_TEMP/gb2/prior:/prior:ro" \
+                "${native_mounts[@]}" -w /v4/experiments/glass_ball python:3.12-slim \
+                python3 native_replay_input.py --canonical /canonical/experiments/glass_ball/public-research-state.json \
+                  --prior /prior/public-research-state.json --catalog /v4/experiments/glass_ball/research-tick.json \
+                  --envelope /v4/experiments/glass_ball/integration_preflight/actual-c8-targeted-connector-leads.json \
+                  --output-dir /native-inputs/original --checkpoint https://github.com/Peyday007/V4/issues/2#issuecomment-8085062905 \
+                  --expect-canonical c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc \
+                  --expect-prior d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295 \
+                  --expect-catalog CATALOG_RAW \
+                  --expect-envelope 5f165de5c5981a0afebb4fa33531b45b04a6b9a1dcee1af73c70f97f8a6cb167 \
+                  --expect-merged d441e9426ddf3850eae5e028229be906720550a04ba2e8b99e64db54d5a98371 \
+                  --expect-effective-fingerprint ORIGINAL_FP
               docker run --rm --network none -e PYTHONDONTWRITEBYTECODE=1 --user "$(id -u):$(id -g)" \
                 -v "$PWD/v4:/v4:ro" -v "$input:/native-inputs" \
                 -v "$PWD/.github/gb2-native-bootstrap-delta.json:/bootstrap.json:ro" \
@@ -105,7 +119,8 @@ def build(workflow,gate,pin,bootstrap_delta_sha256,base_sha256,base_fp,catalog_f
               frame_command=(python3 -m native_clocked_cli --selection-at "$selection_at" native_frame_packet)
             fi
 '''.replace('ORIGINAL_SHA',ORIGINAL_SHA).replace('ORIGINAL_FP',ORIGINAL_FP).replace('CATALOG_RAW',CATALOG_RAW).replace('BOOT_DELTA',bootstrap_delta_sha256).replace('CATALOG_FP',catalog_fp).replace('BASE_FP',base_fp).replace('BASE_RAW',base_sha256)
-    w=one(w,'          elif [ -n "${CONNECTOR_ENVELOPE:-}" ]; then\n',advance+'          elif [ -n "${CONNECTOR_ENVELOPE:-}" ]; then\n')
+    assert advance.endswith('            fi\n')
+    w=one(w,'            if [ "$NATIVE_REPLAY" = true ]; then\n              # The preceding upload',advance[:-len('            fi\n')]+'            elif [ "$NATIVE_REPLAY" = true ]; then\n              # The preceding upload')
     w=one(w,'            python3 research_preflight.py "${ledger_args[@]}"','            "${preflight_command[@]}" "${ledger_args[@]}"')
     w=one(w,'              python3 native_frame_packet.py --ledger','              "${frame_command[@]}" --ledger')
     w=one(w,'          if not scoped and not frames:\n              raise SystemExit',
@@ -157,6 +172,9 @@ def build(workflow,gate,pin,bootstrap_delta_sha256,base_sha256,base_fp,catalog_f
 '''.replace('GENERIC_PIN',pin))
     w=one(w,'            python3 -m exclusive_native_runner --mode prepare','            "${native_prepare_command[@]}" --mode prepare')
     w=one(w,'            python3 native_review_outcomes.py --ledger','            "${native_disposition_command[@]}" --ledger')
+    w=one(w,'          python3 -m unittest discover -s scripts -p test_gb2_review_gate.py -q\n',
+          '          python3 -m unittest discover -s scripts -p test_gb2_review_gate.py -q\n'
+          '          python3 -m unittest discover -s scripts -p test_gb2_native_continuation.py -q\n')
     g=one(gate,'NATIVE_PREPARE_PINS = (NATIVE_PREPARE_PIN, NATIVE_REPLAY_PIN)',
           f"NATIVE_GENERIC_PIN = '{pin}'\nNATIVE_PREPARE_PINS = (NATIVE_PREPARE_PIN, NATIVE_REPLAY_PIN, NATIVE_GENERIC_PIN)")
     return w,g
