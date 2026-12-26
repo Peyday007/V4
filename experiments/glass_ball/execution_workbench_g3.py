@@ -5,11 +5,18 @@ Bindings, references and any future imported projections are unverified.
 G3/V5 currently has no independently authenticated matched-unit export.
 """
 from collections import defaultdict
+from datetime import datetime, timezone
+import re
 from execution_intelligence import NOT_AUTHORIZED,_fingerprint,_ids
 from execution_workbench import _fields
 from execution_workbench_cohort import validate_design
 
+# Keep exact legacy request IDs replayable; callers explicitly select a newer
+# inspected owner revision. Never silently relabel an old export.
 G3_REVISION="a004158d7d89fe751d052f36431b9e87d49eb1b7"
+G3_CURRENT_REVISION="ffc8ded8945512af6bf9a142a9d4a3363d160edf"
+G3_CURRENT_LEDGER_BLOB="5f1af0fef7ab3faed80de97c0dd622ecf37e1fbf"
+G3_REVISIONS=(G3_REVISION,G3_CURRENT_REVISION)
 SOURCES={
     "entriesOfKinds":("server/repos/cashLedger.ts","d3ff178080c5853150d7c2f731a017070cd89966",
         "id projectId opportunityId commitmentId idempotencyKey payloadFingerprint kind amountCents currency verifiedReference fundsAvailableAt occurredAt createdAt recordedBy"),
@@ -64,11 +71,14 @@ REQUIREMENTS={
 }
 
 
-def _source_spec(function,args,project,currency,cutoff,owner_filter,temporal):
+def _source_spec(function,args,project,currency,cutoff,owner_filter,temporal,*,revision=G3_REVISION):
+    if revision not in G3_REVISIONS:raise ValueError("inspected G3 source revision required")
     file,blob,fields=SOURCES[function]
+    if revision==G3_CURRENT_REVISION and function=="entriesOfKinds":
+        blob=G3_CURRENT_LEDGER_BLOB
     fields=fields.split()
     sensitive={f:f+"Sha256" for f in fields if f in ("verifiedReference","idempotencyKey","requestKey","recordedBy","refundKey")}
-    return dict(repository="Peyday007/V5",revision=G3_REVISION,path=file,blob=blob,function=function,args=args,
+    return dict(repository="Peyday007/V5",revision=revision,path=file,blob=blob,function=function,args=args,
         cutoff=cutoff,project_id=project,currency=currency,minimum_projection_fields=[sensitive.get(f,f) for f in fields],
         owner_side_sha256_fields=sensitive,owner_side_filter=owner_filter,temporal_requirement=temporal)
 
@@ -77,7 +87,9 @@ def prepare_g3_cohort_review(packet,experiment,cohort,g3_scope):
     validate_design(packet,experiment,cohort)
     if cohort.get("conversion_basis")!="GROSS_CUSTOMER_PAYMENT":
         raise ValueError("actual review requires predeclared gross-paid conversion; legacy proxy is diagnostic only")
-    _fields(g3_scope,("project_id","bindings"))
+    _fields(g3_scope,("project_id","bindings")+(("source_revision",) if isinstance(g3_scope,dict) and "source_revision" in g3_scope else ()))
+    revision=g3_scope.get("source_revision",G3_REVISION)
+    if revision not in G3_REVISIONS:raise ValueError("inspected G3 source revision required")
     project=_ids([g3_scope["project_id"]])[0]
     bindings=g3_scope["bindings"]
     expected={a["unit_id"]:a for a in cohort["assignments"]}
@@ -104,7 +116,7 @@ def prepare_g3_cohort_review(packet,experiment,cohort,g3_scope):
     requests=[];links=defaultdict(dict)
     cutoff=experiment["closes_at"]
     def request(function,args,units,*,owner_filter=None,temporal="APPEND_HISTORY_AND_CUTOFF_REVIEW"):
-        spec=_source_spec(function,args,project,cohort["currency"],cutoff,owner_filter,temporal)
+        spec=_source_spec(function,args,project,cohort["currency"],cutoff,owner_filter,temporal,revision=revision)
         q=dict(spec,request_id=_fingerprint({"design":cohort["design_fingerprint"],"source_request":spec}),
                consumer_unit_ids=units,execution="READ_ONLY_EXPORT_REQUEST_NOT_EXECUTED")
         requests.append(q)
@@ -134,7 +146,7 @@ def prepare_g3_cohort_review(packet,experiment,cohort,g3_scope):
         units.append(dict(unit_id=uid,arm=a["arm"],match_id=a["match_id"],binding=b,binding_status=status,
                           binding_receipt_missing=b is None or b["binding_receipt_id"] is None,requirements=checks))
     out=dict(protocol="goal5_g3_cohort_review_request_v1",design_fingerprint=cohort["design_fingerprint"],
-        experiment_fingerprint=experiment["experiment_fingerprint"],g3_revision=G3_REVISION,project_id=project,
+        experiment_fingerprint=experiment["experiment_fingerprint"],g3_revision=revision,project_id=project,
         currency=cohort["currency"],cutoff=cutoff,units=units,source_requests=requests,
         source_request_links=sum(len(q["consumer_unit_ids"]) for q in requests),unique_source_requests=len(requests),
         shared_project_cost_allocation_required=True,context_only_existing_sources=[
@@ -150,6 +162,25 @@ def _sha256(value,*,nullable=False):
     if value is None and nullable:return
     if not isinstance(value,str) or len(value)!=64 or any(c not in "0123456789abcdef" for c in value):
         raise ValueError("expected exact lowercase SHA256 reference or declared null")
+
+
+def _native_ledger_time(value,revision):
+    """Exact legacy raw instants under the inspected newer G3 owner contract.
+
+    Compare UTC instants but retain original row bytes for provenance. Unknown,
+    impossible or excess-precision dates fail closed; no invented dates or
+    dropped liable rows. Legacy request replay keeps its original parser.
+    """
+    from execution_intelligence import _time
+    if revision==G3_REVISION:return _time(value)
+    if revision!=G3_CURRENT_REVISION:raise ValueError("inspected G3 source revision required")
+    if not isinstance(value,str) or not re.fullmatch(
+        r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,3})?(?:Z|[+-][0-9]{2}:[0-9]{2})",value):
+        raise ValueError("unambiguous native money instant required")
+    if not value.endswith("Z") and (int(value[-5:-3])>23 or int(value[-2:])>59):
+        raise ValueError("invalid native money offset")
+    try:return datetime.fromisoformat(value.replace("Z","+00:00")).astimezone(timezone.utc)
+    except (ValueError,OverflowError):raise ValueError("invalid native money instant") from None
 
 
 def _cents(value):
@@ -208,9 +239,9 @@ def _review_money_exports(plan,cohort,g3_scope,exports,allocations):
                 _sha256(row[field],nullable=True)
             _sha256(row["recordedBySha256"])
             amount=_cents(row["amountCents"])
-            occurred=_time(row["occurredAt"]);created=_time(row["createdAt"])
+            occurred=_native_ledger_time(row["occurredAt"],q["revision"]);created=_native_ledger_time(row["createdAt"],q["revision"])
             if created>captured:raise ValueError("row could not have been present at supplied capture time")
-            available=_time(row["fundsAvailableAt"]) if row["fundsAvailableAt"] is not None else None
+            available=_native_ledger_time(row["fundsAvailableAt"],q["revision"]) if row["fundsAvailableAt"] is not None else None
             flags=[]
             if occurred>cutoff:flags.append("EVENT_AFTER_CUTOFF")
             elif created>cutoff:flags.append("LATE_RECORDED_CORRECTION_REVIEW")
@@ -267,7 +298,7 @@ def _review_money_exports(plan,cohort,g3_scope,exports,allocations):
         if r["unallocated_cents"]:
             for uid in r["candidate_unit_ids"]:units[uid]["unallocated_related_row_ids"].append(r["row_id"])
     out=dict(protocol="goal5_g3_money_export_review_v1",review_request_fingerprint=plan["review_request_fingerprint"],
-        design_fingerprint=cohort["design_fingerprint"],g3_revision=G3_REVISION,project_id=plan["project_id"],
+        design_fingerprint=cohort["design_fingerprint"],g3_revision=plan["g3_revision"],project_id=plan["project_id"],
         currency=plan["currency"],cutoff=plan["cutoff"],source_reviews=source_reviews,row_reviews=list(rows.values()),
         units=list(units.values()),export_count=len(exports),row_count=len(rows),allocated_portion_count=len(allocations),
         shared_project_cost_allocation_required=True,cohort_records_ready=False,
@@ -451,7 +482,7 @@ def _review_journey_exports(plan,cohort,experiment,exports,event_exports):
                 else "EXACT_REFERENCE_CONTEXT_UNAUTHENTICATED")
         if function=="fulfillmentsForOpportunity" and "EVENT_AFTER_CUTOFF" not in item["flags"]:
             spec=_source_spec("fulfillmentEvents",[row["id"]],plan["project_id"],plan["currency"],plan["cutoff"],None,
-                "OWNER_ORDERED_APPEND_HISTORY_AND_CUTOFF_REVIEW")
+                "OWNER_ORDERED_APPEND_HISTORY_AND_CUTOFF_REVIEW",revision=plan["g3_revision"])
             spec["parent_projection"]={k:item[k] for k in ("request_id","export_fingerprint","row_fingerprint")}
             q=dict(spec,request_id=_fingerprint({"design":cohort["design_fingerprint"],"source_request":spec}),
                 consumer_unit_ids=item["candidate_unit_ids"],execution="READ_ONLY_EXPORT_REQUEST_NOT_EXECUTED")
@@ -474,7 +505,7 @@ def _review_journey_exports(plan,cohort,experiment,exports,event_exports):
             candidate_source_rows=rows_by_unit[uid],missing_source_request_ids=missing_by_unit[uid],
             requirements=u["requirements"]))
     out=dict(protocol="goal5_g3_journey_export_review_v1",review_request_fingerprint=plan["review_request_fingerprint"],
-        design_fingerprint=cohort["design_fingerprint"],g3_revision=G3_REVISION,cutoff=plan["cutoff"],
+        design_fingerprint=cohort["design_fingerprint"],g3_revision=plan["g3_revision"],cutoff=plan["cutoff"],
         source_reviews=source_reviews,row_reviews=ordered,event_reviews=events,dependent_event_requests=list(dependent.values()),
         unit_reviews=unit_reviews,actual_receipts_authenticated=False,assignment_authenticated=False,best_proven=False,
         commercial_failure_attributed=False,execution_authorized=False,authority=NOT_AUTHORIZED,
