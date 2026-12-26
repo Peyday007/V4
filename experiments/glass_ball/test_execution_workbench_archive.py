@@ -149,3 +149,83 @@ class ContinuationArchiveTests(unittest.TestCase):
         self.assertEqual(got["rounds"],[first,second])
         self.assertEqual(got["round_fingerprints"],ids)
         self.assertFalse(got["execution_authorized"])
+
+class ArchiveSelectorTests(unittest.TestCase):
+    def setUp(self):
+        from unittest.mock import patch
+        from execution_workbench_bound_continuation_benchmark import FixtureClock
+        clock=patch("execution_workbench_sources.datetime",FixtureClock)
+        clock.start();self.addCleanup(clock.stop)
+
+    def test_single_direct_archive_selector_matches_exact_full_original(self):
+        from test_execution_workbench_bound_continuation import BoundContinuation
+        from test_execution_workbench_sources import Reader,B
+        from test_execution_workbench_mixed_continuation import D
+        from execution_workbench_archive import pack
+        from execution_workbench_continuation import plan_continuation,prepare_continuation_round,start_continuation_round
+        from execution_workbench_cli import dispatch
+        from execution_workbench_round import complete
+        import json
+        f=BoundContinuation("test_direct_exact_round_no_search_and_repeat_continuation");f.setUp()
+        a=json.loads(json.dumps(pack(f.waves,rounds=[f.first])))
+        s={"archive_fingerprint":a["archive_fingerprint"],"round_fingerprint":f.first["round_fingerprint"]}
+        old=f.preview()
+        self.assertEqual(plan_continuation(f.req,a,s,**f.opts),old["continuation"])
+        self.assertEqual(prepare_continuation_round(f.req,a,s,**f.opts),old)
+        snapshots={u:"Synthetic matching receipt" for u in old["round_preview"]["fresh_source_urls"]}
+        env=dict(operation="continuation_round_snapshot",request=f.req,waves=a,prior_round=s,options=f.opts,
+                 expected_fingerprint=old["manifest_fingerprint"],source_snapshots=snapshots)
+        selected=dispatch(env)
+        full=dispatch(dict(env,waves=f.waves,prior_round=f.first))
+        self.assertEqual(selected,full)
+        self.assertEqual(complete(selected,[],recheck_by="2027-01-01T00:00:00Z"),
+                         complete(full,[],recheck_by="2027-01-01T00:00:00Z"))
+        for bad in (dict(s,archive_fingerprint="0"*64),dict(s,round_fingerprint="0"*64),
+                    dict(s,untrusted="unexpected"),dict(s,round_fingerprints=[s["round_fingerprint"]])):
+            reader=Reader(snapshots)
+            with self.assertRaises(ValueError):start_continuation_round(f.req,a,bad,**f.opts,
+                expected_fingerprint=old["manifest_fingerprint"],source_reader=reader)
+            self.assertEqual(reader.reads,[])
+        reader=Reader(snapshots)
+        with self.assertRaises(ValueError):start_continuation_round(f.req,pack(f.waves),s,**f.opts,
+            expected_fingerprint=old["manifest_fingerprint"],source_reader=reader)
+        self.assertEqual(reader.reads,[])
+
+    def test_retained_single_and_multi_archived_dispatch(self):
+        from test_execution_workbench_mixed_continuation import make,C,CUTOFF,OPTS
+        from test_execution_workbench_sources import inputs,A
+        from execution_workbench_archive import pack
+        from execution_workbench_round import complete
+        from execution_workbench_continuation import (prepare_continuation_round,prepare_multi_continuation_round,
+            start_continuation_retained_review_round,start_multi_continuation_retained_review_round,plan_multi_continuation)
+        from execution_workbench_cli import dispatch
+        req,ds=inputs();first=make(req,[dict(ds[2],urls=[A,C])],{A:"Synthetic context"})
+        done=complete(first,[],recheck_by=CUTOFF);cur,waves=done["next_request"],done["waves"]
+        a=pack(waves,rounds=[first]);ids=[first["round_fingerprint"]]
+        for multi in (False,True):
+            prepare=prepare_multi_continuation_round if multi else prepare_continuation_round
+            start=start_multi_continuation_retained_review_round if multi else start_continuation_retained_review_round
+            original=[first] if multi else first
+            sel={"archive_fingerprint":a["archive_fingerprint"],
+                 **({"round_fingerprints":ids} if multi else {"round_fingerprint":ids[0]})}
+            p=prepare(cur,waves,original,**OPTS)
+            self.assertEqual(prepare(cur,a,sel,**OPTS),p)
+            if multi:self.assertEqual(plan_multi_continuation(cur,a,sel,**OPTS),p["continuation"])
+            batch=p["continuation"]["retained_review_plan"]["batches"][0]["batch_fingerprint"]
+            got=start(cur,a,sel,expected_fingerprint=p["manifest_fingerprint"],batch_fingerprint=batch,**OPTS)
+            full=start(cur,waves,original,expected_fingerprint=p["manifest_fingerprint"],batch_fingerprint=batch,**OPTS)
+            self.assertEqual(got,full);self.assertEqual(got["collection"]["metrics"]["reader_calls"],0)
+            key="prior_rounds" if multi else "prior_round"
+            op="start_multi_continuation_retained_review_round" if multi else "start_continuation_retained_review_round"
+            self.assertEqual(dispatch(dict(operation=op,request=cur,waves=a,options=OPTS,
+                expected_fingerprint=p["manifest_fingerprint"],batch_fingerprint=batch,**{key:sel})),full)
+        # A second closed exact origin changes the archive root; old selectors
+        # cannot operate against this new snapshot even if the old ID exists.
+        end,one,two=ContinuationArchiveTests().make_origins()
+        b=pack(end["waves"],rounds=[one,two])
+        ids=[one["round_fingerprint"],two["round_fingerprint"]]
+        sel={"archive_fingerprint":b["archive_fingerprint"],"round_fingerprints":ids}
+        self.assertEqual(prepare_multi_continuation_round(end["next_request"],b,sel,**OPTS),
+                         prepare_multi_continuation_round(end["next_request"],end["waves"],[one,two],**OPTS))
+        for bad in (dict(sel,archive_fingerprint=a["archive_fingerprint"]),dict(sel,round_fingerprints=[ids[0],ids[0]])):
+            with self.assertRaises(ValueError):prepare_multi_continuation_round(end["next_request"],b,bad,**OPTS)

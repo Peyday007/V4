@@ -123,8 +123,8 @@ def append(archive,new_waves,*,expected_fingerprint,rounds=None):
     return pack([*old,*_bounded(new_waves)],rounds=new_rounds)
 
 
-def recover_rounds(archive,round_fingerprints,*,expected_fingerprint):
-    """Reload explicitly selected complete originals; never treat references as evidence."""
+def _select_rounds(archive,round_fingerprints,*,expected_fingerprint):
+    """Resolve exact archive identities only; consumer still checks current scope/history."""
     waves,rounds=_decode(archive)
     if expected_fingerprint!=archive["archive_fingerprint"]:
         raise ValueError("archive parent fingerprint changed")
@@ -136,6 +136,11 @@ def recover_rounds(archive,round_fingerprints,*,expected_fingerprint):
     by_id={r["round_fingerprint"]:r for r in rounds}
     if not set(round_fingerprints)<=set(by_id):
         raise ValueError("missing exact original round")
-    selected=[by_id[k] for k in round_fingerprints]
+    return waves,[by_id[k] for k in round_fingerprints]
+
+
+def recover_rounds(archive,round_fingerprints,*,expected_fingerprint):
+    """Reload explicitly selected complete originals; never treat references as evidence."""
+    waves,selected=_select_rounds(archive,round_fingerprints,expected_fingerprint=expected_fingerprint)
     for r in selected:_checked_round(waves,r)
     return deepcopy(selected)

@@ -91,10 +91,28 @@ def _prior_leads(round_):
     return prior,rows,explicit
 
 
+def _continuation_inputs(waves,prior_round,*,multi):
+    """Resolve full originals or explicit selectors against the same exact archive.
+
+    Do not re-decode the archive for history validation or accept a precomputed
+    decision/manifest as an original. The existing current-scope, exact closed
+    wave and lead validation still runs on the selected originals.
+    """
+    if isinstance(prior_round,dict) and ("archive_fingerprint" in prior_round or multi):
+        from execution_workbench_archive import _select_rounds
+        key="round_fingerprints" if multi else "round_fingerprint"
+        _fields(prior_round,("archive_fingerprint",key))
+        ids=prior_round[key] if multi else [prior_round[key]]
+        waves,selected=_select_rounds(waves,ids,expected_fingerprint=prior_round["archive_fingerprint"])
+        prior_round=selected if multi else selected[0]
+    return _validate_history(waves),prior_round
+
+
 def plan_continuation(request,waves,prior_round,*,max_urls_per_association,max_unique_urls,
                       retry_failed=False,resume_associations=None,max_fresh_reads=None):
     """Recompute from the original round as the exact append-only history grows."""
-    return _plan_continuation(request,_validate_history(waves),prior_round,
+    validated,prior_round=_continuation_inputs(waves,prior_round,multi=False)
+    return _plan_continuation(request,validated,prior_round,
         max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,
         retry_failed=retry_failed,resume_associations=resume_associations,max_fresh_reads=max_fresh_reads)
 
@@ -150,7 +168,8 @@ def plan_multi_continuation(request,waves,prior_rounds,*,max_urls_per_associatio
     attribution intact. Deferrals remain held until each declaring origin is
     explicitly resumed. No search or semantic adjudication is performed.
     """
-    return _plan_multi_continuation(request,_validate_history(waves),prior_rounds,
+    validated,prior_rounds=_continuation_inputs(waves,prior_rounds,multi=True)
+    return _plan_multi_continuation(request,validated,prior_rounds,
         max_urls_per_association=max_urls_per_association,max_unique_urls=max_unique_urls,
         retry_failed=retry_failed,resume_origins=resume_origins,max_fresh_reads=max_fresh_reads)
 
@@ -287,7 +306,7 @@ def _plan_merged_leads(request,validated,rows,held,*,receipt_fields,max_urls_per
 
 def _prepare_continuation(request,waves,prior_round,options,*,multi=False):
     """One invocation-local history validation for planning and preview/collection."""
-    validated=_validate_history(waves)
+    validated,prior_round=_continuation_inputs(waves,prior_round,multi=multi)
     plan=(_plan_multi_continuation if multi else _plan_continuation)(request,validated,prior_round,**options)
     prepared=_prepare(request,validated,plan["directives"],**plan["next_round_options"])
     cache=_cache_plan(prepared,validated) if prepared["picked"] and prepared["waves"] else None
@@ -343,7 +362,7 @@ def _start_bound_continuation(request,waves,prior_round,options,*,multi,expected
         raise ValueError("no direct continuation collection; follow current manifest next action")
     round_=_collect_prepared(p,validated,source_reader=source_reader,
                               source_capture_origin=source_capture_origin,cache=cache)
-    return _bind_continuation_round(round_,manifest,prior_round,multi=multi)
+    return _bind_continuation_round(round_,manifest,multi=multi)
 
 
 def start_continuation_retained_review_round(request,waves,prior_round,*,expected_fingerprint,batch_fingerprint,**options):
@@ -370,14 +389,14 @@ def _start_bound_retained(request,waves,prior_round,options,*,multi,expected_fin
     # The manifest and worksheet were generated from the same immutable
     # invocation-local history. No caller-provided worksheet or reader.
     round_=_collect_retained_review_batch(validated,p["merged"],plan,batch_fingerprint)
-    return _bind_continuation_round(round_,manifest,prior_round,multi=multi)
+    return _bind_continuation_round(round_,manifest,multi=multi)
 
 
-def _bind_continuation_round(round_,manifest,prior_round,*,multi):
+def _bind_continuation_round(round_,manifest,*,multi):
     original={k:v for k,v in round_.items() if k!="round_fingerprint"}
     original["continuation_manifest_fingerprint"]=manifest["manifest_fingerprint"]
     if multi:
         original["continuation_origin_round_fingerprints"]=manifest["continuation"]["prior_round_fingerprints"]
     else:
-        original["continuation_origin_round_fingerprint"]=prior_round["round_fingerprint"]
+        original["continuation_origin_round_fingerprint"]=manifest["continuation"]["prior_round_fingerprint"]
     return dict(original,round_fingerprint=_fingerprint(original))
