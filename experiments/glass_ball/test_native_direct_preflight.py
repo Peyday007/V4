@@ -52,6 +52,33 @@ class NativeDirectPreflightTest(unittest.TestCase):
         self.assertIn('unverified hypothesis',result['query']['to_learn'])
         self.assertEqual(result['query']['decision_target'],'dimension_unit_margin')
 
+    def test_explicit_checkpoint_constraint_hint_is_not_provider_fact_or_margin(self):
+        lead=self.state['public_discovery_leads'][self.key]
+        title='Exact retained scope only; permit/fee/lead-time constraints'
+        lead.update(provider='public_connector',title_authority='CHECKPOINT_DESCRIPTION_NOT_PROVIDER_TITLE',
+                    connector_receipt_id='fixture-connector',title=title)
+        self.state['search_receipts'][self.receipt_key]['connector_receipt_ids']=['fixture-connector']
+        frame={'customer':'Fixture buyer','job':'Fixture job','business':'Fixture business'}
+        self.state['investigations']['dossiers'][self.name]=[{'economic_profile':'transaction_specific','frame':frame}]
+        row=dict(lead['row'],metadata_eligible=True,public_discovery=True)
+        with patch.object(runtime,'decisive_source_request',return_value=self.request),patch.object(runtime,'catalog_with_discovered',return_value=[row]):
+            old=ndp.retained_direct_task(self.state,self.task,self.catalog)
+            narrow=ndp.retained_direct_task(self.state,self.task,self.catalog,constraint_context=True)
+            self.assertEqual(old['query']['decision_target'],'dimension_unit_margin')
+            self.assertEqual(narrow['scope_status'],ndp.CONSTRAINT_SCOPE)
+            self.assertEqual(narrow['query']['decision_target'],'dimension_legality')
+            self.assertEqual(narrow['request'],old['request'])
+            self.assertEqual(narrow['frame'],old['frame'])
+            self.assertEqual(narrow['task_id'],old['task_id'])
+            self.assertEqual(narrow['lead_id'],old['lead_id'])
+            self.assertIn('Do not infer actual authorization',narrow['query']['to_learn'])
+            for authority in ('PROVIDER_TITLE_AS_RECORDED',None):
+                lead['title_authority']=authority
+                self.assertEqual(ndp.retained_direct_task(self.state,self.task,self.catalog,constraint_context=True)['query']['decision_target'],'dimension_unit_margin')
+            lead['title_authority']='CHECKPOINT_DESCRIPTION_NOT_PROVIDER_TITLE'
+            lead['title']='Permit authority and actual ticket prices'
+            self.assertEqual(ndp.retained_direct_task(self.state,self.task,self.catalog,constraint_context=True)['query']['decision_target'],'dimension_unit_margin')
+
     def test_wrong_receipt_scope_and_source_rejected(self):
         for change in ('root','question','kind','receipt','provider','query','policy','title'):
             with self.subTest(change=change):

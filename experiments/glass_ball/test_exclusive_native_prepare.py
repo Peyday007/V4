@@ -142,6 +142,31 @@ class NativePreparationTest(unittest.TestCase):
             rebind(f)
             with self.assertRaisesRegex(ValueError,'unbound native direct transport'):run(f,Path(d))
 
+    def test_constraint_context_review_cannot_build_economics_draft(self):
+        from research_preflight import fingerprint as ledger_fp
+        f=native_fixture();b=f['bundle'];q=f['source_request']['batches'][0][0]
+        c=b['candidates'][0];task=c['native_decisive_task']
+        task.update(lead_id='fixture-retained-lead',scope_status='RETAINED_CONSTRAINT_CONTEXT_HYPOTHESIS',
+                    direct_source={'url':q['url'],'kind':'web','title':'Constraint fixture'})
+        b['native_decisive_source_tasks'][0]['status']='RETAINED_DIRECT_TRANSPORT'
+        b['native_source_search_receipts']=[]
+        b['native_direct_source_receipts']=[{'task_id':task['task_id'],'candidate':'fixture','query':task['request']['query'],
+            'request_fingerprint':ledger_fp(task['request']),'url':q['url'],'lead_id':task['lead_id'],
+            'authority':'UNVERIFIED_NATIVE_DIRECT_TRANSPORT_ONLY'}]
+        q['decision_target']=c['queries'][0]['decision_target']='dimension_legality'
+        q['question']=c['queries'][0]['to_learn']='Which explicit conditional permission applies?'
+        ident=fingerprint([q[k] for k in KEYS]);q['id']=ident
+        f['source_response']['responses'][0]['decisions'][0]['id']=ident
+        f['source_summary']['accepted'][0]['question_sha256']=ident
+        b['question_screen_receipts'][0]={**{k:q[k] for k in KEYS},'own_question':True,'to_learn':q['question']}
+        rebind(f)
+        with tempfile.TemporaryDirectory() as d:
+            out=run(f,Path(d))['preparation']
+            self.assertEqual(out['native_selected_source_question_ids'],[])
+            self.assertIn(ident,out['other_source_question_ids'])
+            self.assertEqual(out['counts']['free_drafts'],0);self.assertEqual(out['counts']['paid_ready'],0)
+            self.assertFalse(out['commercial_qualification'])
+
     def test_native_mode_has_no_historical_or_focused_fallback(self):
         f=native_fixture()
         with tempfile.TemporaryDirectory() as d:

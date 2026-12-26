@@ -68,7 +68,7 @@ def scope_key(state,row):
 
 
 def insufficient_scopes(state, *, as_of=None):
-    """Only intact exact receipts affect cheap source scheduling."""
+    """Only intact exact unproductive margin attempts or reviewed constraint context affect cheap source scheduling."""
     now=as_of or datetime.now(timezone.utc)
     if now.tzinfo is None:raise ValueError('review scheduling clock must be timezone aware')
     result=set()
@@ -76,7 +76,7 @@ def insufficient_scopes(state, *, as_of=None):
         if not isinstance(record,dict) or record.get('protocol')!=PROTOCOL:
             continue
         if (set(record)==FIELDS and record.get('authority')==AUTHORITY
-            and record.get('disposition')=='REVIEWED_INSUFFICIENT'
+            and record.get('disposition') in ('REVIEWED_INSUFFICIENT','REVIEWED_CONSTRAINT_CONTEXT')
             and all(is_hash(record[k]) for k in HASH_FIELDS)
             and origin_valid(record['origin']) and rid==fingerprint(record)):
             try:checked=review_time(record['reviewed_at'])
@@ -119,8 +119,8 @@ def recover(state,catalog,request,response,summary):
     _,frontier=runtime.mechanism_frontier(state,catalog,autonomous=True)
     records=[]
     for task in frontier['selected']:
-        d=direct.retained_direct_task(state,task,catalog)
-        if not d or d['scope_status']!='EXACT_RETAINED_FRAME_HYPOTHESIS':
+        d=direct.retained_direct_task(state,task,catalog,constraint_context=True)
+        if not d or d['scope_status'] not in ('EXACT_RETAINED_FRAME_HYPOTHESIS',direct.CONSTRAINT_SCOPE):
             continue
         q=d['query'];source=d['direct_source'];frame=d['frame']
         matches=[(item,decision) for item,decision,_ in rows
@@ -135,7 +135,8 @@ def recover(state,catalog,request,response,summary):
         if not matches:continue
         if len(matches)!=1:raise ValueError('ambiguous exact direct-source review')
         item,decision=matches[0]
-        if decision['decision']!='INSUFFICIENT':continue
+        constraint=d['scope_status']==direct.CONSTRAINT_SCOPE
+        if not constraint and decision['decision']!='INSUFFICIENT':continue
         if not is_hash(item['text_sha256']):raise ValueError('missing original readable body identity')
         row=next((r for r in runtime.catalog_with_discovered(state,catalog)
                   if r.get('url')==source['url'] and r.get('business_model')==d['candidate']
@@ -147,7 +148,7 @@ def recover(state,catalog,request,response,summary):
                         'task_sha256':fingerprint(task),'request_sha256':fingerprint(request),
                         'response_sha256':fingerprint(response),'summary_sha256':fingerprint(summary),
                         'ledger_sha256':pre.fingerprint(state),'catalog_sha256':pre.fingerprint(catalog),
-                        'disposition':'REVIEWED_INSUFFICIENT','reviewed_at':reviewed_at,'origin':origin})
+                        'disposition':'REVIEWED_CONSTRAINT_CONTEXT' if constraint else 'REVIEWED_INSUFFICIENT','reviewed_at':reviewed_at,'origin':origin})
     return records
 
 
@@ -192,7 +193,7 @@ def export_same_run(state,catalog,bundle,request,summary,receipt):
                  if x.get('candidate')==q['candidate'] and x.get('url')==q['url']
                  and x.get('source_kind')==q['source_kind']
                  and x.get('body_sha256')==q['text_sha256']
-                 and x.get('status')=='READABLE_SCOPED_PENDING_REVIEW']
+                 and x.get('status')==('READABLE_CONSTRAINT_CONTEXT_PENDING_REVIEW' if r['disposition']=='REVIEWED_CONSTRAINT_CONTEXT' else 'READABLE_SCOPED_PENDING_REVIEW')]
         if len(matches)!=1:raise ValueError('review outcome has no exact readable direct transport')
     return {'protocol':'gb2_native_direct_review_outcomes_v1',
             'authority':'HASH_ONLY_SCHEDULING_METADATA_REQUIRES_PROTECTED_REAUTHENTICATION',
@@ -213,7 +214,7 @@ def main():
     result=export_same_run(load(args.ledger),load(args.catalog)['sources'],load(args.bundle),
                            load(args.request),load(args.summary),load(args.receipt))
     with args.out.open('x') as f:json.dump(result,f,sort_keys=True)
-    print(json.dumps({'reviewed_insufficient':len(result['records']),'authority':result['authority']}))
+    print(json.dumps({'reviewed_insufficient':sum(r['disposition']=='REVIEWED_INSUFFICIENT' for r in result['records']), 'reviewed_constraint_context':sum(r['disposition']=='REVIEWED_CONSTRAINT_CONTEXT' for r in result['records']),'authority':result['authority']}))
 
 
 if __name__=='__main__':main()

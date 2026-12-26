@@ -82,7 +82,7 @@ def focus_entries(state, focus):
     return rows
 
 
-def prepend_native_decisive_queries(state, candidates, screening, catalog):
+def prepend_native_decisive_queries(state, candidates, screening, catalog, *, native_only=False):
     """Route existing GB2-selected source work into the free CPU budget.
 
     No new chooser or hand-picked candidate. Unframed tasks can acquire
@@ -95,7 +95,7 @@ def prepend_native_decisive_queries(state, candidates, screening, catalog):
     rows=[]; front=[]
     for task in frontier['selected']:
         from native_direct_preflight import retained_direct_task
-        direct=retained_direct_task(state,task,catalog)
+        direct=retained_direct_task(state,task,catalog,constraint_context=native_only)
         if direct is None and (task.get('kind')!='source_search' or task.get('variant')!='decisive'):continue
         name=task['model']
         if name not in book.get('candidates',{}):continue
@@ -133,7 +133,7 @@ def prepend_native_decisive_queries(state, candidates, screening, catalog):
             rows.append({'candidate':name,'task_id':task['decision_id'],'status':'ALREADY_RESEARCHED_HOLD'})
             continue
         c=dict(c,queries=[q]+[a for a in c['queries'] if (a.get('kind'),a.get('phrase','').lower())!=(q['kind'],phrase.lower())],
-               native_decisive_task={'task_id':task['decision_id'],'request':request,'scope_status':'EXACT_RETAINED_FRAME_HYPOTHESIS' if scoped else 'UNSCOPED_SOURCE_TRANSPORT_ONLY',
+               native_decisive_task={'task_id':task['decision_id'],'request':request,'scope_status':direct['scope_status'] if direct else ('EXACT_RETAINED_FRAME_HYPOTHESIS' if scoped else 'UNSCOPED_SOURCE_TRANSPORT_ONLY'),
                                      **({'direct_source':direct['direct_source'],'lead_id':direct['lead_id']} if direct else {})})
         front.append(c)
         rows.append({'candidate':name,'task_id':task['decision_id'],'status':'RETAINED_DIRECT_TRANSPORT' if direct else ('SCOPED_QUESTION_TRANSPORT' if scoped else 'UNSCOPED_SOURCE_TRANSPORT_ONLY')})
@@ -227,7 +227,7 @@ def prepare_plan(state, facts=None, focus=None, *, native_catalog=None, native_o
         candidates=[by[n] for n in focused]
     native_rows=[]
     if native_catalog is not None and not focused:
-        candidates,native_rows=prepend_native_decisive_queries(state,candidates,screening,native_catalog)
+        candidates,native_rows=prepend_native_decisive_queries(state,candidates,screening,native_catalog,native_only=native_only)
     if native_only:
         # A decisive-only run must not silently spend its remaining budget on
         # generic searches or unmatched guide anchors. Preserve the complete
@@ -490,6 +490,7 @@ def collect(plan,sources,parse,max_queries=36,pages_per_query=3,max_anchors=12):
                                   and r.get('own_question') is True for r in screen_receipts))
             if readable:
                 status=('READABLE_SCOPED_PENDING_REVIEW' if native['scope_status']=='EXACT_RETAINED_FRAME_HYPOTHESIS'
+                        else 'READABLE_CONSTRAINT_CONTEXT_PENDING_REVIEW' if native['scope_status']=='RETAINED_CONSTRAINT_CONTEXT_HYPOTHESIS'
                         else 'READABLE_UNSCOPED_CONTEXT_ONLY')
             elif any(r.get('url')==url and name in r.get('candidates',[]) for r in failures):
                 status='RETRYABLE_TRANSPORT_ERROR'

@@ -72,7 +72,7 @@ def _select(ledger, bundle, rows, summary):
         if row['status'] not in (SCOPED,DIRECT):
             continue
         candidate=candidates[name]; task=candidate['native_decisive_task']; request=task['request']
-        if row['status']==DIRECT and task.get('scope_status')=='UNSCOPED_SOURCE_TRANSPORT_ONLY':
+        if row['status']==DIRECT and task.get('scope_status') in ('UNSCOPED_SOURCE_TRANSPORT_ONLY','RETAINED_CONSTRAINT_CONTEXT_HYPOTHESIS'):
             continue
         _require(task.get('task_id')==row['task_id']
                  and task.get('scope_status')=='EXACT_RETAINED_FRAME_HYPOTHESIS'
