@@ -51,7 +51,7 @@ class LegacyReuse(unittest.TestCase):
     def test_actual_retained_general_search_strings_are_not_lost(self):
         # Session 7 gave transaction-specific gap searches as strings.
         ledger=json.loads(Path(gpu_session.LEDGER).read_text())
-        rows=ledger['investigations']['dossiers']['freight_brokerage'][-1]['model']['next_searches']
+        rows=ledger['investigations']['dossiers']['freight_brokerage'][1]['model']['next_searches'] # that session's own, however many come after
         done=set()
         got=inv.tidy_searches(rows,done,5)
         self.assertGreater(len(got),0)
