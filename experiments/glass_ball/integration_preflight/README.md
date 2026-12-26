@@ -1,13 +1,13 @@
 # Exact integration merge preview — Dec 25
 This is **not** the unpublished Brain bundle or its reconstruction. It is an offline
 preflight for the original executor that has the actual Git objects. As of issue #2
-comment 8080819683 the exact references are:
+comments 8080819683 and 8081161550 the exact references are:
 
 * integration: af2065b87367ebce484d5264ccdb46b384b7770c (not accessible in recovery)
 * G1: 86c81c5c386e18e324aadfd360fbc88a6ccc5072
 * G2 direct parent: 19d4a9b264a9b46bf3a30b300232f34cdca6d116
 * G2 payer route: 8bc10cdb3a11e770207557f4960a2598202ceaad
-* G4 superseding patch: 0fb45e3bd2d4710b3a4843afcf1c744f662815b4
+* G4 superseding patch: d1885894c2b10637d38d9fe80edc724db308c5e6
 
 Latest issue/head changes require rechecking pins before execution. Do not update the
 pins from guesswork or infer the bundle tree from its result report.
@@ -54,9 +54,13 @@ pins from guesswork or infer the bundle tree from its result report.
    Confirm real three retained candidates remain held without fee/terms proof and
    protected GB1 exact request/response/original receipt gates remain intact. Run G4
    87 captured patches and focused test from pinned G4 commit (test blob
-   f09c30a720568cd61111195e1e5a444aab3cc7e3; replay blob
-   660fc6e8f9f2110153a1840594ab3e52f72c3f55). Reconcile with integrated changes
-   rather than expect pre-integration outputs byte-identical. Exercise a held-out
+   4f9b2b495d312dbd52e10147596d977ea52e1c36; replay blob
+   3371835e1a5e4b2240e9c8603dd8048f578d1967). Reconcile with integrated changes
+   rather than expect pre-integration outputs byte-identical. The superseding G4
+   combined patch also binds existing explicit unknown acquisition/payment-cost
+   references to their coverage diagnostics without resolving unknown costs. Its
+   449 upstream offline tests and 87-patch repeat receipt are not integrated results.
+   Exercise a held-out
    control with all prerequisites and adversarial cases excluding real authorization.
    Verify root acceptance register and exact resulting commit/tree, reviewable diff,
    no fixture promotion, no private receipts/secrets, no spend/contact/deployment.

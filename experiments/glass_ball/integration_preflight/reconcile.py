@@ -14,7 +14,7 @@ G1 = "86c81c5c386e18e324aadfd360fbc88a6ccc5072"
 BUNDLE_HEAD = "af2065b87367ebce484d5264ccdb46b384b7770c"
 G2_BASE = "19d4a9b264a9b46bf3a30b300232f34cdca6d116"
 G2_HEAD = "8bc10cdb3a11e770207557f4960a2598202ceaad"
-G4_HEAD = "0fb45e3bd2d4710b3a4843afcf1c744f662815b4"
+G4_HEAD = "d1885894c2b10637d38d9fe80edc724db308c5e6"
 PLAN = {
     "integration": BUNDLE_HEAD,
     "g1": G1,
@@ -35,12 +35,12 @@ PLAN = {
         PREFIX+"test_payer_route.py": (
             None, "4e3e35a773789164d785a3f14e2b984512e911f0"),
     },
-    "g4_patch": PREFIX+"goal4_implicit_batch_remove_handoff.patch",
+    "g4_patch": PREFIX+"goal4_unknown_coverage_bind_handoff.patch",
     "g4_path": PREFIX+"investigation.py",
-    "g4_patch_blob": "d7e8f38e416ef45354e88fa642e88d38d9efe40f",
-    "g4_patch_sha256": "fcf14afa6d78d72308063dd3ca0a668fb833545ece46831bd5218ec5ddd4ab72",
+    "g4_patch_blob": "d087575ac458177e54a9cf3c38582f09201c6449",
+    "g4_patch_sha256": "2bdb289943bb69ede118dfa12b774d0de16a11444b7266ebd0011dd0d6cf0da4",
     "g4_base_blob": "0e11387d3d9967d1fc831f4a3c7460faf5a14c67",
-    "g4_projection_blob": "0864f51c47f53c712229770d372f347b7fb07f98",
+    "g4_projection_blob": "b12d83242b2581a90f92a29b6e16c4eb3d4d82d5",
 }
 
 
