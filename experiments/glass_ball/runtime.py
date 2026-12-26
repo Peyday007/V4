@@ -1938,7 +1938,12 @@ def mechanism_frontier(state, sources, *, autonomous=False):
                 for row,options in opts:
                     actions.append({'model':name,'kind':'direct_probe','facet':row['mechanism'],'root':row['url'],
                         'question':row['question'],'options':options,'anchored':False,'missing_count':6,'lane':'PROBE','method':'reference_source'})
-    chosen,ranked=policy.select(actions,policy_history,limit=2)
+    if autonomous and state.get('native_transport_receipt_history'):
+        from native_transport_replay import deferred_action_ids
+        defer_ids=deferred_action_ids(state,actions,sources)
+        chosen,ranked=policy.select(actions,policy_history,limit=2,defer_ids=defer_ids)
+    else:
+        chosen,ranked=policy.select(actions,policy_history,limit=2)
     selected=[a['options'] for a in chosen]
     selected_meta=[{k:v for k,v in a.items() if k!='options'} for a in chosen]
     leaders=[]

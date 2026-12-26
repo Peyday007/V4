@@ -56,9 +56,34 @@ def apply(ledger,catalog,packet,output,*,ledger_sha256,catalog_sha256,packet_sha
     state=read_pinned(ledger,ledger_sha256,MAX_LEDGER)
     sources=read_pinned(catalog,catalog_sha256,MAX_CATALOG)['sources']
     value=read_pinned(packet,packet_sha256,MAX_PACKET)
-    if set(value)!={'source','frame'} or not isinstance(sources,list):
+    roles=set(value)
+    extended=roles=={'source','frame','transport'}
+    if (roles!={'source','frame'} and not extended) or not isinstance(sources,list):
         raise ValueError('invalid protected replay input roles')
-    updated,counts=outcomes.retain_public_run(state,sources,source=value['source'],frame=value['frame'])
+    if extended:
+        import native_transport_replay as transport
+        lane=value['transport']
+        if not isinstance(lane,dict) or set(lane)!={'receipt','origin'}:
+            raise ValueError('exact authenticated transport lane required')
+        origin=lane['origin']
+        for kind in ('source','frame'):
+            if value[kind] is None:continue
+            ctx=value[kind]['request']['context']
+            if (ctx['GITHUB_RUN_ID'],ctx['GITHUB_RUN_ATTEMPT'],ctx['GITHUB_SHA'])!=(origin['run_id'],origin['run_attempt'],origin['producer_sha']):
+                raise ValueError('mixed original transport/review run contexts')
+            if value[kind]['request']['bundle_fingerprint']!=lane['receipt']['bundle_fingerprint']:
+                raise ValueError('mixed original transport/review bundle fingerprints')
+        # All lanes bind the SAME starting ledger, never sequentially rebuilt
+        # against a partially applied state. Transport alone is meaningful on
+        # a real completed fetch step even if no review could be requested.
+        transport_state=transport.retain(state,sources,lane['receipt'],origin)
+    if extended and value['source'] is None and value['frame'] is None:
+        import copy
+        updated=copy.deepcopy(state);counts={'source':0,'frame':0}
+    else:
+        updated,counts=outcomes.retain_public_run(state,sources,source=value['source'],frame=value['frame'])
+    if extended:
+        updated[transport.HISTORY]=transport_state[transport.HISTORY]
     # A positive source review must not disappear when the ephemeral original
     # prepare job ends. Rebuild a private free-work packet from exact originals.
     source=value['source'];work=None
@@ -66,6 +91,8 @@ def apply(ledger,catalog,packet,output,*,ledger_sha256,catalog_sha256,packet_sha
         if positive_work_out is None:
             raise ValueError('accepted reviewed source context requires private positive work output')
         work=outcomes.positive_work(state,sources,source['request'],source['response'],source['summary'])
+        if extended:
+            updated=transport.retain_pending_work(updated,work,origin)
     # Only write after all lanes and all original/positive question accounting
     # validate. Never put the source quote or private draft into public stdout.
     _private_dir(output.parent)
@@ -89,6 +116,8 @@ def apply(ledger,catalog,packet,output,*,ledger_sha256,catalog_sha256,packet_sha
                         'positive_free_tasks':len(work['tasks']) if work else 0,
             'unrouted_positive_questions':len(work['unrouted']) if work else 0,
             'positive_work_sha256':hashlib.sha256(work_raw).hexdigest() if work_raw is not None else None,
+            **({'transport_records':len(lane['receipt']['records']),
+                'pending_positive_records':len(updated.get(transport.PENDING,{}))} if extended else {}),
             'commercial_qualification':False,'rental_authorized':False,'paid_ready':0}
 
 def main():

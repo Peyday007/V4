@@ -104,8 +104,13 @@ def rank(actions,history):
         ranked.append(a)
     return sorted(ranked,key=lambda a:(-a['score'],a.get('last_attempt',-1),str(a.get('model')),str(a.get('facet')),str(a.get('root')),a['decision_id']))
 
-def select(actions,history,limit=2):
-    ranked=rank(actions,history)
+def select(actions,history,limit=2,*,defer_ids=()):
+    ranked_all=rank(actions,history)
+    # Deferral is a single-round scheduling preference, not rejection.
+    # Preserve the complete ranking and fill from deferred work if necessary.
+    deferred=set(defer_ids)
+    ranked=[a for a in ranked_all if a['decision_id'] not in deferred]
+    if not ranked:ranked=ranked_all
     chosen=[];used=set();used_models=set();used_targets=set()
     # Exploration debt is a maximum starvation bound, not a fixed allocation.
     recent=history[-5:]
@@ -146,7 +151,14 @@ def select(actions,history,limit=2):
             chosen.append(dict(a,selection_reason='highest marginal decision value per relative cost'))
             used.add(a['decision_id']);used_models.add(a.get('model'));used_targets.add((a.get('model'),a.get('facet')))
         if len(chosen)>=limit:break
-    return chosen,ranked
+    if len(chosen)<limit:
+        for a in ranked_all:
+            if len(chosen)>=limit:break
+            if a['decision_id'] in used:continue
+            if a.get('root') and any(x.get('root')==a['root'] for x in chosen):continue
+            chosen.append(dict(a,selection_reason='bounded retry fallback; no preferred action left'))
+            used.add(a['decision_id'])
+    return chosen,ranked_all
 
 # Discovery strategies operate inside the existing hypothesis action. They
 # compete on downstream outcomes, not a model's opinion of its own ideas.
