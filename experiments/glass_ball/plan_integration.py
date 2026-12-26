@@ -2267,8 +2267,59 @@ def whole_plan_review_preparation(target,receipt,route,recovery_set):
         paths.append(('acquisition.'+key,value))
         for sub in ('lineage','cash_reconciliation'):
             if sub in value:paths.append(('acquisition.'+key+'.'+sub,value[sub]))
+    # The generic cohort diagnostics deliberately leave future reachability
+    # and transaction clock roles unproven. Exact typed date/role comparisons
+    # can discharge the *deterministic comparison* prerequisite, never the
+    # truth of the originals or the independent semantic review. Preserve
+    # these original statuses as mandatory challenges instead of making the
+    # independent review input unreachable. Only the exact positive sibling
+    # states from the current recovery computation may do so.
+    semantic_challenges=[]
+    if (binding['status']=='ALL_REQUESTED_BYTES_MATCH_ONLY'
+        and cohort.get('status')=='POINT_ARITHMETIC_NOT_CONTRADICTED_ONLY'):
+        occurrence=cohort.get('occurrence_lineage',{})
+        timing=cohort.get('stage_timing',{})
+        roles=cohort.get('transaction_role_timing',{})
+        role_lineage=roles.get('lineage',{})
+        cash=roles.get('cash_reconciliation',{})
+        def full_lines(value,status=None):
+            n=value.get('required_count')
+            return ((status is None or value.get('status')==status)
+                    and type(n) is int and n>0 and value.get('matched_count')==n
+                    and value.get('unresolved')==[])
+        if (timing.get('status')=='HOLD_STAGE_CLOCK_MAPPING_UNPROVEN'
+            and full_lines(occurrence,'ALL_DECLARED_OCCURRENCE_LINES_MATCH_ONLY')
+            and roles.get('status')=='DECLARED_ROLE_CLOCK_COMPARISON_ONLY'
+            and full_lines(role_lineage)
+            and roles.get('clock_checks') and roles.get('unresolved_clocks')==[]
+            and roles.get('role_discrepancies')==[]
+            and cash.get('status')=='DECLARED_GROSS_ROLE_COMPARISON_ONLY'
+            and cash.get('amount_checks') and cash.get('issues')==[] and cash.get('unresolved_roles')==[]):
+            semantic_challenges.append(dict(path='acquisition.stage_timing',
+                status=timing['status'],comparison='EXACT_DECLARED_ROLE_AND_GROSS_CLOCK_COMPARISONS_ONLY',
+                required='Independently authenticate the original role/date/amount lines and verify actual booking, obligations, completion, unrestricted cleared cash, refund tails and modeled clocks.'))
+        horizon=cohort.get('remaining_horizon',{})
+        dated=cohort.get('dated_availability',{})
+        fixed=horizon.get('fixed_pilot_contacts')
+        joined=horizon.get('conditional_joined_path_contacts')
+        def exact_assignment(value,count):
+            return (type(count) is int and count>0 and value.get('required_contacts')==count
+                    and value.get('matched_contacts')==count and value.get('shortfall')==0)
+        if (horizon.get('status')=='HOLD_DATED_REACHABILITY_UNPROVEN'
+            and horizon.get('contact_requirement_authority')=='EXACT_FIXED_CONDITIONAL_SCHEDULE_NOT_ASSUMED_CONVERSION'
+            and horizon.get('minimum_contact_shortfall')==0
+            and dated.get('status')=='DECLARED_DATED_MATCH_ONLY'
+            and full_lines(dated.get('lineage',{}),'ALL_DECLARED_AVAILABILITY_LINES_MATCH_ONLY')
+            and dated['lineage']['required_count']==dated.get('declared_dated_id_count')==horizon.get('declared_remaining_contact_count')
+            and exact_assignment(dated.get('fixed_pilot',{}),fixed)
+            and (joined is None or (horizon.get('conditional_joined_path_contact_shortfall')==0
+                 and exact_assignment(dated.get('conditional_joined_path',{}),joined)))):
+            semantic_challenges.append(dict(path='acquisition.remaining_horizon',
+                status=horizon['status'],comparison='EXACT_DECLARED_DATED_FIXED_CONTACT_ASSIGNMENT_ONLY',
+                required='Independently authenticate original availability lines and confirm current eligible unique buyers, actual date-specific reachability, capacity and acquisition permission; no forecast or demand proof.'))
+    challenged_paths={r['path'] for r in semantic_challenges}
     holds=[{'path':path,'status':value['status']} for path,value in paths
-           if value.get('status','').startswith('HOLD_')]
+           if value.get('status','').startswith('HOLD_') and path not in challenged_paths]
     audit=target['current_request'].get('review_dossier',{}).get('objective_plan_audit',{})
     operating_status=audit.get('conditional_operating_plan',{}).get('status')
     # Fixed threshold and generic assumed conversion are different paths.
@@ -2311,6 +2362,8 @@ def whole_plan_review_preparation(target,receipt,route,recovery_set):
         'deterministic_holds':holds,'whole_plan_review_verified':False,'evidence_verified':False,
         'independent_lineage_verified':False,'execution_authorized':False,
         'authority':'CURRENT_DIAGNOSTIC_INPUT_ONLY; ORIGINAL_RECEIPT_AUTHORITY_AND_INDEPENDENT_WHOLE_PLAN_CHALLENGE_REQUIRED'}
+    if semantic_challenges:
+        packet['mandatory_independent_semantic_challenges']=semantic_challenges
     packet['fingerprint']=fingerprint(packet)
     return packet
 

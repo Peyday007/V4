@@ -1,0 +1,840 @@
+{
+  "after": {
+    "actual_ledgers": [
+      {
+        "actual_controls": [
+          {
+            "case": "actual_original_failed",
+            "fingerprint": "233180e45ddd23caca9435f4f81a9778c9993d9042bf80b6cf92977ae68ce4dd",
+            "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+          },
+          {
+            "case": "actual_periodic_missing_price",
+            "fingerprint": "405a4bd4c037ae7c14274195bda38279e2fae070ad51ed6ac8d7c04b2a2a8f68",
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "case": "actual_joint_missing_price_and_cost",
+            "fingerprint": "436e69e4991626618ec5203bc3b58cbb1bf0b45d49e21ff9ad53a8e5292390ac",
+            "verdict": "MISSING_INPUTS"
+          }
+        ],
+        "complete_controlled_reference_on_unqualified_ledger": {
+          "execution_authorized": false,
+          "fingerprint": "766ce43db0ddd49a593cd7783b2c08e6c277017513e800d16270271f1fec340a",
+          "packets": 0,
+          "qualified": 0,
+          "recovery_set": "HOLD_INVALID_RECEIPT_RECOVERY_SET",
+          "selected": null,
+          "status": "HOLD_NO_AUTHENTICATED_QUALIFIED_CANDIDATE"
+        },
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295"
+      },
+      {
+        "actual_controls": [
+          {
+            "case": "actual_original_failed",
+            "fingerprint": "8618cd4d0842e3b069e2a8858e11625248035aba07e8305144f9d93ee98bcd31",
+            "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+          },
+          {
+            "case": "actual_periodic_missing_price",
+            "fingerprint": "6b5a607b2376541b14633d388287b77747a0e8d1532c500bbc4cde53f88ed534",
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "case": "actual_joint_missing_price_and_cost",
+            "fingerprint": "2193f9794f8e7c34471e9aee6fe598c00d6ecfd50db63d7c5ed0907b77fe7937",
+            "verdict": "MISSING_INPUTS"
+          }
+        ],
+        "complete_controlled_reference_on_unqualified_ledger": {
+          "execution_authorized": false,
+          "fingerprint": "3f70d9d89f79a6e1b993dc8b0b441d7d571bd219635d805853d8825553b55912",
+          "packets": 0,
+          "qualified": 0,
+          "recovery_set": "HOLD_INVALID_RECEIPT_RECOVERY_SET",
+          "selected": null,
+          "status": "HOLD_NO_AUTHENTICATED_QUALIFIED_CANDIDATE"
+        },
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc"
+      },
+      {
+        "actual_controls": [
+          {
+            "case": "actual_original_failed",
+            "fingerprint": "ef179eefe474c67426c6101c99b9d15c020eb11849365ae76ed4c6abda32b7a4",
+            "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+          },
+          {
+            "case": "actual_periodic_missing_price",
+            "fingerprint": "76918b1928192747dddc7b468c7a1b5496e987177373f13064f8991d184e22d8",
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "case": "actual_joint_missing_price_and_cost",
+            "fingerprint": "f9179ec29c8e4dc23618f72aab247b8c148317de9ead4449493f8315b6a4bc53",
+            "verdict": "MISSING_INPUTS"
+          }
+        ],
+        "complete_controlled_reference_on_unqualified_ledger": {
+          "execution_authorized": false,
+          "fingerprint": "2d69a27c5d9d9e829fefad02cef5c9db4a9998821fbf881528e107d73cc9affb",
+          "packets": 0,
+          "qualified": 0,
+          "recovery_set": "HOLD_INVALID_RECEIPT_RECOVERY_SET",
+          "selected": null,
+          "status": "HOLD_NO_AUTHENTICATED_QUALIFIED_CANDIDATE"
+        },
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d"
+      },
+      {
+        "actual_controls": [
+          {
+            "case": "actual_original_failed",
+            "fingerprint": "d48c073cc346337f542b92d570401442d2301339f99cc6e9e65de60c49de4c9e",
+            "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+          },
+          {
+            "case": "actual_periodic_missing_price",
+            "fingerprint": "46bbaee15d1c9645cf6ff95c0e6d285a375efbfee42380008fa686bd2662b60b",
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "case": "actual_joint_missing_price_and_cost",
+            "fingerprint": "83640f802cd96c6f144664a488789d0bc39eaf7d0399ae3992b7f40e6ea61449",
+            "verdict": "MISSING_INPUTS"
+          }
+        ],
+        "complete_controlled_reference_on_unqualified_ledger": {
+          "execution_authorized": false,
+          "fingerprint": "218aec518f356c867bf6b7a62062c73b2a5cbe95164ae15f675a9e549c504584",
+          "packets": 0,
+          "qualified": 0,
+          "recovery_set": "HOLD_INVALID_RECEIPT_RECOVERY_SET",
+          "selected": null,
+          "status": "HOLD_NO_AUTHENTICATED_QUALIFIED_CANDIDATE"
+        },
+        "ledger_sha256": "937f130dac077882b9ecd252d240b39741f57dfdfa9dddb2adbc46239d7783d3"
+      }
+    ],
+    "cases": {
+      "actual_aggregate": {
+        "arithmetic_sha256": "b91a3f2e238354c883ed81beac91b2307eab5a30484d9602d467eafc42e1ca23",
+        "deterministic_holds": [
+          {
+            "path": "acquisition",
+            "status": "HOLD_NO_MATCHED_TYPED_COHORT"
+          }
+        ],
+        "execution_authorized": false,
+        "manifest": "HOLD_NO_CHALLENGE_READY_ALTERNATIVE",
+        "manifest_sha256": "d5b2a140d28023fff180ecdcb7193d7c347a4dfd5272781754c9ccd4d5a6d365",
+        "matched": 43,
+        "ready_indices": [],
+        "required": 43,
+        "semantic_challenges": [],
+        "stage": "HOLD_DETERMINISTIC_RECONCILIATION"
+      },
+      "actual_aggregate_as_lines": {
+        "arithmetic_sha256": "f4b2c13bc47aa85eab4200310295a7b4e91478f1f49011d5918ed1c8ee7b55e0",
+        "deterministic_holds": [
+          {
+            "path": "acquisition.stage_timing",
+            "status": "HOLD_STAGE_CLOCK_MAPPING_UNPROVEN"
+          },
+          {
+            "path": "acquisition.occurrence_lineage",
+            "status": "HOLD_OCCURRENCE_RECEIPTS_UNRESOLVED"
+          },
+          {
+            "path": "acquisition.remaining_horizon",
+            "status": "HOLD_DATED_REACHABILITY_UNPROVEN"
+          },
+          {
+            "path": "acquisition.dated_availability",
+            "status": "HOLD_DATED_AVAILABILITY_RECEIPTS_UNRESOLVED"
+          },
+          {
+            "path": "acquisition.dated_availability.lineage",
+            "status": "HOLD_AVAILABILITY_RECEIPTS_UNRESOLVED"
+          },
+          {
+            "path": "acquisition.transaction_role_timing",
+            "status": "HOLD_TRANSACTION_RECEIPTS_UNRESOLVED"
+          },
+          {
+            "path": "acquisition.transaction_role_timing.cash_reconciliation",
+            "status": "HOLD_ROLE_RECEIPTS_OR_SCOPE_UNRESOLVED"
+          }
+        ],
+        "execution_authorized": false,
+        "manifest": "HOLD_NO_CHALLENGE_READY_ALTERNATIVE",
+        "manifest_sha256": "e50cc5d47e0131838a24e818e47ef23486d36a300cd6375ba0fad0c768fb936d",
+        "matched": 44,
+        "ready_indices": [],
+        "required": 44,
+        "semantic_challenges": [],
+        "stage": "HOLD_DETERMINISTIC_RECONCILIATION"
+      },
+      "availability_line": {
+        "arithmetic_sha256": "c2004f61024f3dfe492276cb87a9b78c9e86ad216ffb356f4c871bcc28f4c1f6",
+        "deterministic_holds": [
+          {
+            "path": "acquisition.stage_timing",
+            "status": "HOLD_STAGE_CLOCK_MAPPING_UNPROVEN"
+          },
+          {
+            "path": "acquisition.remaining_horizon",
+            "status": "HOLD_DATED_REACHABILITY_UNPROVEN"
+          },
+          {
+            "path": "acquisition.dated_availability",
+            "status": "HOLD_DATED_AVAILABILITY_RECEIPTS_UNRESOLVED"
+          },
+          {
+            "path": "acquisition.dated_availability.lineage",
+            "status": "HOLD_INVALID_AVAILABILITY_RECEIPT_MAP"
+          },
+          {
+            "path": "acquisition.transaction_role_timing",
+            "status": "HOLD_INVALID_TRANSACTION_RECEIPT_MAP"
+          },
+          {
+            "path": "acquisition.transaction_role_timing.cash_reconciliation",
+            "status": "HOLD_ROLE_RECEIPTS_OR_SCOPE_UNRESOLVED"
+          }
+        ],
+        "execution_authorized": false,
+        "manifest": "HOLD_NO_CHALLENGE_READY_ALTERNATIVE",
+        "manifest_sha256": "c4811badba6e9454d629c7ed1dc4ea539c0719d2713cdb2e1cb3b870081c3a9b",
+        "matched": 44,
+        "ready_indices": [],
+        "required": 44,
+        "semantic_challenges": [],
+        "stage": "HOLD_DETERMINISTIC_RECONCILIATION"
+      },
+      "cash": {
+        "arithmetic_sha256": "37aba8410ff5a4615f9c99172a7f2da98c4909114f0ad5709bd1c564248b74a1",
+        "deterministic_holds": [
+          {
+            "path": "acquisition.stage_timing",
+            "status": "HOLD_STAGE_CLOCK_MAPPING_UNPROVEN"
+          },
+          {
+            "path": "acquisition.transaction_role_timing.cash_reconciliation",
+            "status": "HOLD_DECLARED_CASH_DISCREPANCY"
+          }
+        ],
+        "execution_authorized": false,
+        "manifest": "HOLD_NO_CHALLENGE_READY_ALTERNATIVE",
+        "manifest_sha256": "55797235363bceade78709aa70b0cf00eb78699828ac72fd62a97400335e8aa1",
+        "matched": 44,
+        "ready_indices": [],
+        "required": 44,
+        "semantic_challenges": [
+          {
+            "comparison": "EXACT_DECLARED_DATED_FIXED_CONTACT_ASSIGNMENT_ONLY",
+            "path": "acquisition.remaining_horizon",
+            "required": "Independently authenticate original availability lines and confirm current eligible unique buyers, actual date-specific reachability, capacity and acquisition permission; no forecast or demand proof.",
+            "status": "HOLD_DATED_REACHABILITY_UNPROVEN"
+          }
+        ],
+        "stage": "HOLD_DETERMINISTIC_RECONCILIATION"
+      },
+      "complete_typed_declared": {
+        "arithmetic_sha256": "c0af73d517273d07e218d007cce764c556f4a8e22a1fa8e22403581e6c8e9ad6",
+        "deterministic_holds": [],
+        "execution_authorized": false,
+        "manifest": "INDEPENDENT_WHOLE_OBJECTIVE_CHALLENGE_INPUT_ONLY",
+        "manifest_sha256": "745ef3249df86da88bae1980e0437409ae683ec7ad1e8cdc63de06ba43484444",
+        "matched": 44,
+        "ready_indices": [
+          0
+        ],
+        "required": 44,
+        "semantic_challenges": [
+          {
+            "comparison": "EXACT_DECLARED_ROLE_AND_GROSS_CLOCK_COMPARISONS_ONLY",
+            "path": "acquisition.stage_timing",
+            "required": "Independently authenticate the original role/date/amount lines and verify actual booking, obligations, completion, unrestricted cleared cash, refund tails and modeled clocks.",
+            "status": "HOLD_STAGE_CLOCK_MAPPING_UNPROVEN"
+          },
+          {
+            "comparison": "EXACT_DECLARED_DATED_FIXED_CONTACT_ASSIGNMENT_ONLY",
+            "path": "acquisition.remaining_horizon",
+            "required": "Independently authenticate original availability lines and confirm current eligible unique buyers, actual date-specific reachability, capacity and acquisition permission; no forecast or demand proof.",
+            "status": "HOLD_DATED_REACHABILITY_UNPROVEN"
+          }
+        ],
+        "stage": "INDEPENDENT_WHOLE_PLAN_CHALLENGE_INPUT_ONLY"
+      },
+      "dated_short": {
+        "arithmetic_sha256": "446204d5fc3467db4d2b06a3539edff8c06819dea80ce9b86bdbc94fed8a2e90",
+        "deterministic_holds": [
+          {
+            "path": "acquisition.remaining_horizon",
+            "status": "HOLD_DATED_REACHABILITY_UNPROVEN"
+          },
+          {
+            "path": "acquisition.dated_availability",
+            "status": "HOLD_DECLARED_DATED_CONTACT_SHORTFALL"
+          }
+        ],
+        "execution_authorized": false,
+        "manifest": "HOLD_NO_CHALLENGE_READY_ALTERNATIVE",
+        "manifest_sha256": "f4738b5ae810f27a7ea81a1b2758d2bbd4700e771d966bbfa6954f05ec712202",
+        "matched": 44,
+        "ready_indices": [],
+        "required": 44,
+        "semantic_challenges": [
+          {
+            "comparison": "EXACT_DECLARED_ROLE_AND_GROSS_CLOCK_COMPARISONS_ONLY",
+            "path": "acquisition.stage_timing",
+            "required": "Independently authenticate the original role/date/amount lines and verify actual booking, obligations, completion, unrestricted cleared cash, refund tails and modeled clocks.",
+            "status": "HOLD_STAGE_CLOCK_MAPPING_UNPROVEN"
+          }
+        ],
+        "stage": "HOLD_DETERMINISTIC_RECONCILIATION"
+      },
+      "late_clearance": {
+        "arithmetic_sha256": "dc53d8c341591c9898e311c943899e37cbab6c69bccf1be86b043dec5440160a",
+        "deterministic_holds": [
+          {
+            "path": "acquisition.stage_timing",
+            "status": "HOLD_DECLARED_STAGE_TIMING_DISCREPANCY"
+          },
+          {
+            "path": "acquisition.transaction_role_timing",
+            "status": "HOLD_DECLARED_ROLE_CLOCK_DISCREPANCY"
+          }
+        ],
+        "execution_authorized": false,
+        "manifest": "HOLD_NO_CHALLENGE_READY_ALTERNATIVE",
+        "manifest_sha256": "3d4fe7fc65675184683f8c91663538f9b33a228946c28e3c535aa99d802b12f7",
+        "matched": 44,
+        "ready_indices": [],
+        "required": 44,
+        "semantic_challenges": [
+          {
+            "comparison": "EXACT_DECLARED_DATED_FIXED_CONTACT_ASSIGNMENT_ONLY",
+            "path": "acquisition.remaining_horizon",
+            "required": "Independently authenticate original availability lines and confirm current eligible unique buyers, actual date-specific reachability, capacity and acquisition permission; no forecast or demand proof.",
+            "status": "HOLD_DATED_REACHABILITY_UNPROVEN"
+          }
+        ],
+        "stage": "HOLD_DETERMINISTIC_RECONCILIATION"
+      },
+      "missing_acceptance": {
+        "arithmetic_sha256": "3c67430c54d3b2b3d2a66b1a0accecef46428d81237aee458690cfa279f35852",
+        "deterministic_holds": [
+          {
+            "path": "acquisition.stage_timing",
+            "status": "HOLD_UNRESOLVED_STAGE_TAILS"
+          },
+          {
+            "path": "acquisition.transaction_role_timing",
+            "status": "HOLD_TRANSACTION_ROLE_OR_STAGE_UNRESOLVED"
+          }
+        ],
+        "execution_authorized": false,
+        "manifest": "HOLD_NO_CHALLENGE_READY_ALTERNATIVE",
+        "manifest_sha256": "1b1ec47de9d2b5d2998ccae5d6fb07f71493e25ea70a66ae10371fdcc0635847",
+        "matched": 44,
+        "ready_indices": [],
+        "required": 44,
+        "semantic_challenges": [
+          {
+            "comparison": "EXACT_DECLARED_DATED_FIXED_CONTACT_ASSIGNMENT_ONLY",
+            "path": "acquisition.remaining_horizon",
+            "required": "Independently authenticate original availability lines and confirm current eligible unique buyers, actual date-specific reachability, capacity and acquisition permission; no forecast or demand proof.",
+            "status": "HOLD_DATED_REACHABILITY_UNPROVEN"
+          }
+        ],
+        "stage": "HOLD_DETERMINISTIC_RECONCILIATION"
+      },
+      "missing_role": {
+        "arithmetic_sha256": "f1b48d2a67dbb76ca020108ef96a0911e597a192a31f0016a9f1643294393427",
+        "deterministic_holds": [
+          {
+            "path": "acquisition.stage_timing",
+            "status": "HOLD_STAGE_CLOCK_MAPPING_UNPROVEN"
+          },
+          {
+            "path": "acquisition.transaction_role_timing",
+            "status": "HOLD_INVALID_TRANSACTION_RECEIPT_MAP"
+          },
+          {
+            "path": "acquisition.transaction_role_timing.cash_reconciliation",
+            "status": "HOLD_ROLE_RECEIPTS_OR_SCOPE_UNRESOLVED"
+          }
+        ],
+        "execution_authorized": false,
+        "manifest": "HOLD_NO_CHALLENGE_READY_ALTERNATIVE",
+        "manifest_sha256": "944ab83a1969295bef774bfe9948841fa633dff9010c8ec75590ae778be33259",
+        "matched": 44,
+        "ready_indices": [],
+        "required": 44,
+        "semantic_challenges": [
+          {
+            "comparison": "EXACT_DECLARED_DATED_FIXED_CONTACT_ASSIGNMENT_ONLY",
+            "path": "acquisition.remaining_horizon",
+            "required": "Independently authenticate original availability lines and confirm current eligible unique buyers, actual date-specific reachability, capacity and acquisition permission; no forecast or demand proof.",
+            "status": "HOLD_DATED_REACHABILITY_UNPROVEN"
+          }
+        ],
+        "stage": "HOLD_DETERMINISTIC_RECONCILIATION"
+      },
+      "refund": {
+        "arithmetic_sha256": "d56c3df769c9b2fb190470ecd0f0d3d24bf8baf8f48d04558e0ed39242c2f2f9",
+        "deterministic_holds": [
+          {
+            "path": "acquisition.stage_timing",
+            "status": "HOLD_DECLARED_REFUND_RECONCILIATION"
+          },
+          {
+            "path": "acquisition.transaction_role_timing",
+            "status": "HOLD_DECLARED_ROLE_CLOCK_DISCREPANCY"
+          },
+          {
+            "path": "acquisition.transaction_role_timing.cash_reconciliation",
+            "status": "HOLD_CASH_ROLE_INCOMPLETE"
+          }
+        ],
+        "execution_authorized": false,
+        "manifest": "HOLD_NO_CHALLENGE_READY_ALTERNATIVE",
+        "manifest_sha256": "2c1aef0a887f9a3bf20c555feac44edbac1546ae70afbab08691bf40b3d8cdf2",
+        "matched": 44,
+        "ready_indices": [],
+        "required": 44,
+        "semantic_challenges": [
+          {
+            "comparison": "EXACT_DECLARED_DATED_FIXED_CONTACT_ASSIGNMENT_ONLY",
+            "path": "acquisition.remaining_horizon",
+            "required": "Independently authenticate original availability lines and confirm current eligible unique buyers, actual date-specific reachability, capacity and acquisition permission; no forecast or demand proof.",
+            "status": "HOLD_DATED_REACHABILITY_UNPROVEN"
+          }
+        ],
+        "stage": "HOLD_DETERMINISTIC_RECONCILIATION"
+      }
+    }
+  },
+  "before": {
+    "actual_ledgers": [
+      {
+        "actual_controls": [
+          {
+            "case": "actual_original_failed",
+            "fingerprint": "233180e45ddd23caca9435f4f81a9778c9993d9042bf80b6cf92977ae68ce4dd",
+            "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+          },
+          {
+            "case": "actual_periodic_missing_price",
+            "fingerprint": "405a4bd4c037ae7c14274195bda38279e2fae070ad51ed6ac8d7c04b2a2a8f68",
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "case": "actual_joint_missing_price_and_cost",
+            "fingerprint": "436e69e4991626618ec5203bc3b58cbb1bf0b45d49e21ff9ad53a8e5292390ac",
+            "verdict": "MISSING_INPUTS"
+          }
+        ],
+        "complete_controlled_reference_on_unqualified_ledger": {
+          "execution_authorized": false,
+          "fingerprint": "766ce43db0ddd49a593cd7783b2c08e6c277017513e800d16270271f1fec340a",
+          "packets": 0,
+          "qualified": 0,
+          "recovery_set": "HOLD_INVALID_RECEIPT_RECOVERY_SET",
+          "selected": null,
+          "status": "HOLD_NO_AUTHENTICATED_QUALIFIED_CANDIDATE"
+        },
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295"
+      },
+      {
+        "actual_controls": [
+          {
+            "case": "actual_original_failed",
+            "fingerprint": "8618cd4d0842e3b069e2a8858e11625248035aba07e8305144f9d93ee98bcd31",
+            "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+          },
+          {
+            "case": "actual_periodic_missing_price",
+            "fingerprint": "6b5a607b2376541b14633d388287b77747a0e8d1532c500bbc4cde53f88ed534",
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "case": "actual_joint_missing_price_and_cost",
+            "fingerprint": "2193f9794f8e7c34471e9aee6fe598c00d6ecfd50db63d7c5ed0907b77fe7937",
+            "verdict": "MISSING_INPUTS"
+          }
+        ],
+        "complete_controlled_reference_on_unqualified_ledger": {
+          "execution_authorized": false,
+          "fingerprint": "3f70d9d89f79a6e1b993dc8b0b441d7d571bd219635d805853d8825553b55912",
+          "packets": 0,
+          "qualified": 0,
+          "recovery_set": "HOLD_INVALID_RECEIPT_RECOVERY_SET",
+          "selected": null,
+          "status": "HOLD_NO_AUTHENTICATED_QUALIFIED_CANDIDATE"
+        },
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc"
+      },
+      {
+        "actual_controls": [
+          {
+            "case": "actual_original_failed",
+            "fingerprint": "ef179eefe474c67426c6101c99b9d15c020eb11849365ae76ed4c6abda32b7a4",
+            "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+          },
+          {
+            "case": "actual_periodic_missing_price",
+            "fingerprint": "76918b1928192747dddc7b468c7a1b5496e987177373f13064f8991d184e22d8",
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "case": "actual_joint_missing_price_and_cost",
+            "fingerprint": "f9179ec29c8e4dc23618f72aab247b8c148317de9ead4449493f8315b6a4bc53",
+            "verdict": "MISSING_INPUTS"
+          }
+        ],
+        "complete_controlled_reference_on_unqualified_ledger": {
+          "execution_authorized": false,
+          "fingerprint": "2d69a27c5d9d9e829fefad02cef5c9db4a9998821fbf881528e107d73cc9affb",
+          "packets": 0,
+          "qualified": 0,
+          "recovery_set": "HOLD_INVALID_RECEIPT_RECOVERY_SET",
+          "selected": null,
+          "status": "HOLD_NO_AUTHENTICATED_QUALIFIED_CANDIDATE"
+        },
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d"
+      },
+      {
+        "actual_controls": [
+          {
+            "case": "actual_original_failed",
+            "fingerprint": "d48c073cc346337f542b92d570401442d2301339f99cc6e9e65de60c49de4c9e",
+            "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+          },
+          {
+            "case": "actual_periodic_missing_price",
+            "fingerprint": "46bbaee15d1c9645cf6ff95c0e6d285a375efbfee42380008fa686bd2662b60b",
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "case": "actual_joint_missing_price_and_cost",
+            "fingerprint": "83640f802cd96c6f144664a488789d0bc39eaf7d0399ae3992b7f40e6ea61449",
+            "verdict": "MISSING_INPUTS"
+          }
+        ],
+        "complete_controlled_reference_on_unqualified_ledger": {
+          "execution_authorized": false,
+          "fingerprint": "218aec518f356c867bf6b7a62062c73b2a5cbe95164ae15f675a9e549c504584",
+          "packets": 0,
+          "qualified": 0,
+          "recovery_set": "HOLD_INVALID_RECEIPT_RECOVERY_SET",
+          "selected": null,
+          "status": "HOLD_NO_AUTHENTICATED_QUALIFIED_CANDIDATE"
+        },
+        "ledger_sha256": "937f130dac077882b9ecd252d240b39741f57dfdfa9dddb2adbc46239d7783d3"
+      }
+    ],
+    "cases": {
+      "actual_aggregate": {
+        "arithmetic_sha256": "b91a3f2e238354c883ed81beac91b2307eab5a30484d9602d467eafc42e1ca23",
+        "deterministic_holds": [
+          {
+            "path": "acquisition",
+            "status": "HOLD_NO_MATCHED_TYPED_COHORT"
+          }
+        ],
+        "execution_authorized": false,
+        "manifest": "HOLD_NO_CHALLENGE_READY_ALTERNATIVE",
+        "manifest_sha256": "d5b2a140d28023fff180ecdcb7193d7c347a4dfd5272781754c9ccd4d5a6d365",
+        "matched": 43,
+        "ready_indices": [],
+        "required": 43,
+        "semantic_challenges": [],
+        "stage": "HOLD_DETERMINISTIC_RECONCILIATION"
+      },
+      "actual_aggregate_as_lines": {
+        "arithmetic_sha256": "f4b2c13bc47aa85eab4200310295a7b4e91478f1f49011d5918ed1c8ee7b55e0",
+        "deterministic_holds": [
+          {
+            "path": "acquisition.stage_timing",
+            "status": "HOLD_STAGE_CLOCK_MAPPING_UNPROVEN"
+          },
+          {
+            "path": "acquisition.occurrence_lineage",
+            "status": "HOLD_OCCURRENCE_RECEIPTS_UNRESOLVED"
+          },
+          {
+            "path": "acquisition.remaining_horizon",
+            "status": "HOLD_DATED_REACHABILITY_UNPROVEN"
+          },
+          {
+            "path": "acquisition.dated_availability",
+            "status": "HOLD_DATED_AVAILABILITY_RECEIPTS_UNRESOLVED"
+          },
+          {
+            "path": "acquisition.dated_availability.lineage",
+            "status": "HOLD_AVAILABILITY_RECEIPTS_UNRESOLVED"
+          },
+          {
+            "path": "acquisition.transaction_role_timing",
+            "status": "HOLD_TRANSACTION_RECEIPTS_UNRESOLVED"
+          },
+          {
+            "path": "acquisition.transaction_role_timing.cash_reconciliation",
+            "status": "HOLD_ROLE_RECEIPTS_OR_SCOPE_UNRESOLVED"
+          }
+        ],
+        "execution_authorized": false,
+        "manifest": "HOLD_NO_CHALLENGE_READY_ALTERNATIVE",
+        "manifest_sha256": "e50cc5d47e0131838a24e818e47ef23486d36a300cd6375ba0fad0c768fb936d",
+        "matched": 44,
+        "ready_indices": [],
+        "required": 44,
+        "semantic_challenges": [],
+        "stage": "HOLD_DETERMINISTIC_RECONCILIATION"
+      },
+      "availability_line": {
+        "arithmetic_sha256": "c2004f61024f3dfe492276cb87a9b78c9e86ad216ffb356f4c871bcc28f4c1f6",
+        "deterministic_holds": [
+          {
+            "path": "acquisition.stage_timing",
+            "status": "HOLD_STAGE_CLOCK_MAPPING_UNPROVEN"
+          },
+          {
+            "path": "acquisition.remaining_horizon",
+            "status": "HOLD_DATED_REACHABILITY_UNPROVEN"
+          },
+          {
+            "path": "acquisition.dated_availability",
+            "status": "HOLD_DATED_AVAILABILITY_RECEIPTS_UNRESOLVED"
+          },
+          {
+            "path": "acquisition.dated_availability.lineage",
+            "status": "HOLD_INVALID_AVAILABILITY_RECEIPT_MAP"
+          },
+          {
+            "path": "acquisition.transaction_role_timing",
+            "status": "HOLD_INVALID_TRANSACTION_RECEIPT_MAP"
+          },
+          {
+            "path": "acquisition.transaction_role_timing.cash_reconciliation",
+            "status": "HOLD_ROLE_RECEIPTS_OR_SCOPE_UNRESOLVED"
+          }
+        ],
+        "execution_authorized": false,
+        "manifest": "HOLD_NO_CHALLENGE_READY_ALTERNATIVE",
+        "manifest_sha256": "c4811badba6e9454d629c7ed1dc4ea539c0719d2713cdb2e1cb3b870081c3a9b",
+        "matched": 44,
+        "ready_indices": [],
+        "required": 44,
+        "semantic_challenges": [],
+        "stage": "HOLD_DETERMINISTIC_RECONCILIATION"
+      },
+      "cash": {
+        "arithmetic_sha256": "37aba8410ff5a4615f9c99172a7f2da98c4909114f0ad5709bd1c564248b74a1",
+        "deterministic_holds": [
+          {
+            "path": "acquisition.stage_timing",
+            "status": "HOLD_STAGE_CLOCK_MAPPING_UNPROVEN"
+          },
+          {
+            "path": "acquisition.remaining_horizon",
+            "status": "HOLD_DATED_REACHABILITY_UNPROVEN"
+          },
+          {
+            "path": "acquisition.transaction_role_timing.cash_reconciliation",
+            "status": "HOLD_DECLARED_CASH_DISCREPANCY"
+          }
+        ],
+        "execution_authorized": false,
+        "manifest": "HOLD_NO_CHALLENGE_READY_ALTERNATIVE",
+        "manifest_sha256": "494da7456b9012272fbb4405603bd31025940c3ac795be658b4ae7b5dace058c",
+        "matched": 44,
+        "ready_indices": [],
+        "required": 44,
+        "semantic_challenges": [],
+        "stage": "HOLD_DETERMINISTIC_RECONCILIATION"
+      },
+      "complete_typed_declared": {
+        "arithmetic_sha256": "c0af73d517273d07e218d007cce764c556f4a8e22a1fa8e22403581e6c8e9ad6",
+        "deterministic_holds": [
+          {
+            "path": "acquisition.stage_timing",
+            "status": "HOLD_STAGE_CLOCK_MAPPING_UNPROVEN"
+          },
+          {
+            "path": "acquisition.remaining_horizon",
+            "status": "HOLD_DATED_REACHABILITY_UNPROVEN"
+          }
+        ],
+        "execution_authorized": false,
+        "manifest": "HOLD_NO_CHALLENGE_READY_ALTERNATIVE",
+        "manifest_sha256": "5e18fabd6754a1534b7a564616ff6744ad5a703860ad5d7ac85505f90af6a338",
+        "matched": 44,
+        "ready_indices": [],
+        "required": 44,
+        "semantic_challenges": [],
+        "stage": "HOLD_DETERMINISTIC_RECONCILIATION"
+      },
+      "dated_short": {
+        "arithmetic_sha256": "446204d5fc3467db4d2b06a3539edff8c06819dea80ce9b86bdbc94fed8a2e90",
+        "deterministic_holds": [
+          {
+            "path": "acquisition.stage_timing",
+            "status": "HOLD_STAGE_CLOCK_MAPPING_UNPROVEN"
+          },
+          {
+            "path": "acquisition.remaining_horizon",
+            "status": "HOLD_DATED_REACHABILITY_UNPROVEN"
+          },
+          {
+            "path": "acquisition.dated_availability",
+            "status": "HOLD_DECLARED_DATED_CONTACT_SHORTFALL"
+          }
+        ],
+        "execution_authorized": false,
+        "manifest": "HOLD_NO_CHALLENGE_READY_ALTERNATIVE",
+        "manifest_sha256": "c7e6d298a3fae50ebaf384402c6d03f3d4e58afd417026f2b6321e9d849c18d1",
+        "matched": 44,
+        "ready_indices": [],
+        "required": 44,
+        "semantic_challenges": [],
+        "stage": "HOLD_DETERMINISTIC_RECONCILIATION"
+      },
+      "late_clearance": {
+        "arithmetic_sha256": "dc53d8c341591c9898e311c943899e37cbab6c69bccf1be86b043dec5440160a",
+        "deterministic_holds": [
+          {
+            "path": "acquisition.stage_timing",
+            "status": "HOLD_DECLARED_STAGE_TIMING_DISCREPANCY"
+          },
+          {
+            "path": "acquisition.remaining_horizon",
+            "status": "HOLD_DATED_REACHABILITY_UNPROVEN"
+          },
+          {
+            "path": "acquisition.transaction_role_timing",
+            "status": "HOLD_DECLARED_ROLE_CLOCK_DISCREPANCY"
+          }
+        ],
+        "execution_authorized": false,
+        "manifest": "HOLD_NO_CHALLENGE_READY_ALTERNATIVE",
+        "manifest_sha256": "b4807448f2f680f5526221b9ac7dbd72525e3c7fb41313f6722943be91c9faa9",
+        "matched": 44,
+        "ready_indices": [],
+        "required": 44,
+        "semantic_challenges": [],
+        "stage": "HOLD_DETERMINISTIC_RECONCILIATION"
+      },
+      "missing_acceptance": {
+        "arithmetic_sha256": "3c67430c54d3b2b3d2a66b1a0accecef46428d81237aee458690cfa279f35852",
+        "deterministic_holds": [
+          {
+            "path": "acquisition.stage_timing",
+            "status": "HOLD_UNRESOLVED_STAGE_TAILS"
+          },
+          {
+            "path": "acquisition.remaining_horizon",
+            "status": "HOLD_DATED_REACHABILITY_UNPROVEN"
+          },
+          {
+            "path": "acquisition.transaction_role_timing",
+            "status": "HOLD_TRANSACTION_ROLE_OR_STAGE_UNRESOLVED"
+          }
+        ],
+        "execution_authorized": false,
+        "manifest": "HOLD_NO_CHALLENGE_READY_ALTERNATIVE",
+        "manifest_sha256": "24622b4880bb1b62134614ac6ae0f67d0f4ebe3c746ec0263a02be0ff4f20bb4",
+        "matched": 44,
+        "ready_indices": [],
+        "required": 44,
+        "semantic_challenges": [],
+        "stage": "HOLD_DETERMINISTIC_RECONCILIATION"
+      },
+      "missing_role": {
+        "arithmetic_sha256": "f1b48d2a67dbb76ca020108ef96a0911e597a192a31f0016a9f1643294393427",
+        "deterministic_holds": [
+          {
+            "path": "acquisition.stage_timing",
+            "status": "HOLD_STAGE_CLOCK_MAPPING_UNPROVEN"
+          },
+          {
+            "path": "acquisition.remaining_horizon",
+            "status": "HOLD_DATED_REACHABILITY_UNPROVEN"
+          },
+          {
+            "path": "acquisition.transaction_role_timing",
+            "status": "HOLD_INVALID_TRANSACTION_RECEIPT_MAP"
+          },
+          {
+            "path": "acquisition.transaction_role_timing.cash_reconciliation",
+            "status": "HOLD_ROLE_RECEIPTS_OR_SCOPE_UNRESOLVED"
+          }
+        ],
+        "execution_authorized": false,
+        "manifest": "HOLD_NO_CHALLENGE_READY_ALTERNATIVE",
+        "manifest_sha256": "747ad0e2f685a1c6d27e895ef8febc6c45435157002324bfbe3179d059bd7dbb",
+        "matched": 44,
+        "ready_indices": [],
+        "required": 44,
+        "semantic_challenges": [],
+        "stage": "HOLD_DETERMINISTIC_RECONCILIATION"
+      },
+      "refund": {
+        "arithmetic_sha256": "d56c3df769c9b2fb190470ecd0f0d3d24bf8baf8f48d04558e0ed39242c2f2f9",
+        "deterministic_holds": [
+          {
+            "path": "acquisition.stage_timing",
+            "status": "HOLD_DECLARED_REFUND_RECONCILIATION"
+          },
+          {
+            "path": "acquisition.remaining_horizon",
+            "status": "HOLD_DATED_REACHABILITY_UNPROVEN"
+          },
+          {
+            "path": "acquisition.transaction_role_timing",
+            "status": "HOLD_DECLARED_ROLE_CLOCK_DISCREPANCY"
+          },
+          {
+            "path": "acquisition.transaction_role_timing.cash_reconciliation",
+            "status": "HOLD_CASH_ROLE_INCOMPLETE"
+          }
+        ],
+        "execution_authorized": false,
+        "manifest": "HOLD_NO_CHALLENGE_READY_ALTERNATIVE",
+        "manifest_sha256": "ba1829d50117b8705b3cef3fa7d00b4b058272fdbf0ab2eecae48a23f25c0f99",
+        "matched": 44,
+        "ready_indices": [],
+        "required": 44,
+        "semantic_challenges": [],
+        "stage": "HOLD_DETERMINISTIC_RECONCILIATION"
+      }
+    }
+  },
+  "classification": "Original immutable real captured ledger/aggregate negatives; Run23 public artifacts exact and G1 prospective scheduling-only reconstruction, not original protected bytes. Positive typed observations, identities and review shapes are controlled. No market evidence, qualification, independent whole-plan approval, paid or business action.",
+  "parent": {
+    "acquisition_cohort.py": "f564886c64cbcd6d77b26a6daf380607e53097a1",
+    "plan_integration.py": "82a2c5ddfe0d851fb5c8f4b43cfe38b62f5b6d2a",
+    "planning.py": "7ab86c12eb8b94ed601e5cbe2174352384595b25"
+  },
+  "protocol": "goal2_whole_ready_replay_v1",
+  "run23": {
+    "artifacts": {
+      "consumed.zip": "001c6753f9edc811696e2663919ef9249ad63c5ce258c278f1e40655d2526609",
+      "public-review.zip": "912bcd6c3b4502348ddaa51a1a8ab9c3e21b718c1d5cddecf5a09993c733129b",
+      "receipts.zip": "672caf453088bbd9aa57aea4371517196f4207251f0cbe30bccf0d340b24571a"
+    },
+    "commercial_qualification": false,
+    "constraint_reviewed": 1,
+    "id": 51989924463,
+    "prospective_scheduling_state": "937f130dac077882b9ecd252d240b39741f57dfdfa9dddb2adbc46239d7783d3",
+    "protected_starting_ledger_reported": "3225167bd42186060c68883d07740eab61681f0242a93f157fae75e498f07b94",
+    "scoped_associations": 0,
+    "selected_tasks": 2,
+    "source_errors": 1
+  }
+}
