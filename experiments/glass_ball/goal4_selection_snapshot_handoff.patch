@@ -1,0 +1,75 @@
+diff --git a/experiments/glass_ball/gpu_session.py b/experiments/glass_ball/gpu_session.py
+index 69b69134d09647f039744091535ac0f15aafb42f..35184ca57b7d82e3ee879aa337212d3344bb8a1f 100644
+--- a/experiments/glass_ball/gpu_session.py
++++ b/experiments/glass_ball/gpu_session.py
+@@ -155,6 +155,13 @@ def rounds(state, endpoint, model, out, *, reserve=120):
+ EFFORT = {'pick': 'low', 'read': 'low', 'frame': 'medium', 'model': 'medium', 'correct': 'medium', 'patch': 'medium', 'choose': 'medium', 'challenge': 'medium'}
+ 
+ 
++def selection_view(ledger):
++    """Private scheduler snapshot; propose/choose depend on the entire investigation
++    book only. Take this deep copy under the existing ledger lock so worker
++    appends cannot change the scheduler's evidence or candidates mid-selection."""
++    return {'investigations': copy.deepcopy(ledger['investigations'])}
++
++
+ def investigations(state, endpoint, model, out, *, count=None, reserve=150, width=9, prepared=None, reviewed=None, native_frames=None):
+     """Choose, investigate and decide until the session's time is spent. Several candidates are worked at once: the
+     rented GPU answers many requests together for the price of one. The ledger is saved after every dossier."""
+@@ -289,7 +296,7 @@ def investigations(state, endpoint, model, out, *, count=None, reserve=150, widt
+                 if not running:break
+             elif len(running) < width and not queue:
+                 with lock:
+-                    view = copy.deepcopy(ledger)
++                    view = selection_view(ledger)
+                 busy = set(running.values())
+                 mine = view['investigations']
+                 if sum(n not in mine['dossiers'] and n not in busy and investigation.priced(c, []) for n, c in mine['candidates'].items()) < width:
+diff --git a/experiments/glass_ball/test_goal4_selection_snapshot.py b/experiments/glass_ball/test_goal4_selection_snapshot.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..efff035be811a3dce5b6542a3fe4a8593331d6d2
+--- /dev/null
++++ b/experiments/glass_ball/test_goal4_selection_snapshot.py
+@@ -0,0 +1,42 @@
++"""Scheduler snapshot contract: retain the *entire* investigation book, not unrelated ledger history."""
++import copy
++import unittest
++
++import gpu_session
++
++
++class SelectionSnapshot(unittest.TestCase):
++    def test_complete_book_isolated_from_live_workers(self):
++        ledger = {
++            'claims': {'unrelated': {'text': 'kept in original'}},
++            'cycles': ['unrelated'],
++            'investigations': {
++                'candidates': {'candidate': {'frame': {'payer': 'buyer'}}},
++                'dossiers': {'candidate': [{'findings': [{'source': 'receipt'}]}]},
++                'decisions': [{'chosen': ['candidate']}],
++                'standing': {'costs': [{'amount': 3}]},
++                'future_book_field': {'data': [1, 2]},
++            },
++        }
++        old_book = copy.deepcopy(ledger['investigations'])
++        view = gpu_session.selection_view(ledger)
++        self.assertEqual(view, {'investigations': old_book})
++        book = view['investigations']
++        book['candidates']['candidate']['frame']['payer'] = 'different'
++        book['dossiers']['candidate'][0]['findings'].append({'source': 'new'})
++        book['decisions'][0]['chosen'].append('other')
++        book['standing']['costs'][0]['amount'] = 10
++        book['future_book_field']['data'].append(3)
++        self.assertEqual(ledger['investigations'], old_book)
++        ledger['investigations']['dossiers']['candidate'].append({'new': True})
++        self.assertEqual(len(book['dossiers']['candidate']), 1)
++
++    def test_unrelated_data_is_not_copied(self):
++        class Unrelated:
++            def __deepcopy__(self, memo):
++                raise AssertionError('not a scheduler dependency')
++        book = {'candidates': {}, 'dossiers': {}, 'decisions': []}
++        self.assertEqual(gpu_session.selection_view({'investigations': book, 'claims': Unrelated()}),
++                         {'investigations': book})
++        with self.assertRaises(KeyError):
++            gpu_session.selection_view({'claims': {}})

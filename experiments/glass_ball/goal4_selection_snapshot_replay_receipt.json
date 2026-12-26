@@ -1,0 +1,330 @@
+{
+  "after_blob": "35184ca57b7d82e3ee879aa337212d3344bb8a1f",
+  "before_blob": "69b69134d09647f039744091535ac0f15aafb42f",
+  "calls_sha256": "f0ac8b7d13d5a7933c61a84e7941d6eb56a9506f03e34c8dd3b89c3772df2275",
+  "classification": "Two immutable retained ledger books and two historical paid chooser replies, evaluated against current selection rules, not exact historical prompt reconstruction. Controlled generic scheduler error and no new investigations. No model/network, qualification or live speed claim.",
+  "generic_scheduler": {
+    "new": {
+      "attempted": [
+        "parking_lot_sealcoat_service"
+      ],
+      "ledger_sha256": "fa08158178b6b34c48055791505bf9de7eb3778efb36646eca225681edfbc624",
+      "request_sha256": "0f33b9fb46a793f54353bf62125cc5df790a4c54b3ea08e24e19f3de409f5c1f",
+      "review_queue_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "snapshot_keys": [
+        [
+          "investigations"
+        ]
+      ]
+    },
+    "old": {
+      "attempted": [
+        "parking_lot_sealcoat_service"
+      ],
+      "ledger_sha256": "fa08158178b6b34c48055791505bf9de7eb3778efb36646eca225681edfbc624",
+      "request_sha256": "0f33b9fb46a793f54353bf62125cc5df790a4c54b3ea08e24e19f3de409f5c1f",
+      "review_queue_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "snapshot_keys": [
+        [
+          "candidate_quality_benchmarks",
+          "candidate_reviews",
+          "claims",
+          "commercial_model_maps",
+          "cycles",
+          "discovery_batches",
+          "investigations",
+          "priority_screens",
+          "public_discovery_leads",
+          "research_decisions",
+          "research_frontier",
+          "research_hypotheses",
+          "search_receipts",
+          "unit_economics"
+        ]
+      ]
+    }
+  },
+  "paired": [
+    {
+      "bytes": 17770343,
+      "candidates": 140,
+      "captured_choices": [
+        {
+          "captured_call_line": 1,
+          "captured_content_sha256": "49c30aae80d5b242a7abc6be82fcb7720d390150506d9def6cba4a2a6dd18782",
+          "chosen": [
+            "parking_lot_sealcoat_service",
+            "window_seal_repair",
+            "bat_removal",
+            "ac_freon_recharge",
+            "attic_insulation",
+            "bathtub_refinishing",
+            "regulatory_compliance_documentation_verification",
+            "freight_brokerage",
+            "independent_service_delivery"
+          ],
+          "eligible": 126,
+          "equal_full_and_book": true,
+          "request_sha256": "95686aa0ce42d83bfff4c201444cd96233495fc474aca7a05c706c24153974d7",
+          "result_book_sha256": "d86552b1a62830a539f1eb859740435cd2ec21a34cf5b07dfe282a86c1c69e1a",
+          "settled": 1
+        },
+        {
+          "captured_call_line": 51,
+          "captured_content_sha256": "acfc2de8dc16a46bfcdc53cfe23bdb75300d7d8b44923622f06892969f562bba",
+          "chosen": [
+            "parking_lot_sealcoat_service",
+            "window_seal_repair",
+            "bat_removal",
+            "ac_freon_recharge",
+            "attic_insulation",
+            "bathtub_refinishing",
+            "mold_remediation",
+            "access_control_system_install",
+            "garage_floor_coating"
+          ],
+          "eligible": 126,
+          "equal_full_and_book": true,
+          "request_sha256": "95686aa0ce42d83bfff4c201444cd96233495fc474aca7a05c706c24153974d7",
+          "result_book_sha256": "3ac1ebe929cf778c91b52e7365b2885da7f9d5e3d664425b59da1a0a53814098",
+          "settled": 1
+        }
+      ],
+      "dossiers": 404,
+      "median_ns": {
+        "book": 213292453.0,
+        "full": 246704485.0
+      },
+      "sha256": "7424295dc5f62c7606e71f67f3a66b25dea55aeb9ce740f931769969b91777a8",
+      "snapshot_ns": {
+        "book": [
+          237334571,
+          229508458,
+          207432073,
+          221433532,
+          217109469,
+          206191693,
+          209475437,
+          201407054
+        ],
+        "full": [
+          318006874,
+          246839903,
+          246569067,
+          248778169,
+          245329300,
+          229057185,
+          253075417,
+          228856757
+        ]
+      },
+      "top_level_keys": [
+        "candidate_quality_benchmarks",
+        "candidate_reviews",
+        "claims",
+        "commercial_model_maps",
+        "cycles",
+        "discovery_batches",
+        "investigations",
+        "priority_screens",
+        "public_discovery_leads",
+        "research_decisions",
+        "research_frontier",
+        "research_hypotheses",
+        "search_receipts",
+        "unit_economics"
+      ]
+    },
+    {
+      "bytes": 18917194,
+      "candidates": 140,
+      "captured_choices": [
+        {
+          "captured_call_line": 1,
+          "captured_content_sha256": "49c30aae80d5b242a7abc6be82fcb7720d390150506d9def6cba4a2a6dd18782",
+          "chosen": [
+            "parking_lot_sealcoat_service",
+            "window_seal_repair",
+            "bat_removal",
+            "ac_freon_recharge",
+            "attic_insulation",
+            "bathtub_refinishing",
+            "last_mile_delivery_services",
+            "print_on_demand_merchandise",
+            "regulatory_compliance_documentation_verification"
+          ],
+          "eligible": 128,
+          "equal_full_and_book": true,
+          "request_sha256": "d00727e15fd3e9d8b827698a8c1e9d09cb61e754b71d45c6a8a0ebbf5756f814",
+          "result_book_sha256": "465667d6c54f91b7d494c485a08562e9dd93546780ff0ac18050a364084b9a8f",
+          "settled": 2
+        },
+        {
+          "captured_call_line": 51,
+          "captured_content_sha256": "acfc2de8dc16a46bfcdc53cfe23bdb75300d7d8b44923622f06892969f562bba",
+          "chosen": [
+            "parking_lot_sealcoat_service",
+            "window_seal_repair",
+            "bat_removal",
+            "ac_freon_recharge",
+            "attic_insulation",
+            "bathtub_refinishing",
+            "last_mile_delivery_services",
+            "print_on_demand_merchandise",
+            "mold_remediation"
+          ],
+          "eligible": 128,
+          "equal_full_and_book": true,
+          "request_sha256": "d00727e15fd3e9d8b827698a8c1e9d09cb61e754b71d45c6a8a0ebbf5756f814",
+          "result_book_sha256": "007b97a1d81f21d5d03f568909440bce69d72b9fcc2ff3ffbfd88e2c508af532",
+          "settled": 2
+        }
+      ],
+      "dossiers": 433,
+      "median_ns": {
+        "book": 350188633.0,
+        "full": 466142106.0
+      },
+      "sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+      "snapshot_ns": {
+        "book": [
+          440827126,
+          451050678,
+          259550140,
+          220705702,
+          228597790,
+          219627456,
+          457434454,
+          478861129
+        ],
+        "full": [
+          646358775,
+          528717719,
+          403566493,
+          258441414,
+          249936461,
+          275369314,
+          578604511,
+          587681014
+        ]
+      },
+      "top_level_keys": [
+        "candidate_quality_benchmarks",
+        "candidate_reviews",
+        "claims",
+        "commercial_model_maps",
+        "cycles",
+        "discovery_batches",
+        "investigations",
+        "priority_screens",
+        "public_discovery_leads",
+        "research_decisions",
+        "research_frontier",
+        "research_hypotheses",
+        "search_receipts",
+        "unit_economics"
+      ]
+    }
+  ],
+  "proposal_pair": {
+    "added_count": 0,
+    "added_names": [],
+    "captured_call_line": 537,
+    "captured_content_sha256": "25d7c8cfbe42a928d495b45ce946c0fd0a44c51b47551f6ef024631539fb6e69",
+    "controlled_identifiers": true,
+    "exact_equal": true,
+    "request_sha256": "a33a49bf2c869abb1a11decc2444c124035eee564812fa9489d65f167440fea1",
+    "result_book_sha256": "de8067e674b23a654b450eabdc01a3a81cf0ca5adb97cf241a5bca1a14892e3e"
+  },
+  "protocol": "goal4_selection_snapshot_replay_v1",
+  "publication_profile": {
+    "max_ns": {
+      "chmod": 16031,
+      "output_write": 137234,
+      "review_queue": 478038
+    },
+    "median_ns": {
+      "chmod": 1592.0,
+      "output_write": 53005.0,
+      "review_queue": 185388.0
+    },
+    "persist_ns": [
+      337810893,
+      430766102,
+      678041748,
+      656701120,
+      339316532,
+      716642681
+    ],
+    "raw_ns": {
+      "chmod": [
+        10265,
+        7320,
+        1458,
+        1494,
+        1460,
+        1432,
+        8265,
+        16031,
+        6040,
+        1394,
+        1152,
+        1340,
+        1340,
+        7994,
+        3483,
+        10341,
+        6907,
+        1498,
+        1605,
+        1413,
+        1376,
+        7956,
+        3456,
+        7217,
+        1287,
+        1347,
+        1416,
+        1373,
+        6006,
+        3619,
+        9565,
+        6723,
+        1519,
+        1579,
+        1561,
+        1349,
+        6879,
+        1415,
+        1423,
+        1548,
+        1686,
+        7936,
+        2545,
+        4698
+      ],
+      "output_write": [
+        80907,
+        22138,
+        70219,
+        23778,
+        74853,
+        20585,
+        137234,
+        41397,
+        71719,
+        20829,
+        64613,
+        26885
+      ],
+      "review_queue": [
+        183522,
+        183062,
+        187254,
+        478038,
+        179511,
+        209765
+      ]
+    }
+  }
+}
