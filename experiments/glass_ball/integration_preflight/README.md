@@ -78,3 +78,9 @@ integration tree to resolve even while the requested commit SHA matched. All hel
 Git calls now disable replace refs; the eighth synthetic test asserts the genuine
 integration blob and preview result are used, not replacement content. The exact
 original integration bundle is still required for real execution.
+
+Second independent adversarial follow-up: inherited GIT_OBJECT_DIRECTORY sent
+preview objects into the original input repository. Strip this variable and
+GIT_ALTERNATE_OBJECT_DIRECTORIES from Git subprocesses. The ninth synthetic
+regression verifies the preview blob does not appear in the original object
+store; working-tree/status checks alone could not detect that side effect.

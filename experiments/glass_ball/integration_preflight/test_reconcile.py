@@ -3,6 +3,7 @@ import hashlib
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 from reconcile import blob, git, reconcile
 
 PATH = "src/investigation.py"
@@ -143,6 +144,20 @@ class ReconcileTest(unittest.TestCase):
                          "Pinned commit read resolved a substituted tree")
         self.assertEqual(result["files"][PATH]["preview_blob"], blob(EXPECTED))
         self.assertNotIn(b"counterfeit-authorization", (self.output/"candidate.patch").read_bytes())
+
+
+    def test_preview_does_not_inherit_input_git_object_directory(self):
+        self.plan["integration"] = self.commit(
+            {PATH:G1_INTEGRATED, G2_PATH:G2_INTEGRATED}, "integration")
+        sha = blob(EXPECTED)
+        self.assertNotEqual(
+            git(self.repo,"cat-file","-e",sha,allowed=(0,1,128)).returncode, 0)
+        with patch.dict("os.environ", {"GIT_OBJECT_DIRECTORY":str(self.repo/".git"/"objects")}):
+            result = reconcile(self.repo,self.plan,self.output)
+        self.assertEqual(result["status"],"PREVIEW_READY_REVIEW_AND_TEST_REQUIRED")
+        self.assertNotEqual(
+            git(self.repo,"cat-file","-e",sha,allowed=(0,1,128)).returncode, 0,
+            "Preview object leaked into input Git object database")
 
 if __name__=="__main__":
     unittest.main()
