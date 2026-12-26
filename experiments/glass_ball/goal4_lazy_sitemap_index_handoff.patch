@@ -1,0 +1,156 @@
+--- a/experiments/glass_ball/market_sources.py
++++ b/experiments/glass_ball/market_sources.py
+@@ -86,6 +86,7 @@
+ 
+     def __init__(self, fetch=web.fetch, sitemaps=SITEMAPS):
+         self.pages, self.errors, seen = [], [], set()
++        sitemaps = tuple(sitemaps)
+ 
+         def read(url):
+             try:
+@@ -103,6 +104,9 @@
+                         continue
+                     seen.add(url)
+                     self.pages.append((url, frozenset(words(path))))
++        # The bounded executor exhausted every configured sitemap request,
++        # including ordinary handled failures. This is transport telemetry only.
++        self.attempted_sitemaps = len(sitemaps)
+         self.count = {}
+         for _, terms in self.pages:
+             for w in terms:
+@@ -282,7 +286,14 @@
+ class Sources:
+     def __init__(self, index=None, fetch=web.fetch, post=post_json, prepared=None, reviewed=None):
+         self.fetch, self.post = fetch, post
+-        self.index = index if index is not None else Index(fetch)
++        # Native decisive direct/source-search and prepared-cache paths do
++        # not consult the generic price-guide index. Building it eagerly
++        # schedules the entire sitemap catalogue even for two exact URLs.
++        # Keep the same full index when ordinary web work (or an explicit
++        # consumer) needs it, once per session, without blocking other reads.
++        self._index, self._index_lock = index, threading.Lock()
++        self._index_builds, self._index_build_seconds = 0, 0.0
++        self._index_sitemap_requests = 0
+         self.lock, self.robots, self.cache, self.errors = threading.Lock(), {}, {}, []
+         # One confirmed robots policy per host/session, not one HTTP request
+         # per simultaneously scheduled URL. Waiters still test their own path.
+@@ -309,6 +320,31 @@
+                 if isinstance(body,str) and hashlib.sha256(body.encode()).hexdigest()==row.get('text_sha256'):
+                     self.prepared_pages[(row.get('kind'),row.get('url'))]=body
+ 
++    @property
++    def index(self):
++        # One construction for concurrent independent ordinary queries.
++        # An injected index retains its exact identity. A construction
++        # exception is never cached as a successful empty catalogue.
++        with self._index_lock:
++            if self._index is None:
++                self._index_builds += 1
++                started = time.monotonic()
++                try:
++                    built = Index(self.fetch)
++                    self._index_sitemap_requests += built.attempted_sitemaps
++                    self._index = built
++                finally:
++                    self._index_build_seconds += time.monotonic()-started
++            return self._index
++
++    def index_snapshot_metrics(self):
++        with self._index_lock:
++            return {'catalogue_available':self._index is not None,
++                    'build_attempts':self._index_builds,
++                    'completed_build_sitemap_requests':self._index_sitemap_requests,
++                    'build_wall_seconds':round(self._index_build_seconds,6),
++                    'authority':'SESSION_GENERIC_INDEX_TRANSPORT_NOT_COMMERCIAL_READINESS'}
++
+     def prepared_page(self,item):
+         return self.prepared_pages.get((item.get('kind'),item.get('url')))
+ 
+--- a/experiments/glass_ball/research_preflight.py
++++ b/experiments/glass_ball/research_preflight.py
+@@ -647,7 +647,9 @@
+         if result.get('focus')!=plan.get('focus'):raise SystemExit('prepared source packet belongs to a different focus receipt')
+     else:
+         if args.fetch:
++            source_init_started=time.monotonic()
+             source_client=market_sources.Sources()
++            source_init_seconds=time.monotonic()-source_init_started
+             collect_started=time.monotonic()
+             result=collect(plan,source_client,parse_page,max_queries=min(80,max(1,args.max_queries)))
+             collect_seconds=time.monotonic()-collect_started
+@@ -656,7 +658,9 @@
+             print(json.dumps({'protocol':'gb2_cpu_preflight_transport_timing_v1',
+                               'authority':'LOCAL_PHASE_WALL_SECONDS_AND_OVERLAPPING_RULE_ATTEMPTS_NOT_COMMERCIAL_READINESS',
+                               'plan_wall_seconds':round(plan_seconds,6),
++                              'source_init_wall_seconds':round(source_init_seconds,6),
+                               'collect_wall_seconds':round(collect_seconds,6),
++                              'generic_index':source_client.index_snapshot_metrics(),
+                               'robots':source_client.robots_snapshot_metrics()}))
+         else:
+             result=plan
+--- a/experiments/glass_ball/test_goal4_source_snapshots.py
++++ b/experiments/glass_ball/test_goal4_source_snapshots.py
+@@ -184,6 +184,63 @@
+             self.assertEqual(len(timing),1)
+             self.assertGreaterEqual(timing[0]['plan_wall_seconds'],0)
+             self.assertGreaterEqual(timing[0]['collect_wall_seconds'],0)
++            self.assertGreaterEqual(timing[0]['source_init_wall_seconds'],0)
++            self.assertEqual(timing[0]['generic_index']['completed_build_sitemap_requests'],0)
+             self.assertEqual(timing[0]['robots']['rule_fetches'],0)
+ 
++class LazyIndex(unittest.TestCase):
++    def test_exact_direct_reads_do_not_initialize_unrelated_guide_index(self):
++        from unittest.mock import patch
++        calls=[]
++        def fetch(url,**kwargs):
++            calls.append(url)
++            if url.endswith('/robots.txt'):return b'User-agent: *\nAllow: /'
++            if url in m.SITEMAPS:return b'<urlset/>'
++            return BODY.encode()
++        with patch.object(m,'web_search',side_effect=AssertionError('unexpected generic search')):
++            src=m.Sources(fetch=fetch)
++            self.assertEqual(src.read({'kind':'web','url':URL},str),BODY)
++            self.assertEqual(calls,['https://example.com/robots.txt',URL])
++            self.assertEqual(src.index_snapshot_metrics()['completed_build_sitemap_requests'],0)
++            self.assertFalse(src.index_snapshot_metrics()['catalogue_available'])
++            # A later explicit request for the existing catalogue still builds it.
++            self.assertEqual(src.index.pages,[])
++            self.assertEqual(set(calls[2:]),set(m.SITEMAPS))
++            self.assertEqual(len(calls),2+len(m.SITEMAPS))
++            self.assertEqual(src.index_snapshot_metrics()['completed_build_sitemap_requests'],len(m.SITEMAPS))
++
++    def test_prepared_cache_and_nonweb_search_do_not_build_index(self):
++        from unittest.mock import patch
++        calls=[]
++        def fetch(url,**kwargs):
++            calls.append(url)
++            return b'<urlset/>'
++        prepared={'search_cache':[{'kind':'web','phrase':'retained query','hits':[{'url':URL}]}]}
++        with patch.object(m,'filings',return_value=[{'kind':'filing','url':URL}]):
++            src=m.Sources(fetch=fetch,prepared=prepared)
++            self.assertEqual(src.search({'kind':'web','phrase':'retained query'}),[{'url':URL}])
++            self.assertEqual(src.search({'kind':'filing','phrase':'supplier contract'}),[{'kind':'filing','url':URL}])
++            self.assertEqual(calls,[])
++
++    def test_late_concurrent_web_search_keeps_full_index_and_ranked_hits(self):
++        from unittest.mock import patch
++        calls=[];guard=threading.Lock()
++        def fetch(url,**kwargs):
++            with guard:calls.append(url)
++            time.sleep(.001)
++            return b'<urlset><loc>https://example.com/courier-delivery-rates</loc><loc>https://example.com/fence-installation-prices</loc></urlset>'
++        with patch.object(m,'web_search',side_effect=lambda q,fetch:[{'kind':'web','url':'https://example.com/search','title':q,'snippet':''}]):
++            src=m.Sources(fetch=fetch)
++            self.assertEqual(calls,[])
++            queries=[{'kind':'web','phrase':'courier delivery rates'},{'kind':'web','phrase':'fence installation prices'}]
++            with ThreadPoolExecutor(2) as pool:
++                results=list(pool.map(src.search,queries))
++            self.assertEqual(len(calls),len(m.SITEMAPS))
++            self.assertEqual(set(calls),set(m.SITEMAPS))
++            self.assertEqual([r[0]['url'] for r in results],['https://example.com/courier-delivery-rates','https://example.com/fence-installation-prices'])
++            self.assertEqual([r[-1]['title'] for r in results],[q['phrase'] for q in queries])
++            self.assertEqual(src.search(queries[0]),results[0])
++            self.assertEqual(len(calls),len(m.SITEMAPS))
++
++
+ if __name__=='__main__':unittest.main()
