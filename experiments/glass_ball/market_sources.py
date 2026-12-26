@@ -284,6 +284,12 @@ class Sources:
         self.fetch, self.post = fetch, post
         self.index = index if index is not None else Index(fetch)
         self.lock, self.robots, self.cache, self.errors = threading.Lock(), {}, {}, []
+        # One confirmed robots policy per host/session, not one HTTP request
+        # per simultaneously scheduled URL. Waiters still test their own path.
+        self._robots_inflight = {}
+        self._robots_metrics = {'rule_fetches':0,'cache_hits':0,'coalesced_waits':0,
+                                'failed_rule_fetches':0,'rule_fetch_seconds':0.0,
+                                'coalesced_wait_seconds':0.0}
         self.prepared_pages = {}
         self.reviewed = reviewed
         # Read-only price-guide body snapshots for THIS Sources instance (one
@@ -327,21 +333,55 @@ class Sources:
             self.cache[key] = rows
         return rows
 
+    def robots_snapshot_metrics(self):
+        with self.lock:
+            return dict(self._robots_metrics, cached_hosts=len(self.robots),
+                        authority='SESSION_HOST_RULE_TRANSPORT_ONLY_AGGREGATE_NOT_WALL_TIME')
+
     def allowed(self, url):
         host = urlsplit(url).hostname
         with self.lock:
             rules = self.robots.get(host)
-        if rules is None:
+            if rules is not None:
+                self._robots_metrics['cache_hits'] += 1
+                return rules.can_fetch(web.CLIENT, url)
+            pending = self._robots_inflight.get(host)
+            owner = pending is None
+            if owner:
+                pending = self._robots_inflight[host] = Future()
+                self._robots_metrics['rule_fetches'] += 1
+            else:
+                self._robots_metrics['coalesced_waits'] += 1
+        started = time.monotonic()
+        if not owner:
+            try:
+                return pending.result().can_fetch(web.CLIENT, url)
+            finally:
+                with self.lock:
+                    self._robots_metrics['coalesced_wait_seconds'] += time.monotonic()-started
+        try:
             rules = urllib.robotparser.RobotFileParser()
             try:
                 rules.parse(self.fetch(f'https://{host}/robots.txt').decode('utf8', 'replace').splitlines())
             except web.HTTPError as exc:
+                # Preserve the existing explicit absent/denied HTTP policy.
                 rules.parse([] if exc.code in (404, 410) else ['User-agent: *', 'Disallow: /'])
-            except (OSError, ValueError):
-                rules.parse([])
+            # An unobserved policy (timeout, invalid/blocked URL, etc.) is
+            # not an empty allow-all file. Let the existing transport error
+            # path hold each caller, without caching a permissive guess.
             with self.lock:
                 self.robots[host] = rules
-        return rules.can_fetch(web.CLIENT, url)
+            pending.set_result(rules)
+            return rules.can_fetch(web.CLIENT, url)
+        except BaseException as exc:
+            with self.lock:
+                self._robots_metrics['failed_rule_fetches'] += 1
+            pending.set_exception(exc)
+            raise
+        finally:
+            with self.lock:
+                self._robots_metrics['rule_fetch_seconds'] += time.monotonic()-started
+                self._robots_inflight.pop(host,None)
 
     def _retrieve(self, item, parse):
         if not self.allowed(item['url']):

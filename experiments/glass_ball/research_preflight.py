@@ -7,6 +7,7 @@ import json
 import os
 import stat
 import re
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -637,13 +638,28 @@ def main():
         capture_effective_ledger(state,args.effective_ledger_output)
     focus=json.loads(args.focus.read_text()) if args.focus else None
     catalog=json.loads(gpu_session.CATALOG.read_text())['sources'] if focus is None else None
+    plan_started=time.monotonic()
     plan=prepare_plan(state,market_sources.catalogue(),focus,native_catalog=catalog,native_only=args.native_only)
+    plan_seconds=time.monotonic()-plan_started
     if args.prepared_bundle:
         result=json.loads(args.prepared_bundle.read_text())
         if result.get('ledger_fingerprint')!=fingerprint(state):raise SystemExit('reviewed preparation belongs to a different starting ledger')
         if result.get('focus')!=plan.get('focus'):raise SystemExit('prepared source packet belongs to a different focus receipt')
     else:
-        result=collect(plan,market_sources.Sources(),parse_page,max_queries=min(80,max(1,args.max_queries))) if args.fetch else plan
+        if args.fetch:
+            source_client=market_sources.Sources()
+            collect_started=time.monotonic()
+            result=collect(plan,source_client,parse_page,max_queries=min(80,max(1,args.max_queries)))
+            collect_seconds=time.monotonic()-collect_started
+            # Side-channel count/time only, outside exact fingerprinted review
+            # packets. Aggregate worker times overlap; do not add them to wall.
+            print(json.dumps({'protocol':'gb2_cpu_preflight_transport_timing_v1',
+                              'authority':'LOCAL_PHASE_WALL_SECONDS_AND_OVERLAPPING_RULE_ATTEMPTS_NOT_COMMERCIAL_READINESS',
+                              'plan_wall_seconds':round(plan_seconds,6),
+                              'collect_wall_seconds':round(collect_seconds,6),
+                              'robots':source_client.robots_snapshot_metrics()}))
+        else:
+            result=plan
     args.output.parent.mkdir(parents=True,exist_ok=True)
     args.output.write_text(json.dumps(result,indent=2)+'\n')
     if args.fetch and not args.prepared_bundle and focus is None and result.get('native_source_search_receipts'):
