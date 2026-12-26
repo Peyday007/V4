@@ -101,7 +101,7 @@ def _list_runs(auth,fetch,token):
     for r in out:_canonical(auth,r)
     return out
 
-def resolve_predecessor(auth,current_context,bootstrap_identity,approved_producers,*,fetch,token):
+def resolve_predecessor(auth,current_context,bootstrap_identity,approved_producers,*,fetch,token,verify_producer=None):
     """Return the immediate actual session predecessor or hold.
 
     Bootstrap identity and approved producer set are protected code policy.
@@ -161,7 +161,7 @@ def resolve_predecessor(auth,current_context,bootstrap_identity,approved_produce
         _,end=_window(auth,job)
         if end<=anchor_end:continue
         require(start>=anchor_end and end<=current_start,'overlapping canonical session; reconcile')
-        require(run.get('event')=='workflow_dispatch' and run['head_sha'] in approved_producers,
+        require(run.get('event')=='workflow_dispatch' and (run['head_sha'] in approved_producers or (verify_producer is not None and verify_producer(run['head_sha']))),
                 'intervening unapproved or non-native canonical execution; reconcile ledger')
         # A completed attempt that reached the job but failed the exact route
         # must not be silently discarded, even if receipt upload is absent.
