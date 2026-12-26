@@ -1,0 +1,623 @@
+{
+  "after": {
+    "actual": [
+      {
+        "authenticated_qualified_count": 0,
+        "execution_authorized": false,
+        "failed_scalar_result_sha256": "3648f9e2b39b5a61117fb63ebab607c39bce8841bf9f97f534f4f32cfe8d8bb1",
+        "historical_result_sha256": "791f6b105f70f18d2e0d04923b471582821480a63a2cc7e4d0277c53f0eef098",
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "selected_plan": null
+      },
+      {
+        "authenticated_qualified_count": 0,
+        "execution_authorized": false,
+        "failed_scalar_result_sha256": "4cd493e32cfe6112ced42baea62b5a01627eded7e9a8c4ffea6e8a4fe0702ce3",
+        "historical_result_sha256": "26d9f3ff0483c6f16625df809d8f699440f58082ed18e4211b9eba2ecde3e7ea",
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "selected_plan": null
+      },
+      {
+        "authenticated_qualified_count": 0,
+        "execution_authorized": false,
+        "failed_scalar_result_sha256": "7343ad7981ca80e01f4815ac1c3510835e67490a1f6d67c3729be223b8c266c8",
+        "historical_result_sha256": "91cf3200c6343741aba48ef0f40d14406726c4eff30b6ef0686c363db0b4ef89",
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "selected_plan": null
+      }
+    ],
+    "archive_blobs": {
+      "LEDGER.md": "af7d413dedaaeba706a3dcdeed4db1d5af41d6cf",
+      "PLAN.md": "4cf607405f19aff724549bfc4554cf7799147a70",
+      "ledger-output.txt": "082b7e6145deeba3dd521d6f63a18804668cc332",
+      "ledger.py": "c1c3b2e84e737f6489071dd9f35feb332bcc634a"
+    },
+    "archive_output_sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+    "archived_scenario_pairs": [
+      {
+        "cost": 3,
+        "events_sha256": "fa3a98ba1135f222a74e0b8a74ccfb34b09eab7ea54b3fd04ab363e9778f06d3",
+        "label": "T0",
+        "result_sha256": "284655353b8191276cd2e4080336527f8082a0d23dc42641b33fc838fe9a6daf",
+        "rounds": 2
+      },
+      {
+        "cost": 28,
+        "events_sha256": "fa3a98ba1135f222a74e0b8a74ccfb34b09eab7ea54b3fd04ab363e9778f06d3",
+        "label": "T0",
+        "result_sha256": "14de9a6d607b97ef9d7e39a5ce85ddeff441a7d116d33e522b1eb84dea8f8064",
+        "rounds": 2
+      },
+      {
+        "cost": 43,
+        "events_sha256": "fa3a98ba1135f222a74e0b8a74ccfb34b09eab7ea54b3fd04ab363e9778f06d3",
+        "label": "T0",
+        "result_sha256": "14de9a6d607b97ef9d7e39a5ce85ddeff441a7d116d33e522b1eb84dea8f8064",
+        "rounds": 3
+      },
+      {
+        "cost": 3,
+        "events_sha256": "79fb162ddb95e101e173778e0dd4159ec46794064de5395bf7ced2ef7b47ced2",
+        "label": "T1",
+        "result_sha256": "acd04dc0f460013f17fbf202cc22668c2083c4a77e2e1bdc8cad452e982251e5",
+        "rounds": 2
+      },
+      {
+        "cost": 28,
+        "events_sha256": "c3dbfb83c779ef10bcd51a1c3841d356192a5ca7ed48f321bddf054aaaa70be5",
+        "label": "T1",
+        "result_sha256": "cac78e257ecea1d167440917c20236cd0970188f43a31e356caefcbaa14ca58b",
+        "rounds": 2
+      },
+      {
+        "cost": 43,
+        "events_sha256": "21093ba4000c10c46a4d893dd97d591df1ccbd4b889832dac0b0e8a1f6a41ca4",
+        "label": "T1",
+        "result_sha256": "38d80a6ebc339bd97a8dde0840ae079d221bad1e5ede8dbac7adb79e5f42419e",
+        "rounds": 3
+      },
+      {
+        "cost": 3,
+        "events_sha256": "38b3c4efebdaef10ca07f00f1abea27c8dc9b097662392d98e5b46eec44a1490",
+        "label": "T2",
+        "result_sha256": "2848431facf85e0271bece2076e9153d39a4301e62f55b5f3848551ad8da4ea6",
+        "rounds": 2
+      },
+      {
+        "cost": 28,
+        "events_sha256": "292ba44e0e3b0481a72b0f24e9cafede9f0dec2bc5445d555d516f16a90c78c4",
+        "label": "T2",
+        "result_sha256": "37c3c5603d5b89d84095bd541a4a43ae94775ba189e57d247c5900d56aad7f04",
+        "rounds": 2
+      },
+      {
+        "cost": 43,
+        "events_sha256": "149b165570d688ef6085c3df8fb8ce403eb614b86619edf274eb43480f46be63",
+        "label": "T2",
+        "result_sha256": "638bba8068e161547e35487828bdd2eda45d54284ba2e7ed147b03a0dc0e32b7",
+        "rounds": 3
+      },
+      {
+        "cost": 3,
+        "events_sha256": "6b872afc34629020941451abaa2f724210769519af904253ac5a1ef842831a64",
+        "label": "T3",
+        "result_sha256": "934ba0a218d93d80e67deaaa12f29a78afc9d67b405a24001665586bcc10122d",
+        "rounds": 2
+      },
+      {
+        "cost": 28,
+        "events_sha256": "0d3b5ac713de031e5c01f17f49431fa540b4da1ab3b7ae86d7db034c56173923",
+        "label": "T3",
+        "result_sha256": "4078f29cb06a8af5881565f1644558169bce03675a757ae277aeb0e38cb908cd",
+        "rounds": 2
+      },
+      {
+        "cost": 43,
+        "events_sha256": "80fdc287040fafb164d71aaca9fb9480d42396685f4c5904c3459a014c88a844",
+        "label": "T3",
+        "result_sha256": "0345b3ed519f70a8e7dd7e0ae4164d1d4cff6e992620763f701d284d74d9edd4",
+        "rounds": 3
+      }
+    ],
+    "controls": {
+      "one_dollar_extra": {
+        "actual_observations": false,
+        "cap_fits": true,
+        "deadline": {
+          "bank_cash_delta": "2212",
+          "captured_distinct_unrefunded_payers": 2,
+          "cleared_distinct_unrefunded_payers": 2,
+          "committed_expense": "300",
+          "cumulative_expense": "288",
+          "fixed_reserve_remaining": "0",
+          "gross_cleared_net_refunds": "2500",
+          "net_bank_after_all_retained_reserves": "-300",
+          "net_captured_after_refunds": "2500",
+          "open_intakes": [
+            "a",
+            "b"
+          ],
+          "required_opening_cash": "300",
+          "retained_expense_commitments": "12",
+          "retained_refund_cash_reserve": "2500"
+        },
+        "events_sha256": "4d2d1092ab3564731348e6a8a090c481ea2b9219db3f963bdddc89e6846efc52",
+        "execution_authorized": false,
+        "first_cleared": {
+          "day": 24,
+          "sequence": 11
+        },
+        "objective": {
+          "amount": "2500",
+          "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+          "metric": "gross_cleared_net_refunds",
+          "target": "2500",
+          "target_kind": "collected_cash",
+          "target_met_on_declared_path": true
+        },
+        "peak": "300",
+        "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+        "terms": [
+          {
+            "day": 25,
+            "reason": "UNDECLARED_OTHER_SPEND_WITHOUT_PROOF_RELEASE",
+            "sequence": 12
+          }
+        ]
+      },
+      "original_two_orders": {
+        "actual_observations": false,
+        "cap_fits": true,
+        "deadline": {
+          "bank_cash_delta": "2213",
+          "captured_distinct_unrefunded_payers": 2,
+          "cleared_distinct_unrefunded_payers": 2,
+          "committed_expense": "299",
+          "cumulative_expense": "287",
+          "fixed_reserve_remaining": "0",
+          "gross_cleared_net_refunds": "2500",
+          "net_bank_after_all_retained_reserves": "-299",
+          "net_captured_after_refunds": "2500",
+          "open_intakes": [
+            "a",
+            "b"
+          ],
+          "required_opening_cash": "299",
+          "retained_expense_commitments": "12",
+          "retained_refund_cash_reserve": "2500"
+        },
+        "events_sha256": "94fd146d600f3a77edcc6dc0f3ebbb4d9f52c53bcf17d57097b365c62595bcaa",
+        "execution_authorized": false,
+        "first_cleared": {
+          "day": 24,
+          "sequence": 11
+        },
+        "objective": {
+          "amount": "2500",
+          "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+          "metric": "gross_cleared_net_refunds",
+          "target": "2500",
+          "target_kind": "collected_cash",
+          "target_met_on_declared_path": true
+        },
+        "peak": "299",
+        "status": "HOLD_DATED_WORK_UNRESOLVED",
+        "terms": []
+      },
+      "third_then_refund_then_fourth": {
+        "actual_observations": false,
+        "cap_fits": true,
+        "deadline": {
+          "bank_cash_delta": "963",
+          "captured_distinct_unrefunded_payers": 1,
+          "cleared_distinct_unrefunded_payers": 1,
+          "committed_expense": "299",
+          "cumulative_expense": "287",
+          "fixed_reserve_remaining": "0",
+          "gross_cleared_net_refunds": "1250",
+          "net_bank_after_all_retained_reserves": "-299",
+          "net_captured_after_refunds": "1250",
+          "open_intakes": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "required_opening_cash": "299",
+          "retained_expense_commitments": "12",
+          "retained_refund_cash_reserve": "1250"
+        },
+        "events_sha256": "863a6ae5eff6a47fd6e7605c468859ca4de79787cbf7554cdc318dd3e313eef1",
+        "execution_authorized": false,
+        "first_cleared": {
+          "day": 24,
+          "sequence": 11
+        },
+        "objective": {
+          "amount": "1250",
+          "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+          "metric": "gross_cleared_net_refunds",
+          "target": "2500",
+          "target_kind": "collected_cash",
+          "target_met_on_declared_path": false
+        },
+        "peak": "299",
+        "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+        "terms": [
+          {
+            "day": 25,
+            "reason": "INTAKE_EXCEEDS_DECLARED_BOUND_WITHOUT_PROOF_RELEASE",
+            "sequence": 12
+          },
+          {
+            "day": 25,
+            "reason": "INTAKE_EXCEEDS_DECLARED_PREPROOF_BOUND",
+            "sequence": 14
+          }
+        ]
+      },
+      "zero_cost_third_intake": {
+        "actual_observations": false,
+        "cap_fits": true,
+        "deadline": {
+          "bank_cash_delta": "2213",
+          "captured_distinct_unrefunded_payers": 2,
+          "cleared_distinct_unrefunded_payers": 2,
+          "committed_expense": "299",
+          "cumulative_expense": "287",
+          "fixed_reserve_remaining": "0",
+          "gross_cleared_net_refunds": "2500",
+          "net_bank_after_all_retained_reserves": "-299",
+          "net_captured_after_refunds": "2500",
+          "open_intakes": [
+            "a",
+            "b",
+            "c"
+          ],
+          "required_opening_cash": "299",
+          "retained_expense_commitments": "12",
+          "retained_refund_cash_reserve": "2500"
+        },
+        "events_sha256": "34f2fa2bd7adbc6f83e06bea429542bea3b89c772e2671f54d07134dbb34b939",
+        "execution_authorized": false,
+        "first_cleared": {
+          "day": 24,
+          "sequence": 11
+        },
+        "objective": {
+          "amount": "2500",
+          "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+          "metric": "gross_cleared_net_refunds",
+          "target": "2500",
+          "target_kind": "collected_cash",
+          "target_met_on_declared_path": true
+        },
+        "peak": "299",
+        "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+        "terms": [
+          {
+            "day": 25,
+            "reason": "INTAKE_EXCEEDS_DECLARED_BOUND_WITHOUT_PROOF_RELEASE",
+            "sequence": 12
+          }
+        ]
+      }
+    },
+    "original_unbounded": {
+      "actual_observations": false,
+      "execution_authorized": false,
+      "missing": [
+        "maximum_attempted_intakes",
+        "revision_round_limit",
+        "finite_revision_obligation"
+      ],
+      "protocol": "gb1_dated_work_audit_v1",
+      "status": "HOLD_INCOMPLETE_OR_UNBOUNDED_TIMELINE_BASIS"
+    }
+  },
+  "before": {
+    "actual": [
+      {
+        "authenticated_qualified_count": 0,
+        "execution_authorized": false,
+        "failed_scalar_result_sha256": "3648f9e2b39b5a61117fb63ebab607c39bce8841bf9f97f534f4f32cfe8d8bb1",
+        "historical_result_sha256": "791f6b105f70f18d2e0d04923b471582821480a63a2cc7e4d0277c53f0eef098",
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "selected_plan": null
+      },
+      {
+        "authenticated_qualified_count": 0,
+        "execution_authorized": false,
+        "failed_scalar_result_sha256": "4cd493e32cfe6112ced42baea62b5a01627eded7e9a8c4ffea6e8a4fe0702ce3",
+        "historical_result_sha256": "26d9f3ff0483c6f16625df809d8f699440f58082ed18e4211b9eba2ecde3e7ea",
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "selected_plan": null
+      },
+      {
+        "authenticated_qualified_count": 0,
+        "execution_authorized": false,
+        "failed_scalar_result_sha256": "7343ad7981ca80e01f4815ac1c3510835e67490a1f6d67c3729be223b8c266c8",
+        "historical_result_sha256": "91cf3200c6343741aba48ef0f40d14406726c4eff30b6ef0686c363db0b4ef89",
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "selected_plan": null
+      }
+    ],
+    "archive_blobs": {
+      "LEDGER.md": "af7d413dedaaeba706a3dcdeed4db1d5af41d6cf",
+      "PLAN.md": "4cf607405f19aff724549bfc4554cf7799147a70",
+      "ledger-output.txt": "082b7e6145deeba3dd521d6f63a18804668cc332",
+      "ledger.py": "c1c3b2e84e737f6489071dd9f35feb332bcc634a"
+    },
+    "archive_output_sha256": "0bfd097c674703943bc17f67e018156f9de6952976d5c987dc9163d142d8b969",
+    "archived_scenario_pairs": [
+      {
+        "cost": 3,
+        "events_sha256": "fa3a98ba1135f222a74e0b8a74ccfb34b09eab7ea54b3fd04ab363e9778f06d3",
+        "label": "T0",
+        "result_sha256": "284655353b8191276cd2e4080336527f8082a0d23dc42641b33fc838fe9a6daf",
+        "rounds": 2
+      },
+      {
+        "cost": 28,
+        "events_sha256": "fa3a98ba1135f222a74e0b8a74ccfb34b09eab7ea54b3fd04ab363e9778f06d3",
+        "label": "T0",
+        "result_sha256": "14de9a6d607b97ef9d7e39a5ce85ddeff441a7d116d33e522b1eb84dea8f8064",
+        "rounds": 2
+      },
+      {
+        "cost": 43,
+        "events_sha256": "fa3a98ba1135f222a74e0b8a74ccfb34b09eab7ea54b3fd04ab363e9778f06d3",
+        "label": "T0",
+        "result_sha256": "14de9a6d607b97ef9d7e39a5ce85ddeff441a7d116d33e522b1eb84dea8f8064",
+        "rounds": 3
+      },
+      {
+        "cost": 3,
+        "events_sha256": "79fb162ddb95e101e173778e0dd4159ec46794064de5395bf7ced2ef7b47ced2",
+        "label": "T1",
+        "result_sha256": "acd04dc0f460013f17fbf202cc22668c2083c4a77e2e1bdc8cad452e982251e5",
+        "rounds": 2
+      },
+      {
+        "cost": 28,
+        "events_sha256": "c3dbfb83c779ef10bcd51a1c3841d356192a5ca7ed48f321bddf054aaaa70be5",
+        "label": "T1",
+        "result_sha256": "cac78e257ecea1d167440917c20236cd0970188f43a31e356caefcbaa14ca58b",
+        "rounds": 2
+      },
+      {
+        "cost": 43,
+        "events_sha256": "21093ba4000c10c46a4d893dd97d591df1ccbd4b889832dac0b0e8a1f6a41ca4",
+        "label": "T1",
+        "result_sha256": "38d80a6ebc339bd97a8dde0840ae079d221bad1e5ede8dbac7adb79e5f42419e",
+        "rounds": 3
+      },
+      {
+        "cost": 3,
+        "events_sha256": "38b3c4efebdaef10ca07f00f1abea27c8dc9b097662392d98e5b46eec44a1490",
+        "label": "T2",
+        "result_sha256": "2848431facf85e0271bece2076e9153d39a4301e62f55b5f3848551ad8da4ea6",
+        "rounds": 2
+      },
+      {
+        "cost": 28,
+        "events_sha256": "292ba44e0e3b0481a72b0f24e9cafede9f0dec2bc5445d555d516f16a90c78c4",
+        "label": "T2",
+        "result_sha256": "37c3c5603d5b89d84095bd541a4a43ae94775ba189e57d247c5900d56aad7f04",
+        "rounds": 2
+      },
+      {
+        "cost": 43,
+        "events_sha256": "149b165570d688ef6085c3df8fb8ce403eb614b86619edf274eb43480f46be63",
+        "label": "T2",
+        "result_sha256": "638bba8068e161547e35487828bdd2eda45d54284ba2e7ed147b03a0dc0e32b7",
+        "rounds": 3
+      },
+      {
+        "cost": 3,
+        "events_sha256": "6b872afc34629020941451abaa2f724210769519af904253ac5a1ef842831a64",
+        "label": "T3",
+        "result_sha256": "934ba0a218d93d80e67deaaa12f29a78afc9d67b405a24001665586bcc10122d",
+        "rounds": 2
+      },
+      {
+        "cost": 28,
+        "events_sha256": "0d3b5ac713de031e5c01f17f49431fa540b4da1ab3b7ae86d7db034c56173923",
+        "label": "T3",
+        "result_sha256": "4078f29cb06a8af5881565f1644558169bce03675a757ae277aeb0e38cb908cd",
+        "rounds": 2
+      },
+      {
+        "cost": 43,
+        "events_sha256": "80fdc287040fafb164d71aaca9fb9480d42396685f4c5904c3459a014c88a844",
+        "label": "T3",
+        "result_sha256": "0345b3ed519f70a8e7dd7e0ae4164d1d4cff6e992620763f701d284d74d9edd4",
+        "rounds": 3
+      }
+    ],
+    "controls": {
+      "one_dollar_extra": {
+        "actual_observations": false,
+        "cap_fits": true,
+        "deadline": {
+          "bank_cash_delta": "2212",
+          "captured_distinct_unrefunded_payers": 2,
+          "cleared_distinct_unrefunded_payers": 2,
+          "committed_expense": "300",
+          "cumulative_expense": "288",
+          "fixed_reserve_remaining": "0",
+          "gross_cleared_net_refunds": "2500",
+          "net_bank_after_all_retained_reserves": "-300",
+          "net_captured_after_refunds": "2500",
+          "open_intakes": [
+            "a",
+            "b"
+          ],
+          "required_opening_cash": "300",
+          "retained_expense_commitments": "12",
+          "retained_refund_cash_reserve": "2500"
+        },
+        "events_sha256": "4d2d1092ab3564731348e6a8a090c481ea2b9219db3f963bdddc89e6846efc52",
+        "execution_authorized": false,
+        "first_cleared": {
+          "day": 24,
+          "sequence": 11
+        },
+        "objective": {
+          "amount": "2500",
+          "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+          "metric": "gross_cleared_net_refunds",
+          "target": "2500",
+          "target_kind": "collected_cash",
+          "target_met_on_declared_path": true
+        },
+        "peak": "300",
+        "status": "HOLD_DATED_WORK_UNRESOLVED",
+        "terms": []
+      },
+      "original_two_orders": {
+        "actual_observations": false,
+        "cap_fits": true,
+        "deadline": {
+          "bank_cash_delta": "2213",
+          "captured_distinct_unrefunded_payers": 2,
+          "cleared_distinct_unrefunded_payers": 2,
+          "committed_expense": "299",
+          "cumulative_expense": "287",
+          "fixed_reserve_remaining": "0",
+          "gross_cleared_net_refunds": "2500",
+          "net_bank_after_all_retained_reserves": "-299",
+          "net_captured_after_refunds": "2500",
+          "open_intakes": [
+            "a",
+            "b"
+          ],
+          "required_opening_cash": "299",
+          "retained_expense_commitments": "12",
+          "retained_refund_cash_reserve": "2500"
+        },
+        "events_sha256": "94fd146d600f3a77edcc6dc0f3ebbb4d9f52c53bcf17d57097b365c62595bcaa",
+        "execution_authorized": false,
+        "first_cleared": {
+          "day": 24,
+          "sequence": 11
+        },
+        "objective": {
+          "amount": "2500",
+          "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+          "metric": "gross_cleared_net_refunds",
+          "target": "2500",
+          "target_kind": "collected_cash",
+          "target_met_on_declared_path": true
+        },
+        "peak": "299",
+        "status": "HOLD_DATED_WORK_UNRESOLVED",
+        "terms": []
+      },
+      "third_then_refund_then_fourth": {
+        "actual_observations": false,
+        "cap_fits": true,
+        "deadline": {
+          "bank_cash_delta": "963",
+          "captured_distinct_unrefunded_payers": 1,
+          "cleared_distinct_unrefunded_payers": 1,
+          "committed_expense": "299",
+          "cumulative_expense": "287",
+          "fixed_reserve_remaining": "0",
+          "gross_cleared_net_refunds": "1250",
+          "net_bank_after_all_retained_reserves": "-299",
+          "net_captured_after_refunds": "1250",
+          "open_intakes": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "required_opening_cash": "299",
+          "retained_expense_commitments": "12",
+          "retained_refund_cash_reserve": "1250"
+        },
+        "events_sha256": "863a6ae5eff6a47fd6e7605c468859ca4de79787cbf7554cdc318dd3e313eef1",
+        "execution_authorized": false,
+        "first_cleared": {
+          "day": 24,
+          "sequence": 11
+        },
+        "objective": {
+          "amount": "1250",
+          "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+          "metric": "gross_cleared_net_refunds",
+          "target": "2500",
+          "target_kind": "collected_cash",
+          "target_met_on_declared_path": false
+        },
+        "peak": "299",
+        "status": "HOLD_DATED_LIMIT_OR_CONTRACT_BREACH",
+        "terms": [
+          {
+            "day": 25,
+            "reason": "INTAKE_EXCEEDS_DECLARED_PREPROOF_BOUND",
+            "sequence": 14
+          }
+        ]
+      },
+      "zero_cost_third_intake": {
+        "actual_observations": false,
+        "cap_fits": true,
+        "deadline": {
+          "bank_cash_delta": "2213",
+          "captured_distinct_unrefunded_payers": 2,
+          "cleared_distinct_unrefunded_payers": 2,
+          "committed_expense": "299",
+          "cumulative_expense": "287",
+          "fixed_reserve_remaining": "0",
+          "gross_cleared_net_refunds": "2500",
+          "net_bank_after_all_retained_reserves": "-299",
+          "net_captured_after_refunds": "2500",
+          "open_intakes": [
+            "a",
+            "b",
+            "c"
+          ],
+          "required_opening_cash": "299",
+          "retained_expense_commitments": "12",
+          "retained_refund_cash_reserve": "2500"
+        },
+        "events_sha256": "34f2fa2bd7adbc6f83e06bea429542bea3b89c772e2671f54d07134dbb34b939",
+        "execution_authorized": false,
+        "first_cleared": {
+          "day": 24,
+          "sequence": 11
+        },
+        "objective": {
+          "amount": "2500",
+          "authority": "CONDITIONAL DEADLINE ARITHMETIC ONLY; NOT COMMERCIAL VIABILITY OR EXECUTION AUTHORITY",
+          "metric": "gross_cleared_net_refunds",
+          "target": "2500",
+          "target_kind": "collected_cash",
+          "target_met_on_declared_path": true
+        },
+        "peak": "299",
+        "status": "HOLD_DATED_WORK_UNRESOLVED",
+        "terms": []
+      }
+    },
+    "original_unbounded": {
+      "actual_observations": false,
+      "execution_authorized": false,
+      "missing": [
+        "maximum_attempted_intakes",
+        "revision_round_limit",
+        "finite_revision_obligation"
+      ],
+      "protocol": "gb1_dated_work_audit_v1",
+      "status": "HOLD_INCOMPLETE_OR_UNBOUNDED_TIMELINE_BASIS"
+    }
+  },
+  "classification": "Paired V5 E-2 archive and unqualified GB2 receipts. No actual transaction inferred.\nHistorical E-2 ledger is a planning scenario, not recorded buyer activity.\nControlled post-clearance expansions explicitly challenge the no-release path.\n",
+  "original_archived_scenario_checks": 12,
+  "parent_work_blob": "b572c61f94c5d8931369d5f622be0ecccd92a54a",
+  "protocol": "goal2_no_proof_release_replay_v1",
+  "real_ledger_negative_pairs": 6,
+  "result_work_blob": "f1b282eae1b9f1dba2480e9a57082a017bcf77ec"
+}

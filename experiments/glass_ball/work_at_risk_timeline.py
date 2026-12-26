@@ -113,7 +113,10 @@ def audit_timeline(raw, terms, envelope, L, budget=None):
         elif kind=="OTHER_SPEND":
             amount=num(row["amount"],"separate immediate expense")
             paid+=amount;bank-=amount
-            if not before_clear:violations.append(dict(loc,reason="UNDECLARED_OTHER_SPEND_BEFORE_CLEARED_THRESHOLD"))
+            # The modeled payment threshold never grants actual release of
+            # the separately declared preproof expense contract.
+            violations.append(dict(loc,reason=("UNDECLARED_OTHER_SPEND_WITHOUT_PROOF_RELEASE" if before_clear
+                                               else "UNDECLARED_OTHER_SPEND_BEFORE_CLEARED_THRESHOLD")))
         elif kind=="INTAKE":
             oid=identity(row["order_id"]);payer=identity(row["payer_id"])
             if oid in orders:fail("duplicate intake ID")
@@ -123,10 +126,16 @@ def audit_timeline(raw, terms, envelope, L, budget=None):
             closing=integer(row["close_not_before_day"],"earliest contractual closure")
             if not price or fee>price or rounds>1000000 or not day<=closing<=L["deadline"]+3660:
                 fail("invalid bounded intake obligation")
+            # Count the conditional threshold path separately, but keep
+            # every attempted intake within the original contract while no
+            # actual proof release exists. Closed/refunded orders still count.
+            out_of_terms=(work>work_max or rounds>rounds_max or round_cost>round_cost_max or fee>fee_max)
             if not before_clear:
                 pre_attempts+=1
-                if pre_attempts>max_attempts or work>work_max or rounds>rounds_max or round_cost>round_cost_max or fee>fee_max:
-                    violations.append(dict(loc,reason="INTAKE_EXCEEDS_DECLARED_PREPROOF_BOUND"))
+            if not before_clear and (pre_attempts>max_attempts or out_of_terms):
+                violations.append(dict(loc,reason="INTAKE_EXCEEDS_DECLARED_PREPROOF_BOUND"))
+            elif len(orders)+1>max_attempts or out_of_terms:
+                violations.append(dict(loc,reason="INTAKE_EXCEEDS_DECLARED_BOUND_WITHOUT_PROOF_RELEASE"))
             orders[oid]={"payer":payer,"price":price,"work_remaining":work,"rounds_remaining":rounds,
                          "round_cost":round_cost,"fee_remaining":fee,"close_day":closing,
                          "accepted":False,"captured":False,"payout":False,"refunded":False,
