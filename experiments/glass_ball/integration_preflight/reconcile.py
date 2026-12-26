@@ -18,6 +18,8 @@ G4_HEAD = "d1885894c2b10637d38d9fe80edc724db308c5e6"
 G1_SCOPE_HEAD = "5dfe7d87c526d653af3bff9f5b9dd3005c3dec41"
 G1_REVIEW_HEAD = "1e313038a9865a099b8799d50eea0c3f166939de"
 G2_REVIEW_HEAD = "6f282e141728d74d65f126886fb6bc03c2f60ae0"
+G2_PLAN_REVIEW_HEAD = "a0a6a0ff68da5b5ed6911f59358b219a1b481ec8"
+G1_FOCUS_HEAD = "c3e513199e7d895f111c5fd67ce19a79fc17483c"
 G2_COMMON_ANCESTOR = "dd92aca4d711da73dc53395804454f0f32230dc4"
 PLAN = {
     "integration": BUNDLE_HEAD,
@@ -66,6 +68,28 @@ PLAN = {
         "projected_plan_blob": "afed1eb15be2331a1da0c49d71d233672d757642",
         "test": PREFIX+"test_candidate_review_set_alignment.py",
         "test_blob": "18ddf3a170d9cef356119f01c483fc0df290e1c1",
+    },
+    "g2_plan_review_handoff": G2_PLAN_REVIEW_HEAD,
+    "g2_plan_review_patch": {
+        "path": PREFIX+"plan_integration.py",
+        "base_blob": "afed1eb15be2331a1da0c49d71d233672d757642",
+        "patch": PREFIX+"integration_preflight/goal2_plan_review_set_hold_handoff.patch",
+        "patch_blob": "7ce3623fe55cf567853d56ad38898e58385ac605",
+        "patch_sha256": "4e1527cc646298d65af2b00858621de8716c3a3edb678e40df1ab2a1a6f4dc11",
+        "projected_plan_blob": "883131a80c2bd705a670d4ada091922c2c227cdd",
+        "test": PREFIX+"test_plan_review_set_alignment.py",
+        "test_blob": "a0735e8cc320994f13a9e2c7efd678b025ee8be9",
+    },
+    "g1_focus_handoff": G1_FOCUS_HEAD,
+    "g1_focus_patch": {
+        "path": PREFIX+"research_preflight.py",
+        "base_blob": "468956a550a49729ad3b69b99293c8b464ed54c2",
+        "patch": PREFIX+"integration_preflight/goal1_focus_variant_scope_handoff_v2.patch",
+        "patch_blob": "a2be2c59f2f15a9b8e66c972c99e66ded982cc98",
+        "patch_sha256": "b2017f675f90027f99c897eb99468fd56206fdec340170c99f720c27720d3fcb",
+        "projected_preflight_blob": "06a6bf15a54c3c63b0ee156b3fd996d81182268d",
+        "test": PREFIX+"test_goal1_focus_variant_scope.py",
+        "test_blob": "376099f29e7e083150c5218ba2240d9b126a99cb",
     },
     "g4_patch": PREFIX+"goal4_unknown_coverage_bind_handoff.patch",
     "g4_path": PREFIX+"investigation.py",
@@ -205,19 +229,45 @@ def project_runtime_handoff(spec, base, patch):
     return outputs,receipt
 
 
-def project_g2_review_handoff(spec, base, patch):
-    """Project the candidate-set guard on the already-pinned G2 head.
+def project_focus_handoff(spec, base, patch):
+    """Project focus-variant scope guard only against exact G1 preflight."""
+    path=spec["path"]
+    pin("focus preflight exact G1 base",blob(base),spec["base_blob"])
+    stage=dict(spec,projected_investigation_blob=spec["projected_preflight_blob"])
+    outputs,receipts=project_scope_stack(path,base,[(stage,patch)])
+    receipt=dict(receipts[0],base_preflight_blob=blob(base))
+    receipt["projected_preflight_blob"]=receipt.pop("projected_investigation_blob")
+    return outputs,receipt
 
-    The eventual merge uses the direct G2 parent as common input, thereby
-    retaining the existing payer-route delta and the exact new set guard.
+
+def project_g2_review_stack(spec, base, patch, plan_stage=None):
+    """Project candidate-set then plan-set guards in exact order on G2 head.
+
+    The eventual merge uses the direct G2 parent as common input, retaining
+    the payer-route delta. Both added tests survive sequential projection;
+    the prior stage is pinned before extending it with the successor patch.
     """
     path=spec["path"]
     pin("review plan exact G2 head",blob(base),spec["base_blob"])
-    stage=dict(spec,projected_investigation_blob=spec["projected_plan_blob"])
-    outputs,receipts=project_scope_stack(path,base,[(stage,patch)])
-    receipt=dict(receipts[0],base_plan_blob=blob(base))
-    receipt["projected_plan_blob"]=receipt.pop("projected_investigation_blob")
-    return outputs,receipt
+    stages=[(dict(spec,projected_investigation_blob=spec["projected_plan_blob"]),patch)]
+    base_blobs=[blob(base)]
+    if plan_stage is not None:
+        next_spec,next_patch=plan_stage
+        pin("G2 plan-set extends candidate-set file",next_spec["path"],path)
+        pin("G2 plan-set exact predecessor",next_spec["base_blob"],spec["projected_plan_blob"])
+        stages.append((dict(next_spec,projected_investigation_blob=next_spec["projected_plan_blob"]),next_patch))
+        base_blobs.append(next_spec["base_blob"])
+    outputs,receipts=project_scope_stack(path,base,stages)
+    for receipt,base_blob in zip(receipts,base_blobs):
+        receipt["base_plan_blob"]=base_blob
+        receipt["projected_plan_blob"]=receipt.pop("projected_investigation_blob")
+    return outputs,receipts
+
+
+def project_g2_review_handoff(spec, base, patch):
+    # Backward-compatible single-stage helper for prior synthetic acceptance.
+    outputs,receipts=project_g2_review_stack(spec,base,patch)
+    return outputs,receipts[0]
 
 
 def merge(base, ours, theirs):
@@ -292,6 +342,20 @@ def reconcile(repo, plan, output):
             if not isinstance(plan["g2_review_handoff"],str) or not re.fullmatch(r"[0-9a-f]{40}",plan["g2_review_handoff"]):
                 raise ValueError("exact published G2 candidate-set handoff commit required")
             report["refs"]["g2_review_handoff"]=plan["g2_review_handoff"]
+        if ("g2_plan_review_handoff" in plan) != ("g2_plan_review_patch" in plan):
+            raise ValueError("incomplete G2 plan-set handoff pin set")
+        if "g2_plan_review_handoff" in plan:
+            if "g2_review_handoff" not in plan:
+                raise ValueError("G2 plan-set requires exact preceding candidate-set handoff")
+            if not isinstance(plan["g2_plan_review_handoff"],str) or not re.fullmatch(r"[0-9a-f]{40}",plan["g2_plan_review_handoff"]):
+                raise ValueError("exact published G2 plan-set handoff commit required")
+            report["refs"]["g2_plan_review_handoff"]=plan["g2_plan_review_handoff"]
+        if ("g1_focus_handoff" in plan) != ("g1_focus_patch" in plan):
+            raise ValueError("incomplete G1 focus-variant handoff pin set")
+        if "g1_focus_handoff" in plan:
+            if not isinstance(plan["g1_focus_handoff"],str) or not re.fullmatch(r"[0-9a-f]{40}",plan["g1_focus_handoff"]):
+                raise ValueError("exact published G1 focus-variant handoff commit required")
+            report["refs"]["g1_focus_handoff"]=plan["g1_focus_handoff"]
         if "g2_acceptance" in plan:
             report["refs"]["g2_common_ancestor"]=plan["g2_acceptance"]["common_ancestor"]
         for name, sha in report["refs"].items():
@@ -365,9 +429,32 @@ def reconcile(repo, plan, output):
             pin("G2 set test absent on exact G2 base",blob(read(repo,plan["g2_base"],test)),None)
             pin("G2 set test absent on exact G2 head",blob(read(repo,plan["g2_head"],test)),None)
             patch=read(repo,plan["g2_review_handoff"],spec["patch"])
-            outputs,receipt=project_g2_review_handoff(spec,phead,patch)
-            report["review_plan_handoff"]=receipt
-            triples[ppath]=(pbase,pours,outputs[ppath])
+            plan_stage=None
+            if "g2_plan_review_handoff" in plan:
+                next_spec=plan["g2_plan_review_patch"]; next_test=next_spec["test"]
+                if next_test in triples or next_test in (test,ppath):
+                    raise ValueError("G2 plan-set test overlaps existing projection")
+                pin("G2 plan-set test absent on exact G2 base",blob(read(repo,plan["g2_base"],next_test)),None)
+                pin("G2 plan-set test absent on exact G2 head",blob(read(repo,plan["g2_head"],next_test)),None)
+                plan_stage=(next_spec,read(repo,plan["g2_plan_review_handoff"],next_spec["patch"]))
+            outputs,receipts=project_g2_review_stack(spec,phead,patch,plan_stage)
+            report["review_plan_handoff"]=receipts[0]
+            if plan_stage is not None:
+                report["review_plan_set_handoff"]=receipts[1]
+            triples[ppath]=(pbase,pours,outputs.pop(ppath))
+            for test,data in outputs.items():
+                triples[test]=(None,read(repo,plan["integration"],test),data)
+
+        if "g1_focus_handoff" in plan:
+            spec=plan["g1_focus_patch"]; fpath=spec["path"]; test=spec["test"]
+            if fpath==test or fpath in triples or test in triples:
+                raise ValueError("focus scope preflight or test overlaps existing projection")
+            fbase=read(repo,plan["g1"],fpath)
+            pin("focus variant test absent on exact G1",blob(read(repo,plan["g1"],test)),None)
+            patch=read(repo,plan["g1_focus_handoff"],spec["patch"])
+            outputs,receipt=project_focus_handoff(spec,fbase,patch)
+            report["focus_variant_handoff"]=receipt
+            triples[fpath]=(fbase,read(repo,plan["integration"],fpath),outputs[fpath])
             triples[test]=(None,read(repo,plan["integration"],test),outputs[test])
 
         pairs, conflicts = {}, []

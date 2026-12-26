@@ -29,6 +29,18 @@ G2_REVIEW_EXPECT = G2_EXPECT.replace(b"review_set=old",b"review_set=atomic-ref-s
 G2_REVIEW_PATCH = "g2_review.patch"
 G2_REVIEW_TEST = "src/test_candidate_review_set.py"
 G2_REVIEW_TEST_BYTES = b"assert misplaced_candidate_review_holds_set()\n"
+G2_PLAN_SUFFIX = b"\n5\n\n6\n\n7\n\n8\n\nplan_review_set=old\n"
+G2_BASE += G2_PLAN_SUFFIX
+G2_INTEGRATED += G2_PLAN_SUFFIX
+G2_HEAD += G2_PLAN_SUFFIX
+G2_EXPECT += G2_PLAN_SUFFIX
+G2_REVIEW_PROJECTED += G2_PLAN_SUFFIX
+G2_REVIEW_EXPECT += G2_PLAN_SUFFIX
+G2_PLAN_REVIEW_PROJECTED = G2_REVIEW_PROJECTED.replace(b"plan_review_set=old",b"plan_review_set=atomic-claim-set")
+G2_PLAN_REVIEW_EXPECT = G2_REVIEW_EXPECT.replace(b"plan_review_set=old",b"plan_review_set=atomic-claim-set")
+G2_PLAN_REVIEW_PATCH = "g2_plan_review.patch"
+G2_PLAN_REVIEW_TEST = "src/test_plan_review_set.py"
+G2_PLAN_REVIEW_TEST_BYTES = b"assert unresolved_plan_reference_holds_claim_routing()\n"
 NEW_TEST = b"assert pressure_guard_is_active()\n"
 METRIC_PATCH = "metric.patch"
 PAYER_PATCH = "payer.patch"
@@ -52,6 +64,14 @@ ACCEPTANCE_PATH = "src/test_acceptance.py"
 ACCEPTANCE_BASE = b"receipt_guard=old\n\n1\n\n2\n\n3\n\n4\n\npreproof_cap=old\n"
 ACCEPTANCE_HEAD = ACCEPTANCE_BASE.replace(b"preproof_cap=old",b"preproof_cap=bounded")
 ACCEPTANCE_EXPECT = ACCEPTANCE_HEAD.replace(b"receipt_guard=old",b"receipt_guard=external-proof")
+FOCUS_PATH = "src/research_preflight.py"
+FOCUS_TEST = "src/test_focus_variant_scope.py"
+FOCUS_PATCH = "focus.patch"
+FOCUS_BASE = b"admission_recovery=old\n\n1\n\n2\n\n3\n\n4\n\nfocus_variant=old\n"
+FOCUS_PROJECTED = FOCUS_BASE.replace(b"focus_variant=old",b"focus_variant=exact-ledger-frame")
+FOCUS_INTEGRATED = FOCUS_BASE.replace(b"admission_recovery=old",b"admission_recovery=canonical-verified")
+FOCUS_EXPECT = FOCUS_PROJECTED.replace(b"admission_recovery=old",b"admission_recovery=canonical-verified")
+FOCUS_TEST_BYTES = b"assert explicit_focus_variant_never_inherits_old_scope()\n"
 
 
 class ReconcileTest(unittest.TestCase):
@@ -63,7 +83,7 @@ class ReconcileTest(unittest.TestCase):
         git(self.repo,"init","--quiet")
         git(self.repo,"config","user.name","synthetic")
         git(self.repo,"config","user.email","synthetic@example.invalid")
-        self.g1 = self.commit({PATH: BASE, G2_PATH: G2_BASE,RUNTIME_PATH:RUNTIME_BASE,ACCEPTANCE_PATH:ACCEPTANCE_BASE},"base")
+        self.g1 = self.commit({PATH: BASE, G2_PATH: G2_BASE,RUNTIME_PATH:RUNTIME_BASE,ACCEPTANCE_PATH:ACCEPTANCE_BASE,FOCUS_PATH:FOCUS_BASE},"base")
         # Acceptance regression predates the direct G2 delta, as in the real graph.
         self.g2_base = self.commit({ACCEPTANCE_PATH:ACCEPTANCE_HEAD},"prior Goal2 acceptance")
         self.g2_head = self.commit({G2_PATH: G2_HEAD,G2_TEST: NEW_TEST},"Goal2")
@@ -162,6 +182,116 @@ class ReconcileTest(unittest.TestCase):
         self.plan["g2_review_patch"]={"path":G2_PATH,"base_blob":blob(G2_HEAD),
             "patch":G2_REVIEW_PATCH,"patch_blob":blob(patch_bytes),"patch_sha256":hashlib.sha256(patch_bytes).hexdigest(),
             "projected_plan_blob":blob(G2_REVIEW_PROJECTED),"test":G2_REVIEW_TEST,"test_blob":blob(G2_REVIEW_TEST_BYTES)}
+
+    def add_focus_stack(self):
+        self.write(FOCUS_PATH,FOCUS_PROJECTED)
+        self.write(FOCUS_TEST,FOCUS_TEST_BYTES)
+        git(self.repo,"add","--all")
+        patch_bytes=git(self.repo,"diff","--cached","--",FOCUS_PATH,FOCUS_TEST).stdout
+        git(self.repo,"commit","--quiet","-m","synthetic focus guard")
+        handoff=self.commit({FOCUS_PATCH:patch_bytes},"synthetic G1 focus handoff")
+        git(self.repo,"checkout","--detach",self.g1)
+        self.plan["g1_focus_handoff"]=handoff
+        self.plan["g1_focus_patch"]={"path":FOCUS_PATH,"base_blob":blob(FOCUS_BASE),
+            "patch":FOCUS_PATCH,"patch_blob":blob(patch_bytes),"patch_sha256":hashlib.sha256(patch_bytes).hexdigest(),
+            "projected_preflight_blob":blob(FOCUS_PROJECTED),"test":FOCUS_TEST,"test_blob":blob(FOCUS_TEST_BYTES)}
+
+    def test_focus_guard_preserves_integrated_admission_recovery(self):
+        self.add_focus_stack()
+        r=self.run_preview({PATH:G1_INTEGRATED,G2_PATH:G2_INTEGRATED,FOCUS_PATH:FOCUS_INTEGRATED})
+        self.assertEqual(r["status"],"PREVIEW_READY_REVIEW_AND_TEST_REQUIRED",r)
+        self.assertEqual(r["focus_variant_handoff"]["base_preflight_blob"],blob(FOCUS_BASE))
+        self.assertEqual(r["focus_variant_handoff"]["projected_preflight_blob"],blob(FOCUS_PROJECTED))
+        self.assertEqual(r["files"][FOCUS_PATH]["preview_blob"],blob(FOCUS_EXPECT))
+        self.apply_preview()
+        self.assertEqual((self.repo/FOCUS_PATH).read_bytes(),FOCUS_EXPECT)
+        self.assertEqual((self.repo/FOCUS_TEST).read_bytes(),FOCUS_TEST_BYTES)
+
+    def test_focus_guard_competing_scope_conflict_blocks_all_patch(self):
+        self.add_focus_stack()
+        competing=FOCUS_INTEGRATED.replace(b"focus_variant=old",b"focus_variant=inherit-unrelated-frame")
+        r=self.run_preview({PATH:G1_INTEGRATED,G2_PATH:G2_INTEGRATED,FOCUS_PATH:competing})
+        self.assertEqual(r["status"],"BLOCKED_CONFLICT",r)
+        self.assertEqual(r["conflicts"],[FOCUS_PATH])
+        self.assertFalse((self.output/"candidate.patch").exists())
+
+    def test_focus_guard_competing_added_test_conflict(self):
+        self.add_focus_stack()
+        r=self.run_preview({PATH:G1_INTEGRATED,G2_PATH:G2_INTEGRATED,FOCUS_TEST:b"conflicting test\n"})
+        self.assertEqual(r["status"],"BLOCKED_CONFLICT",r)
+        self.assertEqual(r["files"][FOCUS_TEST]["status"],"CONFLICT_ADD_DELETE")
+        self.assertFalse((self.output/"candidate.patch").exists())
+
+    def test_focus_guard_wrong_projection_pin_blocks(self):
+        self.add_focus_stack()
+        self.plan["g1_focus_patch"]["projected_preflight_blob"]="0"*40
+        r=self.run_preview({PATH:G1_INTEGRATED,G2_PATH:G2_INTEGRATED})
+        self.assertEqual(r["status"],"BLOCKED_PIN_OR_ARTIFACT",r)
+        self.assertIn("focus.patch output "+FOCUS_PATH,r["error"])
+        self.assertFalse((self.output/"candidate.patch").exists())
+
+    def add_g2_plan_review_stack(self):
+        self.add_g2_review_stack()
+        git(self.repo,"checkout","--detach",self.g2_head)
+        self.commit({G2_PATH:G2_REVIEW_PROJECTED,G2_REVIEW_TEST:G2_REVIEW_TEST_BYTES},"synthetic G2 candidate predecessor")
+        self.write(G2_PATH,G2_PLAN_REVIEW_PROJECTED)
+        self.write(G2_PLAN_REVIEW_TEST,G2_PLAN_REVIEW_TEST_BYTES)
+        git(self.repo,"add","--all")
+        patch_bytes=git(self.repo,"diff","--cached","--",G2_PATH,G2_PLAN_REVIEW_TEST).stdout
+        git(self.repo,"commit","--quiet","-m","synthetic G2 plan-set stage")
+        handoff=self.commit({G2_PLAN_REVIEW_PATCH:patch_bytes},"synthetic G2 plan-set handoff")
+        git(self.repo,"checkout","--detach",self.g1)
+        self.plan["g2_plan_review_handoff"]=handoff
+        self.plan["g2_plan_review_patch"]={"path":G2_PATH,"base_blob":blob(G2_REVIEW_PROJECTED),
+            "patch":G2_PLAN_REVIEW_PATCH,"patch_blob":blob(patch_bytes),"patch_sha256":hashlib.sha256(patch_bytes).hexdigest(),
+            "projected_plan_blob":blob(G2_PLAN_REVIEW_PROJECTED),"test":G2_PLAN_REVIEW_TEST,"test_blob":blob(G2_PLAN_REVIEW_TEST_BYTES)}
+
+    def test_plan_set_partial_previous_application_keeps_candidate_test_and_receipt_lineage(self):
+        self.add_g2_plan_review_stack()
+        r=self.run_preview({PATH:G1_INTEGRATED,G2_PATH:G2_REVIEW_EXPECT,G2_REVIEW_TEST:G2_REVIEW_TEST_BYTES})
+        self.assertEqual(r["status"],"PREVIEW_READY_REVIEW_AND_TEST_REQUIRED",r)
+        self.assertEqual(r["files"][G2_PATH]["base_blob"],blob(G2_BASE))
+        self.assertEqual(r["review_plan_handoff"]["projected_plan_blob"],blob(G2_REVIEW_PROJECTED))
+        self.assertEqual(r["review_plan_set_handoff"]["base_plan_blob"],blob(G2_REVIEW_PROJECTED))
+        self.assertEqual(r["review_plan_set_handoff"]["projected_plan_blob"],blob(G2_PLAN_REVIEW_PROJECTED))
+        self.assertEqual(r["files"][G2_REVIEW_TEST]["status"],"ALREADY_PRESENT_OR_EQUAL")
+        self.assertNotIn(b"diff --git a/"+G2_REVIEW_TEST.encode(),(self.output/"candidate.patch").read_bytes())
+        self.apply_preview()
+        self.assertEqual((self.repo/G2_PATH).read_bytes(),G2_PLAN_REVIEW_EXPECT)
+        self.assertEqual((self.repo/G2_PLAN_REVIEW_TEST).read_bytes(),G2_PLAN_REVIEW_TEST_BYTES)
+        self.assertEqual((self.repo/G2_PATH).read_bytes().count(b"review_set=atomic-ref-set"),1)
+
+    def test_plan_set_conflicting_existing_claim_guard_fails_closed(self):
+        self.add_g2_plan_review_stack()
+        competing=G2_REVIEW_EXPECT.replace(b"plan_review_set=old",b"plan_review_set=favorable-subset")
+        r=self.run_preview({PATH:G1_INTEGRATED,G2_PATH:competing})
+        self.assertEqual(r["status"],"BLOCKED_CONFLICT",r)
+        self.assertEqual(r["conflicts"],[G2_PATH])
+        self.assertFalse((self.output/"candidate.patch").exists())
+
+    def test_plan_set_conflicting_added_test_fails_closed(self):
+        self.add_g2_plan_review_stack()
+        r=self.run_preview({PATH:G1_INTEGRATED,G2_PATH:G2_REVIEW_EXPECT,G2_PLAN_REVIEW_TEST:b"conflicting added test\n"})
+        self.assertEqual(r["status"],"BLOCKED_CONFLICT",r)
+        self.assertEqual(r["files"][G2_PLAN_REVIEW_TEST]["status"],"CONFLICT_ADD_DELETE")
+        self.assertFalse((self.output/"candidate.patch").exists())
+
+    def test_plan_set_wrong_predecessor_or_order_fails_closed(self):
+        self.add_g2_plan_review_stack()
+        self.plan["g2_review_patch"],self.plan["g2_plan_review_patch"]=self.plan["g2_plan_review_patch"],self.plan["g2_review_patch"]
+        self.plan["g2_review_handoff"],self.plan["g2_plan_review_handoff"]=self.plan["g2_plan_review_handoff"],self.plan["g2_review_handoff"]
+        r=self.run_preview({PATH:G1_INTEGRATED,G2_PATH:G2_EXPECT})
+        self.assertEqual(r["status"],"BLOCKED_PIN_OR_ARTIFACT",r)
+        self.assertIn("review plan exact G2 head",r["error"])
+        self.assertFalse((self.output/"candidate.patch").exists())
+
+    def test_plan_set_missing_candidate_predecessor_fails_closed(self):
+        self.add_g2_plan_review_stack()
+        self.plan.pop("g2_review_patch");self.plan.pop("g2_review_handoff")
+        r=self.run_preview({PATH:G1_INTEGRATED,G2_PATH:G2_EXPECT})
+        self.assertEqual(r["status"],"BLOCKED_PIN_OR_ARTIFACT",r)
+        self.assertIn("requires exact preceding candidate-set handoff",r["error"])
+        self.assertFalse((self.output/"candidate.patch").exists())
 
     def test_all_handoffs_partial_prior_application_merge_without_repeating_g2_payer(self):
         self.add_scope_stack();self.add_runtime_and_acceptance();self.add_g2_review_stack()

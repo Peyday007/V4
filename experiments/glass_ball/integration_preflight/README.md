@@ -11,6 +11,8 @@ comments 8080819683, 8081161550 and 8081285320 the exact references are:
 * G1 metric-v2 and final explicit-other-payer scope handoffs: 5dfe7d87c526d653af3bff9f5b9dd3005c3dec41
 * G1 superseding v2 review-scope runtime handoff: 1e313038a9865a099b8799d50eea0c3f166939de
 * G2 candidate-review set hold handoff: 6f282e141728d74d65f126886fb6bc03c2f60ae0
+* G2 protected plan-review set hold handoff: a0a6a0ff68da5b5ed6911f59358b219a1b481ec8
+* G1 superseding explicit focus-variant scope v2 handoff: c3e513199e7d895f111c5fd67ce19a79fc17483c
 * G1/G2 common ancestor for existing acceptance-test update: dd92aca4d711da73dc53395804454f0f32230dc4
 
 Latest issue/head changes require rechecking pins before execution. Do not update the
@@ -37,12 +39,17 @@ pins from guesswork or infer the bundle tree from its result report.
    and SHA256, exact scope, stage investigation and both added test blobs. It never
    applies the combined stack to the already integrated file. It separately projects
    the superseding review-scope runtime patch and new test onto exact G1 runtime
-   (not the integrated runtime). The G2 candidate-review set hold patch and test are
-   applied to the exact pinned G2 head `plan_integration.py`, then merged as a combined
-   delta from the original G2 direct parent. The existing G2 acceptance-test update
+   (not the integrated runtime). The G2 candidate-review set hold patch, then the
+   protected plan-review set hold patch, are applied in exact sequence to the pinned
+   G2 head `plan_integration.py`; both new test files and the intermediate projected
+   blob are checked, then merged as a combined delta from the original G2 direct
+   parent. Never apply either patch directly to an already integrated file. The existing G2 acceptance-test update
    predates that direct delta, so it uses the unique verified G1/G2 common ancestor,
    whose exact acceptance bytes equal G1's, as the merge base. It performs per-file
-   three-way merge against exact original/ours/new, including the two new tests. A conflict or wrong pin
+   three-way merge against exact original/ours/new, including the added tests. The G1
+   focus-variant preflight guard is projected separately against exact G1
+   `research_preflight.py`, then merged with the actual integrated preflight code;
+   never overwrite source-search recovery from original af2065. A conflict or wrong pin
    emits only review.json; wholly or partly incorporated identical G4/scope changes are not applied twice.
    Competing content at an added scope/review test path or overlapping changed
    acceptance test also blocks the preview. Existing exact changes plus independent
@@ -58,9 +65,11 @@ pins from guesswork or infer the bundle tree from its result report.
    turning ambiguous roles into negative facts. Preserve exact protected CLI flags,
    authenticated identity metadata, unique current packet references, and G2's atomic
    candidate review set; a supplied unresolved/misaddressed review reference invalidates
-   active dispositions even if an individual PASS was authenticated. An unresolved set
-   does not mean a candidate was rejected, and review identity is not external receipt
-   or funding proof. Preserve the updated G2 acceptance checks preventing first-order
+   active dispositions even if an individual PASS was authenticated. Preserve the
+   analogous plan-review claim-set hold: unresolved supplied references prevent active
+   partial claim routing while retaining valid individual claims as unresolved context.
+   Neither hold means a candidate or plan was rejected, and review identity is not
+   external receipt or funding proof. Preserve the updated G2 acceptance checks preventing first-order
    commitments from exceeding the declared preproof cap. Re-check current peers and scope. If no conflict, inspect
    review.json and candidate.patch and verify current checkout still exactly af2065.
    Apply only in new isolated worktree: `git apply --check /tmp/.../candidate.patch`;
@@ -99,12 +108,15 @@ pins from guesswork or infer the bundle tree from its result report.
    other payee evidence, genuine entrant positive controls, ambiguity and mixed
    source controls, preserving complete original quote text. Previous 96-test exact
    stack results (issue #2 comment 8081285320) are not integrated results.
-   Run both new review scope/identity and candidate review set alignment tests, the
-   existing protected plan/candidate bridge tests, G2 acceptance, and relevant
+   Run new review scope/identity, candidate review set and plan review set alignment
+   tests, the existing protected plan/candidate bridge tests, G2 acceptance, and relevant
    original retained-ledger actual tests. Confirm conflicting comments, wrong issue,
    invalid identity, misaddressed/invalid references are held without a favorable
    subset being admitted, while disjoint current valid references remain usable.
-   These controls must not become actual funding, receipt or fit proof.
+   These controls must not become actual funding, receipt or fit proof. Reproduce the
+   actual G1 focus-scope mismatch on the immutable ledger, plus the held-role first
+   profile migration and invalid migration lineage controls; preserve genuine same-scope
+   preparation and do not treat a hold as candidate rejection.
    Exercise a held-out
    control with all prerequisites and adversarial cases excluding real authorization.
    Verify root acceptance register and exact resulting commit/tree, reviewable diff,
@@ -172,3 +184,38 @@ application with newer independent content, actual merge-base pin, overlapping
 runtime/plan/acceptance conflicts, conflicting added tests, and wrong projected
 bytes. No candidate patch is emitted on a conflict or pin failure. These verify
 the helper, not actual canonical Brain integration or commercial outcomes.
+
+## Protected plan-review set extension
+G2 candidate-set projection `afed1eb15be2331a1da0c49d71d233672d757642` is the
+required predecessor (not a substitute for original G2 head). The newly published
+plan-review set patch has Git blob `7ce3623fe55cf567853d56ad38898e58385ac605`
+and SHA256 `4e1527cc646298d65af2b00858621de8716c3a3edb678e40df1ab2a1a6f4dc11`.
+Exact final projection reproduced through the helper:
+`883131a80c2bd705a670d4ada091922c2c227cdd`; candidate-set test unchanged
+`18ddf3a170d9cef356119f01c483fc0df290e1c1`, new plan-set test
+`a0735e8cc320994f13a9e2c7efd678b025ee8be9`. Both stage receipts and final blobs
+recorded in `actual-projection-receipt.json`. Five new focused synthetic tests
+passed: partial prior candidate-set application, competing same-file claim guard,
+competing new test, wrong stage order, and missing candidate predecessor. Prior
+runtime, investigation, acceptance and immutable-ledger pins are unchanged.
+Neither controlled plan-claim routing nor the local projection establishes actual
+receipt proof, funding, plan qualification or permission; original af2065 remains
+unavailable.
+
+## Explicit focus-variant scope extension
+The superseding focus-v2 G1 patch (not the earlier v1) preserves the explicit source
+handoff variant and checks frozen migration origin/invalid lineage before staging
+research against an existing commercial frame. Exact original G1
+`research_preflight.py` blob `468956a550a49729ad3b69b99293c8b464ed54c2` projects
+through patch blob `a2be2c59f2f15a9b8e66c972c99e66ded982cc98`, SHA256
+`b2017f675f90027f99c897eb99468fd56206fdec340170c99f720c27720d3fcb`, to
+`06a6bf15a54c3c63b0ee156b3fd996d81182268d`; new test blob
+`376099f29e7e083150c5218ba2240d9b126a99cb`. Local exact projection reproduced.
+Four new focused synthetic helper tests passed: preserve integrated admission recovery,
+competing same-file focus guard, competing added test, and wrong projection pin.
+The helper uses the exact original G1 preflight as the base and actual af2065 file as
+ours for a three-way; no change to earlier G1/G4 projections. The remote handoff ref is pinned to `c3e513199e7d895f111c5fd67ce19a79fc17483c`;
+its exact patch blob was independently confirmed. See combined projection receipt.
+The final combined helper suite of 37/37 synthetic tests passed (28 prior, five
+plan-set and four focus checks), no skips. This is helper behavior verification,
+not original integration, actual commercial qualification or external receipt proof.
