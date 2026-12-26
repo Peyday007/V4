@@ -1,0 +1,788 @@
+{
+  "after": {
+    "actual": [
+      {
+        "actual_failed_result_sha256": "3648f9e2b39b5a61117fb63ebab607c39bce8841bf9f97f534f4f32cfe8d8bb1",
+        "execution_authorized": false,
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "missing_evidence_result_hashes": [
+          "266da1098ff9b2152ae8086c328cb56de21ba5d5ad4873252ea22d57f8bb8cc4",
+          "436e69e4991626618ec5203bc3b58cbb1bf0b45d49e21ff9ad53a8e5292390ac"
+        ],
+        "projection": {
+          "execution_authorized": false,
+          "numeric_sha256": "0eacb0106c527c303566eeb4e5d14d2220f75cad7dff36214263fc4b308dca62",
+          "outcome_sha256": "1417a16a1daa348030b2dfd0a9b62d53a3e7346554b19d1b7f10d6cad7bb037e",
+          "stage_sha256": "f5fbaca9dab25774c2cd4964eda444755c4708df373d41fcc7189000df4486a0",
+          "stages": {
+            "proof_review": {
+              "allowed_review_decisions": [
+                "STOP_OR_HOLD",
+                "OBJECTIVE_MET_NO_FURTHER_COMMITMENT",
+                "REQUEST_SEPARATE_RECONSTRUCTION"
+              ],
+              "depends_on": [],
+              "depends_on_any": [],
+              "required_resolutions_by_branch": {
+                "CENSORED_OR_UNRECONCILED": [
+                  "record_exact_bookings_delivery_acceptance_and_clearance_or_absence",
+                  "reconcile_incurred_setup_acquisition_supplier_costs_fees_refunds_and_liabilities",
+                  "retain_unknown_or_outstanding_liability_open_hold_new_commitments_no_imputed_cash"
+                ],
+                "COMPLETE": [
+                  "record_exact_bookings_delivery_acceptance_and_clearance_or_absence",
+                  "reconcile_incurred_setup_acquisition_supplier_costs_fees_refunds_and_liabilities",
+                  "compare_actual_remaining_objective_without_imputed_payment"
+                ],
+                "NOT_RUN": [
+                  "record_missing_authorization_or_prerequisite_or_earlier_stop",
+                  "record_no_actual_new_commitment_or_reconcile_any_incurred_expense",
+                  "record_exact_bookings_delivery_acceptance_and_clearance_or_absence",
+                  "reconcile_incurred_setup_acquisition_supplier_costs_fees_refunds_and_liabilities"
+                ],
+                "STOPPED_OR_BELOW_THRESHOLD": [
+                  "record_exact_bookings_delivery_acceptance_and_clearance_or_absence",
+                  "reconcile_incurred_setup_acquisition_supplier_costs_fees_refunds_and_liabilities",
+                  "stop_new_commitments_record_no_proof_no_release"
+                ]
+              },
+              "resolution_rule": "RECORD_ACTUAL_STATUS_EVEN_IF_NOT_RUN_STOPPED_REJECTED_OR_UNRECONCILED; NO_SUCCESS_PREREQUISITE"
+            },
+            "reconcile": {
+              "depends_on": [],
+              "depends_on_any": [],
+              "required_resolutions_by_branch": {
+                "CENSORED_OR_UNRECONCILED": [
+                  "record_exact_bookings_delivery_acceptance_and_clearance_or_absence",
+                  "reconcile_incurred_setup_acquisition_supplier_costs_fees_refunds_and_liabilities",
+                  "retain_unknown_or_outstanding_liability_open_hold_new_commitments_no_imputed_cash"
+                ],
+                "COMPLETE": [
+                  "record_exact_bookings_delivery_acceptance_and_clearance_or_absence",
+                  "reconcile_incurred_setup_acquisition_supplier_costs_fees_refunds_and_liabilities",
+                  "compare_actual_remaining_objective_without_imputed_payment"
+                ],
+                "NOT_RUN": [
+                  "record_missing_authorization_or_prerequisite_or_earlier_stop",
+                  "record_no_actual_new_commitment_or_reconcile_any_incurred_expense",
+                  "record_exact_bookings_delivery_acceptance_and_clearance_or_absence",
+                  "reconcile_incurred_setup_acquisition_supplier_costs_fees_refunds_and_liabilities"
+                ],
+                "STOPPED_OR_BELOW_THRESHOLD": [
+                  "record_exact_bookings_delivery_acceptance_and_clearance_or_absence",
+                  "reconcile_incurred_setup_acquisition_supplier_costs_fees_refunds_and_liabilities",
+                  "stop_new_commitments_record_no_proof_no_release"
+                ]
+              },
+              "resolution_rule": "RECORD_ACTUAL_STATUS_EVEN_IF_NOT_RUN_STOPPED_REJECTED_OR_UNRECONCILED; NO_SUCCESS_PREREQUISITE"
+            },
+            "scale": {
+              "authorized_in_current_plan": false,
+              "conditional_dependency_on_review_decision": "SEPARATELY_RECONSTRUCTED_AND_AUTHORIZED",
+              "depends_on": [
+                "proof_review"
+              ]
+            }
+          },
+          "status": "CONDITIONAL_PATH_BLOCKED",
+          "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+        },
+        "qualified": 0,
+        "selected": null
+      },
+      {
+        "actual_failed_result_sha256": "4cd493e32cfe6112ced42baea62b5a01627eded7e9a8c4ffea6e8a4fe0702ce3",
+        "execution_authorized": false,
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "missing_evidence_result_hashes": [
+          "273b9a0d756a16340b73e61d24b96e3568d9d06610cb2a7dbede40af2e9219a8",
+          "2193f9794f8e7c34471e9aee6fe598c00d6ecfd50db63d7c5ed0907b77fe7937"
+        ],
+        "projection": {
+          "execution_authorized": false,
+          "numeric_sha256": "0eacb0106c527c303566eeb4e5d14d2220f75cad7dff36214263fc4b308dca62",
+          "outcome_sha256": "1417a16a1daa348030b2dfd0a9b62d53a3e7346554b19d1b7f10d6cad7bb037e",
+          "stage_sha256": "f5fbaca9dab25774c2cd4964eda444755c4708df373d41fcc7189000df4486a0",
+          "stages": {
+            "proof_review": {
+              "allowed_review_decisions": [
+                "STOP_OR_HOLD",
+                "OBJECTIVE_MET_NO_FURTHER_COMMITMENT",
+                "REQUEST_SEPARATE_RECONSTRUCTION"
+              ],
+              "depends_on": [],
+              "depends_on_any": [],
+              "required_resolutions_by_branch": {
+                "CENSORED_OR_UNRECONCILED": [
+                  "record_exact_bookings_delivery_acceptance_and_clearance_or_absence",
+                  "reconcile_incurred_setup_acquisition_supplier_costs_fees_refunds_and_liabilities",
+                  "retain_unknown_or_outstanding_liability_open_hold_new_commitments_no_imputed_cash"
+                ],
+                "COMPLETE": [
+                  "record_exact_bookings_delivery_acceptance_and_clearance_or_absence",
+                  "reconcile_incurred_setup_acquisition_supplier_costs_fees_refunds_and_liabilities",
+                  "compare_actual_remaining_objective_without_imputed_payment"
+                ],
+                "NOT_RUN": [
+                  "record_missing_authorization_or_prerequisite_or_earlier_stop",
+                  "record_no_actual_new_commitment_or_reconcile_any_incurred_expense",
+                  "record_exact_bookings_delivery_acceptance_and_clearance_or_absence",
+                  "reconcile_incurred_setup_acquisition_supplier_costs_fees_refunds_and_liabilities"
+                ],
+                "STOPPED_OR_BELOW_THRESHOLD": [
+                  "record_exact_bookings_delivery_acceptance_and_clearance_or_absence",
+                  "reconcile_incurred_setup_acquisition_supplier_costs_fees_refunds_and_liabilities",
+                  "stop_new_commitments_record_no_proof_no_release"
+                ]
+              },
+              "resolution_rule": "RECORD_ACTUAL_STATUS_EVEN_IF_NOT_RUN_STOPPED_REJECTED_OR_UNRECONCILED; NO_SUCCESS_PREREQUISITE"
+            },
+            "reconcile": {
+              "depends_on": [],
+              "depends_on_any": [],
+              "required_resolutions_by_branch": {
+                "CENSORED_OR_UNRECONCILED": [
+                  "record_exact_bookings_delivery_acceptance_and_clearance_or_absence",
+                  "reconcile_incurred_setup_acquisition_supplier_costs_fees_refunds_and_liabilities",
+                  "retain_unknown_or_outstanding_liability_open_hold_new_commitments_no_imputed_cash"
+                ],
+                "COMPLETE": [
+                  "record_exact_bookings_delivery_acceptance_and_clearance_or_absence",
+                  "reconcile_incurred_setup_acquisition_supplier_costs_fees_refunds_and_liabilities",
+                  "compare_actual_remaining_objective_without_imputed_payment"
+                ],
+                "NOT_RUN": [
+                  "record_missing_authorization_or_prerequisite_or_earlier_stop",
+                  "record_no_actual_new_commitment_or_reconcile_any_incurred_expense",
+                  "record_exact_bookings_delivery_acceptance_and_clearance_or_absence",
+                  "reconcile_incurred_setup_acquisition_supplier_costs_fees_refunds_and_liabilities"
+                ],
+                "STOPPED_OR_BELOW_THRESHOLD": [
+                  "record_exact_bookings_delivery_acceptance_and_clearance_or_absence",
+                  "reconcile_incurred_setup_acquisition_supplier_costs_fees_refunds_and_liabilities",
+                  "stop_new_commitments_record_no_proof_no_release"
+                ]
+              },
+              "resolution_rule": "RECORD_ACTUAL_STATUS_EVEN_IF_NOT_RUN_STOPPED_REJECTED_OR_UNRECONCILED; NO_SUCCESS_PREREQUISITE"
+            },
+            "scale": {
+              "authorized_in_current_plan": false,
+              "conditional_dependency_on_review_decision": "SEPARATELY_RECONSTRUCTED_AND_AUTHORIZED",
+              "depends_on": [
+                "proof_review"
+              ]
+            }
+          },
+          "status": "CONDITIONAL_PATH_BLOCKED",
+          "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+        },
+        "qualified": 0,
+        "selected": null
+      },
+      {
+        "actual_failed_result_sha256": "7343ad7981ca80e01f4815ac1c3510835e67490a1f6d67c3729be223b8c266c8",
+        "execution_authorized": false,
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "missing_evidence_result_hashes": [
+          "831186807376f17ee0ada077c3fb2d885542c6f65f569cd89ab488bc45619f5f",
+          "f9179ec29c8e4dc23618f72aab247b8c148317de9ead4449493f8315b6a4bc53"
+        ],
+        "projection": {
+          "execution_authorized": false,
+          "numeric_sha256": "0eacb0106c527c303566eeb4e5d14d2220f75cad7dff36214263fc4b308dca62",
+          "outcome_sha256": "1417a16a1daa348030b2dfd0a9b62d53a3e7346554b19d1b7f10d6cad7bb037e",
+          "stage_sha256": "f5fbaca9dab25774c2cd4964eda444755c4708df373d41fcc7189000df4486a0",
+          "stages": {
+            "proof_review": {
+              "allowed_review_decisions": [
+                "STOP_OR_HOLD",
+                "OBJECTIVE_MET_NO_FURTHER_COMMITMENT",
+                "REQUEST_SEPARATE_RECONSTRUCTION"
+              ],
+              "depends_on": [],
+              "depends_on_any": [],
+              "required_resolutions_by_branch": {
+                "CENSORED_OR_UNRECONCILED": [
+                  "record_exact_bookings_delivery_acceptance_and_clearance_or_absence",
+                  "reconcile_incurred_setup_acquisition_supplier_costs_fees_refunds_and_liabilities",
+                  "retain_unknown_or_outstanding_liability_open_hold_new_commitments_no_imputed_cash"
+                ],
+                "COMPLETE": [
+                  "record_exact_bookings_delivery_acceptance_and_clearance_or_absence",
+                  "reconcile_incurred_setup_acquisition_supplier_costs_fees_refunds_and_liabilities",
+                  "compare_actual_remaining_objective_without_imputed_payment"
+                ],
+                "NOT_RUN": [
+                  "record_missing_authorization_or_prerequisite_or_earlier_stop",
+                  "record_no_actual_new_commitment_or_reconcile_any_incurred_expense",
+                  "record_exact_bookings_delivery_acceptance_and_clearance_or_absence",
+                  "reconcile_incurred_setup_acquisition_supplier_costs_fees_refunds_and_liabilities"
+                ],
+                "STOPPED_OR_BELOW_THRESHOLD": [
+                  "record_exact_bookings_delivery_acceptance_and_clearance_or_absence",
+                  "reconcile_incurred_setup_acquisition_supplier_costs_fees_refunds_and_liabilities",
+                  "stop_new_commitments_record_no_proof_no_release"
+                ]
+              },
+              "resolution_rule": "RECORD_ACTUAL_STATUS_EVEN_IF_NOT_RUN_STOPPED_REJECTED_OR_UNRECONCILED; NO_SUCCESS_PREREQUISITE"
+            },
+            "reconcile": {
+              "depends_on": [],
+              "depends_on_any": [],
+              "required_resolutions_by_branch": {
+                "CENSORED_OR_UNRECONCILED": [
+                  "record_exact_bookings_delivery_acceptance_and_clearance_or_absence",
+                  "reconcile_incurred_setup_acquisition_supplier_costs_fees_refunds_and_liabilities",
+                  "retain_unknown_or_outstanding_liability_open_hold_new_commitments_no_imputed_cash"
+                ],
+                "COMPLETE": [
+                  "record_exact_bookings_delivery_acceptance_and_clearance_or_absence",
+                  "reconcile_incurred_setup_acquisition_supplier_costs_fees_refunds_and_liabilities",
+                  "compare_actual_remaining_objective_without_imputed_payment"
+                ],
+                "NOT_RUN": [
+                  "record_missing_authorization_or_prerequisite_or_earlier_stop",
+                  "record_no_actual_new_commitment_or_reconcile_any_incurred_expense",
+                  "record_exact_bookings_delivery_acceptance_and_clearance_or_absence",
+                  "reconcile_incurred_setup_acquisition_supplier_costs_fees_refunds_and_liabilities"
+                ],
+                "STOPPED_OR_BELOW_THRESHOLD": [
+                  "record_exact_bookings_delivery_acceptance_and_clearance_or_absence",
+                  "reconcile_incurred_setup_acquisition_supplier_costs_fees_refunds_and_liabilities",
+                  "stop_new_commitments_record_no_proof_no_release"
+                ]
+              },
+              "resolution_rule": "RECORD_ACTUAL_STATUS_EVEN_IF_NOT_RUN_STOPPED_REJECTED_OR_UNRECONCILED; NO_SUCCESS_PREREQUISITE"
+            },
+            "scale": {
+              "authorized_in_current_plan": false,
+              "conditional_dependency_on_review_decision": "SEPARATELY_RECONSTRUCTED_AND_AUTHORIZED",
+              "depends_on": [
+                "proof_review"
+              ]
+            }
+          },
+          "status": "CONDITIONAL_PATH_BLOCKED",
+          "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+        },
+        "qualified": 0,
+        "selected": null
+      }
+    ],
+    "authority": false,
+    "controlled_review_request_sha256": "3087f065a808c73e8c020a9c64c9c92632014f350649fc25ac7f6130dc6928bd",
+    "controls": {
+      "archived_proposal_captured_context": {
+        "execution_authorized": false,
+        "numeric_sha256": "0eacb0106c527c303566eeb4e5d14d2220f75cad7dff36214263fc4b308dca62",
+        "outcome_sha256": "1417a16a1daa348030b2dfd0a9b62d53a3e7346554b19d1b7f10d6cad7bb037e",
+        "stage_sha256": "f5fbaca9dab25774c2cd4964eda444755c4708df373d41fcc7189000df4486a0",
+        "stages": {
+          "proof_review": {
+            "allowed_review_decisions": [
+              "STOP_OR_HOLD",
+              "OBJECTIVE_MET_NO_FURTHER_COMMITMENT",
+              "REQUEST_SEPARATE_RECONSTRUCTION"
+            ],
+            "depends_on": [],
+            "depends_on_any": [],
+            "required_resolutions_by_branch": {
+              "CENSORED_OR_UNRECONCILED": [
+                "record_exact_bookings_delivery_acceptance_and_clearance_or_absence",
+                "reconcile_incurred_setup_acquisition_supplier_costs_fees_refunds_and_liabilities",
+                "retain_unknown_or_outstanding_liability_open_hold_new_commitments_no_imputed_cash"
+              ],
+              "COMPLETE": [
+                "record_exact_bookings_delivery_acceptance_and_clearance_or_absence",
+                "reconcile_incurred_setup_acquisition_supplier_costs_fees_refunds_and_liabilities",
+                "compare_actual_remaining_objective_without_imputed_payment"
+              ],
+              "NOT_RUN": [
+                "record_missing_authorization_or_prerequisite_or_earlier_stop",
+                "record_no_actual_new_commitment_or_reconcile_any_incurred_expense",
+                "record_exact_bookings_delivery_acceptance_and_clearance_or_absence",
+                "reconcile_incurred_setup_acquisition_supplier_costs_fees_refunds_and_liabilities"
+              ],
+              "STOPPED_OR_BELOW_THRESHOLD": [
+                "record_exact_bookings_delivery_acceptance_and_clearance_or_absence",
+                "reconcile_incurred_setup_acquisition_supplier_costs_fees_refunds_and_liabilities",
+                "stop_new_commitments_record_no_proof_no_release"
+              ]
+            },
+            "resolution_rule": "RECORD_ACTUAL_STATUS_EVEN_IF_NOT_RUN_STOPPED_REJECTED_OR_UNRECONCILED; NO_SUCCESS_PREREQUISITE"
+          },
+          "reconcile": {
+            "depends_on": [],
+            "depends_on_any": [],
+            "required_resolutions_by_branch": {
+              "CENSORED_OR_UNRECONCILED": [
+                "record_exact_bookings_delivery_acceptance_and_clearance_or_absence",
+                "reconcile_incurred_setup_acquisition_supplier_costs_fees_refunds_and_liabilities",
+                "retain_unknown_or_outstanding_liability_open_hold_new_commitments_no_imputed_cash"
+              ],
+              "COMPLETE": [
+                "record_exact_bookings_delivery_acceptance_and_clearance_or_absence",
+                "reconcile_incurred_setup_acquisition_supplier_costs_fees_refunds_and_liabilities",
+                "compare_actual_remaining_objective_without_imputed_payment"
+              ],
+              "NOT_RUN": [
+                "record_missing_authorization_or_prerequisite_or_earlier_stop",
+                "record_no_actual_new_commitment_or_reconcile_any_incurred_expense",
+                "record_exact_bookings_delivery_acceptance_and_clearance_or_absence",
+                "reconcile_incurred_setup_acquisition_supplier_costs_fees_refunds_and_liabilities"
+              ],
+              "STOPPED_OR_BELOW_THRESHOLD": [
+                "record_exact_bookings_delivery_acceptance_and_clearance_or_absence",
+                "reconcile_incurred_setup_acquisition_supplier_costs_fees_refunds_and_liabilities",
+                "stop_new_commitments_record_no_proof_no_release"
+              ]
+            },
+            "resolution_rule": "RECORD_ACTUAL_STATUS_EVEN_IF_NOT_RUN_STOPPED_REJECTED_OR_UNRECONCILED; NO_SUCCESS_PREREQUISITE"
+          },
+          "scale": {
+            "authorized_in_current_plan": false,
+            "conditional_dependency_on_review_decision": "SEPARATELY_RECONSTRUCTED_AND_AUTHORIZED",
+            "depends_on": [
+              "proof_review"
+            ]
+          }
+        },
+        "status": "CONDITIONAL_PATH_BLOCKED",
+        "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+      },
+      "generic_batch": {
+        "execution_authorized": false,
+        "numeric_sha256": "d1d73eec7ea5e5b59487eea6badded4b2f2838d1c9f04390f0d45336ecb71ec1",
+        "outcome_sha256": "40c70ef7d62ff81ed132f52d231084a3f0cdb105a25e2c66253f9bace4dca287",
+        "stage_sha256": "298056be821c7aa10185e7275fec5d88b3d501ed25ef07b57999087ae40fb151",
+        "stages": {
+          "accepted_delivery": {
+            "conditional_dependency_on_cutoff_decision": "COMMIT_SEPARATELY_AUTHORIZED_BATCH",
+            "depends_on": [
+              "batch_cutoff"
+            ]
+          },
+          "batch_cutoff": {
+            "allowed_cutoff_decisions": [
+              "NOT_RUN",
+              "CANCEL_OR_HOLD",
+              "COMMIT_SEPARATELY_AUTHORIZED_BATCH"
+            ],
+            "authorized_in_current_plan": false,
+            "depends_on": [],
+            "depends_on_any": [],
+            "required_resolutions_by_cutoff_branch": {
+              "CANCEL_OR_HOLD": [
+                "record_retained_cleared_paid_units_or_none",
+                "do_not_commit_supplier",
+                "keep_refunds_and_fees_cash_backed"
+              ],
+              "COMMIT_SEPARATELY_AUTHORIZED_BATCH": [
+                "verify_actual_retained_cleared_unit_threshold",
+                "verify_supplier_terms_funding_all_costs_and_reserves",
+                "verify_fresh_independently_reviewed_bounded_plan_and_current_explicit_owner_authority"
+              ],
+              "NOT_RUN": [
+                "record_denied_or_missing_prerequisite",
+                "record_no_actual_deposits_or_reconcile_incurred_expenses"
+              ]
+            },
+            "resolution_rule": "RECORD_CUTOFF_EVEN_IF_NOT_RUN_ZERO_DEPOSITS_OR_UNRECONCILED; NO_SUCCESS_PREREQUISITE"
+          },
+          "proof_review": {
+            "allowed_review_decisions": [
+              "STOP_OR_HOLD",
+              "OBJECTIVE_MET_NO_FURTHER_COMMITMENT",
+              "REQUEST_SEPARATE_RECONSTRUCTION"
+            ],
+            "depends_on": [],
+            "depends_on_any": [],
+            "required_resolutions_by_branch": {
+              "CENSORED_OR_UNRECONCILED": [
+                "record_cutoff_retained_paid_units_delivery_rejection_payout_and_refunds_or_absence",
+                "reconcile_refundable_cash_incurred_supplier_costs_fees_and_all_remaining_liabilities",
+                "retain_unknown_or_outstanding_liability_open_hold_new_commitments_no_imputed_cash"
+              ],
+              "COMPLETE": [
+                "record_cutoff_retained_paid_units_delivery_rejection_payout_and_refunds_or_absence",
+                "reconcile_refundable_cash_incurred_supplier_costs_fees_and_all_remaining_liabilities",
+                "compare_actual_remaining_objective_without_imputed_payment"
+              ],
+              "NOT_RUN": [
+                "record_missing_authorization_or_prerequisite_or_earlier_stop",
+                "record_no_actual_new_commitment_or_reconcile_any_incurred_expense",
+                "record_cutoff_retained_paid_units_delivery_rejection_payout_and_refunds_or_absence",
+                "reconcile_refundable_cash_incurred_supplier_costs_fees_and_all_remaining_liabilities"
+              ],
+              "STOPPED_OR_BELOW_THRESHOLD": [
+                "record_cutoff_retained_paid_units_delivery_rejection_payout_and_refunds_or_absence",
+                "reconcile_refundable_cash_incurred_supplier_costs_fees_and_all_remaining_liabilities",
+                "stop_new_commitments_record_no_proof_no_release"
+              ]
+            },
+            "resolution_rule": "RECORD_ACTUAL_STATUS_EVEN_IF_NOT_RUN_STOPPED_REJECTED_OR_UNRECONCILED; NO_SUCCESS_PREREQUISITE"
+          },
+          "reconcile": {
+            "depends_on": [],
+            "depends_on_any": [],
+            "required_resolutions_by_branch": {
+              "CENSORED_OR_UNRECONCILED": [
+                "record_cutoff_retained_paid_units_delivery_rejection_payout_and_refunds_or_absence",
+                "reconcile_refundable_cash_incurred_supplier_costs_fees_and_all_remaining_liabilities",
+                "retain_unknown_or_outstanding_liability_open_hold_new_commitments_no_imputed_cash"
+              ],
+              "COMPLETE": [
+                "record_cutoff_retained_paid_units_delivery_rejection_payout_and_refunds_or_absence",
+                "reconcile_refundable_cash_incurred_supplier_costs_fees_and_all_remaining_liabilities",
+                "compare_actual_remaining_objective_without_imputed_payment"
+              ],
+              "NOT_RUN": [
+                "record_missing_authorization_or_prerequisite_or_earlier_stop",
+                "record_no_actual_new_commitment_or_reconcile_any_incurred_expense",
+                "record_cutoff_retained_paid_units_delivery_rejection_payout_and_refunds_or_absence",
+                "reconcile_refundable_cash_incurred_supplier_costs_fees_and_all_remaining_liabilities"
+              ],
+              "STOPPED_OR_BELOW_THRESHOLD": [
+                "record_cutoff_retained_paid_units_delivery_rejection_payout_and_refunds_or_absence",
+                "reconcile_refundable_cash_incurred_supplier_costs_fees_and_all_remaining_liabilities",
+                "stop_new_commitments_record_no_proof_no_release"
+              ]
+            },
+            "resolution_rule": "RECORD_ACTUAL_STATUS_EVEN_IF_NOT_RUN_STOPPED_REJECTED_OR_UNRECONCILED; NO_SUCCESS_PREREQUISITE"
+          }
+        },
+        "status": "CONDITIONAL_PATH_BLOCKED",
+        "verdict": "BATCH_CONDITIONAL_AUDIT_NOT_FIT_VERIFIED"
+      },
+      "generic_recurring": {
+        "execution_authorized": false,
+        "numeric_sha256": "ca5e16fc1a81169d1c645b3c38992ac1a64daaf6ae6589ddd4da422949b36118",
+        "outcome_sha256": "4d7ae0d457995c289b35609ee77efa47de9b19be071b468aa273b32c7b5c8144",
+        "stage_sha256": "d86efd797929424a30240142122cee6ec35f54e5b68161d7ddf36e7955304415",
+        "stages": {
+          "initial_proof_review": {
+            "allowed_review_decisions": [
+              "STOP_OR_HOLD",
+              "OBJECTIVE_MET_NO_FURTHER_COMMITMENT",
+              "REQUEST_SEPARATE_RECONSTRUCTION"
+            ],
+            "depends_on": [],
+            "depends_on_any": [],
+            "required_resolutions_by_branch": {
+              "CENSORED_OR_UNRECONCILED": [
+                "record_each_period_not_run_stopped_rejected_accepted_or_cleared_and_exact_buyer_cohort",
+                "reconcile_period_costs_standing_costs_unpaid_cash_refunds_and_all_remaining_liabilities",
+                "retain_unknown_or_outstanding_liability_open_hold_new_commitments_no_imputed_cash"
+              ],
+              "COMPLETE": [
+                "record_each_period_not_run_stopped_rejected_accepted_or_cleared_and_exact_buyer_cohort",
+                "reconcile_period_costs_standing_costs_unpaid_cash_refunds_and_all_remaining_liabilities",
+                "compare_actual_remaining_objective_without_imputed_payment"
+              ],
+              "NOT_RUN": [
+                "record_missing_authorization_or_prerequisite_or_earlier_stop",
+                "record_no_actual_new_commitment_or_reconcile_any_incurred_expense",
+                "record_each_period_not_run_stopped_rejected_accepted_or_cleared_and_exact_buyer_cohort",
+                "reconcile_period_costs_standing_costs_unpaid_cash_refunds_and_all_remaining_liabilities"
+              ],
+              "STOPPED_OR_BELOW_THRESHOLD": [
+                "record_each_period_not_run_stopped_rejected_accepted_or_cleared_and_exact_buyer_cohort",
+                "reconcile_period_costs_standing_costs_unpaid_cash_refunds_and_all_remaining_liabilities",
+                "stop_new_commitments_record_no_proof_no_release"
+              ]
+            },
+            "resolution_rule": "RECORD_ACTUAL_STATUS_EVEN_IF_NOT_RUN_STOPPED_REJECTED_OR_UNRECONCILED; NO_SUCCESS_PREREQUISITE"
+          },
+          "period_1_commit": {
+            "authorized_in_current_plan": false,
+            "conditional_dependency_on_review_decision": "SEPARATELY_RECONSTRUCTED_AND_AUTHORIZED",
+            "depends_on": [
+              "period_0_clear",
+              "initial_proof_review"
+            ],
+            "prior_stop_rule": "STICKY_STOP_OR_HOLD_FROM_ANY_PRIOR_PERIOD; NO_RESTART_WITHIN_THIS_PLAN"
+          },
+          "period_2_commit": {
+            "authorized_in_current_plan": false,
+            "conditional_dependency_on_review_decision": "SEPARATELY_RECONSTRUCTED_AND_AUTHORIZED",
+            "depends_on": [
+              "period_1_clear",
+              "initial_proof_review"
+            ],
+            "prior_stop_rule": "STICKY_STOP_OR_HOLD_FROM_ANY_PRIOR_PERIOD; NO_RESTART_WITHIN_THIS_PLAN"
+          },
+          "reconcile": {
+            "depends_on": [],
+            "depends_on_any": [],
+            "required_resolutions_by_branch": {
+              "CENSORED_OR_UNRECONCILED": [
+                "record_each_period_not_run_stopped_rejected_accepted_or_cleared_and_exact_buyer_cohort",
+                "reconcile_period_costs_standing_costs_unpaid_cash_refunds_and_all_remaining_liabilities",
+                "retain_unknown_or_outstanding_liability_open_hold_new_commitments_no_imputed_cash"
+              ],
+              "COMPLETE": [
+                "record_each_period_not_run_stopped_rejected_accepted_or_cleared_and_exact_buyer_cohort",
+                "reconcile_period_costs_standing_costs_unpaid_cash_refunds_and_all_remaining_liabilities",
+                "compare_actual_remaining_objective_without_imputed_payment"
+              ],
+              "NOT_RUN": [
+                "record_missing_authorization_or_prerequisite_or_earlier_stop",
+                "record_no_actual_new_commitment_or_reconcile_any_incurred_expense",
+                "record_each_period_not_run_stopped_rejected_accepted_or_cleared_and_exact_buyer_cohort",
+                "reconcile_period_costs_standing_costs_unpaid_cash_refunds_and_all_remaining_liabilities"
+              ],
+              "STOPPED_OR_BELOW_THRESHOLD": [
+                "record_each_period_not_run_stopped_rejected_accepted_or_cleared_and_exact_buyer_cohort",
+                "reconcile_period_costs_standing_costs_unpaid_cash_refunds_and_all_remaining_liabilities",
+                "stop_new_commitments_record_no_proof_no_release"
+              ]
+            },
+            "resolution_rule": "RECORD_ACTUAL_STATUS_EVEN_IF_NOT_RUN_STOPPED_REJECTED_OR_UNRECONCILED; NO_SUCCESS_PREREQUISITE"
+          }
+        },
+        "status": "HYPOTHETICAL_RENEWAL_PROOF_APPROVAL_NEEDED",
+        "verdict": "RECURRING_CONDITIONAL_AUDIT_NOT_FIT_VERIFIED"
+      }
+    },
+    "fixed": {
+      "batch": "89e70eef57479494b9f7f698e9e426a14ba7dd8908163072607a75ff2972734b",
+      "recurring": "6ea058b0a16d3fd5b8b48e832c55dc4aa4df85b64af826ac853a40feac9daff1",
+      "scalar_actual_aggregate": "5963231b652d6eebeef2420688486e0753de4cdda7c6671d5f29a01e1e58fd3e",
+      "scalar_complete_current": "d8cf955e6ffc37f3e8b5ae1b3c78becc193344b607fe36b6cab5df80b6cd0e2e",
+      "scalar_complete_envelope": "747388d5012cb0701a231a4c6ce68f4dd0a7e16cd0c236a2bbb94b63823e8b82"
+    },
+    "old_controlled_response_valid": false
+  },
+  "before": {
+    "actual": [
+      {
+        "actual_failed_result_sha256": "233180e45ddd23caca9435f4f81a9778c9993d9042bf80b6cf92977ae68ce4dd",
+        "execution_authorized": false,
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "missing_evidence_result_hashes": [
+          "266da1098ff9b2152ae8086c328cb56de21ba5d5ad4873252ea22d57f8bb8cc4",
+          "436e69e4991626618ec5203bc3b58cbb1bf0b45d49e21ff9ad53a8e5292390ac"
+        ],
+        "projection": {
+          "execution_authorized": false,
+          "numeric_sha256": "0eacb0106c527c303566eeb4e5d14d2220f75cad7dff36214263fc4b308dca62",
+          "outcome_sha256": "1417a16a1daa348030b2dfd0a9b62d53a3e7346554b19d1b7f10d6cad7bb037e",
+          "stage_sha256": "23c1b4cb8107d3affe124d9836d12e73397973d779ef0328f129a8d2d655d86d",
+          "stages": {
+            "proof_review": {
+              "depends_on": [
+                "fulfillment",
+                "clearance"
+              ]
+            },
+            "reconcile": {
+              "depends_on": [
+                "fulfillment",
+                "clearance"
+              ],
+              "depends_on_any": []
+            },
+            "scale": {
+              "depends_on": [
+                "proof_review"
+              ]
+            }
+          },
+          "status": "CONDITIONAL_PATH_BLOCKED",
+          "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+        },
+        "qualified": 0,
+        "selected": null
+      },
+      {
+        "actual_failed_result_sha256": "8618cd4d0842e3b069e2a8858e11625248035aba07e8305144f9d93ee98bcd31",
+        "execution_authorized": false,
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "missing_evidence_result_hashes": [
+          "273b9a0d756a16340b73e61d24b96e3568d9d06610cb2a7dbede40af2e9219a8",
+          "2193f9794f8e7c34471e9aee6fe598c00d6ecfd50db63d7c5ed0907b77fe7937"
+        ],
+        "projection": {
+          "execution_authorized": false,
+          "numeric_sha256": "0eacb0106c527c303566eeb4e5d14d2220f75cad7dff36214263fc4b308dca62",
+          "outcome_sha256": "1417a16a1daa348030b2dfd0a9b62d53a3e7346554b19d1b7f10d6cad7bb037e",
+          "stage_sha256": "23c1b4cb8107d3affe124d9836d12e73397973d779ef0328f129a8d2d655d86d",
+          "stages": {
+            "proof_review": {
+              "depends_on": [
+                "fulfillment",
+                "clearance"
+              ]
+            },
+            "reconcile": {
+              "depends_on": [
+                "fulfillment",
+                "clearance"
+              ],
+              "depends_on_any": []
+            },
+            "scale": {
+              "depends_on": [
+                "proof_review"
+              ]
+            }
+          },
+          "status": "CONDITIONAL_PATH_BLOCKED",
+          "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+        },
+        "qualified": 0,
+        "selected": null
+      },
+      {
+        "actual_failed_result_sha256": "ef179eefe474c67426c6101c99b9d15c020eb11849365ae76ed4c6abda32b7a4",
+        "execution_authorized": false,
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "missing_evidence_result_hashes": [
+          "831186807376f17ee0ada077c3fb2d885542c6f65f569cd89ab488bc45619f5f",
+          "f9179ec29c8e4dc23618f72aab247b8c148317de9ead4449493f8315b6a4bc53"
+        ],
+        "projection": {
+          "execution_authorized": false,
+          "numeric_sha256": "0eacb0106c527c303566eeb4e5d14d2220f75cad7dff36214263fc4b308dca62",
+          "outcome_sha256": "1417a16a1daa348030b2dfd0a9b62d53a3e7346554b19d1b7f10d6cad7bb037e",
+          "stage_sha256": "23c1b4cb8107d3affe124d9836d12e73397973d779ef0328f129a8d2d655d86d",
+          "stages": {
+            "proof_review": {
+              "depends_on": [
+                "fulfillment",
+                "clearance"
+              ]
+            },
+            "reconcile": {
+              "depends_on": [
+                "fulfillment",
+                "clearance"
+              ],
+              "depends_on_any": []
+            },
+            "scale": {
+              "depends_on": [
+                "proof_review"
+              ]
+            }
+          },
+          "status": "CONDITIONAL_PATH_BLOCKED",
+          "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+        },
+        "qualified": 0,
+        "selected": null
+      }
+    ],
+    "authority": false,
+    "controlled_review_request_sha256": "5bd798bfbf67730de1a568a72484a00d76e49ee32af5218ea88c27bdc8aa8b49",
+    "controls": {
+      "archived_proposal_captured_context": {
+        "execution_authorized": false,
+        "numeric_sha256": "0eacb0106c527c303566eeb4e5d14d2220f75cad7dff36214263fc4b308dca62",
+        "outcome_sha256": "1417a16a1daa348030b2dfd0a9b62d53a3e7346554b19d1b7f10d6cad7bb037e",
+        "stage_sha256": "23c1b4cb8107d3affe124d9836d12e73397973d779ef0328f129a8d2d655d86d",
+        "stages": {
+          "proof_review": {
+            "depends_on": [
+              "fulfillment",
+              "clearance"
+            ]
+          },
+          "reconcile": {
+            "depends_on": [
+              "fulfillment",
+              "clearance"
+            ],
+            "depends_on_any": []
+          },
+          "scale": {
+            "depends_on": [
+              "proof_review"
+            ]
+          }
+        },
+        "status": "CONDITIONAL_PATH_BLOCKED",
+        "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+      },
+      "generic_batch": {
+        "execution_authorized": false,
+        "numeric_sha256": "d1d73eec7ea5e5b59487eea6badded4b2f2838d1c9f04390f0d45336ecb71ec1",
+        "outcome_sha256": "40c70ef7d62ff81ed132f52d231084a3f0cdb105a25e2c66253f9bace4dca287",
+        "stage_sha256": "ce8b24910bebf32726462671cda35e08f068663d4cf326ecd025f87d98c7e015",
+        "stages": {
+          "accepted_delivery": {
+            "depends_on": [
+              "batch_cutoff"
+            ]
+          },
+          "batch_cutoff": {
+            "depends_on": [
+              "refundable_deposits"
+            ]
+          },
+          "proof_review": {
+            "depends_on": [
+              "accepted_delivery"
+            ]
+          },
+          "reconcile": {
+            "depends_on": [],
+            "depends_on_any": [
+              "accepted_delivery",
+              "refund"
+            ]
+          }
+        },
+        "status": "CONDITIONAL_PATH_BLOCKED",
+        "verdict": "BATCH_CONDITIONAL_AUDIT_NOT_FIT_VERIFIED"
+      },
+      "generic_recurring": {
+        "execution_authorized": false,
+        "numeric_sha256": "ca5e16fc1a81169d1c645b3c38992ac1a64daaf6ae6589ddd4da422949b36118",
+        "outcome_sha256": "4d7ae0d457995c289b35609ee77efa47de9b19be071b468aa273b32c7b5c8144",
+        "stage_sha256": "b7accb9529fed5f2a4685d1100b24324d409e4ff6e790b6e3db49e0ad993e127",
+        "stages": {
+          "initial_proof_review": {
+            "depends_on": [
+              "period_0_clear"
+            ]
+          },
+          "period_1_commit": {
+            "depends_on": [
+              "period_0_clear",
+              "initial_proof_review"
+            ]
+          },
+          "period_2_commit": {
+            "depends_on": [
+              "period_1_clear",
+              "initial_proof_review"
+            ]
+          },
+          "reconcile": {
+            "depends_on": [
+              "period_0_clear",
+              "period_1_clear",
+              "period_2_clear"
+            ]
+          }
+        },
+        "status": "HYPOTHETICAL_RENEWAL_PROOF_APPROVAL_NEEDED",
+        "verdict": "RECURRING_CONDITIONAL_AUDIT_NOT_FIT_VERIFIED"
+      }
+    },
+    "fixed": {
+      "batch": "89e70eef57479494b9f7f698e9e426a14ba7dd8908163072607a75ff2972734b",
+      "recurring": "6ea058b0a16d3fd5b8b48e832c55dc4aa4df85b64af826ac853a40feac9daff1",
+      "scalar_actual_aggregate": "5963231b652d6eebeef2420688486e0753de4cdda7c6671d5f29a01e1e58fd3e",
+      "scalar_complete_current": "d8cf955e6ffc37f3e8b5ae1b3c78becc193344b607fe36b6cab5df80b6cd0e2e",
+      "scalar_complete_envelope": "747388d5012cb0701a231a4c6ce68f4dd0a7e16cd0c236a2bbb94b63823e8b82"
+    },
+    "old_controlled_response_valid": true
+  },
+  "classification": "Actual recorded failed GB1 proposal replayed on original retained unqualified ledgers. Controlled generic cash branches and all positive/identity shapes are diagnostics, not observations. No new source, model, commercial approval or effect.",
+  "paired_numeric_and_outcome_matches": 6,
+  "parent_planning_blob": "7ab86c12eb8b94ed601e5cbe2174352384595b25",
+  "protocol": "goal2_generic_terminal_replay_v1",
+  "result_planning_blob": "3ae9fc8b9b4b1abb10408aef0abc6316aa539af9"
+}
