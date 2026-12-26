@@ -1,0 +1,94 @@
+diff --git a/experiments/glass_ball/research_preflight.py b/experiments/glass_ball/research_preflight.py
+index 0842d1c3ba2ce00510f0c314d44db815918b1d9e..635daae0c65850633c9215d4856f43f49ee6c04d 100644
+--- a/experiments/glass_ball/research_preflight.py
++++ b/experiments/glass_ball/research_preflight.py
+@@ -92,6 +92,13 @@ def prepend_native_decisive_queries(state, candidates, screening, catalog, *, na
+     """
+     import runtime
+     _, frontier=runtime.mechanism_frontier(state,catalog,autonomous=True)
++    return _prepend_native_decisive_queries(state,candidates,screening,catalog,frontier,native_only=native_only)
++
++
++def _prepend_native_decisive_queries(state,candidates,screening,catalog,frontier,*,native_only=False):
++    # The frontier is derived locally by the caller within this preparation,
++    # never accepted from a receipt or cached across input/clock boundaries.
++    import runtime
+     book=state['investigations']; by={c['name']:c for c in candidates}
+     rows=[]; front=[]
+     for task in frontier['selected']:
+@@ -176,8 +183,18 @@ def prepare_plan(state, facts=None, focus=None, *, native_catalog=None, native_o
+     candidates=[]
+     focused=focus_entries(state,focus)
+     screening = commercial_screen.inventory(book)
++    # Native-only transport ends by removing every non-native candidate.
++    # Keep the complete commercial inventory and native chooser untouched;
++    # avoid constructing generic plans that cannot reach the transport budget.
++    native_frontier=None
++    native_names=None
++    if native_only:
++        import runtime
++        _,native_frontier=runtime.mechanism_frontier(state,native_catalog,autonomous=True)
++        native_names={task['model'] for task in native_frontier['selected']}
+     facts=facts or {}
+     for name,candidate in book.get('candidates',{}).items():
++        if native_names is not None and name not in native_names: continue
+         if focused and name not in focused: continue
+         entry=focused.get(name)
+         prior=book.get('dossiers',{}).get(name,[])
+@@ -255,8 +272,10 @@ def prepare_plan(state, facts=None, focus=None, *, native_catalog=None, native_o
+             raise ValueError('a focused candidate is settled or ineligible; refresh the exact focus receipt')
+         candidates=[by[n] for n in focused]
+     native_rows=[];native_slot_holds=[]
+-    if native_catalog is not None and not focused:
+-        candidates,native_rows,native_slot_holds=prepend_native_decisive_queries(state,candidates,screening,native_catalog,native_only=native_only)
++    if native_only:
++        candidates,native_rows,native_slot_holds=_prepend_native_decisive_queries(state,candidates,screening,native_catalog,native_frontier,native_only=True)
++    elif native_catalog is not None and not focused:
++        candidates,native_rows,native_slot_holds=prepend_native_decisive_queries(state,candidates,screening,native_catalog)
+     if native_only:
+         # A decisive-only run must not silently spend its remaining budget on
+         # generic searches or unmatched guide anchors. Preserve the complete
+diff --git a/experiments/glass_ball/test_native_preflight_routing.py b/experiments/glass_ball/test_native_preflight_routing.py
+index eb63e4997daace1fa4de2bd95aa4ca32fb096aa7..8abdc6d1304b05b9ab1d88189c9032975f746510 100644
+--- a/experiments/glass_ball/test_native_preflight_routing.py
++++ b/experiments/glass_ball/test_native_preflight_routing.py
+@@ -104,6 +104,39 @@ class NativePreflight(unittest.TestCase):
+         self.assertEqual(bundle['prepared_candidate_count'],0)
+         self.assertEqual(self.state,before)
+ 
++    def test_native_only_never_constructs_unselected_generic_plan(self):
++        # Full commercial inventory must still include an unselected candidate.
++        # Only the later disposable generic-plan construction should be skipped.
++        original=inv.prior_decision_query
++        visited=[]
++        def track(candidate,*args,**kwargs):
++            visited.append(candidate['name'])
++            return original(candidate,*args,**kwargs)
++        with patch.object(inv,'prior_decision_query',side_effect=track):
++            p=self.plan(native_only=True)
++        self.assertEqual(set(p['commercial_screening']),{'last_mile','event','other'})
++        self.assertNotIn('other',visited)
++        self.assertEqual({c['name'] for c in p['candidates']},{'event','last_mile'})
++        visited.clear()
++        with patch.object(inv,'prior_decision_query',side_effect=track):
++            ordinary=self.plan()
++        self.assertIn('other',visited)
++        self.assertEqual(set(ordinary['commercial_screening']),set(p['commercial_screening']))
++
++    def test_native_only_rederives_frontier_once_on_changed_input(self):
++        before=copy.deepcopy(self.state)
++        with (patch.object(runtime,'mechanism_frontier',side_effect=[([],{'selected':self.tasks}),([],{'selected':[]} )]) as frontier,
++              patch.object(runtime,'decisive_source_request',side_effect=lambda s,n,c:self.requests[n])):
++            first=pre.prepare_plan(self.state,native_catalog=[],native_only=True)
++            next_state=copy.deepcopy(self.state)
++            next_state['investigations']['candidates']['other']['origin']='changed'
++            second=pre.prepare_plan(next_state,native_catalog=[],native_only=True)
++        self.assertEqual(frontier.call_count,2)
++        self.assertEqual(first['query_count'],2)
++        self.assertEqual(second['query_count'],0)
++        self.assertNotEqual(first['ledger_fingerprint'],second['ledger_fingerprint'])
++        self.assertEqual(self.state,before)
++
+     def test_native_only_preserves_duplicate_candidate_selection_as_explicit_hold(self):
+         # Candidate-keyed schema admits only one transport task per candidate.
+         # Two selected tasks must not silently overwrite each other's receipt.

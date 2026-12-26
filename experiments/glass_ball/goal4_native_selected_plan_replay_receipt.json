@@ -1,0 +1,229 @@
+{
+  "actual_run": 51910002967,
+  "after_sha256": "2ba24000d1fb02e5b3c29f7575fd154cbda4b9a82b55360426bd140ea7994a35",
+  "authority": "EXACT_ACTUAL_LEDGER_OFFLINE_PAIRED_CPU_PLANNING_NOT_COMMERCIAL_ADMISSION",
+  "before_sha256": "ec2c5526225905e68a8abd78ee43770d5948d0f71d486bfa9caa5ff365dc2426",
+  "comparisons": [
+    {
+      "after": {
+        "frontier_calls": 1,
+        "prior_decision_query_calls": 5,
+        "summary_calls": 1,
+        "wall_seconds": 1.130072
+      },
+      "before": {
+        "frontier_calls": 1,
+        "prior_decision_query_calls": 483,
+        "summary_calls": 126,
+        "wall_seconds": 1.604997
+      },
+      "candidate_count": 2,
+      "complete_plan_fingerprint": "277a7f86cca390290fcf60f00fcf20b850409cb69699da42f55323b98f4fb4ee",
+      "decision_ready": null,
+      "inventory_count": 140,
+      "ledger": "run22_effective",
+      "ledger_fingerprint": "8c30ec3573e16aca5205cf7759ca48d0bce9eaab2bc0800151a9cea8ec410228",
+      "native_only": true,
+      "native_slot_holds": [],
+      "native_task_ids": [
+        "9b802b282d8e420e20008e97",
+        "299234c16367a900214b941f"
+      ],
+      "order": [
+        "before",
+        "after"
+      ],
+      "query_count": 2
+    },
+    {
+      "after": {
+        "frontier_calls": 1,
+        "prior_decision_query_calls": 5,
+        "summary_calls": 1,
+        "wall_seconds": 1.741596
+      },
+      "before": {
+        "frontier_calls": 1,
+        "prior_decision_query_calls": 483,
+        "summary_calls": 126,
+        "wall_seconds": 1.38237
+      },
+      "candidate_count": 2,
+      "complete_plan_fingerprint": "277a7f86cca390290fcf60f00fcf20b850409cb69699da42f55323b98f4fb4ee",
+      "decision_ready": null,
+      "inventory_count": 140,
+      "ledger": "run22_effective",
+      "ledger_fingerprint": "8c30ec3573e16aca5205cf7759ca48d0bce9eaab2bc0800151a9cea8ec410228",
+      "native_only": true,
+      "native_slot_holds": [],
+      "native_task_ids": [
+        "9b802b282d8e420e20008e97",
+        "299234c16367a900214b941f"
+      ],
+      "order": [
+        "after",
+        "before"
+      ],
+      "query_count": 2
+    },
+    {
+      "after": {
+        "frontier_calls": 1,
+        "prior_decision_query_calls": 483,
+        "summary_calls": 126,
+        "wall_seconds": 2.393707
+      },
+      "before": {
+        "frontier_calls": 1,
+        "prior_decision_query_calls": 483,
+        "summary_calls": 126,
+        "wall_seconds": 2.211906
+      },
+      "candidate_count": 127,
+      "complete_plan_fingerprint": "bdf36c9738ad4febf8ba22f5d911ff067b560da4d7512a2fdf3b8fb5d24b4f7d",
+      "decision_ready": null,
+      "inventory_count": 140,
+      "ledger": "run22_effective",
+      "ledger_fingerprint": "8c30ec3573e16aca5205cf7759ca48d0bce9eaab2bc0800151a9cea8ec410228",
+      "native_only": false,
+      "native_slot_holds": [],
+      "native_task_ids": [
+        "9b802b282d8e420e20008e97",
+        "299234c16367a900214b941f"
+      ],
+      "order": [
+        "before",
+        "after"
+      ],
+      "query_count": 334
+    },
+    {
+      "after": {
+        "frontier_calls": 1,
+        "prior_decision_query_calls": 5,
+        "summary_calls": 1,
+        "wall_seconds": 2.005123
+      },
+      "before": {
+        "frontier_calls": 1,
+        "prior_decision_query_calls": 485,
+        "summary_calls": 126,
+        "wall_seconds": 2.651487
+      },
+      "candidate_count": 1,
+      "complete_plan_fingerprint": "74b5ea040a803cc618ba31543d44bb013d3791987d30791d5d02d0e779ac60a5",
+      "decision_ready": null,
+      "inventory_count": 140,
+      "ledger": "paid_51836815409",
+      "ledger_fingerprint": "0b1a814a687986e999ea1237c2ed98387226e16fa9dff3f939affd9e9cb9f414",
+      "native_only": true,
+      "native_slot_holds": [],
+      "native_task_ids": [
+        "ad5ba80742b05b8cadbef06c"
+      ],
+      "order": [
+        "after",
+        "before"
+      ],
+      "query_count": 1
+    },
+    {
+      "after": {
+        "frontier_calls": 1,
+        "prior_decision_query_calls": 485,
+        "summary_calls": 126,
+        "wall_seconds": 1.263755
+      },
+      "before": {
+        "frontier_calls": 1,
+        "prior_decision_query_calls": 485,
+        "summary_calls": 126,
+        "wall_seconds": 2.123073
+      },
+      "candidate_count": 126,
+      "complete_plan_fingerprint": "63a911cebb714199a6230680d2aa8c1cb01fabf4231784e28b3efbb5adf9df48",
+      "decision_ready": null,
+      "inventory_count": 140,
+      "ledger": "paid_51836815409",
+      "ledger_fingerprint": "0b1a814a687986e999ea1237c2ed98387226e16fa9dff3f939affd9e9cb9f414",
+      "native_only": false,
+      "native_slot_holds": [],
+      "native_task_ids": [
+        "ad5ba80742b05b8cadbef06c"
+      ],
+      "order": [
+        "before",
+        "after"
+      ],
+      "query_count": 333
+    },
+    {
+      "after": {
+        "frontier_calls": 1,
+        "prior_decision_query_calls": 5,
+        "summary_calls": 1,
+        "wall_seconds": 1.003175
+      },
+      "before": {
+        "frontier_calls": 1,
+        "prior_decision_query_calls": 483,
+        "summary_calls": 126,
+        "wall_seconds": 1.626534
+      },
+      "candidate_count": 2,
+      "complete_plan_fingerprint": "02bf67fb087d1c4e9689853bb0c06da3ed5abe7d0da4971ae4bf96b8def3a75c",
+      "decision_ready": null,
+      "inventory_count": 140,
+      "ledger": "operating_62d5",
+      "ledger_fingerprint": "6b952f84802f4d80002956510cd4b4029e3d41ce3a98053ccbd14796c38deea2",
+      "native_only": true,
+      "native_slot_holds": [],
+      "native_task_ids": [
+        "1735235e27395ceed716e688",
+        "ad5ba80742b05b8cadbef06c"
+      ],
+      "order": [
+        "after",
+        "before"
+      ],
+      "query_count": 2
+    },
+    {
+      "after": {
+        "frontier_calls": 1,
+        "prior_decision_query_calls": 483,
+        "summary_calls": 126,
+        "wall_seconds": 2.887697
+      },
+      "before": {
+        "frontier_calls": 1,
+        "prior_decision_query_calls": 483,
+        "summary_calls": 126,
+        "wall_seconds": 2.848317
+      },
+      "candidate_count": 127,
+      "complete_plan_fingerprint": "a074e45deed927bf462a738b5c78ff3f22cd267ecf1bc88c0ecd6a770c4080cd",
+      "decision_ready": null,
+      "inventory_count": 140,
+      "ledger": "operating_62d5",
+      "ledger_fingerprint": "6b952f84802f4d80002956510cd4b4029e3d41ce3a98053ccbd14796c38deea2",
+      "native_only": false,
+      "native_slot_holds": [],
+      "native_task_ids": [
+        "1735235e27395ceed716e688",
+        "ad5ba80742b05b8cadbef06c"
+      ],
+      "order": [
+        "before",
+        "after"
+      ],
+      "query_count": 334
+    }
+  ],
+  "effective_ledger": "8c30ec3573e16aca5205cf7759ca48d0bce9eaab2bc0800151a9cea8ec410228",
+  "external_reads": 0,
+  "independent_qualification_proven": false,
+  "operating_ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+  "original_paid_ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "paid_calls": 0
+}
