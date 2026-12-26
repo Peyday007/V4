@@ -41,6 +41,14 @@ class ResolutionLineageTests(unittest.TestCase):
         self.assertEqual(result['current_claims']['local:price'],self.current['resolution']['checks']['local:price'])
         self.assertFalse(result['execution_authorized']);self.assertFalse(result['independent_review_authenticated'])
         self.assertEqual(result['unique_waves_validated'],2)
+    def test_index_validates_exact_resolution_once_per_binding(self):
+        from unittest.mock import patch
+        import execution_workbench_gb1_resolution as resolution
+        with patch.object(resolution,'_validate',wraps=resolution._validate) as validates:
+            result=self.index()
+        self.assertEqual(validates.call_count,3) # current plus two original links
+        self.assertEqual(result['unique_waves_validated'],2)
+        self.assertEqual(result['current_claims'],self.current['resolution']['checks'])
     def test_missing_and_duplicate_positions_preserved(self):
         archive=pack(self.waves+[self.waves[0]])
         result=self.index([self.items[1]],archive)

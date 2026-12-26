@@ -398,26 +398,24 @@ def index_resolution_completions(protected_raw,protected_sha256,resolution_raw,r
                      "completion wave or archive prefix lost its identity")
             entries=[h for h in c["completed_context"]["history"] if h["wave_fingerprint"]==key]
             _require(len(entries)==1 and _same(entries[0]["review"],routed),"completion review differs from archived exact wave")
-            w=_exact_json(supplied["protected_request_json"].encode("utf-8"),c["protected_request_sha256"])
-            res=_exact_json(supplied["resolution_json"].encode("utf-8"),c["resolution_sha256"])
             previous_origin=wave["request"]["origin"]
-            # Scope of a controlled fixture is retained even if its protocol has
-            # rolled forward. Actual supplied-current origins stay fail-closed.
-            r=_validate(w,res,previous_origin)
-            _require(_same(c["original_resolution"],res) and c["protected_request_fingerprint"]==w["fingerprint"] and
-                     c["response_fingerprint"]==res["response_fingerprint"] and c["original_hold_status"]==res["status"] and
-                     _same(wave["request"]["scope"],_scope(r)),"completion linked to different request or resolution")
             selected=_ids(c["selected_check_ids"])
-            _require(len(set(selected))==len(selected) and set(selected)<=set(res["checks"]) and
-                     set(c["checks"])==set(res["checks"]) and set(c["check_review_queue"])==set(selected),
-                     "completion must retain exact selection and all original claims")
-            # Rebuild only the deterministic selected task catalog (no prior
-            # history replays). Actual context-ready routing can differ, but
-            # exact descriptor, generated task and original scope cannot.
+            # Rebuild the exact selected task catalog once. The preparer already
+            # checks supplied byte identities and validates both shapes;
+            # consume its validated originals rather than parsing/validating twice.
+            # No prior history replay, no caller-supplied validation cache.
             previous=prepare_resolution(supplied["protected_request_json"].encode("utf-8"),c["protected_request_sha256"],
                                         supplied["resolution_json"].encode("utf-8"),c["resolution_sha256"],
                                         origin=previous_origin,as_of=wave["request"]["as_of"],focus=wave["request"]["focus"],
                                         check_ids=selected,waves=[])
+            w,res=previous["original_protected_request"],previous["original_resolution"]
+            r=previous["prepared_selected_checks"]["original_gb1_request"]
+            _require(_same(c["original_resolution"],res) and c["protected_request_fingerprint"]==w["fingerprint"] and
+                     c["response_fingerprint"]==res["response_fingerprint"] and c["original_hold_status"]==res["status"] and
+                     _same(wave["request"]["scope"],_scope(r)),"completion linked to different request or resolution")
+            _require(len(set(selected))==len(selected) and set(selected)<=set(res["checks"]) and
+                     set(c["checks"])==set(res["checks"]) and set(c["check_review_queue"])==set(selected),
+                     "completion must retain exact selection and all original claims")
             _require(_same(wave["request"].get("supplemental",[]),previous["prepared_selected_checks"]["request"].get("supplemental",[])),
                      "archived task definitions do not match exact selected request")
             tasks={t.get("key"):t["task_id"] for t in build(wave["request"])["tasks"]}

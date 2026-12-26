@@ -1,0 +1,109 @@
+{
+  "cases": [
+    {
+      "case": "joint_batch_refund",
+      "counts": {
+        "optimized": {
+          "archived_review_replays": 2,
+          "exact_resolution_validations": 3,
+          "history_validation_calls": 1
+        },
+        "prior": {
+          "archived_review_replays": 2,
+          "exact_resolution_validations": 5,
+          "history_validation_calls": 1
+        }
+      },
+      "identical_lineage_projection": true,
+      "median_cpu_ns": {
+        "optimized": 254080363,
+        "prior": 270477375
+      }
+    },
+    {
+      "case": "recurring_service_period",
+      "counts": {
+        "optimized": {
+          "archived_review_replays": 2,
+          "exact_resolution_validations": 3,
+          "history_validation_calls": 1
+        },
+        "prior": {
+          "archived_review_replays": 2,
+          "exact_resolution_validations": 5,
+          "history_validation_calls": 1
+        }
+      },
+      "identical_lineage_projection": true,
+      "median_cpu_ns": {
+        "optimized": 58882735,
+        "prior": 69290937
+      }
+    },
+    {
+      "case": "complete_declarations_unresolved",
+      "counts": {
+        "optimized": {
+          "archived_review_replays": 2,
+          "exact_resolution_validations": 3,
+          "history_validation_calls": 1
+        },
+        "prior": {
+          "archived_review_replays": 2,
+          "exact_resolution_validations": 5,
+          "history_validation_calls": 1
+        }
+      },
+      "identical_lineage_projection": true,
+      "median_cpu_ns": {
+        "optimized": 84644131,
+        "prior": 105823063
+      }
+    },
+    {
+      "case": "current_startup_suballocation_to_shared_counter",
+      "counts": {
+        "optimized": {
+          "archived_review_replays": 2,
+          "exact_resolution_validations": 3,
+          "history_validation_calls": 1
+        },
+        "prior": {
+          "archived_review_replays": 2,
+          "exact_resolution_validations": 5,
+          "history_validation_calls": 1
+        }
+      },
+      "identical_lineage_projection": true,
+      "median_cpu_ns": {
+        "optimized": 164240458,
+        "prior": 177140805
+      }
+    }
+  ],
+  "external_provider_calls": 0,
+  "limitation": "Same previously used controlled fixtures. Same inputs and projected lineage; CPU local workload only. No real research or commercial outcome. Full recompletion has stronger exact-round assurance.",
+  "optimized_module_sha256": "003059724462e8842c69988ab43c0abb8b8399daabbf309cb330dfd0142c2b03",
+  "origin": "FIXTURE",
+  "prior_commit": "12eae4f79a0435a9102653752d371911087db734",
+  "prior_module_sha256": "e3e41fa4ca440f5ec6839a50ad397c3c4f52ffe235e6bb7aa90d8cfedafbfb7b",
+  "protocol": "goal5_controlled_lineage_validation_reuse_v1",
+  "real_world_improvement_proven": false,
+  "repeats": 7,
+  "sum_case_median_cpu_ns": {
+    "optimized": 561847687,
+    "prior": 622732180
+  },
+  "totals": {
+    "optimized": {
+      "archived_review_replays": 8,
+      "exact_resolution_validations": 12,
+      "history_validation_calls": 4
+    },
+    "prior": {
+      "archived_review_replays": 8,
+      "exact_resolution_validations": 20,
+      "history_validation_calls": 4
+    }
+  }
+}
