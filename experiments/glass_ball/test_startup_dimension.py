@@ -43,6 +43,10 @@ def claimed(req,status='SUPPORTED'):
     response['checks']['local:setup_cost'].update(status='SUPPORTED',reason='Controlled claimed local expense.',support_evidence=[expense],decisive_next_check=None)
     response['checks']['startup:0'].update(status=status,reason='Controlled claimed startup treatment.',support_evidence=[expense,ref],
         mapped_local_terms=['setup_cost'] if status=='SUPPORTED' else [],decisive_next_check=None)
+    if status=='SUPPORTED':
+        event=req['review_response_schema']['cash_allocation_contract']['complex_local']['events']['setup_cost']
+        response['checks']['startup:0']['cash_allocations']=[dict(event_id='setup_cost',amount=event['amount'],receipt=expense,
+            line_locator='lines:1-1',event_scope=copy.deepcopy(event['event_scope']))]
     return response
 
 class StartupDimension(unittest.TestCase):

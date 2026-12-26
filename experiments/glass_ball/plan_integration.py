@@ -750,9 +750,9 @@ def source_to_local_translation_request(goal,packet,proposal,audited,binding,led
     return request
 
 
-PLAN_REVIEW_RESPONSE_PROTOCOL="gb1_plan_review_response_v7"
+PLAN_REVIEW_RESPONSE_PROTOCOL="gb1_plan_review_response_v8"
 FIT_REVIEW_PROTOCOL="gb1_objective_fit_review_v15"
-TRANSLATION_REVIEW_PROTOCOL="gb1_source_to_local_translation_review_v11"
+TRANSLATION_REVIEW_PROTOCOL="gb1_source_to_local_translation_review_v12"
 REVIEW_RESPONSE_CHECK_STATUSES=("SUPPORTED","NOT_APPLICABLE","UNRESOLVED","CONTRADICTED")
 SHA256_HEX=re.compile(r"[0-9a-f]{64}")
 
@@ -839,7 +839,16 @@ def cash_allocation_contract(request):
             "scope":scope,
             "scope_authority":"Exact asserted scope only; fee_rate allocation is MONEY per transaction, not a percentage.",
             "row_fields":["local_term","amount","receipt","line_locator","scope"]}
-    if not fit:result["complex_local"]=complex_local_cash_contract(request)
+    if not fit:
+        result["complex_local"]=complex_local_cash_contract(request)
+        if request["source_term_manifest"].get("source_startup_declarations"):
+            events=result["complex_local"]["events"]
+            result["startup_source"]={
+                "event_ids":sorted(k for k,v in events.items() if v["local_term"] in
+                    {"setup_cost","acquisition_cost_per_contact","standing_cost_contract"}),
+                "row_fields":result["complex_local"]["row_fields"],
+                "authority":"CLAIMED STARTUP SUBALLOCATIONS OF EXISTING EXACT LOCAL EXPENSE EVENTS; NO NEW SOURCE PRICE OR PAYMENT AUTHORITY",
+                "rule":"Supported source startup checks allocate disjoint receipt lines and amounts to existing local events; aggregate claims never exceed modeled event amounts. If translation:costs is supported, each startup row must be an exact constituent of that local reconciliation, not a new charge."}
     funding=audit.get("objective_funding_basis") or {}
     if funding.get("status")=="ASSERTED_INCREMENTAL_FUNDING_NOT_VERIFIED":
         result["opening_funding"]={
@@ -914,6 +923,10 @@ def validate_cash_allocations(schema,response):
     scalar=contracts.get("scalar_source")
     funding=contracts.get("opening_funding")
     complex_local=contracts.get("complex_local")
+    startup_source=contracts.get("startup_source")
+    startup_totals={k:Fraction(0) for k in startup_source["event_ids"]} if startup_source else {}
+    startup_counts={k:0 for k in startup_totals}
+    startup_rows=set();local_rows=set()
     totals={k:Fraction(0) for k in scalar["local_unit_amounts"]} if scalar else {}
     opening={k:Fraction(0) for k in funding["amounts"]} if funding else {}
     seen={};postings=set()
@@ -941,9 +954,10 @@ def validate_cash_allocations(schema,response):
         is_source=bool(scalar and key.startswith("source:") and term in scalar["source_amounts"])
         is_funding=bool(funding and key==funding["check_id"])
         is_complex=bool(complex_local and key==complex_local["check_id"])
+        is_startup=bool(startup_source and schema["checks"][key]["item_kind"]=="source_startup")
         if not isinstance(rows,list) or len(rows)>(8192 if is_complex else 256):
             raise ValueError(key+": invalid or excessive cash allocation rows")
-        if check["status"]!="SUPPORTED" or not (is_source or is_funding or is_complex):
+        if check["status"]!="SUPPORTED" or not (is_source or is_funding or is_complex or is_startup):
             if rows:raise ValueError(key+": cash claims only allowed for supported allocated checks")
             if is_source:scalar_complete=False
             continue
@@ -959,6 +973,28 @@ def validate_cash_allocations(schema,response):
                 row_reference(row,check,"scalar");subtotal+=v;totals[local]+=v;mapped.add(local)
             if not rows or subtotal!=expected or mapped!=set(check["mapped_local_terms"]):
                 raise ValueError(key+": source amount must allocate exactly once to its mapped local terms")
+        elif is_startup:
+            events=complex_local["events"];mapped=set()
+            for row in rows:
+                if not isinstance(row,dict) or set(row)!=set(startup_source["row_fields"]):
+                    raise ValueError(key+": invalid startup expense allocation fields")
+                ident=row["event_id"]
+                if ident not in startup_totals:
+                    raise ValueError(key+": startup allocation outside existing startup expense events")
+                event=events[ident];term=event["local_term"]
+                if term not in check["mapped_local_terms"] or row["event_scope"]!=event["event_scope"]:
+                    raise ValueError(key+": startup expense mapping, timing or local scope mismatch")
+                local_check=response["checks"]["local:"+term]
+                if local_check["status"]!="SUPPORTED" or row["receipt"] not in local_check["support_evidence"]:
+                    raise ValueError(key+": startup allocation not linked to exact supported local term")
+                v=amount(row["amount"]);expected=amount(event["amount"])
+                if v==0 and expected!=0:
+                    raise ValueError(key+": zero padding of positive startup expense")
+                row_reference(row,check,"startup_source")
+                startup_totals[ident]+=v;startup_counts[ident]+=1
+                mapped.add(term);startup_rows.add(fingerprint(row))
+            if not rows or mapped!=set(check["mapped_local_terms"]):
+                raise ValueError(key+": supported startup expense must have disjoint monetary allocations for all mapped local terms")
         elif is_complex:
             events=complex_local["events"]
             summed={k:Fraction(0) for k in events};counts={k:0 for k in events}
@@ -974,6 +1010,7 @@ def validate_cash_allocations(schema,response):
                 v=amount(row["amount"]);expected=amount(event["amount"])
                 if v==0 and expected!=0:raise ValueError(key+": zero padding of positive obligation")
                 row_reference(row,check,"complex_local");summed[ident]+=v;counts[ident]+=1
+                local_rows.add(fingerprint(row))
             if any(v!=amount(events[k]["amount"]) or not counts[k] or v==0 and counts[k]!=1 for k,v in summed.items()):
                 raise ValueError(key+": distinct local event amounts must reconcile exactly, including asserted zeros")
         else:
@@ -1000,6 +1037,13 @@ def validate_cash_allocations(schema,response):
         ranges.sort()
         if any(b[0]<=a[1] for a,b in zip(ranges,ranges[1:])):
             raise ValueError("overlapping receipt content line spans in monetary reconciliation")
+    if startup_source:
+        for k,v in startup_totals.items():
+            expected=amount(complex_local["events"][k]["amount"])
+            if v>expected or expected==0 and startup_counts[k]>1:
+                raise ValueError("startup source allocations exceed the modeled local expense or repeat an explicit zero")
+        if response["checks"][complex_local["check_id"]]["status"]=="SUPPORTED" and not startup_rows<=local_rows:
+            raise ValueError("startup source allocations are not exact constituent rows of the complete local expense reconciliation")
     if scalar:
         for k,v in totals.items():
             expected=amount(scalar["local_unit_amounts"][k])
@@ -1009,6 +1053,7 @@ def validate_cash_allocations(schema,response):
             "scalar_claims_complete":scalar is not None and scalar_complete,
             "opening_claims_complete":funding is not None and response["checks"][funding["check_id"]]["status"]=="SUPPORTED",
             "complex_local_claims_complete":complex_local is not None and response["checks"][complex_local["check_id"]]["status"]=="SUPPORTED",
+            "startup_source_claims_count":len(startup_rows),
             "receipt_lines_verified":False}
 
 
@@ -1119,7 +1164,7 @@ def plan_review_response_schema(request):
             "reference_format":{"kind":"packet_finding|retained_excerpt|external_receipt","id":"exact source or artifact ID","sha256":"exact lowercase SHA-256 digest"},
             "rules":["A response is not independent evidence. Return all named checks, exact current request/candidate/ledger/objective digests, concrete supporting and contrary references and reason. A resolved local proof must identify an actual external receipt; packet snippets and claimed scope alone do not establish it.",
                 "Every supported source term maps to one or more modeled local terms that are themselves supported; an exact fit component cannot be declared non-applicable or mapped outside its price/cost scope. All marked bound findings must be addressed as support or resolved counterevidence. A non-applicable term must have evidence and explicit justification. No duplicated or omitted source costs.",
-                "For supported scalar FIT source terms, allocate the exact source amount in money to each mapped local term; the total must match local price, direct cost and price-times-fee. Cite the external receipt with canonical physical lines:<first>-<last> locator and current asserted scope; no overlapping content/line allocation within a reconciliation. For nontext original receipts, provide authenticated extraction lineage in separate proof; no arbitrary line labels. For opening funding (fit or translation), enumerate disjoint signed-off snapshot posting claims using the supplied fields, effective-date/ID order, exact amounts and current cash balance date. Do not count a paid posting again as held/unpaid. Unknown allocations remain unresolved; use an empty list on other or unresolved checks. Shared documents may have distinct independently verifiable lines. These are claims, not proof.",
+                "For supported scalar FIT source terms, allocate the exact source amount in money to each mapped local term; the total must match local price, direct cost and price-times-fee. Cite the external receipt with canonical physical lines:<first>-<last> locator and current asserted scope; no overlapping content/line allocation within a reconciliation. For nontext original receipts, provide authenticated extraction lineage in separate proof; no arbitrary line labels. For opening funding (fit or translation), enumerate disjoint signed-off snapshot posting claims using the supplied fields, effective-date/ID order, exact amounts and current cash balance date. Do not count a paid posting again as held/unpaid. Supported startup source checks must allocate exact disjoint receipt lines to existing startup local expense events without exceeding their modeled amounts; when translation:costs is supported the startup allocations are exact constituent rows, not extra charges. Unknown allocations remain unresolved; use an empty list on other or unresolved checks. Shared documents may have distinct independently verifiable lines. These are claims, not proof.",
                 "PASS requires every check supported or legitimately not applicable, with no unaddressed counterevidence. Unresolved or contradicted checks name the decisive next validation. A source reference must match the exact current manifest; external receipt IDs remain unresolved until the trusted authority recovers and verifies bytes and semantic scope.",
                 "The reviewer must not assert authority, authorization, verified identity, completed payment or blanket evidence strength. Actual author/reviewer session separation, exact task/result bytes, receipt retrieval and independent commercial adjudication belong to the existing authenticated authority outside this proposal."],
             "authority":"RESPONSE SHAPE CONTRACT ONLY; NEVER AUTHENTICATION OR PLAN APPROVAL"}
@@ -1727,9 +1772,12 @@ def plan_review_resolution(target, receipt):
                 for allocation in c['cash_allocations']:
                     if role=='support_evidence' and allocation['receipt']==ref:
                         first,last=receipt_line_span(allocation['line_locator'])
-                        row.setdefault('unverified_cash_allocations',[]).append({'check_id':key,'claim':allocation,
+                        entry={'check_id':key,'claim':allocation,
                             'declared_physical_line_span':{'first':first,'last':last},
-                            'receipt_byte_resolution_status':'PENDING_AUTHORIZED_ORIGINAL_BYTES_AND_LINEAGE'})
+                            'receipt_byte_resolution_status':'PENDING_AUTHORIZED_ORIGINAL_BYTES_AND_LINEAGE'}
+                        if descriptors[key]['item_kind']=='source_startup':
+                            entry['allocation_role']='STARTUP_SOURCE_SUBALLOCATION_NOT_ADDITIONAL_COST'
+                        row.setdefault('unverified_cash_allocations',[]).append(entry)
     decisive=sorted((c for c in checks.values() if c['claimed_status'] in ('CONTRADICTED','UNRESOLVED')),
                     key=lambda c:(c['claimed_status']!='CONTRADICTED',c['check_id']))
     if counts['CONTRADICTED']:

@@ -63,6 +63,9 @@ def replay(path):
     cash=fake_receipt("local-setup")
     x["checks"]["local:setup_cost"].update(status="SUPPORTED",reason="Controlled setup expense asserted.",decisive_next_check=None,support_evidence=[cash])
     x["checks"]["startup:0"].update(status="SUPPORTED",reason="Controlled matching expense assertion.",decisive_next_check=None,support_evidence=[cash,source],mapped_local_terms=["setup_cost"])
+    event=req["review_response_schema"]["cash_allocation_contract"]["complex_local"]["events"]["setup_cost"]
+    x["checks"]["startup:0"]["cash_allocations"]=[dict(event_id="setup_cost",amount=event["amount"],receipt=cash,
+        line_locator="lines:1-1",event_scope=copy.deepcopy(event["event_scope"]))]
     check("local_expense_identity_claim",x,True)
     x["checks"]["startup:0"]["support_evidence"][0]=fake_receipt("not-local")
     check("unrelated_local_expense_receipt",x,False)

@@ -1,0 +1,332 @@
+{
+  "actual": [
+    {
+      "candidate": "restaurant_hood_cleaning_coordination",
+      "dossier_sha256": "0528d55c7c13e9e1a4454f4e0f6f0a9bf90ea14ba30d61f6db3c3bdb00d84327",
+      "source_startup": [
+        {
+          "finding_ids": [
+            "f4fdd837fef"
+          ],
+          "high": 400,
+          "low": 50,
+          "what": "Business license"
+        },
+        {
+          "finding_ids": [
+            "fa877583875"
+          ],
+          "high": 1000,
+          "low": 300,
+          "what": "General liability insurance (annual)"
+        }
+      ],
+      "verdict": "OPEN"
+    },
+    {
+      "candidate": "restaurant_hood_cleaning_coordination",
+      "dossier_sha256": "6062a7bbacbe4ffa068077f615aa7ad2a0e83251ce2022ba7f6589eb6b420532",
+      "source_startup": [
+        {
+          "finding_ids": [
+            "f4fdd837fef"
+          ],
+          "high": 400,
+          "low": 50,
+          "what": "Business license"
+        },
+        {
+          "finding_ids": [
+            "fa877583875"
+          ],
+          "high": 1000,
+          "low": 300,
+          "what": "General liability insurance (annual)"
+        }
+      ],
+      "verdict": "OPEN"
+    },
+    {
+      "candidate": "regulatory_compliance_documentation_verification",
+      "dossier_sha256": "f4c76f5d1f1e41e5472e6505a7ebba3c8704aa8b49b2361a1948ea06facd67a6",
+      "source_startup": [
+        {
+          "finding_ids": [
+            "f69994990b3"
+          ],
+          "high": 300,
+          "low": 0,
+          "what": "Direct marketing campaign printing and mailing"
+        },
+        {
+          "finding_ids": [
+            "fc1839ca38c"
+          ],
+          "high": 2000,
+          "low": 500,
+          "what": "First\u2011year small\u2011business liability insurance premium"
+        }
+      ],
+      "verdict": "OPEN"
+    },
+    {
+      "candidate": "regulatory_compliance_documentation_verification",
+      "dossier_sha256": "27c3b8027fe0e66085dd7790e854689e6b1e5ff22f7dae95ad7dc6cfcfe67209",
+      "source_startup": [
+        {
+          "finding_ids": [
+            "f69994990b3"
+          ],
+          "high": 300,
+          "low": 0,
+          "what": "Direct marketing campaign printing and mailing"
+        },
+        {
+          "finding_ids": [
+            "fc1839ca38c"
+          ],
+          "high": 2000,
+          "low": 500,
+          "what": "First\u2011year small\u2011business liability insurance premium"
+        }
+      ],
+      "verdict": "PARKED"
+    },
+    {
+      "candidate": "regulatory_compliance_documentation_verification",
+      "dossier_sha256": "d818f0a07d5d1251aa7f62755b67a243e0b7ed4c7dd7dd9d1c25a7d6c974f602",
+      "source_startup": [
+        {
+          "finding_ids": [
+            "f69994990b3"
+          ],
+          "high": 300,
+          "low": 0,
+          "what": "Direct marketing campaign printing and mailing"
+        },
+        {
+          "finding_ids": [
+            "fc1839ca38c"
+          ],
+          "high": 2000,
+          "low": 500,
+          "what": "First\u2011year small\u2011business liability insurance premium"
+        }
+      ],
+      "verdict": "PARKED"
+    },
+    {
+      "candidate": "regulatory_compliance_documentation_verification",
+      "dossier_sha256": "155a8907ef81a489071338234e63d1c1f18f5fadf21077e08b1e202288d115d4",
+      "source_startup": [
+        {
+          "finding_ids": [
+            "f69994990b3"
+          ],
+          "high": 300,
+          "low": 0,
+          "what": "Direct marketing campaign printing and mailing"
+        },
+        {
+          "finding_ids": [
+            "fc1839ca38c"
+          ],
+          "high": 2000,
+          "low": 500,
+          "what": "First\u2011year small\u2011business liability insurance premium"
+        }
+      ],
+      "verdict": "PARKED"
+    },
+    {
+      "candidate": "regulatory_compliance_documentation_verification",
+      "dossier_sha256": "f7093550b46e0a2ea308efda5a9debf1118e372b7046dc3aee0e9a76e1357faf",
+      "source_startup": [
+        {
+          "finding_ids": [
+            "f69994990b3"
+          ],
+          "high": 300,
+          "low": 0,
+          "what": "Direct marketing campaign printing and mailing"
+        },
+        {
+          "finding_ids": [
+            "fc1839ca38c"
+          ],
+          "high": 2000,
+          "low": 500,
+          "what": "First\u2011year small\u2011business liability insurance premium"
+        }
+      ],
+      "verdict": "OPEN"
+    },
+    {
+      "candidate": "regulatory_compliance_documentation_verification",
+      "dossier_sha256": "be3171ffacf04a77c4b749e9d822cbc61f5dd32bd7658ce7e9b3bc4e4a1e89af",
+      "source_startup": [
+        {
+          "finding_ids": [
+            "f69994990b3"
+          ],
+          "high": 300,
+          "low": 0,
+          "what": "Direct marketing campaign printing and mailing"
+        },
+        {
+          "finding_ids": [
+            "fc1839ca38c"
+          ],
+          "high": 2000,
+          "low": 500,
+          "what": "First\u2011year small\u2011business liability insurance premium"
+        }
+      ],
+      "verdict": "PARKED"
+    },
+    {
+      "candidate": "cabinet_hardware_install",
+      "dossier_sha256": "e1a575943d8d7594a8d0e0bbb9c86d8ff53c4fd4045746541b78e405b67850a5",
+      "source_startup": [
+        {
+          "finding_ids": [
+            "f7289fd9380"
+          ],
+          "high": 1300,
+          "low": 500,
+          "what": "general liability insurance ($2\u202fmillion coverage)"
+        },
+        {
+          "finding_ids": [
+            "fff17f5c9b0"
+          ],
+          "high": 400,
+          "low": 50,
+          "what": "local business license"
+        }
+      ],
+      "verdict": "OPEN"
+    }
+  ],
+  "actual_binding_status": "PACKET_NOT_CURRENT",
+  "actual_qualified_count": 0,
+  "actual_unique_candidates": [
+    "restaurant_hood_cleaning_coordination",
+    "regulatory_compliance_documentation_verification",
+    "cabinet_hardware_install"
+  ],
+  "classification": "Nine actual source dossier occurrences, no independently established local expenses; separate controlled allocation claims",
+  "controlled_distinct_source_expense_claims": [
+    "50",
+    "50"
+  ],
+  "controlled_local_setup_amount": "50",
+  "controlled_route": {
+    "evidence_verified": false,
+    "execution_authorized": false,
+    "status": "HOLD_DECISIVE_EVIDENCE_REQUIRED",
+    "suballocations": [
+      {
+        "allocation_role": "STARTUP_SOURCE_SUBALLOCATION_NOT_ADDITIONAL_COST",
+        "check_id": "startup:0",
+        "claim": {
+          "amount": "25",
+          "event_id": "setup_cost",
+          "event_scope": {
+            "as_of": null,
+            "basis": "one_time_setup_expense",
+            "buyer": "shipper",
+            "candidate_transaction_unit": "one completed shipment",
+            "currency": null,
+            "due_day": null,
+            "geography": null,
+            "model_mode": "one_off",
+            "timing_terms_sha256": "6a3e3286d1e7c0b3ce0d1738d2dfbacb5ee3caf0b7ff51d4f1146430bdcd98e5"
+          },
+          "line_locator": "lines:1-1",
+          "receipt": {
+            "id": "fixture-single-setup-document",
+            "kind": "external_receipt",
+            "sha256": "25a991cd7b2b3e166b4dc2ef49b5f84ce78c5c7e153754712399b06d0b3acb8a"
+          }
+        },
+        "declared_physical_line_span": {
+          "first": 1,
+          "last": 1
+        },
+        "receipt_byte_resolution_status": "PENDING_AUTHORIZED_ORIGINAL_BYTES_AND_LINEAGE"
+      },
+      {
+        "allocation_role": "STARTUP_SOURCE_SUBALLOCATION_NOT_ADDITIONAL_COST",
+        "check_id": "startup:1",
+        "claim": {
+          "amount": "25",
+          "event_id": "setup_cost",
+          "event_scope": {
+            "as_of": null,
+            "basis": "one_time_setup_expense",
+            "buyer": "shipper",
+            "candidate_transaction_unit": "one completed shipment",
+            "currency": null,
+            "due_day": null,
+            "geography": null,
+            "model_mode": "one_off",
+            "timing_terms_sha256": "6a3e3286d1e7c0b3ce0d1738d2dfbacb5ee3caf0b7ff51d4f1146430bdcd98e5"
+          },
+          "line_locator": "lines:2-2",
+          "receipt": {
+            "id": "fixture-single-setup-document",
+            "kind": "external_receipt",
+            "sha256": "25a991cd7b2b3e166b4dc2ef49b5f84ce78c5c7e153754712399b06d0b3acb8a"
+          }
+        },
+        "declared_physical_line_span": {
+          "first": 2,
+          "last": 2
+        },
+        "receipt_byte_resolution_status": "PENDING_AUTHORIZED_ORIGINAL_BYTES_AND_LINEAGE"
+      }
+    ]
+  },
+  "controls": {
+    "intersecting_line_ranges": {
+      "evidence_verified": false,
+      "execution_authorized": false,
+      "reason": "cash allocation reconciliation failed: overlapping receipt content line spans in monetary reconciliation",
+      "valid_shape": false
+    },
+    "same_receipt_bytes_different_addresses": {
+      "evidence_verified": false,
+      "execution_authorized": false,
+      "reason": "cash allocation reconciliation failed: overlapping receipt content line spans in monetary reconciliation",
+      "valid_shape": false
+    },
+    "same_receipt_id_no_line_claims": {
+      "evidence_verified": false,
+      "execution_authorized": false,
+      "reason": "cash allocation reconciliation failed: startup:0: supported startup expense must have disjoint monetary allocations for all mapped local terms",
+      "valid_shape": false
+    },
+    "two_50_allocations_to_one_50_local_event": {
+      "evidence_verified": false,
+      "execution_authorized": false,
+      "reason": "cash allocation reconciliation failed: startup source allocations exceed the modeled local expense or repeat an explicit zero",
+      "valid_shape": false
+    },
+    "two_disjoint_itemized_local_allocations": {
+      "evidence_verified": false,
+      "execution_authorized": false,
+      "reason": null,
+      "valid_shape": true
+    },
+    "unresolved_all": {
+      "evidence_verified": false,
+      "execution_authorized": false,
+      "reason": null,
+      "valid_shape": true
+    }
+  },
+  "execution_authorized": false,
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "selected_plan": null
+}

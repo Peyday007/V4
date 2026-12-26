@@ -69,6 +69,9 @@ class StartupSourceBinding(unittest.TestCase):
         mark_local(covered,"setup_cost")
         ref={"kind":"packet_finding","id":"license","sha256":req["review_response_schema"]["context_references"]["packet_finding:license"]["sha256"]}
         covered["checks"]["startup:0"].update(status="SUPPORTED",reason="Controlled source setup expense claim.",decisive_next_check=None,mapped_local_terms=["setup_cost"],support_evidence=[covered["checks"]["local:setup_cost"]["support_evidence"][0],ref])
+        event=req["review_response_schema"]["cash_allocation_contract"]["complex_local"]["events"]["setup_cost"]
+        covered["checks"]["startup:0"]["cash_allocations"]=[dict(event_id="setup_cost",amount=event["amount"],
+            receipt=covered["checks"]["local:setup_cost"]["support_evidence"][0],line_locator="lines:1-1",event_scope=copy.deepcopy(event["event_scope"]))]
         receipt=p.validate_plan_review_response(req,covered)
         self.assertTrue(receipt["valid_response"])
         self.assertFalse(receipt["evidence_verified"])
