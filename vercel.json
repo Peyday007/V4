@@ -1,12 +1,17 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "buildCommand": "prisma generate && node scripts/deployMigrate.mjs && next build",
+  "buildCommand": "if [ \"$VERCEL_GIT_COMMIT_REF\" = \"codex/goal-5-execution-intelligence\" ]; then echo \"Isolated execution tooling: deployment prohibited\"; exit 1; fi; prisma generate && node scripts/deployMigrate.mjs && next build",
   "crons": [
     {
       "path": "/api/cron/daily",
       "schedule": "0 11 * * *"
     }
   ],
-  "ignoreCommand": "[ \"$VERCEL_GIT_COMMIT_REF\" = \"codex/isolated-glass-ball-baseline\" ]"
+  "ignoreCommand": "[ \"$VERCEL_GIT_COMMIT_REF\" = \"codex/isolated-glass-ball-baseline\" ] || [ \"$VERCEL_GIT_COMMIT_REF\" = \"codex/goal-5-execution-intelligence\" ]",
+  "git": {
+    "deploymentEnabled": {
+      "codex/goal-5-execution-intelligence": false
+    }
+  }
 }

@@ -351,7 +351,7 @@ def index_resolution_completions(protected_raw,protected_sha256,resolution_raw,r
     """
     from execution_intelligence import _fingerprint
     from execution_workbench import build
-    from execution_workbench_gb1 import _scope
+    from execution_workbench_gb1 import _scope,_context_route
     from execution_workbench_archive import unpack,MAX_RETAINED_WAVES
     from execution_workbench_retention import _validate_history,_project_history
     try:
@@ -403,7 +403,7 @@ def index_resolution_completions(protected_raw,protected_sha256,resolution_raw,r
             # Rebuild the exact selected task catalog once. The preparer already
             # checks supplied byte identities and validates both shapes;
             # consume its validated originals rather than parsing/validating twice.
-            # No prior history replay, no caller-supplied validation cache.
+            # No prior review replay, no caller-supplied validation cache.
             previous=prepare_resolution(supplied["protected_request_json"].encode("utf-8"),c["protected_request_sha256"],
                                         supplied["resolution_json"].encode("utf-8"),c["resolution_sha256"],
                                         origin=previous_origin,as_of=wave["request"]["as_of"],focus=wave["request"]["focus"],
@@ -419,15 +419,31 @@ def index_resolution_completions(protected_raw,protected_sha256,resolution_raw,r
             _require(_same(wave["request"].get("supplemental",[]),previous["prepared_selected_checks"]["request"].get("supplemental",[])),
                      "archived task definitions do not match exact selected request")
             tasks={t.get("key"):t["task_id"] for t in build(wave["request"])["tasks"]}
+            # Reproduce the historical route from the exact preceding archive
+            # positions, NOT all later waves or a caller-selected route label.
+            # Reuse the already reviewed records; only project their scoped
+            # context at the original request's time and task catalog.
+            prior_order=archive["order"][:len(prefix)-1]
+            prior_ids=set(prior_order)
+            historical_tasks={};active_review_ids=set()
+            if prior_order:
+                prior_checked=[entry for entry in validated[1] if entry[1] in prior_ids]
+                _require(all(lineage["original_wave_fingerprint"] in prior_ids
+                             for entry in prior_checked for lineage in entry[0]["collection"].get("reused_pages",[])),
+                         "historical prefix missing original retained body")
+                projected=_project_history(previous["prepared_selected_checks"]["request"],
+                    (validated[0][:len(prior_order)],prior_checked,len(prior_order)-len(prior_checked)))
+                historical_tasks={t["task_id"]:t for t in projected["workbench"]["tasks"]}
+                active_review_ids={n["task_id"] for h in projected["history"] if h["status"]=="ACTIVE"
+                                   for n in h["review"]["reviewed"]}
             allowed={};queue={}
             for cid,claim in res["checks"].items():
                 row=c["checks"][cid];_fields(row,("original_claim","route","task_id","resolved"))
                 expected=previous["checks"][cid]
-                valid_routes={expected["route"]}
-                if expected["task_id"] is not None:
-                    valid_routes.update(("UNTRUSTED_CONTEXT_FOR_REVIEW","UNRESOLVED_CONTEXT_REVIEW_OR_RETRIEVAL"))
+                tid=expected["task_id"]
+                historical_route=_context_route(expected["route"],historical_tasks.get(tid),tid in active_review_ids)
                 _require(row["resolved"] is False and _same(row["original_claim"],claim) and
-                         row["task_id"]==expected["task_id"] and row["route"] in valid_routes,
+                         row["task_id"]==tid and row["route"]==historical_route,
                          "changed completion claim, exact task or scope route")
                 if row["task_id"] is not None:
                     spec="g5gb1_"+_fingerprint({"request":r["fingerprint"],"check":cid,"descriptor":claim["descriptor"]})[:32]

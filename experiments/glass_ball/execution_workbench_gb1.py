@@ -331,6 +331,13 @@ PUBLIC_CONTEXT={
 INDEPENDENT={"proof:adversarial_review"}
 
 
+def _context_route(default,task,has_active_review):
+    if task and has_active_review:
+        return ("UNTRUSTED_CONTEXT_FOR_REVIEW" if task["route"]=="INDEPENDENT_SCOPE_AND_EVIDENCE_REVIEW"
+                else "UNRESOLVED_CONTEXT_REVIEW_OR_RETRIEVAL")
+    return default
+
+
 def prepare_checks(raw,digest,request,waves,check_ids):
     """Materialize explicitly selected G2 checks, preserving every other check.
 
@@ -420,10 +427,7 @@ def prepare_checks(raw,digest,request,waves,check_ids):
                 for n in h["review"]["reviewed"]:
                     if n["task_id"]==task["task_id"]:
                         (rows if h["status"]=="ACTIVE" else inactive).append(n)
-        route=routes[cid]
-        if task and rows:
-            route=("UNTRUSTED_CONTEXT_FOR_REVIEW" if task["route"]=="INDEPENDENT_SCOPE_AND_EVIDENCE_REVIEW"
-                   else "UNRESOLVED_CONTEXT_REVIEW_OR_RETRIEVAL")
+        route=_context_route(routes[cid],task,bool(rows))
         results[cid]=dict(original_check=descriptor,route=route,task_id=task["task_id"] if task else None,
                           active_context=rows,inactive_context=inactive,external_receipt_required=True,resolved=False,
                           **({"cash_allocation_requirements":allocations[1][cid]} if allocations else {}))
