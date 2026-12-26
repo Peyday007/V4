@@ -29,7 +29,7 @@ G2_REVIEW_EXPECT = G2_EXPECT.replace(b"review_set=old",b"review_set=atomic-ref-s
 G2_REVIEW_PATCH = "g2_review.patch"
 G2_REVIEW_TEST = "src/test_candidate_review_set.py"
 G2_REVIEW_TEST_BYTES = b"fixture=worker\n\n1\n\n2\n\n3\n\n4\n\nassert misplaced_candidate_review_holds_set()\n"
-G2_PLAN_SUFFIX = b"\n5\n\n6\n\n7\n\n8\n\nplan_review_set=old\n"
+G2_PLAN_SUFFIX = b"\n5\n\n6\n\n7\n\n8\n\nplan_review_set=old\n\n9\n\n10\n\n11\n\n12\n\nreceipt_binding=old\n"
 G2_BASE += G2_PLAN_SUFFIX
 G2_INTEGRATED += G2_PLAN_SUFFIX
 G2_HEAD += G2_PLAN_SUFFIX
@@ -48,6 +48,15 @@ G2_CHECKPOINT_BASE = b"Prior owner checkpoint.\n"
 G2_CHECKPOINT_PAYER = G2_CHECKPOINT_BASE + b"Payer route preserved.\n"
 G2_CHECKPOINT_OWNER = G2_CHECKPOINT_PAYER + b"Both review sets adopted.\n"
 G2_CHECKPOINT_CURRENT = G2_CHECKPOINT_OWNER + b"Fixed pilot controls.\n"
+G2_CHECKPOINT_RECEIPT = G2_CHECKPOINT_CURRENT + b"Exact payer receipt-role allocation.\n"
+G2_RECEIPT_CURRENT = G2_PLAN_REVIEW_PROJECTED.replace(b"receipt_binding=old",b"receipt_binding=distinct-principal-recovery")
+G2_RECEIPT_EXPECT = G2_PLAN_REVIEW_EXPECT.replace(b"receipt_binding=old",b"receipt_binding=distinct-principal-recovery")
+G2_RECEIPT_ADDED = {
+    "src/goal2_payer_receipt_binding_replay.py":b"replay_exact_receipt_roles()\n",
+    "src/goal2_payer_receipt_binding_replay_receipt.json":b"{}\n",
+    "src/test_payer_receipt_binding.py":b"assert unknown_vendor_timing_holds_reconciliation()\n",
+}
+
 G2_FINANCIAL_PATH = "src/financial_planning.py"
 G2_FINANCIAL_BASE = b"personal_limit=old\n\n1\n\n2\n\n3\n\n4\n\npayer=old\n\n5\n\n6\n\n7\n\n8\n\nfixed_pilot=old\n"
 G2_FINANCIAL_PAYER = G2_FINANCIAL_BASE.replace(b"payer=old",b"payer=dated-principal")
@@ -506,6 +515,95 @@ class ReconcileTest(unittest.TestCase):
         self.plan["g2_current_files"]={G2_CHECKPOINT:(blob(G2_CHECKPOINT_OWNER),blob(G2_CHECKPOINT_CURRENT)),
             G2_FINANCIAL_PATH:(blob(G2_FINANCIAL_PAYER),blob(G2_FINANCIAL_CURRENT)),
             **{name:(None,blob(data)) for name,data in G2_FINANCIAL_ADDED.items()}}
+
+    def add_g2_receipt_rollforward(self):
+        self.add_latest_g2_rollforward()
+        git(self.repo,"checkout","--detach",self.plan["g2_current_head"])
+        head=self.commit({G2_CHECKPOINT:G2_CHECKPOINT_RECEIPT,G2_PATH:G2_RECEIPT_CURRENT,
+                          **G2_RECEIPT_ADDED},"synthetic G2 receipt-role successor")
+        git(self.repo,"checkout","--detach",self.g1)
+        self.plan["g2_receipt_head"]=head
+        self.plan["g2_receipt_files"]={
+            G2_CHECKPOINT:(blob(G2_CHECKPOINT_CURRENT),blob(G2_CHECKPOINT_RECEIPT)),
+            G2_PATH:(blob(G2_PLAN_REVIEW_PROJECTED),blob(G2_RECEIPT_CURRENT)),
+            **{name:(None,blob(data)) for name,data in G2_RECEIPT_ADDED.items()}}
+
+    def test_g2_receipt_rollforward_preserves_review_guard_original_lineage_and_fixed_pilot(self):
+        self.add_g2_receipt_rollforward()
+        added=list(G2_RECEIPT_ADDED)[0]
+        original=G2_FINANCIAL_PAYER.replace(b"personal_limit=old",b"personal_limit=owner-cap")
+        expected=G2_FINANCIAL_CURRENT.replace(b"personal_limit=old",b"personal_limit=owner-cap")
+        r=self.run_preview({PATH:G1_INTEGRATED,G2_PATH:G2_PLAN_REVIEW_EXPECT,
+                            G2_CHECKPOINT:G2_CHECKPOINT_BASE,G2_FINANCIAL_PATH:original,
+                            added:G2_RECEIPT_ADDED[added]})
+        self.assertEqual(r["status"],"PREVIEW_READY_REVIEW_AND_TEST_REQUIRED",r)
+        self.assertEqual(r["g2_receipt_rollforward"]["authority"],"DIRECT_OWNER_SUCCESSOR_EXACT_CURRENT_FILES")
+        self.assertEqual(r["files"][added]["status"],"ALREADY_PRESENT_OR_EQUAL")
+        self.assertNotIn(b"diff --git a/"+added.encode(),(self.output/"candidate.patch").read_bytes())
+        self.apply_preview()
+        self.assertEqual((self.repo/G2_PATH).read_bytes(),G2_RECEIPT_EXPECT)
+        self.assertEqual((self.repo/G2_FINANCIAL_PATH).read_bytes(),expected)
+        self.assertEqual((self.repo/G2_REVIEW_TEST).read_bytes(),G2_OWNER_TEST_BYTES)
+        self.assertEqual((self.repo/G2_PLAN_REVIEW_TEST).read_bytes(),G2_OWNER_PLAN_TEST_BYTES)
+        self.assertEqual((self.repo/G2_CHECKPOINT).read_bytes(),G2_CHECKPOINT_RECEIPT)
+        for name,data in G2_RECEIPT_ADDED.items():self.assertEqual((self.repo/name).read_bytes(),data)
+
+    def test_g2_receipt_rollforward_exact_predecessor_used_for_existing_owner_plan(self):
+        self.add_g2_receipt_rollforward()
+        r=self.run_preview({PATH:G1_INTEGRATED,G2_PATH:G2_PLAN_REVIEW_PROJECTED,
+                            G2_CHECKPOINT:G2_CHECKPOINT_CURRENT,G2_FINANCIAL_PATH:G2_FINANCIAL_CURRENT})
+        self.assertEqual(r["status"],"PREVIEW_READY_REVIEW_AND_TEST_REQUIRED",r)
+        self.assertEqual(r["files"][G2_PATH]["base_blob"],blob(G2_PLAN_REVIEW_PROJECTED))
+        self.assertEqual(r["files"][G2_CHECKPOINT]["base_blob"],blob(G2_CHECKPOINT_CURRENT))
+        self.apply_preview()
+        self.assertEqual((self.repo/G2_PATH).read_bytes(),G2_RECEIPT_CURRENT)
+        self.assertEqual((self.repo/G2_CHECKPOINT).read_bytes(),G2_CHECKPOINT_RECEIPT)
+
+    def test_g2_receipt_rollforward_fully_integrated_not_applied_twice(self):
+        self.add_g2_receipt_rollforward()
+        r=self.run_preview({PATH:EXPECTED,G2_PATH:G2_RECEIPT_EXPECT,G2_CHECKPOINT:G2_CHECKPOINT_RECEIPT,
+                            G2_FINANCIAL_PATH:G2_FINANCIAL_CURRENT,G2_TEST:NEW_TEST,
+                            G2_REVIEW_TEST:G2_OWNER_TEST_BYTES,G2_PLAN_REVIEW_TEST:G2_OWNER_PLAN_TEST_BYTES,
+                            **G2_FINANCIAL_ADDED,**G2_RECEIPT_ADDED})
+        self.assertEqual(r["status"],"PREVIEW_READY_REVIEW_AND_TEST_REQUIRED",r)
+        self.assertEqual((self.output/"candidate.patch").read_bytes(),b"")
+
+    def test_g2_receipt_rollforward_competing_receipt_guard_conflict(self):
+        self.add_g2_receipt_rollforward()
+        competing=G2_PLAN_REVIEW_EXPECT.replace(b"receipt_binding=old",b"receipt_binding=assume-no-vendor-cost")
+        r=self.run_preview({PATH:G1_INTEGRATED,G2_PATH:competing,G2_CHECKPOINT:G2_CHECKPOINT_BASE,
+                            G2_FINANCIAL_PATH:G2_FINANCIAL_PAYER})
+        self.assertEqual(r["status"],"BLOCKED_CONFLICT",r)
+        self.assertEqual(r["conflicts"],[G2_PATH])
+        self.assertFalse((self.output/"candidate.patch").exists())
+
+    def test_g2_receipt_rollforward_competing_added_test_conflict(self):
+        self.add_g2_receipt_rollforward()
+        test="src/test_payer_receipt_binding.py"
+        r=self.run_preview({PATH:G1_INTEGRATED,G2_PATH:G2_PLAN_REVIEW_EXPECT,
+                            G2_CHECKPOINT:G2_CHECKPOINT_BASE,G2_FINANCIAL_PATH:G2_FINANCIAL_PAYER,
+                            test:b"other test\n"})
+        self.assertEqual(r["status"],"BLOCKED_CONFLICT",r)
+        self.assertEqual(r["files"][test]["status"],"CONFLICT_ADD_DELETE")
+        self.assertFalse((self.output/"candidate.patch").exists())
+
+    def test_g2_receipt_rollforward_wrong_current_blob_blocks(self):
+        self.add_g2_receipt_rollforward()
+        self.plan["g2_receipt_files"][G2_PATH]=(blob(G2_PLAN_REVIEW_PROJECTED),"0"*40)
+        r=self.run_preview({PATH:G1_INTEGRATED,G2_PATH:G2_PLAN_REVIEW_EXPECT,
+                            G2_CHECKPOINT:G2_CHECKPOINT_BASE,G2_FINANCIAL_PATH:G2_FINANCIAL_PAYER})
+        self.assertEqual(r["status"],"BLOCKED_PIN_OR_ARTIFACT",r)
+        self.assertIn("payer-receipt G2 current blob "+G2_PATH,r["error"])
+        self.assertFalse((self.output/"candidate.patch").exists())
+
+    def test_g2_receipt_rollforward_missing_fixed_pilot_predecessor_blocks(self):
+        self.add_g2_receipt_rollforward()
+        self.plan.pop("g2_current_head");self.plan.pop("g2_current_files")
+        r=self.run_preview({PATH:G1_INTEGRATED,G2_PATH:G2_PLAN_REVIEW_EXPECT,
+                            G2_CHECKPOINT:G2_CHECKPOINT_BASE,G2_FINANCIAL_PATH:G2_FINANCIAL_PAYER})
+        self.assertEqual(r["status"],"BLOCKED_PIN_OR_ARTIFACT",r)
+        self.assertIn("requires exact fixed-pilot predecessor",r["error"])
+        self.assertFalse((self.output/"candidate.patch").exists())
 
     def test_latest_g2_rollforward_keeps_review_ancestor_and_original_financial_control(self):
         self.add_latest_g2_rollforward()

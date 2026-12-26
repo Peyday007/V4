@@ -1,0 +1,121 @@
+{
+  "actual_ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "actual_probes": [
+    {
+      "binding_status": "PACKET_NOT_CURRENT",
+      "candidate": "fire_alarm_inspection_coordination",
+      "missing": [
+        "price",
+        "cost_per_sale"
+      ],
+      "verdict": "MISSING_INPUTS"
+    },
+    {
+      "binding_status": "PACKET_NOT_CURRENT",
+      "candidate": "vehicle_emissions_testing_arrangement",
+      "missing": [
+        "price",
+        "cost_per_sale"
+      ],
+      "verdict": "MISSING_INPUTS"
+    },
+    {
+      "binding_status": "PACKET_NOT_CURRENT",
+      "candidate": "septic_system_inspection_coordination",
+      "missing": [
+        "price",
+        "cost_per_sale"
+      ],
+      "verdict": "MISSING_INPUTS"
+    }
+  ],
+  "actual_probes_exactly_equal": true,
+  "actual_qualified_count": 0,
+  "authority": "EXACT_CURRENT_G2_OWNER_DELTA_ON_AVAILABLE_BOUNDED_PEER_COMPOSITION_NOT_CANONICAL_AF2065_INTEGRATION_OR_APPROVAL",
+  "composed_repeat_replay_sha256": "b87b3be19df80f95d505548bc647e2005482a0991ae869b46f8a5a7e0c6101ac",
+  "composed_replay_sha256": "b87b3be19df80f95d505548bc647e2005482a0991ae869b46f8a5a7e0c6101ac",
+  "controlled_only_changed_paths": [
+    "/controlled_contracts/BUYER_PAYS_VENDOR_DIRECT/candidate_packet_fingerprint",
+    "/controlled_contracts/BUYER_PAYS_VENDOR_DIRECT/fingerprint",
+    "/controlled_contracts/BUYER_PAYS_VENDOR_DIRECT/objective_proposal_fingerprint",
+    "/controlled_contracts/COORDINATOR_ADVANCES_REIMBURSED/candidate_packet_fingerprint",
+    "/controlled_contracts/COORDINATOR_ADVANCES_REIMBURSED/fingerprint",
+    "/controlled_contracts/COORDINATOR_ADVANCES_REIMBURSED/objective_proposal_fingerprint",
+    "/controlled_contracts/COORDINATOR_BEAR_UNREIMBURSED/candidate_packet_fingerprint",
+    "/controlled_contracts/COORDINATOR_BEAR_UNREIMBURSED/fingerprint",
+    "/controlled_contracts/COORDINATOR_BEAR_UNREIMBURSED/objective_proposal_fingerprint",
+    "/unknown_vendor_contract/candidate_packet_fingerprint",
+    "/unknown_vendor_contract/fingerprint",
+    "/unknown_vendor_contract/objective_proposal_fingerprint"
+  ],
+  "controlled_packet_difference": {
+    "changed_packet_fields": [
+      "startup",
+      "fingerprint"
+    ],
+    "composed_investigation_blob": "47add4409e65394c98a1d6cfc3bdaf0287eba7db",
+    "composed_packet_fingerprint": "792c425931103b2694e3061bd11216309511153d110517ac314193330f9da0cf",
+    "composed_qualification_blob": "3ac3da31964eb9cfe17246759a5aa844f5c2ff06",
+    "owner_investigation_blob": "0c3a6feaa58785ad4b71fd38791f37733bdad985",
+    "owner_packet_fingerprint": "e384b3bf8e634034bac6ff0763008a85e2b9da34de1406e71759e69b4a60d3cd",
+    "owner_qualification_blob": "e9088996e3db688890ddbb2cb6796ad22a763d10",
+    "reason": "G1 unknown undeclared startup is not numeric zero; no qualification or adverse actual outcome changed"
+  },
+  "controlled_reconciliation_and_refusals_exactly_equal": true,
+  "execution_authorized": false,
+  "external_provider_calls": 0,
+  "g1_current_head": "86c81c5c386e18e324aadfd360fbc88a6ccc5072",
+  "g2_current_head": "3921dc3a93ed195cdf9c13fee67851bdc70213dc",
+  "incremental_paid_cost": 0,
+  "independent_adversarial_acceptance": {
+    "additional_refusals": 6,
+    "checks": [
+      "wrong vendor payer",
+      "wrong principal payee",
+      "wrong principal basis",
+      "vendor timing rule",
+      "geography",
+      "same physical digest/line via distinct receipt IDs"
+    ],
+    "owner_focus": 5,
+    "valid_shape_receipt_lines_verified": false
+  },
+  "latest_owner_files": {
+    "GOAL_2_CHECKPOINT.md": "39f86979074ddc5081a18fadd72f43b788459773",
+    "goal2_payer_receipt_binding_replay.py": "392e4d8353249b0b5edb15858b8352cc63d007e8",
+    "goal2_payer_receipt_binding_replay_receipt.json": "6c50d98a4c55c352668c51ffe9d07bee913f44be",
+    "plan_integration.py": "3bbb1e662d06f62f6dd23bf44645054acbb58d42",
+    "test_payer_receipt_binding.py": "4a2c48bbae9f392e0c193976069b321f9e018366"
+  },
+  "limits": "Exact source artifacts and historical fixture only. Not verified original af2065 tree; no actual payer, acceptance, clearance, approval or qualified plan.",
+  "owner_replay_sha256": "dd14305e02098671139fdda78db52315814a8100cc9f3560ef0c297659975bbc",
+  "parent": "d9fdead9e4a2477cc73d83eccaf2b8ecb5d1aee9",
+  "prior_fixed_pilot_replay_sha256": "bb313e6c76b2a3931b343668f188ace6a20ac7458536ba0409b68197697d66e2",
+  "root_test_results": {
+    "focused": {
+      "count": 30,
+      "log_sha256": "0b9f9b2c740292a0babe87f8f19bacbf95c42db7583a2c8cd07beba511094300"
+    },
+    "full": {
+      "count": 597,
+      "log_sha256": "e636f10b0eded7fc2b79a7355c5545ae29c90cce39ba707421d017b674bf3890",
+      "seconds": 38.151,
+      "skips": 0
+    },
+    "previous_import_failure": {
+      "cause": "Missing fixed-pilot test dependency in bounded prior composition, restored exact G2 fixtures only"
+    },
+    "prior_failed_bounded_suite": {
+      "cause": "Missing exact owner test_standing_cash.py import in bounded disposable composition, not runtime regression; added exact blob 5f757181d812e532686bc16234a454ea3d0776a6",
+      "count": 590,
+      "errors": 1,
+      "log_sha256": "3549655b6796765bbe07fe04cfe832d743831704614dd82dac27f1ac97a78255"
+    },
+    "standing_recurring_fixture": {
+      "count": 17,
+      "log_sha256": "09040f35f43377613d00c87daa6b496864bdda31d1021063e523a5e37a8dd5e5"
+    }
+  },
+  "selected_plan": null,
+  "source_scope_receipt_sha256": "130f1dd0a0913526655f01f9f5ddb9d9be4a1394cac070b18629e75316e55f37"
+}

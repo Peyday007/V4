@@ -16,6 +16,7 @@ G2_BASE = "19d4a9b264a9b46bf3a30b300232f34cdca6d116"
 G2_HEAD = "8bc10cdb3a11e770207557f4960a2598202ceaad"
 G2_OWNER_HEAD = "77a91738c85b9b981d1db1dca73be701e1e19fad"
 G2_CURRENT_HEAD = "d9fdead9e4a2477cc73d83eccaf2b8ecb5d1aee9"
+G2_RECEIPT_HEAD = "3921dc3a93ed195cdf9c13fee67851bdc70213dc"
 G4_HEAD = "d1885894c2b10637d38d9fe80edc724db308c5e6"
 G1_SCOPE_HEAD = "5dfe7d87c526d653af3bff9f5b9dd3005c3dec41"
 G1_REVIEW_HEAD = "1e313038a9865a099b8799d50eea0c3f166939de"
@@ -101,6 +102,14 @@ PLAN = {
         PREFIX+"goal2_payer_fixed_pilot_replay.py": (None,"ef48af7f12c19f5a6bedde3b70620fba020fad8d"),
         PREFIX+"goal2_payer_fixed_pilot_replay_receipt.json": (None,"a404387d8adaddd79e2fe03024d2f3ced061c26b"),
         PREFIX+"test_payer_fixed_pilot.py": (None,"1a18d1b71e576ac657f59cb3e04bbb69e45a49e9"),
+    },
+    "g2_receipt_head": G2_RECEIPT_HEAD,
+    "g2_receipt_files": {
+        PREFIX+"GOAL_2_CHECKPOINT.md": ("7bfb4b2c58c8b8f05e076e5c181a46ba25a0a0a2","39f86979074ddc5081a18fadd72f43b788459773"),
+        PREFIX+"plan_integration.py": ("883131a80c2bd705a670d4ada091922c2c227cdd","3bbb1e662d06f62f6dd23bf44645054acbb58d42"),
+        PREFIX+"goal2_payer_receipt_binding_replay.py": (None,"392e4d8353249b0b5edb15858b8352cc63d007e8"),
+        PREFIX+"goal2_payer_receipt_binding_replay_receipt.json": (None,"6c50d98a4c55c352668c51ffe9d07bee913f44be"),
+        PREFIX+"test_payer_receipt_binding.py": (None,"4a2c48bbae9f392e0c193976069b321f9e018366"),
     },
     "g1_focus_handoff": G1_FOCUS_HEAD,
     "g1_focus_patch": {
@@ -474,6 +483,14 @@ def reconcile(repo, plan, output):
             if not isinstance(plan["g2_current_head"],str) or not re.fullmatch(r"[0-9a-f]{40}",plan["g2_current_head"]):
                 raise ValueError("exact latest G2 current commit required")
             report["refs"]["g2_current_head"]=plan["g2_current_head"]
+        if ("g2_receipt_head" in plan) != ("g2_receipt_files" in plan):
+            raise ValueError("incomplete payer-receipt G2 direct-successor pin set")
+        if "g2_receipt_head" in plan:
+            if "g2_current_head" not in plan:
+                raise ValueError("payer-receipt G2 head requires exact fixed-pilot predecessor")
+            if not isinstance(plan["g2_receipt_head"],str) or not re.fullmatch(r"[0-9a-f]{40}",plan["g2_receipt_head"]):
+                raise ValueError("exact payer-receipt G2 current commit required")
+            report["refs"]["g2_receipt_head"]=plan["g2_receipt_head"]
         if ("g1_focus_handoff" in plan) != ("g1_focus_patch" in plan):
             raise ValueError("incomplete G1 focus-variant handoff pin set")
         if "g1_focus_handoff" in plan:
@@ -624,31 +641,38 @@ def reconcile(repo, plan, output):
                 for test,data in outputs.items():
                     triples[test]=(None,read(repo,plan["integration"],test),data)
 
+        stages=[]
         if "g2_current_head" in plan:
-            pin("latest G2 direct parent",
-                git(repo,"rev-list","--parents","-n","1",plan["g2_current_head"]).stdout.decode().split()[1:],
-                [plan["g2_owner_head"]])
-            changed=set(git(repo,"diff","--name-only","-z",plan["g2_owner_head"],plan["g2_current_head"],"--").stdout.decode().rstrip("\0").split("\0"))
-            pin("latest G2 direct changed paths",changed,set(plan["g2_current_files"]))
+            stages.append(("latest G2","g2_current_rollforward",plan["g2_owner_head"],
+                           plan["g2_current_head"],plan["g2_current_files"]))
+        if "g2_receipt_head" in plan:
+            stages.append(("payer-receipt G2","g2_receipt_rollforward",plan["g2_current_head"],
+                           plan["g2_receipt_head"],plan["g2_receipt_files"]))
+        for label,report_key,parent,head,files in stages:
+            pin(label+" direct parent",
+                git(repo,"rev-list","--parents","-n","1",head).stdout.decode().split()[1:],
+                [parent])
+            changed=set(git(repo,"diff","--name-only","-z",parent,head,"--").stdout.decode().rstrip("\0").split("\0"))
+            pin(label+" direct changed paths",changed,set(files))
             current_receipt={}
-            for name,(old_pin,new_pin) in plan["g2_current_files"].items():
-                previous=read(repo,plan["g2_owner_head"],name)
-                latest=read(repo,plan["g2_current_head"],name)
-                pin("latest G2 predecessor blob "+name,blob(previous),old_pin)
-                pin("latest G2 current blob "+name,blob(latest),new_pin)
+            for name,(old_pin,new_pin) in files.items():
+                previous=read(repo,parent,name)
+                latest=read(repo,head,name)
+                pin(label+" predecessor blob "+name,blob(previous),old_pin)
+                pin(label+" current blob "+name,blob(latest),new_pin)
                 if name in triples:
                     base,ours,existing=triples[name]
-                    pin("latest G2 exact prior upstream "+name,blob(existing),old_pin)
+                    pin(label+" exact prior upstream "+name,blob(existing),old_pin)
                     # Already integrated exact previous upstream is a safe
                     # merge base; do not replay its delta twice.
                     merge_base=previous if ours==previous else base
                 else:
-                    pin("latest G2 newly added path "+name,blob(previous),None)
+                    pin(label+" newly added path "+name,blob(previous),None)
                     merge_base=None
                     ours=read(repo,plan["integration"],name)
                 triples[name]=(merge_base,ours,latest)
                 current_receipt[name]={"predecessor_blob":old_pin,"current_blob":new_pin,"chosen_merge_base":blob(merge_base)}
-            report["g2_current_rollforward"]={"authority":"DIRECT_OWNER_SUCCESSOR_EXACT_CURRENT_FILES","files":current_receipt}
+            report[report_key]={"authority":"DIRECT_OWNER_SUCCESSOR_EXACT_CURRENT_FILES","files":current_receipt}
 
         if "g1_focus_handoff" in plan:
             spec=plan["g1_focus_patch"]; fpath=spec["path"]; test=spec["test"]

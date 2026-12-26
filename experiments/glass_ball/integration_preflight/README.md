@@ -8,7 +8,8 @@ comments 8080819683, 8081161550 and 8081285320 the exact references are:
 * G2 direct parent: 19d4a9b264a9b46bf3a30b300232f34cdca6d116
 * G2 payer route, predecessor of current owner adoption: 8bc10cdb3a11e770207557f4960a2598202ceaad
 * G2 owner adoption of both review-set handoffs: 77a91738c85b9b981d1db1dca73be701e1e19fad
-* G2 current direct-owner successor with fixed-pilot planning controls: d9fdead9e4a2477cc73d83eccaf2b8ecb5d1aee9
+* G2 direct-owner fixed-pilot planning predecessor: d9fdead9e4a2477cc73d83eccaf2b8ecb5d1aee9
+* G2 current direct-owner payer/receipt-role successor: 3921dc3a93ed195cdf9c13fee67851bdc70213dc
 * G4 superseding patch: d1885894c2b10637d38d9fe80edc724db308c5e6
 * G1 metric-v2 and final explicit-other-payer scope handoffs: 5dfe7d87c526d653af3bff9f5b9dd3005c3dec41
 * G1 superseding v2 review-scope runtime handoff: 1e313038a9865a099b8799d50eea0c3f166939de
@@ -53,12 +54,18 @@ pins from guesswork or infer the bundle tree from its result report.
    authoritative owner files in the combined three-way, never apply either patch
    to the new owner plan. Prior worker projections are retained as lineage and
    potential test merge bases only; if integrated tests differ, retain compatible
-   coverage in a real three-way or block on conflict. Latest G2 directly advances
+   coverage in a real three-way or block on conflict. The next G2 stage directly advances
    the adopted owner head with the five-file fixed-pilot planning delta; verify
    its direct parent and all exact old/new blobs. Merge the resulting current
    owner planning and checkpoint files once, preserve the already-adopted plan
    integration and review tests, and add the exact fixed-pilot artifacts with
-   conflict hold. The existing G2 acceptance-test update
+   conflict hold. The current payer-receipt successor directly follows that
+   fixed-pilot head; separately verify all five exact old/new paths and preserve
+   the existing G2 review-set and fixed-pilot lineage. Current owner plan
+   receipt binding replaces the earlier exact upstream plan bytes as the merge
+   target, with three newly added replay/receipt/test paths conflict-held if
+   they compete with local content. No reapplication of adopted review patches.
+   The existing G2 acceptance-test update
    predates that direct delta, so it uses the unique verified G1/G2 common ancestor,
    whose exact acceptance bytes equal G1's, as the merge base. It performs per-file
    three-way merge against exact original/ours/new, including the added tests. The G1
@@ -298,7 +305,7 @@ applying the independently reviewed preview:
 ```sh
 cd /path/to/isolated-V4/experiments/glass_ball
 GOAL4_PREFLIGHT_SOURCE="$PWD/research_preflight.py" python -m unittest -v test_goal4_preflight_recovery_handoff
-python -m unittest -v test_payer_fixed_pilot
+python -m unittest -v test_payer_fixed_pilot test_payer_receipt_binding
 ```
 
 The recovery regression is not proof of new buyer demand or authorization.
@@ -307,8 +314,8 @@ partial earlier application, conflicting preflight/added regression, wrong
 predecessor and wrong G4 regression blob. Exact published patch projection and
 both exact G4 regression/helper hashes reproduce locally.
 
-Newest G2 owner head `d9fdead9e4a2477cc73d83eccaf2b8ecb5d1aee9` directly
-follows `77a91738c85b9b981d1db1dca73be701e1e19fad`. Current fixed-pilot
+G2 fixed-pilot owner predecessor `d9fdead9e4a2477cc73d83eccaf2b8ecb5d1aee9` directly
+follows `77a91738c85b9b981d1db1dca73be701e1e19fad`. The fixed-pilot
 `planning.py` advances `a70717e6303e16be5b8910495b068211253aa70c`
 to `1621b73b57dd018e1e9b5726cd24cdd1e13a8eb6`; no plan-integration or
 review-test delta in this direct step. Preserve the verified review-stage
@@ -323,7 +330,41 @@ remote owner pins; the checkpoint and replay-receipt pins require the exact
 Git objects in the original executor. No new spend, deployment or external
 approval. Original af2065 remains required.
 
-Final combined helper regression: **59/59 passed**, 0 failures/errors/skips
+Predecessor combined helper regression: **59/59 passed**, 0 failures/errors/skips
 (37 previous + 22 new focused cases), 92.250 seconds. This verifies offline
 preview mechanics; actual original af2065 canonical integration is still not
 accessible here.
+
+
+## Current G2 exact payer-receipt-role direct-owner successor
+
+Issue #2 comment 8082184973 identifies current G2 owner head
+`3921dc3a93ed195cdf9c13fee67851bdc70213dc`, exact direct successor of the
+previous fixed-pilot head `d9fdead9e4a2477cc73d83eccaf2b8ecb5d1aee9`. Runtime
+`plan_integration.py` advances `883131a80c2bd705a670d4ada091922c2c227cdd`
+to `3bbb1e662d06f62f6dd23bf44645054acbb58d42`. It preserves the adopted
+candidate/plan review-set controls and binds distinct own fee, declared vendor
+payer/amount, ordinary operator costs, principal disbursement and separate
+principal clearance, with delivery, timing and exact scope requirements.
+Unresolved payer amount/timing/scope prevents complete local reconciliation;
+this is not evidence of actual cleared cash or approval.
+
+The helper's second exact current-owner rollforward verifies the direct parent
+and the five-file change set, unchanged predecessor and exact new blob pins.
+It merges the current owner receipt binding once into actual af2065, while
+retaining the earlier current fixed-pilot planning and review-set lineage. If
+the prior exact upstream file is already present it is a safe merge base; if
+independent integrated content differs, use three-way and hold overlapping
+conflict. If a fresh replay/test/receipt path already exists, retain identical
+bytes and hold competing content. The exact new test, replay and plan bytes
+match known local owner file copies; checkpoint and replay-receipt hashes are
+exact remote Git object pins required when the original executor runs the
+helper. No new artifact was reconstructed from unavailable private material.
+Seven new focused synthetic helper tests passed: disjoint original lineage,
+exact previous owner plan, wholly existing current changes, competing runtime
+guard and added test, wrong current blob and missing fixed-pilot predecessor.
+The original bundle still remains required.
+
+Final combined helper suite: **66/66 passed**, 0 failures/errors/skips, 122.323
+seconds (59 predecessor + 7 new). Tests prove offline exact-pin and three-way
+preview behavior, not canonical integration or commercial evidence.
