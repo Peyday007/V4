@@ -142,7 +142,7 @@ def _rehearse(p, scenario, *, max_events=512):
                            max_events=max_events)
 
 
-def _reduce_fixture(p,scenario,*,gates_required,scenario_protocol,trace_protocol,cross_hold,max_events=512):
+def _reduce_fixture(p,scenario,*,gates_required,scenario_protocol,trace_protocol,cross_hold,max_events=512,allow_fixture_resolution=False):
     """Pure common synthetic effect reducer; never a provider or action adapter."""
     _exact_fields(scenario, ("protocol", "blueprint_fingerprint", "events"))
     if (scenario["protocol"] != scenario_protocol or
@@ -154,6 +154,33 @@ def _reduce_fixture(p,scenario,*,gates_required,scenario_protocol,trace_protocol
     total_attempts = 0
 
     for event in scenario["events"]:
+        # Generic rehearsal alone may simulate exact independent
+        # reconciliation. It is not a receipt reader or an authorization,
+        # and it never attempts a provider effect.
+        if allow_fixture_resolution and isinstance(event,dict) and "fixture_resolution" in event:
+            _exact_fields(event,("event_id","request_id","operator_id","unit_id","alternative_id","fixture_resolution"))
+            eid,rid,op,unit=(_fixture_id(event[k]) for k in ("event_id","request_id","operator_id","unit_id"))
+            aid=event["alternative_id"];resolution=event["fixture_resolution"]
+            _exact_fields(resolution,("ambiguous_event_id","ambiguous_event_fingerprint","outcome"))
+            if not isinstance(aid,str) or aid not in alts or resolution["outcome"] not in ("ACKNOWLEDGED","NO_EFFECT"):
+                raise ValueError("only exact simulated effect reconciliation permitted")
+            original=_fixture_id(resolution["ambiguous_event_id"])
+            event_fp=_fingerprint(event);rec=requests.get(rid)
+            if eid in seen:
+                if seen[eid][0]!=event_fp:raise ValueError("event identity reused with different content")
+                status="EXACT_EVENT_REPLAY"
+            else:
+                if (rec is None or rec["intent"]!=(aid,unit,op) or rec["effect"]!="AMBIGUOUS"
+                        or rec.get("ambiguous_event")!=(original,resolution["ambiguous_event_fingerprint"])):
+                    raise ValueError("resolution must match current exact ambiguous fixture effect")
+                rec["effect"]=resolution["outcome"]
+                rec.pop("ambiguous_event")
+                status="FIXTURE_RECONCILED_"+rec["effect"]
+                seen[eid]=(event_fp,False)
+            trace.append(dict(event_id=eid,request_id=rid,unit_id=unit,alternative_id=aid,
+                event_fingerprint=event_fp,held_gates=[],fixture_attempted=False,human_review_required=False,
+                execution_authorized=False,status=status))
+            continue
         _exact_fields(event, ("event_id", "request_id", "operator_id", "unit_id",
                               "alternative_id", "gates", "fixture_effect"))
         eid, rid, op, unit = (_fixture_id(event[k]) for k in ("event_id", "request_id", "operator_id", "unit_id"))
@@ -197,6 +224,7 @@ def _reduce_fixture(p,scenario,*,gates_required,scenario_protocol,trace_protocol
                     rec["attempts"] += 1
                     total_attempts += 1
                     rec["effect"] = effect
+                    if effect=="AMBIGUOUS":rec["ambiguous_event"]=(eid,event_fp)
                     row["fixture_attempted"] = True
                     row["fixture_attempt_number"] = rec["attempts"]
                     status = "FIXTURE_" + effect
@@ -212,7 +240,9 @@ def _reduce_fixture(p,scenario,*,gates_required,scenario_protocol,trace_protocol
             "scenario_fingerprint": _fingerprint(scenario), "trace": trace, "fixture_attempts": total_attempts,
             "external_effects": 0, "actual_cleared_cash": None, "actual_human_minutes": None,
             "actual_comparison": None, "best_proven": False, "execution_authorized": False,
-            "authority": NOT_AUTHORIZED}
+            "authority": NOT_AUTHORIZED,
+            **({"pending_ambiguous_request_ids":[rid for rid,rec in requests.items() if rec["effect"]=="AMBIGUOUS"]}
+               if allow_fixture_resolution else {})}
 
 
 def main():

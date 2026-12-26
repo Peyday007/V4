@@ -46,7 +46,7 @@ def rehearse(request,waves,task_id,criteria,mappings,action,scenario):
     b=prepare(request,waves,task_id,criteria,mappings,action)
     return _reduce_fixture(b,scenario,gates_required=b["required_gates"],scenario_protocol=PROTOCOL,
                            trace_protocol="goal5_generic_automation_fixture_trace_v1",
-                           cross_hold="CROSS_ALTERNATIVE_UNIT_REVIEW")
+                           cross_hold="CROSS_ALTERNATIVE_UNIT_REVIEW",allow_fixture_resolution=True)
 
 
 def rehearse_persisted(path,request,waves,task_id,criteria,mappings,action,scenario,*,initialize=False):
@@ -56,6 +56,6 @@ def rehearse_persisted(path,request,waves,task_id,criteria,mappings,action,scena
     def reducer(blueprint,events,*,max_events):
         return _reduce_fixture(blueprint,events,gates_required=blueprint["required_gates"],
             scenario_protocol=PROTOCOL,trace_protocol="goal5_generic_automation_fixture_trace_v1",
-            cross_hold="CROSS_ALTERNATIVE_UNIT_REVIEW",max_events=max_events)
+            cross_hold="CROSS_ALTERNATIVE_UNIT_REVIEW",max_events=max_events,allow_fixture_resolution=True)
     return _persist_fixture(path,b,scenario,initialize=initialize,state_protocol="goal5_generic_fixture_state_v1",
         scenario_protocol=PROTOCOL,result_protocol="goal5_generic_persisted_fixture_trace_v1",reducer=reducer)

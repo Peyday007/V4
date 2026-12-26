@@ -26,7 +26,7 @@ def rehearse_persisted(path, ledger_bytes, candidate, case, *, expected_ledger_s
     Recompute exact blueprint before entering the SQLite write lock, then
     derive all prior and new outcomes with the same pure reducer. A failed
     batch has no committed changes. Known no-effect remains the only retryable
-    outcome; ambiguous prior attempts remain held without a resolution API.
+    outcome; ambiguous legacy attempts remain held without a resolution API.
     An explicit empty scenario reads the state; it performs no fixture attempt.
     """
     p = prepare_dry_run(ledger_bytes, candidate, case, expected_ledger_sha256=expected_ledger_sha256,
@@ -116,10 +116,11 @@ def _persist_fixture(path,p,scenario,*,initialize,state_protocol,scenario_protoc
             "new_fixture_attempts":sum(r["fixture_attempted"] for r in incoming_trace),
             "recorded_event_count":len(history),"new_recorded_events":len(history)-old_count,
             "history_fingerprint":digest,
-            # Ambiguous effects cannot be closed by caller labels and survive
-            # restart, replay, new IDs, denied gates, and an empty read.
-            "pending_ambiguous_request_ids":[r["request_id"] for r in unique_trace
-                                              if r["status"] == "FIXTURE_AMBIGUOUS"],
+            # For generic synthetic reconciliation, derive the still-pending
+            # effects from the exact replay, not historical ambiguity rows.
+            # Legacy rehearsal has no recovery event and keeps all holds.
+            "pending_ambiguous_request_ids":result.get("pending_ambiguous_request_ids",
+                [r["request_id"] for r in unique_trace if r["status"]=="FIXTURE_AMBIGUOUS"]),
             "historical_review_event_ids":[r["event_id"] for r in unique_trace if r["human_review_required"]],
             "actual_status":p["actual_status"],"execution_authorized":False,"authority":NOT_AUTHORIZED}
         conn.commit()
