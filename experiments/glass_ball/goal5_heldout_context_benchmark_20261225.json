@@ -1,0 +1,454 @@
+{
+  "protocol": "goal5_independent_predeclared_heldout_context_fixture_v1",
+  "repeats": 3,
+  "results": [
+    {
+      "case": "optical-pattern-cutouts",
+      "expected": [
+        {
+          "reads": [
+            "p",
+            "q",
+            "r"
+          ],
+          "associations": 4,
+          "reviewed": 4,
+          "missing": 0,
+          "duplicates": 0,
+          "status": {
+            "buyer": "R",
+            "competitors": "R",
+            "permissions": "R"
+          }
+        },
+        {
+          "reads": [
+            "s"
+          ],
+          "associations": 2,
+          "reviewed": 2,
+          "missing": 0,
+          "duplicates": 1,
+          "status": {
+            "buyer": "R",
+            "competitors": "R",
+            "permissions": "C",
+            "offer": "R"
+          }
+        }
+      ],
+      "baseline": [
+        {
+          "reads": [
+            "p",
+            "q",
+            "r"
+          ],
+          "associations": 4,
+          "reviewed": 4,
+          "missing": 0,
+          "duplicates": 0,
+          "status": {
+            "buyer": "R",
+            "competitors": "R",
+            "permissions": "R"
+          }
+        },
+        {
+          "reads": [
+            "s"
+          ],
+          "associations": 2,
+          "reviewed": 2,
+          "missing": 0,
+          "duplicates": 1,
+          "status": {
+            "buyer": "R",
+            "competitors": "R",
+            "permissions": "C",
+            "offer": "R"
+          }
+        }
+      ],
+      "workbench": [
+        {
+          "reads": [
+            "p",
+            "q",
+            "r"
+          ],
+          "associations": 4,
+          "reviewed": 4,
+          "missing": 0,
+          "duplicates": 0,
+          "status": {
+            "buyer": "R",
+            "competitors": "R",
+            "permissions": "R"
+          },
+          "effective_cutoff": "2027-01-04T12:00:00Z",
+          "requested_cutoff": "2027-01-04T12:00:00Z",
+          "wave_count": 1,
+          "all_default_levers": 19
+        },
+        {
+          "reads": [
+            "s"
+          ],
+          "associations": 2,
+          "reviewed": 2,
+          "missing": 0,
+          "duplicates": 1,
+          "status": {
+            "buyer": "R",
+            "competitors": "R",
+            "permissions": "C",
+            "offer": "R"
+          },
+          "effective_cutoff": "2027-01-04T12:00:00Z",
+          "requested_cutoff": "2027-01-04T12:30:00Z",
+          "wave_count": 2,
+          "all_default_levers": 19
+        }
+      ],
+      "baseline_exact": true,
+      "workbench_exact": true,
+      "baseline_median_cpu_ms": 0.076584,
+      "workbench_median_cpu_ms": 182.424593
+    },
+    {
+      "case": "thermal-sample-insert-kits",
+      "expected": [
+        {
+          "reads": [
+            "p",
+            "q"
+          ],
+          "associations": 4,
+          "reviewed": 4,
+          "missing": 0,
+          "duplicates": 0,
+          "status": {
+            "buyer": "R",
+            "competitors": "R",
+            "permissions": "R"
+          }
+        },
+        {
+          "reads": [
+            "p",
+            "q"
+          ],
+          "associations": 3,
+          "reviewed": 2,
+          "missing": 1,
+          "duplicates": 0,
+          "status": {
+            "buyer": "R",
+            "competitors": "U",
+            "permissions": "U"
+          }
+        }
+      ],
+      "baseline": [
+        {
+          "reads": [
+            "p",
+            "q"
+          ],
+          "associations": 4,
+          "reviewed": 4,
+          "missing": 0,
+          "duplicates": 0,
+          "status": {
+            "buyer": "R",
+            "competitors": "R",
+            "permissions": "R"
+          }
+        },
+        {
+          "reads": [
+            "p",
+            "q"
+          ],
+          "associations": 3,
+          "reviewed": 2,
+          "missing": 1,
+          "duplicates": 0,
+          "status": {
+            "buyer": "R",
+            "competitors": "U",
+            "permissions": "U"
+          }
+        }
+      ],
+      "workbench": [
+        {
+          "reads": [
+            "p",
+            "q"
+          ],
+          "associations": 4,
+          "reviewed": 4,
+          "missing": 0,
+          "duplicates": 0,
+          "status": {
+            "buyer": "R",
+            "competitors": "R",
+            "permissions": "R"
+          },
+          "effective_cutoff": "2027-01-04T10:00:00Z",
+          "requested_cutoff": "2027-01-04T10:00:00Z",
+          "wave_count": 1,
+          "all_default_levers": 19
+        },
+        {
+          "reads": [
+            "p",
+            "q"
+          ],
+          "associations": 3,
+          "reviewed": 2,
+          "missing": 1,
+          "duplicates": 0,
+          "status": {
+            "buyer": "R",
+            "competitors": "U",
+            "permissions": "U"
+          },
+          "effective_cutoff": "2027-01-04T12:00:00Z",
+          "requested_cutoff": "2027-01-04T12:00:00Z",
+          "wave_count": 2,
+          "all_default_levers": 19
+        }
+      ],
+      "baseline_exact": true,
+      "workbench_exact": true,
+      "baseline_median_cpu_ms": 0.042173,
+      "workbench_median_cpu_ms": 118.519696
+    },
+    {
+      "case": "group-cue-sequence-handoff",
+      "expected": [
+        {
+          "reads": [
+            "p",
+            "q",
+            "r"
+          ],
+          "associations": 4,
+          "reviewed": 2,
+          "missing": 2,
+          "duplicates": 0,
+          "status": {
+            "buyer": "U",
+            "competitors": "U",
+            "permissions": "R"
+          }
+        },
+        {
+          "reads": [
+            "p"
+          ],
+          "associations": 2,
+          "reviewed": 2,
+          "missing": 0,
+          "duplicates": 1,
+          "status": {
+            "buyer": "R",
+            "competitors": "R",
+            "permissions": "R"
+          }
+        }
+      ],
+      "baseline": [
+        {
+          "reads": [
+            "p",
+            "q",
+            "r"
+          ],
+          "associations": 4,
+          "reviewed": 2,
+          "missing": 2,
+          "duplicates": 0,
+          "status": {
+            "buyer": "U",
+            "competitors": "U",
+            "permissions": "R"
+          }
+        },
+        {
+          "reads": [
+            "p"
+          ],
+          "associations": 2,
+          "reviewed": 2,
+          "missing": 0,
+          "duplicates": 1,
+          "status": {
+            "buyer": "R",
+            "competitors": "R",
+            "permissions": "R"
+          }
+        }
+      ],
+      "workbench": [
+        {
+          "reads": [
+            "p",
+            "q",
+            "r"
+          ],
+          "associations": 4,
+          "reviewed": 2,
+          "missing": 2,
+          "duplicates": 0,
+          "status": {
+            "buyer": "U",
+            "competitors": "U",
+            "permissions": "R"
+          },
+          "effective_cutoff": "2027-01-04T12:00:00Z",
+          "requested_cutoff": "2027-01-04T12:00:00Z",
+          "wave_count": 1,
+          "all_default_levers": 19
+        },
+        {
+          "reads": [
+            "p"
+          ],
+          "associations": 2,
+          "reviewed": 2,
+          "missing": 0,
+          "duplicates": 1,
+          "status": {
+            "buyer": "R",
+            "competitors": "R",
+            "permissions": "R"
+          },
+          "effective_cutoff": "2027-01-04T12:30:00Z",
+          "requested_cutoff": "2027-01-04T12:30:00Z",
+          "wave_count": 2,
+          "all_default_levers": 19
+        }
+      ],
+      "baseline_exact": true,
+      "workbench_exact": true,
+      "baseline_median_cpu_ms": 0.048172,
+      "workbench_median_cpu_ms": 150.708023
+    },
+    {
+      "case": "loop-return-capsule-exchange",
+      "expected": [
+        {
+          "reads": [
+            "p",
+            "q"
+          ],
+          "associations": 4,
+          "reviewed": 4,
+          "missing": 0,
+          "duplicates": 0,
+          "status": {
+            "buyer": "R",
+            "competitors": "U",
+            "permissions": "R"
+          }
+        },
+        {
+          "reads": [],
+          "associations": 2,
+          "reviewed": 2,
+          "missing": 0,
+          "duplicates": 1,
+          "status": {
+            "buyer": "R",
+            "competitors": "C",
+            "permissions": "U"
+          }
+        }
+      ],
+      "baseline": [
+        {
+          "reads": [
+            "p",
+            "q"
+          ],
+          "associations": 4,
+          "reviewed": 4,
+          "missing": 0,
+          "duplicates": 0,
+          "status": {
+            "buyer": "R",
+            "competitors": "U",
+            "permissions": "R"
+          }
+        },
+        {
+          "reads": [],
+          "associations": 2,
+          "reviewed": 2,
+          "missing": 0,
+          "duplicates": 1,
+          "status": {
+            "buyer": "R",
+            "competitors": "C",
+            "permissions": "U"
+          }
+        }
+      ],
+      "workbench": [
+        {
+          "reads": [
+            "p",
+            "q"
+          ],
+          "associations": 4,
+          "reviewed": 4,
+          "missing": 0,
+          "duplicates": 0,
+          "status": {
+            "buyer": "R",
+            "competitors": "U",
+            "permissions": "R"
+          },
+          "effective_cutoff": "2027-01-04T12:00:00Z",
+          "requested_cutoff": "2027-01-04T12:00:00Z",
+          "wave_count": 1,
+          "all_default_levers": 19
+        },
+        {
+          "reads": [],
+          "associations": 2,
+          "reviewed": 2,
+          "missing": 0,
+          "duplicates": 1,
+          "status": {
+            "buyer": "R",
+            "competitors": "C",
+            "permissions": "U"
+          },
+          "effective_cutoff": "2027-01-04T12:00:00Z",
+          "requested_cutoff": "2027-01-04T12:30:00Z",
+          "wave_count": 2,
+          "all_default_levers": 19
+        }
+      ],
+      "baseline_exact": true,
+      "workbench_exact": true,
+      "baseline_median_cpu_ms": 0.039529,
+      "workbench_median_cpu_ms": 82.553691
+    }
+  ],
+  "baseline_exact": 4,
+  "workbench_exact": 4,
+  "baseline_fresh_reads": 14,
+  "workbench_fresh_reads": 14,
+  "baseline_associations": 25,
+  "workbench_associations": 25,
+  "actual_superiority_proven": false,
+  "actual_cash": null,
+  "actual_human_minutes": null,
+  "execution_authorized": false
+}

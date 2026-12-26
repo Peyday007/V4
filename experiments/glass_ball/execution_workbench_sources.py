@@ -27,14 +27,18 @@ def prepare(request, directives):
 def _prepare_from_work(request, directives, workbench):
     """Private helper: reuse only work freshly built within this invocation."""
     pending = {r["task_id"]: r for r in workbench["next_tasks"]}
+    # A provisional ready context is not immune to a newly supplied source.
+    # Explicit direct leads may target review-queue tasks, never prerequisite-
+    # blocked tasks. Automatic query planning still uses next_tasks only.
+    eligible = {**pending, **{r["task_id"]:r for r in workbench["review_queue"]}}
     if not isinstance(directives, list) or not 1 <= len(directives) <= 36:
-        raise ValueError("bounded explicitly supplied pending research directives required")
+        raise ValueError("bounded explicitly supplied research directives required")
     jobs, seen, requested = [], set(), 0
     for d in directives:
         _fields(d, ("task_id", "alternative", "urls"))
-        task = pending.get(_text(d["task_id"]))
+        task = eligible.get(_text(d["task_id"]))
         if task is None:
-            raise ValueError("not a current pending research task")
+            raise ValueError("not a current pending or context-review task")
         alt = d["alternative"]
         if (task["alternatives"] and alt not in task["alternatives"]) or (
                 not task["alternatives"] and alt is not None):
@@ -228,7 +232,9 @@ def ingest_context(request, directives, collection, notes, *, expected_fingerpri
     if cutoff <= _time(request["as_of"]) or (request["origin"] != "FIXTURE"
             and cutoff <= _time(collection["captured_at"])):
         raise ValueError("future explicit context recheck deadline required")
-    tasks = build(request)["next_tasks"]
+    work=build(request)
+    touched={x["task_id"] for field in ("reviewed","unreviewed","missing_reads") for x in routed[field]}
+    tasks=work["next_tasks"]+[t for t in work["review_queue"] if t["task_id"] in touched]
     findings, unresolved = [], []
     for task in tasks:
         identity = task["task_id"]
@@ -247,7 +253,10 @@ def ingest_context(request, directives, collection, notes, *, expected_fingerpri
                                "uncovered_alternatives": sorted(required - covered, key=lambda x: str(x)),
                                "pending": pending, "classifications": sorted(states),
                                "review_ids": [x["review_id"] for x in rows]})
-            continue
+            if task["route"]=="INDEPENDENT_SCOPE_AND_EVIDENCE_REVIEW" and states.intersection({"PARTIAL","UNKNOWN"}):
+                status="UNRESOLVED"
+            else:
+                continue
         findings.append({"task_id": identity, "status": status,
                          "source_ids": [x["review_id"] for x in rows],
                          "summary": ("Caller-supplied exact quotation review; " + status

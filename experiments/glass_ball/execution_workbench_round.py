@@ -43,6 +43,24 @@ def _covered_associations(merged, current):
     return result
 
 
+def _active_reviewed_links(merged):
+    """Reviewed exact associations within active waves, not a URL-wide claim.
+    Supplied new URLs/alternatives retain separate review; ambiguous versions
+    and missing/unreviewed links cannot be suppressed by a prior positive.
+    """
+    if not merged:return set()
+    rows=defaultdict(list);unresolved=set()
+    for h in merged["history"]:
+        if h["status"]!="ACTIVE":continue
+        for n in h["review"]["reviewed"]:
+            rows[(n["task_id"],n["alternative"],n["url"])].append(n)
+        for n in h["review"]["unreviewed"]+h["review"]["missing_reads"]:
+            unresolved.add((n["task_id"],n["alternative"],n["url"]))
+    return {key for key,notes in rows.items() if key not in unresolved
+            and all(n["classification"]=="SUPPORTS_CONTEXT" for n in notes)
+            and len({n["text_sha256"] for n in notes})==1}
+
+
 def start(request,waves,directives,*,max_queries,max_urls_per_association,max_unique_urls,anchors,
           search_reader=None,source_reader=None,search_capture_origin="CALLER_SUPPLIED_SEARCH_READER",
           source_capture_origin="CALLER_SUPPLIED_READER",defer_associations=None,search_result=None,lead_policy="ORDERED",max_fresh_reads=None,query_policy="ORDERED"):
@@ -74,6 +92,8 @@ def _prepare(request,validated,directives,*,max_queries,max_urls_per_association
     work=build(current)
     pending={t["task_id"]:t for t in work["next_tasks"]}
     all_tasks={t["task_id"]:t for t in work["tasks"]}
+    ready={t["task_id"]:t for t in work["review_queue"]}
+    active_links=_active_reviewed_links(merged) if ready else set()
     if not isinstance(directives,list) or len(directives)>36:
         raise ValueError("bounded explicit direct leads required")
     unresolved=[]; known=[]
@@ -101,12 +121,19 @@ def _prepare(request,validated,directives,*,max_queries,max_urls_per_association
         _fields(d,("task_id","alternative","urls"))
         if d["task_id"] not in all_tasks:
             raise ValueError("direct lead not bound to current opportunity task")
-        if d["task_id"] not in pending:
+        if d["task_id"] not in pending and d["task_id"] not in ready:
             unresolved.append({"directive":d,"reason":"READY_OR_PREREQUISITE_DEFERRED"})
-        elif {"task_id":d["task_id"],"alternative":d["alternative"]} in explicit_skip:
+        elif {"task_id":d["task_id"],"alternative":d["alternative"]} in defer_associations:
             # Validate the supplied lead, retain it verbatim, and never read it.
             _prepare_from_work(current,[d],work)
             unresolved.append({"directive":d,"reason":"EXPLICIT_DIRECT_LEAD_DEFERRAL_RETAINED"})
+        elif d["task_id"] in ready:
+            _prepare_from_work(current,[d],work)
+            repeated=[u for u in d["urls"] if (d["task_id"],d["alternative"],u) in active_links]
+            fresh=[u for u in d["urls"] if u not in repeated]
+            if repeated:unresolved.append({"task_id":d["task_id"],"alternative":d["alternative"],
+                            "urls":repeated,"reason":"EXACT_ACTIVE_ASSOCIATION_ALREADY_REVIEWED"})
+            if fresh:known.append({**d,"urls":fresh})
         else:known.append(d)
     picked=[]; used=set();direct_allocation=None
     if known:
@@ -114,7 +141,7 @@ def _prepare(request,validated,directives,*,max_queries,max_urls_per_association
         jobs=prepared["work_items"];allocated=None
         if lead_policy!="ORDERED":
             tiers=("BLOCKING","MATERIAL","LATER")
-            tier=[tiers.index(pending[j["task_id"]].get("priority","MATERIAL")) for j in jobs]
+            tier=[tiers.index(all_tasks[j["task_id"]].get("priority","MATERIAL")) for j in jobs]
             allocated,metrics,optimization=_allocate_priority_coverage([j["urls"] for j in jobs],tier,
                 max_urls_per_association,max_unique_urls,bounded=lead_policy=="BOUNDED_PRIORITY_COVERAGE",
                 cached_urls=cached_urls,max_fresh_reads=max_fresh_reads)
