@@ -1,0 +1,437 @@
+{
+  "authority": "CAPTURED_PATCH_REPLAY_NOT_COMMERCIAL_PROOF",
+  "calls_sha256": "0b1b6a6545664f92fe72ab0798c5d5ca59b74f201680e6f428b90ffecaf7048c",
+  "captured_patches": 87,
+  "changed_calls": 2,
+  "changed_previous": 1,
+  "changed_returned": 1,
+  "fully_resolved_previous_gate": 0,
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "measured_live_savings": null,
+  "qualification_proven": false,
+  "rows": [
+    {
+      "call": 19,
+      "profile": "transaction_specific"
+    },
+    {
+      "call": 20,
+      "profile": "transaction_specific"
+    },
+    {
+      "call": 22,
+      "candidate": "furniture_assembly_services",
+      "profile": "transaction_specific",
+      "returned_model": {
+        "after": "fulfillment: missing cost input or evidenced reason it does not apply; overhead: missing cost input or evidenced reason it does not apply",
+        "arithmetic_refusal": null,
+        "before": "fulfillment: missing cost input or evidenced reason it does not apply; acquisition: missing cost input or evidenced reason it does not apply; payment: missing cost input or evidenced reason it does not apply; overhead: missing cost input or evidenced reason it does not apply",
+        "middle": null,
+        "notes": [
+          {
+            "authority": "EXPLICIT_UNKNOWN_COST_REFERENCE_NOT_EVIDENCE",
+            "category": "acquisition",
+            "input": "acquisition_cost_per_booking",
+            "original": {
+              "finding_ids": [],
+              "reason": "Acquisition cost per booking not quantified; no supporting cost evidence"
+            }
+          },
+          {
+            "authority": "EXPLICIT_UNKNOWN_COST_REFERENCE_NOT_EVIDENCE",
+            "category": "payment",
+            "input": "payment_processing_fee_pct",
+            "original": {
+              "finding_ids": [],
+              "reason": "Payment processing fee percentage not disclosed; no supporting evidence"
+            }
+          }
+        ],
+        "unknown": [
+          "service_fee_pct",
+          "payment_processing_fee_pct",
+          "acquisition_cost_per_booking",
+          "overhead_per_booking",
+          "liability_insurance_per_booking"
+        ]
+      }
+    },
+    {
+      "call": 24,
+      "profile": "transaction_specific"
+    },
+    {
+      "call": 30,
+      "profile": "transaction_specific"
+    },
+    {
+      "call": 31,
+      "candidate": "furniture_assembly_services",
+      "held_findings": 18,
+      "observed_call_seconds": 37.06,
+      "previous_model": {
+        "after": "fulfillment: missing cost input or evidenced reason it does not apply; overhead: missing cost input or evidenced reason it does not apply",
+        "arithmetic_refusal": null,
+        "before": "fulfillment: missing cost input or evidenced reason it does not apply; acquisition: missing cost input or evidenced reason it does not apply; payment: missing cost input or evidenced reason it does not apply; overhead: missing cost input or evidenced reason it does not apply",
+        "middle": null,
+        "notes": [
+          {
+            "authority": "EXPLICIT_UNKNOWN_COST_REFERENCE_NOT_EVIDENCE",
+            "category": "acquisition",
+            "input": "acquisition_cost_per_booking",
+            "original": {
+              "finding_ids": [],
+              "reason": "Acquisition cost per booking not quantified; no supporting cost evidence"
+            }
+          },
+          {
+            "authority": "EXPLICIT_UNKNOWN_COST_REFERENCE_NOT_EVIDENCE",
+            "category": "payment",
+            "input": "payment_processing_fee_pct",
+            "original": {
+              "finding_ids": [],
+              "reason": "Payment processing fee percentage not disclosed; no supporting evidence"
+            }
+          }
+        ],
+        "unknown": [
+          "service_fee_pct",
+          "payment_processing_fee_pct",
+          "acquisition_cost_per_booking",
+          "overhead_per_booking",
+          "liability_insurance_per_booking"
+        ]
+      },
+      "profile": "transaction_specific",
+      "recorded_validation_error": "fulfillment: missing cost input or evidenced reason it does not apply; acquisition: missing cost input or evidenced reason it does not apply; payment: missing cost input or evidenced reason it does not apply; overhead: missing cost input or evidenced reason it does not apply"
+    },
+    {
+      "call": 32,
+      "profile": "transaction_specific"
+    },
+    {
+      "call": 33,
+      "profile": "transaction_specific"
+    },
+    {
+      "call": 37,
+      "profile": "transaction_specific"
+    },
+    {
+      "call": 39,
+      "profile": "transaction_specific"
+    },
+    {
+      "call": 41,
+      "profile": "transaction_specific"
+    },
+    {
+      "call": 42,
+      "profile": "transaction_specific"
+    },
+    {
+      "call": 43,
+      "profile": "transaction_specific"
+    },
+    {
+      "call": 44,
+      "profile": "transaction_specific"
+    },
+    {
+      "call": 45,
+      "profile": "home_service"
+    },
+    {
+      "call": 46,
+      "profile": "transaction_specific"
+    },
+    {
+      "call": 48,
+      "profile": "transaction_specific"
+    },
+    {
+      "call": 49,
+      "profile": "home_service"
+    },
+    {
+      "call": 50,
+      "profile": "transaction_specific"
+    },
+    {
+      "call": 51,
+      "profile": "transaction_specific"
+    },
+    {
+      "call": 54,
+      "merge_refused": true,
+      "profile": "transaction_specific"
+    },
+    {
+      "call": 59,
+      "profile": "transaction_specific"
+    },
+    {
+      "call": 62,
+      "profile": "home_service"
+    },
+    {
+      "call": 63,
+      "profile": "transaction_specific"
+    },
+    {
+      "call": 64,
+      "profile": "transaction_specific"
+    },
+    {
+      "call": 70,
+      "merge_refused": true,
+      "profile": "transaction_specific"
+    },
+    {
+      "call": 71,
+      "profile": "home_service"
+    },
+    {
+      "call": 77,
+      "profile": "transaction_specific"
+    },
+    {
+      "call": 78,
+      "profile": "transaction_specific"
+    },
+    {
+      "call": 83,
+      "profile": "transaction_specific"
+    },
+    {
+      "call": 84,
+      "merge_refused": true,
+      "profile": "transaction_specific"
+    },
+    {
+      "call": 85,
+      "profile": "transaction_specific"
+    },
+    {
+      "call": 86,
+      "profile": "home_service"
+    },
+    {
+      "call": 87,
+      "profile": "home_service"
+    },
+    {
+      "call": 88,
+      "profile": "home_service"
+    },
+    {
+      "call": 89,
+      "profile": "home_service"
+    },
+    {
+      "call": 90,
+      "profile": "home_service"
+    },
+    {
+      "call": 91,
+      "profile": "home_service"
+    },
+    {
+      "call": 92,
+      "profile": "transaction_specific"
+    },
+    {
+      "call": 93,
+      "profile": "transaction_specific"
+    },
+    {
+      "call": 94,
+      "profile": "home_service"
+    },
+    {
+      "call": 95,
+      "profile": "home_service"
+    },
+    {
+      "call": 96,
+      "profile": "home_service"
+    },
+    {
+      "call": 97,
+      "profile": "home_service"
+    },
+    {
+      "call": 99,
+      "profile": "home_service"
+    },
+    {
+      "call": 117,
+      "profile": "home_service"
+    },
+    {
+      "call": 118,
+      "profile": "home_service"
+    },
+    {
+      "call": 119,
+      "profile": "home_service"
+    },
+    {
+      "call": 120,
+      "profile": "home_service"
+    },
+    {
+      "call": 121,
+      "profile": "home_service"
+    },
+    {
+      "call": 122,
+      "profile": "home_service"
+    },
+    {
+      "call": 123,
+      "profile": "home_service"
+    },
+    {
+      "call": 126,
+      "profile": "home_service"
+    },
+    {
+      "call": 128,
+      "profile": "home_service"
+    },
+    {
+      "call": 129,
+      "profile": "home_service"
+    },
+    {
+      "call": 140,
+      "profile": "home_service"
+    },
+    {
+      "call": 142,
+      "profile": "home_service"
+    },
+    {
+      "call": 146,
+      "profile": "home_service"
+    },
+    {
+      "call": 148,
+      "profile": "home_service"
+    },
+    {
+      "call": 155,
+      "profile": "transaction_specific"
+    },
+    {
+      "call": 156,
+      "profile": "home_service"
+    },
+    {
+      "call": 159,
+      "profile": "transaction_specific"
+    },
+    {
+      "call": 160,
+      "profile": "home_service"
+    },
+    {
+      "call": 161,
+      "profile": "home_service"
+    },
+    {
+      "call": 163,
+      "profile": "home_service"
+    },
+    {
+      "call": 164,
+      "profile": "transaction_specific"
+    },
+    {
+      "call": 166,
+      "profile": "transaction_specific"
+    },
+    {
+      "call": 170,
+      "profile": "home_service"
+    },
+    {
+      "call": 171,
+      "profile": "home_service"
+    },
+    {
+      "call": 173,
+      "profile": "transaction_specific"
+    },
+    {
+      "call": 176,
+      "profile": "home_service"
+    },
+    {
+      "call": 177,
+      "profile": "home_service"
+    },
+    {
+      "call": 181,
+      "profile": "home_service"
+    },
+    {
+      "call": 182,
+      "profile": "home_service"
+    },
+    {
+      "call": 183,
+      "profile": "transaction_specific"
+    },
+    {
+      "call": 187,
+      "profile": "home_service"
+    },
+    {
+      "call": 188,
+      "profile": "home_service"
+    },
+    {
+      "call": 192,
+      "profile": "home_service"
+    },
+    {
+      "call": 194,
+      "profile": "home_service"
+    },
+    {
+      "call": 195,
+      "profile": "home_service"
+    },
+    {
+      "call": 197,
+      "profile": "home_service"
+    },
+    {
+      "call": 198,
+      "profile": "home_service"
+    },
+    {
+      "call": 201,
+      "profile": "home_service"
+    },
+    {
+      "call": 203,
+      "profile": "home_service"
+    },
+    {
+      "call": 204,
+      "profile": "home_service"
+    },
+    {
+      "call": 207,
+      "profile": "home_service"
+    },
+    {
+      "call": 208,
+      "profile": "home_service"
+    }
+  ],
+  "transaction_patches": 36
+}

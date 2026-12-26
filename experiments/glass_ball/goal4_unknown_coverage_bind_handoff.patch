@@ -1,0 +1,383 @@
+--- a/experiments/glass_ball/investigation.py
++++ b/experiments/glass_ball/investigation.py
+@@ -260,6 +260,65 @@
+     return (dict(model, covers=dict(covers, **changes)), receipts) if changes else (model, [])
+ 
+ 
++def normalize_explicit_unknown_coverage(model):
++    """Rebind only an explicitly named, already charged, wholly unknown cost.
++
++    This is representation correction, never a waiver or numeric admission.
++    Require an exact category-prefixed identifier, exact negative-evidence
++    wording, absent citations and both bounds explicitly null. No synonym or
++    role inference. Preserve the original reason verbatim in the work receipt.
++    """
++    if not isinstance(model, dict):
++        return model, []
++    covers, rows = model.get('covers'), model.get('inputs')
++    if not isinstance(covers, dict) or not isinstance(rows, list):
++        return model, []
++    if not all(isinstance(model.get(k), str) and 0 < len(model[k]) <= 2000
++               for k in ('revenue', 'direct_costs')):
++        return model, []
++    try:
++        direct = unit_economics.names_in(model['direct_costs'].lower())
++        revenue = unit_economics.names_in(model['revenue'].lower())
++    except (SyntaxError, ValueError, TypeError, RecursionError):
++        return model, []
++    counts = {}
++    for row in rows:
++        if isinstance(row, dict) and isinstance(row.get('name'), str):
++            key = row['name'].lower()
++            counts[key] = counts.get(key, 0) + 1
++    changes, receipts = {}, []
++    suffixes = (' not quantified; no supporting cost evidence',
++                ' not disclosed; no supporting evidence',
++                ' not documented; no supporting evidence',
++                ' not documented; no numeric evidence found')
++    for part in GENERAL_PARTS:
++        val = covers.get(part)
++        if (not isinstance(val, dict) or set(val) != {'reason', 'finding_ids'}
++                or val['finding_ids'] != [] or not isinstance(val['reason'], str)):
++            continue
++        eligible = []
++        for row in rows:
++            if not isinstance(row, dict):
++                continue
++            name = row.get('name')
++            if (not isinstance(name, str) or not re.fullmatch(r'[a-z][a-z0-9_]{1,60}', name)
++                    or not name.startswith(part + '_') or counts.get(name) != 1
++                    or name not in direct or name in revenue
++                    or row.get('role') not in ('cost', 'rate')
++                    or not {'low','high','finding_ids'} <= row.keys()
++                    or row['low'] is not None or row['high'] is not None or row['finding_ids'] != []
++                    or any(isinstance(other, list) and name in other for k, other in covers.items() if k != part)):
++                continue
++            label = ' '.join('percentage' if token == 'pct' else token for token in name.split('_'))
++            if any(val['reason'].lower() == label + suffix for suffix in suffixes):
++                eligible.append(name)
++        if len(eligible) == 1:
++            changes[part] = eligible
++            receipts.append({'category': part, 'input': eligible[0], 'original': copy.deepcopy(val),
++                             'authority': 'EXPLICIT_UNKNOWN_COST_REFERENCE_NOT_EVIDENCE'})
++    return (dict(model, covers=dict(covers, **changes)), receipts) if changes else (model, [])
++
++
+ def uncovered_general(model, findings):
+     """Non-service mechanisms must explicitly price all cost categories or cite
+     why one does not apply. Unknowns stay in the arithmetic, not in prose."""
+@@ -434,6 +493,33 @@
+     return dict(model,direct_costs=ast.unparse(expr)), changed
+ 
+ 
++def patch_arithmetic_context(model, findings, standing=None):
++    """Compute the exact proposed correction base against today's held evidence.
++
++    A previous accepted result belongs to a different model/evidence snapshot
++    after a rejected retry. A current arithmetic result is diagnostic only;
++    it has NOT passed coverage, buyer/scope, challenge or qualification gates.
++    No edit to the actual proposal, admitted findings or accepted result.
++    """
++    context = {'authority':'CURRENT_PATCH_BASE_ARITHMETIC_ONLY_NOT_VALIDATION',
++               'result':None, 'arithmetic_error':None}
++    try:
++        proposed = copy.deepcopy(model)
++        if standing:
++            proposed['direct_costs'], _ = normalize_automatic_charges(
++                proposed.get('revenue'), proposed.get('direct_costs'))
++            proposed, _ = normalize_payroll_charge(proposed, findings)
++        else:
++            if not all(isinstance(proposed.get(k), str) and proposed[k].strip()
++                       for k in ('revenue','direct_costs')):
++                raise ValueError('revenue and direct_costs are required')
++            proposed['contribution'] = f"({proposed['revenue']}) - ({proposed['direct_costs']})"
++        context['result'] = compute(proposed, findings, standing=standing)
++    except (ValueError, TypeError, KeyError, AttributeError, SyntaxError, RecursionError, OverflowError) as exc:
++        context['arithmetic_error'] = str(exc)[:500]
++    return context
++
++
+ def patch_instruction(home_service):
+     """Supply the actual patch schema for this transaction profile, not a union
+     of two incompatible accounting conventions."""
+@@ -513,10 +599,10 @@
+ def preserve_derived_charge_removal(previous, patch, result, objections, standing):
+     """A computed standing charge is not an editable model input.
+ 
+-    Keep the exact unresolved objection and unapplied removal in a receipt.
+-    Project only a nonexistent code-supplied charge with the exact current
+-    computed basis; other edits still face the normal full validator and the
+-    resulting model still faces the normal challenge. Never reduce a charge.
++    Keep unresolved objections and unapplied removals in receipts. Project
++    only nonexistent code-supplied charges with the exact current computed
++    basis. Other edits face all normal gates. Never reduce a charge or claim
++    that its basis or a possible duplicate cost has been resolved.
+     """
+     if not standing or not all(isinstance(x,dict) for x in (previous,patch,result)):
+         return patch,[]
+@@ -524,40 +610,49 @@
+     removals=patch.get('input_remove')
+     updates=patch.get('input_updates',[])
+     fields=patch.get('set',{})
+-    if (not isinstance(rows,list) or not isinstance(removals,list) or len(removals)!=1
+-        or not isinstance(removals[0],str) or removals[0] not in AUTOMATIC_CHARGES
++    if (not isinstance(rows,list) or not isinstance(removals,list) or not removals
++        or any(not isinstance(n,str) or n not in AUTOMATIC_CHARGES for n in removals)
++        or len(set(removals))!=len(removals)
+         or not isinstance(updates,list) or not isinstance(fields,dict)
+         or not isinstance(objections,list)):
+         return patch,[]
+-    name=removals[0]
+     if any(not isinstance(r,dict) or not isinstance(r.get('name'),str) for r in rows+updates):
+         return patch,[]
+-    # No persisted input, replacement, or change to the economic expression
+-    # or trade that generates its automatic cost.
+-    if any(r['name'].lower()==name for r in rows+updates) or any(
++    # No real row, replacement, formula or trade change; every proposed
++    # removal must be read-only, not a mixed batch of legitimate row edits.
++    if any(r['name'].lower() in removals for r in rows+updates) or any(
+         k in fields and fields[k]!=previous.get(k) for k in ('revenue','direct_costs','contribution','lead_trade')):
+         return patch,[]
++    notes=[]
+     try:
+-        if any(name in unit_economics.names_in(previous[k].lower()) for k in ('revenue','direct_costs')):
+-            return patch,[]
+-        expected=overheads(standing,previous.get('lead_trade'))[name]
+-        known=result['known'][name]
+-        recorded=result['overheads'][name]
+-        if (not isinstance(known,(list,tuple)) or tuple(known)!=tuple(expected[:2])
+-            or not isinstance(recorded,(list,tuple)) or tuple(recorded)!=tuple([round(expected[0],4),round(expected[1],4),expected[2]])):
+-            return patch,[]
++        for name in removals:
++            if any(name in unit_economics.names_in(previous[k].lower()) for k in ('revenue','direct_costs')):
++                return patch,[]
++            expected=overheads(standing,previous.get('lead_trade'))[name]
++            known=result['known'][name]
++            recorded=result['overheads'][name]
++            if (not isinstance(known,(list,tuple)) or tuple(known)!=tuple(expected[:2])
++                or not isinstance(recorded,(list,tuple)) or tuple(recorded)!=tuple([round(expected[0],4),round(expected[1],4),expected[2]])):
++                return patch,[]
++            related=[o for o in objections if isinstance(o,dict) and o.get('concerns')==name]
++            if len(related)>1:return patch,[]
++            o=related[0] if related else None
++            exact_wrong = o is not None and o.get('kind')=='wrong_value' and (o.get('low'),o.get('high'))==tuple(known)
++            explicit_unknown = o is not None and o.get('kind')=='not_evidence' and 'low' in o and 'high' in o and o['low'] is None and o['high'] is None
++            if len(removals)==1 and not exact_wrong:return patch,[]
++            if len(removals)>1 and o is not None and not (exact_wrong or explicit_unknown):return patch,[]
++            notes.append({'authority':'UNAPPLIED_DERIVED_CHARGE_REMOVAL_NOT_A_RESOLVED_OBJECTION',
++                          'unapplied_removal':name,'retained_automatic_bounds':list(known),
++                          'objection':copy.deepcopy(o)})
++            if len(removals)>1:notes[-1]['objection_resolved']=False
+     except (TypeError,ValueError,KeyError,AttributeError,IndexError,SyntaxError):
+         return patch,[]
+-    matches=[o for o in objections if isinstance(o,dict) and o.get('concerns')==name
+-             and o.get('kind')=='wrong_value' and (o.get('low'),o.get('high'))==tuple(known)]
+-    if len(matches)!=1:return patch,[]
+-    # Do not label this objection resolved. The actual cost stays in code;
+-    # accepting this representation change alone cannot establish support.
+-    return dict(patch,input_remove=[]),[{
+-        'authority':'UNAPPLIED_DERIVED_CHARGE_REMOVAL_NOT_A_RESOLVED_OBJECTION',
+-        'unapplied_removal':name,'retained_automatic_bounds':list(known),
+-        'objection':copy.deepcopy(matches[0])}]
+-
++    # A batch extension requires an explicit challenge to at least one exact
++    # cost's provenance. Unmatched removal intent is retained but never
++    # interpreted as an obligation waiver or duplicate-cost adjudication.
++    if len(removals)>1 and not any(n['objection'] is not None and n['objection'].get('kind')=='not_evidence' for n in notes):
++        return patch,[]
++    return dict(patch,input_remove=[]),notes
+ 
+ def preserve_challenged_price_proxy(previous, delta, objections, findings, customer):
+     """Keep an already cited, explicitly wrong-buyer proxy as a proxy, not a
+@@ -806,6 +901,79 @@
+     return m
+ 
+ 
++def preserve_still_referenced_cost(previous, delta, merged, standing=None):
++    """An explicit additive cost cannot disappear solely by dropping its row.
++
++    Preserve the old unresolved term, not its guessed amount or the proposed
++    nonapplicability claim. This is a narrow correction of a malformed merge,
++    not a decision that the cost applies or an approval of any other change.
++    All ordinary arithmetic, source, coverage and qualification gates follow.
++    """
++    try:
++        if not all(isinstance(x, dict) for x in (previous, delta, merged)):
++            return merged, []
++        if any(previous.get(k) != merged.get(k) for k in ('revenue','direct_costs','unit','lead_trade')):
++            return merged, []
++        direct = ast.parse(previous['direct_costs'].lower(), mode='eval').body
++        gross = ast.parse(previous['revenue'].lower(), mode='eval').body
++        def terms(node):
++            return (terms(node.left) + terms(node.right) if
++                    isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add) else [node])
++        counts = {}
++        for node in ast.walk(direct):
++            if isinstance(node, ast.Name):
++                counts[node.id] = counts.get(node.id, 0) + 1
++        bare = {node.id for node in terms(direct) if isinstance(node, ast.Name)}
++        gross_names = {node.id for node in ast.walk(gross) if isinstance(node, ast.Name)}
++        old, new = previous['inputs'], merged['inputs']
++        old_names = [r['name'].lower() for r in old]
++        new_names = [r['name'].lower() for r in new]
++        if len(set(old_names)) != len(old_names) or len(set(new_names)) != len(new_names):
++            return merged, []
++        updated = {r['name'].lower() for r in delta.get('input_updates', [])}
++        removed = delta.get('input_remove', [])
++        if len(set(removed)) != len(removed):
++            return merged, []
++        old_covers, new_covers = previous['covers'], merged['covers']
++        restored, notes = copy.deepcopy(merged), []
++        for row in old:
++            name = row['name']
++            if (name != name.lower() or name not in removed or name in updated or name in new_names
++                    or name not in bare or counts[name] != 1 or name in gross_names
++                    or row.get('finding_ids') != [] or row.get('role') not in ('cost','assumption')):
++                continue
++            lo, hi = row.get('low'), row.get('high')
++            if not ('low' in row and 'high' in row and (lo is None and hi is None or
++                    row['role'] == 'assumption' and number(lo) and number(hi) and lo <= hi)):
++                continue
++            hits = [k for k,v in old_covers.items() if isinstance(v,list) and name in v]
++            if len(hits) != 1:
++                continue
++            k = hits[0]
++            prior, proposed = old_covers[k], new_covers.get(k)
++            if (len(set(prior)) != len(prior) or any(not isinstance(v,str) or v not in counts for v in prior)
++                    or not (proposed == [v for v in prior if v != name]
++                            or proposed == prior or isinstance(proposed,str) and bool(proposed.strip()))):
++                continue
++            # If the new category has a substantive change to other terms, do
++            # not overwrite it. Prose is only retained as a rejected proposal.
++            if isinstance(proposed,str) and prior != [name]:
++                continue
++            if any(isinstance(v,list) and name in v for other,v in new_covers.items() if other != k):
++                continue
++            if len(restored['inputs']) >= (14 if standing else 16):
++                return merged, []
++            restored['inputs'].append(dict(copy.deepcopy(row), low=None, high=None, finding_ids=[]))
++            restored['covers'][k] = copy.deepcopy(prior)
++            notes.append({'authority':'RESTORED_STILL_REFERENCED_UNKNOWN_COST_NOT_ADMITTED_EVIDENCE',
++                          'input':name,'prior_input':copy.deepcopy(row),'category':k,
++                          'proposed_coverage':copy.deepcopy(proposed),
++                          'scope_verified':False})
++        return (restored, notes) if notes else (merged, [])
++    except (ValueError, TypeError, KeyError, AttributeError, SyntaxError, OverflowError, RecursionError):
++        return merged, []
++
++
+ def coverage_names(value):
+     """Accept an exact formula fragment in a coverage list, not just an input
+     name; it must still resolve to real names in the charged expression."""
+@@ -1396,6 +1564,37 @@
+     return None
+ 
+ 
++def coverage_list_diagnostics(model):
++    """Describe already-refused prose in a name list, without changing the
++    refusal text or cost applicability. The original coverage gate still owns
++    acceptance and every downstream error-driven repair retains its input.
++    """
++    if not isinstance(model, dict) or not isinstance(model.get('covers'), dict):
++        return []
++    try:
++        used = set(unit_economics.names_in(str(model.get('direct_costs', '')).lower()))
++    except (ValueError, TypeError, SyntaxError, RecursionError):
++        return []
++    diagnostics = []
++    for part in PARTS:
++        value = model['covers'].get(part)
++        if not isinstance(value, list):
++            continue
++        bad = []
++        for item in value:
++            if (not isinstance(item, str) or len(item.split()) < 3
++                    or coverage_names(item) <= used):
++                continue
++            try:
++                unit_economics.names_in(item.lower())
++            except (SyntaxError, ValueError, TypeError):
++                bad.append(item[:500])
++        if bad:
++            diagnostics.append({'category':part, 'refused_prose_list_items':bad,
++                'authority':'COVERAGE_SHAPE_DIAGNOSTIC_NOT_COST_NONAPPLICABILITY_PROOF'})
++    return diagnostics
++
++
+ def uncovered(model, result):
+     """What the sum leaves out, as a refusal the model can act on, or None."""
+     covers = model.get('covers') if isinstance(model.get('covers'), dict) else {}
+@@ -2463,6 +2662,10 @@
+         decisive=decision_query(candidate,dossier['frame'],{}, {},list(findings.values()),done) or decisive
+     searches = [decisive] if decisive else tidy_searches(frame.get('searches'), set(done), 9)
+     model = copy.deepcopy(base['model']) if base else None
++    if general and model:
++        model, unknown_repairs = normalize_explicit_unknown_coverage(model)
++        if unknown_repairs:
++            work.setdefault('general_unknown_coverage_repairs', []).extend(unknown_repairs)
+     result = base['result'] if base else None
+     challenge = stressed = None
+     modeled_ids = set(carried) if base else set()
+@@ -2487,6 +2690,10 @@
+             if shape_repairs:
+                 answer['covers'] = normalized['covers']
+                 work.setdefault('general_coverage_shape_repairs', []).extend(shape_repairs)
++            normalized, unknown_repairs = normalize_explicit_unknown_coverage(answer)
++            if unknown_repairs:
++                answer['covers'] = normalized['covers']
++                work.setdefault('general_unknown_coverage_repairs', []).extend(unknown_repairs)
+             if omitted := uncovered_general(answer, list(findings.values())):
+                 raise ValueError(omitted)
+         got = compute(answer, list(findings.values()), standing=standing)
+@@ -2524,15 +2731,30 @@
+                     refs = cited_findings(patch_base)
+                     fresh = [brief(f) for i,f in findings.items() if i in new_ids]
+                     fixed = [brief(f) for i,f in findings.items() if i not in new_ids and (i in refs or f.get('source_kind') == 'wage')]
++                    arithmetic_context = patch_arithmetic_context(patch_base, list(findings.values()), standing)
+                     data = dict(packet, previous_model=patch_base, new_findings=fresh, retained_cited_findings=fixed,
+                                 other_retained_evidence=[{k:f.get(k) for k in ('id','what','quote','low','high','unit','scope','url')} for i,f in findings.items() if i not in new_ids and i not in refs and f.get('source_kind') != 'wage'],
+-                                validation_error=error, correct_these=objections, previous_result=result,
++                                validation_error=error, correct_these=objections, previous_result=arithmetic_context['result'],
++                                current_patch_arithmetic={'authority':arithmetic_context['authority'],
++                                                          'arithmetic_error':arithmetic_context['arithmetic_error']},
+                                 economic_profile='transaction_specific' if general else 'home_service')
++                    if standing:
++                        shape_issues = coverage_list_diagnostics(patch_base)
++                        if shape_issues:
++                            data['cpu_coverage_list_shape'] = shape_issues
+                     if support_feedback is not None and support_base == patch_base:
+                         data['rejected_support_diagnostic']=support_feedback
+                         work['support_patch_feedback_calls']=work.get('support_patch_feedback_calls',0)+1
+                     work['patch_calls'] += 1
+-                    delta = ask('patch', patch_instruction(bool(standing)) + ' ' + commercial_screen.POLICY, data, 1300)
++                    delta = ask('patch', patch_instruction(bool(standing)) +
++                                ' previous_result is CPU arithmetic for the exact previous_model and current held sources, '
++                                'not accepted commercial proof. If null, current_patch_arithmetic explains the refusal; '
++                                'repair it without deleting material costs. A known number is not buyer/scope validation. '
++                                'Resolve current dropped/unknown/widened inputs using matching evidence; do not copy an older result. '
++                                'For cpu_coverage_list_shape, lists contain only charged input names or formula fragments; '
++                                'a reason is a substantive sentence only when true non-applicability is independently supported. '
++                                'Do not merely unwrap refused prose or invent zero costs; keep an applicable cost unknown if needed. '
++                                + commercial_screen.POLICY, data, 1300)
+                     if standing and objections:
+                         delta, proxy_receipts = preserve_challenged_price_proxy(
+                             patch_base, delta, objections, list(findings.values()), dossier['frame'].get('customer'))
+@@ -2542,7 +2764,7 @@
+                     if period_receipts:
+                         work.setdefault('unapplied_period_fee_annotations', []).extend(period_receipts)
+                     if standing and objections:
+-                        delta, derived_receipts = preserve_derived_charge_removal(patch_base, delta, result, objections, standing)
++                        delta, derived_receipts = preserve_derived_charge_removal(patch_base, delta, arithmetic_context['result'], objections, standing)
+                         if derived_receipts:
+                             work.setdefault('unapplied_derived_charge_removals', []).extend(derived_receipts)
+                     delta, repairs = normalize_home_service_patch(patch_base, delta, standing)
+@@ -2563,6 +2785,9 @@
+                                 normalize_automatic_charges)
+                             if retained:
+                                 work.setdefault('unpriced_bundled_cost_restorations', []).append(retained)
++                        answer, carried_costs = preserve_still_referenced_cost(patch_base, delta, answer, standing)
++                        if carried_costs:
++                            work.setdefault('still_referenced_unknown_costs', []).extend(carried_costs)
+                     except ValueError as exc:
+                         work['patch_errors'] += 1
+                         malformed_patch = True

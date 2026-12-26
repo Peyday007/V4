@@ -254,6 +254,65 @@ def normalize_general_coverage_shape(model, findings):
     return (dict(model, covers=dict(covers, **changes)), receipts) if changes else (model, [])
 
 
+def normalize_explicit_unknown_coverage(model):
+    """Rebind only an explicitly named, already charged, wholly unknown cost.
+
+    This is representation correction, never a waiver or numeric admission.
+    Require an exact category-prefixed identifier, exact negative-evidence
+    wording, absent citations and both bounds explicitly null. No synonym or
+    role inference. Preserve the original reason verbatim in the work receipt.
+    """
+    if not isinstance(model, dict):
+        return model, []
+    covers, rows = model.get('covers'), model.get('inputs')
+    if not isinstance(covers, dict) or not isinstance(rows, list):
+        return model, []
+    if not all(isinstance(model.get(k), str) and 0 < len(model[k]) <= 2000
+               for k in ('revenue', 'direct_costs')):
+        return model, []
+    try:
+        direct = unit_economics.names_in(model['direct_costs'].lower())
+        revenue = unit_economics.names_in(model['revenue'].lower())
+    except (SyntaxError, ValueError, TypeError, RecursionError):
+        return model, []
+    counts = {}
+    for row in rows:
+        if isinstance(row, dict) and isinstance(row.get('name'), str):
+            key = row['name'].lower()
+            counts[key] = counts.get(key, 0) + 1
+    changes, receipts = {}, []
+    suffixes = (' not quantified; no supporting cost evidence',
+                ' not disclosed; no supporting evidence',
+                ' not documented; no supporting evidence',
+                ' not documented; no numeric evidence found')
+    for part in GENERAL_PARTS:
+        val = covers.get(part)
+        if (not isinstance(val, dict) or set(val) != {'reason', 'finding_ids'}
+                or val['finding_ids'] != [] or not isinstance(val['reason'], str)):
+            continue
+        eligible = []
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            name = row.get('name')
+            if (not isinstance(name, str) or not re.fullmatch(r'[a-z][a-z0-9_]{1,60}', name)
+                    or not name.startswith(part + '_') or counts.get(name) != 1
+                    or name not in direct or name in revenue
+                    or row.get('role') not in ('cost', 'rate')
+                    or not {'low','high','finding_ids'} <= row.keys()
+                    or row['low'] is not None or row['high'] is not None or row['finding_ids'] != []
+                    or any(isinstance(other, list) and name in other for k, other in covers.items() if k != part)):
+                continue
+            label = ' '.join('percentage' if token == 'pct' else token for token in name.split('_'))
+            if any(val['reason'].lower() == label + suffix for suffix in suffixes):
+                eligible.append(name)
+        if len(eligible) == 1:
+            changes[part] = eligible
+            receipts.append({'category': part, 'input': eligible[0], 'original': copy.deepcopy(val),
+                             'authority': 'EXPLICIT_UNKNOWN_COST_REFERENCE_NOT_EVIDENCE'})
+    return (dict(model, covers=dict(covers, **changes)), receipts) if changes else (model, [])
+
+
 def uncovered_general(model, findings):
     """Non-service mechanisms must explicitly price all cost categories or cite
     why one does not apply. Unknowns stay in the arithmetic, not in prose."""
@@ -2278,6 +2337,10 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
     # applying the generic five-word projection again would recreate the bug.
     searches = [decisive] if decisive and decisive.get('query_scope_repair') else tidy_searches(frame.get('searches'), set(done), 9)
     model = copy.deepcopy(base['model']) if base else None
+    if general and model:
+        model, unknown_repairs = normalize_explicit_unknown_coverage(model)
+        if unknown_repairs:
+            work.setdefault('general_unknown_coverage_repairs', []).extend(unknown_repairs)
     result = base['result'] if base else None
     challenge = stressed = None
     modeled_ids = set(carried) if base else set()
@@ -2306,6 +2369,10 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
             if shape_repairs:
                 answer['covers'] = normalized['covers']
                 work.setdefault('general_coverage_shape_repairs', []).extend(shape_repairs)
+            normalized, unknown_repairs = normalize_explicit_unknown_coverage(answer)
+            if unknown_repairs:
+                answer['covers'] = normalized['covers']
+                work.setdefault('general_unknown_coverage_repairs', []).extend(unknown_repairs)
             if omitted := uncovered_general(answer, list(findings.values())):
                 raise ValueError(omitted)
         got = compute(answer, list(findings.values()), standing=standing)
