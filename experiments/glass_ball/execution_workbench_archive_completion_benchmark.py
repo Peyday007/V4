@@ -12,7 +12,7 @@ from execution_workbench_bound_continuation_benchmark import FixtureClock
 from execution_workbench_mixed_continuation_benchmark import MODES,BUDGET,CUTOFF,_notes_with
 
 
-def case_result(case,mode):
+def case_result(case,mode,*,compare_completion=None):
     q,waves,origins,schedule,bodies=setup(case,mode)
     ids=[o["round_fingerprint"] for o in origins]
     archived_ids=list(ids);expected_origins=list(origins)
@@ -52,6 +52,8 @@ def case_result(case,mode):
         bound_bytes+=len(raw(new_complete))
         manual=restart(append(**restart(old_append)))
         result=complete_and_archive(**restart(new_complete))
+        if compare_completion is not None:
+            compare_completion(new_complete,result)
         bound=restart(result["archive"])
         assert result["completion"]==ac and bound==manual
         fid=a["round_fingerprint"];archived_ids.append(fid);expected_origins.append(a)
