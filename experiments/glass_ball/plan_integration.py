@@ -14,6 +14,7 @@ from datetime import date, datetime
 from urllib.parse import urlsplit
 
 import qualification
+from acquisition_cohort import EXPORT_CONTRACT as ACQUISITION_EXPORT_CONTRACT, audit_recovered as audit_acquisition_cohort_recovered
 from unit_economics import names_in, states
 from planning import FIELDS, STRUCTURAL_INPUTS, ACQUISITION_FIELDS, STANDING_FIELDS, LOCAL_SCOPE_FIELDS, OWNER_LABOR_FIELDS, ceil, contract, scope_match, peak_funding_terms, peak_funding_audit, candidate, pilot_design_audit, owner_time_terms, owner_labor_terms, structural_guidance
 
@@ -389,7 +390,7 @@ def acquisition_cohort_descriptor(request):
             deadline_days=request["objective"]["deadline_days"],setup_days=terms["setup_days"],collection_days=terms["collection_days"],
             model_mode=mode,acquisition_window_terms={k:terms[k] for k in ("recurring_contract.acquisition_days","batch_contract.booking_cutoff_day","pilot_design_contract") if k in terms},
             values={k:terms[k] for k in ACQUISITION_COHORT_TERMS}),
-        required_treatment=ACQUISITION_COHORT_PROOF)
+        required_treatment=ACQUISITION_COHORT_PROOF,cohort_export_contract=json.loads(json.dumps(ACQUISITION_EXPORT_CONTRACT)))
 
 def fit_required_proofs(audit):
     return {**{k:v['requirement'] for k,v in audit['plan_defensibility']['required_receipts'].items()},
@@ -834,9 +835,9 @@ def source_to_local_translation_request(goal,packet,proposal,audited,binding,led
     return request
 
 
-PLAN_REVIEW_RESPONSE_PROTOCOL="gb1_plan_review_response_v10"
-FIT_REVIEW_PROTOCOL="gb1_objective_fit_review_v17"
-TRANSLATION_REVIEW_PROTOCOL="gb1_source_to_local_translation_review_v14"
+PLAN_REVIEW_RESPONSE_PROTOCOL="gb1_plan_review_response_v11"
+FIT_REVIEW_PROTOCOL="gb1_objective_fit_review_v18"
+TRANSLATION_REVIEW_PROTOCOL="gb1_source_to_local_translation_review_v15"
 REVIEW_RESPONSE_CHECK_STATUSES=("SUPPORTED","NOT_APPLICABLE","UNRESOLVED","CONTRADICTED")
 SHA256_HEX=re.compile(r"[0-9a-f]{64}")
 
@@ -2139,7 +2140,9 @@ def bind_plan_review_receipt_bytes(target, receipt, resolution, recovered):
                     response_fingerprint=receipt['response_fingerprint'],review_comment_id=receipt['comment_id'],
                     review_receipt_fingerprint=fingerprint(receipt),
                     resolution_fingerprint=fingerprint(canonical),required_count=len(required),matched_count=matched,
-                    missing_count=missing,invalid_count=bad,receipts=rows)
+                    missing_count=missing,invalid_count=bad,receipts=rows,
+                    acquisition_cohort_arithmetic=audit_acquisition_cohort_recovered(canonical,supplied,
+                        {(r['id'],r['sha256']) for r in rows if r['status']=='EXACT_BYTES_AND_DECLARED_SPANS_MATCH_ONLY'}))
     except (ValueError,TypeError,KeyError,AttributeError,OverflowError,InvalidOperation):
         return hold(invalid,'Malformed current review or receipt recovery input.')
 
