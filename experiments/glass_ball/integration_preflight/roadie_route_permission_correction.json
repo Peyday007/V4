@@ -1,0 +1,32 @@
+{
+  "schema": "g1_public_source_context_correction_v1",
+  "authority": "READ_ONLY_SEARCH_EXCERPT_CONFLICT; NOT ORIGINAL_SOURCE_BODY_RECEIPT_OR_QUALIFICATION",
+  "as_of": "2026-12-25",
+  "supersedes_route_disposition_in": {
+    "artifact": "real_evidence_handoff_20261225.json",
+    "commit": "1a4e1fd9b49fdfadc940a973096f87621237758a",
+    "sha256": "a39cb697719ebcf1da2094388e8ba4a56a6d734ee162f3235e6c7e403d714a41",
+    "candidate_id": "last_mile_delivery_services"
+  },
+  "route_disposition": "HOLD_CONTRADICTORY_OPERATIONAL_PERMISSION",
+  "sources": [
+    {
+      "url": "https://www.roadie.com/terms",
+      "locator": "Effective July 15 2026, Driver Helpers and Driver Personnel lines 263–271",
+      "claim": "Terms distinguish accompanied helpers from delegated personnel, granting conditional delegation subject to sender requirements, applicable law and operator responsibility."
+    },
+    {
+      "url": "https://support.roadie.com/support/article/Account-and-access-Signing-up-to-be-a-helper-or-driver-personnel",
+      "locator": "Indexed support excerpt retrieved Dec 25; direct page had no readable text",
+      "excerpt": "can't complete Gigs on their own",
+      "excerpt_sha256": "b8289a2ce6d5d1073befa933ed6246d9029b357827eaceab292cd03cacbe8e30",
+      "claim": "Official support text groups helpers and driver personnel together and says they cannot independently finish gigs."
+    },
+    {
+      "url": "https://support.roadie.com/support/article/How-Do-I-Sign-Up-as-a-Driver",
+      "locator": "Indexed official eligibility support excerpt retrieved Dec 25",
+      "claim": "Age 18+, safety assessment and appropriate automobile insurance required; no entity-only eligibility established."
+    }
+  ],
+  "decision": "Do not assume owner-absent subcontracting is operationally allowed. Preserve historical adoption and contract context, but require authenticated clarification of specific personnel/account workflow and locally applicable obligations before any claim of access. No real contacts or independent reviews authorized. No actual candidate rejection, promotion or ledger mutation."
+}

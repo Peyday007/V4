@@ -1,0 +1,315 @@
+--- a/experiments/glass_ball/investigation.py
++++ b/experiments/glass_ball/investigation.py
+@@ -75,7 +75,7 @@
+ # A figure in a worked example measures nothing.
+ EXAMPLE = re.compile(r"\bexample:|\blet['\u2019]?s say|\bsuppose\b|\bimagine\b|\bhypothetical|\bif you (?:spent|spend|pay|paid|charged?|got)\b|\bexample (?:time|job|budget|calculation|breakdown|scenario)", re.I)
+ # What a quote must at least mention to show the thing it is cited for.
+-SHOWS = {'cash_timing': re.compile(r'deposit|up ?front|in advance|down payment|upon completion|on completion|when the (?:job|work)|after the (?:job|work)|net[ -]?\d+|invoice|payment (?:schedule|terms|plan)|due |prepa|installment|balance', re.I),
++SHOWS = {'cash_timing': re.compile(r'deposit|up ?front|in advance|down payment|upon completion|on completion|when the (?:job|work)|after the (?:job|work)|net[ -]?\d+|invoice|payment (?:schedule|terms|plan)|due (?!to\b|for\b)|prepa|installment|balance', re.I),
+          'acquisition': re.compile(r'\blead|customer|client|referral|advertis|market|\bbid|contract|website|door[- ]to[- ]door|network|word of mouth|\bads?\b', re.I),
+          'obligations': re.compile(r'licen[sc]|permit|insur|bond|certif|regulat|code|law|requir|osha|epa\b', re.I)}
+ # Unit conversions only. Any other number in a formula would be a figure nobody published.
+@@ -914,6 +914,82 @@
+     return actual
+ 
+ 
++# Explicit document context: source admission preserves the exact quote, but
++# terms establish a contract's rules rather than observed purchases or a
++# particular entrant's accepted account/role. Use only a narrow document
++# locator; do not blacklist a host, a market or every source by a platform.
++def terms_document(f):
++    try:
++        parsed=urlsplit(str(f.get('url','')))
++    except ValueError:
++        return False
++    slug=parsed.path.rstrip('/').rsplit('/',1)[-1].lower()
++    slug=re.sub(r'\.html?$', '', slug).replace('_','-')
++    return parsed.scheme in ('https','http') and bool(parsed.hostname) and slug in {
++        'terms','terms-of-service','terms-of-use','terms-and-conditions',
++        'terms-conditions','tos','user-agreement'}
++
++
++def terms_support_context_only(f, topic):
++    if not terms_document(f):
++        return False
++    q=flat(str(f.get('quote','')))
++    if topic=='demand':
++        return True
++    # A contingent access rule or the obligation to fulfill a possible
++    # future accepted contract does not demonstrate a reachable acquisition
++    # channel for this role, much less the entrant's compliance.
++    conditional=re.search(r'\b(?:contractually bound|to the extent permitted|subject to|not guaranteed|no guarantee|does not guarantee|if (?:matched|accepted|approved)|offer is accepted)\b',q,re.I)
++    if topic=='acquisition':
++        return bool(conditional)
++    if topic=='obligations':
++        # Keep actual explicit licensing/insurance/etc requirements usable;
++        # a permission subject to other rules alone cannot settle them.
++        return bool(conditional and not re.search(r'\b(?:must|shall|(?<!not )required to|(?<!not )require[ds]? an?)\b',q,re.I))
++    return False
++
++
++# A reported change, corporate accounting impairment or historic percentage
++# growth is not a matched transaction's price, expense, rate or unit count.
++# Only flag explicitly named metric links; preserve separately stated actual
++# transaction inputs, raw citations, and independent-review requirements.
++_AGGREGATE_CHANGE=re.compile(
++    r'\b(?:revenues?|sales|operating (?:costs?|expenses?))\s+(?:(?:increased|decreased|grew|fell|rose|declined)\s+(?:(?:by|approximately|about)\s+)?|(?:increase|decrease|growth|decline|drop)\s+(?:of|by)\s+(?:(?:approximately|about)\s+)?)\$\s*[\d,.]+\s*(?:million|billion)\b', re.I)
++_ACCOUNTING_IMPAIRMENT=re.compile(
++    r'\bgoodwill impairment(?: charges?)?\s+(?:of\s+)?\$\s*[\d,.]+(?:\s*(?:million|billion|thousand)\b)?', re.I)
++_HISTORIC_PERCENT_CHANGE=re.compile(
++    r'\b[\d,.]+\s*(?:%|percent\b)\s+(?:(?:year[- ]over[- ]year|quarter[- ]over[- ]quarter)\s+)?(?:surge|growth|increase|decrease|decline|drop)\s+in\s+(?:order volume|sales|revenue|operating (?:costs?|expenses?))\b',re.I)
++
++
++def performance_metric_sources(sources, role, low, high):
++    """None: no explicit metric conflict. []: contextual-only numeric bound.
++    Otherwise: original source objects with corroborating non-metric spans.
++    Mask only each explicit metric span in a temporary text view before the
++    bound check. A separate stated fee/cost in the same exact admitted quote
++    remains eligible; original quote/ID/receipt lineage is never rewritten.
++    This guard rejects an explicit misuse; it does not certify other scopes.
++    """
++    if role not in ('revenue','cost','rate','quantity'):
++        return None
++    masked=[]
++    contextual=False
++    for f in sources:
++        q=flat(str(f.get('quote','')))
++        residual=q
++        for pattern in (_AGGREGATE_CHANGE,_ACCOUNTING_IMPAIRMENT,_HISTORIC_PERCENT_CHANGE):
++            residual=pattern.sub(lambda m:' '*len(m.group(0)),residual)
++        contextual = contextual or residual!=q
++        if f.get('basis')!='projection':
++            masked.append((f,residual))
++    if not contextual:
++        return None
++    if not (number(low) and number(high)):
++        return []
++    if not all(any(unit_economics.states(residual,v) for _,residual in masked) for v in (low,high)):
++        return []
++    return [f for f,residual in masked if any(unit_economics.states(residual,v) for v in (low,high))]
++
++
+ def with_example_context(findings, model, history):
+     """Compatible models may cite an exact retained example from old dossiers.
+     Restore only its negative provenance context, never the obsolete model
+@@ -1187,6 +1263,17 @@
+             actual_ids = {f['id'] for f in example_actual}
+             raw_ids = [i for i in raw_ids if i in actual_ids]
+             raw_sources = example_actual
++        # Historic percentage growth, aggregate revenue changes and
++        # noncash accounting impairments remain context, not per-unit inputs.
++        metric_actual = performance_metric_sources(raw_sources, kind, a, b)
++        if metric_actual == []:
++            scope_issues[name] = 'historical performance or accounting metric is not a stated transaction input'
++            dropped[name] = scope_issues[name]
++            continue
++        if metric_actual is not None:
++            actual_ids = {f['id'] for f in metric_actual}
++            raw_ids = [i for i in raw_ids if i in actual_ids]
++            raw_sources = metric_actual
+         if standing is None and raw_sources and all(f.get('basis') == 'projection' for f in raw_sources):
+             scope_issues[name] = 'only projected scenario citations; actual transaction input not established'
+             dropped[name] = scope_issues[name]
+@@ -1531,7 +1618,7 @@
+ def actual_demand(f):
+     quote = str(f.get('quote', ''))
+     return (f.get('basis') == 'observed' and not financial_model_example(f) and not EXAMPLE.search(quote)
+-            and f.get('source_kind') != 'contracts'
++            and f.get('source_kind') != 'contracts' and not terms_support_context_only(f, 'demand')
+             and not DEMAND_HYPOTHETICAL.search(quote)
+             and bool(OBSERVED_DEMAND.search(quote)))
+ 
+@@ -1683,7 +1770,7 @@
+     given = model.get('support') if isinstance(model.get('support'), dict) else {}
+     for t in TOPICS:
+         r = given.get(t) if isinstance(given.get(t), dict) else {}
+-        ids = [i for i in r.get('finding_ids') or [] if i in held and not financial_model_example(held[i]) and (t not in SHOWS or SHOWS[t].search(held[i]['quote'])) and not (t == 'demand' and not actual_demand(held[i]))]
++        ids = [i for i in r.get('finding_ids') or [] if i in held and not financial_model_example(held[i]) and not terms_support_context_only(held[i],t) and (t not in SHOWS or SHOWS[t].search(held[i]['quote'])) and not (t == 'demand' and not actual_demand(held[i]))]
+         if t == 'acquisition' and standing and model.get('lead_trade') in standing['leads']:
+             out[t] = {'established': bool(ids) and r.get('established') is True and not standing.get('stale'), 'finding_ids': ids, 'reads': f"Benchmark only until scope and freshness verified: operators in this trade buy leads at ${standing['leads'][model['lead_trade']]} each and win about one in five to eight; that cost is in the sum."}
+             continue
+--- /dev/null
++++ b/experiments/glass_ball/test_goal1_roadie_scope.py
+@@ -0,0 +1,182 @@
++"""Controlled adversarial replay of actual published excerpts, not paid orders.
++Handoff issue #2 comment 8080996188, exact G1 head 86c81c5.
++Sources: Roadie terms lines 185/265/267/372; July 11 2024 retailer release
++lines 13/18; UPS 2024 10-K p40 and goodwill disclosure.
++The adverse labels intentionally misstate scope; no actual case is promoted.
++"""
++import unittest
++import copy
++import investigation as inv
++import qualification as qual
++import commercial_screen
++from test_investigation import finding
++TERMS = 'https://www.roadie.com/terms'
++RETAILER = 'https://www.roadie.com/press-releases/blains-farm-fleet-improves-customer-experience-and-sales-with-roadie-same-day-delivery'
++FILING = 'https://investors.ups.com/sec-filings/all-sec-filings/content/0001090727-25-000019/ups-20241231.htm'
++
++def source(name, url, quote, topic, number=None, unit=''):
++    # The snippet is an exact source excerpt; labels deliberately adversarial.
++    admitted, refused = inv.admit([{'quote':quote,'what':name,'supports':topic,
++                'basis':'observed','scope':'claimed current entrant transaction',
++                'low':number,'high':number,'unit':unit}], {'url':url,'kind':'web'}, quote)
++    assert not refused and len(admitted)==1, refused
++    return admitted[0]
++
++def data():
++    return {
++     'demand': source('paid demand',TERMS,'agreed upon BEFORE being paid.','demand'),
++     'acquisition': source('acquisition',TERMS,'contractually bound under these T&Cs','acquisition'),
++     'obligations': source('obligations',TERMS,'to the extent permitted by Applicable Law','obligations'),
++     'cash_timing': source('cash timing',TERMS,'due to Helpers and/or Personnel','cash_timing'),
++     'adoption':source('paid demand',RETAILER,"Blain’s Farm & Fleet has partnered with Roadie",'demand'),
++     'growth':source('own rate',RETAILER,'378% year-over-year increase in revenue','economics',3.78,'fraction'),
++     'price':source('earnings per gig',FILING,'revenue increased $163 million, driven','economics',163_000_000,'dollars per gig'),
++     'cost':source('cost per gig',FILING,'goodwill impairment charges of $56 million','economics',56_000_000,'dollars per gig'),
++    }
++
++def adverse_model(rows):
++    return {'unit':'one delegated gig','revenue':'price','direct_costs':'cost',
++        'contribution':'price - cost','inputs':[
++        {'name':'price','meaning':'entrant fee per gig','role':'revenue','low':163_000_000,'high':163_000_000,'finding_ids':[rows['price']['id']]},
++        {'name':'cost','meaning':'entrant cost per gig','role':'cost','low':56_000_000,'high':56_000_000,'finding_ids':[rows['cost']['id']]}],
++        'covers':{k:['cost'] for k in inv.GENERAL_PARTS},
++        'support':{k:{'established':True,'finding_ids':[rows[k]['id']],'reads':'Adversarial claim of established entrant scope.'} for k in inv.TOPICS},
++        'blocker':None}
++
++class RoadieSourceScope(unittest.TestCase):
++    def test_actual_terms_context_is_not_observed_paid_demand_or_approved_access(self):
++        rows=data();held=list(rows.values());model=adverse_model(rows)
++        self.assertFalse(inv.actual_demand(rows['demand']))
++        support=inv.support_of(model,held)
++        for topic in inv.TOPICS:
++            with self.subTest(topic=topic):
++                self.assertFalse(support[topic]['established'])
++        # Controlled paraphrase for the full conditional role clause:
++        # a negated personal-service obligation is not entrant approval.
++        conditional=dict(finding('controlled-condition','A contractor is not required to deliver personally but may delegate subject to applicable law.',None,None),url='https://controlled.example/terms-of-use')
++        check={'support':{'obligations':{'established':True,'finding_ids':[conditional['id']]}}}
++        self.assertFalse(inv.support_of(check,[conditional])['obligations']['established'])
++        self.assertFalse(inv.actual_demand(rows['adoption']))
++        screen=commercial_screen.assessment({},[{'findings':held}])
++        self.assertEqual(screen['dimensions']['paid_demand']['status'],'RETAINED_LEADS_REVIEW_REQUIRED')
++    def test_aggregate_growth_and_non_cash_impairment_cannot_price_a_gig(self):
++        rows=data();held=list(rows.values());model=adverse_model(rows)
++        computed=inv.compute(model,held)
++        self.assertIsNone(computed['middle'])
++        self.assertIsNone(computed['worst'])
++        self.assertEqual(set(computed['unknown']),{'price','cost'})
++        self.assertEqual(set(computed['scope_issues']),{'price','cost'})
++        frame={'business':'Independent delivery operator using Roadie','customer':'Sender','job':'one delegated gig','reached_by':'platform'}
++        dossier={'version':inv.VERSION,'economic_profile':'transaction_specific','frame':frame,'model':model,'findings':held,
++            'challenge':{'errors':[],'fatal':False},'verdict':'READY_TO_COMPARE'}
++        dossier['challenge_fingerprint']=inv.decision_fingerprint(model,held,frame,None)
++        state={'investigations':{'candidates':{'last_mile_delivery_services':{'origin':'existing_ledger'}},
++              'dossiers':{'last_mile_delivery_services':[dossier]},'standing':{}}}
++        self.assertEqual(qual.review_packets(state),[])
++    def test_historical_retail_growth_not_entrant_revenue_multiplier(self):
++        rows=data();held=list(rows.values());model=adverse_model(rows)
++        # Solely controlled numeric examples to isolate the historical rate.
++        p=finding('controlled-price','An operator receives $100 per completed delivery',100,100)
++        c=finding('controlled-cost','An operator pays $40 per completed delivery',40,40)
++        held.extend([p,c]);model['inputs'][0].update(low=100,high=100,finding_ids=[p['id']])
++        model['inputs'][1].update(low=40,high=40,finding_ids=[c['id']])
++        model['inputs'].append({'name':'growth_rate','meaning':'claimed entrant income fraction','role':'rate',
++                      'low':3.78,'high':3.78,'finding_ids':[rows['growth']['id']]})
++        model.update(revenue='price * growth_rate',contribution='price * growth_rate - cost')
++        got=inv.compute(model,held)
++        self.assertIsNone(got['worst']);self.assertIn('growth_rate',got['scope_issues'])
++
++
++    def test_controlled_matched_fee_cost_and_demand_reach_review_only(self):
++        rows=data();held=list(rows.values());model=adverse_model(rows)
++        # Synthetic exact same-unit source controls, no claimed actual entrant.
++        held.extend([
++          finding('pos-price','The entrant received $120 for one completed delivery',120,120),
++          finding('pos-cost','The entrant paid $65 for each completed delivery including fulfillment acquisition payment overhead obligations',65,65),
++          finding('pos-demand','The entrant completed and was paid for 12 delivery jobs.',None,None),
++          finding('pos-acquisition','The entrant acquired paying customers through direct referrals.',None,None),
++          dict(finding('pos-cash','Payment is due within 2 days following an accepted delivery.',None,None),url='https://controlled.example/terms-of-service'),
++          dict(finding('pos-obligation','A driver must maintain liability insurance for every delivery.',None,None),url='https://controlled.example/terms-of-service')
++        ])
++        model['inputs'][0].update(low=120,high=120,finding_ids=['pos-price'])
++        model['inputs'][1].update(low=65,high=65,finding_ids=['pos-cost'])
++        model['support']={k:{'established':True,'finding_ids':[i],'reads':'Controlled evidence of matched scope.'} for k,i in
++                          [('demand','pos-demand'),('acquisition','pos-acquisition'),('cash_timing','pos-cash'),('obligations','pos-obligation')]}
++        self.assertEqual(inv.compute(model,held)['worst'],55)
++        self.assertTrue(all(v['established'] for v in inv.support_of(model,held).values()))
++        frame={'business':'Controlled independent delivery operator','customer':'Sender','job':'one completed delivery','reached_by':'direct referrals'}
++        d={'version':inv.VERSION,'economic_profile':'transaction_specific','frame':frame,'model':model,'findings':held,
++           'challenge':{'errors':[],'fatal':False},'verdict':'READY_TO_COMPARE'}
++        d['challenge_fingerprint']=inv.decision_fingerprint(model,held,frame,None)
++        state={'investigations':{'candidates':{'controlled-delivery':{'origin':'existing_ledger'}},'dossiers':{'controlled-delivery':[d]},'standing':{}}}
++        packets=qual.review_packets(state)
++        self.assertEqual(len(packets),1)
++        self.assertEqual(packets[0]['stage'],'INDEPENDENT_REVIEW_DUE')
++        self.assertFalse(packets[0]['independently_verified'])
++
++
++    def test_same_excerpt_retains_separately_stated_fee_and_original_receipt(self):
++        rows=data();held=list(rows.values());model=adverse_model(rows)
++        mixed=source('controlled matched fee','https://controlled.example/transaction',
++                     'Revenue increased $163 million last year. The entrant received $120 for one completed delivery.',
++                     'economics',120,'dollars per delivery')
++        held.extend([
++            mixed,
++            finding('mixed-cost','The entrant paid $65 for one completed delivery.',65,65),
++            finding('mixed-demand','The entrant completed and was paid for 12 deliveries.',None,None),
++            finding('mixed-access','The entrant acquired paying customers through direct referrals.',None,None),
++            finding('mixed-cash','Payment is due within 2 days after delivery.',None,None),
++            finding('mixed-obligation','The entrant holds the required liability insurance.',None,None)])
++        model['inputs'][0].update(low=120,high=120,finding_ids=[mixed['id']])
++        model['inputs'][1].update(low=65,high=65,finding_ids=['mixed-cost'])
++        model['support']={k:{'established':True,'finding_ids':[i],'reads':'Controlled matched transaction evidence.'} for k,i in
++             [('demand','mixed-demand'),('acquisition','mixed-access'),('cash_timing','mixed-cash'),('obligations','mixed-obligation')]}
++        before=copy.deepcopy(held)
++        self.assertEqual(inv.compute(model,held)['worst'],55)
++        frame={'business':'Controlled delivery operator','customer':'Sender','job':'one completed delivery','reached_by':'direct referrals'}
++        d={'version':inv.VERSION,'economic_profile':'transaction_specific','frame':frame,'model':model,'findings':held,
++           'challenge':{'errors':[],'fatal':False},'verdict':'READY_TO_COMPARE'}
++        d['challenge_fingerprint']=inv.decision_fingerprint(model,held,frame,None)
++        state={'investigations':{'candidates':{'controlled-delivery':{'origin':'existing_ledger'}},
++               'dossiers':{'controlled-delivery':[d]},'standing':{}}}
++        packets=qual.review_packets(state)
++        self.assertEqual(len(packets),1)
++        self.assertFalse(packets[0]['independently_verified'])
++        self.assertEqual(next(f for f in packets[0]['findings'] if f['id']==mixed['id'])['quote'],mixed['quote'])
++        self.assertEqual(held,before)
++        # The contextual amount itself is still not a fee, even though the
++        # exact admitted excerpt also contains a genuine separately stated fee.
++        model['inputs'][0].update(low=163_000_000,high=163_000_000)
++        denied=inv.compute(model,held)
++        self.assertIsNone(denied['worst'])
++        self.assertIn('price',denied['scope_issues'])
++
++    def test_aggregate_only_noun_order_change_is_not_own_fee(self):
++        rows=data();held=list(rows.values());model=adverse_model(rows)
++        c=finding('noun-order-cost','The entrant paid $65 for one completed delivery.',65,65)
++        held.append(c);model['inputs'][1].update(low=65,high=65,finding_ids=[c['id']])
++        for value in (120_000_000,120):
++            with self.subTest(value=value):
++                bad=source('claimed entrant fee','https://controlled.example/report',
++                           'A revenue increase of $120 million was recorded last year.','economics',value,'dollars per delivery')
++                model['inputs'][0].update(low=value,high=value,finding_ids=[bad['id']])
++                got=inv.compute(model,[*held,bad])
++                self.assertIsNone(got['middle'])
++                self.assertIn('price',got['scope_issues'])
++
++
++    def test_contextual_metric_mixed_with_independent_bound_retains_valid_source(self):
++        rows=data()
++        contextual=dict(rows['growth'],quote='Revenue grew in a controlled case with a 15% increase in revenue.',low=.15,high=.15)
++        actual=dict(finding('rate-control','The matched operator receives a 15% share of the actual customer charge.',.15,.15),unit='fraction')
++        price=finding('price-control','The operator charged $100 per completed delivery.',100,100)
++        cost=finding('cost-control','The operator paid $5 per completed delivery.',5,5)
++        model={'unit':'one paid delivery','revenue':'price * share','direct_costs':'cost','contribution':'price * share - cost','inputs':[
++           {'name':'price','role':'revenue','low':100,'high':100,'finding_ids':['price-control']},
++           {'name':'cost','role':'cost','low':5,'high':5,'finding_ids':['cost-control']},
++           {'name':'share','role':'rate','meaning':'fraction of the price','low':.15,'high':.15,'finding_ids':[contextual['id'],actual['id']]}]}
++        got=inv.compute(model,[contextual,actual,price,cost])
++        self.assertEqual(got['worst'],10)
++        self.assertFalse(got.get('scope_issues'))
++
++if __name__=='__main__':unittest.main()

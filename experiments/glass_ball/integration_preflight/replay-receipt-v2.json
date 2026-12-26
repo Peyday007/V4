@@ -1,0 +1,539 @@
+{
+  "authority": "OFFLINE_ADVERSE_AND_CONTROLLED_RECEIPT_REGRESSION_ONLY_NO_ACTUAL_QUALIFICATION",
+  "base_blob": "0e11387d3d9967d1fc831f4a3c7460faf5a14c67",
+  "current_source_head": "86c81c5c386e18e324aadfd360fbc88a6ccc5072",
+  "focused_tests_passed": 83,
+  "new_test_blob": "1b13405b6a0e6d9afd27086fe3d2d34dbe30ea8b",
+  "patch_sha256": "f392f0e5c1a954461dcae03244be0cf46120b2965e993f0a64027dc86cff7245",
+  "patched_blob": "8303f0f21971cbd2297f15f8b7f0085b3358b194",
+  "replay": {
+    "baseline": {
+      "actual_historical_adoption_paid_demand": false,
+      "adverse_economics": {
+        "assumed": [],
+        "best": 107000000.0,
+        "dropped": {},
+        "known": {
+          "cost": [
+            56000000.0,
+            56000000.0
+          ],
+          "price": [
+            163000000.0,
+            163000000.0
+          ]
+        },
+        "middle": 107000000.0,
+        "unknown": [],
+        "unknown_must_stay_below": {},
+        "widened": {},
+        "worst": 107000000.0
+      },
+      "adverse_historical_growth": {
+        "assumed": [],
+        "best": 338.0,
+        "dropped": {},
+        "known": {
+          "cost": [
+            40.0,
+            40.0
+          ],
+          "growth_rate": [
+            3.78,
+            3.78
+          ],
+          "price": [
+            100.0,
+            100.0
+          ]
+        },
+        "middle": 338.0,
+        "unknown": [],
+        "unknown_must_stay_below": {},
+        "widened": {},
+        "worst": 338.0
+      },
+      "controlled_mixed_independent_flags": [
+        false
+      ],
+      "controlled_mixed_lineage_and_unmutated_sources": [
+        [
+          true
+        ],
+        true
+      ],
+      "controlled_mixed_packet_count": 1,
+      "controlled_mixed_positive": {
+        "assumed": [],
+        "best": 55.0,
+        "dropped": {},
+        "known": {
+          "cost": [
+            65.0,
+            65.0
+          ],
+          "price": [
+            120.0,
+            120.0
+          ]
+        },
+        "middle": 55.0,
+        "unknown": [],
+        "unknown_must_stay_below": {},
+        "widened": {},
+        "worst": 55.0
+      },
+      "controlled_mixed_wrong_bound": {
+        "assumed": [],
+        "best": 162999935.0,
+        "dropped": {},
+        "known": {
+          "cost": [
+            65.0,
+            65.0
+          ],
+          "price": [
+            163000000.0,
+            163000000.0
+          ]
+        },
+        "middle": 162999935.0,
+        "unknown": [],
+        "unknown_must_stay_below": {},
+        "widened": {},
+        "worst": 162999935.0
+      },
+      "controlled_noun_order_negatives": [
+        {
+          "claimed_value": 120000000,
+          "computed": {
+            "assumed": [],
+            "best": 119999935.0,
+            "dropped": {},
+            "known": {
+              "cost": [
+                65.0,
+                65.0
+              ],
+              "price": [
+                120000000.0,
+                120000000.0
+              ]
+            },
+            "middle": 119999935.0,
+            "unknown": [],
+            "unknown_must_stay_below": {},
+            "widened": {},
+            "worst": 119999935.0
+          }
+        },
+        {
+          "claimed_value": 120,
+          "computed": {
+            "assumed": [],
+            "best": 55.0,
+            "dropped": {},
+            "known": {
+              "cost": [
+                65.0,
+                65.0
+              ],
+              "price": [
+                120.0,
+                120.0
+              ]
+            },
+            "middle": 55.0,
+            "unknown": [],
+            "unknown_must_stay_below": {},
+            "widened": {},
+            "worst": 55.0
+          }
+        }
+      ],
+      "retained": 8,
+      "review_independent_flags": [
+        false
+      ],
+      "review_packet_count": 1,
+      "source_ids": {
+        "acquisition": "f05cb8e7194",
+        "adoption": "fba6c452f73",
+        "cash_timing": "f78298003c1",
+        "cost": "fee91330fc2",
+        "demand": "fc0c6f7b20c",
+        "growth": "fde513eb009",
+        "obligations": "f98bdc6187a",
+        "price": "f5d0d749b2a"
+      },
+      "support": {
+        "acquisition": true,
+        "cash_timing": true,
+        "demand": true,
+        "obligations": true
+      }
+    },
+    "patched": {
+      "actual_historical_adoption_paid_demand": false,
+      "adverse_economics": {
+        "assumed": [],
+        "authority": "HOLD_SCOPE_OR_UNIT_NOT_A_COMMERCIAL_CONCLUSION",
+        "best": null,
+        "dropped": {
+          "cost": "historical performance or accounting metric is not a stated transaction input",
+          "price": "historical performance or accounting metric is not a stated transaction input"
+        },
+        "known": {},
+        "middle": null,
+        "scope_issues": {
+          "cost": "historical performance or accounting metric is not a stated transaction input",
+          "price": "historical performance or accounting metric is not a stated transaction input"
+        },
+        "unknown": [
+          "price",
+          "cost"
+        ],
+        "widened": {},
+        "worst": null
+      },
+      "adverse_historical_growth": {
+        "assumed": [],
+        "authority": "HOLD_SCOPE_OR_UNIT_NOT_A_COMMERCIAL_CONCLUSION",
+        "best": null,
+        "dropped": {
+          "growth_rate": "historical performance or accounting metric is not a stated transaction input"
+        },
+        "known": {
+          "cost": [
+            40.0,
+            40.0
+          ],
+          "price": [
+            100.0,
+            100.0
+          ]
+        },
+        "middle": null,
+        "scope_issues": {
+          "growth_rate": "historical performance or accounting metric is not a stated transaction input"
+        },
+        "unknown": [
+          "growth_rate"
+        ],
+        "widened": {},
+        "worst": null
+      },
+      "controlled_mixed_independent_flags": [
+        false
+      ],
+      "controlled_mixed_lineage_and_unmutated_sources": [
+        [
+          true
+        ],
+        true
+      ],
+      "controlled_mixed_packet_count": 1,
+      "controlled_mixed_positive": {
+        "assumed": [],
+        "best": 55.0,
+        "dropped": {},
+        "known": {
+          "cost": [
+            65.0,
+            65.0
+          ],
+          "price": [
+            120.0,
+            120.0
+          ]
+        },
+        "middle": 55.0,
+        "unknown": [],
+        "unknown_must_stay_below": {},
+        "widened": {},
+        "worst": 55.0
+      },
+      "controlled_mixed_wrong_bound": {
+        "assumed": [],
+        "authority": "HOLD_SCOPE_OR_UNIT_NOT_A_COMMERCIAL_CONCLUSION",
+        "best": null,
+        "dropped": {
+          "price": "historical performance or accounting metric is not a stated transaction input"
+        },
+        "known": {
+          "cost": [
+            65.0,
+            65.0
+          ]
+        },
+        "middle": null,
+        "scope_issues": {
+          "price": "historical performance or accounting metric is not a stated transaction input"
+        },
+        "unknown": [
+          "price"
+        ],
+        "widened": {},
+        "worst": null
+      },
+      "controlled_noun_order_negatives": [
+        {
+          "claimed_value": 120000000,
+          "computed": {
+            "assumed": [],
+            "authority": "HOLD_SCOPE_OR_UNIT_NOT_A_COMMERCIAL_CONCLUSION",
+            "best": null,
+            "dropped": {
+              "price": "historical performance or accounting metric is not a stated transaction input"
+            },
+            "known": {
+              "cost": [
+                65.0,
+                65.0
+              ]
+            },
+            "middle": null,
+            "scope_issues": {
+              "price": "historical performance or accounting metric is not a stated transaction input"
+            },
+            "unknown": [
+              "price"
+            ],
+            "widened": {},
+            "worst": null
+          }
+        },
+        {
+          "claimed_value": 120,
+          "computed": {
+            "assumed": [],
+            "authority": "HOLD_SCOPE_OR_UNIT_NOT_A_COMMERCIAL_CONCLUSION",
+            "best": null,
+            "dropped": {
+              "price": "historical performance or accounting metric is not a stated transaction input"
+            },
+            "known": {
+              "cost": [
+                65.0,
+                65.0
+              ]
+            },
+            "middle": null,
+            "scope_issues": {
+              "price": "historical performance or accounting metric is not a stated transaction input"
+            },
+            "unknown": [
+              "price"
+            ],
+            "widened": {},
+            "worst": null
+          }
+        }
+      ],
+      "retained": 8,
+      "review_independent_flags": [],
+      "review_packet_count": 0,
+      "source_ids": {
+        "acquisition": "f05cb8e7194",
+        "adoption": "fba6c452f73",
+        "cash_timing": "f78298003c1",
+        "cost": "fee91330fc2",
+        "demand": "fc0c6f7b20c",
+        "growth": "fde513eb009",
+        "obligations": "f98bdc6187a",
+        "price": "f5d0d749b2a"
+      },
+      "support": {
+        "acquisition": false,
+        "cash_timing": false,
+        "demand": false,
+        "obligations": false
+      }
+    },
+    "v1": {
+      "actual_historical_adoption_paid_demand": false,
+      "adverse_economics": {
+        "assumed": [],
+        "authority": "HOLD_SCOPE_OR_UNIT_NOT_A_COMMERCIAL_CONCLUSION",
+        "best": null,
+        "dropped": {
+          "cost": "historical performance or accounting metric is not a stated transaction input",
+          "price": "historical performance or accounting metric is not a stated transaction input"
+        },
+        "known": {},
+        "middle": null,
+        "scope_issues": {
+          "cost": "historical performance or accounting metric is not a stated transaction input",
+          "price": "historical performance or accounting metric is not a stated transaction input"
+        },
+        "unknown": [
+          "price",
+          "cost"
+        ],
+        "widened": {},
+        "worst": null
+      },
+      "adverse_historical_growth": {
+        "assumed": [],
+        "authority": "HOLD_SCOPE_OR_UNIT_NOT_A_COMMERCIAL_CONCLUSION",
+        "best": null,
+        "dropped": {
+          "growth_rate": "historical performance or accounting metric is not a stated transaction input"
+        },
+        "known": {
+          "cost": [
+            40.0,
+            40.0
+          ],
+          "price": [
+            100.0,
+            100.0
+          ]
+        },
+        "middle": null,
+        "scope_issues": {
+          "growth_rate": "historical performance or accounting metric is not a stated transaction input"
+        },
+        "unknown": [
+          "growth_rate"
+        ],
+        "widened": {},
+        "worst": null
+      },
+      "controlled_mixed_independent_flags": [],
+      "controlled_mixed_lineage_and_unmutated_sources": [
+        [],
+        true
+      ],
+      "controlled_mixed_packet_count": 0,
+      "controlled_mixed_positive": {
+        "assumed": [],
+        "authority": "HOLD_SCOPE_OR_UNIT_NOT_A_COMMERCIAL_CONCLUSION",
+        "best": null,
+        "dropped": {
+          "price": "historical performance or accounting metric is not a stated transaction input"
+        },
+        "known": {
+          "cost": [
+            65.0,
+            65.0
+          ]
+        },
+        "middle": null,
+        "scope_issues": {
+          "price": "historical performance or accounting metric is not a stated transaction input"
+        },
+        "unknown": [
+          "price"
+        ],
+        "widened": {},
+        "worst": null
+      },
+      "controlled_mixed_wrong_bound": {
+        "assumed": [],
+        "authority": "HOLD_SCOPE_OR_UNIT_NOT_A_COMMERCIAL_CONCLUSION",
+        "best": null,
+        "dropped": {
+          "price": "historical performance or accounting metric is not a stated transaction input"
+        },
+        "known": {
+          "cost": [
+            65.0,
+            65.0
+          ]
+        },
+        "middle": null,
+        "scope_issues": {
+          "price": "historical performance or accounting metric is not a stated transaction input"
+        },
+        "unknown": [
+          "price"
+        ],
+        "widened": {},
+        "worst": null
+      },
+      "controlled_noun_order_negatives": [
+        {
+          "claimed_value": 120000000,
+          "computed": {
+            "assumed": [],
+            "best": 119999935.0,
+            "dropped": {},
+            "known": {
+              "cost": [
+                65.0,
+                65.0
+              ],
+              "price": [
+                120000000.0,
+                120000000.0
+              ]
+            },
+            "middle": 119999935.0,
+            "unknown": [],
+            "unknown_must_stay_below": {},
+            "widened": {},
+            "worst": 119999935.0
+          }
+        },
+        {
+          "claimed_value": 120,
+          "computed": {
+            "assumed": [],
+            "best": 55.0,
+            "dropped": {},
+            "known": {
+              "cost": [
+                65.0,
+                65.0
+              ],
+              "price": [
+                120.0,
+                120.0
+              ]
+            },
+            "middle": 55.0,
+            "unknown": [],
+            "unknown_must_stay_below": {},
+            "widened": {},
+            "worst": 55.0
+          }
+        }
+      ],
+      "retained": 8,
+      "review_independent_flags": [],
+      "review_packet_count": 0,
+      "source_ids": {
+        "acquisition": "f05cb8e7194",
+        "adoption": "fba6c452f73",
+        "cash_timing": "f78298003c1",
+        "cost": "fee91330fc2",
+        "demand": "fc0c6f7b20c",
+        "growth": "fde513eb009",
+        "obligations": "f98bdc6187a",
+        "price": "f5d0d749b2a"
+      },
+      "support": {
+        "acquisition": false,
+        "cash_timing": false,
+        "demand": false,
+        "obligations": false
+      }
+    }
+  },
+  "separate_unresolved_wrong_payer": {
+    "authority": "CONTROLLED_RESIDUAL_NEGATIVE_WRONG_PAYER_NOT_REAL_ROADIE_ECONOMICS_OR_INDEPENDENT_REVIEW",
+    "independent_flags": [
+      false
+    ],
+    "limits": "Separate payer-role binding is still required; no generic semantics inferred from a payer noun. Existing G2 payer route handoff may address downstream controls; unpublished integrated revision has not been inspected.",
+    "quote_id": "f29dd507331",
+    "review_packets": 1,
+    "same_quote_matched_entrant_worst": 6.0,
+    "source_quote": "The sender paid $120 to the platform; the entrant received $12 for the same completed delivery.",
+    "unresolved_wrong_scope_claimed_worst": 114.0,
+    "wrong_buyer_veto": false
+  },
+  "supersedes_prior_handoff": true,
+  "v1_blob": "25cab1b2f1749b3f52f69bffab13e9f44fa9c559"
+}
