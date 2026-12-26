@@ -1,0 +1,530 @@
+diff --git a/scripts/gb2-review-gate.py b/scripts/gb2-review-gate.py
+index b2192694ac179fab4fff02d2f7dc9cf8e73fabd0..8327cb398834277f517bc4012f8bfbe4a9982323 100644
+--- a/scripts/gb2-review-gate.py
++++ b/scripts/gb2-review-gate.py
+@@ -514,11 +514,12 @@ def task_envelope(bundle,source_request,source_receipt,focus,stage_packet,ctx,v4
+             active[q['id']]=q
+     for row in admitted:
+         q=active[row['id']]
+-        # Match the existing G1 exact source contract, not a new transcript.
+-        task_require(row['quote']==flat(row['quote']),'task source quote must use the stage exact normalized span')
++        # The protected source gate verifies the exact normalized passage.
++        # Preserve original authenticated response bytes/fingerprint separately.
++        quote=flat(row['quote'])
+         known[row['id']]={'question_id':row['id'],'buyer':q['buyer'],'transaction':q['transaction'],
+                           'question':q['question'],'source_sha256':q['text_sha256'],'source_url':q['url'],
+-                          'quote_sha256':digest(row['quote']),'quote':row['quote'],'source_review_decision':row['decision']}
++                          'quote_sha256':digest(quote),'quote':quote,'source_review_decision':row['decision']}
+     items=stage_packet['items']
+     task_require(isinstance(items,list) and len(items)==len(names),'task items do not cover exact focus')
+     proposed=[]
+@@ -548,6 +549,11 @@ def task_envelope(bundle,source_request,source_receipt,focus,stage_packet,ctx,v4
+     # Reauthenticate the actual source comment; neither summary nor producer
+     # task rehash grants authority. The stage packet itself stays private.
+     assert_authenticated(bundle,source_request,source_receipt,ctx,token,fetch=fetch)
++    # A later exact approved source decision cannot coexist with this receipt.
++    # Zero-wait singleton re-list is required on every proposed-task boundary.
++    listed_body,listed_identity=wait_review(source_request,token,wait_seconds=0,fetch=fetch)
++    task_require((listed_body,listed_identity)==(source_body,identity),
++                 'source comment differs from sole current authenticated review')
+     return {'protocol':TASK_REQUEST_PROTOCOL,'context':ctx,'issued_at':issued_at,'v4_ref':v4_ref,
+             'source_request_fingerprint':fingerprint(source_request),'source_receipt_fingerprint':fingerprint(source_receipt),
+             'source_summary_fingerprint':fingerprint(source_summary),'focus_fingerprint':fingerprint(focus),
+diff --git a/scripts/gb2-task-review-gate.py b/scripts/gb2-task-review-gate.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..ffb3ec6177c45ecabd0ca2146ad8134eab88ef5f
+--- /dev/null
++++ b/scripts/gb2-task-review-gate.py
+@@ -0,0 +1,207 @@
++"""Protected V5 task gate CLI; owner integration handoff, not a deployed workflow.
++
++The protected caller selects an independently reviewed V4 ref, runs the exact
++G1 replay in a credential-free, network-none container, and pins its output and
++original input manifest out of band. Never obtain those pins from the producer.
++This process imports only the trusted sibling V5 source gate. Outputs are
++private, exact-run, authentication-only. No post, dispatch, rent or paid route.
++"""
++import argparse
++import hashlib
++import importlib.util
++import json
++import math
++import os
++from pathlib import Path
++import re
++import stat
++import sys
++import time
++
++spec = importlib.util.spec_from_file_location(
++    "gb2_protected_source_gate", Path(__file__).resolve().with_name("gb2-review-gate.py"))
++gate = importlib.util.module_from_spec(spec)
++spec.loader.exec_module(gate)
++
++MANIFEST_PROTOCOL = "gb2_exclusive_task_stage_inputs_v1"
++REPLAY_PROTOCOL = "gb2_exclusive_task_stage_replay_v1"
++ROLES = ("focus", "source_request", "source_response", "source_summary", "proposals")
++MAX_FILE = 16 * 1024 * 1024
++MAX_SOURCE_REQUEST = 64 * 1024 * 1024
++MAX_TOTAL = 96 * 1024 * 1024
++MAX_REPLAY = 40 * 1024 * 1024
++MAX_MANIFEST = 4096
++
++
++def require(ok, message):
++    if not ok:
++        raise gate.GateError(message)
++
++
++def finite_float(raw):
++    value = float(raw)
++    require(math.isfinite(value), "nonfinite input number")
++    return value
++
++
++def read_json(path, limit, expected=None):
++    if expected is not None:
++        require(isinstance(expected, str) and re.fullmatch("[a-f0-9]{64}", expected),
++                "exact lowercase artifact SHA256 required")
++    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
++    with os.fdopen(fd, "rb") as reader:
++        require(stat.S_ISREG(os.fstat(reader.fileno()).st_mode), "regular input artifact required")
++        raw = reader.read(limit + 1)
++    require(len(raw) <= limit, "artifact size exceeds bound")
++    if expected is not None:
++        require(hashlib.sha256(raw).hexdigest() == expected, "artifact SHA256 mismatch")
++    obj = json.loads(raw.decode("utf-8"), object_pairs_hook=gate.unique_json_object,
++                     parse_constant=gate.reject_json_constant, parse_float=finite_float)
++    require(isinstance(obj, dict), "artifact must be an exact JSON object")
++    return obj, len(raw)
++
++
++def private_write(path, obj):
++    # Caller creates protected private parent directory. Never overwrite a
++    # previous request/receipt, follow output symlinks, or write content to logs.
++    raw = (json.dumps(obj, sort_keys=True, ensure_ascii=False, allow_nan=False) + "\n").encode()
++    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
++    with os.fdopen(fd, "wb") as writer:
++        writer.write(raw)
++
++
++def load_bound_stage(args, ctx):
++    bundle, _ = read_json(args.bundle, gate.MAX_BODY_BYTES)
++    request, _ = read_json(args.source_request, MAX_SOURCE_REQUEST)
++    receipt, _ = read_json(args.source_receipt, MAX_FILE)
++    gate.validate_request(bundle, request, ctx)
++    admitted, count = gate.validate_receipt(bundle, receipt, ctx)
++    body = {"protocol": gate.REVIEW_PROTOCOL, "context": ctx,
++            "bundle_fingerprint": gate.fingerprint(bundle),
++            "request_fingerprint": gate.fingerprint(request), "responses": receipt["responses"]}
++    summary = gate.summary(bundle, receipt, admitted, count)
++    manifest, _ = read_json(args.stage_input_dir / "manifest.json", MAX_MANIFEST,
++                            args.stage_manifest_sha256)
++    require(set(manifest) == {"protocol", "artifacts"} and manifest["protocol"] == MANIFEST_PROTOCOL
++            and isinstance(manifest["artifacts"], dict) and set(manifest["artifacts"]) == set(ROLES),
++            "initial replay requires exact original input roles, no task response")
++    inputs, total = {}, 0
++    for role in ROLES:
++        artifact, size = read_json(args.stage_input_dir / (role + ".json"), MAX_SOURCE_REQUEST if role == "source_request" else MAX_FILE,
++                                   manifest["artifacts"][role])
++        total += size
++        require(total <= MAX_TOTAL, "total input size exceeds bound")
++        inputs[role] = artifact
++    require(inputs["source_request"] == request and inputs["source_response"] == body and
++            inputs["source_summary"] == summary, "stage inputs differ from protected source ancestry")
++    replay, _ = read_json(args.stage_replay, MAX_REPLAY, args.stage_replay_sha256)
++    packet = replay.get("task_packet")
++    require(isinstance(packet, dict) and isinstance(packet.get("counts"), dict) and
++            type(packet["counts"].get("proposed")) is int and packet["counts"]["proposed"] >= 0,
++            "bounded reconstructed packet required")
++    expected = {"protocol": REPLAY_PROTOCOL, "authority": gate.TASK_SHAPE_AUTHORITY,
++                "manifest_sha256": args.stage_manifest_sha256, "artifact_sha256": manifest["artifacts"],
++                "task_packet": packet, "task_packet_fingerprint": gate.fingerprint(packet),
++                "requires_task_review": bool(packet["counts"]["proposed"]), "response_structure": None,
++                "reviewer_authenticated": False, "paid_ready": 0,
++                "commercial_qualification": False, "rental_authorized": False}
++    require(replay == expected and all(replay[k] is expected[k] for k in
++            ("requires_task_review", "reviewer_authenticated", "commercial_qualification",
++             "rental_authorized")) and type(replay["paid_ready"]) is int,
++            "initial G1 replay result differs from exact pinned input or claims authority")
++    proposals = inputs["proposals"]
++    focus = inputs["focus"]
++    require(isinstance(focus.get("focus"), dict) and set(proposals) <= set(focus["focus"]) and
++            isinstance(packet.get("items"), list) and all(
++                isinstance(row, dict) and row.get("proposal") == proposals.get(row.get("candidate"))
++                for row in packet["items"]), "replay proposal differs from original pinned material")
++    return bundle, request, receipt, focus, packet, ctx, args.v4_ref
++
++
++def run(args, *, fetch=gate.github_get, clock=time.time):
++    ctx = gate.context()
++    require(re.fullmatch("[a-f0-9]{40}", args.v4_ref) is not None, "exact reviewed V4 ref required")
++    require(math.isfinite(args.deadline_unix) and args.deadline_unix > clock(),
++            "protected task deadline already elapsed")
++    require(0 <= args.wait_seconds <= gate.MAX_WAIT_SECONDS, "task poll wait exceeds bound")
++    bound = load_bound_stage(args, ctx)
++    token = os.environ.get("GITHUB_TOKEN", "").strip()
++
++    def bounded_fetch(path, tok):
++        # Existing trusted source GET timeout is 20 seconds. Each call must fit.
++        # Protected workflow MUST also enforce a hard outer step/job deadline,
++        # calculated from remaining wall time, not reset to a fresh 27 minutes.
++        require(bool(tok) and args.deadline_unix - clock() > 20,
++                "insufficient protected time or read token for another review query")
++        out = fetch(path, tok)
++        require(clock() < args.deadline_unix, "protected task deadline elapsed")
++        return out
++
++    packet = bound[4]
++    if not packet["counts"]["proposed"]:
++        # Validate exact lineage/shape even when there is nothing to authenticate.
++        require(gate.task_envelope(*bound, gate.now(), token, fetch=bounded_fetch) is None,
++                "unexpected task proposal in all-deferred stage")
++        require(not any(p is not None and os.path.lexists(p) for p in
++                       (args.task_request, args.pending_receipt, args.asserted_receipt)),
++                "all-deferred stage must not retain task request or review receipt")
++        return {"status": "SKIP_NO_TASK_REVIEW_REQUIRED", "proposed": 0, "paid_ready": 0,
++                "commercial_qualification": False, "rental_authorized": False}
++    if args.action == "export":
++        request = gate.task_envelope(*bound, gate.now(), token, fetch=bounded_fetch)
++        require(request is not None, "missing proposed task request")
++        require(clock() < args.deadline_unix, "protected task deadline elapsed")
++        private_write(args.task_request, request)
++        status = "PRIVATE_EXACT_TASK_REQUEST_EXPORTED"
++    else:
++        require(args.pending_receipt is not None, "private pending receipt path required")
++        request, _ = read_json(args.task_request, MAX_FILE)
++        if args.action == "review":
++            # Clamp only to existing wait/actual protected deadline; bounded GET
++            # prevents polling one more time when a read cannot fit.
++            wait = min(args.wait_seconds, max(0, int(args.deadline_unix - clock()) - 20))
++            pending = gate.receive_task_review(*bound, request, token, wait_seconds=wait,
++                                               fetch=bounded_fetch)
++            require(pending is not None and clock() < args.deadline_unix,
++                    "no exact pending receipt before protected deadline")
++            private_write(args.pending_receipt, pending)
++            status = "PRIVATE_TASK_RECEIPT_PENDING_ASSERT"
++        else:
++            require(args.asserted_receipt is not None, "private asserted receipt path required")
++            pending, _ = read_json(args.pending_receipt, MAX_FILE)
++            verified = gate.assert_task_authenticated(*bound, request, pending, token,
++                                                       fetch=bounded_fetch)
++            require(clock() < args.deadline_unix, "protected task deadline elapsed")
++            private_write(args.asserted_receipt, verified)
++            status = "PRIVATE_TASK_AUTHENTICATION_ONLY"
++    return {"status": status, "proposed": packet["counts"]["proposed"], "paid_ready": 0,
++            "commercial_qualification": False, "rental_authorized": False}
++
++
++def parser():
++    p = argparse.ArgumentParser(description=__doc__)
++    p.add_argument("action", choices=("export", "review", "assert"))
++    for name in ("bundle", "source-request", "source-receipt", "stage-input-dir", "stage-replay", "task-request"):
++        p.add_argument("--" + name, type=Path, required=True)
++    for name in ("pending-receipt", "asserted-receipt"):
++        p.add_argument("--" + name, type=Path)
++    for name in ("stage-manifest-sha256", "stage-replay-sha256", "v4-ref"):
++        p.add_argument("--" + name, required=True)
++    p.add_argument("--deadline-unix", required=True, type=float)
++    p.add_argument("--wait-seconds", type=int, default=0)
++    return p
++
++
++def main(argv=None):
++    try:
++        result = run(parser().parse_args(argv))
++    except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError, RecursionError):
++        print("GB2 task gate refused invalid, unauthenticated, oversized or expired input; no paid authority",
++              file=sys.stderr)
++        return 1
++    print(json.dumps(result, sort_keys=True))
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/scripts/test_gb2_task_review_cli.py b/scripts/test_gb2_task_review_cli.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..c655913984894742053e6fafad490b56241200d0
+--- /dev/null
++++ b/scripts/test_gb2_task_review_cli.py
+@@ -0,0 +1,182 @@
++"""Controlled CLI boundary tests with no real token, comment or paid authority."""
++import copy
++import hashlib
++import importlib.util
++import json
++import os
++from pathlib import Path
++import subprocess
++import sys
++import tempfile
++import unittest
++from unittest.mock import patch
++from test_gb2_task_review_gate import fixture, task_body, comment, TASK_TIME, TASK_COMMENT_TIME, CTX
++
++CLI = Path(__file__).with_name("gb2-task-review-gate.py")
++spec = importlib.util.spec_from_file_location("gb2_task_cli", CLI)
++cli = importlib.util.module_from_spec(spec)
++spec.loader.exec_module(cli)
++gate = cli.gate
++
++
++def put(path, data):
++    raw = json.dumps(data, sort_keys=False, ensure_ascii=False, allow_nan=False).encode()
++    path.write_bytes(raw)
++    return hashlib.sha256(raw).hexdigest()
++
++
++class TaskCLI(unittest.TestCase):
++    def setUp(self):
++        self.tmp = tempfile.TemporaryDirectory()
++        self.addCleanup(self.tmp.cleanup)
++        self.root = Path(self.tmp.name)
++        self.env = {"GITHUB_REF": "refs/heads/production", **CTX, "GITHUB_TOKEN": "controlled-token-no-network"}
++        self.calls = []
++        self.env_patch = patch.dict(os.environ, self.env, clear=False)
++        self.env_patch.start()
++        self.addCleanup(self.env_patch.stop)
++        self.now_patch = patch.object(gate, "now", return_value=TASK_TIME)
++        self.now_patch.start()
++        self.addCleanup(self.now_patch.stop)
++
++    def create(self, propose=2, whitespace=False):
++        self.bound, self.source = fixture(propose, quote_whitespace=whitespace)
++        b, sr, rec, focus, packet, ctx, v4 = self.bound
++        self.inputs = {"focus": focus, "source_request": sr, "source_response": json.loads(self.source["body"]),
++                       "source_summary": gate.summary(b, rec, *gate.validate_receipt(b, rec, ctx)),
++                       "proposals": {i["candidate"]: i["proposal"] for i in packet["items"] if i["proposal"] is not None}}
++        self.stage = self.root / "stage"
++        self.stage.mkdir(exist_ok=True)
++        self.manifest = {"protocol": cli.MANIFEST_PROTOCOL, "artifacts": {
++            role: put(self.stage / (role + ".json"), val) for role, val in self.inputs.items()}}
++        self.mhash = put(self.stage / "manifest.json", self.manifest)
++        self.replay = {"protocol": cli.REPLAY_PROTOCOL, "authority": gate.TASK_SHAPE_AUTHORITY,
++                       "manifest_sha256": self.mhash, "artifact_sha256": self.manifest["artifacts"],
++                       "task_packet": packet, "task_packet_fingerprint": gate.fingerprint(packet),
++                       "requires_task_review": bool(propose), "response_structure": None,
++                       "reviewer_authenticated": False, "paid_ready": 0,
++                       "commercial_qualification": False, "rental_authorized": False}
++        self.rhash = put(self.root / "replay.json", self.replay)
++        for name, data in (("bundle", b), ("source-request", sr), ("source-receipt", rec)):
++            put(self.root / (name + ".json"), data)
++
++    def argv(self, action, **kwargs):
++        opts = {"bundle": self.root / "bundle.json", "source-request": self.root / "source-request.json",
++                "source-receipt": self.root / "source-receipt.json", "stage-input-dir": self.stage,
++                "stage-replay": self.root / "replay.json", "task-request": self.root / "task.json",
++                "pending-receipt": self.root / "pending.json", "asserted-receipt": self.root / "asserted.json",
++                "stage-manifest-sha256": self.mhash, "stage-replay-sha256": self.rhash,
++                "v4-ref": self.bound[-1], "deadline-unix": 130.0, "wait-seconds": 0}
++        opts.update(kwargs)
++        return [action] + [str(x) for k, v in opts.items() for x in ("--" + k, v)]
++
++    def execute(self, action, **kwargs):
++        return cli.run(cli.parser().parse_args(self.argv(action, **kwargs)),
++                       fetch=self.fetch, clock=lambda: 100.0)
++
++    def fetch(self, path, token):
++        self.calls.append(path)
++        self.assertEqual(token, self.env["GITHUB_TOKEN"])
++        if path.endswith("/comments/42"): return self.source
++        if path.endswith("/comments/43"): return self.task
++        if "/comments?" in path: return [self.source] + ([self.task] if hasattr(self, "task") else [])
++        self.fail("unexpected mock path")
++
++    def test_private_export_review_assert_auth_only(self):
++        self.create(whitespace=True)
++        self.assertEqual(self.execute("export")["status"], "PRIVATE_EXACT_TASK_REQUEST_EXPORTED")
++        req = json.loads((self.root / "task.json").read_text())
++        self.assertEqual((self.root / "task.json").stat().st_mode & 0o777, 0o600)
++        self.task = comment(task_body(req), 43, TASK_COMMENT_TIME)
++        self.assertEqual(self.execute("review")["status"], "PRIVATE_TASK_RECEIPT_PENDING_ASSERT")
++        pending = json.loads((self.root / "pending.json").read_text())
++        self.assertFalse(pending["reviewer_asserted"])
++        self.assertEqual(self.execute("assert")["status"], "PRIVATE_TASK_AUTHENTICATION_ONLY")
++        asserted = json.loads((self.root / "asserted.json").read_text())
++        self.assertTrue(asserted["reviewer_asserted"])
++        self.assertEqual(asserted["authenticated_admit_count"], 1)
++        self.assertEqual(asserted["paid_ready"], 0)
++        self.assertFalse(asserted["commercial_qualification"])
++        self.assertFalse(asserted["rental_authorized"])
++        with self.assertRaises(FileExistsError):
++            self.execute("assert")
++
++    def test_all_deferred_subprocess_no_token_or_artifact(self):
++        self.create(0)
++        env = dict(os.environ); env.pop("GITHUB_TOKEN", None)
++        # CLI uses a real time at entry. Controlled source has a past issuance.
++        import time
++        args = self.argv("export", **{"deadline-unix": time.time() + 60})
++        result = subprocess.run([sys.executable, str(CLI)] + args, env=env, capture_output=True, text=True)
++        self.assertEqual(result.returncode, 0, result.stderr)
++        self.assertEqual(json.loads(result.stdout)["status"], "SKIP_NO_TASK_REVIEW_REQUIRED")
++        self.assertNotIn("Property managers", result.stdout)
++        for action in ("export", "review", "assert"):
++            self.assertEqual(self.execute(action)["proposed"], 0)
++        self.assertEqual(self.calls, [])
++        for name in ("task.json", "pending.json", "asserted.json"):
++            self.assertFalse((self.root / name).exists())
++        put(self.root / "task.json", {"stale": True})
++        with self.assertRaisesRegex(gate.GateError, "must not retain"):
++            self.execute("export")
++
++    def test_changed_pins_and_forged_stage_inputs_fail_before_fetch(self):
++        self.create()
++        for k in ("stage-manifest-sha256", "stage-replay-sha256"):
++            with self.subTest(k=k), self.assertRaisesRegex(gate.GateError, "SHA256 mismatch"):
++                self.execute("export", **{k: "0" * 64})
++        data = copy.deepcopy(self.inputs["source_response"])
++        data["responses"][0]["decisions"][0]["quote"] = "forged"
++        self.manifest["artifacts"]["source_response"] = put(self.stage / "source_response.json", data)
++        self.mhash = put(self.stage / "manifest.json", self.manifest)
++        self.replay.update(manifest_sha256=self.mhash, artifact_sha256=self.manifest["artifacts"])
++        self.rhash = put(self.root / "replay.json", self.replay)
++        with self.assertRaisesRegex(gate.GateError, "protected source ancestry"):
++            self.execute("export")
++        self.assertEqual(self.calls, [])
++
++    def test_forged_paid_authority_manifest_and_output_refused(self):
++        self.create()
++        self.replay["rental_authorized"] = True
++        self.rhash = put(self.root / "replay.json", self.replay)
++        with self.assertRaisesRegex(gate.GateError, "claims authority"):
++            self.execute("export")
++        self.replay["rental_authorized"] = False
++        self.replay["task_packet"]["items"][0]["proposal"]["required_output"] = "changed"
++        self.replay["task_packet_fingerprint"] = gate.fingerprint(self.replay["task_packet"])
++        self.rhash = put(self.root / "replay.json", self.replay)
++        with self.assertRaisesRegex(gate.GateError, "original pinned material"):
++            self.execute("export")
++        self.assertEqual(self.calls, [])
++
++    def test_time_and_context_and_pin_shape_fail_closed(self):
++        self.create()
++        for kwargs in ({"deadline-unix": 100}, {"deadline-unix": 110},
++                       {"deadline-unix": float("inf")}, {"wait-seconds": 1501},
++                       {"v4-ref": "production"}):
++            with self.subTest(kwargs=kwargs), self.assertRaises(gate.GateError):
++                self.execute("export", **kwargs)
++        with patch.dict(os.environ, {"GITHUB_REF": "refs/heads/untrusted"}):
++            with self.assertRaisesRegex(gate.GateError, "canonical protected"):
++                self.execute("export")
++        self.assertEqual(self.calls, [])
++
++    def test_replay_symlink_duplicate_keys_nonfinite_refused(self):
++        self.create()
++        raw_cases = [b'{"field":1,"field":2}', b'{"field":1e999}', b'{"field":NaN}']
++        replay_path = self.root / "replay.json"
++        for raw in raw_cases:
++            replay_path.write_bytes(raw); self.rhash = hashlib.sha256(raw).hexdigest()
++            with self.assertRaises(ValueError):
++                self.execute("export")
++        replay_path.unlink()
++        target = self.root / "target.json"
++        self.rhash = put(target, self.replay)
++        replay_path.symlink_to(target)
++        with self.assertRaises(OSError):
++            self.execute("export")
++        self.assertEqual(self.calls, [])
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/scripts/test_gb2_task_review_gate.py b/scripts/test_gb2_task_review_gate.py
+index 1e9071357e8d6b673d770a89d09d06fd3a1121b9..aa0ad9a018e006184b1526c373bdb28856d197b2 100644
+--- a/scripts/test_gb2_task_review_gate.py
++++ b/scripts/test_gb2_task_review_gate.py
+@@ -15,7 +15,7 @@ def comment(body,cid,created):
+     return {'id':cid,'user':{'id':gate.APPROVED_CODEX_ID},'body':json.dumps(body),
+             'issue_url':ISSUE,'created_at':created,'updated_at':created}
+ 
+-def fixture(propose=2, explicit_frame=None):
++def fixture(propose=2, explicit_frame=None, quote_whitespace=False):
+     b=source_bundle()
+     names=[c['name'] for c in b['candidates']]
+     focus={'protocol':'gb2_codex_focus_v1','ledger_fingerprint':b['ledger_fingerprint'],'indexed_count':len(names)+1,
+@@ -26,6 +26,9 @@ def fixture(propose=2, explicit_frame=None):
+     sr=gate.review_request(b,CTX,SOURCE_TIME)
+     sb={'protocol':gate.REVIEW_PROTOCOL,'context':CTX,'bundle_fingerprint':gate.fingerprint(b),
+         'request_fingerprint':gate.fingerprint(sr),'responses':[source_response(items) for items in gate.build_batches(b)]}
++    if quote_whitespace:
++        row=next(r for batch in sb["responses"] for r in batch["decisions"] if not r["id"].startswith("control-"))
++        row["quote"]=row["quote"].replace(" ","  ",1)
+     sc=comment(sb,42,SOURCE_COMMENT_TIME)
+     body,ident=gate.comment_response(sc,sr)
+     receipt=gate.external_receipt(b,sr,body,ident,CTX)
+@@ -40,7 +43,7 @@ def fixture(propose=2, explicit_frame=None):
+            'counts':{'focused':len(names),'outside_focus':1,'proposed':propose,'paid_ready':0}}
+     qs={q['id']:q for batch in sr['batches'] for q in batch if not q['id'].startswith('control-')}
+     for i,name in enumerate(names):
+-        a=next(r for r in admitted if r['candidate']==name);q=qs[a['id']];quote=a['quote']
++        a=next(r for r in admitted if r['candidate']==name);q=qs[a['id']];quote=gate.flat(a['quote'])
+         rr={'question_id':q['id'],'buyer':q['buyer'],'transaction':q['transaction'],'question':q['question'],
+             'source_sha256':q['text_sha256'],'source_url':q['url'],'quote_sha256':gate.digest(quote),'quote':quote,
+             'source_review_decision':a['decision']}
+@@ -79,7 +82,7 @@ class TaskGate(unittest.TestCase):
+         self.calls.append(path)
+         if path.endswith('/comments/42'):return self.source
+         if path.endswith('/comments/43'):return self.task
+-        if '/comments?' in path:return [self.task]
++        if '/comments?' in path:return [self.source]+([self.task] if hasattr(self,'task') else [])
+         raise AssertionError('unexpected fetch: '+path)
+     def envelope(self):
+         return gate.task_envelope(*self.args,TASK_TIME,'test-read-only',fetch=self.fetch)
+@@ -178,7 +181,7 @@ class TaskGate(unittest.TestCase):
+             with self.subTest(frame=frame),self.assertRaisesRegex(gate.GateError,'explicit focus frame'):
+                 gate.task_envelope(*args,TASK_TIME,'unused',fetch=lambda *a:self.fail('mismatched focus fetched'))
+         args,source=fixture(explicit_frame={'customer':' Property   managers ','job':' One  completed inspection '})
+-        self.assertIsNotNone(gate.task_envelope(*args,TASK_TIME,'unused',fetch=lambda *a:source))
++        self.assertIsNotNone(gate.task_envelope(*args,TASK_TIME,'unused',fetch=lambda path,token:[source] if '/comments?' in path else source))
+ 
+     def test_source_reauthentication_is_mandatory(self):
+         for changed in (dict(self.source,updated_at=TASK_TIME),dict(self.source,user={'id':1})):
+@@ -194,12 +197,45 @@ class TaskGate(unittest.TestCase):
+                 if path.endswith('/comments/43'):
+                     if mode=='missing_task':return None
+                     return dict(self.task,updated_at='2026-12-25T00:00:05Z') if mode=='edited_task' else self.task
+-                return [self.task,dict(self.task,id=44)] if mode=='late_duplicate' else [self.task]
++                return [self.source,self.task,dict(self.task,id=44)] if mode=='late_duplicate' else [self.source,self.task]
+             with self.subTest(mode=mode),self.assertRaises(gate.GateError):
+                 gate.assert_task_authenticated(*self.args,req,rec,'unused',fetch=fetch)
+         altered=copy.deepcopy(rec);altered['paid_ready']=1
+         with self.assertRaisesRegex(gate.GateError,'private task receipt'):
+             gate.assert_task_authenticated(*self.args,req,altered,'unused',fetch=self.fetch)
++    def test_exact_raw_source_comment_keeps_identity_with_normalized_quote(self):
++        self.args,self.source=fixture(quote_whitespace=True)
++        raw=json.loads(self.source['body'])
++        raw_q=next(r['quote'] for b in raw['responses'] for r in b['decisions'] if not r['id'].startswith('control-'))
++        self.assertNotEqual(raw_q,gate.flat(raw_q))
++        self.assertEqual(self.args[4]['items'][0]['reviewed_source_receipts'][0]['quote'],gate.flat(raw_q))
++        self.assertEqual(self.args[4]['source_response_fingerprint'],gate.fingerprint(raw))
++        req,rec=self.complete()
++        self.assertTrue(gate.assert_task_authenticated(*self.args,req,rec,'unused',fetch=self.fetch)['reviewer_asserted'])
++        wrong=copy.deepcopy(self.args)
++        item=wrong[4]['items'][0]
++        item['reviewed_source_receipts'][0]['quote']='Property managers paid $123 for a different job.'
++        rehash_item(wrong[4],item)
++        with self.assertRaisesRegex(gate.GateError,'source identity'):
++            gate.task_envelope(*wrong,TASK_TIME,'unused',fetch=lambda *a:self.fail('wrong quote fetched'))
++
++    def test_late_approved_source_correction_holds_exact_task(self):
++        req,rec=self.complete()
++        correction=json.loads(self.source['body'])
++        for batch in correction['responses']:
++            for row in batch['decisions']:
++                if not row['id'].startswith('control-'):
++                    row.update(decision='INSUFFICIENT',quote='',reason='Late controlled correction')
++        late=comment(correction,44,'2026-12-25T00:00:04Z')
++        self.assertIsNotNone(gate.comment_response(late,self.args[1]))
++        def fetch(path,token):
++            if '/comments?' in path:return [self.source,self.task,late]
++            return self.fetch(path,token)
++        with self.assertRaisesRegex(gate.GateError,'ambiguous'):
++            gate.wait_review(self.args[1],'unused',wait_seconds=0,fetch=fetch)
++        with self.assertRaisesRegex(gate.GateError,'ambiguous'):
++            gate.assert_task_authenticated(*self.args,req,rec,'unused',fetch=fetch)
++
+     def test_v4_ref_and_reissued_envelope_must_match(self):
+         req,rec=self.complete();args=list(self.args);args[-1]='e'*40
+         with self.assertRaisesRegex(gate.GateError,'differs'):

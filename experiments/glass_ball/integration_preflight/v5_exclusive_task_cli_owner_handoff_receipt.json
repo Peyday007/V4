@@ -1,0 +1,94 @@
+{
+  "commercial_qualification": false,
+  "cross_component": {
+    "authority": "controlled actual G1 subprocess and private V5 CLI interface; fake comment identity only",
+    "independent_source_correction_quote_log_sha256": "b42ca0c1194f3fee3bde68f5df22e082ab272fc48bf1d817ba8d42c5529cc771",
+    "receipt_sha256": "6b921e3a1dcdbe8e5dedf415cb39d9e0900eba1c205bc4040244f01d3902c2a4",
+    "script_sha256": "d870eb146427a147be3b6b8ecd5d6ad75300354f1fb2d5e13f612ae2a104e756"
+  },
+  "files": {
+    ".github/workflows/gb2-research.yml": {
+      "prior_blob": "94164baee39c9e8fcc9acd1636070caca5e8b84c",
+      "result_blob": "94164baee39c9e8fcc9acd1636070caca5e8b84c",
+      "result_sha256": "69f5c79de08a35e51a9e1bf221b842da1e0ccc3fb5697d08ef170dfb825351b0"
+    },
+    "scripts/gb2-review-gate.py": {
+      "prior_blob": "b2192694ac179fab4fff02d2f7dc9cf8e73fabd0",
+      "result_blob": "8327cb398834277f517bc4012f8bfbe4a9982323",
+      "result_sha256": "818b35588195ba623a6e83678a053271db611870a93e8b687c3dcaaa81e492e9"
+    },
+    "scripts/gb2-task-review-gate.py": {
+      "prior_blob": null,
+      "result_blob": "ffb3ec6177c45ecabd0ca2146ad8134eab88ef5f",
+      "result_sha256": "82589daa62606c78abf2096efdc9a24bd64d798e355376511057bb337eb36139"
+    },
+    "scripts/test_gb2_review_gate.py": {
+      "prior_blob": "1a68fa264d4225a9f6a5b5c155c2077c5ed7f29f",
+      "result_blob": "1a68fa264d4225a9f6a5b5c155c2077c5ed7f29f",
+      "result_sha256": "a227b8eb433bad944648dd95bae2eca611fac3b71ac3f7a252f0d9191dd8846f"
+    },
+    "scripts/test_gb2_task_review_cli.py": {
+      "prior_blob": null,
+      "result_blob": "c655913984894742053e6fafad490b56241200d0",
+      "result_sha256": "3cb511467ec19e429c820fbe2d7d7eddce3e0bb22b9f6ac7ac9d6322e5ab32fb"
+    },
+    "scripts/test_gb2_task_review_gate.py": {
+      "prior_blob": "1e9071357e8d6b673d770a89d09d06fd3a1121b9",
+      "result_blob": "aa0ad9a018e006184b1526c373bdb28856d197b2",
+      "result_sha256": "41a927cee47e698572ccb42a6e1ada46d273769778f85a680f71e92cba418d31"
+    }
+  },
+  "g1_v3_handoff": "ca39bd4d78ca2f58d1ba29c96091dd1eb1260bb8",
+  "owner_boundary": [
+    "Apply to isolated V5 owner branch only after exact previous adapter; no protected deployment or approval implied.",
+    "Original production workflow still has no task CLI hook. No new paid consumer, workload bypass, review post, source search or GPU dispatch.",
+    "Protected coordinator must select externally reviewed exact deployed V4 ref, not broad workflow_dispatch v4_ref or producer value; run G1 replay network-none and no credentials with only exact sanitized source response/request/summary, original focus and explicitly scoped proposal inputs. Never mount private source receipt or GITHUB_TOKEN into V4.",
+    "Compute trusted raw input manifest and exact replay-output SHA256 after controlled reconstruction; do not let producer choose both content and pins. This CLI validates their consistency, not checkout provenance by itself.",
+    "Review task envelope and exact scoped material need separately approved public-safe delivery before real poll; never publish private result, source bodies/receipts, full task packets, raw task receipts or credentials. CLI writes only private 0600 files and prints scalar status without body.",
+    "Before posting any separate task challenge, check exact remaining protected wall time including source and task review reads, setup/rental/cleanup. Existing 300m job nominal 15m CPU + 27m source + 240m rental leaves 18m before setup; cannot simply add 27m task wait. Caller must compute absolute deadline and enforce hard outer step/job time cap; CLI refuses expired/insufficient per-read time and caps wait to remaining safe time. Do not post/dispatch if budget or authorization does not fit.",
+    "Check source request/replay byte limits before external review; never trim indexes or rehash evidence to fit. Transport now supports exact source-request role up to 64MiB, aggregate stage inputs 96MiB, subject to original bound.",
+    "All-DEFER requires no task review, no task request artifact and no polling. Authenticated task receipt is auth-only: paid_ready=0, rental_authorized=false, commercial_qualification=false; separate reviewed economic/workload/rental gate still required."
+  ],
+  "paid_ready": 0,
+  "paid_spend": 0,
+  "patch": {
+    "blob": "2248c32cd729e8fa326e75ed44c19b2b57e8ea13",
+    "bytes": 30803,
+    "filename": "v5_exclusive_task_cli_owner_handoff.patch",
+    "sha256": "7625b0cd6b4f521c5aed7badfe54ec97159b2b352f4dc6f9ee8b7ebaca3541ba"
+  },
+  "production_base": "f68dc288b0f73bacf83cab1073c73d13fd3e9e63",
+  "real_api_calls": 0,
+  "real_review_posts": 0,
+  "rental_authorized": false,
+  "required_previous_adapter_handoff": {
+    "apply_first": true,
+    "patch_sha256": "f901b2c44cda7405936669e9ddef4714606258a8732715fddf51ec3d9d74996f",
+    "v4_commit": "2af1e5c7c3c1a6ed6162fbdb53c14062a77bb089"
+  },
+  "root_independent_strict_apply": {
+    "log_sha256": "533af93412a0bbe60a04c4dd0b89be3bf3fe0ec839d0ea68f1a33fafe23be622",
+    "patch_order": [
+      "original protected production f68dc288",
+      "2af1e5c7 prior adapter",
+      "current incremental CLI"
+    ],
+    "tests": 36,
+    "workflow_unchanged": true
+  },
+  "status": "OWNER_ONLY_LOCAL_PATCH_NOT_DEPLOYED_OR_APPROVED",
+  "verification": {
+    "aggregate_input_max_bytes": 100663296,
+    "all_deferred": "actual CLI subprocess with no GitHub token, zero request/receipt; direct unit actions with zero fetch; stale output rejected",
+    "focused_green": "36/36",
+    "network": "none; mocked reviewer identity only",
+    "other_role_max_bytes": 16777216,
+    "protected_stage_pins": "out-of-band exact raw manifest/result plus role SHA256, original source request/receipt ancestry exact, original proposal equality",
+    "quote_normalization_red": "1 test errored, old task envelope rejects source-verified whitespace; same test reasserts original raw source identity and normalized quote after fix; altered normalized quote refused",
+    "source_ambiguity_red": "1 test failed, old task assertion accepted later exact approved source correction; same test succeeds after singleton source re-list",
+    "source_request_max_bytes": 67108864,
+    "strict_apply_and_retest": "36/36 and all files byte-identical",
+    "tests": "python -m unittest test_gb2_review_gate test_gb2_task_review_gate test_gb2_task_review_cli"
+  },
+  "workflow_unchanged": true
+}

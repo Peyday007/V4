@@ -1,0 +1,22 @@
+{
+  "actual_api_requests": 0,
+  "authority": "CONTROLLED_CROSS_COMPONENT_AUTHENTICATION_ONLY_NO_REAL_AUTHORITY",
+  "cases": [
+    {
+      "comment_reads": 0,
+      "output_artifacts": 0,
+      "paid_ready": 0,
+      "proposed": 0
+    },
+    {
+      "comment_reads": 9,
+      "controlled_authenticated_admits": 1,
+      "later_conflicting_source_refused": true,
+      "paid_ready": 0,
+      "private_outputs": 3,
+      "proposed": 2,
+      "structural_exact": true
+    }
+  ],
+  "paid_spend": 0
+}
