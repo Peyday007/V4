@@ -1,0 +1,566 @@
+diff --git a/.github/workflows/gb2-research.yml b/.github/workflows/gb2-research.yml
+--- a/.github/workflows/gb2-research.yml
++++ b/.github/workflows/gb2-research.yml
+@@ -101,7 +101,7 @@
+           path: v4
+           persist-credentials: false
+       - name: Exact retained canonical ledger for native CPU replay
+-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare' && inputs.focus_file == '' && inputs.v4_ref == 'a225a7c7784fa7084650105fb1a9371d221d5b0d' }}
++        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare' && inputs.focus_file == '' && (inputs.v4_ref == 'a225a7c7784fa7084650105fb1a9371d221d5b0d' || inputs.v4_ref == 'ebd9adc22034295da05296bf907d000cc1979e53') }}
+         uses: actions/checkout@v4
+         with:
+           repository: Peyday007/V4
+@@ -116,13 +116,20 @@
+       - name: The ledger the last run left
+         env:
+           GH_TOKEN: ${{ github.token }}
++          NATIVE_REPLAY: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare' && inputs.focus_file == '' && inputs.v4_ref == 'ebd9adc22034295da05296bf907d000cc1979e53' }}
+         run: |
+           set -euo pipefail
+           mkdir -p "$RUNNER_TEMP/gb2/out" "$RUNNER_TEMP/gb2/prior" "$RUNNER_TEMP/gb2/prepared"
+           id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=gb2-ledger&per_page=100" \
+             --jq '[.artifacts[] | select(.expired | not)] | sort_by(.created_at) | last | .id // empty')
++          if [ "$NATIVE_REPLAY" = true ]; then
++            test "$id" = 17868948686 || { echo "Newer or missing retained ledger; reconcile original replay before continuation"; exit 1; }
++          fi
+           if [ -z "$id" ]; then echo "no earlier ledger; V4's committed one is used"; exit 0; fi
+           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/gb2/prior.zip"
++          if [ "$NATIVE_REPLAY" = true ]; then
++            echo '39adb2854c9aace62eebee483975f1f9cd07c438127942df4fa3066aee10729f  '"$RUNNER_TEMP/gb2/prior.zip" | sha256sum -c -
++          fi
+           unzip -qo "$RUNNER_TEMP/gb2/prior.zip" -d "$RUNNER_TEMP/gb2/prior"
+           ls -l "$RUNNER_TEMP/gb2/prior"
+       - name: V4 passes its own tests before anything is rented
+@@ -136,13 +143,27 @@
+           docker run --rm --network none -e PYTHONDONTWRITEBYTECODE=1 -v "$PWD/v4:/v4" -v "$RUNNER_TEMP/gb2/prior:/prior:ro" \
+             -e GOAL2_REAL_LEDGER="$test_ledger" -e GOAL4_PREFLIGHT_SOURCE=/v4/experiments/glass_ball/research_preflight.py \
+             -w /v4/experiments/glass_ball python:3.12-slim python3 -m unittest discover -q
++      - name: Authenticate exact original native free run without exposing credentials to V4
++        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare' && inputs.focus_file == '' && inputs.v4_ref == 'ebd9adc22034295da05296bf907d000cc1979e53' }}
++        env:
++          GITHUB_TOKEN: ${{ github.token }}
++        run: |
++          set -euo pipefail
++          umask 077
++          mkdir -m 700 "$RUNNER_TEMP/gb2-native-origin"
++          python3 scripts/gb2-native-replay-origin.py --run-id 51910002967 --attempt 1 \
++            --approved-producer-sha 70f576278ebde0ad0138f03678efbbcae5cb1e2f \
++            --out "$RUNNER_TEMP/gb2-native-origin/packet.json"
++          echo '4ad71f2e1b92e4c67d56852c12e25eff2da5cf9bb85bd01e591a1c16775cf353  '"$RUNNER_TEMP/gb2-native-origin/packet.json" | sha256sum -c -
+       - name: CPU evidence preparation before any GPU is rented
+         id: cpu_preflight
+         timeout-minutes: 15
+         env:
+           FOCUS_FILE: ${{ steps.request.outputs.focus_file || inputs.focus_file }}
+           CONNECTOR_ENVELOPE: ${{ inputs.connector_envelope }}
+-          NATIVE_PREPARE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare' && inputs.focus_file == '' && inputs.v4_ref == 'a225a7c7784fa7084650105fb1a9371d221d5b0d' }}
++          NATIVE_PIN: ${{ inputs.v4_ref }}
++          NATIVE_REPLAY: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare' && inputs.focus_file == '' && inputs.v4_ref == 'ebd9adc22034295da05296bf907d000cc1979e53' }}
++          NATIVE_PREPARE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare' && inputs.focus_file == '' && (inputs.v4_ref == 'a225a7c7784fa7084650105fb1a9371d221d5b0d' || inputs.v4_ref == 'ebd9adc22034295da05296bf907d000cc1979e53') }}
+         run: |
+           set -euo pipefail
+           # Search/fetch public sources only. The full untrusted page bodies stay
+@@ -159,7 +180,7 @@
+           min_transport=6
+           if [ "$NATIVE_PREPARE" = true ]; then
+             min_transport=1
+-            test "$(git -C v4 rev-parse HEAD)" = a225a7c7784fa7084650105fb1a9371d221d5b0d
++            test "$(git -C v4 rev-parse HEAD)" = "$NATIVE_PIN"
+             test -f "$PWD/v4/experiments/glass_ball/exclusive_native_runner.py"
+             umask 077
+             mkdir -m 700 "$RUNNER_TEMP/gb2-native-private-input"
+@@ -171,20 +192,45 @@
+             fi
+             test "$(git -C v4-retained-canonical rev-parse HEAD)" = 8f06d62bb15c09ad7eb3f2c299a160a77f8a7e7f
+             echo '39adb2854c9aace62eebee483975f1f9cd07c438127942df4fa3066aee10729f  '"$RUNNER_TEMP/gb2/prior.zip" | sha256sum -c -
++            original_args=()
++            original_dir=/native-inputs
++            if [ "$NATIVE_REPLAY" = true ]; then
++              mkdir -m 700 "$RUNNER_TEMP/gb2-native-private-input/original" "$RUNNER_TEMP/gb2-native-private-input/replayed"
++              original_dir=/native-inputs/original
++              original_args=(--expect-effective-fingerprint 8c30ec3573e16aca5205cf7759ca48d0bce9eaab2bc0800151a9cea8ec410228)
++            fi
+             docker run --rm --network none -e PYTHONDONTWRITEBYTECODE=1 \
+               -v "$PWD/v4:/v4:ro" -v "$PWD/v4-retained-canonical:/canonical:ro" -v "$RUNNER_TEMP/gb2/prior:/prior:ro" \
+               "${native_mounts[@]}" -w /v4/experiments/glass_ball python:3.12-slim \
+               python3 native_replay_input.py --canonical /canonical/experiments/glass_ball/public-research-state.json \
+                 --prior /prior/public-research-state.json --catalog /v4/experiments/glass_ball/research-tick.json \
+                 --envelope /v4/experiments/glass_ball/integration_preflight/actual-c8-targeted-connector-leads.json \
+-                --output-dir /native-inputs --checkpoint https://github.com/Peyday007/V4/issues/2#issuecomment-8085062905 \
++                --output-dir "$original_dir" --checkpoint https://github.com/Peyday007/V4/issues/2#issuecomment-8085062905 \
+                 --expect-canonical c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc \
+                 --expect-prior d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295 \
+                 --expect-catalog a2b13e227720cdb0a1d18f3c4a21cd518e621d0fe17f70e6ae2565332a490c87 \
+                 --expect-envelope 5f165de5c5981a0afebb4fa33531b45b04a6b9a1dcee1af73c70f97f8a6cb167 \
+-                --expect-merged d441e9426ddf3850eae5e028229be906720550a04ba2e8b99e64db54d5a98371
++                --expect-merged d441e9426ddf3850eae5e028229be906720550a04ba2e8b99e64db54d5a98371 "${original_args[@]}"
+             ledger_args=(--state /native-inputs/merged.json)
+             native_args=(--native-only --effective-ledger-output /native-inputs/ledger.json --connector-envelope /native-inputs/rebound-envelope.json)
++            if [ "$NATIVE_REPLAY" = true ]; then
++              # Protected original authentication has completed in a separate step.
++              # The container receives only exact data, no repository token or network.
++              docker run --rm --network none -e PYTHONDONTWRITEBYTECODE=1 \
++                -v "$PWD/v4:/v4:ro" "${native_mounts[@]}" \
++                -v "$RUNNER_TEMP/gb2-native-origin:/origin:ro" \
++                -w /v4/experiments/glass_ball python:3.12-slim \
++                python3 native_public_replay_runner.py --ledger /native-inputs/original/ledger.json \
++                  --catalog /v4/experiments/glass_ball/research-tick.json --packet /origin/packet.json \
++                  --expect-ledger-sha256 3fd01fa55bd50adb54e53b74412f2be2e156b5d153b5c218eac3b72c3cdbbf18 \
++                  --expect-catalog-sha256 a2b13e227720cdb0a1d18f3c4a21cd518e621d0fe17f70e6ae2565332a490c87 \
++                  --expect-packet-sha256 4ad71f2e1b92e4c67d56852c12e25eff2da5cf9bb85bd01e591a1c16775cf353 \
++                  --out /native-inputs/replayed/ledger.json --positive-work-out /native-inputs/replayed/positive-work.json
++              echo '49abd0413e677b1aafdf57543f96340f549bd256063161e65eafef20e2b91f5f  '"$RUNNER_TEMP/gb2-native-private-input/replayed/ledger.json" | sha256sum -c -
++              echo 'eba6488e3da64b69aaba720328df9cd1046bcec2c033af61de1ee3f685e5e11f  '"$RUNNER_TEMP/gb2-native-private-input/replayed/positive-work.json" | sha256sum -c -
++              ledger_args=(--state /native-inputs/replayed/ledger.json)
++              native_args=(--native-only --effective-ledger-output /native-inputs/ledger.json)
++            fi
+           elif [ -n "${CONNECTOR_ENVELOPE:-}" ]; then
+             echo "connector metadata is allowed only in pinned native CPU prepare"; exit 1
+           fi
+@@ -245,7 +291,7 @@
+           fi
+           exit "$rc"
+       - name: Export bounded unscoped native framing request (free hypothesis only)
+-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare' && inputs.focus_file == '' && inputs.v4_ref == 'a225a7c7784fa7084650105fb1a9371d221d5b0d' && steps.cpu_preflight.outputs.native_frame_count != '0' && steps.cpu_preflight.outputs.native_frame_count != '' }}
++        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare' && inputs.focus_file == '' && (inputs.v4_ref == 'a225a7c7784fa7084650105fb1a9371d221d5b0d' || inputs.v4_ref == 'ebd9adc22034295da05296bf907d000cc1979e53') && steps.cpu_preflight.outputs.native_frame_count != '0' && steps.cpu_preflight.outputs.native_frame_count != '' }}
+         uses: actions/upload-artifact@v4
+         with:
+           name: gb2-native-framing-request
+@@ -280,14 +326,15 @@
+           if-no-files-found: error
+           retention-days: 7
+       - name: Native CPU-only independent source review (no rental authority)
+-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare' && inputs.focus_file == '' && inputs.v4_ref == 'a225a7c7784fa7084650105fb1a9371d221d5b0d' && steps.cpu_preflight.outputs.native_scoped == 'true' }}
++        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare' && inputs.focus_file == '' && (inputs.v4_ref == 'a225a7c7784fa7084650105fb1a9371d221d5b0d' || inputs.v4_ref == 'ebd9adc22034295da05296bf907d000cc1979e53') && steps.cpu_preflight.outputs.native_scoped == 'true' }}
+         timeout-minutes: 27
+         env:
+           GITHUB_TOKEN: ${{ github.token }}
++          NATIVE_PIN: ${{ inputs.v4_ref }}
+         run: |
+           set -euo pipefail
+           umask 077
+-          test "$(git -C v4 rev-parse HEAD)" = a225a7c7784fa7084650105fb1a9371d221d5b0d
++          test "$(git -C v4 rev-parse HEAD)" = "$NATIVE_PIN"
+           python3 scripts/gb2-review-gate.py review-prepare \
+             --bundle "$RUNNER_TEMP/gb2/prepared/preflight.json" \
+             --request "$RUNNER_TEMP/gb2-independent-request/request.json" \
+@@ -295,7 +342,7 @@
+             --summary "$RUNNER_TEMP/gb2/out/independent-preflight-summary.json"
+       - name: Native CPU-only reassert real independent source receipt
+         id: native_readiness
+-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare' && inputs.focus_file == '' && inputs.v4_ref == 'a225a7c7784fa7084650105fb1a9371d221d5b0d' && steps.cpu_preflight.outputs.native_scoped == 'true' }}
++        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare' && inputs.focus_file == '' && (inputs.v4_ref == 'a225a7c7784fa7084650105fb1a9371d221d5b0d' || inputs.v4_ref == 'ebd9adc22034295da05296bf907d000cc1979e53') && steps.cpu_preflight.outputs.native_scoped == 'true' }}
+         env:
+           GITHUB_TOKEN: ${{ github.token }}
+         run: |
+@@ -307,15 +354,17 @@
+             --receipt "$RUNNER_TEMP/gb2-private-review/receipt.json" \
+             --summary "$RUNNER_TEMP/gb2/out/independent-preflight-summary.json"
+       - name: Prepare native selected tasks from exact protected originals (CPU only)
+-        if: ${{ success() && github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare' && inputs.focus_file == '' && inputs.v4_ref == 'a225a7c7784fa7084650105fb1a9371d221d5b0d' && steps.native_readiness.outcome == 'success' }}
++        if: ${{ success() && github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare' && inputs.focus_file == '' && (inputs.v4_ref == 'a225a7c7784fa7084650105fb1a9371d221d5b0d' || inputs.v4_ref == 'ebd9adc22034295da05296bf907d000cc1979e53') && steps.native_readiness.outcome == 'success' }}
++        env:
++          NATIVE_PIN: ${{ inputs.v4_ref }}
+         run: |
+           set -euo pipefail
+           umask 077
+           input="$RUNNER_TEMP/gb2-native-private-input"
+           output="$RUNNER_TEMP/gb2-native-private-output"
+-          test "$(git -C v4 rev-parse HEAD)" = a225a7c7784fa7084650105fb1a9371d221d5b0d
++          test "$(git -C v4 rev-parse HEAD)" = "$NATIVE_PIN"
+           # Reset only this ephemeral job checkout to the reviewed pin.
+-          git -C v4 reset --hard a225a7c7784fa7084650105fb1a9371d221d5b0d >/dev/null
++          git -C v4 reset --hard "$NATIVE_PIN" >/dev/null
+           git -C v4 clean -ffdx >/dev/null
+           test -z "$(git -C v4 status --porcelain --untracked-files=all)"
+           test -s "$input/ledger.json"
+@@ -357,7 +406,7 @@
+           python3 scripts/gb2-native-dispositions-public.py "$input" "$output/native-reviewed-dispositions.json" "$RUNNER_TEMP/gb2/out/native-reviewed-disposition-summary.json"
+       - name: Independently review the exact GB2 evidence before any rental
+         id: independent
+-        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare' && inputs.focus_file == '' && inputs.v4_ref == 'a225a7c7784fa7084650105fb1a9371d221d5b0d') }}
++        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare' && inputs.focus_file == '' && (inputs.v4_ref == 'a225a7c7784fa7084650105fb1a9371d221d5b0d' || inputs.v4_ref == 'ebd9adc22034295da05296bf907d000cc1979e53')) }}
+         timeout-minutes: 27
+         env:
+           GITHUB_TOKEN: ${{ github.token }}
+@@ -372,7 +421,7 @@
+             --summary "$RUNNER_TEMP/gb2/out/independent-preflight-summary.json"
+       - name: Confirm exact authenticated review receipt and prepared bundle
+         id: readiness
+-        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare' && inputs.focus_file == '' && inputs.v4_ref == 'a225a7c7784fa7084650105fb1a9371d221d5b0d') }}
++        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare' && inputs.focus_file == '' && (inputs.v4_ref == 'a225a7c7784fa7084650105fb1a9371d221d5b0d' || inputs.v4_ref == 'ebd9adc22034295da05296bf907d000cc1979e53')) }}
+         env:
+           GITHUB_TOKEN: ${{ github.token }}
+         run: |
+@@ -382,7 +431,7 @@
+             --request "$RUNNER_TEMP/gb2-independent-request/request.json" \
+             --receipt "$RUNNER_TEMP/gb2-private-review/receipt.json"
+       - name: Check exact reviewed-source routing before rental
+-        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare' && inputs.focus_file == '' && inputs.v4_ref == 'a225a7c7784fa7084650105fb1a9371d221d5b0d') }}
++        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare' && inputs.focus_file == '' && (inputs.v4_ref == 'a225a7c7784fa7084650105fb1a9371d221d5b0d' || inputs.v4_ref == 'ebd9adc22034295da05296bf907d000cc1979e53')) }}
+         run: |
+           set -euo pipefail
+           if [ -f "$PWD/v4/experiments/glass_ball/reviewed_source_priority.py" ]; then
+diff --git a/scripts/gb2-review-gate.py b/scripts/gb2-review-gate.py
+--- a/scripts/gb2-review-gate.py
++++ b/scripts/gb2-review-gate.py
+@@ -311,6 +311,8 @@
+     return validate_receipt(bundle,receipt,ctx)
+ 
+ NATIVE_PREPARE_PIN = 'a225a7c7784fa7084650105fb1a9371d221d5b0d'
++NATIVE_REPLAY_PIN = 'ebd9adc22034295da05296bf907d000cc1979e53'
++NATIVE_PREPARE_PINS = (NATIVE_PREPARE_PIN, NATIVE_REPLAY_PIN)
+ 
+ 
+ def require_native_prepare_context():
+@@ -320,7 +322,7 @@
+     event=json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text())
+     inputs=event.get('inputs',{})
+     if (inputs.get('mode') != 'prepare' or inputs.get('focus_file','') != ''
+-        or inputs.get('v4_ref') != NATIVE_PREPARE_PIN):
++        or inputs.get('v4_ref') not in NATIVE_PREPARE_PINS):
+         raise GateError('native free prepare requires exact reviewed nonfocused V4 pin')
+ 
+ 
+diff --git a/scripts/test_gb2_review_gate.py b/scripts/test_gb2_review_gate.py
+--- a/scripts/test_gb2_review_gate.py
++++ b/scripts/test_gb2_review_gate.py
+@@ -209,6 +209,8 @@
+             with patch.dict(os.environ,env,clear=True):
+                 p.write_text(json.dumps({'inputs':valid}))
+                 gate.require_native_prepare_context()
++                p.write_text(json.dumps({'inputs':dict(valid,v4_ref=gate.NATIVE_REPLAY_PIN)}))
++                gate.require_native_prepare_context()
+                 for change in ({'mode':'research'},{'focus_file':'anything'},{'v4_ref':'a'*40}):
+                     p.write_text(json.dumps({'inputs':dict(valid,**change)}))
+                     with self.assertRaisesRegex(ValueError,'exact reviewed nonfocused'):
+@@ -224,7 +226,7 @@
+         self.assertIn('min_transport=6',cpu)
+         self.assertIn('if [ "$NATIVE_PREPARE" = true ]; then',cpu)
+         self.assertIn('min_transport=1',cpu)
+-        self.assertIn("inputs.mode == 'prepare' && inputs.focus_file == '' && inputs.v4_ref == '"+gate.NATIVE_PREPARE_PIN+"'",cpu)
++        self.assertIn("inputs.mode == 'prepare' && inputs.focus_file == '' && (inputs.v4_ref == '"+gate.NATIVE_PREPARE_PIN+"' || inputs.v4_ref == '"+gate.NATIVE_REPLAY_PIN+"')",cpu)
+         self.assertIn('--min-prepared "$min_transport" --transport-only',cpu)
+         rent=text.split('      - name: Rent the card',1)[1].split('      - name: GB2 uses it',1)[0]
+         self.assertIn("steps.readiness.outcome == 'success'",rent)
+@@ -241,6 +243,25 @@
+         self.assertIn('NO_NATIVE_SCOPED_BODIES_HOLD',cpu)
+         self.assertIn('native_scoped_association_count',cpu)
+         self.assertIn('"${ledger_args[@]}"',cpu)
++
++    def test_exact_successor_replays_authenticated_original_before_transport(self):
++        text=(Path(__file__).parents[1]/'.github/workflows/gb2-research.yml').read_text()
++        auth=text.split('      - name: Authenticate exact original native free run',1)[1].split('      - name: CPU evidence preparation',1)[0]
++        cpu=text.split('      - name: CPU evidence preparation',1)[1].split('      - name: Export bounded unscoped',1)[0]
++        self.assertIn("inputs.mode == 'prepare' && inputs.focus_file == '' && inputs.v4_ref == '"+gate.NATIVE_REPLAY_PIN+"'",auth)
++        self.assertIn('GITHUB_TOKEN:',auth)
++        self.assertNotIn('docker run',auth)
++        self.assertIn('--run-id 51910002967 --attempt 1',auth)
++        self.assertIn('--approved-producer-sha 70f576278ebde0ad0138f03678efbbcae5cb1e2f',auth)
++        self.assertIn('test "$id" = 17868948686',text)
++        self.assertNotIn('GITHUB_TOKEN',cpu)
++        self.assertIn('docker run --rm --network none',cpu)
++        self.assertIn('--expect-effective-fingerprint 8c30ec3573e16aca5205cf7759ca48d0bce9eaab2bc0800151a9cea8ec410228',cpu)
++        self.assertIn('--positive-work-out /native-inputs/replayed/positive-work.json',cpu)
++        self.assertLess(cpu.index('native_public_replay_runner.py'),cpu.index('python3 research_preflight.py'))
++        self.assertIn('ledger_args=(--state /native-inputs/replayed/ledger.json)',cpu)
++        self.assertIn('native_args=(--native-only --effective-ledger-output /native-inputs/ledger.json)',cpu)
++        self.assertNotIn('gb2-native-origin',text[text.index('      - name: Every receipt'):])
+ 
+     def test_native_only_review_refuses_broad_or_unscoped_packet(self):
+         b=bundle(1)
+diff --git a/scripts/gb2-native-replay-origin.py b/scripts/gb2-native-replay-origin.py
+new file mode 100644
+--- /dev/null
++++ b/scripts/gb2-native-replay-origin.py
+@@ -0,0 +1,290 @@
++"""PROPOSAL ONLY: run beside gb2-review-gate.py in protected V5, not in V4.
++
++Authenticate an original native CPU-only run, its immutable public artifacts,
++and exact independent reviewer comments. Return a private input for the
++credential-free V4 scheduling replay. No source admission, rental, API writes,
++receipt reconstruction, or authority from this isolated proposal.
++The trusted protected coordinator pins an independently approved producer SHA;
++do not take that pin from the replay packet, an arbitrary V4 file, or a comment.
++"""
++import argparse
++import hashlib
++import importlib.util
++import io
++import json
++import os
++from pathlib import Path
++import re
++import stat
++import subprocess
++from datetime import datetime, timezone, timedelta
++from urllib.parse import urlencode
++import zipfile
++
++REPO='Peyday007/V5'
++REPO_ID=1338145561
++WORKFLOW_ID=466541452
++WORKFLOW='.github/workflows/gb2-research.yml'
++ROOT=f'/repos/{REPO}'
++SOURCE='gb2-codex-review-request'
++FRAME='gb2-native-framing-request'
++RECEIPTS='gb2-receipts'
++FRAME_EXTERNAL='gb2_native_framing_external_review_v1'
++MAX_ZIP=48*1024*1024
++MAX_REQUEST=46*1024*1024
++MAX_SUMMARY=1024*1024
++MAX_FRAME=4*1024*1024
++MAX_COMMENTS=5
++WINDOW=timedelta(days=7)
++
++def require(ok,msg):
++    if not ok:raise ValueError(msg)
++
++def hash64(v):return isinstance(v,str) and bool(re.fullmatch(r'[a-f0-9]{64}',v))
++def sha40(v):return isinstance(v,str) and bool(re.fullmatch(r'[a-f0-9]{40}',v))
++def positive(v):return type(v) is int and v>0
++def stamp(s):return datetime.strptime(s,'%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc)
++def fingerprint(gate,x):return gate.fingerprint(x)
++
++def run_context(run,run_id,attempt,producer):
++    require(positive(run_id) and positive(attempt) and sha40(producer),'explicit original approved producer/run/attempt required')
++    require(run.get('id')==run_id and run.get('run_attempt')==attempt and run.get('head_sha')==producer
++            and run.get('head_branch')=='production' and run.get('event')=='workflow_dispatch'
++            and run.get('workflow_id')==WORKFLOW_ID and run.get('path')==WORKFLOW
++            and (run.get('repository') or {}).get('id')==REPO_ID
++            and (run.get('head_repository') or {}).get('id')==REPO_ID
++            and run.get('status')=='completed' and run.get('conclusion') in ('success','failure'),
++            'not exact completed canonical protected native producer')
++    start,end=stamp(run['run_started_at']),stamp(run['updated_at'])
++    require(start<=end,'invalid original run window')
++    return {'GITHUB_RUN_ID':str(run_id),'GITHUB_RUN_ATTEMPT':str(attempt),'GITHUB_SHA':producer},start,end
++
++def _list(fetch,token,path,field,*,limit=100):
++    result=fetch(path,token);rows=result.get(field)
++    require(isinstance(rows,list) and type(result.get('total_count')) is int
++            and result['total_count']==len(rows) and len(rows)<=limit,
++            'missing or unbounded original GitHub collection')
++    return rows
++
++def successful_steps(fetch,token,run_id,attempt,producer):
++    rows=_list(fetch,token,f'{ROOT}/actions/runs/{run_id}/attempts/{attempt}/jobs?per_page=100','jobs')
++    matches=[j for j in rows if j.get('name')=='GB2 on a self-hosted model']
++    require(len(matches)==1,'missing unique original native session job')
++    j=matches[0]
++    require(j.get('run_id')==run_id and j.get('run_attempt')==attempt and j.get('head_sha')==producer
++            and j.get('status')=='completed','foreign original job')
++    steps=j.get('steps');require(isinstance(steps,list),'missing original job steps')
++    index={s['name']:s.get('conclusion') for s in steps}
++    def exact(name,value):
++        require(sum(s.get('name')==name for s in steps)==1 and index.get(name)==value,'original job step not '+value+': '+name)
++    for name in ('CPU evidence preparation before any GPU is rented','Every receipt, failures included'):exact(name,'success')
++    for name in ('Rent the card','GB2 uses it','Give the card back'):exact(name,'skipped')
++    # Require actual native branch success, not only a workflow name or test.
++    return exact
++
++def artifact_index(fetch,token,run_id,producer,start,end,now):
++    rows=_list(fetch,token,f'{ROOT}/actions/runs/{run_id}/artifacts?per_page=100','artifacts')
++    index={}
++    for r in rows:
++        name=r.get('name')
++        if name not in (SOURCE,FRAME,RECEIPTS):continue
++        require(name not in index and positive(r.get('id')) and r.get('expired') is False
++                and positive(r.get('size_in_bytes')) and r['size_in_bytes']<=MAX_ZIP,
++                'ambiguous, expired or unbounded original artifact')
++        meta=r.get('workflow_run') or {}
++        require(meta.get('id')==run_id and meta.get('repository_id')==REPO_ID
++                and meta.get('head_repository_id')==REPO_ID and meta.get('head_branch')=='production'
++                and meta.get('head_sha')==producer and r.get('digest','').startswith('sha256:')
++                and hash64(r['digest'][7:]),'unbound original workflow artifact')
++        created=stamp(r['created_at'])
++        require(start<=created<=end and created<=now<stamp(r['expires_at']) and now<created+WINDOW,
++                'original artifact outside exact attempt or bounded replay window')
++        index[name]=r
++    return index
++
++def _unique_json(raw):
++    def pairs(items):
++        d={}
++        for k,v in items:
++            if k in d:raise ValueError('duplicate JSON field')
++            d[k]=v
++        return d
++    value=json.loads(raw,object_pairs_hook=pairs,parse_constant=lambda _: (_ for _ in ()).throw(ValueError('nonfinite JSON')))
++    require(isinstance(value,dict),'expected exact JSON object')
++    return value
++
++def original_files(artifact,download,token,limits):
++    # Caller downloads exact numeric artifact id from GitHub, never an
++    # arbitrary URL from the artifact or the untrusted source review.
++    blob=download(artifact['id'],token)
++    require(isinstance(blob,bytes) and 0<len(blob)<=MAX_ZIP and
++            hashlib.sha256(blob).hexdigest()==artifact['digest'][7:],
++            'original artifact archive digest mismatch')
++    result={}
++    with zipfile.ZipFile(io.BytesIO(blob)) as z:
++        infos=z.infolist()
++        require(len(infos)<=128 and len({i.filename for i in infos})==len(infos),
++                'ambiguous original artifact archive')
++        for i in infos:
++            if i.filename not in limits:continue
++            kind=stat.S_IFMT(i.external_attr>>16)
++            require(kind in (0,stat.S_IFREG) and not i.is_dir() and 0<i.file_size<=limits[i.filename],
++                    'invalid exact original artifact member')
++            with z.open(i) as stream:
++                raw=stream.read(limits[i.filename]+1)
++            require(len(raw)==i.file_size,'unbounded original JSON member')
++            result[i.filename]=_unique_json(raw)
++        require(set(result)==set(limits),'missing original artifact file')
++    return result
++
++def original_request(request,ctx,ledger,protocol,artifact,start,end,now):
++    require(request.get('context')==ctx and request.get('ledger_fingerprint')==ledger
++            and request.get('protocol')==protocol and hash64(request.get('bundle_fingerprint')),
++            'original request context/ledger mismatch')
++    issued=stamp(request['issued_at'])
++    require(start<=issued<=stamp(artifact['created_at'])<=end and issued<=now<issued+WINDOW,
++            'original request outside replay window')
++
++def frame_comment(gate,record,request):
++    if not isinstance(record,dict) or (record.get('user') or {}).get('id')!=gate.APPROVED_CODEX_ID:return None
++    if (record.get('issue_url')!=f'https://api.github.com/repos/{gate.REVIEW_REPO}/issues/{gate.REVIEW_ISSUE}'
++        or not positive(record.get('id')) or record.get('updated_at')!=record.get('created_at')):return None
++    try:
++        created=stamp(record['created_at'])
++        if created<stamp(request['issued_at']):return None
++        body=_unique_json(record['body'])
++    except (ValueError,KeyError,TypeError):return None
++    if (set(body)!={'protocol','context','public_request_fingerprint','response'}
++        or body.get('protocol')!=FRAME_EXTERNAL or body.get('context')!=request['context']
++        or body.get('public_request_fingerprint')!=fingerprint(gate,request)
++        or not isinstance(body.get('response'),dict)
++        or body['response'].get('protocol')!='gb2_native_framing_response_v1'
++        or body['response'].get('request_fingerprint')!=request['private_request_fingerprint']):return None
++    return body['response'],record['id'],record['created_at']
++
++def authenticate_frame(gate,request,artifact,fetch,token,now):
++    require(hash64(request.get('private_request_fingerprint'))
++            and request.get('authority')=='PUBLIC_SOURCE_LOCATORS_ONLY_NOT_ADMISSION_OR_RENTAL'
++            and request.get('commercial_qualification') is False and request.get('rental_authorized') is False
++            and type(request.get('paid_ready')) is int and request['paid_ready']==0,
++            'unbound native framing request')
++    found=[]
++    for page in range(1,MAX_COMMENTS+1):
++        path=f'{ROOT}/issues/{gate.REVIEW_ISSUE}/comments?'+urlencode({'since':request['issued_at'],'per_page':100,'page':page})
++        rows=fetch(path,token)
++        require(isinstance(rows,list) and len(rows)<=100,'unreadable original framing comments')
++        found.extend(x for r in rows if (x:=frame_comment(gate,r,request)) is not None)
++        if len(rows)<100:break
++    else:raise ValueError('unbounded original framing comment search')
++    require(len(found)==1,'missing or ambiguous exact independent framing response')
++    response,cid,created=found[0]
++    require(stamp(created)<=now and stamp(created)<stamp(request['issued_at'])+WINDOW,
++            'framing review outside bounded replay window')
++    exact=frame_comment(gate,fetch(f'{ROOT}/issues/comments/{cid}',token),request)
++    require(exact==found[0],'independent framing comment changed or disappeared')
++    ctx=request['context']
++    origin={'run_id':ctx['GITHUB_RUN_ID'],'run_attempt':ctx['GITHUB_RUN_ATTEMPT'],'producer_sha':ctx['GITHUB_SHA'],
++            'review_comment_id':cid,'reviewer_id':gate.APPROVED_CODEX_ID,'review_issue':gate.REVIEW_ISSUE,'artifact_id':artifact['id']}
++    return {'request':request,'response':response,'origin':origin,'reviewed_at':created}
++
++def authenticate_source(gate,request,summary,disposition,fetch,token,end):
++    require(summary.get('authority')=='PROTECTED_AUTHENTICATED_NATIVE_CPU_PREPARE_ONLY_NOT_QUALIFICATION_OR_RENTAL'
++            and summary.get('gate_mode')=='NATIVE_CPU_PREPARE_ONLY'
++            and summary.get('run_context')==request['context']
++            and summary.get('bundle_fingerprint')==request['bundle_fingerprint']
++            and summary.get('ledger_fingerprint')==request['ledger_fingerprint']
++            and summary.get('rental_authorized') is False and type(summary.get('paid_ready')) is int and summary['paid_ready']==0,
++            'not original protected native source summary')
++    # Reuse exactly the existing original comment matcher and uniqueness
++    # search. Receipt and original source bodies remain unavailable here;
++    # the original successful protected gate performed literal validation.
++    body,identity=gate.wait_review(request,token,wait_seconds=0,fetch=fetch)
++    require(identity==summary.get('reviewer_identity') and stamp(identity['created_at'])<=end,
++            'original independent source identity differs from protected summary')
++    exact=gate.comment_response(fetch(f'{ROOT}/issues/comments/{identity["id"]}',token),request)
++    require(exact==(body,identity),'independent source comment changed or disappeared')
++    require(disposition.get('protocol')=='gb2_native_reviewed_disposition_summary_v1'
++            and disposition.get('authority')=='HASH_ONLY_REPLAY_LINK_NOT_QUALIFICATION'
++            and disposition.get('starting_ledger_sha256')==request['ledger_fingerprint']
++            and disposition.get('source_request_fingerprint')==fingerprint(gate,request)
++            and disposition.get('source_response_fingerprint')==fingerprint(gate,body)
++            and disposition.get('source_summary_fingerprint')==fingerprint(gate,summary)
++            and hash64(disposition.get('catalog_sha256')) and hash64(disposition.get('compact_private_sha256'))
++            and disposition.get('commercial_qualification') is False and disposition.get('rental_authorized') is False
++            and type(disposition.get('paid_ready')) is int and disposition['paid_ready']==0,
++            'original protected disposition fingerprints mismatch')
++    return {'request':request,'response':body,'summary':summary,'disposition':disposition}
++
++def authenticate(gate,run_id,attempt,approved_producer_sha,token,*,fetch,download,now=None):
++    now=now or datetime.now(timezone.utc)
++    require(now.tzinfo is not None,'timezone-aware original replay clock required')
++    require(positive(run_id) and positive(attempt) and sha40(approved_producer_sha),'explicit original approved producer/run/attempt required')
++    # One immutable archive read per exact artifact id in this invocation.
++    cached={}
++    def cached_download(ident,auth):
++        if ident not in cached:cached[ident]=download(ident,auth)
++        return cached[ident]
++    run=fetch(f'{ROOT}/actions/runs/{run_id}',token)
++    ctx,start,end=run_context(run,run_id,attempt,approved_producer_sha)
++    require(end<=now<end+WINDOW,'original run replay window expired')
++    step=successful_steps(fetch,token,run_id,attempt,approved_producer_sha)
++    artifacts=artifact_index(fetch,token,run_id,approved_producer_sha,start,end,now)
++    require(RECEIPTS in artifacts,'missing original public receipt archive')
++    # Read preflight summary alone to determine all expected lanes.
++    pre=original_files(artifacts[RECEIPTS],cached_download,token,{'preflight-summary.json':MAX_SUMMARY})['preflight-summary.json']
++    ledger=pre.get('ledger_fingerprint');require(pre.get('native_only') is True and hash64(ledger),'not original native-only prepared ledger')
++    counts=[pre.get(k) for k in ('native_scoped_association_count','native_constraint_association_count','native_frame_request_count')]
++    require(all(type(n) is int and 0<=n<=100000 for n in counts) and counts[2]<=36,'missing exact original native lane counts')
++    scoped=bool(counts[0]+counts[1]);frames=counts[2]
++    require(scoped or frames,'no original native review lane')
++    require((SOURCE in artifacts)==scoped and (FRAME in artifacts)==bool(frames),'missing or unexpected original lane artifact')
++    source=frame=None
++    if scoped:
++        for name in ('Native CPU-only independent source review (no rental authority)','Native CPU-only reassert real independent source receipt','Prepare native selected tasks from exact protected originals (CPU only)'):step(name,'success')
++        request=original_files(artifacts[SOURCE],cached_download,token,{'request.json':MAX_REQUEST})['request.json']
++        original_request(request,ctx,ledger,gate.REQUEST_PROTOCOL,artifacts[SOURCE],start,end,now)
++        summaries=original_files(artifacts[RECEIPTS],cached_download,token,{'independent-preflight-summary.json':MAX_SUMMARY,'native-reviewed-disposition-summary.json':MAX_SUMMARY})
++        source=authenticate_source(gate,request,summaries['independent-preflight-summary.json'],summaries['native-reviewed-disposition-summary.json'],fetch,token,end)
++    if frames:
++        step('Export bounded unscoped native framing request (free hypothesis only)','success')
++        request=original_files(artifacts[FRAME],cached_download,token,{'request.json':MAX_FRAME})['request.json']
++        original_request(request,ctx,ledger,'gb2_native_framing_public_request_v1',artifacts[FRAME],start,end,now)
++        require(isinstance(request.get('tasks'),list) and len(request['tasks'])==frames and hash64(request.get('catalog_fingerprint')),
++                'original frame task denominator mismatch')
++        frame=authenticate_frame(gate,request,artifacts[FRAME],fetch,token,now)
++    if source and frame:
++        require(source['request']['bundle_fingerprint']==frame['request']['bundle_fingerprint']
++                and source['disposition']['catalog_sha256']==frame['request']['catalog_fingerprint'],
++                'original native lanes disagree on bundle/catalog')
++    return {'source':source,'frame':frame}
++
++def gh_download(ident,token):
++    require(positive(ident) and token,'protected artifact ID/token required')
++    # gh handles the authenticated redirect. Never send a token to a URL
++    # taken from an untrusted artifact. Child stderr is not exported.
++    result=subprocess.run(['gh','api','--method','GET',f'{ROOT}/actions/artifacts/{ident}/zip'],
++                          env=dict(os.environ,GH_TOKEN=token),capture_output=True,timeout=90,check=True)
++    require(len(result.stdout)<=MAX_ZIP,'unbounded original artifact response')
++    return result.stdout
++
++def main():
++    parser=argparse.ArgumentParser()
++    parser.add_argument('--run-id',type=int,required=True);parser.add_argument('--attempt',type=int,required=True)
++    parser.add_argument('--approved-producer-sha',required=True)
++    parser.add_argument('--out',required=True,type=Path);args=parser.parse_args()
++    spec=importlib.util.spec_from_file_location('gb2_review_gate',Path(__file__).with_name('gb2-review-gate.py'))
++    gate=importlib.util.module_from_spec(spec);spec.loader.exec_module(gate)
++    gate.context()  # only the protected production workflow, never V4
++    token=os.environ.get('GITHUB_TOKEN')
++    require(bool(token),'protected read-only token unavailable')
++    value=authenticate(gate,args.run_id,args.attempt,args.approved_producer_sha,token,fetch=gate.github_get,download=gh_download)
++    # This public-source/comment packet is still private job input, never
++    # upload it or include reviewer quote text in workflow logs.
++    fd=os.open(args.out,os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600)
++    with os.fdopen(fd,'w') as f:json.dump(value,f,sort_keys=True)
++    print('Original native review lanes authenticated; scheduling-only input prepared.')
++
++if __name__=='__main__':
++    try:main()
++    except (ValueError,KeyError,TypeError,AttributeError,OSError,subprocess.SubprocessError,zipfile.BadZipFile):
++        raise SystemExit('Original native review replay refused; no state changes or rental.')
