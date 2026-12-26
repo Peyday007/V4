@@ -1,0 +1,69 @@
+{
+  "authority": "BOUNDED_ACTUAL_PEER_FILE_SET_REGRESSION_ONLY_NOT_Af2065_INTEGRATION_OR_COMMERCIAL_PROOF",
+  "as_of": "2026-12-25",
+  "g1": "86c81c5c386e18e324aadfd360fbc88a6ccc5072",
+  "g2": "8bc10cdb3a11e770207557f4960a2598202ceaad",
+  "g4": "d1885894c2b10637d38d9fe80edc724db308c5e6",
+  "original_peer_receipt": "7b6ff5538db5d8be4726d35dfaaace4a6e4b128d",
+  "actual_retained_ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "ledger_unchanged": true,
+  "broad_peer_red": {
+    "tests": 479,
+    "failed": 2,
+    "log_sha256": "94e57d3d4a180f05cbf289223860393c3281a5b71285a093d523a1eba5bd2d7e",
+    "failures": [
+      "test_collections_are_not_net_cash",
+      "test_timing_and_working_cash_gates"
+    ],
+    "failure_cause": "G1 older acceptance test expected spending that exceeds new G2 preproof commitment cap."
+  },
+  "reconciliation": {
+    "path": "experiments/glass_ball/test_acceptance.py",
+    "remote_common_ancestor": "dd92aca4d711da73dc53395804454f0f32230dc4",
+    "exact_common_ancestor_and_G1_test_blob": "9b928252da6b9df3d76f60493a19ad0e1c4c7993",
+    "exact_G2_test_blob": "0c5790beef0ca7c6d0c99374fec65da9066f3688",
+    "action": "Adopt existing exact G2 version because older G1 equals common ancestor; no runtime change and no weakening of preproof gate. G2 tests explicitly assert hold under $50 cap and use separate hypothetical proof ceilings for cash comparison."
+  },
+  "green": {
+    "focused_tests_passed": 2,
+    "focused_log_sha256": "e8df2bb87210bb8f110552381b380868e793a43494b6f98497515c20115926cd",
+    "full_tests_passed": 479,
+    "skips": 0,
+    "seconds": 30.503,
+    "full_log_sha256": "71656108a798cefaa0acb51c0e9fe8ca9f0232d83458d051db44107197f092d4",
+    "scope": "All 58 available peer test modules, not full canonical integration or full upstream branch suite."
+  },
+  "g4_actual_captured_replay": {
+    "actual_source_run": "51836815409",
+    "source_trace_artifact_id": "17868933674",
+    "calls_jsonl_sha256": "0b1b6a6545664f92fe72ab0798c5d5ca59b74f201680e6f428b90ffecaf7048c",
+    "pinned_test_blob": "4f9b2b495d312dbd52e10147596d977ea52e1c36",
+    "pinned_replay_blob": "3371835e1a5e4b2240e9c8603dd8048f578d1967",
+    "focused_tests_passed": 5,
+    "peer_investigation_blob": "47add4409e65394c98a1d6cfc3bdaf0287eba7db",
+    "peer_replay_sha256": "26db683586e3ddbbac945b7b71b9900fbe8e6a1b0651d7d31922dfd6d34e8dc6",
+    "g4_only_g1_projection_replay_sha256": "26db683586e3ddbbac945b7b71b9900fbe8e6a1b0651d7d31922dfd6d34e8dc6",
+    "published_g1_projection_replay_match": true,
+    "g4_own_checkpoint_replay_digest": "3288c8c0f5fb4cd021bd6a99f4fba9492af70fc5b823745c7b041d0dd65da499",
+    "captured_patch_count": 87,
+    "transaction_specific_count": 36,
+    "changed_coverage_representation_count": 2,
+    "full_gate_resolutions": 0,
+    "remaining_unknown_costs": 5,
+    "snapshot_delta": {
+      "authority": "COMPOSED_PEER_ARITHMETIC_AND_SUPPORT_DELTA_ONLY_NO_INFERENCE",
+      "captured_patch_count": 87,
+      "changed_snapshots": [],
+      "no_commercial_qualification": true,
+      "peer_source_guard_no_effect_on_merger": true,
+      "snapshot_count": 166,
+      "unchanged_source_provenance": true
+    },
+    "delta_sha256": "982952dfcb0dc535fc85a9b72466769b089de8d89c986f7d312e9e53654d4d48"
+  },
+  "limitations": [
+    "Original af2065 still inaccessible, no reconstructed canonical commit or deployment.",
+    "This is peer composition validation, not actual commercial success, live performance or protected authorization.",
+    "No raw call trace, private receipt or commercial action was published or accessed."
+  ]
+}

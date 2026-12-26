@@ -1,0 +1,91 @@
+{
+  "schema": "g1_public_source_context_correction_v1",
+  "authority": "READ_ONLY_OFFICIAL_PUBLIC_EXCERPT_CONTEXT; NOT ORIGINAL_SOURCE_BODY_RECEIPT_OR_QUALIFICATION",
+  "as_of": "2026-12-25",
+  "supersedes_route_disposition_in": {
+    "artifact": "goal1_residual_85_coverage_51836815409.json",
+    "sha256": "4594a9074d5603d0b266a251104d4872f602581b8624e0cb0fe964137b9b7c32",
+    "candidate_id": "hazardous_waste_manifest_filing"
+  },
+  "prior_ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "source_run": "51836815409",
+  "prior_row": {
+    "candidate_id": "hazardous_waste_manifest_filing",
+    "historical_verdict": "UNINVESTIGATED",
+    "historical_dossiers": 0,
+    "criterion_status_counts": {
+      "missing": 20
+    },
+    "wrong_payer_criteria": [],
+    "paid_demand_pointers": [],
+    "candidate_record_canonical_sha256": "79e073026c9e4db0ad7e844fe7ce1cb69c125f19605602e144928e0b058ae875"
+  },
+  "prior_no_dossier_gate": {
+    "artifact": "goal1_no_dossier_gate_receipt_51836815409.json",
+    "sha256": "f02b7ce51ffb71bcc02207e1d13c43898b8708e95419eecdf12251b775936b75",
+    "status": "regulated_buyer_scope_unproven",
+    "free_decision_gate": "Verify specific generator obligation, reporting vs manifest vs transport service and actual frequency/authority; EPA fee is not customer revenue. Distinguish certified hauler and transport liability; no quarterly outsourced filing assumption."
+  },
+  "prior_frame": {
+    "business": "Small manufacturers pay for quarterly preparation and filing of hazardous waste manifests with the EPA, using a licensed hazardous‑waste hauler subcontracted by the operator for transport.",
+    "proposed_price_source": "EPA hazardous‑waste manifest processing fee schedule",
+    "dossier_count": 0,
+    "finding_ids": []
+  },
+  "route_disposition": "HOLD_ORIGINAL_AGGREGATED_FILING_AND_TRANSPORT_SCOPE",
+  "sources": [
+    {
+      "url": "https://www.epa.gov/e-manifest/frequent-questions-about-e-manifest",
+      "locator": "December 22, 2026 update; Manifest Preparation, Brokers, questions 1–2, lines 207–213",
+      "excerpt": "Once an EPA ID is issued, brokers can draft manifests for their clients.",
+      "excerpt_sha256": "419ad3952d0400e1dc89e300b8473939839f1868157bf00fb64272c0a5bdf72f",
+      "claim": "EPA recognizes broker drafts for generator clients. Obtain an EPA ID first; broker cannot sign on behalf of generator unless operating at generator site and eligible to sign as an offeror. Draft-only permission is not operational access, sign-off or transport authority."
+    },
+    {
+      "url": "https://www.epa.gov/e-manifest/frequent-questions-about-e-manifest",
+      "locator": "General questions, lines 43, 66–72; Fee Obligations lines 243–250",
+      "excerpt": "receiving facilities and exporters are responsible for paying a per manifest user fee",
+      "excerpt_sha256": "a21923a85cab1ead99b574fc76c34863f34e1e550aeae9c920c6a225618f33ac",
+      "claim": "No registration/use fee to create, update, sign, view or correct manifests. EPA processing fees belong to receiving facilities/exporters upon final submission, not broker compensation. Manifest requirement depends on actual regulated shipments and generator applicability, not universal quarterly filing. Specific exemptions can apply."
+    },
+    {
+      "url": "https://rcrainfo.epa.gov/rcrainfo-help/application/industryHelp/SiteDashboard/EManifest/UG-eManifestBillingOverview.htm",
+      "locator": "Billing Overview, lines 7–9, 14–24, 27–39",
+      "excerpt": "Billable facilities (ex. receiving facilities or exporters)",
+      "excerpt_sha256": "2a606dcb32a9c37f86dd34917513e2288ac27b93fda5472d0111b13213a7f93e",
+      "claim": "FY26–27 unit tariffs per manifest: electronic and hybrid $5, paper+data $7, paper-only $25. Billable facilities responsible for final submission; monthly prior-month invoice due within invoice month (public payer/settlement, not broker payout). No operator compensation in these terms."
+    }
+  ],
+  "decision": "Distinct draft-only broker role established, but original quarterly filing/sign-off and aggregated subcontracted transportation frame are not supported by that access; EPA fee is regulator revenue rather than broker price. Preserve original historical UNINVESTIGATED candidate and unknowns. No new market rejection or qualification.",
+  "distinct_conditional_alternative": {
+    "role": "EPA-ID broker prepares draft manifests, authorized generator and actual regulated transport/receiving parties retain sign-off and shipment responsibilities",
+    "status": "HOLD_NO_APPROVED_ACCESS_OR_BUYER_FEE_TERMS",
+    "operator_compensation": null,
+    "conditions": "Actual EPA ID and client-authorized access; exact applicable generator/site and lawful role; documentary buyer agreement and separate fee, all labor/acquisition/compliance costs and clearance terms. No assumed transport authority or discount."
+  },
+  "unit": "One authorized broker draft for one legitimately required e-Manifest transaction; regulator tariffs depend on submitted manifest type, not operator price or periodic revenue.",
+  "public_fee_usd": {
+    "electronic": 5,
+    "hybrid": 5,
+    "paper_plus_data": 7,
+    "paper_only": 25
+  },
+  "known_operator_gross_usd": null,
+  "known_operator_unit_cost_usd": null,
+  "known_operator_cleared_cash_usd": null,
+  "next_decisive_requirements": [
+    "Current authenticated objective and business authorization",
+    "Actual allowed broker/client scope, buyer willingness to pay separate fee versus direct no-fee system use, signed scope and transport responsibilities, if any",
+    "Matched actual required volume, total commitments and costs, cleared settlement and independent review"
+  ],
+  "actions": {
+    "contacts": 0,
+    "accounts_created": 0,
+    "private_records_accessed": 0,
+    "gpu": false,
+    "spend_usd": 0,
+    "qualification_added": 0,
+    "ranking_assigned": false,
+    "remote_writes": false
+  }
+}
