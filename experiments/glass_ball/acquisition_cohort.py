@@ -5,6 +5,7 @@ The upstream observation owner must supply deduplicated identities and actual
 receipt lineage. Even internally consistent event exports do not prove them.
 """
 from collections import Counter
+from heapq import heappop, heappush
 from datetime import date
 from fractions import Fraction
 from decimal import Decimal, InvalidOperation
@@ -16,12 +17,19 @@ import re
 from planning import binomial_upper_tail
 
 LEGACY_PROTOCOL='gb1_acquisition_observation_export_v1'
-PROTOCOL='gb1_acquisition_observation_export_v2'
+LINEAGE_PROTOCOL='gb1_acquisition_observation_export_v2'
+PROTOCOL='gb1_acquisition_observation_export_v3'
+AVAILABILITY_PROTOCOL='gb1_acquisition_availability_record_v1'
 OCCURRENCE_PROTOCOL='gb1_acquisition_occurrence_record_v1'
 MAX_ROWS=10000
 EXPORT_CONTRACT={
     'protocol':PROTOCOL,
-    'fields':['protocol','cohort_scope','cohort_id','first_contact_on','last_contact_on','observed_through','prospects','remaining_reachable_ids','occurrence_receipts'],
+    'fields':['protocol','cohort_scope','cohort_id','first_contact_on','last_contact_on','observed_through','prospects','remaining_reachable_ids','occurrence_receipts','remaining_availability','availability_receipts'],
+    'availability_fields':['buyer_id','available_from','available_through','recorded_on'],
+    'availability_receipt_fields':['buyer_id','receipt','line_locator'],
+    'availability_record_protocol':AVAILABILITY_PROTOCOL,
+    'availability_record_fields':['protocol','cohort_id','cohort_scope_sha256','buyer_id','available_from','available_through','recorded_on'],
+    'availability_treatment':'Exactly one scope-matched, uncontacted declared buyer per remaining ID, with a contiguous inclusive date interval in which that identity is declared reachable every day (no inferred gaps); recorded on or before as-of and no older than evidence floor. Exact separate joint-support source record lines, same immutable original byte/locator rules as occurrences. Conditional day zero means objective as-of date, not proof of remaining hours. Distinct dated matching against fixed pilot plus conditional post-review scale or optimistic modeled contact-day envelope only; not predicted demand, genuine reachability, capacity, authorization or execution. v1/v2 are diagnostic only for dated availability.',
     'prospect_fields':['buyer_id','delivery_status','contact','reply','paid','accepted','cleared','refund'],
     'event_fields':['id','on','recorded_on'],
     'delivery_statuses':['DELIVERED','BOUNCED','UNKNOWN'],
@@ -98,8 +106,8 @@ def audit_export(doc,scope):
     horizon pool: a ceiling check only, never evidence of willingness to pay.
     """
     try:
-        if (not isinstance(doc,dict) or doc.get('protocol') not in (PROTOCOL,LEGACY_PROTOCOL)
-            or set(doc)!=(ROOT|{'occurrence_receipts'} if doc['protocol']==PROTOCOL else ROOT)
+        if (not isinstance(doc,dict) or doc.get('protocol') not in (PROTOCOL,LINEAGE_PROTOCOL,LEGACY_PROTOCOL)
+            or set(doc)!=(ROOT|({'occurrence_receipts','remaining_availability','availability_receipts'} if doc['protocol']==PROTOCOL else {'occurrence_receipts'} if doc['protocol']==LINEAGE_PROTOCOL else set()))
             or json.dumps(doc['cohort_scope'],sort_keys=True,allow_nan=False)!=json.dumps(scope,sort_keys=True,allow_nan=False)):
             raise ValueError('typed export or exact current cohort scope differs')
         obj=scope['objective_scope'];loc=scope['declared_local_scope']
@@ -180,6 +188,47 @@ def canonical(value):
     return json.dumps(value,sort_keys=True,ensure_ascii=False,allow_nan=False,separators=(',',':')).encode('utf-8')
 
 
+def resolve_exact_record_lines(expected,claims,joint_support,supplied,matched,*,id_field,match_status,mismatch_status):
+    """Exact recovered bytes and physical lines, never producer authentication."""
+    # The existing recovery boundary has already checked whole-byte
+    # hashes. Decode each source once, not once per event/line. Preserve
+    # existing LF/CRLF physical line semantics and fail closed on binary.
+    requested={}
+    for address,index in claims.values():
+        requested.setdefault(address[1],set()).add(index)
+    decoded={};results=Counter();unresolved=[]
+    for eid,(address,index) in claims.items():
+        if address not in joint_support:
+            status='NOT_CITED_AS_JOINT_SUPPORT'
+        elif address not in matched:
+            status='MISSING_OR_INVALID_ORIGINAL_BYTES'
+        else:
+            digest=address[1]
+            if digest not in decoded:
+                raw=supplied[address]
+                try:
+                    raw.decode('utf-8','strict')
+                    if b'\x00' in raw or b'\r' in raw.replace(b'\r\n',b''):raise ValueError('unsupported physical text')
+                    decoded[digest]={}
+                    needed=requested[digest]
+                    last_needed=max(needed)
+                    for number,raw_line in enumerate(BytesIO(raw),1):
+                        if number in needed:decoded[digest][number]=raw_line
+                        if number>=last_needed:break
+                except (ValueError,UnicodeError):decoded[digest]=None
+            lines=decoded[digest]
+            if lines is None or index not in lines:
+                status='ORIGINAL_LINE_UNRESOLVED'
+            else:
+                try:
+                    actual=json.loads(lines[index],object_pairs_hook=unique_json)
+                    status=match_status if canonical(actual)==canonical(expected[eid]) else mismatch_status
+                except (ValueError,UnicodeError,TypeError,RecursionError):status='ORIGINAL_LINE_NOT_EXACT_TYPED_RECORD'
+        results[status]+=1
+        if status!=match_status:unresolved.append({id_field:eid,'status':status})
+    return results,unresolved
+
+
 def audit_occurrence_lineage(doc,export_address,joint_support,supplied,matched,line_span,arithmetic):
     """Resolve exact claim-to-original lines, not origin or causal identity.
 
@@ -226,42 +275,8 @@ def audit_occurrence_lineage(doc,export_address,joint_support,supplied,matched,l
             if first!=last or address[1]==export_address[1] or (address[1],first) in used:
                 return hold(invalid)
             used.add((address[1],first));claims[eid]=(address,first)
-        # The existing recovery boundary has already checked whole-byte
-        # hashes. Decode each source once, not once per event/line. Preserve
-        # existing LF/CRLF physical line semantics and fail closed on binary.
-        requested={}
-        for address,index in claims.values():
-            requested.setdefault(address[1],set()).add(index)
-        decoded={};results=Counter();unresolved=[]
-        for eid,(address,index) in claims.items():
-            if address not in joint_support:
-                status='NOT_CITED_AS_JOINT_SUPPORT'
-            elif address not in matched:
-                status='MISSING_OR_INVALID_ORIGINAL_BYTES'
-            else:
-                digest=address[1]
-                if digest not in decoded:
-                    raw=supplied[address]
-                    try:
-                        raw.decode('utf-8','strict')
-                        if b'\x00' in raw or b'\r' in raw.replace(b'\r\n',b''):raise ValueError('unsupported physical text')
-                        decoded[digest]={}
-                        needed=requested[digest]
-                        last_needed=max(needed)
-                        for number,raw_line in enumerate(BytesIO(raw),1):
-                            if number in needed:decoded[digest][number]=raw_line
-                            if number>=last_needed:break
-                    except (ValueError,UnicodeError):decoded[digest]=None
-                lines=decoded[digest]
-                if lines is None or index not in lines:
-                    status='ORIGINAL_LINE_UNRESOLVED'
-                else:
-                    try:
-                        actual=json.loads(lines[index],object_pairs_hook=unique_json)
-                        status='EXACT_OCCURRENCE_LINE_MATCH_ONLY' if canonical(actual)==canonical(expected[eid]) else 'OCCURRENCE_LINE_SCOPE_OR_STAGE_MISMATCH'
-                    except (ValueError,UnicodeError,TypeError,RecursionError):status='ORIGINAL_LINE_NOT_EXACT_TYPED_RECORD'
-            results[status]+=1
-            if status!='EXACT_OCCURRENCE_LINE_MATCH_ONLY':unresolved.append(dict(event_id=eid,status=status))
+        results,unresolved=resolve_exact_record_lines(expected,claims,joint_support,supplied,matched,
+            id_field='event_id',match_status='EXACT_OCCURRENCE_LINE_MATCH_ONLY',mismatch_status='OCCURRENCE_LINE_SCOPE_OR_STAGE_MISMATCH')
         count=results['EXACT_OCCURRENCE_LINE_MATCH_ONLY']
         return hold('ALL_DECLARED_OCCURRENCE_LINES_MATCH_ONLY' if count==len(expected) else 'HOLD_OCCURRENCE_RECEIPTS_UNRESOLVED',
                     required_count=len(expected),matched_count=count,unresolved=unresolved,status_counts=dict(results))
@@ -307,6 +322,143 @@ def audit_remaining_horizon(arithmetic,scope):
         return dict(denied,status='HOLD_CONTACT_REQUIREMENT_UNRESOLVED')
 
 
+DATE_DENIED=dict(dated_availability_verified=False,forecast_verified=False,
+                 receipt_authenticated=False,semantic_scope_verified=False,execution_authorized=False,
+                 authority='DECLARED DATED UNIQUE CONTACT MATCHING ONLY; NOT ACTUAL FUTURE AVAILABILITY OR MARKET PROOF')
+
+
+def match_contact_windows(windows,slots,required=None):
+    """Maximum-cardinality assignment for contiguous per-buyer day intervals.
+
+    Visit chronological capacity slots with earliest-expiring eligible buyer
+    first. Each buyer can be popped once, so flexible identities cannot steal
+    the only slot of sooner-expiring identities. O((buyers+days) log buyers);
+    never expand a large daily count into individual nodes.
+    """
+    rows=sorted((a,b,buyer) for buyer,(a,b) in windows.items())
+    heap=[];i=0;total=0;by_day=[]
+    for d,cap in sorted(slots.items()):
+        while i<len(rows) and rows[i][0]<=d:
+            a,b,buyer=rows[i];heappush(heap,(b,buyer));i+=1
+        while heap and heap[0][0]<d:heappop(heap)
+        consumed=0;limit=cap if required is None else min(cap,required-total)
+        while heap and consumed<limit:
+            heappop(heap);consumed+=1
+        total+=consumed
+        if required is None:by_day.append(dict(day=d,required_contacts=cap,matched_contacts=consumed,shortfall=cap-consumed))
+        if required is not None and total>=required:break
+    need=sum(slots.values()) if required is None else required
+    out=dict(required_contacts=need,matched_contacts=total,shortfall=need-total)
+    if required is None:out['days']=by_day
+    return out
+
+
+def audit_dated_availability(doc,scope):
+    """Conditional arithmetic only, even when declared windows match."""
+    def out(status,**kw):return dict(DATE_DENIED,status=status,**kw)
+    if doc.get('protocol')!=PROTOCOL:return out('HOLD_NO_DATED_AVAILABILITY_DECLARATIONS')
+    try:
+        if canonical(doc['cohort_scope'])!=canonical(scope):raise ValueError('scope')
+        obj=scope['objective_scope'];asof=day(obj['as_of']);floor=day(obj['evidence_not_before'])
+        deadline=scope['deadline_days'];daily=scope['values']['contacts_per_day'];lag=scope['values']['sales_days'];setup=scope['setup_days']
+        if any(type(n) is not int or n<0 for n in (deadline,daily,lag,setup)) or not 1<=deadline<=3660:
+            raise ValueError('invalid model horizon')
+        pool=doc['remaining_reachable_ids'];rows=doc['remaining_availability']
+        if not isinstance(pool,list) or not isinstance(rows,list) or len(rows)!=len(pool) or len(rows)>MAX_ROWS:raise ValueError('incomplete dated pool')
+        occupied={ident(r['buyer_id']) for r in doc['prospects']}
+        ids={ident(x) for x in pool}
+        if len(ids)!=len(pool) or ids&occupied:raise ValueError('pool alias')
+        windows={}
+        for r in rows:
+            if not isinstance(r,dict) or set(r)!={'buyer_id','available_from','available_through','recorded_on'}:raise ValueError('invalid dated row')
+            buyer=ident(r['buyer_id']);a=(day(r['available_from'])-asof).days;b=(day(r['available_through'])-asof).days;recorded=day(r['recorded_on'])
+            if buyer not in ids or buyer in windows or not 0<=a<=b<=deadline or not floor<=recorded<=asof:raise ValueError('wrong identity or dates')
+            windows[buyer]=(a,b)
+        if set(windows)!=ids:raise ValueError('incomplete IDs')
+        req=scope['remaining_contact_requirement'];n=req['minimum_required_contacts_at_assumed_conversion']
+        if n is not None and (type(n) is not int or n<0):raise ValueError('bad minimum')
+        def fixed(rows,day_key):
+            if rows is None:return None
+            if not isinstance(rows,list) or len(rows)>deadline+1:raise ValueError('bad fixed schedule')
+            slots={}
+            for row in rows:
+                d=row[day_key];c=row['contacts']
+                if type(d) is not int or type(c) is not int or not setup<=d<=deadline or not 0<c<=daily or d in slots:
+                    raise ValueError('bad fixed slot')
+                slots[d]=c
+            return slots
+        pilot=fixed(req['fixed_pilot_contact_schedule'],'day')
+        scale=fixed(req['conditional_post_review_contact_schedule'],'contact_day')
+        checks={}
+        if pilot is not None:
+            checks['fixed_pilot']=match_contact_windows(windows,pilot)
+            if scale is not None:
+                if set(pilot)&set(scale) or (pilot and scale and max(pilot)>=min(scale)):raise ValueError('overlapping or unordered phase')
+                checks['conditional_joined_path']=match_contact_windows(windows,{**pilot,**scale})
+        elif scale is not None:raise ValueError('scale without pilot')
+        elif n is not None:
+            # Only a necessary optimistic envelope, not a fixed cash path.
+            # Booking day minus the already modeled lag yields contact day.
+            window=req['assumed_booking_window_days']
+            if window is not None and scope.get('model_mode') in ('one_off','payer_route_one_off','joint_batch'):
+                if not isinstance(window,list) or len(window)!=2 or any(type(v) is not int for v in window):raise ValueError('bad booking window')
+                a,b=window
+                if not 0<=a<=b<=deadline:raise ValueError('bad booking window')
+                a=max(setup,a-lag);b=b-lag
+                slots={d:daily for d in range(a,b+1)}
+                checks['minimum_contact_window']=dict(match_contact_windows(windows,slots,n),
+                    day_window=[a,b] if a<=b else None,assumed_contacts_per_day=daily,
+                    basis='OPTIMISTIC BOOKING WINDOW LESS ASSUMED SALES LAG; NOT AN EXACT CASH OR OUTREACH SCHEDULE')
+            elif req['conditional_acquisition_window_days'] is not None and scope.get('model_mode')=='recurring_initial_cohort':
+                w=req['conditional_acquisition_window_days']
+                if not isinstance(w,list) or len(w)!=2 or any(type(v) is not int for v in w) or not setup<=w[0]<=w[1]<=deadline:raise ValueError('bad cohort window')
+                checks['minimum_contact_window']=dict(match_contact_windows(windows,{d:daily for d in range(w[0],w[1]+1)},n),
+                    day_window=w,assumed_contacts_per_day=daily,basis='CONDITIONAL INITIAL COHORT WINDOW ONLY')
+        status=('HOLD_DECLARED_DATED_CONTACT_SHORTFALL' if any(v['shortfall'] for v in checks.values()) else
+                'DECLARED_DATED_MATCH_ONLY' if checks else 'HOLD_DATED_CONTACT_SCHEDULE_UNRESOLVED')
+        return out(status,declared_dated_id_count=len(windows),**checks,
+                   limitations='Each declared inclusive interval assumes reachability every day, not gaps or actual eligibility. Day zero is objective as-of date, not confirmed remaining hours. Fixed pilot and post-review scale use distinct people. Even a full assignment is neither source authentication nor future availability, cash path, conversion, or permission.')
+    except (ValueError,TypeError,KeyError,OverflowError,RecursionError):
+        return out('HOLD_INVALID_DATED_AVAILABILITY')
+
+
+def audit_availability_lineage(doc,address,joint_support,supplied,matched,line_span,dated):
+    denied=dict(independent_lineage_verified=False,receipt_authenticated=False,execution_authorized=False,
+                authority='EXACT DECLARED AVAILABILITY LINE MATCH ONLY; NOT AUTHENTICATION OR FUTURE ELIGIBILITY')
+    def hold(status,**kw):return dict(denied,status=status,**kw)
+    if doc.get('protocol')!=PROTOCOL:return hold('HOLD_NO_DATED_AVAILABILITY_DECLARATIONS')
+    if 'declared_dated_id_count' not in dated:return hold('HOLD_INVALID_DATED_AVAILABILITY')
+    invalid='HOLD_INVALID_AVAILABILITY_RECEIPT_MAP'
+    try:
+        scope_hash=hashlib.sha256(canonical(doc['cohort_scope'])).hexdigest()
+        expected={r['buyer_id']:dict(protocol=AVAILABILITY_PROTOCOL,cohort_id=doc['cohort_id'],cohort_scope_sha256=scope_hash,**r)
+                  for r in doc['remaining_availability']}
+        declared=doc['availability_receipts']
+        if not isinstance(declared,list) or len(declared)!=len(expected):return hold(invalid,required_count=len(expected))
+        if not expected:return hold('HOLD_NO_DECLARED_AVAILABILITY_RECORDS',required_count=0,matched_count=0)
+        # A contact occurrence record cannot also be the future availability record.
+        used=set()
+        for c in doc['occurrence_receipts']:
+            f,l=line_span(c['line_locator'])
+            if f==l:used.add((c['receipt']['sha256'],f))
+        claims={}
+        for c in declared:
+            if not isinstance(c,dict) or set(c)!={'buyer_id','receipt','line_locator'}:return hold(invalid)
+            buyer=ident(c['buyer_id']);r=c['receipt']
+            if buyer not in expected or buyer in claims or not isinstance(r,dict) or set(r)!={'kind','id','sha256'} or r['kind']!='external_receipt':return hold(invalid)
+            if not isinstance(r['id'],str) or not r['id'] or r['id'].strip()!=r['id'] or not isinstance(r['sha256'],str) or re.fullmatch('[a-f0-9]{64}',r['sha256']) is None:return hold(invalid)
+            ref=(r['id'],r['sha256']);first,last=line_span(c['line_locator'])
+            if first!=last or ref[1]==address[1] or (ref[1],first) in used:return hold(invalid)
+            used.add((ref[1],first));claims[buyer]=(ref,first)
+        results,unresolved=resolve_exact_record_lines(expected,claims,joint_support,supplied,matched,
+            id_field='buyer_id',match_status='EXACT_AVAILABILITY_LINE_MATCH_ONLY',mismatch_status='AVAILABILITY_LINE_SCOPE_OR_DATE_MISMATCH')
+        count=results['EXACT_AVAILABILITY_LINE_MATCH_ONLY']
+        return hold('ALL_DECLARED_AVAILABILITY_LINES_MATCH_ONLY' if count==len(expected) else 'HOLD_AVAILABILITY_RECEIPTS_UNRESOLVED',
+                    required_count=len(expected),matched_count=count,unresolved=unresolved,status_counts=dict(results))
+    except (ValueError,TypeError,KeyError,OverflowError,RecursionError):
+        return hold(invalid)
+
+
 def audit_recovered(canonical,supplied,matched,line_span):
     """Only a byte-matched current receipt shared by every cohort check qualifies for arithmetic."""
     key=next((k for k,v in canonical['checks'].items() if v['descriptor'].get('cohort_term_names')),None)
@@ -325,11 +477,16 @@ def audit_recovered(canonical,supplied,matched,line_span):
         if len(raw)>8*1024*1024:continue
         try:doc=json.loads(raw,object_pairs_hook=unique_json)
         except (ValueError,UnicodeError,RecursionError):continue
-        if isinstance(doc,dict) and doc.get('protocol') in (PROTOCOL,LEGACY_PROTOCOL):
+        if isinstance(doc,dict) and doc.get('protocol') in (PROTOCOL,LINEAGE_PROTOCOL,LEGACY_PROTOCOL):
             typed.setdefault(address[1],(address,doc))  # identical bytes never count twice
     if not typed:return result('HOLD_NO_MATCHED_TYPED_COHORT',reason='Recover a current exact typed original export linked to every local acquisition claim; aggregates alone cannot establish individual outcomes.')
     if len(typed)!=1:return result('HOLD_MULTIPLE_COHORT_EXPORTS',reason='No automatic pooling or choice of conflicting cohorts.')
     address,doc=next(iter(typed.values()))
     arithmetic=audit_export(doc,desc['cohort_scope'])
     lineage=audit_occurrence_lineage(doc,address,refs(row),supplied,matched,line_span,arithmetic)
-    return dict(arithmetic,receipt_id=address[0],receipt_sha256=address[1],occurrence_lineage=lineage,remaining_horizon=audit_remaining_horizon(arithmetic,desc['cohort_scope']))
+    dated=(audit_dated_availability(doc,desc['cohort_scope']) if arithmetic['status']!='HOLD_INVALID_MATCHED_COHORT' else
+           dict(DATE_DENIED,status='HOLD_INVALID_MATCHED_COHORT'))
+    dated['lineage']=audit_availability_lineage(doc,address,refs(row),supplied,matched,line_span,dated)
+    if dated['status']=='DECLARED_DATED_MATCH_ONLY' and dated['lineage']['status']!='ALL_DECLARED_AVAILABILITY_LINES_MATCH_ONLY':
+        dated['status']='HOLD_DATED_AVAILABILITY_RECEIPTS_UNRESOLVED'
+    return dict(arithmetic,receipt_id=address[0],receipt_sha256=address[1],occurrence_lineage=lineage,remaining_horizon=audit_remaining_horizon(arithmetic,desc['cohort_scope']),dated_availability=dated)

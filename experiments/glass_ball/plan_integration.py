@@ -369,7 +369,7 @@ ACQUISITION_COHORT_PROOF=(
     "and actual delivery/settlement/refund receipts; keep bookings, clicks, opens, unanswered deliveries and "
     "repeat buyers separate. Compare exact denominators and paid-order/reply fractions to modeled rates, "
     "including uncertainty, censoring and time from contact to sale. Reconcile reachable unique contacts/day "
-    "and paid-demand ceiling for the exact remaining objective horizon; do not extrapolate total market size, "
+    "and paid-demand ceiling for the exact remaining objective horizon; cite separate exact per-buyer dated availability records; do not extrapolate total market size, "
     "annual throughput or a different price/cohort. Cite the exact receipts supporting every local acquisition "
     "term jointly; benchmark or a matched numeric rate alone is not scope or forecast proof.")
 
@@ -849,9 +849,9 @@ def source_to_local_translation_request(goal,packet,proposal,audited,binding,led
     return request
 
 
-PLAN_REVIEW_RESPONSE_PROTOCOL="gb1_plan_review_response_v12"
-FIT_REVIEW_PROTOCOL="gb1_objective_fit_review_v19"
-TRANSLATION_REVIEW_PROTOCOL="gb1_source_to_local_translation_review_v16"
+PLAN_REVIEW_RESPONSE_PROTOCOL="gb1_plan_review_response_v13"
+FIT_REVIEW_PROTOCOL="gb1_objective_fit_review_v20"
+TRANSLATION_REVIEW_PROTOCOL="gb1_source_to_local_translation_review_v17"
 REVIEW_RESPONSE_CHECK_STATUSES=("SUPPORTED","NOT_APPLICABLE","UNRESOLVED","CONTRADICTED")
 SHA256_HEX=re.compile(r"[0-9a-f]{64}")
 
