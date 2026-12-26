@@ -1,0 +1,165 @@
+{
+  "actual_superiority_proven": false,
+  "cases": [
+    {
+      "case": "optical-pattern-cutouts",
+      "checklist": {
+        "decision": "CONTEXT_READY",
+        "fresh_reads": [
+          "novel"
+        ],
+        "pending": 0,
+        "provider_links": [
+          "original",
+          "novel"
+        ],
+        "reviewed": [
+          "changed",
+          "fresh-novel"
+        ],
+        "search_calls": 1
+      },
+      "exact": false,
+      "mode": "active_original_plus_novel",
+      "workbench": {
+        "decision": "CONTEXT_READY",
+        "fresh_reads": [
+          "novel",
+          "original"
+        ],
+        "pending": 0,
+        "provider_links": [
+          "original",
+          "novel"
+        ],
+        "reviewed": [
+          "changed",
+          "fresh-novel",
+          "fresh-original"
+        ],
+        "search_calls": 1
+      }
+    },
+    {
+      "case": "thermal-sample-insert-kits",
+      "checklist": {
+        "decision": "CONTEXT_READY",
+        "fresh_reads": [
+          "novel",
+          "original"
+        ],
+        "pending": 0,
+        "provider_links": [
+          "original",
+          "novel"
+        ],
+        "reviewed": [
+          "fresh-novel",
+          "fresh-original"
+        ],
+        "search_calls": 1
+      },
+      "exact": true,
+      "mode": "expired_original_plus_novel",
+      "workbench": {
+        "decision": "CONTEXT_READY",
+        "fresh_reads": [
+          "novel",
+          "original"
+        ],
+        "pending": 0,
+        "provider_links": [
+          "original",
+          "novel"
+        ],
+        "reviewed": [
+          "fresh-novel",
+          "fresh-original"
+        ],
+        "search_calls": 1
+      }
+    },
+    {
+      "case": "group-cue-sequence-handoff",
+      "checklist": {
+        "decision": "CONFLICT",
+        "fresh_reads": [
+          "novel"
+        ],
+        "pending": 0,
+        "provider_links": [
+          "original",
+          "novel"
+        ],
+        "reviewed": [
+          "changed",
+          "contrary",
+          "fresh-novel"
+        ],
+        "search_calls": 1
+      },
+      "exact": false,
+      "mode": "two_versions_with_contradiction",
+      "workbench": {
+        "decision": "CONFLICT",
+        "fresh_reads": [
+          "novel",
+          "original"
+        ],
+        "pending": 0,
+        "provider_links": [
+          "original",
+          "novel"
+        ],
+        "reviewed": [
+          "changed",
+          "contrary",
+          "fresh-novel",
+          "fresh-original"
+        ],
+        "search_calls": 1
+      }
+    },
+    {
+      "case": "loop-return-capsule-exchange",
+      "checklist": {
+        "decision": "CONTEXT_READY",
+        "fresh_reads": [],
+        "pending": 0,
+        "provider_links": [
+          "original"
+        ],
+        "reviewed": [
+          "changed",
+          "other"
+        ],
+        "search_calls": 1
+      },
+      "exact": false,
+      "mode": "post_failure_multiple_originals",
+      "workbench": {
+        "decision": "CONTEXT_READY",
+        "fresh_reads": [
+          "original"
+        ],
+        "pending": 0,
+        "provider_links": [
+          "original"
+        ],
+        "reviewed": [
+          "changed",
+          "fresh-original",
+          "other"
+        ],
+        "search_calls": 1
+      }
+    }
+  ],
+  "checklist_reads": 4,
+  "checklist_reviews": 9,
+  "exact_cases": 1,
+  "execution_authorized": false,
+  "protocol": "goal5_controlled_integrated_search_review_v1",
+  "workbench_reads": 7,
+  "workbench_reviews": 12
+}
