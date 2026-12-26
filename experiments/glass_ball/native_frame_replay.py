@@ -9,6 +9,7 @@ import hashlib
 import json
 from datetime import datetime, timezone
 
+from native_selection_clock import now as selection_now
 from reviewed_source_priority import fingerprint, flat, is_hash
 import native_frame_packet as packet
 from native_review_outcomes import origin_valid, review_time, RECHECK_AFTER
@@ -44,7 +45,7 @@ def _matching_records(state,row,*,as_of=None):
     No ranking/search call, no write. Any newer dossier, changed candidate,
     source metadata/scope, expired receipt or competing frame holds.
     """
-    now=as_of or datetime.now(timezone.utc);name=row.get('business_model')
+    now=as_of or selection_now();name=row.get('business_model')
     if now.tzinfo is None:raise ValueError('frame clock must be timezone aware')
     book=state.get('investigations',{})
     candidate=book.get('candidates',{}).get(name)

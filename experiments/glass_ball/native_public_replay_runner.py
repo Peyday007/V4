@@ -52,7 +52,7 @@ def _write_new(path,raw):
         raise
 
 
-def apply(ledger,catalog,packet,output,*,ledger_sha256,catalog_sha256,packet_sha256,positive_work_out=None):
+def _apply(ledger,catalog,packet,output,*,ledger_sha256,catalog_sha256,packet_sha256,positive_work_out=None):
     state=read_pinned(ledger,ledger_sha256,MAX_LEDGER)
     sources=read_pinned(catalog,catalog_sha256,MAX_CATALOG)['sources']
     value=read_pinned(packet,packet_sha256,MAX_PACKET)
@@ -135,15 +135,29 @@ def apply(ledger,catalog,packet,output,*,ledger_sha256,catalog_sha256,packet_sha
                 'literal_extracted_count':sum(r['literal_reference'] is not None for r in intake['results']) if work else 0} if extended else {}),
             'commercial_qualification':False,'rental_authorized':False,'paid_ready':0}
 
+def apply(ledger,catalog,packet,output,*,ledger_sha256,catalog_sha256,packet_sha256,positive_work_out=None,selection_at=None):
+    """Reconstruct the original selection clock when a protected caller has authenticated it.
+
+    Legacy calls remain byte-compatible. This context cannot authenticate a
+    timestamp or authorize review, research, qualification or rent.
+    """
+    args=dict(ledger_sha256=ledger_sha256,catalog_sha256=catalog_sha256,
+              packet_sha256=packet_sha256,positive_work_out=positive_work_out)
+    if selection_at is None:return _apply(ledger,catalog,packet,output,**args)
+    from native_selection_clock import at
+    with at(selection_at):
+        return _apply(ledger,catalog,packet,output,**args)
+
+
 def main():
     p=argparse.ArgumentParser()
     for role in ('ledger','catalog','packet'):
         p.add_argument('--'+role,type=Path,required=True)
         p.add_argument('--expect-'+role+'-sha256',required=True)
-    p.add_argument('--out',type=Path,required=True);p.add_argument('--positive-work-out',type=Path);a=p.parse_args()
+    p.add_argument('--out',type=Path,required=True);p.add_argument('--positive-work-out',type=Path);p.add_argument('--selection-at');a=p.parse_args()
     try:
         value=apply(a.ledger,a.catalog,a.packet,a.out,ledger_sha256=a.expect_ledger_sha256,
-                    catalog_sha256=a.expect_catalog_sha256,packet_sha256=a.expect_packet_sha256,positive_work_out=a.positive_work_out)
+                    catalog_sha256=a.expect_catalog_sha256,packet_sha256=a.expect_packet_sha256,positive_work_out=a.positive_work_out,selection_at=a.selection_at)
         print(json.dumps(value,sort_keys=True))
     except (OSError,ValueError,KeyError,TypeError,AttributeError):
         raise SystemExit('Original native scheduling replay refused; no commercial admission or rental.')

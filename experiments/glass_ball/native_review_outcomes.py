@@ -11,6 +11,7 @@ import json
 import re
 from datetime import datetime, timedelta, timezone
 
+from native_selection_clock import now as selection_now
 from reviewed_source_priority import fingerprint, flat, is_hash, FREE_PREP_AUTHORITY
 import investigation as inv
 
@@ -73,7 +74,7 @@ def scope_key(state,row):
 
 def insufficient_scopes(state, *, as_of=None):
     """Only intact exact unproductive margin attempts or reviewed constraint context affect cheap source scheduling."""
-    now=as_of or datetime.now(timezone.utc)
+    now=as_of or selection_now()
     if now.tzinfo is None:raise ValueError('review scheduling clock must be timezone aware')
     result=set()
     for rid,record in state.get('native_source_receipt_history',{}).items():
