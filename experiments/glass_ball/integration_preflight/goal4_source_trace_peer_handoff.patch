@@ -1,0 +1,587 @@
+diff --git a/experiments/glass_ball/goal4_attempt_attribution.py b/experiments/glass_ball/goal4_attempt_attribution.py
+new file mode 100644
+index 0000000..ce1c636
+--- /dev/null
++++ b/experiments/glass_ball/goal4_attempt_attribution.py
+@@ -0,0 +1,80 @@
++"""Measure observed overlapping model request latency without treating it as GPU utilization.
++
++Old receipts contain only durations: do not invent intervals or candidate IDs
++for them. New attempt-v1 receipts carry a process/session monotonic interval,
++logical request ID and candidate/dossier identity. Different sessions are never
++merged on a single monotonic clock.
++"""
++import argparse
++from collections import defaultdict
++import json
++from pathlib import Path
++
++
++def union_ns(intervals):
++    end=None
++    total=0
++    for start,stop in sorted(intervals):
++        if end is None or start>end:
++            total+=stop-start
++            end=stop
++        elif stop>end:
++            total+=stop-end
++            end=stop
++    return total
++
++
++def attribution(rows):
++    sessions=defaultdict(list)
++    old=0
++    invalid=0
++    aggregate_seconds=0.0
++    for row in rows:
++        aggregate_seconds+=float(row.get('seconds') or 0)
++        if row.get('clock_version')!='attempt-v1':
++            old+=1
++            continue
++        trace=row.get('trace') or {}
++        start=row.get('attempt_started_monotonic_ns')
++        stop=row.get('attempt_finished_monotonic_ns')
++        if (not isinstance(trace.get('session_id'),str) or not trace['session_id']
++            or not isinstance(row.get('logical_call_id'),str) or not row['logical_call_id']
++            or type(start) is not int or type(stop) is not int or stop<start):
++            invalid+=1
++            continue
++        sessions[trace['session_id']].append(row)
++    report={}
++    for session,attempts in sessions.items():
++        # Reject a duplicate attempt identity rather than double-count it.
++        identities={(r['logical_call_id'],r.get('attempt')) for r in attempts}
++        if len(identities)!=len(attempts):
++            report[session]={'status':'INVALID_DUPLICATE_ATTEMPT_IDENTITY'}
++            continue
++        def describe(batch):
++            intervals=[(r['attempt_started_monotonic_ns'],r['attempt_finished_monotonic_ns']) for r in batch]
++            return {'attempts':len(batch),
++                'logical_calls':len({r['logical_call_id'] for r in batch}),
++                'failed_attempts':sum('error' in r for r in batch),
++                'aggregate_request_seconds':round(sum(b-a for a,b in intervals)/1e9,6),
++                'request_in_flight_union_seconds':round(union_ns(intervals)/1e9,6)}
++        steps=defaultdict(list)
++        dossiers=defaultdict(list)
++        for r in attempts:
++            trace=r['trace']
++            steps[trace.get('step') or 'UNKNOWN'].append(r)
++            if trace.get('dossier_id'):
++                dossiers[(trace.get('candidate'),trace['dossier_id'])].append(r)
++        report[session]=dict(describe(attempts),status='OBSERVED_COMPLETED_ATTEMPT_INTERVALS',
++            by_step={k:describe(v) for k,v in steps.items()},
++            by_dossier=[dict(describe(v),candidate=k[0],dossier_id=k[1]) for k,v in dossiers.items()])
++    return {'recorded_attempts_aggregate_seconds':round(aggregate_seconds,2),
++        'legacy_attempts_without_intervals':old,'invalid_or_unscoped_attempts':invalid,
++        'sessions':report,
++        'limits':'Request-in-flight is not GPU utilization, server service time, complete paid wall time, or standalone attributable cost. Unlogged interrupted attempts cannot be counted. Stage unions overlap; never sum them as paid wall time.'}
++
++
++if __name__=='__main__':
++    p=argparse.ArgumentParser(description=__doc__)
++    p.add_argument('calls',type=Path)
++    with p.parse_args().calls.open() as source:
++        print(json.dumps(attribution(json.loads(line) for line in source),indent=2))
+diff --git a/experiments/glass_ball/gpu_session.py b/experiments/glass_ball/gpu_session.py
+index 4f5de05..2da49df 100644
+--- a/experiments/glass_ball/gpu_session.py
++++ b/experiments/glass_ball/gpu_session.py
+@@ -17,6 +17,7 @@ import subprocess
+ import sys
+ import threading
+ import time
++import uuid
+ from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+ from pathlib import Path
+ from types import SimpleNamespace
+@@ -155,8 +156,10 @@ def investigations(state, endpoint, model, out, *, count=None, reserve=150, widt
+     def left():
+         return remaining() - reserve
+ 
+-    def ask(step, instruction, data, max_tokens):
+-        return self_hosted.complete(endpoint, model, instruction, data, max_tokens=max_tokens, timeout=max(30, min(600, left())), parse=runtime.parse_output, effort=EFFORT.get(step, 'medium'))
++    session_trace_id = uuid.uuid4().hex
++    def ask(step, instruction, data, max_tokens, *, candidate=None, dossier_id=None):
++        return self_hosted.complete(endpoint, model, instruction, data, max_tokens=max_tokens, timeout=max(30, min(600, left())), parse=runtime.parse_output, effort=EFFORT.get(step, 'medium'),
++                                    trace={'session_id':session_trace_id,'step':step,'candidate':candidate,'dossier_id':dossier_id})
+ 
+     def page_text(markup):
+         parser = runtime.Text()
+@@ -183,6 +186,11 @@ def investigations(state, endpoint, model, out, *, count=None, reserve=150, widt
+ 
+     def one(name):
+         started = time.time()
++        started_monotonic = time.monotonic_ns()
++        started_epoch = time.time_ns()
++        dossier_id = uuid.uuid4().hex
++        def candidate_ask(step, instruction, data, max_tokens):
++            return ask(step, instruction, data, max_tokens, candidate=name, dossier_id=dossier_id)
+         prior = book['dossiers'].get(name, [])
+         with ThreadPoolExecutor(6) as pool:
+             try:
+@@ -192,14 +200,18 @@ def investigations(state, endpoint, model, out, *, count=None, reserve=150, widt
+                     candidate['focus_research_frame']=focus_row['focus_research_frame']
+                     candidate.setdefault('payer',focus_row['focus_research_frame'].get('customer'))
+                     candidate.setdefault('value',focus_row['focus_research_frame'].get('job'))
+-                d = investigation.investigate(candidate, prior, ask, sources, page_text, time_left=left, standing=held, legacy=legacy.get(name), max_rounds=1, workers=lambda f, xs: list(pool.map(f, xs)),focus_question=focus_row.get('focus_question'))
++                d = investigation.investigate(candidate, prior, candidate_ask, sources, page_text, time_left=left, standing=held, legacy=legacy.get(name), max_rounds=1, workers=lambda f, xs: list(pool.map(f, xs)),focus_question=focus_row.get('focus_question'))
+             except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
+                 row = {'name': name, 'error': f'{type(exc).__name__}: {exc}'[:400], 'seconds': round(time.time() - started)}
+             else:
+                 row = {'name': name, 'verdict': d['verdict'], 'reason': d['reason'], 'result': d['result'], 'stressed': d['stressed'], 'findings': len(d['findings']), 'rounds': len(d['rounds']), 'seconds': round(time.time() - started)}
++                d['throughput_trace_id'] = dossier_id
+                 with lock:
+                     book['dossiers'].setdefault(name, []).append(d)
+         with lock:
++            row.update(session_trace_id=session_trace_id, dossier_trace_id=dossier_id,
++                       started_epoch_ns=started_epoch, finished_epoch_ns=time.time_ns(),
++                       started_monotonic_ns=started_monotonic, finished_monotonic_ns=time.monotonic_ns())
+             runtime.persist_state(state, ledger)
+             rows.append(row)
+             (out / 'investigations.json').write_text(json.dumps(rows, indent=2))
+@@ -286,6 +298,7 @@ def investigations(state, endpoint, model, out, *, count=None, reserve=150, widt
+             focus_stop = ('ALL_DISPATCHED' if ready_count == len(focus_names) else 'NEEDS_SOURCE_REVIEW') if done == ready_count else 'QUEUE_STOPPED'
+         publish_focus()
+     (out / 'source-errors.json').write_text(json.dumps(sources.errors, indent=2))
++    (out / 'source-snapshot-metrics.json').write_text(json.dumps(sources.read_snapshot_metrics(), indent=2))
+     return rows
+ 
+ 
+@@ -370,7 +383,12 @@ def main():
+     state.parent.mkdir(parents=True, exist_ok=True)
+     state.write_text(json.dumps(before, indent=2) + '\n')
+     summary = {'mode': a.mode, 'model': model, 'ledger_origin': origin, 'started_with_cycles': len(before['cycles']),
+-               'started_with_claims': len(before['claims']), 'prepared_candidate_count': (prepared or {}).get('prepared_candidate_count',0)}
++               'started_with_claims': len(before['claims']), 'prepared_candidate_count': (prepared or {}).get('prepared_candidate_count',0),
++               'preflight_transport_ready_candidate_count': (prepared or {}).get('transport_ready_candidate_count'),
++               'preflight_question_screened_candidate_count': (prepared or {}).get('question_screened_candidate_count'),
++               'preflight_question_screened_packet_count': (prepared or {}).get('question_screened_packet_count'),
++               'preflight_decision_evidence_ready_candidate_count': None,
++               'preflight_decision_evidence_readiness': 'NOT_VERIFIED'}
+ 
+     def save():
+         (out / 'summary.json').write_text(json.dumps(summary, indent=2) + '\n')
+diff --git a/experiments/glass_ball/market_sources.py b/experiments/glass_ball/market_sources.py
+index 1567d5d..ef4d215 100644
+--- a/experiments/glass_ball/market_sources.py
++++ b/experiments/glass_ball/market_sources.py
+@@ -22,7 +22,8 @@ import threading
+ import time
+ import urllib.robotparser
+ import xml.etree.ElementTree as ET
+-from concurrent.futures import ThreadPoolExecutor
++from collections import OrderedDict
++from concurrent.futures import Future, ThreadPoolExecutor
+ from pathlib import Path
+ from urllib.parse import urlencode, urlsplit
+ from urllib.request import Request, build_opener
+@@ -280,11 +281,19 @@ def contracts(phrase, post=post_json, today=None):
+ 
+ class Sources:
+     def __init__(self, index=None, fetch=web.fetch, post=post_json, prepared=None, reviewed=None):
+-        self.reviewed = reviewed
+         self.fetch, self.post = fetch, post
+         self.index = index if index is not None else Index(fetch)
+         self.lock, self.robots, self.cache, self.errors = threading.Lock(), {}, {}, []
+         self.prepared_pages = {}
++        self.reviewed = reviewed
++        # Read-only price-guide body snapshots for THIS Sources instance (one
++        # coordinator/preflight session), never persisted across runs. The raw
++        # body, not any question-specific interpretation, is reused.
++        self._guide_snapshots, self._guide_inflight = OrderedDict(), {}
++        self._guide_bytes = 0
++        self._read_metrics = {'live_fetches':0, 'snapshot_hits':0, 'coalesced_waits':0,
++                              'prepared_hits':0, 'failed_fetches':0, 'evictions':0,
++                              'source_fetch_seconds':0.0, 'coalesced_wait_seconds':0.0}
+         if isinstance(prepared, dict):
+             for row in prepared.get('search_cache',[]):
+                 if isinstance(row,dict) and isinstance(row.get('hits'),list) and row['hits']:
+@@ -334,15 +343,80 @@ class Sources:
+                 self.robots[host] = rules
+         return rules.can_fetch(web.CLIENT, url)
+ 
+-    def read(self, item, parse):
+-        """The page's text, or a stated reason it could not be read. API answers carry their own text."""
+-        if item.get('text'):
+-            return item['text']
+-        if prepared := self.prepared_page(item):
+-            return prepared
++    def _retrieve(self, item, parse):
+         if not self.allowed(item['url']):
+             raise ValueError('the site asks automated readers not to read this page')
+         text = parse(self.fetch(item['url'], timeout=45, source=True).decode('utf8', 'replace'))
+         if len(text) < 400:
+             raise ValueError('the page has no readable text')
+         return text
++
++    def read_snapshot_metrics(self):
++        with self.lock:
++            return dict(self._read_metrics, cached_pages=len(self._guide_snapshots),
++                        cached_body_bytes=self._guide_bytes,
++                        authority='SESSION_GUIDE_RETRIEVAL_ONLY_NOT_SEMANTIC_ADMISSION_OR_GPU_WALL_TIME')
++
++    def read(self, item, parse):
++        """Reuse one successful guide snapshot in the same session. Each actual
++        question still gets its own extraction and source/quote admission. API,
++        web and filing sources retain existing freshness and fetch behavior.
++        Neither inline bodies nor authenticated preflight snapshots are replaced.
++        """
++        if item.get('text'):
++            return item['text']
++        if prepared := self.prepared_page(item):
++            with self.lock:
++                self._read_metrics['prepared_hits'] += 1
++            return prepared
++        if item.get('kind') != 'guide':
++            return self._retrieve(item, parse)
++        key = (item['url'], parse)
++        try:
++            hash(key)
++        except TypeError:
++            return self._retrieve(item, parse)
++        with self.lock:
++            if key in self._guide_snapshots:
++                text, size = self._guide_snapshots[key]
++                self._guide_snapshots.move_to_end(key)
++                self._read_metrics['snapshot_hits'] += 1
++                return text
++            pending = self._guide_inflight.get(key)
++            owner = pending is None
++            if owner:
++                pending = self._guide_inflight[key] = Future()
++                self._read_metrics['live_fetches'] += 1
++            else:
++                self._read_metrics['coalesced_waits'] += 1
++        started = time.monotonic()
++        if not owner:
++            try:
++                return pending.result()
++            finally:
++                with self.lock:
++                    self._read_metrics['coalesced_wait_seconds'] += time.monotonic()-started
++        try:
++            text = self._retrieve(item, parse)
++            size = len(text.encode('utf8'))
++            with self.lock:
++                # Bound resource use without truncating the source.
++                if size <= 64 * 1024 * 1024:
++                    while self._guide_snapshots and (len(self._guide_snapshots) >= 256 or
++                            self._guide_bytes + size > 64 * 1024 * 1024):
++                        _, (_, old_size) = self._guide_snapshots.popitem(last=False)
++                        self._guide_bytes -= old_size
++                        self._read_metrics['evictions'] += 1
++                    self._guide_snapshots[key] = (text,size)
++                    self._guide_bytes += size
++            pending.set_result(text)
++            return text
++        except BaseException as exc:
++            with self.lock:
++                self._read_metrics['failed_fetches'] += 1
++            pending.set_exception(exc)
++            raise
++        finally:
++            with self.lock:
++                self._read_metrics['source_fetch_seconds'] += time.monotonic()-started
++                self._guide_inflight.pop(key,None)
+diff --git a/experiments/glass_ball/self_hosted.py b/experiments/glass_ball/self_hosted.py
+index 5283c69..85b7dfe 100644
+--- a/experiments/glass_ball/self_hosted.py
++++ b/experiments/glass_ball/self_hosted.py
+@@ -12,6 +12,7 @@ import os
+ import re
+ import threading
+ import time
++import uuid
+ from pathlib import Path
+ from urllib.error import HTTPError
+ from urllib.parse import urlsplit
+@@ -87,7 +88,7 @@ def _stream(endpoint, body, key, timeout):
+     return {'model': model, 'content': ''.join(text), 'reasoning': ''.join(thought), 'finish': finish, 'usage': usage}
+ 
+ 
+-def complete(endpoint, model, instruction, input_data, *, max_tokens, timeout, parse, effort=None, temperature=TEMPERATURE):
++def complete(endpoint, model, instruction, input_data, *, max_tokens, timeout, parse, effort=None, temperature=TEMPERATURE, trace=None):
+     """One parsed answer. A broken transport or an unreadable answer is asked again; a readable one never is."""
+     if not is_pod_url(endpoint):
+         raise ValueError('only this project\'s own self-hosted pod is permitted')
+@@ -97,6 +98,7 @@ def complete(endpoint, model, instruction, input_data, *, max_tokens, timeout, p
+     effort = effort or os.environ.get('GB2_REASONING_EFFORT', 'high')
+     until = time.monotonic() + timeout
+     failure, own = None, MODELS.get(model, {})
++    call_id = uuid.uuid4().hex
+     for attempt in range(ATTEMPTS):
+         left = until - time.monotonic()
+         if left < 5:
+@@ -106,24 +108,31 @@ def complete(endpoint, model, instruction, input_data, *, max_tokens, timeout, p
+                              {'role': 'user', 'content': json.dumps(input_data, ensure_ascii=False)}],
+                 'temperature': temperature if attempt == 0 else max(temperature, 0.8), 'top_p': TOP_P,
+                 'max_tokens': REASONING_TOKENS + 4 * max_tokens, 'reasoning_effort': own.get('effort', {}).get(effort, effort), **own.get('sampling', {})}
+-        started = time.monotonic()
+-        row = {'attempt': attempt + 1, 'model': model, 'effort': effort, 'instruction': instruction, 'input': input_data}
++        started = time.monotonic_ns()
++        row = {'attempt': attempt + 1, 'model': model, 'effort': effort, 'instruction': instruction, 'input': input_data,
++               'logical_call_id': call_id, 'clock_version': 'attempt-v1', 'attempt_started_monotonic_ns': started,
++               'attempt_started_epoch_ns': time.time_ns(), 'trace': dict(trace or {})}
++        def record_attempt():
++            end = time.monotonic_ns()
++            _record(dict(row, attempt_finished_monotonic_ns=end, attempt_finished_epoch_ns=time.time_ns(),
++                         seconds=round((end-started)/1e9,2)))
+         try:
+             got = _stream(endpoint, body, key, left)
+-            row.update(got, seconds=round(time.monotonic() - started, 2))
++            row.update(got)
+             if got['model'] != model:
+                 raise ValueError('unexpected self-hosted model identity')
+             if got['finish'] != 'stop':
+                 raise ValueError('self-hosted model output truncated: ' + str(got['finish']))
+             result = parse(got['content'])
+-            _record(row)
++            record_attempt()
+             return result
+         except HTTPError as exc:
+             failure = ValueError(f'self-hosted model HTTP {exc.code}: ' + exc.read(300).decode('utf8', 'replace'))
+             permanent = 400 <= exc.code < 500 and exc.code not in (408, 429)
+         except (ValueError, OSError) as exc:
+             failure, permanent = exc, False
+-        _record(dict(row, error=str(failure)[:400], seconds=round(time.monotonic() - started, 2)))
++        row['error'] = str(failure)[:400]
++        record_attempt()
+         if permanent:
+             break
+         time.sleep(min(5 * (attempt + 1), max(0, until - time.monotonic())))
+diff --git a/experiments/glass_ball/test_goal4_attempt_attribution.py b/experiments/glass_ball/test_goal4_attempt_attribution.py
+new file mode 100644
+index 0000000..89ad8f3
+--- /dev/null
++++ b/experiments/glass_ball/test_goal4_attempt_attribution.py
+@@ -0,0 +1,36 @@
++import unittest
++from goal4_attempt_attribution import attribution
++
++class Attribution(unittest.TestCase):
++    def row(self,start,end,call,attempt=1,step='read',session='s',error=False):
++        row={'clock_version':'attempt-v1','logical_call_id':call,'attempt':attempt,
++             'attempt_started_monotonic_ns':start*10**9,'attempt_finished_monotonic_ns':end*10**9,
++             'seconds':end-start,'trace':{'session_id':session,'step':step,'candidate':'case','dossier_id':'d'}}
++        if error:row['error']='failure'
++        return row
++
++    def test_concurrency_and_retries_not_billed_wall_clock(self):
++        rows=[self.row(0,10,'a',error=True),self.row(3,15,'b',step='patch'),self.row(12,20,'a',attempt=2)]
++        got=attribution(rows)['sessions']['s']
++        self.assertEqual(got['attempts'],3)
++        self.assertEqual(got['logical_calls'],2)
++        self.assertEqual(got['failed_attempts'],1)
++        self.assertEqual(got['aggregate_request_seconds'],30)
++        self.assertEqual(got['request_in_flight_union_seconds'],20)
++        self.assertEqual(got['by_step']['read']['request_in_flight_union_seconds'],18)
++        self.assertEqual(got['by_step']['patch']['request_in_flight_union_seconds'],12)
++
++    def test_old_receipt_does_not_invent_intervals_or_candidates(self):
++        got=attribution([{'seconds':18},{'seconds':12}])
++        self.assertEqual(got['legacy_attempts_without_intervals'],2)
++        self.assertEqual(got['sessions'],{})
++        self.assertEqual(got['recorded_attempts_aggregate_seconds'],30)
++
++    def test_separate_sessions_and_duplicate_attempt_identity(self):
++        a=self.row(0,10,'a')
++        got=attribution([a,a,self.row(1,5,'b',session='t')])
++        self.assertEqual(got['sessions']['s']['status'],'INVALID_DUPLICATE_ATTEMPT_IDENTITY')
++        self.assertEqual(got['sessions']['t']['request_in_flight_union_seconds'],4)
++
++if __name__=='__main__':
++    unittest.main()
+diff --git a/experiments/glass_ball/test_goal4_source_snapshots.py b/experiments/glass_ball/test_goal4_source_snapshots.py
+new file mode 100644
+index 0000000..2eefa3e
+--- /dev/null
++++ b/experiments/glass_ball/test_goal4_source_snapshots.py
+@@ -0,0 +1,81 @@
++"""Session-local retrieval reuse does not reuse the semantic model's answer."""
++import hashlib
++import threading
++import time
++import unittest
++from concurrent.futures import ThreadPoolExecutor
++from types import SimpleNamespace
++
++import market_sources as m
++
++URL='https://example.com/guide'
++BODY='A buyer guide states a price of $200. ' * 30
++class Sessions(unittest.TestCase):
++    def source(self, fetch):
++        return m.Sources(index=SimpleNamespace(search=lambda _: []),fetch=fetch)
++    def test_concurrent_same_page_one_fetch_independent_questions(self):
++        calls=[]
++        def fetch(url,**kwargs):
++            if url.endswith('/robots.txt'):return b'User-agent: *\nAllow: /'
++            calls.append(url); time.sleep(.02); return BODY.encode()
++        s=self.source(fetch)
++        item={'kind':'guide','url':URL}
++        with ThreadPoolExecutor(8) as ex:
++            actual=list(ex.map(lambda _:s.read(item,str),range(8)))
++        self.assertEqual(actual,[BODY]*8)
++        self.assertEqual(calls,[URL])
++        self.assertEqual(s.read(item,str),BODY)
++        t=s.read_snapshot_metrics()
++        self.assertEqual(t['live_fetches'],1)
++        self.assertEqual(t['snapshot_hits']+t['coalesced_waits'],8)
++        self.assertEqual(t['cached_pages'],1)
++        self.assertGreaterEqual(t['source_fetch_seconds'],0)
++        # New session does not reuse previous snapshot.
++        self.assertEqual(self.source(fetch).read(item,str),BODY)
++        self.assertEqual(len(calls),2)
++    def test_failed_read_not_cached_and_distinct_parser_not_reused(self):
++        n=0
++        def fetch(url,**kwargs):
++            nonlocal n
++            if url.endswith('/robots.txt'):return b'User-agent: *\nAllow: /'
++            n+=1
++            if n==1:raise OSError('temporary')
++            return BODY.encode()
++        s=self.source(fetch); item={'kind':'guide','url':URL}
++        with self.assertRaises(OSError):s.read(item,str)
++        self.assertEqual(s.read(item,str),BODY)
++        self.assertEqual(s.read(item,lambda body:body.upper()),BODY.upper())
++        self.assertEqual(n,3)
++        self.assertEqual(s.read_snapshot_metrics()['failed_fetches'],1)
++    def test_new_source_and_inline_data_never_replaced_with_cached_body(self):
++        calls=[]
++        def fetch(url,**kwargs):
++            if url.endswith('/robots.txt'):return b'User-agent: *\nAllow: /'
++            calls.append(url); return (BODY+str(len(calls))).encode()
++        s=self.source(fetch)
++        item={'kind':'guide','url':URL}
++        first=s.read(item,str)
++        self.assertEqual(s.read(dict(item,text='explicit recent source body'),str),'explicit recent source body')
++        self.assertNotEqual(s.read(dict(item,kind='web'),str),first)
++        self.assertNotEqual(s.read(dict(item,kind='web'),str),first)
++        self.assertNotEqual(s.read(dict(item,url=URL+'?edition=2'),str),first)
++        self.assertEqual(len(calls),4)
++    def test_prepared_source_precedes_live_snapshot(self):
++        def fail(*a,**k):raise AssertionError('must not fetch a verified prepared page')
++        s=self.source(fail)
++        s.prepared_pages['guide',URL]=BODY
++        self.assertEqual(s.read({'kind':'guide','url':URL},str),BODY)
++        self.assertEqual(s.read_snapshot_metrics()['prepared_hits'],1)
++        self.assertEqual(s.read_snapshot_metrics()['live_fetches'],0)
++    def test_short_body_and_denial_not_cached(self):
++        calls=[]
++        def fetch(url,**kwargs):
++            if url.endswith('/robots.txt'):return b'User-agent: *\nAllow: /'
++            calls.append(url);return b'too short'
++        s=self.source(fetch)
++        for _ in range(2):
++            with self.assertRaises(ValueError):
++                s.read({'kind':'guide','url':URL},str)
++        self.assertEqual(len(calls),2)
++        self.assertEqual(s.read_snapshot_metrics()['cached_pages'],0)
++if __name__=='__main__':unittest.main()
+diff --git a/experiments/glass_ball/test_peer_g4_source_trace.py b/experiments/glass_ball/test_peer_g4_source_trace.py
+new file mode 100644
+index 0000000..80b7811
+--- /dev/null
++++ b/experiments/glass_ball/test_peer_g4_source_trace.py
+@@ -0,0 +1,99 @@
++"""Offline composition of retained G1 focus dispatch with G4 source and call telemetry.
++
++All names, bodies, transport and review routing are synthetic test fixtures.
++No authentication, commercial qualification, network, or GPU work occurs.
++"""
++import json
++import os
++from pathlib import Path
++from tempfile import TemporaryDirectory
++from types import SimpleNamespace
++import unittest
++from unittest.mock import patch
++
++import gpu_session as gpu
++import market_sources
++import self_hosted
++from goal4_attempt_attribution import attribution
++from reviewed_source_priority import ReviewedSources
++
++class TelemetryComposition(unittest.TestCase):
++    def test_focused_dispatch_preserved_and_retry_bound_to_dossier(self):
++        frame = {'customer': 'operator', 'job': 'one service'}
++        question = {'kind': 'web', 'phrase': 'operator service pricing',
++                    'decision_target': 'dimension_unit_margin', 'to_learn': 'What does the operator pay?'}
++        names = ['unreviewed', 'ready', 'wrong_scope']
++        rows = {n: {'name': n, 'focus_question': dict(question), 'frame': dict(frame),
++                    'focus_research_frame': dict(frame)} for n in names}
++        rows['wrong_scope']['focus_research_frame']['customer'] = 'other buyer'
++        reviewed = ReviewedSources.__new__(ReviewedSources)
++        reviewed.rows = [({**question, 'candidate': n, 'buyer': 'operator', 'transaction': 'one service',
++                           'question': question['to_learn']},
++                          {'url': 'https://example.invalid/' + n}, {'question_sha256': n})
++                         for n in ['ready', 'wrong_scope']]
++        prepared = {'focus': {'names': names}, 'candidates': list(rows.values())}
++        book = {'candidates': {n: {} for n in names}, 'dossiers': {}, 'decisions': {},
++                'standing': {'version': gpu.investigation.VERSION, 'at': gpu.investigation.now(),
++                             'costs': [], 'leads': [], 'stale': []}}
++        ledger = {'investigations': book, 'claims': {}, 'cycles': []}
++        invoked = []
++        def prohibit_fetch(*args, **kwargs):
++            raise AssertionError('network must never occur in this test')
++        sources = market_sources.Sources(index=SimpleNamespace(pages=[], errors=[]), fetch=prohibit_fetch)
++        def investigate(candidate, prior, ask, source_adapter, parse, **kwargs):
++            invoked.append(candidate['name'])
++            self.assertEqual(candidate['focus_research_frame'], frame)
++            self.assertEqual(candidate['payer'], 'operator')
++            self.assertEqual(candidate['value'], 'one service')
++            self.assertEqual(kwargs['focus_question'], question)
++            self.assertEqual(ask('read', 'synthetic test', {}, 30), {'answer': 1})
++            return {'verdict': 'OPEN', 'reason': 'fixture only', 'result': None,
++                    'stressed': None, 'findings': [], 'rounds': []}
++        reply = iter([{'model': 'm', 'finish': 'length', 'content': '{'},
++                      {'model': 'm', 'finish': 'stop', 'content': '{"answer":1}'}])
++        calls = []
++        with TemporaryDirectory() as temp:
++            root = Path(temp)
++            out = root / 'out'
++            out.mkdir()
++            state = root / 'ledger.json'
++            state.write_text(json.dumps(ledger))
++            with patch.object(gpu.runtime, 'state_at', return_value=ledger), \
++                 patch.object(gpu.runtime, 'commercial_model_maps', return_value={}), \
++                 patch.object(gpu.investigation, 'legacy_contexts', return_value={}), \
++                 patch.object(gpu.investigation, 'adopt'), \
++                 patch.object(gpu.investigation, 'investigate', side_effect=investigate), \
++                 patch.object(gpu.qualification, 'review_packets', return_value=[]), \
++                 patch.object(gpu.market_sources, 'Sources', return_value=sources), \
++                 patch.object(gpu, 'remaining', return_value=2000), \
++                 patch.object(self_hosted, '_stream', side_effect=lambda *a: next(reply)), \
++                 patch.object(self_hosted, '_record', side_effect=lambda row: calls.append(row)), \
++                 patch.object(self_hosted.time, 'sleep'), \
++                 patch.dict(os.environ, {'GB2_LLM_KEY': 'synthetic-only'}):
++                observed = gpu.investigations(state, 'https://abcd1234efgh-8000.proxy.runpod.net/v1/chat/completions',
++                                              'm', out, width=1, prepared=prepared, reviewed=reviewed)
++            self.assertEqual(invoked, ['ready'])
++            self.assertEqual([r['name'] for r in observed], ['ready'])
++            dispatch = json.loads((out/'focus-dispatch.json').read_text())
++            self.assertEqual((dispatch['ready_count'], dispatch['completed_count'],
++                              dispatch['not_dispatched_count']), (1, 1, 2))
++            self.assertEqual(dispatch['authority'], 'FOCUS_ROUTING_ACCOUNTING_ONLY_NOT_QUALIFICATION')
++            row = observed[0]
++            self.assertEqual(len(calls), 2)
++            self.assertEqual(len({c['logical_call_id'] for c in calls}), 1)
++            self.assertEqual([c['attempt'] for c in calls], [1, 2])
++            self.assertEqual([c['trace'] for c in calls], [
++                {'session_id': row['session_trace_id'], 'step': 'read', 'candidate': 'ready',
++                 'dossier_id': row['dossier_trace_id']}] * 2)
++            self.assertTrue(row['started_monotonic_ns'] <= calls[0]['attempt_started_monotonic_ns']
++                            <= calls[1]['attempt_finished_monotonic_ns'] <= row['finished_monotonic_ns'])
++            self.assertEqual(book['dossiers']['ready'][0]['throughput_trace_id'], row['dossier_trace_id'])
++            measured = attribution(calls)['sessions'][row['session_trace_id']]
++            self.assertEqual((measured['attempts'], measured['logical_calls'], measured['failed_attempts']), (2, 1, 1))
++            self.assertEqual(measured['by_dossier'][0]['candidate'], 'ready')
++            metrics = json.loads((out/'source-snapshot-metrics.json').read_text())
++            self.assertEqual(metrics['live_fetches'], 0)
++            self.assertIn('NOT_SEMANTIC_ADMISSION', metrics['authority'])
++
++if __name__ == '__main__':
++    unittest.main()

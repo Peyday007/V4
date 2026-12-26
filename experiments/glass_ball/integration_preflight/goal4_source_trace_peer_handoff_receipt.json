@@ -1,0 +1,99 @@
+{
+  "authority": "BOUNDED_OWNER_INTEGRATION_HANDOFF_ONLY_NOT_Af2065_NOT_DEPLOYED_NOT_GPU_AUTHORIZATION",
+  "g1": "86c81c5c386e18e324aadfd360fbc88a6ccc5072",
+  "g2": "8bc10cdb3a11e770207557f4960a2598202ceaad",
+  "g4": "d1885894c2b10637d38d9fe80edc724db308c5e6",
+  "g1_g4_common": "1910943a0dac599b04a521ae0e01a2f6cadfc7a5",
+  "patch": {
+    "filename": "goal4_source_trace_peer_handoff.patch",
+    "sha256": "4f3f7c98d03d9638b0a667bd3ff7a2084e27f689a055f41028f2c4e79c11e38f",
+    "blob": "6f4da2a0595ee1b27d0ca2746025d7c88e015b36",
+    "strict_git_apply": "PASS --check --index --whitespace=error and exact output comparison"
+  },
+  "runtime_files": {
+    "market_sources.py": {
+      "g1": "1567d5dc8a0f201f81a7f7c12d219123acfd38ce",
+      "common": "c180e5c091e081006acfd4557c3b91ac5e79e983",
+      "g4": "82814b8efcdf61958ddfa219850b8378bd9ac69e",
+      "projected": "ef4d2158f13718f23ddedf05a6a4553a3beb91ba"
+    },
+    "gpu_session.py": {
+      "g1": "4f5de05722e957ccd99d422b05aaa45d7ab5c346",
+      "common": "b1ffb4d04665de437cfc3e5b6f60a9903d96769c",
+      "g4": "81985e0fbe4619d676d6e841af6b32c4a9b040ba",
+      "projected": "2da49df7954fa528b0d808791ddf609b25a8b956"
+    },
+    "self_hosted.py": {
+      "g1": "5283c698ed52e50de8ad5000f9d2857d6a2a7c61",
+      "common": "5283c698ed52e50de8ad5000f9d2857d6a2a7c61",
+      "g4": "85b7dfe5b7f8ee591856a8e90e363f0fa0667efd",
+      "projected": "85b7dfe5b7f8ee591856a8e90e363f0fa0667efd"
+    }
+  },
+  "new_files": {
+    "goal4_attempt_attribution.py": "ce1c6366c239797bfa6703f6c8745b1c58508e73",
+    "test_goal4_attempt_attribution.py": "89ad8f3487f79609f5b10cdb5cd1e907f9934dcf",
+    "test_goal4_source_snapshots.py": "2eefa3e493254fcfd7f67d982de9c7e5695b0ad6",
+    "test_peer_g4_source_trace.py": "80b7811e2bbad56d2700aa2f82b193667a07f231"
+  },
+  "three_way_conflicts": {
+    "market_sources.py": {
+      "count": 1,
+      "resolution": "Retain G1 one-award-per-attributable-record, not verified payment; use G4 single reviewed initialization and exact same-session guide cache."
+    },
+    "gpu_session.py": {
+      "count": 3,
+      "resolution": "Retain exact G1 focus frame/question + payer/value; pass G4 candidate_ask trace wrapper to investigate; retain G1 review input checking, bounded-discovery condition and focus accounting. Remove trailing duplicate blank only."
+    },
+    "self_hosted.py": {
+      "count": 0,
+      "resolution": "Exact G4 blob, G1 equals common."
+    }
+  },
+  "unchanged_safety_runtime": {
+    "reviewed_source_priority.py": "a6d0402f189cc42e4ef66a436458cb2f486c76eb",
+    "research_preflight.py": "06a6bf15a54c3c63b0ee156b3fd996d81182268d",
+    "goal4_focus_dispatch.py": "1e21c8b859207137ce6dece8dd009d08215f6c04"
+  },
+  "red": {
+    "tests": 6,
+    "failures": 1,
+    "errors": 4,
+    "log_sha256": "5f84bc9c7f4b38828bf9e190189bf03ce171083b6f19332fb3e27b7984384870",
+    "specific": "8 same guide fetches vs expected 1; missing read_snapshot_metrics and candidate/dossier call telemetry."
+  },
+  "green": {
+    "tests": 38,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "log_sha256": "60ee7b34420436b83ca9434fddbdb9664b24b6887d60f3731c7f26e5ceb0ddf9",
+    "scope": [
+      "exact G4 source snapshot and attempt attribution tests",
+      "existing G1 integrity & GPU transport tests",
+      "existing peer focus dispatcher and protected review routing tests",
+      "synthetic focused-dispatch retry trace composition"
+    ]
+  },
+  "omissions": {
+    "g2_complete_branch_not_present": {
+      "comparison_changed_paths": 109,
+      "absent_in_bounded_peer": 96,
+      "absent_test_modules": 51
+    },
+    "g4_complete_branch_not_present": {
+      "comparison_changed_paths": 163,
+      "absent_in_bounded_peer": 126,
+      "absent_test_modules": 29
+    },
+    "bounded_cpu_projection": "Original source recovery, receipt lineage and full branch history still unavailable. G1 preflight preserved; G4 transport-only preflight not substituted. G4 separate preflight recovery handoff not included; exact current peer is not canonical or production."
+  },
+  "operations": {
+    "gpu_or_api_calls": 0,
+    "real_review_approvals": 0,
+    "commercial_actions": 0,
+    "ledger_mutation": false,
+    "network_tests": "Offline fixtures only; explicit no network transport."
+  },
+  "next": "Canonical owner/executor applies pinned G4 handoff to exact pinned G1 base, true three-way merges against original af2065; preserve conflicting original work and fail closed instead of overwrite. Independently review before updating protected workflow; no rental authorized."
+}
