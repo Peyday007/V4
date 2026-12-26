@@ -9,7 +9,7 @@ import re
 from execution_intelligence import NOT_AUTHORIZED,_fingerprint,_text,_ids
 from execution_workbench import _fields
 from execution_workbench_decisions import challenge
-from execution_dry_run import _reduce_fixture
+from execution_dry_run import _reduce_fixture, _fixture_id
 
 MANDATORY=("plan","owner_action","operator_access","scope","current_terms","data_permission",
            "not_suppressed","integration_ready","safe_retry","no_prior_effect")
@@ -42,20 +42,62 @@ def prepare(request,waves,task_id,criteria,mappings,action):
     return dict(blueprint,blueprint_fingerprint=_fingerprint(blueprint))
 
 
+def _replay_generic(b,scenario,*,max_events=512):
+    return _reduce_fixture(b,scenario,gates_required=b["required_gates"],scenario_protocol=PROTOCOL,
+        trace_protocol="goal5_generic_automation_fixture_trace_v1",cross_hold="CROSS_ALTERNATIVE_UNIT_REVIEW",
+        max_events=max_events,allow_fixture_resolution=True)
+
+
 def rehearse(request,waves,task_id,criteria,mappings,action,scenario):
     b=prepare(request,waves,task_id,criteria,mappings,action)
-    return _reduce_fixture(b,scenario,gates_required=b["required_gates"],scenario_protocol=PROTOCOL,
-                           trace_protocol="goal5_generic_automation_fixture_trace_v1",
-                           cross_hold="CROSS_ALTERNATIVE_UNIT_REVIEW",allow_fixture_resolution=True)
+    return _replay_generic(b,scenario)
+
+
+def prepare_fixture_resolution(request,waves,task_id,criteria,mappings,action,history,selections):
+    """Rebuild exact synthetic pending work and prepare explicitly chosen events.
+
+    The caller supplies the complete bounded scenario and an actual explicit
+    fixture choice for each selected pending original. No choices are inferred.
+    Returns a scenario append, not a retry, receipt, journal write, or action.
+    The existing reducer remains the final stale-state/effect gate at use.
+    """
+    b=prepare(request,waves,task_id,criteria,mappings,action)
+    previous=_replay_generic(b,history)
+    pending={row["request_id"]:row for row in previous["pending_ambiguous_reviews"]}
+    if not isinstance(selections,list) or not selections or len(selections)>len(pending):
+        raise ValueError("explicit bounded pending fixture selections required")
+    seen_events={row["event_id"] for row in history["events"]}
+    seen_requests=set();events=[]
+    for choice in selections:
+        _fields(choice,("request_id","ambiguous_event_fingerprint","outcome","event_id"))
+        rid=_fixture_id(choice["request_id"]);event_id=_fixture_id(choice["event_id"])
+        row=pending.get(rid)
+        if (row is None or rid in seen_requests or event_id in seen_events
+                or choice["ambiguous_event_fingerprint"]!=row["ambiguous_event_fingerprint"]
+                or choice["outcome"] not in row["allowed_simulated_outcomes"]):
+            raise ValueError("unique new fixture event and exact current original selection required")
+        seen_requests.add(rid);seen_events.add(event_id)
+        events.append(dict(event_id=event_id,request_id=rid,operator_id=row["operator_id"],
+            unit_id=row["unit_id"],alternative_id=row["alternative_id"],
+            fixture_resolution=dict(ambiguous_event_id=row["ambiguous_event_id"],
+                ambiguous_event_fingerprint=row["ambiguous_event_fingerprint"],outcome=choice["outcome"])))
+    # Validate the exact append with the owner reducer; no effect simulation
+    # beyond the explicit resolution events. A full journal stays full.
+    after=_replay_generic(b,{**history,"events":history["events"]+events})
+    if after["fixture_attempts"]!=previous["fixture_attempts"]:
+        raise ValueError("resolution preparation must not attempt any fixture effect")
+    scenario=dict(protocol=PROTOCOL,blueprint_fingerprint=b["blueprint_fingerprint"],events=events)
+    result=dict(protocol="goal5_fixture_resolution_preparation_v1",
+        blueprint_fingerprint=b["blueprint_fingerprint"],history_scenario_fingerprint=_fingerprint(history),
+        resolution_scenario=scenario,remaining_pending_request_ids=after["pending_ambiguous_request_ids"],
+        requires_fresh_gates_for_any_retry=True,fixture_attempts=0,external_effects=0,
+        actual_receipts_authenticated=False,execution_authorized=False,authority=NOT_AUTHORIZED)
+    return dict(result,preparation_fingerprint=_fingerprint(result))
 
 
 def rehearse_persisted(path,request,waves,task_id,criteria,mappings,action,scenario,*,initialize=False):
     """Exact generic blueprint and separate local synthetic journal per scope."""
     from execution_dry_state import _persist_fixture
     b=prepare(request,waves,task_id,criteria,mappings,action)
-    def reducer(blueprint,events,*,max_events):
-        return _reduce_fixture(blueprint,events,gates_required=blueprint["required_gates"],
-            scenario_protocol=PROTOCOL,trace_protocol="goal5_generic_automation_fixture_trace_v1",
-            cross_hold="CROSS_ALTERNATIVE_UNIT_REVIEW",max_events=max_events,allow_fixture_resolution=True)
     return _persist_fixture(path,b,scenario,initialize=initialize,state_protocol="goal5_generic_fixture_state_v1",
-        scenario_protocol=PROTOCOL,result_protocol="goal5_generic_persisted_fixture_trace_v1",reducer=reducer)
+        scenario_protocol=PROTOCOL,result_protocol="goal5_generic_persisted_fixture_trace_v1",reducer=_replay_generic)
