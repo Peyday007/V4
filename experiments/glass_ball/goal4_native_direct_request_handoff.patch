@@ -1,0 +1,50 @@
+diff --git a/experiments/glass_ball/research_preflight.py b/experiments/glass_ball/research_preflight.py
+index 0842d1c..e7afa13 100644
+--- a/experiments/glass_ball/research_preflight.py
++++ b/experiments/glass_ball/research_preflight.py
+@@ -100,7 +100,11 @@ def prepend_native_decisive_queries(state, candidates, screening, catalog, *, na
+         if direct is None and (task.get('kind')!='source_search' or task.get('variant')!='decisive'):continue
+         name=task['model']
+         if name not in book.get('candidates',{}):continue
+-        request=runtime.decisive_source_request(state,name,catalog)
++        # The direct adapter has already derived and validated this request
++        # against the same current state, catalog and selected task. Reuse
++        # only its in-process result; ordinary source search still derives
++        # its own request and the exact question/facet guard still applies.
++        request=direct['request'] if direct is not None else runtime.decisive_source_request(state,name,catalog)
+         if request['question']!=task['question'] or request['facet']!=task['facet']:raise ValueError('native source selection changed')
+         phrase=' '.join(request['query'].split())
+         if not 3<=len(phrase)<=80:
+diff --git a/experiments/glass_ball/test_native_direct_preflight.py b/experiments/glass_ball/test_native_direct_preflight.py
+index ce4305f..2f741db 100644
+--- a/experiments/glass_ball/test_native_direct_preflight.py
++++ b/experiments/glass_ball/test_native_direct_preflight.py
+@@ -79,6 +79,28 @@ class NativeDirectPreflightTest(unittest.TestCase):
+             lead['title']='Permit authority and actual ticket prices'
+             self.assertEqual(ndp.retained_direct_task(self.state,self.task,self.catalog,constraint_context=True)['query']['decision_target'],'dimension_unit_margin')
+ 
++    def test_preflight_reuses_only_exact_in_process_direct_request(self):
++        import research_preflight as pre
++        before=copy.deepcopy(self.state)
++        # Each plan rebuilds its own request, and retains the existing full
++        # direct adapter (receipt, provider, catalog and scope checks).
++        with patch.object(runtime,'mechanism_frontier',return_value=([],{'selected':[self.task]})), \
++             patch.object(runtime,'decisive_source_request',return_value=self.request) as requests:
++            for native in (True,False):
++                p=pre.prepare_plan(self.state,native_catalog=self.catalog,native_only=native)
++                self.assertEqual(requests.call_count,1)
++                self.assertEqual(p['candidates'][0]['native_decisive_task']['request'],self.request)
++                self.assertEqual(p['candidates'][0]['native_decisive_task']['direct_source']['url'],self.url)
++                requests.reset_mock()
++            # A new generated request that conflicts with the retained receipt
++            # must still hold rather than reusing last plan's request.
++            requests.return_value=dict(self.request,query='changed exact question query')
++            p=pre.prepare_plan(self.state,native_catalog=self.catalog,native_only=True)
++            self.assertEqual(requests.call_count,1)
++            self.assertEqual(p['query_count'],0)
++            self.assertEqual(p['native_decisive_source_tasks'],[])
++        self.assertEqual(self.state,before)
++
+     def test_wrong_receipt_scope_and_source_rejected(self):
+         for change in ('root','question','kind','receipt','provider','query','policy','title'):
+             with self.subTest(change=change):
