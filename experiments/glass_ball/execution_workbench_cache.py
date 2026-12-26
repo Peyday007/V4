@@ -86,6 +86,65 @@ def collect_reusing(request, directives, waves, *, reader, capture_origin="CALLE
     return _collect_from_plan(request,directives,plan_reuse(request,directives,waves),reader=reader,capture_origin=capture_origin)
 
 
+def collect_retained_version(request,directives,waves,selections):
+    """Opt-in review of exact still-active original versions, zero fresh reads.
+
+    Unlike automatic cache reuse, competing active hashes may be selected
+    explicitly one at a time. This prepares new quote-review items only; it
+    cannot clear a later failed read, re-use expired bytes, extend a cutoff,
+    or represent the selected body as the current source.
+    """
+    from execution_workbench_archive import MAX_RETAINED_WAVES
+    validated=_validate_history(waves)
+    if not validated[0] or len(validated[0])>=MAX_RETAINED_WAVES:
+        raise ValueError("bounded original archive capacity required")
+    merged=_project_history(request,validated)
+    work=prepare(request,directives)
+    urls=list(dict.fromkeys(u for item in work["work_items"] for u in item["urls"]))
+    if not isinstance(selections,list) or not 1<=len(selections)<=36:
+        raise ValueError("explicit bounded original version selectors required")
+    by_url={}
+    for row in selections:
+        _fields(row,("url","original_wave_fingerprint","text_sha256"))
+        url=_text(row["url"])
+        if url in by_url or url not in urls:
+            raise ValueError("one selected original version per exact directed URL")
+        by_url[url]=row
+    if set(by_url)!=set(urls):
+        raise ValueError("select an exact retained original for every directed URL")
+    active={h["wave_fingerprint"] for h in merged["history"] if h["status"]=="ACTIVE"}
+    originals={wid:(wave,at,captured) for wave,wid,_,_,at,captured in validated[1] if wid in active}
+    blocked=_expired_original_changes(validated[1],merged["history"])
+    latest_failed={}
+    for _,wid,receipt,_,at,captured in validated[1]:
+        if wid not in active:continue
+        for row in receipt["missing_reads"]:
+            url=row["url"];observed=(at,captured)
+            latest_failed[url]=max(latest_failed.get(url,observed),observed)
+    hits=[]
+    for url in urls:
+        choice=by_url[url];wid=_text(choice["original_wave_fingerprint"])
+        if url in blocked or wid not in originals:
+            raise ValueError("fresh read required or selected original is not active in current scope")
+        wave,at,captured=originals[wid];c=wave["collection"]
+        if url in latest_failed and latest_failed[url]>=(at,captured):
+            raise ValueError("selected original precedes unresolved read observation; fresh read required")
+        page=next((p for p in c["pages"] if p["url"]==url),None)
+        if (page is None or page["text_sha256"]!=choice["text_sha256"]
+                or any(r["url"]==url for r in c.get("reused_pages",[]))):
+            raise ValueError("exact original wave and body digest required")
+        hits.append(dict(page=page,lineage=dict(url=url,text_sha256=page["text_sha256"],
+            original_wave_fingerprint=wid,original_collection_fingerprint=c["collection_fingerprint"],
+            original_captured_at=c["captured_at"],original_capture_origin=c.get("fresh_capture_origin",c["capture_origin"]),
+            original_recheck_by=wave["recheck_by"])))
+    # All directed URLs must be served by the validated local cache. No
+    # external reader exists on this route, including on unexpected misses.
+    class NoReader:
+        def read(self,item,parse):raise RuntimeError("unexpected non-retained version request")
+    return _collect_from_plan(request,directives,dict(work=work,hits=hits,fresh_urls=[]),
+                              reader=NoReader(),capture_origin="IMPORTED_EXPLICIT_SNAPSHOT")
+
+
 def _collect_from_plan(request,directives,plan,*,reader,capture_origin):
     if request["origin"]=="FIXTURE" and isinstance(reader,Sources):
         raise ValueError("fixture may not use live research transport")

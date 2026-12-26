@@ -24,7 +24,7 @@ from execution_workbench_archive import pack,unpack,append
 from execution_workbench_automation import prepare as prepare_automation, rehearse as rehearse_automation
 from execution_workbench_tools import prepare_tool_choice, start_tool_choice, map_tool_choice_context, compare_tool_terms
 from execution_workbench_measurement import prepare_local_fixture, compare_local_fixture, review_local_fixture
-from execution_workbench_cache import plan_reuse, _collect_from_plan
+from execution_workbench_cache import plan_reuse, _collect_from_plan, collect_retained_version
 from execution_workbench_sources import prepare, collect, review, ingest_context
 from execution_workbench_queries import plan as plan_queries, search as search_queries, route as route_leads, route_coverage, route_bounded_coverage, suggest_anchors, suggest_anchor_components, apply_anchor_review
 from execution_workbench_round import start as start_round, complete as complete_round, preview as preview_round
@@ -162,6 +162,10 @@ def dispatch(envelope):
     if op == "compare_cohort":
         _fields(envelope, ("operation", "packet", "experiment", "design", "records", "observed_through"))
         return compare_cohort(envelope["packet"], envelope["experiment"], envelope["design"], envelope["records"], observed_through=envelope["observed_through"])
+    if op=="collect_retained_version":
+        keys=("request","directives","waves","selections")
+        _fields(envelope,("operation",*keys))
+        return collect_retained_version(*(envelope[k] for k in keys))
     if op in ("plan_reuse", "collect_reuse_snapshot"):
         keys = ("operation", "request", "directives", "waves")
         _fields(envelope, keys + (("snapshots",) if op == "collect_reuse_snapshot" else ()))
