@@ -14,7 +14,7 @@ from execution_workbench import build
 from execution_workbench_sources import collect
 from execution_workbench_retention import merge_context
 from execution_workbench_cache import plan_retained_reviews,collect_retained_version
-from execution_workbench_round import start,complete
+from execution_workbench_round import start,complete,start_retained_review_round
 from execution_workbench_heldout_context_benchmark import ORACLE,req,ts,OPTS
 
 # Each event is (minute, expiry-minute, task key, body label or None, reviewed).
@@ -145,23 +145,28 @@ def evaluate(repeats=3):
         actual_superiority_proven=False,execution_authorized=False,
         limitation="Baseline timed index only; workbench timed full fixture capture, validation, planning, review and replay. CPU times not like-for-like; compare work/accuracy only. No live/commercial improvement proven.")
 
+def packing_context(case,index):
+    q=req(case,case["w1"]);q["as_of"]=clock(0)
+    tasks={t["lever"]:t for t in build(q)["tasks"]}
+    specs=[("buyer",None,"buyer",60),("permissions","A","permission",60 if index%2==0 else 50)]
+    h=[]
+    for key,alt,label,expiry in specs:
+        url="https://fixture.example/packing/"+case["id"]+"/"+label
+        ds=[dict(task_id=tasks[key]["task_id"],alternative=alt,urls=[url])]
+        c=collect(q,ds,reader=Reader("Controlled "+label))
+        c["captured_at"]=clock(1)
+        c["collection_fingerprint"]=_fingerprint({k:v for k,v in c.items() if k!="collection_fingerprint"})
+        h.append(record(q,ds,c,clock(expiry),False))
+    return dict(q,as_of=clock(10)),h,specs
+
+
 def evaluate_packing():
     """Matched two-URL workloads: indexed baseline packs only equal cutoffs."""
     cases=json.loads(ORACLE.read_text())["cases"];rows=[]
     for index,case in enumerate(cases):
-        q=req(case,case["w1"]);q["as_of"]=clock(0)
-        tasks={t["lever"]:t for t in build(q)["tasks"]}
-        specs=[("buyer",None,"buyer",60),("permissions","A","permission",60 if index%2==0 else 50)]
+        q,h,specs=packing_context(case,index)
         expected=dict(waves=1 if index%2==0 else 2,reviews=2,reads=0)
         baseline=dict(waves=len({s[3] for s in specs}),reviews=len(specs),reads=0)
-        h=[]
-        for key,alt,label,expiry in specs:
-            url="https://fixture.example/packing/"+case["id"]+"/"+label
-            ds=[dict(task_id=tasks[key]["task_id"],alternative=alt,urls=[url])]
-            c=collect(q,ds,reader=Reader("Controlled "+label))
-            c["captured_at"]=clock(1)
-            c["collection_fingerprint"]=_fingerprint({k:v for k,v in c.items() if k!="collection_fingerprint"})
-            h.append(record(q,ds,c,clock(expiry),False))
         original=list(h);q=dict(q,as_of=clock(10));actual=dict(waves=0,reviews=0,reads=0)
         for _ in range(3):
             plan=plan_retained_reviews(q,h,max_batches=1)
@@ -180,5 +185,54 @@ def evaluate_packing():
         exact_cases=sum(r["exact"] for r in rows),
         actual_superiority_proven=False,execution_authorized=False,
         limitation="Synthetic matched work only; no measured live performance or commercial advantage.")
+
+def _direct_arm(q,h,direct):
+    """Both arms use exact retained originals, review equal scoped notes, and
+    validate appended waves. Baseline caller assembles the wave from worksheet
+    fields; direct caller selects batch and supplies only semantic notes."""
+    original=list(h);reviews=[];cutoffs=[];reads=waves=0
+    for _ in range(9):
+        plan=plan_retained_reviews(q,h,max_batches=1)
+        if not plan["batches"]:break
+        b=plan["batches"][0];current=plan["active_request"]
+        if direct:
+            r=start_retained_review_round(q,h,plan,b["batch_fingerprint"])
+            c=r["collection"];rec=record(current,r["directives"],c,b["recheck_by"])
+            out=complete(r,rec["notes"],recheck_by=None)
+            h=out["waves"]
+        else:
+            c=collect_retained_version(current,b["directives"],h,b["selections"])
+            h=[*h,record(current,b["directives"],c,b["recheck_by"])]
+            out=merge_context(current,h)
+        q=out["next_request"];waves+=1;reads+=c["metrics"]["reader_calls"];cutoffs.append(h[-1]["recheck_by"])
+        reviews.extend([i["task_id"],i["alternative"],i["url"],i["text_sha256"]] for i in c["review_items"])
+    else:raise AssertionError("direct review cycle did not converge")
+    projected=merge_context(q,h)
+    pending=sorted([[x["task_id"],p["alternative"],p["url"],p.get("text_sha256"),p.get("expired_text_sha256")]
+        for x in projected["unresolved"] for p in x["pending"]],key=lambda x:json.dumps(x,sort_keys=True))
+    return dict(waves=waves,reviews=sorted(reviews,key=lambda x:json.dumps(x,sort_keys=True)),reads=reads,cutoffs=cutoffs,
+        pending=pending,original_history_preserved=h[:len(original)]==original,
+        execution_authorized=projected["execution_authorized"])
+
+
+def evaluate_direct_rounds(repeats=3):
+    cases=json.loads(ORACLE.read_text())["cases"];rows=[]
+    for index,(case,scenario) in enumerate(zip(cases,SCENARIOS,strict=True)):
+        for mode in ("versions","packing"):
+            q,h,*_=context(case,scenario) if mode=="versions" else packing_context(case,index)
+            baseline_ms=[];direct_ms=[]
+            for _ in range(repeats):
+                t=process_time_ns();baseline=_direct_arm(q,h,False);baseline_ms.append((process_time_ns()-t)/1e6)
+                t=process_time_ns();direct=_direct_arm(q,h,True);direct_ms.append((process_time_ns()-t)/1e6)
+            rows.append(dict(case=case["id"],mode=mode,baseline=baseline,direct=direct,
+                   exact=baseline==direct,baseline_cpu_ms=median(baseline_ms),direct_cpu_ms=median(direct_ms),
+                   baseline_copied_batch_fields=3*baseline["waves"],direct_copied_batch_fields=direct["waves"]))
+    return dict(protocol="goal5_direct_retained_round_baseline_v1",cases=rows,exact_cases=sum(x["exact"] for x in rows),
+        waves=sum(x["direct"]["waves"] for x in rows),reviews=sum(len(x["direct"]["reviews"]) for x in rows),
+        reads=sum(x["direct"]["reads"] for x in rows),
+        baseline_copied_batch_fields=sum(x["baseline_copied_batch_fields"] for x in rows),
+        direct_copied_batch_fields=sum(x["direct_copied_batch_fields"] for x in rows),
+        actual_superiority_proven=False,execution_authorized=False,
+        limitation="Synthetic full validated replay. Count is explicit selection fields (directives, selectors, cutoff vs batch fingerprint), not observed human minutes; both require semantic review notes. No live speed or commercial superiority.")
 
 if __name__=="__main__":print(json.dumps(evaluate(),sort_keys=True,indent=2))

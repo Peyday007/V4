@@ -1,0 +1,464 @@
+{
+  "actual_superiority_proven": false,
+  "baseline_copied_batch_fields": 33,
+  "cases": [
+    {
+      "baseline": {
+        "cutoffs": [
+          "2027-01-04T10:00:00Z",
+          "2027-01-04T10:00:00Z"
+        ],
+        "execution_authorized": false,
+        "original_history_preserved": true,
+        "pending": [],
+        "reads": 0,
+        "reviews": [
+          [
+            "0e9678f03c9e53074511fe7697a5ecc0afe4262ccd51983499e28d0672f12fba",
+            null,
+            "https://fixture.example/version-benchmark/optical-pattern-cutouts",
+            "386d70794657b3f187a2a408624836c204487401ac358a1aa00e7408bf087747"
+          ],
+          [
+            "0e9678f03c9e53074511fe7697a5ecc0afe4262ccd51983499e28d0672f12fba",
+            null,
+            "https://fixture.example/version-benchmark/optical-pattern-cutouts",
+            "9b35f38e889f5ad65e92fd2e9cdaf4205bd922a08129d5daeefa8d3c5349526a"
+          ]
+        ],
+        "waves": 2
+      },
+      "baseline_copied_batch_fields": 6,
+      "baseline_cpu_ms": 28.616731,
+      "case": "optical-pattern-cutouts",
+      "direct": {
+        "cutoffs": [
+          "2027-01-04T10:00:00Z",
+          "2027-01-04T10:00:00Z"
+        ],
+        "execution_authorized": false,
+        "original_history_preserved": true,
+        "pending": [],
+        "reads": 0,
+        "reviews": [
+          [
+            "0e9678f03c9e53074511fe7697a5ecc0afe4262ccd51983499e28d0672f12fba",
+            null,
+            "https://fixture.example/version-benchmark/optical-pattern-cutouts",
+            "386d70794657b3f187a2a408624836c204487401ac358a1aa00e7408bf087747"
+          ],
+          [
+            "0e9678f03c9e53074511fe7697a5ecc0afe4262ccd51983499e28d0672f12fba",
+            null,
+            "https://fixture.example/version-benchmark/optical-pattern-cutouts",
+            "9b35f38e889f5ad65e92fd2e9cdaf4205bd922a08129d5daeefa8d3c5349526a"
+          ]
+        ],
+        "waves": 2
+      },
+      "direct_copied_batch_fields": 2,
+      "direct_cpu_ms": 32.935444,
+      "exact": true,
+      "mode": "versions"
+    },
+    {
+      "baseline": {
+        "cutoffs": [
+          "2027-01-04T10:00:00Z"
+        ],
+        "execution_authorized": false,
+        "original_history_preserved": true,
+        "pending": [],
+        "reads": 0,
+        "reviews": [
+          [
+            "0e9678f03c9e53074511fe7697a5ecc0afe4262ccd51983499e28d0672f12fba",
+            null,
+            "https://fixture.example/packing/optical-pattern-cutouts/buyer",
+            "a319fe71f6e883612265601ac20a51be94fa17f85f36c777279f29aa4247d810"
+          ],
+          [
+            "466e6cc114c9e840b25dcc22518a199c89fdf19a1a30d4c4af27b0d24dc2baf1",
+            "A",
+            "https://fixture.example/packing/optical-pattern-cutouts/permission",
+            "fe5775c7ce8d665fa789967ae665f6ecf81968ca8c9d22dbe893d432d1e6a48f"
+          ]
+        ],
+        "waves": 1
+      },
+      "baseline_copied_batch_fields": 3,
+      "baseline_cpu_ms": 11.738203,
+      "case": "optical-pattern-cutouts",
+      "direct": {
+        "cutoffs": [
+          "2027-01-04T10:00:00Z"
+        ],
+        "execution_authorized": false,
+        "original_history_preserved": true,
+        "pending": [],
+        "reads": 0,
+        "reviews": [
+          [
+            "0e9678f03c9e53074511fe7697a5ecc0afe4262ccd51983499e28d0672f12fba",
+            null,
+            "https://fixture.example/packing/optical-pattern-cutouts/buyer",
+            "a319fe71f6e883612265601ac20a51be94fa17f85f36c777279f29aa4247d810"
+          ],
+          [
+            "466e6cc114c9e840b25dcc22518a199c89fdf19a1a30d4c4af27b0d24dc2baf1",
+            "A",
+            "https://fixture.example/packing/optical-pattern-cutouts/permission",
+            "fe5775c7ce8d665fa789967ae665f6ecf81968ca8c9d22dbe893d432d1e6a48f"
+          ]
+        ],
+        "waves": 1
+      },
+      "direct_copied_batch_fields": 1,
+      "direct_cpu_ms": 12.599439,
+      "exact": true,
+      "mode": "packing"
+    },
+    {
+      "baseline": {
+        "cutoffs": [
+          "2027-01-04T10:00:00Z"
+        ],
+        "execution_authorized": false,
+        "original_history_preserved": true,
+        "pending": [],
+        "reads": 0,
+        "reviews": [
+          [
+            "1a8c4d51dfc33269b60ff6fcf6846fc131258f44fb720eb34b9504d99e283fa7",
+            null,
+            "https://fixture.example/version-benchmark/thermal-sample-insert-kits",
+            "7ea80ae264ae02063d37f1a7e690a98b7b0526a20c2ead87a08cfdcb2e420183"
+          ],
+          [
+            "6313c7aafb38ff61a13b8506152819521daf3fbf271ec5f4f3cb024ad87dd3ec",
+            "A",
+            "https://fixture.example/version-benchmark/thermal-sample-insert-kits",
+            "7ea80ae264ae02063d37f1a7e690a98b7b0526a20c2ead87a08cfdcb2e420183"
+          ]
+        ],
+        "waves": 1
+      },
+      "baseline_copied_batch_fields": 3,
+      "baseline_cpu_ms": 12.800234,
+      "case": "thermal-sample-insert-kits",
+      "direct": {
+        "cutoffs": [
+          "2027-01-04T10:00:00Z"
+        ],
+        "execution_authorized": false,
+        "original_history_preserved": true,
+        "pending": [],
+        "reads": 0,
+        "reviews": [
+          [
+            "1a8c4d51dfc33269b60ff6fcf6846fc131258f44fb720eb34b9504d99e283fa7",
+            null,
+            "https://fixture.example/version-benchmark/thermal-sample-insert-kits",
+            "7ea80ae264ae02063d37f1a7e690a98b7b0526a20c2ead87a08cfdcb2e420183"
+          ],
+          [
+            "6313c7aafb38ff61a13b8506152819521daf3fbf271ec5f4f3cb024ad87dd3ec",
+            "A",
+            "https://fixture.example/version-benchmark/thermal-sample-insert-kits",
+            "7ea80ae264ae02063d37f1a7e690a98b7b0526a20c2ead87a08cfdcb2e420183"
+          ]
+        ],
+        "waves": 1
+      },
+      "direct_copied_batch_fields": 1,
+      "direct_cpu_ms": 12.632263,
+      "exact": true,
+      "mode": "versions"
+    },
+    {
+      "baseline": {
+        "cutoffs": [
+          "2027-01-04T10:00:00Z",
+          "2027-01-04T09:50:00Z"
+        ],
+        "execution_authorized": false,
+        "original_history_preserved": true,
+        "pending": [],
+        "reads": 0,
+        "reviews": [
+          [
+            "1a8c4d51dfc33269b60ff6fcf6846fc131258f44fb720eb34b9504d99e283fa7",
+            null,
+            "https://fixture.example/packing/thermal-sample-insert-kits/buyer",
+            "a319fe71f6e883612265601ac20a51be94fa17f85f36c777279f29aa4247d810"
+          ],
+          [
+            "6313c7aafb38ff61a13b8506152819521daf3fbf271ec5f4f3cb024ad87dd3ec",
+            "A",
+            "https://fixture.example/packing/thermal-sample-insert-kits/permission",
+            "fe5775c7ce8d665fa789967ae665f6ecf81968ca8c9d22dbe893d432d1e6a48f"
+          ]
+        ],
+        "waves": 2
+      },
+      "baseline_copied_batch_fields": 6,
+      "baseline_cpu_ms": 20.383007,
+      "case": "thermal-sample-insert-kits",
+      "direct": {
+        "cutoffs": [
+          "2027-01-04T10:00:00Z",
+          "2027-01-04T09:50:00Z"
+        ],
+        "execution_authorized": false,
+        "original_history_preserved": true,
+        "pending": [],
+        "reads": 0,
+        "reviews": [
+          [
+            "1a8c4d51dfc33269b60ff6fcf6846fc131258f44fb720eb34b9504d99e283fa7",
+            null,
+            "https://fixture.example/packing/thermal-sample-insert-kits/buyer",
+            "a319fe71f6e883612265601ac20a51be94fa17f85f36c777279f29aa4247d810"
+          ],
+          [
+            "6313c7aafb38ff61a13b8506152819521daf3fbf271ec5f4f3cb024ad87dd3ec",
+            "A",
+            "https://fixture.example/packing/thermal-sample-insert-kits/permission",
+            "fe5775c7ce8d665fa789967ae665f6ecf81968ca8c9d22dbe893d432d1e6a48f"
+          ]
+        ],
+        "waves": 2
+      },
+      "direct_copied_batch_fields": 2,
+      "direct_cpu_ms": 21.567994,
+      "exact": true,
+      "mode": "packing"
+    },
+    {
+      "baseline": {
+        "cutoffs": [],
+        "execution_authorized": false,
+        "original_history_preserved": true,
+        "pending": [
+          [
+            "d4fe714e746dfd0f834c4c8f0bab91acc8f307484b8597a566cc83e0aad4cb20",
+            null,
+            "https://fixture.example/version-benchmark/group-cue-sequence-handoff",
+            null,
+            "bd01e0fdd00c6a8572fc83f0154bd08f5fe3d68eba7a069890d3996e96ac8cb2"
+          ]
+        ],
+        "reads": 0,
+        "reviews": [],
+        "waves": 0
+      },
+      "baseline_copied_batch_fields": 0,
+      "baseline_cpu_ms": 3.392398,
+      "case": "group-cue-sequence-handoff",
+      "direct": {
+        "cutoffs": [],
+        "execution_authorized": false,
+        "original_history_preserved": true,
+        "pending": [
+          [
+            "d4fe714e746dfd0f834c4c8f0bab91acc8f307484b8597a566cc83e0aad4cb20",
+            null,
+            "https://fixture.example/version-benchmark/group-cue-sequence-handoff",
+            null,
+            "bd01e0fdd00c6a8572fc83f0154bd08f5fe3d68eba7a069890d3996e96ac8cb2"
+          ]
+        ],
+        "reads": 0,
+        "reviews": [],
+        "waves": 0
+      },
+      "direct_copied_batch_fields": 0,
+      "direct_cpu_ms": 3.319058,
+      "exact": true,
+      "mode": "versions"
+    },
+    {
+      "baseline": {
+        "cutoffs": [
+          "2027-01-04T10:00:00Z"
+        ],
+        "execution_authorized": false,
+        "original_history_preserved": true,
+        "pending": [],
+        "reads": 0,
+        "reviews": [
+          [
+            "8d4604da74fed3dc6e83fad8234c10e345b30bea5337a046b8c30352c2f0bbbe",
+            "A",
+            "https://fixture.example/packing/group-cue-sequence-handoff/permission",
+            "fe5775c7ce8d665fa789967ae665f6ecf81968ca8c9d22dbe893d432d1e6a48f"
+          ],
+          [
+            "d4fe714e746dfd0f834c4c8f0bab91acc8f307484b8597a566cc83e0aad4cb20",
+            null,
+            "https://fixture.example/packing/group-cue-sequence-handoff/buyer",
+            "a319fe71f6e883612265601ac20a51be94fa17f85f36c777279f29aa4247d810"
+          ]
+        ],
+        "waves": 1
+      },
+      "baseline_copied_batch_fields": 3,
+      "baseline_cpu_ms": 11.585227,
+      "case": "group-cue-sequence-handoff",
+      "direct": {
+        "cutoffs": [
+          "2027-01-04T10:00:00Z"
+        ],
+        "execution_authorized": false,
+        "original_history_preserved": true,
+        "pending": [],
+        "reads": 0,
+        "reviews": [
+          [
+            "8d4604da74fed3dc6e83fad8234c10e345b30bea5337a046b8c30352c2f0bbbe",
+            "A",
+            "https://fixture.example/packing/group-cue-sequence-handoff/permission",
+            "fe5775c7ce8d665fa789967ae665f6ecf81968ca8c9d22dbe893d432d1e6a48f"
+          ],
+          [
+            "d4fe714e746dfd0f834c4c8f0bab91acc8f307484b8597a566cc83e0aad4cb20",
+            null,
+            "https://fixture.example/packing/group-cue-sequence-handoff/buyer",
+            "a319fe71f6e883612265601ac20a51be94fa17f85f36c777279f29aa4247d810"
+          ]
+        ],
+        "waves": 1
+      },
+      "direct_copied_batch_fields": 1,
+      "direct_cpu_ms": 12.43622,
+      "exact": true,
+      "mode": "packing"
+    },
+    {
+      "baseline": {
+        "cutoffs": [
+          "2027-01-04T10:00:00Z",
+          "2027-01-04T10:00:00Z"
+        ],
+        "execution_authorized": false,
+        "original_history_preserved": true,
+        "pending": [],
+        "reads": 0,
+        "reviews": [
+          [
+            "b72030970708e32d97232f473fda83b350022f3d7c5972d4562a7748f9e567ba",
+            null,
+            "https://fixture.example/version-benchmark/loop-return-capsule-exchange",
+            "58041896a6fbc988b5873c27c53c9a2393b2f00f994d964fd4b79e129d76498d"
+          ],
+          [
+            "b72030970708e32d97232f473fda83b350022f3d7c5972d4562a7748f9e567ba",
+            null,
+            "https://fixture.example/version-benchmark/loop-return-capsule-exchange",
+            "e94c3d89843379523a21a8ca6acd14e9cbf0a5aaa6f7be25d5a6be270c324b5c"
+          ]
+        ],
+        "waves": 2
+      },
+      "baseline_copied_batch_fields": 6,
+      "baseline_cpu_ms": 24.198367,
+      "case": "loop-return-capsule-exchange",
+      "direct": {
+        "cutoffs": [
+          "2027-01-04T10:00:00Z",
+          "2027-01-04T10:00:00Z"
+        ],
+        "execution_authorized": false,
+        "original_history_preserved": true,
+        "pending": [],
+        "reads": 0,
+        "reviews": [
+          [
+            "b72030970708e32d97232f473fda83b350022f3d7c5972d4562a7748f9e567ba",
+            null,
+            "https://fixture.example/version-benchmark/loop-return-capsule-exchange",
+            "58041896a6fbc988b5873c27c53c9a2393b2f00f994d964fd4b79e129d76498d"
+          ],
+          [
+            "b72030970708e32d97232f473fda83b350022f3d7c5972d4562a7748f9e567ba",
+            null,
+            "https://fixture.example/version-benchmark/loop-return-capsule-exchange",
+            "e94c3d89843379523a21a8ca6acd14e9cbf0a5aaa6f7be25d5a6be270c324b5c"
+          ]
+        ],
+        "waves": 2
+      },
+      "direct_copied_batch_fields": 2,
+      "direct_cpu_ms": 25.95935,
+      "exact": true,
+      "mode": "versions"
+    },
+    {
+      "baseline": {
+        "cutoffs": [
+          "2027-01-04T10:00:00Z",
+          "2027-01-04T09:50:00Z"
+        ],
+        "execution_authorized": false,
+        "original_history_preserved": true,
+        "pending": [],
+        "reads": 0,
+        "reviews": [
+          [
+            "b72030970708e32d97232f473fda83b350022f3d7c5972d4562a7748f9e567ba",
+            null,
+            "https://fixture.example/packing/loop-return-capsule-exchange/buyer",
+            "a319fe71f6e883612265601ac20a51be94fa17f85f36c777279f29aa4247d810"
+          ],
+          [
+            "c95a0993f86d7ae29e60063fa77706299bfd301e7e29ed58878999f822f0a7d9",
+            "A",
+            "https://fixture.example/packing/loop-return-capsule-exchange/permission",
+            "fe5775c7ce8d665fa789967ae665f6ecf81968ca8c9d22dbe893d432d1e6a48f"
+          ]
+        ],
+        "waves": 2
+      },
+      "baseline_copied_batch_fields": 6,
+      "baseline_cpu_ms": 20.903032,
+      "case": "loop-return-capsule-exchange",
+      "direct": {
+        "cutoffs": [
+          "2027-01-04T10:00:00Z",
+          "2027-01-04T09:50:00Z"
+        ],
+        "execution_authorized": false,
+        "original_history_preserved": true,
+        "pending": [],
+        "reads": 0,
+        "reviews": [
+          [
+            "b72030970708e32d97232f473fda83b350022f3d7c5972d4562a7748f9e567ba",
+            null,
+            "https://fixture.example/packing/loop-return-capsule-exchange/buyer",
+            "a319fe71f6e883612265601ac20a51be94fa17f85f36c777279f29aa4247d810"
+          ],
+          [
+            "c95a0993f86d7ae29e60063fa77706299bfd301e7e29ed58878999f822f0a7d9",
+            "A",
+            "https://fixture.example/packing/loop-return-capsule-exchange/permission",
+            "fe5775c7ce8d665fa789967ae665f6ecf81968ca8c9d22dbe893d432d1e6a48f"
+          ]
+        ],
+        "waves": 2
+      },
+      "direct_copied_batch_fields": 2,
+      "direct_cpu_ms": 21.614478,
+      "exact": true,
+      "mode": "packing"
+    }
+  ],
+  "direct_copied_batch_fields": 11,
+  "exact_cases": 8,
+  "execution_authorized": false,
+  "limitation": "Synthetic full validated replay. Count is explicit selection fields (directives, selectors, cutoff vs batch fingerprint), not observed human minutes; both require semantic review notes. No live speed or commercial superiority.",
+  "protocol": "goal5_direct_retained_round_baseline_v1",
+  "reads": 0,
+  "reviews": 14,
+  "waves": 11
+}

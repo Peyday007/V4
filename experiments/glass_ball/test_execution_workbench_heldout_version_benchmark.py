@@ -1,7 +1,16 @@
 import unittest
-from execution_workbench_heldout_version_benchmark import evaluate,evaluate_packing
+from execution_workbench_heldout_version_benchmark import evaluate,evaluate_packing,evaluate_direct_rounds
 
 class HeldoutVersionBenchmark(unittest.TestCase):
+    def test_direct_round_matches_manual_validated_replay(self):
+        r=evaluate_direct_rounds(repeats=1)
+        self.assertEqual(r["exact_cases"],8)
+        self.assertEqual((r["waves"],r["reviews"],r["reads"]),(11,14,0))
+        self.assertEqual((r["baseline_copied_batch_fields"],r["direct_copied_batch_fields"]),(33,11))
+        self.assertTrue(all(x["direct"]["original_history_preserved"] and not x["direct"]["execution_authorized"] for x in r["cases"]))
+        self.assertTrue(any(x["direct"]["pending"] for x in r["cases"]))
+        self.assertFalse(r["actual_superiority_proven"])
+
     def test_packing_matches_independent_cutoff_index(self):
         result=evaluate_packing()
         self.assertEqual(result["exact_cases"],4)
