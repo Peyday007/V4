@@ -1,0 +1,123 @@
+{
+  "schema": "g1_external_commercial_evidence_stop_v1",
+  "as_of": "2026-12-25",
+  "authority": "EXACT_EXISTING_PUBLIC_CONTEXT_RECONCILIATION_NO_NEW_SOURCE_SEARCH_OR_QUALIFICATION",
+  "original_run": "51836815409",
+  "immutable_ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "decision_coverage": [
+    {
+      "artifact": "goal1_prior_lanes_decision_only_c8c83d97.json",
+      "sha256": "013d49511a512e97abdb1d421f1cd4adc26e6bc5311af3f0b6dfc7e0bb957072"
+    },
+    {
+      "artifact": "goal1_residual_85_coverage_51836815409.json",
+      "sha256": "4594a9074d5603d0b266a251104d4872f602581b8624e0cb0fe964137b9b7c32"
+    }
+  ],
+  "prior_stronger_evidence_routes_not_ranked": [
+    {
+      "candidate_id": "grease_trap_quarterly_cleaning",
+      "prior_receipt": {
+        "artifact": "goal1_grease_private_buyer_receipt_51836815409.json",
+        "sha256": "f7053997a0bcf99a3e2249166225ff083d11ac81ee95f1977094b97f09476e52"
+      },
+      "known": "Named buyer-side historical recurring contracting including grease pumping and line jetting; current corporate inquiry route. Generic invoice template net60, distinct from actual private terms.",
+      "source_urls": [
+        "https://www.darden.com/our-company/doing-business-with-darden/",
+        "https://cdn.ymaws.com/www.rfmaonline.com/resource/resmgr/facilitator_searchable_pdfs/2020_octnov/v.arndt_fm_profile.pdf#page=2"
+      ],
+      "decisive_private_gate": "Actual current buyer-approved procurement scope and lawful approved supplier with same-service site/device volume, interval, line-jetting, price, delivery, collection and commitments; earlier 30-day sensitivity adverse without exact shorter clearing terms."
+    },
+    {
+      "candidate_id": "dog_poop_removal",
+      "prior_receipt": {
+        "artifact": "goal1_private_station_procurement_cam_scope_51836815409.json",
+        "sha256": "5ecd7210fb2eb1222bfed9c73ece88184fb98b69c74974c4c3ef492bf24a3ab5"
+      },
+      "known": "Actual private HOA historical procurement/renewal/failure recovery; CAM role limits and maintenance-only alternative. Not current open buyer or earned fee.",
+      "source_urls": [
+        "https://flsenate.gov/Laws/Statutes/2026/468.431",
+        "https://www.flsenate.gov/Laws/Statutes/2026/468.432"
+      ],
+      "decisive_private_gate": "Current authorized buyer issue or renewal, exact station count/route/frequency and incumbent terms, permissible maintenance-only role and matching local provider contract including insurance, materials, disposal, failure recovery and payment timing."
+    },
+    {
+      "candidate_id": "radon_testing",
+      "prior_receipt": {
+        "artifact": "goal1_radon_exact_validation_gate_51836815409.json",
+        "sha256": "e4f079874704ba17c34f3f4ae3beacb5e608055ecf9c99fe99e0abe1d95a60e1"
+      },
+      "known": "Specific Florida subcontract exception previously verified; exact-site zoning was for tutoring-services address change, not demonstrated K-12 occupancy or untested radon obligation. Public test history search stopped.",
+      "source_urls": [
+        "https://flrules.org/gateway/ruleNo.asp?id=64E-5.1203",
+        "https://www.floridahealth.gov/community-environmental-public-health/environmental-public-health/air-quality/radon/mandatory-testing/"
+      ],
+      "decisive_private_gate": "Actual appropriate occupancy class and unmet test need, buyer authority and exact scope before any supplier quote; if no unmet requirement, no quote or outreach."
+    },
+    {
+      "candidate_id": "fire_alarm_inspection_coordination",
+      "prior_receipt": {
+        "artifact": "goal1_root_market_validation_gate_51836815409.json",
+        "sha256": "130f1dd0a0913526655f01f9f5ddb9d9be4a1394cac070b18629e75316e55f37"
+      },
+      "known": "Named supplier advertises separately quoted/billed office coordination from licensed fieldwork; buyer directly hires/pays fieldwork. No current buyer or actual standalone fee.",
+      "source_urls": [
+        "https://www.safetycitycompliance.com/services.html"
+      ],
+      "decisive_private_gate": "Current allowed local coordinator role, buyer-approved separate coordinator fee/deadline and exact licensed field provider agreement paid by customer; actual fee clearing and complete coordination costs."
+    },
+    {
+      "candidate_id": "wholesale_product_distribution",
+      "prior_receipt": {
+        "artifact": "goal1_root_market_validation_gate_51836815409.json",
+        "sha256": "130f1dd0a0913526655f01f9f5ddb9d9be4a1394cac070b18629e75316e55f37"
+      },
+      "known": "Supply-only HVAC filters: specified 6-box/72-pallet nominal product, suppliers advertise reviewed wholesale access, terms, drop-ship; direct offer also available to facilities. No accepted exact price/SKU, approved account, actual buyer PO or payment.",
+      "source_urls": [
+        "https://dcfilters.com/product/24x24x4-pleated-air-filters/",
+        "https://www.factorydirectfilters.com/pages/wholesale",
+        "https://infinitehvacfilters.com/pages/wholesale"
+      ],
+      "decisive_private_gate": "Current authorized buyer order/specification and fulfilled purchase/payment terms including direct comparator, approved reseller-specific supplier quotation with matched exact dimensions, MERV, quantity, cost, delivery, credit/returns and shipment commitments."
+    }
+  ],
+  "other_conditional_public_contexts": [
+    {
+      "artifact": "real_evidence_handoff_20261225.json",
+      "sha256": "a39cb697719ebcf1da2094388e8ba4a56a6d734ee162f3235e6c7e403d714a41"
+    },
+    {
+      "artifact": "roadie_route_permission_correction.json",
+      "sha256": "3c3cffd17a8e64f9d119d800bcc5478825a8a6bdad83a0c2dae285b52522e075"
+    },
+    {
+      "artifact": "childcare_background_check_scope_correction.json",
+      "sha256": "4cf435cfd58dc35379b2c3ae0e8f9571b87949dad38746e09087fc787d5adf12"
+    },
+    {
+      "artifact": "hazardous_waste_manifest_scope_correction.json",
+      "sha256": "13ec5c35436694319b81ae5c4487c439ff4d433be5ec49dd19034f3a6f8b0488"
+    },
+    {
+      "artifact": "perishable_local_produce_scope_correction.json",
+      "sha256": "6a08c4b553c85d11e7a79f89ce4f785a0e384bdaac3acbb61c6be6a48da88b3f"
+    }
+  ],
+  "decision": "Retained leading routes have relevant public sources but missing actual current counterparty approval, negotiated scope/fee and operator authority or terms. Further generic public lookup cannot produce that specific private agreement. Do not infer other candidates impossible or stop GB2 on materially new evidence. No new route or qualification asserted.",
+  "minimal_external_input": {
+    "owner": "Current authenticated numeric net/cleared cash objective and deadline, permitted preproof and total cash, intended geography/entity/actual resources and authorization scope. Historical operating targets are not current facts.",
+    "prefer_read_only": "Provide or permit review of already-existing scoped buyer order/accepted commercial fee or procurement need, current permissions and matched authorized fulfillment/wholesale quote including price, dates, costs and settlement; limit/redact unnecessary identity and private info. Original receipt access requires separate verified authorization.",
+    "otherwise_separately_authorize": "One bounded no-spend nonbinding buyer need/role validation using authorized channel, strictly matched truthful scope; only after actual unmet need and lawful authority, one provider quote with exact terms. No signup, commitment, charge, contact or private retrieval absent separate explicit authorization. If gate fails park that route and preserve unknowns.",
+    "advance": "When independent review verifies sufficiently complete actual terms and objective fit, use GB1 handoff immediately; real cleared cash and delivery evidence remain separately measured. No projection counts as paid demand."
+  },
+  "actions": {
+    "new_web_searches": 0,
+    "contacts": 0,
+    "new_costs_usd": 0,
+    "account_creations": 0,
+    "private_records_accessed": 0,
+    "qualified_added": 0,
+    "ranked_candidates": false,
+    "remote_writes": false
+  }
+}
