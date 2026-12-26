@@ -58,9 +58,9 @@ def case(f,raw,second=None,*,all_receipts=False):
         body=replace(body);addresses+=list(replacements.values())
     response=dict(protocol=t['response_protocol'],protected_request_fingerprint=t['fingerprint'],plan_review_response=body)
     auth=SimpleNamespace(authenticated_response=lambda *a,**k:(response,identity()))
-    def run(manifest=None,state=s):
+    def run(manifest=None,state=s,*,alternatives=None,goal=g):
         with patch.object(qualification,'verify_independent_review',side_effect=verified,create=True),patch.dict(sys.modules,review_authority=auth):
-            return invoke(state,proposal,g,refs,[t['fingerprint']+':43'],recovery=manifest)
+            return invoke(state,proposal if alternatives is None else [proposal,*alternatives],goal,refs,[t['fingerprint']+':43'],recovery=manifest)
     first=run();r=first['gb2_integration']['plan_review_receipts'][0]
     manifest=dict(protocol='gb1_plan_receipt_recovery_v1',routes=[dict(protected_request_fingerprint=t['fingerprint'],
         review_receipt_fingerprint=p.fingerprint(r),response_fingerprint=r['response_fingerprint'],

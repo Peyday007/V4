@@ -21,7 +21,7 @@ def invoke(state, p, goal, candidate_refs, plan_refs=None, *, recovery=None):
         path=Path(tmp)
         ledger=state if isinstance(state,Path) else path/'state.json'
         if not isinstance(state,Path):ledger.write_text(json.dumps(state))
-        (path/'proposal.json').write_text(json.dumps([p]))
+        (path/'proposal.json').write_text(json.dumps(p if isinstance(p,list) else [p]))
         (path/'goal.json').write_text(json.dumps(goal))
         recovery_path=None
         if recovery is not None:

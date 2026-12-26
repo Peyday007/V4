@@ -2294,6 +2294,139 @@ def whole_plan_review_preparation(target,receipt,route,recovery_set):
     return packet
 
 
+WHOLE_CHALLENGE_PROTOCOL='gb1_whole_objective_challenge_manifest_v1'
+
+
+def whole_plan_challenge_manifest(goal,proposals,result):
+    """Bind the ENTIRE current objective decision input, not just one fit.
+
+    Only called at the coordinator-local end of attach, after the existing
+    exact review and receipt-recovery owners have run. The canonical result
+    digest covers the actual audit, all review claims, counterevidence,
+    deterministic byte/role checks and conditional comparison. Original
+    proposals are separately hashed, including rejected/unmodelled alternatives.
+    No raw receipt data, external lookup, preference ranking or authorization.
+    The independent review consumer must regenerate this snapshot on change,
+    obtain the original input/output and actual independent lineage separately.
+    """
+    integration=result['gb2_integration']
+    denied={'protocol':WHOLE_CHALLENGE_PROTOCOL,'selected_alternative':None,
+            'whole_plan_review_verified':False,'independent_lineage_verified':False,
+            'evidence_verified':False,'execution_authorized':False,
+            'authority':'EXACT_CURRENT_WHOLE_OBJECTIVE_INPUT_MANIFEST_ONLY; NO INDEPENDENT DECISION OR APPROVAL'}
+    try:
+        if not isinstance(proposals,list):raise ValueError('proposal list required')
+        audited={}
+        for item in result['proposals']:
+            index=item['index']
+            if type(index) is not int or index<0 or index>=len(proposals) or index in audited:
+                raise ValueError('invalid alternative audit index')
+            audited[index]=item
+        rows=[];ready=[]
+        for index,raw in enumerate(proposals):
+            item=audited.get(index,{})
+            link=item.get('gb2_binding',{})
+            target=link.get('protected_plan_review_request',{})
+            route=link.get('plan_review_resolution',{})
+            stage=link.get('whole_plan_review_preparation',{})
+            preparation=stage.get('status')
+            if route.get('status')=='HOLD_CONTRADICTION_REVISE_OR_STOP':
+                disposition='HOLD_REVIEW_CONTRADICTION'
+            elif preparation=='INDEPENDENT_WHOLE_PLAN_CHALLENGE_INPUT_ONLY':
+                disposition=preparation
+                ready.append(index)
+            elif preparation:
+                disposition=preparation
+            else:
+                disposition='HOLD_NO_CURRENT_WHOLE_PLAN_REVIEW'
+            binding=route.get('receipt_byte_binding')
+            rows.append({'index':index,'proposal_sha256':fingerprint(raw),
+                'audit_sha256':fingerprint(item) if item else None,
+                'audit_verdict':item.get('verdict','NOT_AUDITED'),
+                'conditional_operating_status':item.get('conditional_operating_plan',{}).get('status'),
+                'binding_status':link.get('status'),'candidate_packet_fingerprint':link.get('packet_fingerprint'),
+                'protected_request_fingerprint':target.get('fingerprint'),
+                'review_receipt_fingerprint':route.get('review_receipt_fingerprint'),
+                'response_fingerprint':route.get('response_fingerprint'),
+                'review_resolution_sha256':fingerprint(route) if route else None,
+                'receipt_binding_sha256':fingerprint(binding) if binding is not None else None,
+                'preparation_fingerprint':stage.get('fingerprint'),'preparation_status':preparation,
+                'external_receipt_addresses':[{k:r[k] for k in ('id','sha256','check_roles')}
+                    for r in route.get('external_receipt_requirements',[])],
+                'disposition':disposition})
+        # Global invalid-set holds override an apparently favorable alternative.
+        # Individual route dispositions remain visible, but nothing is ready
+        # from a stale/incomplete supplied reference set.
+        recovery=integration.get('receipt_recovery_set',{})
+        invalid=(recovery.get('status')=='HOLD_INVALID_RECEIPT_RECOVERY_SET'
+            or integration.get('candidate_review_reference_set_status') is not None
+            or integration.get('plan_review_reference_set_status') is not None
+            or any(r.get('status')!='AUTHENTICATED_COMMENT_CLAIM_UNRESOLVED'
+                    for r in integration['plan_review_receipts']))
+        qualified=integration['authenticated_qualified_count']
+        if not qualified:
+            status='HOLD_NO_AUTHENTICATED_QUALIFIED_CANDIDATE'
+        elif invalid:
+            status='HOLD_INVALID_CURRENT_REVIEW_OR_RECOVERY_SET'
+        elif not ready:
+            status='HOLD_NO_CHALLENGE_READY_ALTERNATIVE'
+        else:
+            status='INDEPENDENT_WHOLE_OBJECTIVE_CHALLENGE_INPUT_ONLY'
+        packet=dict(denied,status=status,ledger_sha256=integration['ledger_sha256'],
+            objective_sha256=fingerprint(goal),objective_contract_sha256=fingerprint(result.get('objective_contract')),
+            all_proposals_sha256=fingerprint(proposals),submitted_alternative_count=len(rows),
+            distinct_proposal_count=len({r['proposal_sha256'] for r in rows}),
+            alternatives=rows,authenticated_qualified_count=qualified,
+            challenge_ready_alternative_indices=ready if status=='INDEPENDENT_WHOLE_OBJECTIVE_CHALLENGE_INPUT_ONLY' else [],
+            candidate_packet_set_sha256=fingerprint(integration['review_packets']),
+            candidate_review_set_sha256=fingerprint(integration['candidate_review_receipts']),
+            plan_review_set_sha256=fingerprint(integration['plan_review_receipts']),
+            recovery_set_sha256=fingerprint(recovery),
+            conditional_comparison_sha256=fingerprint(result.get('conditional_approach_comparison')),
+            current_result_sha256=fingerprint(result),
+            no_action_alternative='RETAIN_NO_NEW_COMMITMENT_AS_COMPARATOR',
+            independent_task_requirement={
+                'input':'Exact original objective, ordered proposal input and entire coordinator-recomputed result excluding this manifest; each digest must match. Obtain original evidence bytes and producer lineage separately.',
+                'challenge':'Compare every alternative separately, including held, unauditable and no-action choices; test complete economics, timing, reachable demand, remaining capacity, obligations, downside, counterevidence and minimal validation value. No unsupported transfer, combined cash, or invented alternative.',
+                'response':'Require authenticated independent task and response artifacts and reviewer lineage bound to this exact manifest; explain each alternative and unresolved checks, with actual source and contrary receipts. Any changed input requires regeneration and challenge. No response shape constitutes permission.'})
+        packet['fingerprint']=fingerprint(packet)
+        return packet
+    except (ValueError,TypeError,KeyError,AttributeError,OverflowError,RecursionError):
+        # Noncanonical or unaddressable input cannot be a trusted challenge.
+        return dict(denied,status='HOLD_INVALID_WHOLE_OBJECTIVE_INPUT',fingerprint=None,
+                    challenge_ready_alternative_indices=[])
+
+
+def whole_plan_challenge_matches_current(expected_fingerprint,current_result):
+    """Integrity/staleness check ONLY on a freshly coordinator-recomputed
+    current result. Never use it to authenticate a caller-supplied snapshot,
+    reviewer, original bytes, decision, or permission.
+    """
+    try:
+        if not isinstance(expected_fingerprint,str) or not SHA256_HEX.fullmatch(expected_fingerprint):return False
+        integration=current_result['gb2_integration']
+        current=integration['whole_plan_challenge_manifest']
+        core={k:v for k,v in current.items() if k!='fingerprint'}
+        sibling=dict(current_result,gb2_integration={k:v for k,v in integration.items()
+                     if k!='whole_plan_challenge_manifest'})
+        return (current['protocol']==WHOLE_CHALLENGE_PROTOCOL
+            and current['fingerprint']==expected_fingerprint==fingerprint(core)
+            and current['current_result_sha256']==fingerprint(sibling)
+            and current['execution_authorized'] is False and current['whole_plan_review_verified'] is False)
+    except (ValueError,TypeError,KeyError,AttributeError,OverflowError,RecursionError):return False
+
+
+def whole_plan_challenge_matches_inputs(expected_fingerprint,goal,proposals,current_result):
+    """Verify the independently supplied original objective/proposals against
+    the freshly recomputed complete result. Integrity only, not attestation.
+    """
+    if not whole_plan_challenge_matches_current(expected_fingerprint,current_result):return False
+    integration=current_result['gb2_integration']
+    sibling=dict(current_result,gb2_integration={k:v for k,v in integration.items()
+                 if k!='whole_plan_challenge_manifest'})
+    return whole_plan_challenge_manifest(goal,proposals,sibling)==integration['whole_plan_challenge_manifest']
+
+
 def attach(goal, proposals, state, result, ledger_sha256, *, retained_context=None,candidate_review_refs=None,plan_review_refs=None,receipt_recovery_manifest=None):
     if result['verdict']=='OUT_OF_SCOPE':
         return result
@@ -2400,4 +2533,6 @@ def attach(goal, proposals, state, result, ledger_sha256, *, retained_context=No
             link['plan_review_resolution']=route
             if recovery_set is not None:
                 link['whole_plan_review_preparation']=whole_plan_review_preparation(target,receipt,route,recovery_set)
+    if recovery_set is not None:
+        result['gb2_integration']['whole_plan_challenge_manifest']=whole_plan_challenge_manifest(goal,proposals,result)
     return result
