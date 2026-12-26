@@ -1,0 +1,85 @@
+{
+  "after": {
+    "actual": [
+      {
+        "challenge": "HOLD_NO_AUTHENTICATED_QUALIFIED_CANDIDATE",
+        "current_result_sha256": "766ce43db0ddd49a593cd7783b2c08e6c277017513e800d16270271f1fec340a",
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "qualified": 0,
+        "selected": null
+      },
+      {
+        "challenge": "HOLD_NO_AUTHENTICATED_QUALIFIED_CANDIDATE",
+        "current_result_sha256": "3f70d9d89f79a6e1b993dc8b0b441d7d571bd219635d805853d8825553b55912",
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "qualified": 0,
+        "selected": null
+      },
+      {
+        "challenge": "HOLD_NO_AUTHENTICATED_QUALIFIED_CANDIDATE",
+        "current_result_sha256": "2d69a27c5d9d9e829fefad02cef5c9db4a9998821fbf881528e107d73cc9affb",
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "qualified": 0,
+        "selected": null
+      },
+      {
+        "challenge": "HOLD_NO_AUTHENTICATED_QUALIFIED_CANDIDATE",
+        "current_result_sha256": "218aec518f356c867bf6b7a62062c73b2a5cbe95164ae15f675a9e549c504584",
+        "ledger_sha256": "937f130dac077882b9ecd252d240b39741f57dfdfa9dddb2adbc46239d7783d3",
+        "qualified": 0,
+        "selected": null
+      }
+    ],
+    "controlled_claim": {
+      "actual_aggregate_no_request": true,
+      "claim_sha256": "b5888427511c628a56081f21b303ef412cc0dcb7135f119fcb20b0e9cdde3a6a",
+      "execution_authorized": false,
+      "manifest": "745ef3249df86da88bae1980e0437409ae683ec7ad1e8cdc63de06ba43484444",
+      "originals_verified": false,
+      "real_ledgers_no_request": 4,
+      "request": "16216ddc7668fd4058735c63a29b22e5334e2b4c992e770ce8d140dfac882454",
+      "stale_or_bad_semantic_ref_refused": true,
+      "status": "AUTHENTICATED_WHOLE_REVIEW_CLAIM_PENDING_ORIGINALS"
+    },
+    "controlled_current_snapshot": "d8cf955e6ffc37f3e8b5ae1b3c78becc193344b607fe36b6cab5df80b6cd0e2e"
+  },
+  "before": {
+    "actual": [
+      {
+        "challenge": "HOLD_NO_AUTHENTICATED_QUALIFIED_CANDIDATE",
+        "current_result_sha256": "766ce43db0ddd49a593cd7783b2c08e6c277017513e800d16270271f1fec340a",
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "qualified": 0,
+        "selected": null
+      },
+      {
+        "challenge": "HOLD_NO_AUTHENTICATED_QUALIFIED_CANDIDATE",
+        "current_result_sha256": "3f70d9d89f79a6e1b993dc8b0b441d7d571bd219635d805853d8825553b55912",
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "qualified": 0,
+        "selected": null
+      },
+      {
+        "challenge": "HOLD_NO_AUTHENTICATED_QUALIFIED_CANDIDATE",
+        "current_result_sha256": "2d69a27c5d9d9e829fefad02cef5c9db4a9998821fbf881528e107d73cc9affb",
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "qualified": 0,
+        "selected": null
+      },
+      {
+        "challenge": "HOLD_NO_AUTHENTICATED_QUALIFIED_CANDIDATE",
+        "current_result_sha256": "218aec518f356c867bf6b7a62062c73b2a5cbe95164ae15f675a9e549c504584",
+        "ledger_sha256": "937f130dac077882b9ecd252d240b39741f57dfdfa9dddb2adbc46239d7783d3",
+        "qualified": 0,
+        "selected": null
+      }
+    ],
+    "controlled_current_snapshot": "d8cf955e6ffc37f3e8b5ae1b3c78becc193344b607fe36b6cab5df80b6cd0e2e"
+  },
+  "classification": "All whole-review response/task refs/identities controlled, receipt bytes unverified. Prior real ledgers and actual aggregate negative; Run23 prospective scheduling-only reconstruction. No actual commercial review or permission.",
+  "parent": {
+    "plan_integration.py": "308feedaf9960ee4338b3d2b3dde8b0b344dca5c",
+    "runtime.py": "4dd6303c6eef34b529377c3ed90e13138272debc"
+  },
+  "protocol": "goal2_whole_response_replay_v1"
+}

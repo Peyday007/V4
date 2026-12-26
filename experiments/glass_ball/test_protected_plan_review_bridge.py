@@ -16,7 +16,7 @@ from test_candidate_review_bridge import fixture, verified
 from test_plan_review_response import shaped, synthetic_pass_shape
 
 
-def invoke(state, p, goal, candidate_refs, plan_refs=None, *, recovery=None):
+def invoke(state, p, goal, candidate_refs, plan_refs=None, *, recovery=None, whole_request=False, whole_ref=None):
     with TemporaryDirectory() as tmp:
         path=Path(tmp)
         ledger=state if isinstance(state,Path) else path/'state.json'
@@ -29,7 +29,7 @@ def invoke(state, p, goal, candidate_refs, plan_refs=None, *, recovery=None):
         with patch('runtime.ask',side_effect=AssertionError('No inference')):
             return runtime.gb1(SimpleNamespace(state=str(ledger),goal=str(path/'goal.json'),
                 proposals=str(path/'proposal.json'),gb1_candidate_review=candidate_refs,
-                gb1_plan_review=plan_refs,gb1_receipt_recovery=recovery_path))
+                gb1_plan_review=plan_refs,gb1_receipt_recovery=recovery_path,gb1_whole_review_request=whole_request,gb1_whole_review=whole_ref))
 
 
 def prepare(translation=False):
