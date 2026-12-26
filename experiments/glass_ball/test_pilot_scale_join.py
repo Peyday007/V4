@@ -112,8 +112,9 @@ class JoinedPilotScale(unittest.TestCase):
         d=v['fixed_design_audit']
         self.assertTrue(d['owner_time']['fits'])
         j=d['joined_threshold_path']
-        self.assertFalse(j['owner_time']['fits'])
-        self.assertIn('JOINED_OWNER_TIME_ENVELOPE',j['failures'])
+        self.assertTrue(j['owner_time']['fits'])
+        self.assertLessEqual(j['owner_time']['total_minutes'],80)
+        self.assertIn('JOINED_OWNER_TIME_LIMITED_SCALE',j['failures'])
         self.assertFalse(d['fits'])
 
     def test_operating_stage_cannot_claim_early_scale_or_change_cohort(self):

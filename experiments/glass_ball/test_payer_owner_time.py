@@ -50,7 +50,7 @@ class PayerOwnerTime(unittest.TestCase):
         self.assertEqual(audit(q,objective())['verdict'],'INVALID')
     def test_joined_scale_time_bound_and_stale_local_contract(self):
         a=fixed(proposal(),objective(total_remaining_minutes=233))
-        self.assertFalse(a['fits']);self.assertIn('JOINED_OWNER_TIME_ENVELOPE',a['failures'])
+        self.assertFalse(a['fits']);self.assertIn('JOINED_OWNER_TIME_LIMITED_SCALE',a['failures'])
         s,q,o=case();q['owner_labor_contract']=labor();o.update(owner_time_budget=objective()['owner_time_budget'])
         h=held(s,q,o);q=copy.deepcopy(q);q['owner_labor_contract']['minutes_per_missed_principal']=9
         h2=held(s,q,o)

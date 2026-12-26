@@ -71,7 +71,7 @@ class PayerAdverseOwner(unittest.TestCase):
                 a=fixed(mixed(),obj(**kw));self.assertFalse(a['fits'])
                 self.assertIn('PILOT_OWNER_TIME_ENVELOPE',a['failures']);self.assertIsNone(a['joined_threshold_path'])
         a=fixed(mixed(),obj(total_remaining_minutes=363))
-        self.assertFalse(a['fits']);self.assertIn('JOINED_OWNER_TIME_ENVELOPE',a['failures'])
+        self.assertFalse(a['fits']);self.assertIn('JOINED_OWNER_TIME_LIMITED_SCALE',a['failures'])
         self.assertFalse(a['joined_threshold_path']['execution_authorized'])
 
     def test_route_and_longer_remedy_or_refund(self):

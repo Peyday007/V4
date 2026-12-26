@@ -2095,7 +2095,7 @@ def fixed_payer_adverse_owner_envelope(L,p,rows,budget,labor):
         # reserve the larger disjoint due-date task exactly once. Any later
         # collection, dispute or repayment reversal remains separate evidence.
         due=lag+route["reimbursement_lag_days"]
-        common.append(event("minutes_per_missed_principal",due,m=max(
+        common.append(event("max_minutes_per_principal_clearance_or_missed_principal",due,m=max(
             labor["minutes_per_principal_clearance"],labor["minutes_per_missed_principal"])))
     accepted=[event("minutes_per_acceptance",accept),event("minutes_per_clearance",earliest_clear,late_clear)]
     branch={
@@ -2199,6 +2199,52 @@ def fixed_cohort_owner_envelope(L,p,rows,budget,labor):
     return out
 
 
+class JoinedOwnerReservation:
+    """Incremental precommit capacity accounting on the same fixed-cohort
+    envelope used by the final audit. Fixed and pilot work enter once.
+    Separate day/week/total bounds are additive across distinct cohorts;
+    never recycle work merely because payment clears or a branch stops.
+    """
+    def __init__(self,L,p,rows,budget,labor):
+        self.L,self.p,self.budget=L,p,budget
+        self.marginal_labor=dict(labor,fixed_minutes_by_day=[])
+        pilot=fixed_cohort_owner_envelope(L,p,rows,budget,labor)
+        if not pilot["fits"]:raise ValueError("owner pilot envelope must fit before considering scale")
+        self.total=pilot["total_minutes"]
+        self.daily=list(pilot["daily_upper_minutes"])
+        self.weeks=[w["upper_minutes"] for w in pilot["weekly_upper_minutes"]]
+        self.limited_days=[]
+    def reserve(self,day,count):
+        if not count:return 0
+        marginal=fixed_cohort_owner_envelope(self.L,self.p,[{"day":day,"contacts":1}],
+                                             self.budget,self.marginal_labor)
+        allowed=count;binding=[]
+        def cap(remaining,per_one,label):
+            nonlocal allowed,binding
+            if not per_one:return
+            room=max(0,remaining//per_one)
+            if room<allowed:allowed,binding=room,[label]
+            elif room==allowed and allowed<count:
+                if len(binding)<4:binding.append(label)
+        if marginal.get("work_outside_objective_window"):
+            allowed=0;binding=["OUTSIDE_OBJECTIVE_WINDOW"]
+        cap(self.budget["total_remaining_minutes"]-self.total,marginal["total_minutes"],"TOTAL_OWNER_MINUTES")
+        for i,(used,limit,m) in enumerate(zip(self.daily,self.budget["available_minutes_by_day"],marginal["daily_upper_minutes"])):
+            cap(limit-used,m,"DAY_"+str(i))
+        for i,(used,w) in enumerate(zip(self.weeks,marginal["weekly_upper_minutes"])):
+            cap(w["remaining_minutes"]-used,w["upper_minutes"],"WEEK_START_"+str(w["start_day"]))
+        if allowed<count:
+            self.limited_days.append({"day":day,"cash_and_supply_backed_contacts_before_owner_limit":count,
+                                     "allocated_contacts":allowed,"binding_owner_constraints":binding})
+        self.total+=allowed*marginal["total_minutes"]
+        self.daily=[a+allowed*b for a,b in zip(self.daily,marginal["daily_upper_minutes"])]
+        self.weeks=[a+allowed*w["upper_minutes"] for a,w in zip(self.weeks,marginal["weekly_upper_minutes"])]
+        return allowed
+    def matches(self,final):
+        return (self.total==final["total_minutes"] and self.daily==final["daily_upper_minutes"] and
+                self.weeks==[w["upper_minutes"] for w in final["weekly_upper_minutes"]])
+
+
 def joined_pilot_threshold_path(p,L,canonical,zero,gross,*,budget=None,labor=None):
     """One conservative reservation policy conditional on a pilot passing at
     exactly its threshold, and a fresh, separately authorized scale cohort.
@@ -2238,6 +2284,7 @@ def joined_pilot_threshold_path(p,L,canonical,zero,gross,*,budget=None,labor=Non
                      vendor_principal_advanced=str(k*advance),
                      principal_not_earned_revenue=True)
     reserved=ZERO;peak=gross;scale_contacts=cleared=pending_success=0;pending={};schedule=[]
+    owner_reservation=JoinedOwnerReservation(L,p,canonical["contact_schedule"],budget,labor) if budget is not None else None
     peak_contract=L.get("peak_funding") or {}
     limit=L["cash"]
     for field,prior in (("total_peak_funding_ceiling","existing_inflight_peak_funding"),
@@ -2266,6 +2313,7 @@ def joined_pilot_threshold_path(p,L,canonical,zero,gross,*,budget=None,labor=Non
                  limit+received+principal_recovered-committed-reserved)
         if room<0:count=0
         elif envelope>0:count=min(count,max(0,floor(room/envelope)))
+        if owner_reservation is not None:count=owner_reservation.reserve(day,count)
         if not count:continue
         before=scale_contacts;scale_contacts+=count
         success=rational_floor(rate*scale_contacts)-rational_floor(rate*before)
@@ -2300,12 +2348,17 @@ def joined_pilot_threshold_path(p,L,canonical,zero,gross,*,budget=None,labor=Non
         if not delay:reconcile(day)
     failure=[]
     if pending or reserved:failure.append("UNRECONCILED_SCALE_COMMITMENTS")
-    if metric(received,committed,principal_recovered)<L["target"]:failure.append("TARGET_UNREACHED_AT_DECLARED_FLOOR_IN_JOINED_POLICY")
+    if metric(received,committed,principal_recovered)<L["target"]:
+        failure.append("TARGET_UNREACHED_AT_DECLARED_FLOOR_IN_JOINED_POLICY")
+        if owner_reservation is not None and owner_reservation.limited_days:
+            failure.append("JOINED_OWNER_TIME_LIMITED_SCALE")
     if committed>L["cap"] or peak>limit:failure.append("JOINED_FUNDING_ENVELOPE_EXCEEDED")
     if received+principal_recovered<committed:failure.append("JOINED_LOSS_MAKING_COLLECTIONS")
     rows=canonical["contact_schedule"]+[{"day":r["contact_day"],"contacts":r["contacts"]} for r in schedule]
     owner=fixed_cohort_owner_envelope(L,p,rows,budget,labor)
     if owner is not None and not owner["fits"]:failure.append("JOINED_OWNER_TIME_ENVELOPE")
+    if owner_reservation is not None and not owner_reservation.matches(owner):
+        failure.append("JOINED_OWNER_RESERVATION_RECONCILIATION_FAILED")
     # Replay the identical conditional schedule with all reserved unit costs
     # consumed, even for failed orders. Only previously reconciled failures
     # differ from the base: pending orders are already fully reserved there.
@@ -2348,6 +2401,10 @@ def joined_pilot_threshold_path(p,L,canonical,zero,gross,*,budget=None,labor=Non
                 "authority":"FULL FAILED-UNIT COST STRESS ON SAME CONDITIONAL SCHEDULE; NOT AN EXECUTABLE ALTERNATE. DOES NOT INCLUDE EXTRA FAILED-ORDER OR POST-DELIVERY OBLIGATIONS BEYOND MODELLED UNIT AND ATTEMPT COSTS."},
             "limitations":"No post-review activity before a completed review; at every actual step re-reconcile unique buyers, incurred failed-order costs, available cash, supply, commitments, owner time and observed conversion/transferability. This is one conditional schedule at the declared floor, not a guaranteed count or proof no other policy fits. All order slots are reserved until adverse reconciliation; no assumed release of real authority.",
             "proof_released":False,"execution_authorized":False,"observations_verified":False}
+    if owner_reservation is not None:
+        out["owner_capacity_allocation"]={
+            "limited_days":owner_reservation.limited_days,"final_envelope_matches_incremental_reservation":owner_reservation.matches(owner),
+            "authority":"CONDITIONAL EARLIEST-FEASIBLE GREEDY SCALE WITH FULL ALL-OUTCOME OWNER RESERVE BEFORE EACH CONTACT; NOT A GLOBAL OPTIMALITY OR INFEASIBILITY PROOF"}
     if route:
         out.update(cleared_vendor_principal=str(principal_recovered),
                    reconciliation_policy="CASH_AND_CAP_BACKED_FULL_ENVELOPE_UNTIL_BOTH_MODELED_CLEARANCES; PRINCIPAL_EXCLUDED_FROM_EARNED_RECEIPTS",
