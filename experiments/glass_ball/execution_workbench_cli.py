@@ -11,7 +11,7 @@ from pathlib import Path
 
 from execution_intelligence import _exact_json
 from execution_workbench import _fields, build
-from execution_workbench_decisions import challenge, map_criterion_context
+from execution_workbench_decisions import challenge, map_criterion_context, prepare_pending_decision_recovery
 from execution_workbench_numeric import compare, extract_numeric_observations
 from execution_workbench_priority_value import prioritize
 from execution_workbench_priority_round import prepare_priority, start_priority, prepare_literal_priority, start_literal_priority
@@ -132,6 +132,11 @@ def dispatch(envelope):
         keys=("request","waves","task_id","criteria","mappings","assessments")
         _fields(envelope,("operation",)+keys)
         return map_criterion_context(*(envelope[k] for k in keys))
+    if op=="prepare_pending_decision_recovery":
+        keys=("request","waves","task_id","criteria","mappings")
+        _fields(envelope,("operation",)+keys+("cell_ids","max_batches"))
+        return prepare_pending_decision_recovery(*(envelope[k] for k in keys),
+            cell_ids=envelope["cell_ids"],max_batches=envelope["max_batches"])
     if op == "challenge":
         _fields(envelope, ("operation", "request", "waves", "task_id", "criteria", "mappings"))
         return challenge(*(envelope[k] for k in ("request", "waves", "task_id", "criteria", "mappings")))

@@ -23,9 +23,10 @@ def challenge(request, waves, task_id, criteria, mappings):
     return _challenge(request,_validate_history(waves),task_id,criteria,mappings)
 
 
-def _challenge(request,validated,task_id,criteria,mappings):
-    retained = ({"workbench": build(request), "history": []} if not validated[0]
-                else _project_history(request,validated))
+def _challenge(request,validated,task_id,criteria,mappings,*,retained=None):
+    if retained is None:
+        retained = ({"workbench": build(request), "history": []} if not validated[0]
+                    else _project_history(request,validated))
     tasks = {t["task_id"]: t for t in retained["workbench"]["tasks"]}
     task = tasks.get(_text(task_id))
     if task is None or len(task["alternatives"]) < 2:
@@ -209,3 +210,69 @@ def map_criterion_context(request,waves,task_id,criteria,mappings,assessments):
         decision_challenge=updated,matched_scope_authenticated=False,
         execution_authorized=False,authority=NOT_AUTHORIZED)
     return dict(out,context_mapping_fingerprint=_fingerprint(out))
+
+
+def prepare_pending_decision_recovery(request,waves,task_id,criteria,mappings,*,cell_ids,max_batches):
+    """Bind exact pending decision cells to the existing source-recovery worksheet.
+
+    None selects all pending cells within the supplied task's criteria; a
+    list selects exact current cell IDs. Parent observations may affect
+    multiple criteria but represent one source association. The original
+    worksheet decides fresh vs retained versions, limits and cutoffs; this
+    adapter never reads, reviews, admits evidence or dispatches work.
+    """
+    from execution_workbench_cache import _pending_review_plan
+    if type(max_batches) is not int or not 0<=max_batches<=36:
+        raise ValueError("bounded exact retained review batch count required")
+    validated=_validate_history(waves)
+    merged=_project_history(request,validated) if validated[0] else None
+    packet=_challenge(request,validated,task_id,criteria,mappings,retained=merged)
+    pending={c["cell_id"]:c for c in packet["cells"] if c.get("pending_source_context")}
+    if cell_ids is None:
+        selected=list(pending)
+    else:
+        if (not isinstance(cell_ids,list) or not cell_ids
+                or len(cell_ids)>len(pending) or any(not isinstance(x,str) for x in cell_ids)
+                or len(set(cell_ids))!=len(cell_ids) or not set(cell_ids)<=set(pending)):
+            raise ValueError("explicit unique current pending decision cell IDs required")
+        selected=list(cell_ids)
+    def key(row):return row["task_id"],row["alternative"]
+    affected={}
+    for cid,c in pending.items():
+        for k in dict.fromkeys(key(p) for p in c["pending_source_context"]):
+            affected.setdefault(k,[]).append(cid)
+    allowed={key(p) for cid in selected for p in pending[cid]["pending_source_context"]}
+    selected_set=set(selected)
+    links={k:dict(task_id=k[0],alternative=k[1],affected_cell_ids=ids,
+                    selected_cell_ids=[cid for cid in ids if cid in selected_set])
+           for k,ids in affected.items() if k in allowed}
+    all_pending=[p for row in merged["unresolved"] for p in row["pending"]] if merged else []
+    excluded={key(p) for p in all_pending}-allowed
+    fresh=[];batch_links=[]
+    if len(excluded)>1024:
+        # The existing public worksheet collector rejects larger explicit
+        # exclusion envelopes. Retain all original observations rather than
+        # passing a truncated exclusion set that would expand scope.
+        worksheet=None;status="EXCLUSION_CAPACITY_DEFERRED"
+    else:
+        worksheet=_pending_review_plan(merged["next_request"] if merged else request,validated,merged,
+                                       max_batches=max_batches,excluded=excluded)
+        status="UNTRUSTED_PENDING_RECOVERY_PREPARED"
+        grouped={}
+        for i,row in enumerate(worksheet["fresh_rechecks"]):
+            k=key(row);link=links[k];identity=(*k,row["url"])
+            g=grouped.setdefault(identity,dict(**link,url=row["url"],worksheet_recheck_indices=[],route_codes=[]))
+            g["worksheet_recheck_indices"].append(i)
+            if row["route"] not in g["route_codes"]:g["route_codes"].append(row["route"])
+        fresh=[dict(g,fresh_work_fingerprint=_fingerprint(g)) for g in grouped.values()]
+        for admitted,batches in ((True,worksheet["batches"]),(False,worksheet["deferred_batches"])):
+            for b in batches:
+                affected_ids=list(dict.fromkeys(cid for d in b["directives"] for cid in links[key(d)]["affected_cell_ids"]))
+                batch_links.append(dict(batch_fingerprint=b["batch_fingerprint"],admitted=admitted,
+                    affected_cell_ids=affected_ids,selected_cell_ids=[cid for cid in affected_ids if cid in selected_set]))
+    out=dict(protocol="goal5_exact_pending_decision_recovery_v1",status=status,selected_cell_ids=selected,
+             association_links=list(links.values()),fresh_worklist=fresh,retained_batch_links=batch_links,
+             worksheet=worksheet,decision_challenge=packet,execution_authorized=False,authority=NOT_AUTHORIZED,
+             limitation="Original worksheet controls retained review, fresh rechecks and cutoffs. Worklist is untrusted; each fresh read or exact batch requires an explicit separate call.")
+    if worksheet is None:out["all_pending_observations"]=all_pending
+    return dict(out,pending_recovery_fingerprint=_fingerprint(out))
