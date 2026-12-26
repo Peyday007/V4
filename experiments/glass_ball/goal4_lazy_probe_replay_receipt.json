@@ -1,0 +1,133 @@
+{
+  "authority": "OFFLINE_ACTUAL_LEDGER_CPU_PLAN_PARITY_NOT_SOURCE_REVIEW_OR_QUALIFICATION",
+  "cases": [
+    {
+      "compared_probe_contexts": 694,
+      "matching_material_probe_count": 322,
+      "matching_no_probe_count": 372,
+      "name": "actual_run22_effective_native",
+      "results": [
+        {
+          "elapsed_s": 2.727771,
+          "evidence_authority": "NOT_VERIFIED",
+          "full_assessment_calls": 295,
+          "inventory_count": 140,
+          "native_task_ids": [
+            "9b802b282d8e420e20008e97",
+            "299234c16367a900214b941f"
+          ],
+          "plan_fingerprint": "277a7f86cca390290fcf60f00fcf20b850409cb69699da42f55323b98f4fb4ee",
+          "prepared_for_transport_count": 2,
+          "query_count": 2,
+          "version": "before"
+        },
+        {
+          "elapsed_s": 2.549798,
+          "evidence_authority": "NOT_VERIFIED",
+          "full_assessment_calls": 140,
+          "inventory_count": 140,
+          "native_task_ids": [
+            "9b802b282d8e420e20008e97",
+            "299234c16367a900214b941f"
+          ],
+          "plan_fingerprint": "277a7f86cca390290fcf60f00fcf20b850409cb69699da42f55323b98f4fb4ee",
+          "prepared_for_transport_count": 2,
+          "query_count": 2,
+          "version": "after"
+        },
+        {
+          "elapsed_s": 2.222626,
+          "evidence_authority": "NOT_VERIFIED",
+          "full_assessment_calls": 140,
+          "inventory_count": 140,
+          "native_task_ids": [
+            "9b802b282d8e420e20008e97",
+            "299234c16367a900214b941f"
+          ],
+          "plan_fingerprint": "277a7f86cca390290fcf60f00fcf20b850409cb69699da42f55323b98f4fb4ee",
+          "prepared_for_transport_count": 2,
+          "query_count": 2,
+          "version": "after"
+        },
+        {
+          "elapsed_s": 3.209849,
+          "evidence_authority": "NOT_VERIFIED",
+          "full_assessment_calls": 295,
+          "inventory_count": 140,
+          "native_task_ids": [
+            "9b802b282d8e420e20008e97",
+            "299234c16367a900214b941f"
+          ],
+          "plan_fingerprint": "277a7f86cca390290fcf60f00fcf20b850409cb69699da42f55323b98f4fb4ee",
+          "prepared_for_transport_count": 2,
+          "query_count": 2,
+          "version": "before"
+        }
+      ],
+      "state_fingerprint": "8c30ec3573e16aca5205cf7759ca48d0bce9eaab2bc0800151a9cea8ec410228"
+    },
+    {
+      "compared_probe_contexts": 694,
+      "matching_material_probe_count": 324,
+      "matching_no_probe_count": 370,
+      "name": "actual_paid_51836815409",
+      "results": [
+        {
+          "elapsed_s": 2.071335,
+          "evidence_authority": "NOT_VERIFIED",
+          "full_assessment_calls": 297,
+          "inventory_count": 140,
+          "native_task_ids": [],
+          "plan_fingerprint": "be2546d7167af49ba84ef9b9792f4c999328130f1f5e80aeba6c7ffdafa45e7d",
+          "prepared_for_transport_count": 126,
+          "query_count": 332,
+          "version": "before"
+        },
+        {
+          "elapsed_s": 1.218226,
+          "evidence_authority": "NOT_VERIFIED",
+          "full_assessment_calls": 140,
+          "inventory_count": 140,
+          "native_task_ids": [],
+          "plan_fingerprint": "be2546d7167af49ba84ef9b9792f4c999328130f1f5e80aeba6c7ffdafa45e7d",
+          "prepared_for_transport_count": 126,
+          "query_count": 332,
+          "version": "after"
+        },
+        {
+          "elapsed_s": 1.221577,
+          "evidence_authority": "NOT_VERIFIED",
+          "full_assessment_calls": 140,
+          "inventory_count": 140,
+          "native_task_ids": [],
+          "plan_fingerprint": "be2546d7167af49ba84ef9b9792f4c999328130f1f5e80aeba6c7ffdafa45e7d",
+          "prepared_for_transport_count": 126,
+          "query_count": 332,
+          "version": "after"
+        },
+        {
+          "elapsed_s": 2.008909,
+          "evidence_authority": "NOT_VERIFIED",
+          "full_assessment_calls": 297,
+          "inventory_count": 140,
+          "native_task_ids": [],
+          "plan_fingerprint": "be2546d7167af49ba84ef9b9792f4c999328130f1f5e80aeba6c7ffdafa45e7d",
+          "prepared_for_transport_count": 126,
+          "query_count": 332,
+          "version": "before"
+        }
+      ],
+      "state_fingerprint": "0b1a814a687986e999ea1237c2ed98387226e16fa9dff3f939affd9e9cb9f414"
+    }
+  ],
+  "commercial_qualification": false,
+  "pins": {
+    "canonical": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+    "catalog": "a2b13e227720cdb0a1d18f3c4a21cd518e621d0fe17f70e6ae2565332a490c87",
+    "envelope": "5f165de5c5981a0afebb4fa33531b45b04a6b9a1dcee1af73c70f97f8a6cb167",
+    "merged": "d441e9426ddf3850eae5e028229be906720550a04ba2e8b99e64db54d5a98371",
+    "prior": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295"
+  },
+  "protocol": "g4_lazy_probe_replay_v1",
+  "rental_authorized": false
+}
