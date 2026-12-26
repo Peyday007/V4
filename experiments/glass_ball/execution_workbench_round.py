@@ -537,11 +537,49 @@ def _collect_retained_review_batch(validated,merged,plan,batch_fingerprint):
     return dict(result,round_fingerprint=_fingerprint(result))
 
 
+def _continuation_references(round_):
+    """Retain transport selectors across completion; never authenticate them.
+
+    Exact original receipts remain required by the next continuation. Do not
+    change the existing wave schema or treat a caller-controlled hash as proof.
+    """
+    manifest="continuation_manifest_fingerprint"
+    single="continuation_origin_round_fingerprint"
+    multi="continuation_origin_round_fingerprints"
+    present={k for k in (manifest,single,multi) if k in round_}
+    if not present:return {}
+    def digest(value):
+        return isinstance(value,str) and len(value)==64 and all(c in "0123456789abcdef" for c in value)
+    if present not in ({manifest,single},{manifest,multi}) or not digest(round_[manifest]):
+        raise ValueError("complete bound continuation references required")
+    if single in present:
+        if not digest(round_[single]):raise ValueError("exact original round fingerprint required")
+    else:
+        ids=round_[multi]
+        if (not isinstance(ids,list) or not 1<=len(ids)<=16 or not all(digest(x) for x in ids)
+                or len(set(ids))!=len(ids)):
+            raise ValueError("unique bounded original round fingerprints required")
+    result={k:deepcopy(round_[k]) for k in (manifest,single,multi) if k in present}
+    if round_.get("phase")=="EXACT_RETAINED_REVIEW":
+        selection=round_.get("retained_review_selection")
+        if (not isinstance(selection,dict) or set(selection)!={"worksheet_fingerprint","batch_fingerprint","recheck_by"}
+                or not digest(selection["worksheet_fingerprint"]) or not digest(selection["batch_fingerprint"])
+                or not isinstance(selection["recheck_by"],str)):
+            raise ValueError("exact bound retained batch reference required")
+        c=round_["collection"];roots=c.get("reused_pages",[])
+        if (not roots or len(roots)!=len(c["pages"])
+                or {r["original_recheck_by"] for r in roots}!={selection["recheck_by"]}):
+            raise ValueError("selected worksheet cutoff mismatch")
+        result["retained_review_selection"]=deepcopy(selection)
+    return result
+
+
 def complete(round_,notes,*,recheck_by=None):
     if (not isinstance(round_,dict) or round_.get("protocol")!="goal5_bounded_research_round_v1"
             or round_.get("round_fingerprint")!=_fingerprint({k:v for k,v in round_.items() if k!="round_fingerprint"})
             or round_.get("execution_authorized") is not False or round_.get("collection") is None):
         raise ValueError("exact round with collected review context required")
+    continuation=_continuation_references(round_)
     c=round_["collection"]
     if recheck_by is None:
         if round_.get("phase")!="EXACT_RETAINED_REVIEW":
@@ -557,4 +595,4 @@ def complete(round_,notes,*,recheck_by=None):
     waves=[*round_["prior_waves"],wave]
     merged=merge_context(round_["active_request"],waves)
     return {**merged,"waves":waves,"round_fingerprint":round_["round_fingerprint"],
-            "original_unresolved":round_["unresolved"],"execution_authorized":False}
+            "original_unresolved":round_["unresolved"],"execution_authorized":False,**continuation}
