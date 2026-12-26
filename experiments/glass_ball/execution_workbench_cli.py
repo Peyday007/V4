@@ -17,6 +17,7 @@ from execution_workbench_priority_value import prioritize
 from execution_workbench_priority_round import prepare_priority, start_priority
 from execution_workbench_gb1 import prepare as prepare_gb1, route as route_gb1, prepare_checks, start_gb1_checks
 from execution_workbench_gb1_resolution import prepare_resolution, start_resolution_checks, complete_resolution_checks, index_resolution_completions
+from execution_workbench_gb1_recovery import prepare_recovery_manifest
 from execution_workbench_cohort import design as design_cohort, compare as compare_cohort
 from execution_workbench_g3 import prepare_g3_cohort_review, review_g3_money_exports, review_g3_cohort_records, review_g3_journey_exports, review_g3_cohort_evidence
 from execution_workbench_retention import merge_context
@@ -117,6 +118,9 @@ def dispatch(envelope):
         keys = ("request", "waves", "task_id", "criteria", "mappings", "measures", "observations", "policy")
         _fields(envelope, ("operation",) + keys)
         return (prioritize if op=="prioritize_decision" else prepare_priority)(*(envelope[k] for k in keys))
+    if op=="prepare_gb1_receipt_recovery_manifest":
+        _fields(envelope,("operation","routes","originals","origin","as_of"))
+        return prepare_recovery_manifest(envelope["routes"],envelope["originals"],origin=envelope["origin"],as_of=envelope["as_of"])
     if op=="prepare_gb1_resolution":
         keys=("origin","as_of","focus","check_ids","waves")
         _fields(envelope,("operation","protected_request_json","protected_request_sha256","resolution_json","resolution_sha256")+keys)
