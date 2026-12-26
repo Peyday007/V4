@@ -368,7 +368,7 @@ ACQUISITION_COHORT_PROOF=(
     "to deduplicated eligible contacted prospects, distinct replies, linked distinct paid orders among replies "
     "and actual delivery/settlement/refund receipts; keep bookings, clicks, opens, unanswered deliveries and "
     "repeat buyers separate. Compare exact denominators and paid-order/reply fractions to modeled rates, "
-    "including uncertainty, censoring and time from contact to sale. Reconcile observed paid, acceptance, clearance and refund dates separately against exact modeled clock and cash role; never infer missing stages or substitute a deposit for payout, a payment for booking or an absence of refund for closure. Reconcile reachable unique contacts/day "
+    "including uncertainty, censoring and time from contact to sale. Reconcile exact transaction/period and original role lines for booking, commitment, paid order, acceptance, restricted deposit, own fee, principal recovery, payout, cancellation and refund; compare only matching model clock and cash role; never infer missing stages or substitute a deposit for payout, a payment for booking or an absence of refund for closure. Reconcile reachable unique contacts/day "
     "and paid-demand ceiling for the exact remaining objective horizon; cite separate exact per-buyer dated availability records; do not extrapolate total market size, "
     "annual throughput or a different price/cohort. Cite the exact receipts supporting every local acquisition "
     "term jointly; benchmark or a matched numeric rate alone is not scope or forecast proof.")
@@ -403,7 +403,7 @@ def acquisition_cohort_descriptor(request):
             deadline_days=request["objective"]["deadline_days"],setup_days=terms["setup_days"],collection_days=terms["collection_days"],
             model_mode=mode,stage_timing_terms={k:terms[k] for k in (
                 "customer_prepay","delivery_contract","payer_route_contract.scope","payer_route_contract.route",
-                "payer_route_contract.reimbursement_lag_days","payer_adverse_contract",
+                "payer_route_contract.reimbursement_lag_days","payer_route_contract.vendor_amount_per_sale","payer_adverse_contract",
                 "recurring_contract.periods","batch_contract.booking_cutoff_day","batch_contract.fulfillment_days",
                 "batch_contract.refund_days","batch_contract.partial_refund_contract.partial_refund_days",
                 "batch_contract.payout_contract.post_acceptance_payout_days") if k in terms},
@@ -855,9 +855,9 @@ def source_to_local_translation_request(goal,packet,proposal,audited,binding,led
     return request
 
 
-PLAN_REVIEW_RESPONSE_PROTOCOL="gb1_plan_review_response_v14"
-FIT_REVIEW_PROTOCOL="gb1_objective_fit_review_v21"
-TRANSLATION_REVIEW_PROTOCOL="gb1_source_to_local_translation_review_v18"
+PLAN_REVIEW_RESPONSE_PROTOCOL="gb1_plan_review_response_v15"
+FIT_REVIEW_PROTOCOL="gb1_objective_fit_review_v22"
+TRANSLATION_REVIEW_PROTOCOL="gb1_source_to_local_translation_review_v19"
 REVIEW_RESPONSE_CHECK_STATUSES=("SUPPORTED","NOT_APPLICABLE","UNRESOLVED","CONTRADICTED")
 SHA256_HEX=re.compile(r"[0-9a-f]{64}")
 

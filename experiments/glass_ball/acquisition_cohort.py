@@ -18,13 +18,25 @@ from planning import binomial_upper_tail
 
 LEGACY_PROTOCOL='gb1_acquisition_observation_export_v1'
 LINEAGE_PROTOCOL='gb1_acquisition_observation_export_v2'
-PROTOCOL='gb1_acquisition_observation_export_v3'
+DATED_PROTOCOL='gb1_acquisition_observation_export_v3'
+PROTOCOL='gb1_acquisition_observation_export_v4'
+TRANSACTION_RECORD_PROTOCOL='gb1_acquisition_transaction_role_record_v1'
 AVAILABILITY_PROTOCOL='gb1_acquisition_availability_record_v1'
 OCCURRENCE_PROTOCOL='gb1_acquisition_occurrence_record_v1'
 MAX_ROWS=10000
 EXPORT_CONTRACT={
     'protocol':PROTOCOL,
-    'fields':['protocol','cohort_scope','cohort_id','first_contact_on','last_contact_on','observed_through','prospects','remaining_reachable_ids','occurrence_receipts','remaining_availability','availability_receipts'],
+    'fields':['protocol','cohort_scope','cohort_id','first_contact_on','last_contact_on','observed_through','prospects','remaining_reachable_ids','occurrence_receipts','remaining_availability','availability_receipts','transaction_events','transaction_receipts'],
+    'transaction_record_protocol':TRANSACTION_RECORD_PROTOCOL,
+    'transaction_event_fields':['event_id','buyer_id','cohort_paid_event_id','transaction_id','period_id','role','on','recorded_on','currency','amount','cash_class'],
+    'transaction_receipt_fields':['event_id','receipt','line_locator'],
+    'transaction_treatment':'One full leg per exact transaction/period/role; separately recovered typed original record (event fields plus protocol, cohort_id and cohort_scope_sha256), exact linked paid cohort identity; same native IDs/dates for generic paid/acceptance/clearance/refund. Distinct physical lines across all maps. Explicit gross decimal amount and cash class for each monetary leg; null for noncash roles. Settlement, restrictions, parties, completeness and real economic amounts still require independent proof. Never equate a deposit, fee, reimbursement, payout, cancellation or refund. Partial/multiple legs are held as unsupported, not added or dropped. Compare only matching roles and exact modeled clocks; v1-v3 omit these role declarations.',
+    'transaction_roles':{'BOOKING':'NON_CASH','PAID_ORDER':'NON_CASH','SUPPLIER_COMMITMENT':'NON_CASH','ACCEPTANCE':'NON_CASH',
+        'SALE_CLEARANCE':'UNRESTRICTED_SALE_CASH','RESTRICTED_DEPOSIT':'RESTRICTED_CUSTOMER_FUNDS',
+        'FEE_CLEARANCE':'OWN_EARNED_FEE','VENDOR_ADVANCE':'OPERATOR_PRINCIPAL_DISBURSEMENT',
+        'PRINCIPAL_REIMBURSEMENT':'PRINCIPAL_RECOVERY','VENDOR_EXPENSE':'OPERATOR_EXPENSE','DIRECT_VENDOR_PAYMENT':'OUTSIDE_OPERATOR_CASH',
+        'BATCH_PAYOUT':'UNRESTRICTED_BATCH_CASH','FULL_BATCH_CANCELLATION':'NON_CASH','UNIT_CANCELLATION_AT_CUTOFF':'NON_CASH',
+        'CANCELLATION':'NON_CASH','REFUND':'CUSTOMER_REFUND'},
     'availability_fields':['buyer_id','available_from','available_through','recorded_on'],
     'availability_receipt_fields':['buyer_id','receipt','line_locator'],
     'availability_record_protocol':AVAILABILITY_PROTOCOL,
@@ -177,8 +189,8 @@ def audit_export(doc,scope):
     horizon pool: a ceiling check only, never evidence of willingness to pay.
     """
     try:
-        if (not isinstance(doc,dict) or doc.get('protocol') not in (PROTOCOL,LINEAGE_PROTOCOL,LEGACY_PROTOCOL)
-            or set(doc)!=(ROOT|({'occurrence_receipts','remaining_availability','availability_receipts'} if doc['protocol']==PROTOCOL else {'occurrence_receipts'} if doc['protocol']==LINEAGE_PROTOCOL else set()))
+        if (not isinstance(doc,dict) or doc.get('protocol') not in (PROTOCOL,DATED_PROTOCOL,LINEAGE_PROTOCOL,LEGACY_PROTOCOL)
+            or set(doc)!=(ROOT|({'occurrence_receipts','remaining_availability','availability_receipts','transaction_events','transaction_receipts'} if doc['protocol']==PROTOCOL else {'occurrence_receipts','remaining_availability','availability_receipts'} if doc['protocol']==DATED_PROTOCOL else {'occurrence_receipts'} if doc['protocol']==LINEAGE_PROTOCOL else set()))
             or json.dumps(doc['cohort_scope'],sort_keys=True,allow_nan=False)!=json.dumps(scope,sort_keys=True,allow_nan=False)):
             raise ValueError('typed export or exact current cohort scope differs')
         obj=scope['objective_scope'];loc=scope['declared_local_scope']
@@ -429,7 +441,7 @@ def match_contact_windows(windows,slots,required=None):
 def audit_dated_availability(doc,scope):
     """Conditional arithmetic only, even when declared windows match."""
     def out(status,**kw):return dict(DATE_DENIED,status=status,**kw)
-    if doc.get('protocol')!=PROTOCOL:return out('HOLD_NO_DATED_AVAILABILITY_DECLARATIONS')
+    if doc.get('protocol') not in (PROTOCOL,DATED_PROTOCOL):return out('HOLD_NO_DATED_AVAILABILITY_DECLARATIONS')
     try:
         if canonical(doc['cohort_scope'])!=canonical(scope):raise ValueError('scope')
         obj=scope['objective_scope'];asof=day(obj['as_of']);floor=day(obj['evidence_not_before'])
@@ -499,7 +511,7 @@ def audit_availability_lineage(doc,address,joint_support,supplied,matched,line_s
     denied=dict(independent_lineage_verified=False,receipt_authenticated=False,execution_authorized=False,
                 authority='EXACT DECLARED AVAILABILITY LINE MATCH ONLY; NOT AUTHENTICATION OR FUTURE ELIGIBILITY')
     def hold(status,**kw):return dict(denied,status=status,**kw)
-    if doc.get('protocol')!=PROTOCOL:return hold('HOLD_NO_DATED_AVAILABILITY_DECLARATIONS')
+    if doc.get('protocol') not in (PROTOCOL,DATED_PROTOCOL):return hold('HOLD_NO_DATED_AVAILABILITY_DECLARATIONS')
     if 'declared_dated_id_count' not in dated:return hold('HOLD_INVALID_DATED_AVAILABILITY')
     invalid='HOLD_INVALID_AVAILABILITY_RECEIPT_MAP'
     try:
@@ -550,7 +562,7 @@ def audit_recovered(canonical,supplied,matched,line_span):
         if len(raw)>8*1024*1024:continue
         try:doc=json.loads(raw,object_pairs_hook=unique_json)
         except (ValueError,UnicodeError,RecursionError):continue
-        if isinstance(doc,dict) and doc.get('protocol') in (PROTOCOL,LINEAGE_PROTOCOL,LEGACY_PROTOCOL):
+        if isinstance(doc,dict) and doc.get('protocol') in (PROTOCOL,DATED_PROTOCOL,LINEAGE_PROTOCOL,LEGACY_PROTOCOL):
             typed.setdefault(address[1],(address,doc))  # identical bytes never count twice
     if not typed:return result('HOLD_NO_MATCHED_TYPED_COHORT',reason='Recover a current exact typed original export linked to every local acquisition claim; aggregates alone cannot establish individual outcomes.')
     if len(typed)!=1:return result('HOLD_MULTIPLE_COHORT_EXPORTS',reason='No automatic pooling or choice of conflicting cohorts.')
@@ -562,4 +574,162 @@ def audit_recovered(canonical,supplied,matched,line_span):
     dated['lineage']=audit_availability_lineage(doc,address,refs(row),supplied,matched,line_span,dated)
     if dated['status']=='DECLARED_DATED_MATCH_ONLY' and dated['lineage']['status']!='ALL_DECLARED_AVAILABILITY_LINES_MATCH_ONLY':
         dated['status']='HOLD_DATED_AVAILABILITY_RECEIPTS_UNRESOLVED'
-    return dict(arithmetic,receipt_id=address[0],receipt_sha256=address[1],occurrence_lineage=lineage,remaining_horizon=audit_remaining_horizon(arithmetic,desc['cohort_scope']),dated_availability=dated)
+    return dict(arithmetic,transaction_role_timing=audit_transaction_roles(doc,address,refs(row),supplied,matched,line_span,arithmetic,lineage),receipt_id=address[0],receipt_sha256=address[1],occurrence_lineage=lineage,remaining_horizon=audit_remaining_horizon(arithmetic,desc['cohort_scope']),dated_availability=dated)
+
+
+def audit_transaction_roles(doc,address,joint_support,supplied,matched,line_span,arithmetic,lineage):
+    """Scope-bound read-only declared role clock. No actual cash credit."""
+    def out(status,**kw):
+        return dict(DENIED,status=status,timing_verified=False,clock_checks=[],**kw)
+    if doc.get('protocol')!=PROTOCOL:return out('HOLD_NO_TRANSACTION_ROLE_DECLARATIONS')
+    if arithmetic['status']=='HOLD_INVALID_MATCHED_COHORT':return out('HOLD_INVALID_MATCHED_COHORT')
+    try:
+        scope=doc['cohort_scope'];terms=scope['stage_timing_terms'];mode=scope['model_mode']
+        through=day(doc['observed_through']);start=day(doc['first_contact_on'])
+        periods=terms.get('recurring_contract.periods',[])
+        period_map={r['id']:r for r in periods} if mode=='recurring_initial_cohort' else {}
+        if mode=='recurring_initial_cohort' and not period_map:raise ValueError('missing modeled periods')
+        first_period=next(iter(period_map),None)
+        rows={r['buyer_id']:r for r in doc['prospects']};generic={}
+        for r in rows.values():
+            for stage in EVENTS:
+                e=r[stage]
+                if e:generic[e['id']]=(r['buyer_id'],stage,e)
+        events=doc['transaction_events']
+        if not isinstance(events,list) or len(events)>MAX_ROWS:raise ValueError('bounded role events required')
+        expected={};groups={};transactions={};periods_seen={};linked=set()
+        scope_hash=hashlib.sha256(canonical(scope)).hexdigest()
+        roles=EXPORT_CONTRACT['transaction_roles']
+        stage_roles={'paid':{'PAID_ORDER'},'accepted':{'ACCEPTANCE'},
+                     'cleared':{'SALE_CLEARANCE','RESTRICTED_DEPOSIT','FEE_CLEARANCE','PRINCIPAL_REIMBURSEMENT','BATCH_PAYOUT'},
+                     'refund':{'REFUND'}}
+        for e in events:
+            if not isinstance(e,dict) or set(e)!=set(EXPORT_CONTRACT['transaction_event_fields']):raise ValueError('role event shape')
+            eid=ident(e['event_id']);bid=ident(e['buyer_id']);tid=ident(e['transaction_id'])
+            buyer=rows[bid];paid=buyer['paid'];period=e['period_id'];role=e['role']
+            if not paid or e['cohort_paid_event_id']!=paid['id'] or eid in expected:raise ValueError('paid cohort binding')
+            if (period not in period_map if period_map else period is not None):raise ValueError('wrong period')
+            if not start<=day(buyer['contact']['on'])<=day(e['on'])<=day(e['recorded_on'])<=through:raise ValueError('bad role dates')
+            if e['currency']!=scope['objective_scope']['currency'] or e['cash_class']!=roles[role]:raise ValueError('wrong currency or role')
+            if e['cash_class']=='NON_CASH':
+                if e['amount'] is not None:raise ValueError('noncash amount')
+            else:
+                a=e['amount']
+                if not isinstance(a,str) or not re.fullmatch(r'(0|[1-9][0-9]{0,11})(\.[0-9]{1,8})?',a) or Decimal(a)<=0:
+                    raise ValueError('exact positive decimal currency amount required')
+            key=(bid,tid,period)
+            if tid in transactions and transactions[tid]!=key:raise ValueError('transaction identity reuse')
+            transactions[tid]=key
+            if (bid,period) in periods_seen and periods_seen[bid,period]!=tid:raise ValueError('multiple transaction legs per modeled unit')
+            periods_seen[bid,period]=tid
+            g=groups.setdefault(key,{})
+            if role in g:raise ValueError('multiple full or partial role legs unsupported')
+            g[role]=e
+            if eid in generic:
+                b,stage,x=generic[eid]
+                if b!=bid or role not in stage_roles.get(stage,set()) or e['on']!=x['on'] or e['recorded_on']!=x['recorded_on'] or period!=first_period:
+                    raise ValueError('generic occurrence role/date differs')
+                linked.add(eid)
+            expected[eid]=dict(protocol=TRANSACTION_RECORD_PROTOCOL,cohort_id=doc['cohort_id'],cohort_scope_sha256=scope_hash,**e)
+        declared=doc['transaction_receipts']
+        if not isinstance(declared,list) or len(declared)!=len(expected):return out('HOLD_INVALID_TRANSACTION_RECEIPT_MAP')
+        used=set();claims={}
+        for c in doc['occurrence_receipts']+doc['availability_receipts']:
+            a,b=line_span(c['line_locator'])
+            if a!=b or (c['receipt']['sha256'],a) in used:return out('HOLD_INVALID_TRANSACTION_RECEIPT_MAP')
+            used.add((c['receipt']['sha256'],a))
+        for c in declared:
+            r=c['receipt'];eid=ident(c['event_id'])
+            if (set(c)!={'event_id','receipt','line_locator'} or eid not in expected or eid in claims
+                or set(r)!={'kind','id','sha256'} or r['kind']!='external_receipt' or not isinstance(r['id'],str)
+                or not r['id'] or r['id'].strip()!=r['id'] or not isinstance(r['sha256'],str) or not re.fullmatch('[a-f0-9]{64}',r['sha256'])):
+                return out('HOLD_INVALID_TRANSACTION_RECEIPT_MAP')
+            a,b=line_span(c['line_locator']);ref=(r['id'],r['sha256'])
+            if a!=b or ref[1]==address[1] or (ref[1],a) in used:return out('HOLD_INVALID_TRANSACTION_RECEIPT_MAP')
+            claims[eid]=(ref,a);used.add((ref[1],a))
+        results,unresolved=resolve_exact_record_lines(expected,claims,joint_support,supplied,matched,
+                id_field='event_id',match_status='EXACT_TRANSACTION_ROLE_LINE_MATCH_ONLY',mismatch_status='TRANSACTION_ROLE_LINE_SCOPE_OR_VALUE_MISMATCH')
+        n=results['EXACT_TRANSACTION_ROLE_LINE_MATCH_ONLY']
+        line=dict(required_count=len(expected),matched_count=n,unresolved=unresolved,status_counts=dict(results),independent_lineage_verified=False)
+        if n!=len(expected) or lineage['status']!='ALL_DECLARED_OCCURRENCE_LINES_MATCH_ONLY':
+            return out('HOLD_TRANSACTION_RECEIPTS_UNRESOLVED',lineage=line)
+        required=set(eid for eid,(_,stage,_) in generic.items() if stage in stage_roles)
+        if not expected or linked!=required:
+            return out('HOLD_TRANSACTION_ROLE_OR_STAGE_UNRESOLVED',lineage=line,missing_generic_occurrence_ids=sorted(required-linked))
+        expected_clearance={'one_off':'SALE_CLEARANCE','payer_route_one_off':'FEE_CLEARANCE','joint_batch':'BATCH_PAYOUT','recurring_initial_cohort':'SALE_CLEARANCE'}.get(mode)
+        wrong=[eid for eid in linked if generic[eid][1]=='cleared' and expected[eid]['role']!=expected_clearance]
+        if wrong:return out('HOLD_TRANSACTION_ROLE_OR_STAGE_UNRESOLVED',lineage=line,incompatible_clearance_ids=sorted(wrong))
+        checks=[];issues=[];missing=[]
+        collection=scope['collection_days']
+        def clock(key,g,a,b,bound):
+            if type(bound) is not int or not 0<=bound<=3660:raise ValueError('invalid modeled clock')
+            if a not in g or b not in g:
+                age=(through-day(g[a]['on'])).days if a in g else None
+                missing.append(dict(transaction_id=key[1],period_id=key[2],anchor=a,stage=b,bound_days=bound,
+                    observed_anchor_age_days=age,unrecorded_past_bound=age>bound if age is not None else None))
+                return
+            delta=(day(g[b]['on'])-day(g[a]['on'])).days
+            checks.append(dict(transaction_id=key[1],period_id=key[2],anchor=a,stage=b,bound_days=bound,observed_days=delta,discrepancy=not 0<=delta<=bound))
+        def order(g,a,b):
+            if a in g and b in g and day(g[b]['on'])<day(g[a]['on']):issues.append('CHRONOLOGY:'+a+'>'+b)
+        for key,g in sorted(groups.items()):
+            # Paid orders do not prove booking or cleared unrestricted cash.
+            if 'PAID_ORDER' not in g:missing.append(dict(transaction_id=key[1],stage='PAID_ORDER'))
+            if 'ACCEPTANCE' not in g and not {'FULL_BATCH_CANCELLATION','UNIT_CANCELLATION_AT_CUTOFF','CANCELLATION'}&g.keys():
+                missing.append(dict(transaction_id=key[1],stage='ACCEPTANCE'))
+            order(g,'BOOKING','PAID_ORDER');order(g,'SUPPLIER_COMMITMENT','ACCEPTANCE')
+            if mode=='one_off':
+                if any(r in g for r in ('RESTRICTED_DEPOSIT','FEE_CLEARANCE','PRINCIPAL_REIMBURSEMENT','BATCH_PAYOUT')):
+                    return out('HOLD_TRANSACTION_ROLE_OR_STAGE_UNRESOLVED',lineage=line)
+                if 'SALE_CLEARANCE' in g or 'CANCELLATION' not in g:clock(key,g,'BOOKING','SALE_CLEARANCE',collection)
+                delivery=terms.get('delivery_contract')
+                if delivery and terms.get('customer_prepay') is False:
+                    clock(key,g,'SUPPLIER_COMMITMENT','ACCEPTANCE',delivery['acceptance_lag_days'])
+                    clock(key,g,'ACCEPTANCE','SALE_CLEARANCE',delivery['post_acceptance_clearance_days'])
+                elif terms.get('customer_prepay') is False:order(g,'ACCEPTANCE','SALE_CLEARANCE')
+            elif mode=='payer_route_one_off':
+                route=terms.get('payer_route_contract.route')
+                if 'SALE_CLEARANCE' in g or 'RESTRICTED_DEPOSIT' in g or 'BATCH_PAYOUT' in g:
+                    return out('HOLD_TRANSACTION_ROLE_OR_STAGE_UNRESOLVED',lineage=line)
+                if route not in ('COORDINATOR_ADVANCES_REIMBURSED','BUYER_PAYS_VENDOR_DIRECT','COORDINATOR_BEAR_UNREIMBURSED'):raise ValueError('missing payer route')
+                clock(key,g,'BOOKING','FEE_CLEARANCE',collection);order(g,'ACCEPTANCE','FEE_CLEARANCE')
+                if route=='COORDINATOR_ADVANCES_REIMBURSED':
+                    clock(key,g,'BOOKING','PRINCIPAL_REIMBURSEMENT',terms['payer_route_contract.reimbursement_lag_days'])
+                    order(g,'VENDOR_ADVANCE','PRINCIPAL_REIMBURSEMENT')
+                    if 'VENDOR_ADVANCE' not in g:missing.append(dict(transaction_id=key[1],stage='VENDOR_ADVANCE'))
+                    else:
+                        vendor=terms.get('payer_route_contract.vendor_amount_per_sale')
+                        if vendor is not None and Decimal(g['VENDOR_ADVANCE']['amount'])!=Decimal(str(vendor)):
+                            issues.append('VENDOR_ADVANCE_MODEL_AMOUNT_DISCREPANCY')
+                        if 'PRINCIPAL_REIMBURSEMENT' in g and Decimal(g['VENDOR_ADVANCE']['amount'])!=Decimal(g['PRINCIPAL_REIMBURSEMENT']['amount']):
+                            issues.append('PRINCIPAL_AMOUNT_DISCREPANCY')
+                elif 'PRINCIPAL_REIMBURSEMENT' in g or 'VENDOR_ADVANCE' in g:issues.append('PRINCIPAL_ROLE_CONTRADICTS_PAYER_ROUTE')
+            elif mode=='joint_batch':
+                if 'SALE_CLEARANCE' in g or 'FEE_CLEARANCE' in g or 'PRINCIPAL_REIMBURSEMENT' in g:return out('HOLD_TRANSACTION_ROLE_OR_STAGE_UNRESOLVED',lineage=line)
+                if 'FULL_BATCH_CANCELLATION' in g:
+                    clock(key,g,'FULL_BATCH_CANCELLATION','REFUND',terms['batch_contract.refund_days'])
+                elif 'UNIT_CANCELLATION_AT_CUTOFF' in g and 'batch_contract.partial_refund_contract.partial_refund_days' in terms:
+                    clock(key,g,'UNIT_CANCELLATION_AT_CUTOFF','REFUND',terms['batch_contract.partial_refund_contract.partial_refund_days'])
+                elif 'CANCELLATION' in g or 'REFUND' in g:missing.append(dict(transaction_id=key[1],stage='EXACT_CANCELLATION_ROLE_UNRESOLVED'))
+                else:
+                    lag=terms.get('batch_contract.payout_contract.post_acceptance_payout_days')
+                    if lag is not None:clock(key,g,'ACCEPTANCE','BATCH_PAYOUT',lag)
+                    else:missing.append(dict(transaction_id=key[1],stage='EXACT_BATCH_PAYOUT_CLOCK_UNRESOLVED'))
+            elif mode=='recurring_initial_cohort':
+                if any(r in g for r in ('RESTRICTED_DEPOSIT','FEE_CLEARANCE','PRINCIPAL_REIMBURSEMENT','BATCH_PAYOUT')):
+                    return out('HOLD_TRANSACTION_ROLE_OR_STAGE_UNRESOLVED',lineage=line)
+                clock(key,g,'SUPPLIER_COMMITMENT','ACCEPTANCE',period_map[key[2]]['acceptance_lag_days'])
+                clock(key,g,'ACCEPTANCE','SALE_CLEARANCE',collection)
+                # No inference of renewal eligibility from later event alone.
+                if key[2]!=first_period:
+                    missing.append(dict(transaction_id=key[1],stage='INDEPENDENT_PRIOR_PERIOD_COMPLETION_AND_RENEWAL_REQUIRED'))
+            else:raise ValueError('unknown model mode')
+            if 'REFUND' in g:issues.append('REFUND_REQUIRES_LIABILITY_RECONCILIATION')
+            elif {'FULL_BATCH_CANCELLATION','UNIT_CANCELLATION_AT_CUTOFF','CANCELLATION'}&g.keys():
+                missing.append(dict(transaction_id=key[1],stage='REFUND_OR_LIABILITY_CLOSURE_UNRESOLVED'))
+        status=('HOLD_DECLARED_ROLE_CLOCK_DISCREPANCY' if issues or any(c['discrepancy'] for c in checks) else
+                'HOLD_TRANSACTION_ROLE_OR_STAGE_UNRESOLVED' if missing or not checks else 'DECLARED_ROLE_CLOCK_COMPARISON_ONLY')
+        return dict(DENIED,status=status,timing_verified=False,lineage=line,clock_checks=checks,unresolved_clocks=missing,
+                    role_discrepancies=issues,limitations='Full-leg declared dates and amounts only; no actual cash aggregation, cleared-funds authentication, contractual completion, refund extinction, period renewal or forecast proof. Missing and partial roles held. As-of day censored.')
+    except (ValueError,TypeError,KeyError,OverflowError,InvalidOperation,RecursionError):
+        return out('HOLD_INVALID_TRANSACTION_ROLE_EXPORT')
