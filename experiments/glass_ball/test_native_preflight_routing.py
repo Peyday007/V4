@@ -26,10 +26,10 @@ class NativePreflight(unittest.TestCase):
                          'query':'direct price cost '+t['model'],'known':[['example.org','/old','']],
                          'topic_groups':[[t['model']]],'filings':[]} for t in self.tasks}
 
-    def plan(self):
+    def plan(self, **kwargs):
         with (patch.object(runtime,'mechanism_frontier',return_value=([],{'selected':self.tasks})),
               patch.object(runtime,'decisive_source_request',side_effect=lambda s,n,c:self.requests[n])):
-            return pre.prepare_plan(self.state,native_catalog=[])
+            return pre.prepare_plan(self.state,native_catalog=[],**kwargs)
 
     def test_native_selected_tasks_first_but_unframed_source_is_not_a_review_question(self):
         before=copy.deepcopy(self.state)
@@ -81,6 +81,37 @@ class NativePreflight(unittest.TestCase):
         self.assertEqual(bundle['candidate_pages'],{'last_mile':['https://example.org/transport']})
         self.assertIsNone(bundle['question_screen_receipts'][0]['decision_target'])
         self.assertEqual(bundle['decision_evidence_readiness'],'NOT_VERIFIED')
+
+    def test_native_only_never_fills_budget_with_legacy_questions_or_anchors(self):
+        before=copy.deepcopy(self.state)
+        p=self.plan(native_only=True)
+        self.assertEqual({c['name'] for c in p['candidates']},{'event','last_mile'})
+        self.assertEqual(p['query_count'],2)
+        self.assertEqual(len(p['commercial_screening']),3)
+        self.assertTrue(all(c['price_page'] is None and len(c['queries'])==1 for c in p['candidates']))
+        calls=[]
+        def lookup(request,**kwargs):
+            calls.append(request['model'])
+            return {'leads':[],'provider_errors':[]}
+        class Offline:
+            errors=[]
+            def search(self,request):raise AssertionError('legacy query escaped native-only scope')
+            def read(self,item,parse):raise AssertionError('unrelated anchor escaped native-only scope')
+        with patch.object(runtime,'retrieve_decisive_sources',side_effect=lookup):
+            bundle=pre.collect(p,Offline(),str,max_queries=36)
+        self.assertCountEqual(calls,['event','last_mile'])
+        self.assertEqual(bundle['attempted_queries'],2)
+        self.assertEqual(bundle['prepared_candidate_count'],0)
+        self.assertEqual(self.state,before)
+
+    def test_native_only_does_not_fall_back_when_no_native_task_exists(self):
+        with patch.object(runtime,'mechanism_frontier',return_value=([],{'selected':[]})):
+            p=pre.prepare_plan(self.state,native_catalog=[],native_only=True)
+        self.assertEqual(p['queries'],[])
+        self.assertEqual(p['candidates'],[])
+        self.assertEqual(len(p['commercial_screening']),3)
+        with self.assertRaisesRegex(ValueError,'exact native catalog'):
+            pre.prepare_plan(self.state,native_only=True)
 
     def test_explicit_focus_not_replaced_by_native_tasks(self):
         focus={'protocol':'gb2_codex_focus_v1','ledger_fingerprint':pre.fingerprint(self.state),'focus':{

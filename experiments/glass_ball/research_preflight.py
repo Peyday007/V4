@@ -140,7 +140,9 @@ def prepend_native_decisive_queries(state, candidates, screening, catalog):
     return front+[c for c in candidates if c['name'] not in {r['name'] for r in front}], rows
 
 
-def prepare_plan(state, facts=None, focus=None, *, native_catalog=None):
+def prepare_plan(state, facts=None, focus=None, *, native_catalog=None, native_only=False):
+    if native_only and (native_catalog is None or focus is not None):
+        raise ValueError('native-only preparation requires the exact native catalog and no external focus')
     book=state.get('investigations', {})
     candidates=[]
     focused=focus_entries(state,focus)
@@ -226,6 +228,12 @@ def prepare_plan(state, facts=None, focus=None, *, native_catalog=None):
     native_rows=[]
     if native_catalog is not None and not focused:
         candidates,native_rows=prepend_native_decisive_queries(state,candidates,screening,native_catalog)
+    if native_only:
+        # A decisive-only run must not silently spend its remaining budget on
+        # generic searches or unmatched guide anchors. Preserve the complete
+        # screening inventory and held native tasks; restrict transport only.
+        candidates=[dict(c,queries=c['queries'][:1],price_page=None,price_page_title=None)
+                    for c in candidates if c.get('native_decisive_task')]
     queries={}
     # Round-robin across candidates so one uncertain candidate does not consume
     # all of the bounded source collection budget.
@@ -237,6 +245,7 @@ def prepare_plan(state, facts=None, focus=None, *, native_catalog=None):
             if c['name'] not in row['candidates']:row['candidates'].append(c['name'])
     return {'protocol':'gb2_cpu_preflight_v1','ledger_fingerprint':fingerprint(state),
             'commercial_dimension_policy':commercial_screen.policy_packet(), 'commercial_screening':screening,
+            **({'native_only':True} if native_only else {}),
             **({'focus':{'manifest_fingerprint':fingerprint(focus),'names':list(focused)}} if focused else {}),
             **({'native_decisive_source_tasks':native_rows,'native_catalog_fingerprint':fingerprint(native_catalog)} if native_catalog is not None and not focused else {}),
             'candidates':candidates,'queries':list(queries.values()),'query_count':len(queries),
@@ -544,6 +553,7 @@ def main():
     p.add_argument('--prior');p.add_argument('--output',type=Path,required=True)
     p.add_argument('--effective-ledger-output',type=Path,help='optional new owner-only exact starting ledger capture for private CPU review adapter')
     p.add_argument('--connector-envelope',type=Path,help='explicit exact-ledger prior native metadata, CPU-only default prepare')
+    p.add_argument('--native-only',action='store_true',help='restrict private CPU transport to exact native selected questions; never fall back to broad searches')
     p.add_argument('--focus',type=Path,help='exact ledger-bound Codex focus manifest; optional, not qualification')
     p.add_argument('--fetch',action='store_true');p.add_argument('--max-queries',type=int,default=36)
     p.add_argument('--min-prepared',type=int,default=0,help='minimum candidate count; rental requires verified decision-ready packets')
@@ -554,6 +564,8 @@ def main():
     p.add_argument('--min-screened',type=int,default=0,help='optional diagnostic floor for candidates with matching question text; NOT semantic evidence and not a stand-alone readiness gate')
     args=p.parse_args()
     state,_=gpu_session.starting_ledger(json.loads(args.state.read_text()),args.prior)
+    if args.native_only and (not args.transport_only or args.focus or args.prepared_bundle or not args.effective_ledger_output):
+        raise ValueError('native-only requires private effective capture in default CPU-only transport preparation')
     if args.connector_envelope:
         if not args.transport_only or args.focus or args.prepared_bundle or not args.effective_ledger_output:
             raise ValueError('connector envelope requires private effective capture in default CPU-only transport preparation')
@@ -573,7 +585,7 @@ def main():
         capture_effective_ledger(state,args.effective_ledger_output)
     focus=json.loads(args.focus.read_text()) if args.focus else None
     catalog=json.loads(gpu_session.CATALOG.read_text())['sources'] if focus is None else None
-    plan=prepare_plan(state,market_sources.catalogue(),focus,native_catalog=catalog)
+    plan=prepare_plan(state,market_sources.catalogue(),focus,native_catalog=catalog,native_only=args.native_only)
     if args.prepared_bundle:
         result=json.loads(args.prepared_bundle.read_text())
         if result.get('ledger_fingerprint')!=fingerprint(state):raise SystemExit('reviewed preparation belongs to a different starting ledger')
