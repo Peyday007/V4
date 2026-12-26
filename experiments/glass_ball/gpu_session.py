@@ -58,6 +58,14 @@ def merge_ledgers(base, other):
             out[key] = copy.deepcopy(value)
         elif isinstance(value, list) and isinstance(out[key], list):
             out[key] += [copy.deepcopy(v) for v in value if v not in out[key]]
+        elif key in ('public_discovery_leads','native_source_receipt_history'):
+            for ident, record in value.items():
+                if out[key].setdefault(ident,copy.deepcopy(record))!=record:
+                    raise ValueError('the two ledgers disagree about source metadata '+ident)
+        elif key == 'search_receipts' and (base.get('native_source_receipt_history') or other.get('native_source_receipt_history')):
+            for ident, record in value.items():
+                if out[key].setdefault(ident,copy.deepcopy(record))!=record:
+                    raise ValueError('the two ledgers disagree about source search '+ident)
         elif key == 'investigations':
             ours = out[key]
             for name, about in value['candidates'].items():
@@ -77,6 +85,9 @@ def extends(longer, shorter):
     book, older = longer.get('investigations', {}), shorter.get('investigations', {})
     if any(book.get('dossiers', {}).get(k, [])[:len(v)] != v for k, v in older.get('dossiers', {}).items()):
         return False
+    for key in ('public_discovery_leads','native_source_receipt_history'):
+        if any(longer.get(key,{}).get(k)!=v for k,v in shorter.get(key,{}).items()):
+            return False
     return longer['cycles'][:n] == shorter['cycles'] and all(longer['claims'].get(k) == v for k, v in shorter['claims'].items())
 
 
@@ -381,7 +392,11 @@ def main():
         reviewed=ReviewedSources(prepared,json.loads(a.review_routing_request.read_text()),json.loads(a.review_routing_summary.read_text()))
     state = out / 'isolated-state.json' if a.mode == 'evaluate' else LEDGER_OUT / LEDGER.name
     state.parent.mkdir(parents=True, exist_ok=True)
-    state.write_text(json.dumps(before, indent=2) + '\n')
+    resumed=before
+    if prepared and not prepared.get('focus') and prepared.get('native_source_search_receipts'):
+        from native_source_resume import resume
+        resumed=resume(before,prepared,json.loads(CATALOG.read_text())['sources'])
+    runtime.persist_state(state,resumed)
     summary = {'mode': a.mode, 'model': model, 'ledger_origin': origin, 'started_with_cycles': len(before['cycles']),
                'started_with_claims': len(before['claims']), 'prepared_candidate_count': (prepared or {}).get('prepared_candidate_count',0),
                'preflight_transport_ready_candidate_count': (prepared or {}).get('transport_ready_candidate_count'),
@@ -408,7 +423,7 @@ def main():
     if (prepared or {}).get('focus'):summary['focus']=prepared['focus']
     summary['investigations'] = investigations(state, endpoint, model, out, prepared=prepared, reviewed=reviewed)
     after = json.loads(state.read_text())
-    if not extends(after, before):
+    if not extends(after, resumed):
         raise SystemExit('prior research history changed; this ledger is not kept')
     summary.update(cycles=len(after['cycles']), claims=len(after['claims']), ledger_sha256=hashlib.sha256(state.read_bytes()).hexdigest())
     packets=qualification.review_packets(after)

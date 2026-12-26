@@ -1502,11 +1502,9 @@ def retrieve_decisive_sources(request, *, fetcher=None):
     return found
 
 
-def search_decisive_action(args,name,sources):
-    """Look for the one number the candidate turns on, not for its category of evidence."""
-    state=state_at(args.state);request=decisive_source_request(state,name,sources)
-    facet=request['facet'];result=request
-    found=retrieve_decisive_sources(request)
+def retain_decisive_source_result(state,request,found):
+    """Shared state-only native discovery persistence (never source admission)."""
+    name=request['model'];facet=request['facet'];result=request
     accepted=[]
     for lead in found['leads']:
         key=hashlib.sha256(json.dumps(source_identity(lead['url'])).encode()).hexdigest()
@@ -1518,6 +1516,13 @@ def search_decisive_action(args,name,sources):
     state.setdefault('search_receipts',{})[key]={'model':name,'facet':facet,'variant':'decisive','question':result['question'],'attempts':old.get('attempts',0)+1,
         'decision_index':len(state.get('research_decisions',[])),'query':found['query'],'lead_ids':accepted,'provider_errors':found['provider_errors'],
         'authority':'UNVERIFIED_DISCOVERY_METADATA_ONLY'}
+    return accepted
+
+
+def search_decisive_action(args,name,sources):
+    """Look for the one number the candidate turns on, not for its category of evidence."""
+    state=state_at(args.state);request=decisive_source_request(state,name,sources)
+    accepted=retain_decisive_source_result(state,request,retrieve_decisive_sources(request))
     persist_state(args.state,state)
     return accepted
 

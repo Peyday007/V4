@@ -1432,6 +1432,102 @@ def explicit_other_payee_sources(sources, role, meaning, low, high):
             and dollars(match['payout']) == low]
 
 
+# A published categorical rate table is not a continuous price range. This
+# narrow negative guard recognizes complete weekday/duration/dollar tables
+# only, and an explicit single day (or range) plus duration in the model's
+# input meaning. Never substitute a price, date, attendance, seller scope,
+# or unknown cost; independent transaction review remains mandatory.
+_WEEKDAYS = ('monday','tuesday','wednesday','thursday','friday','saturday','sunday')
+_WEEKDAY = r'(?:'+ '|'.join(_WEEKDAYS) +r')'
+_DAY_RANGE = r'(?P<start>'+_WEEKDAY+r')(?:\s*-\s*(?P<end>'+_WEEKDAY+r'))?'
+_DAY_SELECTOR = re.compile(r'\b'+_DAY_RANGE+r'\b',re.I)
+_SLOT_SELECTOR = re.compile(r'\b(half|full)[ -]day\b',re.I)
+_DAY_SLOT_HEADER = re.compile(r'Days of the Week Hours Fee\s+',re.I)
+_DAY_SLOT_ROW = re.compile(r'\s*'+_DAY_RANGE+r'\s+(?P<slot>Half|Full)[ -]Day\s+\$(?P<price>[0-9]{1,3}(?:,[0-9]{3}){1,3}|[0-9]{1,12})(?P<cents>\.[0-9]{1,2})?(?=\s|$)',re.I)
+_DASHES = str.maketrans('‐‑‒–—−','------')
+
+
+def _day_set(start,end):
+    a=_WEEKDAYS.index(start.lower()); b=_WEEKDAYS.index((end or start).lower())
+    return set(range(a,b+1)) if a<=b else set(range(a,7))|set(range(b+1))
+
+
+def _day_slot_table(quote):
+    q=flat(str(quote or '')).translate(_DASHES)
+    head=_DAY_SLOT_HEADER.match(q)
+    if not head or len(q)>2000:
+        return None
+    pos,table=head.end(),{}
+    while pos<len(q):
+        m=_DAY_SLOT_ROW.match(q,pos)
+        if m is None:
+            return None  # complete table only; don't strip prose or qualifiers
+        value=float(m['price'].replace(',','')+(m['cents'] or ''))
+        for day in _day_set(m['start'],m['end']):
+            key=(day,m['slot'].lower())
+            if key in table:
+                return None  # ambiguous overlap or duplicate
+            table[key]=value
+        pos=m.end()
+    return table if len(table)>=2 else None
+
+
+def explicit_day_slot_conflict(row,sources):
+    if row.get('role') not in ('cost','revenue') or not all(number(row.get(k)) for k in ('low','high')):
+        return None
+    meaning=flat(str(row.get('meaning') or '')).translate(_DASHES)
+    days=list(_DAY_SELECTOR.finditer(meaning));slots=set(v.lower() for v in _SLOT_SELECTOR.findall(meaning))
+    if len(days)!=1 or len(slots)!=1:
+        return None
+    day,slot=days[0],next(iter(slots));keys={(d,slot) for d in _day_set(day['start'],day['end'])}
+    selected,others=set(),set()
+    for f in sources:
+        if f.get('basis')!='observed' or financial_model_example(f) or EXAMPLE.search(str(f.get('quote',''))):
+            continue
+        table=_day_slot_table(f.get('quote'))
+        if not table or not keys<=table.keys():
+            continue
+        selected.update(table[k] for k in keys)
+        others.update(v for k,v in table.items() if k not in keys)
+    if not selected:
+        return None
+    mismatched=({row['low'],row['high']} & others) - selected
+    if not mismatched:
+        return None
+    describe=lambda values:', '.join(f'${v:g}' for v in sorted(values))
+    return (f'categorical day/slot price mismatch: {day.group(0)} {slot}-day table rows state '
+            f'{describe(selected)}; {describe(mismatched)} belongs to other rows. '
+            'Verify exact selected transaction and any independently applicable alternative; do not combine categories.')
+
+
+def _day_slot_summary_hold(model,findings,prior_computed):
+    """Expose the same narrow negative source defect even if formula validation
+    fails first. Do not make the unrelated formula error disappear or compute
+    a contribution. Only referenced, explicitly scoped numeric rows qualify.
+    """
+    try:
+        used=unit_economics.names_in(str(model.get('contribution','')).lower())
+    except (SyntaxError,ValueError,TypeError,RecursionError):
+        return {}
+    held={f['id']:f for f in findings if isinstance(f,dict) and isinstance(f.get('id'),str)}
+    if not isinstance(model.get('inputs'),list):
+        return {}
+    rows=[r for r in model['inputs'] if isinstance(r,dict) and isinstance(r.get('name'),str) and r['name'].lower() in used]
+    issues={}
+    for r in rows:
+        ids=r.get('finding_ids')
+        if not isinstance(ids,list) or not all(isinstance(i,str) for i in ids):
+            continue
+        if why:=explicit_day_slot_conflict(r,[held[i] for i in ids if i in held]):
+            issues[r['name'].lower()]=why
+    if not issues:
+        return {}
+    unknown=list(dict.fromkeys(list(prior_computed.get('unknown') or [])+
+                              [r['name'].lower() for r in rows if r.get('low') is None or r.get('high') is None]+list(issues)))
+    return {'scope_issues':issues,'best':None,'worst':None,'middle':None,'unknown':unknown,
+            'assumed':list(prior_computed.get('assumed') or [])}
+
+
 def compute(model, findings, overrides=None, extra=(0.0, 0.0), standing=None):
     """The contribution of one unit over the published ranges. A figure the findings do not carry becomes unknown and
     is named in `dropped`; only a formula that cannot be read is refused. `overrides` {input: (low, high) or None} and
@@ -1512,6 +1608,10 @@ def compute(model, findings, overrides=None, extra=(0.0, 0.0), standing=None):
                 own_ids = {f['id'] for f in own_sources}
                 raw_ids = [i for i in raw_ids if i in own_ids]
                 raw_sources = own_sources
+        if standing is None and (category_issue:=explicit_day_slot_conflict(r,raw_sources)):
+            scope_issues[name]=category_issue
+            dropped[name]=category_issue
+            continue
         # A worked-example document is not a measured price or expense, even
         # if its isolated quote was incorrectly labelled observed/estimate.
         example_actual = example_bound_sources(raw_sources, a, b)
@@ -3298,15 +3398,21 @@ def summary(name, candidate, dossiers, *, source_history=()):
             # A retained obsolete result is history, not authority for today's
             # selection. Recompute only to expose newly recognized negative
             # scope controls, not to certify a different case or mutate history.
+            context_findings=None
             try:
-                check = compute(d['model'], with_example_context(list(retained.values()),d['model'],source_history))
+                context_findings=with_example_context(list(retained.values()),d['model'],source_history)
+                check = compute(d['model'], context_findings)
             except (ValueError, TypeError, KeyError, AttributeError):
-                check = {}
+                check = _day_slot_summary_hold(d['model'],context_findings,row['computed']) if context_findings is not None else {}
+                if check:
+                    check['arithmetic_validation_also_refused']=True
             if check.get('scope_issues'):
                 row.update(verdict='OPEN',
                            reason='Transaction scope or unit unresolved: ' + '; '.join(f'{n}: {why}' for n,why in check['scope_issues'].items()),
                            computed={k:check[k] for k in ('best','worst','middle','unknown','assumed')},
                            scope_hold=check['scope_issues'], at_the_challengers_figures=None, first_check=None)
+                if check.get('arithmetic_validation_also_refused'):
+                    row['reason']+=' Existing arithmetic validation also refused; no contribution computed.'
                 if isinstance(row.get('startup'), dict):
                     row['startup'] = {k:v for k,v in row['startup'].items() if k!='jobs_to_recover'}
     elif candidate.get('biggest_doubt'):

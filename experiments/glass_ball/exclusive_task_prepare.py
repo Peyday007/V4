@@ -133,28 +133,8 @@ def _historical_context(name, book, pairs, target):
             'dimensions_without_retained_leads': [k for k,v in screen['dimensions'].items() if not v['finding_count']]}
 
 
-def prepare(ledger, focus, source_request, source_response, source_summary, *, ledger_sha256=None):
-    """Produce exact source-bound free-work drafts; all candidates stay deferred.
-
-    A post-run or other live ledger must never be substituted for the exact
-    starting ledger of the source packet. To continue from a newer ledger,
-    create a new scoped focus/source packet using the existing preparation path.
-    """
-    scoped = focus_entries(ledger, focus)
-    if focus.get('ledger_sha256') is not None and focus['ledger_sha256'] != ledger_sha256:
-        raise ValueError('focus raw ledger SHA256 does not match starting ledger')
-    book = ledger['investigations']
-    outside = focus.get('other_candidates')
-    if (not isinstance(outside, list) or any(not isinstance(x,dict) or not isinstance(x.get('candidate'),str) for x in outside)
-        or len({x['candidate'] for x in outside}) != len(outside)
-        or set(scoped) & {x['candidate'] for x in outside}
-        or set(scoped) | {x['candidate'] for x in outside} != set(book['candidates'])):
-        raise ValueError('focus does not preserve exact starting-ledger candidate partition')
-    # Stage with no proposals to validate the existing source scope and identity
-    # contract before deriving any draft. Authentication remains V5's job.
-    initial = stage(focus, source_request, source_response, source_summary, {})
-    by_id = {q['id']:q for batch in source_request['batches'] for q in batch
-             if isinstance(q.get('id'),str) and q.get('candidate') in scoped}
+def _build_drafts(book, initial, by_id):
+    """Reuse deterministic draft content for different exact scoped inputs."""
     proposals, records = {}, {}
     for item in initial['items']:
         name = item['candidate']
@@ -216,6 +196,32 @@ def prepare(ledger, focus, source_request, source_response, source_summary, *, l
             'unaccepted_source_dispositions':[{'question_id':i,'status':'UNRESOLVED','reason':'Not admitted in exact source review; materiality and scope unresolved.'} for i in missing],
             'unresolved':[{'kind':'FREE_FACT','question':question['to_learn'],
                            'decision_effect':'Could change commercial decision; exhaust available cheap evidence or record an external hold.'}]}
+    return proposals, records
+
+
+def prepare(ledger, focus, source_request, source_response, source_summary, *, ledger_sha256=None):
+    """Produce exact source-bound free-work drafts; all candidates stay deferred.
+
+    A post-run or other live ledger must never be substituted for the exact
+    starting ledger of the source packet. To continue from a newer ledger,
+    create a new scoped focus/source packet using the existing preparation path.
+    """
+    scoped = focus_entries(ledger, focus)
+    if focus.get('ledger_sha256') is not None and focus['ledger_sha256'] != ledger_sha256:
+        raise ValueError('focus raw ledger SHA256 does not match starting ledger')
+    book = ledger['investigations']
+    outside = focus.get('other_candidates')
+    if (not isinstance(outside, list) or any(not isinstance(x,dict) or not isinstance(x.get('candidate'),str) for x in outside)
+        or len({x['candidate'] for x in outside}) != len(outside)
+        or set(scoped) & {x['candidate'] for x in outside}
+        or set(scoped) | {x['candidate'] for x in outside} != set(book['candidates'])):
+        raise ValueError('focus does not preserve exact starting-ledger candidate partition')
+    # Stage with no proposals to validate the existing source scope and identity
+    # contract before deriving any draft. Authentication remains V5's job.
+    initial = stage(focus, source_request, source_response, source_summary, {})
+    by_id = {q['id']:q for batch in source_request['batches'] for q in batch
+             if isinstance(q.get('id'),str) and q.get('candidate') in scoped}
+    proposals, records = _build_drafts(book, initial, by_id)
     # The existing stage contract independently detects unbound/duplicate or
     # incomplete drafts. This producer must never create an eligible task.
     packet = stage(focus, source_request, source_response, source_summary, proposals)

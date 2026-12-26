@@ -92,7 +92,9 @@ def prepend_native_decisive_queries(state, candidates, screening, catalog):
     book=state['investigations']; by={c['name']:c for c in candidates}
     rows=[]; front=[]
     for task in frontier['selected']:
-        if task.get('kind')!='source_search' or task.get('variant')!='decisive':continue
+        from native_direct_preflight import retained_direct_task
+        direct=retained_direct_task(state,task,catalog)
+        if direct is None and (task.get('kind')!='source_search' or task.get('variant')!='decisive'):continue
         name=task['model']
         if name not in book.get('candidates',{}):continue
         request=runtime.decisive_source_request(state,name,catalog)
@@ -122,13 +124,17 @@ def prepend_native_decisive_queries(state, candidates, screening, catalog):
            (' Treat every price and cost in the historical frame as an unverified hypothesis; verify the same buyer, transaction, operator role and unit or explicitly contradict the assumption.' if scoped else
             ' No exact buyer or transaction frame is established. Collect untrusted source context only; do not admit a commercial finding.'),
            'decision_target':'dimension_unit_margin' if scoped else None}
-        if ('web',phrase.lower()) in inv.completed_search_keys(prior):
+        if direct:
+            q=direct['query']
+            scoped=direct['scope_status']=='EXACT_RETAINED_FRAME_HYPOTHESIS'
+        if not direct and ('web',phrase.lower()) in inv.completed_search_keys(prior):
             rows.append({'candidate':name,'task_id':task['decision_id'],'status':'ALREADY_RESEARCHED_HOLD'})
             continue
-        c=dict(c,queries=[q]+[a for a in c['queries'] if (a.get('kind'),a.get('phrase','').lower())!=('web',phrase.lower())],
-               native_decisive_task={'task_id':task['decision_id'],'request':request,'scope_status':'EXACT_RETAINED_FRAME_HYPOTHESIS' if scoped else 'UNSCOPED_SOURCE_TRANSPORT_ONLY'})
+        c=dict(c,queries=[q]+[a for a in c['queries'] if (a.get('kind'),a.get('phrase','').lower())!=(q['kind'],phrase.lower())],
+               native_decisive_task={'task_id':task['decision_id'],'request':request,'scope_status':'EXACT_RETAINED_FRAME_HYPOTHESIS' if scoped else 'UNSCOPED_SOURCE_TRANSPORT_ONLY',
+                                     **({'direct_source':direct['direct_source'],'lead_id':direct['lead_id']} if direct else {})})
         front.append(c)
-        rows.append({'candidate':name,'task_id':task['decision_id'],'status':'SCOPED_QUESTION_TRANSPORT' if scoped else 'UNSCOPED_SOURCE_TRANSPORT_ONLY'})
+        rows.append({'candidate':name,'task_id':task['decision_id'],'status':'RETAINED_DIRECT_TRANSPORT' if direct else ('SCOPED_QUESTION_TRANSPORT' if scoped else 'UNSCOPED_SOURCE_TRANSPORT_ONLY')})
     return front+[c for c in candidates if c['name'] not in {r['name'] for r in front}], rows
 
 
@@ -230,7 +236,7 @@ def prepare_plan(state, facts=None, focus=None, *, native_catalog=None):
     return {'protocol':'gb2_cpu_preflight_v1','ledger_fingerprint':fingerprint(state),
             'commercial_dimension_policy':commercial_screen.policy_packet(), 'commercial_screening':screening,
             **({'focus':{'manifest_fingerprint':fingerprint(focus),'names':list(focused)}} if focused else {}),
-            **({'native_decisive_source_tasks':native_rows} if native_catalog is not None and not focused else {}),
+            **({'native_decisive_source_tasks':native_rows,'native_catalog_fingerprint':fingerprint(native_catalog)} if native_catalog is not None and not focused else {}),
             'candidates':candidates,'queries':list(queries.values()),'query_count':len(queries),
             'prepared_candidate_count':0,'transport_ready_candidate_count':0,
             'question_screened_candidate_count':0,'question_screened_packet_count':0,
@@ -324,7 +330,7 @@ def collect(plan,sources,parse,max_queries=36,pages_per_query=3,max_anchors=12):
     selected=plan['queries'][:max_queries]
     rows=[];pages={};candidate_pages={};failures=[];screen_receipts=[]
     by_candidate={c['name']:c for c in plan['candidates']}
-    query_attempts=[]; outcomes={}; recovery_receipts=[]; native_receipts=[]
+    query_attempts=[]; outcomes={}; recovery_receipts=[]; native_receipts=[]; direct_receipts=[]
     def key(h):return h.get('kind'),h.get('url')
     def associate(container,h,q):
         k=key(h)
@@ -346,15 +352,20 @@ def collect(plan,sources,parse,max_queries=36,pages_per_query=3,max_anchors=12):
         try:
             native=[by_candidate[n]['native_decisive_task'] for n in q['candidates']
                     if n in by_candidate and by_candidate[n].get('native_decisive_task') and
-                    by_candidate[n]['queries'][0]['phrase'].lower()==q['phrase'].lower() and q['kind']=='web']
+                    by_candidate[n]['queries'][0]['phrase'].lower()==q['phrase'].lower() and by_candidate[n]['queries'][0]['kind']==q['kind']]
             if native:
                 import runtime
                 receipts=[]
                 for task in native:
+                    if task.get('direct_source'):
+                        h=dict(task['direct_source'],snippet='Exact retained native lead; independently read and verify')
+                        receipts.append((task['task_id'],task['request']['model'],[h],[],fingerprint(task['request']),None))
+                        continue
                     found=runtime.retrieve_decisive_sources(task['request'],fetcher=getattr(sources,'fetch',None))
                     hits=[{'kind':'filing' if h['provider']=='sec_full_text' else 'web','url':h['url'],
                            'title':h['title'],'snippet':'Native source lead; independently read and verify'} for h in found['leads']]
-                    receipts.append((task['task_id'],task['request']['model'],hits,found['provider_errors']))
+                    receipts.append((task['task_id'],task['request']['model'],hits,found['provider_errors'],
+                                     fingerprint(task['request']),[{k:h[k] for k in ('url','title','provider')} for h in found['leads']]))
                 ordinary=[n for n in q['candidates'] if n not in {r[1] for r in receipts}]
                 generic=sources.search(q) if ordinary else []
                 return q,generic,None,receipts
@@ -365,9 +376,16 @@ def collect(plan,sources,parse,max_queries=36,pages_per_query=3,max_anchors=12):
         for q,hits,error,natives in pool.map(find,selected):
             if natives:
                 handled={r[1] for r in natives}
-                for task_id,name,leads,errors in natives:
-                    native_receipts.append({'task_id':task_id,'candidate':name,'query':q['phrase'],'lead_count':len(leads),
-                                            'provider_errors':errors,'authority':'UNVERIFIED_NATIVE_DISCOVERY_METADATA_ONLY'})
+                for task_id,name,leads,errors,request_fingerprint,metadata in natives:
+                    if metadata is not None:
+                        native_receipts.append({'task_id':task_id,'candidate':name,'query':q['phrase'],'lead_count':len(leads),
+                                            'provider_errors':errors,'request_fingerprint':request_fingerprint,
+                                            'leads':metadata,'authority':'UNVERIFIED_NATIVE_DISCOVERY_METADATA_ONLY'})
+                    else:
+                        direct_receipts.append({'task_id':task_id,'candidate':name,'query':q['phrase'],
+                            'request_fingerprint':request_fingerprint,'url':leads[0]['url'],
+                            'lead_id':by_candidate[name]['native_decisive_task']['lead_id'],
+                            'authority':'UNVERIFIED_NATIVE_DIRECT_TRANSPORT_ONLY'})
                     failures.extend(dict(e,task_id=task_id,candidate=name,query=q['phrase']) for e in errors)
                     results.append((dict(q,candidates=[name]),leads,None))
                 ordinary=[n for n in q['candidates'] if n not in handled]
@@ -381,8 +399,11 @@ def collect(plan,sources,parse,max_queries=36,pages_per_query=3,max_anchors=12):
             for name in q['candidates']:
                 c=by_candidate.get(name,{})
                 fq=c.get('focus_question') or {}
-                if (fq.get('kind'),fq.get('phrase','').lower())!=(q['kind'],q['phrase'].lower()):continue
-                direct.extend({'kind':'web','url':r['url'],'title':'Codex identified public source','snippet':'Source lead; independently read and verify'} for r in c.get('focus_sources',[]))
+                if (fq.get('kind'),fq.get('phrase','').lower())==(q['kind'],q['phrase'].lower()):
+                    direct.extend({'kind':'web','url':r['url'],'title':'Codex identified public source','snippet':'Source lead; independently read and verify'} for r in c.get('focus_sources',[]))
+                native=c.get('native_decisive_task') or {}
+                if (native.get('direct_source') and (c['queries'][0]['kind'],c['queries'][0]['phrase'].lower())==(q['kind'],q['phrase'].lower())):
+                    direct.append(dict(native['direct_source'],snippet='Exact retained native lead; independently read and verify'))
             direct=list({h['url']:h for h in direct}.values())
             direct_urls={p['url'] for p in direct}
             hits=direct+[h for h in hits if h.get('url') not in direct_urls]
@@ -450,7 +471,7 @@ def collect(plan,sources,parse,max_queries=36,pages_per_query=3,max_anchors=12):
     packets={(r['candidate'],r['kind'],r['phrase'].lower()) for r in screen_receipts
              if r['status']=='LEXICAL_MATCH_ONLY' and r['own_question']}
     return dict(plan,search_cache=rows,pages=list(saved.values()),
-                native_source_search_receipts=native_receipts,
+                native_source_search_receipts=native_receipts,native_direct_source_receipts=direct_receipts,
                 recovery_read_count=len(recovery),recovery_receipts=recovery_receipts,
                 candidate_pages={name:sorted(urls) for name,urls in candidate_pages.items()},
                 prepared_candidate_count=len(candidate_pages),transport_ready_candidate_count=len(candidate_pages),
@@ -495,6 +516,14 @@ def main():
         result=collect(plan,market_sources.Sources(),parse_page,max_queries=min(80,max(1,args.max_queries))) if args.fetch else plan
     args.output.parent.mkdir(parents=True,exist_ok=True)
     args.output.write_text(json.dumps(result,indent=2)+'\n')
+    if args.fetch and not args.prepared_bundle and focus is None and result.get('native_source_search_receipts'):
+        import native_source_resume
+        import runtime
+        restarted=native_source_resume.resume(state,result,catalog)
+        target=args.output.parent/'native-source-resume.json'
+        if target.resolve() in (args.state.resolve(),args.output.resolve()):
+            raise ValueError('native resume requires separate output')
+        runtime.persist_state(target,restarted)
     print(json.dumps({k:result.get(k) for k in ('query_count','prepared_candidate_count','transport_ready_candidate_count',
         'question_screened_candidate_count','question_screened_packet_count','question_screen_authority','decision_evidence_ready_candidate_count','decision_evidence_readiness','attempted_queries','authority')}))
     try:

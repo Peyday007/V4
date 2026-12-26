@@ -18,6 +18,7 @@ from pathlib import Path
 import sys
 
 import exclusive_task_prepare as prep
+import exclusive_native_prepare as native
 from exclusive_task_replay import _pinned_json, MAX_FILE, MAX_MANIFEST, MAX_SOURCE_REQUEST, MAX_TOTAL
 from reviewed_source_priority import KEYS, DECISIONS, ReviewedSources, digest, fingerprint, flat, is_hash
 
@@ -26,6 +27,7 @@ RESULT_PROTOCOL = 'gb2_cpu_preflight_free_preparation_v1'
 COMMON = ('ledger','focus','source_request','source_summary')
 PROTECTED = COMMON + ('bundle','private_receipt')
 HISTORICAL = COMMON + ('source_response',)
+NATIVE = ('ledger','source_request','source_summary','bundle','private_receipt')
 # Exact existing protected V5 input and opaque commitment bounds.
 MAX_BUNDLE = 40 * 1024 * 1024
 MAX_INDEX = 32 * 1024 * 1024
@@ -146,9 +148,13 @@ def _verify_commitments(request, rows):
 def _verify_bundle(bundle, focus, request, summary, rows):
     # Reuse G1 source-routing contract (body hash, admitted scope and frame).
     reviewed=ReviewedSources(bundle, request, summary)
-    _require(bundle.get('focus')=={'manifest_fingerprint':fingerprint(focus),
-                           'names':list(focus['focus'])},
-             'protected CPU bundle not bound to this exact focus')
+    if focus is None:
+        _require('focus' not in bundle and isinstance(bundle.get('native_decisive_source_tasks'),list),
+                 'original default CPU bundle lacks exact native selection metadata')
+    else:
+        _require(bundle.get('focus')=={'manifest_fingerprint':fingerprint(focus),
+                               'names':list(focus['focus'])},
+                 'protected CPU bundle not bound to this exact focus')
     _require(len(reviewed.rows)==sum(bool(quote) for _,_,quote in rows),
              'protected source routing denominator mismatch')
     candidates={c['name']:c for c in bundle['candidates']}
@@ -160,14 +166,22 @@ def _verify_bundle(bundle, focus, request, summary, rows):
     # accidentally bound to another candidate or another transaction.
     for q,_,quote in rows:
         c=candidates.get(q['candidate']);page=pages.get((q['source_kind'],q['url'],q['text_sha256']))
+        frame=(c.get('frame') or {}) if c is not None else {}
+        scope_bound=(isinstance(frame,dict) and isinstance(q.get('buyer'),str)
+                     and isinstance(q.get('transaction'),str)
+                     and flat(q['buyer'])==flat(frame.get('customer'))
+                     and flat(q['transaction'])==flat(frame.get('job')))
+        # Default source review also includes ordinary unframed questions.
+        # The originally unaccepted rows remain outside native task selection;
+        # never allow an affirmative quote or any focused packet to use a
+        # blank payer/unit. Preserve the exact full review denominator.
+        complete_scope=bool(flat(q.get('buyer')) and flat(q.get('transaction')))
         _require(c is not None and page is not None
                  and q['url'] in bundle['candidate_pages'].get(q['candidate'],[])
                  and tuple(q[k] for k in KEYS) in screen
                  and any((a.get('kind'),flat(a.get('phrase')).lower(),a.get('decision_target'))==
                          (q['kind'],flat(q['phrase']).lower(),q['decision_target']) for a in c['queries'])
-                 and flat(q.get('buyer'))==flat(c['frame'].get('customer'))
-                 and flat(q.get('transaction'))==flat(c['frame'].get('job'))
-                 and flat(q.get('buyer')) and flat(q.get('transaction')),
+                 and scope_bound and (complete_scope or (focus is None and not quote)),
                   'source question not bound to actual prepared scope')
         if quote:
             _require(quote in flat(page['text']), 'actual bounded source quote missing from prepared body')
@@ -180,10 +194,11 @@ def replay(directory, manifest_sha256):
     _require(set(manifest)=={'protocol','artifacts'} and manifest['protocol']==MANIFEST_PROTOCOL,
              'exact CPU preflight adapter manifest required')
     artifacts=manifest['artifacts']
-    _require(isinstance(artifacts,dict) and set(artifacts) in (set(PROTECTED),set(HISTORICAL)),
+    _require(isinstance(artifacts,dict) and set(artifacts) in (set(PROTECTED),set(HISTORICAL),set(NATIVE)),
              'exact full protected or historical-only artifact roles required')
-    protected=set(artifacts)==set(PROTECTED)
-    roles=PROTECTED if protected else HISTORICAL
+    is_native=set(artifacts)==set(NATIVE)
+    protected=is_native or set(artifacts)==set(PROTECTED)
+    roles=NATIVE if is_native else PROTECTED if protected else HISTORICAL
     data={};total=0
     for role in roles:
         limit=(prep.MAX_LEDGER if role=='ledger' else MAX_BUNDLE if role=='bundle'
@@ -200,10 +215,11 @@ def replay(directory, manifest_sha256):
     rows=_commercial_rows(request,response,summary)
     _verify_commitments(request,rows)
     if protected:
-        _verify_bundle(data['bundle'],data['focus'],request,summary,rows)
-    result=prep.prepare(data['ledger'],data['focus'],request,response,summary,ledger_sha256=artifacts['ledger'])
+        _verify_bundle(data['bundle'],data.get('focus'),request,summary,rows)
+    result=(native.prepare(data['ledger'],data['bundle'],request,response,summary,rows,ledger_sha256=artifacts['ledger'])
+            if is_native else prep.prepare(data['ledger'],data['focus'],request,response,summary,ledger_sha256=artifacts['ledger']))
     return {'protocol':RESULT_PROTOCOL,'authority':'CPU_FREE_PREPARATION_STRUCTURE_ONLY_NOT_AUTHENTICATED',
-            'mode':'PINNED_PROTECTED_INPUTS_STRUCTURAL_ONLY' if protected else 'HISTORICAL_CAPTURE_ONLY',
+            'mode':'PINNED_NATIVE_PROTECTED_INPUTS_FREE_ONLY' if is_native else 'PINNED_PROTECTED_INPUTS_STRUCTURAL_ONLY' if protected else 'HISTORICAL_CAPTURE_ONLY',
             'missing_original_inputs':[] if protected else ['bundle','private_receipt'],
             'hold':'PROTECTED_COORDINATOR_MUST_ASSERT_REAL_INDEPENDENT_REVIEW'
                 if protected else 'HISTORICAL_ONLY_PRIVATE_INPUTS_UNAVAILABLE',
