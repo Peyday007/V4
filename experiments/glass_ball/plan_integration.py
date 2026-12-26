@@ -631,6 +631,8 @@ def audited_translation_terms(audited):
         terms.update({'payer_route_contract.'+k:v for k,v in route['contract'].items()})
         if route.get('fixed_pilot_design_audit'):
             terms['pilot_design_contract']=route['fixed_pilot_design_audit']['contract']
+        if 'fixed_pilot_owner_labor_contract' in route:
+            terms['owner_labor_contract']=route['fixed_pilot_owner_labor_contract']
         return terms
     if 'conditional_recurring_audit' in audited:
         cohort=audited['conditional_recurring_audit']
