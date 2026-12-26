@@ -170,7 +170,10 @@ def extract_numeric_observations(request,waves,task_id,criteria,mappings,measure
     Preserve all exact lexemes and held cells. The existing comparison gate
     determines whether candidate observations permit conditional arithmetic.
     """
-    packet=challenge(request,waves,task_id,criteria,mappings)
+    return _extract_numeric_observations(challenge(request,waves,task_id,criteria,mappings),measures)
+
+
+def _extract_numeric_observations(packet,measures):
     defined=_measure_definitions(packet,measures)
     cells=[];observations=[]
     for cell in packet["cells"]:

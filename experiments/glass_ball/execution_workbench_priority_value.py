@@ -21,14 +21,11 @@ def prioritize(request, waves, task_id, criteria, mappings, measures, observatio
     return _prioritize(compare(request,waves,task_id,criteria,mappings,measures,observations),policy)
 
 
-def _prioritize(packet,policy):
+def _policy_constraints(decision,definitions,policy):
     if not isinstance(policy,dict) or not {"objective","constraints"}<=set(policy)<={"objective","constraints","nondeferrable_criteria"}:
         raise ValueError("explicit objective, constraints and optional nondeferrable criteria required")
-    decision = packet["decision_challenge"]
-    task_id=decision["task_id"]
     if _text(policy["objective"]) != decision["scope"]["objective"] or policy["objective"] != decision["scope"]["objective"]:
         raise ValueError("policy must bind exact supplied objective")
-    definitions = {c["criterion"]: c for c in packet["comparisons"]}
     protected=_ids(policy.get("nondeferrable_criteria",[]))
     keys={c["criterion"]["key"] for c in decision["cells"]}
     if len(set(protected))!=len(protected) or not set(protected)<=keys:
@@ -50,6 +47,15 @@ def _prioritize(packet,policy):
         bounds[op]=(constraint,amount)
         if "AT_LEAST" in bounds and "AT_MOST" in bounds and bounds["AT_LEAST"][1] > bounds["AT_MOST"][1]:
             raise ValueError("contradictory objective thresholds")
+
+    return protected,by_key
+
+
+def _prioritize(packet,policy):
+    decision=packet["decision_challenge"]
+    task_id=decision["task_id"]
+    definitions={c["criterion"]:c for c in packet["comparisons"]}
+    protected,by_key=_policy_constraints(decision,definitions,policy)
 
     cells = {c["cell_id"]: c for c in decision["cells"]}
     numerical = {r["cell_id"]: r for c in packet["comparisons"] for r in c["cells"]}

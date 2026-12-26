@@ -14,7 +14,7 @@ from execution_workbench import _fields, build
 from execution_workbench_decisions import challenge, map_criterion_context
 from execution_workbench_numeric import compare, extract_numeric_observations
 from execution_workbench_priority_value import prioritize
-from execution_workbench_priority_round import prepare_priority, start_priority
+from execution_workbench_priority_round import prepare_priority, start_priority, prepare_literal_priority
 from execution_workbench_gb1 import prepare as prepare_gb1, route as route_gb1, prepare_checks, start_gb1_checks
 from execution_workbench_gb1_resolution import prepare_resolution, start_resolution_checks, complete_resolution_checks, index_resolution_completions
 from execution_workbench_gb1_recovery import prepare_recovery_manifest
@@ -143,6 +143,10 @@ def dispatch(envelope):
         keys = ("request", "waves", "task_id", "criteria", "mappings", "measures", "observations")
         _fields(envelope, ("operation",) + keys)
         return compare(*(envelope[k] for k in keys))
+    if op == "prepare_literal_priority_round":
+        keys=("request","waves","task_id","criteria","mappings","measures","policy")
+        _fields(envelope,("operation",)+keys)
+        return prepare_literal_priority(*(envelope[k] for k in keys))
     if op in ("prioritize_decision", "prepare_priority_round"):
         keys = ("request", "waves", "task_id", "criteria", "mappings", "measures", "observations", "policy")
         _fields(envelope, ("operation",) + keys)

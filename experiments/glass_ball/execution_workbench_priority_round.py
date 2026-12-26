@@ -5,11 +5,11 @@ parent/criterion/alternative. No copied semantic labels or plan approval.
 """
 from collections import defaultdict
 
-from execution_intelligence import NOT_AUTHORIZED
+from execution_intelligence import NOT_AUTHORIZED, _fingerprint
 from execution_workbench import build
 from execution_workbench_decisions import criterion_task, _challenge
-from execution_workbench_priority_value import _prioritize
-from execution_workbench_numeric import _compare
+from execution_workbench_priority_value import _prioritize, _policy_constraints
+from execution_workbench_numeric import _compare, _extract_numeric_observations, _measure_definitions
 from execution_workbench_retention import _validate_history, _project_history
 from execution_workbench_round import _start
 
@@ -22,6 +22,10 @@ def prepare_priority(request,waves,task_id,criteria,mappings,measures,observatio
 
 def _prepare_priority(request,validated,task_id,criteria,mappings,measures,observations,policy):
     priority=_prioritize(_compare(_challenge(request,validated,task_id,criteria,mappings),measures,observations),policy)
+    return _materialize_priority(request,validated,task_id,priority)
+
+
+def _materialize_priority(request,validated,task_id,priority):
     parent=next(t for t in priority["all_execution_tasks"] if t["task_id"]==task_id)
     groups=defaultdict(list)
     for row in priority["queue"]:groups[row["criterion"]["key"]].append(row)
@@ -56,6 +60,33 @@ def _prepare_priority(request,validated,task_id,criteria,mappings,measures,obser
     return {"protocol":"goal5_decision_value_round_preparation_v1","request":current,"priority":priority,
             "workbench":work,"criterion_links":links,"query_deferrals":skips,"capacity_deferred":capacity,
             "execution_authorized":False,"authority":NOT_AUTHORIZED}
+
+
+def prepare_literal_priority(request,waves,task_id,criteria,mappings,measures,policy):
+    """Scoped deterministic extraction and existing priority worklist in one replay.
+
+    A capacity hold retains the full literal candidates and original challenge,
+    validates policy but never materializes a partial downstream worklist.
+    """
+    validated=_validate_history(waves)
+    decision=_challenge(request,validated,task_id,criteria,mappings)
+    extraction=_extract_numeric_observations(decision,measures)
+    comparison=extraction["comparison"]
+    if comparison is None:
+        _policy_constraints(decision,_measure_definitions(decision,measures),policy)
+        preparation=None
+        status="OBSERVATION_CAPACITY_DEFERRED"
+    else:
+        preparation=_materialize_priority(request,validated,task_id,_prioritize(comparison,policy))
+        status="UNTRUSTED_PRIORITY_PREPARED"
+    # The full comparison resides in preparation.priority.numeric_comparison.
+    # Keep the exact original extraction fingerprint and all other fields
+    # rather than returning a second copy of the full original wave history.
+    out=dict(protocol="goal5_literal_priority_preparation_v1",status=status,
+        extraction={k:v for k,v in extraction.items() if k!="comparison"},
+        extraction_comparison_location="preparation.priority.numeric_comparison" if preparation else None,
+        preparation=preparation,execution_authorized=False,authority=NOT_AUTHORIZED)
+    return dict(out,literal_priority_fingerprint=_fingerprint(out))
 
 
 def start_priority(request,waves,task_id,criteria,mappings,measures,observations,policy,*,
