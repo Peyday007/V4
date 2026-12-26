@@ -1,0 +1,141 @@
+--- a/experiments/glass_ball/native_transport_replay.py
++++ b/experiments/glass_ball/native_transport_replay.py
+@@ -55,14 +55,25 @@
+                         direct['query'],direct['frame']])
+ 
+ 
+-def expected(state,catalog):
++def _selected_plan_frontier(state,catalog):
++    """Derive one local immutable-input selection per transport boundary.
++
++    A native selector is expensive on a real ledger. Reuse only within the
++    same synchronous export/retain invocation, never across state, clock,
++    catalog, or untrusted caller data. The separate resume validator still
++    independently rederives discovery task admission.
++    """
+     import runtime
+-    import native_direct_preflight as ndp
+     import research_preflight as pre
+     import market_sources
+     plan=pre.prepare_plan(state,market_sources.catalogue(),native_catalog=catalog,native_only=True)
+-    ids={r['task_id'] for r in plan['native_decisive_source_tasks'] if r['status']=='RETAINED_DIRECT_TRANSPORT'}
+     _,frontier=runtime.mechanism_frontier(state,catalog,autonomous=True)
++    return plan,frontier
++
++
++def _expected_direct(state,catalog,plan,frontier):
++    import native_direct_preflight as ndp
++    ids={r['task_id'] for r in plan['native_decisive_source_tasks'] if r['status']=='RETAINED_DIRECT_TRANSPORT'}
+     result={}
+     for task in frontier['selected']:
+         if task['decision_id'] not in ids:continue
+@@ -73,24 +84,26 @@
+     return result
+ 
+ 
+-def _discovery_selection(state,catalog):
+-    import runtime
+-    import research_preflight as pre
+-    import market_sources
+-    plan=pre.prepare_plan(state,market_sources.catalogue(),native_catalog=catalog,native_only=True)
++def expected(state,catalog):
++    return _expected_direct(state,catalog,*_selected_plan_frontier(state,catalog))
++
++
++def _expected_discovery(plan,frontier):
+     ids={r['task_id'] for r in plan['native_decisive_source_tasks']
+          if r['status'] in ('SCOPED_QUESTION_TRANSPORT','UNSCOPED_SOURCE_TRANSPORT_ONLY')}
+-    _,frontier=runtime.mechanism_frontier(state,catalog,autonomous=True)
+     selected={t['decision_id']:t for t in frontier['selected'] if t['decision_id'] in ids
+               and t.get('kind')=='source_search' and t.get('variant')=='decisive'}
+     _require(set(selected)==ids,'native discovery selection mismatch')
+     return selected
+ 
+ 
+-def _discovery_rows(state,catalog,rows,*,normalize=False):
++def _discovery_selection(state,catalog):
++    return _expected_discovery(*_selected_plan_frontier(state,catalog))
++
++
++def _discovery_rows(state,catalog,rows,selected,*,normalize=False):
+     """Reuse original source metadata validator; never expose provider error text."""
+     import native_source_resume as resume
+-    selected=_discovery_selection(state,catalog)
+     _require(isinstance(rows,list) and len(rows)==len(selected),'incomplete native discovery transport denominator')
+     safe=[];seen=set()
+     fields={'task_id','candidate','query','request_fingerprint','lead_count','leads','provider_errors','authority'}
+@@ -131,8 +144,7 @@
+             'source_kind':direct['direct_source']['kind']}
+ 
+ 
+-def _validate_rows(state,catalog,rows):
+-    selected=expected(state,catalog)
++def _validate_rows(state,rows,selected):
+     _require(isinstance(rows,list) and len(rows)==len(selected),'incomplete exact direct transport denominator')
+     seen=set()
+     for row in rows:
+@@ -152,7 +164,9 @@
+     """Derive public-safe receipt while the original private bundle actually exists."""
+     _require(bundle.get('native_only') is True and bundle.get('ledger_fingerprint')==fingerprint(state),
+              'not exact native-only source transport bundle')
+-    selected=expected(state,catalog)
++    plan,frontier=_selected_plan_frontier(state,catalog)
++    selected=_expected_direct(state,catalog,plan,frontier)
++    discovery_selected=_expected_discovery(plan,frontier)
+     outcomes=bundle.get('native_direct_transport_outcomes')
+     _require(isinstance(outcomes,list) and len(outcomes)==len(selected),'missing or duplicate direct transport outcomes')
+     rows=[]
+@@ -182,8 +196,8 @@
+             status='RETRYABLE_TRANSPORT_ERROR' if failed else 'NO_READABLE_PACKET_HOLD'
+         _require(r.get('body_sha256')==digest and r.get('status')==status,'transport outcome not derived from actual bundle')
+         rows.append(dict(ident,body_sha256=digest,status=status))
+-    _validate_rows(state,catalog,rows)
+-    discovery,_=_discovery_rows(state,catalog,bundle.get('native_source_search_receipts',[]),normalize=True)
++    _validate_rows(state,rows,selected)
++    discovery,_=_discovery_rows(state,catalog,bundle.get('native_source_search_receipts',[]),discovery_selected,normalize=True)
+     return {'protocol':PROTOCOL_V2,'authority':AUTHORITY,'ledger_fingerprint':fingerprint(state),
+             'catalog_fingerprint':fingerprint(catalog),'bundle_fingerprint':fingerprint(bundle),
+             'records':rows,'discovery_receipts':discovery,'commercial_qualification':False,'rental_authorized':False,'paid_ready':0}
+@@ -202,8 +216,9 @@
+              and is_hash(receipt['bundle_fingerprint']) and receipt['commercial_qualification'] is False
+              and receipt['rental_authorized'] is False and type(receipt['paid_ready']) is int and receipt['paid_ready']==0,
+              'invalid exact original transport checkpoint')
+-    _validate_rows(state,catalog,receipt['records'])
+-    if extended:_,out=_discovery_rows(state,catalog,receipt['discovery_receipts'])
++    plan,frontier=_selected_plan_frontier(state,catalog)
++    _validate_rows(state,receipt['records'],_expected_direct(state,catalog,plan,frontier))
++    if extended:_,out=_discovery_rows(state,catalog,receipt['discovery_receipts'],_expected_discovery(plan,frontier))
+     else:out=copy.deepcopy(state)
+     record={'receipt':copy.deepcopy(receipt),'origin':copy.deepcopy(origin)}
+     key=fingerprint(record)
+--- a/experiments/glass_ball/test_native_transport_replay.py
++++ b/experiments/glass_ball/test_native_transport_replay.py
+@@ -31,6 +31,28 @@
+                          'lead_id':f.key,'request_fingerprint':fingerprint(f.request),'url':f.url,'source_kind':'web',
+                          'status':'RETRYABLE_TRANSPORT_ERROR','body_sha256':None,'authority':t.ROW_AUTHORITY}]}
+ 
++    def test_one_native_plan_per_boundary_not_cross_call_cache(self):
++        # The full plan already runs a frontier internally; here it is mocked
++        # as in the surrounding fixtures. Keep the independent discovery-resume
++        # frontier check, but do not rerun plan for direct/discovery validation.
++        with patch.object(pre,'prepare_plan',wraps=pre.prepare_plan) as plan, \
++             patch.object(runtime,'mechanism_frontier',wraps=runtime.mechanism_frontier) as frontier:
++            receipt=t.export(self.f.state,self.f.catalog,self.bundle)
++            self.assertEqual((plan.call_count,frontier.call_count),(1,2))
++            plan.reset_mock();frontier.reset_mock()
++            t.retain(self.f.state,self.f.catalog,receipt,self.origin)
++            self.assertEqual((plan.call_count,frontier.call_count),(1,2))
++            plan.reset_mock();frontier.reset_mock()
++            # Changed selected scope must be freshly checked and refused even
++            # if the same receipt was valid in the immediately prior call.
++            changed=copy.deepcopy(self.f.state)
++            changed['public_discovery_leads'][self.f.key]['title']='Changed source identity'
++            forged=copy.deepcopy(receipt)
++            forged['ledger_fingerprint']=fingerprint(changed)
++            with self.assertRaises(ValueError):
++                t.retain(changed,self.f.catalog,forged,self.origin)
++            self.assertEqual(plan.call_count,1)
++
+     def test_exact_failure_records_unknown_and_retry_does_not_change_ledger_facts(self):
+         f=self.f;before=copy.deepcopy(f.state);receipt=t.export(f.state,f.catalog,self.bundle)
+         out=t.retain(f.state,f.catalog,receipt,self.origin)
