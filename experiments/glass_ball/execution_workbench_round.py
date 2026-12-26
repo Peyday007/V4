@@ -105,7 +105,9 @@ def _prepare(request,validated,directives,*,max_queries,max_urls_per_association
     body_index=(_retained_body_index(validated,merged) if waves else ({},set())) if max_fresh_reads is not None else None
     cached_urls=frozenset(body_index[0]) if body_index is not None else frozenset()
     current=merged["next_request"] if merged else request
-    work=build(current)
+    # _project_history has just built the exact updated request in this
+    # invocation; no reader or external receipt intervenes here.
+    work=merged["workbench"] if merged else build(current)
     pending={t["task_id"]:t for t in work["next_tasks"]}
     all_tasks={t["task_id"]:t for t in work["tasks"]}
     ready={t["task_id"]:t for t in work["review_queue"]}

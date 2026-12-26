@@ -1,0 +1,71 @@
+{
+  "protocol": "goal5_controlled_context_reconstruction_profile_v1",
+  "parent": "61afe51eb0fc2c3aeda05dbab548f2613389461d",
+  "before": {
+    "counts": {
+      "execution_workbench.py:build": 68,
+      "execution_workbench_sources.py:prepare": 28,
+      "execution_intelligence.py:_fingerprint": 1910
+    },
+    "rounds": [
+      "2d4c20e686d5b89ade43217161feb4a092be463f1bf24da84abc8abc3bc89bc6",
+      "00d5c37dfbd1b692127ddffaad5a3317cbf1e47f0503e35955397bd20dff1cc8",
+      "6e506a6272e7a6d8623d8d73225d27127bb289b99e91d366ad29feb96ea4769f",
+      "80f33c75abe0d27d4702b878def5e7c25b93e67c4f304a87cc1f1aa329791eff",
+      "c7b73c2c23e402c8d31dce639fed4ff62d347bcac82c66a3c7e3ddafbe0dfe9c",
+      "9b112f59d626b747224dcd0c997af69cd709d4f751fc203bd77d1b6d0905551f",
+      "0bafdc4ac9651de6e85370f143d15dd01e5710fcc5c1e82192112fd2983fd86e",
+      "c76e2f3d7e83ed085f3715f8b9351350cd19f5631794c166f3eb2df696608490"
+    ],
+    "completions": [
+      "15340418a33fe61b91aed7e7350bfbb1e397417b5b9f0e45ac94d02f8b6a9be5",
+      "21f253478191a77bf825757782d0c41c731f11af8eda4fd7168537ebcedcc97c",
+      "42c84360af49d2a5521a7a7bc46cbba2fdef114f96eeac811a49b61311e32b2e",
+      "a1f75f4bd4c628b5a51a139384ee2b7e8578f2cc804a645fdfdeff3bd71b248b",
+      "9ba32b6cadd858127eaf8c5c0f05ecdb3778b46a51ddd3fe63316b6dadd90b86",
+      "ae7c2c1e7938803e551d996628a449afe69626c31c557df173a352d5aa069935",
+      "d67d2ffd80a144f8d995ac1118898478872553c89b56e54df126712546d15862",
+      "1f156332cfa85b47808a532ddf4938004119e7e96e8aba16db39419b7b7ebf78"
+    ],
+    "baseline_exact": 4,
+    "workbench_exact": 4,
+    "workbench_fresh_reads": 14,
+    "workbench_associations": 25
+  },
+  "after": {
+    "counts": {
+      "execution_workbench.py:build": 60,
+      "execution_workbench_sources.py:prepare": 24,
+      "execution_intelligence.py:_fingerprint": 1711
+    },
+    "rounds": [
+      "2d4c20e686d5b89ade43217161feb4a092be463f1bf24da84abc8abc3bc89bc6",
+      "00d5c37dfbd1b692127ddffaad5a3317cbf1e47f0503e35955397bd20dff1cc8",
+      "6e506a6272e7a6d8623d8d73225d27127bb289b99e91d366ad29feb96ea4769f",
+      "80f33c75abe0d27d4702b878def5e7c25b93e67c4f304a87cc1f1aa329791eff",
+      "c7b73c2c23e402c8d31dce639fed4ff62d347bcac82c66a3c7e3ddafbe0dfe9c",
+      "9b112f59d626b747224dcd0c997af69cd709d4f751fc203bd77d1b6d0905551f",
+      "0bafdc4ac9651de6e85370f143d15dd01e5710fcc5c1e82192112fd2983fd86e",
+      "c76e2f3d7e83ed085f3715f8b9351350cd19f5631794c166f3eb2df696608490"
+    ],
+    "completions": [
+      "15340418a33fe61b91aed7e7350bfbb1e397417b5b9f0e45ac94d02f8b6a9be5",
+      "21f253478191a77bf825757782d0c41c731f11af8eda4fd7168537ebcedcc97c",
+      "42c84360af49d2a5521a7a7bc46cbba2fdef114f96eeac811a49b61311e32b2e",
+      "a1f75f4bd4c628b5a51a139384ee2b7e8578f2cc804a645fdfdeff3bd71b248b",
+      "9ba32b6cadd858127eaf8c5c0f05ecdb3778b46a51ddd3fe63316b6dadd90b86",
+      "ae7c2c1e7938803e551d996628a449afe69626c31c557df173a352d5aa069935",
+      "d67d2ffd80a144f8d995ac1118898478872553c89b56e54df126712546d15862",
+      "1f156332cfa85b47808a532ddf4938004119e7e96e8aba16db39419b7b7ebf78"
+    ],
+    "baseline_exact": 4,
+    "workbench_exact": 4,
+    "workbench_fresh_reads": 14,
+    "workbench_associations": 25
+  },
+  "same_full_round_fingerprints": true,
+  "same_full_completion_fingerprints": true,
+  "controlled_only": true,
+  "actual_superiority_proven": false,
+  "execution_authorized": false
+}

@@ -110,7 +110,11 @@ def collect(request, directives, *, reader, capture_origin="CALLER_SUPPLIED_READ
     Reader must use the existing read(item, parse) contract. In a fixture the
     caller MUST provide controlled transport, not real market research.
     """
-    packet = prepare(request, directives)
+    return _collect_packet(request, prepare(request, directives), reader=reader, capture_origin=capture_origin)
+
+
+def _collect_packet(request, packet, *, reader, capture_origin):
+    """Private collection from a freshly validated invocation-local packet."""
     if capture_origin not in ("CALLER_SUPPLIED_READER", "IMPORTED_EXPLICIT_SNAPSHOT"):
         raise ValueError("unrecognized caller-declared source acquisition")
     if request["origin"] == "FIXTURE" and isinstance(reader, Sources):

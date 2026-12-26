@@ -7,9 +7,10 @@ the original cutoff remain visible. No implicit live reader or freshness claim.
 from collections import defaultdict
 from market_sources import Sources
 
-from execution_intelligence import _fingerprint, _time, NOT_AUTHORIZED
+from execution_intelligence import _fingerprint, _time, _text, NOT_AUTHORIZED
 from execution_workbench_retention import _validate_history, _project_history
-from execution_workbench_sources import prepare, collect
+from execution_workbench import _fields
+from execution_workbench_sources import prepare, _collect_packet
 
 
 def plan_reuse(request, directives, waves):
@@ -70,12 +71,23 @@ def collect_reusing(request, directives, waves, *, reader, capture_origin="CALLE
 def _collect_from_plan(request,directives,plan,*,reader,capture_origin):
     if request["origin"]=="FIXTURE" and isinstance(reader,Sources):
         raise ValueError("fixture may not use live research transport")
+    # All callers construct this plan locally through _plan_reuse; do not
+    # rebuild the validated source work just to collect it. Fail closed if
+    # request/directives changed between planning and collection.
+    work=plan["work"]
+    current=[]
+    for d in directives:
+        _fields(d,("task_id","alternative","urls"))
+        current.append(dict(task_id=_text(d["task_id"]),alternative=d["alternative"],urls=d["urls"]))
+    if (work["request_fingerprint"]!=_fingerprint(request) or current!=[
+            {k:item[k] for k in ("task_id","alternative","urls")} for item in work["work_items"]]):
+        raise ValueError("request or directives changed after exact source plan")
     cache={h["page"]["url"]:h["page"]["text"] for h in plan["hits"]}
     class CacheReader:
         def read(self,item,parse):
             if item["url"] in cache:return cache[item["url"]]
             return reader.read(item,parse)
-    result=collect(request,directives,reader=CacheReader(),capture_origin=capture_origin)
+    result=_collect_packet(request,work,reader=CacheReader(),capture_origin=capture_origin)
     if cache:
         result["capture_origin"]="REUSED_RETAINED_SOURCE"
         result["fresh_capture_origin"]=capture_origin
