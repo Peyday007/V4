@@ -1,0 +1,76 @@
+{
+  "schema": "g1_public_source_context_correction_v1",
+  "authority": "READ_ONLY_OFFICIAL_PUBLIC_EXCERPT_CONTEXT; NOT ORIGINAL_SOURCE_BODY_RECEIPT_OR_QUALIFICATION",
+  "as_of": "2026-12-25",
+  "supersedes_route_disposition_in": {
+    "artifact": "goal1_residual_85_coverage_51836815409.json",
+    "sha256": "4594a9074d5603d0b266a251104d4872f602581b8624e0cb0fe964137b9b7c32",
+    "candidate_id": "perishable_local_produce_distribution"
+  },
+  "prior_ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "source_run": "51836815409",
+  "prior_row": {
+    "candidate_id": "perishable_local_produce_distribution",
+    "historical_verdict": "OPEN",
+    "historical_dossiers": 1,
+    "criterion_status_counts": {
+      "missing": 20
+    },
+    "wrong_payer_criteria": [],
+    "paid_demand_pointers": [],
+    "candidate_record_canonical_sha256": "2129fbf5f9c136ee59d5cc38a4bb7e4d187bf4ed4ec933b579d7af6b16dc916f"
+  },
+  "prior_dossier": {
+    "version": "investigation-v7",
+    "finished_at": "2026-12-24T20:22:57.545368+00:00",
+    "verdict": "OPEN",
+    "reason": "No defensible arithmetic yet.",
+    "finding_ids": [],
+    "original_role": "Local Logistics Coordinator",
+    "original_payer": "Small Local Farm Producer",
+    "original_cash_capture": "Fixed coordination fee per successful delivery route",
+    "dossier_scope": "Hypothetical 500 lb fresh tomato sale to grocery co-op, 10% retained spread, modeled farm net $285; no evidence these terms actually exist and not operator margin."
+  },
+  "route_disposition": "HOLD_SALE_NEGOTIATION_AND_COMMISSION_SCOPE",
+  "sources": [
+    {
+      "url": "https://www.ams.usda.gov/rules-regulations/paca/licensing",
+      "locator": "Who Needs a PACA License and PACA Licensing Fees, lines 139–146",
+      "excerpt": "is required to be licensed on the first transaction",
+      "excerpt_sha256": "28a8060914ac2e25eed36a72ae2ea22b5a29d2abf0bb6020a07bbc3411b95514",
+      "claim": "Covered sale negotiation on behalf of another person requires licensing from first transaction; general buyers/sellers have a distinct volume threshold. USDA publishes base annual license fee $995 for broker/commission merchant/dealer plus $600 each additional facility, aggregate annual charges capped at $8,000; no actual license or payable amount for this applicant established."
+    },
+    {
+      "url": "https://www.ams.usda.gov/sites/default/files/media/FTPP_211_PACALicenseApplication.pdf#page=4",
+      "locator": "PACA license application p.4, Broker and Commission Merchant definitions lines 179–183",
+      "excerpt": "The 2000 pound quantity limitations do not apply to brokers.",
+      "excerpt_sha256": "e5c780e6d61619596cb162e7a8552e2ba56d11f833c3abcac385cbc8bcca1401",
+      "claim": "First interstate or foreign commerce transaction as broker triggers licensing; fresh produce scope, not frozen seller exception. Commission merchant and growers agent are distinct classes outside the 2,000 lb threshold. Specific intended activity, commerce and entity must be verified; a nearby delivery alone is not authority or affirmative exemption."
+    }
+  ],
+  "decision": "Do not infer low entry cost or permission from a small local load. For a new covered fresh produce broker, $995 annual license is a prerequisite rather than earned fee; license applicability to this specific local role remains unresolved. Historical $300 preproof sensitivity would be exceeded by $695 for that base fee alone if required before proof; not current budget. No scope-wide rejection or qualification.",
+  "distinct_conditional_alternative": {
+    "role": "Fixed-fee logistics coordination after an already-concluded sale, without assumed sales negotiation, commission, or authority",
+    "status": "HOLD_NO_ACTUAL_BUYER_OR_ROLE_PERMISSION",
+    "conditions": "Exact role and custody/transport obligations, applicable food/transport rules and authority; actual farm contract separate fee and grocery purchase/payment, matched supplier quote and upfront cash, delivery and losses."
+  },
+  "known_operator_gross_usd": null,
+  "known_operator_unit_cost_usd": null,
+  "known_operator_cleared_cash_usd": null,
+  "public_annual_base_license_usd_if_applicable": 995,
+  "next_decisive_requirements": [
+    "Confirm current owner objective, permitted activity, location/entity and exact commerce/license status",
+    "Actual supplier and farm/grocery parties: matched sale, fee and lawful transport/food handling responsibilities, fulfillment, payable and settlement terms",
+    "Total costs and cash requirements including applicable licensing, insurance, spoilage/refund and collection evidence; independent review"
+  ],
+  "actions": {
+    "contacts": 0,
+    "accounts_created": 0,
+    "private_records_accessed": 0,
+    "gpu": false,
+    "spend_usd": 0,
+    "qualification_added": 0,
+    "ranking_assigned": false,
+    "remote_writes": false
+  }
+}

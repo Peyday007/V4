@@ -1,0 +1,32 @@
+{
+  "actual_immutable_ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "adverse": [
+    "misbound",
+    "misbound_reversed",
+    "missing",
+    "identity",
+    "invalid"
+  ],
+  "authority": "OWNER_ONLY_ISOLATED_PLAN_REVIEW_WORK_ROUTING_FIX_CONTROLLED_FIXTURES_ONLY",
+  "base_projected_blob": "afed1eb15be2331a1da0c49d71d233672d757642",
+  "candidate_qualification_unchanged": true,
+  "focused_tests_passed": 44,
+  "individual_identity_and_claim_receipts_preserved": true,
+  "new_costs": 0,
+  "new_test_blob": "a0735e8cc320994f13a9e2c7efd678b025ee8be9",
+  "partial_resolution_after": false,
+  "partial_resolution_before": true,
+  "patched_blob": "883131a80c2bd705a670d4ada091922c2c227cdd",
+  "real_authentication_or_approval": false,
+  "red_failed_cases": 5,
+  "remote_writes": false,
+  "sha256": {
+    "after.json": "b527984eaa70612d54c6c8f62a14692c4136ce43c9b2d8d973363e737721db63",
+    "before.json": "83a8f3ae018bb78bf29d766b54ddb5c4236043a95774aa5817710c8ebe9a29f8",
+    "goal2_plan_review_set_hold_handoff.patch": "4e1527cc646298d65af2b00858621de8716c3a3edb678e40df1ab2a1a6f4dc11",
+    "green.log": "9a4a8380965f15504a4cf61ef339b53a7dd6ebf41f4dee56259a30f91ba175ae",
+    "red.log": "d15cb2d142b7163a6126b01df4f15b29ff0b470e9f753b5e76caaffbdbf9e141"
+  },
+  "skips": 0,
+  "valid_disjoint_output_identical": true
+}
