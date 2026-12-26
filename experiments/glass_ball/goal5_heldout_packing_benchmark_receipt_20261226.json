@@ -1,0 +1,105 @@
+{
+  "actual_superiority_proven": false,
+  "cases": [
+    {
+      "baseline": {
+        "reads": 0,
+        "reviews": 2,
+        "waves": 1
+      },
+      "case": "optical-pattern-cutouts",
+      "exact": true,
+      "expected": {
+        "reads": 0,
+        "reviews": 2,
+        "waves": 1
+      },
+      "gates": {
+        "execution_authorized": false,
+        "original_history_preserved": true,
+        "remaining_pending": 0
+      },
+      "workbench": {
+        "reads": 0,
+        "reviews": 2,
+        "waves": 1
+      }
+    },
+    {
+      "baseline": {
+        "reads": 0,
+        "reviews": 2,
+        "waves": 2
+      },
+      "case": "thermal-sample-insert-kits",
+      "exact": true,
+      "expected": {
+        "reads": 0,
+        "reviews": 2,
+        "waves": 2
+      },
+      "gates": {
+        "execution_authorized": false,
+        "original_history_preserved": true,
+        "remaining_pending": 0
+      },
+      "workbench": {
+        "reads": 0,
+        "reviews": 2,
+        "waves": 2
+      }
+    },
+    {
+      "baseline": {
+        "reads": 0,
+        "reviews": 2,
+        "waves": 1
+      },
+      "case": "group-cue-sequence-handoff",
+      "exact": true,
+      "expected": {
+        "reads": 0,
+        "reviews": 2,
+        "waves": 1
+      },
+      "gates": {
+        "execution_authorized": false,
+        "original_history_preserved": true,
+        "remaining_pending": 0
+      },
+      "workbench": {
+        "reads": 0,
+        "reviews": 2,
+        "waves": 1
+      }
+    },
+    {
+      "baseline": {
+        "reads": 0,
+        "reviews": 2,
+        "waves": 2
+      },
+      "case": "loop-return-capsule-exchange",
+      "exact": true,
+      "expected": {
+        "reads": 0,
+        "reviews": 2,
+        "waves": 2
+      },
+      "gates": {
+        "execution_authorized": false,
+        "original_history_preserved": true,
+        "remaining_pending": 0
+      },
+      "workbench": {
+        "reads": 0,
+        "reviews": 2,
+        "waves": 2
+      }
+    }
+  ],
+  "exact_cases": 4,
+  "execution_authorized": false,
+  "limitation": "Synthetic matched work only; no measured live performance or commercial advantage.",
+  "protocol": "goal5_controlled_packing_benchmark_v1"
+}

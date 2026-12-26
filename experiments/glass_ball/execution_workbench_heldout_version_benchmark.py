@@ -145,4 +145,40 @@ def evaluate(repeats=3):
         actual_superiority_proven=False,execution_authorized=False,
         limitation="Baseline timed index only; workbench timed full fixture capture, validation, planning, review and replay. CPU times not like-for-like; compare work/accuracy only. No live/commercial improvement proven.")
 
+def evaluate_packing():
+    """Matched two-URL workloads: indexed baseline packs only equal cutoffs."""
+    cases=json.loads(ORACLE.read_text())["cases"];rows=[]
+    for index,case in enumerate(cases):
+        q=req(case,case["w1"]);q["as_of"]=clock(0)
+        tasks={t["lever"]:t for t in build(q)["tasks"]}
+        specs=[("buyer",None,"buyer",60),("permissions","A","permission",60 if index%2==0 else 50)]
+        expected=dict(waves=1 if index%2==0 else 2,reviews=2,reads=0)
+        baseline=dict(waves=len({s[3] for s in specs}),reviews=len(specs),reads=0)
+        h=[]
+        for key,alt,label,expiry in specs:
+            url="https://fixture.example/packing/"+case["id"]+"/"+label
+            ds=[dict(task_id=tasks[key]["task_id"],alternative=alt,urls=[url])]
+            c=collect(q,ds,reader=Reader("Controlled "+label))
+            c["captured_at"]=clock(1)
+            c["collection_fingerprint"]=_fingerprint({k:v for k,v in c.items() if k!="collection_fingerprint"})
+            h.append(record(q,ds,c,clock(expiry),False))
+        original=list(h);q=dict(q,as_of=clock(10));actual=dict(waves=0,reviews=0,reads=0)
+        for _ in range(3):
+            plan=plan_retained_reviews(q,h,max_batches=1)
+            if not plan["batches"]:break
+            b=plan["batches"][0]
+            c=collect_retained_version(plan["active_request"],b["directives"],h,b["selections"])
+            actual["waves"]+=1;actual["reviews"]+=len(c["review_items"]);actual["reads"]+=c["metrics"]["reader_calls"]
+            h.append(record(plan["active_request"],b["directives"],c,b["recheck_by"]))
+        projected=merge_context(q,h)
+        gates=dict(original_history_preserved=h[:len(original)]==original,
+            remaining_pending=sum(len(x["pending"]) for x in projected["unresolved"]),
+            execution_authorized=projected["execution_authorized"])
+        rows.append(dict(case=case["id"],expected=expected,baseline=baseline,workbench=actual,
+                         exact=expected==baseline==actual,gates=gates))
+    return dict(protocol="goal5_controlled_packing_benchmark_v1",cases=rows,
+        exact_cases=sum(r["exact"] for r in rows),
+        actual_superiority_proven=False,execution_authorized=False,
+        limitation="Synthetic matched work only; no measured live performance or commercial advantage.")
+
 if __name__=="__main__":print(json.dumps(evaluate(),sort_keys=True,indent=2))
