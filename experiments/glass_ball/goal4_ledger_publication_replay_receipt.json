@@ -1,0 +1,146 @@
+{
+  "after_blob": "69b69134d09647f039744091535ac0f15aafb42f",
+  "before_blob": "0d0561badc6851824ab1dfe16be18f56698b6150",
+  "captured": {
+    "niche_data_aggregation_licensing": {
+      "sha256": "318f3ef732b1dd161f9e9fa8e248f5b75e07763980973d880a1132e54bcb707c",
+      "verdict": "OPEN"
+    },
+    "regulatory_compliance_documentation_verification": {
+      "sha256": "3ccbc6e75f30ae50125adc2b4dae5a8734c849e32ec1e4da2b15c1886c8f55cf",
+      "verdict": "PARKED"
+    }
+  },
+  "classification": "Actual retained ledger and two captured dossier outputs; controlled dispatch and output substitution on temporary copies only. No live judgment or source review; timing scope limited to dossier-append lock, final publication lock and successful persisted ledger writes.",
+  "input_bytes": 17770343,
+  "input_sha256": "7424295dc5f62c7606e71f67f3a66b25dea55aeb9ce740f931769969b91777a8",
+  "new_serial": {
+    "actual_persist_ns": [
+      788876067,
+      721649895
+    ],
+    "intervals": [
+      {
+        "actual_call_ns": 788876067,
+        "append_finished": 61072118239137,
+        "append_lock_acquired": 61072118238204,
+        "append_lock_requested": 61072118237496,
+        "append_lock_wait_ns": 708,
+        "candidate": "regulatory_compliance_documentation_verification",
+        "lock_acquired": 61072118245505,
+        "lock_requested": 61072118245288,
+        "lock_wait_ns": 217,
+        "persist_finished": 61072907152134,
+        "persist_ns": 788905091,
+        "persist_started": 61072118247043
+      },
+      {
+        "actual_call_ns": 721649895,
+        "append_finished": 61072912609162,
+        "append_lock_acquired": 61072912608391,
+        "append_lock_requested": 61072912607510,
+        "append_lock_wait_ns": 881,
+        "candidate": "niche_data_aggregation_licensing",
+        "lock_acquired": 61072912616151,
+        "lock_requested": 61072912615861,
+        "lock_wait_ns": 290,
+        "persist_finished": 61073634292190,
+        "persist_ns": 721674403,
+        "persist_started": 61072912617787
+      }
+    ],
+    "output_sha256": "c931fd3e0ab2b32315a8a6a251f31c9d27b5496a338185762aa04ef1448d2b57",
+    "persisted_dossiers": [
+      {
+        "name": "regulatory_compliance_documentation_verification",
+        "original_count": 8,
+        "replayed_count": 9
+      },
+      {
+        "name": "niche_data_aggregation_licensing",
+        "original_count": 3,
+        "replayed_count": 4
+      }
+    ],
+    "queue_count": 0,
+    "queue_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "result_sha256": "6d95b9908f84911f6f7b876ebf16473d40352b0f3271bcccfed0a5e08f85d579"
+  },
+  "new_two_workers": {
+    "actual_persist_ns": [
+      400657531,
+      506508149
+    ],
+    "intervals": [
+      {
+        "actual_call_ns": 400657531,
+        "append_finished": 61074193815689,
+        "append_lock_acquired": 61074193814800,
+        "append_lock_requested": 61074193814381,
+        "append_lock_wait_ns": 419,
+        "candidate": "regulatory_compliance_documentation_verification",
+        "lock_acquired": 61074193822040,
+        "lock_requested": 61074193821794,
+        "lock_wait_ns": 246,
+        "persist_finished": 61074594504201,
+        "persist_ns": 400680369,
+        "persist_started": 61074193823832
+      },
+      {
+        "actual_call_ns": 506508149,
+        "append_finished": 61074595265205,
+        "append_lock_acquired": 61074595262505,
+        "append_lock_requested": 61074221675365,
+        "append_lock_wait_ns": 373587140,
+        "candidate": "niche_data_aggregation_licensing",
+        "lock_acquired": 61074595295912,
+        "lock_requested": 61074595295478,
+        "lock_wait_ns": 434,
+        "persist_finished": 61075101855947,
+        "persist_ns": 506557467,
+        "persist_started": 61074595298480
+      }
+    ],
+    "output_sha256": "c931fd3e0ab2b32315a8a6a251f31c9d27b5496a338185762aa04ef1448d2b57",
+    "persisted_dossiers": [
+      {
+        "name": "regulatory_compliance_documentation_verification",
+        "original_count": 8,
+        "replayed_count": 9
+      },
+      {
+        "name": "niche_data_aggregation_licensing",
+        "original_count": 3,
+        "replayed_count": 4
+      }
+    ],
+    "queue_count": 0,
+    "queue_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "result_sha256": "6d95b9908f84911f6f7b876ebf16473d40352b0f3271bcccfed0a5e08f85d579"
+  },
+  "old_serial": {
+    "actual_persist_ns": [
+      936521917,
+      424903153
+    ],
+    "intervals": [],
+    "output_sha256": "c931fd3e0ab2b32315a8a6a251f31c9d27b5496a338185762aa04ef1448d2b57",
+    "persisted_dossiers": [
+      {
+        "name": "regulatory_compliance_documentation_verification",
+        "original_count": 8,
+        "replayed_count": 9
+      },
+      {
+        "name": "niche_data_aggregation_licensing",
+        "original_count": 3,
+        "replayed_count": 4
+      }
+    ],
+    "queue_count": 0,
+    "queue_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "result_sha256": "6d95b9908f84911f6f7b876ebf16473d40352b0f3271bcccfed0a5e08f85d579"
+  },
+  "protocol": "goal4_ledger_publication_replay_v1",
+  "runtime_blob": "a4371839a31aea589eda9944c2c77334311aac34"
+}

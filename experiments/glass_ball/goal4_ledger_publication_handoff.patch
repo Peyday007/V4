@@ -1,0 +1,136 @@
+--- a/experiments/glass_ball/gpu_session.py
++++ b/experiments/glass_ball/gpu_session.py
+@@ -219,13 +219,31 @@
+             else:
+                 row = {'name': name, 'verdict': d['verdict'], 'reason': d['reason'], 'result': d['result'], 'stressed': d['stressed'], 'findings': len(d['findings']), 'rounds': len(d['rounds']), 'seconds': round(time.time() - started)}
+                 d['throughput_trace_id'] = dossier_id
++                append_requested = time.monotonic_ns()
+                 with lock:
++                    append_acquired = time.monotonic_ns()
+                     book['dossiers'].setdefault(name, []).append(d)
++                    append_finished = time.monotonic_ns()
++                row.update(dossier_append_lock_requested_monotonic_ns=append_requested,
++                           dossier_append_lock_acquired_monotonic_ns=append_acquired,
++                           dossier_append_finished_monotonic_ns=append_finished)
++        publication_requested = time.monotonic_ns()
+         with lock:
++            publication_acquired = time.monotonic_ns()
+             row.update(session_trace_id=session_trace_id, dossier_trace_id=dossier_id,
+                        started_epoch_ns=started_epoch, finished_epoch_ns=time.time_ns(),
+                        started_monotonic_ns=started_monotonic, finished_monotonic_ns=time.monotonic_ns())
++            # Keep the existing completion boundary. This separate interval covers
++            # the final publication-lock wait and the durable ledger write. Earlier
++            # successful dossier-append lock timing is recorded separately. Neither
++            # is later queue/output work or GPU time.
++            persist_started = time.monotonic_ns()
+             runtime.persist_state(state, ledger)
++            row.update(publication_clock_version='ledger-publication-v1',
++                       publication_lock_requested_monotonic_ns=publication_requested,
++                       publication_lock_acquired_monotonic_ns=publication_acquired,
++                       ledger_persist_started_monotonic_ns=persist_started,
++                       ledger_persist_finished_monotonic_ns=time.monotonic_ns())
+             rows.append(row)
+             (out / 'investigations.json').write_text(json.dumps(rows, indent=2))
+             (out / 'independent-review-queue.json').write_text(json.dumps(qualification.review_packets(ledger),indent=2))
+--- a/experiments/glass_ball/test_peer_g4_source_trace.py
++++ b/experiments/glass_ball/test_peer_g4_source_trace.py
+@@ -5,6 +5,7 @@
+ """
+ import json
+ import os
++import time
+ from pathlib import Path
+ from tempfile import TemporaryDirectory
+ from types import SimpleNamespace
+@@ -19,6 +20,15 @@
+ 
+ class TelemetryComposition(unittest.TestCase):
+     def test_focused_dispatch_preserved_and_retry_bound_to_dossier(self):
++        self._exercise(False)
++
++    def test_failed_persistence_never_publishes_a_completed_dossier(self):
++        self._exercise(True)
++
++    def test_failed_investigation_has_no_dossier_append_interval(self):
++        self._exercise(False, fail_investigation=True)
++
++    def _exercise(self, fail_persist, fail_investigation=False):
+         frame = {'customer': 'operator', 'job': 'one service'}
+         question = {'kind': 'web', 'phrase': 'operator service pricing',
+                     'decision_target': 'dimension_unit_margin', 'to_learn': 'What does the operator pay?'}
+@@ -47,6 +57,8 @@
+             self.assertEqual(candidate['value'], 'one service')
+             self.assertEqual(kwargs['focus_question'], question)
+             self.assertEqual(ask('read', 'synthetic test', {}, 30), {'answer': 1})
++            if fail_investigation:
++                raise ValueError('controlled investigation failure')
+             return {'verdict': 'OPEN', 'reason': 'fixture only', 'result': None,
+                     'stressed': None, 'findings': [], 'rounds': []}
+         reply = iter([{'model': 'm', 'finish': 'length', 'content': '{'},
+@@ -58,7 +70,17 @@
+             out.mkdir()
+             state = root / 'ledger.json'
+             state.write_text(json.dumps(ledger))
++            original_bytes = state.read_bytes()
++            persist_intervals = []
++            real_persist = gpu.runtime.persist_state
++            def record_persist(path, payload):
++                start = time.monotonic_ns()
++                if fail_persist:
++                    raise OSError('controlled persistence failure')
++                real_persist(path, payload)
++                persist_intervals.append((start, time.monotonic_ns()))
+             with patch.object(gpu.runtime, 'state_at', return_value=ledger), \
++                 patch.object(gpu.runtime, 'persist_state', side_effect=record_persist), \
+                  patch.object(gpu.runtime, 'commercial_model_maps', return_value={}), \
+                  patch.object(gpu.investigation, 'legacy_contexts', return_value={}), \
+                  patch.object(gpu.investigation, 'adopt'), \
+@@ -70,15 +92,47 @@
+                  patch.object(self_hosted, '_record', side_effect=lambda row: calls.append(row)), \
+                  patch.object(self_hosted.time, 'sleep'), \
+                  patch.dict(os.environ, {'GB2_LLM_KEY': 'synthetic-only'}):
+-                observed = gpu.investigations(state, 'https://abcd1234efgh-8000.proxy.runpod.net/v1/chat/completions',
++                def run():
++                    return gpu.investigations(state, 'https://abcd1234efgh-8000.proxy.runpod.net/v1/chat/completions',
+                                               'm', out, width=1, prepared=prepared, reviewed=reviewed)
++                if fail_persist:
++                    with self.assertRaisesRegex(OSError, 'controlled persistence failure'):
++                        run()
++                    self.assertFalse((out/'investigations.json').exists())
++                    self.assertFalse((out/'independent-review-queue.json').exists())
++                    self.assertEqual(state.read_bytes(), original_bytes)
++                    return
++                observed = run()
+             self.assertEqual(invoked, ['ready'])
+             self.assertEqual([r['name'] for r in observed], ['ready'])
+             dispatch = json.loads((out/'focus-dispatch.json').read_text())
++            if fail_investigation:
++                self.assertEqual(dispatch['error_count'], 1)
++                row = observed[0]
++                self.assertIn('controlled investigation failure',row['error'])
++                self.assertNotIn('dossier_append_lock_requested_monotonic_ns',row)
++                self.assertNotIn('dossier_append_lock_acquired_monotonic_ns',row)
++                self.assertNotIn('dossier_append_finished_monotonic_ns',row)
++                self.assertEqual(len(persist_intervals),1)
++                self.assertEqual(row['publication_clock_version'],'ledger-publication-v1')
++                return
+             self.assertEqual((dispatch['ready_count'], dispatch['completed_count'],
+                               dispatch['not_dispatched_count']), (1, 1, 2))
+             self.assertEqual(dispatch['authority'], 'FOCUS_ROUTING_ACCOUNTING_ONLY_NOT_QUALIFICATION')
+             row = observed[0]
++            self.assertEqual(len(persist_intervals), 1)
++            self.assertEqual(row['publication_clock_version'], 'ledger-publication-v1')
++            self.assertTrue(row['started_monotonic_ns']
++                            <= row['dossier_append_lock_requested_monotonic_ns']
++                            <= row['dossier_append_lock_acquired_monotonic_ns']
++                            <= row['dossier_append_finished_monotonic_ns']
++                            <= row['publication_lock_requested_monotonic_ns']
++                            <= row['publication_lock_acquired_monotonic_ns']
++                            <= row['finished_monotonic_ns']
++                            <= row['ledger_persist_started_monotonic_ns']
++                            <= persist_intervals[0][0] <= persist_intervals[0][1]
++                            <= row['ledger_persist_finished_monotonic_ns'])
++            self.assertEqual(json.loads((out/'investigations.json').read_text()), observed)
+             self.assertEqual(len(calls), 2)
+             self.assertEqual(len({c['logical_call_id'] for c in calls}), 1)
+             self.assertEqual([c['attempt'] for c in calls], [1, 2])
