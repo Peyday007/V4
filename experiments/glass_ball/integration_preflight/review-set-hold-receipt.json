@@ -1,0 +1,32 @@
+{
+  "authority": "OWNER_ONLY_ISOLATED_PATCH_CONTROLLED_REVIEW_SET_FIX_NO_REAL_AUTHENTICATION_OR_QUALIFICATION",
+  "base_blob": "cdb96bc22e6732754276708fcd8685e79b63dbae",
+  "exact_ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "focused_tests_passed": 41,
+  "g2_branch_source": "8bc10cdb3a11e770207557f4960a2598202ceaad",
+  "held_adverse_cases": [
+    "misaddressed_reject",
+    "unavailable",
+    "invalid_identity"
+  ],
+  "individual_authenticated_receipt_preserved": true,
+  "mock_plan_dispatch_on_held_set_after": false,
+  "mock_plan_dispatch_on_held_set_before": true,
+  "new_costs": 0,
+  "new_test_blob": "18ddf3a170d9cef356119f01c483fc0df290e1c1",
+  "no_remote_writes": true,
+  "patched_blob": "afed1eb15be2331a1da0c49d71d233672d757642",
+  "payer_replay_matches_pinned": true,
+  "real_approvals_or_review": false,
+  "red_failed_cases": 6,
+  "sha256": {
+    "after.json": "197c73e1e40153b0644e9eec4d248e5ac664f009bc4a085c2aab9cc2cc403825",
+    "before.json": "17703758d0e7c41122dae01e52e16084098051568efc0c39289e6adb8a65678a",
+    "goal2_candidate_review_set_hold_handoff.patch": "c99d898bd0860f27562b735f035c133c744e069c43212dd96c47796aca09adbd",
+    "green.log": "96654b6b24989051b655a44bed711287d435cda81a2bf096958817bd03e15aa3",
+    "payer-regression-replay.json": "1b61d2133482bc1224685b3c445d83ddb5a08a370c159ffe97cc9e1314e2efca",
+    "red.log": "aebddea12150dfa6ae1cf25b068348891268c5aabc3ed4f51a0bb2ba35232e58"
+  },
+  "skips": 0,
+  "valid_disjoint_outputs_byte_equivalent": true
+}

@@ -1,0 +1,158 @@
+--- a/experiments/glass_ball/plan_integration.py
++++ b/experiments/glass_ball/plan_integration.py
+@@ -1604,6 +1604,9 @@
+     authority. The current G1 module/its protected environment are the
+     sole authentication owner. No request means no network. No separate
+     identity implementation or commercial fit/permission is created here.
++    A supplied set is atomic for candidate qualification: a missing, invalid
++    or misaddressed receipt might conceal a conflicting disposition. Preserve
++    valid individual receipts, but do not activate a favorable subset.
+     """
+     if not requested_refs:return [],{}
+     denied=lambda reason:([{'status':reason,'candidate_qualification_authenticated':False}],{})
+@@ -1650,6 +1653,19 @@
+                    g1_review_receipt=receipt)
+         records.append(row)
+         if decision=='PASS':qualified[digest]=row
++    if any('g1_review_receipt' not in row for row in records):
++        # A caller-supplied digest cannot certify which packet the comment
++        # actually reviews. Until every supplied reference resolves, a valid
++        # PASS may be contradicted by an unresolved/misaddressed comment.
++        # Keep exact per-reference evidence and failures, but keep all rows
++        # out of active dispositions and clear the downstream qualified map.
++        for row in records:
++            row['candidate_review_set_status']='HOLD_UNRESOLVED_PROTECTED_REVIEW_REFERENCE_SET'
++            row['candidate_qualification_authenticated']=False
++            if 'g1_review_receipt' in row:
++                row['individual_authenticated_review_status']=row['status']
++                row['status']='AUTHENTICATED_PACKET_REVIEW_HELD_INVALID_REFERENCE_SET'
++        qualified={}
+     return records,qualified
+ 
+ 
+@@ -1842,6 +1858,9 @@
+         'next_action':('Bind the authenticated candidate to exact current local transaction receipts, validate feasibility, and authenticate a separate whole-plan review. No plan selected.' if qualified else
+         'Authenticate independent review of a current packet, then bind every proposed term to the exact local transaction and independently validate objective fit.' if packets else
+         'No current review-ready GB2 packet in the supplied ledger. Do not promote a proposal or infer economics from generic knowledge.')}
++    if any(r.get('candidate_review_set_status')=='HOLD_UNRESOLVED_PROTECTED_REVIEW_REFERENCE_SET' for r in records):
++        result['gb2_integration']['candidate_review_reference_set_status']='HOLD_UNRESOLVED_PROTECTED_REVIEW_REFERENCE_SET'
++        result['gb2_integration']['next_action']='Resolve the invalid, misaddressed or unavailable supplied review references and revalidate the complete current set, preserving all dispositions. Do not request plan approval.'
+     if packets and not qualified and not pending:
+         result['gb2_integration']['next_action']='No candidate PASS. Hold reviewed candidates; stop rejected packets and obtain missing candidate evidence before reviewing changed packets. Do not request plan approval.'
+     targets=[]
+--- /dev/null
++++ b/experiments/glass_ball/test_candidate_review_set_alignment.py
+@@ -0,0 +1,113 @@
++"""Synthetic protected review-set controls. No real review, network or authority."""
++import copy
++import unittest
++from unittest.mock import patch
++
++import plan_integration as integration
++import qualification
++import review_authority
++from test_candidate_review_bridge import fixture, verified
++from test_protected_plan_review_bridge import invoke
++
++HELD='HOLD_UNRESOLVED_PROTECTED_REVIEW_REFERENCE_SET'
++PASS_HELD='AUTHENTICATED_PACKET_REVIEW_HELD_INVALID_REFERENCE_SET'
++
++
++def two_packets():
++    state, original, proposal, goal=fixture()
++    book=state['investigations']
++    book['candidates']['second_freight']=copy.deepcopy(book['candidates']['freight'])
++    book['dossiers']['second_freight']=copy.deepcopy(book['dossiers']['freight'])
++    first,second=qualification.review_packets(state)
++    assert first==original
++    return state,first,second,proposal,goal
++
++
++def response(packet,decision):
++    checks={k:{'supported':True,'finding_ids':[i],'reason':'Controlled fixture scope check only'}
++            for k,i in [('economics','price'),('demand','demand'),('acquisition','acquisition_gate'),
++                        ('cash_timing','cash_timing'),('obligations','obligation_gate'),
++                        ('startup_and_capacity','fulfillment')]}
++    if decision!='PASS':checks['demand']['supported']=False
++    return {'fingerprint':packet['fingerprint'],'decision':decision,'checks':checks,
++            'cheapest_real_world_test':'Controlled fixture only, no actual customer contact.'}
++
++
++def addresses(*pairs):
++    return [p['fingerprint']+':'+str(i) for p,i in pairs]
++
++
++def transport(rows,*,malformed=None,unavailable=None):
++    def fetch(comment_id,*,issue_number):
++        if comment_id==unavailable:raise OSError('controlled transport failure')
++        body=rows[comment_id]
++        identity={'comment_id':comment_id,'reviewer_id':7,'issue_number':issue_number,
++                  'created_at':'2026-12-25T14:00:00Z'}
++        if comment_id==malformed:identity['reviewer_id']=None
++        return body,identity
++    return fetch
++
++
++class CandidateReviewSetAlignment(unittest.TestCase):
++    def assert_held(self,records,qualified,expected_invalid):
++        self.assertEqual(qualified,{})
++        self.assertEqual(len(records),2)
++        self.assertTrue(all(not r['candidate_qualification_authenticated'] for r in records))
++        self.assertTrue(all(r['candidate_review_set_status']==HELD for r in records))
++        by_id={r['comment_id']:r for r in records}
++        self.assertEqual(by_id[42]['status'],PASS_HELD)
++        self.assertEqual(by_id[42]['individual_authenticated_review_status'],'AUTHENTICATED_PACKET_REVIEW_PASS')
++        self.assertTrue(by_id[42]['g1_review_receipt']['independently_verified'])
++        self.assertEqual(by_id[42]['g1_review_receipt']['review_identity']['comment_id'],42)
++        self.assertEqual(by_id[43]['status'],expected_invalid)
++
++    def test_misaddressed_reject_holds_entire_submitted_set(self):
++        _,p,q,_,_=two_packets()
++        for order in (addresses((p,42),(q,43)),addresses((q,43),(p,42))):
++            rows={42:response(p,'PASS'),43:response(p,'REJECT')}
++            with self.subTest(order=order),patch.object(review_authority,'authenticated_response',side_effect=transport(rows)) as get:
++                records,qualified=integration.candidate_review_receipts([p,q],order)
++                self.assertEqual(get.call_count,2)
++                self.assert_held(records,qualified,'PROTECTED_RESPONSE_NOT_VALID')
++
++    def test_unavailable_malformed_and_invalid_receipts_cannot_select_favorable_subset(self):
++        _,p,q,_,_=two_packets();refs=addresses((p,42),(q,43))
++        rows={42:response(p,'PASS'),43:response(q,'PASS')}
++        for call,expected in ((transport(rows,unavailable=43),'PROTECTED_REVIEW_UNAVAILABLE_OR_NOT_AUTHENTICATED'),
++                              (transport(rows,malformed=43),'PROTECTED_RECEIPT_IDENTITY_OR_PACKET_MISMATCH'),
++                              (transport(dict(rows) | {43:{}}),'PROTECTED_RESPONSE_NOT_VALID')):
++            with self.subTest(expected=expected),patch.object(review_authority,'authenticated_response',side_effect=call):
++                self.assert_held(*integration.candidate_review_receipts([p,q],refs),expected)
++
++    def test_valid_disjoint_dispositions_are_not_blocked_and_stale_address_is(self):
++        _,p,q,_,_=two_packets();refs=addresses((p,42),(q,43))
++        for decision in ('PASS','REJECT','NEEDS_EVIDENCE'):
++            rows={42:response(p,'PASS'),43:response(q,decision)}
++            with self.subTest(decision=decision),patch.object(review_authority,'authenticated_response',side_effect=transport(rows)):
++                records,qualified=integration.candidate_review_receipts([p,q],refs)
++                self.assertEqual([r['status'] for r in records],['AUTHENTICATED_PACKET_REVIEW_PASS','AUTHENTICATED_PACKET_REVIEW_'+decision])
++                self.assertEqual(set(qualified),{p['fingerprint'],q['fingerprint']} if decision=='PASS' else {p['fingerprint']})
++        with patch.object(review_authority,'authenticated_response') as get:
++            records,qualified=integration.candidate_review_receipts([p,q],[refs[0],'a'*64+':43'])
++            self.assertEqual(records[0]['status'],'REVIEW_PACKET_NOT_CURRENT');self.assertFalse(qualified)
++            get.assert_not_called()
++
++    def test_held_set_never_dispatches_protected_plan_review(self):
++        s,p,q,proposal,goal=two_packets()
++        with patch.object(qualification,'verify_independent_review',side_effect=verified,create=True):
++            clean=invoke(s,proposal,goal,addresses((p,42)))
++        target=clean['proposals'][0]['gb2_binding']['protected_plan_review_request']['fingerprint']
++        self.assertEqual(clean['gb2_integration']['authenticated_qualified_count'],1)
++        rows={42:response(p,'PASS'),43:response(p,'REJECT')}
++        with patch.object(review_authority,'authenticated_response',side_effect=transport(rows)) as get:
++            result=invoke(s,proposal,goal,addresses((p,42),(q,43)),[target+':44'])
++            self.assertEqual([c.args[0] for c in get.call_args_list],[42,43])
++        info=result['gb2_integration'];link=result['proposals'][0]['gb2_binding']
++        self.assertEqual(info['authenticated_qualified_count'],0)
++        self.assertEqual(info['review_pending_count'],2)
++        self.assertEqual(info['candidate_review_reference_set_status'],HELD)
++        self.assertIn('Resolve the invalid',info['next_action'])
++        self.assertFalse(link.get('candidate_qualification_authenticated',False))
++        self.assertNotIn('protected_plan_review_request',link)
++        self.assertFalse(info['plan_review_receipts'][0]['review_identity_authenticated'])
++        self.assertIsNone(info['selected_plan']);self.assertFalse(result['execution_authorized'])
