@@ -23,7 +23,7 @@ from execution_workbench_cohort import design as design_cohort, compare as compa
 from execution_workbench_g3 import prepare_g3_cohort_review, review_g3_money_exports, review_g3_cohort_records, review_g3_journey_exports, review_g3_cohort_evidence
 from execution_workbench_retention import merge_context
 from execution_workbench_archive import pack,unpack,append
-from execution_workbench_automation import prepare as prepare_automation, rehearse as rehearse_automation, prepare_fixture_resolution
+from execution_workbench_automation import prepare as prepare_automation, rehearse as rehearse_automation, prepare_fixture_resolution, prepare_persisted_fixture_resolution
 from execution_workbench_tools import prepare_tool_choice, start_tool_choice, map_tool_choice_context, compare_tool_terms
 from execution_workbench_measurement import prepare_local_fixture, compare_local_fixture, review_local_fixture
 from execution_workbench_cache import plan_reuse, _collect_from_plan, collect_retained_version, plan_retained_reviews
@@ -49,6 +49,13 @@ def dispatch(envelope):
     if not isinstance(envelope, dict):
         raise ValueError("expected exact command envelope")
     op = envelope.get("operation")
+    if op=="prepare_persisted_automation_resolution":
+        keys=("request","waves","task_id","criteria","mappings","action","selections")
+        _fields(envelope,("operation","journal_path")+keys)
+        path=envelope["journal_path"]
+        if not isinstance(path,str) or not path.strip():
+            raise ValueError("explicit local synthetic journal path required")
+        return prepare_persisted_fixture_resolution(path,*(envelope[k] for k in keys))
     if op=="prepare_automation_resolution":
         keys=("request","waves","task_id","criteria","mappings","action","history","selections")
         _fields(envelope,("operation",)+keys)

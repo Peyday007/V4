@@ -14,6 +14,7 @@ from execution_dry_run import _reduce_fixture, _fixture_id
 MANDATORY=("plan","owner_action","operator_access","scope","current_terms","data_permission",
            "not_suppressed","integration_ready","safe_retry","no_prior_effect")
 PROTOCOL="goal5_generic_automation_fixture_v1"
+STATE_PROTOCOL="goal5_generic_fixture_state_v1"
 
 def prepare(request,waves,task_id,criteria,mappings,action):
     _fields(action,("name","eligible_unit","effect_identity","additional_gates"))
@@ -62,6 +63,10 @@ def prepare_fixture_resolution(request,waves,task_id,criteria,mappings,action,hi
     The existing reducer remains the final stale-state/effect gate at use.
     """
     b=prepare(request,waves,task_id,criteria,mappings,action)
+    return _prepare_fixture_resolution(b,history,selections)
+
+
+def _prepare_fixture_resolution(b,history,selections):
     previous=_replay_generic(b,history)
     pending={row["request_id"]:row for row in previous["pending_ambiguous_reviews"]}
     if not isinstance(selections,list) or not selections or len(selections)>len(pending):
@@ -95,9 +100,21 @@ def prepare_fixture_resolution(request,waves,task_id,criteria,mappings,action,hi
     return dict(result,preparation_fingerprint=_fingerprint(result))
 
 
+def prepare_persisted_fixture_resolution(path,request,waves,task_id,criteria,mappings,action,selections):
+    """Prepare the same append using a read-only exact local journal snapshot.
+
+    The snapshot is not a reservation. A later competing resolution is still
+    refused by the original transactional append; no receipt or action grant.
+    """
+    from execution_dry_state import _read_fixture_scenario
+    b=prepare(request,waves,task_id,criteria,mappings,action)
+    history=_read_fixture_scenario(path,b,state_protocol=STATE_PROTOCOL,scenario_protocol=PROTOCOL)
+    return _prepare_fixture_resolution(b,history,selections)
+
+
 def rehearse_persisted(path,request,waves,task_id,criteria,mappings,action,scenario,*,initialize=False):
     """Exact generic blueprint and separate local synthetic journal per scope."""
     from execution_dry_state import _persist_fixture
     b=prepare(request,waves,task_id,criteria,mappings,action)
-    return _persist_fixture(path,b,scenario,initialize=initialize,state_protocol="goal5_generic_fixture_state_v1",
+    return _persist_fixture(path,b,scenario,initialize=initialize,state_protocol=STATE_PROTOCOL,
         scenario_protocol=PROTOCOL,result_protocol="goal5_generic_persisted_fixture_trace_v1",reducer=_replay_generic)

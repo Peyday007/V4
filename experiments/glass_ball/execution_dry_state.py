@@ -59,7 +59,6 @@ def _persist_fixture(path,p,scenario,*,initialize,state_protocol,scenario_protoc
         conn.execute("PRAGMA synchronous=FULL")
         conn.execute("BEGIN IMMEDIATE")
         objects = set(conn.execute("SELECT type,name FROM sqlite_master WHERE name NOT LIKE 'sqlite_%'"))
-        expected = {("table","fixture_meta"), ("table","fixture_events")}
         if initialize:
             if objects:
                 raise ValueError("new dedicated fixture journal required")
@@ -72,24 +71,7 @@ def _persist_fixture(path,p,scenario,*,initialize,state_protocol,scenario_protoc
                 payload TEXT NOT NULL)""")
             conn.execute("INSERT INTO fixture_meta VALUES (1,?,?,0,?)",
                          (state_protocol,p["blueprint_fingerprint"],_fingerprint([])))
-        elif objects != expected:
-            raise ValueError("not a dedicated initialized fixture journal")
-        meta = conn.execute("SELECT singleton,protocol,blueprint,event_count,history_digest FROM fixture_meta").fetchall()
-        if (len(meta) != 1 or meta[0][:3] != (1,state_protocol,p["blueprint_fingerprint"])
-                or type(meta[0][3]) is not int or not 0 <= meta[0][3] <= LIMIT):
-            raise ValueError("fixture journal protocol or exact blueprint mismatch")
-        rows = conn.execute("SELECT seq,event_id,payload FROM fixture_events ORDER BY seq LIMIT ?",(LIMIT+1,)).fetchall()
-        if len(rows) != meta[0][3]:
-            raise ValueError("fixture history count mismatch")
-        history = []
-        for i,(seq,eid,raw) in enumerate(rows,1):
-            event = json.loads(raw)
-            if (seq != i or not isinstance(event,dict) or event.get("event_id") != eid
-                    or _canonical(event) != raw):
-                raise ValueError("invalid fixture history row")
-            history.append(event)
-        if _fingerprint(history) != meta[0][4]:
-            raise ValueError("fixture history digest mismatch")
+        history = _load_fixture_history(conn,p,state_protocol)
         # Replay all retained unique events and this batch while the write lock
         # prevents a competing claim from observing stale history.
         result = reducer(p,{**scenario,"events":history + scenario["events"]},max_events=2*LIMIT)
@@ -130,6 +112,50 @@ def _persist_fixture(path,p,scenario,*,initialize,state_protocol,scenario_protoc
             conn.rollback()
         raise
     finally:
+        conn.close()
+
+
+def _load_fixture_history(conn,p,state_protocol):
+    """Validate the exact shared journal inside an existing transaction."""
+    objects = set(conn.execute("SELECT type,name FROM sqlite_master WHERE name NOT LIKE 'sqlite_%'"))
+    if objects != {("table","fixture_meta"), ("table","fixture_events")}:
+        raise ValueError("not a dedicated initialized fixture journal")
+    meta = conn.execute("SELECT singleton,protocol,blueprint,event_count,history_digest FROM fixture_meta").fetchall()
+    if (len(meta) != 1 or meta[0][:3] != (1,state_protocol,p["blueprint_fingerprint"])
+            or type(meta[0][3]) is not int or not 0 <= meta[0][3] <= LIMIT):
+        raise ValueError("fixture journal protocol or exact blueprint mismatch")
+    rows = conn.execute("SELECT seq,event_id,payload FROM fixture_events ORDER BY seq LIMIT ?",(LIMIT+1,)).fetchall()
+    if len(rows) != meta[0][3]:
+        raise ValueError("fixture history count mismatch")
+    history = []
+    for i,(seq,eid,raw) in enumerate(rows,1):
+        event = json.loads(raw)
+        if (seq != i or not isinstance(event,dict) or event.get("event_id") != eid
+                or _canonical(event) != raw):
+            raise ValueError("invalid fixture history row")
+        history.append(event)
+    if _fingerprint(history) != meta[0][4]:
+        raise ValueError("fixture history digest mismatch")
+    return history
+
+
+def _read_fixture_scenario(path,p,*,state_protocol,scenario_protocol):
+    """Read one consistent exact synthetic history snapshot; never create or write."""
+    path = Path(path)
+    if path.is_symlink():
+        raise ValueError("dedicated fixture journal cannot be a symlink")
+    if not path.is_file():
+        raise FileNotFoundError("existing fixture journal required; no silent initialization")
+    conn = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True, timeout=30,
+                           isolation_level=None)
+    try:
+        conn.execute("PRAGMA query_only=ON")
+        conn.execute("BEGIN")
+        history = _load_fixture_history(conn,p,state_protocol)
+        return dict(protocol=scenario_protocol,blueprint_fingerprint=p["blueprint_fingerprint"],events=history)
+    finally:
+        if conn.in_transaction:
+            conn.rollback()
         conn.close()
 
 
