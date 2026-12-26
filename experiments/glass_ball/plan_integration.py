@@ -1604,6 +1604,9 @@ def candidate_review_receipts(packets,requested_refs):
     authority. The current G1 module/its protected environment are the
     sole authentication owner. No request means no network. No separate
     identity implementation or commercial fit/permission is created here.
+    A supplied set is atomic for candidate qualification: a missing, invalid
+    or misaddressed receipt might conceal a conflicting disposition. Preserve
+    valid individual receipts, but do not activate a favorable subset.
     """
     if not requested_refs:return [],{}
     denied=lambda reason:([{'status':reason,'candidate_qualification_authenticated':False}],{})
@@ -1650,6 +1653,19 @@ def candidate_review_receipts(packets,requested_refs):
                    g1_review_receipt=receipt)
         records.append(row)
         if decision=='PASS':qualified[digest]=row
+    if any('g1_review_receipt' not in row for row in records):
+        # A caller-supplied digest cannot certify which packet the comment
+        # actually reviews. Until every supplied reference resolves, a valid
+        # PASS may be contradicted by an unresolved/misaddressed comment.
+        # Keep exact per-reference evidence and failures, but keep all rows
+        # out of active dispositions and clear the downstream qualified map.
+        for row in records:
+            row['candidate_review_set_status']='HOLD_UNRESOLVED_PROTECTED_REVIEW_REFERENCE_SET'
+            row['candidate_qualification_authenticated']=False
+            if 'g1_review_receipt' in row:
+                row['individual_authenticated_review_status']=row['status']
+                row['status']='AUTHENTICATED_PACKET_REVIEW_HELD_INVALID_REFERENCE_SET'
+        qualified={}
     return records,qualified
 
 
@@ -1690,8 +1706,11 @@ def protected_plan_review_receipts(targets, requested_refs, candidate_records):
     """Re-use G1's read-only authority, never a proposal-supplied response.
 
     Retain a current identity-bound *claim*, not an independent plan decision.
-    Validate every address before any plan-review read. The canonical response
-    digest is not a digest of the original comment bytes or a V5 artifact.
+    Validate every address before any plan-review read. An unresolved or
+    misaddressed item can conceal a conflicting claim; preserve valid
+    individual comments but never route a favorable/partial subset from the
+    same submitted reference set. The canonical response digest is not a
+    digest of the original comment bytes or a V5 artifact.
     """
     if not requested_refs:return []
     denied={'review_identity_authenticated':False,'independent_lineage_verified':False,
@@ -1749,6 +1768,15 @@ def protected_plan_review_receipts(targets, requested_refs, candidate_records):
             review_response=response,response_fingerprint=fingerprint(response),
             claimed_decision=validation['claimed_decision'],validation=validation,
             authority='COMMENT_IDENTITY_AND_CURRENT_REQUEST_BINDING_ONLY; EXACT_ORIGINAL_BYTES_EXTERNAL_RECEIPTS_AND_INDEPENDENT_LINEAGE_REQUIRE_SEPARATE_PROOF'))
+    if any(row['status']!='AUTHENTICATED_COMMENT_CLAIM_UNRESOLVED' for row in records):
+        # Hold resolution for the submitted set, without changing the status
+        # of the independent candidate reviews or discarding any exact valid
+        # plan-comment identity, claim, validation or invalid-ref diagnostic.
+        for row in records:
+            row['plan_review_set_status']='HOLD_UNRESOLVED_PROTECTED_PLAN_REVIEW_REFERENCE_SET'
+            if row['status']=='AUTHENTICATED_COMMENT_CLAIM_UNRESOLVED':
+                row['individual_authenticated_claim_status']=row['status']
+                row['status']='AUTHENTICATED_COMMENT_CLAIM_HELD_INVALID_REFERENCE_SET'
     return records
 
 
@@ -1842,6 +1870,9 @@ def attach(goal, proposals, state, result, ledger_sha256, *, retained_context=No
         'next_action':('Bind the authenticated candidate to exact current local transaction receipts, validate feasibility, and authenticate a separate whole-plan review. No plan selected.' if qualified else
         'Authenticate independent review of a current packet, then bind every proposed term to the exact local transaction and independently validate objective fit.' if packets else
         'No current review-ready GB2 packet in the supplied ledger. Do not promote a proposal or infer economics from generic knowledge.')}
+    if any(r.get('candidate_review_set_status')=='HOLD_UNRESOLVED_PROTECTED_REVIEW_REFERENCE_SET' for r in records):
+        result['gb2_integration']['candidate_review_reference_set_status']='HOLD_UNRESOLVED_PROTECTED_REVIEW_REFERENCE_SET'
+        result['gb2_integration']['next_action']='Resolve the invalid, misaddressed or unavailable supplied review references and revalidate the complete current set, preserving all dispositions. Do not request plan approval.'
     if packets and not qualified and not pending:
         result['gb2_integration']['next_action']='No candidate PASS. Hold reviewed candidates; stop rejected packets and obtain missing candidate evidence before reviewing changed packets. Do not request plan approval.'
     targets=[]
@@ -1888,6 +1919,9 @@ def attach(goal, proposals, state, result, ledger_sha256, *, retained_context=No
         result['gb2_integration']['next_action']='Resolve or stop the exact current local diagnostic holds; no plan review dispatch until a complete auditable alternative is constructed. No plan selected.'
     review_records=protected_plan_review_receipts(targets,plan_review_refs,records)
     result['gb2_integration']['plan_review_receipts']=review_records
+    if any(r.get('plan_review_set_status')=='HOLD_UNRESOLVED_PROTECTED_PLAN_REVIEW_REFERENCE_SET' for r in review_records):
+        result['gb2_integration']['plan_review_reference_set_status']='HOLD_UNRESOLVED_PROTECTED_PLAN_REVIEW_REFERENCE_SET'
+        result['gb2_integration']['next_action']='Resolve the invalid, misaddressed or unavailable supplied plan-review references and revalidate the complete current set, preserving all claims. Do not route external receipt work from a partial set.'
     by_target={r['protected_request_fingerprint']:r for r in review_records
                if r.get('status')=='AUTHENTICATED_COMMENT_CLAIM_UNRESOLVED'}
     for item in result.get('proposals',[]):
