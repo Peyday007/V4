@@ -88,9 +88,28 @@ class ExplicitEvidence(unittest.TestCase):
                         expected_fingerprint=c["collection_fingerprint"],recheck_by=CUTOFF)
         old=captured(req,"Supporting body")
         late=captured(later,None)
+        from execution_workbench_retention import merge_context
         for waves in ([old,late],[late,old]):
+            projection=merge_context(later,waves)
+            pending=[x for x in projection["unresolved"] if x["task_id"]==d["task_id"]]
+            self.assertEqual(len(pending),1)
+            self.assertEqual(len(pending[0]["pending"]),1)
+            self.assertIn(d["task_id"],{t["task_id"] for t in projection["workbench"]["next_tasks"]})
+            self.assertFalse(projection["execution_authorized"])
             out=start(later,waves,[d],**OPTS,source_reader=Reader({}))
             self.assertEqual(out["directives"],[d])
             self.assertEqual(len(out["collection"]["review_items"]),1)
             self.assertFalse(out["execution_authorized"])
+        # A previously returned ready finding is preserved but must no
+        # longer silently determine the current readiness projection.
+        ready=merge_context(req,[old])["next_request"]
+        carried=merge_context(dict(ready,as_of=later["as_of"]),[late,old])
+        self.assertEqual(carried["findings"][0]["status"],"UNRESOLVED")
+        self.assertEqual(next(t for t in carried["workbench"]["tasks"] if t["task_id"]==d["task_id"])["route"],"RESOLVE_CONFLICT")
+        recovered_req=dict(later,as_of="2026-12-27T00:00:00Z")
+        recovered=captured(recovered_req,"Recovered reviewed body")
+        replay=merge_context(recovered_req,[late,recovered,old])
+        self.assertFalse(any(x["task_id"]==d["task_id"] for x in replay["unresolved"]))
+        self.assertIn(d["task_id"],{t["task_id"] for t in replay["workbench"]["review_queue"]})
+        self.assertEqual(len(replay["history"]),3)
 if __name__=='__main__':unittest.main()

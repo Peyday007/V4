@@ -97,28 +97,34 @@ def _project_history(request, validated):
     # re-enter conflict routing. Do not let a positive receipt immunize a task.
     # Index active associations once, preserving original order and every
     # unresolved read. No scope/expiry filtering or review semantics change.
-    by_task=defaultdict(lambda: ([],[],[]))
+    by_task=defaultdict(list)
     for entry in active:
+        for row in entry["review"]["reviewed"]:
+            by_task[row["task_id"]].append({**row,"recheck_by":entry["recheck_by"]})
+    # Same chronology as explicit association routing. A replayed archive can
+    # be imported out of order; earlier support cannot retire a newer failed
+    # read, and an unreviewed version needs its own exact content hash.
+    times={identity:(original_at,captured) for _,identity,_,_,original_at,captured in checked}
+    missing=defaultdict(lambda: defaultdict(list))
+    unreviewed=defaultdict(lambda: defaultdict(list))
+    def link(x):return x["alternative"],x["url"]
+    def body_link(x):return (*link(x),x["text_sha256"])
+    for entry in sorted(active,key=lambda h:times[h["wave_fingerprint"]]):
         receipt=entry["review"]
         for row in receipt["reviewed"]:
-            by_task[row["task_id"]][0].append({**row,"recheck_by":entry["recheck_by"]})
+            tid=row["task_id"]
+            missing[tid].pop(link(row),None)
+            unreviewed[tid].pop(body_link(row),None)
         for row in receipt["missing_reads"]:
-            by_task[row["task_id"]][1].append(row)
+            missing[row["task_id"]][link(row)].append((row,entry["recheck_by"]))
         for row in receipt["unreviewed"]:
-            by_task[row["task_id"]][2].append(row)
+            unreviewed[row["task_id"]][body_link(row)].append((row,entry["recheck_by"]))
     for task in current["next_tasks"] + current["review_queue"]:
         tid = task["task_id"]
-        rows,missing,unreviewed=by_task[tid]
-        def link(x):
-            return x["alternative"], x["url"]
-        def body_link(x):
-            return *link(x), x["text_sha256"]
-        reviewed_links = {link(x) for x in rows}
-        reviewed_bodies = {body_link(x) for x in rows}
-        # A later exact reviewed body can satisfy earlier read/review work;
-        # the earlier failed/unreviewed attempt is still immutable in history.
-        pending = [x for x in missing if link(x) not in reviewed_links]
-        pending += [x for x in unreviewed if body_link(x) not in reviewed_bodies]
+        rows=by_task[tid]
+        pending_receipts=[item for v in (missing[tid],unreviewed[tid])
+                          for entries in v.values() for item in entries]
+        pending=[row for row,_ in pending_receipts]
         required = set(task["alternatives"] or [None])
         covered = {x["alternative"] for x in rows if x["classification"] == "SUPPORTS_CONTEXT"}
         states = {x["classification"] for x in rows}
@@ -132,7 +138,7 @@ def _project_history(request, validated):
                                "pending": pending, "classifications": sorted(states)})
             # Newly reviewed partial/unknown observations can invalidate the
             # ready context. Do not immunize it against later uncertainty.
-            if task["route"] == "INDEPENDENT_SCOPE_AND_EVIDENCE_REVIEW" and states.intersection({"PARTIAL", "UNKNOWN"}):
+            if task["route"] == "INDEPENDENT_SCOPE_AND_EVIDENCE_REVIEW" and (pending or states.intersection({"PARTIAL", "UNKNOWN"})):
                 status = "UNRESOLVED"
             else:
                 continue
@@ -140,9 +146,13 @@ def _project_history(request, validated):
             continue
         findings.append({"task_id": tid, "status": status,
                          "source_ids": sorted({x["review_id"] for x in rows}),
-                         "summary": "Retained caller-reviewed exact quotes from active scoped waves; "
-                                    "no source, reviewer, freshness, commercial or execution authority established.",
-                         "valid_until": min((x["recheck_by"] for x in rows), key=_time)})
+                         "summary": ("Retained unresolved reads/reviews from active scoped waves; "
+                                     "earlier support cannot resolve later pending context."
+                                     if status=="UNRESOLVED" and pending else
+                                     "Retained caller-reviewed exact quotes from active scoped waves; "
+                                     "no source, reviewer, freshness, commercial or execution authority established."),
+                         "valid_until": min([x["recheck_by"] for x in rows]+
+                                            ([cutoff for _,cutoff in pending_receipts] if status=="UNRESOLVED" else []),key=_time)})
     # Repeat the same merge against the returned request without accumulating
     # identical findings; preserve previous history exactly as supplied.
     old = {_fingerprint(f) for f in request["findings"]}
