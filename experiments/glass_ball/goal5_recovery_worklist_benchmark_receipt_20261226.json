@@ -1,0 +1,158 @@
+{
+  "actual_cash": null,
+  "actual_human_minutes": null,
+  "actual_superiority_proven": false,
+  "cases": [
+    {
+      "mechanism": "Fixture equipment access",
+      "snapshots": [
+        {
+          "empty_restart_attempts": 0,
+          "exact_match": true,
+          "generated_caller_address_values_assembled": 0,
+          "generated_caller_original_event_lookups": 0,
+          "generated_row_reads": 1,
+          "manual_address_values_assembled": 8,
+          "manual_original_event_lookups": 1,
+          "pending_rows": 1,
+          "restart_match": true,
+          "selected_outcomes": 0,
+          "snapshot": 1
+        },
+        {
+          "empty_restart_attempts": 0,
+          "exact_match": true,
+          "generated_caller_address_values_assembled": 0,
+          "generated_caller_original_event_lookups": 0,
+          "generated_row_reads": 0,
+          "manual_address_values_assembled": 0,
+          "manual_original_event_lookups": 0,
+          "pending_rows": 0,
+          "restart_match": true,
+          "selected_outcomes": 0,
+          "snapshot": 2
+        }
+      ]
+    },
+    {
+      "mechanism": "Fixture document processing",
+      "snapshots": [
+        {
+          "empty_restart_attempts": 0,
+          "exact_match": true,
+          "generated_caller_address_values_assembled": 0,
+          "generated_caller_original_event_lookups": 0,
+          "generated_row_reads": 2,
+          "manual_address_values_assembled": 16,
+          "manual_original_event_lookups": 2,
+          "pending_rows": 2,
+          "restart_match": true,
+          "selected_outcomes": 0,
+          "snapshot": 1
+        },
+        {
+          "empty_restart_attempts": 0,
+          "exact_match": true,
+          "generated_caller_address_values_assembled": 0,
+          "generated_caller_original_event_lookups": 0,
+          "generated_row_reads": 1,
+          "manual_address_values_assembled": 8,
+          "manual_original_event_lookups": 1,
+          "pending_rows": 1,
+          "restart_match": true,
+          "selected_outcomes": 0,
+          "snapshot": 2
+        }
+      ]
+    },
+    {
+      "mechanism": "Fixture media licensing",
+      "snapshots": [
+        {
+          "empty_restart_attempts": 0,
+          "exact_match": true,
+          "generated_caller_address_values_assembled": 0,
+          "generated_caller_original_event_lookups": 0,
+          "generated_row_reads": 1,
+          "manual_address_values_assembled": 8,
+          "manual_original_event_lookups": 1,
+          "pending_rows": 1,
+          "restart_match": true,
+          "selected_outcomes": 0,
+          "snapshot": 1
+        },
+        {
+          "empty_restart_attempts": 0,
+          "exact_match": true,
+          "generated_caller_address_values_assembled": 0,
+          "generated_caller_original_event_lookups": 0,
+          "generated_row_reads": 1,
+          "manual_address_values_assembled": 8,
+          "manual_original_event_lookups": 1,
+          "pending_rows": 1,
+          "restart_match": true,
+          "selected_outcomes": 0,
+          "snapshot": 2
+        },
+        {
+          "empty_restart_attempts": 0,
+          "exact_match": true,
+          "generated_caller_address_values_assembled": 0,
+          "generated_caller_original_event_lookups": 0,
+          "generated_row_reads": 0,
+          "manual_address_values_assembled": 0,
+          "manual_original_event_lookups": 0,
+          "pending_rows": 0,
+          "restart_match": true,
+          "selected_outcomes": 0,
+          "snapshot": 3
+        }
+      ]
+    },
+    {
+      "mechanism": "Fixture account setup",
+      "snapshots": [
+        {
+          "empty_restart_attempts": 0,
+          "exact_match": true,
+          "generated_caller_address_values_assembled": 0,
+          "generated_caller_original_event_lookups": 0,
+          "generated_row_reads": 1,
+          "manual_address_values_assembled": 8,
+          "manual_original_event_lookups": 1,
+          "pending_rows": 1,
+          "restart_match": true,
+          "selected_outcomes": 0,
+          "snapshot": 1
+        },
+        {
+          "empty_restart_attempts": 0,
+          "exact_match": true,
+          "generated_caller_address_values_assembled": 0,
+          "generated_caller_original_event_lookups": 0,
+          "generated_row_reads": 1,
+          "manual_address_values_assembled": 8,
+          "manual_original_event_lookups": 1,
+          "pending_rows": 1,
+          "restart_match": true,
+          "selected_outcomes": 0,
+          "snapshot": 2
+        }
+      ]
+    }
+  ],
+  "comparison": "Counts of caller-side worksheet assembly against indexed predeclared fixture checklist; no real human timing, correctness of real effects, or commercial gain.",
+  "empty_restart_attempts": 0,
+  "execution_authorized": false,
+  "generated_caller_address_values_assembled": 0,
+  "generated_caller_original_event_lookups": 0,
+  "generated_row_reads": 8,
+  "manual_address_values_assembled": 64,
+  "manual_original_event_lookups": 8,
+  "matched_snapshots": 9,
+  "pending_rows": 8,
+  "protocol": "goal5_controlled_recovery_worklist_benchmark_v1",
+  "restart_matches": 9,
+  "selected_outcomes": 0,
+  "snapshots": 9
+}
