@@ -1,0 +1,137 @@
+{
+  "authority": "CONTROLLED_FIXTURE_ONLY_NO_REAL_REVIEW_OR_MARKET_AUTHORITY",
+  "g1_base_blob": "d1211743f298ba32414542bf34c8a9d19cded40e",
+  "g1_patched_passed": 6,
+  "g1_patched_skipped_peer_only": 1,
+  "g1_projection_blob": "1f00bd3c845d7cce277099fe97ed2e09f30e6390",
+  "logs_sha256": {
+    "baseline-red.log": "9be7f5accebc983df72ed5be6b2d097db801bec380c8e0b56a61893603ace82b",
+    "focused-green.log": "fb71a6624b7f460ad47df52e4dd1dc2b48bba5d9bbe6d974363d57b09e052a68",
+    "peer-green.log": "81659a985b0668461e2042d3666066bc1768d5670772442579c0cf1a305c050c",
+    "prior-identity-red.log": "3efc49d9461979226dc738e3dc3b48bec370928b04ee1f31301f9e5eee22743a"
+  },
+  "new_test_blob": "77bbb08e476493a652d2d7cbfd10918603035dc9",
+  "observed_identity_after_v2": {
+    "missing_timestamp": {
+      "gb1": {
+        "qualified_count": 0,
+        "status": "PROTECTED_RECEIPT_IDENTITY_OR_PACKET_MISMATCH"
+      },
+      "reason": "review comment identity or issue mismatch",
+      "status": "REFUSED"
+    },
+    "positive": {
+      "gb1": {
+        "qualified_count": 1,
+        "status": "AUTHENTICATED_PACKET_REVIEW_PASS"
+      },
+      "goal_fit": "NOT_PROVEN",
+      "green_light": false,
+      "qualified_candidate_count": 1,
+      "status": "RETURNED"
+    },
+    "reviewer_bool": {
+      "gb1": {
+        "qualified_count": 0,
+        "status": "PROTECTED_RECEIPT_IDENTITY_OR_PACKET_MISMATCH"
+      },
+      "reason": "review comment identity or issue mismatch",
+      "status": "REFUSED"
+    },
+    "reviewer_none": {
+      "gb1": {
+        "qualified_count": 0,
+        "status": "PROTECTED_RECEIPT_IDENTITY_OR_PACKET_MISMATCH"
+      },
+      "reason": "review comment identity or issue mismatch",
+      "status": "REFUSED"
+    },
+    "wrong_comment": {
+      "gb1": {
+        "qualified_count": 0,
+        "status": "PROTECTED_RECEIPT_IDENTITY_OR_PACKET_MISMATCH"
+      },
+      "reason": "review comment identity or issue mismatch",
+      "status": "REFUSED"
+    },
+    "wrong_issue": {
+      "gb1": {
+        "qualified_count": 0,
+        "status": "PROTECTED_RECEIPT_IDENTITY_OR_PACKET_MISMATCH"
+      },
+      "reason": "review comment identity or issue mismatch",
+      "status": "REFUSED"
+    }
+  },
+  "observed_identity_before_v1": {
+    "missing_timestamp": {
+      "gb1": {
+        "qualified_count": 0,
+        "status": "PROTECTED_RECEIPT_IDENTITY_OR_PACKET_MISMATCH"
+      },
+      "goal_fit": "NOT_PROVEN",
+      "green_light": false,
+      "qualified_candidate_count": 1,
+      "status": "RETURNED"
+    },
+    "positive": {
+      "gb1": {
+        "qualified_count": 1,
+        "status": "AUTHENTICATED_PACKET_REVIEW_PASS"
+      },
+      "goal_fit": "NOT_PROVEN",
+      "green_light": false,
+      "qualified_candidate_count": 1,
+      "status": "RETURNED"
+    },
+    "reviewer_bool": {
+      "gb1": {
+        "qualified_count": 0,
+        "status": "PROTECTED_RECEIPT_IDENTITY_OR_PACKET_MISMATCH"
+      },
+      "goal_fit": "NOT_PROVEN",
+      "green_light": false,
+      "qualified_candidate_count": 1,
+      "status": "RETURNED"
+    },
+    "reviewer_none": {
+      "gb1": {
+        "qualified_count": 0,
+        "status": "PROTECTED_RECEIPT_IDENTITY_OR_PACKET_MISMATCH"
+      },
+      "goal_fit": "NOT_PROVEN",
+      "green_light": false,
+      "qualified_candidate_count": 1,
+      "status": "RETURNED"
+    },
+    "wrong_comment": {
+      "gb1": {
+        "qualified_count": 0,
+        "status": "PROTECTED_RECEIPT_IDENTITY_OR_PACKET_MISMATCH"
+      },
+      "goal_fit": "NOT_PROVEN",
+      "green_light": false,
+      "qualified_candidate_count": 1,
+      "status": "RETURNED"
+    },
+    "wrong_issue": {
+      "gb1": {
+        "qualified_count": 0,
+        "status": "PROTECTED_RECEIPT_IDENTITY_OR_PACKET_MISMATCH"
+      },
+      "goal_fit": "NOT_PROVEN",
+      "green_light": false,
+      "qualified_candidate_count": 1,
+      "status": "RETURNED"
+    }
+  },
+  "original_baseline_red_subtests": 20,
+  "patch_blob": "6b66d8751bf18d6cb2db821d64b1a568412911e7",
+  "patch_sha256": "2297047e33b54a7e4cde87fe8d70f90ee47c15f4dacac0d040703a3db3abae2c",
+  "peer_base_blob": "4ac2f15a1f09b4975dfb061c11e098458bedc2c0",
+  "peer_patched_passed": 51,
+  "peer_patched_skipped_immutable_ledger_opt_in": 3,
+  "peer_projection_blob": "6f9ab70960ddd22b63b992d486532e5d44446f95",
+  "previous_v1_receipt": "e3cefdc7f6378e4b5844e4999b7566ef3a8f8b63",
+  "prior_v1_identity_red_subtests": 11
+}
