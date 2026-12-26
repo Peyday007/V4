@@ -1,0 +1,1243 @@
+{
+  "after": {
+    "actual_ledger_controls": [
+      {
+        "cases": [
+          {
+            "authorized": false,
+            "case": "actual_original_failed",
+            "fingerprint": "233180e45ddd23caca9435f4f81a9778c9993d9042bf80b6cf92977ae68ce4dd",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+          },
+          {
+            "authorized": false,
+            "case": "actual_periodic_missing_price",
+            "fingerprint": "405a4bd4c037ae7c14274195bda38279e2fae070ad51ed6ac8d7c04b2a2a8f68",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "actual_joint_missing_price_and_cost",
+            "fingerprint": "436e69e4991626618ec5203bc3b58cbb1bf0b45d49e21ff9ad53a8e5292390ac",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "controlled_fixed_threshold",
+            "fingerprint": "f9c8986d6cbf37ee725d71c340ca028904028f263b08fe256a7c4c5c1fea73ad",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "OBJECTIVE_SCOPE_REQUIRED"
+          }
+        ],
+        "sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295"
+      },
+      {
+        "cases": [
+          {
+            "authorized": false,
+            "case": "actual_original_failed",
+            "fingerprint": "8618cd4d0842e3b069e2a8858e11625248035aba07e8305144f9d93ee98bcd31",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+          },
+          {
+            "authorized": false,
+            "case": "actual_periodic_missing_price",
+            "fingerprint": "6b5a607b2376541b14633d388287b77747a0e8d1532c500bbc4cde53f88ed534",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "actual_joint_missing_price_and_cost",
+            "fingerprint": "2193f9794f8e7c34471e9aee6fe598c00d6ecfd50db63d7c5ed0907b77fe7937",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "controlled_fixed_threshold",
+            "fingerprint": "0bd424ea7919604969e5389d7925f578173de6f4ebe2ea2dfcb1cdd972b6338d",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "OBJECTIVE_SCOPE_REQUIRED"
+          }
+        ],
+        "sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc"
+      },
+      {
+        "cases": [
+          {
+            "authorized": false,
+            "case": "actual_original_failed",
+            "fingerprint": "ef179eefe474c67426c6101c99b9d15c020eb11849365ae76ed4c6abda32b7a4",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+          },
+          {
+            "authorized": false,
+            "case": "actual_periodic_missing_price",
+            "fingerprint": "76918b1928192747dddc7b468c7a1b5496e987177373f13064f8991d184e22d8",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "actual_joint_missing_price_and_cost",
+            "fingerprint": "f9179ec29c8e4dc23618f72aab247b8c148317de9ead4449493f8315b6a4bc53",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "controlled_fixed_threshold",
+            "fingerprint": "260a7576eaf8ff8170a231af492b668aa69d1e2903130768afc4a5627d00183f",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "OBJECTIVE_SCOPE_REQUIRED"
+          }
+        ],
+        "sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d"
+      }
+    ],
+    "controlled": {
+      "400": {
+        "design_fits": true,
+        "execution_authorized": false,
+        "failures": [],
+        "flags": [],
+        "generic_meets_target": false,
+        "generic_net_cash": "215.00",
+        "joined": {
+          "all_contact_unit_cost_sensitivity": {
+            "authority": "FULL FAILED-UNIT COST STRESS ON SAME CONDITIONAL SCHEDULE; NOT AN EXECUTABLE ALTERNATE. DOES NOT INCLUDE EXTRA FAILED-ORDER OR POST-DELIVERY OBLIGATIONS BEYOND MODELLED UNIT AND ATTEMPT COSTS.",
+            "chronological_commitment_fits": true,
+            "committed_expense": "260.00",
+            "decision": "LIMITED_STRESS_PASSES_UNVERIFIED",
+            "first_unsafe_commitment_day": null,
+            "fits_cumulative_cap": true,
+            "meets_target": true,
+            "net_cash": "540.00",
+            "peak_full_reservation_exposure": "260.00",
+            "scale_commitment_stress": []
+          },
+          "authority": "CONDITIONAL FIXED REVIEW THEN SCALE POLICY; NOT A PREDICTION OR PROOF OF OPTIMALITY",
+          "cleared_receipts": "800",
+          "cleared_units": 8,
+          "committed_expense": "210.00",
+          "execution_authorized": false,
+          "failures": [],
+          "fits": true,
+          "limitations": "No post-review activity before a completed review; at every actual step re-reconcile unique buyers, incurred failed-order costs, available cash, supply, commitments, owner time and observed conversion/transferability. This is one conditional schedule at the declared floor, not a guaranteed count or proof no other policy fits. All order slots are reserved until adverse reconciliation; no assumed release of real authority.",
+          "net_cash": "590.00",
+          "observations_verified": false,
+          "owner_time": null,
+          "peak_full_reservation_exposure": "260.00",
+          "pilot": {
+            "cleared_receipts": "800",
+            "committed_expense": "210.00",
+            "conditional_cleared_units": 8,
+            "eligible_contacts": 10,
+            "full_envelope_reserved_before_review": "260.00",
+            "net_cash": "590.00",
+            "review_day": 9
+          },
+          "proof_released": false,
+          "scale_cleared_units": 0,
+          "scale_contact_schedule": [],
+          "scale_contacts": 0,
+          "target_metric": "590.00"
+        },
+        "matches_pilot": true,
+        "no_proof_release_meets_target": true,
+        "plan_status": "CONDITIONAL_FEASIBLE_PENDING_EVIDENCE",
+        "projected_meets_target": true,
+        "projected_net_cash": "590.00",
+        "stress_meets_target": true,
+        "verdict": "CONDITIONAL_ARITHMETIC_PASS"
+      },
+      "540": {
+        "design_fits": true,
+        "execution_authorized": false,
+        "failures": [],
+        "flags": [],
+        "generic_meets_target": false,
+        "generic_net_cash": "215.00",
+        "joined": {
+          "all_contact_unit_cost_sensitivity": {
+            "authority": "FULL FAILED-UNIT COST STRESS ON SAME CONDITIONAL SCHEDULE; NOT AN EXECUTABLE ALTERNATE. DOES NOT INCLUDE EXTRA FAILED-ORDER OR POST-DELIVERY OBLIGATIONS BEYOND MODELLED UNIT AND ATTEMPT COSTS.",
+            "chronological_commitment_fits": true,
+            "committed_expense": "260.00",
+            "decision": "LIMITED_STRESS_PASSES_UNVERIFIED",
+            "first_unsafe_commitment_day": null,
+            "fits_cumulative_cap": true,
+            "meets_target": true,
+            "net_cash": "540.00",
+            "peak_full_reservation_exposure": "260.00",
+            "scale_commitment_stress": []
+          },
+          "authority": "CONDITIONAL FIXED REVIEW THEN SCALE POLICY; NOT A PREDICTION OR PROOF OF OPTIMALITY",
+          "cleared_receipts": "800",
+          "cleared_units": 8,
+          "committed_expense": "210.00",
+          "execution_authorized": false,
+          "failures": [],
+          "fits": true,
+          "limitations": "No post-review activity before a completed review; at every actual step re-reconcile unique buyers, incurred failed-order costs, available cash, supply, commitments, owner time and observed conversion/transferability. This is one conditional schedule at the declared floor, not a guaranteed count or proof no other policy fits. All order slots are reserved until adverse reconciliation; no assumed release of real authority.",
+          "net_cash": "590.00",
+          "observations_verified": false,
+          "owner_time": null,
+          "peak_full_reservation_exposure": "260.00",
+          "pilot": {
+            "cleared_receipts": "800",
+            "committed_expense": "210.00",
+            "conditional_cleared_units": 8,
+            "eligible_contacts": 10,
+            "full_envelope_reserved_before_review": "260.00",
+            "net_cash": "590.00",
+            "review_day": 9
+          },
+          "proof_released": false,
+          "scale_cleared_units": 0,
+          "scale_contact_schedule": [],
+          "scale_contacts": 0,
+          "target_metric": "590.00"
+        },
+        "matches_pilot": true,
+        "no_proof_release_meets_target": true,
+        "plan_status": "CONDITIONAL_FEASIBLE_PENDING_EVIDENCE",
+        "projected_meets_target": true,
+        "projected_net_cash": "590.00",
+        "stress_meets_target": true,
+        "verdict": "CONDITIONAL_ARITHMETIC_PASS"
+      },
+      "590": {
+        "design_fits": true,
+        "execution_authorized": false,
+        "failures": [],
+        "flags": [],
+        "generic_meets_target": false,
+        "generic_net_cash": "215.00",
+        "joined": {
+          "all_contact_unit_cost_sensitivity": {
+            "authority": "FULL FAILED-UNIT COST STRESS ON SAME CONDITIONAL SCHEDULE; NOT AN EXECUTABLE ALTERNATE. DOES NOT INCLUDE EXTRA FAILED-ORDER OR POST-DELIVERY OBLIGATIONS BEYOND MODELLED UNIT AND ATTEMPT COSTS.",
+            "chronological_commitment_fits": true,
+            "committed_expense": "260.00",
+            "decision": "HOLD_RECONCILE_FAILED_COSTS_OR_REVISE",
+            "first_unsafe_commitment_day": null,
+            "fits_cumulative_cap": true,
+            "meets_target": false,
+            "net_cash": "540.00",
+            "peak_full_reservation_exposure": "260.00",
+            "scale_commitment_stress": []
+          },
+          "authority": "CONDITIONAL FIXED REVIEW THEN SCALE POLICY; NOT A PREDICTION OR PROOF OF OPTIMALITY",
+          "cleared_receipts": "800",
+          "cleared_units": 8,
+          "committed_expense": "210.00",
+          "execution_authorized": false,
+          "failures": [],
+          "fits": true,
+          "limitations": "No post-review activity before a completed review; at every actual step re-reconcile unique buyers, incurred failed-order costs, available cash, supply, commitments, owner time and observed conversion/transferability. This is one conditional schedule at the declared floor, not a guaranteed count or proof no other policy fits. All order slots are reserved until adverse reconciliation; no assumed release of real authority.",
+          "net_cash": "590.00",
+          "observations_verified": false,
+          "owner_time": null,
+          "peak_full_reservation_exposure": "260.00",
+          "pilot": {
+            "cleared_receipts": "800",
+            "committed_expense": "210.00",
+            "conditional_cleared_units": 8,
+            "eligible_contacts": 10,
+            "full_envelope_reserved_before_review": "260.00",
+            "net_cash": "590.00",
+            "review_day": 9
+          },
+          "proof_released": false,
+          "scale_cleared_units": 0,
+          "scale_contact_schedule": [],
+          "scale_contacts": 0,
+          "target_metric": "590.00"
+        },
+        "matches_pilot": true,
+        "no_proof_release_meets_target": true,
+        "plan_status": "CONDITIONAL_FEASIBLE_PENDING_EVIDENCE",
+        "projected_meets_target": true,
+        "projected_net_cash": "590.00",
+        "stress_meets_target": false,
+        "verdict": "CONDITIONAL_ARITHMETIC_PASS"
+      },
+      "591": {
+        "design_fits": true,
+        "execution_authorized": false,
+        "failures": [],
+        "flags": [],
+        "generic_meets_target": false,
+        "generic_net_cash": "215.00",
+        "joined": {
+          "all_contact_unit_cost_sensitivity": {
+            "authority": "FULL FAILED-UNIT COST STRESS ON SAME CONDITIONAL SCHEDULE; NOT AN EXECUTABLE ALTERNATE. DOES NOT INCLUDE EXTRA FAILED-ORDER OR POST-DELIVERY OBLIGATIONS BEYOND MODELLED UNIT AND ATTEMPT COSTS.",
+            "chronological_commitment_fits": true,
+            "committed_expense": "364.00",
+            "decision": "HOLD_RECONCILE_FAILED_COSTS_OR_REVISE",
+            "first_unsafe_commitment_day": null,
+            "fits_cumulative_cap": true,
+            "meets_target": false,
+            "net_cash": "536.00",
+            "peak_full_reservation_exposure": "260.00",
+            "scale_commitment_stress": [
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "1436.00",
+                "contact_day": 10,
+                "cumulative_expense_and_reservation": "364.00",
+                "peak_own_funding_required": "0",
+                "previous_failed_unit_costs": "50.00"
+              }
+            ]
+          },
+          "authority": "CONDITIONAL FIXED REVIEW THEN SCALE POLICY; NOT A PREDICTION OR PROOF OF OPTIMALITY",
+          "cleared_receipts": "900",
+          "cleared_units": 9,
+          "committed_expense": "239.00",
+          "execution_authorized": false,
+          "failures": [],
+          "fits": true,
+          "limitations": "No post-review activity before a completed review; at every actual step re-reconcile unique buyers, incurred failed-order costs, available cash, supply, commitments, owner time and observed conversion/transferability. This is one conditional schedule at the declared floor, not a guaranteed count or proof no other policy fits. All order slots are reserved until adverse reconciliation; no assumed release of real authority.",
+          "net_cash": "661.00",
+          "observations_verified": false,
+          "owner_time": null,
+          "peak_full_reservation_exposure": "260.00",
+          "pilot": {
+            "cleared_receipts": "800",
+            "committed_expense": "210.00",
+            "conditional_cleared_units": 8,
+            "eligible_contacts": 10,
+            "full_envelope_reserved_before_review": "260.00",
+            "net_cash": "590.00",
+            "review_day": 9
+          },
+          "proof_released": false,
+          "scale_cleared_units": 1,
+          "scale_contact_schedule": [
+            {
+              "acceptance_day": 12,
+              "adverse_clearance_day": 17,
+              "booking_day": 10,
+              "cash_backed_available": "1486.00",
+              "conditional_cleared_units": 1,
+              "contact_day": 10,
+              "contacts": 4,
+              "cumulative_expense_and_reservation": "314.00",
+              "full_incremental_cost_reserved": "104.00",
+              "terminal_contact_search": {
+                "allocated_contacts": 4,
+                "authority": "CONDITIONAL EXACT FIXED-FLOOR TARGET CROSSING ONLY; NOT OBSERVED CONVERSION OR GLOBALLY MINIMAL SCHEDULE",
+                "cash_supply_contacts_before_target_limit": 5,
+                "minimum_reached_in_this_cohort": true,
+                "minimum_target_contacts": 4,
+                "status": "MINIMUM_TARGET_COUNT"
+              }
+            }
+          ],
+          "scale_contacts": 4,
+          "target_metric": "661.00"
+        },
+        "matches_pilot": true,
+        "no_proof_release_meets_target": false,
+        "plan_status": "HYPOTHETICAL_PROOF_RELEASE_REQUIRED",
+        "projected_meets_target": true,
+        "projected_net_cash": "661.00",
+        "stress_meets_target": false,
+        "verdict": "CONDITIONAL_ARITHMETIC_PASS"
+      },
+      "800": {
+        "design_fits": true,
+        "execution_authorized": false,
+        "failures": [],
+        "flags": [],
+        "generic_meets_target": false,
+        "generic_net_cash": "215.00",
+        "joined": {
+          "all_contact_unit_cost_sensitivity": {
+            "authority": "FULL FAILED-UNIT COST STRESS ON SAME CONDITIONAL SCHEDULE; NOT AN EXECUTABLE ALTERNATE. DOES NOT INCLUDE EXTRA FAILED-ORDER OR POST-DELIVERY OBLIGATIONS BEYOND MODELLED UNIT AND ATTEMPT COSTS.",
+            "chronological_commitment_fits": true,
+            "committed_expense": "520.00",
+            "decision": "HOLD_RECONCILE_FAILED_COSTS_OR_REVISE",
+            "first_unsafe_commitment_day": null,
+            "fits_cumulative_cap": true,
+            "meets_target": false,
+            "net_cash": "580.00",
+            "peak_full_reservation_exposure": "260.00",
+            "scale_commitment_stress": [
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "1410.00",
+                "contact_day": 10,
+                "cumulative_expense_and_reservation": "390.00",
+                "peak_own_funding_required": "0",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "1280.00",
+                "contact_day": 11,
+                "cumulative_expense_and_reservation": "520.00",
+                "peak_own_funding_required": "0",
+                "previous_failed_unit_costs": "50.00"
+              }
+            ]
+          },
+          "authority": "CONDITIONAL FIXED REVIEW THEN SCALE POLICY; NOT A PREDICTION OR PROOF OF OPTIMALITY",
+          "cleared_receipts": "1100",
+          "cleared_units": 11,
+          "committed_expense": "295.00",
+          "execution_authorized": false,
+          "failures": [],
+          "fits": true,
+          "limitations": "No post-review activity before a completed review; at every actual step re-reconcile unique buyers, incurred failed-order costs, available cash, supply, commitments, owner time and observed conversion/transferability. This is one conditional schedule at the declared floor, not a guaranteed count or proof no other policy fits. All order slots are reserved until adverse reconciliation; no assumed release of real authority.",
+          "net_cash": "805.00",
+          "observations_verified": false,
+          "owner_time": null,
+          "peak_full_reservation_exposure": "260.00",
+          "pilot": {
+            "cleared_receipts": "800",
+            "committed_expense": "210.00",
+            "conditional_cleared_units": 8,
+            "eligible_contacts": 10,
+            "full_envelope_reserved_before_review": "260.00",
+            "net_cash": "590.00",
+            "review_day": 9
+          },
+          "proof_released": false,
+          "scale_cleared_units": 3,
+          "scale_contact_schedule": [
+            {
+              "acceptance_day": 12,
+              "adverse_clearance_day": 17,
+              "booking_day": 10,
+              "cash_backed_available": "1460.00",
+              "conditional_cleared_units": 1,
+              "contact_day": 10,
+              "contacts": 5,
+              "cumulative_expense_and_reservation": "340.00",
+              "full_incremental_cost_reserved": "130.00"
+            },
+            {
+              "acceptance_day": 13,
+              "adverse_clearance_day": 18,
+              "booking_day": 11,
+              "cash_backed_available": "1330.00",
+              "conditional_cleared_units": 2,
+              "contact_day": 11,
+              "contacts": 5,
+              "cumulative_expense_and_reservation": "470.00",
+              "full_incremental_cost_reserved": "130.00",
+              "terminal_contact_search": {
+                "allocated_contacts": 5,
+                "authority": "CONDITIONAL EXACT FIXED-FLOOR TARGET CROSSING ONLY; NOT OBSERVED CONVERSION OR GLOBALLY MINIMAL SCHEDULE",
+                "cash_supply_contacts_before_target_limit": 5,
+                "minimum_reached_in_this_cohort": true,
+                "minimum_target_contacts": 5,
+                "status": "MINIMUM_TARGET_COUNT"
+              }
+            }
+          ],
+          "scale_contacts": 10,
+          "target_metric": "805.00"
+        },
+        "matches_pilot": true,
+        "no_proof_release_meets_target": false,
+        "plan_status": "HYPOTHETICAL_PROOF_RELEASE_REQUIRED",
+        "projected_meets_target": true,
+        "projected_net_cash": "805.00",
+        "stress_meets_target": false,
+        "verdict": "CONDITIONAL_ARITHMETIC_PASS"
+      },
+      "failed_cap": {
+        "design_fits": false,
+        "execution_authorized": false,
+        "failures": [
+          "ALL_CONVERSION_COMMITMENT_CAP"
+        ],
+        "flags": [
+          {
+            "code": "FIXED_PILOT_DESIGN_REQUIRES_REVISION",
+            "reason": "Exact declared fixed cohort does not pass the conservative design screen; revise without changing owner constraints or count definitions."
+          }
+        ],
+        "generic_meets_target": false,
+        "generic_net_cash": "215.00",
+        "joined": null,
+        "matches_pilot": false,
+        "no_proof_release_meets_target": false,
+        "plan_status": "CONDITIONAL_PATH_BLOCKED",
+        "projected_meets_target": false,
+        "projected_net_cash": null,
+        "stress_meets_target": false,
+        "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+      },
+      "generic_positive": {
+        "design_fits": true,
+        "execution_authorized": false,
+        "failures": [],
+        "flags": [],
+        "generic_meets_target": true,
+        "generic_net_cash": "850.00",
+        "joined": {
+          "all_contact_unit_cost_sensitivity": {
+            "authority": "FULL FAILED-UNIT COST STRESS ON SAME CONDITIONAL SCHEDULE; NOT AN EXECUTABLE ALTERNATE. DOES NOT INCLUDE EXTRA FAILED-ORDER OR POST-DELIVERY OBLIGATIONS BEYOND MODELLED UNIT AND ATTEMPT COSTS.",
+            "chronological_commitment_fits": true,
+            "committed_expense": "260.00",
+            "decision": "LIMITED_STRESS_PASSES_UNVERIFIED",
+            "first_unsafe_commitment_day": null,
+            "fits_cumulative_cap": true,
+            "meets_target": true,
+            "net_cash": "540.00",
+            "peak_full_reservation_exposure": "260.00",
+            "scale_commitment_stress": []
+          },
+          "authority": "CONDITIONAL FIXED REVIEW THEN SCALE POLICY; NOT A PREDICTION OR PROOF OF OPTIMALITY",
+          "cleared_receipts": "800",
+          "cleared_units": 8,
+          "committed_expense": "210.00",
+          "execution_authorized": false,
+          "failures": [],
+          "fits": true,
+          "limitations": "No post-review activity before a completed review; at every actual step re-reconcile unique buyers, incurred failed-order costs, available cash, supply, commitments, owner time and observed conversion/transferability. This is one conditional schedule at the declared floor, not a guaranteed count or proof no other policy fits. All order slots are reserved until adverse reconciliation; no assumed release of real authority.",
+          "net_cash": "590.00",
+          "observations_verified": false,
+          "owner_time": null,
+          "peak_full_reservation_exposure": "260.00",
+          "pilot": {
+            "cleared_receipts": "800",
+            "committed_expense": "210.00",
+            "conditional_cleared_units": 8,
+            "eligible_contacts": 10,
+            "full_envelope_reserved_before_review": "260.00",
+            "net_cash": "590.00",
+            "review_day": 9
+          },
+          "proof_released": false,
+          "scale_cleared_units": 0,
+          "scale_contact_schedule": [],
+          "scale_contacts": 0,
+          "target_metric": "590.00"
+        },
+        "matches_pilot": true,
+        "no_proof_release_meets_target": true,
+        "plan_status": "CONDITIONAL_FEASIBLE_PENDING_EVIDENCE",
+        "projected_meets_target": true,
+        "projected_net_cash": "590.00",
+        "stress_meets_target": true,
+        "verdict": "CONDITIONAL_ARITHMETIC_PASS"
+      },
+      "substantive_flag": {
+        "design_fits": true,
+        "execution_authorized": false,
+        "failures": [],
+        "flags": [
+          {
+            "assumption": "0.9",
+            "code": "UNVERIFIED_MAJORITY_REPLY",
+            "reason": "Assumes a majority of contacted prospects reply; no observed matching cohort provided."
+          }
+        ],
+        "generic_meets_target": true,
+        "generic_net_cash": "1090.00",
+        "joined": {
+          "all_contact_unit_cost_sensitivity": {
+            "authority": "FULL FAILED-UNIT COST STRESS ON SAME CONDITIONAL SCHEDULE; NOT AN EXECUTABLE ALTERNATE. DOES NOT INCLUDE EXTRA FAILED-ORDER OR POST-DELIVERY OBLIGATIONS BEYOND MODELLED UNIT AND ATTEMPT COSTS.",
+            "chronological_commitment_fits": true,
+            "committed_expense": "260.00",
+            "decision": "LIMITED_STRESS_PASSES_UNVERIFIED",
+            "first_unsafe_commitment_day": null,
+            "fits_cumulative_cap": true,
+            "meets_target": true,
+            "net_cash": "540.00",
+            "peak_full_reservation_exposure": "260.00",
+            "scale_commitment_stress": []
+          },
+          "authority": "CONDITIONAL FIXED REVIEW THEN SCALE POLICY; NOT A PREDICTION OR PROOF OF OPTIMALITY",
+          "cleared_receipts": "800",
+          "cleared_units": 8,
+          "committed_expense": "210.00",
+          "execution_authorized": false,
+          "failures": [],
+          "fits": true,
+          "limitations": "No post-review activity before a completed review; at every actual step re-reconcile unique buyers, incurred failed-order costs, available cash, supply, commitments, owner time and observed conversion/transferability. This is one conditional schedule at the declared floor, not a guaranteed count or proof no other policy fits. All order slots are reserved until adverse reconciliation; no assumed release of real authority.",
+          "net_cash": "590.00",
+          "observations_verified": false,
+          "owner_time": null,
+          "peak_full_reservation_exposure": "260.00",
+          "pilot": {
+            "cleared_receipts": "800",
+            "committed_expense": "210.00",
+            "conditional_cleared_units": 8,
+            "eligible_contacts": 10,
+            "full_envelope_reserved_before_review": "260.00",
+            "net_cash": "590.00",
+            "review_day": 9
+          },
+          "proof_released": false,
+          "scale_cleared_units": 0,
+          "scale_contact_schedule": [],
+          "scale_contacts": 0,
+          "target_metric": "590.00"
+        },
+        "matches_pilot": true,
+        "no_proof_release_meets_target": true,
+        "plan_status": "CONDITIONAL_PATH_BLOCKED",
+        "projected_meets_target": true,
+        "projected_net_cash": "590.00",
+        "stress_meets_target": true,
+        "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+      }
+    },
+    "protected_transport": {
+      "cohort_status": "HOLD_NO_MATCHED_TYPED_COHORT",
+      "execution_authorized": false,
+      "generic": "0",
+      "joined": "560",
+      "request_prepared": true,
+      "selected": null,
+      "stage": "HOLD_DETERMINISTIC_RECONCILIATION",
+      "verdict": "CONDITIONAL_ARITHMETIC_PASS",
+      "whole_plan_review_verified": false
+    }
+  },
+  "before": {
+    "actual_ledger_controls": [
+      {
+        "cases": [
+          {
+            "authorized": false,
+            "case": "actual_original_failed",
+            "fingerprint": "233180e45ddd23caca9435f4f81a9778c9993d9042bf80b6cf92977ae68ce4dd",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+          },
+          {
+            "authorized": false,
+            "case": "actual_periodic_missing_price",
+            "fingerprint": "405a4bd4c037ae7c14274195bda38279e2fae070ad51ed6ac8d7c04b2a2a8f68",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "actual_joint_missing_price_and_cost",
+            "fingerprint": "436e69e4991626618ec5203bc3b58cbb1bf0b45d49e21ff9ad53a8e5292390ac",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "controlled_fixed_threshold",
+            "fingerprint": "f9c8986d6cbf37ee725d71c340ca028904028f263b08fe256a7c4c5c1fea73ad",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "OBJECTIVE_SCOPE_REQUIRED"
+          }
+        ],
+        "sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295"
+      },
+      {
+        "cases": [
+          {
+            "authorized": false,
+            "case": "actual_original_failed",
+            "fingerprint": "8618cd4d0842e3b069e2a8858e11625248035aba07e8305144f9d93ee98bcd31",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+          },
+          {
+            "authorized": false,
+            "case": "actual_periodic_missing_price",
+            "fingerprint": "6b5a607b2376541b14633d388287b77747a0e8d1532c500bbc4cde53f88ed534",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "actual_joint_missing_price_and_cost",
+            "fingerprint": "2193f9794f8e7c34471e9aee6fe598c00d6ecfd50db63d7c5ed0907b77fe7937",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "controlled_fixed_threshold",
+            "fingerprint": "0bd424ea7919604969e5389d7925f578173de6f4ebe2ea2dfcb1cdd972b6338d",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "OBJECTIVE_SCOPE_REQUIRED"
+          }
+        ],
+        "sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc"
+      },
+      {
+        "cases": [
+          {
+            "authorized": false,
+            "case": "actual_original_failed",
+            "fingerprint": "ef179eefe474c67426c6101c99b9d15c020eb11849365ae76ed4c6abda32b7a4",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+          },
+          {
+            "authorized": false,
+            "case": "actual_periodic_missing_price",
+            "fingerprint": "76918b1928192747dddc7b468c7a1b5496e987177373f13064f8991d184e22d8",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "actual_joint_missing_price_and_cost",
+            "fingerprint": "f9179ec29c8e4dc23618f72aab247b8c148317de9ead4449493f8315b6a4bc53",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "MISSING_INPUTS"
+          },
+          {
+            "authorized": false,
+            "case": "controlled_fixed_threshold",
+            "fingerprint": "260a7576eaf8ff8170a231af492b668aa69d1e2903130768afc4a5627d00183f",
+            "qualified": 0,
+            "selected": null,
+            "verdict": "OBJECTIVE_SCOPE_REQUIRED"
+          }
+        ],
+        "sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d"
+      }
+    ],
+    "controlled": {
+      "400": {
+        "design_fits": true,
+        "execution_authorized": false,
+        "failures": [],
+        "flags": [],
+        "generic_meets_target": false,
+        "generic_net_cash": "215.00",
+        "joined": {
+          "all_contact_unit_cost_sensitivity": {
+            "authority": "FULL FAILED-UNIT COST STRESS ON SAME CONDITIONAL SCHEDULE; NOT AN EXECUTABLE ALTERNATE. DOES NOT INCLUDE EXTRA FAILED-ORDER OR POST-DELIVERY OBLIGATIONS BEYOND MODELLED UNIT AND ATTEMPT COSTS.",
+            "chronological_commitment_fits": true,
+            "committed_expense": "260.00",
+            "decision": "LIMITED_STRESS_PASSES_UNVERIFIED",
+            "first_unsafe_commitment_day": null,
+            "fits_cumulative_cap": true,
+            "meets_target": true,
+            "net_cash": "540.00",
+            "peak_full_reservation_exposure": "260.00",
+            "scale_commitment_stress": []
+          },
+          "authority": "CONDITIONAL FIXED REVIEW THEN SCALE POLICY; NOT A PREDICTION OR PROOF OF OPTIMALITY",
+          "cleared_receipts": "800",
+          "cleared_units": 8,
+          "committed_expense": "210.00",
+          "execution_authorized": false,
+          "failures": [],
+          "fits": true,
+          "limitations": "No post-review activity before a completed review; at every actual step re-reconcile unique buyers, incurred failed-order costs, available cash, supply, commitments, owner time and observed conversion/transferability. This is one conditional schedule at the declared floor, not a guaranteed count or proof no other policy fits. All order slots are reserved until adverse reconciliation; no assumed release of real authority.",
+          "net_cash": "590.00",
+          "observations_verified": false,
+          "owner_time": null,
+          "peak_full_reservation_exposure": "260.00",
+          "pilot": {
+            "cleared_receipts": "800",
+            "committed_expense": "210.00",
+            "conditional_cleared_units": 8,
+            "eligible_contacts": 10,
+            "full_envelope_reserved_before_review": "260.00",
+            "net_cash": "590.00",
+            "review_day": 9
+          },
+          "proof_released": false,
+          "scale_cleared_units": 0,
+          "scale_contact_schedule": [],
+          "scale_contacts": 0,
+          "target_metric": "590.00"
+        },
+        "matches_pilot": true,
+        "no_proof_release_meets_target": true,
+        "plan_status": "CONDITIONAL_PATH_BLOCKED",
+        "projected_meets_target": false,
+        "projected_net_cash": "215.00",
+        "stress_meets_target": false,
+        "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+      },
+      "540": {
+        "design_fits": true,
+        "execution_authorized": false,
+        "failures": [],
+        "flags": [],
+        "generic_meets_target": false,
+        "generic_net_cash": "215.00",
+        "joined": {
+          "all_contact_unit_cost_sensitivity": {
+            "authority": "FULL FAILED-UNIT COST STRESS ON SAME CONDITIONAL SCHEDULE; NOT AN EXECUTABLE ALTERNATE. DOES NOT INCLUDE EXTRA FAILED-ORDER OR POST-DELIVERY OBLIGATIONS BEYOND MODELLED UNIT AND ATTEMPT COSTS.",
+            "chronological_commitment_fits": true,
+            "committed_expense": "260.00",
+            "decision": "LIMITED_STRESS_PASSES_UNVERIFIED",
+            "first_unsafe_commitment_day": null,
+            "fits_cumulative_cap": true,
+            "meets_target": true,
+            "net_cash": "540.00",
+            "peak_full_reservation_exposure": "260.00",
+            "scale_commitment_stress": []
+          },
+          "authority": "CONDITIONAL FIXED REVIEW THEN SCALE POLICY; NOT A PREDICTION OR PROOF OF OPTIMALITY",
+          "cleared_receipts": "800",
+          "cleared_units": 8,
+          "committed_expense": "210.00",
+          "execution_authorized": false,
+          "failures": [],
+          "fits": true,
+          "limitations": "No post-review activity before a completed review; at every actual step re-reconcile unique buyers, incurred failed-order costs, available cash, supply, commitments, owner time and observed conversion/transferability. This is one conditional schedule at the declared floor, not a guaranteed count or proof no other policy fits. All order slots are reserved until adverse reconciliation; no assumed release of real authority.",
+          "net_cash": "590.00",
+          "observations_verified": false,
+          "owner_time": null,
+          "peak_full_reservation_exposure": "260.00",
+          "pilot": {
+            "cleared_receipts": "800",
+            "committed_expense": "210.00",
+            "conditional_cleared_units": 8,
+            "eligible_contacts": 10,
+            "full_envelope_reserved_before_review": "260.00",
+            "net_cash": "590.00",
+            "review_day": 9
+          },
+          "proof_released": false,
+          "scale_cleared_units": 0,
+          "scale_contact_schedule": [],
+          "scale_contacts": 0,
+          "target_metric": "590.00"
+        },
+        "matches_pilot": true,
+        "no_proof_release_meets_target": true,
+        "plan_status": "CONDITIONAL_PATH_BLOCKED",
+        "projected_meets_target": false,
+        "projected_net_cash": "215.00",
+        "stress_meets_target": false,
+        "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+      },
+      "590": {
+        "design_fits": true,
+        "execution_authorized": false,
+        "failures": [],
+        "flags": [],
+        "generic_meets_target": false,
+        "generic_net_cash": "215.00",
+        "joined": {
+          "all_contact_unit_cost_sensitivity": {
+            "authority": "FULL FAILED-UNIT COST STRESS ON SAME CONDITIONAL SCHEDULE; NOT AN EXECUTABLE ALTERNATE. DOES NOT INCLUDE EXTRA FAILED-ORDER OR POST-DELIVERY OBLIGATIONS BEYOND MODELLED UNIT AND ATTEMPT COSTS.",
+            "chronological_commitment_fits": true,
+            "committed_expense": "260.00",
+            "decision": "HOLD_RECONCILE_FAILED_COSTS_OR_REVISE",
+            "first_unsafe_commitment_day": null,
+            "fits_cumulative_cap": true,
+            "meets_target": false,
+            "net_cash": "540.00",
+            "peak_full_reservation_exposure": "260.00",
+            "scale_commitment_stress": []
+          },
+          "authority": "CONDITIONAL FIXED REVIEW THEN SCALE POLICY; NOT A PREDICTION OR PROOF OF OPTIMALITY",
+          "cleared_receipts": "800",
+          "cleared_units": 8,
+          "committed_expense": "210.00",
+          "execution_authorized": false,
+          "failures": [],
+          "fits": true,
+          "limitations": "No post-review activity before a completed review; at every actual step re-reconcile unique buyers, incurred failed-order costs, available cash, supply, commitments, owner time and observed conversion/transferability. This is one conditional schedule at the declared floor, not a guaranteed count or proof no other policy fits. All order slots are reserved until adverse reconciliation; no assumed release of real authority.",
+          "net_cash": "590.00",
+          "observations_verified": false,
+          "owner_time": null,
+          "peak_full_reservation_exposure": "260.00",
+          "pilot": {
+            "cleared_receipts": "800",
+            "committed_expense": "210.00",
+            "conditional_cleared_units": 8,
+            "eligible_contacts": 10,
+            "full_envelope_reserved_before_review": "260.00",
+            "net_cash": "590.00",
+            "review_day": 9
+          },
+          "proof_released": false,
+          "scale_cleared_units": 0,
+          "scale_contact_schedule": [],
+          "scale_contacts": 0,
+          "target_metric": "590.00"
+        },
+        "matches_pilot": true,
+        "no_proof_release_meets_target": true,
+        "plan_status": "CONDITIONAL_PATH_BLOCKED",
+        "projected_meets_target": false,
+        "projected_net_cash": "215.00",
+        "stress_meets_target": false,
+        "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+      },
+      "591": {
+        "design_fits": true,
+        "execution_authorized": false,
+        "failures": [],
+        "flags": [],
+        "generic_meets_target": false,
+        "generic_net_cash": "215.00",
+        "joined": {
+          "all_contact_unit_cost_sensitivity": {
+            "authority": "FULL FAILED-UNIT COST STRESS ON SAME CONDITIONAL SCHEDULE; NOT AN EXECUTABLE ALTERNATE. DOES NOT INCLUDE EXTRA FAILED-ORDER OR POST-DELIVERY OBLIGATIONS BEYOND MODELLED UNIT AND ATTEMPT COSTS.",
+            "chronological_commitment_fits": true,
+            "committed_expense": "364.00",
+            "decision": "HOLD_RECONCILE_FAILED_COSTS_OR_REVISE",
+            "first_unsafe_commitment_day": null,
+            "fits_cumulative_cap": true,
+            "meets_target": false,
+            "net_cash": "536.00",
+            "peak_full_reservation_exposure": "260.00",
+            "scale_commitment_stress": [
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "1436.00",
+                "contact_day": 10,
+                "cumulative_expense_and_reservation": "364.00",
+                "peak_own_funding_required": "0",
+                "previous_failed_unit_costs": "50.00"
+              }
+            ]
+          },
+          "authority": "CONDITIONAL FIXED REVIEW THEN SCALE POLICY; NOT A PREDICTION OR PROOF OF OPTIMALITY",
+          "cleared_receipts": "900",
+          "cleared_units": 9,
+          "committed_expense": "239.00",
+          "execution_authorized": false,
+          "failures": [],
+          "fits": true,
+          "limitations": "No post-review activity before a completed review; at every actual step re-reconcile unique buyers, incurred failed-order costs, available cash, supply, commitments, owner time and observed conversion/transferability. This is one conditional schedule at the declared floor, not a guaranteed count or proof no other policy fits. All order slots are reserved until adverse reconciliation; no assumed release of real authority.",
+          "net_cash": "661.00",
+          "observations_verified": false,
+          "owner_time": null,
+          "peak_full_reservation_exposure": "260.00",
+          "pilot": {
+            "cleared_receipts": "800",
+            "committed_expense": "210.00",
+            "conditional_cleared_units": 8,
+            "eligible_contacts": 10,
+            "full_envelope_reserved_before_review": "260.00",
+            "net_cash": "590.00",
+            "review_day": 9
+          },
+          "proof_released": false,
+          "scale_cleared_units": 1,
+          "scale_contact_schedule": [
+            {
+              "acceptance_day": 12,
+              "adverse_clearance_day": 17,
+              "booking_day": 10,
+              "cash_backed_available": "1486.00",
+              "conditional_cleared_units": 1,
+              "contact_day": 10,
+              "contacts": 4,
+              "cumulative_expense_and_reservation": "314.00",
+              "full_incremental_cost_reserved": "104.00",
+              "terminal_contact_search": {
+                "allocated_contacts": 4,
+                "authority": "CONDITIONAL EXACT FIXED-FLOOR TARGET CROSSING ONLY; NOT OBSERVED CONVERSION OR GLOBALLY MINIMAL SCHEDULE",
+                "cash_supply_contacts_before_target_limit": 5,
+                "minimum_reached_in_this_cohort": true,
+                "minimum_target_contacts": 4,
+                "status": "MINIMUM_TARGET_COUNT"
+              }
+            }
+          ],
+          "scale_contacts": 4,
+          "target_metric": "661.00"
+        },
+        "matches_pilot": true,
+        "no_proof_release_meets_target": false,
+        "plan_status": "CONDITIONAL_PATH_BLOCKED",
+        "projected_meets_target": false,
+        "projected_net_cash": "215.00",
+        "stress_meets_target": false,
+        "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+      },
+      "800": {
+        "design_fits": true,
+        "execution_authorized": false,
+        "failures": [],
+        "flags": [],
+        "generic_meets_target": false,
+        "generic_net_cash": "215.00",
+        "joined": {
+          "all_contact_unit_cost_sensitivity": {
+            "authority": "FULL FAILED-UNIT COST STRESS ON SAME CONDITIONAL SCHEDULE; NOT AN EXECUTABLE ALTERNATE. DOES NOT INCLUDE EXTRA FAILED-ORDER OR POST-DELIVERY OBLIGATIONS BEYOND MODELLED UNIT AND ATTEMPT COSTS.",
+            "chronological_commitment_fits": true,
+            "committed_expense": "520.00",
+            "decision": "HOLD_RECONCILE_FAILED_COSTS_OR_REVISE",
+            "first_unsafe_commitment_day": null,
+            "fits_cumulative_cap": true,
+            "meets_target": false,
+            "net_cash": "580.00",
+            "peak_full_reservation_exposure": "260.00",
+            "scale_commitment_stress": [
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "1410.00",
+                "contact_day": 10,
+                "cumulative_expense_and_reservation": "390.00",
+                "peak_own_funding_required": "0",
+                "previous_failed_unit_costs": "50.00"
+              },
+              {
+                "breached_constraints": [],
+                "cash_backed_available": "1280.00",
+                "contact_day": 11,
+                "cumulative_expense_and_reservation": "520.00",
+                "peak_own_funding_required": "0",
+                "previous_failed_unit_costs": "50.00"
+              }
+            ]
+          },
+          "authority": "CONDITIONAL FIXED REVIEW THEN SCALE POLICY; NOT A PREDICTION OR PROOF OF OPTIMALITY",
+          "cleared_receipts": "1100",
+          "cleared_units": 11,
+          "committed_expense": "295.00",
+          "execution_authorized": false,
+          "failures": [],
+          "fits": true,
+          "limitations": "No post-review activity before a completed review; at every actual step re-reconcile unique buyers, incurred failed-order costs, available cash, supply, commitments, owner time and observed conversion/transferability. This is one conditional schedule at the declared floor, not a guaranteed count or proof no other policy fits. All order slots are reserved until adverse reconciliation; no assumed release of real authority.",
+          "net_cash": "805.00",
+          "observations_verified": false,
+          "owner_time": null,
+          "peak_full_reservation_exposure": "260.00",
+          "pilot": {
+            "cleared_receipts": "800",
+            "committed_expense": "210.00",
+            "conditional_cleared_units": 8,
+            "eligible_contacts": 10,
+            "full_envelope_reserved_before_review": "260.00",
+            "net_cash": "590.00",
+            "review_day": 9
+          },
+          "proof_released": false,
+          "scale_cleared_units": 3,
+          "scale_contact_schedule": [
+            {
+              "acceptance_day": 12,
+              "adverse_clearance_day": 17,
+              "booking_day": 10,
+              "cash_backed_available": "1460.00",
+              "conditional_cleared_units": 1,
+              "contact_day": 10,
+              "contacts": 5,
+              "cumulative_expense_and_reservation": "340.00",
+              "full_incremental_cost_reserved": "130.00"
+            },
+            {
+              "acceptance_day": 13,
+              "adverse_clearance_day": 18,
+              "booking_day": 11,
+              "cash_backed_available": "1330.00",
+              "conditional_cleared_units": 2,
+              "contact_day": 11,
+              "contacts": 5,
+              "cumulative_expense_and_reservation": "470.00",
+              "full_incremental_cost_reserved": "130.00",
+              "terminal_contact_search": {
+                "allocated_contacts": 5,
+                "authority": "CONDITIONAL EXACT FIXED-FLOOR TARGET CROSSING ONLY; NOT OBSERVED CONVERSION OR GLOBALLY MINIMAL SCHEDULE",
+                "cash_supply_contacts_before_target_limit": 5,
+                "minimum_reached_in_this_cohort": true,
+                "minimum_target_contacts": 5,
+                "status": "MINIMUM_TARGET_COUNT"
+              }
+            }
+          ],
+          "scale_contacts": 10,
+          "target_metric": "805.00"
+        },
+        "matches_pilot": true,
+        "no_proof_release_meets_target": false,
+        "plan_status": "CONDITIONAL_PATH_BLOCKED",
+        "projected_meets_target": false,
+        "projected_net_cash": "215.00",
+        "stress_meets_target": false,
+        "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+      },
+      "failed_cap": {
+        "design_fits": false,
+        "execution_authorized": false,
+        "failures": [
+          "ALL_CONVERSION_COMMITMENT_CAP"
+        ],
+        "flags": [
+          {
+            "code": "FIXED_PILOT_DESIGN_REQUIRES_REVISION",
+            "reason": "Exact declared fixed cohort does not pass the conservative design screen; revise without changing owner constraints or count definitions."
+          }
+        ],
+        "generic_meets_target": false,
+        "generic_net_cash": "215.00",
+        "joined": null,
+        "matches_pilot": false,
+        "no_proof_release_meets_target": false,
+        "plan_status": "CONDITIONAL_PATH_BLOCKED",
+        "projected_meets_target": false,
+        "projected_net_cash": "215.00",
+        "stress_meets_target": false,
+        "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+      },
+      "generic_positive": {
+        "design_fits": true,
+        "execution_authorized": false,
+        "failures": [],
+        "flags": [],
+        "generic_meets_target": true,
+        "generic_net_cash": "850.00",
+        "joined": {
+          "all_contact_unit_cost_sensitivity": {
+            "authority": "FULL FAILED-UNIT COST STRESS ON SAME CONDITIONAL SCHEDULE; NOT AN EXECUTABLE ALTERNATE. DOES NOT INCLUDE EXTRA FAILED-ORDER OR POST-DELIVERY OBLIGATIONS BEYOND MODELLED UNIT AND ATTEMPT COSTS.",
+            "chronological_commitment_fits": true,
+            "committed_expense": "260.00",
+            "decision": "LIMITED_STRESS_PASSES_UNVERIFIED",
+            "first_unsafe_commitment_day": null,
+            "fits_cumulative_cap": true,
+            "meets_target": true,
+            "net_cash": "540.00",
+            "peak_full_reservation_exposure": "260.00",
+            "scale_commitment_stress": []
+          },
+          "authority": "CONDITIONAL FIXED REVIEW THEN SCALE POLICY; NOT A PREDICTION OR PROOF OF OPTIMALITY",
+          "cleared_receipts": "800",
+          "cleared_units": 8,
+          "committed_expense": "210.00",
+          "execution_authorized": false,
+          "failures": [],
+          "fits": true,
+          "limitations": "No post-review activity before a completed review; at every actual step re-reconcile unique buyers, incurred failed-order costs, available cash, supply, commitments, owner time and observed conversion/transferability. This is one conditional schedule at the declared floor, not a guaranteed count or proof no other policy fits. All order slots are reserved until adverse reconciliation; no assumed release of real authority.",
+          "net_cash": "590.00",
+          "observations_verified": false,
+          "owner_time": null,
+          "peak_full_reservation_exposure": "260.00",
+          "pilot": {
+            "cleared_receipts": "800",
+            "committed_expense": "210.00",
+            "conditional_cleared_units": 8,
+            "eligible_contacts": 10,
+            "full_envelope_reserved_before_review": "260.00",
+            "net_cash": "590.00",
+            "review_day": 9
+          },
+          "proof_released": false,
+          "scale_cleared_units": 0,
+          "scale_contact_schedule": [],
+          "scale_contacts": 0,
+          "target_metric": "590.00"
+        },
+        "matches_pilot": true,
+        "no_proof_release_meets_target": true,
+        "plan_status": "CONDITIONAL_FEASIBLE_PENDING_EVIDENCE",
+        "projected_meets_target": true,
+        "projected_net_cash": "850.00",
+        "stress_meets_target": false,
+        "verdict": "CONDITIONAL_ARITHMETIC_PASS"
+      },
+      "substantive_flag": {
+        "design_fits": true,
+        "execution_authorized": false,
+        "failures": [],
+        "flags": [
+          {
+            "assumption": "0.9",
+            "code": "UNVERIFIED_MAJORITY_REPLY",
+            "reason": "Assumes a majority of contacted prospects reply; no observed matching cohort provided."
+          }
+        ],
+        "generic_meets_target": true,
+        "generic_net_cash": "1090.00",
+        "joined": {
+          "all_contact_unit_cost_sensitivity": {
+            "authority": "FULL FAILED-UNIT COST STRESS ON SAME CONDITIONAL SCHEDULE; NOT AN EXECUTABLE ALTERNATE. DOES NOT INCLUDE EXTRA FAILED-ORDER OR POST-DELIVERY OBLIGATIONS BEYOND MODELLED UNIT AND ATTEMPT COSTS.",
+            "chronological_commitment_fits": true,
+            "committed_expense": "260.00",
+            "decision": "LIMITED_STRESS_PASSES_UNVERIFIED",
+            "first_unsafe_commitment_day": null,
+            "fits_cumulative_cap": true,
+            "meets_target": true,
+            "net_cash": "540.00",
+            "peak_full_reservation_exposure": "260.00",
+            "scale_commitment_stress": []
+          },
+          "authority": "CONDITIONAL FIXED REVIEW THEN SCALE POLICY; NOT A PREDICTION OR PROOF OF OPTIMALITY",
+          "cleared_receipts": "800",
+          "cleared_units": 8,
+          "committed_expense": "210.00",
+          "execution_authorized": false,
+          "failures": [],
+          "fits": true,
+          "limitations": "No post-review activity before a completed review; at every actual step re-reconcile unique buyers, incurred failed-order costs, available cash, supply, commitments, owner time and observed conversion/transferability. This is one conditional schedule at the declared floor, not a guaranteed count or proof no other policy fits. All order slots are reserved until adverse reconciliation; no assumed release of real authority.",
+          "net_cash": "590.00",
+          "observations_verified": false,
+          "owner_time": null,
+          "peak_full_reservation_exposure": "260.00",
+          "pilot": {
+            "cleared_receipts": "800",
+            "committed_expense": "210.00",
+            "conditional_cleared_units": 8,
+            "eligible_contacts": 10,
+            "full_envelope_reserved_before_review": "260.00",
+            "net_cash": "590.00",
+            "review_day": 9
+          },
+          "proof_released": false,
+          "scale_cleared_units": 0,
+          "scale_contact_schedule": [],
+          "scale_contacts": 0,
+          "target_metric": "590.00"
+        },
+        "matches_pilot": true,
+        "no_proof_release_meets_target": true,
+        "plan_status": "CONDITIONAL_PATH_BLOCKED",
+        "projected_meets_target": true,
+        "projected_net_cash": "1090.00",
+        "stress_meets_target": false,
+        "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+      }
+    },
+    "protected_transport": {
+      "execution_authorized": false,
+      "generic": "0",
+      "joined": "560",
+      "request_prepared": false,
+      "selected": null,
+      "verdict": "STRUCTURAL_CORRECTION_REQUIRED"
+    }
+  },
+  "classification": "Real captured ledgers and original failed plan are immutable negatives. The separate historical aggregate is actual non-cohort evidence. All fixed threshold amounts, conversion assumptions and reviewer transport are controlled diagnostics, not actual observations or authentication. No proof, payment or authority.",
+  "parent": {
+    "plan_integration.py": "8307941db2f4283c11111a19c128111643862b50",
+    "planning.py": "b2ccd25882c9e0ee13b239c2365aaa2e7ddcf68e"
+  },
+  "protocol": "goal2_fixed_path_authority_replay_v1"
+}

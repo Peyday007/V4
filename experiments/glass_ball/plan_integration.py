@@ -18,7 +18,7 @@ from urllib.parse import urlsplit
 import qualification
 from acquisition_cohort import EXPORT_CONTRACT as ACQUISITION_EXPORT_CONTRACT, audit_recovered as audit_acquisition_cohort_recovered
 from unit_economics import names_in, states
-from planning import FIELDS, STRUCTURAL_INPUTS, ACQUISITION_FIELDS, STANDING_FIELDS, LOCAL_SCOPE_FIELDS, OWNER_LABOR_FIELDS, ceil, contract, scope_match, peak_funding_terms, peak_funding_audit, candidate, pilot_design_audit, scalar_fixed_pilot_terminal_stages, owner_time_terms, owner_labor_terms, structural_guidance
+from planning import FIELDS, STRUCTURAL_INPUTS, ACQUISITION_FIELDS, STANDING_FIELDS, LOCAL_SCOPE_FIELDS, OWNER_LABOR_FIELDS, ceil, contract, scope_match, peak_funding_terms, peak_funding_audit, candidate, pilot_design_audit, scalar_fixed_pilot_terminal_stages, scalar_fixed_path_outcome, owner_time_terms, owner_labor_terms, structural_guidance
 
 PROTOCOL = 'gb2_gb1_plan_binding_v1'
 FRAME_FIELDS = {'mechanism':'business', 'buyer':'customer', 'offer':'job',
@@ -569,7 +569,7 @@ def matching_pilot_design(goal, audited):
         if ('requires' in stages['proof_review']
             or any(stages[stage].get(field)!=value for stage,fields in terminal.items() for field,value in fields.items())):
             return False
-        if (not joined or plan['modeled_outcome'].get('joined_threshold_path')!=joined
+        if (not joined or any(plan['modeled_outcome'].get(k)!=v for k,v in scalar_fixed_path_outcome(expected).items())
             or stages['pilot_design'].get('fixed_design_audit')!=expected
             or stages['acquisition'].get('fixed_pilot_contact_schedule')!=raw['contact_schedule']
             or stages['proof_review'].get('conditional_review_day')!=raw['review_day']
@@ -2262,6 +2262,14 @@ def whole_plan_review_preparation(target,receipt,route,recovery_set):
            if value.get('status','').startswith('HOLD_')]
     audit=target['current_request'].get('review_dossier',{}).get('objective_plan_audit',{})
     operating_status=audit.get('conditional_operating_plan',{}).get('status')
+    # Fixed threshold and generic assumed conversion are different paths.
+    # Only the recomputed no-scale fixed path can enter this next gate;
+    # an unobserved cohort still cannot supply review or execution authority.
+    if 'pilot_design_contract' in audit.get('supplied_terms',{}):
+        target_path_fits=(matching_pilot_design(target['current_request']['objective'],audit)
+                          and audit['conditional_operating_plan']['modeled_outcome']['no_proof_release_meets_target'] is True)
+    else:
+        target_path_fits=audit.get('conditional_cash',{}).get('meets_target') is True
     if recovery_set['status']=='HOLD_INVALID_RECEIPT_RECOVERY_SET':
         status='HOLD_RECEIPT_RECOVERY_SET'
     elif target['review_purpose']!='WHOLE_PLAN_EVIDENCE_REVIEW_INPUT_ONLY':
@@ -2270,7 +2278,7 @@ def whole_plan_review_preparation(target,receipt,route,recovery_set):
         status='HOLD_REVIEW_CLAIM_OR_DECLARATIONS'
     elif (audit.get('verdict')!='CONDITIONAL_ARITHMETIC_PASS'
           or operating_status!='CONDITIONAL_FEASIBLE_PENDING_EVIDENCE'
-          or audit.get('conditional_cash',{}).get('meets_target') is not True):
+          or not target_path_fits):
         status='HOLD_CONDITIONAL_PLAN_INFEASIBLE'
     elif binding['status']!='ALL_REQUESTED_BYTES_MATCH_ONLY':
         status='HOLD_RECEIPT_BYTES'

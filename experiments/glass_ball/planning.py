@@ -2710,6 +2710,12 @@ def attach_pilot_design(p,L,raw,audited,*,budget=None,labor=None):
     if not design["fits"]:
         audited["verdict"]="STRUCTURAL_CORRECTION_REQUIRED"
         audited["flags"].append({"code":"FIXED_PILOT_DESIGN_REQUIRES_REVISION","reason":"Exact declared fixed cohort does not pass the conservative design screen; revise without changing owner constraints or count definitions."})
+    elif not audited["flags"]:
+        # The generic assumed-conversion path is not the fixed threshold
+        # schedule. Its target miss alone does not invalidate the latter.
+        # Preserve every substantive commercial, cash and labor flag.
+        audited["verdict"]="CONDITIONAL_ARITHMETIC_PASS"
+    audited["conditional_cash_path_authority"]="GENERIC_COMPARATOR_ONLY; FIXED_THRESHOLD_NOT_OBSERVED"
 
 def validation_experiment_contract(p,L,traced_cash,no_release):
     """Bound a *proposed* pilot under the same no-release cash model.
@@ -3203,6 +3209,30 @@ def scalar_fixed_pilot_terminal_stages(pilot):
     }
 
 
+def scalar_fixed_path_outcome(pilot):
+    """Project only the fixed design's own conditional reconciled amounts.
+
+    Never use the generic assumed-conversion cash trace to label the fixed
+    threshold outcome. Target achievement is conditional on this exact
+    unobserved cohort and, where present, separately approved scale.
+    """
+    joined=pilot.get("joined_threshold_path")
+    fits=bool(pilot["fits"] and joined and joined["fits"])
+    return {"outcome_basis":"FIXED_REVIEW_THRESHOLD_CONDITIONAL_NOT_OBSERVED",
+        "joined_threshold_path":joined,"fixed_design_fits":fits,
+        "settled_sales":joined["cleared_units"] if joined else None,
+        "collected_cash":joined["cleared_receipts"] if joined else None,
+        "net_cash":joined["net_cash"] if joined else None,
+        "committed_spend":joined["committed_expense"] if joined else None,
+        "target_metric":joined["target_metric"] if joined else None,
+        "meets_target":fits,
+        "no_proof_release_meets_target":bool(fits and not joined["scale_contacts"]),
+        "stress_meets_target":bool(fits and joined["all_contact_unit_cost_sensitivity"]["decision"]=="LIMITED_STRESS_PASSES_UNVERIFIED"),
+        "first_target_day":None,
+        "binding":pilot["failures"],
+        "generic_cash_path_authority":"COMPARATOR_ONLY_NOT_FIXED_REVIEW_EXECUTION_SCHEDULE"}
+
+
 def conditional_operating_plan(goal,p,L,audited,*,batch=None,recurring=None):
     """Arrange the existing audit into gated work. Do not invent a delivery
     date, supplier, buyer, empirical conversion, permission or plan score.
@@ -3392,8 +3422,7 @@ def conditional_operating_plan(goal,p,L,audited,*,batch=None,recurring=None):
         pilot=seq["proof_gate"]["validation_experiment"].get("fixed_design_audit")
         if pilot is not None:
             joined=pilot.get("joined_threshold_path")
-            outcome["joined_threshold_path"]=joined
-            outcome["generic_cash_path_authority"]="COMPARATOR_ONLY_NOT_FIXED_REVIEW_EXECUTION_SCHEDULE"
+            outcome=dict(scalar_fixed_path_outcome(pilot),generic_comparators_not_fixed_plan=outcome)
             contract0=pilot["contract"];rows=contract0["contact_schedule"]
             first,last=rows[0]["day"],rows[-1]["day"];lag=p["sales_days"];clear=p["collection_days"]
             after=p["delivery_contract"]["acceptance_lag_days"]
@@ -3414,8 +3443,7 @@ def conditional_operating_plan(goal,p,L,audited,*,batch=None,recurring=None):
             by_id["scale"]["first_modeled_reservation_above_preproof_day"]=next(
                 (r["contact_day"] for r in scale if D(r["cumulative_expense_and_reservation"])>L["preproof"]),None)
             by_id["scale"]["required_evidence"]+=" Recompute from actual complete pilot outcomes, costs, remaining budget and separately authorized plan; only the joined schedule is a fixed-review conditional path."
-            strict_fits=bool(joined and joined["fits"] and not scale)
-            outcome["no_proof_release_meets_target"]=strict_fits
+            strict_fits=outcome["no_proof_release_meets_target"]
         fit=audited["verdict"]=="CONDITIONAL_ARITHMETIC_PASS"
         status=("CONDITIONAL_FEASIBLE_PENDING_EVIDENCE" if strict_fits else "HYPOTHETICAL_PROOF_RELEASE_REQUIRED") if fit else "CONDITIONAL_PATH_BLOCKED"
     else:
