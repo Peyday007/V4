@@ -229,3 +229,82 @@ class ArchiveSelectorTests(unittest.TestCase):
                          prepare_multi_continuation_round(end["next_request"],end["waves"],[one,two],**OPTS))
         for bad in (dict(sel,archive_fingerprint=a["archive_fingerprint"]),dict(sel,round_fingerprints=[ids[0],ids[0]])):
             with self.assertRaises(ValueError):prepare_multi_continuation_round(end["next_request"],b,bad,**OPTS)
+
+class PersistedArchiveSelectorTests(unittest.TestCase):
+    def setUp(self):
+        from unittest.mock import patch
+        from execution_workbench_bound_continuation_benchmark import FixtureClock
+        clock=patch("execution_workbench_sources.datetime",FixtureClock)
+        clock.start();self.addCleanup(clock.stop)
+
+    def test_pinned_local_archive_direct_and_retained_restart(self):
+        import hashlib,json,tempfile
+        from pathlib import Path
+        from execution_workbench_archive import pack
+        from execution_workbench_cli import dispatch
+        from test_execution_workbench_bound_continuation import BoundContinuation
+        from test_execution_workbench_mixed_continuation import OPTS,make,CUTOFF,C
+        from test_execution_workbench_sources import inputs,A
+        from execution_workbench_round import complete
+        f=BoundContinuation("test_direct_exact_round_no_search_and_repeat_continuation");f.setUp()
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"original.json";a=pack(f.waves,rounds=[f.first])
+            raw=json.dumps(a,sort_keys=True).encode();path.write_bytes(raw)
+            ref={"archive_path":str(path),"archive_sha256":hashlib.sha256(raw).hexdigest()}
+            s={"archive_fingerprint":a["archive_fingerprint"],"round_fingerprint":f.first["round_fingerprint"]}
+            env=dict(operation="prepare_continuation_round",request=f.req,waves=ref,prior_round=s,options=f.opts)
+            p=dispatch(env);self.assertEqual(p,f.preview())
+            snapshots={u:"Synthetic direct snapshot" for u in p["round_preview"]["fresh_source_urls"]}
+            env.update(operation="continuation_round_snapshot",expected_fingerprint=p["manifest_fingerprint"],source_snapshots=snapshots)
+            self.assertEqual(dispatch(env),dispatch(dict(env,waves=a)))
+            self.assertEqual(path.read_bytes(),raw)
+            req,ds=inputs();first=make(req,[dict(ds[2],urls=[A,C])],{A:"Synthetic retained context"})
+            done=complete(first,[],recheck_by=CUTOFF);cur,w=done["next_request"],done["waves"]
+            a=pack(w,rounds=[first]);raw=json.dumps(a).encode();path.write_bytes(raw)
+            ref=dict(ref,archive_sha256=hashlib.sha256(raw).hexdigest())
+            ids=[first["round_fingerprint"]]
+            sel={"archive_fingerprint":a["archive_fingerprint"],"round_fingerprints":ids}
+            e=dict(operation="prepare_multi_continuation_round",request=cur,waves=ref,prior_rounds=sel,options=OPTS)
+            p=dispatch(e);self.assertEqual(p,dispatch(dict(e,waves=a)))
+            e.update(operation="start_multi_continuation_retained_review_round",expected_fingerprint=p["manifest_fingerprint"],
+                     batch_fingerprint=p["continuation"]["retained_review_plan"]["batches"][0]["batch_fingerprint"])
+            self.assertEqual(dispatch(e),dispatch(dict(e,waves=a)))
+            self.assertEqual(path.read_bytes(),raw)
+
+    def test_stale_nonregular_and_malformed_archive_references_fail_before_reader(self):
+        import hashlib,json,tempfile,os
+        from pathlib import Path
+        from execution_workbench_archive import pack
+        from execution_workbench_continuation import start_continuation_round
+        from test_execution_workbench_bound_continuation import BoundContinuation
+        from test_execution_workbench_sources import Reader
+        f=BoundContinuation("test_direct_exact_round_no_search_and_repeat_continuation");f.setUp()
+        a=pack(f.waves,rounds=[f.first]);raw=json.dumps(a).encode()
+        s={"archive_fingerprint":a["archive_fingerprint"],"round_fingerprint":f.first["round_fingerprint"]}
+        p=f.preview()
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"archive.json";path.write_bytes(raw)
+            ref={"archive_path":str(path),"archive_sha256":hashlib.sha256(raw).hexdigest()}
+            sym=Path(tmp)/"link";sym.symlink_to(path)
+            fifo=Path(tmp)/"fifo";os.mkfifo(fifo)
+            for descriptor,selector in ((dict(ref,archive_sha256="0"*64),s),
+                (dict(ref,archive_path=str(sym)),s),(dict(ref,archive_path=str(fifo)),s),(dict(ref,archive_path=tmp),s),
+                (dict(ref,archive_path=str(Path(tmp)/"missing")),s),(dict(ref,extra="unexpected"),s),
+                (ref,dict(s,archive_fingerprint="0"*64)),(ref,dict(s,round_fingerprint="invalid"))):
+                reader=Reader({})
+                with self.assertRaises((ValueError,OSError)):start_continuation_round(f.req,descriptor,selector,**f.opts,
+                    expected_fingerprint=p["manifest_fingerprint"],source_reader=reader)
+                self.assertEqual(reader.reads,[])
+            path.write_bytes(raw+b" ")
+            with self.assertRaises(ValueError):start_continuation_round(f.req,ref,s,**f.opts,
+                expected_fingerprint=p["manifest_fingerprint"],source_reader=Reader({}))
+            self.assertEqual(path.read_bytes(),raw+b" ")
+            from unittest.mock import patch
+            path.write_bytes(raw)
+            with patch("execution_workbench_archive.MAX_ARCHIVE_FILE_BYTES",len(raw)-1):
+                with self.assertRaises(ValueError):start_continuation_round(f.req,ref,s,**f.opts,
+                    expected_fingerprint=p["manifest_fingerprint"],source_reader=Reader({}))
+            bad=b'{"protocol":"goal5_exact_wave_round_archive_v2","protocol":"goal5_exact_wave_round_archive_v2"}'
+            path.write_bytes(bad)
+            with self.assertRaises(ValueError):start_continuation_round(f.req,dict(ref,archive_sha256=hashlib.sha256(bad).hexdigest()),s,
+                **f.opts,expected_fingerprint=p["manifest_fingerprint"],source_reader=Reader({}))

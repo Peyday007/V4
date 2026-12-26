@@ -8,12 +8,15 @@ Only caller-supplied originals are stored. This is not source authenticity,
 semantic review, qualification or action authority.
 """
 from copy import deepcopy
-from execution_intelligence import _fingerprint
+import os
+import stat
+from execution_intelligence import _fingerprint, _exact_json
 from execution_workbench import _fields
 
 MAX_RETAINED_WAVES=512
 MAX_RETAINED_ROUNDS=512
 MAX_RECOVERED_ROUNDS=16
+MAX_ARCHIVE_FILE_BYTES=64*1024*1024
 PROTOCOL="goal5_exact_wave_archive_v1"
 ROUND_PROTOCOL="goal5_exact_wave_round_archive_v2"
 WAVE_FIELDS=("request","directives","collection","notes","expected_fingerprint","recheck_by")
@@ -123,16 +126,51 @@ def append(archive,new_waves,*,expected_fingerprint,rounds=None):
     return pack([*old,*_bounded(new_waves)],rounds=new_rounds)
 
 
-def _select_rounds(archive,round_fingerprints,*,expected_fingerprint):
-    """Resolve exact archive identities only; consumer still checks current scope/history."""
-    waves,rounds=_decode(archive)
-    if expected_fingerprint!=archive["archive_fingerprint"]:
-        raise ValueError("archive parent fingerprint changed")
-    if (rounds is None or not isinstance(round_fingerprints,list)
+def _validate_round_selectors(round_fingerprints,expected_fingerprint):
+    if (not _round_id(expected_fingerprint) or not isinstance(round_fingerprints,list)
             or not 1<=len(round_fingerprints)<=MAX_RECOVERED_ROUNDS
             or any(not _round_id(k) for k in round_fingerprints)
             or len(set(round_fingerprints))!=len(round_fingerprints)):
-        raise ValueError("explicit distinct original round selectors required")
+        raise ValueError("explicit distinct original round selectors and archive fingerprint required")
+
+
+def load_archive_file(path,*,expected_sha256):
+    """Read one explicit pinned regular local archive; never initialize or mutate it.
+
+    The raw bytes pin is independent from the exact archive manifest pin and
+    the original-wave/round validations. Bounded read, no symlink or FIFO,
+    no network, no implicit discovery of files or real action authority.
+    """
+    if (not isinstance(path,str) or not 0<len(path)<=4096 or chr(0) in path
+            or not _round_id(expected_sha256)):
+        raise ValueError("explicit local archive path and exact SHA-256 required")
+    if not hasattr(os,"O_NOFOLLOW"):
+        raise ValueError("safe local archive open is unavailable")
+    fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
+    try:
+        info=os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode) or not 0<info.st_size<=MAX_ARCHIVE_FILE_BYTES:
+            raise ValueError("bounded regular archive file required")
+        with os.fdopen(fd,"rb",closefd=False) as stream:
+            raw=stream.read(info.st_size+1)
+        if not 0<len(raw)<=MAX_ARCHIVE_FILE_BYTES or len(raw)!=info.st_size:
+            raise ValueError("changed or unbounded local archive file")
+    finally:
+        os.close(fd)
+    value=_exact_json(raw,expected_sha256)
+    if value.get("protocol")!=ROUND_PROTOCOL:
+        raise ValueError("exact original-round archive file required")
+    return value
+
+
+def _select_rounds(archive,round_fingerprints,*,expected_fingerprint):
+    """Resolve exact archive identities only; consumer still checks current scope/history."""
+    _validate_round_selectors(round_fingerprints,expected_fingerprint)
+    waves,rounds=_decode(archive)
+    if expected_fingerprint!=archive["archive_fingerprint"]:
+        raise ValueError("archive parent fingerprint changed")
+    if rounds is None:
+        raise ValueError("exact original-round archive required")
     by_id={r["round_fingerprint"]:r for r in rounds}
     if not set(round_fingerprints)<=set(by_id):
         raise ValueError("missing exact original round")

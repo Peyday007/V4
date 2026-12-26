@@ -99,10 +99,14 @@ def _continuation_inputs(waves,prior_round,*,multi):
     wave and lead validation still runs on the selected originals.
     """
     if isinstance(prior_round,dict) and ("archive_fingerprint" in prior_round or multi):
-        from execution_workbench_archive import _select_rounds
+        from execution_workbench_archive import _select_rounds,_validate_round_selectors,load_archive_file
         key="round_fingerprints" if multi else "round_fingerprint"
         _fields(prior_round,("archive_fingerprint",key))
         ids=prior_round[key] if multi else [prior_round[key]]
+        _validate_round_selectors(ids,prior_round["archive_fingerprint"])
+        if isinstance(waves,dict) and "archive_path" in waves:
+            _fields(waves,("archive_path","archive_sha256"))
+            waves=load_archive_file(waves["archive_path"],expected_sha256=waves["archive_sha256"])
         waves,selected=_select_rounds(waves,ids,expected_fingerprint=prior_round["archive_fingerprint"])
         prior_round=selected if multi else selected[0]
     return _validate_history(waves),prior_round
