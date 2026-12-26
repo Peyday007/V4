@@ -15,6 +15,7 @@ BUNDLE_HEAD = "af2065b87367ebce484d5264ccdb46b384b7770c"
 G2_BASE = "19d4a9b264a9b46bf3a30b300232f34cdca6d116"
 G2_HEAD = "8bc10cdb3a11e770207557f4960a2598202ceaad"
 G4_HEAD = "d1885894c2b10637d38d9fe80edc724db308c5e6"
+G1_SCOPE_HEAD = "5dfe7d87c526d653af3bff9f5b9dd3005c3dec41"
 PLAN = {
     "integration": BUNDLE_HEAD,
     "g1": G1,
@@ -41,6 +42,25 @@ PLAN = {
     "g4_patch_sha256": "2bdb289943bb69ede118dfa12b774d0de16a11444b7266ebd0011dd0d6cf0da4",
     "g4_base_blob": "0e11387d3d9967d1fc831f4a3c7460faf5a14c67",
     "g4_projection_blob": "b12d83242b2581a90f92a29b6e16c4eb3d4d82d5",
+    "g1_scope_handoff": G1_SCOPE_HEAD,
+    "g1_scope_patches": [
+        {
+            "patch": PREFIX+"integration_preflight/goal1_source_metric_terms_handoff_v2.patch",
+            "patch_blob": "66066c937c33e7ae8fd04975f3c47b6fef947699",
+            "patch_sha256": "f392f0e5c1a954461dcae03244be0cf46120b2965e993f0a64027dc86cff7245",
+            "projected_investigation_blob": "553ceb22c54f91984e8c812b8d35a561f00bbf96",
+            "test": PREFIX+"test_goal1_roadie_scope.py",
+            "test_blob": "1b13405b6a0e6d9afd27086fe3d2d34dbe30ea8b",
+        },
+        {
+            "patch": PREFIX+"integration_preflight/goal1_explicit_other_payee_handoff.patch",
+            "patch_blob": "1f3ccb307fbbc68f106fc7098caf4780f6442b01",
+            "patch_sha256": "4b6e95bf9651a980a97dbb1e2cb87de66c4e6bb0672f73584481fa6fd957955c",
+            "projected_investigation_blob": "47add4409e65394c98a1d6cfc3bdaf0287eba7db",
+            "test": PREFIX+"test_goal1_payer_role_scope.py",
+            "test_blob": "226925990c1caa077d507b7692ea64363e056d88",
+        },
+    ],
 }
 
 
@@ -95,6 +115,49 @@ def project(g4_path, base, patch):
         return dst.read_bytes()
 
 
+def project_scope_stack(path, g4_projected, stages):
+    """Apply ordered exact owner handoffs to a disposable G4 projection.
+    Neither the original bundle nor any input repository is the patch target.
+    Each stage pins its scoped patch, complete output, and earlier test files.
+    """
+    outputs = {path: g4_projected}
+    receipts = []
+    with tempfile.TemporaryDirectory(prefix="brain-g1-scope-projection-") as directory:
+        root = Path(directory)
+        dst = root/path
+        dst.parent.mkdir(parents=True)
+        dst.write_bytes(g4_projected)
+        for spec, patch in stages:
+            test = spec["test"]
+            if test in outputs:
+                raise ValueError("scope stage duplicates projected path "+test)
+            pin(spec["patch"]+" git blob", blob(patch), spec["patch_blob"])
+            pin(spec["patch"]+" SHA256", hashlib.sha256(patch).hexdigest(), spec["patch_sha256"])
+            before = re.findall(br"^--- (.*?)$", patch, re.M)
+            after = re.findall(br"^\+\+\+ (.*?)$", patch, re.M)
+            pin(spec["patch"]+" exact before scope", before, [b"a/"+path.encode(), b"/dev/null"])
+            pin(spec["patch"]+" exact after scope", after, [b"b/"+path.encode(), b"b/"+test.encode()])
+            git(directory, "apply", "--check", "-", data=patch)
+            git(directory, "apply", "-", data=patch)
+            expected = set(outputs) | {test}
+            actual = {str(f.relative_to(root)) for f in root.rglob("*") if f.is_file() or f.is_symlink()}
+            pin(spec["patch"]+" output paths", actual, expected)
+            for name in sorted(expected):
+                f = root/name
+                if f.is_symlink() or not f.is_file():
+                    raise ValueError("unexpected scope projection file type "+name)
+                data = f.read_bytes()
+                sha = (spec["projected_investigation_blob"] if name == path else
+                       spec["test_blob"] if name == test else blob(outputs[name]))
+                pin(spec["patch"]+" output "+name, blob(data), sha)
+                outputs[name] = data
+            receipts.append({"patch":spec["patch"], "patch_blob":spec["patch_blob"],
+                             "patch_sha256":spec["patch_sha256"],
+                             "projected_investigation_blob":blob(outputs[path]),
+                             "test":test, "test_blob":blob(outputs[test])})
+    return outputs, receipts
+
+
 def merge(base, ours, theirs):
     if ours == theirs:
         return "ALREADY_PRESENT_OR_EQUAL", ours
@@ -147,6 +210,14 @@ def reconcile(repo, plan, output):
               "refs": {k: plan[k] for k in ("integration","g1","g2_base","g2_head","g4_head")},
               "files": {}}
     try:
+        # Older synthetic plans have no scope stages; the production PLAN
+        # above always requires both pinned stages and their artifact commit.
+        if ("g1_scope_handoff" in plan) != ("g1_scope_patches" in plan):
+            raise ValueError("incomplete scope stack pin set")
+        if "g1_scope_handoff" in plan:
+            if len(plan["g1_scope_patches"]) != 2:
+                raise ValueError("scope stack must contain both ordered owner handoffs")
+            report["refs"]["g1_scope_handoff"] = plan["g1_scope_handoff"]
         for name, sha in report["refs"].items():
             pin(name, git(repo, "rev-parse", "--verify", sha+"^{commit}").stdout.decode().strip(), sha)
         pin("G2 direct parent",
@@ -169,6 +240,20 @@ def reconcile(repo, plan, output):
         pin("G4 exact original", blob(base), plan["g4_base_blob"])
         theirs = project(path, base, patch)
         pin("G4 exact projected blob", blob(theirs), plan["g4_projection_blob"])
+        if "g1_scope_handoff" in plan:
+            stages = []
+            for spec in plan["g1_scope_patches"]:
+                test = spec["test"]
+                if test == path or test in triples:
+                    raise ValueError("scope test overlaps an existing projection "+test)
+                pin("scope test absent on exact G1 "+test,
+                    blob(read(repo, plan["g1"], test)), None)
+                stages.append((spec, read(repo, plan["g1_scope_handoff"], spec["patch"])))
+            outputs, scope_receipts = project_scope_stack(path, theirs, stages)
+            report["scope_stack"] = scope_receipts
+            theirs = outputs.pop(path)
+            for test, data in outputs.items():
+                triples[test] = (None, read(repo, plan["integration"], test), data)
         triples[path] = (base, read(repo, plan["integration"], path), theirs)
 
         pairs, conflicts = {}, []

@@ -19,6 +19,15 @@ G2_INTEGRATED = b"lineage=receipt-bound\n\na\n\nb\n\npayer=old\n"
 G2_HEAD = b"lineage=old\n\na\n\nb\n\npayer=dated-principal\n"
 G2_EXPECT = b"lineage=receipt-bound\n\na\n\nb\n\npayer=dated-principal\n"
 NEW_TEST = b"assert pressure_guard_is_active()\n"
+METRIC_PATCH = "metric.patch"
+PAYER_PATCH = "payer.patch"
+METRIC_TEST = "src/test_metric.py"
+PAYER_TEST = "src/test_payer.py"
+METRIC_BYTES = b"assert exact_scope_span_is_retained()\n"
+PAYER_BYTES = b"assert other_payee_is_not_own_receipt()\n"
+METRIC_PROJECTED = G4_PROJECTED.replace(b"\nfirst\n",b"\nmetric=span-preserving\n")
+PAYER_PROJECTED = METRIC_PROJECTED.replace(b"\ny\n",b"\npayer=distinct-receipt\n")
+SCOPE_EXPECT = PAYER_PROJECTED.replace(b"guard=old",b"guard=commission-only-deny")
 
 
 class ReconcileTest(unittest.TestCase):
@@ -76,6 +85,103 @@ class ReconcileTest(unittest.TestCase):
         if data:
             git(self.repo,"apply","--check","-",data=data)
             git(self.repo,"apply","-",data=data)
+
+    def add_scope_stack(self):
+        # Build two exact synthetic sequential patches over the G4 projection.
+        self.commit({PATH:G4_PROJECTED},"synthetic G4 projection")
+        self.write(PATH,METRIC_PROJECTED)
+        self.write(METRIC_TEST,METRIC_BYTES)
+        git(self.repo,"add","--all")
+        metric=git(self.repo,"diff","--cached","--",PATH,METRIC_TEST).stdout
+        git(self.repo,"commit","--quiet","-m","synthetic metric stage")
+        self.write(PATH,PAYER_PROJECTED)
+        self.write(PAYER_TEST,PAYER_BYTES)
+        git(self.repo,"add","--all")
+        payer=git(self.repo,"diff","--cached","--",PATH,PAYER_TEST).stdout
+        git(self.repo,"commit","--quiet","-m","synthetic payer stage")
+        handoff=self.commit({METRIC_PATCH:metric,PAYER_PATCH:payer},"owner handoff artifacts")
+        git(self.repo,"checkout","--detach",self.g1)
+        self.plan["g1_scope_handoff"]=handoff
+        self.plan["g1_scope_patches"]=[
+            {"patch":METRIC_PATCH,"patch_blob":blob(metric),"patch_sha256":hashlib.sha256(metric).hexdigest(),
+             "projected_investigation_blob":blob(METRIC_PROJECTED),"test":METRIC_TEST,"test_blob":blob(METRIC_BYTES)},
+            {"patch":PAYER_PATCH,"patch_blob":blob(payer),"patch_sha256":hashlib.sha256(payer).hexdigest(),
+             "projected_investigation_blob":blob(PAYER_PROJECTED),"test":PAYER_TEST,"test_blob":blob(PAYER_BYTES)}
+        ]
+
+    def test_scope_stack_and_g2_merge_preserve_guards(self):
+        self.add_scope_stack()
+        r=self.run_preview({PATH:G1_INTEGRATED,G2_PATH:G2_INTEGRATED})
+        self.assertEqual(r["status"],"PREVIEW_READY_REVIEW_AND_TEST_REQUIRED",r)
+        self.assertEqual(len(r["scope_stack"]),2)
+        self.assertEqual(r["scope_stack"][0]["projected_investigation_blob"],blob(METRIC_PROJECTED))
+        self.assertEqual(r["scope_stack"][1]["projected_investigation_blob"],blob(PAYER_PROJECTED))
+        self.assertEqual(r["files"][PATH]["base_blob"],blob(BASE))
+        self.assertEqual(r["files"][PATH]["preview_blob"],blob(SCOPE_EXPECT))
+        self.apply_preview()
+        self.assertEqual((self.repo/PATH).read_bytes(),SCOPE_EXPECT)
+        self.assertEqual((self.repo/G2_PATH).read_bytes(),G2_EXPECT)
+        self.assertEqual((self.repo/G2_TEST).read_bytes(),NEW_TEST)
+        self.assertEqual((self.repo/METRIC_TEST).read_bytes(),METRIC_BYTES)
+        self.assertEqual((self.repo/PAYER_TEST).read_bytes(),PAYER_BYTES)
+
+    def test_scope_partial_application_only_adds_missing_hunks_and_test(self):
+        self.add_scope_stack()
+        partial=G1_INTEGRATED.replace(b"\nfirst\n",b"\nmetric=span-preserving\n").replace(b"coverage=old",b"coverage=typed-diagnostic")
+        r=self.run_preview({PATH:partial,G2_PATH:G2_INTEGRATED,METRIC_TEST:METRIC_BYTES})
+        self.assertEqual(r["status"],"PREVIEW_READY_REVIEW_AND_TEST_REQUIRED",r)
+        self.assertEqual(r["files"][METRIC_TEST]["status"],"ALREADY_PRESENT_OR_EQUAL")
+        self.assertNotIn(b"diff --git a/"+METRIC_TEST.encode(),(self.output/"candidate.patch").read_bytes())
+        self.apply_preview()
+        self.assertEqual((self.repo/PATH).read_bytes(),SCOPE_EXPECT)
+        self.assertEqual((self.repo/PAYER_TEST).read_bytes(),PAYER_BYTES)
+        self.assertEqual((self.repo/PATH).read_bytes().count(b"metric=span-preserving"),1)
+
+    def test_complete_scope_stack_application_is_not_duplicated(self):
+        self.add_scope_stack()
+        r=self.run_preview({PATH:SCOPE_EXPECT,G2_PATH:G2_EXPECT,G2_TEST:NEW_TEST,
+                            METRIC_TEST:METRIC_BYTES,PAYER_TEST:PAYER_BYTES})
+        self.assertEqual(r["status"],"PREVIEW_READY_REVIEW_AND_TEST_REQUIRED",r)
+        self.assertEqual((self.output/"candidate.patch").read_bytes(),b"")
+
+    def test_scope_conflict_in_existing_integration_fails_closed(self):
+        self.add_scope_stack()
+        competing=G1_INTEGRATED.replace(b"\nfirst\n",b"\nmetric=different-semantic-guard\n")
+        r=self.run_preview({PATH:competing,G2_PATH:G2_INTEGRATED})
+        self.assertEqual(r["status"],"BLOCKED_CONFLICT",r)
+        self.assertEqual(r["conflicts"],[PATH])
+        self.assertFalse((self.output/"candidate.patch").exists())
+
+    def test_conflicting_added_scope_test_fails_closed(self):
+        self.add_scope_stack()
+        r=self.run_preview({PATH:G1_INTEGRATED,G2_PATH:G2_INTEGRATED,PAYER_TEST:b"wrong test\n"})
+        self.assertEqual(r["status"],"BLOCKED_CONFLICT",r)
+        self.assertEqual(r["files"][PAYER_TEST]["status"],"CONFLICT_ADD_DELETE")
+        self.assertFalse((self.output/"candidate.patch").exists())
+
+    def test_wrong_scope_patch_sha_fails_closed(self):
+        self.add_scope_stack()
+        self.plan["g1_scope_patches"][0]["patch_sha256"]="0"*64
+        r=self.run_preview({PATH:G1_INTEGRATED,G2_PATH:G2_INTEGRATED})
+        self.assertEqual(r["status"],"BLOCKED_PIN_OR_ARTIFACT",r)
+        self.assertIn("metric.patch SHA256",r["error"])
+        self.assertFalse((self.output/"candidate.patch").exists())
+
+    def test_wrong_scope_projection_or_test_pin_fails_closed(self):
+        self.add_scope_stack()
+        # Check the test pin specifically, not only the investigation file.
+        self.plan["g1_scope_patches"][1]["test_blob"]="0"*40
+        r=self.run_preview({PATH:G1_INTEGRATED,G2_PATH:G2_INTEGRATED})
+        self.assertEqual(r["status"],"BLOCKED_PIN_OR_ARTIFACT",r)
+        self.assertIn("payer.patch output "+PAYER_TEST,r["error"])
+        self.assertFalse((self.output/"candidate.patch").exists())
+
+    def test_wrong_scope_stage_order_fails_closed(self):
+        self.add_scope_stack()
+        self.plan["g1_scope_patches"].reverse()
+        r=self.run_preview({PATH:G1_INTEGRATED,G2_PATH:G2_INTEGRATED})
+        self.assertEqual(r["status"],"BLOCKED_PIN_OR_ARTIFACT",r)
+        self.assertFalse((self.output/"candidate.patch").exists())
 
     def test_clean_three_way_preserves_both_guards(self):
         r=self.run_preview({PATH:G1_INTEGRATED,G2_PATH:G2_INTEGRATED})

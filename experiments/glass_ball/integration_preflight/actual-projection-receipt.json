@@ -1,0 +1,35 @@
+{
+  "actual_3way_merge": false,
+  "authority": "OFFLINE_EXACT_STACK_PROJECTION_NOT_ACTUAL_INTEGRATION",
+  "base": "0e11387d3d9967d1fc831f4a3c7460faf5a14c67",
+  "final_blobs": {
+    "experiments/glass_ball/investigation.py": "47add4409e65394c98a1d6cfc3bdaf0287eba7db",
+    "experiments/glass_ball/test_goal1_payer_role_scope.py": "226925990c1caa077d507b7692ea64363e056d88",
+    "experiments/glass_ball/test_goal1_roadie_scope.py": "1b13405b6a0e6d9afd27086fe3d2d34dbe30ea8b"
+  },
+  "g1": "86c81c5c386e18e324aadfd360fbc88a6ccc5072",
+  "g1_scope_handoff": "5dfe7d87c526d653af3bff9f5b9dd3005c3dec41",
+  "g4_head": "d1885894c2b10637d38d9fe80edc724db308c5e6",
+  "g4_patch": "d087575ac458177e54a9cf3c38582f09201c6449",
+  "g4_patch_sha256": "2bdb289943bb69ede118dfa12b774d0de16a11444b7266ebd0011dd0d6cf0da4",
+  "g4_projection": "b12d83242b2581a90f92a29b6e16c4eb3d4d82d5",
+  "original_integration_access": false,
+  "stages": [
+    {
+      "patch": "experiments/glass_ball/integration_preflight/goal1_source_metric_terms_handoff_v2.patch",
+      "patch_blob": "66066c937c33e7ae8fd04975f3c47b6fef947699",
+      "patch_sha256": "f392f0e5c1a954461dcae03244be0cf46120b2965e993f0a64027dc86cff7245",
+      "projected_investigation_blob": "553ceb22c54f91984e8c812b8d35a561f00bbf96",
+      "test": "experiments/glass_ball/test_goal1_roadie_scope.py",
+      "test_blob": "1b13405b6a0e6d9afd27086fe3d2d34dbe30ea8b"
+    },
+    {
+      "patch": "experiments/glass_ball/integration_preflight/goal1_explicit_other_payee_handoff.patch",
+      "patch_blob": "1f3ccb307fbbc68f106fc7098caf4780f6442b01",
+      "patch_sha256": "4b6e95bf9651a980a97dbb1e2cb87de66c4e6bb0672f73584481fa6fd957955c",
+      "projected_investigation_blob": "47add4409e65394c98a1d6cfc3bdaf0287eba7db",
+      "test": "experiments/glass_ball/test_goal1_payer_role_scope.py",
+      "test_blob": "226925990c1caa077d507b7692ea64363e056d88"
+    }
+  ]
+}
