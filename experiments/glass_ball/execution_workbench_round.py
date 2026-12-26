@@ -20,7 +20,7 @@ _LEAD_POLICIES={"ORDERED":route,"GREEDY_PRIORITY_COVERAGE":route_coverage,
                 "BOUNDED_PRIORITY_COVERAGE":route_bounded_coverage}
 
 
-def _covered_associations(merged, current):
+def _covered_associations(merged, current, *, changed_urls=()):
     if not merged:return []
     active=defaultdict(list)
     for h in merged["history"]:
@@ -38,7 +38,7 @@ def _covered_associations(merged, current):
                 # Different active bodies on any same URL still need review.
                 versions=defaultdict(set)
                 for n in rows:versions[n["url"]].add(n["text_sha256"])
-                if all(len(v)==1 for v in versions.values()):
+                if all(len(v)==1 for v in versions.values()) and not set(versions).intersection(changed_urls):
                     result.append({"task_id":key[0],"alternative":key[1]})
     return result
 
@@ -198,7 +198,12 @@ def _prepare(request,validated,directives,*,max_queries,max_urls_per_association
                           if (t["task_id"],a) not in selected_keys)
     elif max_queries and pending:
         phase="SEARCH_LEADS"
-        skip=_covered_associations(merged,work)
+        # Automatic queries must not defer an association whose reviewed
+        # URL now has competing active original bodies in another task.
+        # Reuse the existing validated body index; never assume new facts.
+        if merged is not None and body_index is None:
+            body_index=_retained_body_index(validated,merged)
+        skip=_covered_associations(merged,work,changed_urls=body_index[1] if body_index is not None else ())
         skip+= [a for a in explicit_skip if a not in skip]
         query_plan=_plan_from_work(current,work,max_queries=max_queries,anchors=current_anchors,skip_associations=skip,query_policy=query_policy)
         if query_plan["queries"] and search_result is not None:
