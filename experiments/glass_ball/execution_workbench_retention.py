@@ -173,11 +173,33 @@ def _project_history(request, validated, *, allow_hold_recovery=True):
             missing[row["task_id"]][link(row)].append((row,entry["recheck_by"]))
         for row in receipt["unreviewed"]:
             unreviewed[row["task_id"]][body_link(row)].append((row,entry["recheck_by"]))
+    # A different later original body explicitly retained for another task
+    # is not evidence reviewed for this task. Preserve its actual capture
+    # identity as a new review requirement, never as a fabricated review.
+    active_ids={h["wave_fingerprint"] for h in active}
+    observed_by_url=defaultdict(list)
+    reviewed_links=defaultdict(list)
+    for wave,wid,receipt,_,at,captured in checked:
+        if wid not in active_ids:continue
+        reused={p["url"] for p in wave["collection"].get("reused_pages",[])}
+        for page in wave["collection"]["pages"]:
+            if page["url"] not in reused:
+                observed_by_url[page["url"]].append((page["text_sha256"],(at,captured),wid,wave["recheck_by"]))
+        for row in receipt["reviewed"]:
+            reviewed_links[(row["task_id"],*link(row))].append((row["text_sha256"],(at,captured)))
+    shared_pending=defaultdict(list)
+    for (tid,alt,url),reviews in reviewed_links.items():
+        hashes={h for h,_ in reviews};earliest=min(t for _,t in reviews)
+        for body_hash,seen,wid,cutoff in observed_by_url[url]:
+            if body_hash not in hashes and seen>earliest:
+                shared_pending[tid].append((dict(task_id=tid,alternative=alt,url=url,text_sha256=body_hash,
+                    original_observation_wave=wid,reason="LATER_SHARED_BODY_REQUIRES_EXACT_ASSOCIATION_REVIEW"),cutoff))
     for task in current["next_tasks"] + current["review_queue"]:
         tid = task["task_id"]
         rows=by_task[tid]
         pending_receipts=[item for v in (missing[tid],unreviewed[tid])
                           for entries in v.values() for item in entries]
+        pending_receipts+=shared_pending[tid]
         pending=[row for row,_ in pending_receipts]
         required = set(task["alternatives"] or [None])
         covered = {x["alternative"] for x in rows if x["classification"] == "SUPPORTS_CONTEXT"}

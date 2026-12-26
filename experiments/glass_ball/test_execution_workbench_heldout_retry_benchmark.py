@@ -65,3 +65,28 @@ class RetryBenchmark(unittest.TestCase):
             listed=[v for query in changed['query_plan']['queries'] for v in query['associations']]+changed['query_plan']['deferred_associations']
             self.assertTrue(any(all(v[k]==assoc[k] for k in assoc) for v in listed))
             self.assertFalse(changed['execution_authorized'])
+
+    def test_ready_task_reopened_by_later_unreviewed_shared_version(self):
+        from execution_workbench_round import preview
+        from execution_workbench_sources import collect
+        from execution_workbench_retention import merge_context
+        from execution_workbench_heldout_context_benchmark import OPTS, ts
+        from test_execution_workbench_sources import inputs, Reader, A
+        from test_execution_workbench_round import notes
+        q,ds=inputs();q['as_of']=ts('09:00');buyer,other=ds[2],ds[0];tid=buyer['task_id']
+        def capture(q,d,body):
+            c=collect(q,[d],reader=Reader({A:body}))
+            return dict(request=q,directives=[d],collection=c,notes=notes(dict(collection=c)),expected_fingerprint=c['collection_fingerprint'],recheck_by=ts('12:00'))
+        old=capture(q,buyer,'Old fixture body');cur=merge_context(q,[old])['next_request']
+        later=dict(cur,as_of=ts('10:00'));changed=capture(later,other,'New fixture body')
+        out=merge_context(later,[old,changed]);self.assertIn(tid,{x['task_id'] for x in out['workbench']['next_tasks']})
+        pending=next(x for x in out['unresolved'] if x['task_id']==tid)['pending']
+        self.assertEqual(pending[0]['reason'],'LATER_SHARED_BODY_REQUIRES_EXACT_ASSOCIATION_REVIEW')
+        self.assertFalse(out['execution_authorized'])
+        # Archive order is not an implicit freshness decision.
+        reverse=merge_context(later,[changed,old]);self.assertIn(tid,{x['task_id'] for x in reverse['workbench']['next_tasks']})
+        # A later matching association review retires this mechanical hold,
+        # but neither the old body nor the original hold disappears.
+        next_q=dict(out['next_request'],as_of=ts('11:00'));reviewed=capture(next_q,buyer,'New fixture body')
+        fixed=merge_context(next_q,[old,changed,reviewed]);self.assertIn(tid,{x['task_id'] for x in fixed['workbench']['review_queue']})
+        self.assertEqual(len(fixed['history']),3);self.assertFalse(fixed['execution_authorized'])
