@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 from reviewed_source_priority import fingerprint, is_hash
 
 PROTOCOL = 'gb2_native_transport_checkpoint_v1'
+PROTOCOL_V2 = 'gb2_native_transport_checkpoint_v2'
 AUTHORITY = 'TRANSPORT_ONLY_REQUIRES_PROTECTED_ORIGINAL_AUTHENTICATION'
 ROW_AUTHORITY = 'TRANSPORT_ONLY_NOT_REVIEW_NOT_CANDIDATE_VERDICT'
 READABLE = {
@@ -70,6 +71,56 @@ def expected(state,catalog):
         result[task['decision_id']]=(task,d)
     _require(set(result)==ids,'direct selection mismatch')
     return result
+
+
+def _discovery_selection(state,catalog):
+    import runtime
+    import research_preflight as pre
+    import market_sources
+    plan=pre.prepare_plan(state,market_sources.catalogue(),native_catalog=catalog,native_only=True)
+    ids={r['task_id'] for r in plan['native_decisive_source_tasks']
+         if r['status'] in ('SCOPED_QUESTION_TRANSPORT','UNSCOPED_SOURCE_TRANSPORT_ONLY')}
+    _,frontier=runtime.mechanism_frontier(state,catalog,autonomous=True)
+    selected={t['decision_id']:t for t in frontier['selected'] if t['decision_id'] in ids
+              and t.get('kind')=='source_search' and t.get('variant')=='decisive'}
+    _require(set(selected)==ids,'native discovery selection mismatch')
+    return selected
+
+
+def _discovery_rows(state,catalog,rows,*,normalize=False):
+    """Reuse original source metadata validator; never expose provider error text."""
+    import native_source_resume as resume
+    selected=_discovery_selection(state,catalog)
+    _require(isinstance(rows,list) and len(rows)==len(selected),'incomplete native discovery transport denominator')
+    safe=[];seen=set()
+    fields={'task_id','candidate','query','request_fingerprint','lead_count','leads','provider_errors','authority'}
+    for row in rows:
+        _require(isinstance(row,dict) and set(row)==fields and row['task_id'] in selected and row['task_id'] not in seen,
+                 'unbound or duplicate discovery transport response')
+        seen.add(row['task_id'])
+        raw=row['provider_errors']
+        _require(isinstance(raw,list) and len(raw)<=8 and all(isinstance(e,dict) and
+                 isinstance(e.get('provider'),str) and isinstance(e.get('error'),str) for e in raw),
+                 'invalid native provider error metadata')
+        cleaned=[{'provider':e['provider'],'error':'Provider transport error; source contents unknown.'} for e in raw]
+        _require(normalize or raw==cleaned,'unexpected raw provider error in public checkpoint')
+        safe.append(dict(row,provider_errors=cleaned))
+    bundle={'protocol':'gb2_cpu_preflight_v1','ledger_fingerprint':fingerprint(state),
+            'native_catalog_fingerprint':fingerprint(catalog),'native_source_search_receipts':safe}
+    out=resume.resume(state,bundle,catalog)
+    # Do not replace a successful earlier search record or lose prior
+    # unproductive attempt identity. Keep all before/after search receipts
+    # in a separate immutable history record if a retry legitimately updates.
+    prior=state.get('search_receipts',{});new=out.get('search_receipts',{})
+    for k,old in prior.items():
+        if new.get(k)==old:continue
+        _require(isinstance(old,dict) and not old.get('lead_ids') and k in new,
+                 'discovery replay attempted to replace prior successful search')
+        item={'protocol':'gb2_native_discovery_retry_transition_v1','search_key':k,
+              'prior_sha256':fingerprint(old),'next_sha256':fingerprint(new[k]),
+              'original_ledger_fingerprint':fingerprint(state)}
+        out.setdefault('native_source_receipt_history',{}).setdefault(fingerprint(item),item)
+    return safe,out
 
 
 def _identity(state, task, direct):
@@ -132,24 +183,28 @@ def export(state,catalog,bundle):
         _require(r.get('body_sha256')==digest and r.get('status')==status,'transport outcome not derived from actual bundle')
         rows.append(dict(ident,body_sha256=digest,status=status))
     _validate_rows(state,catalog,rows)
-    return {'protocol':PROTOCOL,'authority':AUTHORITY,'ledger_fingerprint':fingerprint(state),
+    discovery,_=_discovery_rows(state,catalog,bundle.get('native_source_search_receipts',[]),normalize=True)
+    return {'protocol':PROTOCOL_V2,'authority':AUTHORITY,'ledger_fingerprint':fingerprint(state),
             'catalog_fingerprint':fingerprint(catalog),'bundle_fingerprint':fingerprint(bundle),
-            'records':rows,'commercial_qualification':False,'rental_authorized':False,'paid_ready':0}
+            'records':rows,'discovery_receipts':discovery,'commercial_qualification':False,'rental_authorized':False,'paid_ready':0}
 
 
 def retain(state,catalog,receipt,origin):
     """Revalidate exact selection; preserve authenticated transport result, not facts."""
     _require(_origin(origin),'protected transport origin required')
     _time(origin['completed_at'])
-    _require(isinstance(receipt,dict) and set(receipt)=={'protocol','authority','ledger_fingerprint','catalog_fingerprint',
-              'bundle_fingerprint','records','commercial_qualification','rental_authorized','paid_ready'}
-             and receipt['protocol']==PROTOCOL and receipt['authority']==AUTHORITY
+    fields={'protocol','authority','ledger_fingerprint','catalog_fingerprint','bundle_fingerprint','records',
+            'commercial_qualification','rental_authorized','paid_ready'}
+    extended=isinstance(receipt,dict) and receipt.get('protocol')==PROTOCOL_V2
+    _require(isinstance(receipt,dict) and set(receipt)==(fields|{'discovery_receipts'} if extended else fields)
+             and receipt['protocol'] in (PROTOCOL,PROTOCOL_V2) and receipt['authority']==AUTHORITY
              and receipt['ledger_fingerprint']==fingerprint(state) and receipt['catalog_fingerprint']==fingerprint(catalog)
              and is_hash(receipt['bundle_fingerprint']) and receipt['commercial_qualification'] is False
              and receipt['rental_authorized'] is False and type(receipt['paid_ready']) is int and receipt['paid_ready']==0,
              'invalid exact original transport checkpoint')
     _validate_rows(state,catalog,receipt['records'])
-    out=copy.deepcopy(state)
+    if extended:_,out=_discovery_rows(state,catalog,receipt['discovery_receipts'])
+    else:out=copy.deepcopy(state)
     record={'receipt':copy.deepcopy(receipt),'origin':copy.deepcopy(origin)}
     key=fingerprint(record)
     history=out.setdefault(HISTORY,{})
@@ -174,7 +229,7 @@ def _latest_retry_rows(state):
         try:
             t=_time(record['origin']['completed_at'])
             r=record['receipt']
-            if r['protocol']!=PROTOCOL or r['authority']!=AUTHORITY:continue
+            if r['protocol'] not in (PROTOCOL,PROTOCOL_V2) or r['authority']!=AUTHORITY:continue
             valid.append((t,int(record['origin']['run_id']),int(record['origin']['run_attempt']),r))
         except (KeyError,ValueError,TypeError):continue
     if not valid:return []
@@ -255,7 +310,7 @@ def main():
     receipt=export(json.loads(a.ledger.read_bytes()),json.loads(a.catalog.read_bytes())['sources'],
                    json.loads(a.bundle.read_bytes()))
     _write_new(a.out,json.dumps(receipt,sort_keys=True,ensure_ascii=False,allow_nan=False).encode())
-    print(json.dumps({'transport_record_count':len(receipt['records']),'paid_ready':0,'rental_authorized':False}))
+    print(json.dumps({'transport_record_count':len(receipt['records']),'discovery_record_count':len(receipt['discovery_receipts']),'paid_ready':0,'rental_authorized':False}))
 
 
 if __name__=='__main__':

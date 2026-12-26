@@ -58,7 +58,8 @@ def merge_ledgers(base, other):
             out[key] = copy.deepcopy(value)
         elif isinstance(value, list) and isinstance(out[key], list):
             out[key] += [copy.deepcopy(v) for v in value if v not in out[key]]
-        elif key in ('public_discovery_leads','native_source_receipt_history'):
+        elif key in ('public_discovery_leads','native_source_receipt_history','native_transport_receipt_history',
+                     'native_pending_positive_work','native_positive_extraction_history'):
             for ident, record in value.items():
                 if out[key].setdefault(ident,copy.deepcopy(record))!=record:
                     raise ValueError('the two ledgers disagree about source metadata '+ident)
@@ -85,7 +86,8 @@ def extends(longer, shorter):
     book, older = longer.get('investigations', {}), shorter.get('investigations', {})
     if any(book.get('dossiers', {}).get(k, [])[:len(v)] != v for k, v in older.get('dossiers', {}).items()):
         return False
-    for key in ('public_discovery_leads','native_source_receipt_history'):
+    for key in ('public_discovery_leads','native_source_receipt_history','native_transport_receipt_history',
+                'native_pending_positive_work','native_positive_extraction_history'):
         if any(longer.get(key,{}).get(k)!=v for k,v in shorter.get(key,{}).items()):
             return False
     return longer['cycles'][:n] == shorter['cycles'] and all(longer['claims'].get(k) == v for k, v in shorter['claims'].items())

@@ -13,11 +13,11 @@ import native_public_replay_runner as runner
 import research_preflight as pre
 import runtime
 from reviewed_source_priority import fingerprint
-from test_native_direct_preflight import NativeDirectPreflightTest
+import test_native_direct_preflight as fixture_direct
 
 class TransportReplayTests(unittest.TestCase):
     def setUp(self):
-        f=NativeDirectPreflightTest();f.setUp();self.f=f
+        f=fixture_direct.NativeDirectPreflightTest();f.setUp();self.f=f
         self.origin={'run_id':'111','run_attempt':'1','producer_sha':'a'*40,
                      'artifact_id':42,'artifact_sha256':'b'*64,'completed_at':'2026-12-26T06:00:00Z'}
         self.stack=ExitStack();self.addCleanup(self.stack.close)
@@ -114,6 +114,17 @@ class TransportReplayTests(unittest.TestCase):
         changed=copy.deepcopy(f.state);changed['public_discovery_leads'][f.key]['title']='Changed metadata'
         with self.assertRaises(ValueError):t.retain(changed,f.catalog,receipt,self.origin)
 
+    def test_new_history_namespaces_are_not_silently_dropped_by_prior_merge(self):
+        import gpu_session as gpu
+        base={'claims':{},'cycles':[]}
+        for ns in (t.HISTORY,t.PENDING,'native_positive_extraction_history'):
+            long=dict(base,**{ns:{'a':{'actual':'fixture'}}})
+            self.assertTrue(gpu.extends(long,base))
+            self.assertFalse(gpu.extends(base,long))
+            self.assertEqual(gpu.merge_ledgers(base,long),long)
+            divergent=dict(base,**{ns:{'a':{'actual':'changed'}}})
+            with self.assertRaises(ValueError):gpu.merge_ledgers(long,divergent)
+
     def test_positive_work_manifest_preserves_unresolved_without_quote(self):
         q={'question_id':'1'*64,'source_sha256':'2'*64,'quote_sha256':hashlib.sha256(b'Controlled quote').hexdigest(),'quote':'Controlled quote'}
         work={'protocol':'gb2_native_original_positive_free_work_v1','commercial_qualification':False,
@@ -128,5 +139,34 @@ class TransportReplayTests(unittest.TestCase):
         self.assertNotIn('Controlled quote',json.dumps(out))
         self.assertEqual({k:v for k,v in out.items() if k!=t.PENDING},self.f.state)
         self.assertEqual(t.retain_pending_work(out,work,self.origin),out)
+
+class DiscoveryCheckpointTests(unittest.TestCase):
+    def test_search_metadata_survives_next_replay_no_review_and_error_text_sanitized(self):
+        from test_native_source_resume import Resume
+        f=Resume();f.setUp()
+        origin={'run_id':'11','run_attempt':'1','producer_sha':'a'*40,'artifact_id':42,
+                'artifact_sha256':'b'*64,'completed_at':'2026-12-26T06:00:00Z'}
+        f.receipt['provider_errors']=[{'provider':'bing_rss','error':'synthetic raw error should never be published'}]
+        bundle=dict(f.bundle,native_only=True,native_direct_transport_outcomes=[])
+        with patch.object(runtime,'mechanism_frontier',return_value=([],{'selected':[f.task]})),patch.object(runtime,'decisive_source_request',return_value=f.request),patch.object(pre,'prepare_plan',return_value={'native_decisive_source_tasks':[{'task_id':f.task['decision_id'],'status':'UNSCOPED_SOURCE_TRANSPORT_ONLY'}]}):
+            receipt=t.export(f.state,f.catalog,bundle)
+            self.assertEqual(receipt['protocol'],t.PROTOCOL_V2)
+            self.assertEqual(len(receipt['discovery_receipts']),1)
+            self.assertNotIn('synthetic raw error',json.dumps(receipt))
+            out=t.retain(f.state,f.catalog,receipt,origin)
+            self.assertEqual(len(out['public_discovery_leads']),1)
+            self.assertEqual(out['claims'],f.state['claims']);self.assertEqual(out['cycles'],f.state['cycles'])
+            self.assertEqual(out['investigations'],f.state['investigations'])
+            with tempfile.TemporaryDirectory() as d:
+                root=Path(d);paths=[root/(n+'.json') for n in ('ledger','catalog','packet')]
+                packet={'source':None,'frame':None,'transport':{'receipt':receipt,'origin':origin}}
+                hashes=[]
+                for path,value in zip(paths,(f.state,{'sources':f.catalog},packet)):
+                    raw=json.dumps(value).encode();path.write_bytes(raw);hashes.append(hashlib.sha256(raw).hexdigest())
+                runner.apply(*paths,root/'out.json',ledger_sha256=hashes[0],catalog_sha256=hashes[1],packet_sha256=hashes[2])
+                self.assertEqual(json.loads((root/'out.json').read_bytes()),out)
+            changed=copy.deepcopy(receipt);changed['discovery_receipts']=[]
+            with self.assertRaises(ValueError):t.retain(f.state,f.catalog,changed,origin)
+
 
 if __name__=='__main__':unittest.main()

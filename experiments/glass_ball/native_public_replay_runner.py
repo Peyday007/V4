@@ -83,7 +83,15 @@ def apply(ledger,catalog,packet,output,*,ledger_sha256,catalog_sha256,packet_sha
     else:
         updated,counts=outcomes.retain_public_run(state,sources,source=value['source'],frame=value['frame'])
     if extended:
+        # Transport may also preserve native discovery metadata. Both review
+        # and discovery append to the SAME original source history; merge by
+        # immutable record ID without dropping either lane.
         updated[transport.HISTORY]=transport_state[transport.HISTORY]
+        for key in ('public_discovery_leads','search_receipts'):
+            if key in transport_state:updated[key]=transport_state[key]
+        for key,record in transport_state.get('native_source_receipt_history',{}).items():
+            if updated.setdefault('native_source_receipt_history',{}).setdefault(key,record)!=record:
+                raise ValueError('conflicting original discovery / review history')
     # A positive source review must not disappear when the ephemeral original
     # prepare job ends. Rebuild a private free-work packet from exact originals.
     source=value['source'];work=None
@@ -93,6 +101,12 @@ def apply(ledger,catalog,packet,output,*,ledger_sha256,catalog_sha256,packet_sha
         work=outcomes.positive_work(state,sources,source['request'],source['response'],source['summary'])
         if extended:
             updated=transport.retain_pending_work(updated,work,origin)
+            import native_positive_consumer as consumer
+            identity=source['summary']['reviewer_identity']
+            source_origin={'run_id':origin['run_id'],'run_attempt':origin['run_attempt'],
+                           'producer_sha':origin['producer_sha'],'review_comment_id':identity['id'],
+                           'reviewer_id':identity['reviewer_id'],'review_issue':identity['issue']}
+            updated,intake=consumer.consume(updated,sources,work,source_origin)
     # Only write after all lanes and all original/positive question accounting
     # validate. Never put the source quote or private draft into public stdout.
     _private_dir(output.parent)
@@ -117,7 +131,8 @@ def apply(ledger,catalog,packet,output,*,ledger_sha256,catalog_sha256,packet_sha
             'unrouted_positive_questions':len(work['unrouted']) if work else 0,
             'positive_work_sha256':hashlib.sha256(work_raw).hexdigest() if work_raw is not None else None,
             **({'transport_records':len(lane['receipt']['records']),
-                'pending_positive_records':len(updated.get(transport.PENDING,{}))} if extended else {}),
+                'pending_positive_records':len(updated.get(transport.PENDING,{})),
+                'literal_extracted_count':sum(r['literal_reference'] is not None for r in intake['results']) if work else 0} if extended else {}),
             'commercial_qualification':False,'rental_authorized':False,'paid_ready':0}
 
 def main():
