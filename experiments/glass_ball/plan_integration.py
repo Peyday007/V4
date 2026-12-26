@@ -383,12 +383,26 @@ def acquisition_cohort_descriptor(request):
     mode=("payer_route_one_off" if "conditional_payer_route_audit" in audit else
           "joint_batch" if "conditional_batch_audit" in audit else
           "recurring_initial_cohort" if "conditional_recurring_audit" in audit else "one_off")
+    # Read the EXISTING operating-plan projection; do not turn modeled
+    # maximum contact throughput (or market_sales paid-unit ceiling) into a
+    # required number of actual buyers. Fixed pilot and conditional joined
+    # scale schedules are separate policy requirements.
+    stages={v["id"]:v for v in audit.get("conditional_operating_plan",{}).get("stages",[])}
+    acq=stages.get("acquisition",{});scale=stages.get("scale",{})
+    remaining_requirement=dict(
+        minimum_required_contacts_at_assumed_conversion=acq.get("required_contacts_at_assumed_conversion"),
+        fixed_pilot_contact_schedule=acq.get("fixed_pilot_contact_schedule"),
+        conditional_post_review_contact_schedule=scale.get("conditional_post_review_schedule"),
+        assumed_booking_window_days=acq.get("assumed_booking_window_days"),
+        modeled_contact_purchase_window=acq.get("modeled_contact_purchase_window"),
+        conditional_acquisition_window_days=acq.get("conditional_window_days"))
     return dict(cohort_term_names=list(ACQUISITION_COHORT_TERMS),
         cohort_scope=dict(buyer=terms["buyer"],offer=terms["offer"],price=terms["price"],
             channel=terms["acquisition"],transaction_unit=packet["model"]["unit"],
             declared_local_scope=terms.get("local_scope"),objective_scope=request["objective"].get("objective_scope"),
             deadline_days=request["objective"]["deadline_days"],setup_days=terms["setup_days"],collection_days=terms["collection_days"],
             model_mode=mode,acquisition_window_terms={k:terms[k] for k in ("recurring_contract.acquisition_days","batch_contract.booking_cutoff_day","pilot_design_contract") if k in terms},
+            remaining_contact_requirement=remaining_requirement,
             values={k:terms[k] for k in ACQUISITION_COHORT_TERMS}),
         required_treatment=ACQUISITION_COHORT_PROOF,cohort_export_contract=json.loads(json.dumps(ACQUISITION_EXPORT_CONTRACT)))
 
@@ -835,9 +849,9 @@ def source_to_local_translation_request(goal,packet,proposal,audited,binding,led
     return request
 
 
-PLAN_REVIEW_RESPONSE_PROTOCOL="gb1_plan_review_response_v11"
-FIT_REVIEW_PROTOCOL="gb1_objective_fit_review_v18"
-TRANSLATION_REVIEW_PROTOCOL="gb1_source_to_local_translation_review_v15"
+PLAN_REVIEW_RESPONSE_PROTOCOL="gb1_plan_review_response_v12"
+FIT_REVIEW_PROTOCOL="gb1_objective_fit_review_v19"
+TRANSLATION_REVIEW_PROTOCOL="gb1_source_to_local_translation_review_v16"
 REVIEW_RESPONSE_CHECK_STATUSES=("SUPPORTED","NOT_APPLICABLE","UNRESOLVED","CONTRADICTED")
 SHA256_HEX=re.compile(r"[0-9a-f]{64}")
 
@@ -2142,7 +2156,7 @@ def bind_plan_review_receipt_bytes(target, receipt, resolution, recovered):
                     resolution_fingerprint=fingerprint(canonical),required_count=len(required),matched_count=matched,
                     missing_count=missing,invalid_count=bad,receipts=rows,
                     acquisition_cohort_arithmetic=audit_acquisition_cohort_recovered(canonical,supplied,
-                        {(r['id'],r['sha256']) for r in rows if r['status']=='EXACT_BYTES_AND_DECLARED_SPANS_MATCH_ONLY'}))
+                        {(r['id'],r['sha256']) for r in rows if r['status']=='EXACT_BYTES_AND_DECLARED_SPANS_MATCH_ONLY'},receipt_line_span))
     except (ValueError,TypeError,KeyError,AttributeError,OverflowError,InvalidOperation):
         return hold(invalid,'Malformed current review or receipt recovery input.')
 

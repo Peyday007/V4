@@ -1,0 +1,1032 @@
+{
+  "actual_aggregate_sha256": "b907673662b04c5b12a2c04a59a8d0a85043eb40b88fd822ad62126fafb90c45",
+  "actual_ledger_cohorts_unchanged": true,
+  "actual_native_dossier_count": 5,
+  "actual_paid_dossier_count": 5,
+  "actual_qualified_count": 0,
+  "classification": "Actual unchanged unqualified ledgers and original campaign aggregate; all unique observations, receipt maps and authenticated review identities are deliberately controlled fixtures; no new observation or actual finance event.",
+  "controlled_or_actual_negative": [
+    {
+      "case": "separately_recovered_controlled_typed_records",
+      "result": {
+        "authority": "RECOVERED_EXPORT_CLAIMS_ARITHMETIC_ONLY; NO AUTHENTICATED OBSERVATION OR INDEPENDENT FORECAST PROOF",
+        "close_rate": {
+          "conditional_reject_null_rate_at_or_below_floor": false,
+          "iid_assumption_verified": false,
+          "observed_fraction": {
+            "denominator": 2,
+            "numerator": 1
+          },
+          "one_sided_alpha": "1/20"
+        },
+        "counts": {
+          "accepted": 1,
+          "accepted_cleared_not_refunded": 1,
+          "bounced": 0,
+          "censored_eligible": 0,
+          "cleared": 1,
+          "delivered": 4,
+          "eligible": 4,
+          "late_paid": 0,
+          "late_replies": 0,
+          "mature_eligible": 4,
+          "paid": 1,
+          "refunded": 0,
+          "reply": 2,
+          "timely_paid": 1,
+          "timely_replies": 2,
+          "unknown": 0
+        },
+        "declared_remaining_unique_reachable_count": 4,
+        "discrepancies": [],
+        "evidence_verified": false,
+        "execution_authorized": false,
+        "forecasts_verified": false,
+        "historical_contact_days": 1,
+        "limitations": "Point comparisons only, not a proven future capacity, paid market ceiling, causal effect, verified identity or statistical forecast. Date bins are not elapsed timestamps. Bounces remain distinct attempts; censored contacts excluded from mature rates. Other costs, fulfillment, collections, refund tails and exact remaining operational schedule need independent evidence.",
+        "max_observed_paid_lag_days": 2,
+        "observed_contacts_per_calendar_day": {
+          "denominator": 1,
+          "numerator": 4
+        },
+        "occurrence_lineage": {
+          "authority": "EXACT_DECLARED_OCCURRENCE_LINE_RECONCILIATION_ONLY_NOT_PROVENANCE_OR_AUTHORITY",
+          "execution_authorized": false,
+          "independent_lineage_verified": false,
+          "matched_count": 9,
+          "receipt_authenticated": false,
+          "required_count": 9,
+          "semantic_scope_verified": false,
+          "status": "ALL_DECLARED_OCCURRENCE_LINES_MATCH_ONLY",
+          "status_counts": {
+            "EXACT_OCCURRENCE_LINE_MATCH_ONLY": 9
+          },
+          "unresolved": []
+        },
+        "peak_observed_contacts_per_day": 4,
+        "receipt_authenticated": false,
+        "receipt_id": "controlled-cohort-export",
+        "receipt_sha256": "5472c46d80e6519e89e368289e4e42f4d7de3a41b2f1b42b88a618c9a8a29aa8",
+        "remaining_horizon": {
+          "authority": "NECESSARY DECLARED POOL COUNT ONLY; NO FUTURE REACHABILITY OR MARKET PROOF",
+          "conditional_joined_path_contact_shortfall": null,
+          "conditional_joined_path_contacts": null,
+          "dated_availability_verified": false,
+          "declared_remaining_contact_count": 4,
+          "execution_authorized": false,
+          "fixed_pilot_contacts": null,
+          "forecast_verified": false,
+          "limitations": "Availability on model-specific actual contact days, eligibility, operational capacity and actual paid demand require separate scope-matched evidence; no invented dates or automatic scale.",
+          "minimum_contact_shortfall": 4,
+          "minimum_required_contacts_at_assumed_conversion": 8,
+          "modeled_windows": {
+            "assumed_booking_window_days": [
+              2,
+              30
+            ],
+            "conditional_acquisition_window_days": null,
+            "modeled_contact_purchase_window": null
+          },
+          "status": "HOLD_REMAINING_DISTINCT_CONTACT_SHORTFALL"
+        },
+        "reply_rate": {
+          "conditional_reject_null_rate_at_or_below_floor": false,
+          "iid_assumption_verified": false,
+          "observed_fraction": {
+            "denominator": 4,
+            "numerator": 2
+          },
+          "one_sided_alpha": "1/20"
+        },
+        "semantic_scope_verified": false,
+        "status": "POINT_ARITHMETIC_NOT_CONTRADICTED_ONLY",
+        "timely_paid_per_eligible": {
+          "denominator": 4,
+          "numerator": 1
+        }
+      }
+    },
+    {
+      "case": "actual_aggregate_falsely_presented_as_original_occurrence_lines",
+      "result": {
+        "authority": "RECOVERED_EXPORT_CLAIMS_ARITHMETIC_ONLY; NO AUTHENTICATED OBSERVATION OR INDEPENDENT FORECAST PROOF",
+        "close_rate": {
+          "conditional_reject_null_rate_at_or_below_floor": false,
+          "iid_assumption_verified": false,
+          "observed_fraction": {
+            "denominator": 2,
+            "numerator": 1
+          },
+          "one_sided_alpha": "1/20"
+        },
+        "counts": {
+          "accepted": 1,
+          "accepted_cleared_not_refunded": 1,
+          "bounced": 0,
+          "censored_eligible": 0,
+          "cleared": 1,
+          "delivered": 4,
+          "eligible": 4,
+          "late_paid": 0,
+          "late_replies": 0,
+          "mature_eligible": 4,
+          "paid": 1,
+          "refunded": 0,
+          "reply": 2,
+          "timely_paid": 1,
+          "timely_replies": 2,
+          "unknown": 0
+        },
+        "declared_remaining_unique_reachable_count": 4,
+        "discrepancies": [],
+        "evidence_verified": false,
+        "execution_authorized": false,
+        "forecasts_verified": false,
+        "historical_contact_days": 1,
+        "limitations": "Point comparisons only, not a proven future capacity, paid market ceiling, causal effect, verified identity or statistical forecast. Date bins are not elapsed timestamps. Bounces remain distinct attempts; censored contacts excluded from mature rates. Other costs, fulfillment, collections, refund tails and exact remaining operational schedule need independent evidence.",
+        "max_observed_paid_lag_days": 2,
+        "observed_contacts_per_calendar_day": {
+          "denominator": 1,
+          "numerator": 4
+        },
+        "occurrence_lineage": {
+          "authority": "EXACT_DECLARED_OCCURRENCE_LINE_RECONCILIATION_ONLY_NOT_PROVENANCE_OR_AUTHORITY",
+          "execution_authorized": false,
+          "independent_lineage_verified": false,
+          "matched_count": 0,
+          "receipt_authenticated": false,
+          "required_count": 9,
+          "semantic_scope_verified": false,
+          "status": "HOLD_OCCURRENCE_RECEIPTS_UNRESOLVED",
+          "status_counts": {
+            "ORIGINAL_LINE_NOT_EXACT_TYPED_RECORD": 1,
+            "ORIGINAL_LINE_UNRESOLVED": 8
+          },
+          "unresolved": [
+            {
+              "event_id": "contact-0",
+              "status": "ORIGINAL_LINE_NOT_EXACT_TYPED_RECORD"
+            },
+            {
+              "event_id": "reply-0",
+              "status": "ORIGINAL_LINE_UNRESOLVED"
+            },
+            {
+              "event_id": "paid-0",
+              "status": "ORIGINAL_LINE_UNRESOLVED"
+            },
+            {
+              "event_id": "accept-0",
+              "status": "ORIGINAL_LINE_UNRESOLVED"
+            },
+            {
+              "event_id": "clear-0",
+              "status": "ORIGINAL_LINE_UNRESOLVED"
+            },
+            {
+              "event_id": "contact-1",
+              "status": "ORIGINAL_LINE_UNRESOLVED"
+            },
+            {
+              "event_id": "reply-1",
+              "status": "ORIGINAL_LINE_UNRESOLVED"
+            },
+            {
+              "event_id": "contact-2",
+              "status": "ORIGINAL_LINE_UNRESOLVED"
+            },
+            {
+              "event_id": "contact-3",
+              "status": "ORIGINAL_LINE_UNRESOLVED"
+            }
+          ]
+        },
+        "peak_observed_contacts_per_day": 4,
+        "receipt_authenticated": false,
+        "receipt_id": "controlled-cohort-export",
+        "receipt_sha256": "427fc73d1d9da67c4f31bb5ba4dcded41ee0384a41cceed5e20bc7a03e3ccb96",
+        "remaining_horizon": {
+          "authority": "NECESSARY DECLARED POOL COUNT ONLY; NO FUTURE REACHABILITY OR MARKET PROOF",
+          "conditional_joined_path_contact_shortfall": null,
+          "conditional_joined_path_contacts": null,
+          "dated_availability_verified": false,
+          "declared_remaining_contact_count": 4,
+          "execution_authorized": false,
+          "fixed_pilot_contacts": null,
+          "forecast_verified": false,
+          "limitations": "Availability on model-specific actual contact days, eligibility, operational capacity and actual paid demand require separate scope-matched evidence; no invented dates or automatic scale.",
+          "minimum_contact_shortfall": 4,
+          "minimum_required_contacts_at_assumed_conversion": 8,
+          "modeled_windows": {
+            "assumed_booking_window_days": [
+              2,
+              30
+            ],
+            "conditional_acquisition_window_days": null,
+            "modeled_contact_purchase_window": null
+          },
+          "status": "HOLD_REMAINING_DISTINCT_CONTACT_SHORTFALL"
+        },
+        "reply_rate": {
+          "conditional_reject_null_rate_at_or_below_floor": false,
+          "iid_assumption_verified": false,
+          "observed_fraction": {
+            "denominator": 4,
+            "numerator": 2
+          },
+          "one_sided_alpha": "1/20"
+        },
+        "semantic_scope_verified": false,
+        "status": "POINT_ARITHMETIC_NOT_CONTRADICTED_ONLY",
+        "timely_paid_per_eligible": {
+          "denominator": 4,
+          "numerator": 1
+        }
+      }
+    },
+    {
+      "case": "missing_original_record_bytes",
+      "result": {
+        "authority": "RECOVERED_EXPORT_CLAIMS_ARITHMETIC_ONLY; NO AUTHENTICATED OBSERVATION OR INDEPENDENT FORECAST PROOF",
+        "close_rate": {
+          "conditional_reject_null_rate_at_or_below_floor": false,
+          "iid_assumption_verified": false,
+          "observed_fraction": {
+            "denominator": 2,
+            "numerator": 1
+          },
+          "one_sided_alpha": "1/20"
+        },
+        "counts": {
+          "accepted": 1,
+          "accepted_cleared_not_refunded": 1,
+          "bounced": 0,
+          "censored_eligible": 0,
+          "cleared": 1,
+          "delivered": 4,
+          "eligible": 4,
+          "late_paid": 0,
+          "late_replies": 0,
+          "mature_eligible": 4,
+          "paid": 1,
+          "refunded": 0,
+          "reply": 2,
+          "timely_paid": 1,
+          "timely_replies": 2,
+          "unknown": 0
+        },
+        "declared_remaining_unique_reachable_count": 4,
+        "discrepancies": [],
+        "evidence_verified": false,
+        "execution_authorized": false,
+        "forecasts_verified": false,
+        "historical_contact_days": 1,
+        "limitations": "Point comparisons only, not a proven future capacity, paid market ceiling, causal effect, verified identity or statistical forecast. Date bins are not elapsed timestamps. Bounces remain distinct attempts; censored contacts excluded from mature rates. Other costs, fulfillment, collections, refund tails and exact remaining operational schedule need independent evidence.",
+        "max_observed_paid_lag_days": 2,
+        "observed_contacts_per_calendar_day": {
+          "denominator": 1,
+          "numerator": 4
+        },
+        "occurrence_lineage": {
+          "authority": "EXACT_DECLARED_OCCURRENCE_LINE_RECONCILIATION_ONLY_NOT_PROVENANCE_OR_AUTHORITY",
+          "execution_authorized": false,
+          "independent_lineage_verified": false,
+          "matched_count": 0,
+          "receipt_authenticated": false,
+          "required_count": 9,
+          "semantic_scope_verified": false,
+          "status": "HOLD_OCCURRENCE_RECEIPTS_UNRESOLVED",
+          "status_counts": {
+            "MISSING_OR_INVALID_ORIGINAL_BYTES": 9
+          },
+          "unresolved": [
+            {
+              "event_id": "contact-0",
+              "status": "MISSING_OR_INVALID_ORIGINAL_BYTES"
+            },
+            {
+              "event_id": "reply-0",
+              "status": "MISSING_OR_INVALID_ORIGINAL_BYTES"
+            },
+            {
+              "event_id": "paid-0",
+              "status": "MISSING_OR_INVALID_ORIGINAL_BYTES"
+            },
+            {
+              "event_id": "accept-0",
+              "status": "MISSING_OR_INVALID_ORIGINAL_BYTES"
+            },
+            {
+              "event_id": "clear-0",
+              "status": "MISSING_OR_INVALID_ORIGINAL_BYTES"
+            },
+            {
+              "event_id": "contact-1",
+              "status": "MISSING_OR_INVALID_ORIGINAL_BYTES"
+            },
+            {
+              "event_id": "reply-1",
+              "status": "MISSING_OR_INVALID_ORIGINAL_BYTES"
+            },
+            {
+              "event_id": "contact-2",
+              "status": "MISSING_OR_INVALID_ORIGINAL_BYTES"
+            },
+            {
+              "event_id": "contact-3",
+              "status": "MISSING_OR_INVALID_ORIGINAL_BYTES"
+            }
+          ]
+        },
+        "peak_observed_contacts_per_day": 4,
+        "receipt_authenticated": false,
+        "receipt_id": "controlled-cohort-export",
+        "receipt_sha256": "5472c46d80e6519e89e368289e4e42f4d7de3a41b2f1b42b88a618c9a8a29aa8",
+        "remaining_horizon": {
+          "authority": "NECESSARY DECLARED POOL COUNT ONLY; NO FUTURE REACHABILITY OR MARKET PROOF",
+          "conditional_joined_path_contact_shortfall": null,
+          "conditional_joined_path_contacts": null,
+          "dated_availability_verified": false,
+          "declared_remaining_contact_count": 4,
+          "execution_authorized": false,
+          "fixed_pilot_contacts": null,
+          "forecast_verified": false,
+          "limitations": "Availability on model-specific actual contact days, eligibility, operational capacity and actual paid demand require separate scope-matched evidence; no invented dates or automatic scale.",
+          "minimum_contact_shortfall": 4,
+          "minimum_required_contacts_at_assumed_conversion": 8,
+          "modeled_windows": {
+            "assumed_booking_window_days": [
+              2,
+              30
+            ],
+            "conditional_acquisition_window_days": null,
+            "modeled_contact_purchase_window": null
+          },
+          "status": "HOLD_REMAINING_DISTINCT_CONTACT_SHORTFALL"
+        },
+        "reply_rate": {
+          "conditional_reject_null_rate_at_or_below_floor": false,
+          "iid_assumption_verified": false,
+          "observed_fraction": {
+            "denominator": 4,
+            "numerator": 2
+          },
+          "one_sided_alpha": "1/20"
+        },
+        "semantic_scope_verified": false,
+        "status": "POINT_ARITHMETIC_NOT_CONTRADICTED_ONLY",
+        "timely_paid_per_eligible": {
+          "denominator": 4,
+          "numerator": 1
+        }
+      }
+    },
+    {
+      "case": "uncited_original_record_bytes",
+      "result": {
+        "authority": "RECOVERED_EXPORT_CLAIMS_ARITHMETIC_ONLY; NO AUTHENTICATED OBSERVATION OR INDEPENDENT FORECAST PROOF",
+        "close_rate": {
+          "conditional_reject_null_rate_at_or_below_floor": false,
+          "iid_assumption_verified": false,
+          "observed_fraction": {
+            "denominator": 2,
+            "numerator": 1
+          },
+          "one_sided_alpha": "1/20"
+        },
+        "counts": {
+          "accepted": 1,
+          "accepted_cleared_not_refunded": 1,
+          "bounced": 0,
+          "censored_eligible": 0,
+          "cleared": 1,
+          "delivered": 4,
+          "eligible": 4,
+          "late_paid": 0,
+          "late_replies": 0,
+          "mature_eligible": 4,
+          "paid": 1,
+          "refunded": 0,
+          "reply": 2,
+          "timely_paid": 1,
+          "timely_replies": 2,
+          "unknown": 0
+        },
+        "declared_remaining_unique_reachable_count": 4,
+        "discrepancies": [],
+        "evidence_verified": false,
+        "execution_authorized": false,
+        "forecasts_verified": false,
+        "historical_contact_days": 1,
+        "limitations": "Point comparisons only, not a proven future capacity, paid market ceiling, causal effect, verified identity or statistical forecast. Date bins are not elapsed timestamps. Bounces remain distinct attempts; censored contacts excluded from mature rates. Other costs, fulfillment, collections, refund tails and exact remaining operational schedule need independent evidence.",
+        "max_observed_paid_lag_days": 2,
+        "observed_contacts_per_calendar_day": {
+          "denominator": 1,
+          "numerator": 4
+        },
+        "occurrence_lineage": {
+          "authority": "EXACT_DECLARED_OCCURRENCE_LINE_RECONCILIATION_ONLY_NOT_PROVENANCE_OR_AUTHORITY",
+          "execution_authorized": false,
+          "independent_lineage_verified": false,
+          "matched_count": 0,
+          "receipt_authenticated": false,
+          "required_count": 9,
+          "semantic_scope_verified": false,
+          "status": "HOLD_OCCURRENCE_RECEIPTS_UNRESOLVED",
+          "status_counts": {
+            "NOT_CITED_AS_JOINT_SUPPORT": 9
+          },
+          "unresolved": [
+            {
+              "event_id": "contact-0",
+              "status": "NOT_CITED_AS_JOINT_SUPPORT"
+            },
+            {
+              "event_id": "reply-0",
+              "status": "NOT_CITED_AS_JOINT_SUPPORT"
+            },
+            {
+              "event_id": "paid-0",
+              "status": "NOT_CITED_AS_JOINT_SUPPORT"
+            },
+            {
+              "event_id": "accept-0",
+              "status": "NOT_CITED_AS_JOINT_SUPPORT"
+            },
+            {
+              "event_id": "clear-0",
+              "status": "NOT_CITED_AS_JOINT_SUPPORT"
+            },
+            {
+              "event_id": "contact-1",
+              "status": "NOT_CITED_AS_JOINT_SUPPORT"
+            },
+            {
+              "event_id": "reply-1",
+              "status": "NOT_CITED_AS_JOINT_SUPPORT"
+            },
+            {
+              "event_id": "contact-2",
+              "status": "NOT_CITED_AS_JOINT_SUPPORT"
+            },
+            {
+              "event_id": "contact-3",
+              "status": "NOT_CITED_AS_JOINT_SUPPORT"
+            }
+          ]
+        },
+        "peak_observed_contacts_per_day": 4,
+        "receipt_authenticated": false,
+        "receipt_id": "controlled-cohort-export",
+        "receipt_sha256": "5472c46d80e6519e89e368289e4e42f4d7de3a41b2f1b42b88a618c9a8a29aa8",
+        "remaining_horizon": {
+          "authority": "NECESSARY DECLARED POOL COUNT ONLY; NO FUTURE REACHABILITY OR MARKET PROOF",
+          "conditional_joined_path_contact_shortfall": null,
+          "conditional_joined_path_contacts": null,
+          "dated_availability_verified": false,
+          "declared_remaining_contact_count": 4,
+          "execution_authorized": false,
+          "fixed_pilot_contacts": null,
+          "forecast_verified": false,
+          "limitations": "Availability on model-specific actual contact days, eligibility, operational capacity and actual paid demand require separate scope-matched evidence; no invented dates or automatic scale.",
+          "minimum_contact_shortfall": 4,
+          "minimum_required_contacts_at_assumed_conversion": 8,
+          "modeled_windows": {
+            "assumed_booking_window_days": [
+              2,
+              30
+            ],
+            "conditional_acquisition_window_days": null,
+            "modeled_contact_purchase_window": null
+          },
+          "status": "HOLD_REMAINING_DISTINCT_CONTACT_SHORTFALL"
+        },
+        "reply_rate": {
+          "conditional_reject_null_rate_at_or_below_floor": false,
+          "iid_assumption_verified": false,
+          "observed_fraction": {
+            "denominator": 4,
+            "numerator": 2
+          },
+          "one_sided_alpha": "1/20"
+        },
+        "semantic_scope_verified": false,
+        "status": "POINT_ARITHMETIC_NOT_CONTRADICTED_ONLY",
+        "timely_paid_per_eligible": {
+          "denominator": 4,
+          "numerator": 1
+        }
+      }
+    },
+    {
+      "case": "dated_availability_unproven_even_with_eight_ids",
+      "result": {
+        "authority": "RECOVERED_EXPORT_CLAIMS_ARITHMETIC_ONLY; NO AUTHENTICATED OBSERVATION OR INDEPENDENT FORECAST PROOF",
+        "close_rate": {
+          "conditional_reject_null_rate_at_or_below_floor": false,
+          "iid_assumption_verified": false,
+          "observed_fraction": {
+            "denominator": 2,
+            "numerator": 1
+          },
+          "one_sided_alpha": "1/20"
+        },
+        "counts": {
+          "accepted": 1,
+          "accepted_cleared_not_refunded": 1,
+          "bounced": 0,
+          "censored_eligible": 0,
+          "cleared": 1,
+          "delivered": 4,
+          "eligible": 4,
+          "late_paid": 0,
+          "late_replies": 0,
+          "mature_eligible": 4,
+          "paid": 1,
+          "refunded": 0,
+          "reply": 2,
+          "timely_paid": 1,
+          "timely_replies": 2,
+          "unknown": 0
+        },
+        "declared_remaining_unique_reachable_count": 8,
+        "discrepancies": [],
+        "evidence_verified": false,
+        "execution_authorized": false,
+        "forecasts_verified": false,
+        "historical_contact_days": 1,
+        "limitations": "Point comparisons only, not a proven future capacity, paid market ceiling, causal effect, verified identity or statistical forecast. Date bins are not elapsed timestamps. Bounces remain distinct attempts; censored contacts excluded from mature rates. Other costs, fulfillment, collections, refund tails and exact remaining operational schedule need independent evidence.",
+        "max_observed_paid_lag_days": 2,
+        "observed_contacts_per_calendar_day": {
+          "denominator": 1,
+          "numerator": 4
+        },
+        "occurrence_lineage": {
+          "authority": "EXACT_DECLARED_OCCURRENCE_LINE_RECONCILIATION_ONLY_NOT_PROVENANCE_OR_AUTHORITY",
+          "execution_authorized": false,
+          "independent_lineage_verified": false,
+          "matched_count": 9,
+          "receipt_authenticated": false,
+          "required_count": 9,
+          "semantic_scope_verified": false,
+          "status": "ALL_DECLARED_OCCURRENCE_LINES_MATCH_ONLY",
+          "status_counts": {
+            "EXACT_OCCURRENCE_LINE_MATCH_ONLY": 9
+          },
+          "unresolved": []
+        },
+        "peak_observed_contacts_per_day": 4,
+        "receipt_authenticated": false,
+        "receipt_id": "controlled-cohort-export",
+        "receipt_sha256": "64bf97be997d1ad077446eba0df1e0ffae89ed13911e14e5fc86bbdb9fd19c88",
+        "remaining_horizon": {
+          "authority": "NECESSARY DECLARED POOL COUNT ONLY; NO FUTURE REACHABILITY OR MARKET PROOF",
+          "conditional_joined_path_contact_shortfall": null,
+          "conditional_joined_path_contacts": null,
+          "dated_availability_verified": false,
+          "declared_remaining_contact_count": 8,
+          "execution_authorized": false,
+          "fixed_pilot_contacts": null,
+          "forecast_verified": false,
+          "limitations": "Availability on model-specific actual contact days, eligibility, operational capacity and actual paid demand require separate scope-matched evidence; no invented dates or automatic scale.",
+          "minimum_contact_shortfall": 0,
+          "minimum_required_contacts_at_assumed_conversion": 8,
+          "modeled_windows": {
+            "assumed_booking_window_days": [
+              2,
+              30
+            ],
+            "conditional_acquisition_window_days": null,
+            "modeled_contact_purchase_window": null
+          },
+          "status": "HOLD_DATED_REACHABILITY_UNPROVEN"
+        },
+        "reply_rate": {
+          "conditional_reject_null_rate_at_or_below_floor": false,
+          "iid_assumption_verified": false,
+          "observed_fraction": {
+            "denominator": 4,
+            "numerator": 2
+          },
+          "one_sided_alpha": "1/20"
+        },
+        "semantic_scope_verified": false,
+        "status": "POINT_ARITHMETIC_NOT_CONTRADICTED_ONLY",
+        "timely_paid_per_eligible": {
+          "denominator": 4,
+          "numerator": 1
+        }
+      }
+    },
+    {
+      "case": "legacy_count_only",
+      "result": {
+        "authority": "RECOVERED_EXPORT_CLAIMS_ARITHMETIC_ONLY; NO AUTHENTICATED OBSERVATION OR INDEPENDENT FORECAST PROOF",
+        "close_rate": {
+          "conditional_reject_null_rate_at_or_below_floor": false,
+          "iid_assumption_verified": false,
+          "observed_fraction": {
+            "denominator": 2,
+            "numerator": 1
+          },
+          "one_sided_alpha": "1/20"
+        },
+        "counts": {
+          "accepted": 1,
+          "accepted_cleared_not_refunded": 1,
+          "bounced": 0,
+          "censored_eligible": 0,
+          "cleared": 1,
+          "delivered": 4,
+          "eligible": 4,
+          "late_paid": 0,
+          "late_replies": 0,
+          "mature_eligible": 4,
+          "paid": 1,
+          "refunded": 0,
+          "reply": 2,
+          "timely_paid": 1,
+          "timely_replies": 2,
+          "unknown": 0
+        },
+        "declared_remaining_unique_reachable_count": 4,
+        "discrepancies": [],
+        "evidence_verified": false,
+        "execution_authorized": false,
+        "forecasts_verified": false,
+        "historical_contact_days": 1,
+        "limitations": "Point comparisons only, not a proven future capacity, paid market ceiling, causal effect, verified identity or statistical forecast. Date bins are not elapsed timestamps. Bounces remain distinct attempts; censored contacts excluded from mature rates. Other costs, fulfillment, collections, refund tails and exact remaining operational schedule need independent evidence.",
+        "max_observed_paid_lag_days": 2,
+        "observed_contacts_per_calendar_day": {
+          "denominator": 1,
+          "numerator": 4
+        },
+        "occurrence_lineage": {
+          "authority": "EXACT_DECLARED_OCCURRENCE_LINE_RECONCILIATION_ONLY_NOT_PROVENANCE_OR_AUTHORITY",
+          "execution_authorized": false,
+          "independent_lineage_verified": false,
+          "receipt_authenticated": false,
+          "semantic_scope_verified": false,
+          "status": "HOLD_NO_OCCURRENCE_RECEIPT_DECLARATIONS"
+        },
+        "peak_observed_contacts_per_day": 4,
+        "receipt_authenticated": false,
+        "receipt_id": "controlled-cohort-export",
+        "receipt_sha256": "b9a72876467b74cf0d1751481ec7ba2b758a1fb648294dd685439885659692b1",
+        "remaining_horizon": {
+          "authority": "NECESSARY DECLARED POOL COUNT ONLY; NO FUTURE REACHABILITY OR MARKET PROOF",
+          "conditional_joined_path_contact_shortfall": null,
+          "conditional_joined_path_contacts": null,
+          "dated_availability_verified": false,
+          "declared_remaining_contact_count": 4,
+          "execution_authorized": false,
+          "fixed_pilot_contacts": null,
+          "forecast_verified": false,
+          "limitations": "Availability on model-specific actual contact days, eligibility, operational capacity and actual paid demand require separate scope-matched evidence; no invented dates or automatic scale.",
+          "minimum_contact_shortfall": 4,
+          "minimum_required_contacts_at_assumed_conversion": 8,
+          "modeled_windows": {
+            "assumed_booking_window_days": [
+              2,
+              30
+            ],
+            "conditional_acquisition_window_days": null,
+            "modeled_contact_purchase_window": null
+          },
+          "status": "HOLD_REMAINING_DISTINCT_CONTACT_SHORTFALL"
+        },
+        "reply_rate": {
+          "conditional_reject_null_rate_at_or_below_floor": false,
+          "iid_assumption_verified": false,
+          "observed_fraction": {
+            "denominator": 4,
+            "numerator": 2
+          },
+          "one_sided_alpha": "1/20"
+        },
+        "semantic_scope_verified": false,
+        "status": "POINT_ARITHMETIC_NOT_CONTRADICTED_ONLY",
+        "timely_paid_per_eligible": {
+          "denominator": 4,
+          "numerator": 1
+        }
+      }
+    }
+  ],
+  "current_native_controls": [
+    {
+      "binding": "PACKET_NOT_CURRENT",
+      "candidate": "fire_alarm_inspection_coordination",
+      "dossier_fingerprint": "da51fa3c0e6ffc76583587771a0786bb59d9f6d3f6c6f2ed7594d84aedf80f09",
+      "execution_authorized": false,
+      "source_verdict": "OPEN",
+      "verdict": "MISSING_INPUTS"
+    },
+    {
+      "binding": "PACKET_NOT_CURRENT",
+      "candidate": "digital_download_sales",
+      "dossier_fingerprint": "ae101935d99c74e25769596dba257db631b630f0f35c9a68b48ae284ee4b0999",
+      "execution_authorized": false,
+      "source_verdict": "OPEN",
+      "verdict": "MISSING_INPUTS"
+    },
+    {
+      "binding": "PACKET_NOT_CURRENT",
+      "candidate": "equipment_rental_intermediation",
+      "dossier_fingerprint": "7d6dea0537a1934577084b65943aa1c9f3af7db3fcddae748e0070b27468eb2d",
+      "execution_authorized": false,
+      "source_verdict": "OPEN",
+      "verdict": "MISSING_INPUTS"
+    },
+    {
+      "binding": "PACKET_NOT_CURRENT",
+      "candidate": "junk_removal_coordination",
+      "dossier_fingerprint": "99a00534a2d390a6188f424c28a76c7852fd029bafd2eb8617e627ccdcc24935",
+      "execution_authorized": false,
+      "source_verdict": "OPEN",
+      "verdict": "MISSING_INPUTS"
+    },
+    {
+      "binding": "PACKET_NOT_CURRENT",
+      "candidate": "niche_data_aggregation_licensing",
+      "dossier_fingerprint": "c75af69859ca3cfcda05b1363634a93ec477c54882b4d88661c8b7e180839e63",
+      "execution_authorized": false,
+      "source_verdict": "OPEN",
+      "verdict": "MISSING_INPUTS"
+    }
+  ],
+  "execution_authorized": false,
+  "prior_payer_negative_controls": {
+    "native": {
+      "execution_authorized": false,
+      "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+      "probes": [
+        {
+          "actual_frame": {
+            "biggest_doubt": "Licensed alarm contractors already offer all\u2011in\u2011one inspection packages, so a separate broker may seem unnecessary to the store owner.",
+            "business": "A coordination service that schedules, documents, and files the required annual fire\u2011alarm system inspection for small retail stores, charging a flat convenience fee per inspection.",
+            "customer": "Owner or manager of a small retail store (typically <5,000\u202fsq\u202fft) that must maintain a certified fire\u2011alarm system.",
+            "job": "One coordinated annual fire\u2011alarm inspection \u2013 includes contacting a licensed alarm contractor, arranging the visit, obtaining the inspection report, and filing any required municipal paperwork.",
+            "reached_by": "Targeted Facebook ads and local business\u2011association email newsletters that promote the convenience of a single\u2011fee inspection coordination."
+          },
+          "binding": {
+            "economic_input_verified": false,
+            "execution_authorized": false,
+            "independently_verified": false,
+            "objective_fit_verified": false,
+            "status": "PACKET_NOT_CURRENT"
+          },
+          "candidate": "fire_alarm_inspection_coordination",
+          "dossier_fingerprint": "da51fa3c0e6ffc76583587771a0786bb59d9f6d3f6c6f2ed7594d84aedf80f09",
+          "missing": [
+            "fulfillment",
+            "price",
+            "cost_per_sale",
+            "setup_cost",
+            "fee_rate",
+            "reply_rate",
+            "close_rate",
+            "setup_days",
+            "sales_days",
+            "collection_days",
+            "contacts_per_day",
+            "market_sales",
+            "capacity_per_day",
+            "customer_prepay",
+            "inventory_required"
+          ],
+          "verdict": "MISSING_INPUTS"
+        },
+        {
+          "actual_frame": {
+            "biggest_doubt": "An experienced operator will question whether a $20 fee can cover the inspection price, credit\u2011card fees, liability insurance, labor time and the cost of acquiring each lead.",
+            "business": "A California\u2011based concierge that schedules, pays for, and delivers the state\u2011mandated smog\u2011check certificate for a single vehicle owner, charging a flat $20 convenience fee per completed test.",
+            "customer": "California vehicle owners who must pass a smog check to renew registration, typically within 30\u202fdays of the renewal deadline.",
+            "job": "One completed smog\u2011check arrangement: the concierge books the appointment at an authorized station, pays the station\u2019s price, collects the certificate, and emails it to the driver.",
+            "reached_by": "Targeted Google Search and Facebook ads aimed at drivers 2\u202fweeks before their registration due date, plus local SEO landing page that captures phone/email leads."
+          },
+          "binding": {
+            "economic_input_verified": false,
+            "execution_authorized": false,
+            "independently_verified": false,
+            "objective_fit_verified": false,
+            "status": "PACKET_NOT_CURRENT"
+          },
+          "candidate": "vehicle_emissions_testing_arrangement",
+          "dossier_fingerprint": "33971b06a45a957c820d3ef56e1b5b1abe56d73ca03e88e5d7e7233b853fb0a6",
+          "missing": [
+            "fulfillment",
+            "price",
+            "cost_per_sale",
+            "setup_cost",
+            "fee_rate",
+            "reply_rate",
+            "close_rate",
+            "setup_days",
+            "sales_days",
+            "collection_days",
+            "contacts_per_day",
+            "market_sales",
+            "capacity_per_day",
+            "customer_prepay",
+            "inventory_required"
+          ],
+          "verdict": "MISSING_INPUTS"
+        },
+        {
+          "actual_frame": {
+            "biggest_doubt": "An experienced operator would first question whether the limited geographic market and seasonal weather constraints provide enough volume to sustain a profitable independent business.",
+            "business": "Coordinate and schedule state\u2011licensed septic system inspections for rural homeowners, charging a service fee for arranging the inspector, handling paperwork, and delivering the compliance report.",
+            "customer": "Homeowners in rural U.S. counties who have on\u2011site septic systems and must meet annual inspection requirements.",
+            "job": "One unit = arranging one annual septic inspection for a single property (scheduling the licensed inspector, filing required paperwork, and providing the homeowner with the inspection report).",
+            "reached_by": "Targeted direct mail to rural zip codes, local newspaper ads, localized SEO (\"rural septic inspection\"), partnerships with real\u2011estate agents and property\u2011management firms, and community\u2011board flyers."
+          },
+          "binding": {
+            "economic_input_verified": false,
+            "execution_authorized": false,
+            "independently_verified": false,
+            "objective_fit_verified": false,
+            "status": "PACKET_NOT_CURRENT"
+          },
+          "candidate": "septic_system_inspection_coordination",
+          "dossier_fingerprint": "43dbfd194475e2a8624f4e527e5c986815df0dc19cc1ef544168c532a70b20ea",
+          "missing": [
+            "fulfillment",
+            "price",
+            "cost_per_sale",
+            "setup_cost",
+            "fee_rate",
+            "reply_rate",
+            "close_rate",
+            "setup_days",
+            "sales_days",
+            "collection_days",
+            "contacts_per_day",
+            "market_sales",
+            "capacity_per_day",
+            "customer_prepay",
+            "inventory_required"
+          ],
+          "verdict": "MISSING_INPUTS"
+        },
+        {
+          "actual_frame": {
+            "biggest_doubt": "Whether the net revenue per ticket (after Eventbrite 3.7%\u202f+\u202f$1.79 service fee, 2.9% processing fee, and the proportional share of the $100 shelter rental) remains positive once potential refunds and payout timing (7\u201114\u202fday lag) are accounted for.",
+            "business": "Community Arts Collective (event organizer)",
+            "customer": "Individual attendee purchasing a prepaid general\u2011admission ticket",
+            "job": "Sale of one prepaid general\u2011admission ticket ($25) for a Saturday afternoon community concert held at the James Madison park shelter (full\u2011day rental $100). The ticket is sold via Eventbrite, collected, and the attendee receives entry to the event on the day of the concert.",
+            "reached_by": "Synthesis of legacy quotes on Eventbrite service and processing fees, Madison city shelter rental rates, and Eventbrite marketplace acquisition insights."
+          },
+          "binding": {
+            "economic_input_verified": false,
+            "execution_authorized": false,
+            "independently_verified": false,
+            "objective_fit_verified": false,
+            "status": "PACKET_NOT_CURRENT"
+          },
+          "candidate": "prepaid_event_access",
+          "dossier_fingerprint": "2f39ffa9a356ae7ff483e8368beb6d8a8254d5c914c749c5d689f2c7dbed8985",
+          "missing": [
+            "fulfillment",
+            "price",
+            "cost_per_sale",
+            "setup_cost",
+            "fee_rate",
+            "reply_rate",
+            "close_rate",
+            "setup_days",
+            "sales_days",
+            "collection_days",
+            "contacts_per_day",
+            "market_sales",
+            "capacity_per_day",
+            "customer_prepay",
+            "inventory_required"
+          ],
+          "verdict": "MISSING_INPUTS"
+        }
+      ],
+      "qualified": 0,
+      "selected_plan": null
+    },
+    "paid": {
+      "execution_authorized": false,
+      "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+      "probes": [
+        {
+          "actual_frame": {
+            "biggest_doubt": "Licensed alarm contractors already offer all\u2011in\u2011one inspection packages, so a separate broker may seem unnecessary to the store owner.",
+            "business": "A coordination service that schedules, documents, and files the required annual fire\u2011alarm system inspection for small retail stores, charging a flat convenience fee per inspection.",
+            "customer": "Owner or manager of a small retail store (typically <5,000\u202fsq\u202fft) that must maintain a certified fire\u2011alarm system.",
+            "job": "One coordinated annual fire\u2011alarm inspection \u2013 includes contacting a licensed alarm contractor, arranging the visit, obtaining the inspection report, and filing any required municipal paperwork.",
+            "reached_by": "Targeted Facebook ads and local business\u2011association email newsletters that promote the convenience of a single\u2011fee inspection coordination."
+          },
+          "binding": {
+            "economic_input_verified": false,
+            "execution_authorized": false,
+            "independently_verified": false,
+            "objective_fit_verified": false,
+            "status": "PACKET_NOT_CURRENT"
+          },
+          "candidate": "fire_alarm_inspection_coordination",
+          "dossier_fingerprint": "da51fa3c0e6ffc76583587771a0786bb59d9f6d3f6c6f2ed7594d84aedf80f09",
+          "missing": [
+            "fulfillment",
+            "price",
+            "cost_per_sale",
+            "setup_cost",
+            "fee_rate",
+            "reply_rate",
+            "close_rate",
+            "setup_days",
+            "sales_days",
+            "collection_days",
+            "contacts_per_day",
+            "market_sales",
+            "capacity_per_day",
+            "customer_prepay",
+            "inventory_required"
+          ],
+          "verdict": "MISSING_INPUTS"
+        },
+        {
+          "actual_frame": {
+            "biggest_doubt": "An experienced operator will question whether a $20 fee can cover the inspection price, credit\u2011card fees, liability insurance, labor time and the cost of acquiring each lead.",
+            "business": "A California\u2011based concierge that schedules, pays for, and delivers the state\u2011mandated smog\u2011check certificate for a single vehicle owner, charging a flat $20 convenience fee per completed test.",
+            "customer": "California vehicle owners who must pass a smog check to renew registration, typically within 30\u202fdays of the renewal deadline.",
+            "job": "One completed smog\u2011check arrangement: the concierge books the appointment at an authorized station, pays the station\u2019s price, collects the certificate, and emails it to the driver.",
+            "reached_by": "Targeted Google Search and Facebook ads aimed at drivers 2\u202fweeks before their registration due date, plus local SEO landing page that captures phone/email leads."
+          },
+          "binding": {
+            "economic_input_verified": false,
+            "execution_authorized": false,
+            "independently_verified": false,
+            "objective_fit_verified": false,
+            "status": "PACKET_NOT_CURRENT"
+          },
+          "candidate": "vehicle_emissions_testing_arrangement",
+          "dossier_fingerprint": "33971b06a45a957c820d3ef56e1b5b1abe56d73ca03e88e5d7e7233b853fb0a6",
+          "missing": [
+            "fulfillment",
+            "price",
+            "cost_per_sale",
+            "setup_cost",
+            "fee_rate",
+            "reply_rate",
+            "close_rate",
+            "setup_days",
+            "sales_days",
+            "collection_days",
+            "contacts_per_day",
+            "market_sales",
+            "capacity_per_day",
+            "customer_prepay",
+            "inventory_required"
+          ],
+          "verdict": "MISSING_INPUTS"
+        },
+        {
+          "actual_frame": {
+            "biggest_doubt": "An experienced operator would first question whether the limited geographic market and seasonal weather constraints provide enough volume to sustain a profitable independent business.",
+            "business": "Coordinate and schedule state\u2011licensed septic system inspections for rural homeowners, charging a service fee for arranging the inspector, handling paperwork, and delivering the compliance report.",
+            "customer": "Homeowners in rural U.S. counties who have on\u2011site septic systems and must meet annual inspection requirements.",
+            "job": "One unit = arranging one annual septic inspection for a single property (scheduling the licensed inspector, filing required paperwork, and providing the homeowner with the inspection report).",
+            "reached_by": "Targeted direct mail to rural zip codes, local newspaper ads, localized SEO (\"rural septic inspection\"), partnerships with real\u2011estate agents and property\u2011management firms, and community\u2011board flyers."
+          },
+          "binding": {
+            "economic_input_verified": false,
+            "execution_authorized": false,
+            "independently_verified": false,
+            "objective_fit_verified": false,
+            "status": "PACKET_NOT_CURRENT"
+          },
+          "candidate": "septic_system_inspection_coordination",
+          "dossier_fingerprint": "1a9b0f457d6013c4ee78b9d5d7b41ed99c17f4f46bc91a14653b668d1f27c8db",
+          "missing": [
+            "fulfillment",
+            "price",
+            "cost_per_sale",
+            "setup_cost",
+            "fee_rate",
+            "reply_rate",
+            "close_rate",
+            "setup_days",
+            "sales_days",
+            "collection_days",
+            "contacts_per_day",
+            "market_sales",
+            "capacity_per_day",
+            "customer_prepay",
+            "inventory_required"
+          ],
+          "verdict": "MISSING_INPUTS"
+        }
+      ],
+      "qualified": 0,
+      "selected_plan": null
+    }
+  },
+  "prior_receipt_sha256": "409257265ea18577de0c5bd2805082387411086cfe1d9d614800fe6d49292e3d",
+  "protocol": "gb1_acquisition_occurrence_lineage_replay_v1",
+  "selected_plan": null
+}
