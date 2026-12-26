@@ -110,6 +110,51 @@ def _normalized_index(rows):
     return sorted(out,key=_canonical)
 
 
+def _validate_supplied_byte_binding(core,binding):
+    """Accept G2's exact diagnostic shape, not a second recovery authority."""
+    flags=("evidence_verified","receipt_authenticated","semantic_scope_verified","independent_lineage_verified",
+           "objective_fit_verified","translation_verified","execution_authorized")
+    ids=("protected_request_fingerprint","review_receipt_fingerprint","response_fingerprint","review_comment_id")
+    _fields(binding,("status","authority",*flags,*ids,"resolution_fingerprint","required_count",
+                     "matched_count","missing_count","invalid_count","receipts","acquisition_cohort_arithmetic"))
+    _require(all(binding[k] is False for k in flags) and
+        binding["authority"]=="EXACT_BYTE_INTEGRITY_ONLY; ORIGINAL_TRANSPORT_AND_INDEPENDENT_SEMANTIC_REVIEW_UNPROVEN" and
+        all(_same(binding[k],core[k]) for k in ids) and
+        binding["resolution_fingerprint"]==_gb1_digest(core),
+        "supplied receipt diagnostic identity or authority mismatch")
+    required={(x["id"],x["sha256"]):x for x in core["external_receipt_requirements"]}
+    rows=binding["receipts"];seen=set();matched=missing=invalid=0
+    _require(isinstance(rows,list) and len(rows)==len(required),"supplied receipt diagnostic address count mismatch")
+    for row in rows:
+        _require(isinstance(row,dict),"invalid supplied receipt diagnostic row")
+        _fields(row,("id","sha256","check_roles","exact_bytes_match","allocation_spans","status",
+                     "receipt_authenticated","semantic_scope_verified")+(("byte_count",) if "byte_count" in row else ()))
+        key=(row["id"],row["sha256"]);status=row["status"]
+        _require(key in required and key not in seen and
+                 _same(sorted(row["check_roles"],key=_canonical),sorted(required[key]["check_roles"],key=_canonical)) and
+                 row["receipt_authenticated"] is False and row["semantic_scope_verified"] is False and
+                 isinstance(row["allocation_spans"],list),"supplied receipt diagnostic scope or authority mismatch")
+        seen.add(key)
+        if status=="MISSING_ORIGINAL_BYTES":missing+=1
+        elif status in ("RECEIPT_DIGEST_MISMATCH","ALLOCATION_SPAN_UNRESOLVED"):invalid+=1
+        elif status=="EXACT_BYTES_AND_DECLARED_SPANS_MATCH_ONLY":matched+=1
+        else:raise ValueError("unknown supplied byte diagnostic status")
+        byte_match=status in ("ALLOCATION_SPAN_UNRESOLVED","EXACT_BYTES_AND_DECLARED_SPANS_MATCH_ONLY")
+        _require(row["exact_bytes_match"] is byte_match and
+                 ((type(row.get("byte_count")) is int and 0<row["byte_count"]<=32*1024*1024) if byte_match
+                  else "byte_count" not in row and not row["allocation_spans"]),
+                 "supplied receipt byte flag or count mismatch")
+    counts=(len(required),matched,missing,invalid)
+    expected=("HOLD_NO_EXTERNAL_RECEIPTS_REQUESTED" if not required else
+              "HOLD_MISSING_OR_INVALID_RECEIPT_BYTES" if missing or invalid else "ALL_REQUESTED_BYTES_MATCH_ONLY")
+    _require(all(type(binding[k]) is int and binding[k]==n for k,n in zip(
+        ("required_count","matched_count","missing_count","invalid_count"),counts)) and binding["status"]==expected and
+        isinstance(binding["acquisition_cohort_arithmetic"],dict),
+        "inconsistent supplied receipt diagnostic summary")
+    # The diagnostic's allocation spans and arithmetic remain unverified
+    # supplied data. Do not consume them as receipt proof or economic truth.
+
+
 def _validate(w,res,origin):
     _fields(w,("protocol",*_BINDINGS,"candidate_review_comment_id","candidate_review_receipt_sha256",
               "candidate_review_identity","current_request","response_fields","response_protocol",
@@ -151,6 +196,10 @@ def _validate(w,res,origin):
     else:
         missing,complete,purpose=None,False,"SOURCE_TO_LOCAL_TRANSLATION_REVIEW_ONLY"
     _require(_same([w[k] for k in _BINDINGS],[purpose,missing,complete]),"protected declaration binding mismatch")
+    binding=res.get("receipt_byte_binding") if isinstance(res,dict) else None
+    if isinstance(res,dict) and "receipt_byte_binding" in res:
+        _require(current and isinstance(binding,dict),"current supplied byte diagnostic required")
+        res={k:v for k,v in res.items() if k!="receipt_byte_binding"}
     _fields(res,("status","protected_request_fingerprint",*_BINDINGS,*_IDENTITIES,"review_comment_id",
                  "response_fingerprint","claimed_decision","claim_counts","checks","decisive_checks",
                  "external_receipt_requirements","cheapest_real_world_test_claim","next_action","authority",
@@ -201,6 +250,7 @@ def _validate(w,res,origin):
     grouped=_group_claims(rows,response_protocol)
     _require(_same(_normalized_index(list(grouped.values())),_normalized_index(res["external_receipt_requirements"])),
              "receipt roles, allocation claims or declared physical spans not preserved")
+    if binding is not None:_validate_supplied_byte_binding(res,binding)
     return r
 
 
@@ -248,7 +298,8 @@ def prepare_resolution(protected_raw,protected_sha256,resolution_raw,resolution_
                 "original_protected_request":w,"original_resolution":res,"checks":checks,
                 "selected_check_ids":selected,"selected_public_context_check_ids":selected_public,"prepared_selected_checks":prepared,
                 "plan_approved":False,"source_context_authenticated":False,
-                "independent_review_authenticated":False,"execution_authorized":False,"authority":NOT_AUTHORIZED}
+                "independent_review_authenticated":False,"execution_authorized":False,"authority":NOT_AUTHORIZED,
+                **({"receipt_byte_binding_status":"SUPPLIED_DIAGNOSTIC_ONLY_NOT_AUTHENTICATED"} if "receipt_byte_binding" in res else {})}
     except (KeyError,TypeError,AttributeError,OverflowError) as exc:
         raise ValueError("malformed protected review resolution input") from exc
 
