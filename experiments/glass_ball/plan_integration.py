@@ -72,6 +72,40 @@ def source_non_cash_basis(name,declared):
     return None
 
 
+
+def startup_non_cash_basis(row):
+    """Recognize explicit startup declaration dimensions, not actual charges.
+
+    A bond's stated face amount or a cash reserve is not a premium. A
+    deposit/mixed launch amount needs its own funding, refund and expense
+    decomposition. Do not invent that split or reject genuine named fees.
+    """
+    if not isinstance(row,dict):
+        return None
+    label=re.sub(r"[_\-‑–—]+"," ",normalized(row.get("what")))
+    label=" ".join(label.split())
+    charge=re.search(r"\b(?:fee|premium|interest (?:cost|expense|charge)|(?:financing|factoring) (?:cost|expense|fee|charge))s?\b",label)
+    if re.search(r"\b(?:bond collateral|collateral|principal|face (?:amount|value)|credit facility|receivable advance)\b",label):
+        # A mixed label still needs separate actual amount declarations.
+        # A separate local premium can be reviewed as a different expense.
+        return "STARTUP_CAPITAL_OR_COLLATERAL_NOT_EXPENSE"
+    basis=source_non_cash_basis(label.replace(" ","_"),row)
+    if basis=="CAPITAL_BALANCE_NOT_INCOME_OR_EXPENSE":
+        return basis
+    if re.search(r"\bworking capital\b",label):
+        if not charge or re.search(r"\b(?:reserve|balance|needed|required|principal|collateral)\b",label):
+            return "STARTUP_CAPITAL_OR_COLLATERAL_NOT_EXPENSE"
+    if re.search(r"\b(?:financing|interest|factoring) rate\b",label):
+        return "STARTUP_RATE_NOT_INCURRED_EXPENSE"
+    if re.search(r"\b(?:surety|license|licensing|performance) bond\b",label) and not charge:
+        return "STARTUP_BOND_AMOUNT_NOT_PREMIUM"
+    if re.search(r"\bdeposits?\b",label):
+        # Do not assume a refundable deposit, a credited installment, or a
+        # mixed gross startup subtotal is an additional operating charge.
+        if not (re.search(r"\bnon refundable\b",label) and charge and not re.search(r"\b(?:and|or|etc|mixed)\b",label)):
+            return "STARTUP_DEPOSIT_OR_MIXED_CASH_REQUIRES_DECOMPOSITION"
+    return None
+
 def derived_source_contribution(name,expression):
     """A named rate/quantity must participate in an explicit scaling operation.
 
@@ -718,7 +752,7 @@ def source_to_local_translation_request(goal,packet,proposal,audited,binding,led
 
 PLAN_REVIEW_RESPONSE_PROTOCOL="gb1_plan_review_response_v7"
 FIT_REVIEW_PROTOCOL="gb1_objective_fit_review_v15"
-TRANSLATION_REVIEW_PROTOCOL="gb1_source_to_local_translation_review_v10"
+TRANSLATION_REVIEW_PROTOCOL="gb1_source_to_local_translation_review_v11"
 REVIEW_RESPONSE_CHECK_STATUSES=("SUPPORTED","NOT_APPLICABLE","UNRESOLVED","CONTRADICTED")
 SHA256_HEX=re.compile(r"[0-9a-f]{64}")
 
@@ -1055,6 +1089,11 @@ def plan_review_response_schema(request):
                 allowed_local_terms=expense_terms,
                 require_all_candidate_findings_addressed=True,
                 required_treatment="Prove the actual local startup expense, its payment timing, disjoint amount and mapped expense event, or show with independent receipts that this source obligation is not applicable locally. Do not equate a face-value bond, restricted capital, refundable deposit, borrowed principal, credit facility or receivable advance with an operating expense or earned revenue; if required and not represented by this cash model, leave UNRESOLVED or CONTRADICTED. A missing source amount is not zero.")
+            basis=startup_non_cash_basis(row)
+            if basis is not None:
+                checks["startup:"+ident].update(source_mapping_basis=basis,allowed_local_terms=[],
+                    required_treatment=checks["startup:"+ident]["required_treatment"]+
+                        " This declaration identifies a capital balance, bond amount, financing rate or undecomposed deposit/mixed cash; no direct expense mapping is permitted. Keep unresolved or contradicted until separate actual local expense and capital/refund treatment are supplied, or demonstrate genuine nonapplicability.")
         # Reviewer identity is deliberately NOT something the reviewer can
         # assert as a passing check. The authenticated authority must prove
         # it independently from exact orchestration/task/artifact lineage.

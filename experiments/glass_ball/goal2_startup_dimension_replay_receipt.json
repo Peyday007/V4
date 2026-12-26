@@ -1,0 +1,254 @@
+{
+  "actual_binding_status": "PACKET_NOT_CURRENT",
+  "actual_occurrences": [
+    {
+      "basis": "STARTUP_DEPOSIT_OR_MIXED_CASH_REQUIRES_DECOMPOSITION",
+      "candidate": "consignment_risk_transfer",
+      "declaration": {
+        "finding_ids": [
+          "fb66be24ed4"
+        ],
+        "high": 27209,
+        "low": 12,
+        "what": "initial cash to launch the boutique (lease deposits, POS, cleaning supplies, etc.)"
+      },
+      "dossier_sha256": "8b2db755eb04b8ff668513fb4e8ce88355ed51b271ca512431e396f1efbfba64",
+      "startup_index": 0,
+      "verdict": "OPEN"
+    },
+    {
+      "basis": "STARTUP_BOND_AMOUNT_NOT_PREMIUM",
+      "candidate": "septic_tank_pumping_service",
+      "declaration": {
+        "finding_ids": [
+          "f2cdfea8682"
+        ],
+        "high": 15000,
+        "low": 15000,
+        "meaning": "Bond required for a basic installer or pumper license in Alabama.",
+        "what": "surety bond for license"
+      },
+      "dossier_sha256": "fcb93be726a5c4b3fec8264b8134ed7ba50467c84fc5d4c0b642a31c2ffaf447",
+      "startup_index": 1,
+      "verdict": "OPEN"
+    },
+    {
+      "basis": "STARTUP_DEPOSIT_OR_MIXED_CASH_REQUIRES_DECOMPOSITION",
+      "candidate": "prepaid_event_access",
+      "declaration": {
+        "finding_ids": [],
+        "high": null,
+        "low": null,
+        "reason": "Deposit amount not provided in the supplied data",
+        "what": "Venue reservation deposit (if required)"
+      },
+      "dossier_sha256": "2f39ffa9a356ae7ff483e8368beb6d8a8254d5c914c749c5d689f2c7dbed8985",
+      "startup_index": 0,
+      "verdict": "OPEN"
+    },
+    {
+      "basis": "STARTUP_CAPITAL_OR_COLLATERAL_NOT_EXPENSE",
+      "candidate": "freight_brokerage",
+      "declaration": {
+        "finding_ids": [],
+        "high": null,
+        "low": null,
+        "what": "initial working\u2011capital reserve to cover the 30\u2011day AR gap"
+      },
+      "dossier_sha256": "b7ee367ae12d16137116226274ebf877a3d8da9983fdf1658d0a7fc129233f63",
+      "startup_index": 0,
+      "verdict": "OPEN"
+    },
+    {
+      "basis": "CAPITAL_BALANCE_NOT_INCOME_OR_EXPENSE",
+      "candidate": "junk_removal_coordination",
+      "declaration": {
+        "finding_ids": [],
+        "high": null,
+        "low": null,
+        "what": "working_capital"
+      },
+      "dossier_sha256": "b391d81f7d8bb71f76211dea83f0d938daea2357da3449d266ca9e170c0586f0",
+      "startup_index": 0,
+      "verdict": "OPEN"
+    },
+    {
+      "basis": "STARTUP_RATE_NOT_INCURRED_EXPENSE",
+      "candidate": "junk_removal_coordination",
+      "declaration": {
+        "finding_ids": [],
+        "high": null,
+        "low": null,
+        "what": "financing_rate"
+      },
+      "dossier_sha256": "b391d81f7d8bb71f76211dea83f0d938daea2357da3449d266ca9e170c0586f0",
+      "startup_index": 2,
+      "verdict": "OPEN"
+    },
+    {
+      "basis": "CAPITAL_BALANCE_NOT_INCOME_OR_EXPENSE",
+      "candidate": "junk_removal_coordination",
+      "declaration": {
+        "finding_ids": [],
+        "high": null,
+        "low": null,
+        "what": "working_capital"
+      },
+      "dossier_sha256": "868cd3e9e101fc258b4d510b3a1f840e35e029a0ebdaa0fb766655f3a89ab39e",
+      "startup_index": 0,
+      "verdict": "OPEN"
+    },
+    {
+      "basis": "STARTUP_RATE_NOT_INCURRED_EXPENSE",
+      "candidate": "junk_removal_coordination",
+      "declaration": {
+        "finding_ids": [],
+        "high": null,
+        "low": null,
+        "what": "financing_rate"
+      },
+      "dossier_sha256": "868cd3e9e101fc258b4d510b3a1f840e35e029a0ebdaa0fb766655f3a89ab39e",
+      "startup_index": 2,
+      "verdict": "OPEN"
+    },
+    {
+      "basis": "CAPITAL_BALANCE_NOT_INCOME_OR_EXPENSE",
+      "candidate": "junk_removal_coordination",
+      "declaration": {
+        "finding_ids": [],
+        "high": null,
+        "low": null,
+        "what": "working_capital"
+      },
+      "dossier_sha256": "99a00534a2d390a6188f424c28a76c7852fd029bafd2eb8617e627ccdcc24935",
+      "startup_index": 0,
+      "verdict": "OPEN"
+    },
+    {
+      "basis": "STARTUP_RATE_NOT_INCURRED_EXPENSE",
+      "candidate": "junk_removal_coordination",
+      "declaration": {
+        "finding_ids": [],
+        "high": null,
+        "low": null,
+        "what": "financing_rate"
+      },
+      "dossier_sha256": "99a00534a2d390a6188f424c28a76c7852fd029bafd2eb8617e627ccdcc24935",
+      "startup_index": 2,
+      "verdict": "OPEN"
+    },
+    {
+      "basis": "CAPITAL_BALANCE_NOT_INCOME_OR_EXPENSE",
+      "candidate": "certified_skill_transfer_platform",
+      "declaration": {
+        "finding_ids": [],
+        "high": null,
+        "low": null,
+        "what": "working_capital_needed"
+      },
+      "dossier_sha256": "866f523eaeb99009b61404074a05d9f4b4e1fee9fc6358eadd63a00999bc1a17",
+      "startup_index": 2,
+      "verdict": "OPEN"
+    }
+  ],
+  "actual_qualified_count": 0,
+  "actual_unique_candidates": [
+    "certified_skill_transfer_platform",
+    "consignment_risk_transfer",
+    "freight_brokerage",
+    "junk_removal_coordination",
+    "prepaid_event_access",
+    "septic_tank_pumping_service"
+  ],
+  "classification": "Actual immutable GB2 startup declarations; separately controlled response mapping using their labels, no actual qualified packet or independent proof",
+  "controlled_distinct_source_labels": [
+    {
+      "basis": "STARTUP_DEPOSIT_OR_MIXED_CASH_REQUIRES_DECOMPOSITION",
+      "evidence_verified": false,
+      "label": "initial cash to launch the boutique (lease deposits, POS, cleaning supplies, etc.)",
+      "meaning": "",
+      "nonapplicability_shape_valid": true,
+      "reason": "startup:0: source component maps outside its local financial role",
+      "unresolved_valid": true
+    },
+    {
+      "basis": "STARTUP_BOND_AMOUNT_NOT_PREMIUM",
+      "evidence_verified": false,
+      "label": "surety bond for license",
+      "meaning": "Bond required for a basic installer or pumper license in Alabama.",
+      "nonapplicability_shape_valid": true,
+      "reason": "startup:0: source component maps outside its local financial role",
+      "unresolved_valid": true
+    },
+    {
+      "basis": "STARTUP_DEPOSIT_OR_MIXED_CASH_REQUIRES_DECOMPOSITION",
+      "evidence_verified": false,
+      "label": "Venue reservation deposit (if required)",
+      "meaning": "",
+      "nonapplicability_shape_valid": true,
+      "reason": "startup:0: source component maps outside its local financial role",
+      "unresolved_valid": true
+    },
+    {
+      "basis": "STARTUP_CAPITAL_OR_COLLATERAL_NOT_EXPENSE",
+      "evidence_verified": false,
+      "label": "initial working\u2011capital reserve to cover the 30\u2011day AR gap",
+      "meaning": "",
+      "nonapplicability_shape_valid": true,
+      "reason": "startup:0: source component maps outside its local financial role",
+      "unresolved_valid": true
+    },
+    {
+      "basis": "CAPITAL_BALANCE_NOT_INCOME_OR_EXPENSE",
+      "evidence_verified": false,
+      "label": "working_capital",
+      "meaning": "",
+      "nonapplicability_shape_valid": true,
+      "reason": "startup:0: source component maps outside its local financial role",
+      "unresolved_valid": true
+    },
+    {
+      "basis": "STARTUP_RATE_NOT_INCURRED_EXPENSE",
+      "evidence_verified": false,
+      "label": "financing_rate",
+      "meaning": "",
+      "nonapplicability_shape_valid": true,
+      "reason": "startup:0: source component maps outside its local financial role",
+      "unresolved_valid": true
+    },
+    {
+      "basis": "CAPITAL_BALANCE_NOT_INCOME_OR_EXPENSE",
+      "evidence_verified": false,
+      "label": "working_capital_needed",
+      "meaning": "",
+      "nonapplicability_shape_valid": true,
+      "reason": "startup:0: source component maps outside its local financial role",
+      "unresolved_valid": true
+    }
+  ],
+  "controlled_genuine_fee_labels": [
+    {
+      "evidence_verified": false,
+      "label": "pumper / installer license fee",
+      "valid_shape": true
+    },
+    {
+      "evidence_verified": false,
+      "label": "surety bond premium",
+      "valid_shape": true
+    },
+    {
+      "evidence_verified": false,
+      "label": "general liability insurance ($2 million coverage)",
+      "valid_shape": true
+    },
+    {
+      "evidence_verified": false,
+      "label": "working capital financing fee",
+      "valid_shape": true
+    }
+  ],
+  "execution_authorized": false,
+  "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "selected_plan": null
+}
