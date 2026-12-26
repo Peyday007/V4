@@ -1550,6 +1550,15 @@ def binding_audit(goal, proposal, audited, by_name, ledger_sha256=None, *, retai
         return dict(out,status='LOCAL_WORK_AT_RISK_DIAGNOSTIC_ONLY',work_at_risk_hold=hold,
                     scope_authority='EXACT_LABEL_LINK_ONLY; scenario terms NOT mapped to dossier',
                     missing=['authenticated independent candidate review',*hold['missing_whole_plan_proofs']])
+    if audited['verdict']=='PAYER_ROUTE_CONDITIONAL_AUDIT_NOT_FIT_VERIFIED':
+        route=audited['conditional_payer_route_audit']
+        hold={'status':route['status'],'authority':route['authority'],'audit_sha256':fingerprint(route),
+              'missing_whole_plan_proofs':route['missing_whole_plan_proofs'],
+              'next_action':'Resolve the exact payer, separate own fee and vendor obligation, bounded joint cash/operating model and local evidence; revise or stop on a declared limit or goal miss. No plan review dispatch.',
+              'evidence_verified':False,'independent_lineage_verified':False,'execution_authorized':False}
+        return dict(out,status='LOCAL_PAYER_ROUTE_DIAGNOSTIC_ONLY',payer_route_hold=hold,
+                    scope_authority='EXACT_LABEL_LINK_ONLY; separate vendor and coordinator economics NOT mapped to dossier',
+                    missing=['authenticated independent candidate review',*hold['missing_whole_plan_proofs']])
     batch='conditional_batch_audit' in audited
     recurring='conditional_recurring_audit' in audited
     terms=audited_translation_terms(audited)
@@ -1843,7 +1852,7 @@ def attach(goal, proposals, state, result, ledger_sha256, *, retained_context=No
             disposition=dispositions.get(link.get('packet_fingerprint'))
             # A scoped diagnostic is linked to the packet only, not a
             # source-to-local numeric reconciliation or fit target.
-            linked=('objective_proposal_fingerprint' in link or 'work_at_risk_hold' in link)
+            linked=('objective_proposal_fingerprint' in link or 'work_at_risk_hold' in link or 'payer_route_hold' in link)
             if disposition and disposition['status']!='AUTHENTICATED_PACKET_REVIEW_PASS' and linked:
                 is_rejected=disposition['status']=='AUTHENTICATED_PACKET_REVIEW_REJECT'
                 link['plan_review_resolution']={'status':'HOLD_CANDIDATE_REJECTED' if is_rejected else 'HOLD_CANDIDATE_NEEDS_EVIDENCE',
@@ -1859,6 +1868,8 @@ def attach(goal, proposals, state, result, ledger_sha256, *, retained_context=No
                 link['missing']=[x for x in link['missing'] if x!='authenticated independent candidate review']
                 if 'work_at_risk_hold' in link:
                     link['plan_review_resolution']=link['work_at_risk_hold']
+                if 'payer_route_hold' in link:
+                    link['plan_review_resolution']=link['payer_route_hold']
                 # Fit-review prerequisites intentionally remain independent,
                 # source and receipt proof still absent. Never flip approval.
                 request=link.get('objective_fit_review_request') or link.get('source_to_local_translation_request')
@@ -1873,8 +1884,8 @@ def attach(goal, proposals, state, result, ledger_sha256, *, retained_context=No
                      if item.get('gb2_binding',{}).get('packet_fingerprint') in qualified]
     if (qualified and not targets and qualified_links
             and {link['packet_fingerprint'] for link in qualified_links}==set(qualified)
-            and all('work_at_risk_hold' in link for link in qualified_links)):
-        result['gb2_integration']['next_action']='Resolve or stop the exact current local work-at-risk holds; no plan review dispatch until a complete auditable alternative is constructed. No plan selected.'
+            and all('work_at_risk_hold' in link or 'payer_route_hold' in link for link in qualified_links)):
+        result['gb2_integration']['next_action']='Resolve or stop the exact current local diagnostic holds; no plan review dispatch until a complete auditable alternative is constructed. No plan selected.'
     review_records=protected_plan_review_receipts(targets,plan_review_refs,records)
     result['gb2_integration']['plan_review_receipts']=review_records
     by_target={r['protected_request_fingerprint']:r for r in review_records

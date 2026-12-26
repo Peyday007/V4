@@ -564,9 +564,50 @@ def delivery_terms(raw,p):
     return {"scope":DELIVERY_SCOPE,"acceptance_lag_days":a,"post_acceptance_clearance_days":c,"late_clearance_sensitivity_days":delay}
 
 
-def candidate(raw, evidence, excluded):
+
+PAYER_ROUTE_SCOPE="OWN_EARNED_FEE_ONLY_VENDOR_PAYMENT_EXCLUDED_FROM_OTHER_COSTS"
+PAYER_ROUTE_FIELDS={"payer_route_contract":
+    "Explicit one-off coordination payment route: scope OWN_EARNED_FEE_ONLY_VENDOR_PAYMENT_EXCLUDED_FROM_OTHER_COSTS, "
+    "route BUYER_PAYS_VENDOR_DIRECT, COORDINATOR_BEAR_UNREIMBURSED or COORDINATOR_ADVANCES_REIMBURSED, "
+    "vendor_amount_per_sale and reimbursement_lag_days (only for reimbursed advances). Price is ONLY separately earned coordinator fee; "
+    "cost_per_sale includes all other costs, including any reimbursement collection costs, and excludes this vendor payment. "
+    "Conditional diagnostic only; not a supplier quote, approved pilot or fit."}
+PAYER_ROUTE_NAMES={"BUYER_PAYS_VENDOR_DIRECT","COORDINATOR_BEAR_UNREIMBURSED","COORDINATOR_ADVANCES_REIMBURSED"}
+
+def payer_route_terms(raw):
+    if (not isinstance(raw,dict) or set(raw)!={"scope","route","vendor_amount_per_sale","reimbursement_lag_days"}
+        or raw["scope"]!=PAYER_ROUTE_SCOPE or not isinstance(raw["route"],str) or raw["route"] not in PAYER_ROUTE_NAMES):
+        raise ValueError("exact independent coordinator fee and disjoint vendor payer-route terms required")
+    route=raw["route"]
+    amount=raw["vendor_amount_per_sale"]
+    if amount is None and route=="BUYER_PAYS_VENDOR_DIRECT":
+        pass # Outside coordinator cash; unknown buyer's total outlay stays visible.
+    else:
+        amount=num(amount,"vendor_amount_per_sale")
+        if amount<=ZERO:raise ValueError("positive vendor amount required; no inferred free vendor service")
+    lag=raw["reimbursement_lag_days"]
+    if route=="COORDINATOR_ADVANCES_REIMBURSED":
+        lag=integer(lag,"reimbursement_lag_days")
+        if not 0<=lag<=3660:raise ValueError("bounded reimbursement clearance lag required")
+    elif lag is not None:
+        raise ValueError("only an explicit advance has reimbursement timing")
+    return {"scope":PAYER_ROUTE_SCOPE,"route":route,"vendor_amount_per_sale":None if amount is None else str(amount),
+            "reimbursement_lag_days":lag}
+
+def payer_route_cash_terms(p):
+    r=p.get("payer_route_contract")
+    if r is None:return ZERO,ZERO
+    r=payer_route_terms(r)
+    amount=D(r["vendor_amount_per_sale"] or "0")
+    return (amount if r["route"]=="COORDINATOR_BEAR_UNREIMBURSED" else ZERO,
+            amount if r["route"]=="COORDINATOR_ADVANCES_REIMBURSED" else ZERO)
+
+
+def candidate(raw, evidence, excluded, *, allow_payer_route=False):
     if not isinstance(raw, dict):
         raise ValueError("candidate not an object")
+    if "payer_route_contract" in raw and not allow_payer_route:
+        raise ValueError("payer route requires its exact structural audit; never flatten into ordinary seller economics")
     if "batch_contract" in raw:
         raise ValueError("batch contract requires explicit structural batch audit; never flatten into independent sales")
     if "recurring_contract" in raw:
@@ -611,6 +652,10 @@ def candidate(raw, evidence, excluded):
         p["acquisition_cost_scope"] = CONTACT_COST_SCOPE
     if "standing_cost_contract" in raw:
         p["standing_cost_contract"]=validate_standing_terms(raw["standing_cost_contract"])
+    if "payer_route_contract" in raw:
+        if p["customer_prepay"] or any(k in raw for k in ("batch_contract","recurring_contract","delivery_contract","pilot_design_contract","owner_labor_contract","preproof_work_contract")):
+            raise ValueError("payer route diagnostic supports one-off nonprepaid cash only; no overlapping work, delivery, batch, renewal or fixed-pilot model")
+        p["payer_route_contract"]=payer_route_terms(raw["payer_route_contract"])
     return p
 
 
@@ -744,7 +789,7 @@ def contact_unit_after_acquisition(p):
     return Fraction(direct)-Fraction(cost)/Fraction(rate) if rate else (None if cost else Fraction(direct))
 
 
-def read(p, L, *, trace=False, allow_assumed_proof_release=True, clearance_delay=0):
+def read(p, L, *, trace=False, allow_assumed_proof_release=True, clearance_delay=0, reimbursement_failure=False):
     """Forward cash ledger, bounded by real time/capital/capacity.
     Every opening is a separate alternative, never an additive portfolio.
     All expenses reserve cap at booking; fees settle with receipts, costs precede receipts unless full customer prepayment funds them.
@@ -755,11 +800,20 @@ def read(p, L, *, trace=False, allow_assumed_proof_release=True, clearance_delay
     The separate no-release scenario conservatively reserves all modelled
     expenditures (including receipt-funded costs) against the preproof cap.
     """
+    route=p.get("payer_route_contract")
+    borne,advance=payer_route_cash_terms(p)
+    if route and (allow_assumed_proof_release or p["customer_prepay"] or p.get("delivery_contract")):
+        raise ValueError("routed cash only under no-proof-release, nonprepaid independent cash diagnostic")
+    if reimbursement_failure and not advance:
+        raise ValueError("reimbursement failure sensitivity requires an explicit advance")
     price, fixed = p["price"], p["setup_cost"]
-    cost, fee = p["cost_per_sale"], price * p["fee_rate"]
-    direct = cost + fee
+    cost, fee = p["cost_per_sale"]+borne+advance, price * p["fee_rate"]
+    direct = cost + fee  # Gross outbound commitment, including advance principal.
     rate = p["reply_rate"] * p["close_rate"]
-    unit = price - direct
+    unit = price - direct + (ZERO if reimbursement_failure else advance)
+    reimbursement_due={}
+    reimbursed=ZERO
+    reimbursement_failed=False
     delivery=p.get("delivery_contract")
     clearance_delay=integer(clearance_delay,"clearance delay")
     if clearance_delay>3660 or clearance_delay and not delivery:raise ValueError("bounded late clearance sensitivity requires explicit delivery contract")
@@ -777,18 +831,34 @@ def read(p, L, *, trace=False, allow_assumed_proof_release=True, clearance_delay
     expense_limit = L["cap"] if allow_assumed_proof_release else min(L["cap"], L["preproof"])
 
     def event(day, action, *, receipt=ZERO, spend=ZERO, reservation=ZERO,
-              bookings=0, settlements=0, acceptances=0, contact_count=0, standing_payment_id=None):
+              bookings=0, settlements=0, acceptances=0, contact_count=0, standing_payment_id=None, principal=ZERO):
         if trace:
             events.append({"day":day,"action":action,"receipt_delta":str(receipt),
                 "spend_delta":str(spend),"commitment_delta":str(reservation),
                 "booked_delta":bookings,"settled_delta":settlements,"accepted_delta":acceptances if delivery else None,"contact_delta":contact_count,
                 "accepted_service_units":accepted if delivery else None,"earned_but_unpaid_cash":str(price*accepted-received) if delivery else None,
                 "committed_spend":str(committed),"unpaid_committed_expense":str(committed-spent),
-                "net_cash_after_pending_expense":str(received-committed),
-                "available_cash":str(L["cash"]+received-spent),
-                "available_cash_after_standing_reserve":str(L["cash"]+received-spent-standing.reserve),
+                "net_cash_after_pending_expense":str(received+reimbursed-committed),
+                "available_cash":str(L["cash"]+received+reimbursed-spent),
+                "available_cash_after_standing_reserve":str(L["cash"]+received+reimbursed-spent-standing.reserve),
                 "standing_cost_outstanding":str(standing.reserve),"standing_payment_id":standing_payment_id,
                 "unsettled_sales":booked-settled})
+            if route:
+                events[-1].update(principal_reimbursement_delta=str(principal),
+                    vendor_advance_disbursed=str(advance*booked),principal_reimbursed=str(reimbursed),
+                    principal_outstanding=str(advance*booked-reimbursed))
+    def reimburse(day,count):
+        nonlocal reimbursed,reimbursement_failed
+        if count:
+            if reimbursement_failure:
+                reimbursement_failed=True
+                reasons.add("VENDOR_REIMBURSEMENT_MISSED_STOP_NEW_COMMITMENTS")
+                event(day,"MISSED_VENDOR_REIMBURSEMENT")
+                return
+            amount=advance*count
+            reimbursed+=amount
+            event(day,"CLEAR_VENDOR_REIMBURSEMENT",principal=amount)
+
     def acceptance(day,count):
         nonlocal accepted
         if count:
@@ -798,7 +868,7 @@ def read(p, L, *, trace=False, allow_assumed_proof_release=True, clearance_delay
         # Every irrevocably booked expense is already owed in the cash
         # model, even when a supplier or fee will be paid from later receipts.
         # Do not mark a net target reached using a temporary cash surplus.
-        return received if L["mode"]=="collected_cash" else received-committed
+        return received if L["mode"]=="collected_cash" else received+reimbursed-committed
 
     if fixed > min(L["preproof"], L["cap"], L["cash"]):
         reasons.add("PREPROOF_OR_STARTING_CAPITAL")
@@ -806,7 +876,7 @@ def read(p, L, *, trace=False, allow_assumed_proof_release=True, clearance_delay
         reasons.add("STANDING_COMMITMENT_OR_CASH")
     elif p["setup_days"] > L["deadline"]:
         reasons.add("SETUP_AFTER_DEADLINE")
-    elif unit <= 0 and (L["mode"] == "net_cash" or p["customer_prepay"]):
+    elif price-direct+advance <= 0 and (L["mode"] == "net_cash" or p["customer_prepay"]):
         reasons.add("NONPOSITIVE_UNIT_CASH")
     else:
         spent = committed = peak = fixed
@@ -826,7 +896,7 @@ def read(p, L, *, trace=False, allow_assumed_proof_release=True, clearance_delay
             active_limit = expense_limit if settled else min(expense_limit, L["preproof"])
             affordable = max(0, floor((active_limit - committed) / direct)) if direct > 0 else count
             if not p["customer_prepay"] and cost > 0:
-                room = L["cash"] + received - spent - standing.reserve
+                room = L["cash"] + received + reimbursed - spent - standing.reserve
                 if not settled:
                     room = min(room, L["preproof"] - spent - standing.reserve)
                 affordable = min(affordable, max(0, floor(room / cost)))
@@ -842,9 +912,13 @@ def read(p, L, *, trace=False, allow_assumed_proof_release=True, clearance_delay
             committed += direct * count
             if not p["customer_prepay"]:
                 spent += cost * count
-                peak = max(peak, spent + standing.reserve - received)
+                peak = max(peak, spent + standing.reserve - received - reimbursed)
             event(day,"BOOK",spend=ZERO if p["customer_prepay"] else cost*count,
                   reservation=direct*count,bookings=count)
+            if advance:
+                d=day+route["reimbursement_lag_days"]
+                if d==day:reimburse(day,count)
+                else:reimbursement_due[d]=reimbursement_due.get(d,0)+count
             if delivery:
                 d=day+delivery["acceptance_lag_days"]
                 if d==day:acceptance(day,count)
@@ -865,6 +939,7 @@ def read(p, L, *, trace=False, allow_assumed_proof_release=True, clearance_delay
             for d,row,amount in standing.payments_through(day):
                 spent+=amount
                 event(d,"PAY_STANDING_COST",spend=amount,standing_payment_id=row["id"])
+            if advance:reimburse(day,reimbursement_due.pop(day,0))
             if delivery:acceptance(day,acceptance_due.pop(day,0))
             n = due.pop(day, 0)
             settled += n
@@ -875,7 +950,7 @@ def read(p, L, *, trace=False, allow_assumed_proof_release=True, clearance_delay
             metric = target_metric()
             if reached is None and metric >= L["target"]:
                 reached = day
-            if reached is not None:
+            if reached is not None or reimbursement_failed:
                 continue
             if flow.explicit:
                 # Honor matured cohorts before purchasing more contacts. All
@@ -883,19 +958,19 @@ def read(p, L, *, trace=False, allow_assumed_proof_release=True, clearance_delay
                 lag=p["sales_days"]
                 if lag and day>=p["setup_days"]+lag and day+p["collection_days"]<=L["deadline"]:
                     booking(day,flow.mature(day))
-                if reached is not None or day<p["setup_days"] or booked>=p["market_sales"] or not p["capacity_per_day"]:
+                if reached is not None or reimbursement_failed or day<p["setup_days"] or booked>=p["market_sales"] or not p["capacity_per_day"]:
                     continue
                 if day+lag+p["collection_days"]>L["deadline"]:
                     reasons.add("SETTLEMENT_DEADLINE")
                     continue
                 active_limit=expense_limit if settled else min(expense_limit,L["preproof"])
                 count, charge=flow.attempt(day,p["contacts_per_day"],lag,
-                    min(active_limit-committed,L["cash"]+received-spent-standing.reserve))
+                    min(active_limit-committed,L["cash"]+received+reimbursed-spent-standing.reserve))
                 if count<p["contacts_per_day"]:
                     reasons.add("ACQUISITION_PREPROOF_OR_WORKING_CAPITAL")
                 contacts+=count
                 spent+=charge; committed+=charge
-                peak=max(peak,spent+standing.reserve-received)
+                peak=max(peak,spent+standing.reserve-received-reimbursed)
                 if count:
                     event(day,"ACQUIRE_CONTACTS",spend=charge,reservation=charge,contact_count=count)
                 if not lag:
@@ -909,9 +984,11 @@ def read(p, L, *, trace=False, allow_assumed_proof_release=True, clearance_delay
                 count,_=flow.attempt(day,p["contacts_per_day"],0,ZERO)
                 contacts+=count
                 booking(day,flow.mature(day))
-    net = received - spent
+    net = received + reimbursed - spent
     # Backward requirement: exact monetary gap before any demand assumption.
     acquisition_adjusted_unit=contact_unit_after_acquisition(p)
+    if route and acquisition_adjusted_unit is not None:
+        acquisition_adjusted_unit-=Fraction(borne+(advance if reimbursement_failure else ZERO))
     divisor = price if L["mode"] == "collected_cash" else acquisition_adjusted_unit
     # Continuous lower bound only when paid contact costs are supplied:
     # integer rounding of required contacts or wasted capacity can require more.
@@ -933,14 +1010,58 @@ def read(p, L, *, trace=False, allow_assumed_proof_release=True, clearance_delay
         "accepted_service_units":accepted if delivery else None,
         "earned_but_unpaid_cash":str(price*accepted-received) if delivery else None,
         "unpaid_committed_expense":str(committed-spent),
-        "net_cash_after_pending_expense":str(received-committed),
+        "net_cash_after_pending_expense":str(received+reimbursed-committed),
         "target_metric_basis":"CLEARED_GROSS_RECEIPTS" if L["mode"]=="collected_cash" else "CLEARED_RECEIPTS_LESS_ALL_INCURRED_COMMITMENTS",
         "clearance_delay_sensitivity_days":clearance_delay if delivery else None,
         "cash_not_counted": "No sales collected beyond deadline; booked revenue is not cash.",
     }
+    if route:
+        output.update(payer_route=route["route"],
+            vendor_cost_borne=str(borne*booked),vendor_advance_disbursed=str(advance*booked),
+            principal_reimbursed=str(reimbursed),principal_outstanding=str(advance*booked-reimbursed),
+            vendor_amount_outside_operator_cash=(None if route["vendor_amount_per_sale"] is None else
+                str(D(route["vendor_amount_per_sale"])*booked)) if route["route"]=="BUYER_PAYS_VENDOR_DIRECT" else None,
+            reimbursement_failure_assumed=bool(reimbursement_failure),
+            reimbursement_missed_and_new_commitments_stopped=reimbursement_failed,
+            target_metric_basis="CLEARED_OWN_EARNED_FEE_RECEIPTS_EXCLUDING_VENDOR_PRINCIPAL" if L["mode"]=="collected_cash"
+                else "CLEARED_OWN_FEE_PLUS_ACTUAL_MODELED_PRINCIPAL_RECOVERY_LESS_GROSS_COMMITMENTS",
+            required_settled_sales_authority="NECESSARY_LOWER_BOUND_ASSUMES_DECLARED_REIMBURSEMENT_OUTCOME_NOT_PROVEN",
+            cash_not_counted="Vendor direct payment is outside operator cash. Cleared principal recovery never counts as earned collections; unrecovered advances reduce net cash. Gross commitments, including advances, consume the cap even after recovery.")
     if trace:
         output["cash_events"] = events
     return output
+
+
+def payer_route_audit(p,L,peak_terms=None):
+    """Separate own earnings from pass-through principal; no proof or authorization."""
+    r=p["payer_route_contract"]
+    is_advance=r["route"]=="COORDINATOR_ADVANCES_REIMBURSED"
+    def path(q, failure=False):
+        v=read(q,L,trace=True,allow_assumed_proof_release=False,reimbursement_failure=failure)
+        v["peak_funding_check"]=None if peak_terms is None else peak_funding_path_check(peak_terms,v["peak_working_cash"])
+        return v
+    base=path(p)
+    failure=path(p,True) if is_advance else None
+    stress=path(variant(p,"stress"),is_advance)
+    zero=path(dict(p,reply_rate=ZERO))
+    failed=[name for name,v in (("declared",base),("reimbursement_failure",failure),("simultaneous_stress",stress),("zero_conversion",zero))
+            if v is not None and v["peak_funding_check"] is not None and not v["peak_funding_check"]["fits"]]
+    proofs=["actual independently accepted own coordination fee and buyer/provider role, same unit, place and date",
+            "matched vendor agreement, actual payer and payment terms; prove all nonvendor costs disjoint",
+            "measured demand, acquisition, delivery/acceptance, owner time, obligations, fixed pilot and downside",
+            "authenticated independent whole-plan review and separate execution authorization"]
+    if is_advance:proofs.insert(2,"actual advance authority, principal clearance, collection costs and nonreimbursement exposure")
+    return {"contract":r,"supplied_terms":{k:str(v) if isinstance(v,D) else v for k,v in p.items()},
+            "objective_limits":{"target":str(L["target"]),"target_kind":L["mode"],"deadline_days":L["deadline"],
+                                "starting_cash":str(L["cash"]),"cap":str(L["cap"]),"preproof_cap":str(L["preproof"])},
+            "authority":"DECLARED_CONDITIONAL_PAYER_ROUTE_ONLY_NOT_FIT_OR_AUTHORITY",
+            "status":"HOLD_DECLARED_PATH_MISSES_GOAL_OR_PEAK_LIMIT" if not base["meets_target"] or failed else "HOLD_JOINT_MODEL_AND_LOCAL_EVIDENCE",
+            "no_proof_release":base,"reimbursement_failure_no_proof_release":failure,
+            "simultaneous_stress_no_proof_release":stress,"zero_conversion_no_proof_release":zero,
+            "failed_peak_paths":failed,
+            "base_booked_cohort_no_reimbursement_net_if_all_base_commitments_incurred":str(D(base["collected_cash"])-D(base["committed_spend"])) if is_advance else None,
+            "sensitivity_basis":"Declared scenarios, not probabilities; missed reimbursement stops new commitments at due time without reversing existing costs/fees. Fixed base exposure is arithmetic, not a feasible replay with future cash withheld.",
+            "missing_whole_plan_proofs":proofs,"execution_authorized":False}
 
 
 
@@ -2921,7 +3042,7 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
         "unmodeled_goal_terms":unmodeled_goal_terms,
         "required_inputs":STRUCTURAL_INPUTS,
         "structural_constraints":[
-            {"id":"unit_economics","condition":"net direct unit cash = price * (1 - fee_rate) - cost_per_sale; subtract all eligible paid contact attempts and fixed costs separately"},
+            {"id":"unit_economics","condition":"ordinary net direct unit cash = price * (1 - fee_rate) - cost_per_sale; subtract all eligible paid contact attempts and fixed costs separately; explicit payer routes additionally distinguish vendor-borne expense and outstanding advance principal from own fees"},
             {"id":"target","condition":"net-cash target must cover fixed, unit and attempted-contact expenses; backward sales counts are necessary bounds at assumed conversion, not an authorization; collections target requires ceil(target / price)"},
             {"id":"acquisition","condition":"required paid conversion >= required settled sales / reachable eligible prospects before deadline; never substitute replies for paid orders"},
             {"id":"capacity","condition":"settled sales bounded by eligible prospects, fulfillment capacity, reachable demand and spending cap"},
@@ -2944,6 +3065,7 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
     result["optional_objective_scope"] = OBJECTIVE_SCOPE_FIELDS
     result["optional_local_scope"] = LOCAL_SCOPE_FIELDS
     result["optional_delivery_contract"] = DELIVERY_FIELDS
+    result["optional_payer_route_contract"] = PAYER_ROUTE_FIELDS
     result["optional_pilot_design_contract"] = PILOT_FIELDS
     result["objective_scope_error"] = scope_error
     result["optional_objective_funding_basis"] = OBJECTIVE_FUNDING_FIELDS
@@ -2964,6 +3086,7 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
             if not isinstance(raw,dict) or "preproof_work_contract" not in raw:continue
             one={"index":index,"commercially_supported":False,"execution_authorized":False,"objective_funding_basis":L["funding"]}
             try:
+                if "payer_route_contract" in raw:raise ValueError("payer route cannot overlap preproof work diagnostic")
                 one.update(preproof_work_diagnostic(raw,L,time_budget))
             except (ValueError,KeyError,InvalidOperation,TypeError,OverflowError) as exc:
                 one.update(verdict="INVALID",reason=str(exc))
@@ -2974,6 +3097,8 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
         one={"index":index,"commercially_supported":False,"execution_authorized":False,"objective_funding_basis":L["funding"]}
         try:
             if not isinstance(raw,dict):raise ValueError("proposal not an object")
+            if "payer_route_contract" in raw and "preproof_work_contract" in raw:
+                raise ValueError("payer route cannot overlap preproof work diagnostic")
             if "preproof_work_contract" in raw:
                 # This distinct structure cannot be silently projected into
                 # scalar/batch/renewal successful-sale arithmetic.
@@ -2988,7 +3113,7 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
             # GB1 cannot assume its effect: Brain must normalize the term into
             # supported inputs when economically equivalent or obtain a model
             # that explicitly covers it. Other proposals remain independent.
-            unknown=sorted(set(raw)-set((*FIELDS,*STRUCTURAL_INPUTS,"evidence_ids","id","batch_contract","recurring_contract",*ACQUISITION_FIELDS,*STANDING_FIELDS,*LOCAL_SCOPE_FIELDS,*DELIVERY_FIELDS,*OWNER_LABOR_FIELDS,*PILOT_FIELDS)))
+            unknown=sorted(set(raw)-set((*FIELDS,*STRUCTURAL_INPUTS,"evidence_ids","id","batch_contract","recurring_contract",*ACQUISITION_FIELDS,*STANDING_FIELDS,*LOCAL_SCOPE_FIELDS,*DELIVERY_FIELDS,*OWNER_LABOR_FIELDS,*PILOT_FIELDS,*PAYER_ROUTE_FIELDS)))
             if unknown:
                 one.update(verdict="UNMODELED_TERMS",unmodeled_terms=unknown,
                            reason="Proposal includes terms outside this cash model; normalize only when economically equivalent, otherwise require explicit structural support before relying on the audit.")
@@ -2997,6 +3122,14 @@ def structural_guidance(goal, proposals, claims, excluded, *, admitted_source_id
             one["scope_contract"]=scoped
             if scoped["status"] not in ("UNSCOPED_CONDITIONAL_ONLY","ASSERTED_SCOPE_MATCH_NOT_VERIFIED"):
                 one.update(verdict=scoped["status"],reason="Financial terms must use one explicitly matched currency, market and reference date; scope mismatch is not a comparable monetary calculation.")
+                result["proposals"].append(one);continue
+            if "payer_route_contract" in raw:
+                if time_budget is not None:
+                    raise ValueError("payer route diagnostic does not model dated owner time; require joint contract before reliance")
+                p=candidate(raw,evidence,excluded,allow_payer_route=True)
+                one.update(verdict="PAYER_ROUTE_CONDITIONAL_AUDIT_NOT_FIT_VERIFIED",
+                           conditional_payer_route_audit=payer_route_audit(p,L,peak_terms),
+                           plan_defensibility={"status":"NOT_PROVEN","independent_review":"NOT_ESTABLISHED","numeric_evidence_binding":"NOT_ESTABLISHED"})
                 result["proposals"].append(one);continue
             labor=None
             if time_budget is not None or "owner_labor_contract" in raw:
