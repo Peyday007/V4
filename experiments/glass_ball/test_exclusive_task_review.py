@@ -50,6 +50,19 @@ def review(packet, decisions):
 
 
 class TaskReviewTests(unittest.TestCase):
+    def test_declared_focus_frame_binds_exact_source_buyer_and_transaction(self):
+        for changes in ({"customer":"different buyer","job":"fixture transaction"},
+                        {"customer":"fixture buyer","job":"different transaction"},
+                        {"customer":"fixture buyer"}):
+            with self.subTest(changes=changes):
+                f,r,a,s,p=fixture()
+                f["focus"]["fixture"]["research_frame"]=changes
+                with self.assertRaisesRegex(ValueError,"declared focus frame"):
+                    stage.stage(f,r,a,s,p)
+        f,r,a,s,p=fixture()
+        f["focus"]["fixture"]["research_frame"]={"customer":" fixture   buyer ","job":"fixture transaction"}
+        self.assertEqual(stage.stage(f,r,a,s,p)["counts"]["proposed"],1)
+
     def test_source_only_holds_preserving_denominator(self):
         f,r,a,s,p=fixture()
         packet=stage.stage(f,r,a,s,{})
@@ -91,6 +104,29 @@ class TaskReviewTests(unittest.TestCase):
                 forged={'task_id':packet['items'][0]['task_id'],'decision':'ADMIT_EXCLUSIVE_TASK','reason':'bad'}
                 with self.assertRaisesRegex(ValueError,'deferred'):
                     stage.validate_response(packet,review(packet,[forged]))
+
+    def test_source_summary_quote_normalization_keeps_raw_reviewer_identity(self):
+        f,r,a,s,p=fixture()
+        source=a['responses'][0]['decisions'][0]
+        raw=source['quote'].replace('fee is','fee  is')
+        source['quote']=raw
+        # V5 binds the original full response to its reviewer and separately
+        # hashes its normalized exact source span.
+        original_identity=s['reviewer_identity']['body_fingerprint']
+        with self.assertRaisesRegex(ValueError,'context, digest or request'):
+            stage.stage(f,r,a,s,p)
+        s['reviewer_identity']['body_fingerprint']=fingerprint(a)
+        packet=stage.stage(f,r,a,s,p)
+        self.assertEqual(packet['counts']['proposed'],1)
+        span=packet['items'][0]['reviewed_source_receipts'][0]
+        self.assertEqual(span['quote'],'Published fee is 10 units per transaction.')
+        self.assertEqual(span['quote_sha256'],digest(span['quote']))
+        self.assertEqual(source['quote'],raw)
+        self.assertNotEqual(s['reviewer_identity']['body_fingerprint'],original_identity)
+        source['quote']='Published free is 10 units per transaction.'
+        s['reviewer_identity']['body_fingerprint']=fingerprint(a)
+        with self.assertRaisesRegex(ValueError,'exact scope and quote'):
+            stage.stage(f,r,a,s,p)
 
     def test_wrong_source_quote_or_request_digest_rejected(self):
         f,r,a,s,p=fixture()

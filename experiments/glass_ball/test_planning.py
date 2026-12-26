@@ -69,20 +69,19 @@ class PlanningTest(unittest.TestCase):
         self.assertEqual(b['max_sales_under_total_cap_at_original_terms'],3)
         self.assertEqual(b['total_expense_excess_at_original_terms'],'405.00')
         self.assertEqual(b['market_sale_shortfall_at_original_price'],1)
-        route=d['closest_target_reaching']; self.assertIsNotNone(route)
-        self.assertEqual(route['status'],'MATHEMATICAL_ONLY_NOT_MARKET_SUPPORTED')
-        self.assertEqual(set(x['variable'] for x in route['changes']),{'setup_cost','collection_days','price'})
-        self.assertEqual(route['decision_values']['price'],'635.30')
-        self.assertEqual(route['decision_values']['setup_cost'],'0')
-        self.assertEqual(route['decision_values']['collection_days'],3)
-        self.assertEqual(route['fixed_unverified_conditions']['reply_rate'],'0.4')
-        self.assertEqual(route['fixed_unverified_conditions']['close_rate'],'0.25')
-        self.assertEqual(route['fixed_unverified_conditions']['market_sales'],8)
-        self.assertEqual(route['fixed_unverified_conditions']['cost_per_sale'],'40')
-        self.assertGreaterEqual(D(route['reading']['net_cash']),1000)
-        self.assertLessEqual(D(route['reading']['committed_spend']),300)
-        self.assertLessEqual(route['reading']['first_target_day'],30)
-        self.assertEqual(r['conditional_reconstruction']['closest_target_reaching_mechanism'],c['id'])
+        # Previous grid's $635.30 route required a $135.295 per-order
+        # commitment before the first cleared receipt, exceeding the original
+        # $50 cap even with zero setup. Keep the real failed proposal, don't
+        # silently expand authorization or report an impossible reconstruction.
+        self.assertIsNone(d['closest_target_reaching'])
+        self.assertEqual(D(d['highest_tested_outcome']['reading']['net_cash']),0)
+        from planning import candidate,contract,read
+        prior_route=dict(proposal,price=635.30,setup_cost=0,collection_days=3)
+        rr=read(candidate(prior_route,{},excluded_affiliate),contract(goal),trace=True)
+        self.assertEqual(rr['settled_sales'],0)
+        self.assertIn('PREPROOF_COMMITMENT_CAP',rr['binding'])
+        self.assertFalse(rr['meets_target'])
+        self.assertIsNone(r['conditional_reconstruction']['closest_target_reaching_mechanism'])
         self.assertEqual(d['evaluations'],45)
         self.assertEqual(r,map_mechanisms(goal,[proposal],{},excluded_affiliate))
         json.dumps(r)  # Must persist through the actual receipt.
@@ -114,7 +113,8 @@ class PlanningTest(unittest.TestCase):
         byname={c['mechanism']:c for c in r['candidates']}
         m=byname[match['mechanism']]; l=byname[logistics['mechanism']]
         self.assertEqual(m['scenarios']['base']['net_cash'],'-50.00')
-        self.assertEqual(l['scenarios']['base']['net_cash'],'350.00')
+        self.assertEqual(l['scenarios']['base']['net_cash'],'-40.00')
+        self.assertIn('PREPROOF_COMMITMENT_CAP',l['scenarios']['base']['binding'])
         self.assertEqual(set(x['code'] for x in l['commercial_review']['flags']),{'UNVERIFIED_MAJORITY_REPLY','UNVERIFIED_MAJORITY_CLOSE','MECHANISM_OFFER_MISMATCH'})
         self.assertEqual(set(x['code'] for x in m['commercial_review']['flags']),{'UNVERIFIED_MAJORITY_REPLY','UNVERIFIED_MAJORITY_CLOSE'})
         self.assertFalse(m['commercial_review']['conditional_rank_eligible'])

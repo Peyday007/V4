@@ -644,21 +644,28 @@ def gb1(args):
     for key in ('objective','target','cap','deadline_days'):
         if key not in goal:raise ValueError('missing goal field '+key)
     from planning import structural_guidance
-    # Objective-only advice is deterministic, works even without GB2 state,
-    # and requires no model or external research. Optional proposals belong to Brain.
+    from plan_integration import attach, ledger_proposals
+    # Keep GB2 discovery independent. The exact supplied ledger is read even
+    # without proposals, to expose its recomputed, unapproved review queue.
     proposal_path=getattr(args,'proposals',None)
     proposals=json.loads(Path(proposal_path).read_text()) if proposal_path else None
-    state=state_at(args.state) if proposal_path and getattr(args,'state',None) else {'claims':{},'cycles':[]}
+    state_path=getattr(args,'state',None)
+    ledger_bytes=Path(state_path).read_bytes() if state_path else None
+    state=json.loads(ledger_bytes) if ledger_bytes is not None else {'claims':{},'cycles':[]}
+    ledger_sha256=hashlib.sha256(ledger_bytes).hexdigest() if ledger_bytes is not None else None
     claims=state['claims']
     # The existing source handoff owns provenance. Merely finding an ID in a
     # historical ledger does not mean it survived evidence admission.
     from brain_handoff import prepare
-    admitted=set()
-    for cid in claims:
-        try:prepare(state,cid)
+    admitted={}
+    for cid in claims if proposal_path else ():
+        try:body,manifest=prepare(state,cid)
         except (KeyError,ValueError,TypeError,AttributeError):continue
-        admitted.add(cid)
-    return structural_guidance(goal,proposals,claims,excluded_affiliate,admitted_source_ids=admitted)
+        admitted[cid]={'excerpt':body,'admission_manifest':manifest}
+    audit=structural_guidance(goal,ledger_proposals(proposals),claims,excluded_affiliate,admitted_source_ids=admitted)
+    return attach(goal,proposals,state,audit,ledger_sha256,retained_context=admitted,
+                  candidate_review_refs=getattr(args,'gb1_candidate_review',None),
+                  plan_review_refs=getattr(args,'gb1_plan_review',None))
 
 
 # These are initial entry points, not the research frontier. Once knowledge
@@ -1145,12 +1152,35 @@ def status_receipt(state,sources,*,review_comment_ids=(),review_issue=2):
     dossier_review_queue=qualification.review_packets(state)
     verified=[]
     if review_comment_ids:
+        # Match GB1's protected candidate-review handoff: one comment per
+        # current packet, on shared issue 2. Never count a favorable comment
+        # while silently dropping a supplied conflicting disposition.
+        if type(review_issue) is not int or review_issue!=2:
+            raise ValueError('candidate qualification requires review on shared issue 2')
+        if (not isinstance(review_comment_ids,(list,tuple)) or len(review_comment_ids)>64
+                or any(type(x) is not int or not 0<x<10**20 for x in review_comment_ids)
+                or len(set(review_comment_ids))!=len(review_comment_ids)):
+            raise ValueError('invalid or duplicate candidate review reference set')
         from review_authority import authenticated_response
         by_fingerprint={p['fingerprint']:p for p in dossier_review_queue}
+        if len(by_fingerprint)!=len(dossier_review_queue):
+            raise ValueError('ambiguous current candidate review packet')
+        seen_packets=set()
         for comment_id in review_comment_ids:
             response,identity=authenticated_response(comment_id,issue_number=review_issue)
+            # Keep the G1 reporting boundary aligned with G2's authenticated
+            # receipt identity contract, not merely the transport result.
+            if (not isinstance(identity,dict)
+                    or type(identity.get('comment_id')) is not int or identity['comment_id']!=comment_id
+                    or type(identity.get('issue_number')) is not int or identity['issue_number']!=review_issue
+                    or type(identity.get('reviewer_id')) is not int or identity['reviewer_id']<=0
+                    or not isinstance(identity.get('created_at'),str) or not identity['created_at']):
+                raise ValueError('review comment identity or issue mismatch')
             packet=by_fingerprint.get(response.get('fingerprint'))
             if not packet:raise ValueError('review comment does not match an exact current candidate packet')
+            if packet['fingerprint'] in seen_packets:
+                raise ValueError('duplicate or conflicting candidate review packet')
+            seen_packets.add(packet['fingerprint'])
             receipt=qualification.validate_review_response(packet,response)
             if not receipt['valid_response']:raise ValueError('invalid candidate review')
             if receipt['decision']=='PASS':
@@ -2051,7 +2081,7 @@ def operating_cli(args):
     if result['status']!='learned':sys.exit(1)
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('mode',choices=['gb1','gb2']);p.add_argument('--state');p.add_argument('--llama');p.add_argument('--local-chat-url');p.add_argument('--model');p.add_argument('--url');p.add_argument('--goal');p.add_argument('--proposals');p.add_argument('--legacy-index');p.add_argument('--question');p.add_argument('--discover-from');p.add_argument('--deepen',action='store_true');p.add_argument('--explore',action='store_true');p.add_argument('--operate',action='store_true');p.add_argument('--refine-established',action='store_true');p.add_argument('--status',action='store_true');p.add_argument('--assert-green',action='store_true');p.add_argument('--batch-review',action='store_true');p.add_argument('--probe',action='store_true');p.add_argument('--frontier-facet',choices=sorted(MECHANISMS));p.add_argument('--sources-file');p.add_argument('--threads',type=int,default=4);p.add_argument('--inference-timeout',type=int,default=180);p.add_argument('--review-comment-id',action='append',type=int,default=[]);p.add_argument('--review-issue',type=int,default=2);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('mode',choices=['gb1','gb2']);p.add_argument('--state');p.add_argument('--llama');p.add_argument('--local-chat-url');p.add_argument('--model');p.add_argument('--url');p.add_argument('--goal');p.add_argument('--proposals');p.add_argument('--legacy-index');p.add_argument('--question');p.add_argument('--discover-from');p.add_argument('--deepen',action='store_true');p.add_argument('--explore',action='store_true');p.add_argument('--operate',action='store_true');p.add_argument('--refine-established',action='store_true');p.add_argument('--status',action='store_true');p.add_argument('--assert-green',action='store_true');p.add_argument('--batch-review',action='store_true');p.add_argument('--probe',action='store_true');p.add_argument('--frontier-facet',choices=sorted(MECHANISMS));p.add_argument('--sources-file');p.add_argument('--threads',type=int,default=4);p.add_argument('--inference-timeout',type=int,default=180);p.add_argument('--review-comment-id',action='append',type=int,default=[]);p.add_argument('--review-issue',type=int,default=2);p.add_argument('--gb1-candidate-review',action='append',metavar='PACKET_SHA256:COMMENT_ID',help='Protected coordinator only: exact G1 review address on shared issue 2, not a proposal receipt');p.add_argument('--gb1-plan-review',action='append',metavar='PROTECTED_REQUEST_SHA256:COMMENT_ID',help='Protected coordinator only: separate exact plan review comment; not plan approval');a=p.parse_args()
     if not 1<=a.threads<=8 or not 1<=a.inference_timeout<=900:p.error('bounded local inference configuration required')
     if a.frontier_facet and not (a.mode=='gb2' and a.deepen and a.explore and a.discover_from and a.sources_file):p.error('frontier facet requires scoped source-linked deepening')
     if a.refine_established and not (a.mode=='gb2' and a.operate and a.sources_file):p.error('--refine-established requires gb2 --operate --sources-file')
@@ -2067,6 +2097,8 @@ def main():
     if a.assert_green:p.error('--assert-green requires --status')
     if a.mode=='gb2' and not (a.state and a.model and (a.llama or a.local_chat_url)):p.error('GB2 requires --state, --model and one local inference transport')
     if a.mode=='gb2' and not a.url and not (a.question or a.deepen or a.explore or a.operate):p.error('provide --url for a source test or --question/--deepen for discovery')
+    if a.gb1_candidate_review and not (a.mode=='gb1' and a.state):p.error('--gb1-candidate-review requires gb1 and an exact retained state')
+    if a.gb1_plan_review and not (a.mode=='gb1' and a.state and a.gb1_candidate_review and a.proposals):p.error('--gb1-plan-review requires exact retained state, candidate review and proposals')
     if a.mode=='gb1' and not a.goal:p.error('--goal required')
     if a.mode=='gb2' and a.operate:return operating_cli(a)
     print(json.dumps(gb2(a) if a.mode=='gb2' else gb1(a),indent=2))

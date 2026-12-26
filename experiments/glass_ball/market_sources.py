@@ -22,7 +22,8 @@ import threading
 import time
 import urllib.robotparser
 import xml.etree.ElementTree as ET
-from concurrent.futures import ThreadPoolExecutor
+from collections import OrderedDict
+from concurrent.futures import Future, ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, build_opener
@@ -280,11 +281,19 @@ def contracts(phrase, post=post_json, today=None):
 
 class Sources:
     def __init__(self, index=None, fetch=web.fetch, post=post_json, prepared=None, reviewed=None):
-        self.reviewed = reviewed
         self.fetch, self.post = fetch, post
         self.index = index if index is not None else Index(fetch)
         self.lock, self.robots, self.cache, self.errors = threading.Lock(), {}, {}, []
         self.prepared_pages = {}
+        self.reviewed = reviewed
+        # Read-only price-guide body snapshots for THIS Sources instance (one
+        # coordinator/preflight session), never persisted across runs. The raw
+        # body, not any question-specific interpretation, is reused.
+        self._guide_snapshots, self._guide_inflight = OrderedDict(), {}
+        self._guide_bytes = 0
+        self._read_metrics = {'live_fetches':0, 'snapshot_hits':0, 'coalesced_waits':0,
+                              'prepared_hits':0, 'failed_fetches':0, 'evictions':0,
+                              'source_fetch_seconds':0.0, 'coalesced_wait_seconds':0.0}
         if isinstance(prepared, dict):
             for row in prepared.get('search_cache',[]):
                 if isinstance(row,dict) and isinstance(row.get('hits'),list) and row['hits']:
@@ -334,15 +343,80 @@ class Sources:
                 self.robots[host] = rules
         return rules.can_fetch(web.CLIENT, url)
 
-    def read(self, item, parse):
-        """The page's text, or a stated reason it could not be read. API answers carry their own text."""
-        if item.get('text'):
-            return item['text']
-        if prepared := self.prepared_page(item):
-            return prepared
+    def _retrieve(self, item, parse):
         if not self.allowed(item['url']):
             raise ValueError('the site asks automated readers not to read this page')
         text = parse(self.fetch(item['url'], timeout=45, source=True).decode('utf8', 'replace'))
         if len(text) < 400:
             raise ValueError('the page has no readable text')
         return text
+
+    def read_snapshot_metrics(self):
+        with self.lock:
+            return dict(self._read_metrics, cached_pages=len(self._guide_snapshots),
+                        cached_body_bytes=self._guide_bytes,
+                        authority='SESSION_GUIDE_RETRIEVAL_ONLY_NOT_SEMANTIC_ADMISSION_OR_GPU_WALL_TIME')
+
+    def read(self, item, parse):
+        """Reuse one successful guide snapshot in the same session. Each actual
+        question still gets its own extraction and source/quote admission. API,
+        web and filing sources retain existing freshness and fetch behavior.
+        Neither inline bodies nor authenticated preflight snapshots are replaced.
+        """
+        if item.get('text'):
+            return item['text']
+        if prepared := self.prepared_page(item):
+            with self.lock:
+                self._read_metrics['prepared_hits'] += 1
+            return prepared
+        if item.get('kind') != 'guide':
+            return self._retrieve(item, parse)
+        key = (item['url'], parse)
+        try:
+            hash(key)
+        except TypeError:
+            return self._retrieve(item, parse)
+        with self.lock:
+            if key in self._guide_snapshots:
+                text, size = self._guide_snapshots[key]
+                self._guide_snapshots.move_to_end(key)
+                self._read_metrics['snapshot_hits'] += 1
+                return text
+            pending = self._guide_inflight.get(key)
+            owner = pending is None
+            if owner:
+                pending = self._guide_inflight[key] = Future()
+                self._read_metrics['live_fetches'] += 1
+            else:
+                self._read_metrics['coalesced_waits'] += 1
+        started = time.monotonic()
+        if not owner:
+            try:
+                return pending.result()
+            finally:
+                with self.lock:
+                    self._read_metrics['coalesced_wait_seconds'] += time.monotonic()-started
+        try:
+            text = self._retrieve(item, parse)
+            size = len(text.encode('utf8'))
+            with self.lock:
+                # Bound resource use without truncating the source.
+                if size <= 64 * 1024 * 1024:
+                    while self._guide_snapshots and (len(self._guide_snapshots) >= 256 or
+                            self._guide_bytes + size > 64 * 1024 * 1024):
+                        _, (_, old_size) = self._guide_snapshots.popitem(last=False)
+                        self._guide_bytes -= old_size
+                        self._read_metrics['evictions'] += 1
+                    self._guide_snapshots[key] = (text,size)
+                    self._guide_bytes += size
+            pending.set_result(text)
+            return text
+        except BaseException as exc:
+            with self.lock:
+                self._read_metrics['failed_fetches'] += 1
+            pending.set_exception(exc)
+            raise
+        finally:
+            with self.lock:
+                self._read_metrics['source_fetch_seconds'] += time.monotonic()-started
+                self._guide_inflight.pop(key,None)

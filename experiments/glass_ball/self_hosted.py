@@ -12,6 +12,7 @@ import os
 import re
 import threading
 import time
+import uuid
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import urlsplit
@@ -87,7 +88,7 @@ def _stream(endpoint, body, key, timeout):
     return {'model': model, 'content': ''.join(text), 'reasoning': ''.join(thought), 'finish': finish, 'usage': usage}
 
 
-def complete(endpoint, model, instruction, input_data, *, max_tokens, timeout, parse, effort=None, temperature=TEMPERATURE):
+def complete(endpoint, model, instruction, input_data, *, max_tokens, timeout, parse, effort=None, temperature=TEMPERATURE, trace=None):
     """One parsed answer. A broken transport or an unreadable answer is asked again; a readable one never is."""
     if not is_pod_url(endpoint):
         raise ValueError('only this project\'s own self-hosted pod is permitted')
@@ -97,6 +98,7 @@ def complete(endpoint, model, instruction, input_data, *, max_tokens, timeout, p
     effort = effort or os.environ.get('GB2_REASONING_EFFORT', 'high')
     until = time.monotonic() + timeout
     failure, own = None, MODELS.get(model, {})
+    call_id = uuid.uuid4().hex
     for attempt in range(ATTEMPTS):
         left = until - time.monotonic()
         if left < 5:
@@ -106,24 +108,31 @@ def complete(endpoint, model, instruction, input_data, *, max_tokens, timeout, p
                              {'role': 'user', 'content': json.dumps(input_data, ensure_ascii=False)}],
                 'temperature': temperature if attempt == 0 else max(temperature, 0.8), 'top_p': TOP_P,
                 'max_tokens': REASONING_TOKENS + 4 * max_tokens, 'reasoning_effort': own.get('effort', {}).get(effort, effort), **own.get('sampling', {})}
-        started = time.monotonic()
-        row = {'attempt': attempt + 1, 'model': model, 'effort': effort, 'instruction': instruction, 'input': input_data}
+        started = time.monotonic_ns()
+        row = {'attempt': attempt + 1, 'model': model, 'effort': effort, 'instruction': instruction, 'input': input_data,
+               'logical_call_id': call_id, 'clock_version': 'attempt-v1', 'attempt_started_monotonic_ns': started,
+               'attempt_started_epoch_ns': time.time_ns(), 'trace': dict(trace or {})}
+        def record_attempt():
+            end = time.monotonic_ns()
+            _record(dict(row, attempt_finished_monotonic_ns=end, attempt_finished_epoch_ns=time.time_ns(),
+                         seconds=round((end-started)/1e9,2)))
         try:
             got = _stream(endpoint, body, key, left)
-            row.update(got, seconds=round(time.monotonic() - started, 2))
+            row.update(got)
             if got['model'] != model:
                 raise ValueError('unexpected self-hosted model identity')
             if got['finish'] != 'stop':
                 raise ValueError('self-hosted model output truncated: ' + str(got['finish']))
             result = parse(got['content'])
-            _record(row)
+            record_attempt()
             return result
         except HTTPError as exc:
             failure = ValueError(f'self-hosted model HTTP {exc.code}: ' + exc.read(300).decode('utf8', 'replace'))
             permanent = 400 <= exc.code < 500 and exc.code not in (408, 429)
         except (ValueError, OSError) as exc:
             failure, permanent = exc, False
-        _record(dict(row, error=str(failure)[:400], seconds=round(time.monotonic() - started, 2)))
+        row['error'] = str(failure)[:400]
+        record_attempt()
         if permanent:
             break
         time.sleep(min(5 * (attempt + 1), max(0, until - time.monotonic())))

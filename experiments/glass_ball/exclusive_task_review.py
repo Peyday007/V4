@@ -9,7 +9,7 @@ authenticate that separate response using its protected reviewer path. There
 is deliberately no positive paid admission path in this module.
 """
 from collections import Counter
-from reviewed_source_priority import KEYS, DECISIONS, digest, fingerprint, is_hash
+from reviewed_source_priority import KEYS, DECISIONS, digest, fingerprint, is_hash, flat
 
 REQUEST_PROTOCOL = 'gb2_exclusive_task_review_request_v1'
 RESPONSE_PROTOCOL = 'gb2_exclusive_task_review_response_v1'
@@ -87,21 +87,36 @@ def _known_sources(focus, source_request, source_response, summary):
             _require(all(q.get(k) == target.get(k) for k in ('kind','phrase','decision_target')) and
                      q.get('question') == target.get('to_learn') and _text(q.get('buyer')) and
                      _text(q.get('transaction')), 'source question scope differs from active focus')
+            # A later explicit frame cannot reuse an earlier buyer/job simply
+            # because its literal research question is unchanged. Historical
+            # focus rows without a declared frame still use the exact source scope.
+            entry = scoped[q['candidate']]
+            if 'research_frame' in entry:
+                frame = entry['research_frame']
+                _require(isinstance(frame, dict) and
+                         all(_text(frame.get(k)) for k in ('customer', 'job')) and
+                         flat(frame['customer']) == flat(q['buyer']) and
+                         flat(frame['job']) == flat(q['transaction']),
+                         'source scope differs from declared focus frame')
             active[ident] = q
             answers[ident] = ds[ident]
     accepted = {}
     for row in _rows(summary.get('accepted'), 300, 'missing protected source admissions'):
         ident = row.get('question_sha256')
         q, answer = active.get(ident), answers.get(ident)
+        # V5 authenticates the raw response body and separately binds its
+        # normalized exact source span. Preserve both identities.
+        raw_quote=answer.get("quote") if answer is not None else None
+        quote=flat(raw_quote) if isinstance(raw_quote,str) else None
         _require(q is not None and answer is not None and ident not in accepted and
                  row.get('candidate') == q['candidate'] and row.get('source_sha256') == q['text_sha256'] and
                  row.get('decision') in DECISIONS and row.get('decision') == answer.get('decision') and
-                 _text(answer.get('quote'), 500) and digest(answer['quote']) == row.get('quote_sha256'),
+                 _text(quote, 500) and digest(quote) == row.get('quote_sha256'),
                  'source admission does not bind exact scope and quote')
         accepted[ident] = {
             'question_id':ident, 'buyer':q['buyer'], 'transaction':q['transaction'],
             'question':q['question'], 'source_sha256':q['text_sha256'], 'source_url':q['url'],
-            'quote_sha256':row['quote_sha256'], 'quote':answer['quote'],
+            'quote_sha256':row['quote_sha256'], 'quote':quote,
             'source_review_decision':row['decision']
         }
     _require(len({active[i]['candidate'] for i in accepted}) == summary.get('ready_candidate_count'),
@@ -183,6 +198,7 @@ def stage(focus, source_request, source_response, summary, proposals):
     active, accepted = _known_sources(focus, source_request, source_response, summary)
     scoped=focus['focus']
     _require(isinstance(proposals,dict) and set(proposals)<=set(scoped),'task proposals exceed active focus')
+    focus_id, request_id, summary_id = map(fingerprint,(focus,source_request,summary))
     items=[]
     for name, scope in scoped.items():
         all_ids=[i for i,q in active.items() if q['candidate']==name]
@@ -194,14 +210,13 @@ def stage(focus, source_request, source_response, summary, proposals):
         material={'candidate': name, 'focus_question':scope['question'], 'proposal':spec,
                   'reviewed_source_receipts':reviewed,'unanswered_source_question_ids':sorted(set(all_ids)-set(accepted)),
                   'deferred_reasons':reasons}
-        item={**material,'task_id':fingerprint([source_request['context'],fingerprint(focus),
-                    fingerprint(source_request),fingerprint(summary),material]),
+        item={**material,'task_id':fingerprint([source_request['context'],focus_id,request_id,summary_id,material]),
               'route':'DEFER_FREE_OR_EXTERNAL_WORK' if reasons else 'PROPOSE_INDEPENDENT_EXCLUSIVE_TASK_REVIEW'}
         items.append(item)
     return {'protocol':REQUEST_PROTOCOL,'authority':SHAPE_AUTHORITY,'context':source_request['context'],
-            'ledger_fingerprint':focus['ledger_fingerprint'],'focus_fingerprint':fingerprint(focus),
-            'source_request_fingerprint':fingerprint(source_request),'source_response_fingerprint':fingerprint(source_response),
-            'source_summary_fingerprint':fingerprint(summary),'items':items,'outside_focus':focus['other_candidates'],
+            'ledger_fingerprint':focus['ledger_fingerprint'],'focus_fingerprint':focus_id,
+            'source_request_fingerprint':request_id,'source_response_fingerprint':fingerprint(source_response),
+            'source_summary_fingerprint':summary_id,'items':items,'outside_focus':focus['other_candidates'],
             'counts':{'focused':len(items),'outside_focus':len(focus['other_candidates']),
                       'proposed':sum(not x['deferred_reasons'] for x in items),'paid_ready':0},
             'commercial_qualification':False,'rental_authorized':False}

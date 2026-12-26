@@ -1,0 +1,120 @@
+{
+  "actual_ledger_negative": {
+    "candidate_review_calls": 0,
+    "execution_authorized": false,
+    "plan_review_calls": 0,
+    "qualified": 0,
+    "review_due": 0,
+    "selected_plan": null,
+    "sha256_after": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+    "sha256_before": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+    "unchanged": true
+  },
+  "authority": "CONTROLLED_DERIVED_V4_SHARED_TRANSACTION_SMOKE_ONLY_NOT_MARKET_PROOF",
+  "controlled": {
+    "admitted_count": 10,
+    "admitted_ids": [
+      "fe029e6501f",
+      "ff5205cdf15",
+      "ff40b3284f6",
+      "f4e7f4c0827",
+      "f8bcdcd98fe",
+      "f6946846ab1",
+      "feb1d9f280b",
+      "f8b979feb39",
+      "f3ccef0ab38",
+      "f991b8d518b"
+    ],
+    "candidate_packet_fingerprint": "63eadbec6ffe663d5623df8c817fcdb9e162fae46a4aaadce7289ba0953977b0",
+    "candidate_review_stage": "INDEPENDENT_REVIEW_DUE",
+    "conditional_cash_target_met": true,
+    "execution_authorized": false,
+    "mechanism_label": "existing freight fixture, synthetic not a recommendation",
+    "mock_candidate_review_calls": 2,
+    "mock_candidate_review_unique_comment_ids": 1,
+    "mock_separate_whole_plan_review_calls": 1,
+    "prepared_body_sha256": "438fbbac0f383b2733e47e823c84a1790890290d36c73e08b06f014a4f6369f4",
+    "prepared_candidate_count": 1,
+    "prepared_fingerprint": "b51f7818747bb022f70c15ae7f873a4fe42317d5fdd49885f121ebe618edff7d",
+    "rejected_forged_amount_count": 1,
+    "rejection": "the quote does not state the figure",
+    "selected_plan": null,
+    "source_evidence_readiness": "NOT_VERIFIED",
+    "source_query_count": 1,
+    "source_read_count": 1,
+    "unresolved_external_receipts": true,
+    "whole_plan_claim_status": "AUTHENTICATED_COMMENT_CLAIM_UNRESOLVED",
+    "whole_plan_request_fingerprint": "30099349fd01a7203744a988acc7b89c29cfc6c41d7cfd016fa70d777d6d071d"
+  },
+  "limits": [
+    "All fixture source text, economics, objective and mock reviewer identities are controlled; none prove market demand or owner commercial objective.",
+    "The source collection, admission, scope, packet, conditional cash and review-routing functions are actual derived V4 code; original af2065 bundle, positive full-plan receipt lineage, live approval and deployment are unavailable.",
+    "Mock PASS claims intentionally remain unresolved; actual retained ledger permits no plan selection."
+  ],
+  "operations": {
+    "model_calls": 0,
+    "network_calls": 0,
+    "private_receipts_accessed": 0,
+    "real_review_authentication": 0,
+    "spend": 0
+  },
+  "script_sha256": "837dcdd41b97de3760ea352c1d456371e93ec597cf8df20fa99c2d5a6b6e0121",
+  "tested_code": {
+    "gpu_session.py": {
+      "git_blob_sha1": "2da49df7954fa528b0d808791ddf609b25a8b956",
+      "sha256": "abc9c0af4b379e6eeed2c074331f5beb1fd52d680d7ce6098e2b4cd05a951620"
+    },
+    "investigation.py": {
+      "git_blob_sha1": "47add4409e65394c98a1d6cfc3bdaf0287eba7db",
+      "sha256": "9e2d7843aba84b652b48438ccce91b4a9b63706ed6353027f38f3d8dbfb74e94"
+    },
+    "market_sources.py": {
+      "git_blob_sha1": "ef4d2158f13718f23ddedf05a6a4553a3beb91ba",
+      "sha256": "613a26b5a23a39c7bba694aa1d10e3f020f0f17e7bcaa2333348615b558213e7"
+    },
+    "plan_integration.py": {
+      "git_blob_sha1": "3bbb1e662d06f62f6dd23bf44645054acbb58d42",
+      "sha256": "3d57e104faef7d93bb58881964f8aa6f73cc8fb0be8418b8591c8b65c51075bb"
+    },
+    "planning.py": {
+      "git_blob_sha1": "1621b73b57dd018e1e9b5726cd24cdd1e13a8eb6",
+      "sha256": "ff56a8723a77265f3bb840a5d084b60dc447cd90672d9bc60ae0eb4ed6c50d66"
+    },
+    "qualification.py": {
+      "git_blob_sha1": "3ac3da31964eb9cfe17246759a5aa844f5c2ff06",
+      "sha256": "74a588ba39f30a3a069e461574b45195ec3c4cf22c77137a199926fa31df572c"
+    },
+    "research_preflight.py": {
+      "git_blob_sha1": "574afa3a6fadf7ab8f97ff7fa64e7e091406f51a",
+      "sha256": "bd2895db527f4505045b7f2193303a2c696496f2ef0d1150aaa3e1535a6cfd6f"
+    },
+    "runtime.py": {
+      "git_blob_sha1": "6f9ab70960ddd22b63b992d486532e5d44446f95",
+      "sha256": "adaad6e9c00a7f2306d4e1df4016482239350e59e6cc4637840cdb31e8ab4612"
+    },
+    "test_candidate_review_bridge.py": {
+      "git_blob_sha1": "dcce5a0112461e42f9ea50a440646ed4fa7129af",
+      "sha256": "6edde8a83653813f550ef5f08a0c1c8407d0884b7bc446ad54634f29fdea7b67"
+    },
+    "test_objective_fit_packet.py": {
+      "git_blob_sha1": "6942d35844e3e012823b2c8dde02c0bbffb8f074",
+      "sha256": "f5d184602fde6cbc46ed6809cde427923b402114455e01138e4e5a66cd251487"
+    },
+    "test_plan_integration.py": {
+      "git_blob_sha1": "87786590a817946230fdc5480cc75e6af37c1a1f",
+      "sha256": "11a2ba8b6f52e813045608fbe98eb35e065a984cde5c26b081f47ac363baf498"
+    },
+    "test_plan_review_response.py": {
+      "git_blob_sha1": "a5001ce7a6464f723b57aaef432975ff30eee7cc",
+      "sha256": "a90d113f1a1badb29238f4eff03155aa9c2ad9d6b04c8d354c236c89f162a66c"
+    },
+    "test_preflight_qualification.py": {
+      "git_blob_sha1": "d152c0326e4daa332a3f288452f546ef0b2b9e1b",
+      "sha256": "b22252ce9843c9ca660cc195882ef9adce57613c60a0b85788185e4def5554ea"
+    },
+    "test_protected_plan_review_bridge.py": {
+      "git_blob_sha1": "9174a6df37bf72dbf0eaa721858ce26749b73154",
+      "sha256": "890f97ebeec761b3637df938b41c7b34669e566000663a56449894ada2e33b86"
+    }
+  }
+}

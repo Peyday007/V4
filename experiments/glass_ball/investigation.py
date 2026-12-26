@@ -75,7 +75,7 @@ VOLUME = re.compile(r'property[- ]manag|landlord|\bhoas?\b|homeowners?.? associa
 # A figure in a worked example measures nothing.
 EXAMPLE = re.compile(r"\bexample:|\blet['\u2019]?s say|\bsuppose\b|\bimagine\b|\bhypothetical|\bif you (?:spent|spend|pay|paid|charged?|got)\b|\bexample (?:time|job|budget|calculation|breakdown|scenario)", re.I)
 # What a quote must at least mention to show the thing it is cited for.
-SHOWS = {'cash_timing': re.compile(r'deposit|up ?front|in advance|down payment|upon completion|on completion|when the (?:job|work)|after the (?:job|work)|net[ -]?\d+|invoice|payment (?:schedule|terms|plan)|due |prepa|installment|balance', re.I),
+SHOWS = {'cash_timing': re.compile(r'deposit|up ?front|in advance|down payment|upon completion|on completion|when the (?:job|work)|after the (?:job|work)|net[ -]?\d+|invoice|payment (?:schedule|terms|plan)|due (?!to\b|for\b)|prepa|installment|balance', re.I),
          'acquisition': re.compile(r'\blead|customer|client|referral|advertis|market|\bbid|contract|website|door[- ]to[- ]door|network|word of mouth|\bads?\b', re.I),
          'obligations': re.compile(r'licen[sc]|permit|insur|bond|certif|regulat|code|law|requir|osha|epa\b', re.I)}
 # Unit conversions only. Any other number in a formula would be a figure nobody published.
@@ -260,6 +260,65 @@ def normalize_general_coverage_shape(model, findings):
     return (dict(model, covers=dict(covers, **changes)), receipts) if changes else (model, [])
 
 
+def normalize_explicit_unknown_coverage(model):
+    """Rebind only an explicitly named, already charged, wholly unknown cost.
+
+    This is representation correction, never a waiver or numeric admission.
+    Require an exact category-prefixed identifier, exact negative-evidence
+    wording, absent citations and both bounds explicitly null. No synonym or
+    role inference. Preserve the original reason verbatim in the work receipt.
+    """
+    if not isinstance(model, dict):
+        return model, []
+    covers, rows = model.get('covers'), model.get('inputs')
+    if not isinstance(covers, dict) or not isinstance(rows, list):
+        return model, []
+    if not all(isinstance(model.get(k), str) and 0 < len(model[k]) <= 2000
+               for k in ('revenue', 'direct_costs')):
+        return model, []
+    try:
+        direct = unit_economics.names_in(model['direct_costs'].lower())
+        revenue = unit_economics.names_in(model['revenue'].lower())
+    except (SyntaxError, ValueError, TypeError, RecursionError):
+        return model, []
+    counts = {}
+    for row in rows:
+        if isinstance(row, dict) and isinstance(row.get('name'), str):
+            key = row['name'].lower()
+            counts[key] = counts.get(key, 0) + 1
+    changes, receipts = {}, []
+    suffixes = (' not quantified; no supporting cost evidence',
+                ' not disclosed; no supporting evidence',
+                ' not documented; no supporting evidence',
+                ' not documented; no numeric evidence found')
+    for part in GENERAL_PARTS:
+        val = covers.get(part)
+        if (not isinstance(val, dict) or set(val) != {'reason', 'finding_ids'}
+                or val['finding_ids'] != [] or not isinstance(val['reason'], str)):
+            continue
+        eligible = []
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            name = row.get('name')
+            if (not isinstance(name, str) or not re.fullmatch(r'[a-z][a-z0-9_]{1,60}', name)
+                    or not name.startswith(part + '_') or counts.get(name) != 1
+                    or name not in direct or name in revenue
+                    or row.get('role') not in ('cost', 'rate')
+                    or not {'low','high','finding_ids'} <= row.keys()
+                    or row['low'] is not None or row['high'] is not None or row['finding_ids'] != []
+                    or any(isinstance(other, list) and name in other for k, other in covers.items() if k != part)):
+                continue
+            label = ' '.join('percentage' if token == 'pct' else token for token in name.split('_'))
+            if any(val['reason'].lower() == label + suffix for suffix in suffixes):
+                eligible.append(name)
+        if len(eligible) == 1:
+            changes[part] = eligible
+            receipts.append({'category': part, 'input': eligible[0], 'original': copy.deepcopy(val),
+                             'authority': 'EXPLICIT_UNKNOWN_COST_REFERENCE_NOT_EVIDENCE'})
+    return (dict(model, covers=dict(covers, **changes)), receipts) if changes else (model, [])
+
+
 def uncovered_general(model, findings):
     """Non-service mechanisms must explicitly price all cost categories or cite
     why one does not apply. Unknowns stay in the arithmetic, not in prose."""
@@ -434,6 +493,33 @@ def normalize_payroll_charge(model, findings):
     return dict(model,direct_costs=ast.unparse(expr)), changed
 
 
+def patch_arithmetic_context(model, findings, standing=None):
+    """Compute the exact proposed correction base against today's held evidence.
+
+    A previous accepted result belongs to a different model/evidence snapshot
+    after a rejected retry. A current arithmetic result is diagnostic only;
+    it has NOT passed coverage, buyer/scope, challenge or qualification gates.
+    No edit to the actual proposal, admitted findings or accepted result.
+    """
+    context = {'authority':'CURRENT_PATCH_BASE_ARITHMETIC_ONLY_NOT_VALIDATION',
+               'result':None, 'arithmetic_error':None}
+    try:
+        proposed = copy.deepcopy(model)
+        if standing:
+            proposed['direct_costs'], _ = normalize_automatic_charges(
+                proposed.get('revenue'), proposed.get('direct_costs'))
+            proposed, _ = normalize_payroll_charge(proposed, findings)
+        else:
+            if not all(isinstance(proposed.get(k), str) and proposed[k].strip()
+                       for k in ('revenue','direct_costs')):
+                raise ValueError('revenue and direct_costs are required')
+            proposed['contribution'] = f"({proposed['revenue']}) - ({proposed['direct_costs']})"
+        context['result'] = compute(proposed, findings, standing=standing)
+    except (ValueError, TypeError, KeyError, AttributeError, SyntaxError, RecursionError, OverflowError) as exc:
+        context['arithmetic_error'] = str(exc)[:500]
+    return context
+
+
 def patch_instruction(home_service):
     """Supply the actual patch schema for this transaction profile, not a union
     of two incompatible accounting conventions."""
@@ -513,10 +599,10 @@ def normalize_home_service_patch(previous, patch, standing):
 def preserve_derived_charge_removal(previous, patch, result, objections, standing):
     """A computed standing charge is not an editable model input.
 
-    Keep the exact unresolved objection and unapplied removal in a receipt.
-    Project only a nonexistent code-supplied charge with the exact current
-    computed basis; other edits still face the normal full validator and the
-    resulting model still faces the normal challenge. Never reduce a charge.
+    Keep unresolved objections and unapplied removals in receipts. Project
+    only nonexistent code-supplied charges with the exact current computed
+    basis. Other edits face all normal gates. Never reduce a charge or claim
+    that its basis or a possible duplicate cost has been resolved.
     """
     if not standing or not all(isinstance(x,dict) for x in (previous,patch,result)):
         return patch,[]
@@ -524,40 +610,49 @@ def preserve_derived_charge_removal(previous, patch, result, objections, standin
     removals=patch.get('input_remove')
     updates=patch.get('input_updates',[])
     fields=patch.get('set',{})
-    if (not isinstance(rows,list) or not isinstance(removals,list) or len(removals)!=1
-        or not isinstance(removals[0],str) or removals[0] not in AUTOMATIC_CHARGES
+    if (not isinstance(rows,list) or not isinstance(removals,list) or not removals
+        or any(not isinstance(n,str) or n not in AUTOMATIC_CHARGES for n in removals)
+        or len(set(removals))!=len(removals)
         or not isinstance(updates,list) or not isinstance(fields,dict)
         or not isinstance(objections,list)):
         return patch,[]
-    name=removals[0]
     if any(not isinstance(r,dict) or not isinstance(r.get('name'),str) for r in rows+updates):
         return patch,[]
-    # No persisted input, replacement, or change to the economic expression
-    # or trade that generates its automatic cost.
-    if any(r['name'].lower()==name for r in rows+updates) or any(
+    # No real row, replacement, formula or trade change; every proposed
+    # removal must be read-only, not a mixed batch of legitimate row edits.
+    if any(r['name'].lower() in removals for r in rows+updates) or any(
         k in fields and fields[k]!=previous.get(k) for k in ('revenue','direct_costs','contribution','lead_trade')):
         return patch,[]
+    notes=[]
     try:
-        if any(name in unit_economics.names_in(previous[k].lower()) for k in ('revenue','direct_costs')):
-            return patch,[]
-        expected=overheads(standing,previous.get('lead_trade'))[name]
-        known=result['known'][name]
-        recorded=result['overheads'][name]
-        if (not isinstance(known,(list,tuple)) or tuple(known)!=tuple(expected[:2])
-            or not isinstance(recorded,(list,tuple)) or tuple(recorded)!=tuple([round(expected[0],4),round(expected[1],4),expected[2]])):
-            return patch,[]
+        for name in removals:
+            if any(name in unit_economics.names_in(previous[k].lower()) for k in ('revenue','direct_costs')):
+                return patch,[]
+            expected=overheads(standing,previous.get('lead_trade'))[name]
+            known=result['known'][name]
+            recorded=result['overheads'][name]
+            if (not isinstance(known,(list,tuple)) or tuple(known)!=tuple(expected[:2])
+                or not isinstance(recorded,(list,tuple)) or tuple(recorded)!=tuple([round(expected[0],4),round(expected[1],4),expected[2]])):
+                return patch,[]
+            related=[o for o in objections if isinstance(o,dict) and o.get('concerns')==name]
+            if len(related)>1:return patch,[]
+            o=related[0] if related else None
+            exact_wrong = o is not None and o.get('kind')=='wrong_value' and (o.get('low'),o.get('high'))==tuple(known)
+            explicit_unknown = o is not None and o.get('kind')=='not_evidence' and 'low' in o and 'high' in o and o['low'] is None and o['high'] is None
+            if len(removals)==1 and not exact_wrong:return patch,[]
+            if len(removals)>1 and o is not None and not (exact_wrong or explicit_unknown):return patch,[]
+            notes.append({'authority':'UNAPPLIED_DERIVED_CHARGE_REMOVAL_NOT_A_RESOLVED_OBJECTION',
+                          'unapplied_removal':name,'retained_automatic_bounds':list(known),
+                          'objection':copy.deepcopy(o)})
+            if len(removals)>1:notes[-1]['objection_resolved']=False
     except (TypeError,ValueError,KeyError,AttributeError,IndexError,SyntaxError):
         return patch,[]
-    matches=[o for o in objections if isinstance(o,dict) and o.get('concerns')==name
-             and o.get('kind')=='wrong_value' and (o.get('low'),o.get('high'))==tuple(known)]
-    if len(matches)!=1:return patch,[]
-    # Do not label this objection resolved. The actual cost stays in code;
-    # accepting this representation change alone cannot establish support.
-    return dict(patch,input_remove=[]),[{
-        'authority':'UNAPPLIED_DERIVED_CHARGE_REMOVAL_NOT_A_RESOLVED_OBJECTION',
-        'unapplied_removal':name,'retained_automatic_bounds':list(known),
-        'objection':copy.deepcopy(matches[0])}]
-
+    # A batch extension requires an explicit challenge to at least one exact
+    # cost's provenance. Unmatched removal intent is retained but never
+    # interpreted as an obligation waiver or duplicate-cost adjudication.
+    if len(removals)>1 and not any(n['objection'] is not None and n['objection'].get('kind')=='not_evidence' for n in notes):
+        return patch,[]
+    return dict(patch,input_remove=[]),notes
 
 def preserve_challenged_price_proxy(previous, delta, objections, findings, customer):
     """Keep an already cited, explicitly wrong-buyer proxy as a proxy, not a
@@ -806,6 +901,79 @@ def apply_model_patch(previous, patch):
     return m
 
 
+def preserve_still_referenced_cost(previous, delta, merged, standing=None):
+    """An explicit additive cost cannot disappear solely by dropping its row.
+
+    Preserve the old unresolved term, not its guessed amount or the proposed
+    nonapplicability claim. This is a narrow correction of a malformed merge,
+    not a decision that the cost applies or an approval of any other change.
+    All ordinary arithmetic, source, coverage and qualification gates follow.
+    """
+    try:
+        if not all(isinstance(x, dict) for x in (previous, delta, merged)):
+            return merged, []
+        if any(previous.get(k) != merged.get(k) for k in ('revenue','direct_costs','unit','lead_trade')):
+            return merged, []
+        direct = ast.parse(previous['direct_costs'].lower(), mode='eval').body
+        gross = ast.parse(previous['revenue'].lower(), mode='eval').body
+        def terms(node):
+            return (terms(node.left) + terms(node.right) if
+                    isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add) else [node])
+        counts = {}
+        for node in ast.walk(direct):
+            if isinstance(node, ast.Name):
+                counts[node.id] = counts.get(node.id, 0) + 1
+        bare = {node.id for node in terms(direct) if isinstance(node, ast.Name)}
+        gross_names = {node.id for node in ast.walk(gross) if isinstance(node, ast.Name)}
+        old, new = previous['inputs'], merged['inputs']
+        old_names = [r['name'].lower() for r in old]
+        new_names = [r['name'].lower() for r in new]
+        if len(set(old_names)) != len(old_names) or len(set(new_names)) != len(new_names):
+            return merged, []
+        updated = {r['name'].lower() for r in delta.get('input_updates', [])}
+        removed = delta.get('input_remove', [])
+        if len(set(removed)) != len(removed):
+            return merged, []
+        old_covers, new_covers = previous['covers'], merged['covers']
+        restored, notes = copy.deepcopy(merged), []
+        for row in old:
+            name = row['name']
+            if (name != name.lower() or name not in removed or name in updated or name in new_names
+                    or name not in bare or counts[name] != 1 or name in gross_names
+                    or row.get('finding_ids') != [] or row.get('role') not in ('cost','assumption')):
+                continue
+            lo, hi = row.get('low'), row.get('high')
+            if not ('low' in row and 'high' in row and (lo is None and hi is None or
+                    row['role'] == 'assumption' and number(lo) and number(hi) and lo <= hi)):
+                continue
+            hits = [k for k,v in old_covers.items() if isinstance(v,list) and name in v]
+            if len(hits) != 1:
+                continue
+            k = hits[0]
+            prior, proposed = old_covers[k], new_covers.get(k)
+            if (len(set(prior)) != len(prior) or any(not isinstance(v,str) or v not in counts for v in prior)
+                    or not (proposed == [v for v in prior if v != name]
+                            or proposed == prior or isinstance(proposed,str) and bool(proposed.strip()))):
+                continue
+            # If the new category has a substantive change to other terms, do
+            # not overwrite it. Prose is only retained as a rejected proposal.
+            if isinstance(proposed,str) and prior != [name]:
+                continue
+            if any(isinstance(v,list) and name in v for other,v in new_covers.items() if other != k):
+                continue
+            if len(restored['inputs']) >= (14 if standing else 16):
+                return merged, []
+            restored['inputs'].append(dict(copy.deepcopy(row), low=None, high=None, finding_ids=[]))
+            restored['covers'][k] = copy.deepcopy(prior)
+            notes.append({'authority':'RESTORED_STILL_REFERENCED_UNKNOWN_COST_NOT_ADMITTED_EVIDENCE',
+                          'input':name,'prior_input':copy.deepcopy(row),'category':k,
+                          'proposed_coverage':copy.deepcopy(proposed),
+                          'scope_verified':False})
+        return (restored, notes) if notes else (merged, [])
+    except (ValueError, TypeError, KeyError, AttributeError, SyntaxError, OverflowError, RecursionError):
+        return merged, []
+
+
 def coverage_names(value):
     """Accept an exact formula fragment in a coverage list, not just an input
     name; it must still resolve to real names in the charged expression."""
@@ -912,6 +1080,82 @@ def example_bound_sources(sources, low, high):
     if not (number(low) and number(high) and all(any(unit_economics.states(f['quote'],v) for f in actual) for v in (low,high))):
         return []
     return actual
+
+
+# Explicit document context: source admission preserves the exact quote, but
+# terms establish a contract's rules rather than observed purchases or a
+# particular entrant's accepted account/role. Use only a narrow document
+# locator; do not blacklist a host, a market or every source by a platform.
+def terms_document(f):
+    try:
+        parsed=urlsplit(str(f.get('url','')))
+    except ValueError:
+        return False
+    slug=parsed.path.rstrip('/').rsplit('/',1)[-1].lower()
+    slug=re.sub(r'\.html?$', '', slug).replace('_','-')
+    return parsed.scheme in ('https','http') and bool(parsed.hostname) and slug in {
+        'terms','terms-of-service','terms-of-use','terms-and-conditions',
+        'terms-conditions','tos','user-agreement'}
+
+
+def terms_support_context_only(f, topic):
+    if not terms_document(f):
+        return False
+    q=flat(str(f.get('quote','')))
+    if topic=='demand':
+        return True
+    # A contingent access rule or the obligation to fulfill a possible
+    # future accepted contract does not demonstrate a reachable acquisition
+    # channel for this role, much less the entrant's compliance.
+    conditional=re.search(r'\b(?:contractually bound|to the extent permitted|subject to|not guaranteed|no guarantee|does not guarantee|if (?:matched|accepted|approved)|offer is accepted)\b',q,re.I)
+    if topic=='acquisition':
+        return bool(conditional)
+    if topic=='obligations':
+        # Keep actual explicit licensing/insurance/etc requirements usable;
+        # a permission subject to other rules alone cannot settle them.
+        return bool(conditional and not re.search(r'\b(?:must|shall|(?<!not )required to|(?<!not )require[ds]? an?)\b',q,re.I))
+    return False
+
+
+# A reported change, corporate accounting impairment or historic percentage
+# growth is not a matched transaction's price, expense, rate or unit count.
+# Only flag explicitly named metric links; preserve separately stated actual
+# transaction inputs, raw citations, and independent-review requirements.
+_AGGREGATE_CHANGE=re.compile(
+    r'\b(?:revenues?|sales|operating (?:costs?|expenses?))\s+(?:(?:increased|decreased|grew|fell|rose|declined)\s+(?:(?:by|approximately|about)\s+)?|(?:increase|decrease|growth|decline|drop)\s+(?:of|by)\s+(?:(?:approximately|about)\s+)?)\$\s*[\d,.]+\s*(?:million|billion)\b', re.I)
+_ACCOUNTING_IMPAIRMENT=re.compile(
+    r'\bgoodwill impairment(?: charges?)?\s+(?:of\s+)?\$\s*[\d,.]+(?:\s*(?:million|billion|thousand)\b)?', re.I)
+_HISTORIC_PERCENT_CHANGE=re.compile(
+    r'\b[\d,.]+\s*(?:%|percent\b)\s+(?:(?:year[- ]over[- ]year|quarter[- ]over[- ]quarter)\s+)?(?:surge|growth|increase|decrease|decline|drop)\s+in\s+(?:order volume|sales|revenue|operating (?:costs?|expenses?))\b',re.I)
+
+
+def performance_metric_sources(sources, role, low, high):
+    """None: no explicit metric conflict. []: contextual-only numeric bound.
+    Otherwise: original source objects with corroborating non-metric spans.
+    Mask only each explicit metric span in a temporary text view before the
+    bound check. A separate stated fee/cost in the same exact admitted quote
+    remains eligible; original quote/ID/receipt lineage is never rewritten.
+    This guard rejects an explicit misuse; it does not certify other scopes.
+    """
+    if role not in ('revenue','cost','rate','quantity'):
+        return None
+    masked=[]
+    contextual=False
+    for f in sources:
+        q=flat(str(f.get('quote','')))
+        residual=q
+        for pattern in (_AGGREGATE_CHANGE,_ACCOUNTING_IMPAIRMENT,_HISTORIC_PERCENT_CHANGE):
+            residual=pattern.sub(lambda m:' '*len(m.group(0)),residual)
+        contextual = contextual or residual!=q
+        if f.get('basis')!='projection':
+            masked.append((f,residual))
+    if not contextual:
+        return None
+    if not (number(low) and number(high)):
+        return []
+    if not all(any(unit_economics.states(residual,v) for _,residual in masked) for v in (low,high)):
+        return []
+    return [f for f,residual in masked if any(unit_economics.states(residual,v) for v in (low,high))]
 
 
 def with_example_context(findings, model, history):
@@ -1106,6 +1350,88 @@ def fraction_expression_conflicts(expression, fractions):
     return conflicts
 
 
+
+# Explicit negative payer-role guard: a sender's stated payment to a platform
+# is not the independent entrant's stated separate receipt. The arithmetic
+# still needs a source for the *claimed* operator amount; never substitute the
+# smaller receipt automatically, infer a role from a publisher, or certify
+# a match from these patterns. Only handle literal, fixed, same-unit dollar
+# claims with an own-receipt meaning; leave ambiguities to independent review.
+_PAYER_DOLLARS = r'(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]{1,2})?'
+_PAYER_UNIT = r'(?:for each|per)\s+(?:completed\s+)?'
+_PAYER_UNITS = r'(?:delivery|gig|job|order|booking|trip|service)'
+_OWN_PAYEE_ROLE = r'(?:entrant|(?:independent\s+)?(?:operator|driver|courier))'
+_OWN_RECEIPT_MEANING = re.compile(
+    r'(?:the\s+)?(?:actual\s+|own\s+)?(?P<role>'+_OWN_PAYEE_ROLE+
+    r")(?:['’]s)?\s+(?:fee|receipt|payout|income|earnings|revenue)"
+    r'(?:\s+'+_PAYER_UNIT+_PAYER_UNITS+r')?\.?' , re.I)
+_OWN_RECEIPT_AMOUNT = (
+    r'\b(?:the\s+)?(?P<payee>'+_OWN_PAYEE_ROLE+r')\s+received\s+(?:only\s+)?'
+    r'\$(?P<payout>'+_PAYER_DOLLARS+r')\s+')
+_PAYER_RECEIPT_UNIT = r'(?P<receipt_unit>'+_PAYER_UNITS+r')\b'
+_OWN_RECEIPT_CLAUSE = _OWN_RECEIPT_AMOUNT+_PAYER_UNIT+_PAYER_RECEIPT_UNIT
+_OWN_RECEIPT = re.compile(_OWN_RECEIPT_CLAUSE+r"\.?", re.I)
+_PLATFORM_PAYMENT_AMOUNT = (
+    r'\b(?:the\s+)?(?:sender|buyer|customer)\s+paid\s+(?:'
+    r'\$(?P<gross>'+_PAYER_DOLLARS+r')\s+to\s+(?:the\s+)?platform|'
+    r'(?:the\s+)?platform\s+\$(?P<gross2>'+_PAYER_DOLLARS+r'))')
+_OTHER_PAYEE_RECEIPT_PAIR = re.compile(
+    _PLATFORM_PAYMENT_AMOUNT+r'\s+'+_PAYER_UNIT+r'(?P<gross_unit>'+_PAYER_UNITS+r')\s*[.;]\s*'
+    +_OWN_RECEIPT_CLAUSE+r"\.?", re.I)
+# A single explicit shared unit following both amounts is equally scoped.
+# "for the same [completed] delivery" is required; a bare second unit
+# without this link cannot identify the first payment's unit.
+_OTHER_PAYEE_SHARED_UNIT_PAIR = re.compile(
+    _PLATFORM_PAYMENT_AMOUNT+r'\s*[.;]\s*'+_OWN_RECEIPT_AMOUNT+
+    r'for the same\s+(?:completed\s+)?'+_PAYER_RECEIPT_UNIT+r"\.?", re.I)
+
+
+def explicit_other_payee_sources(sources, role, meaning, low, high):
+    """None: this narrow contradiction is absent. []: retain disputed bound
+    as unknown. Otherwise retain separate exact own-receipt amount pointers
+    for existing arithmetic and independent review (not a scope approval).
+    All stored model rows, quoted bodies and source IDs remain unchanged.
+    """
+    own = _OWN_RECEIPT_MEANING.fullmatch(flat(str(meaning or '')))
+    if role != 'revenue' or not own or low != high:
+        return None
+    normalize = lambda s: re.sub(r'^independent\s+', '', s.lower())
+    dollars = lambda s: float(s.replace(',', ''))
+    own_role, contradicted, units = normalize(own['role']), set(), set()
+    for f in sources:
+        # Projections/examples are already handled by the ordinary gates.
+        if (f.get('basis') == 'projection' or financial_model_example(f)
+                or EXAMPLE.search(str(f.get('quote','')))):
+            continue
+        # Match the whole captured excerpt: a following tip, bonus, split
+        # payment or additional receipt may alter what those legs measure.
+        quote = flat(str(f.get('quote','')))
+        pair = _OTHER_PAYEE_RECEIPT_PAIR.fullmatch(quote)
+        same_unit = bool(pair and pair['gross_unit'].lower() == pair['receipt_unit'].lower())
+        if pair is None:
+            pair = _OTHER_PAYEE_SHARED_UNIT_PAIR.fullmatch(quote)
+            same_unit = bool(pair)
+        if (same_unit and normalize(pair['payee']) == own_role
+                and dollars(pair['gross'] or pair['gross2']) == low
+                and dollars(pair['payout']) != low):
+            contradicted.add(f['id'])
+            units.add(pair['receipt_unit'].lower())
+    if not contradicted:
+        return None
+    if len(units) != 1:
+        return []  # multiple incompatible source units, still unresolved
+    # An unrelated number or another projected worked example cannot stand
+    # in for an own-receipt source; exact independent role/amount/unit language
+    # retains a path to semantic review. A conflicted quote is not resolved
+    # by selecting one of its competing contexts.
+    return [f for f in sources if f['id'] not in contradicted
+            and f.get('basis') != 'projection' and not EXAMPLE.search(str(f.get('quote','')))
+            and (match := _OWN_RECEIPT.fullmatch(flat(str(f.get('quote','')))))
+            and normalize(match['payee']) == own_role
+            and match['receipt_unit'].lower() in units
+            and dollars(match['payout']) == low]
+
+
 def compute(model, findings, overrides=None, extra=(0.0, 0.0), standing=None):
     """The contribution of one unit over the published ranges. A figure the findings do not carry becomes unknown and
     is named in `dropped`; only a formula that cannot be read is refused. `overrides` {input: (low, high) or None} and
@@ -1176,6 +1502,16 @@ def compute(model, findings, overrides=None, extra=(0.0, 0.0), standing=None):
             scope_issues[name] = 'explicit other-scope price proxy; same operator, buyer and unit not established'
             dropped[name] = scope_issues[name]
             continue
+        if standing is None:
+            own_sources = explicit_other_payee_sources(raw_sources, kind, r.get('meaning'), a, b)
+            if own_sources == []:
+                scope_issues[name] = 'explicit other-payee gross payment is not the stated operator receipt'
+                dropped[name] = scope_issues[name]
+                continue
+            if own_sources is not None:
+                own_ids = {f['id'] for f in own_sources}
+                raw_ids = [i for i in raw_ids if i in own_ids]
+                raw_sources = own_sources
         # A worked-example document is not a measured price or expense, even
         # if its isolated quote was incorrectly labelled observed/estimate.
         example_actual = example_bound_sources(raw_sources, a, b)
@@ -1187,6 +1523,17 @@ def compute(model, findings, overrides=None, extra=(0.0, 0.0), standing=None):
             actual_ids = {f['id'] for f in example_actual}
             raw_ids = [i for i in raw_ids if i in actual_ids]
             raw_sources = example_actual
+        # Historic percentage growth, aggregate revenue changes and
+        # noncash accounting impairments remain context, not per-unit inputs.
+        metric_actual = performance_metric_sources(raw_sources, kind, a, b)
+        if metric_actual == []:
+            scope_issues[name] = 'historical performance or accounting metric is not a stated transaction input'
+            dropped[name] = scope_issues[name]
+            continue
+        if metric_actual is not None:
+            actual_ids = {f['id'] for f in metric_actual}
+            raw_ids = [i for i in raw_ids if i in actual_ids]
+            raw_sources = metric_actual
         if standing is None and raw_sources and all(f.get('basis') == 'projection' for f in raw_sources):
             scope_issues[name] = 'only projected scenario citations; actual transaction input not established'
             dropped[name] = scope_issues[name]
@@ -1396,6 +1743,37 @@ def implausible(result):
     return None
 
 
+def coverage_list_diagnostics(model):
+    """Describe already-refused prose in a name list, without changing the
+    refusal text or cost applicability. The original coverage gate still owns
+    acceptance and every downstream error-driven repair retains its input.
+    """
+    if not isinstance(model, dict) or not isinstance(model.get('covers'), dict):
+        return []
+    try:
+        used = set(unit_economics.names_in(str(model.get('direct_costs', '')).lower()))
+    except (ValueError, TypeError, SyntaxError, RecursionError):
+        return []
+    diagnostics = []
+    for part in PARTS:
+        value = model['covers'].get(part)
+        if not isinstance(value, list):
+            continue
+        bad = []
+        for item in value:
+            if (not isinstance(item, str) or len(item.split()) < 3
+                    or coverage_names(item) <= used):
+                continue
+            try:
+                unit_economics.names_in(item.lower())
+            except (SyntaxError, ValueError, TypeError):
+                bad.append(item[:500])
+        if bad:
+            diagnostics.append({'category':part, 'refused_prose_list_items':bad,
+                'authority':'COVERAGE_SHAPE_DIAGNOSTIC_NOT_COST_NONAPPLICABILITY_PROOF'})
+    return diagnostics
+
+
 def uncovered(model, result):
     """What the sum leaves out, as a refusal the model can act on, or None."""
     covers = model.get('covers') if isinstance(model.get('covers'), dict) else {}
@@ -1531,7 +1909,7 @@ DEMAND_HYPOTHETICAL = re.compile(r'\b(?:could|would|may|might|projected|forecast
 def actual_demand(f):
     quote = str(f.get('quote', ''))
     return (f.get('basis') == 'observed' and not financial_model_example(f) and not EXAMPLE.search(quote)
-            and f.get('source_kind') != 'contracts'
+            and f.get('source_kind') != 'contracts' and not terms_support_context_only(f, 'demand')
             and not DEMAND_HYPOTHETICAL.search(quote)
             and bool(OBSERVED_DEMAND.search(quote)))
 
@@ -1683,7 +2061,7 @@ def support_of(model, findings, standing=None):
     given = model.get('support') if isinstance(model.get('support'), dict) else {}
     for t in TOPICS:
         r = given.get(t) if isinstance(given.get(t), dict) else {}
-        ids = [i for i in r.get('finding_ids') or [] if i in held and not financial_model_example(held[i]) and (t not in SHOWS or SHOWS[t].search(held[i]['quote'])) and not (t == 'demand' and not actual_demand(held[i]))]
+        ids = [i for i in r.get('finding_ids') or [] if i in held and not financial_model_example(held[i]) and not terms_support_context_only(held[i],t) and (t not in SHOWS or SHOWS[t].search(held[i]['quote'])) and not (t == 'demand' and not actual_demand(held[i]))]
         if t == 'acquisition' and standing and model.get('lead_trade') in standing['leads']:
             out[t] = {'established': bool(ids) and r.get('established') is True and not standing.get('stale'), 'finding_ids': ids, 'reads': f"Benchmark only until scope and freshness verified: operators in this trade buy leads at ${standing['leads'][model['lead_trade']]} each and win about one in five to eight; that cost is in the sum."}
             continue
@@ -2463,6 +2841,10 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
         decisive=decision_query(candidate,dossier['frame'],{}, {},list(findings.values()),done) or decisive
     searches = [decisive] if decisive else tidy_searches(frame.get('searches'), set(done), 9)
     model = copy.deepcopy(base['model']) if base else None
+    if general and model:
+        model, unknown_repairs = normalize_explicit_unknown_coverage(model)
+        if unknown_repairs:
+            work.setdefault('general_unknown_coverage_repairs', []).extend(unknown_repairs)
     result = base['result'] if base else None
     challenge = stressed = None
     modeled_ids = set(carried) if base else set()
@@ -2487,6 +2869,10 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
             if shape_repairs:
                 answer['covers'] = normalized['covers']
                 work.setdefault('general_coverage_shape_repairs', []).extend(shape_repairs)
+            normalized, unknown_repairs = normalize_explicit_unknown_coverage(answer)
+            if unknown_repairs:
+                answer['covers'] = normalized['covers']
+                work.setdefault('general_unknown_coverage_repairs', []).extend(unknown_repairs)
             if omitted := uncovered_general(answer, list(findings.values())):
                 raise ValueError(omitted)
         got = compute(answer, list(findings.values()), standing=standing)
@@ -2524,15 +2910,30 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
                     refs = cited_findings(patch_base)
                     fresh = [brief(f) for i,f in findings.items() if i in new_ids]
                     fixed = [brief(f) for i,f in findings.items() if i not in new_ids and (i in refs or f.get('source_kind') == 'wage')]
+                    arithmetic_context = patch_arithmetic_context(patch_base, list(findings.values()), standing)
                     data = dict(packet, previous_model=patch_base, new_findings=fresh, retained_cited_findings=fixed,
                                 other_retained_evidence=[{k:f.get(k) for k in ('id','what','quote','low','high','unit','scope','url')} for i,f in findings.items() if i not in new_ids and i not in refs and f.get('source_kind') != 'wage'],
-                                validation_error=error, correct_these=objections, previous_result=result,
+                                validation_error=error, correct_these=objections, previous_result=arithmetic_context['result'],
+                                current_patch_arithmetic={'authority':arithmetic_context['authority'],
+                                                          'arithmetic_error':arithmetic_context['arithmetic_error']},
                                 economic_profile='transaction_specific' if general else 'home_service')
+                    if standing:
+                        shape_issues = coverage_list_diagnostics(patch_base)
+                        if shape_issues:
+                            data['cpu_coverage_list_shape'] = shape_issues
                     if support_feedback is not None and support_base == patch_base:
                         data['rejected_support_diagnostic']=support_feedback
                         work['support_patch_feedback_calls']=work.get('support_patch_feedback_calls',0)+1
                     work['patch_calls'] += 1
-                    delta = ask('patch', patch_instruction(bool(standing)) + ' ' + commercial_screen.POLICY, data, 1300)
+                    delta = ask('patch', patch_instruction(bool(standing)) +
+                                ' previous_result is CPU arithmetic for the exact previous_model and current held sources, '
+                                'not accepted commercial proof. If null, current_patch_arithmetic explains the refusal; '
+                                'repair it without deleting material costs. A known number is not buyer/scope validation. '
+                                'Resolve current dropped/unknown/widened inputs using matching evidence; do not copy an older result. '
+                                'For cpu_coverage_list_shape, lists contain only charged input names or formula fragments; '
+                                'a reason is a substantive sentence only when true non-applicability is independently supported. '
+                                'Do not merely unwrap refused prose or invent zero costs; keep an applicable cost unknown if needed. '
+                                + commercial_screen.POLICY, data, 1300)
                     if standing and objections:
                         delta, proxy_receipts = preserve_challenged_price_proxy(
                             patch_base, delta, objections, list(findings.values()), dossier['frame'].get('customer'))
@@ -2542,7 +2943,7 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
                     if period_receipts:
                         work.setdefault('unapplied_period_fee_annotations', []).extend(period_receipts)
                     if standing and objections:
-                        delta, derived_receipts = preserve_derived_charge_removal(patch_base, delta, result, objections, standing)
+                        delta, derived_receipts = preserve_derived_charge_removal(patch_base, delta, arithmetic_context['result'], objections, standing)
                         if derived_receipts:
                             work.setdefault('unapplied_derived_charge_removals', []).extend(derived_receipts)
                     delta, repairs = normalize_home_service_patch(patch_base, delta, standing)
@@ -2563,6 +2964,9 @@ def investigate(candidate, prior, ask, sources, parse, *, time_left=lambda: 1e9,
                                 normalize_automatic_charges)
                             if retained:
                                 work.setdefault('unpriced_bundled_cost_restorations', []).append(retained)
+                        answer, carried_costs = preserve_still_referenced_cost(patch_base, delta, answer, standing)
+                        if carried_costs:
+                            work.setdefault('still_referenced_unknown_costs', []).extend(carried_costs)
                     except ValueError as exc:
                         work['patch_errors'] += 1
                         malformed_patch = True

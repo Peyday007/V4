@@ -1,0 +1,734 @@
+{
+  "actual_original_available": false,
+  "actual_original_commit": "af2065b87367ebce484d5264ccdb46b384b7770c",
+  "authority": "EXACT_ISOLATED_PEER_TARGET_ALLOWLIST_NOT_CANONICAL_AF2065_OR_PRODUCTION",
+  "base_commit": "ff36456ba6fef400cbbc7a2edea3a7851621ad40",
+  "controlled_smoke": {
+    "actual_current_ledger_unchanged": true,
+    "actual_qualified": 0,
+    "actual_selected_plan": null,
+    "mock_review_only": true,
+    "receipt_sha256": "fbed2bbb50837dd887214de9c4b9f65770539466654485d3f7a0a60609fd0b4b",
+    "script_sha256": "837dcdd41b97de3760ea352c1d456371e93ec597cf8df20fa99c2d5a6b6e0121"
+  },
+  "deployment_safety": {
+    "branch_specific_git_deployment_enabled": false,
+    "git_actions_push_triggers_do_not_match_target": true,
+    "guarded_build_blocks_before_database_migration": true,
+    "production_changed": false,
+    "provider_docs": "https://vercel.com/docs/project-configuration/git-configuration"
+  },
+  "exclude": "No raw task/source/actual comparator packets, no ledger replacement, no replay receipt JSON, .pyc, merge-result or other temp outputs. Keep original source input history at base and owner refs. Exact actual d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295 ledger remains external immutable input, not peer branch 7424295dc5f62c7606e71f67f3a66b25dea55aeb9ce740f931769969b91777a8 copy.",
+  "files": {
+    "experiments/glass_ball/GOAL_2_CHECKPOINT.md": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner checkpoint (previously committed publicly)",
+      "projected_blob": "39f86979074ddc5081a18fadd72f43b788459773",
+      "remote_owner_blob": "39f86979074ddc5081a18fadd72f43b788459773"
+    },
+    "experiments/glass_ball/exclusive_task_replay.py": {
+      "base_blob": null,
+      "lineage": "G1 task replay CLI exact v3",
+      "projected_blob": "1986f3527c8130678695911a3dcf7a24a5c2e025",
+      "remote_owner_blob": null
+    },
+    "experiments/glass_ball/exclusive_task_review.py": {
+      "base_blob": "fa9345f2cce3fedc044fb49516fae54e0e23030b",
+      "lineage": "G1 task replay CLI exact v3",
+      "projected_blob": "67cdd630e62a4dc5a36db4e56a5993897147a7b3",
+      "remote_owner_blob": null
+    },
+    "experiments/glass_ball/goal2_batch_rejection_replay.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "024da0446aa8dc0be8547d7a55b798d30aafc142",
+      "remote_owner_blob": "024da0446aa8dc0be8547d7a55b798d30aafc142"
+    },
+    "experiments/glass_ball/goal2_capital_balance_replay.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "f6128938ed9c5acb54b0f5c96647201ae21f598c",
+      "remote_owner_blob": "f6128938ed9c5acb54b0f5c96647201ae21f598c"
+    },
+    "experiments/glass_ball/goal2_captured_dossiers.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "b6b6594d9a516a554033224378dee256962766d4",
+      "remote_owner_blob": "b6b6594d9a516a554033224378dee256962766d4"
+    },
+    "experiments/glass_ball/goal2_cash_allocation_replay.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "31adaaa2d049a2b5678d811142bc049069b5f78d",
+      "remote_owner_blob": "31adaaa2d049a2b5678d811142bc049069b5f78d"
+    },
+    "experiments/glass_ball/goal2_complex_cash_replay.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "e0f64f4f41811352a949dc4f7452441109854b57",
+      "remote_owner_blob": "e0f64f4f41811352a949dc4f7452441109854b57"
+    },
+    "experiments/glass_ball/goal2_current_merged_replay.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "a87ce3195df129c7c849da4488991633cc9cf673",
+      "remote_owner_blob": "a87ce3195df129c7c849da4488991633cc9cf673"
+    },
+    "experiments/glass_ball/goal2_dated_work_replay.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "02ce36b92ed2c30888ae1a128d0e101cb5f05710",
+      "remote_owner_blob": "02ce36b92ed2c30888ae1a128d0e101cb5f05710"
+    },
+    "experiments/glass_ball/goal2_failed_unit_cost_stress_replay.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "8dcb16b24e2f8cf2ece46550d3df9ae203fd00ce",
+      "remote_owner_blob": "8dcb16b24e2f8cf2ece46550d3df9ae203fd00ce"
+    },
+    "experiments/glass_ball/goal2_g1_review_replay.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "1b0754054133f7aa9ee7f22657ca1ce62f4b4575",
+      "remote_owner_blob": "1b0754054133f7aa9ee7f22657ca1ce62f4b4575"
+    },
+    "experiments/glass_ball/goal2_historical_preproof_replay.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "3f08a5654b52c96de7b564f37be7abebe353c597",
+      "remote_owner_blob": "3f08a5654b52c96de7b564f37be7abebe353c597"
+    },
+    "experiments/glass_ball/goal2_latest_dossier_replay.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "46745457701ff55eb7b9e3f9c9dd629afb91ece4",
+      "remote_owner_blob": "46745457701ff55eb7b9e3f9c9dd629afb91ece4"
+    },
+    "experiments/glass_ball/goal2_omitted_local_replay.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "efd9afc24ef22a19766838e4d9859d2380dd0a59",
+      "remote_owner_blob": "efd9afc24ef22a19766838e4d9859d2380dd0a59"
+    },
+    "experiments/glass_ball/goal2_payer_fixed_pilot_replay.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "ef48af7f12c19f5a6bedde3b70620fba020fad8d",
+      "remote_owner_blob": "ef48af7f12c19f5a6bedde3b70620fba020fad8d"
+    },
+    "experiments/glass_ball/goal2_payer_receipt_binding_replay.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "392e4d8353249b0b5edb15858b8352cc63d007e8",
+      "remote_owner_blob": "392e4d8353249b0b5edb15858b8352cc63d007e8"
+    },
+    "experiments/glass_ball/goal2_payer_route_replay.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "84516c9d48cb5e1d552460692d4ac3e6ab94a8c8",
+      "remote_owner_blob": "84516c9d48cb5e1d552460692d4ac3e6ab94a8c8"
+    },
+    "experiments/glass_ball/goal2_protected_plan_review_replay.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "6169f1900be95a4dd60b4279e8fe6b44894d5de6",
+      "remote_owner_blob": "6169f1900be95a4dd60b4279e8fe6b44894d5de6"
+    },
+    "experiments/glass_ball/goal2_receipt_span_replay.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "391d019490394cc80dec2eb57fb02268e1a7642b",
+      "remote_owner_blob": "391d019490394cc80dec2eb57fb02268e1a7642b"
+    },
+    "experiments/glass_ball/goal2_recurring_rejection_replay.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "da3cb9d41a8b00639970aabecd26d4103a9b1722",
+      "remote_owner_blob": "da3cb9d41a8b00639970aabecd26d4103a9b1722"
+    },
+    "experiments/glass_ball/goal2_runtime_projection_replay.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "4bcf2897ce54bb1c4fb43fed8ff874930bda4ac9",
+      "remote_owner_blob": "4bcf2897ce54bb1c4fb43fed8ff874930bda4ac9"
+    },
+    "experiments/glass_ball/goal2_source_contract_replay.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "e6efd777375a801bf1a20542488209bd4780d002",
+      "remote_owner_blob": "e6efd777375a801bf1a20542488209bd4780d002"
+    },
+    "experiments/glass_ball/goal2_source_role_replay.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "4e04c7fd896a6e515d44291a50fbf9baa8bfb91e",
+      "remote_owner_blob": "4e04c7fd896a6e515d44291a50fbf9baa8bfb91e"
+    },
+    "experiments/glass_ball/goal2_startup_allocation_replay.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "bf1cd8963fed0c6fa3387d28285cae48e4915e07",
+      "remote_owner_blob": "bf1cd8963fed0c6fa3387d28285cae48e4915e07"
+    },
+    "experiments/glass_ball/goal2_startup_binding_replay.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "53bacf96cdad8f6957e9d402c3cf294e2ee078f0",
+      "remote_owner_blob": "53bacf96cdad8f6957e9d402c3cf294e2ee078f0"
+    },
+    "experiments/glass_ball/goal2_startup_dimension_replay.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "5fcb2daa54208f579effb7699d1ca86286858245",
+      "remote_owner_blob": "5fcb2daa54208f579effb7699d1ca86286858245"
+    },
+    "experiments/glass_ball/goal4_attempt_attribution.py": {
+      "base_blob": null,
+      "lineage": "G4 source trace exact composed handoff",
+      "projected_blob": "ce1c6366c239797bfa6703f6c8745b1c58508e73",
+      "remote_owner_blob": null
+    },
+    "experiments/glass_ball/goal4_review_scope_replay.py": {
+      "base_blob": null,
+      "lineage": "G4 exact d188 reserve regression + import dependency",
+      "projected_blob": "e2bbaa07636e5489540ee10a1eb8dfacaeac3bf1",
+      "remote_owner_blob": "e2bbaa07636e5489540ee10a1eb8dfacaeac3bf1"
+    },
+    "experiments/glass_ball/gpu_session.py": {
+      "base_blob": "4f5de05722e957ccd99d422b05aaa45d7ab5c346",
+      "lineage": "G4 source trace exact composed handoff",
+      "projected_blob": "2da49df7954fa528b0d808791ddf609b25a8b956",
+      "remote_owner_blob": null
+    },
+    "experiments/glass_ball/investigation.py": {
+      "base_blob": "0e11387d3d9967d1fc831f4a3c7460faf5a14c67",
+      "lineage": "G4 coverage+G1 exact metric/payer stack",
+      "projected_blob": "47add4409e65394c98a1d6cfc3bdaf0287eba7db",
+      "remote_owner_blob": null
+    },
+    "experiments/glass_ball/market_sources.py": {
+      "base_blob": "1567d5dc8a0f201f81a7f7c12d219123acfd38ce",
+      "lineage": "G4 source trace exact composed handoff",
+      "projected_blob": "ef4d2158f13718f23ddedf05a6a4553a3beb91ba",
+      "remote_owner_blob": null
+    },
+    "experiments/glass_ball/plan_integration.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "3bbb1e662d06f62f6dd23bf44645054acbb58d42",
+      "remote_owner_blob": "3bbb1e662d06f62f6dd23bf44645054acbb58d42"
+    },
+    "experiments/glass_ball/planning.py": {
+      "base_blob": "b050a0d86ca671db6861bc2e1ac1cb2bca0b7c60",
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "1621b73b57dd018e1e9b5726cd24cdd1e13a8eb6",
+      "remote_owner_blob": "1621b73b57dd018e1e9b5726cd24cdd1e13a8eb6"
+    },
+    "experiments/glass_ball/research_preflight.py": {
+      "base_blob": "468956a550a49729ad3b69b99293c8b464ed54c2",
+      "lineage": "G1 focus-v2 plus G4 reserve",
+      "projected_blob": "574afa3a6fadf7ab8f97ff7fa64e7e091406f51a",
+      "remote_owner_blob": null
+    },
+    "experiments/glass_ball/runtime.py": {
+      "base_blob": "d1211743f298ba32414542bf34c8a9d19cded40e",
+      "lineage": "G1 exact review guard plus previously verified G2 runtime union: common b68c0bd0fef83ccb7b614b88b5104acc249d46d9, G2 6be0aef17ac3e0ddd920851b7d72652938b249f8, G1/G2 union 4ac2f15a1f09b4975dfb061c11e098458bedc2c0, G1 review-stage 1f00bd3c845d7cce277099fe97ed2e09f30e6390",
+      "projected_blob": "6f9ab70960ddd22b63b992d486532e5d44446f95",
+      "remote_owner_blob": "6be0aef17ac3e0ddd920851b7d72652938b249f8"
+    },
+    "experiments/glass_ball/self_hosted.py": {
+      "base_blob": "5283c698ed52e50de8ad5000f9d2857d6a2a7c61",
+      "lineage": "G4 source trace exact composed handoff",
+      "projected_blob": "85b7dfe5b7f8ee591856a8e90e363f0fa0667efd",
+      "remote_owner_blob": null
+    },
+    "experiments/glass_ball/test_acceptance.py": {
+      "base_blob": "9b928252da6b9df3d76f60493a19ad0e1c4c7993",
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "0c5790beef0ca7c6d0c99374fec65da9066f3688",
+      "remote_owner_blob": "0c5790beef0ca7c6d0c99374fec65da9066f3688"
+    },
+    "experiments/glass_ball/test_acquisition_cash.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "a11f15de5007c6be01b10709ce8d71c829bc4b19",
+      "remote_owner_blob": "a11f15de5007c6be01b10709ce8d71c829bc4b19"
+    },
+    "experiments/glass_ball/test_batch_cash.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "f3ba42e2718b22080ddd2fc19ec56ea5f8584e72",
+      "remote_owner_blob": "f3ba42e2718b22080ddd2fc19ec56ea5f8584e72"
+    },
+    "experiments/glass_ball/test_batch_delivery_rejection.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "62e86ad72365291b47199a3e9406a68a60a52b06",
+      "remote_owner_blob": "62e86ad72365291b47199a3e9406a68a60a52b06"
+    },
+    "experiments/glass_ball/test_batch_owner_time.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "b05101b7a75aa5707b7899188643038df946a2ff",
+      "remote_owner_blob": "b05101b7a75aa5707b7899188643038df946a2ff"
+    },
+    "experiments/glass_ball/test_candidate_construction.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "b7565f5b2c24c294408429cde716775d2a236a89",
+      "remote_owner_blob": "b7565f5b2c24c294408429cde716775d2a236a89"
+    },
+    "experiments/glass_ball/test_candidate_review_bridge.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "dcce5a0112461e42f9ea50a440646ed4fa7129af",
+      "remote_owner_blob": "dcce5a0112461e42f9ea50a440646ed4fa7129af"
+    },
+    "experiments/glass_ball/test_candidate_review_set_alignment.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "e39b8150135dbc734918e80ff1dcf8d9a2e79664",
+      "remote_owner_blob": "e39b8150135dbc734918e80ff1dcf8d9a2e79664"
+    },
+    "experiments/glass_ball/test_cash_allocation_review.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "9244484db5d856265727a2b4ac8c29f41f442fd8",
+      "remote_owner_blob": "9244484db5d856265727a2b4ac8c29f41f442fd8"
+    },
+    "experiments/glass_ball/test_committed_target.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "266e1d03aed407a0a10f28216739112bc02e380e",
+      "remote_owner_blob": "266e1d03aed407a0a10f28216739112bc02e380e"
+    },
+    "experiments/glass_ball/test_complex_cash_allocation_review.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "6a20568e6ed646fc542cb0e44fe9f8f6f2a910f1",
+      "remote_owner_blob": "6a20568e6ed646fc542cb0e44fe9f8f6f2a910f1"
+    },
+    "experiments/glass_ball/test_complex_review_recompute.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "4774b2ceb0204c39fe97944215d0da674fd489ae",
+      "remote_owner_blob": "4774b2ceb0204c39fe97944215d0da674fd489ae"
+    },
+    "experiments/glass_ball/test_dated_work_exposure.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "2a59ffa084933c32eda2e91ac79753dc497801da",
+      "remote_owner_blob": "2a59ffa084933c32eda2e91ac79753dc497801da"
+    },
+    "experiments/glass_ball/test_exclusive_task_replay.py": {
+      "base_blob": null,
+      "lineage": "G1 task replay CLI exact v3",
+      "projected_blob": "0fb7ac08e1a935f301b88af68dc04561f42d3cef",
+      "remote_owner_blob": null
+    },
+    "experiments/glass_ball/test_exclusive_task_review.py": {
+      "base_blob": "55ca961f5194f35c3ed1e131a65137cdc019a06f",
+      "lineage": "G1 task replay CLI exact v3",
+      "projected_blob": "d5e8d58f3fcd20d52abe80a2b51a70ebbe58bf1c",
+      "remote_owner_blob": null
+    },
+    "experiments/glass_ball/test_fit_admission_prerequisites.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "29b49db2ad9a200258506f88ffaedbedcb851b6a",
+      "remote_owner_blob": "29b49db2ad9a200258506f88ffaedbedcb851b6a"
+    },
+    "experiments/glass_ball/test_fixed_batch_pilot.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "0a02f08ae9f7c7ea8a4218aeecd74ee3fb3c5f30",
+      "remote_owner_blob": "0a02f08ae9f7c7ea8a4218aeecd74ee3fb3c5f30"
+    },
+    "experiments/glass_ball/test_fixed_batch_review_terms.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "4b7dc40f75f1ee8c15c3f01ef1f90005ca57b484",
+      "remote_owner_blob": "4b7dc40f75f1ee8c15c3f01ef1f90005ca57b484"
+    },
+    "experiments/glass_ball/test_fixed_pilot_design.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "fc7ca0b6a50170ba1d10dba13a5d1fc2168ed3d8",
+      "remote_owner_blob": "fc7ca0b6a50170ba1d10dba13a5d1fc2168ed3d8"
+    },
+    "experiments/glass_ball/test_fixed_recurring_pilot.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "97122ef0f33f0aeaeb907a69f30f239c5826107b",
+      "remote_owner_blob": "97122ef0f33f0aeaeb907a69f30f239c5826107b"
+    },
+    "experiments/glass_ball/test_generic_batch_review_integrity.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "9c7a95e3748a3697751dde0839fa53bcecdc5453",
+      "remote_owner_blob": "9c7a95e3748a3697751dde0839fa53bcecdc5453"
+    },
+    "experiments/glass_ball/test_goal1_focus_variant_scope.py": {
+      "base_blob": null,
+      "lineage": "G1 focus-v2 regression",
+      "projected_blob": "376099f29e7e083150c5218ba2240d9b126a99cb",
+      "remote_owner_blob": null
+    },
+    "experiments/glass_ball/test_goal1_payer_role_scope.py": {
+      "base_blob": null,
+      "lineage": "G1 exact source scope handoff",
+      "projected_blob": "226925990c1caa077d507b7692ea64363e056d88",
+      "remote_owner_blob": null
+    },
+    "experiments/glass_ball/test_goal1_review_scope_alignment.py": {
+      "base_blob": null,
+      "lineage": "G1 exact review scope",
+      "projected_blob": "77bbb08e476493a652d2d7cbfd10918603035dc9",
+      "remote_owner_blob": null
+    },
+    "experiments/glass_ball/test_goal1_roadie_scope.py": {
+      "base_blob": null,
+      "lineage": "G1 exact source scope handoff",
+      "projected_blob": "1b13405b6a0e6d9afd27086fe3d2d34dbe30ea8b",
+      "remote_owner_blob": null
+    },
+    "experiments/glass_ball/test_goal4_attempt_attribution.py": {
+      "base_blob": null,
+      "lineage": "G4 source trace exact composed handoff",
+      "projected_blob": "89ad8f3487f79609f5b10cdb5cd1e907f9934dcf",
+      "remote_owner_blob": null
+    },
+    "experiments/glass_ball/test_goal4_preflight_recovery_handoff.py": {
+      "base_blob": null,
+      "lineage": "G4 exact d188 reserve regression + import dependency",
+      "projected_blob": "9344c4cb8dc6f2b39de59c971b3440bb52537951",
+      "remote_owner_blob": "9344c4cb8dc6f2b39de59c971b3440bb52537951"
+    },
+    "experiments/glass_ball/test_goal4_source_snapshots.py": {
+      "base_blob": null,
+      "lineage": "G4 source trace exact composed handoff",
+      "projected_blob": "2eefa3e493254fcfd7f67d982de9c7e5695b0ad6",
+      "remote_owner_blob": null
+    },
+    "experiments/glass_ball/test_goal4_unknown_coverage_bind.py": {
+      "base_blob": null,
+      "lineage": "G4 exact d188 coverage regression (base missing confirmed 404; independent 5/5 passed)",
+      "projected_blob": "4f9b2b495d312dbd52e10147596d977ea52e1c36",
+      "remote_owner_blob": "4f9b2b495d312dbd52e10147596d977ea52e1c36"
+    },
+    "experiments/glass_ball/test_local_term_refs.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "669e389e33c4472da2ebff3f7a7ee66a0eed2b80",
+      "remote_owner_blob": "669e389e33c4472da2ebff3f7a7ee66a0eed2b80"
+    },
+    "experiments/glass_ball/test_objective_fit_packet.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "6942d35844e3e012823b2c8dde02c0bbffb8f074",
+      "remote_owner_blob": "6942d35844e3e012823b2c8dde02c0bbffb8f074"
+    },
+    "experiments/glass_ball/test_objective_funding.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "e681102486200642fe2758d013e5972f51ecf0bb",
+      "remote_owner_blob": "e681102486200642fe2758d013e5972f51ecf0bb"
+    },
+    "experiments/glass_ball/test_objective_scope.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "0299533022a5b9a70177bac07c06565fee64f947",
+      "remote_owner_blob": "0299533022a5b9a70177bac07c06565fee64f947"
+    },
+    "experiments/glass_ball/test_omitted_local_review.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "eeef6e8037087dfc41a4849260def26a147bf7f7",
+      "remote_owner_blob": "eeef6e8037087dfc41a4849260def26a147bf7f7"
+    },
+    "experiments/glass_ball/test_operating_plan.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "352920657d1e4475aca06261870ec5c6265b1948",
+      "remote_owner_blob": "352920657d1e4475aca06261870ec5c6265b1948"
+    },
+    "experiments/glass_ball/test_owner_time.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "eaf4a8ac6e1bec3d31509cba08951718d0049a2f",
+      "remote_owner_blob": "eaf4a8ac6e1bec3d31509cba08951718d0049a2f"
+    },
+    "experiments/glass_ball/test_owner_weekly.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "39119b47796f4fd61edf6b5eb7e34cd54e3e6168",
+      "remote_owner_blob": "39119b47796f4fd61edf6b5eb7e34cd54e3e6168"
+    },
+    "experiments/glass_ball/test_partial_refund_cash.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "8becb0b85da1066113317df3388b897613d71a9b",
+      "remote_owner_blob": "8becb0b85da1066113317df3388b897613d71a9b"
+    },
+    "experiments/glass_ball/test_payer_fixed_pilot.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "1a18d1b71e576ac657f59cb3e04bbb69e45a49e9",
+      "remote_owner_blob": "1a18d1b71e576ac657f59cb3e04bbb69e45a49e9"
+    },
+    "experiments/glass_ball/test_payer_receipt_binding.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "4a2c48bbae9f392e0c193976069b321f9e018366",
+      "remote_owner_blob": "4a2c48bbae9f392e0c193976069b321f9e018366"
+    },
+    "experiments/glass_ball/test_payer_route.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "4e3e35a773789164d785a3f14e2b984512e911f0",
+      "remote_owner_blob": "4e3e35a773789164d785a3f14e2b984512e911f0"
+    },
+    "experiments/glass_ball/test_peak_funding.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "1999319940ff77e47c4279ea802a2ec1cffa9efb",
+      "remote_owner_blob": "1999319940ff77e47c4279ea802a2ec1cffa9efb"
+    },
+    "experiments/glass_ball/test_peak_funding_windows.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "0f0e0522e20f378d81053c49caad668d4a6d925c",
+      "remote_owner_blob": "0f0e0522e20f378d81053c49caad668d4a6d925c"
+    },
+    "experiments/glass_ball/test_peer_g4_source_trace.py": {
+      "base_blob": null,
+      "lineage": "G4 source trace exact composed handoff",
+      "projected_blob": "80b7811e2bbad56d2700aa2f82b193667a07f231",
+      "remote_owner_blob": null
+    },
+    "experiments/glass_ball/test_pilot_scale_join.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "c08c628920ce8f53346612a65d79356fcf8ccc87",
+      "remote_owner_blob": "c08c628920ce8f53346612a65d79356fcf8ccc87"
+    },
+    "experiments/glass_ball/test_plan_cash_sequence.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "bdd155831035be22868d2e255d25b251c7a3fce8",
+      "remote_owner_blob": "bdd155831035be22868d2e255d25b251c7a3fce8"
+    },
+    "experiments/glass_ball/test_plan_integration.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "87786590a817946230fdc5480cc75e6af37c1a1f",
+      "remote_owner_blob": "87786590a817946230fdc5480cc75e6af37c1a1f"
+    },
+    "experiments/glass_ball/test_plan_review_dispatch.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "ef04760f30052915e82fff7eabc5369dbc99f552",
+      "remote_owner_blob": "ef04760f30052915e82fff7eabc5369dbc99f552"
+    },
+    "experiments/glass_ball/test_plan_review_dossier.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "564d20b2260f379b740c11df1739d6d0691e6115",
+      "remote_owner_blob": "564d20b2260f379b740c11df1739d6d0691e6115"
+    },
+    "experiments/glass_ball/test_plan_review_response.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "a5001ce7a6464f723b57aaef432975ff30eee7cc",
+      "remote_owner_blob": "a5001ce7a6464f723b57aaef432975ff30eee7cc"
+    },
+    "experiments/glass_ball/test_plan_review_routing.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "d7d31239c4271e14e280da4bd88608aba34e88fe",
+      "remote_owner_blob": "d7d31239c4271e14e280da4bd88608aba34e88fe"
+    },
+    "experiments/glass_ball/test_plan_review_set_alignment.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "c69b276a32ddf81720cfa9a122fb60b3dfe71eb3",
+      "remote_owner_blob": "c69b276a32ddf81720cfa9a122fb60b3dfe71eb3"
+    },
+    "experiments/glass_ball/test_planning.py": {
+      "base_blob": "b1c6b430ca0f28819a9da29a9a0a17cc99bf4ec1",
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "7b0ee2a735f56ec799f746bad86827551643a364",
+      "remote_owner_blob": "7b0ee2a735f56ec799f746bad86827551643a364"
+    },
+    "experiments/glass_ball/test_preproof_work_exposure.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "a6d67bc96358b756e92c61ff223de8daf05f0f68",
+      "remote_owner_blob": "a6d67bc96358b756e92c61ff223de8daf05f0f68"
+    },
+    "experiments/glass_ball/test_protected_plan_review_bridge.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "9174a6df37bf72dbf0eaa721858ce26749b73154",
+      "remote_owner_blob": "9174a6df37bf72dbf0eaa721858ce26749b73154"
+    },
+    "experiments/glass_ball/test_receipt_span_binding.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "4dcdaab0b3160c5dee685d077d67739edb729272",
+      "remote_owner_blob": "4dcdaab0b3160c5dee685d077d67739edb729272"
+    },
+    "experiments/glass_ball/test_recurring_cash.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "efe6d1c7aeaa40500def5f2472785b2f80424264",
+      "remote_owner_blob": "efe6d1c7aeaa40500def5f2472785b2f80424264"
+    },
+    "experiments/glass_ball/test_recurring_owner_time.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "f4313c1386c0a31802c7fb1125502224b64cf05d",
+      "remote_owner_blob": "f4313c1386c0a31802c7fb1125502224b64cf05d"
+    },
+    "experiments/glass_ball/test_recurring_service_rejection.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "a3b8c9e1c96ef26ce6f94ae87f1cef0e9279994a",
+      "remote_owner_blob": "a3b8c9e1c96ef26ce6f94ae87f1cef0e9279994a"
+    },
+    "experiments/glass_ball/test_review_local_context_integrity.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "a8f290bb0699d57a5d554322db0cbf001c657d04",
+      "remote_owner_blob": "a8f290bb0699d57a5d554322db0cbf001c657d04"
+    },
+    "experiments/glass_ball/test_scalar_delivery.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "7cdaeb701186302b6e80066da45186e13167e3e0",
+      "remote_owner_blob": "7cdaeb701186302b6e80066da45186e13167e3e0"
+    },
+    "experiments/glass_ball/test_scalar_review_recompute.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "d8b433ea88d3d33643408c4ecf96d6dd0c7f24ca",
+      "remote_owner_blob": "d8b433ea88d3d33643408c4ecf96d6dd0c7f24ca"
+    },
+    "experiments/glass_ball/test_source_capital_balance.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "e5d856dbc11acc2794032e5a73936422b5d80de4",
+      "remote_owner_blob": "e5d856dbc11acc2794032e5a73936422b5d80de4"
+    },
+    "experiments/glass_ball/test_source_contract_coherence.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "8eb5e559967baaf5b6955fd7c47294351eba41a0",
+      "remote_owner_blob": "8eb5e559967baaf5b6955fd7c47294351eba41a0"
+    },
+    "experiments/glass_ball/test_source_role_translation.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "d4585e85d0627391a20edacbd9aafcdc291c26fa",
+      "remote_owner_blob": "d4585e85d0627391a20edacbd9aafcdc291c26fa"
+    },
+    "experiments/glass_ball/test_standing_cash.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "5f757181d812e532686bc16234a454ea3d0776a6",
+      "remote_owner_blob": "5f757181d812e532686bc16234a454ea3d0776a6"
+    },
+    "experiments/glass_ball/test_startup_allocation.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "057e412069b111f02a3a16058584322f6cf31888",
+      "remote_owner_blob": "057e412069b111f02a3a16058584322f6cf31888"
+    },
+    "experiments/glass_ball/test_startup_dimension.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "6c7fb1b39e140552410ab1066b37e8ed187fba38",
+      "remote_owner_blob": "6c7fb1b39e140552410ab1066b37e8ed187fba38"
+    },
+    "experiments/glass_ball/test_startup_source_binding.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "dc0a8915b179cfd28a20e19ccf6c5fa8e8a1f2bf",
+      "remote_owner_blob": "dc0a8915b179cfd28a20e19ccf6c5fa8e8a1f2bf"
+    },
+    "experiments/glass_ball/test_translation_reconciliation.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "fe9b8f7e8ca4303c3d71e91b5725668af0213bde",
+      "remote_owner_blob": "fe9b8f7e8ca4303c3d71e91b5725668af0213bde"
+    },
+    "experiments/glass_ball/test_translation_request.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "9110679be43964d596b8cb68219ce220a8e904f4",
+      "remote_owner_blob": "9110679be43964d596b8cb68219ce220a8e904f4"
+    },
+    "experiments/glass_ball/test_validation_experiment.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "37b01bf5037abe71be0b856f9cda5c9eda12ec72",
+      "remote_owner_blob": "37b01bf5037abe71be0b856f9cda5c9eda12ec72"
+    },
+    "experiments/glass_ball/test_whole_plan_review_integrity.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "d2e18694f876974958c3cc880bae9f7e3d445080",
+      "remote_owner_blob": "d2e18694f876974958c3cc880bae9f7e3d445080"
+    },
+    "experiments/glass_ball/test_work_at_risk_fit_bridge.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "f01bc14da6aee06fc8f53555beffb50654c6cf7f",
+      "remote_owner_blob": "f01bc14da6aee06fc8f53555beffb50654c6cf7f"
+    },
+    "experiments/glass_ball/work_at_risk_timeline.py": {
+      "base_blob": null,
+      "lineage": "exact current G2 owner 3921 direct/common lineage",
+      "projected_blob": "b572c61f94c5d8931369d5f622be0ecccd92a54a",
+      "remote_owner_blob": "b572c61f94c5d8931369d5f622be0ecccd92a54a"
+    },
+    "vercel.json": {
+      "base_blob": "0b456d0475e3d892bc59b33771b753f9cae4550b",
+      "lineage": "Exact branch-specific disable plus existing ignored-build and migration-stop guard; only isolated runtime-preview branch behavior changed.",
+      "projected_blob": "e1661de8063a13953c01ce79bb6681c0aa52b797",
+      "remote_owner_blob": null
+    }
+  },
+  "full_suite": {
+    "additional_exact_g4": {
+      "log_sha256": "42323e3a58e86c1b70470246e403250412b1f56fb1288dce101f7b2dd0a82302",
+      "passed": 5,
+      "skips": 0,
+      "tests": 5
+    },
+    "all_added_owner_source_modules_parsed": true,
+    "distinct_passed": 829,
+    "historical_source_only_modules_added_after_first_invocation": 20,
+    "log_sha256": "0e50c0309d129684c4ffe5f43c70e686f18dc5d454ba20f1cff6e52afafd9ba9",
+    "passed": 824,
+    "skips": 0,
+    "tests": 824
+  },
+  "g1_ancestor": "86c81c5c386e18e324aadfd360fbc88a6ccc5072",
+  "g1_to_actual_base_compare": "28 ahead 0 behind; all additions integration_preflight only",
+  "g2_common_ancestor": "dd92aca4d711da73dc53395804454f0f32230dc4",
+  "g2_common_to_g1_overlap": "runtime.py only across G2 .py changes",
+  "g2_common_to_owner_compare": "65 commits, 63 test deltas; 41 missing in original bounded peer",
+  "g2_owner": "3921dc3a93ed195cdf9c13fee67851bdc70213dc",
+  "g2_source_test_delta_count_including_merged_runtime": 91,
+  "g4_owner": "d1885894c2b10637d38d9fe80edc724db308c5e6",
+  "new_costs": 0,
+  "no_actual_review_posts": true,
+  "no_private_receipt_publication": true,
+  "ref": "codex/engineering-readiness-runtime-preview",
+  "suite_environment": "GOAL4_PREFLIGHT_SOURCE=<target>/experiments/glass_ball/research_preflight.py; exact actual ledger env per existing tests; never use private receipt authority from test fixture.",
+  "unchanged_dependency_pins": {
+    "experiments/glass_ball/qualification.py": "3ac3da31964eb9cfe17246759a5aa844f5c2ff06",
+    "experiments/glass_ball/reviewed_source_priority.py": "a6d0402f189cc42e4ef66a436458cb2f486c76eb"
+  }
+}
