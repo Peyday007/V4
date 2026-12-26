@@ -6,7 +6,7 @@ parent/criterion/alternative. No copied semantic labels or plan approval.
 from collections import defaultdict
 
 from execution_intelligence import NOT_AUTHORIZED, _fingerprint
-from execution_workbench import build
+from execution_workbench import build, _fields
 from execution_workbench_decisions import criterion_task, _challenge
 from execution_workbench_priority_value import _prioritize, _policy_constraints
 from execution_workbench_numeric import _compare, _extract_numeric_observations, _measure_definitions
@@ -95,7 +95,39 @@ def start_priority(request,waves,task_id,criteria,mappings,measures,observations
                    source_capture_origin="CALLER_SUPPLIED_READER"):
     validated=_validate_history(waves)
     prepared=_prepare_priority(request,validated,task_id,criteria,mappings,measures,observations,policy)
-    r=_start(prepared["request"],validated,directives,**options,search_reader=search_reader,source_reader=source_reader,
+    if not isinstance(options,dict):
+        raise ValueError("explicit round options required")
+    opts=dict(options)
+    scope=opts.pop("dispatch_scope","GENERAL_WORKBENCH")
+    if scope not in ("GENERAL_WORKBENCH","EXACT_PRIORITY_CRITERIA"):
+        raise ValueError("unknown priority dispatch scope")
+    deferrals=list(prepared["query_deferrals"])
+    focus=None
+    if scope=="EXACT_PRIORITY_CRITERIA":
+        links=prepared["criterion_links"]
+        pending={t["task_id"] for t in prepared["workbench"]["next_tasks"]}
+        allowed={(links[row["criterion"]["key"]]["task_id"],row["alternative"])
+                 for row in prepared["priority"]["queue"]
+                 if row["route"] in RETRIEVAL and row["criterion"]["key"] in links
+                 and links[row["criterion"]["key"]]["task_id"] in pending}
+        # Reject an out-of-focus explicit anchor or lead instead of silently
+        # using its budget. Other initial tasks remain in the workbench.
+        for supplied,fields in ((directives,("task_id","alternative","urls")),
+                                (opts["anchors"],("task_id","alternative","scope_anchor","alternative_anchor","intent"))):
+            if not isinstance(supplied,list):
+                raise ValueError("explicit scoped directives and anchors required")
+            for row in supplied:
+                _fields(row,fields)
+                if (row["task_id"],row["alternative"]) not in allowed:
+                    raise ValueError("lead or anchor outside exact priority retrieval scope")
+        for t in prepared["workbench"]["next_tasks"]+prepared["workbench"]["review_queue"]:
+            for alt in t["alternatives"] or [None]:
+                row={"task_id":t["task_id"],"alternative":alt}
+                if (t["task_id"],alt) not in allowed and row not in deferrals:
+                    deferrals.append(row)
+        focus=dict(dispatch_scope=scope,allowed_associations=[dict(task_id=t,alternative=a) for t,a in sorted(allowed)],
+                   other_associations_retained=deferrals,execution_authorized=False)
+    r=_start(prepared["request"],validated,directives,**opts,search_reader=search_reader,source_reader=source_reader,
             search_capture_origin=search_capture_origin,source_capture_origin=source_capture_origin,
-            defer_associations=prepared["query_deferrals"])
-    return {**prepared,"round":r,"execution_authorized":False}
+            defer_associations=deferrals)
+    return {**prepared,"round":r,"execution_authorized":False,**({"focused_dispatch":focus} if focus else {})}

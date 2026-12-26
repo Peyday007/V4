@@ -1,0 +1,47 @@
+{
+  "actual_market_superiority_proven": false,
+  "cases": [
+    {
+      "exact_priority_and_workbench": true,
+      "execution_authorized": false,
+      "extra_after": 0,
+      "extra_before": 2,
+      "fixture": "Calibration service",
+      "same_reader_vector": true,
+      "wanted_queries": 3
+    },
+    {
+      "exact_priority_and_workbench": true,
+      "execution_authorized": false,
+      "extra_after": 0,
+      "extra_before": 2,
+      "fixture": "Digital licensing",
+      "same_reader_vector": true,
+      "wanted_queries": 3
+    },
+    {
+      "exact_priority_and_workbench": true,
+      "execution_authorized": false,
+      "extra_after": 0,
+      "extra_before": 4,
+      "fixture": "Data processing",
+      "same_reader_vector": true,
+      "wanted_queries": 6
+    },
+    {
+      "exact_priority_and_workbench": true,
+      "execution_authorized": false,
+      "extra_after": 0,
+      "extra_before": 2,
+      "fixture": "Storage coordination",
+      "same_reader_vector": true,
+      "wanted_queries": 4
+    }
+  ],
+  "exact_scope_priority_parity": 4,
+  "execution_authorized": false,
+  "extra_after": 0,
+  "extra_before": 10,
+  "protocol": "goal5_focused_priority_query_replay_v1",
+  "wanted_queries_each": 16
+}
