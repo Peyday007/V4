@@ -1,0 +1,86 @@
+{
+  "actual_preflight_summary_sha256": "70b1c55632c5b11fa321c54e8c629279938d1dcb2eb73970440d2b1981e3d7b1",
+  "actual_run": 51910002967,
+  "authority": "EXACT_PROPOSED_WORKFLOW_SHELL_ON_PRIOR_REAL_PLAN_CONTROLLED_TRANSPORT_NOT_HOSTED_PROOF",
+  "cases": [
+    {
+      "case": "existing_native_pin_without_module",
+      "final_rc": 0,
+      "original_rc": 0,
+      "originals_unchanged": true,
+      "published_new_safe_receipt": false
+    },
+    {
+      "case": "non_native_even_with_module",
+      "final_rc": 0,
+      "original_rc": 0,
+      "originals_unchanged": true,
+      "published_new_safe_receipt": false
+    },
+    {
+      "case": "successful_native_diagnostic",
+      "final_rc": 0,
+      "original_rc": 0,
+      "originals_unchanged": true,
+      "published_new_safe_receipt": true
+    },
+    {
+      "case": "failed_native_preflight_safe_receipt",
+      "final_rc": 7,
+      "original_rc": 7,
+      "originals_unchanged": true,
+      "published_new_safe_receipt": true
+    },
+    {
+      "case": "failed_native_preflight_missing_receipt",
+      "final_rc": 7,
+      "original_rc": 7,
+      "originals_unchanged": true,
+      "published_new_safe_receipt": false
+    },
+    {
+      "case": "success_missing_receipt_fails_closed",
+      "final_rc": 1,
+      "original_rc": 0,
+      "originals_unchanged": true,
+      "published_new_safe_receipt": false
+    },
+    {
+      "case": "raw_field_rejected",
+      "final_rc": 1,
+      "original_rc": 0,
+      "originals_unchanged": true,
+      "published_new_safe_receipt": false
+    },
+    {
+      "case": "failed_preflight_raw_field_original_rc",
+      "final_rc": 7,
+      "original_rc": 7,
+      "originals_unchanged": true,
+      "published_new_safe_receipt": false
+    },
+    {
+      "case": "wrong_bundle_fingerprint_rejected",
+      "final_rc": 1,
+      "original_rc": 0,
+      "originals_unchanged": true,
+      "published_new_safe_receipt": false
+    },
+    {
+      "case": "preexisting_public_output_refused",
+      "final_rc": 1,
+      "original_rc": 0,
+      "originals_unchanged": true,
+      "published_new_safe_receipt": false
+    }
+  ],
+  "effective_ledger": "8c30ec3573e16aca5205cf7759ca48d0bce9eaab2bc0800151a9cea8ec410228",
+  "external_reads": 0,
+  "historical_failure_cause": "UNKNOWN",
+  "hosted_workflow_executed": false,
+  "paid_calls": 0,
+  "plan_fingerprint": "277a7f86cca390290fcf60f00fcf20b850409cb69699da42f55323b98f4fb4ee",
+  "prior_publication_replay_sha256": "02ce1b7d09f6729c52ccdef91acb80a8af2ae06bac56de54317b8abc48812715",
+  "proposed_workflow_sha256": "b89438592da517936c93102d44f2dde654a169a93de7f4a48f772e3a2f8fb401",
+  "qualification_proven": false
+}

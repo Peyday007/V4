@@ -1,0 +1,836 @@
+diff --git a/experiments/glass_ball/market_sources.py b/experiments/glass_ball/market_sources.py
+index 2afc52c15da48727591e39fc4096b9fe4de6eea9..2afe9862e9412a1d41efae6a3d82a63c5030a117 100644
+--- a/experiments/glass_ball/market_sources.py
++++ b/experiments/glass_ball/market_sources.py
+@@ -25,6 +25,7 @@ import xml.etree.ElementTree as ET
+ from collections import OrderedDict
+ from concurrent.futures import Future, ThreadPoolExecutor
+ from pathlib import Path
++from urllib.error import URLError
+ from urllib.parse import urlencode, urlsplit
+ from urllib.request import Request, build_opener
+ 
+@@ -298,9 +299,18 @@ class Sources:
+         # One confirmed robots policy per host/session, not one HTTP request
+         # per simultaneously scheduled URL. Waiters still test their own path.
+         self._robots_inflight = {}
++        self._robots_policy_holds = {}
+         self._robots_metrics = {'rule_fetches':0,'cache_hits':0,'coalesced_waits':0,
+                                 'failed_rule_fetches':0,'rule_fetch_seconds':0.0,
+                                 'coalesced_wait_seconds':0.0}
++        # A guide cache counter cannot explain a failed native web read.
++        # Count actual live read attempts once (including policy holds), with
++        # bounded exact URL hashes and fixed cause labels only. No source text,
++        # exception message, credentials or query string leaves this side channel.
++        self._transport_sources = {}
++        self._transport_totals = {'attempts':0,'page_fetch_attempts':0,'outcomes':{},
++                                  'policy_attempt_seconds':0.,'page_fetch_seconds':0.,
++                                  'parse_seconds':0.,'unattributed_attempts':0}
+         self.prepared_pages = {}
+         self.reviewed = reviewed
+         # Read-only price-guide body snapshots for THIS Sources instance (one
+@@ -397,16 +407,20 @@ class Sources:
+                     self._robots_metrics['coalesced_wait_seconds'] += time.monotonic()-started
+         try:
+             rules = urllib.robotparser.RobotFileParser()
++            policy_hold = None
+             try:
+                 rules.parse(self.fetch(f'https://{host}/robots.txt').decode('utf8', 'replace').splitlines())
+             except web.HTTPError as exc:
+                 # Preserve the existing explicit absent/denied HTTP policy.
+                 rules.parse([] if exc.code in (404, 410) else ['User-agent: *', 'Disallow: /'])
++                if exc.code not in (404,410):
++                    policy_hold = self._transport_error('POLICY',exc)
+             # An unobserved policy (timeout, invalid/blocked URL, etc.) is
+             # not an empty allow-all file. Let the existing transport error
+             # path hold each caller, without caching a permissive guess.
+             with self.lock:
+                 self.robots[host] = rules
++                if policy_hold:self._robots_policy_holds[host]=policy_hold
+             pending.set_result(rules)
+             return rules.can_fetch(web.CLIENT, url)
+         except BaseException as exc:
+@@ -419,13 +433,101 @@ class Sources:
+                 self._robots_metrics['rule_fetch_seconds'] += time.monotonic()-started
+                 self._robots_inflight.pop(host,None)
+ 
++    @staticmethod
++    def _transport_error(phase, exc):
++        # Only typed status/cause, never guess from arbitrary provider text.
++        if isinstance(exc,web.HTTPError):
++            suffix=('HTTP_RATE_LIMIT' if exc.code==429 else
++                    'HTTP_ACCESS' if exc.code in (401,403) else
++                    'HTTP_NOT_FOUND' if exc.code in (404,410) else
++                    'HTTP_SERVER' if 500<=exc.code<600 else 'HTTP_OTHER')
++        elif isinstance(exc,TimeoutError) or (isinstance(exc,URLError) and
++                                               isinstance(exc.reason,TimeoutError)):
++            suffix='TIMEOUT'
++        elif isinstance(exc,OSError):
++            suffix='IO_ERROR'
++        elif isinstance(exc,ValueError):
++            suffix='VALIDATION_ERROR'
++        else:
++            suffix='UNCLASSIFIED_ERROR'
++        return phase+'_'+suffix
++
++    def _note_transport(self,item,outcome,phases,fetch_attempt):
++        kind=item.get('kind')
++        if kind not in ('web','guide','filing','contracts','wage'):kind='other'
++        try:
++            key=(kind,hashlib.sha256(item['url'].encode()).hexdigest())
++        except (KeyError,AttributeError,UnicodeError):
++            key=None
++        with self.lock:
++            total=self._transport_totals
++            total['attempts']+=1
++            total['page_fetch_attempts']+=fetch_attempt
++            total['outcomes'][outcome]=total['outcomes'].get(outcome,0)+1
++            for phase,duration in phases.items():total[phase]+=duration
++            if key is None or (key not in self._transport_sources and len(self._transport_sources)>=512):
++                total['unattributed_attempts']+=1
++                return
++            row=self._transport_sources.setdefault(key,{'attempts':0,'page_fetch_attempts':0,
++                                                        'outcomes':{},**{k:0. for k in phases}})
++            row['attempts']+=1
++            row['page_fetch_attempts']+=fetch_attempt
++            row['outcomes'][outcome]=row['outcomes'].get(outcome,0)+1
++            for phase,duration in phases.items():row[phase]+=duration
++
++    def transport_attempt_metrics(self):
++        def format_row(row):
++            return {k:dict(v) if isinstance(v,dict) else round(v,6) if isinstance(v,float) else v
++                    for k,v in row.items()}
++        with self.lock:
++            return {**format_row(self._transport_totals),
++                    'sources':[{'kind':kind,'url_sha256':digest,**format_row(row)}
++                               for (kind,digest),row in sorted(self._transport_sources.items())],
++                    'authority':'LIVE_READ_ATTEMPTS_ONLY_OVERLAPPING_PHASE_SECONDS_NOT_EVIDENCE'}
++
+     def _retrieve(self, item, parse):
+-        if not self.allowed(item['url']):
+-            raise ValueError('the site asks automated readers not to read this page')
+-        text = parse(self.fetch(item['url'], timeout=45, source=True).decode('utf8', 'replace'))
+-        if len(text) < 400:
+-            raise ValueError('the page has no readable text')
+-        return text
++        phases={'policy_attempt_seconds':0.,'page_fetch_seconds':0.,'parse_seconds':0.}
++        outcome='UNCLASSIFIED_ERROR'
++        fetch_attempt=0
++        try:
++            started=time.monotonic()
++            try:
++                allowed=self.allowed(item['url'])
++            except Exception as exc:
++                outcome=self._transport_error('POLICY',exc)
++                raise
++            finally:
++                phases['policy_attempt_seconds']=time.monotonic()-started
++            if not allowed:
++                with self.lock:
++                    outcome=self._robots_policy_holds.get(urlsplit(item['url']).hostname,'POLICY_PATH_DENIED')
++                # Same fail-closed access behavior. Do not label a mere HTTP
++                # failure as an observed publisher rule in the cause receipt.
++                raise ValueError('the site asks automated readers not to read this page')
++            fetch_attempt=1
++            started=time.monotonic()
++            try:
++                raw=self.fetch(item['url'], timeout=45, source=True)
++            except Exception as exc:
++                outcome=self._transport_error('PAGE',exc)
++                raise
++            finally:
++                phases['page_fetch_seconds']=time.monotonic()-started
++            started=time.monotonic()
++            try:
++                text=parse(raw.decode('utf8','replace'))
++                if len(text)<400:
++                    outcome='PAGE_SHORT_BODY'
++                    raise ValueError('the page has no readable text')
++            except Exception:
++                if outcome!='PAGE_SHORT_BODY':outcome='PAGE_PARSE_ERROR'
++                raise
++            finally:
++                phases['parse_seconds']=time.monotonic()-started
++            outcome='READABLE'
++            return text
++        finally:
++            self._note_transport(item,outcome,phases,fetch_attempt)
+ 
+     def read_snapshot_metrics(self):
+         with self.lock:
+diff --git a/experiments/glass_ball/native_transport_diagnostic.py b/experiments/glass_ball/native_transport_diagnostic.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..abfa43fcafaccf7f58e49ea9d13b333afbeea445
+--- /dev/null
++++ b/experiments/glass_ball/native_transport_diagnostic.py
+@@ -0,0 +1,95 @@
++"""Publish only the exact native CPU transport diagnostic, never private originals.
++
++A same-run protected caller pins the original effective ledger, private bundle
++and sidecar byte digests. This checks scope, denominator and safe type/shape;
++matching hashes do not authenticate GitHub provenance or the diagnostic cause.
++Routes are task-level advisory holds/work directions, not retry, review,
++evidence, qualification or rental authorization. No network or effects.
++"""
++import argparse
++from collections import Counter
++import json
++from pathlib import Path
++
++from native_public_replay_runner import read_pinned, _private_dir, _write_new, MAX_LEDGER, MAX_PACKET
++import research_preflight as pre
++
++MAX_DIAGNOSTIC=1024*1024
++
++
++def _canonical(obj):
++    return json.dumps(obj,sort_keys=True,ensure_ascii=False,allow_nan=False).encode()
++
++
++def validate(state,bundle,diagnostic):
++    """Reconstruct the producer's exact safe projection, then compare bytes.
++
++    Deriving the typed fields through the existing producer prevents drift
++    between publisher and collector. The supplied causes still require the
++    protected original producer; this cannot independently observe a read.
++    """
++    try:
++        if not all(isinstance(x,dict) for x in (state,bundle,diagnostic)):
++            raise ValueError('native diagnostic objects required')
++        if bundle.get('native_only') is not True or bundle.get('ledger_fingerprint')!=pre.fingerprint(state):
++            raise ValueError('native diagnostic not bound to exact effective ledger')
++        if not isinstance(bundle.get('native_direct_transport_outcomes'),list) or not isinstance(diagnostic.get('native_tasks'),list):
++            raise ValueError('exact native task denominator required')
++        keyed={}
++        for row in diagnostic['native_tasks']:
++            if row['cause']=='UNKNOWN_OR_AMBIGUOUS':continue
++            metric={'kind':row['source_kind'],'url_sha256':row['url_sha256'],
++                    'attempts':row['matched_source_live_attempts'],
++                    'page_fetch_attempts':row['matched_source_page_fetch_attempts'],
++                    'outcomes':{row['cause']:1}}
++            metric.update({k:row[k] for k in pre._TRANSPORT_PHASES if k in row})
++            key=(metric['kind'],metric['url_sha256'])
++            # A shared source identity may support several task rows, but
++            # cannot describe conflicting observed live attempts.
++            if key in keyed and _canonical(keyed[key])!=_canonical(metric):
++                raise ValueError('conflicting shared-source diagnostic')
++            keyed[key]=metric
++        safe=pre.transport_diagnostic_receipt(bundle,{'sources':list(keyed.values())},diagnostic.get('wall_seconds'))
++        if _canonical(safe)!=_canonical(diagnostic):
++            raise ValueError('native diagnostic mismatch')
++        return safe
++    except (AttributeError,KeyError,TypeError,OverflowError,ValueError):
++        # Do not report arbitrary diagnostic fields, source text or URL.
++        raise ValueError('native transport diagnostic refused') from None
++
++
++def advisory_counts(validated):
++    """Counts per exact task, never network reads or completed judgments."""
++    return dict(sorted(Counter(r['advisory_route'] for r in validated['native_tasks']).items()))
++
++
++def publish(ledger,bundle,diagnostic,out,*,ledger_sha256,bundle_sha256,diagnostic_sha256):
++    ledger,bundle,diagnostic,out=map(Path,(ledger,bundle,diagnostic,out))
++    if len({p.resolve() for p in (ledger,bundle,diagnostic,out)})!=4:
++        raise ValueError('distinct originals and publication path required')
++    _private_dir(out.parent)
++    state=read_pinned(ledger,ledger_sha256,MAX_LEDGER)
++    b=read_pinned(bundle,bundle_sha256,MAX_PACKET)
++    d=read_pinned(diagnostic,diagnostic_sha256,MAX_DIAGNOSTIC)
++    safe=validate(state,b,d)
++    _write_new(out,_canonical(safe)+b'\n')
++    return advisory_counts(safe)
++
++
++def main():
++    p=argparse.ArgumentParser()
++    for role in ('ledger','bundle','diagnostic'):
++        p.add_argument('--'+role,type=Path,required=True)
++        p.add_argument('--'+role+'-sha256',required=True)
++    p.add_argument('--out',type=Path,required=True)
++    a=p.parse_args()
++    counts=publish(a.ledger,a.bundle,a.diagnostic,a.out,ledger_sha256=a.ledger_sha256,
++                   bundle_sha256=a.bundle_sha256,diagnostic_sha256=a.diagnostic_sha256)
++    print(json.dumps({'authority':'TASK_ADVISORY_COUNTS_ONLY_NOT_TRANSPORT_ATTEMPT_COUNTS',
++                      'advisory_task_counts':counts,'rental_authorized':False,'paid_ready':0},sort_keys=True))
++
++
++if __name__=='__main__':
++    try:main()
++    except (OSError,ValueError,KeyError,TypeError,AttributeError):
++        raise SystemExit('Native transport publication refused; no diagnostic published or rental authorized.')
+diff --git a/experiments/glass_ball/research_preflight.py b/experiments/glass_ball/research_preflight.py
+index 0842d1c3ba2ce00510f0c314d44db815918b1d9e..dc19d09f927418dc84e1d523ac336af60754b42c 100644
+--- a/experiments/glass_ball/research_preflight.py
++++ b/experiments/glass_ball/research_preflight.py
+@@ -4,6 +4,7 @@ ledger and retrieval functions that the GPU session uses."""
+ import argparse
+ import hashlib
+ import json
++import math
+ import os
+ import stat
+ import re
+@@ -92,6 +93,13 @@ def prepend_native_decisive_queries(state, candidates, screening, catalog, *, na
+     """
+     import runtime
+     _, frontier=runtime.mechanism_frontier(state,catalog,autonomous=True)
++    return _prepend_native_decisive_queries(state,candidates,screening,catalog,frontier,native_only=native_only)
++
++
++def _prepend_native_decisive_queries(state,candidates,screening,catalog,frontier,*,native_only=False):
++    # The frontier is derived locally by the caller within this preparation,
++    # never accepted from a receipt or cached across input/clock boundaries.
++    import runtime
+     book=state['investigations']; by={c['name']:c for c in candidates}
+     rows=[]; front=[]
+     for task in frontier['selected']:
+@@ -100,7 +108,11 @@ def prepend_native_decisive_queries(state, candidates, screening, catalog, *, na
+         if direct is None and (task.get('kind')!='source_search' or task.get('variant')!='decisive'):continue
+         name=task['model']
+         if name not in book.get('candidates',{}):continue
+-        request=runtime.decisive_source_request(state,name,catalog)
++        # The direct adapter has already derived and validated this request
++        # against the same current state, catalog and selected task. Reuse
++        # only its in-process result; ordinary source search still derives
++        # its own request and the exact question/facet guard still applies.
++        request=direct['request'] if direct is not None else runtime.decisive_source_request(state,name,catalog)
+         if request['question']!=task['question'] or request['facet']!=task['facet']:raise ValueError('native source selection changed')
+         phrase=' '.join(request['query'].split())
+         if not 3<=len(phrase)<=80:
+@@ -176,8 +188,18 @@ def prepare_plan(state, facts=None, focus=None, *, native_catalog=None, native_o
+     candidates=[]
+     focused=focus_entries(state,focus)
+     screening = commercial_screen.inventory(book)
++    # Native-only transport ends by removing every non-native candidate.
++    # Keep the complete commercial inventory and native chooser untouched;
++    # avoid constructing generic plans that cannot reach the transport budget.
++    native_frontier=None
++    native_names=None
++    if native_only:
++        import runtime
++        _,native_frontier=runtime.mechanism_frontier(state,native_catalog,autonomous=True)
++        native_names={task['model'] for task in native_frontier['selected']}
+     facts=facts or {}
+     for name,candidate in book.get('candidates',{}).items():
++        if native_names is not None and name not in native_names: continue
+         if focused and name not in focused: continue
+         entry=focused.get(name)
+         prior=book.get('dossiers',{}).get(name,[])
+@@ -255,8 +277,10 @@ def prepare_plan(state, facts=None, focus=None, *, native_catalog=None, native_o
+             raise ValueError('a focused candidate is settled or ineligible; refresh the exact focus receipt')
+         candidates=[by[n] for n in focused]
+     native_rows=[];native_slot_holds=[]
+-    if native_catalog is not None and not focused:
+-        candidates,native_rows,native_slot_holds=prepend_native_decisive_queries(state,candidates,screening,native_catalog,native_only=native_only)
++    if native_only:
++        candidates,native_rows,native_slot_holds=_prepend_native_decisive_queries(state,candidates,screening,native_catalog,native_frontier,native_only=True)
++    elif native_catalog is not None and not focused:
++        candidates,native_rows,native_slot_holds=prepend_native_decisive_queries(state,candidates,screening,native_catalog)
+     if native_only:
+         # A decisive-only run must not silently spend its remaining budget on
+         # generic searches or unmatched guide anchors. Preserve the complete
+@@ -599,6 +623,105 @@ def connector_copy_for_preflight(state, origin_paths, catalog_path, envelope):
+     raise ValueError('no exact original starting ledger bytes for connector envelope')
+ 
+ 
++
++# This diagnostic is deliberately separate from the exact private review bundle.
++# Routes are advisory for the next CPU decision; none permits a new read,
++# overrides robots/access policy, increases the retry budget or proves readiness.
++_TRANSPORT_ROUTES={
++    'POLICY_PATH_DENIED':'HOLD_ACCESS_SEEK_ALLOWED_ALTERNATIVE',
++    'POLICY_HTTP_ACCESS':'HOLD_ACCESS_SEEK_ALLOWED_ALTERNATIVE',
++    'PAGE_HTTP_ACCESS':'HOLD_ACCESS_SEEK_ALLOWED_ALTERNATIVE',
++    'POLICY_HTTP_RATE_LIMIT':'DEFER_RECHECK_POLICY',
++    'PAGE_HTTP_RATE_LIMIT':'DEFER_RECHECK_POLICY',
++    **{phase+'_'+cause:'BOUNDED_RETRY_OR_ALTERNATIVE'
++       for phase in ('POLICY','PAGE') for cause in ('TIMEOUT','HTTP_SERVER','IO_ERROR')},
++    **{cause:'SEEK_READABLE_ORIGINAL_OR_ALTERNATIVE' for cause in
++       ('PAGE_HTTP_NOT_FOUND','PAGE_SHORT_BODY','PAGE_PARSE_ERROR','PAGE_VALIDATION_ERROR')},
++    **{phase+'_'+cause:'HOLD_CAUSE_REQUIRES_CPU_INSPECTION'
++       for phase in ('POLICY','PAGE') for cause in ('HTTP_OTHER','UNCLASSIFIED_ERROR')},
++    'POLICY_VALIDATION_ERROR':'HOLD_CAUSE_REQUIRES_CPU_INSPECTION',
++    'POLICY_HTTP_NOT_FOUND':'HOLD_CAUSE_REQUIRES_CPU_INSPECTION',
++    'READABLE':'REVIEW_ONLY',
++}
++_TRANSPORT_READABLE={
++    'READABLE_SCOPED_PENDING_REVIEW','READABLE_CONSTRAINT_CONTEXT_PENDING_REVIEW',
++    'READABLE_UNSCOPED_CONTEXT_ONLY',
++}
++_TRANSPORT_PHASES=('policy_attempt_seconds','page_fetch_seconds','parse_seconds')
++
++
++def transport_diagnostic_receipt(bundle,metrics,wall=None):
++    """Hash-only exact task-to-transport attribution; ambiguous means hold.
++
++    A live read count is not necessarily a task count (e.g. shared URL, cache,
++    multiple attempts). Attribute only an exact kind+URL with one consistent
++    observed attempt, never an exception message or a guessed historical cause.
++    """
++    if bundle.get('native_only') is not True or not re.fullmatch(
++        '[0-9a-f]{64}',str(bundle.get('ledger_fingerprint',''))):
++        raise ValueError('transport diagnostic requires exact native-only bundle')
++    tasks=[];seen=set()
++    for task in bundle.get('native_direct_transport_outcomes',[]):
++        task_id=task.get('task_id');kind=task.get('source_kind');url=task.get('url')
++        status=task.get('status')
++        if (not isinstance(task_id,str) or not re.fullmatch('[a-f0-9]{24}',task_id)
++            or task_id in seen or kind not in ('web','guide','filing','contracts','wage')
++            or not isinstance(url,str) or not url
++            or status not in _TRANSPORT_READABLE|{'RETRYABLE_TRANSPORT_ERROR','NO_READABLE_PACKET_HOLD'}):
++            raise ValueError('invalid or duplicate native transport task')
++        seen.add(task_id)
++        digest=hashlib.sha256(url.encode()).hexdigest()
++        matches=[row for row in metrics.get('sources',[])
++                 if row.get('kind')==kind and row.get('url_sha256')==digest]
++        record={'task_id':task_id,'source_kind':kind,'url_sha256':digest,'bundle_status':status,
++                'cause':'UNKNOWN_OR_AMBIGUOUS','advisory_route':'HOLD_UNATTRIBUTED'}
++        if len(matches)==1:
++            row=matches[0];counts=row.get('outcomes',{})
++            if type(row.get('attempts')) is int and row['attempts']==1 and isinstance(counts,dict) and len(counts)==1:
++                cause,count=next(iter(counts.items()))
++                fetches=row.get('page_fetch_attempts')
++                if (cause in _TRANSPORT_ROUTES and type(count) is int and count==1
++                    and type(fetches) is int and fetches==int(not cause.startswith('POLICY_'))
++                    and ((cause=='READABLE' and status in _TRANSPORT_READABLE)
++                         or (cause!='READABLE' and status=='RETRYABLE_TRANSPORT_ERROR'))):
++                    record.update(cause=cause,advisory_route=_TRANSPORT_ROUTES[cause],
++                                  matched_source_live_attempts=1,matched_source_page_fetch_attempts=fetches)
++                    # Only fixed, numeric phase fields; overlapping durations
++                    # must not be added to whole-run wall time.
++                    for key in _TRANSPORT_PHASES:
++                        value=row.get(key)
++                        if type(value) in (int,float) and math.isfinite(value) and value>=0:
++                            record[key]=value
++        tasks.append(record)
++    receipt={'protocol':'gb2_native_transport_diagnostic_v1',
++             'authority':'CPU_TRANSPORT_DIAGNOSTIC_ONLY_NOT_REVIEW_NOT_RETRY_AUTHORITY',
++             'ledger_fingerprint':bundle['ledger_fingerprint'],'bundle_fingerprint':fingerprint(bundle),
++             'rental_authorized':False,'native_tasks':tasks,
++             'attempt_count_scope':'SOURCE_IDENTITY_CAN_BE_SHARED_BY_TASKS_DO_NOT_SUM_TASK_ROWS'}
++    if wall is not None:
++        receipt['wall_seconds']={key:round(wall[key],6) for key in
++            ('plan','source_init','collect') if type(wall.get(key)) in (int,float)
++            and math.isfinite(wall[key]) and wall[key]>=0}
++    return receipt
++
++
++def validate_transport_receipt_output(args,gpu_session):
++    output=args.transport_receipt_output
++    if not output:return
++    if not (args.fetch and args.transport_only and args.native_only) or args.prepared_bundle:
++        raise ValueError('transport receipt requires a fresh native-only CPU transport run')
++    reserved={args.state.resolve(),args.output.resolve(),gpu_session.CATALOG.resolve(),
++              (args.output.parent/'native-source-resume.json').resolve()}
++    reserved.update(p.resolve() for p in (args.focus,args.prepared_bundle,args.connector_envelope,
++                                          args.effective_ledger_output) if p)
++    if args.prior:reserved.add((Path(args.prior)/gpu_session.LEDGER.name).resolve())
++    if output.resolve() in reserved or output.exists() or output.is_symlink():
++        raise ValueError('transport receipt requires a new output distinct from all inputs and outputs')
++    parent=output.parent.stat()
++    if parent.st_uid!=os.getuid() or parent.st_mode & 0o077 or not stat.S_ISDIR(parent.st_mode):
++        raise ValueError('transport receipt requires existing owner-only directory')
++
++
+ def main():
+     import gpu_session
+     p=argparse.ArgumentParser()
+@@ -611,11 +734,13 @@ def main():
+     p.add_argument('--fetch',action='store_true');p.add_argument('--max-queries',type=int,default=36)
+     p.add_argument('--min-prepared',type=int,default=0,help='minimum candidate count; rental requires verified decision-ready packets')
+     p.add_argument('--transport-only',action='store_true',help='CPU-only diagnostic; explicitly NOT a rental authorization')
++    p.add_argument('--transport-receipt-output',type=Path,help='new hash-only native CPU diagnostic, separate from reviewed bundle')
+     p.add_argument('--prepared-bundle',type=Path,help='reuse the exact CPU-only bundle; do not fetch again')
+     p.add_argument('--review-comment-id',type=int,help='authenticated review receipt in V4')
+     p.add_argument('--review-issue',type=int,default=2)
+     p.add_argument('--min-screened',type=int,default=0,help='optional diagnostic floor for candidates with matching question text; NOT semantic evidence and not a stand-alone readiness gate')
+     args=p.parse_args()
++    validate_transport_receipt_output(args,gpu_session)
+     state,_=gpu_session.starting_ledger(json.loads(args.state.read_text()),args.prior)
+     if args.native_only and (not args.transport_only or args.focus or args.prepared_bundle or not args.effective_ledger_output):
+         raise ValueError('native-only requires private effective capture in default CPU-only transport preparation')
+@@ -655,17 +780,24 @@ def main():
+             collect_seconds=time.monotonic()-collect_started
+             # Side-channel count/time only, outside exact fingerprinted review
+             # packets. Aggregate worker times overlap; do not add them to wall.
++            metrics=source_client.transport_attempt_metrics()
+             print(json.dumps({'protocol':'gb2_cpu_preflight_transport_timing_v1',
+                               'authority':'LOCAL_PHASE_WALL_SECONDS_AND_OVERLAPPING_RULE_ATTEMPTS_NOT_COMMERCIAL_READINESS',
+                               'plan_wall_seconds':round(plan_seconds,6),
+                               'source_init_wall_seconds':round(source_init_seconds,6),
+                               'collect_wall_seconds':round(collect_seconds,6),
+                               'generic_index':source_client.index_snapshot_metrics(),
+-                              'robots':source_client.robots_snapshot_metrics()}))
++                              'robots':source_client.robots_snapshot_metrics(),
++                              'source_attempts':metrics}))
++            if args.transport_receipt_output:
++                diagnostic=transport_diagnostic_receipt(result,metrics,
++                    {'plan':plan_seconds,'source_init':source_init_seconds,'collect':collect_seconds})
+         else:
+             result=plan
+     args.output.parent.mkdir(parents=True,exist_ok=True)
+     args.output.write_text(json.dumps(result,indent=2)+'\n')
++    if args.transport_receipt_output:
++        capture_effective_ledger(diagnostic,args.transport_receipt_output)
+     if args.fetch and not args.prepared_bundle and focus is None and result.get('native_source_search_receipts'):
+         import native_source_resume
+         import runtime
+diff --git a/experiments/glass_ball/test_goal4_source_snapshots.py b/experiments/glass_ball/test_goal4_source_snapshots.py
+index 4b8b15c3e65768b05cb30ea8a8b2c5a19e833bfc..1f8afa3aa78825821f57929f2482b4ca95a9b84b 100644
+--- a/experiments/glass_ball/test_goal4_source_snapshots.py
++++ b/experiments/glass_ball/test_goal4_source_snapshots.py
+@@ -187,6 +187,60 @@ class Sessions(unittest.TestCase):
+             self.assertGreaterEqual(timing[0]['source_init_wall_seconds'],0)
+             self.assertEqual(timing[0]['generic_index']['completed_build_sitemap_requests'],0)
+             self.assertEqual(timing[0]['robots']['rule_fetches'],0)
++            self.assertEqual(timing[0]['source_attempts']['attempts'],0)
++
++class ExactTransportCause(unittest.TestCase):
++    # Captured Run22 exact retained URLs, controlled response faults only.
++    FAILED='https://www.flowgilelogistics.com/pricing/'
++    PERMIT='https://www.cityofmadison.com/parks/special-events/parks/park-event-permit'
++    def transport(self, error):
++        calls=[]
++        def fetch(url,**kw):
++            calls.append(url)
++            if url.endswith('/robots.txt'):
++                if 'flowgile' in url and error=='policy_http':
++                    raise m.web.HTTPError(url,429,'PRIVATE marker',None,None)
++                if 'flowgile' in url and error=='policy_timeout':
++                    raise TimeoutError('PRIVATE marker')
++                if 'flowgile' in url and error=='policy_denied':
++                    return b'User-agent: *\nDisallow: /pricing/'
++                return b'User-agent: *\nAllow: /'
++            if url==self.FAILED:
++                if error=='page_timeout':raise TimeoutError('PRIVATE marker')
++                if error=='page_http':raise m.web.HTTPError(url,503,'PRIVATE marker',None,None)
++                if error=='short_body':return b'short'
++            return BODY.encode()
++        return m.Sources(fetch=fetch),calls
++
++    def test_native_web_causes_distinct_and_not_changing_policy_behavior(self):
++        controls={'policy_http':'POLICY_HTTP_RATE_LIMIT','policy_timeout':'POLICY_TIMEOUT',
++                  'policy_denied':'POLICY_PATH_DENIED','page_timeout':'PAGE_TIMEOUT',
++                  'page_http':'PAGE_HTTP_SERVER','short_body':'PAGE_SHORT_BODY'}
++        for control,reason in controls.items():
++            with self.subTest(control=control):
++                source,calls=self.transport(control)
++                with self.assertRaises((OSError,ValueError)):
++                    source.read({'kind':'web','url':self.FAILED},str)
++                self.assertEqual(source.read({'kind':'web','url':self.PERMIT},str),BODY)
++                metrics=source.transport_attempt_metrics()
++                self.assertEqual(metrics['attempts'],2)
++                by={row['url_sha256']:row for row in metrics['sources']}
++                failed=by[hashlib.sha256(self.FAILED.encode()).hexdigest()]
++                self.assertEqual(failed['outcomes'],{reason:1})
++                self.assertEqual(by[hashlib.sha256(self.PERMIT.encode()).hexdigest()]['outcomes'],{'READABLE':1})
++                self.assertNotIn('PRIVATE',str(metrics))
++                self.assertNotIn(self.FAILED,str(metrics))
++                self.assertNotIn(self.PERMIT,str(metrics))
++                self.assertEqual(self.FAILED in calls,not control.startswith('policy'))
++                self.assertEqual(metrics['page_fetch_attempts'],1+int(not control.startswith('policy')))
++
++    def test_reuse_not_counted_as_page_attempt(self):
++        source,_=self.transport('page_timeout')
++        item={'kind':'guide','url':self.PERMIT}
++        self.assertEqual(source.read(item,str),BODY)
++        self.assertEqual(source.read(item,str),BODY)
++        self.assertEqual(source.transport_attempt_metrics()['attempts'],1)
++        self.assertEqual(source.transport_attempt_metrics()['page_fetch_attempts'],1)
+ 
+ class LazyIndex(unittest.TestCase):
+     def test_exact_direct_reads_do_not_initialize_unrelated_guide_index(self):
+diff --git a/experiments/glass_ball/test_goal4_transport_publication.py b/experiments/glass_ball/test_goal4_transport_publication.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..72bc1f9b831fd5719d5a2c203bbfdd872ce50937
+--- /dev/null
++++ b/experiments/glass_ball/test_goal4_transport_publication.py
+@@ -0,0 +1,81 @@
++"""Controlled publisher boundary tests; not authenticated commercial evidence."""
++import copy, hashlib, json, pathlib, tempfile, unittest
++from test_goal4_transport_receipt import BUNDLE, ROW, STATE, TASK
++import research_preflight as pre
++import native_transport_diagnostic as pub
++
++
++class Publication(unittest.TestCase):
++    def setUp(self):
++        self.state=copy.deepcopy(STATE);self.bundle=copy.deepcopy(BUNDLE)
++        self.diagnostic=pre.transport_diagnostic_receipt(self.bundle,{'sources':[ROW]}, {'plan':.1,'collect':.3})
++
++    def test_exact_safe_receipt_and_route_denominator(self):
++        r=pub.validate(self.state,self.bundle,self.diagnostic)
++        self.assertEqual(r,self.diagnostic)
++        self.assertEqual(pub.advisory_counts(r),{'HOLD_ACCESS_SEEK_ALLOWED_ALTERNATIVE':1})
++        self.assertNotIn('PRIVATE',json.dumps(r));self.assertNotIn('CONTROLLED',json.dumps(r))
++        self.assertFalse(r['rental_authorized'])
++
++    def test_wrong_original_or_raw_data_or_route_or_denominator_refused(self):
++        def mutate(f):
++            r=copy.deepcopy(self.diagnostic);f(r);return r
++        mutations=[lambda r:r.update(ledger_fingerprint='0'*64),lambda r:r.update(bundle_fingerprint='0'*64),
++                   lambda r:r.update(rental_authorized=True),lambda r:r.update(raw='PRIVATE'),
++                   lambda r:r['native_tasks'].clear(),lambda r:r['native_tasks'].append(r['native_tasks'][0]),
++                   lambda r:r['native_tasks'][0].update(task_id='0'*24),
++                   lambda r:r['native_tasks'][0].update(source_kind='filing'),
++                   lambda r:r['native_tasks'][0].update(url_sha256='0'*64),
++                   lambda r:r['native_tasks'][0].update(url='https://example.org/PRIVATE'),
++                   lambda r:r['native_tasks'][0].update(advisory_route='BOUNDED_RETRY_OR_ALTERNATIVE'),
++                   lambda r:r['native_tasks'][0].update(bundle_status='READABLE_SCOPED_PENDING_REVIEW'),
++                   lambda r:r['native_tasks'][0].update(cause='READABLE'),
++                   lambda r:r['native_tasks'][0].update(matched_source_live_attempts=True),
++                   lambda r:r['native_tasks'][0].update(matched_source_page_fetch_attempts=1),
++                   lambda r:r['native_tasks'][0].update(policy_attempt_seconds=float('nan')),
++                   lambda r:r['wall_seconds'].update(collect='PRIVATE'),
++                   lambda r:r['wall_seconds'].update(other=123)]
++        for n,f in enumerate(mutations):
++            with self.subTest(n=n),self.assertRaises(ValueError):pub.validate(self.state,self.bundle,mutate(f))
++        for s,b in (({'changed':True},self.bundle),(self.state,dict(self.bundle,native_only=False)),
++                    (self.state,dict(self.bundle,prepared_candidate_count=1))):
++            with self.assertRaises(ValueError):pub.validate(s,b,self.diagnostic)
++
++    def test_unknown_does_not_become_retry_or_readiness(self):
++        r=pre.transport_diagnostic_receipt(self.bundle,{'sources':[]})
++        self.assertEqual(pub.advisory_counts(pub.validate(self.state,self.bundle,r)),{'HOLD_UNATTRIBUTED':1})
++        r['native_tasks'][0]['matched_source_live_attempts']=1
++        with self.assertRaises(ValueError):pub.validate(self.state,self.bundle,r)
++
++    def test_shared_identity_conflicting_live_attempt_does_not_publish(self):
++        b=copy.deepcopy(self.bundle)
++        b['native_direct_transport_outcomes'].append(dict(b['native_direct_transport_outcomes'][0],task_id='299234c16367a900214b941f'))
++        r=pre.transport_diagnostic_receipt(b,{'sources':[ROW]})
++        self.assertEqual(pub.advisory_counts(pub.validate(self.state,b,r)),{'HOLD_ACCESS_SEEK_ALLOWED_ALTERNATIVE':2})
++        r['native_tasks'][1].update(cause='POLICY_HTTP_RATE_LIMIT',advisory_route='DEFER_RECHECK_POLICY')
++        with self.assertRaises(ValueError):pub.validate(self.state,b,r)
++
++    def test_pinned_cli_preserves_original_and_refuses_unsafe_output(self):
++        with tempfile.TemporaryDirectory() as d:
++            root=pathlib.Path(d);paths=[root/(x+'.json') for x in ('ledger','bundle','diagnostic')]
++            hashes=[]
++            for path,value in zip(paths,(self.state,self.bundle,self.diagnostic)):
++                raw=json.dumps(value).encode();path.write_bytes(raw);hashes.append(hashlib.sha256(raw).hexdigest())
++            kwargs=dict(ledger_sha256=hashes[0],bundle_sha256=hashes[1],diagnostic_sha256=hashes[2])
++            output=root/'published.json'
++            self.assertEqual(pub.publish(*paths,output,**kwargs),{'HOLD_ACCESS_SEEK_ALLOWED_ALTERNATIVE':1})
++            self.assertEqual(json.loads(output.read_bytes()),self.diagnostic)
++            self.assertEqual(output.stat().st_mode & 0o077,0)
++            raw=output.read_bytes()
++            for dest in (output,paths[0]):
++                with self.assertRaises((ValueError,OSError)):pub.publish(*paths,dest,**kwargs)
++            self.assertEqual(output.read_bytes(),raw)
++            self.assertEqual(hashlib.sha256(paths[0].read_bytes()).hexdigest(),hashes[0])
++            forged=dict(self.diagnostic,raw='PRIVATE');forged_raw=json.dumps(forged).encode();paths[2].write_bytes(forged_raw)
++            invalid=root/'invalid.json'
++            with self.assertRaises(ValueError):pub.publish(*paths,invalid,**kwargs)
++            with self.assertRaises(ValueError):pub.publish(*paths,invalid,**dict(kwargs,diagnostic_sha256=hashlib.sha256(forged_raw).hexdigest()))
++            self.assertFalse(invalid.exists())
++
++
++if __name__=='__main__':unittest.main()
+diff --git a/experiments/glass_ball/test_goal4_transport_receipt.py b/experiments/glass_ball/test_goal4_transport_receipt.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..cf2be2bf79437511fa32d6c2434ad4b557f71c99
+--- /dev/null
++++ b/experiments/glass_ball/test_goal4_transport_receipt.py
+@@ -0,0 +1,123 @@
++"""Controlled sidecar contract; no network or qualified candidate evidence."""
++import contextlib
++import copy
++import hashlib
++import io
++import json
++from pathlib import Path
++import sys
++import tempfile
++import unittest
++from unittest.mock import patch
++
++import gpu_session
++import research_preflight as pre
++import market_sources as sources
++
++URL='https://example.com/private?secret=CONTROLLED'
++TASK='9b802b282d8e420e20008e97'
++DIGEST=hashlib.sha256(URL.encode()).hexdigest()
++STATE={}
++BUNDLE={'ledger_fingerprint':pre.fingerprint(STATE),'native_only':True,
++        'native_direct_transport_outcomes':[dict(task_id=TASK,source_kind='web',url=URL,
++            status='RETRYABLE_TRANSPORT_ERROR',candidate='PRIVATE candidate')],
++        'native_source_search_receipts':[],'prepared_candidate_count':0,
++        'question_screened_candidate_count':0}
++ROW={'kind':'web','url_sha256':DIGEST,'attempts':1,'page_fetch_attempts':0,
++     'outcomes':{'POLICY_PATH_DENIED':1},'policy_attempt_seconds':0.01,
++     'page_fetch_seconds':0.,'parse_seconds':0.}
++
++
++class TransportReceipt(unittest.TestCase):
++    def test_bound_cause_and_safe_route(self):
++        for cause,route in [('POLICY_PATH_DENIED','HOLD_ACCESS_SEEK_ALLOWED_ALTERNATIVE'),
++                            ('POLICY_HTTP_RATE_LIMIT','DEFER_RECHECK_POLICY'),
++                            ('PAGE_TIMEOUT','BOUNDED_RETRY_OR_ALTERNATIVE'),
++                            ('PAGE_SHORT_BODY','SEEK_READABLE_ORIGINAL_OR_ALTERNATIVE'),
++                            ('POLICY_HTTP_OTHER','HOLD_CAUSE_REQUIRES_CPU_INSPECTION')]:
++            with self.subTest(cause=cause):
++                row=dict(ROW,outcomes={cause:1},page_fetch_attempts=int(cause.startswith('PAGE')))
++                r=pre.transport_diagnostic_receipt(BUNDLE,{'sources':[row]})
++                self.assertEqual(r['ledger_fingerprint'],pre.fingerprint(STATE))
++                self.assertEqual(r['bundle_fingerprint'],pre.fingerprint(BUNDLE))
++                self.assertEqual(r['native_tasks'][0]['task_id'],TASK)
++                self.assertEqual(r['native_tasks'][0]['url_sha256'],DIGEST)
++                self.assertEqual(r['native_tasks'][0]['cause'],cause)
++                self.assertEqual(r['native_tasks'][0]['advisory_route'],route)
++                self.assertFalse(r['rental_authorized'])
++                self.assertNotIn('CONTROLLED',json.dumps(r))
++                self.assertNotIn('PRIVATE',json.dumps(r))
++
++    def test_unknown_ambiguous_or_contradictory_not_routed(self):
++        for rows in ([],[ROW,ROW],[dict(ROW,attempts=2,outcomes={'POLICY_PATH_DENIED':2})],
++                     [dict(ROW,kind='guide')],[dict(ROW,outcomes={'READABLE':1})],
++                     [dict(ROW,outcomes={'PRIVATE arbitrary error':1})]):
++            with self.subTest(rows=rows):
++                r=pre.transport_diagnostic_receipt(BUNDLE,{'sources':rows})['native_tasks'][0]
++                self.assertEqual(r['cause'],'UNKNOWN_OR_AMBIGUOUS')
++                self.assertEqual(r['advisory_route'],'HOLD_UNATTRIBUTED')
++        dup=copy.deepcopy(BUNDLE)
++        dup['native_direct_transport_outcomes']*=2
++        with self.assertRaises(ValueError):
++            pre.transport_diagnostic_receipt(dup,{'sources':[ROW]})
++
++    def test_shared_source_attempt_is_not_two_reads(self):
++        b=copy.deepcopy(BUNDLE)
++        b['native_direct_transport_outcomes'].append(dict(b['native_direct_transport_outcomes'][0],
++                                                          task_id='299234c16367a900214b941f'))
++        r=pre.transport_diagnostic_receipt(b,{'sources':[ROW]})
++        self.assertEqual(len(r['native_tasks']),2)
++        self.assertEqual({t['url_sha256'] for t in r['native_tasks']},{DIGEST})
++        self.assertTrue(all(t['matched_source_live_attempts']==1 for t in r['native_tasks']))
++        self.assertIn('DO_NOT_SUM_TASK_ROWS',r['attempt_count_scope'])
++
++    def test_cli_receipt_survives_failed_floor_without_changing_bundle(self):
++        with tempfile.TemporaryDirectory() as directory:
++            root=Path(directory)
++            state=root/'state.json';state.write_text('{}')
++            catalog=root/'catalog.json';catalog.write_text('{"sources":[]}')
++            out=root/'bundle.json';receipt=root/'diagnostic.json';capture=root/'effective.json'
++            src=sources.Sources(fetch=lambda *a,**k:self.fail('no network'))
++            args=['research_preflight','--state',str(state),'--output',str(out),
++                  '--effective-ledger-output',str(capture),'--native-only','--transport-only',
++                  '--fetch','--min-prepared','1','--transport-receipt-output',str(receipt)]
++            with patch.object(sys,'argv',args),patch.object(gpu_session,'CATALOG',catalog), \
++                 patch.object(gpu_session,'starting_ledger',return_value=({},None)), \
++                 patch.object(sources,'catalogue',return_value={}), \
++                 patch.object(sources,'Sources',return_value=src), \
++                 patch.object(pre,'prepare_plan',return_value={'queries':[]}), \
++                 patch.object(pre,'collect',return_value=BUNDLE) as collect, \
++                 contextlib.redirect_stdout(io.StringIO()):
++                with self.assertRaises(SystemExit):
++                    pre.main()
++            collect.assert_called_once()
++            self.assertEqual(json.loads(out.read_text()),BUNDLE)
++            r=json.loads(receipt.read_text())
++            self.assertEqual(r['bundle_fingerprint'],pre.fingerprint(BUNDLE))
++            self.assertEqual(r['native_tasks'][0]['advisory_route'],'HOLD_UNATTRIBUTED')
++            # Existing output cannot be overwritten; no new source read.
++            before=receipt.read_bytes()
++            capture.unlink()
++            with patch.object(sys,'argv',args),patch.object(pre,'collect') as collect:
++                with self.assertRaises(ValueError):pre.main()
++            collect.assert_not_called()
++            self.assertEqual(receipt.read_bytes(),before)
++
++    def test_cli_rejects_input_output_alias_before_collection(self):
++        with tempfile.TemporaryDirectory() as directory:
++            root=Path(directory);state=root/'state.json';state.write_text('{}')
++            out=root/'bundle.json';capture=root/'effective.json'
++            for target in (state,out,capture,root/'native-source-resume.json'):
++                with self.subTest(target=target),patch.object(sys,'argv',[
++                    'research_preflight','--state',str(state),'--output',str(out),
++                    '--effective-ledger-output',str(capture),'--native-only',
++                    '--transport-only','--fetch','--transport-receipt-output',str(target)]), \
++                    patch.object(pre,'collect') as collect:
++                    with self.assertRaises(ValueError):pre.main()
++                    collect.assert_not_called()
++            self.assertEqual(state.read_text(),'{}')
++            self.assertFalse(out.exists())
++            self.assertFalse(capture.exists())
++
++
++if __name__=='__main__':unittest.main()
+diff --git a/experiments/glass_ball/test_native_direct_preflight.py b/experiments/glass_ball/test_native_direct_preflight.py
+index ce4305f4abb1ddee537d3e828c00b7e2bba4ce57..2f741dbf3c72f72db887b3579f62a18d8f92f197 100644
+--- a/experiments/glass_ball/test_native_direct_preflight.py
++++ b/experiments/glass_ball/test_native_direct_preflight.py
+@@ -79,6 +79,28 @@ class NativeDirectPreflightTest(unittest.TestCase):
+             lead['title']='Permit authority and actual ticket prices'
+             self.assertEqual(ndp.retained_direct_task(self.state,self.task,self.catalog,constraint_context=True)['query']['decision_target'],'dimension_unit_margin')
+ 
++    def test_preflight_reuses_only_exact_in_process_direct_request(self):
++        import research_preflight as pre
++        before=copy.deepcopy(self.state)
++        # Each plan rebuilds its own request, and retains the existing full
++        # direct adapter (receipt, provider, catalog and scope checks).
++        with patch.object(runtime,'mechanism_frontier',return_value=([],{'selected':[self.task]})), \
++             patch.object(runtime,'decisive_source_request',return_value=self.request) as requests:
++            for native in (True,False):
++                p=pre.prepare_plan(self.state,native_catalog=self.catalog,native_only=native)
++                self.assertEqual(requests.call_count,1)
++                self.assertEqual(p['candidates'][0]['native_decisive_task']['request'],self.request)
++                self.assertEqual(p['candidates'][0]['native_decisive_task']['direct_source']['url'],self.url)
++                requests.reset_mock()
++            # A new generated request that conflicts with the retained receipt
++            # must still hold rather than reusing last plan's request.
++            requests.return_value=dict(self.request,query='changed exact question query')
++            p=pre.prepare_plan(self.state,native_catalog=self.catalog,native_only=True)
++            self.assertEqual(requests.call_count,1)
++            self.assertEqual(p['query_count'],0)
++            self.assertEqual(p['native_decisive_source_tasks'],[])
++        self.assertEqual(self.state,before)
++
+     def test_wrong_receipt_scope_and_source_rejected(self):
+         for change in ('root','question','kind','receipt','provider','query','policy','title'):
+             with self.subTest(change=change):
+diff --git a/experiments/glass_ball/test_native_preflight_routing.py b/experiments/glass_ball/test_native_preflight_routing.py
+index eb63e4997daace1fa4de2bd95aa4ca32fb096aa7..8abdc6d1304b05b9ab1d88189c9032975f746510 100644
+--- a/experiments/glass_ball/test_native_preflight_routing.py
++++ b/experiments/glass_ball/test_native_preflight_routing.py
+@@ -104,6 +104,39 @@ class NativePreflight(unittest.TestCase):
+         self.assertEqual(bundle['prepared_candidate_count'],0)
+         self.assertEqual(self.state,before)
+ 
++    def test_native_only_never_constructs_unselected_generic_plan(self):
++        # Full commercial inventory must still include an unselected candidate.
++        # Only the later disposable generic-plan construction should be skipped.
++        original=inv.prior_decision_query
++        visited=[]
++        def track(candidate,*args,**kwargs):
++            visited.append(candidate['name'])
++            return original(candidate,*args,**kwargs)
++        with patch.object(inv,'prior_decision_query',side_effect=track):
++            p=self.plan(native_only=True)
++        self.assertEqual(set(p['commercial_screening']),{'last_mile','event','other'})
++        self.assertNotIn('other',visited)
++        self.assertEqual({c['name'] for c in p['candidates']},{'event','last_mile'})
++        visited.clear()
++        with patch.object(inv,'prior_decision_query',side_effect=track):
++            ordinary=self.plan()
++        self.assertIn('other',visited)
++        self.assertEqual(set(ordinary['commercial_screening']),set(p['commercial_screening']))
++
++    def test_native_only_rederives_frontier_once_on_changed_input(self):
++        before=copy.deepcopy(self.state)
++        with (patch.object(runtime,'mechanism_frontier',side_effect=[([],{'selected':self.tasks}),([],{'selected':[]} )]) as frontier,
++              patch.object(runtime,'decisive_source_request',side_effect=lambda s,n,c:self.requests[n])):
++            first=pre.prepare_plan(self.state,native_catalog=[],native_only=True)
++            next_state=copy.deepcopy(self.state)
++            next_state['investigations']['candidates']['other']['origin']='changed'
++            second=pre.prepare_plan(next_state,native_catalog=[],native_only=True)
++        self.assertEqual(frontier.call_count,2)
++        self.assertEqual(first['query_count'],2)
++        self.assertEqual(second['query_count'],0)
++        self.assertNotEqual(first['ledger_fingerprint'],second['ledger_fingerprint'])
++        self.assertEqual(self.state,before)
++
+     def test_native_only_preserves_duplicate_candidate_selection_as_explicit_hold(self):
+         # Candidate-keyed schema admits only one transport task per candidate.
+         # Two selected tasks must not silently overwrite each other's receipt.

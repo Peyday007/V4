@@ -1,0 +1,53 @@
+{
+  "actual_input_replay_receipt_sha256": "65db3c8f4964e758af9437a2adfac79b2ee3a3aa6975048c4c238e3122c84d84",
+  "authority": "EXACT_BASE_AND_BYTE_EQUIVALENCE_SELF_VERIFIED_NOT_INDEPENDENT_REVIEW",
+  "consolidated_patch_sha256": "d421f42a7ede13d83119278efa4b8bce9963f22747c234ec19e36949571f94a3",
+  "files": {
+    "experiments/glass_ball/market_sources.py": {
+      "base_blob": "2afc52c15da48727591e39fc4096b9fe4de6eea9",
+      "proposed_blob": "2afe9862e9412a1d41efae6a3d82a63c5030a117"
+    },
+    "experiments/glass_ball/native_transport_diagnostic.py": {
+      "base_blob": null,
+      "proposed_blob": "abfa43fcafaccf7f58e49ea9d13b333afbeea445"
+    },
+    "experiments/glass_ball/research_preflight.py": {
+      "base_blob": "0842d1c3ba2ce00510f0c314d44db815918b1d9e",
+      "proposed_blob": "dc19d09f927418dc84e1d523ac336af60754b42c"
+    },
+    "experiments/glass_ball/test_goal4_source_snapshots.py": {
+      "base_blob": "4b8b15c3e65768b05cb30ea8a8b2c5a19e833bfc",
+      "proposed_blob": "1f8afa3aa78825821f57929f2482b4ca95a9b84b"
+    },
+    "experiments/glass_ball/test_goal4_transport_publication.py": {
+      "base_blob": null,
+      "proposed_blob": "72bc1f9b831fd5719d5a2c203bbfdd872ce50937"
+    },
+    "experiments/glass_ball/test_goal4_transport_receipt.py": {
+      "base_blob": null,
+      "proposed_blob": "cf2be2bf79437511fa32d6c2434ad4b557f71c99"
+    },
+    "experiments/glass_ball/test_native_direct_preflight.py": {
+      "base_blob": "ce4305f4abb1ddee537d3e828c00b7e2bba4ce57",
+      "proposed_blob": "2f741dbf3c72f72db887b3579f62a18d8f92f197"
+    },
+    "experiments/glass_ball/test_native_preflight_routing.py": {
+      "base_blob": "eb63e4997daace1fa4de2bd95aa4ca32fb096aa7",
+      "proposed_blob": "8abdc6d1304b05b9ab1d88189c9032975f746510"
+    }
+  },
+  "hosted_workflow_executed": false,
+  "independent_qualification": false,
+  "new_external_reads": 0,
+  "new_paid_calls": 0,
+  "prior_full_test_log_sha256": "002c9ec38757c241a7176710e2ce19115034f2b8e9de08b23165e6280533b188",
+  "prior_full_test_source_equivalence": true,
+  "prior_full_tests_passed": 998,
+  "v4_generic_preview": "6fe807cd6e9ad021f848eaee89d1c4b9a0b8437e",
+  "v5_patch_sha256": "fd1cffd4c61142177e92ca7109308d2175ca1510fc92bbe29cbbffdec45ef603",
+  "v5_workflow_base_blob": "32773af80eb274a56669eb8a6acf9387bc2f460c",
+  "v5_workflow_base_review_head": "8b1017b9d7a2990a65d809d543832a516c7ee20b",
+  "v5_workflow_proposed_blob": "275293ddb0c602923225c41f68301f5197b6760a",
+  "workflow_shell_controls_passed": 10,
+  "workflow_shell_replay_sha256": "56c4fedff2b487a26b7601382b4c524f103ac656a8155738cbc881c7b4ae8476"
+}

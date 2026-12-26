@@ -1,0 +1,49 @@
+diff --git a/.github/workflows/gb2-research.yml b/.github/workflows/gb2-research.yml
+index 32773af80eb274a56669eb8a6acf9387bc2f460c..275293ddb0c602923225c41f68301f5197b6760a 100644
+--- a/.github/workflows/gb2-research.yml
++++ b/.github/workflows/gb2-research.yml
+@@ -298,9 +298,44 @@ jobs:
+           elif [ -n "${CONNECTOR_ENVELOPE:-}" ]; then
+             echo "connector metadata is allowed only in pinned native CPU prepare"; exit 1
+           fi
++          # Only a normally allowlisted native prepare pin containing the paired
++          # collector/publisher can opt in. Existing older pins remain unchanged.
++          transport_diagnostic=false
++          if [ "$NATIVE_PREPARE" = true ] && [ -f "$PWD/v4/experiments/glass_ball/native_transport_diagnostic.py" ]; then
++            transport_diagnostic=true
++            native_args+=(--transport-receipt-output /native-inputs/transport-diagnostic.json)
++          fi
+           docker run --rm -e PYTHONDONTWRITEBYTECODE=1 -v "$PWD/v4:/v4:ro" -v "$RUNNER_TEMP/gb2/prior:/prior:ro" \
+             -v "$RUNNER_TEMP/gb2/prepared:/prepared" "${native_mounts[@]}" -w /v4/experiments/glass_ball python:3.12-slim \
+             python3 research_preflight.py "${ledger_args[@]}" --fetch --max-queries 36 --min-prepared "$min_transport" --transport-only --output /prepared/preflight.json "${focus_args[@]}" "${native_args[@]}" || rc=$?
++          # Preserve failure receipts without admitting raw source material or
++          # changing the original preflight exit status to success.
++          if [ "$transport_diagnostic" = true ]; then
++            private="$RUNNER_TEMP/gb2-native-private-input"
++            prepared="$RUNNER_TEMP/gb2/prepared"
++            public="$RUNNER_TEMP/gb2-native-transport-publication"
++            if [ -s "$private/ledger.json" ] && [ -s "$prepared/preflight.json" ] && [ -s "$private/transport-diagnostic.json" ]; then
++              digest() { sha256sum "$1" | cut -d' ' -f1; }
++              destination="$RUNNER_TEMP/gb2/out/native-transport-diagnostic.json"
++              diagnostic_rc=0
++              mkdir -m 700 "$public" &&
++              test ! -e "$destination" && test ! -L "$destination" &&
++              docker run --rm --network none -e PYTHONDONTWRITEBYTECODE=1 --user "$(id -u):$(id -g)" \
++                -v "$PWD/v4:/v4:ro" -v "$private:/native-inputs:ro" -v "$prepared:/prepared:ro" -v "$public:/publication" \
++                -w /v4/experiments/glass_ball python:3.12-slim \
++                python3 native_transport_diagnostic.py --ledger /native-inputs/ledger.json \
++                  --bundle /prepared/preflight.json --diagnostic /native-inputs/transport-diagnostic.json \
++                  --ledger-sha256 "$(digest "$private/ledger.json")" \
++                  --bundle-sha256 "$(digest "$prepared/preflight.json")" \
++                  --diagnostic-sha256 "$(digest "$private/transport-diagnostic.json")" \
++                  --out /publication/receipt.json &&
++              ln -T -- "$public/receipt.json" "$destination" || diagnostic_rc=$?
++              if [ "$diagnostic_rc" != 0 ] && [ "$rc" = 0 ]; then rc="$diagnostic_rc"; fi
++            elif [ "$rc" = 0 ]; then
++              echo "Native preflight succeeded without required same-run transport diagnostic; holding."
++              rc=1
++            fi
++          fi
+           if [ -s "$RUNNER_TEMP/gb2/prepared/preflight.json" ]; then
+           python3 - "$RUNNER_TEMP/gb2/prepared/preflight.json" "$RUNNER_TEMP/gb2/out/preflight-summary.json" <<'PYSUMMARY'
+           import json, sys
