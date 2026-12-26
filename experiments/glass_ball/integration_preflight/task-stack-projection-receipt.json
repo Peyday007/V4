@@ -1,0 +1,72 @@
+{
+  "actual_canonical_merge": false,
+  "actual_production_deployment": false,
+  "authority": "EXACT_REVIEWABLE_PEER_PROJECTION_NOT_CANONICAL_OR_DEPLOYED",
+  "canonical_bundle_available": false,
+  "dependencies": {
+    "experiments/glass_ball/reviewed_source_priority.py": "a6d0402f189cc42e4ef66a436458cb2f486c76eb"
+  },
+  "files": {
+    "experiments/glass_ball/exclusive_task_replay.py": {
+      "base_blob": null,
+      "projected_blob": "1986f3527c8130678695911a3dcf7a24a5c2e025"
+    },
+    "experiments/glass_ball/exclusive_task_review.py": {
+      "base_blob": "fa9345f2cce3fedc044fb49516fae54e0e23030b",
+      "projected_blob": "67cdd630e62a4dc5a36db4e56a5993897147a7b3"
+    },
+    "experiments/glass_ball/test_exclusive_task_replay.py": {
+      "base_blob": null,
+      "projected_blob": "0fb7ac08e1a935f301b88af68dc04561f42d3cef"
+    },
+    "experiments/glass_ball/test_exclusive_task_review.py": {
+      "base_blob": "55ca961f5194f35c3ed1e131a65137cdc019a06f",
+      "projected_blob": "d5e8d58f3fcd20d52abe80a2b51a70ebbe58bf1c"
+    }
+  },
+  "g1_exact_base": "86c81c5c386e18e324aadfd360fbc88a6ccc5072",
+  "g2_exact_owner": "3921dc3a93ed195cdf9c13fee67851bdc70213dc",
+  "helper": {
+    "eight_new_task_scope_tests": true,
+    "file_blob": "4a257ca932294ee72cabed8bc0b77b66a29064a2",
+    "log_sha256": "06e4549074947f4f393d757df72d9015d0ec995634eecd3c2c10cec04fff8489",
+    "skipped": 0,
+    "tests": 74,
+    "tests_blob": "b5ff52393284e56d5b1053252cf04d90570cf599"
+  },
+  "incremental_spend": 0,
+  "next": "Original Cloud executor transfer exact af2065 bundle receipt guide; use owner gated offline preview; no protected source/task workflow live (requires approved exact code, vetted scope transport and bounding actual remaining time). No source task comments needed; actual new objective/payer/fulfillment/settlement evidence or separate bounded validation authorization.",
+  "patch": "experiments/glass_ball/integration_preflight/goal1_exclusive_task_replay_cli_handoff_v3.patch",
+  "patch_blob": "ae94c3a9479bc2af2d397064195a3f5aa8093590",
+  "patch_sha256": "23e5d37b36c302c60823cc082ac6914af6232acee5e7ebb0277130daef346c1a",
+  "peer": {
+    "actual_focused": 30,
+    "actual_new_qualification": false,
+    "actual_outside_focus": 110,
+    "actual_paid_ready": 0,
+    "actual_proposed": 0,
+    "actual_task_stage_output_equal": true,
+    "actual_task_stage_output_sha256": "e40cd36fc678a2f947a684abd8bc9a3aac447ac394feb399497c29b8181a1ab8",
+    "exact_retained_ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+    "failed": 0,
+    "initial_invocation": {
+      "log_sha256": "bd20f5cde39ffcaa3a58331e4b14d60429b94dae95e4e9655aa736c9b8af5f6c",
+      "passed": 589,
+      "skipped": 16,
+      "total": 605
+    },
+    "new_distinct_test_count": 605,
+    "only_initial_skips_rerun_with_exact_actual_ledger": {
+      "log_sha256": "44da07bd22ced34615aca7eec3eec8bbde71879084d75124e976f03f98809e38",
+      "passed": 16,
+      "skipped": 0,
+      "tests": 16
+    },
+    "passed": 605,
+    "prior_completed_count": 597,
+    "unresolved_skips": 0
+  },
+  "projection_base_prior_current": "7c7ac7daf0ea4d559ee0e39dcba170a134a1a991",
+  "v3_handoff": "ca39bd4d78ca2f58d1ba29c96091dd1eb1260bb8",
+  "v5_owner_cli_handoff": "09491905dae7d222dabc976c4fdded1494feb1be"
+}

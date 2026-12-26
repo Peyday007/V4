@@ -368,3 +368,49 @@ The original bundle still remains required.
 Final combined helper suite: **66/66 passed**, 0 failures/errors/skips, 122.323
 seconds (59 predecessor + 7 new). Tests prove offline exact-pin and three-way
 preview behavior, not canonical integration or commercial evidence.
+
+## Exact G1 task-stage replay projection (owner handoff v3)
+The four-file v3 patch at `ca39bd4d78ca2f58d1ba29c96091dd1eb1260bb8`
+supersedes both earlier v1/v2 task replay patches; do not stack them.
+Apply only to pinned G1 `86c81c5c…`. The offline helper projects the exact
+new task-stage/replay tests and code on a disposable copy, pins all four
+input/output blobs, and three-way compares against the original integration
+rather than overwriting local changes. It checks the exact unchanged
+`reviewed_source_priority.py` dependency in BOTH G1 and the restored original:
+unproved dependency drift/overlap holds the entire candidate merge. This is
+a proposed owner-review patch, not a claim that the G1 branch has adopted it.
+Previously integrated identical files are not replayed; divergent additions
+and conflicting scope edits hold the candidate patch.
+
+The protected source gate normalizes quote whitespace and authenticates
+the raw complete original response separately. v3 binds normalized span
+and preserves original digest, uses 64 MiB for source-request transport
+only (32 MiB raw quote index expands under base64), 16 MiB other roles,
+96 MiB aggregate. A larger source request must be split/reissued *before*
+independent review on the normal owner workflow, not truncated after review.
+Fingerprints of the potentially large request are reused per scope.
+The exact retained replay still has 30 focused / 110 outside / zero
+proposed or paid-ready. Actual original `af2065…` bundle remains absent;
+the projection cannot establish canonical integration, authorization or
+commercial proof. See the new task-stack projection receipt and v3 handoff
+receipt. V5 coordinator/authorization is a separate protected owner path.
+
+The matching private protected coordinator owner CLI handoff is at
+`09491905dae7d222dabc976c4fdded1494feb1be`. It is separate from the
+V4 projection. On an isolated exact V5 owner tree at `f68dc288…`,
+apply prior adapter from `2af1e5c7…` then incremental CLI from
+`09491905…` only. Both are owner-review handoffs; never touch the
+protected workflow without normal approvals. Root strict-applied both
+and ran 36 checks; actual G1 CLI plus controlled V5 CLI produced no
+request or traffic when all deferred. Exact source-review conflict
+reassertion and private receipt boundaries were independently exercised.
+The nominal 300-minute job cannot simply absorb a second full review
+window; require actual remaining protected deadline and hard outer cap,
+including the rental/cleanup reservation. Paid-ready always zero here.
+
+Helper 74/74 passed. The bounded composed peer suite discovered 605;
+589 passed initially, 16 skipped without the actual ledger variable.
+Only those 16 were rerun against the exact unchanged retained ledger
+SHA256 d9ebcc1e… and all passed. No unresolved skips; report these as
+two invocations, not a single complete actual original-bundle run.
+No independently qualified opportunity or production authority created.

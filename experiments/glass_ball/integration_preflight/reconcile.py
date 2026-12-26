@@ -25,6 +25,7 @@ G2_PLAN_REVIEW_HEAD = "a0a6a0ff68da5b5ed6911f59358b219a1b481ec8"
 G1_FOCUS_HEAD = "c3e513199e7d895f111c5fd67ce19a79fc17483c"
 G4_PREFLIGHT_RECOVERY_HEAD = "b7d57ef7e2d145b81d94ad63ef7245bcc594250c"
 G4_SOURCE_TRACE_HEAD = "72510f63eff1ab714c7519ad62d3800dd0a3f5de"
+G1_TASK_HANDOFF = "ca39bd4d78ca2f58d1ba29c96091dd1eb1260bb8"
 G2_COMMON_ANCESTOR = "dd92aca4d711da73dc53395804454f0f32230dc4"
 PLAN = {
     "integration": BUNDLE_HEAD,
@@ -150,6 +151,21 @@ PLAN = {
             PREFIX+"test_goal4_attempt_attribution.py": (None,"89ad8f3487f79609f5b10cdb5cd1e907f9934dcf"),
             PREFIX+"test_goal4_source_snapshots.py": (None,"2eefa3e493254fcfd7f67d982de9c7e5695b0ad6"),
             PREFIX+"test_peer_g4_source_trace.py": (None,"80b7811e2bbad56d2700aa2f82b193667a07f231"),
+        },
+    },
+    "g1_task_handoff": G1_TASK_HANDOFF,
+    "g1_task_patch": {
+        "patch": PREFIX+"integration_preflight/goal1_exclusive_task_replay_cli_handoff_v3.patch",
+        "patch_blob": "ae94c3a9479bc2af2d397064195a3f5aa8093590",
+        "patch_sha256": "23e5d37b36c302c60823cc082ac6914af6232acee5e7ebb0277130daef346c1a",
+        "files": {
+            PREFIX+"exclusive_task_review.py": ("fa9345f2cce3fedc044fb49516fae54e0e23030b","67cdd630e62a4dc5a36db4e56a5993897147a7b3"),
+            PREFIX+"exclusive_task_replay.py": (None,"1986f3527c8130678695911a3dcf7a24a5c2e025"),
+            PREFIX+"test_exclusive_task_review.py": ("55ca961f5194f35c3ed1e131a65137cdc019a06f","d5e8d58f3fcd20d52abe80a2b51a70ebbe58bf1c"),
+            PREFIX+"test_exclusive_task_replay.py": (None,"0fb7ac08e1a935f301b88af68dc04561f42d3cef"),
+        },
+        "dependencies": {
+            PREFIX+"reviewed_source_priority.py": "a6d0402f189cc42e4ef66a436458cb2f486c76eb",
         },
     },
     "g4_patch": PREFIX+"goal4_unknown_coverage_bind_handoff.patch",
@@ -346,25 +362,29 @@ def project_preflight_recovery(spec, focus_spec, focus_projected, patch):
 
 
 def project_source_trace_handoff(spec, bases, patch):
-    """Apply all seven pinned files only on disposable exact G1 inputs.
+    return project_exact_handoff(spec, bases, patch, "source trace")
+
+
+def project_exact_handoff(spec, bases, patch, label):
+    """Apply scoped pinned files only on disposable exact G1 inputs.
 
     Existing files and additions are independently merged against af2065
     later; never apply this handoff directly to a partially merged tree.
     """
     paths = sorted(spec["files"])
-    pin("source trace exact base paths", sorted(bases), paths)
+    pin(label+" exact base paths", sorted(bases), paths)
     pin(spec["patch"]+" git blob", blob(patch), spec["patch_blob"])
     pin(spec["patch"]+" SHA256", hashlib.sha256(patch).hexdigest(), spec["patch_sha256"])
     for name in paths:
         path = Path(name)
         if path.is_absolute() or ".." in path.parts or str(path) != name:
-            raise ValueError("invalid source trace path "+name)
-        pin("source trace exact G1 base "+name,blob(bases[name]),spec["files"][name][0])
+            raise ValueError("invalid "+label+" path "+name)
+        pin(label+" exact G1 base "+name,blob(bases[name]),spec["files"][name][0])
     before=[b"/dev/null" if bases[name] is None else b"a/"+name.encode() for name in paths]
     after=[b"b/"+name.encode() for name in paths]
     pin(spec["patch"]+" exact before scope",re.findall(br"^--- (.*?)$",patch,re.M),before)
     pin(spec["patch"]+" exact after scope",re.findall(br"^\+\+\+ (.*?)$",patch,re.M),after)
-    with tempfile.TemporaryDirectory(prefix="brain-source-trace-projection-") as directory:
+    with tempfile.TemporaryDirectory(prefix="brain-exact-handoff-projection-") as directory:
         root=Path(directory)
         for name,data in bases.items():
             if data is not None:
@@ -379,7 +399,7 @@ def project_source_trace_handoff(spec, bases, patch):
         for name in paths:
             f=root/name
             if f.is_symlink() or not f.is_file():
-                raise ValueError("unexpected source trace projection file type "+name)
+                raise ValueError("unexpected "+label+" projection file type "+name)
             outputs[name]=f.read_bytes()
             pin(spec["patch"]+" output "+name,blob(outputs[name]),spec["files"][name][1])
     receipt={"patch":spec["patch"],"patch_blob":spec["patch_blob"],"patch_sha256":spec["patch_sha256"],
@@ -511,6 +531,12 @@ def reconcile(repo, plan, output):
             if not isinstance(plan["g4_source_trace_handoff"],str) or not re.fullmatch(r"[0-9a-f]{40}",plan["g4_source_trace_handoff"]):
                 raise ValueError("exact published G4 source-trace handoff commit required")
             report["refs"]["g4_source_trace_handoff"]=plan["g4_source_trace_handoff"]
+        if ("g1_task_handoff" in plan) != ("g1_task_patch" in plan):
+            raise ValueError("incomplete G1 exclusive task handoff pin set")
+        if "g1_task_handoff" in plan:
+            if not isinstance(plan["g1_task_handoff"],str) or not re.fullmatch(r"[0-9a-f]{40}",plan["g1_task_handoff"]):
+                raise ValueError("exact published G1 exclusive task handoff required")
+            report["refs"]["g1_task_handoff"]=plan["g1_task_handoff"]
         if "g2_acceptance" in plan:
             report["refs"]["g2_common_ancestor"]=plan["g2_acceptance"]["common_ancestor"]
         for name, sha in report["refs"].items():
@@ -709,6 +735,28 @@ def reconcile(repo, plan, output):
             patch=read(repo,plan["g4_source_trace_handoff"],spec["patch"])
             outputs,receipt=project_source_trace_handoff(spec,bases,patch)
             report["source_trace_handoff"]=receipt
+            for name,data in outputs.items():
+                triples[name]=(bases[name],read(repo,plan["integration"],name),data)
+
+        if "g1_task_handoff" in plan:
+            spec=plan["g1_task_patch"]
+            if set(spec["files"]) & set(triples):
+                raise ValueError("exclusive task handoff overlaps existing projection")
+            if not spec.get("dependencies") or (set(spec["dependencies"]) & (set(triples)|set(spec["files"]))):
+                raise ValueError("exclusive task dependency set missing or overlaps projection")
+            dependencies={}
+            for name,expected in spec["dependencies"].items():
+                pin("exclusive task exact G1 dependency "+name,blob(read(repo,plan["g1"],name)),expected)
+                # This is the source-scope implementation used by the
+                # stage and replay. No proven compatibility with arbitrary
+                # variants. Do not overwrite it or silently run across drift.
+                pin("exclusive task integration dependency "+name,blob(read(repo,plan["integration"],name)),expected)
+                dependencies[name]=expected
+            bases={name:read(repo,plan["g1"],name) for name in spec["files"]}
+            patch=read(repo,plan["g1_task_handoff"],spec["patch"])
+            outputs,receipt=project_exact_handoff(spec,bases,patch,"exclusive task")
+            report["exclusive_task_handoff"]=dict(receipt,unchanged_dependencies=dependencies,
+                authority="OWNER_REVIEW_ONLY_NOT_AUTHENTICATED_NOT_RENTAL")
             for name,data in outputs.items():
                 triples[name]=(bases[name],read(repo,plan["integration"],name),data)
 

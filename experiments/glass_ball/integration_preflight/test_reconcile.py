@@ -1000,5 +1000,116 @@ class ReconcileTest(unittest.TestCase):
             git(self.repo,"cat-file","-e",sha,allowed=(0,1,128)).returncode, 0,
             "Preview object leaked into input Git object database")
 
+
+TASK_STAGE = "src/exclusive_task_review.py"
+TASK_STAGE_TEST = "src/test_exclusive_task_review.py"
+TASK_DRIVER = "src/exclusive_task_replay.py"
+TASK_DRIVER_TEST = "src/test_exclusive_task_replay.py"
+TASK_DEP = "src/reviewed_source_priority.py"
+TASK_PATCH = "exclusive_task_v2.patch"
+TASK_BASE = {
+    TASK_STAGE: b"scope=old\n\n1\n\n2\n\n3\n\n4\n\nroute=old\n",
+    TASK_STAGE_TEST: b"assert source_review_match()\n",
+}
+TASK_DEP_BYTES = b"assert retained_source_scope()\n"
+TASK_PROJECTED = {
+    TASK_STAGE: TASK_BASE[TASK_STAGE].replace(b"scope=old", b"scope=exact-buyer-job"),
+    TASK_STAGE_TEST: TASK_BASE[TASK_STAGE_TEST] + b"assert mismatched_frame_refused()\n",
+    TASK_DRIVER: b"reconstruct_exact_stage()\n",
+    TASK_DRIVER_TEST: b"assert pinned_manifest()\n",
+}
+
+class TaskHandoffTest(unittest.TestCase):
+    setUp = ReconcileTest.setUp
+    tearDown = ReconcileTest.tearDown
+    write = ReconcileTest.write
+    commit = ReconcileTest.commit
+    run_preview = ReconcileTest.run_preview
+    apply_preview = ReconcileTest.apply_preview
+
+
+    def add_task_stack(self):
+        # Give the fixture the exact task-stage base and unchanged dependency
+        # before the integration side diverges. Other G2/G4 pins remain intact.
+        self.g1 = self.commit({**TASK_BASE,TASK_DEP:TASK_DEP_BYTES},"G1 task-stage base")
+        self.plan["g1"]=self.g1
+        for path,data in TASK_PROJECTED.items():
+            self.write(path,data)
+        git(self.repo,"add","--all")
+        task_patch=git(self.repo,"diff","--cached","--",*TASK_PROJECTED).stdout
+        git(self.repo,"commit","--quiet","-m","synthetic task v2 patch")
+        handoff=self.commit({TASK_PATCH:task_patch},"task artifact")
+        git(self.repo,"checkout","--detach",self.g1)
+        self.plan["g1_task_handoff"]=handoff
+        self.plan["g1_task_patch"]={"patch":TASK_PATCH,"patch_blob":blob(task_patch),
+            "patch_sha256":hashlib.sha256(task_patch).hexdigest(),
+            "files":{name:(blob(TASK_BASE.get(name)),blob(data)) for name,data in TASK_PROJECTED.items()},
+            "dependencies":{TASK_DEP:blob(TASK_DEP_BYTES)}}
+
+    def test_task_v2_merge_preserves_independent_local_change_and_additions(self):
+        self.add_task_stack()
+        integrated=TASK_BASE[TASK_STAGE].replace(b"route=old",b"route=canonical")
+        result=self.run_preview({TASK_STAGE:integrated})
+        self.assertEqual(result["status"],"PREVIEW_READY_REVIEW_AND_TEST_REQUIRED",result)
+        self.assertEqual(len(result.get("exclusive_task_handoff",{}).get("files",{})),4)
+        self.apply_preview()
+        self.assertEqual((self.repo/TASK_STAGE).read_bytes(),TASK_PROJECTED[TASK_STAGE].replace(b"route=old",b"route=canonical"))
+        for name,data in TASK_PROJECTED.items():
+            if name!=TASK_STAGE:self.assertEqual((self.repo/name).read_bytes(),data)
+        self.assertEqual((self.repo/TASK_DEP).read_bytes(),TASK_DEP_BYTES)
+
+    def test_task_v2_already_adopted_not_reapplied(self):
+        self.add_task_stack()
+        result=self.run_preview(TASK_PROJECTED)
+        self.assertEqual(result["status"],"PREVIEW_READY_REVIEW_AND_TEST_REQUIRED",result)
+        for name in TASK_PROJECTED:
+            self.assertEqual(result["files"][name]["status"],"ALREADY_PRESENT_OR_EQUAL")
+        self.assertFalse(any(b"diff --git a/"+name.encode() in (self.output/"candidate.patch").read_bytes() for name in TASK_PROJECTED))
+
+    def test_task_scope_conflict_fails_closed(self):
+        self.add_task_stack()
+        result=self.run_preview({TASK_STAGE:TASK_BASE[TASK_STAGE].replace(b"scope=old",b"scope=unknown")})
+        self.assertEqual(result["status"],"BLOCKED_CONFLICT",result)
+        self.assertIn(TASK_STAGE,result["conflicts"])
+        self.assertFalse((self.output/"candidate.patch").exists())
+
+    def test_task_driver_add_conflict_fails_closed(self):
+        self.add_task_stack()
+        result=self.run_preview({TASK_DRIVER:b"unbound_task_packet()\n"})
+        self.assertEqual(result["status"],"BLOCKED_CONFLICT",result)
+        self.assertIn(TASK_DRIVER,result["conflicts"])
+        self.assertFalse((self.output/"candidate.patch").exists())
+
+    def test_task_dependency_drift_holds_projection(self):
+        self.add_task_stack()
+        result=self.run_preview({TASK_DEP:b"scope_semantics_changed()\n"})
+        self.assertEqual(result["status"],"BLOCKED_PIN_OR_ARTIFACT",result)
+        self.assertIn("exclusive task integration dependency",result["error"])
+        self.assertFalse((self.output/"candidate.patch").exists())
+
+    def test_task_wrong_output_pin_blocks(self):
+        self.add_task_stack()
+        self.plan["g1_task_patch"]["files"][TASK_DRIVER]=(None,"0"*40)
+        result=self.run_preview({PATH:G1_INTEGRATED})
+        self.assertEqual(result["status"],"BLOCKED_PIN_OR_ARTIFACT",result)
+        self.assertIn("output "+TASK_DRIVER,result["error"])
+        self.assertFalse((self.output/"candidate.patch").exists())
+
+    def test_task_incomplete_handoff_blocks(self):
+        self.add_task_stack()
+        del self.plan["g1_task_handoff"]
+        result=self.run_preview({PATH:G1_INTEGRATED})
+        self.assertEqual(result["status"],"BLOCKED_PIN_OR_ARTIFACT",result)
+        self.assertIn("incomplete",result["error"])
+        self.assertFalse((self.output/"candidate.patch").exists())
+
+    def test_task_wrong_dependency_pin_blocks(self):
+        self.add_task_stack()
+        self.plan["g1_task_patch"]["dependencies"][TASK_DEP]="0"*40
+        result=self.run_preview({PATH:G1_INTEGRATED})
+        self.assertEqual(result["status"],"BLOCKED_PIN_OR_ARTIFACT",result)
+        self.assertIn("exclusive task exact G1 dependency",result["error"])
+        self.assertFalse((self.output/"candidate.patch").exists())
+
 if __name__=="__main__":
     unittest.main()
