@@ -1,0 +1,92 @@
+{
+  "actual_market_superiority_proven": false,
+  "caller_deferrals_after": 0,
+  "caller_directives_after": 0,
+  "cases": [
+    {
+      "caller_deferrals_after": 0,
+      "caller_directives_after": 0,
+      "exact_recovery": true,
+      "exact_round": true,
+      "fixture": "Fixture assigned equipment",
+      "manual_deferrals": 3,
+      "manual_directives": 1,
+      "mode": "failed_parent",
+      "reads_after": 1,
+      "reads_before": 1,
+      "searches": 0
+    },
+    {
+      "caller_deferrals_after": 0,
+      "caller_directives_after": 0,
+      "exact_recovery": true,
+      "exact_round": true,
+      "fixture": "Fixture assigned equipment",
+      "manual_deferrals": 5,
+      "manual_directives": 1,
+      "mode": "failed_child",
+      "reads_after": 1,
+      "reads_before": 1,
+      "searches": 0
+    },
+    {
+      "caller_deferrals_after": 0,
+      "caller_directives_after": 0,
+      "exact_recovery": true,
+      "exact_round": true,
+      "fixture": "Fixture recurring document handling",
+      "manual_deferrals": 3,
+      "manual_directives": 1,
+      "mode": "failed_parent",
+      "reads_after": 1,
+      "reads_before": 1,
+      "searches": 0
+    },
+    {
+      "caller_deferrals_after": 0,
+      "caller_directives_after": 0,
+      "exact_recovery": true,
+      "exact_round": true,
+      "fixture": "Fixture recurring document handling",
+      "manual_deferrals": 5,
+      "manual_directives": 1,
+      "mode": "failed_child",
+      "reads_after": 1,
+      "reads_before": 1,
+      "searches": 0
+    },
+    {
+      "caller_deferrals_after": 0,
+      "caller_directives_after": 0,
+      "exact_recovery": true,
+      "exact_round": true,
+      "fixture": "Fixture licensed digital delivery",
+      "manual_deferrals": 3,
+      "manual_directives": 1,
+      "mode": "failed_parent",
+      "reads_after": 1,
+      "reads_before": 1,
+      "searches": 0
+    },
+    {
+      "caller_deferrals_after": 0,
+      "caller_directives_after": 0,
+      "exact_recovery": true,
+      "exact_round": true,
+      "fixture": "Fixture licensed digital delivery",
+      "manual_deferrals": 5,
+      "manual_directives": 1,
+      "mode": "failed_child",
+      "reads_after": 1,
+      "reads_before": 1,
+      "searches": 0
+    }
+  ],
+  "exact_cases": 6,
+  "execution_authorized": false,
+  "manual_deferrals_before": 24,
+  "manual_directives_before": 6,
+  "protocol": "goal5_pending_fresh_dispatch_replay_v1",
+  "read_calls_after": 6,
+  "read_calls_before": 6
+}

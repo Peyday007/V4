@@ -11,7 +11,7 @@ from pathlib import Path
 
 from execution_intelligence import _exact_json
 from execution_workbench import _fields, build
-from execution_workbench_decisions import challenge, map_criterion_context, prepare_pending_decision_recovery
+from execution_workbench_decisions import challenge, map_criterion_context, prepare_pending_decision_recovery, start_pending_decision_fresh_round
 from execution_workbench_numeric import compare, extract_numeric_observations
 from execution_workbench_priority_value import prioritize
 from execution_workbench_priority_round import prepare_priority, start_priority, prepare_literal_priority, start_literal_priority
@@ -296,9 +296,11 @@ def dispatch(envelope):
     if op=="preview_research_round":
         _fields(envelope,("operation","request","waves","directives","options","search_result"))
         return preview_round(envelope["request"],envelope["waves"],envelope["directives"],**envelope["options"],search_result=envelope["search_result"])
-    if op in ("research_round_snapshot","priority_round_snapshot","literal_priority_round_snapshot","tool_choice_round_snapshot","tool_choice_priority_round_snapshot","gb1_check_round_snapshot","gb1_resolution_round_snapshot"):
+    if op in ("pending_decision_fresh_round_snapshot","research_round_snapshot","priority_round_snapshot","literal_priority_round_snapshot","tool_choice_round_snapshot","tool_choice_priority_round_snapshot","gb1_check_round_snapshot","gb1_resolution_round_snapshot"):
         fields=("operation", "waves", "directives", "options", "search_snapshots", "source_snapshots")
         if op!="gb1_resolution_round_snapshot":fields+=("request",)
+        fresh_fields=("task_id","criteria","mappings","cell_ids","max_batches","expected_recovery_fingerprint","fresh_work_fingerprints")
+        if op=="pending_decision_fresh_round_snapshot":fields=tuple(k for k in fields if k!="directives")+fresh_fields
         decision_fields=("task_id","criteria","mappings","measures","observations","policy")
         if op=="literal_priority_round_snapshot":decision_fields=("task_id","criteria","mappings","measures","policy")
         tool_fields=("profile","implementations","mappings")
@@ -311,6 +313,8 @@ def dispatch(envelope):
                 or any(not isinstance(v,list) for v in searches.values())
                 or any(v is not None and (not isinstance(v,str) or not v.strip()) for v in sources.values())):
             raise ValueError("explicit bounded search/page snapshots required")
+        if op=="pending_decision_fresh_round_snapshot" and searches:
+            raise ValueError("fresh recovery does not search")
         used_search=set();used_read=set()
         class SearchSnapshots:
             def search(self,item):
@@ -320,7 +324,11 @@ def dispatch(envelope):
                 used_read.add(item["url"]);return super().read(item,parse)
         readers=dict(search_reader=SearchSnapshots(),source_reader=PageSnapshots(sources),
                      search_capture_origin="IMPORTED_EXPLICIT_SEARCH_SNAPSHOT",source_capture_origin="IMPORTED_EXPLICIT_SNAPSHOT")
-        if op in ("priority_round_snapshot","literal_priority_round_snapshot"):
+        if op=="pending_decision_fresh_round_snapshot":
+            result=start_pending_decision_fresh_round(envelope["request"],envelope["waves"],
+                *(envelope[k] for k in fresh_fields[:3]),**{k:envelope[k] for k in fresh_fields[3:]},
+                options=envelope["options"],source_reader=PageSnapshots(sources),source_capture_origin="IMPORTED_EXPLICIT_SNAPSHOT")
+        elif op in ("priority_round_snapshot","literal_priority_round_snapshot"):
             result=(start_literal_priority if op=="literal_priority_round_snapshot" else start_priority)(envelope["request"],envelope["waves"],*(envelope[k] for k in decision_fields),
                                   directives=envelope["directives"],options=envelope["options"],**readers)
         elif op in ("tool_choice_round_snapshot","tool_choice_priority_round_snapshot"):

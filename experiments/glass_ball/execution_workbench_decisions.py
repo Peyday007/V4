@@ -221,11 +221,16 @@ def prepare_pending_decision_recovery(request,waves,task_id,criteria,mappings,*,
     worksheet decides fresh vs retained versions, limits and cutoffs; this
     adapter never reads, reviews, admits evidence or dispatches work.
     """
+    validated=_validate_history(waves)
+    merged=_project_history(request,validated) if validated[0] else None
+    return _prepare_pending_decision_recovery(request,validated,merged,task_id,criteria,mappings,
+                                              cell_ids=cell_ids,max_batches=max_batches)
+
+
+def _prepare_pending_decision_recovery(request,validated,merged,task_id,criteria,mappings,*,cell_ids,max_batches):
     from execution_workbench_cache import _pending_review_plan
     if type(max_batches) is not int or not 0<=max_batches<=36:
         raise ValueError("bounded exact retained review batch count required")
-    validated=_validate_history(waves)
-    merged=_project_history(request,validated) if validated[0] else None
     packet=_challenge(request,validated,task_id,criteria,mappings,retained=merged)
     pending={c["cell_id"]:c for c in packet["cells"] if c.get("pending_source_context")}
     if cell_ids is None:
@@ -276,3 +281,49 @@ def prepare_pending_decision_recovery(request,waves,task_id,criteria,mappings,*,
              limitation="Original worksheet controls retained review, fresh rechecks and cutoffs. Worklist is untrusted; each fresh read or exact batch requires an explicit separate call.")
     if worksheet is None:out["all_pending_observations"]=all_pending
     return dict(out,pending_recovery_fingerprint=_fingerprint(out))
+
+
+def start_pending_decision_fresh_round(request,waves,task_id,criteria,mappings,*,cell_ids,max_batches,
+                                       expected_recovery_fingerprint,fresh_work_fingerprints,options,
+                                       source_reader=None,source_capture_origin="CALLER_SUPPLIED_READER"):
+    """Dispatch explicitly selected current fresh recovery groups, never new searches.
+
+    Recompute from original evidence; no caller-supplied leads or trusted
+    worksheet. The existing round handles retained originals, conflicts,
+    cache reuse, source transport and unresolved work. No review or action
+    authority is granted.
+    """
+    from execution_workbench_round import _start
+    _fields(options,("max_urls_per_association","max_unique_urls"))
+    per=options["max_urls_per_association"]; total=options["max_unique_urls"]
+    if type(per) is not int or not 1<=per<=4 or type(total) is not int or not 1<=total<=36:
+        raise ValueError("bounded fresh recovery read budgets required")
+    validated=_validate_history(waves)
+    merged=_project_history(request,validated) if validated[0] else None
+    recovery=_prepare_pending_decision_recovery(request,validated,merged,task_id,criteria,mappings,
+                                                 cell_ids=cell_ids,max_batches=max_batches)
+    if expected_recovery_fingerprint!=recovery["pending_recovery_fingerprint"]:
+        raise ValueError("exact current pending recovery fingerprint required")
+    known={g["fresh_work_fingerprint"]:g for g in recovery["fresh_worklist"]}
+    if (not isinstance(fresh_work_fingerprints,list) or not 1<=len(fresh_work_fingerprints)<=144
+        or any(not isinstance(x,str) for x in fresh_work_fingerprints)
+        or len(set(fresh_work_fingerprints))!=len(fresh_work_fingerprints)
+        or not set(fresh_work_fingerprints)<=set(known)):
+        raise ValueError("explicit unique current fresh recovery groups required")
+    groups={}
+    for fid in fresh_work_fingerprints:
+        w=known[fid]
+        groups.setdefault((w["task_id"],w["alternative"]),[]).append(w["url"])
+    if len(groups)>36 or any(len(urls)>per for urls in groups.values()) or len({u for urls in groups.values() for u in urls})>total:
+        raise ValueError("selected recovery exceeds explicit read budget; select a smaller batch")
+    directives=[dict(task_id=t,alternative=a,urls=urls) for (t,a),urls in groups.items()]
+    work=merged["workbench"]
+    deferred=[dict(task_id=t["task_id"],alternative=a) for t in work["next_tasks"]+work["review_queue"]
+              for a in t["alternatives"] or [None] if (t["task_id"],a) not in groups]
+    result=_start(request,validated,directives,max_queries=0,anchors=[],defer_associations=deferred,
+                  source_reader=source_reader,source_capture_origin=source_capture_origin,**options)
+    out=dict(protocol="goal5_pending_decision_fresh_round_v1",recovery=recovery,
+             selected_fresh_work_fingerprints=list(fresh_work_fingerprints),round=result,
+             execution_authorized=False,authority=NOT_AUTHORIZED,
+             limitation="Exact recovery reads only; retained evidence controls, independent review and all action gates remain.")
+    return dict(out,fresh_round_fingerprint=_fingerprint(out))
