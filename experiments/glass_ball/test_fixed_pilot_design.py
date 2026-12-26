@@ -78,8 +78,7 @@ class FixedPilot(unittest.TestCase):
             self.assertEqual(v['status'],'REVISE_FIXED_COHORT_PILOT')
     def test_cutoff_checks_delayed_clearance_and_capacity(self):
         for pp in [p(pilot_design_contract=design(observation_cutoff_day=7)),
-                   p(capacity_per_day=4),p(market_sales=9),
-                   p(pilot_design_contract=design(review_day=20))]:
+                   p(capacity_per_day=4),p(market_sales=9)]:
             a,v=get(pp,g())
             self.assertFalse(v['fixed_design_audit']['fits'])
     def test_underpowered_or_false_positive_rule_does_not_fit(self):

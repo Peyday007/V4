@@ -18,7 +18,7 @@ from urllib.parse import urlsplit
 import qualification
 from acquisition_cohort import EXPORT_CONTRACT as ACQUISITION_EXPORT_CONTRACT, audit_recovered as audit_acquisition_cohort_recovered
 from unit_economics import names_in, states
-from planning import FIELDS, STRUCTURAL_INPUTS, ACQUISITION_FIELDS, STANDING_FIELDS, LOCAL_SCOPE_FIELDS, OWNER_LABOR_FIELDS, ceil, contract, scope_match, peak_funding_terms, peak_funding_audit, candidate, pilot_design_audit, owner_time_terms, owner_labor_terms, structural_guidance
+from planning import FIELDS, STRUCTURAL_INPUTS, ACQUISITION_FIELDS, STANDING_FIELDS, LOCAL_SCOPE_FIELDS, OWNER_LABOR_FIELDS, ceil, contract, scope_match, peak_funding_terms, peak_funding_audit, candidate, pilot_design_audit, scalar_fixed_pilot_terminal_stages, owner_time_terms, owner_labor_terms, structural_guidance
 
 PROTOCOL = 'gb2_gb1_plan_binding_v1'
 FRAME_FIELDS = {'mechanism':'business', 'buyer':'customer', 'offer':'job',
@@ -565,6 +565,10 @@ def matching_pilot_design(goal, audited):
         plan=audited['conditional_operating_plan']
         stages={row['id']:row for row in plan['stages']}
         joined=expected.get('joined_threshold_path')
+        terminal=scalar_fixed_pilot_terminal_stages(expected)
+        if ('requires' in stages['proof_review']
+            or any(stages[stage].get(field)!=value for stage,fields in terminal.items() for field,value in fields.items())):
+            return False
         if (not joined or plan['modeled_outcome'].get('joined_threshold_path')!=joined
             or stages['pilot_design'].get('fixed_design_audit')!=expected
             or stages['acquisition'].get('fixed_pilot_contact_schedule')!=raw['contact_schedule']

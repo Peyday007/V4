@@ -2610,7 +2610,6 @@ def pilot_design_audit(p,L,raw,*,budget=None,labor=None):
         failures.append("ALL_CONVERSION_FULFILLMENT_OR_MARKET_BOUND")
     if last+lag+joint_delay>cutoff:failures.append("CUTOFF_CENSORS_ADVERSE_CLEARANCE")
     first_new_clear=review+1+lag+max(clear,p["payer_route_contract"]["reimbursement_lag_days"] if advance else 0)
-    if first_new_clear>L["deadline"]:failures.append("NO_POST_REVIEW_SCALE_WINDOW")
     standing=StandingFlow(p,L).total
     zero=p["setup_cost"]+standing+n*p["acquisition_cost_per_contact"]
     gross=zero+n*(p["cost_per_sale"]+p["price"]*p["fee_rate"]+borne+advance)
@@ -2655,7 +2654,12 @@ def pilot_design_audit(p,L,raw,*,budget=None,labor=None):
         liability["pilot_exposure_fits"]=not failures
     if not failures:
         joined=joined_pilot_threshold_path(p,L,canonical,zero,gross,budget=budget,labor=labor)
-        if not joined["fits"]:failures.extend(joined["failures"])
+        if not joined["fits"]:
+            failures.extend(joined["failures"])
+            # A complete fixed pilot can itself meet the objective. A scale
+            # window is necessary only if additional cleared units are needed.
+            if first_new_clear>L["deadline"] and "TARGET_UNREACHED_AT_DECLARED_FLOOR_IN_JOINED_POLICY" in joined["failures"]:
+                failures.append("NO_POST_REVIEW_SCALE_WINDOW")
     def displayed(x):return str(D(x.numerator)/D(x.denominator))
     out={"contract":canonical,"status":"CONDITIONAL_ONLY_NOT_AUTHORIZED","fits":not failures,"failures":failures,
         "sample_size":n,"maximum_all_outcome_commitment":str(gross),"zero_conversion_commitment":str(zero),
@@ -3149,12 +3153,51 @@ STRUCTURAL_INPUTS = {
 }
 
 
+def scalar_fixed_pilot_terminal_stages(pilot):
+    """Review and reconciliation are deadline obligations, not positive outcomes.
+
+    The fields describe conditional stage resolution, never actual completion or
+    an authority to execute. Shared by assembly and exact fit recomputation.
+    """
+    contract0=pilot["contract"]
+    joined=pilot.get("joined_threshold_path")
+    scale=joined["scale_contact_schedule"] if joined is not None else []
+    return {
+        "proof_review":{
+            "depends_on":[],
+            "conditional_review_day":contract0["review_day"],
+            "resolution_rule":"RECORD_AT_FIXED_REVIEW_EVEN_IF_NOT_RUN_STOPPED_OR_NO_PAYMENT; MARK_HOLD_ON_UNRECONCILED_LIABILITY; NO_SUCCESS_PREREQUISITE",
+            "required_resolutions_by_pilot_branch":{
+                "NOT_RUN":["record_denied_or_missing_authorization_or_prerequisite","record_no_actual_cohort_or_commitment_or_reconcile_any_incurred_setup"],
+                "STOPPED_OR_BELOW_THRESHOLD":["retain_all_assigned_eligible_buyers_and_zero_or_failed_outcomes","reconcile_incurred_expense_and_all_liabilities","record_no_proof_no_scale"],
+                "CENSORED_OR_UNRECONCILED":["record_incomplete_cohort_or_outstanding_liability","hold_new_commitments_and_continue_reconciliation_no_proof"],
+                "COMPLETE":["reconcile_exact_eligible_cohort_payment_acceptance_and_all_costs","compare_declared_threshold_and_remaining_objective_without_imputed_payment"]},
+            "go_requires":["matched_paid_fulfilled_cohort","exact_obligation_and_cash_receipts","authenticated_independent_review","explicit_owner_authorization"],
+            "required_evidence":"At fixed review record actual status even when the pilot never ran, stopped or has no cleared sales. "+pilot["stop_go"]["review"],
+            "allowed_review_decisions":["STOP_OR_HOLD","NO_SCALE_NEEDED","SCALE_AUTHORIZED"],
+            "go_rule":"Only a complete reconciled cohort and fresh evidence of objective fit, actual remaining funding, capacity and independent review with distinct current owner authorization can permit scale. If the actual objective is already met, reconcile instead; no automatic release."},
+        "scale":{
+            "depends_on":["proof_review"],
+            "conditional_dependency_on_review_decision":"SCALE_AUTHORIZED",
+            "conditional_post_review_schedule":scale,
+            "on_stop_or_hold_or_no_scale_needed":"DO_NOT_COMMIT; RECORD_NOT_RUN_AND_RECONCILE"},
+        "reconcile":{
+            "depends_on":["proof_review"],"depends_on_any":[],
+            "required_resolutions_by_review_branch":{
+                "STOP_OR_HOLD":["record_scale_not_authorized_or_not_run","reconcile_all_incurred_pilot_obligations"],
+                "NO_SCALE_NEEDED":["record_no_additional_scale_commitments","reconcile_actual_objective_and_all_pilot_obligations"],
+                "SCALE_AUTHORIZED":["record_scale_terminal_outcomes_and_all_obligations"]},
+            "resolution_rule":"RECORD_DEADLINE_RESULT_EVEN_IF_STOPPED_OR_UNRECONCILED; KEEP_OUTSTANDING_LIABILITIES_OPEN; NO_SUCCESS_PREREQUISITE"}
+    }
+
+
 def conditional_operating_plan(goal,p,L,audited,*,batch=None,recurring=None):
     """Arrange the existing audit into gated work. Do not invent a delivery
     date, supplier, buyer, empirical conversion, permission or plan score.
     Every role is an unassigned responsibility, never a claimed engagement.
     """
     batch_audit_result=audited.get("conditional_batch_audit")
+    pilot=None
     common=[
         {"id":"scope","responsible_role":"plan owner and independent reviewer","depends_on":[],
          "offer":{k:p[k] for k in FIELDS},"objective_scope":L.get("scope"),"local_scope":p.get("local_scope"),"required_evidence":"Exact local payer, underlying buyer demand, currency, place/date, supplier, offer, permissions, full obligations and matched cost/price.",
@@ -3328,9 +3371,11 @@ def conditional_operating_plan(goal,p,L,audited,*,batch=None,recurring=None):
                 modelled_booked_units=None,maximum_pilot_units=contract0["sample_size"])
             by_id["fulfillment"]["modelled_acceptance_window_days"]=[first+lag+after,last+lag+after]
             by_id["clearance"]["conditional_window_days"]=[first+lag+clear,last+lag+clear+adverse]
-            by_id["proof_review"]["conditional_review_day"]=contract0["review_day"]
-            scale=joined["scale_contact_schedule"] if joined is not None else []
-            by_id["scale"]["conditional_post_review_schedule"]=scale
+            terminal=scalar_fixed_pilot_terminal_stages(pilot)
+            by_id["proof_review"].pop("requires")
+            by_id["proof_review"].update(terminal["proof_review"])
+            by_id["scale"].update(terminal["scale"])
+            scale=terminal["scale"]["conditional_post_review_schedule"]
             by_id["scale"]["first_modeled_reservation_above_preproof_day"]=next(
                 (r["contact_day"] for r in scale if D(r["cumulative_expense_and_reservation"])>L["preproof"]),None)
             by_id["scale"]["required_evidence"]+=" Recompute from actual complete pilot outcomes, costs, remaining budget and separately authorized plan; only the joined schedule is a fixed-review conditional path."
@@ -3420,8 +3465,8 @@ def conditional_operating_plan(goal,p,L,audited,*,batch=None,recurring=None):
     if batch_audit_result is not None and audited.get("conditional_batch_pilot_audit") is not None:
         stages[-1]["depends_on"]=["proof_review"]
         stages[-1]["depends_on_any"]=[]
-    if batch_audit_result is None and outcome.get("joined_threshold_path") and outcome["joined_threshold_path"]["scale_contact_schedule"]:
-        stages[-1]["depends_on"].append("scale")
+    if batch_audit_result is None and pilot is not None:
+        stages[-1].update(scalar_fixed_pilot_terminal_stages(pilot)["reconcile"])
     return {"protocol":"gb1_conditional_operating_plan_v1","objective":goal,"status":status,
         "authority":"OPERATING DEPENDENCIES AND CONDITIONAL MILESTONES; NOT A VERIFIED COMMERCIAL PLAN",
         "roles_assigned":False,"stages":stages,"modeled_outcome":outcome,

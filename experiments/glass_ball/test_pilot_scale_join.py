@@ -93,6 +93,51 @@ class JoinedPilotScale(unittest.TestCase):
         self.assertLessEqual(D(j['committed_expense']),300)
         self.assertFalse(a['execution_authorized'])
 
+    def test_pilot_alone_at_deadline_does_not_need_a_scale_window(self):
+        raw=p(close_rate=.5,pilot_design_contract=design(review_day=20))
+        for target in (150,540,590):
+            gg=g(target=target,deadline_days=20)
+            a,v=get(raw,gg); d=v['fixed_design_audit']; j=d['joined_threshold_path']
+            self.assertTrue(d['fits'],d['failures'])
+            self.assertEqual(j['scale_contact_schedule'],[])
+            self.assertEqual(D(j['net_cash']),590)
+            self.assertEqual(a['conditional_operating_plan']['status'],'CONDITIONAL_FEASIBLE_PENDING_EVIDENCE')
+            self.assertTrue(integration.matching_pilot_design(gg,a))
+            self.assertFalse(a['execution_authorized'])
+        a,v=get(raw,g(target=591,deadline_days=20))
+        d=v['fixed_design_audit']
+        self.assertFalse(d['fits'])
+        self.assertIn('NO_POST_REVIEW_SCALE_WINDOW',d['failures'])
+        self.assertIn('TARGET_UNREACHED_AT_DECLARED_FLOOR_IN_JOINED_POLICY',d['failures'])
+        for gg in (g(preproof_cap=259),g(starting_cash=259)):
+            a,v=get(raw,gg)
+            self.assertFalse(v['fixed_design_audit']['fits'])
+            self.assertFalse(a['execution_authorized'])
+
+    def test_scalar_stop_or_not_run_still_requires_deadline_reconciliation(self):
+        gg=g(target=900,deadline_days=30);a,_=get(p(),gg)
+        stages={x['id']:x for x in a['conditional_operating_plan']['stages']}
+        review=stages['proof_review']; final=stages['reconcile']; scale=stages['scale']
+        self.assertEqual(review['depends_on'],[])
+        self.assertIn('NO_SUCCESS_PREREQUISITE',review['resolution_rule'])
+        self.assertIn('NOT_RUN',review['required_resolutions_by_pilot_branch'])
+        self.assertIn('STOPPED_OR_BELOW_THRESHOLD',review['required_resolutions_by_pilot_branch'])
+        self.assertIn('CENSORED_OR_UNRECONCILED',review['required_resolutions_by_pilot_branch'])
+        self.assertNotIn('requires',review)
+        self.assertIn('authenticated_independent_review',review['go_requires'])
+        self.assertIn('explicit_owner_authorization',review['go_requires'])
+        self.assertEqual(scale['conditional_dependency_on_review_decision'],'SCALE_AUTHORIZED')
+        self.assertEqual(final['depends_on'],['proof_review'])
+        self.assertEqual(final['required_resolutions_by_review_branch']['STOP_OR_HOLD'],['record_scale_not_authorized_or_not_run','reconcile_all_incurred_pilot_obligations'])
+        self.assertFalse(a['execution_authorized'])
+        for key,field,val in [('proof_review','depends_on',['clearance']),('proof_review','go_requires',[]),
+                              ('scale','conditional_dependency_on_review_decision','STOP_OR_HOLD'),
+                              ('reconcile','depends_on',['scale'])]:
+            corrupted=copy.deepcopy(a)
+            row=next(x for x in corrupted['conditional_operating_plan']['stages'] if x['id']==key)
+            row[field]=val
+            self.assertFalse(integration.matching_pilot_design(gg,corrupted),(key,field))
+
     def test_joined_audit_cannot_be_self_rehashed_into_fit(self):
         gg=g(target=900,deadline_days=30); a,v=get(p(),gg)
         self.assertTrue(integration.matching_pilot_design(gg,a))
@@ -125,7 +170,8 @@ class JoinedPilotScale(unittest.TestCase):
         self.assertEqual(steps['acquisition']['modelled_contacts'],10)
         self.assertEqual(steps['clearance']['conditional_window_days'],[4,8])
         self.assertEqual(steps['proof_review']['conditional_review_day'],9)
-        self.assertIn('scale',steps['reconcile']['depends_on'])
+        self.assertEqual(steps['reconcile']['depends_on'],['proof_review'])
+        self.assertEqual(steps['reconcile']['required_resolutions_by_review_branch']['SCALE_AUTHORIZED'],['record_scale_terminal_outcomes_and_all_obligations'])
         steps['scale']['conditional_post_review_schedule'][0]['contact_day']=0
         self.assertFalse(integration.matching_pilot_design(gg,a))
 

@@ -1,0 +1,283 @@
+{
+  "after": {
+    "actual_negative_controls": [
+      {
+        "actual_prior_proposal_result_sha256": "233180e45ddd23caca9435f4f81a9778c9993d9042bf80b6cf92977ae68ce4dd",
+        "controlled_probe_status": "CONDITIONAL_FEASIBLE_PENDING_EVIDENCE",
+        "execution_authorized": false,
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "prior_cash": "-50.00",
+        "prior_settled": 0,
+        "qualified": 0,
+        "selected": null
+      },
+      {
+        "actual_prior_proposal_result_sha256": "8618cd4d0842e3b069e2a8858e11625248035aba07e8305144f9d93ee98bcd31",
+        "controlled_probe_status": "CONDITIONAL_FEASIBLE_PENDING_EVIDENCE",
+        "execution_authorized": false,
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "prior_cash": "-50.00",
+        "prior_settled": 0,
+        "qualified": 0,
+        "selected": null
+      },
+      {
+        "actual_prior_proposal_result_sha256": "ef179eefe474c67426c6101c99b9d15c020eb11849365ae76ed4c6abda32b7a4",
+        "controlled_probe_status": "CONDITIONAL_FEASIBLE_PENDING_EVIDENCE",
+        "execution_authorized": false,
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "prior_cash": "-50.00",
+        "prior_settled": 0,
+        "qualified": 0,
+        "selected": null
+      }
+    ],
+    "scenarios": [
+      {
+        "design_fits": true,
+        "execution_authorized": false,
+        "failures": [],
+        "matching_pilot_design": true,
+        "net_cash": "590.00",
+        "scale_contacts": 0,
+        "status": "CONDITIONAL_FEASIBLE_PENDING_EVIDENCE",
+        "target": 150
+      },
+      {
+        "design_fits": true,
+        "execution_authorized": false,
+        "failures": [],
+        "matching_pilot_design": true,
+        "net_cash": "590.00",
+        "scale_contacts": 0,
+        "status": "CONDITIONAL_FEASIBLE_PENDING_EVIDENCE",
+        "target": 540
+      },
+      {
+        "design_fits": true,
+        "execution_authorized": false,
+        "failures": [],
+        "matching_pilot_design": true,
+        "net_cash": "590.00",
+        "scale_contacts": 0,
+        "status": "CONDITIONAL_FEASIBLE_PENDING_EVIDENCE",
+        "target": 590
+      },
+      {
+        "design_fits": false,
+        "execution_authorized": false,
+        "failures": [
+          "TARGET_UNREACHED_AT_DECLARED_FLOOR_IN_JOINED_POLICY",
+          "NO_POST_REVIEW_SCALE_WINDOW"
+        ],
+        "matching_pilot_design": false,
+        "net_cash": "590.00",
+        "scale_contacts": 0,
+        "status": "CONDITIONAL_PATH_BLOCKED",
+        "target": 591
+      }
+    ],
+    "terminal_stages": {
+      "proof_review": {
+        "allowed_review_decisions": [
+          "STOP_OR_HOLD",
+          "NO_SCALE_NEEDED",
+          "SCALE_AUTHORIZED"
+        ],
+        "conditional_review_day": 9,
+        "depends_on": [],
+        "established": false,
+        "go_requires": [
+          "matched_paid_fulfilled_cohort",
+          "exact_obligation_and_cash_receipts",
+          "authenticated_independent_review",
+          "explicit_owner_authorization"
+        ],
+        "go_rule": "Only a complete reconciled cohort and fresh evidence of objective fit, actual remaining funding, capacity and independent review with distinct current owner authorization can permit scale. If the actual objective is already met, reconcile instead; no automatic release.",
+        "id": "proof_review",
+        "required_evidence": "At fixed review record actual status even when the pilot never ran, stopped or has no cleared sales. After fixed cutoff reconcile unique eligible assigned buyers, accepted delivery, cleared cash, refunds/liabilities and all costs; count at most one completed paid delivered unit per buyer. Require the declared threshold, validated sample assumptions, actual net economics, fresh remaining objective schedule and funding, independent review and explicit owner authorization; no automatic go.",
+        "required_resolutions_by_pilot_branch": {
+          "CENSORED_OR_UNRECONCILED": [
+            "record_incomplete_cohort_or_outstanding_liability",
+            "hold_new_commitments_and_continue_reconciliation_no_proof"
+          ],
+          "COMPLETE": [
+            "reconcile_exact_eligible_cohort_payment_acceptance_and_all_costs",
+            "compare_declared_threshold_and_remaining_objective_without_imputed_payment"
+          ],
+          "NOT_RUN": [
+            "record_denied_or_missing_authorization_or_prerequisite",
+            "record_no_actual_cohort_or_commitment_or_reconcile_any_incurred_setup"
+          ],
+          "STOPPED_OR_BELOW_THRESHOLD": [
+            "retain_all_assigned_eligible_buyers_and_zero_or_failed_outcomes",
+            "reconcile_incurred_expense_and_all_liabilities",
+            "record_no_proof_no_scale"
+          ]
+        },
+        "resolution_rule": "RECORD_AT_FIXED_REVIEW_EVEN_IF_NOT_RUN_STOPPED_OR_NO_PAYMENT; MARK_HOLD_ON_UNRECONCILED_LIABILITY; NO_SUCCESS_PREREQUISITE",
+        "responsible_role": "independent reviewer and owner"
+      },
+      "reconcile": {
+        "day": 30,
+        "depends_on": [
+          "proof_review"
+        ],
+        "depends_on_any": [],
+        "established": false,
+        "id": "reconcile",
+        "required_evidence": "Reconcile actual accepted delivery or cancellation, cleared/earned cash, all outstanding obligations, expenses and objective result. Distinguish unpaid/refundable balances.",
+        "required_resolutions_by_review_branch": {
+          "NO_SCALE_NEEDED": [
+            "record_no_additional_scale_commitments",
+            "reconcile_actual_objective_and_all_pilot_obligations"
+          ],
+          "SCALE_AUTHORIZED": [
+            "record_scale_terminal_outcomes_and_all_obligations"
+          ],
+          "STOP_OR_HOLD": [
+            "record_scale_not_authorized_or_not_run",
+            "reconcile_all_incurred_pilot_obligations"
+          ]
+        },
+        "resolution_rule": "RECORD_DEADLINE_RESULT_EVEN_IF_STOPPED_OR_UNRECONCILED; KEEP_OUTSTANDING_LIABILITIES_OPEN; NO_SUCCESS_PREREQUISITE",
+        "responsible_role": "plan owner and independent reviewer"
+      },
+      "scale_gate": {
+        "conditional_dependency_on_review_decision": "SCALE_AUTHORIZED",
+        "depends_on": [
+          "proof_review"
+        ],
+        "on_stop_or_hold_or_no_scale_needed": "DO_NOT_COMMIT; RECORD_NOT_RUN_AND_RECONCILE"
+      }
+    }
+  },
+  "before": {
+    "actual_negative_controls": [
+      {
+        "actual_prior_proposal_result_sha256": "233180e45ddd23caca9435f4f81a9778c9993d9042bf80b6cf92977ae68ce4dd",
+        "controlled_probe_status": "CONDITIONAL_PATH_BLOCKED",
+        "execution_authorized": false,
+        "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+        "prior_cash": "-50.00",
+        "prior_settled": 0,
+        "qualified": 0,
+        "selected": null
+      },
+      {
+        "actual_prior_proposal_result_sha256": "8618cd4d0842e3b069e2a8858e11625248035aba07e8305144f9d93ee98bcd31",
+        "controlled_probe_status": "CONDITIONAL_PATH_BLOCKED",
+        "execution_authorized": false,
+        "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+        "prior_cash": "-50.00",
+        "prior_settled": 0,
+        "qualified": 0,
+        "selected": null
+      },
+      {
+        "actual_prior_proposal_result_sha256": "ef179eefe474c67426c6101c99b9d15c020eb11849365ae76ed4c6abda32b7a4",
+        "controlled_probe_status": "CONDITIONAL_PATH_BLOCKED",
+        "execution_authorized": false,
+        "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+        "prior_cash": "-50.00",
+        "prior_settled": 0,
+        "qualified": 0,
+        "selected": null
+      }
+    ],
+    "scenarios": [
+      {
+        "design_fits": false,
+        "execution_authorized": false,
+        "failures": [
+          "NO_POST_REVIEW_SCALE_WINDOW"
+        ],
+        "matching_pilot_design": false,
+        "net_cash": null,
+        "scale_contacts": null,
+        "status": "CONDITIONAL_PATH_BLOCKED",
+        "target": 150
+      },
+      {
+        "design_fits": false,
+        "execution_authorized": false,
+        "failures": [
+          "NO_POST_REVIEW_SCALE_WINDOW"
+        ],
+        "matching_pilot_design": false,
+        "net_cash": null,
+        "scale_contacts": null,
+        "status": "CONDITIONAL_PATH_BLOCKED",
+        "target": 540
+      },
+      {
+        "design_fits": false,
+        "execution_authorized": false,
+        "failures": [
+          "NO_POST_REVIEW_SCALE_WINDOW"
+        ],
+        "matching_pilot_design": false,
+        "net_cash": null,
+        "scale_contacts": null,
+        "status": "CONDITIONAL_PATH_BLOCKED",
+        "target": 590
+      },
+      {
+        "design_fits": false,
+        "execution_authorized": false,
+        "failures": [
+          "NO_POST_REVIEW_SCALE_WINDOW"
+        ],
+        "matching_pilot_design": false,
+        "net_cash": null,
+        "scale_contacts": null,
+        "status": "CONDITIONAL_PATH_BLOCKED",
+        "target": 591
+      }
+    ],
+    "terminal_stages": {
+      "proof_review": {
+        "conditional_review_day": 9,
+        "depends_on": [
+          "fulfillment",
+          "clearance"
+        ],
+        "established": false,
+        "id": "proof_review",
+        "requires": [
+          "matched_paid_fulfilled_cohort",
+          "exact_obligation_and_cash_receipts",
+          "authenticated_independent_review",
+          "explicit_owner_authorization"
+        ],
+        "responsible_role": "independent reviewer and owner"
+      },
+      "reconcile": {
+        "day": 30,
+        "depends_on": [
+          "fulfillment",
+          "clearance",
+          "scale"
+        ],
+        "depends_on_any": [],
+        "established": false,
+        "id": "reconcile",
+        "required_evidence": "Reconcile actual accepted delivery or cancellation, cleared/earned cash, all outstanding obligations, expenses and objective result. Distinguish unpaid/refundable balances.",
+        "responsible_role": "plan owner and independent reviewer"
+      },
+      "scale_gate": {
+        "conditional_dependency_on_review_decision": null,
+        "depends_on": [
+          "proof_review"
+        ],
+        "on_stop_or_hold_or_no_scale_needed": null
+      }
+    }
+  },
+  "classification": "Actual immutable historical GB2 ledgers and original failed GB1 proposal (not observed sales); all fixed-pilot thresholds, branches and costs are controlled conditional inputs, not actual outcomes.",
+  "parent": {
+    "plan_integration.py": "12e7868a033bf52f6d750d9aad6538aed09e1174",
+    "planning.py": "b12b891d54b195eec99ab7516f8865df0fa5f6d3"
+  },
+  "protocol": "goal2_scalar_terminal_replay_v1"
+}
