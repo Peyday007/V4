@@ -6,6 +6,7 @@ decided. Unknowns are retained; lexical and model-labelled evidence pointers
 are leads for review, never a PASS, REJECT or proof of inapplicability.
 """
 import re
+from functools import lru_cache
 
 REVISION = 'commercial-dimensions-v2'
 DIMENSIONS = (
@@ -107,7 +108,17 @@ def _has_retained_lead(found, dim):
     return False
 
 
+def _lexical_labels(text):
+    # This is purely lexical; source identity, explicit tags, and candidate
+    # scope stay outside this result even when the literal text is identical.
+    return frozenset(k for k, pattern in _MATCH.items() if pattern.search(text))
+
+
 def assessment(candidate, dossiers=()):
+    return _assessment(candidate, dossiers, _lexical_labels)
+
+
+def _assessment(candidate, dossiers, lexical_labels):
     """Pure bounded indexing over retained rows, no network or reasoning call.
     A quote pointer may be irrelevant, hypothetical or wrong-scope: review it.
     Do not infer a PASS, applicability or a negative finding from its existence.
@@ -117,7 +128,7 @@ def assessment(candidate, dossiers=()):
     for f in found.values():
         text = ' '.join(str(f.get(k) or '') for k in ('what','quote','scope'))
         labels = set(valid_tags(f.get('commercial_dimensions'))) | set(_SUPPORT.get(f.get('supports'), ()))
-        labels.update(k for k, pattern in _MATCH.items() if pattern.search(text))
+        labels.update(lexical_labels(text))
         for k in labels:
             pointers[k].append(f['id'])
     latest = dossiers[-1] if dossiers else {}
@@ -143,7 +154,12 @@ def compact(screen):
 
 def inventory(book):
     # This happens before the priced and prior-verdict scheduling gates.
-    return {name: assessment(dict(c, name=name), book.get('dossiers',{}).get(name,[]))
+    # Repeated literal public-reference text occurs across retained candidates.
+    # Memoize only lexical matches within THIS inventory; never cache a
+    # finding ID, asserted tags, source admission or candidate assessment.
+    # Bounded eviction just repeats the pure scan, never loses a pointer.
+    lexical_labels = lru_cache(maxsize=4096)(_lexical_labels)
+    return {name: _assessment(dict(c, name=name), book.get('dossiers',{}).get(name,[]), lexical_labels)
             for name,c in book.get('candidates',{}).items()}
 
 # Material decision questions, in priority order. The broad mechanism cues
@@ -186,7 +202,7 @@ _CONTEXT = (
 def _text(*values):
     return ' '.join(str(v or '').replace('_',' ') for v in values)
 
-def attention_signals(candidate, dossiers):
+def _signal_components(candidate, dossiers):
     latest=dossiers[-1] if dossiers else {}
     frame=latest.get('frame') or {}
     model=latest.get('model') or {}
@@ -195,15 +211,19 @@ def attention_signals(candidate, dossiers):
     doubt=_text(candidate.get('falsifier'),candidate.get('biggest_doubt'),frame.get('biggest_doubt'),
                 model.get('decisive_gap'),model.get('strongest_objection'),model.get('blocker'))
     explicit={key for key,(pattern,_,_) in _QUERY_SPEC.items() if pattern.search(doubt)}
-    attention=explicit | {k for pattern,keys in _CONTEXT if re.search(pattern,structure+' '+doubt,re.I) for k in keys}
     # Do not confuse generic sector mentions with a fatal constraint. An actual
     # named marketplace or program, or a restricted product, earns a role probe.
     platform = bool(re.search(r'marketplace|affiliate|white.label|resell',structure,re.I) or
                     re.search(r'\(online[^)]*platform|\b[\w-]+\.com\b',str(frame.get('business') or ''),re.I))
     restricted = bool(re.search(r'proprietary|exclusive supplier|authorized dealer|franchise',structure,re.I))
-    if platform: attention.add('platform_permissions')
-    if restricted: attention.add('supplier_access')
-    return attention, explicit | ({'platform_permissions'} if platform else set()) | ({'supplier_access'} if restricted else set())
+    actionable = explicit | ({'platform_permissions'} if platform else set()) | ({'supplier_access'} if restricted else set())
+    return structure,doubt,explicit,actionable
+
+
+def attention_signals(candidate, dossiers):
+    structure,doubt,_,actionable=_signal_components(candidate,dossiers)
+    attention=actionable | {k for pattern,keys in _CONTEXT if re.search(pattern,structure+' '+doubt,re.I) for k in keys}
+    return attention, actionable
 
 def priority_probe(candidate, dossiers, done):
     """One targeted material question per visit, before ordinary arithmetic.
@@ -213,13 +233,12 @@ def priority_probe(candidate, dossiers, done):
     """
     latest=dossiers[-1] if dossiers else {}
     frame=latest.get('frame') or {}
-    _, actionable=attention_signals(candidate,dossiers)
+    # Full broad contextual attention is only needed by the complete
+    # inventory. The scheduler consumes actionable + explicit signals only.
+    _,_,explicit,actionable=_signal_components(candidate,dossiers)
     found=None
     # Retained exact leads should be read and challenged; a new search is only
     # warranted where the recorded doubt remains explicit.
-    doubt=_text(candidate.get('falsifier'),candidate.get('biggest_doubt'),frame.get('biggest_doubt'),
-                (latest.get('model') or {}).get('decisive_gap'),(latest.get('model') or {}).get('strongest_objection'),
-                (latest.get('model') or {}).get('blocker'))
     # For actual platform terms, carry the named business from the frame
     # rather than just a generic candidate key (e.g. ShareGrid, MovingHelp).
     base=candidate.get('test_terms') or candidate.get('name') or frame.get('business')
@@ -230,7 +249,7 @@ def priority_probe(candidate, dossiers, done):
     order=list(_QUERY_SPEC)
     # A specific unresolved supplier-access question can disprove the entire
     # mechanism before searching generic licensing costs.
-    if 'supplier_access' in actionable and _QUERY_SPEC['supplier_access'][0].search(doubt):
+    if 'supplier_access' in explicit:
         order.remove('supplier_access'); order.insert(1,'supplier_access')
     for dim in order:
         _,suffix,question=_QUERY_SPEC[dim]
@@ -240,7 +259,7 @@ def priority_probe(candidate, dossiers, done):
         # of any retained pointer. Only context-only actionable dimensions
         # need a pointer-existence check. Do not rescan all twenty dimensions
         # or recompute the inventory; retain the identical deduplication.
-        if not _QUERY_SPEC[dim][0].search(doubt):
+        if dim not in explicit:
             if found is None:
                 found=_retained_findings(dossiers)
             if _has_retained_lead(found,dim):

@@ -35,6 +35,38 @@ class CommercialScreen(unittest.TestCase):
                              'dimension_platform_permissions')
             self.assertIsNone(cs.priority_probe(c,[{'findings':[ptr],'rounds':[{'searches':[q]}]}],set()))
 
+    def test_inventory_reuses_only_exact_lexical_text_not_identity_or_tags(self):
+        from unittest.mock import patch,Mock
+        shared={'url':'https://example.com/terms','quote':'Actual paid orders and a supplier delivery schedule.','scope':'Exact text'}
+        a=dict(shared,id='a',commercial_dimensions=['liability'])
+        b=dict(shared,id='b',commercial_dimensions=['capacity'])
+        data=book({'one':{'value':'service'},'two':{'value':'service'}},
+                  {'one':[{'findings':[a]}],'two':[{'findings':[b]}]})['investigations']
+        wrapped={k:Mock(wraps=v) for k,v in cs._MATCH.items()}
+        with patch.object(cs,'_MATCH',wrapped):
+            inventory=cs.inventory(data)
+            self.assertEqual(sum(v.search.call_count for v in wrapped.values()),len(cs.KEYS))
+            self.assertEqual(inventory['one']['dimensions']['paid_demand']['finding_ids'],['a'])
+            self.assertEqual(inventory['two']['dimensions']['paid_demand']['finding_ids'],['b'])
+            self.assertEqual(inventory['one']['dimensions']['liability']['finding_ids'],['a'])
+            self.assertEqual(inventory['two']['dimensions']['liability']['finding_ids'],[])
+            self.assertEqual(inventory['two']['dimensions']['capacity']['finding_ids'],['b'])
+            b['quote']='Unrelated text.'
+            revised=cs.inventory(data)
+            self.assertEqual(revised['two']['dimensions']['paid_demand']['finding_ids'],[])
+            self.assertEqual(revised['one']['dimensions']['paid_demand']['finding_ids'],['a'])
+            self.assertEqual(sum(v.search.call_count for v in wrapped.values()),3*len(cs.KEYS))
+
+    def test_probe_only_needs_actionable_signals_not_full_attention(self):
+        from unittest.mock import patch
+        candidate={'name':'platform_service','value':'marketplace','biggest_doubt':'supplier authorization'}
+        attention,actionable=cs.attention_signals(candidate,[])
+        self.assertIn('platform_reliability',attention)
+        self.assertNotIn('platform_reliability',actionable)
+        original=cs.priority_probe(candidate,[],set())
+        with patch.object(cs,'attention_signals',side_effect=AssertionError('unneeded full context')):
+            self.assertEqual(cs.priority_probe(candidate,[],set()),original)
+
     def test_complete_inventory_includes_even_unpriced_and_historical_rejection(self):
         candidates={'unpriced':{'business':'Unverified idea'},
                     'historical':{'origin':'existing_ledger','payer':'buyer','value':'service'}}
