@@ -126,6 +126,25 @@ def append(archive,new_waves,*,expected_fingerprint,rounds=None):
     return pack([*old,*_bounded(new_waves)],rounds=new_rounds)
 
 
+def complete_and_archive(archive,round_,notes,*,expected_fingerprint,recheck_by=None):
+    """Complete explicit review and retain the exact original in one snapshot.
+
+    Requires the complete current archive, not a historical prefix. No file
+    writes, inferred review, or authority; caller persists returned snapshot.
+    """
+    from execution_workbench_round import complete
+    old,originals=_decode(archive)
+    if expected_fingerprint!=archive["archive_fingerprint"]:
+        raise ValueError("archive parent fingerprint changed")
+    if not isinstance(round_,dict) or round_.get("prior_waves")!=old:
+        raise ValueError("round must use exact current archive history")
+    _bounded([*old,None])
+    _bounded_rounds([*(originals or []),round_])
+    result=complete(round_,notes,recheck_by=recheck_by)
+    updated=pack(result["waves"],rounds=[*(originals or []),round_])
+    return {"archive":updated,"completion":deepcopy(result),"execution_authorized":False}
+
+
 def _validate_round_selectors(round_fingerprints,expected_fingerprint):
     if (not _round_id(expected_fingerprint) or not isinstance(round_fingerprints,list)
             or not 1<=len(round_fingerprints)<=MAX_RECOVERED_ROUNDS

@@ -308,3 +308,65 @@ class PersistedArchiveSelectorTests(unittest.TestCase):
             path.write_bytes(bad)
             with self.assertRaises(ValueError):start_continuation_round(f.req,dict(ref,archive_sha256=hashlib.sha256(bad).hexdigest()),s,
                 **f.opts,expected_fingerprint=p["manifest_fingerprint"],source_reader=Reader({}))
+
+class ArchiveCompletionTests(unittest.TestCase):
+    make_origins=ContinuationArchiveTests.make_origins
+    def test_complete_and_archive_restarts_exactly_and_preserves_prior_rounds(self):
+        from execution_workbench_archive import pack,append,complete_and_archive,recover_rounds
+        from execution_workbench_round import complete
+        from test_execution_workbench_round import notes
+        from execution_workbench_cli import dispatch
+        end,first,second=self.make_origins()
+        review=[dict(n,classification="PARTIAL") for n in notes(second)]
+        for old in (pack(end["waves"][:1]),pack(end["waves"][:1],rounds=[first])):
+            original=copy.deepcopy(old)
+            round_before=copy.deepcopy(second)
+            expected=complete(second,review)
+            want=append(old,expected["waves"][-1:],rounds=[second],
+                        expected_fingerprint=old["archive_fingerprint"])
+            out=complete_and_archive(old,second,review,expected_fingerprint=old["archive_fingerprint"])
+            self.assertEqual(out,{"archive":want,"completion":expected,"execution_authorized":False})
+            self.assertEqual(out,dispatch(dict(operation="complete_archived_round",archive=old,
+                round=second,notes=review,recheck_by=None,expected_fingerprint=old["archive_fingerprint"])))
+            self.assertEqual(old,original)
+            self.assertEqual(second,round_before)
+            self.assertEqual(recover_rounds(out["archive"],[second["round_fingerprint"]],
+                expected_fingerprint=out["archive"]["archive_fingerprint"]),[second])
+            if "round_order" in old:
+                self.assertEqual(out["archive"]["round_order"],[first["round_fingerprint"],second["round_fingerprint"]])
+
+    def test_complete_and_archive_refuses_stale_parent_or_history_before_review(self):
+        from execution_workbench_archive import pack,complete_and_archive
+        from unittest.mock import patch
+        end,first,second=self.make_origins()
+        old=pack(end["waves"][:1],rounds=[first])
+        stale=pack(end["waves"],rounds=[first,second])
+        for archive,round_,expected in ((old,second,"0"*64),(stale,second,stale["archive_fingerprint"]),
+                                        (old,first,old["archive_fingerprint"])):
+            with patch("execution_workbench_round.complete") as review:
+                with self.assertRaises(ValueError):
+                    complete_and_archive(archive,round_,[],expected_fingerprint=expected)
+                review.assert_not_called()
+        original=copy.deepcopy(old)
+        with self.assertRaises(ValueError):
+            complete_and_archive(old,second,[{"invalid":"note"}],expected_fingerprint=old["archive_fingerprint"])
+        self.assertEqual(old,original)
+
+    def test_direct_round_requires_cutoff_and_capacity_before_commit(self):
+        from execution_workbench_archive import pack,complete_and_archive,recover_rounds
+        from execution_workbench_round import complete
+        from test_execution_workbench_mixed_continuation import CUTOFF
+        from unittest.mock import patch
+        end,first,_=self.make_origins()
+        a=pack(first["prior_waves"])
+        args=(a,first,[])
+        options={"expected_fingerprint":a["archive_fingerprint"]}
+        with self.assertRaises(ValueError):complete_and_archive(*args,**options)
+        result=complete_and_archive(*args,**options,recheck_by=CUTOFF)
+        self.assertEqual(result["completion"],complete(first,[],recheck_by=CUTOFF))
+        self.assertEqual(recover_rounds(result["archive"],[first["round_fingerprint"]],
+            expected_fingerprint=result["archive"]["archive_fingerprint"]),[first])
+        for limit in ("MAX_RETAINED_WAVES","MAX_RETAINED_ROUNDS"):
+            with patch("execution_workbench_archive."+limit,0),patch("execution_workbench_round.complete") as review:
+                with self.assertRaises(ValueError):complete_and_archive(*args,**options,recheck_by=CUTOFF)
+                review.assert_not_called()

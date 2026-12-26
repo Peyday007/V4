@@ -22,7 +22,7 @@ from execution_workbench_gb1_whole_challenge import prepare_whole_challenge,prep
 from execution_workbench_cohort import design as design_cohort, compare as compare_cohort
 from execution_workbench_g3 import prepare_g3_cohort_review, review_g3_money_exports, review_g3_cohort_records, review_g3_journey_exports, review_g3_cohort_evidence
 from execution_workbench_retention import merge_context
-from execution_workbench_archive import pack,unpack,append,recover_rounds
+from execution_workbench_archive import pack,unpack,append,recover_rounds,complete_and_archive
 from execution_workbench_automation import prepare as prepare_automation, rehearse as rehearse_automation, prepare_fixture_resolution, prepare_persisted_fixture_resolution
 from execution_workbench_tools import prepare_tool_choice, start_tool_choice, map_tool_choice_context, compare_tool_terms
 from execution_workbench_measurement import prepare_local_fixture, compare_local_fixture, review_local_fixture
@@ -333,6 +333,10 @@ def dispatch(envelope):
         return complete_resolution_checks(envelope["protected_request_json"].encode("utf-8"),envelope["protected_request_sha256"],
             envelope["resolution_json"].encode("utf-8"),envelope["resolution_sha256"],envelope["resolution_round"],envelope["notes"],
             expected_resolution_round_fingerprint=envelope["expected_resolution_round_fingerprint"],recheck_by=envelope["recheck_by"])
+    if op == "complete_archived_round":
+        _fields(envelope,("operation","archive","round","notes","recheck_by","expected_fingerprint"))
+        return complete_and_archive(envelope["archive"],envelope["round"],envelope["notes"],
+            expected_fingerprint=envelope["expected_fingerprint"],recheck_by=envelope["recheck_by"])
     if op == "complete_round":
         _fields(envelope, ("operation", "round", "notes", "recheck_by"))
         return complete_round(envelope["round"],envelope["notes"],recheck_by=envelope["recheck_by"])
