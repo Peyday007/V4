@@ -1956,11 +1956,106 @@ def plan_review_resolution(target, receipt):
             'objective_proposal_fingerprint':target['current_request']['objective_proposal_fingerprint'],
             'ledger_sha256':target['current_request']['ledger_sha256'],
             'review_comment_id':receipt['comment_id'],'response_fingerprint':receipt['response_fingerprint'],
+            'review_receipt_fingerprint':fingerprint(receipt),
             'claimed_decision':response['decision'],'claim_counts':counts,'checks':checks,
             'decisive_checks':decisive,'external_receipt_requirements':[external[k] for k in sorted(external)],
             'cheapest_real_world_test_claim':response['cheapest_real_world_test'],
             'next_action':action,'authority':'CURRENT_IDENTITY_BOUND_UNVERIFIED_CLAIM_ROUTING_ONLY',
             'evidence_verified':False,'independent_lineage_verified':False,'execution_authorized':False}
+
+
+
+def bind_plan_review_receipt_bytes(target, receipt, resolution, recovered):
+    """Bind already supplied original bytes to the exact current review route.
+
+    No IO, no proposal intake, no authentication of the byte supplier. The
+    protected transport must supply these independently; matching a hash is
+    deliberately not proof of transaction identity, semantics or permission.
+    Call with the freshly generated current target and retained protected
+    comment receipt, not a cached request chosen by the byte supplier.
+    """
+    denied={'evidence_verified':False,'receipt_authenticated':False,
+            'semantic_scope_verified':False,'independent_lineage_verified':False,
+            'objective_fit_verified':False,'translation_verified':False,
+            'execution_authorized':False,
+            'authority':'EXACT_BYTE_INTEGRITY_ONLY; ORIGINAL_TRANSPORT_AND_INDEPENDENT_SEMANTIC_REVIEW_UNPROVEN'}
+    def hold(status,reason):return dict(denied,status=status,reason=reason)
+    invalid='HOLD_INVALID_CURRENT_REVIEW_BINDING'
+    try:
+        digest=target['fingerprint'];response=receipt['review_response']
+        if (target['protocol']!='gb1_protected_plan_review_request_v2'
+            or digest!=fingerprint({k:v for k,v in target.items() if k!='fingerprint'})
+            or target['evidence_verified'] is not False or target['execution_authorized'] is not False
+            or receipt['status']!='AUTHENTICATED_COMMENT_CLAIM_UNRESOLVED'
+            or receipt.get('plan_review_set_status') is not None
+            or receipt['review_identity_authenticated'] is not True
+            or receipt['protected_request_fingerprint']!=digest
+            or receipt['candidate_review_comment_id']!=target['candidate_review_comment_id']
+            or receipt['request_protocol']!=target['current_request']['protocol']
+            or receipt['review_identity']['comment_id']!=receipt['comment_id']
+            or receipt['response_fingerprint']!=fingerprint(response)
+            or set(response)!=set(target['response_fields'])
+            or response['protocol']!=target['response_protocol']
+            or response['protected_request_fingerprint']!=digest):
+            return hold(invalid,'Protected target or retained response is not current and intact.')
+        validation=validate_plan_review_response(target['current_request'],response['plan_review_response'])
+        if validation.get('valid_response') is not True or validation!=receipt['validation'] or receipt['claimed_decision']!=validation['claimed_decision']:
+            return hold(invalid,'Current nested response validation changed.')
+        canonical=plan_review_resolution(target,receipt)
+        core={k:v for k,v in resolution.items() if k!='receipt_byte_binding'}
+        if core!=canonical:
+            return hold(invalid,'Resolved checks or receipt roles differ from regenerated current route.')
+        if 'receipt_byte_binding' in resolution and resolution['receipt_byte_binding']!=bind_plan_review_receipt_bytes(target,receipt,canonical,[]):
+            return hold(invalid,'The input must be the initial unmodified recovery route.')
+        required={(row['id'],row['sha256']):row for row in canonical['external_receipt_requirements']}
+        if not isinstance(recovered,list) or len(recovered)>len(required):
+            return hold('HOLD_INVALID_RECOVERY_SET','Unexpected number or type of recovered receipts.')
+        supplied={};size=0
+        for row in recovered:
+            if not isinstance(row,dict) or set(row)!={'id','sha256','data'} or not isinstance(row['id'],str) or not isinstance(row['sha256'],str):
+                return hold('HOLD_INVALID_RECOVERY_SET','Exact receipt address and bytes required.')
+            key=(row['id'],row['sha256'])
+            if key not in required or key in supplied:
+                return hold('HOLD_INVALID_RECOVERY_SET','Unrequested or duplicate recovered receipt address.')
+            raw=row['data']
+            if not isinstance(raw,bytes) or not raw or len(raw)>32*1024*1024:
+                return hold('HOLD_INVALID_RECOVERY_SET','Bounded nonempty exact bytes required.')
+            size+=len(raw)
+            if size>64*1024*1024:return hold('HOLD_INVALID_RECOVERY_SET','Aggregate recovery exceeds byte bound.')
+            supplied[key]=raw
+        rows=[];matched=missing=bad=0
+        for key,requirement in sorted(required.items()):
+            a={k:requirement[k] for k in ('id','sha256','check_roles')}
+            a.update(exact_bytes_match=False,allocation_spans=[],receipt_authenticated=False,semantic_scope_verified=False)
+            raw=supplied.get(key)
+            if raw is None:
+                missing+=1;a['status']='MISSING_ORIGINAL_BYTES'
+            elif hashlib.sha256(raw).hexdigest()!=key[1]:
+                bad+=1;a['status']='RECEIPT_DIGEST_MISMATCH'
+            else:
+                a['exact_bytes_match']=True;a['byte_count']=len(raw);errors=0
+                for allocation in requirement.get('unverified_cash_allocations',[]):
+                    claim=allocation['claim']
+                    entry={'check_id':allocation['check_id'],'declared_physical_line_span':allocation['declared_physical_line_span'],
+                           'allocation_claim_fingerprint':fingerprint(claim),'line_locator':claim['line_locator']}
+                    try:entry.update(status='SPAN_MATCH_ONLY',span=receipt_span_bytes(raw,key[1],claim['line_locator']))
+                    except ValueError as exc:
+                        errors+=1;entry.update(status='SPAN_UNRESOLVED',reason=str(exc))
+                    a['allocation_spans'].append(entry)
+                if errors:
+                    bad+=1;a['status']='ALLOCATION_SPAN_UNRESOLVED'
+                else:
+                    matched+=1;a['status']='EXACT_BYTES_AND_DECLARED_SPANS_MATCH_ONLY'
+            rows.append(a)
+        status=('HOLD_NO_EXTERNAL_RECEIPTS_REQUESTED' if not required else
+                'HOLD_MISSING_OR_INVALID_RECEIPT_BYTES' if missing or bad else 'ALL_REQUESTED_BYTES_MATCH_ONLY')
+        return dict(denied,status=status,protected_request_fingerprint=digest,
+                    response_fingerprint=receipt['response_fingerprint'],review_comment_id=receipt['comment_id'],
+                    review_receipt_fingerprint=fingerprint(receipt),
+                    resolution_fingerprint=fingerprint(canonical),required_count=len(required),matched_count=matched,
+                    missing_count=missing,invalid_count=bad,receipts=rows)
+    except (ValueError,TypeError,KeyError,AttributeError,OverflowError,InvalidOperation):
+        return hold(invalid,'Malformed current review or receipt recovery input.')
 
 
 def attach(goal, proposals, state, result, ledger_sha256, *, retained_context=None,candidate_review_refs=None,plan_review_refs=None):
@@ -2048,5 +2143,8 @@ def attach(goal, proposals, state, result, ledger_sha256, *, retained_context=No
         link=item.get('gb2_binding',{})
         target=link.get('protected_plan_review_request')
         if target and target['fingerprint'] in by_target:
-            link['plan_review_resolution']=plan_review_resolution(target,by_target[target['fingerprint']])
+            receipt=by_target[target['fingerprint']]
+            route=plan_review_resolution(target,receipt)
+            route['receipt_byte_binding']=bind_plan_review_receipt_bytes(target,receipt,route,[])
+            link['plan_review_resolution']=route
     return result
