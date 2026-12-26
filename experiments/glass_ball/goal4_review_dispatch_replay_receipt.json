@@ -1,0 +1,58 @@
+{
+  "authority": "ACTUAL_CAPTURED_DECISIONS_ROUNDTRIP_AND_SERIALIZATION_ONLY_NOT_LIVE_REVIEW",
+  "cohorts": [
+    {
+      "actual_questions": 92,
+      "all_slots_retained": true,
+      "calibration_slots": 12,
+      "comment_id": 8085265577,
+      "judgment_packet_bytes": [
+        46141,
+        46629,
+        44377
+      ],
+      "opaque_index_string_bytes": 3237756,
+      "original_canonical_request_bytes": 3363325,
+      "original_protected_ready_candidates": 0,
+      "original_response_exact": true,
+      "paid_ready_count": 0,
+      "positive_or_contradicting_actual_quote_prechecks": 0,
+      "quote_indexes_retained_with_cpu_coordinator": true,
+      "rental_authorized": false,
+      "request_fingerprint": "5afe30191700040b441477752e78cca41f260826c9d3b1da1bffae0277b41d49",
+      "response_fingerprint": "f4a499ef0e0c505ef1ff8df34a20c23eb78156ed7a88f74f84f0e51824d51c4f",
+      "review_authenticated_by_this_replay": false,
+      "run_id": "51900525119",
+      "serialized_judgment_payload_reduction_vs_one_full_request_bytes": 3226178,
+      "total_judgment_packet_bytes": 137147
+    },
+    {
+      "actual_questions": 85,
+      "all_slots_retained": true,
+      "calibration_slots": 12,
+      "comment_id": 8074176084,
+      "judgment_packet_bytes": [
+        40746,
+        39949,
+        39859
+      ],
+      "opaque_index_string_bytes": 2980664,
+      "original_canonical_request_bytes": 3090851,
+      "original_protected_ready_candidates": 30,
+      "original_response_exact": true,
+      "paid_ready_count": 0,
+      "positive_or_contradicting_actual_quote_prechecks": 41,
+      "quote_indexes_retained_with_cpu_coordinator": true,
+      "rental_authorized": false,
+      "request_fingerprint": "2b5ad9213210e9079ce5e0d175833159cdb068b2d425bfa3c9aaa98cb908a3f0",
+      "response_fingerprint": "e4985624c287d76048020d42c9e0a8e9c18b072e5569cf7795eb531ea003f44d",
+      "review_authenticated_by_this_replay": false,
+      "run_id": "51833510916",
+      "serialized_judgment_payload_reduction_vs_one_full_request_bytes": 2970297,
+      "total_judgment_packet_bytes": 120554
+    }
+  ],
+  "exact_protected_gate_blob": "77e27307f98c6cfb4111a176ec65cc75ec67bdba",
+  "limitations": "Three logical packet partitions, no new agent or review. Byte counts are deterministic serialization, NOT model tokens, labor, wall time or paid savings. Full original indexes retained locally. No live source or candidate review, no authentication by sidecar, no qualification or rental.",
+  "protocol": "gb2_review_judgment_packet_paired_replay_v1"
+}
