@@ -111,7 +111,7 @@ def _prepare(request,validated,directives,*,max_queries,max_urls_per_association
     pending={t["task_id"]:t for t in work["next_tasks"]}
     all_tasks={t["task_id"]:t for t in work["tasks"]}
     ready={t["task_id"]:t for t in work["review_queue"]}
-    if ready and merged:
+    if merged and (ready or (pending and directives)):
         # Never suppress an old association when another active task captured
         # a changed body at the same URL. Reuse the existing global body
         # conflict index, even when a fresh-read budget is not selected.
@@ -151,7 +151,12 @@ def _prepare(request,validated,directives,*,max_queries,max_urls_per_association
             # Validate the supplied lead, retain it verbatim, and never read it.
             _prepare_from_work(current,[d],work)
             unresolved.append({"directive":d,"reason":"EXPLICIT_DIRECT_LEAD_DEFERRAL_RETAINED"})
-        elif d["task_id"] in ready:
+        elif d["task_id"] in ready or (active_links and d["task_id"] in pending
+                and pending[d["task_id"]]["route"]!="RESOLVE_CONFLICT"):
+            # A still-pending task can have a completely reviewed alternative
+            # or exact link. Repeating that link does not resolve the remaining
+            # unknowns. Preserve distinct pending/review links and do not
+            # suppress anything when genuine conflict resolution is routed.
             _prepare_from_work(current,[d],work)
             repeated=[u for u in d["urls"] if (d["task_id"],d["alternative"],u) in active_links]
             fresh=[u for u in d["urls"] if u not in repeated]

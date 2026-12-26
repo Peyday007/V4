@@ -1,0 +1,217 @@
+{
+  "current": {
+    "actual_superiority_proven": false,
+    "baseline_fresh_reads": 1,
+    "baseline_reviews": 4,
+    "cases": [
+      {
+        "baseline": {
+          "ready": true,
+          "retry_alternatives": [
+            "B"
+          ],
+          "retry_reads": 1,
+          "retry_reviews": 1
+        },
+        "case": "optical-pattern-cutouts",
+        "exact": true,
+        "failure": "MISSING",
+        "original_waves_retained": 2,
+        "shared_body": false,
+        "workbench": {
+          "ready": true,
+          "retry_alternatives": [
+            "B"
+          ],
+          "retry_reads": 1,
+          "retry_reviews": 1
+        }
+      },
+      {
+        "baseline": {
+          "ready": true,
+          "retry_alternatives": [
+            "B"
+          ],
+          "retry_reads": 0,
+          "retry_reviews": 1
+        },
+        "case": "thermal-sample-insert-kits",
+        "exact": true,
+        "failure": "UNREVIEWED",
+        "original_waves_retained": 2,
+        "shared_body": false,
+        "workbench": {
+          "ready": true,
+          "retry_alternatives": [
+            "B"
+          ],
+          "retry_reads": 0,
+          "retry_reviews": 1
+        }
+      },
+      {
+        "baseline": {
+          "ready": true,
+          "retry_alternatives": [
+            "B"
+          ],
+          "retry_reads": 0,
+          "retry_reviews": 1
+        },
+        "case": "group-cue-sequence-handoff",
+        "exact": true,
+        "failure": "UNREVIEWED",
+        "original_waves_retained": 2,
+        "shared_body": true,
+        "workbench": {
+          "ready": true,
+          "retry_alternatives": [
+            "B"
+          ],
+          "retry_reads": 0,
+          "retry_reviews": 1
+        }
+      },
+      {
+        "baseline": {
+          "ready": false,
+          "retry_alternatives": [
+            "B"
+          ],
+          "retry_reads": 0,
+          "retry_reviews": 1
+        },
+        "case": "loop-return-capsule-exchange",
+        "exact": true,
+        "failure": "PARTIAL",
+        "original_waves_retained": 2,
+        "shared_body": false,
+        "workbench": {
+          "ready": false,
+          "retry_alternatives": [
+            "B"
+          ],
+          "retry_reads": 0,
+          "retry_reviews": 1
+        }
+      }
+    ],
+    "execution_authorized": false,
+    "matched_cases": 4,
+    "protocol": "goal5_controlled_pending_retry_benchmark_v1",
+    "workbench_fresh_reads": 1,
+    "workbench_reviews": 4
+  },
+  "exact_parent": "c7619e75ec59a037666db4f2c0df70360f69a3e7",
+  "parent": {
+    "actual_superiority_proven": false,
+    "baseline_fresh_reads": 1,
+    "baseline_reviews": 4,
+    "cases": [
+      {
+        "baseline": {
+          "ready": true,
+          "retry_alternatives": [
+            "B"
+          ],
+          "retry_reads": 1,
+          "retry_reviews": 1
+        },
+        "case": "optical-pattern-cutouts",
+        "exact": false,
+        "failure": "MISSING",
+        "original_waves_retained": 2,
+        "shared_body": false,
+        "workbench": {
+          "ready": true,
+          "retry_alternatives": [
+            "A",
+            "B"
+          ],
+          "retry_reads": 1,
+          "retry_reviews": 2
+        }
+      },
+      {
+        "baseline": {
+          "ready": true,
+          "retry_alternatives": [
+            "B"
+          ],
+          "retry_reads": 0,
+          "retry_reviews": 1
+        },
+        "case": "thermal-sample-insert-kits",
+        "exact": false,
+        "failure": "UNREVIEWED",
+        "original_waves_retained": 2,
+        "shared_body": false,
+        "workbench": {
+          "ready": true,
+          "retry_alternatives": [
+            "A",
+            "B"
+          ],
+          "retry_reads": 0,
+          "retry_reviews": 2
+        }
+      },
+      {
+        "baseline": {
+          "ready": true,
+          "retry_alternatives": [
+            "B"
+          ],
+          "retry_reads": 0,
+          "retry_reviews": 1
+        },
+        "case": "group-cue-sequence-handoff",
+        "exact": false,
+        "failure": "UNREVIEWED",
+        "original_waves_retained": 2,
+        "shared_body": true,
+        "workbench": {
+          "ready": true,
+          "retry_alternatives": [
+            "A",
+            "B"
+          ],
+          "retry_reads": 0,
+          "retry_reviews": 2
+        }
+      },
+      {
+        "baseline": {
+          "ready": false,
+          "retry_alternatives": [
+            "B"
+          ],
+          "retry_reads": 0,
+          "retry_reviews": 1
+        },
+        "case": "loop-return-capsule-exchange",
+        "exact": false,
+        "failure": "PARTIAL",
+        "original_waves_retained": 2,
+        "shared_body": false,
+        "workbench": {
+          "ready": false,
+          "retry_alternatives": [
+            "A",
+            "B"
+          ],
+          "retry_reads": 0,
+          "retry_reviews": 2
+        }
+      }
+    ],
+    "execution_authorized": false,
+    "matched_cases": 0,
+    "protocol": "goal5_controlled_pending_retry_benchmark_v1",
+    "workbench_fresh_reads": 1,
+    "workbench_reviews": 8
+  },
+  "protocol": "g5_controlled_parent_vs_current_retry_measurement_v1",
+  "synthetic_only": true
+}
