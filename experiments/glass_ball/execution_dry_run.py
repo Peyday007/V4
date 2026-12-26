@@ -236,12 +236,23 @@ def _reduce_fixture(p,scenario,*,gates_required,scenario_protocol,trace_protocol
         else:
             seen[eid] = (event_fp, row["human_review_required"])
         trace.append(row)
+    review_work=[]
+    if allow_fixture_resolution:
+        for rid,rec in requests.items():
+            if rec["effect"]!="AMBIGUOUS":continue
+            aid,unit,op=rec["intent"];eid,fp=rec["ambiguous_event"]
+            review_work.append(dict(request_id=rid,operator_id=op,unit_id=unit,alternative_id=aid,
+                ambiguous_event_id=eid,ambiguous_event_fingerprint=fp,attempts=rec["attempts"],
+                allowed_simulated_outcomes=["ACKNOWLEDGED","NO_EFFECT"],selected_outcome=None,
+                retry_possible_if_no_effect=rec["attempts"]<2,requires_all_gates_rechecked=True,
+                status="FIXTURE_RECONCILIATION_REQUIRED",execution_authorized=False))
     return {"protocol": trace_protocol, "blueprint_fingerprint": p["blueprint_fingerprint"],
             "scenario_fingerprint": _fingerprint(scenario), "trace": trace, "fixture_attempts": total_attempts,
             "external_effects": 0, "actual_cleared_cash": None, "actual_human_minutes": None,
             "actual_comparison": None, "best_proven": False, "execution_authorized": False,
             "authority": NOT_AUTHORIZED,
-            **({"pending_ambiguous_request_ids":[rid for rid,rec in requests.items() if rec["effect"]=="AMBIGUOUS"]}
+            **({"pending_ambiguous_request_ids":[row["request_id"] for row in review_work],
+                "pending_ambiguous_reviews":review_work}
                if allow_fixture_resolution else {})}
 
 
