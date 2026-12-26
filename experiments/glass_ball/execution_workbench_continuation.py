@@ -4,6 +4,7 @@ This is transport planning, not source admission, new search, or business
 selection. The original round and complete wave history remain the receipts.
 """
 from collections import defaultdict
+from threading import Lock
 from execution_intelligence import _fingerprint, _time, NOT_AUTHORIZED
 from execution_dry_run import _public_urls
 from execution_workbench import build, _fields
@@ -12,7 +13,7 @@ from execution_workbench_retention import _validate_history,_project_history
 from execution_workbench_cache import _retained_body_index, _pending_review_plan
 from execution_workbench_queries import _validated_route_candidates,_allocate_priority_coverage
 from execution_workbench_round import (_covered_associations,_prepare,_cache_plan,_preview_prepared,_collect_prepared,
-                                        _collect_retained_review_batch)
+                                        _collect_retained_review_batch,_isolate)
 
 
 def _prior_leads(round_):
@@ -358,10 +359,17 @@ def start_continuation_round(request,waves,prior_round,*,expected_fingerprint,so
 
 def _start_bound_continuation(request,waves,prior_round,options,*,multi,expected_fingerprint,source_reader,source_capture_origin):
     manifest,p,validated,cache=_prepare_continuation(request,waves,prior_round,options,multi=multi)
+    return _dispatch_bound_direct(manifest,p,validated,cache,multi=multi,expected_fingerprint=expected_fingerprint,
+        source_reader=source_reader,source_capture_origin=source_capture_origin)
+
+
+def _dispatch_bound_direct(manifest,p,validated,cache,*,multi,expected_fingerprint,source_reader,
+                           source_capture_origin,claim=None):
     if manifest["manifest_fingerprint"]!=expected_fingerprint:
         raise ValueError("exact current continuation manifest required before reads")
     if not p["picked"]:
         raise ValueError("no direct continuation collection; follow current manifest next action")
+    if claim is not None:claim()
     round_=_collect_prepared(p,validated,source_reader=source_reader,
                               source_capture_origin=source_capture_origin,cache=cache)
     return _bind_continuation_round(round_,manifest,multi=multi)
@@ -381,6 +389,11 @@ def start_multi_continuation_retained_review_round(request,waves,prior_rounds,*,
 
 def _start_bound_retained(request,waves,prior_round,options,*,multi,expected_fingerprint,batch_fingerprint):
     manifest,p,validated,_=_prepare_continuation(request,waves,prior_round,options,multi=multi)
+    return _dispatch_bound_retained(manifest,p,validated,multi=multi,expected_fingerprint=expected_fingerprint,
+        batch_fingerprint=batch_fingerprint)
+
+
+def _dispatch_bound_retained(manifest,p,validated,*,multi,expected_fingerprint,batch_fingerprint,claim=None):
     if manifest["manifest_fingerprint"]!=expected_fingerprint:
         raise ValueError("exact current continuation manifest required before review collection")
     plan=manifest["continuation"].get("retained_review_plan")
@@ -390,8 +403,51 @@ def _start_bound_retained(request,waves,prior_round,options,*,multi,expected_fin
         raise ValueError("one exact currently admitted worksheet batch required")
     # The manifest and worksheet were generated from the same immutable
     # invocation-local history. No caller-provided worksheet or reader.
+    if claim is not None:claim()
     round_=_collect_retained_review_batch(validated,p["merged"],plan,batch_fingerprint)
     return _bind_continuation_round(round_,manifest,multi=multi)
+
+
+class ContinuationRoundSession:
+    """One immutable invocation-local continuation preview and dispatch.
+
+    Only in-memory exact input snapshots are accepted here. A live file
+    descriptor needs standalone revalidation or an explicitly loaded immutable
+    snapshot. No cross-process cache, caller-asserted validation, implicit
+    selection, search, semantic review or execution authority.
+    """
+    def __init__(self,request,waves,prior_round,*,multi=False,**options):
+        if type(multi) is not bool:
+            raise ValueError("explicit single/multi selection required")
+        if isinstance(waves,dict) and "archive_path" in waves:
+            raise ValueError("session requires an explicit in-memory archive snapshot")
+        request,waves,prior_round,options=_isolate([request,waves,prior_round,options])
+        self.__manifest,self.__prepared,self.__validated,self.__cache=_prepare_continuation(
+            request,waves,prior_round,options,multi=multi)
+        self.__multi=multi
+        self.__attempted=False
+        self.__claim_lock=Lock()
+
+    def preview(self):
+        return _isolate(self.__manifest)
+
+    def __claim(self):
+        # No retry after an actual collection attempt, even on exception.
+        # Wrong manifest/route/batch validation occurs before this claim.
+        with self.__claim_lock:
+            if self.__attempted:
+                raise ValueError("continuation session already attempted; retain original result")
+            self.__attempted=True
+
+    def collect(self,*,expected_fingerprint,source_reader=None,source_capture_origin="CALLER_SUPPLIED_READER"):
+        return _isolate(_dispatch_bound_direct(self.__manifest,self.__prepared,self.__validated,self.__cache,
+            multi=self.__multi,expected_fingerprint=expected_fingerprint,source_reader=source_reader,
+            source_capture_origin=source_capture_origin,claim=self.__claim))
+
+    def collect_retained(self,*,expected_fingerprint,batch_fingerprint):
+        return _isolate(_dispatch_bound_retained(self.__manifest,self.__prepared,self.__validated,
+            multi=self.__multi,expected_fingerprint=expected_fingerprint,batch_fingerprint=batch_fingerprint,
+            claim=self.__claim))
 
 
 def _bind_continuation_round(round_,manifest,*,multi):
