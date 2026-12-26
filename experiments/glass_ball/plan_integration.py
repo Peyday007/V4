@@ -368,7 +368,7 @@ ACQUISITION_COHORT_PROOF=(
     "to deduplicated eligible contacted prospects, distinct replies, linked distinct paid orders among replies "
     "and actual delivery/settlement/refund receipts; keep bookings, clicks, opens, unanswered deliveries and "
     "repeat buyers separate. Compare exact denominators and paid-order/reply fractions to modeled rates, "
-    "including uncertainty, censoring and time from contact to sale. Reconcile reachable unique contacts/day "
+    "including uncertainty, censoring and time from contact to sale. Reconcile observed paid, acceptance, clearance and refund dates separately against exact modeled clock and cash role; never infer missing stages or substitute a deposit for payout, a payment for booking or an absence of refund for closure. Reconcile reachable unique contacts/day "
     "and paid-demand ceiling for the exact remaining objective horizon; cite separate exact per-buyer dated availability records; do not extrapolate total market size, "
     "annual throughput or a different price/cohort. Cite the exact receipts supporting every local acquisition "
     "term jointly; benchmark or a matched numeric rate alone is not scope or forecast proof.")
@@ -401,7 +401,13 @@ def acquisition_cohort_descriptor(request):
             channel=terms["acquisition"],transaction_unit=packet["model"]["unit"],
             declared_local_scope=terms.get("local_scope"),objective_scope=request["objective"].get("objective_scope"),
             deadline_days=request["objective"]["deadline_days"],setup_days=terms["setup_days"],collection_days=terms["collection_days"],
-            model_mode=mode,acquisition_window_terms={k:terms[k] for k in ("recurring_contract.acquisition_days","batch_contract.booking_cutoff_day","pilot_design_contract") if k in terms},
+            model_mode=mode,stage_timing_terms={k:terms[k] for k in (
+                "customer_prepay","delivery_contract","payer_route_contract.scope","payer_route_contract.route",
+                "payer_route_contract.reimbursement_lag_days","payer_adverse_contract",
+                "recurring_contract.periods","batch_contract.booking_cutoff_day","batch_contract.fulfillment_days",
+                "batch_contract.refund_days","batch_contract.partial_refund_contract.partial_refund_days",
+                "batch_contract.payout_contract.post_acceptance_payout_days") if k in terms},
+            acquisition_window_terms={k:terms[k] for k in ("recurring_contract.acquisition_days","batch_contract.booking_cutoff_day","pilot_design_contract") if k in terms},
             remaining_contact_requirement=remaining_requirement,
             values={k:terms[k] for k in ACQUISITION_COHORT_TERMS}),
         required_treatment=ACQUISITION_COHORT_PROOF,cohort_export_contract=json.loads(json.dumps(ACQUISITION_EXPORT_CONTRACT)))
@@ -849,9 +855,9 @@ def source_to_local_translation_request(goal,packet,proposal,audited,binding,led
     return request
 
 
-PLAN_REVIEW_RESPONSE_PROTOCOL="gb1_plan_review_response_v13"
-FIT_REVIEW_PROTOCOL="gb1_objective_fit_review_v20"
-TRANSLATION_REVIEW_PROTOCOL="gb1_source_to_local_translation_review_v17"
+PLAN_REVIEW_RESPONSE_PROTOCOL="gb1_plan_review_response_v14"
+FIT_REVIEW_PROTOCOL="gb1_objective_fit_review_v21"
+TRANSLATION_REVIEW_PROTOCOL="gb1_source_to_local_translation_review_v18"
 REVIEW_RESPONSE_CHECK_STATUSES=("SUPPORTED","NOT_APPLICABLE","UNRESOLVED","CONTRADICTED")
 SHA256_HEX=re.compile(r"[0-9a-f]{64}")
 

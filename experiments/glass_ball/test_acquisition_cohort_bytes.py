@@ -12,7 +12,7 @@ from test_objective_fit_packet import ObjectiveFitPacket
 
 ACTUAL_AGGREGATE=b'2026-12-26T00:12:56.5261282Z   delivery: 1294 sent, 19 bounced, 13 replied, 448 leads in the campaign (Instantly\'s records)\n'
 
-def fixture(fit=False):
+def fixture(fit=False,*,collection_days=None,delivery_contract=None):
     s,packet,proposal,g=ObjectiveFitPacket().feasible()
     if fit:
         import investigation
@@ -23,6 +23,8 @@ def fixture(fit=False):
     scope={'currency':'USD','geography':'Detroit, Michigan','as_of':'2026-12-24'}
     g['objective_scope']=dict(scope,evidence_not_before='2026-12-01')
     proposal.update(local_scope=scope,sales_days=2,contacts_per_day=4,market_sales=4,reply_rate=.5,close_rate=.5)
+    if collection_days is not None:proposal['collection_days']=collection_days
+    if delivery_contract is not None:proposal['delivery_contract']=delivery_contract
     refs=[packet['fingerprint']+':42']
     with patch.object(qualification,'verify_independent_review',side_effect=verified,create=True):
         target=invoke(s,proposal,g,refs)['proposals'][0]['gb2_binding']['protected_plan_review_request']

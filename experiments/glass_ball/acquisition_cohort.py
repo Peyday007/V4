@@ -30,6 +30,7 @@ EXPORT_CONTRACT={
     'availability_record_protocol':AVAILABILITY_PROTOCOL,
     'availability_record_fields':['protocol','cohort_id','cohort_scope_sha256','buyer_id','available_from','available_through','recorded_on'],
     'availability_treatment':'Exactly one scope-matched, uncontacted declared buyer per remaining ID, with a contiguous inclusive date interval in which that identity is declared reachable every day (no inferred gaps); recorded on or before as-of and no older than evidence floor. Exact separate joint-support source record lines, same immutable original byte/locator rules as occurrences. Conditional day zero means objective as-of date, not proof of remaining hours. Distinct dated matching against fixed pilot plus conditional post-review scale or optimistic modeled contact-day envelope only; not predicted demand, genuine reachability, capacity, authorization or execution. v1/v2 are diagnostic only for dated availability.',
+    'stage_timing_treatment':'Separate paid-order, accepted service, cash clearance and refund occurrence/recording dates; compare only a conditional necessary paid-to-clearance bound for a scalar sale-to-clearance forecast or same-unit acceptance-to-clearance for the explicit nonprepaid independent delivery contract. Keep absent and refunded-but-unresolved events, censored as-of day, and unmapped cash-role/period/commitment/cancellation clocks explicit; no derived occurrence or no-refund proof.',
     'prospect_fields':['buyer_id','delivery_status','contact','reply','paid','accepted','cleared','refund'],
     'event_fields':['id','on','recorded_on'],
     'delivery_statuses':['DELIVERED','BOUNCED','UNKNOWN'],
@@ -94,6 +95,76 @@ def sample_diagnostic(successes,trials,floor):
     return r
 
 
+def stage_timing_diagnostic(observations,scope,through):
+    """Compare declared date bins without silently equating transaction stages.
+
+    A scalar sale-to-clearance forecast gives at most a necessary upper bound
+    on paid-order-to-clearance, conditional on the same sale and cash role:
+    booking cannot be later than its paid order. No booking/commitment event
+    is supplied. Recurring and payer-route/batch cash events can have distinct
+    anchors/roles; do not substitute a generic paid or cleared observation for
+    their modeled period, deposit, payout, fee or reimbursement.
+    """
+    mode=scope['model_mode'];terms=scope.get('stage_timing_terms',{})
+    collection=scope['collection_days']
+    if type(collection) is not int or not 0<=collection<=3660:
+        raise ValueError('invalid collection duration')
+    paid=[r for r in observations if 'paid' in r]
+    # The independent nonprepaid delivery contract specifies the acceptance
+    # clock for the declared same unit. Recurring periods and batch/payer cash
+    # roles remain unmapped. Even the independent comparison is conditional.
+    scalar=(mode=='one_off' and 'delivery_contract' not in terms)
+    delivery=terms.get('delivery_contract')
+    after_bound=None
+    if mode=='one_off' and isinstance(delivery,dict) and terms.get('customer_prepay') is False:
+        if delivery.get('scope')=='CASH_BACKED_SUPPLIER_COMMITMENT_THEN_ACCEPTED_SERVICE_THEN_CLEARANCE_NO_PREPAY_OR_POST_DELIVERY_CLAIMS_IN_SCENARIO':
+            after_bound=delivery['post_acceptance_clearance_days']
+            acceptance=delivery['acceptance_lag_days']
+            if any(type(n) is not int or not 0<=n<=3660 for n in (after_bound,acceptance)) or after_bound+acceptance!=collection:
+                raise ValueError('invalid independent delivery clock')
+    def pair(anchor,stage,bound=None):
+        elapsed=[];missing=[];refunded=0;before=0;anchors=0;no_anchor=0
+        for r in paid:
+            if anchor not in r:
+                no_anchor+=1
+                continue
+            anchors+=1
+            if stage in r:
+                lag=(r[stage]-r[anchor]).days
+                elapsed.append(lag);before+=int(lag<0)
+            elif stage!='refund' and 'refund' in r:
+                # A refund does not establish cancellation, acceptance, or
+                # cleared cash. The missing event remains unresolved.
+                refunded+=1
+            else:
+                missing.append((through-r[anchor]).days)
+        return dict(anchor=anchor,stage=stage,anchor_count=anchors,missing_anchor_count=no_anchor,
+            observed_count=len(elapsed),before_anchor=before,
+            min_observed_days=min(elapsed,default=None),max_observed_days=max(elapsed,default=None),
+            unrecorded=len(missing)+refunded,unrecorded_with_refund=refunded,
+            max_unrecorded_nonrefunded_age_days=max(missing,default=None),
+            bound_days=bound,late_observed=sum(x>bound for x in elapsed) if bound is not None else None,
+            unrecorded_past_bound=sum(x>bound for x in missing) if bound is not None else None,
+            unrecorded_at_or_before_bound=sum(x<=bound for x in missing) if bound is not None else None)
+    accept=pair('paid','accepted')
+    clear=pair('paid','cleared',collection if scalar else None)
+    refund=pair('paid','refund')
+    after_accept=pair('accepted','cleared',after_bound)
+    if (scalar and clear['late_observed']) or (after_bound is not None and (after_accept['late_observed'] or after_accept['before_anchor'])):
+        status='HOLD_DECLARED_STAGE_TIMING_DISCREPANCY'
+    elif refund['observed_count']:
+        status='HOLD_DECLARED_REFUND_RECONCILIATION'
+    elif not paid or accept['unrecorded'] or clear['unrecorded']:
+        status='HOLD_UNRESOLVED_STAGE_TAILS'
+    else:
+        status='HOLD_STAGE_CLOCK_MAPPING_UNPROVEN'
+    return dict(DENIED,status=status,timing_verified=False,paid_order_count=len(paid),
+        model_mode=mode,collection_comparison=('CONDITIONAL_NECESSARY_BOUND_ONLY' if scalar else 'CONDITIONAL_SAME_UNIT_ACCEPTANCE_CLOCK_ONLY' if after_bound is not None else 'HOLD_STAGE_ROLE_OR_ANCHOR_UNMAPPED'),
+        collection_bound_basis=('Modeled sale-to-cleared-cash duration is a conditional upper bound on same-sale paid-order-to-clearance; booking date not observed.' if scalar else 'Modeled same-unit acceptance-to-clearance, no prepay. Declared unit and unrestricted cash role require independent confirmation.' if after_bound is not None else None),
+        paid_to_accepted=accept,paid_to_cleared=clear,paid_to_refund=refund,accepted_to_cleared=after_accept,
+        limitations='Declared dates only, no elapsed timestamp, actual booking, commitment, cash amount/role, recurring period, cancellation, refund eligibility or obligation completion established. Missing recorded events are not zero outcomes. As-of day is censored. Unrecorded stages with refund remain unresolved, not assumed cancelled. No recorded refund is not evidence of no refund risk.')
+
+
 def audit_export(doc,scope):
     """Exact date-bin/unique identity reconciliation; no sampled forecast.
 
@@ -122,7 +193,7 @@ def audit_export(doc,scope):
         rows=doc['prospects'];pool=doc['remaining_reachable_ids']
         if not isinstance(rows,list) or not isinstance(pool,list) or len(rows)>MAX_ROWS or len(pool)>MAX_ROWS:
             raise ValueError('bounded explicit prospect and remaining pool identity lists required')
-        buyers=set();events=set();counts=Counter();contacts=Counter();paid_lags=[]
+        buyers=set();events=set();counts=Counter();contacts=Counter();paid_lags=[];observations=[]
         for row in rows:
             if not isinstance(row,dict) or set(row)!={'buyer_id','delivery_status',*EVENTS}:raise ValueError('exact per-buyer observation fields required')
             buyer=ident(row['buyer_id'])
@@ -142,6 +213,7 @@ def audit_export(doc,scope):
             for child,parent in (('reply','contact'),('paid','reply'),('accepted','paid'),('cleared','paid'),('refund','paid')):
                 if child in observed and (parent not in observed or observed[child]<observed[parent]):raise ValueError('non-nested or chronologically impossible stages')
             if ds=='BOUNCED' and len(observed)>1:raise ValueError('bounced contact cannot establish a linked reply or paid order')
+            observations.append(observed)
             c=observed['contact'];contacts[c]+=1;counts['eligible']+=1;counts[ds.lower()]+=1
             for stage in EVENTS[1:]:counts[stage]+=int(stage in observed)
             counts['accepted_cleared_not_refunded']+=int({'accepted','cleared'}<=observed.keys() and 'refund' not in observed)
@@ -175,6 +247,7 @@ def audit_export(doc,scope):
             status='HOLD_INSUFFICIENT_OR_CENSORED_COHORT'
         else:status='POINT_ARITHMETIC_NOT_CONTRADICTED_ONLY'
         return result(status,counts=counts_out,discrepancies=discrepancies,
+            stage_timing=stage_timing_diagnostic(observations,scope,through),
             reply_rate=sample_diagnostic(q,m,rr),close_rate=sample_diagnostic(p,q,cr),
             timely_paid_per_eligible=ratio(p,m),max_observed_paid_lag_days=max(paid_lags,default=None),
             historical_contact_days=days,observed_contacts_per_calendar_day=ratio(counts['eligible'],days),
