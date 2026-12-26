@@ -68,7 +68,10 @@ def prepare_literal_priority(request,waves,task_id,criteria,mappings,measures,po
     A capacity hold retains the full literal candidates and original challenge,
     validates policy but never materializes a partial downstream worklist.
     """
-    validated=_validate_history(waves)
+    return _prepare_literal_priority(request,_validate_history(waves),task_id,criteria,mappings,measures,policy)
+
+
+def _prepare_literal_priority(request,validated,task_id,criteria,mappings,measures,policy):
     decision=_challenge(request,validated,task_id,criteria,mappings)
     extraction=_extract_numeric_observations(decision,measures)
     comparison=extraction["comparison"]
@@ -95,6 +98,41 @@ def start_priority(request,waves,task_id,criteria,mappings,measures,observations
                    source_capture_origin="CALLER_SUPPLIED_READER"):
     validated=_validate_history(waves)
     prepared=_prepare_priority(request,validated,task_id,criteria,mappings,measures,observations,policy)
+    return {**prepared,**_dispatch_prepared_priority(prepared,validated,directives=directives,options=options,
+        search_reader=search_reader,source_reader=source_reader,search_capture_origin=search_capture_origin,
+        source_capture_origin=source_capture_origin)}
+
+
+def start_literal_priority(request,waves,task_id,criteria,mappings,measures,policy,*,
+                           directives,options,search_reader=None,source_reader=None,
+                           search_capture_origin="CALLER_SUPPLIED_SEARCH_READER",
+                           source_capture_origin="CALLER_SUPPLIED_READER"):
+    """Extract and dispatch the explicitly focused priority slice in one replay.
+
+    All original literal candidates and the preparation receipt remain intact;
+    capacity holds never reach the transport or materialize a partial queue.
+    No caller-supplied preparation or trust token is accepted.
+    """
+    if not isinstance(options,dict) or options.get("dispatch_scope")!="EXACT_PRIORITY_CRITERIA":
+        raise ValueError("explicit EXACT_PRIORITY_CRITERIA dispatch scope required")
+    validated=_validate_history(waves)
+    literal=_prepare_literal_priority(request,validated,task_id,criteria,mappings,measures,policy)
+    prepared=literal["preparation"]
+    if prepared is None:
+        if directives!=[] or options.get("anchors")!=[]:
+            raise ValueError("no focused transport permitted while observation capacity held")
+        dispatch=None
+    else:
+        dispatch=_dispatch_prepared_priority(prepared,validated,directives=directives,options=options,
+            search_reader=search_reader,source_reader=source_reader,search_capture_origin=search_capture_origin,
+            source_capture_origin=source_capture_origin)
+    out=dict(protocol="goal5_literal_priority_round_v1",literal_priority=literal,dispatch=dispatch,
+             execution_authorized=False,authority=NOT_AUTHORIZED)
+    return dict(out,literal_priority_round_fingerprint=_fingerprint(out))
+
+
+def _dispatch_prepared_priority(prepared,validated,*,directives,options,search_reader,source_reader,
+                                search_capture_origin,source_capture_origin):
     if not isinstance(options,dict):
         raise ValueError("explicit round options required")
     opts=dict(options)
@@ -130,4 +168,4 @@ def start_priority(request,waves,task_id,criteria,mappings,measures,observations
     r=_start(prepared["request"],validated,directives,**opts,search_reader=search_reader,source_reader=source_reader,
             search_capture_origin=search_capture_origin,source_capture_origin=source_capture_origin,
             defer_associations=deferrals)
-    return {**prepared,"round":r,"execution_authorized":False,**({"focused_dispatch":focus} if focus else {})}
+    return {"round":r,"execution_authorized":False,**({"focused_dispatch":focus} if focus else {})}

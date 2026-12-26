@@ -14,7 +14,7 @@ from execution_workbench import _fields, build
 from execution_workbench_decisions import challenge, map_criterion_context
 from execution_workbench_numeric import compare, extract_numeric_observations
 from execution_workbench_priority_value import prioritize
-from execution_workbench_priority_round import prepare_priority, start_priority, prepare_literal_priority
+from execution_workbench_priority_round import prepare_priority, start_priority, prepare_literal_priority, start_literal_priority
 from execution_workbench_gb1 import prepare as prepare_gb1, route as route_gb1, prepare_checks, start_gb1_checks
 from execution_workbench_gb1_resolution import prepare_resolution, start_resolution_checks, complete_resolution_checks, index_resolution_completions
 from execution_workbench_gb1_recovery import prepare_recovery_manifest
@@ -291,15 +291,16 @@ def dispatch(envelope):
     if op=="preview_research_round":
         _fields(envelope,("operation","request","waves","directives","options","search_result"))
         return preview_round(envelope["request"],envelope["waves"],envelope["directives"],**envelope["options"],search_result=envelope["search_result"])
-    if op in ("research_round_snapshot","priority_round_snapshot","tool_choice_round_snapshot","tool_choice_priority_round_snapshot","gb1_check_round_snapshot","gb1_resolution_round_snapshot"):
+    if op in ("research_round_snapshot","priority_round_snapshot","literal_priority_round_snapshot","tool_choice_round_snapshot","tool_choice_priority_round_snapshot","gb1_check_round_snapshot","gb1_resolution_round_snapshot"):
         fields=("operation", "waves", "directives", "options", "search_snapshots", "source_snapshots")
         if op!="gb1_resolution_round_snapshot":fields+=("request",)
         decision_fields=("task_id","criteria","mappings","measures","observations","policy")
+        if op=="literal_priority_round_snapshot":decision_fields=("task_id","criteria","mappings","measures","policy")
         tool_fields=("profile","implementations","mappings")
         gb1_fields=("gb1_request_json","gb1_request_sha256","check_ids")
         resolution_fields=("protected_request_json","protected_request_sha256","resolution_json","resolution_sha256","origin","as_of","focus","check_ids")
         extra=("terms",) if op=="tool_choice_priority_round_snapshot" else ("search_result",) if op=="research_round_snapshot" and "search_result" in envelope else ()
-        _fields(envelope, fields + (decision_fields if op=="priority_round_snapshot" else tool_fields if op in ("tool_choice_round_snapshot","tool_choice_priority_round_snapshot") else gb1_fields if op=="gb1_check_round_snapshot" else resolution_fields if op=="gb1_resolution_round_snapshot" else ()) + extra)
+        _fields(envelope, fields + (decision_fields if op in ("priority_round_snapshot","literal_priority_round_snapshot") else tool_fields if op in ("tool_choice_round_snapshot","tool_choice_priority_round_snapshot") else gb1_fields if op=="gb1_check_round_snapshot" else resolution_fields if op=="gb1_resolution_round_snapshot" else ()) + extra)
         searches,sources=envelope["search_snapshots"],envelope["source_snapshots"]
         if (not isinstance(searches,dict) or not isinstance(sources,dict)
                 or any(not isinstance(v,list) for v in searches.values())
@@ -314,8 +315,8 @@ def dispatch(envelope):
                 used_read.add(item["url"]);return super().read(item,parse)
         readers=dict(search_reader=SearchSnapshots(),source_reader=PageSnapshots(sources),
                      search_capture_origin="IMPORTED_EXPLICIT_SEARCH_SNAPSHOT",source_capture_origin="IMPORTED_EXPLICIT_SNAPSHOT")
-        if op=="priority_round_snapshot":
-            result=start_priority(envelope["request"],envelope["waves"],*(envelope[k] for k in decision_fields),
+        if op in ("priority_round_snapshot","literal_priority_round_snapshot"):
+            result=(start_literal_priority if op=="literal_priority_round_snapshot" else start_priority)(envelope["request"],envelope["waves"],*(envelope[k] for k in decision_fields),
                                   directives=envelope["directives"],options=envelope["options"],**readers)
         elif op in ("tool_choice_round_snapshot","tool_choice_priority_round_snapshot"):
             result=start_tool_choice(envelope["request"],envelope["waves"],*(envelope[k] for k in tool_fields),
