@@ -1,0 +1,25 @@
+{
+  "model": "last_mile_delivery_services",
+  "facet": "service_unit_economics",
+  "variant": "decisive",
+  "question": "What price does an independent last mile courier delivery operator collect, and what direct costs apply to that same specific service, payer and unit?",
+  "attempts": 1,
+  "decision_index": 412,
+  "query": "direct cost price last mile courier delivery operator per service",
+  "lead_ids": [],
+  "provider_errors": [
+    {
+      "provider": "bing_rss",
+      "error": "public HTTPS URL required"
+    },
+    {
+      "provider": "sec_full_text",
+      "error": "public HTTPS URL required"
+    },
+    {
+      "provider": "sec_full_text",
+      "error": "public HTTPS URL required"
+    }
+  ],
+  "authority": "UNVERIFIED_DISCOVERY_METADATA_ONLY"
+}

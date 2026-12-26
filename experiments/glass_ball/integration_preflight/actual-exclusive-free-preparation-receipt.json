@@ -1,0 +1,64 @@
+{
+  "base": "0e3c19985af4b8eb35fe7b7fd42f2e382c8bc031",
+  "byte_identical_cli_repeat": true,
+  "commercial_qualification": false,
+  "counts": {
+    "focused": 30,
+    "free_drafts": 30,
+    "outside_focus": 110,
+    "paid_ready": 0,
+    "proposed": 0
+  },
+  "deferred_reason_counts": {
+    "FREE_SOURCE_EXTRACTION_INCOMPLETE": 30,
+    "NO_DECISIVE_HARD_JUDGMENT": 30,
+    "NO_REVIEWED_SOURCE_SCOPE": 1,
+    "PREREQUISITE_OPEN:decision_prerequisites": 30,
+    "PREREQUISITE_OPEN:deterministic_calculation": 30,
+    "PREREQUISITE_OPEN:literal_fact_extraction": 30,
+    "PREREQUISITE_OPEN:scope": 30,
+    "UNACCEPTED_SOURCE_QUESTION_UNRESOLVED": 25,
+    "UNRESOLVED_FREE_FACT": 30
+  },
+  "exact_existing_stage_roundtrip": true,
+  "guarded_historical_holds_by_type": {
+    "automatic_cost_profile_hold": 3,
+    "buyer_price_hold": 6,
+    "scope_hold": 3
+  },
+  "guarded_unknown_input_list_unavailable_candidates": 11,
+  "new_paid_compute": false,
+  "new_source_calls": 0,
+  "note": "Historical captured source artifacts, not fresh review-ready opportunities. No d9/c8 new matching source packet available. No raw or private source data in receipt.",
+  "paid_ready": 0,
+  "raw_pinned_inputs": {
+    "focus": "9d13fa33b9a0079532b1a3644e0daed4a7f05da674b8ef9106a44a4d5f23c211",
+    "ledger": "7424295dc5f62c7606e71f67f3a66b25dea55aeb9ce740f931769969b91777a8",
+    "source_request": "8a796991aea36f05f871d3b52f342d67d987ddf3ccee943edf6deca0a8b32f82",
+    "source_response": "d052f29291762c9b81ee58970f196ea370fba0d9f25961977f00f0d7593dec4d",
+    "source_summary": "0a4433dabb648aaff657096481dbf417812907241b5d4763853d8df92850b5a2"
+  },
+  "rental_authorized": false,
+  "repeat_preparation_sha256": "d11352b4b4cbd6fd3dba680bda60c93635699838656972a83b9ca39635f2f84f",
+  "requires_task_review": false,
+  "retained_frame_scope_matches": 29,
+  "reviewed_source_candidates": 29,
+  "reviewed_source_spans": 44,
+  "reviewer_authenticated": false,
+  "source_manifest_sha256": "0a9f992fff45bb6ef1b2bfcd0b77c9e74bbd51c716be5f0978135d221ecda492",
+  "source_run_id": "51836815409",
+  "stage_manifest_sha256": "fd59928e42746477dc2ea83a0eb54c1b81e45f4bf2fd0012210c18536eb3247f",
+  "stale_focus_refused": [
+    {
+      "raw_ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+      "reason": "focus receipt not bound to this exact starting ledger"
+    },
+    {
+      "raw_ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+      "reason": "focus receipt not bound to this exact starting ledger"
+    }
+  ],
+  "starting_ledger_fingerprint": "20a36575a5947ec982256f23e6a3e04096f1995299861d445bc40080f8140a77",
+  "task_packet_fingerprint": "c67ba00fcfc277d16b9bf165cbbc8449bc4d3c84d6e1f7e636fb78e6f9e03976",
+  "unanswered_source_questions": 36
+}
