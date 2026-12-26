@@ -7,7 +7,7 @@ from execution_workbench_retention import merge_context
 from execution_intelligence import _fingerprint
 from test_execution_workbench_simultaneous import wave,pending,CUTOFF
 from test_execution_workbench_retained_versions import collect_version
-from test_execution_workbench_sources import inputs,Reader,A
+from test_execution_workbench_sources import inputs,Reader,A,B
 from test_execution_workbench_cache import later_wave
 from test_execution_workbench_round import notes
 from test_execution_workbench_counterevidence import OPTS
@@ -24,6 +24,37 @@ class ReviewWorksheet(unittest.TestCase):
                         dict(req,focus={"unrecognized":{}})):
             with self.subTest(invalid=invalid),self.assertRaises(ValueError):
                 worksheet(invalid,[])
+
+    def test_independent_equal_cutoff_urls_pack_without_losing_questions(self):
+        from execution_workbench_sources import collect
+        req,ds=inputs()
+        # Two disjoint URL/association pairs from the same original wave.
+        c=collect(req,ds[:2],reader=Reader({A:"Fixture A",B:"Fixture B"}))
+        c["captured_at"]="2026-12-25T01:00:00Z"
+        c["collection_fingerprint"]=_fingerprint({k:v for k,v in c.items() if k!="collection_fingerprint"})
+        h=[dict(request=req,directives=ds[:2],collection=c,notes=[],
+                expected_fingerprint=c["collection_fingerprint"],recheck_by=CUTOFF)]
+        plan=worksheet(req,h,1)
+        self.assertEqual(len(plan["batches"]),1)
+        self.assertFalse(plan["deferred_batches"])
+        b=plan["batches"][0]
+        self.assertEqual(b["review_associations"],2)
+        self.assertEqual({x["url"] for x in b["selections"]},{A,B})
+        self.assertEqual(b["recheck_by"],CUTOFF)
+        col=collect_version(req,b["directives"],h,b["selections"])
+        self.assertEqual(col["metrics"]["reader_calls"],0)
+        self.assertEqual(len(col["review_items"]),2)
+        h.append(later_wave(req,b["directives"],col,cutoff=b["recheck_by"]))
+        self.assertFalse(worksheet(req,h)["batches"])
+        # Different original cutoffs must stay separate to avoid shortening
+        # the validity of a distinct retained original.
+        a=wave(req,ds[0],"Fixture A",reviewed=False)
+        other=collect(req,[ds[1]],reader=Reader({B:"Fixture B"}))
+        other["captured_at"]="2026-12-25T01:00:00Z"
+        other["collection_fingerprint"]=_fingerprint({k:v for k,v in other.items() if k!="collection_fingerprint"})
+        different=dict(request=req,directives=[ds[1]],collection=other,notes=[],
+            expected_fingerprint=other["collection_fingerprint"],recheck_by="2026-12-27T00:00:00Z")
+        self.assertEqual(len(worksheet(req,[a,different])["batches"]),2)
 
     def test_generated_exact_versions_route_and_replan_without_reads(self):
         req,ds=inputs();d=ds[2];tid=d["task_id"]

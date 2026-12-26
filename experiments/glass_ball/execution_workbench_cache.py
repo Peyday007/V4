@@ -177,11 +177,26 @@ def _pending_review_plan(current,validated,merged,*,max_batches=36,excluded=()):
         for offset in range(0,len(ordered),36):
             assoc=ordered[offset:offset+36]
             directives=[dict(task_id=tid,alternative=alt,urls=[url]) for tid,alt in assoc]
-            _prepare_from_work(current,directives,work)
             entry=dict(directives=directives,selections=[selector],recheck_by=root["original_recheck_by"],
                 review_associations=len(assoc),reader_calls=0,
                 pending_observations=[obs for k in assoc for obs in by_assoc[k]])
-            batches.append(dict(entry,batch_fingerprint=_fingerprint(entry)))
+            # Pack adjacent independent jobs only. Never combine different
+            # original cutoffs, competing versions of one URL, or duplicate
+            # task/alternative directives. Preserve the sorted priority order.
+            previous=batches[-1] if batches else None
+            if (previous and previous["recheck_by"]==entry["recheck_by"]
+                    and url not in {s["url"] for s in previous["selections"]}
+                    and len(previous["directives"])+len(directives)<=36
+                    and set(assoc).isdisjoint((d["task_id"],d["alternative"]) for d in previous["directives"])):
+                previous["directives"].extend(directives)
+                previous["selections"].append(selector)
+                previous["review_associations"]+=len(assoc)
+                previous["pending_observations"].extend(entry["pending_observations"])
+            else:
+                batches.append(entry)
+    for entry in batches:
+        _prepare_from_work(current,entry["directives"],work)
+        entry["batch_fingerprint"]=_fingerprint(entry)
     cap=min(max_batches,MAX_RETAINED_WAVES-len(validated[0]))
     result=dict(protocol="goal5_exact_retained_review_worksheet_v1",active_request=current,batches=batches[:cap],
         deferred_batches=batches[cap:],deferred_observations=deferred_observations,fresh_rechecks=fresh,source_context_authenticated=False,
