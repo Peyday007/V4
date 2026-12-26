@@ -1,0 +1,120 @@
+{
+  "actual_run": 51910002967,
+  "after_source_sha256": "a5c8e8711cf2cf3680e365c8c8c673e5deaf0631bbdaa7e5a17bb220b29eeb21",
+  "authority": "OFFLINE_ACTUAL_INPUT_CONTROLLED_ROUTING_NOT_NEW_SOURCE_OR_AUTHENTICATED_REVIEW",
+  "before_source_sha256": "c210eca491de47b2c320089d6df515906e5d5e500ae7f7ff3ba4ef2ee787fe70",
+  "commercial_qualification": false,
+  "controlled_same_candidate_cases": [
+    {
+      "after": {
+        "attempted_urls": [
+          "https://www.cityofmadison.com/parks/special-events/parks/park-event-permit"
+        ],
+        "candidate_rows": 1,
+        "decision_ready": null,
+        "declared_task_ids": [
+          "299234c16367a900214b941f"
+        ],
+        "export_error": null,
+        "export_records": [
+          "299234c16367a900214b941f"
+        ],
+        "outcome_ids": [
+          "299234c16367a900214b941f"
+        ],
+        "planned_queries": 1,
+        "slot_holds": [
+          {
+            "candidate": "prepaid_event_access",
+            "prior_status": "RETAINED_DIRECT_TRANSPORT",
+            "status": "NATIVE_CANDIDATE_SLOT_HOLD",
+            "task_id": "ca2f14c0797b80f6d1d9308c"
+          }
+        ]
+      },
+      "before": {
+        "attempted_urls": [
+          "https://www.cityofmadison.com/parks/special-events/parks/park-event-permit/fee-schedule"
+        ],
+        "candidate_rows": 2,
+        "decision_ready": null,
+        "declared_task_ids": [
+          "299234c16367a900214b941f",
+          "ca2f14c0797b80f6d1d9308c"
+        ],
+        "export_error": "missing or duplicate direct transport outcomes",
+        "export_records": [],
+        "outcome_ids": [
+          "ca2f14c0797b80f6d1d9308c"
+        ],
+        "planned_queries": 1,
+        "slot_holds": []
+      }
+    },
+    {
+      "after": {
+        "attempted_urls": [
+          "https://www.cityofmadison.com/parks/special-events/parks/park-event-permit/fee-schedule"
+        ],
+        "candidate_rows": 1,
+        "decision_ready": null,
+        "declared_task_ids": [
+          "ca2f14c0797b80f6d1d9308c"
+        ],
+        "export_error": null,
+        "export_records": [
+          "ca2f14c0797b80f6d1d9308c"
+        ],
+        "outcome_ids": [
+          "ca2f14c0797b80f6d1d9308c"
+        ],
+        "planned_queries": 1,
+        "slot_holds": [
+          {
+            "candidate": "prepaid_event_access",
+            "prior_status": "RETAINED_DIRECT_TRANSPORT",
+            "status": "NATIVE_CANDIDATE_SLOT_HOLD",
+            "task_id": "299234c16367a900214b941f"
+          }
+        ]
+      },
+      "before": {
+        "attempted_urls": [
+          "https://www.cityofmadison.com/parks/special-events/parks/park-event-permit"
+        ],
+        "candidate_rows": 2,
+        "decision_ready": null,
+        "declared_task_ids": [
+          "ca2f14c0797b80f6d1d9308c",
+          "299234c16367a900214b941f"
+        ],
+        "export_error": "missing or duplicate direct transport outcomes",
+        "export_records": [],
+        "outcome_ids": [
+          "299234c16367a900214b941f"
+        ],
+        "planned_queries": 1,
+        "slot_holds": []
+      }
+    }
+  ],
+  "controlled_single_failure_native_ids": [
+    "299234c16367a900214b941f"
+  ],
+  "controlled_single_failure_next_global_ids": [
+    "299234c16367a900214b941f",
+    "424bda0cff26acb4dabbd36f"
+  ],
+  "effective_ledger": "8c30ec3573e16aca5205cf7759ca48d0bce9eaab2bc0800151a9cea8ec410228",
+  "exact_direct_candidates": 2,
+  "exact_direct_task_ids": [
+    "9b802b282d8e420e20008e97",
+    "299234c16367a900214b941f",
+    "ca2f14c0797b80f6d1d9308c"
+  ],
+  "global_ranked_actions": 12,
+  "inventory": 140,
+  "original_plan": "277a7f86cca390290fcf60f00fcf20b850409cb69699da42f55323b98f4fb4ee",
+  "original_plan_unchanged": true,
+  "paid_ready": 0
+}
