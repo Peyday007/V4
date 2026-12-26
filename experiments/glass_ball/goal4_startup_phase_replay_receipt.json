@@ -1,0 +1,48 @@
+{
+  "authority": "ACTUAL REDACTED RUN LOG TIMESTAMPS AND PRODUCTION SOURCE; CONTROLLED VIRTUAL CLOCK POLLING ONLY; NO LIVE SAVINGS OR BILLING RECEIPT",
+  "controlled": {
+    "after_active_probe_ms": 5000,
+    "after_fail": 0,
+    "after_pass": 10,
+    "after_poll_wait_ms": 7000,
+    "after_skipped": 0,
+    "after_source": "10s minimum start-to-start serial with residual sleep",
+    "after_unattributed_ms": 0,
+    "before_fail": 5,
+    "before_pass": 5,
+    "before_source": "prior exact 10s post-completion sleep projection",
+    "fast_3s_probe_2s_success_after_ms": 12000,
+    "fast_3s_probe_2s_success_before_ms": 15000,
+    "new_live_runs": 0,
+    "receipt_interpretation": "last unsuccessful probe observation is not evidence of exact readiness lower bound; active probe/wait includes transport rather than image/weights",
+    "slow_12s_wait_case_after_ms": 12000,
+    "slow_12s_wait_case_before_ms": 22000
+  },
+  "create_to_observed_ready_seconds": "856.3989963",
+  "created_to_deleted_seconds": "1776.2772226",
+  "current_owner_projection_not_deployed": true,
+  "estimated_pod_elapsed_usd_at_2_09_per_h": "1.031228",
+  "estimated_startup_elapsed_usd_at_2_09_per_h": "0.497187",
+  "job_id": 160258152652,
+  "log_lines": [
+    "2026-12-25T19:33:14.8993986Z GB2-DOWN: OK, no gb2- pod is left",
+    "2026-12-25T19:33:16.8892970Z created pod [redacted] (gb2-gpt-oss-120b-a100, gpt-oss-120b-a100) on SECURE via GraphQL at $2.09/h (A100 PCIe)",
+    "2026-12-25T19:47:33.2882933Z READY [redacted] serving openai/gpt-oss-120b at $2.09/h, 14 min after it was asked for",
+    "2026-12-25T20:02:53.1665196Z deleted [redacted] (HTTP 200)",
+    "2026-12-25T20:03:03.4387575Z GB2-DOWN: OK, no gb2- pod is left"
+  ],
+  "new_probe_projection_blob": "4f5aa69389114ce189ab87f1c1880be6b0b3ef5e",
+  "prior_handoff_superseded_if_original_unchanged": true,
+  "prior_probe_projection_blob": "1611e9614c5a76250e18c9487284ca996c88a7aa",
+  "run_id": 51836815409,
+  "source_original_blob": "15cdc435ea4c930bd7785428fec9a9558edf89c9",
+  "startup_share_of_observed_elapsed_pct": "48.213",
+  "unknown": [
+    "true instant of readiness",
+    "image/download/model-weight/placement breakdown",
+    "historical probe duration/response/count",
+    "actual invoices",
+    "live time/cost saved",
+    "time to independently qualified candidate"
+  ]
+}

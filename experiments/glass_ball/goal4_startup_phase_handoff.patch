@@ -1,0 +1,87 @@
+--- a/scripts/gb2-pod.ts
++++ b/scripts/gb2-pod.ts
+@@ -105,21 +105,68 @@
+ 
+ const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+ 
+-async function serves(url: string, key: string, minutes: number): Promise<boolean> {
+-  const until = Date.now() + minutes * 60_000;
++async function serves(url: string, key: string, minutes: number, expectedModel: string): Promise<boolean> {
++  const started = Date.now();
++  const until = started + minutes * 60_000;
++  let attempts = 0, wrong = 0, unsuccessful = 0, errors = 0;
++  let activeProbeMs = 0, pollWaitMs = 0;
++  let lastUnsuccessfulEndMs: number | null = null;
++  const receipt = (ready: boolean) => {
++    const elapsed = Date.now() - started;
++    console.log(JSON.stringify({
++      protocol: 'gb2_readiness_probe_v2', status: ready ? 'READY' : 'DEADLINE',
++      elapsed_ms: elapsed, attempts, wrong_model_responses: wrong,
++      unsuccessful_http_responses: unsuccessful, probe_errors: errors,
++      poll_interval_ms: 10_000, active_probe_ms: activeProbeMs, poll_wait_ms: pollWaitMs,
++      unattributed_ms: Math.max(0, elapsed - activeProbeMs - pollWaitMs),
++      last_unsuccessful_probe_end_ms: lastUnsuccessfulEndMs,
++      ready_observed_ms: ready ? elapsed : null,
++    }));
++    return ready;
++  };
+   while (Date.now() < until) {
++    const probeStarted = Date.now();
++    const remaining = until - probeStarted;
++    if (remaining <= 0) break;
++    attempts++;
++    let matched = false;
+     try {
+       const r = await fetch(`${url}/models`, {
+         headers: { authorization: `Bearer ${key}` },
+-        signal: AbortSignal.timeout(15_000),
++        signal: AbortSignal.timeout(Math.min(15_000, remaining)),
+       });
+-      if (r.ok) return true;
++      if (r.ok) {
++        const payload = await r.json() as { data?: Array<{ id?: string }> };
++        if (Array.isArray(payload?.data) && payload.data.some(model => model?.id === expectedModel)) {
++          matched = true;
++        } else {
++          wrong++;
++        }
++      } else {
++        unsuccessful++;
++      }
+     } catch {
+-      /* the image or the weights are still loading */
++      // Do not log endpoint, credential, response text or exception payload.
++      errors++;
++    } finally {
++      activeProbeMs += Date.now() - probeStarted;
++    }
++    if (matched) {
++      if (Date.now() < until) return receipt(true);
++      break;
++    }
++    lastUnsuccessfulEndMs = Date.now() - started;
++    // A slow serial HTTP probe already consumes its polling interval. Do
++    // not add another whole interval afterwards. Fast responses still have
++    // at least a 10s start-to-start period; no overlapping probes.
++    const waitStarted = Date.now();
++    const delay = Math.min(probeStarted + 10_000, until) - waitStarted;
++    if (delay > 0) {
++      await pause(delay);
++      pollWaitMs += Date.now() - waitStarted;
+     }
+-    await pause(20_000);
+   }
+-  return false;
++  return receipt(false);
+ }
+ 
+ async function down(apiKey: string): Promise<void> {
+@@ -185,7 +232,7 @@
+     }
+   }
+   pod.log.forEach((line) => console.log(line));
+-  if (!(await serves(pod.url, key, 45))) {
++  if (!(await serves(pod.url, key, 45, recipe.served))) {
+     await down(apiKey);
+     throw new Error(`pod ${pod.podId} did not serve within 45 minutes; deleted`);
+   }
