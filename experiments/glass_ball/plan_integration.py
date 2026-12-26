@@ -9,7 +9,6 @@ import base64
 import binascii
 import hashlib
 import json
-import math
 import re
 from decimal import Decimal, InvalidOperation
 from fractions import Fraction
@@ -17,7 +16,7 @@ from datetime import date, datetime
 from urllib.parse import urlsplit
 
 import qualification
-from acquisition_cohort import EXPORT_CONTRACT as ACQUISITION_EXPORT_CONTRACT, audit_recovered as audit_acquisition_cohort_recovered
+from acquisition_cohort import EXPORT_CONTRACT as ACQUISITION_EXPORT_CONTRACT, audit_recovered as audit_acquisition_cohort_recovered, strict_plan_json
 from unit_economics import names_in, states
 from planning import FIELDS, STRUCTURAL_INPUTS, ACQUISITION_FIELDS, STANDING_FIELDS, LOCAL_SCOPE_FIELDS, OWNER_LABOR_FIELDS, ceil, contract, scope_match, peak_funding_terms, peak_funding_audit, candidate, pilot_design_audit, scalar_fixed_pilot_terminal_stages, scalar_fixed_path_outcome, owner_time_terms, owner_labor_terms, structural_guidance
 
@@ -30,36 +29,6 @@ BINDING_KEYS = {'candidate','packet_fingerprint','transaction_unit','review_resp
 def fingerprint(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False,
         allow_nan=False, separators=(',', ':')).encode('utf-8')).hexdigest()
-
-
-def strict_plan_json(raw):
-    """Decode one exact UTF-8 planning document, with no silent JSON aliases.
-
-    The downstream model and fingerprints use ordinary Python JSON values
-    and Decimal(str(value)). A numeric token which rounds/underflows during
-    decoding is therefore not the supplied number: refuse it rather than
-    reinterpret it. Use an exact decimal string where the contract permits.
-    No normalization of duplicate object members, nonfinite values or
-    invalid Unicode scalar strings, even within an otherwise ignored field.
-    """
-    from acquisition_cohort import unique_json
-    def finite_decimal_token(token):
-        try:
-            value=float(token)
-            if not math.isfinite(value) or Decimal(token)!=Decimal(str(value)):
-                raise ValueError('JSON numeric token loses precision')
-            return value
-        except (InvalidOperation,OverflowError) as exc:
-            raise ValueError('invalid JSON numeric token') from exc
-    def nonfinite(_):raise ValueError('nonfinite JSON')
-    text=raw.decode('utf-8')
-    result=json.loads(text,object_pairs_hook=unique_json,parse_float=finite_decimal_token,parse_constant=nonfinite)
-    # Raw UTF-8 is already strict. Only escaped surrogate code units can
-    # introduce invalid Unicode; paired escapes and literal backslashes
-    # remain valid. Refuse any invalid scalar before fingerprinting/review.
-    if re.search(r'\\u[dD][89a-fA-F][0-9a-fA-F]{2}',text):
-        json.dumps(result,ensure_ascii=False,allow_nan=False).encode('utf-8')
-    return result
 
 
 def ledger_proposals(proposals):

@@ -1,0 +1,293 @@
+{
+  "actual_aggregate_sha256": "5963231b652d6eebeef2420688486e0753de4cdda7c6671d5f29a01e1e58fd3e",
+  "actual_ledgers": [
+    {
+      "current_result_sha256": "766ce43db0ddd49a593cd7783b2c08e6c277017513e800d16270271f1fec340a",
+      "execution_authorized": false,
+      "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+      "qualified": 0,
+      "selected": null,
+      "whole_review_request": null
+    },
+    {
+      "current_result_sha256": "3f70d9d89f79a6e1b993dc8b0b441d7d571bd219635d805853d8825553b55912",
+      "execution_authorized": false,
+      "ledger_sha256": "c8b1e083091acb2b3478bd4b2c44308897bedb8f39e3cef348fbd2e994f17efc",
+      "qualified": 0,
+      "selected": null,
+      "whole_review_request": null
+    },
+    {
+      "current_result_sha256": "2d69a27c5d9d9e829fefad02cef5c9db4a9998821fbf881528e107d73cc9affb",
+      "execution_authorized": false,
+      "ledger_sha256": "4b8917c9e14652c0419a727da2bec0cf93a9b9bbb82620757aa944a74da17d0d",
+      "qualified": 0,
+      "selected": null,
+      "whole_review_request": null
+    },
+    {
+      "current_result_sha256": "5e36dcdcdc4fc02f14f42954c5e0a0fe989e276ca6f9d5c0978cc70780d3ce3b",
+      "execution_authorized": false,
+      "ledger_sha256": "3225167bd42186060c68883d07740eab61681f0242a93f157fae75e498f07b94",
+      "qualified": 0,
+      "selected": null,
+      "whole_review_request": null
+    },
+    {
+      "current_result_sha256": "218aec518f356c867bf6b7a62062c73b2a5cbe95164ae15f675a9e549c504584",
+      "execution_authorized": false,
+      "ledger_sha256": "937f130dac077882b9ecd252d240b39741f57dfdfa9dddb2adbc46239d7783d3",
+      "qualified": 0,
+      "selected": null,
+      "whole_review_request": null
+    }
+  ],
+  "after": {
+    "actual_aggregate_only": {
+      "counts": null,
+      "execution_authorized": false,
+      "invalid_typed_receipt_sha256": [],
+      "output_sha256": "787bb1aef71107f6189f35bce9c63d8100adc47210af4f4f022dafdd21e034d9",
+      "receipt_sha256": [
+        "b907673662b04c5b12a2c04a59a8d0a85043eb40b88fd822ad62126fafb90c45"
+      ],
+      "status": "HOLD_NO_MATCHED_TYPED_COHORT"
+    },
+    "clean": {
+      "counts": {
+        "accepted": 1,
+        "accepted_cleared_not_refunded": 1,
+        "bounced": 0,
+        "censored_eligible": 0,
+        "cleared": 1,
+        "delivered": 4,
+        "eligible": 4,
+        "late_paid": 0,
+        "late_replies": 0,
+        "mature_eligible": 4,
+        "paid": 1,
+        "refunded": 0,
+        "reply": 2,
+        "timely_paid": 1,
+        "timely_replies": 2,
+        "unknown": 0
+      },
+      "execution_authorized": false,
+      "invalid_typed_receipt_sha256": [],
+      "output_sha256": "ed007b83c27e9f874f61736fda8b830c90d1b7318f410bf0dd67e973ecf7cf2d",
+      "receipt_sha256": [
+        "fdc96e7c0981eee0303b07e70c0196dc418c3fdf3f5bf2310957c32649f31f3f"
+      ],
+      "status": "POINT_ARITHMETIC_NOT_CONTRADICTED_ONLY"
+    },
+    "duplicate_cohort_id": {
+      "counts": null,
+      "execution_authorized": false,
+      "invalid_typed_receipt_sha256": [
+        "678dbb582d00cc533491620ea9f5052a1324c717c6e21fd1dc9dc9e5c40c5b56"
+      ],
+      "output_sha256": "3ad07816b206ee7de6f85bf2fa96cd7e98432dbaff9abbcb44558710a0950a5f",
+      "receipt_sha256": [
+        "fdc96e7c0981eee0303b07e70c0196dc418c3fdf3f5bf2310957c32649f31f3f",
+        "678dbb582d00cc533491620ea9f5052a1324c717c6e21fd1dc9dc9e5c40c5b56"
+      ],
+      "status": "HOLD_INVALID_MATCHED_COHORT"
+    },
+    "malformed_typed_alone": {
+      "counts": null,
+      "execution_authorized": false,
+      "invalid_typed_receipt_sha256": [
+        "678dbb582d00cc533491620ea9f5052a1324c717c6e21fd1dc9dc9e5c40c5b56"
+      ],
+      "output_sha256": "3ad07816b206ee7de6f85bf2fa96cd7e98432dbaff9abbcb44558710a0950a5f",
+      "receipt_sha256": [
+        "678dbb582d00cc533491620ea9f5052a1324c717c6e21fd1dc9dc9e5c40c5b56"
+      ],
+      "status": "HOLD_INVALID_MATCHED_COHORT"
+    },
+    "shadowed_typed_protocol": {
+      "counts": null,
+      "execution_authorized": false,
+      "invalid_typed_receipt_sha256": [
+        "32102b89b00f8606cb0d3373c3c7e79d058bc6b9e6dc949e7230e6d3e9bce9c5"
+      ],
+      "output_sha256": "ad143ace249e1dfc380d851d018b96a055320885e2cc63699709878a77320fe3",
+      "receipt_sha256": [
+        "fdc96e7c0981eee0303b07e70c0196dc418c3fdf3f5bf2310957c32649f31f3f",
+        "32102b89b00f8606cb0d3373c3c7e79d058bc6b9e6dc949e7230e6d3e9bce9c5"
+      ],
+      "status": "HOLD_INVALID_MATCHED_COHORT"
+    },
+    "valid_and_actual_aggregate_and_unrelated_invalid": {
+      "counts": {
+        "accepted": 1,
+        "accepted_cleared_not_refunded": 1,
+        "bounced": 0,
+        "censored_eligible": 0,
+        "cleared": 1,
+        "delivered": 4,
+        "eligible": 4,
+        "late_paid": 0,
+        "late_replies": 0,
+        "mature_eligible": 4,
+        "paid": 1,
+        "refunded": 0,
+        "reply": 2,
+        "timely_paid": 1,
+        "timely_replies": 2,
+        "unknown": 0
+      },
+      "execution_authorized": false,
+      "invalid_typed_receipt_sha256": [],
+      "output_sha256": "ed007b83c27e9f874f61736fda8b830c90d1b7318f410bf0dd67e973ecf7cf2d",
+      "receipt_sha256": [
+        "fdc96e7c0981eee0303b07e70c0196dc418c3fdf3f5bf2310957c32649f31f3f",
+        "b907673662b04c5b12a2c04a59a8d0a85043eb40b88fd822ad62126fafb90c45",
+        "eda146dd88578ba28825fc1d75fe430bca49b35a652214e8c76aca8607553946"
+      ],
+      "status": "POINT_ARITHMETIC_NOT_CONTRADICTED_ONLY"
+    }
+  },
+  "before": {
+    "actual_aggregate_only": {
+      "counts": null,
+      "execution_authorized": false,
+      "invalid_typed_receipt_sha256": [],
+      "output_sha256": "787bb1aef71107f6189f35bce9c63d8100adc47210af4f4f022dafdd21e034d9",
+      "receipt_sha256": [
+        "b907673662b04c5b12a2c04a59a8d0a85043eb40b88fd822ad62126fafb90c45"
+      ],
+      "status": "HOLD_NO_MATCHED_TYPED_COHORT"
+    },
+    "clean": {
+      "counts": {
+        "accepted": 1,
+        "accepted_cleared_not_refunded": 1,
+        "bounced": 0,
+        "censored_eligible": 0,
+        "cleared": 1,
+        "delivered": 4,
+        "eligible": 4,
+        "late_paid": 0,
+        "late_replies": 0,
+        "mature_eligible": 4,
+        "paid": 1,
+        "refunded": 0,
+        "reply": 2,
+        "timely_paid": 1,
+        "timely_replies": 2,
+        "unknown": 0
+      },
+      "execution_authorized": false,
+      "invalid_typed_receipt_sha256": [],
+      "output_sha256": "ed007b83c27e9f874f61736fda8b830c90d1b7318f410bf0dd67e973ecf7cf2d",
+      "receipt_sha256": [
+        "fdc96e7c0981eee0303b07e70c0196dc418c3fdf3f5bf2310957c32649f31f3f"
+      ],
+      "status": "POINT_ARITHMETIC_NOT_CONTRADICTED_ONLY"
+    },
+    "duplicate_cohort_id": {
+      "counts": {
+        "accepted": 1,
+        "accepted_cleared_not_refunded": 1,
+        "bounced": 0,
+        "censored_eligible": 0,
+        "cleared": 1,
+        "delivered": 4,
+        "eligible": 4,
+        "late_paid": 0,
+        "late_replies": 0,
+        "mature_eligible": 4,
+        "paid": 1,
+        "refunded": 0,
+        "reply": 2,
+        "timely_paid": 1,
+        "timely_replies": 2,
+        "unknown": 0
+      },
+      "execution_authorized": false,
+      "invalid_typed_receipt_sha256": [],
+      "output_sha256": "ed007b83c27e9f874f61736fda8b830c90d1b7318f410bf0dd67e973ecf7cf2d",
+      "receipt_sha256": [
+        "fdc96e7c0981eee0303b07e70c0196dc418c3fdf3f5bf2310957c32649f31f3f",
+        "678dbb582d00cc533491620ea9f5052a1324c717c6e21fd1dc9dc9e5c40c5b56"
+      ],
+      "status": "POINT_ARITHMETIC_NOT_CONTRADICTED_ONLY"
+    },
+    "malformed_typed_alone": {
+      "counts": null,
+      "execution_authorized": false,
+      "invalid_typed_receipt_sha256": [],
+      "output_sha256": "787bb1aef71107f6189f35bce9c63d8100adc47210af4f4f022dafdd21e034d9",
+      "receipt_sha256": [
+        "678dbb582d00cc533491620ea9f5052a1324c717c6e21fd1dc9dc9e5c40c5b56"
+      ],
+      "status": "HOLD_NO_MATCHED_TYPED_COHORT"
+    },
+    "shadowed_typed_protocol": {
+      "counts": {
+        "accepted": 1,
+        "accepted_cleared_not_refunded": 1,
+        "bounced": 0,
+        "censored_eligible": 0,
+        "cleared": 1,
+        "delivered": 4,
+        "eligible": 4,
+        "late_paid": 0,
+        "late_replies": 0,
+        "mature_eligible": 4,
+        "paid": 1,
+        "refunded": 0,
+        "reply": 2,
+        "timely_paid": 1,
+        "timely_replies": 2,
+        "unknown": 0
+      },
+      "execution_authorized": false,
+      "invalid_typed_receipt_sha256": [],
+      "output_sha256": "ed007b83c27e9f874f61736fda8b830c90d1b7318f410bf0dd67e973ecf7cf2d",
+      "receipt_sha256": [
+        "fdc96e7c0981eee0303b07e70c0196dc418c3fdf3f5bf2310957c32649f31f3f",
+        "32102b89b00f8606cb0d3373c3c7e79d058bc6b9e6dc949e7230e6d3e9bce9c5"
+      ],
+      "status": "POINT_ARITHMETIC_NOT_CONTRADICTED_ONLY"
+    },
+    "valid_and_actual_aggregate_and_unrelated_invalid": {
+      "counts": {
+        "accepted": 1,
+        "accepted_cleared_not_refunded": 1,
+        "bounced": 0,
+        "censored_eligible": 0,
+        "cleared": 1,
+        "delivered": 4,
+        "eligible": 4,
+        "late_paid": 0,
+        "late_replies": 0,
+        "mature_eligible": 4,
+        "paid": 1,
+        "refunded": 0,
+        "reply": 2,
+        "timely_paid": 1,
+        "timely_replies": 2,
+        "unknown": 0
+      },
+      "execution_authorized": false,
+      "invalid_typed_receipt_sha256": [],
+      "output_sha256": "ed007b83c27e9f874f61736fda8b830c90d1b7318f410bf0dd67e973ecf7cf2d",
+      "receipt_sha256": [
+        "fdc96e7c0981eee0303b07e70c0196dc418c3fdf3f5bf2310957c32649f31f3f",
+        "b907673662b04c5b12a2c04a59a8d0a85043eb40b88fd822ad62126fafb90c45",
+        "eda146dd88578ba28825fc1d75fe430bca49b35a652214e8c76aca8607553946"
+      ],
+      "status": "POINT_ARITHMETIC_NOT_CONTRADICTED_ONLY"
+    }
+  },
+  "classification": "Controlled cohort ambiguity diagnostics; actual Instantly aggregate only is genuine unqualified observation. Previous actual/replayed/prospective ledger and controlled exact input proof compared unchanged; Run23 prospective reconstruction is not a live ledger.",
+  "parent": {
+    "acquisition_cohort.py": "f564886c64cbcd6d77b26a6daf380607e53097a1",
+    "plan_integration.py": "c00f760d081fe48f7cb5613c726558a68bb77826"
+  },
+  "previous_exact_inputs_after_sha256": "8fd9834eb28e001ec80a8311f3a876b656703df56de862a8cd9db57476cf2d7d",
+  "prior_receipt_sha256": "7e2b4b8f8b7a8ca7041fcfe0bd110ebab7d8f8096bcd6d8b0309a00bcc332a30",
+  "protocol": "goal2_exact_cohort_ambiguity_replay_v1"
+}

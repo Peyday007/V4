@@ -10,6 +10,7 @@ from datetime import date
 from fractions import Fraction
 from decimal import Decimal, InvalidOperation
 import json
+import math
 import hashlib
 from io import BytesIO
 import re
@@ -70,6 +71,52 @@ def unique_json(pairs):
         if k in d:raise ValueError('duplicate JSON field')
         d[k]=v
     return d
+
+
+def strict_plan_json(raw):
+    """Decode one exact UTF-8 planning document, with no silent JSON aliases.
+
+    The downstream model and fingerprints use ordinary Python JSON values
+    and Decimal(str(value)). A numeric token which rounds/underflows during
+    decoding is therefore not the supplied number: refuse it rather than
+    reinterpret it. Use an exact decimal string where the contract permits.
+    No normalization of duplicate object members, nonfinite values or
+    invalid Unicode scalar strings, even within an otherwise ignored field.
+    """
+    def finite_decimal_token(token):
+        try:
+            value=float(token)
+            if not math.isfinite(value) or Decimal(token)!=Decimal(str(value)):
+                raise ValueError('JSON numeric token loses precision')
+            return value
+        except (InvalidOperation,OverflowError) as exc:
+            raise ValueError('invalid JSON numeric token') from exc
+    def nonfinite(_):raise ValueError('nonfinite JSON')
+    text=raw.decode('utf-8')
+    result=json.loads(text,object_pairs_hook=unique_json,parse_float=finite_decimal_token,parse_constant=nonfinite)
+    # Raw UTF-8 is already strict. Only escaped surrogate code units can
+    # introduce invalid Unicode; paired escapes and literal backslashes
+    # remain valid. Refuse any invalid scalar before fingerprinting/review.
+    if re.search(r'\\u[dD][89a-fA-F][0-9a-fA-F]{2}',text):
+        json.dumps(result,ensure_ascii=False,allow_nan=False).encode('utf-8')
+    return result
+
+
+def declares_typed_cohort(raw):
+    """Classification only for rejected JSON documents; never admit their values.
+
+    Preserve every root protocol member, including one shadowed by another.
+    This distinguishes a recognizable malformed cohort from other recovered
+    evidence such as unstructured original logs. The bounded caller supplies
+    only byte-matched shared support. Numeric values are immaterial here.
+    """
+    class ObjectPairs(list):pass
+    try:
+        pairs=json.loads(raw,object_pairs_hook=ObjectPairs,parse_int=lambda _:None,
+                         parse_float=lambda _:None,parse_constant=lambda _:None)
+        return isinstance(pairs,ObjectPairs) and any(k=='protocol' and isinstance(v,str) and v in
+            (PROTOCOL,DATED_PROTOCOL,LINEAGE_PROTOCOL,LEGACY_PROTOCOL) for k,v in pairs)
+    except (ValueError,UnicodeError,RecursionError):return False
 
 
 def day(v):
@@ -306,7 +353,7 @@ def resolve_exact_record_lines(expected,claims,joint_support,supplied,matched,*,
                 status='ORIGINAL_LINE_UNRESOLVED'
             else:
                 try:
-                    actual=json.loads(lines[index],object_pairs_hook=unique_json)
+                    actual=strict_plan_json(lines[index])
                     status=match_status if canonical(actual)==canonical(expected[eid]) else mismatch_status
                 except (ValueError,UnicodeError,TypeError,RecursionError):status='ORIGINAL_LINE_NOT_EXACT_TYPED_RECORD'
         results[status]+=1
@@ -570,14 +617,18 @@ def audit_recovered(canonical,supplied,matched,line_span):
         other=canonical['checks']['local:'+term]
         if other['claimed_status']!='SUPPORTED':return result('HOLD_COHORT_CHECK_UNRESOLVED')
         shared&=refs(other)
-    typed={}
+    typed={};invalid_typed=set()
     for address in sorted(shared&matched):
         raw=supplied[address]
         if len(raw)>8*1024*1024:continue
-        try:doc=json.loads(raw,object_pairs_hook=unique_json)
-        except (ValueError,UnicodeError,RecursionError):continue
+        try:doc=strict_plan_json(raw)
+        except (ValueError,UnicodeError,RecursionError):
+            if declares_typed_cohort(raw):invalid_typed.add(address[1])
+            continue
         if isinstance(doc,dict) and doc.get('protocol') in (PROTOCOL,DATED_PROTOCOL,LINEAGE_PROTOCOL,LEGACY_PROTOCOL):
             typed.setdefault(address[1],(address,doc))  # identical bytes never count twice
+    if invalid_typed:return result('HOLD_INVALID_MATCHED_COHORT',invalid_typed_receipt_sha256=sorted(invalid_typed),
+        reason='A jointly cited, byte-matched typed cohort failed exact JSON decoding; do not choose a different cohort while it remains unresolved.')
     if not typed:return result('HOLD_NO_MATCHED_TYPED_COHORT',reason='Recover a current exact typed original export linked to every local acquisition claim; aggregates alone cannot establish individual outcomes.')
     if len(typed)!=1:return result('HOLD_MULTIPLE_COHORT_EXPORTS',reason='No automatic pooling or choice of conflicting cohorts.')
     address,doc=next(iter(typed.values()))

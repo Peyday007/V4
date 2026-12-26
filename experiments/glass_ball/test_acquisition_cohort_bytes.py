@@ -46,19 +46,21 @@ def export(target,key):
                 cohort_id='controlled-campaign',first_contact_on='2026-12-02',last_contact_on='2026-12-02',
                 observed_through='2026-12-24',prospects=rows,remaining_reachable_ids=[f'future-{i}' for i in range(4)])
 
-def recover(f,raw,shared=True):
+def recover(f,raw,shared=True,additional=()):
     s,proposal,g,refs,t,key=f; req=t['current_request'];body=synthetic_pass_shape(req)
     ref=dict(kind='external_receipt',id='controlled-cohort-export',sha256=hashlib.sha256(raw).hexdigest())
-    body['checks'][key]['support_evidence'].append(ref)
+    extras=[dict(kind='external_receipt',id='additional-cohort-'+str(i),sha256=hashlib.sha256(b).hexdigest()) for i,b in enumerate(additional)]
+    evidence_refs=[ref,*extras]
+    body['checks'][key]['support_evidence'].extend(evidence_refs)
     if shared:
         for term in req['review_response_schema']['checks'][key]['cohort_term_names']:
-            body['checks']['local:'+term]['support_evidence'].append(ref)
+            body['checks']['local:'+term]['support_evidence'].extend(evidence_refs)
     response=dict(protocol=t['response_protocol'],protected_request_fingerprint=t['fingerprint'],plan_review_response=body)
     auth=SimpleNamespace(authenticated_response=lambda *a,**k:(response,identity()))
     with patch.object(qualification,'verify_independent_review',side_effect=verified,create=True),patch.dict(sys.modules,review_authority=auth):
         out=invoke(s,proposal,g,refs,[t['fingerprint']+':43'])
     r=out['gb2_integration']['plan_review_receipts'][0];route=out['proposals'][0]['gb2_binding']['plan_review_resolution']
-    result=p.bind_plan_review_receipt_bytes(t,r,route,[dict(id=ref['id'],sha256=ref['sha256'],data=raw)])
+    result=p.bind_plan_review_receipt_bytes(t,r,route,[dict(id=v['id'],sha256=v['sha256'],data=b) for v,b in zip(evidence_refs,(raw,*additional))])
     assert result['execution_authorized'] is False
     return result['acquisition_cohort_arithmetic']
 
@@ -118,7 +120,23 @@ class AcquisitionCohortBytes(unittest.TestCase):
         f=fixture();doc=export(f[4],f[5]);doc['prospects'][0]['paid']['recorded_on']='2026-12-03'
         self.assertEqual(audit(f,doc)['status'],'HOLD_INVALID_MATCHED_COHORT')
         q=json.dumps(export(f[4],f[5]));raw=(q[:-1]+', "cohort_id":"second"}').encode()
-        self.assertEqual(recover(f,raw)['status'],'HOLD_NO_MATCHED_TYPED_COHORT')
+        self.assertEqual(recover(f,raw)['status'],'HOLD_INVALID_MATCHED_COHORT')
+    def test_invalid_joint_original_does_not_disappear_behind_valid_cohort(self):
+        f=fixture(); raw=json.dumps(export(f[4],f[5]),sort_keys=True).encode()
+        cases=[b'{"cohort_id":"conflicting",'+raw[1:],
+               raw[:-1]+b',"protocol":"unrelated"}']
+        for bad in cases:
+            with self.subTest(bad=hashlib.sha256(bad).hexdigest()):
+                x=recover(f,raw,additional=(bad,))
+                self.assertEqual(x['status'],'HOLD_INVALID_MATCHED_COHORT')
+                self.assertNotIn('counts',x)
+                self.assertFalse(x['execution_authorized'])
+                self.assertIn(hashlib.sha256(bad).hexdigest(),x['invalid_typed_receipt_sha256'])
+        # A genuine aggregate and an unrelated JSON file are separate evidence,
+        # not competing typed exports: do not reject the valid diagnostic.
+        x=recover(f,raw,additional=(ACTUAL_AGGREGATE,b'{"protocol":"unrelated","bad":1,"bad":2}'))
+        self.assertEqual(x['status'],'POINT_ARITHMETIC_NOT_CONTRADICTED_ONLY')
+        self.assertFalse(x['execution_authorized'])
     def test_document_not_shared_by_every_local_claim_holds(self):
         f=fixture();self.assertEqual(recover(f,json.dumps(export(f[4],f[5])).encode(),False)['status'],'HOLD_NO_MATCHED_TYPED_COHORT')
 
