@@ -1,0 +1,123 @@
+--- a/experiments/glass_ball/research_preflight.py
++++ b/experiments/glass_ball/research_preflight.py
+@@ -268,6 +268,24 @@
+     selected=plan['queries'][:max_queries]
+     rows=[];pages={};candidate_pages={};failures=[];screen_receipts=[]
+     by_candidate={c['name']:c for c in plan['candidates']}
++    query_attempts=[]; outcomes={}; recovery_receipts=[]
++    def key(h):return h.get('kind'),h.get('url')
++    def associate(container,h,q):
++        k=key(h)
++        row=container.setdefault(k,{'page':h,'candidates':set(),'questions':{}})
++        row['candidates'].update(q['candidates'])
++        for name in q['candidates']:
++            # Search deduplication must preserve each candidate's own question.
++            own=next((x for x in by_candidate.get(name,{}).get('queries',[])
++                      if (x.get('kind'),str(x.get('phrase','')).lower()) ==
++                         (q['kind'],q['phrase'].lower())),None)
++            selected_question=own or q
++            row['questions'][(name,q['kind'],q['phrase'].lower())]=dict(
++                candidate=name,kind=q['kind'],phrase=q['phrase'],
++                to_learn=selected_question.get('to_learn'),
++                decision_target=selected_question.get('decision_target'),
++                own_question=own is not None)
++        return k
+     def find(q):
+         try:return q,sources.search(q),None
+         except (OSError,ValueError,TypeError,KeyError) as e:return q,[],str(e)[:180]
+@@ -283,26 +301,13 @@
+                 if (fq.get('kind'),fq.get('phrase','').lower())!=(q['kind'],q['phrase'].lower()):continue
+                 direct.extend({'kind':'web','url':r['url'],'title':'Codex identified public source','snippet':'Source lead; independently read and verify'} for r in c.get('focus_sources',[]))
+             direct=list({h['url']:h for h in direct}.values())
+-            hits=direct+[h for h in hits if h.get('url') not in {p['url'] for p in direct}]
++            direct_urls={p['url'] for p in direct}
++            hits=direct+[h for h in hits if h.get('url') not in direct_urls]
+             rows.append({'kind':q['kind'],'phrase':q['phrase'],'hits':hits})
+-            selected_pages=direct+inv.ranked_pages([h for h in hits if h.get('url') not in {p['url'] for p in direct}],[q],sources)[:max(0,pages_per_query-len(direct))]
+-            for h in selected_pages:
+-                url=h.get('url')
+-                if not url:continue
+-                p=pages.setdefault((h.get('kind'),url),{'page':h,'candidates':set(),'questions':{}})
+-                p['candidates'].update(q['candidates'])
+-                for name in q['candidates']:
+-                    # Search deduplication must not replace a candidate's own
+-                    # question with the first candidate's decision target.
+-                    own=next((x for x in by_candidate.get(name,{}).get('queries',[])
+-                              if (x.get('kind'),str(x.get('phrase','')).lower()) ==
+-                                 (q['kind'],q['phrase'].lower())),None)
+-                    selected_question=own or q
+-                    p['questions'][(name,q['kind'],q['phrase'].lower())]=dict(
+-                        candidate=name,kind=q['kind'],phrase=q['phrase'],
+-                        to_learn=selected_question.get('to_learn'),
+-                        decision_target=selected_question.get('decision_target'),
+-                        own_question=own is not None)
++            ranked=inv.ranked_pages([h for h in hits if h.get('url') not in direct_urls],[q],sources)
++            selected_pages=direct+ranked[:max(0,pages_per_query-len(direct))]
++            initial=[associate(pages,h,q) for h in selected_pages if h.get('url')]
++            query_attempts.append((q,initial,ranked))
+ 
+         for c in [c for c in plan['candidates'] if c.get('price_page')][:max_anchors]:
+             h={'kind':'guide','url':c['price_page'],'title':c.get('price_page_title') or ''}
+@@ -314,22 +319,55 @@
+                 if not isinstance(body,str) or not body.strip():raise ValueError('empty source body')
+                 return row,body,None
+             except (OSError,ValueError,TypeError,KeyError) as e:return row,None,str(e)[:180]
+-        saved=[]
+-        for row,body,error in pool.map(read,pages.values()):
+-            h=row['page']
+-            if error:
+-                failures.append({'url':h.get('url'),'error':error});continue
++        saved={}
++        def record(row,body,error,phase):
++            h=row['page']; k=key(h)
++            outcomes[k]=body
++            if error is not None:
++                failures.append({'url':h.get('url'),'kind':h.get('kind'),'error':error,
++                                 'phase':phase,'candidates':sorted(row['candidates']),
++                                 'questions':list(row['questions'].values())})
++                return
+             digest=hashlib.sha256(body.encode()).hexdigest()
+-            saved.append({'kind':h['kind'],'url':h['url'],'text':body,'text_sha256':digest,'retrieved_at':inv.now()})
++            if k not in saved:
++                saved[k]={'kind':h['kind'],'url':h['url'],'text':body,'text_sha256':digest,'retrieved_at':inv.now()}
+             for name in row['candidates']:candidate_pages.setdefault(name,set()).add(h['url'])
+             for q in row['questions'].values():
+                 receipt=dict(q,url=h['url'],text_sha256=digest)
+                 receipt.update(screen_question(q['candidate'],q,body))
+                 screen_receipts.append(receipt)
++        for row,body,error in pool.map(read,pages.values()):
++            record(row,body,error,'initial')
++
++        # One alternate already-discovered lead per query with attempted but
++        # zero readable question pages. No new search, repeat failed fetch,
++        # guide-only readiness, or extra work for successful questions.
++        recovery={}; reused={}
++        for q,initial,ranked in query_attempts:
++            if not initial or any(outcomes.get(k) is not None for k in initial):continue
++            receipt={'kind':q['kind'],'phrase':q['phrase'],'candidates':q['candidates'],
++                     'initial_attempted_count':len(set(initial)),'status':'NO_UNUSED_SEARCH_LEAD'}
++            for h in ranked:
++                k=key(h)
++                if not h.get('url') or k in initial or (k in outcomes and outcomes[k] is None):continue
++                receipt.update(url=h['url'],source_kind=h.get('kind'))
++                if k in outcomes:
++                    associate(reused,h,q); receipt['status']='REUSE_READABLE_BODY'
++                else:
++                    associate(recovery,h,q); receipt['status']='RECOVERY_READ_SELECTED'
++                break
++            recovery_receipts.append(receipt)
++        for k,row in reused.items():record(row,outcomes[k],None,'reuse')
++        for row,body,error in pool.map(read,recovery.values()):
++            record(row,body,error,'recovery')
++        for receipt in recovery_receipts:
++            if receipt['status']=='RECOVERY_READ_SELECTED':
++                receipt['status']='RECOVERY_READABLE' if outcomes[(receipt['source_kind'],receipt['url'])] is not None else 'RECOVERY_FAILED'
+     screened={r['candidate'] for r in screen_receipts if r['status']=='LEXICAL_MATCH_ONLY' and r['own_question']}
+     packets={(r['candidate'],r['kind'],r['phrase'].lower()) for r in screen_receipts
+              if r['status']=='LEXICAL_MATCH_ONLY' and r['own_question']}
+-    return dict(plan,search_cache=rows,pages=saved,
++    return dict(plan,search_cache=rows,pages=list(saved.values()),
++                recovery_read_count=len(recovery),recovery_receipts=recovery_receipts,
+                 candidate_pages={name:sorted(urls) for name,urls in candidate_pages.items()},
+                 prepared_candidate_count=len(candidate_pages),transport_ready_candidate_count=len(candidate_pages),
+                 question_screen_receipts=screen_receipts,question_screened_candidate_count=len(screened),

@@ -1,0 +1,203 @@
+{
+  "authority": "OFFLINE_EXACT_G4_CPU_RECOVERY_PEER_COMPOSITION_NOT_PRODUCTION_NOT_COMMERCIAL_READY",
+  "goal4_handoff_commit": "dfd8eeed3f2e0b68fbf198103c148f793c8d32ab",
+  "goal4_handoff_issue_comment": 8070929425,
+  "historical_run": "51802283696",
+  "old_g1_commit": "58e7bbe7a81121a13f4133a727e4b3241e285d61",
+  "pinned_handoff": {
+    "path": "g4-preflight-recovery-peer.iJf1/published/goal4_preflight_recovery_handoff.patch",
+    "blob": "68fb0579d506a0fb5ea0c98cdd629758d76ca3d3",
+    "sha256": "87e331a503d13fcc37e2b2ba372ff3070772d9cba74a54d1d35c9f2c39bc1233"
+  },
+  "base_and_projection": {
+    "old_g1": {
+      "path": "g4-preflight-recovery-peer.iJf1/old-base/experiments/glass_ball/research_preflight.py",
+      "blob": "8fc3fd5959897396779b2fcd992abaf77ea4f0fd",
+      "sha256": "ba789ddd1644c1e423e62bac50e81bd06e470c928f0c28a06adc4d8b450283e1"
+    },
+    "historical_projected": {
+      "path": "g4-preflight-recovery-peer.iJf1/old-projected/experiments/glass_ball/research_preflight.py",
+      "blob": "38154934ae52fadb9e4aa7ec4711a85aa60cef4e",
+      "sha256": "6074d6e9383ff0bfc2ca8649a9ee4e2087c73a96445ec6771cd2d27826e7098f"
+    },
+    "current_g1": {
+      "path": "g4-preflight-recovery-peer.iJf1/g1-base/research_preflight.py",
+      "blob": "468956a550a49729ad3b69b99293c8b464ed54c2",
+      "sha256": "0e256d5c51f848ca4e95a01c73d48d3a94c281de97c31cc565f9258739ce19bf"
+    },
+    "current_g1_projected": {
+      "path": "g4-preflight-recovery-peer.iJf1/g1-projected/research_preflight.py",
+      "blob": "a8b7136f0980d75da831d1771f02e27e31ff348e",
+      "sha256": "9f02b6ecdc7a6c17858c63b6c5444fcea981a0d38809fce250613003fb2fc2b0"
+    },
+    "focus_v2_peer": {
+      "path": "g4-preflight-recovery-peer.iJf1/before/experiments/glass_ball/research_preflight.py",
+      "blob": "06a6bf15a54c3c63b0ee156b3fd996d81182268d",
+      "sha256": "249ebe3e71ed5c55cfead64ba44f86458dbceec75d44ce85d9ce8c66db4f83ca"
+    },
+    "composed": {
+      "path": "g4-preflight-recovery-peer.iJf1/after/experiments/glass_ball/research_preflight.py",
+      "blob": "574afa3a6fadf7ab8f97ff7fa64e7e091406f51a",
+      "sha256": "bd2895db527f4505045b7f2193303a2c696496f2ef0d1150aaa3e1535a6cfd6f"
+    }
+  },
+  "incremental_patch": {
+    "path": "g4-preflight-recovery-peer.iJf1/goal4_preflight_recovery_peer_handoff.patch",
+    "blob": "107712a2e4248f396bdf007c8c0965d0b7cced87",
+    "sha256": "38c1e5be12e9dfd3a515b03ea091c829f21c19fcbcf55182f8d3ea8cb81a56de"
+  },
+  "reconciliation": "Original exact patch then git merge-file old G1\u2192current G1 then current G1\u2192focus-v2. Both three-ways clean. Incremental patch applies fuzz-zero and byte-identical result. Only collect changes; all other functions incl explicit scope and migration guards unchanged.",
+  "tests": {
+    "original_exact_regression": {
+      "path": "g4-preflight-recovery-peer.iJf1/published/test_goal4_preflight_recovery_handoff.py",
+      "blob": "9344c4cb8dc6f2b39de59c971b3440bb52537951",
+      "sha256": "9c22bbe966f5f4177f13d906271413adbc2c0f4664d7adc69d369cc42e428cc7"
+    },
+    "helper": {
+      "path": "g4-preflight-recovery-peer.iJf1/published/goal4_review_scope_replay.py",
+      "blob": "e2bbaa07636e5489540ee10a1eb8dfacaeac3bf1",
+      "sha256": "92dbc576f6458f27f9375e7a27913da517bd8b7cf2a2538062ed5018d970d769"
+    },
+    "replay": {
+      "path": "g4-preflight-recovery-peer.iJf1/published/goal4_preflight_recovery_replay.py",
+      "blob": "22624845af571a0c941f064a77b3ed16c8f279b3",
+      "sha256": "de5d6f29ae2664b327405eb7aa134bff784d8a44cf7da41b894b265573b2b8f9"
+    },
+    "baseline_red": {
+      "ran": 5,
+      "failures": 3,
+      "errors": 2,
+      "log": {
+        "path": "g4-preflight-recovery-peer.iJf1/red.log",
+        "blob": "f75ccd880ea45dd11c78efbaa25fe1640025238a",
+        "sha256": "2e44561fc5b5c1a9089ec2e0f3ce616e99383df5c060cdb3d37ca0fb0e5b73be"
+      }
+    },
+    "green": {
+      "ran": 25,
+      "failures": 0,
+      "errors": 0,
+      "log": {
+        "path": "g4-preflight-recovery-peer.iJf1/green.log",
+        "blob": "e65806e37f1d41e446ceba27651adb4038566e2b",
+        "sha256": "6b31ba2e885506146ec78224e8cbf10413b403ee3e6b122009ff2eca0c520b45"
+      }
+    },
+    "data_replay": {
+      "path": "g4-preflight-recovery-peer.iJf1/peer-actual-replay-receipt.json",
+      "blob": "356a91c4b557dc1477154893af796a3a9e447da3",
+      "sha256": "7c1f47d48c2bc9ca4f7ce5661663e1f388d2b9088031a85b405b026e70eeca74"
+    },
+    "matches_published_replay_actual_and_controlled": true
+  },
+  "replay_inputs": {
+    "focus.json": {
+      "path": "g4-preflight-recovery-peer.iJf1/retained-metadata/focus.json",
+      "blob": "f56673983689058c979b3a55bdfbf329609ed4d0",
+      "sha256": "33b25d0f652e8a9390d081f8b0a4abe0defb7f83fafdef5ca4cc867d3424a35a"
+    },
+    "request.json": {
+      "path": "g4-preflight-recovery-peer.iJf1/retained-metadata/request.json",
+      "blob": "b1cda3562d378e0fabc0c07ae8232e517420e948",
+      "sha256": "ff57e18ecbf1b723c59ef28f3d13545d9d861bcdb786c784e43f25b447564c87"
+    },
+    "preflight-summary.json": {
+      "path": "g4-preflight-recovery-peer.iJf1/retained-metadata/preflight-summary.json",
+      "blob": "3e9724ff040d6b4b1980a5db86a5b5c3d909c919",
+      "sha256": "b08cd5b04431c2e17c09c27e200ac4f7faacc8cf25d92ea70aa0e26d43459a54"
+    }
+  },
+  "actual_public_review_metadata": {
+    "manifest_candidates": 36,
+    "public_source_question_items": 84,
+    "distinct_review_urls": 83,
+    "direct_lead_associations": 70,
+    "review_contains_direct_associations": 53,
+    "missing_direct_associations": 17,
+    "additional_review_associations": 31,
+    "candidates_with_missing_direct_association": 12,
+    "no_direct_association_in_request": [
+      "prepaid_event_access",
+      "pet_care_booking",
+      "laundry_pickup_fulfillment",
+      "print_on_demand_merchandise",
+      "wholesale_product_distribution"
+    ],
+    "no_review_item": [
+      "wholesale_product_distribution"
+    ],
+    "missing_direct_urls": {
+      "underutilized_specialized_equipment_sharing": [
+        "https://h-lequipment.com/products/jlg-genie-1930-scissor-lift"
+      ],
+      "tool_sharing_with_guaranteed_payment_for_logistics": [
+        "https://www.siteprorentals.com/product/Backhoe-Breaker-Attachment"
+      ],
+      "prepaid_event_access": [
+        "https://www.eventbrite.com/help/en-us/articles/193833/%3B/",
+        "https://www.eventbrite.com/help/en-us/articles/640593/when-do-i-get-paid/"
+      ],
+      "pet_care_booking": [
+        "https://support.rover.com/hc/en-us/articles/203062400-Is-Rover-free",
+        "https://support.rover.com/hc/en-us/articles/205385304-What-are-the-service-fees"
+      ],
+      "laundry_pickup_fulfillment": [
+        "https://poplin-laundry-pro.zendesk.com/hc/en-us/articles/15462540883611-How-much-can-I-earn-as-a-Laundry-Pro",
+        "https://poplin-laundry-pro.zendesk.com/hc/en-us/articles/52878739544347-How-Payouts-Work"
+      ],
+      "digital_download_sales": [
+        "https://gumroad.com/help/article/66-gumroads-fees"
+      ],
+      "print_on_demand_merchandise": [
+        "https://help.printful.com/hc/en-us/articles/50262145635601-How-do-I-accept-payments-for-my-orders",
+        "https://help.printful.com/hc/en-us/articles/50264607936785-How-does-the-Printful-billing-system-work"
+      ],
+      "recurring_storage_space_rental": [
+        "https://help.neighbor.com/en_us/host-processing-fee-Hy5fDRLC_"
+      ],
+      "wholesale_product_distribution": [
+        "https://www.faire.com/brands/pricing",
+        "https://www.faire.com/tos-retailer"
+      ],
+      "osha_10_hour_training_coordination": [
+        "https://www.osha.gov/training/outreach/training-providers/"
+      ],
+      "solar_panel_cleaning": [
+        "https://soilar.tech/chapter/chapter-3-the-solution/solar-panel-cleaning-pricing/"
+      ],
+      "lab_equipment_calibration": [
+        "https://www.transcat.com/calibration-faqs"
+      ]
+    },
+    "summary_reported_retrieval_errors": 18,
+    "per_url_failure_cause_known": false
+  },
+  "controlled": {
+    "mask": "omitted direct URLs fail; captured URLs return fictional body; one fictional third failed lead and one fictional reserve added",
+    "before": {
+      "read_calls": 101,
+      "covered_candidates": 35,
+      "captured_associations_covered": 84,
+      "extra_associations": [],
+      "controlled_recovery_reads": 0,
+      "controlled_failures": 18
+    },
+    "after": {
+      "read_calls": 102,
+      "covered_candidates": 36,
+      "captured_associations_covered": 84,
+      "extra_associations": [
+        [
+          "wholesale_product_distribution",
+          "https://example.com/controlled-fallback"
+        ]
+      ],
+      "controlled_recovery_reads": 1,
+      "controlled_failures": 18
+    }
+  },
+  "actual_new_ready_candidates": 0,
+  "actual_qualified_candidates": 0,
+  "paid_savings": null,
+  "limits": "Only a free offline controlled recovery replay against actual public metadata; actual omitted URLs are not proven actual failures or a future fallback guarantee. No original private source bodies, actual source retrieval, model calls, remote edits, independent approvals, GPU use, or live ledger mutation. Original af2065 may already incorporate this repair; preserve it and not double-apply, true merge against original integrated code before any release."
+}
