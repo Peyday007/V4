@@ -1,0 +1,59 @@
+{
+  "authority": "ACTUAL_LEDGER_DERIVED_CONTROLLED_FOCUS_REPLAY_NOT_INDEPENDENT_REVIEW_OR_QUALIFICATION",
+  "source_ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+  "source_handoff_sha256": "a39cb697719ebcf1da2094388e8ba4a56a6d734ee162f3235e6c7e403d714a41",
+  "candidate": "paid_tutoring_sessions",
+  "source_handoff_route": "Outschool educator organization",
+  "old_scope": "Wyzant tutoring transaction",
+  "before": {
+    "status": "PREPARED_UNVERIFIED",
+    "frame": {
+      "customer": "Student who books a tutoring session through Wyzant",
+      "job": "One 60‑minute tutoring session booked at the tutor’s posted hourly rate (e.g., $80)"
+    },
+    "supplied_frame": {
+      "customer": "Family enrolling a learner through Outschool",
+      "job": "one paid, delivered, non-refunded tutoring learner section of defined duration, with teacher pay/administrative costs and actual clearance"
+    },
+    "query_count": 1,
+    "candidate_count": 140
+  },
+  "after": {
+    "status": "HOLD",
+    "reason": "FOCUS_ALTERNATE_SCOPE_UNBOUND: paid_tutoring_sessions (business, customer, job); preserve both scopes; stage a distinct G1 hypothesis before source review"
+  },
+  "matched_scope_unchanged": true,
+  "historical_manifest_review": {
+    "file_sha256": "b28e53d685b0a89397db1ecc751aa82f93f136f5fd10bae16e84c61651e5f10b",
+    "manifest_count": 5,
+    "row_occurrences": 114,
+    "explicit_prior_conflicts": 0,
+    "successful_batches": [
+      10,
+      8,
+      36,
+      30
+    ],
+    "historical_invalid_question_batch": 30
+  },
+  "patch_sha256": "b2017f675f90027f99c897eb99468fd56206fdec340170c99f720c27720d3fcb",
+  "base_blob": "468956a550a49729ad3b69b99293c8b464ed54c2",
+  "projected_blob": "06a6bf15a54c3c63b0ee156b3fd996d81182268d",
+  "test_blob": "376099f29e7e083150c5218ba2240d9b126a99cb",
+  "focused_tests_passed": 20,
+  "root_red_subcases": 6,
+  "actual_review_requests_sent": 0,
+  "actual_ledger_mutated": false,
+  "actual_qualification": false,
+  "limits": [
+    "Earlier compatible frame reused by investigation; a different explicit scope must be registered by G1 as distinct hypothesis before source review.",
+    "No standalone real buyer compensation or permission; no commercial ranking/qualification.",
+    "No automatic ledger write.",
+    "First held-role migration can have no compatible dossier; v2 explicitly uses its frozen originating frame and holds invalid lineage. Controlled regression only."
+  ],
+  "independent_first_migration_red_then_green": true,
+  "independent_green_log_sha256": "6828476d43a7ecf3b74f447d8b92a37c73dea7d67c6f7ea9cafc05b934f8481b",
+  "first_migration_frozen_scope_preserved": true,
+  "invalid_migration_lineage_held": true,
+  "actual_v1_and_v2_replay_identical": true
+}
