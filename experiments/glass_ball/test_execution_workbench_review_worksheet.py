@@ -16,6 +16,15 @@ def worksheet(q,h,limit=36):
     return dispatch(dict(operation="plan_retained_reviews",request=q,waves=h,max_batches=limit))
 
 class ReviewWorksheet(unittest.TestCase):
+    def test_empty_archive_still_requires_explicit_valid_opportunity(self):
+        req,_=inputs()
+        self.assertFalse(worksheet(req,[])["batches"])
+        self.assertFalse(worksheet(req,[])["execution_authorized"])
+        for invalid in ({},dict(req,origin="SELF_DISCOVERED"),dict(req,as_of="not a time"),
+                        dict(req,focus={"unrecognized":{}})):
+            with self.subTest(invalid=invalid),self.assertRaises(ValueError):
+                worksheet(invalid,[])
+
     def test_generated_exact_versions_route_and_replan_without_reads(self):
         req,ds=inputs();d=ds[2];tid=d["task_id"]
         old=wave(req,d,"Original")

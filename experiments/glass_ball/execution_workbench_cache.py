@@ -9,7 +9,7 @@ from market_sources import Sources
 
 from execution_intelligence import _fingerprint, _time, _text, NOT_AUTHORIZED
 from execution_workbench_retention import _validate_history, _project_history, _expired_original_changes
-from execution_workbench import _fields
+from execution_workbench import _fields, build
 from execution_workbench_sources import prepare, _collect_packet
 
 
@@ -116,6 +116,9 @@ def plan_retained_reviews(request,waves,*,max_batches=36):
     """Generate exact review jobs; no retrieval, semantics or execution."""
     validated=_validate_history(waves)
     merged=_project_history(request,validated) if validated[0] else None
+    # Empty history is not an exemption from the supplied-opportunity contract.
+    if merged is None:
+        build(request)
     return _pending_review_plan(request if merged is None else merged["next_request"],validated,merged,
                                 max_batches=max_batches)
 
