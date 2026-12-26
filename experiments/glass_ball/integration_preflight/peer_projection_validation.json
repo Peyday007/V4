@@ -1,0 +1,66 @@
+{
+  "authority": "G1_G4_SCOPE_PEER_LOCAL_PROJECTION_REGRESSION_ONLY_NOT_ORIGINAL_INTEGRATION_OR_MARKET_READINESS",
+  "as_of": "2026-12-25",
+  "g1_head": "86c81c5c386e18e324aadfd360fbc88a6ccc5072",
+  "g4_head": "d1885894c2b10637d38d9fe80edc724db308c5e6",
+  "preflight_handoff_head": "5dfe7d87c526d653af3bff9f5b9dd3005c3dec41",
+  "local_composed_investigation_blob": "47add4409e65394c98a1d6cfc3bdaf0287eba7db",
+  "full_available_offline_tests": {
+    "count": 439,
+    "pass": 439,
+    "run_seconds": 28.122,
+    "log_sha256": "f4746729d1e45a485bca999dfd3437489ec0058262bad5f3e33b1078093e1dd7",
+    "test_command": "python -m unittest discover -p test_*.py",
+    "limitations": "G1 file set with G4 module patch and two source scope checks; not full G4 repository test set, not G2, not unpublished af2065."
+  },
+  "pinned_G1_branch_copy": {
+    "ledger_sha256": "7424295dc5f62c7606e71f67f3a66b25dea55aeb9ce740f931769969b91777a8",
+    "source_catalog_sha256": "a2b13e227720cdb0a1d18f3c4a21cd518e621d0fe17f70e6ae2565332a490c87",
+    "research_cycles": 444,
+    "research_decisions": 372,
+    "candidate_count": 140,
+    "investigated_count": 109,
+    "dossier_count": 404,
+    "review_due": 0,
+    "qualified_count": 0,
+    "goal_fit": "NOT_PROVEN",
+    "green_light": false,
+    "eta_hours": null
+  },
+  "actual_latest_run_artifact": {
+    "run_id": "51836815409",
+    "artifact_id": "17868948686",
+    "ledger_sha256": "d9ebcc1ef4d24c5ef0e6cfee286951bd803155d365cf4398ad7e4bdcd887c295",
+    "source_catalog_sha256": "a2b13e227720cdb0a1d18f3c4a21cd518e621d0fe17f70e6ae2565332a490c87",
+    "research_cycles": 444,
+    "research_decisions": 372,
+    "candidate_count": 140,
+    "investigated_count": 110,
+    "dossier_count": 433,
+    "review_due": 0,
+    "qualified_count": 0,
+    "goal_fit": "NOT_PROVEN",
+    "green_light": false,
+    "eta_hours": null
+  },
+  "targeted_computation_support_replay": {
+    "selection": "Latest computable transaction-specific model per candidate with contribution formula; compare exact computation, support, dossier index and preserved verdict base vs new, not rerun research or every dossier. No new imported evidence.",
+    "pinned_branch_copy": {
+      "models": 18,
+      "baseline_sha256": "ce08fab47504dc3e608a99c4be6ea01b649798709241aa57535e927014e8695e",
+      "composed_sha256": "ce08fab47504dc3e608a99c4be6ea01b649798709241aa57535e927014e8695e",
+      "changed": 0
+    },
+    "latest_artifact": {
+      "models": 22,
+      "baseline_sha256": "504311f7df0d0b35841a0faeef1d1904068d9742cc4c2e39857d3c6a8c4c48d5",
+      "composed_sha256": "504311f7df0d0b35841a0faeef1d1904068d9742cc4c2e39857d3c6a8c4c48d5",
+      "changed": 0
+    }
+  },
+  "limitations": [
+    "The precise integration commit af2065 is still not reachable; no peer or protected branch changes.",
+    "Same retained input results are regression protection, not proof of better commercial judgment.",
+    "No authenticated independent qualified packet, no selected plan, no real business action, no paid computation."
+  ]
+}
