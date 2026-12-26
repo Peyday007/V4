@@ -337,3 +337,142 @@ def complete_resolution_checks(protected_raw,protected_sha256,resolution_raw,res
         return dict(body,completion_fingerprint=_gb1_digest(body))
     except (KeyError,TypeError,AttributeError,OverflowError) as exc:
         raise ValueError("malformed exact resolution completion") from exc
+
+
+def index_resolution_completions(protected_raw,protected_sha256,resolution_raw,resolution_sha256,*,
+                                 origin,as_of,focus,archive,expected_archive_fingerprint,sidecars):
+    """Index caller-retained completion links against ONE validated archive replay.
+
+    The existing archive owns full waves and positions. Completion links are
+    untrusted metadata: pin their supplied bytes/identity, check original
+    protected wrapper/resolution, exact wave and per-check note associations.
+    Do not replay each prior prefix, fetch a receipt, promote a previous claim,
+    or represent the declared round fingerprints as authenticated records.
+    """
+    from execution_intelligence import _fingerprint
+    from execution_workbench import build
+    from execution_workbench_gb1 import _scope
+    from execution_workbench_archive import unpack,MAX_RETAINED_WAVES
+    from execution_workbench_retention import _validate_history,_project_history
+    try:
+        _require(isinstance(archive,dict) and archive.get("archive_fingerprint")==expected_archive_fingerprint,
+                 "exact pinned wave archive required")
+        waves=unpack(archive)
+        _require(isinstance(sidecars,list) and len(sidecars)<=MAX_RETAINED_WAVES,
+                 "bounded completion link catalog required")
+        # The current claim and local/receipt requirements are validated once;
+        # old claims can only be historical context, never update these rows.
+        current=prepare_resolution(protected_raw,protected_sha256,resolution_raw,resolution_sha256,
+                                   origin=origin,as_of=as_of,focus=focus,check_ids=[],waves=[])
+        validated=_validate_history(waves)
+        checked={key:(w,routed) for w,key,routed,*_ in validated[1]}
+        history=(_project_history(current["prepared_selected_checks"]["request"],validated)["history"]
+                 if waves else [])
+        history_by_id={h["wave_fingerprint"]:h for h in history}
+        links={}
+        for supplied in sidecars:
+            _fields(supplied,("protected_request_json","resolution_json","completion","expected_completion_fingerprint"))
+            c=supplied["completion"]
+            _fields(c,("protocol","protected_request_sha256","resolution_sha256","protected_request_fingerprint",
+                       "response_fingerprint","original_hold_status","original_resolution","selected_check_ids","checks",
+                       "resolution_round_fingerprint","round_fingerprint","wave_fingerprint","collection_fingerprint",
+                       "context_note_check_ids","check_review_queue","completed_context","source_context_authenticated",
+                       "independent_review_authenticated","plan_approved","execution_authorized","authority","completion_fingerprint"))
+            _require(c["protocol"]=="goal5_gb1_resolution_completion_v1" and c["authority"]==NOT_AUTHORIZED and
+                     all(c[k] is False for k in ("source_context_authenticated","independent_review_authenticated","plan_approved","execution_authorized")) and
+                     c["completion_fingerprint"]==supplied["expected_completion_fingerprint"] and
+                     c["completion_fingerprint"]==_gb1_digest({k:v for k,v in c.items() if k!="completion_fingerprint"}) and
+                     all(_sha(c[k]) for k in ("resolution_round_fingerprint","round_fingerprint","wave_fingerprint","collection_fingerprint")),
+                     "invalid or unpinned claimed completion link")
+            key=c["wave_fingerprint"]
+            _require(key in checked and key not in links,"orphan or ambiguous wave completion link")
+            wave,routed=checked[key]
+            # A completed wave belongs to the supplied immutable archive prefix.
+            # Duplicate wave positions are represented by the archive, not extra links.
+            prefix=c["completed_context"]["waves"]
+            _require(isinstance(prefix,list) and prefix and len(prefix)<=len(waves) and
+                     _same(prefix,waves[:len(prefix)]) and _fingerprint(prefix[-1])==key and
+                     c["collection_fingerprint"]==wave["expected_fingerprint"] and
+                     c["round_fingerprint"]==c["completed_context"]["round_fingerprint"] and
+                     c["completed_context"]["execution_authorized"] is False,
+                     "completion wave or archive prefix lost its identity")
+            entries=[h for h in c["completed_context"]["history"] if h["wave_fingerprint"]==key]
+            _require(len(entries)==1 and _same(entries[0]["review"],routed),"completion review differs from archived exact wave")
+            w=_exact_json(supplied["protected_request_json"].encode("utf-8"),c["protected_request_sha256"])
+            res=_exact_json(supplied["resolution_json"].encode("utf-8"),c["resolution_sha256"])
+            previous_origin=wave["request"]["origin"]
+            # Scope of a controlled fixture is retained even if its protocol has
+            # rolled forward. Actual supplied-current origins stay fail-closed.
+            r=_validate(w,res,previous_origin)
+            _require(_same(c["original_resolution"],res) and c["protected_request_fingerprint"]==w["fingerprint"] and
+                     c["response_fingerprint"]==res["response_fingerprint"] and c["original_hold_status"]==res["status"] and
+                     _same(wave["request"]["scope"],_scope(r)),"completion linked to different request or resolution")
+            selected=_ids(c["selected_check_ids"])
+            _require(len(set(selected))==len(selected) and set(selected)<=set(res["checks"]) and
+                     set(c["checks"])==set(res["checks"]) and set(c["check_review_queue"])==set(selected),
+                     "completion must retain exact selection and all original claims")
+            # Rebuild only the deterministic selected task catalog (no prior
+            # history replays). Actual context-ready routing can differ, but
+            # exact descriptor, generated task and original scope cannot.
+            previous=prepare_resolution(supplied["protected_request_json"].encode("utf-8"),c["protected_request_sha256"],
+                                        supplied["resolution_json"].encode("utf-8"),c["resolution_sha256"],
+                                        origin=previous_origin,as_of=wave["request"]["as_of"],focus=wave["request"]["focus"],
+                                        check_ids=selected,waves=[])
+            _require(_same(wave["request"].get("supplemental",[]),previous["prepared_selected_checks"]["request"].get("supplemental",[])),
+                     "archived task definitions do not match exact selected request")
+            tasks={t.get("key"):t["task_id"] for t in build(wave["request"])["tasks"]}
+            allowed={};queue={}
+            for cid,claim in res["checks"].items():
+                row=c["checks"][cid];_fields(row,("original_claim","route","task_id","resolved"))
+                expected=previous["checks"][cid]
+                valid_routes={expected["route"]}
+                if expected["task_id"] is not None:
+                    valid_routes.update(("UNTRUSTED_CONTEXT_FOR_REVIEW","UNRESOLVED_CONTEXT_REVIEW_OR_RETRIEVAL"))
+                _require(row["resolved"] is False and _same(row["original_claim"],claim) and
+                         row["task_id"]==expected["task_id"] and row["route"] in valid_routes,
+                         "changed completion claim, exact task or scope route")
+                if row["task_id"] is not None:
+                    spec="g5gb1_"+_fingerprint({"request":r["fingerprint"],"check":cid,"descriptor":claim["descriptor"]})[:32]
+                    _require(cid in selected and tasks.get(spec)==row["task_id"] and row["task_id"] not in allowed and
+                             claim["claimed_status"]=="UNRESOLVED" and not claim["counterevidence"] and
+                             not any(ref["kind"]=="external_receipt" for role in _ROLES for ref in claim[role]),
+                             "incorrect or outside-resolution task link")
+                    allowed[row["task_id"]]=cid
+                if cid in selected:
+                    queue[cid]={"original_claimed_status":claim["claimed_status"],
+                                "original_decisive_next_check":claim["decisive_next_check"],"route":row["route"],
+                                "new_reviewed_context":[],"new_unreviewed_context":[],"new_missing_reads":[],
+                                "independent_review_authenticated":False,"resolved":False}
+            for field,target in (("reviewed","new_reviewed_context"),("unreviewed","new_unreviewed_context"),("missing_reads","new_missing_reads")):
+                for item in routed[field]:
+                    _require(item["task_id"] in allowed,"archived notes have no exact selected check")
+                    queue[allowed[item["task_id"]]][target].append(item)
+            note_ids=sorted(cid for cid,q in queue.items() if q["new_reviewed_context"])
+            _require(_same(queue,c["check_review_queue"]) and _same(note_ids,c["context_note_check_ids"]),
+                     "completion note associations diverge from original archived wave")
+            current_request_match=c["protected_request_sha256"]==protected_sha256
+            status=("CURRENT_RESOLUTION_CONTEXT_ONLY" if current_request_match and c["resolution_sha256"]==resolution_sha256 else
+                    "PRIOR_RESOLUTION_CONTEXT_ONLY" if current_request_match else "OTHER_PROTECTED_REQUEST_CONTEXT_ONLY")
+            links[key]={"lineage_status":status,"completion_fingerprint":c["completion_fingerprint"],
+                        "protected_request_sha256":c["protected_request_sha256"],"resolution_sha256":c["resolution_sha256"],
+                        "protected_request_fingerprint":c["protected_request_fingerprint"],"response_fingerprint":c["response_fingerprint"],
+                        "original_hold_status":c["original_hold_status"],"context_note_check_ids":note_ids,
+                        "selected_check_ids":selected,"check_review_queue":queue}
+        rows=[];missing=[];first_positions={}
+        for i,key in enumerate(archive["order"]):
+            link=links.get(key);first=first_positions.setdefault(key,i)
+            if link is None and key not in missing:missing.append(key)
+            # Preserve duplicate positions without counting or materializing
+            # their same reviewed notes as a second completion or observation.
+            display=(link if first==i else {k:link[k] for k in ("lineage_status","completion_fingerprint")}) if link else {"lineage_status":"NO_COMPLETION_SIDECAR_SUPPLIED"}
+            rows.append({"position":i,"wave_fingerprint":key,"duplicate_of_position":None if first==i else first,
+                         "retained_context_status":history_by_id[key]["status"],**display})
+        return {"protocol":"goal5_gb1_resolution_completion_index_v1","archive_fingerprint":expected_archive_fingerprint,
+                "protected_request_sha256":protected_sha256,"current_resolution_sha256":resolution_sha256,
+                "current_hold_status":current["status"],"current_claims":current["original_resolution"]["checks"],
+                "waves":rows,"unique_waves_validated":len(checked),"duplicate_wave_positions":validated[2],
+                "missing_lineage_wave_fingerprints":missing,"source_context_authenticated":False,
+                "independent_review_authenticated":False,"plan_approved":False,"execution_authorized":False,
+                "authority":NOT_AUTHORIZED}
+    except (KeyError,TypeError,AttributeError,OverflowError) as exc:
+        raise ValueError("malformed claimed resolution completion index input") from exc
